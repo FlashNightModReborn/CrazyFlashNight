@@ -436,7 +436,9 @@ var ArmoryPanel = (function() {
             list.appendChild(wait);
         }
         paper.appendChild(list);
-        var blockingText = previewBlockingNote();
+        // 核算中不报预检结论：onBattleBoxChanged 会先把旧 preview 的 canCommit 置 false
+        // 以撤销提交能力，此时 previewBlockingNote 只剩兜底文案，会误报“不满足投产条件”。
+        var blockingText = _previewBusy ? '' : previewBlockingNote();
         var noticeText = _commitFeedback || blockingText;
         if (noticeText) {
             var feedback = document.createElement('p');
