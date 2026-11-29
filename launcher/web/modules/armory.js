@@ -449,7 +449,7 @@ var ArmoryPanel = (function() {
         foot.className = 'arm-doc-foot';
         var sign = document.createElement('div');
         sign.className = 'arm-doc-sign';
-        sign.innerHTML = '<b>A兵团武器库</b><small>ARMS DIVISION · FAB LINE</small>';
+        sign.innerHTML = '<b>A兵团武器库</b><small>FAB LINE</small>';
         foot.appendChild(sign);
         var actions = document.createElement('div');
         actions.className = 'arm-doc-actions';

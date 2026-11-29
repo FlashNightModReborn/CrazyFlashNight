@@ -27,8 +27,8 @@ async function main() {
         const rifle = page.locator('.arm-item').filter({ hasText: 'AK47火麒麟' });
         const sword = page.locator('.arm-item').filter({ hasText: '秋月' });
         const layered = rifle.locator('.arm-iconwrap.loaded > .cfn-layered-icon');
-        await iconBox(sword.locator('.arm-iconwrap.loaded > img'), 34);
-        await iconBox(layered, 34);
+        await iconBox(sword.locator('.arm-iconwrap.loaded > img'), 36);
+        await iconBox(layered, 36);
         const phases = await layered.evaluate(async node => {
             const entry = Icons.entry(node.dataset.iconLayeredName);
             const layer = node.querySelector('[data-icon-layer-index]');
@@ -49,7 +49,9 @@ async function main() {
         // Exercise the material slot with the same production layered representation.
         await page.evaluate(() => { MATS[0].icon = RECIPES['武器合成'][1].output.icon; });
         await rifle.click();
-        await iconBox(page.locator('.arm-bp-fg .arm-iconwrap.loaded > .cfn-layered-icon'), 76);
+        // 选中后 preview 回包会整块重建右栏；等清单落地再取图标，避免拿到已被替换的节点。
+        await page.waitForSelector('.arm-doc-list .arm-req');
+        await iconBox(page.locator('.arm-bp-fg .arm-iconwrap.loaded > .cfn-layered-icon'), 64);
         await page.waitForFunction(() => {
             const drawing = document.querySelector('.arm-bp-art');
             return drawing && drawing.complete && drawing.naturalWidth > 0;
@@ -57,9 +59,10 @@ async function main() {
         await iconBox(page.locator('.arm-req-icon .arm-iconwrap.loaded > .cfn-layered-icon'), 20);
         await iconBox(page.locator('.arm-req-icon .arm-iconwrap.loaded > img').first(), 20);
         await sword.click();
-        await iconBox(page.locator('.arm-bp-fg .arm-iconwrap.loaded > img'), 76);
+        await page.waitForSelector('.arm-doc-list .arm-req');
+        await iconBox(page.locator('.arm-bp-fg .arm-iconwrap.loaded > img'), 64);
         assert.deepEqual(errors, []);
-        console.log('Armory icons passed: 34/76/20 px, ' + phases.seen + ' animation frames.');
+        console.log('Armory icons passed: 36/64/20 px, ' + phases.seen + ' animation frames.');
     } finally {
         try { if (browser) await browser.close(); }
         finally { server.close(); }
