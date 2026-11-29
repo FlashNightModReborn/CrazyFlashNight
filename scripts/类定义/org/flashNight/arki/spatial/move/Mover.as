@@ -704,27 +704,32 @@ class org.flashNight.arki.spatial.move.Mover {
         var ey:Number = endY;
 
         // === 调试绘制层（仅在 DEBUG 时创建/清理）===
-        var getDebugLayer:Function = function():MovieClip {
-            var world:MovieClip = _root.gameworld ? _root.gameworld : _root;
-            if (!world.ReachabilityDebug) {
-                world.createEmptyMovieClip("ReachabilityDebug", world.getNextHighestDepth());
-            }
-            world.ReachabilityDebug.clear();
-            return world.ReachabilityDebug;
-        };
+        var getDebugLayer:Function;
+        var drawLine:Function;
+        var drawL:Function;
+        if (DEBUG) {
+            getDebugLayer = function():MovieClip {
+                var world:MovieClip = _root.gameworld ? _root.gameworld : _root;
+                if (!world.ReachabilityDebug) {
+                    world.createEmptyMovieClip("ReachabilityDebug", world.getNextHighestDepth());
+                }
+                world.ReachabilityDebug.clear();
+                return world.ReachabilityDebug;
+            };
 
-        var drawLine:Function = function(layer:MovieClip, x1:Number, y1:Number, x2:Number, y2:Number, color:Number, thick:Number, alpha:Number):Void {
-            layer.lineStyle(thick, color, alpha);
-            layer.moveTo(x1, y1);
-            layer.lineTo(x2, y2);
-        };
+            drawLine = function(layer:MovieClip, x1:Number, y1:Number, x2:Number, y2:Number, color:Number, thick:Number, alpha:Number):Void {
+                layer.lineStyle(thick, color, alpha);
+                layer.moveTo(x1, y1);
+                layer.lineTo(x2, y2);
+            };
 
-        var drawL:Function = function(layer:MovieClip, ax:Number, ay:Number, mx:Number, my:Number, bx:Number, by:Number, color:Number, thick:Number, alpha:Number):Void {
-            layer.lineStyle(thick, color, alpha);
-            layer.moveTo(ax, ay);
-            layer.lineTo(mx, my);
-            layer.lineTo(bx, by);
-        };
+            drawL = function(layer:MovieClip, ax:Number, ay:Number, mx:Number, my:Number, bx:Number, by:Number, color:Number, thick:Number, alpha:Number):Void {
+                layer.lineStyle(thick, color, alpha);
+                layer.moveTo(ax, ay);
+                layer.lineTo(mx, my);
+                layer.lineTo(bx, by);
+            };
+        }
 
         // 线段采样碰撞检测（失败回调返回第一个失败点）
         var checkSegment:Function = function(x0:Number, y0:Number, x1:Number, y1:Number, step:Number, onFail:Function):Boolean {
