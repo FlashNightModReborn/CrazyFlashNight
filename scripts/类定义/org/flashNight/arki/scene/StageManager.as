@@ -375,6 +375,7 @@ class org.flashNight.arki.scene.StageManager {
         gameworld.背景高 = environment.背景高;
         
         var 游戏世界门1 = gameworld.门1;
+        if (游戏世界门1 != undefined) 游戏世界门1.__battleDoorGeometry = {};
         var 门1数据 = environment.门[1];
         gameworld.门朝向 = 门1数据.Direction ? 门1数据.Direction : "右";
         
@@ -1351,6 +1352,8 @@ class org.flashNight.arki.scene.StageManager {
         if(door==undefined) return;
         var manager:StageManager=this;
         var worldIdentity:Object=StageReturnFlow.worldIdentity(world);
+        var keyboardExit:Object={};
+        door.__battleDoorExit=keyboardExit;
         if (_root.GameInput.passiveActive === true) {
             door.被点击 = false;
             if (_root.全鼠标控制) {
@@ -1372,7 +1375,8 @@ class org.flashNight.arki.scene.StageManager {
         }
         door.切换场景=function(entry,frame,effect,direction:String):Void {
             var current:MovieClip=_root.gameworld;
-            if(current!==this._parent || manager.gameworld!==current || current.允许通行!==true
+            if(current!==this._parent || current.门1 !== this || this.__battleDoorExit !== keyboardExit
+                    || manager.gameworld!==current || current.允许通行!==true
                     || StageReturnFlow.worldIdentity(current)!==worldIdentity || frame!=="wuxianguotu_1") return;
             var actor:MovieClip=current[_root.控制目标];
             if(!(actor.hp>0) || !this.hitTest(actor.area)) return;
@@ -1382,13 +1386,20 @@ class org.flashNight.arki.scene.StageManager {
             else if(direction=="下") keyCode=_root.下键;
             var input:Object = _root.GameInput;
             var passive:Boolean = input.passiveActive === true;
-            var keyDown:Boolean = passive ? (!_root.暂停 && input.getActorPress(actor, keyCode) > 0)
-                : (Key.isDown(keyCode) || (_root._agentHarnessActive === true
-                    && _root._agentHarnessBridge.isKeyDown(keyCode) === true));
+            var keyDown:Boolean = false;
+            if (!_root.全鼠标控制) {
+                if (passive && !_root.暂停) {
+                    keyDown=BattleDoorInput.allowsExit(actor,this,keyCode,input.getActorPress(actor,keyCode)>0,_root.server.currentFrame);
+                } else if (!passive) {
+                    keyDown=Key.isDown(keyCode) || (_root._agentHarnessActive === true
+                        && _root._agentHarnessBridge.isKeyDown(keyCode) === true);
+                }
+            }
             var requested:Boolean = _root.全鼠标控制
                 ? (!passive && this.hitTest(_root.鼠标) && this.被点击) : keyDown;
             var point:Object={x:0,y:0};actor.localToGlobal(point);
-            if(requested && this.hitTest(point.x,point.y,true) && manager.nextStage()) this.gotoAndStop(3);
+            if(requested && this.hitTest(point.x,point.y,true)
+                    && manager.nextStage(passive && !_root.全鼠标控制 ? keyboardExit : undefined)) this.gotoAndStop(3);
             if(_root.全鼠标控制 && this.hitTest(point.x,point.y,true)
                     && (passive ? _root.鼠标代理.命中目标(this, false) : this.hitTest(_root.鼠标)))
                 _root.鼠标.gotoAndPlay("开门");
@@ -1483,7 +1494,7 @@ class org.flashNight.arki.scene.StageManager {
         receipt.manualAllowed=false;receipt.status="unknown";return "unknown";
     }
 
-    public function nextStage():Boolean{
+    public function nextStage(keyboardExit:Object):Boolean{
         if(!isActive || isFinished || isFailed || gameworld.__stageIntroExecutionHeld === true) return false;
         if (!org.flashNight.arki.scene.LeeAssaultService.canAdvance()) return false;
         if (stageMode == "warlord") {
@@ -1494,7 +1505,15 @@ class org.flashNight.arki.scene.StageManager {
             if (gameworld != null) gameworld.__autoAdvanceOnClearPending = false;
             _root.场景进入位置名 = "出生地";
             _root.转场景记录数据();
-            return org.flashNight.arki.scene.PlayerSceneLifecycle.requestFade("wuxianguotu_1");
+            var carry:Object=null;
+            var destination:StageInfo=stageInfoList[currentStage+1];
+            if (keyboardExit != null && keyboardExit === gameworld.门1.__battleDoorExit
+                    && gameworld.允许通行 === true && isCleared && stageMode == "action"
+                    && !currentStageInfo.autoAdvanceOnClear && destination.basicInfo.Intro == null
+                    && _root.当前为战斗地图 === true && gameworld._arenaCalibrationStage !== true) {
+                carry=BattleDoorInput.offer(this);
+            }
+            return org.flashNight.arki.scene.PlayerSceneLifecycle.requestFade("wuxianguotu_1",carry);
         }else{
             _root.返回基地();
             return true;

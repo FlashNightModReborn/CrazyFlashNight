@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CF7Launcher.Guardian;
+using CF7Launcher.Guardian.InputOwnership;
 using CF7Launcher.Tasks;
 using Newtonsoft.Json.Linq;
 using Xunit;
@@ -42,6 +43,33 @@ namespace CF7Launcher.Tests.Tasks
         private static LootPanelCoordinator.Binding Binding()=>new(new LootPanelCoordinator.OpenRequest {
             ChestSessionId="chest:1",LootContainerId="container:1",ContainerEpoch=1,
             SourceKind=LootPanelCoordinator.StageSettlementSource,SettlementReport=Report()},"loot:1");
+        [Theory]
+        [InlineData(3, true)]
+        [InlineData(4, false)]
+        public void OptionalDoorMetadataCannotBlockNormalRevealAndHide(int targetStage, bool accepted)
+        {
+            var descriptor=new JObject {["runId"]="run.1.1",["sourceScene"]=2,["sourceStage"]=2,
+                ["targetStage"]=targetStage,["epoch"]=5,["generation"]=1,["through"]=60,["carried"]=0,
+                ["keys"]=new JArray(65,68,87,83,16)};
+            Assert.Equal(accepted,BattleDoorOffer.TryRead(descriptor,out _));
+            JObject Door(string phase,int revision,int scene)
+            {
+                var projection=Snapshot(phase,revision);
+                projection["payload"]["version"]=4;
+                projection["payload"]["targetScene"]=scene;
+                projection["payload"]["doorCarry"]=descriptor.DeepClone();
+                return projection;
+            }
+            var r=new Rig();
+            r.Task.Handle(Door("cover",1,2));
+            Assert.True(r.Task.Presented(Receipt()));
+            r.Task.Handle(Door("reveal",2,3));
+            Assert.True(r.Task.Presented(Receipt("revealed",2)));
+            Assert.DoesNotContain("doorCarry",r.Sent[^1]);
+            r.Task.Handle(Door("hide",3,3));
+            Assert.Null(r.Task.Current);
+            Assert.Equal(1,r.Hidden);
+        }
         [Theory]
         [InlineData("report","null")][InlineData("reportVisible","1")][InlineData("reportHandoff","\"false\"")]
         [InlineData("version","99999999999999999999999999999999")]
@@ -139,6 +167,7 @@ namespace CF7Launcher.Tests.Tasks
         [Fact] public void UnknownOpenDeliveryKeepsBothPreviewActionsLocked() {
             var r=new Rig();r.Task.Handle(Parallel("reveal"));r.Task.ScenePrepared();r.Sent.Clear();r.Delivery=false;
             r.Task.Action(Action("manageReport"));r.Task.Handle(Parallel("reveal",2));
+            Assert.False(r.Task.ReportHandoffRejected);
             r.Task.Action(Action("manageReport",2));r.Task.Action(Action("closeReport",2));Assert.Single(r.Sent);
         }
         [Fact] public void DefinitiveHandoffRejectionAllowsCloseButDoesNotAutomaticallyReopen() {
@@ -150,6 +179,29 @@ namespace CF7Launcher.Tests.Tasks
             r.Task.Action(Action("closeReport",3));
             Assert.Equal(2,r.Sent.FindAll(w=>w.Contains("sceneTransitionAction")).Count);
             Assert.Contains("closeReport",r.Sent[^1]);
+        }
+        [Fact] public void RejectedHandoffRemainsAvailableWhenPresentationMissesItsPendingRevision() {
+            var r=new Rig();
+            r.Task.Handle(Parallel());
+            var opening=Parallel("loading",2,handoff:true);
+            opening["payload"]["actionPending"]=true;
+            r.Task.Handle(opening);
+            Assert.False(r.Task.ReportHandoffRejected);
+
+            r.Task.Handle(Parallel("reveal",3));
+            r.Task.Handle(Parallel("reveal",4));
+            Assert.True(r.Task.ReportHandoffRejected);
+
+            r.Task.HandleTransportDisconnected();
+            Assert.False(r.Task.ReportHandoffRejected);
+            r.Task.Handle(Parallel("reveal",4));
+            Assert.True(r.Task.ReportHandoffRejected);
+
+            var next=Parallel("cover");
+            next["payload"]["requestId"]="tr:2";
+            next["payload"]["report"]["runId"]="run.2";
+            r.Task.Handle(next);
+            Assert.False(r.Task.ReportHandoffRejected);
         }
         private static JObject ViewState()=>new(){["scrollTop"]=80,["density"]="full",["rightTab"]="materials",["materialSearch"]="金属"};
         private static JObject ViewReceipt()=>new(){["type"]="scene_transition_report_view",["requestId"]="tr:1",["revision"]=1,["generation"]=0,["viewState"]=ViewState()};

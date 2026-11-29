@@ -170,6 +170,28 @@ const snapshot=(phase='cover',revision=1,extra={})=>({type:'scene_transition',ve
                 ['scene_transition_ready','scene_transition_presented','scene_transition_action','scene_transition_report_view'].sort());checks++;
             await post(report('hide',5,{requestId:'tr:2',reportVisible:false,generation:1}));
             assert.equal(await p.locator('#transition').isVisible(),false);checks++;
+            // The foreground gate can omit the in-progress projection while Host
+            // still receives both the start and the definitive handoff rejection.
+            const pausedReport={requestId:'tr:3',rewardReady:true,reportReady:true,revealAllowed:true};
+            await post(report('cover',1,pausedReport));
+            await p.waitForFunction(()=>outbox.some(m=>m.requestId==='tr:3'&&m.verb==='manageReport'));
+            await post(report('loading',2,pausedReport));
+            const close=p.locator('.loot-close-btn'), finish=p.locator('.loot-commit-bar button');
+            assert.equal(await close.isDisabled(),true);checks++;
+            assert.equal(await finish.isDisabled(),true);checks++;
+            const rejectedReport={...pausedReport,reportHandoffRejected:true};
+            await post(report('reveal',6,rejectedReport));
+            assert.equal(await close.isEnabled(),true,'a skipped handoff can still report definitive rejection');checks++;
+            assert.equal(await finish.isEnabled(),true);checks++;
+            assert.match(await p.locator('.loot-commit-bar').textContent(),/暂未能打开/);checks++;
+            await (reduced?close:finish).click();
+            await post(report('reveal',7,rejectedReport));
+            assert.equal(await close.isDisabled(),true,'a later projection cannot unlock a pending close');checks++;
+            assert.equal(await finish.isDisabled(),true);checks++;
+            assert.deepEqual(await p.evaluate(()=>outbox.filter(m=>m.requestId==='tr:3'&&m.type==='scene_transition_action')
+                .map(m=>m.verb)),['manageReport','closeReport']);checks++;
+            await post(report('reveal',8,{...pausedReport,reportVisible:false}));
+            await p.waitForFunction(()=>outbox.some(m=>m.requestId==='tr:3'&&m.kind==='revealed'));
             await p.reload();
             await post(report('cover',1,{requestId:'tr:3'}));
             await p.waitForFunction(()=>outbox.some(m=>m.requestId==='tr:3'&&m.kind==='covered'));

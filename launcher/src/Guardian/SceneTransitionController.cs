@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using CF7Launcher.Guardian.InputOwnership;
 using CF7Launcher.Tasks;
 using CF7Launcher.Diagnostic;
 using Newtonsoft.Json;
@@ -30,6 +32,10 @@ namespace CF7Launcher.Guardian
         private readonly Timer _timer = new() { Interval=25 };
         private JObject _latest, _pendingAction;
         private string _posted, _identity;
+        private SessionInputAuthority _battleDoorInput;
+        private int _battleDoorRequest;
+        private JToken _battleDoorOffer;
+        internal void ConfigureBattleDoorInput(SessionInputAuthority input) => _battleDoorInput=input;
         private long _projectionEpoch=-1;
         private bool _disposed, _preparing, _revealed, _recovering, _covered, _orderQueued;
         private int _attempts;
@@ -70,6 +76,17 @@ namespace CF7Launcher.Guardian
                 || (_owner.WindowState != FormWindowState.Minimized && (_bookshelfReturn.OwnsForeground || _surface.CanRestoreGameFocus)));
         internal void RestoreRetainedBookshelfOrder() { if (!_disposed && BookshelfVisible) _bookshelfReturn.RestoreOrder(); }
         internal void ConfigureExclusivePresentation(Func<bool> active) => _exclusivePresentation = active;
+
+        internal void ConfigureModifierForeground(Func<IntPtr, bool> ownsForeground)
+        {
+            // The independent modifier can be foreground when a room curtain begins.
+            // Only presentation accepts it. Keyboard handoff still uses the exact curtain or root.
+            _surface.SetModifierForegroundForTransition(foreground => Task.Connected
+                && _latest?.Value<long>("version") == 1
+                && _resumeScene == 0 && _surface.SettlementInstance.Length == 0
+                && ownsForeground(foreground));
+        }
+
         internal static bool AllowsFocusHandoff(bool requested, bool admitted, bool exclusive) => requested && admitted && !exclusive;
         internal static bool IsExclusivePresentation(string panel, string instance) => panel == "book-comic" && !string.IsNullOrEmpty(instance);
         internal bool CanAdmitSettlement(string initJson) {
@@ -154,6 +171,7 @@ namespace CF7Launcher.Guardian
             _timer.Tick+=(_,_)=>Tick(); _timer.Start();
         }
         private void Present(JObject p) {
+            ObserveBattleDoorProjection(p);
             bool panelAdmissionBlocked=BlocksOrdinaryPanelOpen;
             ObserveIntro(p);
             if(_resumeScene>0) FinishSettlementResume();
@@ -183,6 +201,30 @@ namespace CF7Launcher.Guardian
             InputLatencyProbe.Current?.SetPhase(p.Value<string>("phase"));
             _latest=p; _holdWorldInput(OwnsCurtain); Tick();
             if(panelAdmissionBlocked && !BlocksOrdinaryPanelOpen) PanelAdmissionAvailable?.Invoke();
+        }
+        private void ObserveBattleDoorProjection(JObject p)
+        {
+            string identity=p.Value<string>("requestId");
+            string phase=p.Value<string>("phase");
+            var descriptor=p["doorCarry"];
+            if(Task.Connected && (_identity!=identity || _projectionEpoch!=Task.Epoch)
+                && int.TryParse(identity.AsSpan(3), NumberStyles.None, CultureInfo.InvariantCulture, out int request))
+            {
+                _battleDoorRequest=request;
+                _battleDoorOffer=descriptor?.DeepClone();
+                BattleDoorOffer offer=null;
+                if(phase=="cover" && BattleDoorOffer.TryRead(descriptor,out var verified)
+                    && p.Value<long>("targetScene")==verified.SourceScene)
+                    offer=verified;
+                _battleDoorInput?.ObserveBattleDoorCover(request,offer);
+            }
+            if(!Task.Connected || phase=="error" || !JToken.DeepEquals(_battleDoorOffer,descriptor))
+                _battleDoorInput?.AbandonBattleDoor(_battleDoorRequest,"projection_changed");
+            if(p.Value<long>("version")==4)
+            {
+                p["version"]=1;
+                p.Remove("doorCarry");
+            }
         }
         private long _preparedScene;
         private JObject _settlementReceipt;
@@ -221,7 +263,8 @@ namespace CF7Launcher.Guardian
         private bool BackgroundCurtainAllowed => _presentationPolicy.AllowsBackgroundCurtain(_latest,Task.Connected,
             _surface.SettlementInstance.Length>0,_bookshelfReturn?.Active==true,_exclusivePresentation());
         private bool CurtainCanPresent => _presentationPolicy.CanPresentCurtain(_admitted(),_owner.Visible,
-            _owner.WindowState==FormWindowState.Minimized,Task.Connected,_surface.CanRestoreGameFocus,BackgroundCurtainAllowed);
+            _owner.WindowState==FormWindowState.Minimized,Task.Connected,
+            _surface.CanPresentTransitionFromForeground,BackgroundCurtainAllowed);
         private void Tick() {
             using var latency = InputLatencyProbe.Measure("transition_tick");
             if(_disposed || _owner.IsDisposed || _anchor.IsDisposed) return;
@@ -301,6 +344,7 @@ namespace CF7Launcher.Guardian
             }
             projection["reportReady"]=Task.Connected && _preparedScene==projection.Value<long>("targetScene")
                 && _currentScene(_preparedScene);
+            if (Task.ReportHandoffRejected) projection["reportHandoffRejected"]=true;
             projection["rewardReady"]=Task.Connected && _covered;
             string signature=projection.ToString(Formatting.None);
             if(signature!=_posted && _surface.PostTransition(projection)) {
@@ -323,6 +367,7 @@ namespace CF7Launcher.Guardian
                     ["kind"] = "revealed"
                 };
                 if (Task.Presented(synthetic)) {
+                    _battleDoorInput?.ObserveBattleDoorReveal(_battleDoorRequest,projection.Value<long>("targetScene"));
                     _revealed = true;
                     HidePresentation(handoff: true);
                     CurtainReleased?.Invoke();
@@ -358,6 +403,7 @@ namespace CF7Launcher.Guardian
             else if(kind=="revealed" && _latest.Value<bool?>("reportVisible")!=true && _latest.Value<string>("phase")=="reveal"
                 && _scenePresented(_latest.Value<long>("targetScene"))) {
                 if(!Task.Presented(p)) return;
+                _battleDoorInput?.ObserveBattleDoorReveal(_battleDoorRequest,_latest.Value<long>("targetScene"));
                 _revealed=true; HidePresentation(handoff:true);
                 CurtainReleased?.Invoke();
                 LogManager.Log("event=scene_transition_revealed id="+_identity+" scene="+_latest.Value<long>("targetScene"));
@@ -399,6 +445,7 @@ namespace CF7Launcher.Guardian
         }
         private void Hide() {
             if(_disposed || _latest==null) return;
+            if(!_revealed) _battleDoorInput?.AbandonBattleDoor(_battleDoorRequest,"cover_retired");
             using var latency = InputLatencyProbe.Measure("transition_hide");
             RetireIntro();
             bool retained=_surface.SettlementInstance.Length>0;

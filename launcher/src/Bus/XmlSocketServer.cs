@@ -615,7 +615,7 @@ namespace CF7Launcher.Bus
                     PerfTrace.Counter("socket.fastlane.R");
                     // hn_reset 快车道
                     if (_frameTask == null) return;
-                    _frameTask.HandleReset();
+                    _frameTask.HandleReset(connectionGen,message);
                     return;
                 }
 

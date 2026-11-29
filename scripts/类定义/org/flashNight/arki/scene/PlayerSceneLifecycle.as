@@ -83,10 +83,21 @@ class org.flashNight.arki.scene.PlayerSceneLifecycle {
                 || (transfer!=null && (transfer.status()=="captured" || transfer.status()=="committed" || transfer.status()=="bound"))) return false;
         activeIntent=intent;return true;
     }
-    public static function requestFade(frame:String):Boolean {
+    public static function requestFade(frame:String, carry:Object):Boolean {
         var intent:Object=makeIntent(frame);
-        if(typeof _root.淡出动画.淡出跳转帧!="function" || _root.淡出动画.淡出跳转帧(frame)!==true) return false;
-        return admitIntent(intent);
+        var fade:Object=_root.淡出动画;
+        if(typeof fade.淡出跳转帧!="function") return false;
+        // The accepted timeline synchronously publishes its first cover before this call returns.
+        if (carry != null && intent != null && intent.gate === carry.gate) fade.__battleDoorOffer=carry;
+        var accepted:Boolean=false;
+        try { accepted=fade.淡出跳转帧(frame)===true; }
+        finally {
+            if (carry != null && fade.__battleDoorOffer === carry) delete fade.__battleDoorOffer;
+            if (!accepted) org.flashNight.arki.scene.BattleDoorInput.reject(carry);
+        }
+        var admitted:Boolean=accepted && admitIntent(intent);
+        if (!admitted) org.flashNight.arki.scene.BattleDoorInput.reject(carry);
+        return admitted;
     }
     /** prepareDoor 成功之后、播放开门效果之前调用。 */
     public static function recordAdmittedDoor(frame:String):Boolean {return admitIntent(makeIntent(frame));}

@@ -266,7 +266,8 @@ _root.技能函数._手枪是否移动中 = function(自机:MovieClip):Boolean {
  * 出前冲/后跳需按住 Shift。
  */
 _root.技能函数._手枪前冲奔跑修饰 = function(自机:MovieClip):Boolean {
-	return 自机.按住奔跑键 ? true : false;
+	var ordered:Object = _root.帧计时器.readBattleDoorAttackRun(自机, false);
+	return ordered == null ? 自机.按住奔跑键 === true : ordered === true;
 };
 
 /**
@@ -283,11 +284,12 @@ _root.技能函数._手枪前冲奔跑修饰 = function(自机:MovieClip):Boolea
  * 而手枪搓招恰恰要在按住 B 的那一帧成立。
  */
 _root.技能函数._手枪方向命中 = function(自机:MovieClip, 键:String):Boolean {
-	if (键 == "shift前") return (_root.技能函数._手枪前冲奔跑修饰(自机) && _root.技能函数._按前(自机)) ? true : false;
-	if (键 == "shift后") return (自机.按住奔跑键 && _root.技能函数._手枪后键有效(自机)) ? true : false;
-	if (键 == "后")      return (!自机.按住奔跑键 && 自机.__手枪后键移动沿 != true
+	var run:Boolean = _root.技能函数._手枪前冲奔跑修饰(自机);
+	if (键 == "shift前") return (run && _root.技能函数._按前(自机)) ? true : false;
+	if (键 == "shift后") return (run && _root.技能函数._手枪后键有效(自机)) ? true : false;
+	if (键 == "后")      return (!run && 自机.__手枪后键移动沿 != true
 		&& _root.技能函数._手枪后键有效(自机)) ? true : false;
-	if (键 == "前")      return (!自机.按住奔跑键 && _root.技能函数._按前(自机));
+	if (键 == "前")      return (!run && _root.技能函数._按前(自机));
 	// 上（后撩上射）：竖直方向电平，与 持枪行走 的上行键一致（空手搓招同款判据）
 	if (键 == "上")      return 自机.上行 ? true : false;
 	// 无（换弹打击）：裸按K，无方向门槛；最低优先级由搓招表尾顺序保证

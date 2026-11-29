@@ -391,13 +391,15 @@ namespace CF7Launcher.Tasks
         /// <summary>
         /// 快车道入口：hn_reset，由前缀 "R" 触发。
         /// </summary>
-        public void HandleReset()
+        public void HandleReset() => HandleReset(0,null);
+
+        internal void HandleReset(int connection, string wire)
         {
             if (_stopped) return;
             try
             {
                 if(_inputAuthority!=null)lock(_versionedInputLock) {
-                    var t=_inputAuthority.Cancel("scene_reset");
+                    var t=_inputAuthority.CancelSceneReset(connection,wire);
                     if(t is {} ticket && _inputAuthority.IsWaiting(ticket,InputParticipant.V8))SettleV8(ticket,"scene_reset");
                     else _v8.CancelInput("scene_reset");
                 }

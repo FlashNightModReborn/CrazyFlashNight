@@ -188,7 +188,7 @@ _root.技能函数.使用能量喷泉 = function():Number {
 	}
 
 	// 帧检查兜底：Shift+下J
-	if(!自机.当前搓招名 && Key.isDown(_root.奔跑键) && 自机.下行 && 自机.动作A) {
+	if(!自机.当前搓招名 && _root.帧计时器.battleDoorPrimaryRun(自机) && 自机.下行 && 自机.动作A) {
 		_root.空手攻击路由.空手攻击标签跳转(自机, "能量喷泉");
 		return _root.技能函数.搓招监控("能量喷泉", 2);
 	}

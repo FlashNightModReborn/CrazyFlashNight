@@ -1081,7 +1081,8 @@ class Program
         bool arenaWorker = workerPolicy != null || harnessPolicy != null;
         SessionInputAuthority r1 = null;
         if (!busOnly && !arenaWorker)
-            r1 = new SessionInputAuthority(PassiveFlashInputMode.Disabled);
+            r1 = new SessionInputAuthority(PassiveFlashInputMode.Disabled,
+                battleDoorEnabled: Environment.GetEnvironmentVariable("CF7_BATTLE_DOOR_CARRY") != "0");
         bool legacyHttpAutomation =
             IsLegacyHttpAutomationMode(args);
         if (unattendedBootstrapRequest != null
@@ -2371,6 +2372,7 @@ class Program
                 : ((harnessPolicy!=null || worldCompositor.ProbeWithoutWgc)
                     ? SceneTransitionPresentationPolicy.AgentHarness
                     : SceneTransitionPresentationPolicy.Interactive));
+        sceneTransition.ConfigureBattleDoorInput(r1);
         if(r1!=null && sceneTransition.SettlementSurface is {} transitionSurface) {
             transitionSurface.BindInputAuthority(r1, r1, enableUniversalTextFocus: true);
             sceneTransition.ConfigurePassiveResume(() => r1.ForegroundEligible && !r1.CurrentTextLease.HasValue
@@ -2609,6 +2611,7 @@ class Program
             Path.Combine(projectRoot, "tmp", "unified-live-entry", "web-profile-modifier"),
             modifierTask, webOverlay.SendModifierPanelClosed, dollPortraitsDir, windowManager);
         if (r1 != null) modifierOverlay.BindInputAuthority(r1, r1);
+        sceneTransition.ConfigureModifierForeground(modifierOverlay.OwnsTransitionForeground);
         commandRouter.SetModifierOverlay(modifierOverlay);
         webOverlay.SetModifierOverlay(modifierOverlay);
         if (form.BootstrapPanel != null)

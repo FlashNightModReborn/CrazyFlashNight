@@ -219,6 +219,9 @@ namespace CF7Launcher.Guardian
         }
 
         internal bool IsOpen => !_disposed && _surface != null && _surface.Active;
+
+        internal bool OwnsTransitionForeground(IntPtr foreground) =>
+            !_disposed && !_closing.HasValue && _surface.OwnsCurrentPanelForeground(foreground);
         internal bool ShouldKeepHudPresented(IntPtr deactivatingTo) => !_disposed && _surface.ShouldKeepHudPresented(deactivatingTo);
 
         internal void CloseFromHost()

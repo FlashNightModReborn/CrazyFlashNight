@@ -88,10 +88,13 @@
         var introUpgrade=same && current.version===1 && p.version===3 && ['cover','loading'].includes(current.phase) && p.introState==='loading';
         if (same && (current.version!==p.version && !introUpgrade || JSON.stringify(current.report)!==JSON.stringify(p.report)
             || current.reportVisible===false && p.reportVisible===true)) return;
-        if(!same)reportRejected=false;
-        else if(current.reportHandoff===true && p.reportHandoff===false)reportRejected=true;
+        var handoffRejected=p.version===2 && p.reportVisible && !p.reportHandoff && !p.actionPending
+            && p.reportHandoffRejected===true;
+        if(!same)reportRejected=handoffRejected;
+        else if(handoffRejected || current.reportHandoff===true && p.reportHandoff===false)reportRejected=true;
         if (!same || current.phase!=='error' && p.phase==='error' || current.reportVisible===true && p.reportVisible===false
-            || current.reportHandoff===true && p.reportHandoff===false) actionRequest=null;
+            || current.reportHandoff===true && p.reportHandoff===false
+            || handoffRejected && actionRequest && actionRequest.verb==='manageReport') actionRequest=null;
         var samePhase=same && current.phase===p.phase && current.introState===p.introState && current.revealAllowed===p.revealAllowed && current.connected===p.connected
             && current.reportVisible===p.reportVisible && current.reportHandoff===p.reportHandoff && current.reportReady===p.reportReady;
         current=p;root.hidden=false;scale.update();

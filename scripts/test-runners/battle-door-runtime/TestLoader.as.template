@@ -1,0 +1,5 @@
+﻿trace("FocusedTestRunId battle-door-runtime Start: __FOCUSED_RUN_ID__");
+_root.__battleDoorRuntimeFinished = function():Void {
+    trace("FocusedTestRunId battle-door-runtime Complete: __FOCUSED_RUN_ID__");
+};
+org.flashNight.arki.scene.BattleDoorRuntimeTest.runAllTests();

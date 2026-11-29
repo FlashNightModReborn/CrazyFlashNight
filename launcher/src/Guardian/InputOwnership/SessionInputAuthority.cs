@@ -122,11 +122,13 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
         if (option >= 0) args = args.Take(option).Concat(args.Skip(option + 2)).ToArray();
     }
 
-    internal SessionInputAuthority(PassiveFlashInputMode mode = PassiveFlashInputMode.Disabled)
+    internal SessionInputAuthority(PassiveFlashInputMode mode = PassiveFlashInputMode.Disabled,
+        bool battleDoorEnabled = false)
     {
         if(mode!=PassiveFlashInputMode.Disabled)
             throw new ArgumentOutOfRangeException(nameof(mode));
         Mode=mode;
+        _battleDoorEnabled=battleDoorEnabled;
     }
 
     internal void AttachWriter(Func<int,string,bool> send) {lock(_gate){_send=send; WakeWriter();}}
@@ -137,6 +139,7 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
             if(generation<=_connection)return;
             if(_connected)Disconnect(_connection);
             _connection=generation; _ticket=_lastLatchedFrame=_lastLatchedSystemFrame=0;
+            _lastDoorRequest=0;
             _connected=true; _bound=_transportFailed=false; _settledInbound=null;
             QueueBind();
         }
@@ -154,7 +157,7 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
             _connected=_bound=false;
             if(!_game)InvalidatePointers();
             Revoke("disconnect");
-            _bind=_cancelControl=_reply=null; _data.Clear(); _edgeTail=null; _text=null; _lastExit=null;
+            _bind=_cancelControl=_reply=_doorCapability=null; _data.Clear(); _edgeTail=null; _text=null; _lastExit=null;
             ClearWorldPointerCancel();
             _requested=true;
             // Only this socket participant was definitely torn down.
@@ -174,7 +177,10 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
     internal void SetForeground(bool eligible, Func<int,bool> held=null,Func<bool> stillEligible=null)
     {
         lock(_gate) {
-            if(_foreground==eligible)return;
+            if(_foreground==eligible) {
+                if(!eligible)AbandonPendingDoor("foreground_lost");
+                return;
+            }
             if(!eligible) {
                 ObserveSourceLost("foreground_lost");
                 return;
@@ -205,6 +211,8 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
     internal void SetBusinessEligible(bool eligible, string reason)
     {
         lock(_gate) {
+            if(!eligible && reason is not ("transition_hold" or "business_blocked"))
+                AbandonPendingDoor(reason);
             if(_business==eligible)return;
             _business=eligible;
             if(!eligible)Revoke(reason);
@@ -224,6 +232,7 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
         _ticket=Math.Max(_epoch,_ticket+1);
         _game=true;
         _batch=_latched=_lastComboFrame=_commandSeq=0;
+        GrantBattleDoor();
         EnqueueBatch("-");
     }
     private bool HasWireObservationRoom(int count=0)
@@ -255,12 +264,18 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
             }
             if(!_physical.HasQualifiedBaseline) {ObserveSourceLost("baseline_unknown");return false;}
             if(inputSerial!=0)_inputSerial=inputSerial;
-            string edge=ProjectObservation(_physical.Observe(_physical.Prefix.Generation,vk,down,source,deviceId),allowBusiness);
+            var observation=_physical.Observe(_physical.Prefix.Generation,vk,down,source,deviceId);
+            bool doorChanged=ObserveBattleDoorKey(observation);
+            string edge=ProjectObservation(observation,allowBusiness);
             if(generic!=0) {
-                string modifier=ProjectObservation(_physical.ObserveModifierAlias(generic,source),allowBusiness);
+                var alias=_physical.ObserveModifierAlias(generic,source);
+                doorChanged|=ObserveBattleDoorKey(alias);
+                string modifier=ProjectObservation(alias,allowBusiness);
                 if(modifier!=null)edge=edge==null ? modifier : edge+";"+modifier;
             }
-            return edge!=null && EnqueueBatch(edge);
+            if(edge!=null)return EnqueueBatch(edge);
+            if(doorChanged)EnqueueBatch("-");
+            return false;
         }
     }
     // Outside the session only finish an already-suppressed key. Other
@@ -296,6 +311,8 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
         uint bit=1u<<(vk&31);
         if(((_admitted[word]&bit)!=0)==down)return null;
         if(down)_admitted[word]|=bit; else _admitted[word]&=~bit;
+        if(_battleDoorEnabled)
+            _doorAdmittedAt[vk]=down && observed.Source!=InputObservationSource.Injected ? observed.Prefix.Sequence : 0;
         return $"{observed.Prefix.Sequence},{vk},{(down?"D":"U")}";
     }
     private bool EnqueueBatch(string edges)
@@ -320,7 +337,8 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
             _data.Enqueue(batch);_edgeTail=added==0 ? null : batch;
         }
         var prefix=_physical.Prefix;
-        batch.Record=new(_connection,$"I1|InputBatch|{CurrentSessionId}|{_connection}|{_epoch}|{_batch}|{prefix.Generation}|{prefix.Sequence}|{AdmittedHex}|{batch.EdgeCount}|{batch.Edges}");
+        string raw=$"I1|InputBatch|{CurrentSessionId}|{_connection}|{_epoch}|{_batch}|{prefix.Generation}|{prefix.Sequence}|{AdmittedHex}|{batch.EdgeCount}|{batch.Edges}";
+        batch.Record=new(_connection,BuildBattleDoorBatch(raw));
         WakeWriter();return true;
     }
     internal bool Heartbeat()
@@ -335,13 +353,16 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
     {
         lock(_gate)return Revoke(reason);
     }
-    private InputCancel? Revoke(string reason, InputCancel? incoming=null)
+    private InputCancel? Revoke(string reason, InputCancel? incoming=null, bool preserveDoor=false)
     {
+        if(reason!="transition_hold" && !preserveDoor)AbandonPendingDoor(reason);
+        _activeDoor=null;
         SuppressHeld();
         if(_pending.HasValue)return _pending;
         if(!_game)return null;
         _game=false;
         Array.Clear(_admitted);
+        if(_battleDoorEnabled)Array.Clear(_doorAdmittedAt);
         var t=incoming ?? new InputCancel(CurrentSessionId,_connection,"Game",_epoch,_ticket,"AS2",_connection);
         _pending=t; LastAppliedCancel=t;
         if(AppliedCancelCount<int.MaxValue)++AppliedCancelCount;
@@ -401,7 +422,13 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
                 !Number(f[3],out int c) || c!=generation)return false;
             if(f[1]=="Capability") {
                 if(_bound || _transportFailed || f.Length!=7 || f[4]!="15" || f[5]!="1" || f[6]!="64")return false;
-                _bind=null;_bound=true;GrantIfReady();return true;
+                _bind=null;_bound=true;
+                if(_battleDoorEnabled) {
+                    // The old H fast lane ignores this optional packet.
+                    _doorCapability=new(_connection,"Hd1");
+                    WakeWriter();
+                }
+                GrantIfReady();return true;
             }
             if(!_bound)return false;
             if (f[1] == "WorldPointerCancelled") return AcknowledgeWorldPointerCancel(f);
@@ -427,6 +454,7 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
                 // Simultaneous local and peer cancellation shares one identity.
                 // A repeated request cannot settle any participant's obligation.
                 if(ticket!=_pending || _inbound.HasValue)return false;
+                AbandonPendingDoor(f[9]);
                 _inbound=ticket;return true;
             }
             if(!_game)return false;
@@ -448,6 +476,7 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
             // Bind precedes data on a new connection. Cancel has its own slot
             // even if a data write on the previous grant is still in flight.
             if(_bind is {} bind){_bind=null;item=bind;return true;}
+            if(_doorCapability is {} door){_doorCapability=null;item=door;return true;}
             if(_cancelControl is {} cancel){_cancelControl=null;item=cancel;return true;}
             if(_worldCancelControl is {} worldCancel){_worldCancelControl=null;item=worldCancel;return true;}
             if(_reply is {} reply){_reply=null;item=reply;return true;}

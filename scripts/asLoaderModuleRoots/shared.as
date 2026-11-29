@@ -194,6 +194,7 @@ org.flashNight.arki.camera.ZoomController;
 org.flashNight.neur.Controller.SimpleKalmanFilter1D;
 org.flashNight.arki.camera.ParallaxBackground;
 org.flashNight.arki.scene.PlayerSceneLifecycle;
+org.flashNight.arki.scene.BattleDoorInput;
 org.flashNight.arki.scene.PlayerResourceTransfer;
 org.flashNight.arki.unit.Action.Regeneration.ResourceNumber;
 org.flashNight.arki.unit.PlayerStatRefreshCoordinator;

@@ -49,10 +49,11 @@ class org.flashNight.arki.scene.Cf6ActorRefreshPolicyTest {
         check(Cf6ActorRefreshPolicy.blocks(_root) && depth==f.hero.getDepth() && frame==t.rules.frame && paused===_root.暂停,
             "admission query is pure while the actor owns a fixed door depth");
         var panel:String=PauseManager.lease(true,"webpanel");
-        // Positive control reproduces StaticInitializer.initializeUnit's first depth write.
-        DepthManager.instance.updateDepth(f.hero,f.hero._y);PauseManager.releaseLease(panel);
-        check(f.hero.getDepth()!=depth && Cf6TraversalService.tick(t,f.hero,false)=="cancelled",
-            "unguarded equipment depth reseed reproduces same-actor traversal cancellation");
+        // DepthManager now resolves the active traversal anchor for a regular depth update.
+        var updated:Boolean=DepthManager.instance.updateDepth(f.hero,f.hero._y);
+        PauseManager.releaseLease(panel);
+        check(updated && f.hero.getDepth()==depth && Cf6TraversalService.tick(t,f.hero,false)=="playing" && t.acquired,
+            "equipment depth reseed retains the live traversal anchor and actor ownership");
         close(f);f=fixture("arrive");t=f.traversal;Cf6TraversalService.tick(t,f.hero,false);
         var rebuilds:Number=0;panel=PauseManager.lease(true,"webpanel");
         if(!Cf6ActorRefreshPolicy.blocks(_root)){rebuilds++;DepthManager.instance.updateDepth(f.hero,f.hero._y);}

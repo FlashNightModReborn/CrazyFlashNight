@@ -6,6 +6,7 @@ import org.flashNight.arki.audio.AudioBridge;
 import FastJSON;
 import org.flashNight.arki.key.KeyManager;
 import org.flashNight.arki.render.FrameBroadcaster;
+import org.flashNight.arki.scene.BattleDoorInput;
 
 /**
  * ServerManager — AS2 ↔ C# Guardian Launcher 通信管理器（单例）
@@ -662,7 +663,8 @@ class org.flashNight.neur.Server.ServerManager {
         }
         if (state == null) return;
         switch (parts[1]) {
-            case "InputBatch": stageInputBatch(state, parts); break;
+            case "InputBatch": stageInputBatch(state, parts, null); break;
+            case "CarryBatch": stageInputBatch(state, parts.slice(0, 11), parts); break;
             case "WorldPointerCancel": stageWorldPointerCancel(state, parts); break;
             case "Cancel": stageInputCancel(state, parts); break;
             case "Cancelled":
@@ -718,7 +720,7 @@ class org.flashNight.neur.Server.ServerManager {
         state.faultEpoch = knownEpoch > state.revokedEpoch ? knownEpoch : (epoch > state.revokedEpoch ? epoch : 0);
     }
 
-    private function stageInputBatch(state:Object, parts:Array):Void {
+    private function stageInputBatch(state:Object, parts:Array, carry:Array):Void {
         if (state.fault != null || state.localCancel != null) return;
         var epoch:Number = inputUInt(parts[4], 1);
         if (epoch > 0 && (epoch <= state.revokedEpoch || epoch < state.receivedEpoch
@@ -775,7 +777,11 @@ class org.flashNight.neur.Server.ServerManager {
         }
         var stagedEdges:Array = earlier == null ? [] : earlier.edges;
         for (var i:Number = 0; i < edges.length; ++i) stagedEdges.push(edges[i]);
-        state.staged = {epoch:epoch, seq:batchSeq, words:words, edges:stagedEdges, edgeCount:stagedCount};
+        var batch:Object = {epoch:epoch, seq:batchSeq, words:words, edges:stagedEdges, edgeCount:stagedCount,
+            observationGeneration:obsGen, observedThrough:obsThrough};
+        batch.doorCarry = BattleDoorInput.stageWire(state, batch, carry, _inputCell.doorCarryVersion, inputUInt);
+        state.doorCarry = batch.doorCarry;
+        state.staged = batch;
         state.receivedEpoch = epoch;
         state.receivedBatch = batchSeq;
         state.observationGeneration = obsGen;
@@ -887,8 +893,10 @@ class org.flashNight.neur.Server.ServerManager {
 
     private function closeInputSnapshot(cell:Object, epoch:Number):Void {
         cell.gateOpen = false;
+        cell.battleDoor = null;
         cell.snapshot = {systemFrame:currentFrame, inputFrameSeq:cell.bound ? _inputWire.inputFrameSeq : 0,
-            keyboardEpoch:epoch, words:cell.neutralWords, edges:cell.noEdges};
+            keyboardEpoch:epoch, words:cell.neutralWords, edges:cell.noEdges,
+            observationGeneration:0, observedThrough:0};
     }
 
     public function beginAuthoredWorldDrag(instance:Object):Boolean {
@@ -1032,6 +1040,7 @@ class org.flashNight.neur.Server.ServerManager {
         var state:Object = _inputWire;
         if (state == null) return;
         _inputCell.bound = false;
+        _inputCell.doorCarryVersion = 0;
         // PassiveActive remains armed in a VM that had switched to Host input.
         // An unavailable Host cannot turn raw Flash keys into a new grant.
         closeInputSnapshot(_inputCell, _inputCell.snapshot.keyboardEpoch);
@@ -1110,14 +1119,17 @@ class org.flashNight.neur.Server.ServerManager {
                     FrameBroadcaster.beginVersionedInputEpoch();
                 }
                 cell.gateOpen = true;
+                cell.battleDoor = batch.doorCarry;
                 cell.snapshot = {systemFrame:currentFrame, inputFrameSeq:++state.inputFrameSeq,
-                    keyboardEpoch:batch.epoch, words:batch.words, edges:batch.edges};
+                    keyboardEpoch:batch.epoch, words:batch.words, edges:batch.edges,
+                    observationGeneration:batch.observationGeneration, observedThrough:batch.observedThrough};
                 sendSocketMessage("I1|Latch|" + state.session + "|" + state.connection + "|" + batch.epoch
                     + "|" + batch.seq + "|" + currentFrame + "|" + state.inputFrameSeq);
             } else if (cell.gateOpen === true) {
                 var previous:Object = cell.snapshot;
                 cell.snapshot = {systemFrame:currentFrame, inputFrameSeq:++state.inputFrameSeq,
-                    keyboardEpoch:previous.keyboardEpoch, words:previous.words, edges:cell.noEdges};
+                    keyboardEpoch:previous.keyboardEpoch, words:previous.words, edges:cell.noEdges,
+                    observationGeneration:previous.observationGeneration, observedThrough:previous.observedThrough};
             }
         }
         if (cell.gateOpen !== true) closeInputSnapshot(cell, cell.snapshot.keyboardEpoch);
@@ -1142,7 +1154,9 @@ class org.flashNight.neur.Server.ServerManager {
         // C# 打击数字源头开关：H0=关闭入队/序列化，H1=开启。
         // 行为模式与世界行上限由 Host 独占，Flash 只需要知道是否应产出事件。
         if (prefix == "H") {
-            if (data == "H0" || data == "H1") {
+            if (data == "Hd1" && _inputWire != null) {
+                _inputCell.doorCarryVersion = 1;
+            } else if (data == "H0" || data == "H1") {
                 org.flashNight.arki.component.Effect.HitNumberBatchProcessor.setHostEnabled(
                     data == "H1"
                 );

@@ -1088,11 +1088,9 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         var saved:Object = {};
         for (var k:Number = 0; k < keys.length; k++) saved[keys[k]] = _root[keys[k]];
         var weatherApi:Object = org.flashNight.arki.weather.WeatherSystem;
-        var depthApi:Object = org.flashNight.gesh.depth.DepthManager;
         var lightsApi:Object = org.flashNight.arki.render.SceneLightBridge;
         var calibrationApi:Object = org.flashNight.arki.merc.ArenaCalibrationService;
         var originalWeather:Function = weatherApi.getInstance;
-        var originalDepth:Object = depthApi.instance;
         var originalLights:Function = lightsApi.configure;
         var originalReady:Function = calibrationApi.onCalibrationStageReady;
         var holder:MovieClip = _root.createEmptyMovieClip("__calibrationStageTokenFixture", _root.getNextHighestDepth());
@@ -1122,7 +1120,6 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 setInfiniteMapEnvInfo:function(value:Object):Void {}};
             var weather:Object = {config:config, getEnvConfig:function():Object {return this.config;}};
             weatherApi.getInstance = function():Object {return weather;};
-            depthApi.instance = {calibrate:function(low:Number, high:Number):Void {}};
             lightsApi.configure = function(base:Array, extra:Array, key:String):Void {};
             _root.加载场景背景 = function(value):Void {};
             _root.加载后景 = function(value):Void {};
@@ -1145,7 +1142,12 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             var stageData:Array = [{BasicInformation:{Background:"token-fixture.swf"},
                 Instances:{Instance:[]}, SpawnPoint:{Point:[]}, Pickups:{Pickup:[]}, Wave:{SubWave:[]}}];
             prepared = manager.initialize(stageData, null, token, true);
-            manager["sceneManager"] = {gameworld:world, addBodyLayers:function(width:Number, height:Number):Void {}};
+            manager["sceneManager"] = {gameworld:world,
+                calibrateDepth:function(low:Number, high:Number):Boolean {
+                    return low === environment.Ymin && high === environment.Ymax;
+                },
+                addBodyLayers:function(width:Number, height:Number):Void {},
+                placeStageInstances:function():Array { return []; }};
             manager["stageEventHandler"] = {init:function(value):Void {}, clear:function():Void {}};
             _root.斗兽标定模式 = true;
             _root.角斗场对手类型 = "calibration";
@@ -1158,7 +1160,6 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         } finally {
             try { manager.dispose(); } catch (cleanupError) { observed.cleanupError = String(cleanupError); }
             weatherApi.getInstance = originalWeather;
-            depthApi.instance = originalDepth;
             lightsApi.configure = originalLights;
             calibrationApi.onCalibrationStageReady = originalReady;
             holder.removeMovieClip();

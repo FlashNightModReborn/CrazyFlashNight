@@ -225,7 +225,9 @@ class org.flashNight.arki.unit.PlayerStatRefreshCoordinator {
         target.__playerStatInitializing=true;target.__playerStatFullReady=null;plan.open++;
         if(isHero) {
             currentCoordinator.revokeReady(target,target.__playerStatBody);
-            currentCoordinator.adapter.blockIdentityFault();
+            // The ordinary door's covered birth already waits for this hero's ready gate.
+            if (plan.ticket!=null || !org.flashNight.arki.scene.BattleDoorInput.ownsCoveredBirth(target))
+                currentCoordinator.adapter.blockIdentityFault();
         }
         return {plan:plan,open:true};
     }
@@ -316,6 +318,11 @@ class org.flashNight.arki.unit.PlayerStatRefreshCoordinator {
         target.__playerStatProjectionBlocked=false;
         delete target.__playerStatShootBeforeFault;
         delete target.__persistentStatBase;
+    }
+    /** Retire the old projection before its world removes the controlled clip. */
+    public static function detachSceneBinding(worldIdentity:Object):Void {
+        var c:PlayerStatRefreshCoordinator=instance;
+        if(c!=null && worldIdentity!=null && c.world===worldIdentity) c.detachHeroBinding();
     }
     public function detachHeroBinding():Void {
         actor=null;world=null;body=null;ready=false;appliedBody=null;checkpoint=null;

@@ -40,6 +40,45 @@ public sealed class SceneTransitionResumeTests
         ["requestId"]="tr:1",["targetScene"]=scene,["phase"]=phase,["revision"]=revision,["imageId"]="Andy"
     };
 
+    [Fact]
+    public void OrdinaryCurtainCanPresentFromTheCurrentModifierWithoutGrantingKeyboardHandoff()
+    {
+        using var r = new Rig();
+        using var modifier = new Form { Owner = r.Owner };
+        using var other = new Form { Owner = r.Owner };
+        var surface = r.Controller.SettlementSurface;
+        Set(surface, "_panelInstance", "");
+        IntPtr foreground = modifier.Handle;
+        bool modifierActive = true;
+        surface.ForegroundReaderForRecheck = () => foreground;
+        r.Controller.ConfigureModifierForeground(hwnd => modifierActive && hwnd == modifier.Handle);
+
+        Assert.False(surface.CanPresentTransitionFromForeground);
+
+        var curtain = Projection("cover");
+        curtain["version"] = 1;
+        Call(r.Controller, "Present", curtain);
+
+        Assert.True(surface.CanPresentTransitionFromForeground);
+        Assert.Equal(IntPtr.Zero, surface.CaptureGameForeground());
+
+        foreground = other.Handle;
+        Assert.False(surface.CanPresentTransitionFromForeground);
+        foreground = modifier.Handle;
+        modifierActive = false;
+        Assert.False(surface.CanPresentTransitionFromForeground);
+
+        modifierActive = true;
+        curtain["version"] = 2;
+        Call(r.Controller, "Present", curtain);
+        Assert.False(surface.CanPresentTransitionFromForeground);
+
+        curtain["version"] = 1;
+        Call(r.Controller, "Present", curtain);
+        r.Controller.Task.HandleTransportDisconnected();
+        Assert.False(surface.CanPresentTransitionFromForeground);
+    }
+
     [Fact] public void CloseRetainsViewAndOriginalTailUntilFreshWorldPresentation() {
         using var r=new Rig();r.Close();int tails=0;
         Assert.True(r.Controller.DeferSettlementResumeTail(()=>tails++));

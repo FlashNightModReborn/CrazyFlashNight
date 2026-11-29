@@ -304,6 +304,9 @@ class org.flashNight.arki.scene.SceneManager {
 
         if (gameworld.__sharedScenePlacementLease == undefined)
             gameworld.swapDepths(_root.getNextHighestDepth());
+        // The resource snapshot is already captured. Retire the old stat binding
+        // before unload or the next scene can ask for a projection with no hero.
+        org.flashNight.arki.unit.PlayerStatRefreshCoordinator.detachSceneBinding(releasedIdentity);
         org.flashNight.neur.Server.Issue205SourceProbe.disposing();
         if (retiringDepth === undefined) {
             gameworld.removeMovieClip();

@@ -1,4 +1,5 @@
-﻿import org.flashNight.neur.Server.ServerManager;
+﻿import org.flashNight.arki.scene.BattleDoorInput;
+import org.flashNight.neur.Server.ServerManager;
 import org.flashNight.neur.Event.EventBus;
 import org.flashNight.arki.weather.WorldLightingBridge;
 
@@ -158,6 +159,10 @@ class org.flashNight.arki.ui.SceneTransitionService {
             worldReady:false,worldPresented:false,covered:false,revealed:false,actionSent:false,lastSend:-1000,
             report:org.flashNight.arki.scene.StageRunSession.parallelReturnReport(fade.__stageReturnToken),
             reportVisible:true,reportHandoff:false};
+        var doorOffer:Object=fade.__battleDoorOffer;
+        delete fade.__battleDoorOffer;
+        _session.doorCarry=BattleDoorInput.cover(_session.requestId,
+            _session.report == null && fade.跳转帧 === "wuxianguotu_1" && fade.__stageReturnToken == null ? doorOffer : null);
         _session.timingStarted = org.flashNight.dev.PanelTiming.start();
         // A retry carries the existing business session; it cannot create another
         // report or reset a write whose outcome is still unknown.
@@ -340,6 +345,9 @@ class org.flashNight.arki.ui.SceneTransitionService {
                 && s.readyWorld === _root.gameworld
                 && s.readyIdentity === _root.gameworld.__stageReturnWorldIdentity) {
             s.revealed = true;
+            // Keyboard may be admitted in this frame, while the remaining fade frames play.
+            if (s.doorCarry != null)
+                BattleDoorInput.finish(s.requestId,true,s.readyWorld,s.readyIdentity,s.targetScene);
             if (s.fade._currentframe == 30) s.fade.play();
         }
     }
@@ -444,6 +452,7 @@ class org.flashNight.arki.ui.SceneTransitionService {
             payload.version=3; payload.introId=s.intro.id; payload.introState="loading";
             s.intro.wireRevision=s.revision;
         }
+        if (s.doorCarry != null) { payload.version=4;payload.doorCarry=s.doorCarry; }
         send(payload);
     }
     public static function clear():Void {
@@ -463,6 +472,10 @@ class org.flashNight.arki.ui.SceneTransitionService {
                 _retired.introState=released ? "opening" : "cancelled";
                 if (released) _retired.phase="intro";
                 s.intro.wireRevision=_retired.revision;
+            }
+            if (s.doorCarry != null) {
+                _retired.version=4;_retired.doorCarry=s.doorCarry;
+                if (!released) BattleDoorInput.finish(s.requestId,false,s.readyWorld,s.readyIdentity,s.targetScene);
             }
             _lastRetiredSend = getTimer(); send(_retired);
             // hide 先于任何会暂停世界的报告开窗；重复 clear 或取消都不发布成功交接。

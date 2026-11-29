@@ -76,7 +76,11 @@ _root.技能函数._按前 = function(自机:MovieClip):Boolean {
  */
 _root.技能函数._方向命中 = function(自机:MovieClip, 键:String):Boolean {
 	if (键 == "下前") return (自机.下行 && _root.技能函数._按前(自机)) ? true : false;
-	if (键 == "shift前") return (自机.按住奔跑键 && _root.技能函数._按前(自机)) ? true : false;
+	if (键 == "shift前") {
+		var ordered:Object = _root.帧计时器.readBattleDoorAttackRun(自机, false);
+		var run:Boolean = ordered == null ? 自机.按住奔跑键 === true : ordered === true;
+		return run && _root.技能函数._按前(自机);
+	}
 	if (键 == "上前") return (自机.上行 && _root.技能函数._按前(自机)) ? true : false;
 	if (键 == "上")   return 自机.上行 ? true : false;
 	if (键 == "前")   return _root.技能函数._按前(自机);

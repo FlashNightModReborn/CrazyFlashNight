@@ -85,6 +85,7 @@ namespace CF7Launcher.Guardian
         private readonly SceneTransitionBackingForm? _transitionBacking;
         private readonly SceneTransitionPresentationPolicy _presentationPolicy = SceneTransitionPresentationPolicy.Interactive;
         private bool _backgroundTransition;
+        private Func<IntPtr, bool>? _modifierForegroundForTransition;
         private readonly CompositionPanelProfile _profile;
         private readonly string _hostName, _pageUrl;
         private CoreWebView2Environment? _environment;
@@ -334,7 +335,7 @@ namespace CF7Launcher.Guardian
             using var latency = CF7Launcher.Diagnostic.InputLatencyProbe.Measure("surface_present");
             if (!_transition || !Ready || _web == null
                 || !_presentationPolicy.CanPresentSurface(_owner.Visible,_owner.WindowState==FormWindowState.Minimized,
-                    CanRestoreGameFocus,backgroundQualified)) return false;
+                    CanPresentTransitionFromForeground,backgroundQualified)) return false;
             _backgroundTransition = _presentationPolicy.NonActivating && backgroundQualified;
             if (!_active) return ResumePanel(rect) && CommitGeometry(rect, SessionGeneration);
             _committed = rect;
@@ -368,17 +369,32 @@ namespace CF7Launcher.Guardian
             }
         }
         internal void RaiseTransition() {
-            if (_transition && Active && Visible && (CanRestoreGameFocus || _backgroundTransition))
+            if (_transition && Active && Visible && (CanPresentTransitionFromForeground || _backgroundTransition))
                 SceneTransitionWindowOrder.RaiseIfCovered(this, _owner,preserveForeignOrder:_presentationPolicy.NonActivating);
         }
         internal bool TransitionInputReleased => _pressedButtons == 0 && !Capture;
 
+        internal void SetModifierForegroundForTransition(Func<IntPtr, bool> ownsForeground)
+            => _modifierForegroundForTransition = ownsForeground;
+
+        internal bool CanPresentTransitionFromForeground
+        {
+            get
+            {
+                IntPtr foreground = GetForegroundWindow();
+                return CaptureGameForeground(foreground) != IntPtr.Zero
+                    || (_transition && !_presentationPolicy.NonActivating && foreground != IntPtr.Zero
+                        && _modifierForegroundForTransition?.Invoke(foreground) == true);
+            }
+        }
+
         // 仅本窗、原 owner，或转场构造时绑定且仍由该 owner 持有的可见 backing。
         // 不把其他同进程窗口当作游戏输入所有者。
         internal bool CanRestoreGameFocus => CaptureGameForeground()!=IntPtr.Zero;
-        internal IntPtr CaptureGameForeground()
+        internal IntPtr CaptureGameForeground() => CaptureGameForeground(GetForegroundWindow());
+
+        private IntPtr CaptureGameForeground(IntPtr foreground)
         {
-            IntPtr foreground = GetForegroundWindow();
             if (foreground == IntPtr.Zero) return IntPtr.Zero;
             if (foreground == Handle || GetAncestor(foreground, 2) == Handle) return foreground;
             if (_owner != null && !_owner.IsDisposed

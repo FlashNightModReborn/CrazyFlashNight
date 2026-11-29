@@ -419,6 +419,97 @@ _root.帧计时器.projectControlMask = function(unit:Object, mask:Number):Void 
     unit.强制奔跑 = shiftRun || doubleRun;
 };
 
+_root.帧计时器.projectBattleDoorControl = function(unit:Object, raw:Number, admitted:Boolean):Void {
+    var frame:Number = this.server.currentFrame;
+    var carry:Number = org.flashNight.arki.scene.BattleDoorInput.controlMask(unit, frame, admitted);
+    this.projectControlMask(unit, raw | carry);
+    if (!admitted) {
+        unit.__battleDoorAAttack = unit.__battleDoorBAttack = null;
+        return;
+    }
+    var scope:Object = org.flashNight.arki.scene.BattleDoorInput.actionScope(unit, frame);
+    if (scope == null) return;
+    if (unit.__battleDoorF0Epoch !== scope.epoch) {
+        unit.__battleDoorF0Epoch = scope.epoch;
+        var arrival:String = "[BattleDoor] F0 request=" + scope.requestId + " source=" + scope.sourceScene
+            + " target=" + scope.targetScene + " epoch=" + scope.epoch + " frame=" + frame
+            + " generation=" + scope.observationGeneration + " through=" + scope.observedThrough
+            + " raw=" + raw + " carry=" + carry + " run=" + unit.强制奔跑 + " x=" + unit._x + " z=" + unit.Z轴坐标;
+        trace(arrival);
+        this.server.sendServerMessage(arrival);
+    }
+    if ((scope.firstMask & 128) == 0) return;
+    var cell:Object = _root.GameInput;
+    var snapshot:Object = cell.snapshot;
+    if (unit.__battleDoorAttackFrame === frame || cell.reboundSystemFrame === frame
+            || !cell.isCurrentActor(unit) || snapshot.edges.length == 0) return;
+    unit.__battleDoorAttackFrame = frame;
+
+    // Reconstruct the ordinary Run level at each real attack edge. The carry
+    // contribution has its own physical Up sequence and creates no key edge.
+    var edges:Array = snapshot.edges;
+    var runKey:Number = _root.奔跑键;
+    var run:Boolean = (raw & 128) != 0;
+    for (var i:Number = 0; i < edges.length; i++) {
+        if (edges[i].vk === runKey) { run = !edges[i].down; break; }
+    }
+    var primarySeq:Number = 0;
+    var alternateSeq:Number = 0;
+    var primaryRun:Boolean = false;
+    var alternateRun:Boolean = false;
+    for (i = 0; i < edges.length; i++) {
+        var edge:Object = edges[i];
+        if (edge.vk === runKey) run = edge.down;
+        if (!edge.down) continue;
+        var shifted:Boolean = run || scope.runUp === 0 || edge.seq < scope.runUp;
+        if (edge.vk === unit.A键) {
+            primarySeq = edge.seq;
+            primaryRun = shifted;
+        }
+        if (edge.vk === unit.B键) {
+            alternateSeq = edge.seq;
+            alternateRun = shifted;
+        }
+    }
+    if (primarySeq > 0) unit.__battleDoorAAttack = this.recordBattleDoorAttack(unit, unit.A键, primarySeq, primaryRun, scope);
+    if (alternateSeq > 0) unit.__battleDoorBAttack = this.recordBattleDoorAttack(unit, unit.B键, alternateSeq, alternateRun, scope);
+};
+
+_root.帧计时器.recordBattleDoorAttack = function(unit:Object, vk:Number, sequence:Number, shifted:Boolean, scope:Object):Object {
+    var cell:Object = _root.GameInput;
+    var snapshot:Object = cell.snapshot;
+    var press:Number = cell.getRecentActorPress(unit, vk);
+    if (press == 0) return null;
+    var message:String = "[BattleDoor] attack request=" + scope.requestId + " epoch=" + scope.epoch
+        + " frame=" + snapshot.systemFrame + " vk=" + vk + " seq=" + sequence + " press=" + press + " run=" + shifted;
+    trace(message);
+    this.server.sendServerMessage(message);
+    return {frame:snapshot.systemFrame, epoch:snapshot.keyboardEpoch, cancel:cell.cancelSerial,
+        revision:KeyManager.getKeySettingsRevision(), press:press, shifted:shifted};
+};
+
+_root.帧计时器.readBattleDoorAttackRun = function(unit:Object, recent:Boolean, primary:Boolean):Object {
+    var attack:Object = primary ? unit.__battleDoorAAttack : unit.__battleDoorBAttack;
+    if (attack == null || _root.暂停) return null;
+    var cell:Object = _root.GameInput;
+    if (attack.epoch !== cell.snapshot.keyboardEpoch || attack.cancel !== cell.cancelSerial
+            || attack.revision !== KeyManager.getKeySettingsRevision()
+            || (primary && attack.frame !== cell.snapshot.systemFrame)) return null;
+    var vk:Number = primary ? unit.A键 : unit.B键;
+    var press:Number = recent ? cell.getRecentActorPress(unit, vk) : cell.getActorPress(unit, vk);
+    if (press !== attack.press || (!primary && !recent && press <= unit.__comboBPressConsumed)) return null;
+    return attack.shifted;
+};
+
+_root.帧计时器.battleDoorPrimaryRun = function(unit:Object):Boolean {
+    var ordered:Object = this.readBattleDoorAttackRun(unit, false, true);
+    if (ordered != null) return ordered === true;
+    var cell:Object = _root.GameInput;
+    var scope:Object = org.flashNight.arki.scene.BattleDoorInput.actionScope(unit, this.server.currentFrame);
+    if (scope != null && cell.getActorPress(unit, unit.A键) > 0) return unit.按住奔跑键 === true;
+    return Key.isDown(_root.奔跑键);
+};
+
 // Passive projection precedes the existing task/actor subscribers. Both readers
 // use the system snapshot; side-effecting skill and potion updates stay below.
 _root.帧计时器.projectPassiveControl = function():Void {
@@ -428,8 +519,9 @@ _root.帧计时器.projectPassiveControl = function():Void {
     var unit:Object = TargetCacheManager.findHero();
     this.trackPassiveActor(unit);
     if (unit == null || unit.__enemyActionRuntime.enabled === true) return;
-    var mask:Number = (!_root.暂停 && cell.isInputAdmitted()) ? this.readControlMask(unit) : 0;
-    this.projectControlMask(unit, mask);
+    var admitted:Boolean = !_root.暂停 && cell.isInputAdmitted();
+    var mask:Number = admitted ? this.readControlMask(unit) : 0;
+    this.projectBattleDoorControl(unit, mask, admitted);
 };
 
 _root.帧计时器.ensureR1GatePointerFixture = function():Void {
@@ -528,6 +620,7 @@ _root.帧计时器.clearPassiveComboBuffer = function(unit:Object):Void {
 _root.帧计时器.cancelPassiveActor = function(unit:MovieClip):Void {
     if (unit == null) return;
     this.projectControlMask(unit, 0);
+    unit.__battleDoorAAttack = unit.__battleDoorBAttack = null;
     unit.doubleTapRunDirection = 0;
     this.clearPassiveComboBuffer(unit);
     var man:Object = unit.man;
@@ -689,7 +782,8 @@ _root.帧计时器.sampleVersionedCombo = function(unit:Object, mask:Number, fac
     var sample:Object = {systemFrame:input.systemFrame, inputFrameSeq:input.inputFrameSeq, epoch:input.keyboardEpoch,
         actorInc:cell.actorInc, moduleId:moduleId, moduleInc:cell.moduleInc, configInc:cell.configInc,
         mask:mask, facingBit:facingBit, doubleTapDir:dtDir, atomCount:atomCount, pulse:pulse,
-        bPress:cell.getRecentActorPress(unit, unit.B键), atoms:atomCount == 0 ? "-" : atoms};
+        bPress:cell.getRecentActorPress(unit, unit.B键), atoms:atomCount == 0 ? "-" : atoms,
+        battleDoorAttackRun:this.readBattleDoorAttackRun(unit,true)};
     FrameBroadcaster.setVersionedInput(sample);
     return sample;
 };
@@ -735,7 +829,8 @@ _root.帧计时器.键盘输入控制目标 = function()
             mask = mask | _root._agentHarnessBridge.sampleMask(控制对象, this.当前帧数);
         }
 
-        this.projectControlMask(控制对象, mask);
+        if (passive) this.projectBattleDoorControl(控制对象, mask, cell.isInputAdmitted());
+        else this.projectControlMask(控制对象, mask);
 
         // 搓招模组按当前武器姿态选择。
         var 模组名:String = this.推断动作模组(控制对象);
@@ -790,7 +885,8 @@ _root.帧计时器.键盘输入控制目标 = function()
             控制对象.搓招缓冲已消费 = false;
             // 命中当帧是否按着奔跑键（默认 Shift）。DFA 的事件顺序会让
             // Shift+→+B 命中成「瞬步斩」，这里把修饰位一起存下来给消费方纠正。
-            控制对象.搓招缓冲修饰键 = (result.origin.mask & 128) != 0;
+            var orderedRun:Object = result.origin.battleDoorAttackRun;
+            控制对象.搓招缓冲修饰键 = orderedRun == null ? (result.origin.mask & 128) != 0 : orderedRun === true;
         }
 
         // 根据宽容帧数决定当前帧是否有有效搓招（tolerance +1 补偿通信延迟）
@@ -962,7 +1058,7 @@ _root.帧计时器.eventBus.subscribe("SceneChanged", function() {
     // 快车道前缀 "R" 绕过 MessageRouter JSON 路由，直达 FrameTask.HandleReset()
     // 注意：_root.server = ServerManager 单例，_root.服务器 = 兼容代理（无 socket 属性）
     if (_root.server.isSocketConnected) {
-        _root.server.sendSocketMessage("R");
+        _root.server.sendSocketMessage(org.flashNight.arki.scene.BattleDoorInput.sceneResetWire());
     }
     // 重置射线视觉效果管理器，清理跨场景残留的射线
     RayVfxManager.reset();

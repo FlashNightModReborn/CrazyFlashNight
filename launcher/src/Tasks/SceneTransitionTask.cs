@@ -20,13 +20,17 @@ namespace CF7Launcher.Tasks
         private JObject _current;
         private bool _actionSent, _reportCovered;
         private string _receipt;
-        private string _automaticReportAttempt;
+        private string _automaticReportAttempt, _rejectedReportAttempt;
         private readonly bool _introSupported = !string.Equals(Environment.GetEnvironmentVariable("CF7_STAGE_INTRO_HANDOFF"),"0",StringComparison.Ordinal);
         internal bool Connected { get; private set; } = true;
         internal long Epoch => Interlocked.Read(ref _epoch);
         internal SceneTransitionTask(Action<Action> dispatch, Action<JObject> present, Action hide, Func<string, bool> send)
         { _dispatch=dispatch; _present=present; _hide=hide; _send=send; }
         internal JObject Current => _current == null ? null : (JObject)_current.DeepClone();
+        internal bool ReportHandoffRejected => Connected && _current?.Value<bool?>("reportVisible")==true
+            && _current.Value<bool?>("reportHandoff")==false && !_current.Value<bool>("actionPending")
+            && _rejectedReportAttempt==ReportAttempt(_current);
+        private static string ReportAttempt(JObject p) => p.Value<string>("requestId")+"/"+p["report"]?.Value<string>("runId");
         private static bool Exact(JObject p, params string[] keys) => p.Count == keys.Length && keys.All(p.ContainsKey);
         private static bool Positive(JToken token, out long value) {
             value=0;
@@ -41,6 +45,9 @@ namespace CF7Launcher.Tasks
             string[] common={"version","requestId","revision","phase","imageId","tip","targetScene","actionPending"};
             if(!Positive(p["version"],out long version)) return false;
             if(version==1) return Exact(p,common);
+            // The optional metadata has its own strict parser. Bad carry data
+            // cannot keep a valid scene projection from completing.
+            if(version==4) return Exact(p,common.Append("doorCarry").ToArray());
             if(version==3) return Exact(p,common.Concat(new[]{"introId","introState"}).ToArray())
                 && Text(p,"introId",40,out string intro) && System.Text.RegularExpressions.Regex.IsMatch(intro,"^intro:[1-9][0-9]{0,14}$")
                 && Text(p,"introState",16,out string state)
@@ -102,8 +109,13 @@ namespace CF7Launcher.Tasks
             // and retired transition retain their identity. Old surface receipts
             // must not become eligible again when that new comic is prepared.
             if(p.Value<long>("version")==3 && p.Value<string>("introState") is "failed" or "opening") _receipt=null;
+            bool endedHandoff=_current?.Value<bool?>("reportHandoff")==true && p.Value<bool?>("reportHandoff")==false;
             if(_current?.Value<bool?>("reportVisible")==true && p.Value<bool?>("reportVisible")==false
-                || _current?.Value<bool?>("reportHandoff")==true && p.Value<bool?>("reportHandoff")==false) _actionSent=false;
+                || endedHandoff) _actionSent=false;
+            // The WebView may have been hidden for the whole handoff. Carry the
+            // definitive result with later projections of this exact report.
+            if(endedHandoff && p.Value<bool?>("reportVisible")==true && !p.Value<bool>("actionPending")
+                && ReportAttempt(_current)==ReportAttempt(p)) _rejectedReportAttempt=ReportAttempt(p);
             _maxSequence=seq; _current=p; Connected=true;
             _actionSent |= p.Value<bool>("actionPending");
             _present((JObject)p.DeepClone());
@@ -219,7 +231,7 @@ namespace CF7Launcher.Tasks
             if(verb is "closeReport" or "manageReport") {
                 if(!report || verb=="manageReport" && !_reportCovered && _receipt!="prepared") return;
                 if(verb=="manageReport") {
-                    string attempt=_current.Value<string>("requestId")+"/"+_current["report"]?.Value<string>("runId");
+                    string attempt=ReportAttempt(_current);
                     if(_automaticReportAttempt==attempt) return;
                     _automaticReportAttempt=attempt;
                 }
