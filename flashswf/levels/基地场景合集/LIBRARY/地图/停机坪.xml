@@ -82,7 +82,7 @@ onClipEvent(load){
                   <Actionscript>
                     <script><![CDATA[onClipEvent (load) {
 	_root.基建系统.初始化基建元件(this,"停机坪梯子", [null, null, "正常"]);
-	this.swapDepths(this._y + 100);
+	this.__worldDepthDeclaration = {policy:"WorldY",offset:100,priority:2}; _root.地图元件.登记深度(this, "WorldY", 100, 2);
 }]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>

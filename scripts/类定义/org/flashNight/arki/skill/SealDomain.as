@@ -1,6 +1,8 @@
 ﻿// 路径: org/flashNight/arki/skill/SealDomain.as
 import org.flashNight.aven.Coordinator.*;
 import org.flashNight.arki.component.Effect.EffectSystem;
+import org.flashNight.arki.scene.SceneManager;
+import org.flashNight.gesh.depth.DepthManager;
 /**
  * SealDomain — 「天启大封印」的封印领域运行时
  *
@@ -115,6 +117,7 @@ class org.flashNight.arki.skill.SealDomain {
 
     /** 递归停时间轴的最大深度，防止遍历失控。 */
     private static var 停时间轴最大深度:Number = 3;
+    private static var 退场序号:Number = 0;
 
     // ════════════════════════════════════════════════════════════════════
     // 内部状态
@@ -315,18 +318,56 @@ class org.flashNight.arki.skill.SealDomain {
         }
     }
 
-    /**
-     * 往宿主的「卸载」链上挂一个回调。
-     *
-     * 为什么不直接 `宿主.onUnload = …`：
-     * EventCoordinator 的自动清理（addUnloadCallback / addLifecycleTask / 任何
-     * addEventListener）会把 `target.onUnload` 换成自己的 proxy，再 `watch("onUnload")`；
-     * watch 处理器一律 `return oldVal`，也就是**之后所有对 onUnload 的直接赋值都会被丢弃**。
-     * 而宿主一旦被别的系统注册过生命周期任务（本项目的宿主在 gameworld 下很容易碰到），
-     * 裸赋值就是静默失效 —— 换场景时封印不会被终止，敌人会被永久冻住。
-     *
-     * 所以这里优先走 EventCoordinator；拿不到再退化为裸赋值（保留旧行为兜底）。
-     */
+    /** 同一施术者替换封印时，配对回收旧光柱与地面效果。 */
+    public static function 销毁待替换封印(宿主:MovieClip, 地面身份:Object):Boolean {
+        var scene:SceneManager = SceneManager.getInstance();
+        var 宿主身份:Object = 宿主.__dmOwner;
+        if (宿主身份 === undefined || !scene.ownsWorldClip(宿主)) return false;
+
+        var 宿主名:String = 宿主._name;
+        var 状态:Object = 宿主.封印状态;
+        var 地面:MovieClip = 地面身份.mc;
+        var 地面名:String = 地面._name;
+        var 退场名:String = "__retiringSeal_" + (++退场序号);
+        var 旧宿主:MovieClip = scene.renameWorldClip(宿主, 退场名);
+        if (旧宿主 === undefined) return false;
+
+        // AVM1 在 removeMovieClip 返回后仍可能按旧名字查到剪辑。
+        // 先腾出本次封印的两个名字，卸载回调继续使用旧身份。
+        var 旧地面:MovieClip;
+        if (地面身份 !== undefined && 地面.__dmOwner === 地面身份 && scene.ownsWorldClip(地面)) {
+            旧地面 = scene.renameWorldClip(地面, 退场名 + "_ground");
+            if (旧地面 === undefined) {
+                scene.renameWorldClip(旧宿主, 宿主名);
+                return false;
+            }
+        }
+        if (!scene.destroyWorldClip(旧宿主, 宿主身份) && 宿主身份.mode !== "retiring") {
+            if (旧地面 !== undefined) scene.renameWorldClip(旧地面, 地面名);
+            scene.renameWorldClip(旧宿主, 宿主名);
+            return false;
+        }
+        if (旧地面 !== undefined) scene.destroyWorldClip(旧地面, 地面身份);
+        终止(状态);
+        return true;
+    }
+
+    /** 用 EventCoordinator 追加卸载回调，现有的 onUnload 代理可能拒绝裸赋值。 */
+    public static function 绑定地面退场(宿主:MovieClip, 地面身份:Object):Void {
+        var manager:DepthManager = DepthManager.instance;
+        var scene:SceneManager = SceneManager.getInstance();
+        var owner:Object = 宿主.__dmOwner;
+        挂卸载回调(宿主, 本次封印退场(scene, manager, owner, 地面身份));
+    }
+
+    private static function 本次封印退场(scene:SceneManager, manager:DepthManager,
+            owner:Object, 地面身份:Object):Function {
+        return function():Void {
+            manager.confirmUnload(owner);
+            if (地面身份 !== undefined) scene.destroyWorldClip(地面身份.mc, 地面身份);
+        };
+    }
+
     public static function 挂卸载回调(目标:MovieClip, 回调:Function):Void {
         if (目标 == undefined || 回调 == undefined) {
             return;

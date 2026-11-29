@@ -40,7 +40,6 @@ import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
  * );
  * 
  * // 复制 MovieClip 并添加残影效果，使用默认残影数量
- * VectorAfterimageRenderer.instance.drawClip(mc, {brightness:20});
  * 
  * // 场景切换时调用 onSceneChanged 重置所有状态和对象池
  * // 注意：已替换为 EnhancedCooldownWheel 时间轮，无需额外事件订阅
@@ -395,20 +394,6 @@ class org.flashNight.arki.render.VectorAfterimageRenderer {
 
 
     
-    /**
-     * 复制 MovieClip 并生成残影效果
-     * 同时应用源对象的变换矩阵和颜色变换（依赖色彩引擎）
-     * @param source 源 MovieClip 对象
-     * @param colorParams 颜色调整参数对象
-     * @param shadowCount (可选) 残影数量配置，若未传入则采用默认值
-     */
-    public function drawClip(source:MovieClip, colorParams:Object, shadowCount:Number):Void {
-        if (shadowCount == undefined) shadowCount = _defaultShadowCount;
-        var canvas:MovieClip = getAvailableCanvas(shadowCount);
-        var adjustedColor:ColorTransform = _root.色彩引擎.初级调整颜色(source, colorParams);
-        renderMovieClip(source, canvas, adjustedColor);
-    }
-    
     // ==================== 状态重置方法 ====================
     
     /**
@@ -592,64 +577,4 @@ class org.flashNight.arki.render.VectorAfterimageRenderer {
         canvas.endFill();
     }
     
-    /**
-     * 复制 MovieClip 并生成残影效果，同时应用变换矩阵和颜色变换
-     * @param source 源 MovieClip 对象
-     * @param canvas 目标 MovieClip 画布对象
-     * @param colorTransform 颜色变换对象
-     */
-    private function renderMovieClip(source:MovieClip, canvas:MovieClip, colorTransform:ColorTransform):Void {
-        canvas.clear();
-        var ghost:MovieClip = duplicateClip(source, canvas);
-        applyTransformation(source, ghost);
-        if (colorTransform) {
-            ghost.transform.colorTransform = colorTransform;
-        }
-    }
-    
-    /**
-     * 复制 MovieClip 实例
-     * @param source 源 MovieClip 对象
-     * @param canvas 父级画布对象
-     * @return 返回复制后的 MovieClip 实例
-     */
-    private function duplicateClip(source:MovieClip, canvas:MovieClip):MovieClip {
-        var depth:Number = canvas.getNextHighestDepth();
-        var ghostName:String = "ghost_" + depth;
-        // duplicateMovieClip 只能复制到源所在容器，此处复制后将副本移入 canvas 下
-        source.duplicateMovieClip(ghostName, depth);
-        var ghost:MovieClip = source._parent[ghostName];
-        ghost.swapDepths(canvas.getNextHighestDepth());
-        ghost._parent = canvas;
-        return ghost;
-    }
-    
-    /**
-     * 应用变换矩阵，将源 MovieClip 的位置和缩放赋给目标 MovieClip（旋转等变换可扩展）
-     * @param source 源 MovieClip 对象
-     * @param target 目标 MovieClip 对象
-     */
-    private function applyTransformation(source:MovieClip, target:MovieClip):Void {
-        var matrix:Matrix = calculateCumulativeMatrix(source);
-        target._x = matrix.tx;
-        target._y = matrix.ty;
-        target._xscale = source._xscale;
-        target._yscale = source._yscale;
-    }
-    
-    /**
-     * 计算从当前 MovieClip 到渲染宿主（resolveLayerHost()）的累积变换矩阵
-     * @param target 起始 MovieClip 对象
-     * @return 返回累计后的 Matrix 对象
-     */
-    private function calculateCumulativeMatrix(target:MovieClip):Matrix {
-        var matrix:Matrix = new Matrix();
-        var current:MovieClip = target;
-        var host:MovieClip = VectorAfterimageRenderer.resolveLayerHost();
-        while (current && current != host) {
-            matrix.concat(current.transform.matrix);
-            current = current._parent;
-        }
-        return matrix;
-    }
 }

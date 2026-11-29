@@ -102,34 +102,34 @@ class org.flashNight.arki.scene.BaseSiegeController {
                 url:"flashswf/backgrounds/base_siege_"+(r.kind=="roof"?(i==0?"hind":"equipment"):(i==0?"coil":"relay"))+".swf",
                 x:mc._x,y:mc._y,sx:mc._xscale,sy:mc._yscale};
             r.art.push(ticket);
-            if(mc.__siegeReady===true && mc._width>0 && mc._height>0)ticket.ready=true;
+            if(mc.__siegeReady===true && mc._width>0 && mc._height>0)
+                ticket.ready=DepthManager.instance.updateDepth(mc,artSortY(r,i));
             else loadArt(r,ticket);
         }
     }
-    private static function retireArtLoader(ticket:Object):Void {
-        if(ticket.loader!=null)ticket.loader.removeListener(ticket.listener);
-        ticket.loader=null;ticket.listener=null;
+    private static function artSortY(r:Object,index:Number):Number {
+        if(r.kind=="roof") return index==0?274:410;
+        if(r.kind=="rhino") return index==0?385:394.6;
+        return index==0?340:621.6;
+    }
+    private static function artCompletion(r:Object,ticket:Object,attempt:Number):Function {
+        return function(mc:MovieClip,ok:Boolean,detail:String):Void {
+            if(ok) BaseSiegeController.artLoaded(r,ticket,mc,attempt);
+            else BaseSiegeController.artError(r,ticket,detail,attempt);
+        };
     }
     private static function loadArt(r:Object,ticket:Object):Void {
-        retireArtLoader(ticket);ticket.ready=false;ticket.attempts++;
+        ticket.ready=false;ticket.attempts++;
         var name:String="stageInstance"+ticket.index;
+        var scene:SceneManager=SceneManager.getInstance();
         var mc:MovieClip=r.world[name];
-        if(mc._name==undefined)mc=r.world.createEmptyMovieClip(name,r.world.getNextHighestDepth());
-        DepthManager.instance.removeMovieClip(mc);
-        // A loadMovie placeholder is not an initialization receipt. Own the replacement
-        // with MovieClipLoader and apply position/scale only after its onLoadInit.
-        mc.unloadMovie();
-        ticket.loader=new MovieClipLoader();
-        ticket.listener={room:r,ticket:ticket,attempt:ticket.attempts,
-            onLoadInit:function(loaded:MovieClip):Void {
-                org.flashNight.arki.scene.BaseSiegeController.artLoaded(this.room,this.ticket,loaded,this.attempt);
-            },
-            onLoadError:function(loaded:MovieClip,code:String):Void {
-                org.flashNight.arki.scene.BaseSiegeController.artError(this.room,this.ticket,code,this.attempt);
-            }};
-        ticket.loader.addListener(ticket.listener);
+        if(mc._name==undefined) mc=scene.addInstance({x:ticket.x,y:ticket.y},name);
+        var sortY:Number=artSortY(r,ticket.index);
+        var complete:Function=artCompletion(r,ticket,ticket.attempts);
+        if(scene.awaitWorldLoad(mc,sortY,complete)) return;
         var resolved:String=PathManager.resolvePath(ticket.url);
-        if(!ticket.loader.loadClip(resolved==null?ticket.url:resolved,mc))artError(r,ticket,"request_rejected",ticket.attempts);
+        if(!scene.reloadWorldClip(mc,resolved==null?ticket.url:resolved,sortY,complete))
+            artError(r,ticket,"request_rejected",ticket.attempts);
     }
     public static function artLoaded(r:Object,ticket:Object,mc:MovieClip,attempt:Number):Void {
         if(!current(r) || r.done || r.art[ticket.index]!==ticket || attempt!=ticket.attempts || mc!==r.world["stageInstance"+ticket.index])return;
@@ -140,12 +140,11 @@ class org.flashNight.arki.scene.BaseSiegeController {
         else if(ticket.index==0){r.animPhase=null;r.animTick=0;setCoilStatic(mc,r.deployed);}
         else mc.gotoAndStop(1);
         mc.cacheAsBitmap=r.kind=="roof" || ticket.index!=0;
-        ticket.ready=true;retireArtLoader(ticket);
+        ticket.ready=true;
         r.loadTicks=0;ensureLoadWatch();
     }
     public static function artError(r:Object,ticket:Object,code:String,attempt:Number):Void {
         if(!current(r) || r.done || r.art[ticket.index]!==ticket || attempt!=ticket.attempts)return;
-        retireArtLoader(ticket);
         _root.服务器.发布服务器消息("[BaseSiege] art_load_failed room="+r.kind+" index="+ticket.index+" attempt="+ticket.attempts+" code="+code);
         if(ticket.attempts<2)loadArt(r,ticket);
     }
@@ -169,11 +168,8 @@ class org.flashNight.arki.scene.BaseSiegeController {
             var a:MovieClip=r.world.stageInstance0;var b:MovieClip=r.world.stageInstance1;
             a.cacheAsBitmap=r.kind=="roof";b.cacheAsBitmap=true;
             if(r.kind=="roof"){
-                DepthManager.instance.updateDepth(a,274);DepthManager.instance.updateDepth(b,410);
                 b.gotoAndStop(r.renderPhase);
             }else{
-                DepthManager.instance.updateDepth(a,r.kind=="rhino"?385:340);
-                DepthManager.instance.updateDepth(b,r.kind=="rhino"?394.6:621.6);
                 if(r.animPhase==null)setCoilStatic(a,r.deployed);
                 // The outer SWF stays on frame 1. Sample visibility, position and
                 // discharge frames on the initialized child, including art recovery.
@@ -259,7 +255,6 @@ class org.flashNight.arki.scene.BaseSiegeController {
         var r:Object=room;
         if(!current(r) || r.manager!==manager || r.world!==world)return;
         r.done=true;r.phase="complete";
-        for(var i:Number=0;i<r.art.length;i++)retireArtLoader(r.art[i]);
         r.world.siege_relay_guard.threat=0;
         r.anchor.enableInteractionKey=false;r.anchor.removeMovieClip();stopLoadWatch();
     }
@@ -293,7 +288,6 @@ class org.flashNight.arki.scene.BaseSiegeController {
         stopLoadWatch();
         if(room!=null){
             org.flashNight.arki.hud.FocusTargetHudService.clear(room.focusLease);
-            for(var i:Number=0;i<room.art.length;i++)retireArtLoader(room.art[i]);
             room.world.dispatcher.unsubscribe("HeroMoved",refreshArt,BaseSiegeController);
         }
         if(room!=null && room.owner===StageReturnFlow.worldIdentity(_root.gameworld)){

@@ -187,7 +187,7 @@ on(rollOut){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   this.swapDepths(this._y);
+   this.__worldDepthDeclaration = {policy:"WorldY",offset:0,priority:2}; _root.地图元件.登记深度(this, "WorldY", 0, 2);
 }
 ]]></script>
                   </Actionscript>

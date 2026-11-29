@@ -363,12 +363,14 @@ class org.flashNight.arki.scene.StageManager {
             gameworld.背景._x = 0;
             gameworld.背景._y = 0;
         }
+        if (!sceneManager.calibrateDepth(environment.Ymin, environment.Ymax)) {
+            failStage();
+            return;
+        }
         _root.Xmax = environment.Xmax;
         _root.Xmin = environment.Xmin;
         _root.Ymax = environment.Ymax;
         _root.Ymin = environment.Ymin;
-        // 用精确场景边界覆盖 initGameWorld 的默认标定
-        DepthManager.instance.calibrate(_root.Ymin, _root.Ymax);
         gameworld.背景长 = environment.背景长;
         gameworld.背景高 = environment.背景高;
         
@@ -394,10 +396,10 @@ class org.flashNight.arki.scene.StageManager {
             游戏世界门1._height = _root.Ymax - _root.Ymin;
         }
         if(门1数据.Identifier || 门1数据.url){
-            var door1inst = sceneManager.addInstance(门1数据, "Door1Instance");
-            door1inst._x = (门1数据.x1 + 门1数据.x0) * 0.5;
-            door1inst._y = (门1数据.y1 + 门1数据.y0) * 0.5;
-            DepthManager.instance.updateDepth(door1inst, door1inst._y);
+            var doorPlacement:Object = org.flashNight.gesh.object.PersistedSnapshot.clone(门1数据);
+            doorPlacement.x = (门1数据.x1 + 门1数据.x0) * 0.5;
+            doorPlacement.y = (门1数据.y1 + 门1数据.y0) * 0.5;
+            sceneManager.addInstance(doorPlacement, "Door1Instance");
         }
         gameworld.允许通行 = false;
         gameworld.关卡结束 = false;
@@ -424,41 +426,12 @@ class org.flashNight.arki.scene.StageManager {
         _global.ASSetPropFlags(gameworld, ["背景", "背景长", "背景高", "门朝向", "允许通行", "关卡结束", "Xmax", "Xmin", "Ymax", "Ymin", "通关箭头", "出生地"], 1, false);
 
         
-        var unIterables = []; // 记录无需枚举的影片剪辑实例名
-        var instName;
-        // 放置环境地图元件
-        if(environment.背景元素){
-            for(var i = 0; i < environment.背景元素.length; i++){
-                unIterables.push(instName = environment.背景元素[i].name ? environment.背景元素[i].name : "bgInstance" + i);
-                sceneManager.addInstance(environment.背景元素[i], instName);
-            }
-        }
-        // 放置关卡地图元件
-        for (var i = 0; i < instanceInfo.length; i++) {
-            unIterables.push(instName = "stageInstance" + i);
-            sceneManager.addInstance(instanceInfo[i], instName);
-        }
-
-        // 放置出生点，初始化各个刷怪点的总个数和场上人数
-        org.flashNight.arki.render.SceneLightBridge.configure(environment.场景灯, currentStageInfo.lightInfo, basicInfo.Background + "#" + currentStage, environment.基地供电项目 === "基地供电与照明");
         spawnPoints = new Array(spawnPointInfo.length);
-        for (var i = 0; i < spawnPointInfo.length; i++) {
-            var spinfo = spawnPointInfo[i];
-            unIterables.push(instName = "door" + i)
-            var sp = spawnPoints[i] = sceneManager.addInstance(spinfo, instName);
-            sp.僵尸型敌人总个数 = 0;
-            sp.僵尸型敌人场上实际人数 = 0;
-            if(spinfo.Identifier){
-                sp.Identifier = spinfo.Identifier;
-                if(!isNaN(spinfo.Offset)) sp.Offset = spinfo.Offset;
-            }
-            sp.QuantityMax = spinfo.QuantityMax;
-            sp.NoCount = spinfo.NoCount === true ? true : false;
-            sp.Hide = spinfo.Hide === true ? true : false;
-            if(spinfo.BiasX > 0 && spinfo.BiasY > 0){
-                sp.BiasX = spinfo.BiasX;
-                sp.BiasY = spinfo.BiasY;
-            }
+        var unIterables:Array = sceneManager.placeStageInstances(environment, instanceInfo, spawnPointInfo,
+            spawnPoints, currentStageInfo.lightInfo, basicInfo.Background + "#" + currentStage);
+        if (unIterables === undefined) {
+            failStage();
+            return;
         }
         gameworld.地图.僵尸型敌人总个数 = 0;
         gameworld.地图.僵尸型敌人场上实际人数 = 0;

@@ -40,6 +40,30 @@ _root.初始化出生点 = function() {
 
 _root.地图元件 = new Object();
 
+_root.地图元件.登记深度 = function(mc:MovieClip, policy:String, offset:Number, priority:Number):Void {
+    org.flashNight.arki.scene.SceneManager.getInstance().declareDepth(mc, policy, offset, priority, false);
+};
+
+_root.地图元件.注销深度 = function(mc:MovieClip, expectedOwner:Object):Boolean {
+    return org.flashNight.arki.scene.SceneManager.getInstance().unregisterDepth(mc, expectedOwner);
+};
+
+_root.地图元件.销毁显示对象 = function(mc:MovieClip, expectedOwner:Object):Boolean {
+    return org.flashNight.arki.scene.SceneManager.getInstance().destroyWorldClip(mc, expectedOwner);
+};
+
+_root.地图元件.世界实例身份 = function(mc:MovieClip):Object {
+    return org.flashNight.arki.scene.SceneManager.getInstance().captureWorldClip(mc);
+};
+
+_root.地图元件.创建世界实例 = function(world:MovieClip, identity:Object, linkage:String, name:String, parameters:Object):MovieClip {
+    var scene:org.flashNight.arki.scene.SceneManager = org.flashNight.arki.scene.SceneManager.getInstance();
+    if (identity === undefined || _root.gameworld.__stageReturnWorldIdentity !== identity
+            || scene.gameworld.__stageReturnWorldIdentity !== identity || world.__stageReturnWorldIdentity !== identity)
+        return undefined;
+    return scene.addInstance({Identifier:linkage, InitializeParametersBeforeAttach:true, Parameters:parameters}, name);
+};
+
 _root.地图元件.初始化地图元件 = function(target:MovieClip, presetName:String):Void {
     StaticInitializer.initializeMapElement(target, presetName);
 }
@@ -391,8 +415,10 @@ _root.查询并绑定NPC默认对话 = function(目标:MovieClip, 强制刷新:B
 //_root.初始化NPC(this);
 _root.初始化NPC = function(目标) {
     if (org.flashNight.arki.map.MapWorldNpcController.intercept(目标)) return;
-    if (目标.NPC初始化完毕 === true)
+    if (目标.NPC初始化完毕 === true) {
+        org.flashNight.arki.scene.SceneManager.getInstance().refreshDepth(目标);
         return;
+    }
     // 作弊开关 shownpc：开启后放行一切任务出现门槛（本次游戏有效，不进存档）。
     // 与 C# presence 许可同一边界：只要任一为真，就不再用任务进度挡人。
     var 允许驻场:Boolean = (_root.cheatFlags && _root.cheatFlags.强制显示NPC)
@@ -441,7 +467,14 @@ _root.初始化NPC = function(目标) {
         npcSkillName = String(目标.技能检索名);
     }
 
-    目标._name = npcBaseName;
+    if (目标._parent === _root.gameworld) {
+        var renamedNpc:MovieClip = org.flashNight.arki.scene.SceneManager.getInstance().renameWorldClip(目标, npcBaseName);
+        if (renamedNpc === undefined) {
+            trace("[初始化NPC] 目标显示名不可用: " + npcBaseName);
+            return;
+        }
+        目标 = renamedNpc;
+    } else 目标._name = npcBaseName;
     目标.NPC对话名 = npcDialogueName;
     目标.NPC任务名 = npcTaskName;
     目标.NPC商店检索名 = npcShopName;
@@ -493,10 +526,7 @@ _root.初始化NPC = function(目标) {
         目标._xscale *= 缩放系数;
     }
 
-    // 出生 seed：立即注册进深度管理器，将创建暂存深度替换为 Twip 深度
-    org.flashNight.gesh.depth.DepthManager.instance.updateDepth(目标, 目标._y);
-    // 劫持 swapDepths：将帧脚本的原生调用重定向到 DepthManager
-    org.flashNight.gesh.depth.DepthManager.instance.installHijack(目标);
+    org.flashNight.arki.scene.SceneManager.getInstance().declareDepth(目标, "WorldY", undefined, 0, false);
 
     目标.NPC初始化完毕 = true;
 }

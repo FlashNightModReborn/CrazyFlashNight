@@ -118,7 +118,7 @@ else
             </DOMFrame>
             <DOMFrame index="1" duration="5" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[this.swapDepths(this._y);
+                <script><![CDATA[;
 在飞 = false;
 stop();]]></script>
               </Actionscript>
@@ -126,7 +126,7 @@ stop();]]></script>
             </DOMFrame>
             <DOMFrame index="6" duration="5" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[this.swapDepths(this._y);
+                <script><![CDATA[;
 在飞 = true;
 stop();]]></script>
               </Actionscript>
@@ -140,7 +140,7 @@ stop();]]></script>
             </DOMFrame>
             <DOMFrame index="21" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[this.removeMovieClip();
+                <script><![CDATA[_root.地图元件.销毁显示对象(this, this.__dmOwner);
 stop();
 ]]></script>
               </Actionscript>
@@ -148,7 +148,7 @@ stop();
             </DOMFrame>
             <DOMFrame index="22" duration="8" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[this.removeMovieClip();
+                <script><![CDATA[_root.地图元件.销毁显示对象(this, this.__dmOwner);
 stop();
 ]]></script>
               </Actionscript>

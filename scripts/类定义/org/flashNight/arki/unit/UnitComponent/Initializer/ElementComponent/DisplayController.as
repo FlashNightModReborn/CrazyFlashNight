@@ -1,5 +1,5 @@
 ﻿import org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.*;
-import org.flashNight.gesh.depth.DepthManager;
+import org.flashNight.arki.scene.SceneManager;
 /**
  * 显示控制组件 - 负责控制地图元件的显示相关属性
  */
@@ -13,8 +13,6 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.Displa
         // 设置区域不可见
         DisplayController.setAreaVisibility(target, false);
         
-        // 根据Y坐标调整深度
-        DisplayController.adjustDepthByPosition(target);
     }
     
     /**
@@ -33,9 +31,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.Displa
      * @param target 目标MovieClip
      */
     public static function adjustDepthByPosition(target:MovieClip):Void {
-        if (target && target._y !== undefined) {
-            DepthManager.instance.updateDepth(target, target._y);
-        }
+        SceneManager.getInstance().refreshDepth(target);
     }
     
     /**

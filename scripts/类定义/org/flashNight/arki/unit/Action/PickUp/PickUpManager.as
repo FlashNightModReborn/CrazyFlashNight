@@ -451,16 +451,18 @@ class org.flashNight.arki.unit.Action.PickUp.PickUpManager {
         parameterObject.数量 = Number(数量);
         parameterObject.在飞 = Boolean(是否飞出);
         
-        var depth:Number = world.getNextHighestDepth();
+        var manager:DepthManager = DepthManager.instance;
+        var receipt:Object = manager.reserveAttachment(world, parameterObject);
+        if (receipt === undefined) return;
         if (creation != null) creation.state = "unknown";
         var pickupItem:MovieClip = world.attachMovie(
-            "可拾取物2", "可拾取物" + pickupIndex, depth, parameterObject
+            "可拾取物2", "可拾取物" + pickupIndex, receipt.depth, receipt.initial
         );
-        if (pickupItem == null) return;
+        if (!manager.acceptAttachment(pickupItem, receipt)) return;
         if (creation != null) creation.state = "created";
-        
-        // 纳入深度管理器，正确参与 Y 排序
-        DepthManager.instance.updateDepth(pickupItem, pickupItem._y);
+
+        // 抛物线只移动视觉位置，深度锚定在创建时的地面 Y。
+        manager.updateDepth(pickupItem, Y位置);
         pickupItem.焦点高亮框.gotoAndPlay(
             LinearCongruentialEngine.instance.randomInteger(1, 59));
         

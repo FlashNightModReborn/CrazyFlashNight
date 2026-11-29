@@ -53,8 +53,11 @@ class org.flashNight.arki.scene.Cf6VehicleService {
     }
     private static function attach(s:Object,symbol:String,kind:String,x:Number,y:Number):MovieClip {
         var name:String="__cf6Vehicle"+kind+(++s.serial);
-        var clip:MovieClip=s.world.attachMovie(symbol,name,s.world.getNextHighestDepth());
-        if(typeof clip!="movieclip") return null;
+        var manager:DepthManager=DepthManager.instance;
+        var receipt:Object=manager.reserveAttachment(s.world,{});
+        if(receipt===undefined) return null;
+        var clip:MovieClip=s.world.attachMovie(symbol,name,receipt.depth,receipt.initial);
+        if(!manager.acceptAttachment(clip,receipt)) return null;
         clip.__cf6VehicleOwner=s.token;clip._x=x*s.spec.scale;clip._y=y*s.spec.scale;
         clip._xscale=clip._yscale=100*s.spec.scale;clip.Z轴坐标=clip._y;clip.stop();return clip;
     }
@@ -66,7 +69,7 @@ class org.flashNight.arki.scene.Cf6VehicleService {
         if(s.road==undefined) s.road=attach(s,s.spec.symbols.road,"Road",s.spec.sourceRoadOrigin[0],s.spec.sourceRoadOrigin[1]);
         if(!Cf6VehicleCombat.owned(s,s.player) || !Cf6VehicleCombat.owned(s,s.road)) return false;
         if(s.player.__cf6SourceId!==1803 || s.road.__cf6SourceId!==1791) return false;
-        s.road.swapDepths(-14000);
+        if(!DepthManager.instance.placeFixed(s.road,s.road.__dmOwner,"Background",undefined)) return false;
         for(var i:Number=0;i<s.data.generators.length;i++) {
             var source:Object=s.data.generators[i];s.generators.push({kind:source.kind,x:source.x,hp:source.hp,remaining:source.budget,active:null});
         }
@@ -197,7 +200,10 @@ class org.flashNight.arki.scene.Cf6VehicleService {
         for(i=0;i<s.projectiles.length;i++) Cf6VehicleCombat.retire(s,s.projectiles[i]);s.projectiles=[];
         for(i=0;i<s.grenades.length;i++) Cf6VehicleCombat.retire(s,s.grenades[i]);s.grenades=[];
         FocusTargetHudService.clear(s.hudLease);s.hudLease=null;
-        if(Cf6VehicleCombat.owned(s,s.boss)) {s.boss.dispatcher.destroy();s.boss.removeMovieClip();}
+        if(Cf6VehicleCombat.owned(s,s.boss)) {
+            s.boss.dispatcher.destroy();
+            Cf6VehicleCombat.destroyDisplay(s.boss,s.boss.__dmOwner);
+        }
         s.boss=null;
         for(i=0;i<s.data.tail.length;i++) spawn(s,s.data.tail[i],-1);
         s.tailX=s.data.endpoint.x;
@@ -307,9 +313,7 @@ class org.flashNight.arki.scene.Cf6VehicleService {
         var clips:Array=[s.player,s.road,s.boss];
         for(i=0;i<clips.length;i++) if(Cf6VehicleCombat.owned(s,clips[i])) {
             if(clips[i].dispatcher!=undefined) clips[i].dispatcher.destroy();
-            if(DepthManager.instance!=undefined) DepthManager.instance.removeMovieClip(clips[i]);
-            if(clips[i].getDepth()<0) clips[i].swapDepths(s.world.getNextHighestDepth());
-            clips[i].removeMovieClip();
+            Cf6VehicleCombat.destroyDisplay(clips[i],clips[i].__dmOwner);
         }
         Cf6VehicleActorAdapter.release(s.actorAdapter);
         if(s.world.__cf6VehicleSession===s) delete s.world.__cf6VehicleSession;

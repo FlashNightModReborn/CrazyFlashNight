@@ -1964,9 +1964,7 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
         gw.出生地._x = CALIBRATION_CENTER_X;
         gw.出生地._y = CALIBRATION_CENTER_Y;
 
-        if (DepthManager.instance != undefined) {
-            DepthManager.instance.calibrate(CALIBRATION_YMIN, CALIBRATION_YMAX);
-        }
+        if (!SceneManager.getInstance().calibrateDepth(CALIBRATION_YMIN, CALIBRATION_YMAX)) return;
         SceneManager.getInstance().addBodyLayers(CALIBRATION_BG_WIDTH, CALIBRATION_BG_HEIGHT);
 
         var camera:MovieClip = gw.斗兽标定镜头;

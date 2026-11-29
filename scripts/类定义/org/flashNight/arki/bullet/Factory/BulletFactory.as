@@ -1,4 +1,5 @@
-﻿import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
+﻿import org.flashNight.gesh.depth.DepthManager;
+import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
 
 /**
  * BulletFactory.as
@@ -214,13 +215,12 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             bulletInstance._alpha = 100;
             bulletInstance._visible = true;
         } else if (isUnitBullet) {
-            // UnitBullet 挂到 gameWorld（非子弹区域），满足 initializeUnit 的 _parent 校验
-            // depth 用 count + 1000000 偏移，避免覆盖 gameworld 现有实例
-            bulletInstance = gameWorld.attachMovie(
-                Obj.baseAsset,
-                "b" + count,
-                (count++) + 1000000,
-                Obj);
+            // 单位弹仍挂在世界直接子级。创建预约交给同一 WorldY 管理器。
+            var manager:DepthManager = DepthManager.instance;
+            var receipt:Object = manager.reserveAttachment(gameWorld, Obj);
+            if (receipt === undefined) return undefined;
+            bulletInstance = gameWorld.attachMovie(Obj.baseAsset, "b" + count++, receipt.depth, receipt.initial);
+            if (!manager.acceptAttachment(bulletInstance, receipt)) return undefined;
         } else {
             // 实例路径只用序号。小数角度的点号会使 area.getRect 的目标路径失效，
             // 产生 NaN 碰撞框，继而被队列拒收并跳过运动/清理；角度仅保留在变换中。

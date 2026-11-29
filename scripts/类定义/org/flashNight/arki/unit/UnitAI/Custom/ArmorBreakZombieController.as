@@ -261,6 +261,7 @@ class org.flashNight.arki.unit.UnitAI.Custom.ArmorBreakZombieController {
     }
 
     private static function retireOld(target:MovieClip):Void {
+        var depthOwner:Object = target.__dmOwner;
         target.__armorBreakActive = false;
         target.__armorBreakState = null;
         target.hp = 0;
@@ -271,18 +272,19 @@ class org.flashNight.arki.unit.UnitAI.Custom.ArmorBreakZombieController {
                 target.已加经验值 = true;
                 StaticDeinitializer.deInitializeUnit(target);
             }
-            target.removeMovieClip();
+            retireDisplay(target, depthOwner);
         } catch (retireError:Error) {
             target.已加经验值 = true;
             try {
                 StaticDeinitializer.deInitializeUnit(target);
             } catch (deinitError:Error) {
             }
-            target.removeMovieClip();
+            retireDisplay(target, depthOwner);
         }
     }
 
     private static function fail(target:MovieClip, reason:String):Void {
+        var depthOwner:Object = target.__dmOwner;
         var state:Object = target.__armorBreakState;
         var orphan:MovieClip = null;
         if (state != null) {
@@ -302,20 +304,21 @@ class org.flashNight.arki.unit.UnitAI.Custom.ArmorBreakZombieController {
         target._killed = false;
         target.hp = 0;
         if (orphan != null) {
+            var orphanDepthOwner:Object = orphan.__dmOwner;
             orphan.已加经验值 = true;
             TargetCacheManager.removeUnit(orphan);
             try {
                 StaticDeinitializer.deInitializeUnit(orphan);
             } catch (orphanError:Error) {
             }
-            orphan.removeMovieClip();
+            retireDisplay(orphan, orphanDepthOwner);
         }
         var original:Function = target.__armorBreakOriginalDeathCheck;
         if (typeof original == "function") {
             try {
                 original.call(target, {});
             } catch (error:Error) {
-                target.removeMovieClip();
+                retireDisplay(target, depthOwner);
             }
         } else {
             target.死亡检测();
@@ -334,4 +337,10 @@ class org.flashNight.arki.unit.UnitAI.Custom.ArmorBreakZombieController {
         var result:Number = Number(value);
         return isNaN(result) ? fallback : result;
     }
+
+    private static function retireDisplay(mc:MovieClip, owner:Object):Void {
+        if (owner === undefined) mc.removeMovieClip();
+        else _root.地图元件.销毁显示对象(mc, owner);
+    }
+
 }

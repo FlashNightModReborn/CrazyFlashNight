@@ -68,7 +68,7 @@
 - AS2 核心显示对象是 `MovieClip`
 - 创建子 MC：`parentMC.createEmptyMovieClip("name", depth)`
 - 附加库元件：`parentMC.attachMovie("linkageId", "name", depth)`
-- 深度管理由 `DepthManager.as`（Twip Trick 模运算）统一管理，已全面投入使用。核心公式 `depth = bandLow + int((Y-yMin)*S)*N + entityID`，零碰撞保证。帧脚本的 `swapDepths` 被劫持到 `DepthManager.updateDepth`，调用方无需手动管理深度
+- WorldY 只管理 gameworld 直接子级的 Y 排序。固定层与创建地址由每个世界的 WorldDepthSpace 预约，子容器内部各有局部深度。静态资产在开始帧声明策略，兼容 hook 只服务仍调用已审计 Y 参数的移动对象。参见 [世界深度合同](../scripts/类定义/org/flashNight/gesh/depth/DepthManager.md)。
 - **MovieClip 引用不能作为跨卸载的实例身份**：AVM1 在旧剪辑被删除、同路径新建之后，会让旧引用重新指向新剪辑，`oldWorld === newWorld` 仍可为 true。转场、异步回调和缓存恢复应在剪辑存活时捕获独立普通对象身份或不可复用的 generation；不得在消费迟到回调时重新读取剪辑属性补身份。2026-09-11 任务返回 U3 的真实 CS6 MovieClip 回归已复现；普通 Object mock 不能证明此边界。对应契约见 [关卡结果 ADR §0E](../docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md#0e-2026-09-11-明确任务选择单次返回与到达确认隔离候选)。
 - **`gotoAndStop`/`gotoAndPlay` 会立即卸载当前帧的 MovieClip**，调用链处于被卸载 MC 的 `onEnterFrame` 中时，帧跳转后的代码**不会执行**（执行上下文被销毁）
   - 本项目解决方案：`__stateTransitionJob` 作业机制，帧跳转后统一调度（参见 `scripts/引擎/引擎_fs_路由基础.as`）

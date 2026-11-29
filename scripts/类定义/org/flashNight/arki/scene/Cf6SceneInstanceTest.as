@@ -21,13 +21,17 @@ class org.flashNight.arki.scene.Cf6SceneInstanceTest {
         var hadWorld:Boolean=_root.hasOwnProperty("gameworld");
         var oldWorld:MovieClip=_root.gameworld;
         var oldConstructs:Number=Cf6SceneInstanceProbe.constructions;
+        var oldClock:Object=_root.帧计时器;
+        sceneClass.instance=undefined;
         var manager:SceneManager=SceneManager.getInstance();
-        var oldManagerWorld:MovieClip=manager.gameworld;
         var fixture:MovieClip=_root.createEmptyMovieClip("__cf6SceneInstanceFixture",_root.getNextHighestDepth());
-        var depthSpy:Object={calls:0,updateDepth:function(mc:MovieClip,y:Number):Boolean {this.calls++;this.lastY=y;return true;}};
+        var depth:Object;
         var registered:Boolean=false;
         try {
-            manager.gameworld=fixture;_root.gameworld=fixture;depthClass.instance=depthSpy;
+            _root.gameworld=fixture;
+            _root.帧计时器={eventBus:org.flashNight.neur.Event.EventBus.getInstance()};
+            manager.initGameWorld(fixture);
+            depth=depthClass.instance;
             // TestProbeLeaf is an existing exported TestLoader symbol with no class registration in its source.
             var before:MovieClip=fixture.attachMovie("TestProbeLeaf","beforeRegistration",fixture.getNextHighestDepth());
             check(before!=undefined && before._parent===fixture,"existing exported TestProbeLeaf attaches before registration");
@@ -58,8 +62,8 @@ class org.flashNight.arki.scene.Cf6SceneInstanceTest {
             var legacy:MovieClip=manager.addInstance(legacyInfo,"legacy");
             check(legacy.atConstruction.shop===undefined && legacy.atConstruction.skills===undefined && legacy.atConstruction.dialogue===undefined,
                 "no flag retains legacy constructor visibility");
-            check(legacy.atConstruction.x==0 && legacy.atConstruction.y==0 && legacy._x==240.25 && legacy._y==350.5,
-                "no flag retains legacy post-construction coordinate assignment");
+            check(legacy.atConstruction.x==240.25 && legacy.atConstruction.y==350.5 && legacy._x==240.25 && legacy._y==350.5,
+                "geometry is final even when business parameters remain deferred");
             check(legacy.商店检索名=="cf6.fixture.shop" && legacy.可学的技能.first=="口才",
                 "no flag still receives the original post-attach parameters");
             var falseInfo:Object=definition();falseInfo.InitializeParametersBeforeAttach=false;
@@ -70,23 +74,32 @@ class org.flashNight.arki.scene.Cf6SceneInstanceTest {
             check(stringFlag.atConstruction.shop===undefined && stringFlag.商店检索名=="cf6.fixture.shop","string true does not opt in to the strict boolean gate");
             var coordinateInfo:Object=definition();coordinateInfo.Parameters._x=999;coordinateInfo.Parameters._y=888;
             var coordinate:MovieClip=manager.addInstance(coordinateInfo,"coordinateAuthority");
-            check(coordinate.atConstruction.x==240.25 && coordinate.atConstruction.y==350.5,
-                "map coordinates override parameter aliases specifically for constructor initialization");
+            check(coordinate.atConstruction.x==999 && coordinate.atConstruction.y==888
+                && coordinate._x==999 && coordinate._y==888 && depth.getDepth(coordinate)===coordinate.getDepth(),
+                "parameter geometry wins consistently in the constructor, final position and depth");
             check(coordinateInfo.Parameters._x==999 && coordinateInfo.Parameters._y==888 && coordinateInfo.x==240.25,
                 "coordinate precedence does not rewrite authored parameter aliases");
-            check(depthSpy.calls==5 && Cf6SceneInstanceProbe.constructions==5,"all five real attachments still use the existing depth hook exactly once");
+            manager.initGameWorld(fixture);
+            check(depthClass.instance===depth && depth.size()===5 && Cf6SceneInstanceProbe.constructions==5,
+                "five real attachments retain their addresses and identities across repeated world init");
             Object.registerClass("TestProbeLeaf",null);registered=false;
             var after:MovieClip=fixture.attachMovie("TestProbeLeaf","afterUnregister",fixture.getNextHighestDepth());
             check(after!=undefined && !(after instanceof Cf6SceneInstanceProbe) && after.atConstruction===undefined
                     && Cf6SceneInstanceProbe.constructions==5,"unregister restores the original unbound test linkage");
         } finally {
             if (registered) Object.registerClass("TestProbeLeaf",null);
-            fixture.removeMovieClip();
-            manager.gameworld=oldManagerWorld;sceneClass.instance=oldScene;depthClass.instance=oldDepth;
+            if (depth !== undefined) {
+                depth.beginTeardown();
+                depth.removeWorldContainer();
+                depth.finishTeardown();
+            } else {
+                fixture.removeMovieClip();
+            }
+            sceneClass.instance=oldScene;depthClass.instance=oldDepth;_root.帧计时器=oldClock;
             if (hadWorld) _root.gameworld=oldWorld;else delete _root.gameworld;
             Cf6SceneInstanceProbe.constructions=oldConstructs;
         }
-        check(sceneClass.instance===oldScene && manager.gameworld===oldManagerWorld && depthClass.instance===oldDepth
+        check(sceneClass.instance===oldScene && depthClass.instance===oldDepth
                 && (hadWorld ? _root.gameworld===oldWorld : !_root.hasOwnProperty("gameworld")),
             "fixture restores scene singleton, scene world, depth manager and root world presence");
         trace("Cf6SceneInstanceTest Tests Passed: "+passed);

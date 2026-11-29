@@ -188,7 +188,10 @@ class org.flashNight.arki.scene.Cf6TutorialTurretService {
         holder._y = row.y;
         if (row.facing == "left") holder._xscale = -100;
         if (DepthManager.instance != undefined) {
-            if (DepthManager.instance.updateDepth(holder, holder._y) !== true) s.depthDegraded = true;
+            if (DepthManager.instance.updateDepth(holder, holder._y)
+                    && DepthManager.instance.getMode(holder) === "degraded") s.depthDegraded = true;
+            t.depthManager = DepthManager.instance;
+            t.depthOwner = holder.__dmOwner;
         }
         t.holder = holder;
         t.owned = true;
@@ -508,7 +511,8 @@ class org.flashNight.arki.scene.Cf6TutorialTurretService {
                     // listener/ticket 已失效；仅卸载仍在本 wrapper 内的专用资源。
                     if (t.loader != null && holder[t.payloadName] != undefined)
                         t.loader.unloadClip(holder[t.payloadName]);
-                    holder.removeMovieClip();
+                    if (t.depthOwner === undefined) holder.removeMovieClip();
+                    else t.depthManager.destroyMovieClip(holder, t.depthOwner);
                 } else delete holder.__cf6TurretOwner;
             }
             if (t.dispatcher != null) t.dispatcher.destroy();

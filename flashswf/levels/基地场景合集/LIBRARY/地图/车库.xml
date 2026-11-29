@@ -276,7 +276,7 @@ on(rollOut){
 onClipEvent (load) {
 	_root.基建系统.初始化基建元件(this,"自行车");
 	play();
-	this.swapDepths(this._y + 100);
+	this.__worldDepthDeclaration = {policy:"WorldY",offset:100,priority:2}; _root.地图元件.登记深度(this, "WorldY", 100, 2);
 }]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
@@ -304,7 +304,7 @@ on (rollOut) {
 onClipEvent (load) {
 	_root.基建系统.初始化基建元件(this,"摩托车");
 	play();
-	this.swapDepths(this._y + 100);
+	this.__worldDepthDeclaration = {policy:"WorldY",offset:100,priority:2}; _root.地图元件.登记深度(this, "WorldY", 100, 2);
 }]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
@@ -332,7 +332,7 @@ on (rollOut) {
 onClipEvent (load) {
 	_root.基建系统.初始化基建元件(this,"越野车");
 	play();
-	this.swapDepths(this._y + 100);
+	this.__worldDepthDeclaration = {policy:"WorldY",offset:100,priority:2}; _root.地图元件.登记深度(this, "WorldY", 100, 2);
 }]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>

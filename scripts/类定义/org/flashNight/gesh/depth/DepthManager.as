@@ -1,424 +1,722 @@
-﻿import org.flashNight.aven.Coordinator.*;
+﻿import org.flashNight.gesh.depth.WorldDepthSpace;
+import org.flashNight.aven.Coordinator.EventCoordinator;
 
 /**
- * @class DepthManager
- * @description 基于 Twip Trick 模运算的战斗单位深度管理器
- *
- *   核心公式: depth = bandLow + (int((Y - yMin) * S) * N) + entityID
- *   其中 entityID ∈ [0, N-1] 唯一，保证 depth % N == entityID → 零内部碰撞
- *
- *   契约:
- *   - 管理 gameworld 直接子级中所有参与 Y 轴排序的对象（单位、元件、拾取物等）
- *   - 同 Y 实体按 entityID（注册顺序）排序，非时间戳——保证帧间稳定无闪烁
- *   - 调用方必须保证传入 MC 是绑定容器的直接子级（热路径不做 _parent === _container 检查）
- *   - 容量有限：超过 maxEntities 时 updateDepth 返回 false
- *
- * @package org.flashNight.gesh.depth
+ * WorldY 写入权威。深度 = 带下界 + 量化桶 * 容量 + 独占 ID。
+ * 冷路径校验父域与显示生命，热路径只核对缓存下标和普通 Object 身份。
  */
 class org.flashNight.gesh.depth.DepthManager {
-
-    /** 全局单例，由 SceneManager.initGameWorld 创建/销毁 */
     public static var instance:DepthManager;
+    private static var nativeSwap:Function = MovieClip.prototype.swapDepths;
+    private static var nativeRemove:Function = MovieClip.prototype.removeMovieClip;
 
-    /** 原生 swapDepths 引用，绕过实例级劫持 */
-    private static var _nativeSD:Function = MovieClip.prototype.swapDepths;
+    private var _mcs:Array;
+    private var _names:Array;
+    private var _owners:Array;
+    private var _ids:Array;
+    private var _baseD:Array;
+    private var _curD:Array;
+    private var _sortYs:Array;
+    private var _count:Number;
+    private var _idxMap:Object;
+    private var _freeIDs:Array;
+    private var _freeCount:Number;
+    private var _nextID:Number;
 
-    // ── 平行数组（SoA） ──
-    private var _mcs:Array;       // [idx] → MovieClip
-    private var _names:Array;     // [idx] → mc._name 注册快照（MC 销毁后仍可清理 _idxMap）
-    private var _ids:Array;       // [idx] → entityID (0..N-1)
-    private var _baseD:Array;     // [idx] → _bandLow + entityID（预折叠常量，减少热路径成员读取）
-    private var _curD:Array;      // [idx] → 最近一次已应用的深度
-    private var _count:Number;    // 当前注册实体数
-
-    // ── 查找 ──
-    private var _idxMap:Object;   // mc._name → idx（proto-null 字典）
-
-    // ── ID 管理 ──
-    private var _freeIDs:Array;   // 回收的 entityID 栈（手动索引，避免 push/pop 的 1340ns 方法调用税）
-    private var _freeCount:Number;// _freeIDs 栈顶指针
-    private var _nextID:Number;   // 下一个未用 ID
-
-    // ── Twip Trick 参数 ──
-    private var _container:MovieClip;
+    private var _space:WorldDepthSpace;
     private var _bandLow:Number;
     private var _bandHigh:Number;
-    private var _S:Number;        // 量化比例
-    private var _N:Number;        // 最大实体数
+    private var _N:Number;
+    private var _S:Number;
     private var _yMin:Number;
     private var _yMax:Number;
     private var _calibrated:Boolean;
+    private var _disposed:Boolean;
 
-    // ── 生命周期 ──
-    private var _unloadID:String; // addUnloadCallback 返回的监听器 ID，dispose 时解绑
+    private var _degraded:Array;
+    private var _retiringLeases:Array;
+    private var _retiringManaged:Number;
+    private var _retiringCursor:Number;
+    private var _freeEpoch:Number;
+    private var _promotionEpoch:Number;
+    private var _promotionCursor:Number;
+    private var _promotionRemaining:Number;
+    private var _lastSweepFrame:Number;
 
-    /**
-     * 构造函数
-     * @param container  父容器（所有受管 MC 必须是其直接子级）
-     * @param bandLow    深度带下界（默认 0）
-     * @param bandHigh   深度带上界（默认 1048575，Flash 最大深度）
-     * @param maxEntities 容量上限（默认 256）
-     */
-    public function DepthManager(container:MovieClip, bandLow:Number, bandHigh:Number, maxEntities:Number) {
-        if (bandLow == undefined) bandLow = 0;
-        if (bandHigh == undefined) bandHigh = 1048575;
-        if (maxEntities == undefined) maxEntities = 256;
+    public var peakRegistered:Number;
+    public var peakDegraded:Number;
+    public var capacityDegradeCount:Number;
+    public var sweepCount:Number;
+    public var sweptDeadCount:Number;
+    public var calibrationFailureCount:Number;
+    public var invalidPlacementCount:Number;
 
-        _container = container;
+    public function DepthManager(container:MovieClip, bandLow:Number, bandHigh:Number,
+        maxEntities:Number, addressSpace:WorldDepthSpace) {
+        if (bandLow === undefined) bandLow = WorldDepthSpace.WORLD_LOW;
+        if (bandHigh === undefined) bandHigh = WorldDepthSpace.WORLD_HIGH;
+        if (maxEntities === undefined) maxEntities = WorldDepthSpace.WORLD_CAPACITY;
+        if (typeof container != "movieclip" || container._name === undefined
+                || (bandLow | 0) !== bandLow || (bandHigh | 0) !== bandHigh
+                || bandLow < 0 || bandHigh > WorldDepthSpace.MAX_DEPTH
+                || (maxEntities | 0) !== maxEntities || maxEntities < 1
+                || bandHigh - bandLow + 1 < maxEntities) {
+            throw new Error("Invalid WorldY depth band");
+        }
+        if (addressSpace === undefined) addressSpace = container.__worldDepthSpace;
+        if (addressSpace === undefined) addressSpace = new WorldDepthSpace(container);
+        if (!addressSpace.isOpen() || container.__worldDepthSpace !== addressSpace) {
+            throw new Error("WorldY address space belongs to another world");
+        }
+        _space = addressSpace;
         _bandLow = bandLow;
         _bandHigh = bandHigh;
         _N = maxEntities;
-        _count = 0;
-        _nextID = 0;
-        _freeCount = 0;
         _calibrated = false;
-
-        _mcs = new Array(maxEntities);
-        _names = new Array(maxEntities);
-        _ids = new Array(maxEntities);
-        _baseD = new Array(maxEntities);
-        _curD = new Array(maxEntities);
-        _freeIDs = new Array(maxEntities);
-
-        var map:Object = {};
-        map.__proto__ = null;
-        _idxMap = map;
-
-        // 容器卸载时自动清理（保存 handlerID 供 dispose 解绑）
-        var self:DepthManager = this;
-        _unloadID = EventCoordinator.addUnloadCallback(container, function():Void {
-            self.dispose();
-        });
+        _disposed = false;
+        _mcs = new Array(_N);
+        _names = new Array(_N);
+        _owners = new Array(_N);
+        _ids = new Array(_N);
+        _baseD = new Array(_N);
+        _curD = new Array(_N);
+        _sortYs = new Array(_N);
+        _freeIDs = new Array(_N);
+        _count = 0;
+        _freeCount = 0;
+        _nextID = 0;
+        _idxMap = {};
+        _idxMap.__proto__ = null;
+        _degraded = [];
+        _retiringLeases = [];
+        _retiringManaged = 0;
+        _retiringCursor = 0;
+        _freeEpoch = 0;
+        _promotionEpoch = 0;
+        _promotionCursor = 0;
+        _promotionRemaining = 0;
+        peakRegistered = peakDegraded = capacityDegradeCount = sweepCount = sweptDeadCount = 0;
+        calibrationFailureCount = invalidPlacementCount = 0;
     }
 
-    /**
-     * 标定 Y 范围（场景切换时调用）
-     * calibrate 可能自动扩展 bandHigh 以容纳 yRange × N
-     * @return 是否标定成功（false 表示参数不可满足，调用方需减少 maxEntities）
-     */
+    public function addressSpace():WorldDepthSpace {
+        return _space;
+    }
+
+    public function reserveAttachment(world:MovieClip, parameters:Object):Object {
+        if (!_space.isOpen() || world.__worldDepthSpace !== _space) return undefined;
+        var owner:Object = _space.newOwner();
+        owner.intent = {ready:false, priority:0};
+        var depth:Number = _space.reserve("creation", owner);
+        if (depth === undefined) {
+            invalidPlacementCount++;
+            return undefined;
+        }
+        var initial:Object = {};
+        for (var key:String in parameters) {
+            if (key.indexOf("__dm") !== 0 && key.indexOf("__worldDepth") !== 0 && key !== "_name")
+                initial[key] = parameters[key];
+        }
+        initial.__dmOwner = owner;
+        return {depth:depth, owner:owner, initial:initial};
+    }
+
+    public function acceptAttachment(mc:MovieClip, receipt:Object):Boolean {
+        if (!_space.claim(mc, receipt.depth, receipt.owner)) {
+            _space.release(receipt.depth, receipt.owner);
+            return false;
+        }
+        receipt.owner.intent.ready = true;
+        return true;
+    }
+
     public function calibrate(yMin:Number, yMax:Number):Boolean {
-        var yRange:Number = yMax - yMin;
-        if (yRange < 1) yRange = 1;
-        var bandSpan:Number = _bandHigh - _bandLow;
-        var s:Number = ((bandSpan - _N + 1) / (yRange * _N)) | 0;
-        if (s < 1) {
-            // 尝试自动扩展 bandHigh
-            var needed:Number = _bandLow + yRange * _N + _N - 1;
-            if (needed <= 1048575) {
-                _bandHigh = needed;
-                s = 1;
-            } else {
-                _calibrated = false;
+        var span:Number = yMax - yMin;
+        if (_disposed || !_space.isOpen() || (yMin - yMin) != 0 || (yMax - yMax) != 0 || span < 0) {
+            calibrationFailureCount++;
+            return false;
+        }
+        var scale:Number = Math.floor((_bandHigh - _bandLow + 1 - _N) / (Math.max(span, 1) * _N));
+        if (scale < 1 && span !== 0) {
+            calibrationFailureCount++;
+            return false;
+        }
+        var idx:Number;
+        var mc:MovieClip;
+        var target:Number;
+        // 每个 ID 的余数不同。预检冷调用，防止越权原生占位造成部分提交。
+        for (idx = 0; idx < _count; idx++) {
+            mc = _mcs[idx];
+            if (!isLive(idx, mc)) continue;
+            target = calculate(_sortYs[idx], yMin, yMax, scale, _baseD[idx]);
+            if (!_space.isVacant(target) && !_space.isAt(mc, target)) {
+                calibrationFailureCount++;
                 return false;
             }
         }
-        _S = s;
+        _S = scale;
         _yMin = yMin;
         _yMax = yMax;
         _calibrated = true;
-        // 失效当前已知深度；未 re-feed 的实体对外表现为 undefined，
-        // 调用方重新 updateDepth 后会立即应用新深度。
-        var i:Number = _count;
-        while (i--) {
-            _curD[i] = -1;
+        for (idx = 0; idx < _count; idx++) {
+            mc = _mcs[idx];
+            if (!isLive(idx, mc)) continue;
+            target = calculate(_sortYs[idx], yMin, yMax, scale, _baseD[idx]);
+            nativeSwap.call(mc, target);
+            _curD[idx] = target;
         }
         return true;
     }
 
-    /**
-     * 更新实体的目标 Y 坐标（自动注册新实体）
-     *
-     * 契约: mc._parent === _container（调用方保证，热路径不检查）
-     * 错误容器的 MC 传入属于调用方违约，不做生产防御。
-     *
-     * @param mc      要排序的影片剪辑
-     * @param targetY 目标 Y 坐标
-     * @return 是否成功
-     */
+    private function calculate(sortY:Number, lo:Number, hi:Number, scale:Number, base:Number):Number {
+        var y:Number = (sortY < lo) ? lo : ((sortY > hi) ? hi : sortY);
+        return (((y - lo) * scale) | 0) * _N + base;
+    }
+
+    private function isLive(idx:Number, mc:MovieClip):Boolean {
+        return _owners[idx].mode === "managed" && mc.__dmOwner === _owners[idx] && _space.contains(mc);
+    }
+
     public function updateDepth(mc:MovieClip, targetY:Number):Boolean {
         if (!mc || !_calibrated) return false;
-        var presentation:Object=mc.__cf6TraversalDepthOwner;
-        if(presentation!==undefined && mc.__cf6TraversalOwner===presentation && typeof presentation.sortY=="number")
-            targetY=presentation.sortY;
-        if ((targetY - targetY) != 0) return false; // NaN guard (H07)
+        var presentation:Object = mc.__cf6TraversalDepthOwner;
+        if (presentation !== undefined && mc.__cf6TraversalOwner === presentation
+                && typeof presentation.sortY == "number") targetY = presentation.sortY;
+        if ((targetY - targetY) != 0) return false;
 
-        // 热路径优先走 MC 自带槽位缓存，避免每帧 _name → _idxMap 查找。
-        // 契约：同一 MC 同时只被一个 DepthManager 管理；同名重建仍走下方 name-map 回退路径。
-        var idx:Number = mc["__dmIdx"];
-        if (idx == undefined || _mcs[idx] !== mc) {
-            // 活着的 MC 的 _name 必为非空 String（AS2 创建时强制指定）；
-            // 仅 removeMovieClip 后的 stale 引用返回 undefined（引用本身仍 truthy，通过 !mc）。
-            // 所以此检查等价于 stale MC 防护，同时取得 idxMap 查找键。
-            var name:String = mc._name;
-            if (name == undefined) return false;
-            idx = _idxMap[name];
-
-            // 同名异引用检测：覆盖"销毁+同名重建"的池模式（idxMap 命中但 _mcs[idx] 是旧引用）。
-            if (idx != undefined && _mcs[idx] !== mc) {
-                _evict(idx);
-                idx = undefined;
-            }
-
-            if (idx == undefined) {
-                // 自动注册；容量已满时先做一次非热路径死对象回收兜底
-                if (_count >= _N) {
-                    _sweepDead();
-                    if (_count >= _N) return false;
-                }
-                _mcs[idx = _count++] = mc;
-                _names[idx] = name;
-                _idxMap[name] = idx;
-                var id:Number = (_freeCount > 0) ? _freeIDs[--_freeCount] : _nextID++;
-                _ids[idx] = id;
-                _baseD[idx] = _bandLow + id;
-                _curD[idx] = -1; // 强制首次应用
-            }
-            mc["__dmIdx"] = idx;
-        }
-
-        // clamp Y 到标定范围（防御性，正常流中 enforceScreenBounds 已保证 Y ∈ [yMin, yMax]）
-        // 放在 updateDepth 而非 flush：updateDepth 是入口守卫，flush 是纯热路径不做校验
+        var idx:Number = mc.__dmIdx;
+        var owner:Object = mc.__dmOwner;
+        if (idx === undefined || owner === undefined || _owners[idx] !== owner)
+            return placeWorldY(mc, targetY);
+        _sortYs[idx] = targetY;
         var lo:Number = _yMin;
         var hi:Number = _yMax;
         var y:Number = (targetY < lo) ? lo : ((targetY > hi) ? hi : targetY);
-        var d:Number = (((y - lo) * _S) | 0) * _N + _baseD[idx];
-        if (d !== _curD[idx]) {
-            _nativeSD.call(mc, d);
-            _curD[idx] = d;
+        var depth:Number = (((y - lo) * _S) | 0) * _N + _baseD[idx];
+        if (depth !== _curD[idx]) {
+            nativeSwap.call(mc, depth);
+            _curD[idx] = depth;
         }
         return true;
     }
 
-    /**
-     * 批量更新实体深度。
-     * 设计目的：把 50 次 updateDepth 方法调用税压缩为 1 次，供稳态主循环使用。
-     *
-     * @param mcs    MovieClip 数组，使用前 count 个元素
-     * @param ys     Y 数组，从 yOffset 开始连续读取 count 个值
-     * @param yOffset ys 起始偏移
-     * @param count  处理实体数
-     * @return 成功处理的实体数
-     */
     public function updateDepthBatch(mcs:Array, ys:Array, yOffset:Number, count:Number):Number {
         if (!_calibrated) return 0;
-
-        var managed:Array = _mcs;
-        var names:Array = _names;
-        var ids:Array = _ids;
+        var owners:Array = _owners;
+        var sortYs:Array = _sortYs;
         var baseD:Array = _baseD;
         var curD:Array = _curD;
-        var idxMap:Object = _idxMap;
         var lo:Number = _yMin;
         var hi:Number = _yMax;
-        var s:Number = _S;
-        var n:Number = _N;
+        var scale:Number = _S;
+        var capacity:Number = _N;
         var i:Number = 0;
-        var yi:Number = yOffset;
         var end:Number = yOffset + count;
-        var updated:Number = 0;
-        var mc:MovieClip, idx:Number, name:String, y:Number, d:Number, id:Number;
-
-        while (yi < end) {
-            mc = mcs[i++];
-            y = ys[yi++];
+        var accepted:Number = 0;
+        while (yOffset < end) {
+            var mc:MovieClip = mcs[i++];
+            var y:Number = ys[yOffset++];
             if (!mc) continue;
-            var presentation:Object=mc.__cf6TraversalDepthOwner;
-            if(presentation!==undefined && mc.__cf6TraversalOwner===presentation && typeof presentation.sortY=="number")
-                y=presentation.sortY;
-            if ((y - y) != 0) continue; // NaN guard
+            var presentation:Object = mc.__cf6TraversalDepthOwner;
+            if (presentation !== undefined && mc.__cf6TraversalOwner === presentation
+                    && typeof presentation.sortY == "number") y = presentation.sortY;
+            if ((y - y) != 0) continue;
 
-            idx = mc["__dmIdx"];
-            if (idx == undefined) {
-                name = mc._name;
-                if (name == undefined) continue;
-                idx = idxMap[name];
-
-                if (idx != undefined && managed[idx] !== mc) {
-                    _evict(idx);
-                    idx = undefined;
-                }
-
-                if (idx == undefined) {
-                    if (_count >= _N) {
-                        _sweepDead();
-                        if (_count >= _N) continue;
-                    }
-                    managed[idx = _count++] = mc;
-                    names[idx] = name;
-                    idxMap[name] = idx;
-                    id = (_freeCount > 0) ? _freeIDs[--_freeCount] : _nextID++;
-                    ids[idx] = id;
-                    baseD[idx] = _bandLow + id;
-                    curD[idx] = -1;
-                }
-                mc["__dmIdx"] = idx;
+            var idx:Number = mc.__dmIdx;
+            var owner:Object = mc.__dmOwner;
+            if (idx === undefined || owner === undefined || owners[idx] !== owner) {
+                if (placeWorldY(mc, y)) accepted++;
+                continue;
             }
-
+            sortYs[idx] = y;
             y = (y < lo) ? lo : ((y > hi) ? hi : y);
-            d = (((y - lo) * s) | 0) * n + baseD[idx];
-            if (d !== curD[idx]) {
-                _nativeSD.call(mc, d);
-                curD[idx] = d;
+            var depth:Number = (((y - lo) * scale) | 0) * capacity + baseD[idx];
+            if (depth !== curD[idx]) {
+                nativeSwap.call(mc, depth);
+                curD[idx] = depth;
             }
-            updated++;
+            accepted++;
         }
-        return updated;
+        return accepted;
     }
 
-    /**
-     * 兼容保留：steady-state 热路径已在 updateDepth 中立即应用深度。
-     * flush 不再承担每帧惰性剔除，避免为所有实体支付 native 属性检测税。
-     */
-    public function flush():Void {
+    private function placeWorldY(mc:MovieClip, y:Number):Boolean {
+        var owner:Object = _space.ownerFor(mc);
+        if (owner === undefined || owner.mode === "retiring" || owner.mode === "released"
+                || (owner.policy !== undefined && owner.policy !== "WorldY")) {
+            invalidPlacementCount++;
+            return false;
+        }
+        var idx:Number = indexOfOwner(owner);
+        if (idx !== undefined) {
+            _mcs[idx] = mc;
+            mc.__dmIdx = idx;
+            _sortYs[idx] = y;
+            var depth:Number = calculate(y, _yMin, _yMax, _S, _baseD[idx]);
+            if (depth !== _curD[idx]) {
+                nativeSwap.call(mc, depth);
+                _curD[idx] = depth;
+            }
+            return true;
+        }
+        if (owner.mode === "degraded") {
+            if (!_space.owns(mc, owner, owner.depth)) return false;
+            owner.sortY = y;
+            return true;
+        }
+        if (_count >= _N) sweepOnce(WorldDepthSpace.serviceFrame());
+        if (_count < _N) {
+            if (register(mc, owner, y)) return true;
+            invalidPlacementCount++;
+            return false;
+        }
+        if (degrade(mc, owner, y)) return true;
+        invalidPlacementCount++;
+        return false;
     }
 
-    /**
-     * 显式回收被外部 removeMovieClip 销毁的实体。
-     * 非热路径调用：场景维护、容量压力兜底、或对象池批量回收后统一调用。
-     */
-    public function sweepDead():Void {
-        _sweepDead();
-    }
-
-    /**
-     * 注销实体
-     * @param mc 要移除的影片剪辑
-     * @return 是否成功移除
-     */
-    public function removeMovieClip(mc:MovieClip):Boolean {
-        if (!mc) return false;
-        var idx:Number = _idxMap[mc._name];
-        if (idx == undefined) return false;
-        // 引用比对：同名异引用（外部 clip / stale 引用）不得误删受管对象
-        if (_mcs[idx] !== mc) return false;
-        _evict(idx);
+    private function register(mc:MovieClip, owner:Object, y:Number):Boolean {
+        var name:String = mc._name;
+        var previous:Number = _idxMap[name];
+        if (previous !== undefined && _owners[previous] !== owner) {
+            if (isLive(previous, _mcs[previous])) return false;
+            retire(_owners[previous], _curD[previous]);
+            confirmExit(_owners[previous]);
+        }
+        var id:Number = (_freeCount > 0) ? _freeIDs[_freeCount - 1] : _nextID;
+        var base:Number = _bandLow + id;
+        var depth:Number = calculate(y, _yMin, _yMax, _S, base);
+        if (!_space.isVacant(depth) && !_space.isAt(mc, depth)) return false;
+        nativeSwap.call(mc, depth);
+        if (!_space.isAt(mc, depth)) return false;
+        var oldLease:Number = owner.depth;
+        if (owner.mode === "degraded") forgetDegraded(owner);
+        if (_freeCount > 0) _freeIDs[--_freeCount] = undefined;
+        else _nextID++;
+        var idx:Number = _count++;
+        _mcs[idx] = mc;
+        _names[idx] = name;
+        _owners[idx] = owner;
+        _ids[idx] = id;
+        _baseD[idx] = base;
+        _curD[idx] = depth;
+        _sortYs[idx] = y;
+        _idxMap[name] = idx;
+        mc.__dmIdx = idx;
+        _global.ASSetPropFlags(mc, "__dmIdx", 1, 0);
+        owner.idx = idx;
+        owner.mode = "managed";
+        owner.policy = "WorldY";
+        delete owner.sortY;
+        if (oldLease !== undefined) _space.release(oldLease, owner);
+        if (_count > peakRegistered) peakRegistered = _count;
         return true;
     }
 
-    /**
-     * 安装 swapDepths 劫持：将 mc.swapDepths 重定向到 updateDepth，
-     * 使帧脚本中的原生 swapDepths 调用走 DepthManager 统一管线。
-     * 非热路径，仅在单位初始化时调用一次。
-     */
-    public function installHijack(mc:MovieClip):Void {
-        mc.swapDepths = function(y:Number):Void {
-            DepthManager.instance.updateDepth(this, y);
-        };
-    }
-
-    /**
-     * 移除 swapDepths 劫持，恢复原型链上的原生方法。
-     * 非热路径，仅在单位反初始化时调用。
-     */
-    public function removeHijack(mc:MovieClip):Void {
-        delete mc.swapDepths;
-    }
-
-    /**
-     * 查询管理器最近一次成功写入显示列表的深度值
-     *
-     * 返回值语义：
-     *   - 有效深度值：最近一次 updateDepth 成功写入的深度
-     *   - undefined：未注册，或已注册但 calibrate 后尚未 re-feed
-     *     （此时 MC 仍停在显示列表旧深度，但管理器不保证该值）
-     */
-    public function getDepth(mc:MovieClip):Number {
-        if (!mc) return undefined;
-        var idx:Number = _idxMap[mc._name];
-        if (idx == undefined) return undefined;
-        // 引用比对：同名异引用返回 undefined 而非被管对象的深度
-        if (_mcs[idx] !== mc) return undefined;
-        var d:Number = _curD[idx];
-        // -1 是内部哨兵（未 flush / calibrate 后待定），对外暴露为 undefined
-        if (d == -1) return undefined;
-        return d;
-    }
-
-    /** 当前注册实体数 */
-    public function size():Number {
-        return _count;
-    }
-
-    /** 清空所有管理数据（保留标定参数） */
-    public function clear():Void {
-        var i:Number = _count;
-        while (i--) {
-            if (_mcs[i] != null) _mcs[i]["__dmIdx"] = undefined;
-            _mcs[i] = null;
-            _names[i] = null;
+    private function degrade(mc:MovieClip, owner:Object, y:Number):Boolean {
+        var current:Number = owner.depth;
+        var depth:Number = _space.reserve("overflow", owner);
+        if (depth === undefined && !_space.owns(mc, owner, current)) {
+            depth = _space.reserve("creation", owner);
+            if (depth === undefined) return false;
         }
-        _count = 0;
-        _nextID = 0;
-        _freeCount = 0;
-        // 重建 proto-null 字典（比逐个置 undefined 更干净，clear 非热路径）
-        var map:Object = {};
-        map.__proto__ = null;
-        _idxMap = map;
-    }
-
-    /** 释放所有资源（容器卸载时自动调用，手动调用时解绑 onUnload 防止泄漏） */
-    public function dispose():Void {
-        // 解绑 onUnload 回调，防止 dispose 后旧闭包继续持有已废弃实例
-        if (_unloadID != undefined && _container != undefined) {
-            EventCoordinator.removeEventListener(_container, "onUnload", _unloadID);
-            _unloadID = undefined;
+        if (depth !== undefined) {
+            if (!_space.claim(mc, depth, owner)) {
+                _space.release(depth, owner);
+                return false;
+            }
+            if (current !== undefined && current !== depth) _space.release(current, owner);
         }
-        clear();
-        _container = null;
-        _mcs = null;
-        _names = null;
-        _ids = null;
-        _baseD = null;
-        _curD = null;
-        _freeIDs = null;
-        _idxMap = null;
-        _calibrated = false;
+        owner.mode = "degraded";
+        owner.policy = "WorldY";
+        owner.sortY = y;
+        owner.degradedIndex = _degraded.length;
+        _degraded.push(owner);
+        capacityDegradeCount++;
+        if (_degraded.length > peakDegraded) peakDegraded = _degraded.length;
+        return true;
     }
 
-    // ── 私有方法 ──
+    private function forgetDegraded(owner:Object):Void {
+        var idx:Number = owner.degradedIndex;
+        if (idx === undefined) return;
+        var last:Object = _degraded.pop();
+        if (last !== owner) {
+            _degraded[idx] = last;
+            last.degradedIndex = idx;
+        }
+        delete owner.degradedIndex;
+    }
 
-    /**
-     * 惰性剔除：swap-and-pop 移除指定槽位
-     * 使用 _names[idx]（注册快照）清理 _idxMap，因为 MC 销毁后 _mcs[idx]._name 为 undefined
-     */
-    private function _evict(idx:Number):Void {
-        // 用 delete 而非 tombstone（= undefined）：
-        // tombstone 会让 _idxMap 键空间在高 churn 场景下无限增长，
-        // 降低后续 for-in（如果有）和哈希查找性能。
-        // delete 166ns 在 evict 路径上可接受（evict 只在 MC 销毁/移除时触发，非每帧热路径）。
-        if (_mcs[idx] != null) _mcs[idx]["__dmIdx"] = undefined;
-        delete _idxMap[_names[idx]];
-        // 手动栈写入替代 push（1340ns → 35ns）
+    public function maintain(frame:Number):Void {
+        if (!_calibrated || (_degraded.length === 0 && _retiringManaged === 0 && _retiringLeases.length === 0)) return;
+        if ((_count === _N || _retiringManaged > 0 || _retiringLeases.length > 0)
+                && (_lastSweepFrame === undefined || frame - _lastSweepFrame >= 16)) sweepOnce(frame);
+        if (_count >= _N || _degraded.length === 0) return;
+        if (_promotionEpoch !== _freeEpoch) {
+            _promotionEpoch = _freeEpoch;
+            _promotionRemaining = _degraded.length;
+        }
+        var budget:Number = Math.min(_N - _count, 8);
+        while (budget-- > 0 && _promotionRemaining > 0 && _degraded.length > 0) {
+            _promotionRemaining--;
+            if (_promotionCursor >= _degraded.length) _promotionCursor = 0;
+            var owner:Object = _degraded[_promotionCursor];
+            var mc:MovieClip = owner.mc;
+            if (!_space.owns(mc, owner, owner.depth)) {
+                retire(owner, owner.depth);
+                confirmExit(owner);
+            } else if (!register(mc, owner, owner.sortY)) {
+                _promotionCursor++;
+            }
+        }
+    }
+
+    public function sweepDead():Void {
+        sweepOnce(WorldDepthSpace.serviceFrame());
+    }
+
+    private function sweepOnce(frame:Number):Void {
+        if (_disposed || !_space.isOpen()) return;
+        if (_lastSweepFrame === frame && sweepCount > 0) return;
+        _lastSweepFrame = frame;
+        sweepCount++;
+        var idx:Number = 0;
+        while (idx < _count) {
+            if (!isLive(idx, _mcs[idx])) {
+                var owner:Object = _owners[idx];
+                retire(owner, _curD[idx]);
+                if (confirmExit(owner)) {
+                    sweptDeadCount++;
+                    continue;
+                }
+            }
+            idx++;
+        }
+        var budget:Number = Math.min(8, _retiringLeases.length);
+        while (budget-- > 0 && _retiringLeases.length > 0) {
+            if (_retiringCursor >= _retiringLeases.length) _retiringCursor = 0;
+            if (confirmExit(_retiringLeases[_retiringCursor])) sweptDeadCount++;
+            else _retiringCursor++;
+        }
+    }
+
+    private function indexOfOwner(owner:Object):Number {
+        var idx:Number = owner.idx;
+        return (idx !== undefined && _owners[idx] === owner) ? idx : undefined;
+    }
+
+    private function currentOwner(mc:MovieClip, expectedOwner:Object):Object {
+        if (!_space.contains(mc)) return undefined;
+        var owner:Object = mc.__dmOwner;
+        if (owner.space !== _space || (expectedOwner !== undefined && expectedOwner !== owner)) return undefined;
+        return owner;
+    }
+
+    public function renameMovieClip(mc:MovieClip, newName:String, expectedOwner:Object):Boolean {
+        var owner:Object = currentOwner(mc, expectedOwner);
+        if (owner === undefined || owner.mode === "retiring" || !_space.canRename(mc, newName)) return false;
+        if (newName === mc._name) return true;
+        var idx:Number = indexOfOwner(owner);
+        var conflict:Number = _idxMap[newName];
+        if (conflict !== undefined && _owners[conflict] !== owner) {
+            if (isLive(conflict, _mcs[conflict])) return false;
+            var stale:Object = _owners[conflict];
+            retire(stale, _curD[conflict]);
+            confirmExit(stale);
+            idx = indexOfOwner(owner);
+        }
+        var previous:String = mc._name;
+        var parent:MovieClip = mc._parent;
+        mc._name = newName;
+        mc = parent[newName];
+        if (mc.__dmOwner !== owner) return false;
+        owner.name = newName;
+        owner.mc = mc;
+        if (idx !== undefined) {
+            if (_idxMap[previous] === idx) delete _idxMap[previous];
+            _idxMap[newName] = idx;
+            _names[idx] = newName;
+            _mcs[idx] = mc;
+            mc.__dmIdx = idx;
+        }
+        return true;
+    }
+
+    public function placeFixed(mc:MovieClip, expectedOwner:Object, policy:String, fixedDepth:Number):Boolean {
+        var owner:Object = currentOwner(mc, expectedOwner);
+        if (owner === undefined || owner.mode === "retiring" || owner.mode === "released") return false;
+        if (fixedDepth !== undefined && _space.fixedBand(fixedDepth) !== policy) return false;
+        var oldDepth:Number = owner.depth;
+        if (owner.policy === policy && _space.owns(mc, owner, oldDepth)
+                && (fixedDepth === undefined || oldDepth === fixedDepth)) return true;
+        var idx:Number = indexOfOwner(owner);
+        if (idx !== undefined && !_space.isAt(mc, _curD[idx])) return false;
+        var depth:Number = fixedDepth === undefined ? _space.reserve(policy, owner) : fixedDepth;
+        if (depth === undefined) return false;
+        if (!_space.claim(mc, depth, owner)) {
+            _space.release(depth, owner);
+            return false;
+        }
+        if (oldDepth !== undefined && oldDepth !== depth) _space.release(oldDepth, owner);
+        if (idx !== undefined) evict(idx);
+        forgetDegraded(owner);
+        moveToResident(mc, owner);
+        owner.policy = policy;
+        return true;
+    }
+
+    public function removeMovieClip(mc:MovieClip, expectedOwner:Object):Boolean {
+        var owner:Object = currentOwner(mc, expectedOwner);
+        if (owner === undefined || owner.mode === "retiring") return false;
+        var idx:Number = indexOfOwner(owner);
+        if (idx !== undefined) {
+            if (!_space.isAt(mc, _curD[idx])) return false;
+            var depth:Number = _space.reserve("creation", owner);
+            if (depth === undefined) return false;
+            if (!_space.claim(mc, depth, owner)) {
+                _space.release(depth, owner);
+                return false;
+            }
+            evict(idx);
+        } else if (owner.mode === "degraded" && _space.owns(mc, owner, owner.depth)) {
+            forgetDegraded(owner);
+        } else return false;
+        moveToResident(mc, owner);
+        return true;
+    }
+
+    public function destroyMovieClip(mc:MovieClip, expectedOwner:Object):Boolean {
+        if (expectedOwner === undefined) return false;
+        var owner:Object = currentOwner(mc, expectedOwner);
+        if (owner === undefined || owner.mode === "retiring") return false;
+        var idx:Number = indexOfOwner(owner);
+        var depth:Number = idx !== undefined ? _curD[idx] : owner.depth;
+        if (depth === undefined) depth = mc.getDepth();
+        if (!_space.isAt(mc, depth)) return false;
+        owner.removing = true;
+        retire(owner, depth);
+        nativeRemove.call(mc);
+        delete owner.removing;
+        return confirmExit(owner);
+    }
+
+    public function watchUnload(mc:MovieClip):Void {
+        var owner:Object = currentOwner(mc);
+        if (owner !== undefined && owner.unloadHandler === undefined)
+            owner.unloadHandler = EventCoordinator.addUnloadCallback(mc, unloadCallback(this, owner));
+    }
+
+    private function unloadCallback(manager:DepthManager, owner:Object):Function {
+        return function():Void { manager.confirmUnload(owner); };
+    }
+
+    /** onUnload 可能早于原生地址腾空。只按此前捕获的普通对象确认。 */
+    public function confirmUnload(owner:Object):Void {
+        if (owner.space !== _space || !_space.isOpen() || owner.mode === "released") return;
+        var idx:Number = indexOfOwner(owner);
+        var depth:Number = idx !== undefined ? _curD[idx] : owner.depth;
+        if (owner.mode === "retiring" || depth !== undefined) {
+            if (owner.mode !== "retiring") retire(owner, depth);
+            confirmExit(owner);
+        }
+    }
+
+    private function retire(owner:Object, depth:Number):Void {
+        if (owner.mode === "retiring") return;
+        owner.mode = "retiring";
+        owner.retiringDepth = depth;
+        forgetDegraded(owner);
+        var idx:Number = indexOfOwner(owner);
+        if (idx === undefined) {
+            owner.retiringIndex = _retiringLeases.length;
+            _retiringLeases.push(owner);
+        } else {
+            if (_idxMap[_names[idx]] === idx) delete _idxMap[_names[idx]];
+            _retiringManaged++;
+        }
+        var mc:MovieClip = owner.mc;
+        if (mc.__dmOwner === owner) {
+            mc.__dmIdx = undefined;
+            removeHijack(mc, owner);
+        }
+    }
+
+    private function confirmExit(owner:Object):Boolean {
+        if (owner.mode === "released") return true;
+        var depth:Number = owner.retiringDepth;
+        if (owner.removing || !_space.isOpen() || depth === undefined || !_space.isVacant(depth)) return false;
+        var idx:Number = indexOfOwner(owner);
+        if (idx !== undefined) {
+            _retiringManaged--;
+            evict(idx);
+        } else {
+            if (owner.depth === depth && !_space.release(depth, owner)) return false;
+            idx = owner.retiringIndex;
+            var last:Object = _retiringLeases.pop();
+            if (last !== owner) {
+                _retiringLeases[idx] = last;
+                last.retiringIndex = idx;
+            }
+            delete owner.retiringIndex;
+        }
+        delete owner.retiringDepth;
+        delete owner.mc;
+        owner.mode = "released";
+        return true;
+    }
+
+    private function evict(idx:Number):Void {
+        var owner:Object = _owners[idx];
+        var mc:MovieClip = _mcs[idx];
+        if (mc.__dmOwner === owner) mc.__dmIdx = undefined;
+        if (_idxMap[_names[idx]] === idx) delete _idxMap[_names[idx]];
+        delete owner.idx;
         _freeIDs[_freeCount++] = _ids[idx];
+        _freeEpoch++;
 
-        var last:Number = _count - 1;
-        _count = last;
+        var last:Number = --_count;
         if (idx !== last) {
-            _mcs[idx] = _mcs[last];
+            mc = _mcs[idx] = _mcs[last];
+            owner = _owners[idx] = _owners[last];
             _names[idx] = _names[last];
             _ids[idx] = _ids[last];
             _baseD[idx] = _baseD[last];
             _curD[idx] = _curD[last];
-            _mcs[idx]["__dmIdx"] = idx;
-            _idxMap[_names[idx]] = idx;
+            _sortYs[idx] = _sortYs[last];
+            owner.idx = idx;
+            if (owner.mode !== "retiring") {
+                if (mc.__dmOwner === owner) mc.__dmIdx = idx;
+                _idxMap[_names[idx]] = idx;
+            }
         }
-        _mcs[last] = null;
-        _names[last] = null;
+        _mcs[last] = _names[last] = _owners[last] = undefined;
+        _ids[last] = _baseD[last] = _curD[last] = _sortYs[last] = undefined;
     }
 
-    /**
-     * 正序遍历 + swap-and-pop：evict 后不递增 i，重检搬入元素。
-     * 只做死对象回收，不承担每帧排序。
-     */
-    private function _sweepDead():Void {
-        var mcs:Array = _mcs;
-        var i:Number = 0;
-        while (i < _count) {
-            if (mcs[i]._name == undefined) {
-                _evict(i);
-                continue;
-            }
-            i++;
+    public function installHijack(mc:MovieClip):Boolean {
+        var owner:Object = _space.ownerFor(mc);
+        if (owner === undefined || owner.mode === "retiring"
+                || (owner.policy !== undefined && owner.policy !== "WorldY")) return false;
+        if (owner.hook !== undefined && mc.swapDepths === owner.hook) return true;
+        if (mc.swapDepths !== nativeSwap) {
+            invalidPlacementCount++;
+            trace("[DepthManager] WorldY clip has its own swapDepths: " + mc._name);
+            return false;
         }
+        owner.policy = "WorldY";
+        if (owner.hook === undefined) owner.hook = makeHijack(owner);
+        mc.swapDepths = owner.hook;
+        _global.ASSetPropFlags(mc, "swapDepths", 1, 0);
+        return true;
+    }
+
+    private function makeHijack(expectedOwner:Object):Function {
+        var manager:DepthManager = this;
+        return function(y:Number):Void {
+            if (this.__dmOwner === expectedOwner && typeof y == "number") manager.updateDepth(this, y);
+        };
+    }
+
+    public function removeHijack(mc:MovieClip, expectedOwner:Object):Void {
+        var owner:Object = currentOwner(mc, expectedOwner);
+        if (owner !== undefined && owner.hook !== undefined && mc.swapDepths === owner.hook) delete mc.swapDepths;
+    }
+
+    public function getDepth(mc:MovieClip, expectedOwner:Object):Number {
+        var owner:Object = currentOwner(mc, expectedOwner);
+        var idx:Number = indexOfOwner(owner);
+        if (owner.mode === "managed" && idx !== undefined) return _curD[idx];
+        if (owner.mode === "degraded" && _space.owns(mc, owner, owner.depth)) return owner.depth;
+        return undefined;
+    }
+
+    public function getMode(mc:MovieClip):String {
+        var mode:String = currentOwner(mc).mode;
+        return mode === "managed" || mode === "degraded" || mode === "retiring" ? mode : "unmanaged";
+    }
+
+    public function size():Number {
+        return _count;
+    }
+
+    public function degradedCount():Number {
+        return _degraded.length;
+    }
+
+    private function moveToResident(mc:MovieClip, owner:Object):Void {
+        removeHijack(mc, owner);
+        owner.mode = "resident";
+        delete owner.sortY;
+    }
+
+    public function clear():Boolean {
+        if (!_space.isOpen() || _retiringManaged > 0 || _retiringLeases.length > 0) return false;
+        var staged:Array = [];
+        var idx:Number;
+        for (idx = 0; idx < _count; idx++) {
+            var mc:MovieClip = _mcs[idx];
+            if (!isLive(idx, mc) || !_space.isAt(mc, _curD[idx])) break;
+            var depth:Number = _space.reserve("creation", _owners[idx]);
+            if (depth === undefined) break;
+            staged[idx] = depth;
+        }
+        if (idx === _count) {
+            for (idx = 0; idx < _count; idx++) {
+                if (!_space.claim(_mcs[idx], staged[idx], _owners[idx])) break;
+            }
+            if (idx === _count) {
+                while (_count > 0) {
+                    idx = _count - 1;
+                    moveToResident(_mcs[idx], _owners[idx]);
+                    evict(idx);
+                }
+                while (_degraded.length > 0) {
+                    var owner:Object = _degraded[_degraded.length - 1];
+                    if (owner.mc.__dmOwner === owner) moveToResident(owner.mc, owner);
+                    forgetDegraded(owner);
+                }
+                return true;
+            }
+            while (idx-- > 0) nativeSwap.call(_mcs[idx], _curD[idx]);
+        }
+        for (idx = 0; idx < staged.length; idx++) _space.release(staged[idx], _owners[idx]);
+        return false;
+    }
+
+    public function dispose():Boolean {
+        if (_disposed) return true;
+        if (!_space.isOpen()) {
+            _space.close();
+            return finishTeardown();
+        }
+        if (!clear()) return false;
+        _calibrated = false;
+        _disposed = true;
+        return true;
+    }
+
+    public function beginTeardown():Void {
+        _calibrated = false;
+        for (var idx:Number = 0; idx < _count; idx++) removeHijack(_mcs[idx], _owners[idx]);
+        for (idx = 0; idx < _degraded.length; idx++) removeHijack(_degraded[idx].mc, _degraded[idx]);
+        _space.close();
+    }
+
+    public function removeWorldContainer():Boolean {
+        return _space.removeWorld();
+    }
+
+    public function finishTeardown():Boolean {
+        if (_disposed) return true;
+        if (!_space.clear()) return false;
+        _disposed = true;
+        _calibrated = false;
+        _count = 0;
+        _mcs = _names = _owners = _ids = _baseD = _curD = _sortYs = _freeIDs = [];
+        _idxMap = null;
+        _degraded = [];
+        _retiringLeases = [];
+        return true;
     }
 }

@@ -46,14 +46,16 @@ class org.flashNight.arki.scene.Cf6PropDepthService {
         var name:String="__cf6Prop"+(++serial);
         // Never replace someone else's clip, even if it uses our naming prefix.
         while (world[name] != undefined) name="__cf6Prop"+(++serial);
-        var holder:MovieClip=world.createEmptyMovieClip(name,world.getNextHighestDepth());
-        if (holder == undefined) return null;
+        var receipt:Object=session.manager.reserveAttachment(world,{});
+        if (receipt===undefined) return null;
+        var holder:MovieClip=world.createEmptyMovieClip(name,receipt.depth);
+        if (!session.manager.acceptAttachment(holder,receipt)) return null;
         var ticket:Object={session:session,owner:session.owner,id:id,name:name,holder:holder,
-            token:{},x:x,y:y,sortY:sortY,closed:false};
+            token:receipt.owner,x:x,y:y,sortY:sortY,closed:false};
         holder.__cf6PropDepthToken=ticket.token;
         holder._x=x; holder._y=y;
         if (!session.manager.updateDepth(holder,sortY)) {
-            holder.removeMovieClip();ticket.closed=true;return null;
+            session.manager.destroyMovieClip(holder,ticket.token);ticket.closed=true;return null;
         }
         session.rows.push(ticket);
         return ticket;
@@ -91,8 +93,7 @@ class org.flashNight.arki.scene.Cf6PropDepthService {
         if (owns(ticket)) {
             // A replaced/disposed manager must never be called through an old session.
             if (ticket.session.manager === DepthManager.instance)
-                ticket.session.manager.removeMovieClip(ticket.holder);
-            ticket.holder.removeMovieClip();
+                ticket.session.manager.destroyMovieClip(ticket.holder,ticket.token);
         }
         ticket.closed=true;
     }

@@ -142,6 +142,10 @@ Three.js 布局原型到 Blender 精修的坐标、可编辑源与渲染合批�
 见 [83号赛车工作流与CF6接入](../docs/Blender-SVG赛车工作流与CF6接入.md)；命令归 [CF6 车辆工具](../tools/cf6-vehicle/README.md)。
 该样例保留原生 XFL 编辑源，并用真实 CS6 检查相位、轮组渐变与 A07 装配。
 
+### 世界直接子级的深度
+
+地图元件在初始化时声明 WorldY、Ground、Background 或 Foreground。场景实例可提供确定的 SortY 或 SortYOffset。板件自己的局部父容器继续按时间轴规则处理。发布资源后核对实际 SWF 脚本、实例首帧遮挡、开关或隐藏重现以及安全退场。见[世界深度合同](../scripts/类定义/org/flashNight/gesh/depth/DepthManager.md)。
+
 ## 6. 知识放在哪里
 
 | 层级 | 维护职责 |

@@ -4,6 +4,7 @@ import org.flashNight.arki.unit.UnitComponent.Initializer.*;
 import org.flashNight.arki.unit.UnitComponent.Deinitializer.*;
 import org.flashNight.aven.Coordinator.*;
 import org.flashNight.arki.component.Shield.*;
+import org.flashNight.gesh.depth.DepthManager;
 
 class org.flashNight.arki.unit.UnitComponent.Initializer.ComponentInitializer {
 
@@ -34,9 +35,17 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ComponentInitializer {
             // ===== 测试代码结束 =====
         }
 
-        EventCoordinator.addUnloadCallback(target, function():Void {
-            StaticDeinitializer.deInitializeUnit(target);
-        });
+        var manager:DepthManager = DepthManager.instance;
+        var owner:Object = target.__dmOwner;
+        EventCoordinator.addUnloadCallback(target, unloadUnit(target, manager, owner));
+    }
+
+    private static function unloadUnit(target:MovieClip, manager:DepthManager, owner:Object):Function {
+        return function():Void {
+            if (owner === undefined || target.__dmOwner === owner || target._name === undefined)
+                StaticDeinitializer.deInitializeUnit(target);
+            manager.confirmUnload(owner);
+        };
     }
 
     // ===== 测试方法：添加测试护盾 =====

@@ -87,7 +87,10 @@ class org.flashNight.arki.scene.Cf6PropDepthServiceTest {
         var limited:Object=api.begin(w,newIdentity,{});
         var first:Object=api.create(limited,"first",0,0,50);
         check(first!=null,"one available depth id accepts first prop");
-        check(api.create(limited,"full",0,0,50)==null && DepthManager.instance.size()==1,"capacity failure leaves no unsorted live prop");
+        var degraded:Object=api.create(limited,"full",0,0,50);
+        check(api.valid(degraded) && DepthManager.instance.size()==1
+            && DepthManager.instance.getMode(degraded.holder)==="degraded",
+            "capacity pressure retains a valid business ticket at a stable overflow address");
         api.release(first);
         check(DepthManager.instance.size()==0,"release returns depth id");
         var reused:Object=api.create(limited,"first",0,0,50);

@@ -286,12 +286,15 @@ _root.联弹系统.爆炸联弹消失 = function(clip:MovieClip):Void {
                 m._parent.localToGlobal(point);
                 _root.gameworld.globalToLocal(point);
 
-                var 爆炸:MovieClip = _root.gameworld.attachMovie("联弹爆炸", "explosion" + i, _root.gameworld.getNextHighestDepth());
-                爆炸._x = point.x;
-                爆炸._y = point.y;
-                // 纳入深度管理器，正确参与 Y 排序
-                DepthManager.instance.updateDepth(爆炸, point.y);
-                org.flashNight.arki.render.EquipmentLightBridge.registerEffect(爆炸, "联弹爆炸");
+                var world:MovieClip = _root.gameworld;
+                var explosionId:Number = (world.__chainExplosionSerial || 0) + 1;
+                world.__chainExplosionSerial = explosionId;
+                var 爆炸:MovieClip = org.flashNight.arki.scene.SceneManager.getInstance().addInstance(
+                    {Identifier:"联弹爆炸", x:point.x, y:point.y, SortY:point.y}, "explosion" + explosionId);
+                if (爆炸 != undefined) {
+                    DepthManager.instance.watchUnload(爆炸);
+                    org.flashNight.arki.render.EquipmentLightBridge.registerEffect(爆炸, "联弹爆炸");
+                }
             }
             ChainUnitManager.removeGroup(group);
         }

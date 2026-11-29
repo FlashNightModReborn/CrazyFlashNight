@@ -163,13 +163,12 @@ _root.配置场景环境信息 = function(){
         if (_root.当前为战斗地图 !== true && 环境信息.基地供电项目 === "基地供电与照明") {
             _root.基建系统.发现项目(环境信息.基地供电项目);
         }
+		if (!SceneManager.getInstance().calibrateDepth(环境信息.Ymin, 环境信息.Ymax)) return;
 		//配置地图尺寸
 		_root.Xmax = 环境信息.Xmax;
 		_root.Xmin = 环境信息.Xmin;
 		_root.Ymax = 环境信息.Ymax;
 		_root.Ymin = 环境信息.Ymin;
-		// 用精确场景边界标定深度管理器
-		DepthManager.instance.calibrate(_root.Ymin, _root.Ymax);
 		游戏世界.背景长 = 环境信息.背景长;
 		游戏世界.背景高 = 环境信息.背景高;
 
@@ -216,9 +215,8 @@ _root.配置场景环境信息 = function(){
 		天气系统.visualCondition = "光照";
 		天气系统.maxLight = 9;
 		天气系统.minLight = 0;
+		if (!SceneManager.getInstance().calibrateDepth(330, 600)) return;
 		SceneManager.getInstance().addBodyLayers(2880, 1000);
-		// 无环境信息时用 EnvironmentConfig 默认值标定
-		DepthManager.instance.calibrate(330, 600);
 	}
 	org.flashNight.arki.merc.MercSpawner.configureGate(游戏世界, Number(环境信息.佣兵刷新数据.Entrance));
 	_global.ASSetPropFlags(游戏世界, ["面积系数","出生点列表"], 1, false);

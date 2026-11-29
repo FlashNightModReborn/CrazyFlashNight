@@ -1,6 +1,7 @@
 ﻿import org.flashNight.gesh.object.ObjectUtil;
 import org.flashNight.neur.Event.LifecycleEventDispatcher;
 import org.flashNight.gesh.depth.DepthManager;
+import org.flashNight.gesh.depth.WorldDepthSpace;
 import flash.display.BitmapData;
 import flash.geom.Point;
 
@@ -19,6 +20,11 @@ class org.flashNight.arki.scene.SceneManager {
 
     public var gameworld:MovieClip; // 当前gameworld
     private var cleanupWorldIdentity:Object;
+    private var depthSpace:WorldDepthSpace;
+    private var depthManager:DepthManager;
+    private var loadReceipts:Object;
+    private var retiringWorlds:Array;
+    private var retiringWorldCursor:Number = 0;
     public var cleanupBlockedReason:String;
     private var active:Boolean; // 控制更新函数是否执行
     
@@ -39,73 +45,64 @@ class org.flashNight.arki.scene.SceneManager {
     /*
      * 对新附加的gameworld进行初始化，并附加必要组件。
      */
-    public function initGameWorld(_gw:MovieClip):Void{
+    public function initGameWorld(_gw:MovieClip):Void {
+        var worldIdentity:Object = org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_gw);
+        if (worldIdentity === cleanupWorldIdentity && depthSpace !== undefined && depthSpace.isOpen()
+                && _gw.__worldDepthSpace === depthSpace && DepthManager.instance === depthManager) return;
         gameworld = _gw;
         org.flashNight.neur.Server.Issue205SourceProbe.attached(_gw);
-        cleanupWorldIdentity = _gw.__stageReturnWorldIdentity;
+        cleanupWorldIdentity = worldIdentity;
         cleanupBlockedReason = "";
         org.flashNight.arki.item.MapChestStashService.beginWorld(gameworld);
 
-        // ── 钉定 authored 实例深度（必须在 DepthManager 与 地图/子弹区域 等运行时层创建之前）──
-        // 把 背景 / deadbody 钉到 gameworld 最底两层，消除对 FLA 摆层规范的依赖：
-        // 背景烤图被提升到 deadbody 层后，任何夹在 deadbody 与 背景 之间的
-        // authored 图层都会被烤好的不透明背景位图盖住。
         pinAuthoredLayers(gameworld);
-
-        // gameworld地图碰撞箱层已经弃用，为防止错误附加一个空影片剪辑作为地图层
-        if(gameworld.地图 == null) gameworld.createEmptyMovieClip("地图", -2);
-        // 附加子弹层，层级在所有人物之下
-        if(gameworld.子弹区域 == null) gameworld.createEmptyMovieClip("子弹区域", -1);
-        // 附加效果层，层级在 DM 管理区和创建暂存区之上
-        if(gameworld.效果 == null) gameworld.createEmptyMovieClip("效果", 1048000);
-
-        // 创建事件分发器
+        ensureParentLayer("地图", WorldDepthSpace.MAP_DEPTH);
+        ensureParentLayer("子弹区域", WorldDepthSpace.BULLET_DEPTH);
+        ensureParentLayer("效果", WorldDepthSpace.EFFECT_DEPTH);
         gameworld.dispatcher = new LifecycleEventDispatcher(gameworld);
-
-        // ── 重写 getNextHighestDepth ──
-        // 计数器 900000-999999（创建暂存区），避开 Twip 深度范围(0-870655) 和 UnitBullet 域(1000000+)
-        // 所有新建 gw 子级在此创建后，同帧被 DM.updateDepth 移到 Twip 深度
-        var _gwDC:Number = 900000;
-        gameworld.getNextHighestDepth = function():Number {
-            var d:Number = _gwDC++;
-            if (_gwDC >= 1000000) _gwDC = 900000;
-            return d;
-        };
-
-        // ── 创建 DepthManager ──
-        if (DepthManager.instance) DepthManager.instance.dispose();
-        DepthManager.instance = new DepthManager(gameworld, 0, 1048575, 256);
-        // 用当前可用边界标定（非战斗场景帧脚本已设 Ymin/Ymax；战斗场景在 StageManager 中精确覆盖）
-        var ym:Number = _root.Ymin;
-        var yM:Number = _root.Ymax;
-        DepthManager.instance.calibrate(
-            isNaN(ym) ? 0 : ym,
-            isNaN(yM) ? 1200 : yM
-        );
-
-        // 将上述属性设置为不可枚举
-        _global.ASSetPropFlags(gameworld, ["效果", "子弹区域", "地图", "dispatcher", "getNextHighestDepth"], 1, false);
-
-        // ── 兜底劫持 authored 直接子级的 swapDepths ──
-        // 场景符号内的 NPC / 地图元件帧脚本（this.swapDepths(this._y) 循环）与
-        // 初始化NPC 在 attachMovie 时同步执行，早于本方法创建 DepthManager
-        // （上一场景 teardown 已把 instance 置 null），其内部的注册与劫持是
-        // 静默空操作；未被任何路径接管的元件从此停在原生低深度带，永远被
-        // Twip 深度带的单位压在下面（基地车库车辆、幸存者营地 NPC 遮挡失效
-        // 的根因）。这里为其余直接子级补装劫持：这些元件下一次循环
-        // swapDepths(this._y) 时会经 DepthManager.updateDepth 自动注册并恢复
-        // Y 排序；从不调用 swapDepths 的纯装饰子级劫持处于休眠态，行为不变。
-        hijackAuthoredChildren(gameworld);
-
-        //  ── 初始化 SceneInteractionManager ──
+        depthSpace = new WorldDepthSpace(gameworld);
+        depthManager = new DepthManager(gameworld, WorldDepthSpace.WORLD_LOW, WorldDepthSpace.WORLD_HIGH,
+            WorldDepthSpace.WORLD_CAPACITY, depthSpace);
+        DepthManager.instance = depthManager;
+        loadReceipts = {};
+        loadReceipts.__proto__ = null;
+        gameworld.getNextHighestDepth = createReservationHook(depthSpace);
+        var lo:Number = _root.Ymin;
+        var hi:Number = _root.Ymax;
+        if (!depthManager.calibrate(isNaN(lo) ? 0 : lo, isNaN(hi) ? 1200 : hi)) {
+            publishSceneLifecycleDiagnostic("depth_calibration_fallback", lo + ".." + hi);
+            depthManager.calibrate(0, 1200);
+        }
+        _global.ASSetPropFlags(gameworld, ["效果", "子弹区域", "地图", "dispatcher", "getNextHighestDepth"], 1, 0);
+        for (var key:String in gameworld) {
+            var child:MovieClip = gameworld[key];
+            if (child._parent !== gameworld) continue;
+            var declared:Object = child.__worldDepthDeclaration;
+            if (child.__dmOwner.intent !== undefined) refreshDepth(child);
+            else if (declared !== undefined) declareDepth(child, declared.policy, declared.offset, declared.priority, false);
+        }
         SceneInteractionManager.getInstance().init();
-
-        //  ── 初始化 SceneCollisionManager ──
         SceneCollisionManager.getInstance().init();
-
-        // 发布场景切换事件
         _root.帧计时器.eventBus.publish("SceneChanged");
-        this.active = true;
+        active = true;
+    }
+
+    private function ensureParentLayer(name:String, depth:Number):Void {
+        var child:MovieClip = gameworld[name];
+        var occupied:MovieClip = gameworld.getInstanceAtDepth(depth);
+        if (occupied != undefined && occupied !== child) throw new Error("Occupied world parent layer: " + name);
+        if (child == undefined) gameworld.createEmptyMovieClip(name, depth);
+        else if (child.getDepth() !== depth) MovieClip.prototype.swapDepths.call(child, depth);
+    }
+
+    private function createReservationHook(space:WorldDepthSpace):Function {
+        return function():Number { return space.reserveAnonymous(); };
+    }
+
+    public function calibrateDepth(lo:Number, hi:Number):Boolean {
+        var ok:Boolean = depthManager.calibrate(lo, hi);
+        if (!ok) publishSceneLifecycleDiagnostic("depth_calibration_rejected", lo + ".." + hi);
+        return ok;
     }
 
     /**
@@ -140,7 +137,7 @@ class org.flashNight.arki.scene.SceneManager {
         for (var nm in gw) {
             child = gw[nm];
             if (child == deadbody || child == bg) continue;
-            if (child.getDepth == undefined) continue; // 过滤非 MovieClip 属性
+            if (child._parent !== gw || child.getDepth == undefined) continue;
             d = child.getDepth();
             if (!isNaN(d) && d < minOther) minOther = d;
         }
@@ -167,31 +164,31 @@ class org.flashNight.arki.scene.SceneManager {
     }
 
 
-    /**
-     * 为 gameworld 的 authored 直接子级补装 swapDepths 劫持（幂等）。
-     * 只装劫持、不主动注册：Y 排序由元件自己的帧脚本 swapDepths(this._y)
-     * 首次调用时经 DepthManager.updateDepth 注册完成；没有该调用的装饰
-     * 子级劫持处于休眠态，深度行为不变。
-     * 背景 / deadbody 已被 pinAuthoredLayers 钉底，保持原生深度；
-     * 地图/子弹区域/效果/dispatcher 已被 ASSetPropFlags 隐藏，不进枚举。
-     */
-    private function hijackAuthoredChildren(gw:MovieClip):Void {
-        var child:Object;
-        for (var each in gw) {
-            child = gw[each];
-            if (!(child instanceof MovieClip)) continue;
-            if (child == gw.deadbody || child == gw.背景) continue;
-            DepthManager.instance.installHijack(MovieClip(child));
-        }
-    }
 
     /*
      * 每帧执行的更新函数
      */
     public function update():Void{
+        if (retiringWorlds !== undefined) finishRetiringWorlds();
         if(!this.active) return;
         
+        depthManager.maintain(WorldDepthSpace.serviceFrame());
         SceneCollisionManager.instance.update();
+    }
+
+    private function finishRetiringWorlds():Void {
+        var budget:Number = Math.min(retiringWorlds.length, 8);
+        while (budget-- > 0) {
+            if (retiringWorldCursor >= retiringWorlds.length) retiringWorldCursor = 0;
+            var retiring:DepthManager = retiringWorlds[retiringWorldCursor];
+            if (retiring.finishTeardown()) {
+                var last = retiringWorlds.pop();
+                if (last !== retiring) retiringWorlds[retiringWorldCursor] = last;
+            } else {
+                retiringWorldCursor++;
+            }
+        }
+        if (retiringWorlds.length === 0) retiringWorlds = undefined;
     }
 
 
@@ -264,6 +261,16 @@ class org.flashNight.arki.scene.SceneManager {
             publishSceneLifecycleDiagnostic("cleanup_resumed", "ok");
         }
 
+        var retiringDepth:DepthManager = depthManager;
+        if (retiringDepth !== undefined) {
+            publishSceneLifecycleDiagnostic("depth_summary",
+                "peak=" + retiringDepth.peakRegistered + ",degraded=" + retiringDepth.peakDegraded
+                + ",degrades=" + retiringDepth.capacityDegradeCount + ",sweeps=" + retiringDepth.sweepCount
+                + ",removed=" + retiringDepth.sweptDeadCount + ",calibrationFailures=" + retiringDepth.calibrationFailureCount
+                + ",invalid=" + retiringDepth.invalidPlacementCount);
+            for (var depthKey:String in loadReceipts) cancelLoad(loadReceipts[depthKey].owner);
+            retiringDepth.beginTeardown();
+        }
         BoxInteractionArbiter.cleanup(gameworld);
         if (gameworld === _root.gameworld && SceneInteractionManager.instance != null)
             SceneInteractionManager.instance.dispose();
@@ -295,21 +302,23 @@ class org.flashNight.arki.scene.SceneManager {
             gameworld.deadbody.layers = null;
         }
 
-        // 显式 dispose DepthManager：清空内部数据，解绑 onUnload 回调。
-        // 注意：instance = null 必须在 removeMovieClip 之后。
-        // 原因：removeMovieClip 会级联触发子级 onUnload → StaticDeinitializer.deInitializeUnit
-        // → DepthManager.instance.removeMovieClip(target)。若 instance 已 null 则空引用。
-        // dispose 后内部数据已清空，子级的 removeMovieClip 调用会安全 return false。
-        if (DepthManager.instance) {
-            DepthManager.instance.dispose();
-        }
-
         if (gameworld.__sharedScenePlacementLease == undefined)
             gameworld.swapDepths(_root.getNextHighestDepth());
         org.flashNight.neur.Server.Issue205SourceProbe.disposing();
-        gameworld.removeMovieClip();
+        if (retiringDepth === undefined) {
+            gameworld.removeMovieClip();
+        } else {
+            if (!retiringDepth.removeWorldContainer()) throw new Error("Cannot verify the retiring world display slot");
+            if (!retiringDepth.finishTeardown()) {
+                if (retiringWorlds === undefined) retiringWorlds = [];
+                retiringWorlds.push(retiringDepth);
+            }
+        }
         SharedScenePlacement.detached(gameworld,releasedIdentity);
-        DepthManager.instance = null;
+        if (DepthManager.instance === retiringDepth) DepthManager.instance = null;
+        depthManager = undefined;
+        depthSpace = undefined;
+        loadReceipts = undefined;
         gameworld = null;
         cleanupWorldIdentity = undefined;
         org.flashNight.arki.scene.PlayerSceneLifecycle.commitCleanup(resourceTicket);
@@ -458,49 +467,320 @@ class org.flashNight.arki.scene.SceneManager {
     }
 
 
-    public function addInstance(info:Object, name:String):MovieClip{
-        var inst;
-        var instanceParameters:Object = info.Parameters;
-        if (info.InitializeParametersBeforeAttach === true && info.Parameters) {
-            // ObjectUtil 的循环引用表会登记内部ID；先隔离，避免给作者配置写标记。
-            instanceParameters = org.flashNight.gesh.object.PersistedSnapshot.clone(info.Parameters);
-        }
-        if (info.url != null) {
-            // 检测url参数载入外部swf
-            inst = gameworld.createEmptyMovieClip(name, gameworld.getNextHighestDepth());
-            if (info.LightKey != undefined)
-                org.flashNight.arki.render.SceneLightBridge.loadSource(inst,info.url,String(info.LightKey));
-            else inst.loadMovie(info.url);
-        } else if(info.Identifier != null) {
-            // 根据identifier从库中加载元件
-            var initial:Object = null;
-            if (info.InitializeParametersBeforeAttach === true && info.Parameters) {
-                // 显式选择的NPC在首帧缓存商店/对白前就必须取得本章参数。
-                initial = {};
-                ObjectUtil.cloneParameters(initial, instanceParameters);
-                initial._x = info.x;
-                initial._y = info.y;
+    public function placeStageInstances(environment:Object, instanceInfo:Array, spawnPointInfo:Array,
+            spawnPoints:Array, lightInfo:Array, sceneKey:String):Array {
+        var names:Array = [];
+        var instName;
+        // 放置环境地图元件
+        if(environment.背景元素){
+            for(var i = 0; i < environment.背景元素.length; i++){
+                names.push(instName = environment.背景元素[i].name ? environment.背景元素[i].name : "bgInstance" + i);
+                addInstance(environment.背景元素[i], instName);
             }
-            if (initial == null) {
-                inst = gameworld.attachMovie(info.Identifier, name, gameworld.getNextHighestDepth());
-            } else {
-                inst = gameworld.attachMovie(info.Identifier, name, gameworld.getNextHighestDepth(), initial);
-            }
-        }else{
-            // 否则，创建空元件
-            inst = gameworld.createEmptyMovieClip(name, gameworld.getNextHighestDepth());
         }
-        inst._x = info.x;
-        inst._y = info.y;
-        // Y 排序实例走 DepthManager；显式 Depth 配置的固定装饰物保持原样
-        if (isNaN(info.Depth)) {
-            DepthManager.instance.updateDepth(inst, info.y);
+        // 放置关卡地图元件
+        for (var i = 0; i < instanceInfo.length; i++) {
+            names.push(instName = "stageInstance" + i);
+            addInstance(instanceInfo[i], instName);
+        }
+
+        // 放置出生点，初始化各个刷怪点的总个数和场上人数
+        org.flashNight.arki.render.SceneLightBridge.configure(environment.场景灯, lightInfo, sceneKey,
+            environment.基地供电项目 === "基地供电与照明");
+        for (var i = 0; i < spawnPointInfo.length; i++) {
+            var spinfo = spawnPointInfo[i];
+            names.push(instName = "door" + i);
+            var sp = spawnPoints[i] = addInstance(spinfo, instName);
+            if (sp === undefined) {
+                publishSceneLifecycleDiagnostic("spawn_placement_failed", instName);
+                return undefined;
+            }
+            sp.僵尸型敌人总个数 = 0;
+            sp.僵尸型敌人场上实际人数 = 0;
+            if(spinfo.Identifier){
+                sp.Identifier = spinfo.Identifier;
+                if(!isNaN(spinfo.Offset)) sp.Offset = spinfo.Offset;
+            }
+            sp.QuantityMax = spinfo.QuantityMax;
+            sp.NoCount = spinfo.NoCount === true ? true : false;
+            sp.Hide = spinfo.Hide === true ? true : false;
+            if(spinfo.BiasX > 0 && spinfo.BiasY > 0){
+                sp.BiasX = spinfo.BiasX;
+                sp.BiasY = spinfo.BiasY;
+            }
+        }
+        return names;
+    }
+
+    public function addInstance(info:Object, name:String):MovieClip {
+        if (!depthSpace.isOpen() || gameworld[name]._parent === gameworld) return undefined;
+        var parameters:Object = {};
+        if (info.Parameters !== undefined) {
+            var source = org.flashNight.gesh.object.PersistedSnapshot.clone(info.Parameters);
+            ObjectUtil.cloneParameters(parameters, source);
+        }
+        for (var key:String in parameters) {
+            if (key.indexOf("__dm") === 0 || key.indexOf("__worldDepth") === 0
+                    || key === "_name" || key === "swapDepths") delete parameters[key];
+        }
+        var intent:Object = {ready: false, priority: 0};
+        var fixedDepth:Number = info.Depth === undefined ? undefined : Number(info.Depth);
+        if (fixedDepth !== undefined) {
+            intent.policy = depthSpace.fixedBand(fixedDepth);
+            if (intent.policy === undefined || (info.DepthPolicy !== undefined && info.DepthPolicy !== intent.policy)) {
+                depthManager.invalidPlacementCount++;
+                return undefined;
+            }
+            intent.fixedDepth = fixedDepth;
+        } else if (info.DepthPolicy !== undefined) {
+            intent.policy = info.DepthPolicy;
+            if (!validPolicy(intent.policy)) {
+                depthManager.invalidPlacementCount++;
+                return undefined;
+            }
+        }
+        if (intent.policy !== undefined) intent.priority = 2;
+        if (info.SortY !== undefined) intent.anchor = Number(info.SortY);
+        if (info.SortYOffset !== undefined) intent.instanceOffset = Number(info.SortYOffset);
+        var x:Number = instanceCoordinate(parameters._x, info.x);
+        var y:Number = instanceCoordinate(parameters._y, info.y);
+        var owner:Object = depthSpace.newOwner();
+        owner.intent = intent;
+        var place:Number = depthSpace.reserve("creation", owner);
+        if (place === undefined) {
+            depthManager.invalidPlacementCount++;
+            return undefined;
+        }
+        var inst:MovieClip;
+        if (info.url == undefined && info.Identifier != undefined) {
+            var initial:Object = {};
+            if (info.InitializeParametersBeforeAttach === true) ObjectUtil.cloneParameters(initial, parameters);
+            initial._x = x;
+            initial._y = y;
+            initial.__dmOwner = owner;
+            inst = gameworld.attachMovie(info.Identifier, name, place, initial);
         } else {
-            inst.swapDepths(info.Depth);
+            inst = gameworld.createEmptyMovieClip(name, place);
         }
-        if (instanceParameters) ObjectUtil.cloneParameters(inst, instanceParameters);
-        if (info.url == null) org.flashNight.arki.render.SceneLightBridge.track(inst, info.LightKey);
+        if (!depthSpace.claim(inst, place, owner)) {
+            depthSpace.release(place, owner);
+            return undefined;
+        }
+        ObjectUtil.cloneParameters(inst, parameters);
+        inst._x = x;
+        inst._y = y;
+        if (info.url != undefined) {
+            startWorldLoad(inst, owner, info.url, info.LightKey, parameters, x, y, false, undefined);
+        } else {
+            intent.ready = true;
+            if (!finalizeDepth(inst, owner)) {
+                destroyWorldClip(inst, owner);
+                return undefined;
+            }
+            org.flashNight.arki.render.SceneLightBridge.track(inst, info.LightKey);
+        }
         return inst;
+    }
+
+    private function instanceCoordinate(parameter, configured):Number {
+        var value:Number = Number(parameter !== undefined ? parameter : configured);
+        return isFinite(value) ? value : 0;
+    }
+
+    private function validPolicy(policy:String):Boolean {
+        return policy === "WorldY" || policy === "Ground" || policy === "Background" || policy === "Foreground";
+    }
+
+    private function ownerForDeclaration(mc:MovieClip):Object {
+        if (mc._name === undefined || mc._parent === undefined
+                || (_root.gameworld !== undefined && mc._parent !== _root.gameworld)) return undefined;
+        if (depthSpace.contains(mc)) {
+            var pending:Object = loadReceipts[mc.getDepth()];
+            if (pending !== undefined && depthSpace.claim(mc, pending.depth, pending.owner)) return pending.owner;
+            return depthSpace.ownerFor(mc);
+        }
+        var owner:Object = mc.__dmOwner;
+        if (owner === undefined) {
+            owner = {};
+            mc.__dmOwner = owner;
+            _global.ASSetPropFlags(mc, "__dmOwner", 1, 0);
+        }
+        return owner.space === undefined ? owner : undefined;
+    }
+
+    public function declareDepth(mc:MovieClip, policy:String, offset:Number, priority:Number, legacyY:Boolean):Void {
+        if (!validPolicy(policy)) return;
+        var owner:Object = ownerForDeclaration(mc);
+        if (owner === undefined || owner.mode === "retiring") return;
+        var intent:Object = owner.intent;
+        if (intent === undefined) owner.intent = intent = {ready: true, priority: 0};
+        if (priority === undefined) priority = 1;
+        if (priority >= intent.priority) {
+            intent.policy = policy;
+            intent.offset = offset;
+            intent.priority = priority;
+        }
+        if (legacyY) intent.legacyY = true;
+        if (depthSpace.contains(mc) && intent.ready) finalizeDepth(mc, owner);
+    }
+
+    public function refreshDepth(mc:MovieClip):Void {
+        var owner:Object = ownerForDeclaration(mc);
+        if (owner !== undefined && owner.intent.ready && depthSpace.contains(mc)) finalizeDepth(mc, owner);
+    }
+
+    private function finalizeDepth(mc:MovieClip, owner:Object):Boolean {
+        var intent:Object = owner.intent;
+        if (!intent.ready || owner.mode === "retiring") return false;
+        var declared:Object = mc.__worldDepthDeclaration;
+        if (declared.priority > intent.priority && validPolicy(declared.policy)) {
+            intent.priority = declared.priority;
+            intent.policy = declared.policy;
+            intent.offset = declared.offset;
+        }
+        var policy:String = intent.policy === undefined ? "WorldY" : intent.policy;
+        if (policy !== "WorldY") return depthManager.placeFixed(mc, owner, policy, intent.fixedDepth);
+        var sortY:Number;
+        var presentation:Object = mc.__cf6TraversalDepthOwner;
+        if (presentation !== undefined && mc.__cf6TraversalOwner === presentation && isFinite(presentation.sortY))
+            sortY = presentation.sortY;
+        else if (isFinite(intent.anchor)) sortY = intent.anchor;
+        else if (isFinite(intent.instanceOffset)) sortY = mc._y + intent.instanceOffset;
+        else if (isFinite(intent.offset)) sortY = mc._y + intent.offset;
+        else sortY = isFinite(mc.Z轴坐标) ? mc.Z轴坐标 : mc._y;
+        owner.policy = "WorldY";
+        if (!depthManager.updateDepth(mc, sortY)) return false;
+        return !intent.legacyY || depthManager.installHijack(mc);
+    }
+
+    public function renameWorldClip(mc:MovieClip, name:String):MovieClip {
+        var parent:MovieClip = mc._parent;
+        if (!parent || parent !== _root.gameworld || name === undefined || name.length === 0) return undefined;
+        if (mc._name === name) return mc;
+        var owner:Object = ownerForDeclaration(mc);
+        if (owner === undefined) return undefined;
+        if (depthSpace.contains(mc)) {
+            if (!depthManager.renameMovieClip(mc, name, owner)) return undefined;
+        } else {
+            if (parent[name] !== undefined) return undefined;
+            for (var key:String in parent) {
+                var child:MovieClip = parent[key];
+                if (child !== mc && child._parent === parent && child._name === name) return undefined;
+            }
+            mc._name = name;
+            owner.name = name;
+        }
+        return parent[name];
+    }
+
+    public function ownsWorldClip(mc:MovieClip):Boolean {
+        return depthSpace !== undefined && depthSpace.contains(mc);
+    }
+
+    public function captureWorldClip(mc:MovieClip):Object {
+        return ownsWorldClip(mc) ? ownerForDeclaration(mc) : undefined;
+    }
+
+    public function unregisterDepth(mc:MovieClip, expectedOwner:Object):Boolean {
+        return depthManager !== undefined && depthManager.removeMovieClip(mc, expectedOwner);
+    }
+
+    public function destroyWorldClip(mc:MovieClip, expectedOwner:Object):Boolean {
+        if (expectedOwner === undefined || !depthSpace.contains(mc) || mc.__dmOwner !== expectedOwner) return false;
+        cancelLoad(expectedOwner);
+        if (mc.getDepth() < 0) {
+            var place:Number = depthSpace.reserve("creation", expectedOwner);
+            if (place === undefined) return false;
+            if (!depthSpace.claim(mc, place, expectedOwner)) {
+                depthSpace.release(place, expectedOwner);
+                return false;
+            }
+        }
+        return depthManager.destroyMovieClip(mc, expectedOwner);
+    }
+
+    /**
+     * The existing BaseSiege retry path uses the same load receipt. It can keep
+     * the shell on failure and reuse its creation lease in a later attempt.
+     */
+    public function awaitWorldLoad(mc:MovieClip, sortY:Number, onComplete:Function):Boolean {
+        var owner:Object = captureWorldClip(mc);
+        var ticket:Object = owner.loading;
+        if (ticket === undefined || loadReceipts[ticket.depth] !== ticket) return false;
+        owner.intent.anchor = sortY;
+        ticket.keepOnFailure = true;
+        ticket.onComplete = onComplete;
+        return true;
+    }
+
+    public function reloadWorldClip(mc:MovieClip, url:String, sortY:Number, onComplete:Function):Boolean {
+        var owner:Object = ownerForDeclaration(mc);
+        if (owner === undefined || !depthSpace.contains(mc) || owner.mode === "retiring") return false;
+        cancelLoad(owner);
+        var mode:String = depthManager.getMode(mc);
+        if ((mode === "managed" || mode === "degraded") && !depthManager.removeMovieClip(mc, owner)) return false;
+        if (!depthSpace.owns(mc, owner, owner.depth)) {
+            var place:Number = depthSpace.reserve("creation", owner);
+            if (place === undefined) return false;
+            if (!depthSpace.claim(mc, place, owner)) {
+                depthSpace.release(place, owner);
+                return false;
+            }
+        }
+        if (owner.intent === undefined) owner.intent = {};
+        owner.intent.ready = false;
+        owner.intent.anchor = sortY;
+        startWorldLoad(mc, owner, url, undefined, {}, mc._x, mc._y, true, onComplete);
+        return true;
+    }
+
+    private function startWorldLoad(mc:MovieClip, owner:Object, url:String, key:String,
+            parameters:Object, x:Number, y:Number, keepOnFailure:Boolean, onComplete:Function):Void {
+        if (owner.loadVisible === undefined) owner.loadVisible = mc._visible;
+        var ticket:Object = {manager: this, world: cleanupWorldIdentity, space: depthSpace, owner: owner,
+            depth: owner.depth, x: x, y: y, sx: mc._xscale, sy: mc._yscale,
+            visible: owner.loadVisible, parameters: parameters, keepOnFailure: keepOnFailure, onComplete: onComplete};
+        loadReceipts[ticket.depth] = ticket;
+        owner.loading = ticket;
+        mc._visible = false;
+        ticket.cancel = org.flashNight.arki.render.SceneLightBridge.loadSource(mc, url, key,
+            SceneManager.completeWorldLoad, ticket);
+    }
+
+    private function cancelLoad(owner:Object):Void {
+        var ticket:Object = owner.loading;
+        if (ticket === undefined) return;
+        if (loadReceipts[ticket.depth] === ticket) delete loadReceipts[ticket.depth];
+        delete owner.loading;
+        ticket.cancel();
+    }
+
+    private static function completeWorldLoad(mc:MovieClip, ticket:Object, ok:Boolean, detail:String):Void {
+        ticket.manager.finishWorldLoad(mc, ticket, ok, detail);
+    }
+
+    private function finishWorldLoad(mc:MovieClip, ticket:Object, ok:Boolean, detail:String):Void {
+        var owner:Object = ticket.owner;
+        if (ticket.world !== cleanupWorldIdentity || gameworld.__stageReturnWorldIdentity !== ticket.world
+                || ticket.space !== depthSpace || loadReceipts[ticket.depth] !== ticket || owner.loading !== ticket
+                || !depthSpace.isAt(mc, ticket.depth) || !depthSpace.claim(mc, ticket.depth, owner)) return;
+        delete loadReceipts[ticket.depth];
+        delete owner.loading;
+        if (ok) {
+            ObjectUtil.cloneParameters(mc, ticket.parameters);
+            mc._x = ticket.x;
+            mc._y = ticket.y;
+            mc._xscale = ticket.sx;
+            mc._yscale = ticket.sy;
+            owner.intent.ready = true;
+            ok = finalizeDepth(mc, owner);
+            if (ok) {
+                mc._visible = ticket.visible;
+                delete owner.loadVisible;
+            } else detail = "depth_finalize";
+        }
+        if (!ok && !ticket.keepOnFailure) destroyWorldClip(mc, owner);
+        if (ticket.onComplete !== undefined) ticket.onComplete(mc, ok, detail);
     }
 
 }

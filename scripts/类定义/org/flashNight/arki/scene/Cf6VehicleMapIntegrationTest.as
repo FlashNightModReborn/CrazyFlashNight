@@ -57,7 +57,8 @@ class org.flashNight.arki.scene.Cf6VehicleMapIntegrationTest {
         _root.__cf6MapClearCount=0;_root.__cf6MapWaveCount=0;_root.__cf6MapTypedCount=0;
         _root.__cf6MapBeginCount=0;_root.__cf6MapFadeCount=0;_root.__cf6MapRecordCount=0;_root.__cf6MapBridgeCount=0;_root.__cf6MapDisposeCount=0;
         _root.savePath="cf6.vehicle.map.memory";_root.当前关卡名="书中历险-毒刺行动";_root.控制目标="hero";_root.当前为战斗地图=true;
-        _root._saveExt={bookRun:{bookId:"cf6-sting",routeId:routeId==undefined ? "historical" : routeId,outcome:"active",slot:String(_root.savePath),seed:23,startedAt:1792550000000}};
+        _root._saveExt={bookRun:{bookId:"cf6-sting",routeId:routeId==undefined ? "historical" : routeId,outcome:"active",slot:String(_root.savePath),seed:23,startedAt:1792550000000,
+            type61Claims:{A07:true}}};
         var w:MovieClip=_root.createEmptyMovieClip("__cf6VehicleMapFixture",_root.getNextHighestDepth());_root.gameworld=w;w.__stageReturnWorldIdentity={};
         w.createEmptyMovieClip("地图",1);w.地图.僵尸型敌人总个数=0;
         w.createEmptyMovieClip("背景",3);
@@ -75,7 +76,7 @@ class org.flashNight.arki.scene.Cf6VehicleMapIntegrationTest {
         var sceneApi:Object=SceneManager;sceneApi.instance=null;SceneManager.getInstance().gameworld=w;
         var waveApi:Object=WaveSpawner;waveApi.instance=null;
         var wheelApi:Object=WaveSpawnWheel;wheelApi.instance=null;WaveSpawnWheel.getInstance();
-        var info:StageInfo=new StageInfo({BasicInformation:{Environment:{},Animation:{Load:1}},
+        var info:StageInfo=new StageInfo({BasicInformation:{Cf6MapId:"A07",Environment:{},Animation:{Load:1}},
             Wave:{SubWave:[{WaveInformation:{Duration:0,FinishRequirement:0},EnemyGroup:{Enemy:[]}}]}});
         manager.currentStageInfo=info;
         var spawner:WaveSpawner=WaveSpawner.getInstance();spawner.init(info);manager.spawner=spawner;
@@ -181,7 +182,13 @@ class org.flashNight.arki.scene.Cf6VehicleMapIntegrationTest {
         port(cameraApi,"setFocusViewport",function():Boolean {return true;});
         port(cameraApi,"releaseFocus",function(h:Object):Boolean {if(h==undefined || _root.__cf6MapCameraOwner!==h)return false;_root.__cf6MapCameraOwner=null;return true;});
         var saveApi:Object=org.flashNight.neur.Server.SaveManager;
-        port(saveApi,"getInstance",function():Object {return {hasRewardCommitPending:function():Boolean {return false;},isRecoveryPending:function():Boolean {return false;},isRepairPending:function():Boolean {return false;}};});
+        port(saveApi,"getInstance",function():Object {
+            // This completion seam uses an already settled A07 reward.
+            return {hasRewardCommitPending:function():Boolean {return false;},
+                rewardCommitOperationId:function():String {return "";},
+                isRecoveryPending:function():Boolean {return false;},
+                isRepairPending:function():Boolean {return false;}};
+        });
         var runApi:Object=StageRunSession;port(runApi,"_run",null);port(runApi,"_returnRequested",false);port(runApi,"pushState",noop);
         port(runApi,"hasPersistedSettlementPending",function():Boolean {return false;});
         var lootApi:Object=org.flashNight.arki.item.LootContainerService;port(lootApi,"hasStageSettlementPending",function():Boolean {return false;});

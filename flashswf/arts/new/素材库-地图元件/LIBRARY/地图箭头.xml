@@ -6,7 +6,11 @@
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[this.swapDepths(-1-random(100));]]></script>
+                <script><![CDATA[if (!this.__worldDepthDeclaration) {
+    this.__worldDepthDeclaration = {policy:"Ground",offset:0,priority:1};
+    _root.地图元件.登记深度(this, "Ground", 0, 1);
+}
+;]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>

@@ -70,43 +70,65 @@ class org.flashNight.arki.render.SceneLightBridge {
         _global.ASSetPropFlags(clip, ["__sceneLightInstanceIdentity"], 1, false);
         sources[key] = {clip:clip, token:token};
     }
-    // loadMovie replaces target variables. Register the identity only after
-    // loadClip's onLoadInit and validate the captured registration/world token.
-    public static function loadSource(clip:MovieClip, url:String, key:String):Void {
-        if (!ensureWorld()) return;
-        if (sources[key] != undefined) {
-            sources[key] = {blocked:true};
-            warn(key, "duplicate_anchor");
-            clip.loadMovie(url);
-            return;
+    // The light token may be blocked by a duplicate key. The SWF and its
+    // world placement still finish through the same MovieClipLoader request.
+    public static function loadSource(clip:MovieClip, url:String, key:String,
+            onComplete:Function, context:Object):Function {
+        var hasKey:Boolean = key != undefined && key.length > 0 && ensureWorld();
+        var receipt:Object = {key: key, world: identity, loader: new MovieClipLoader(),
+            onComplete: onComplete, context: context};
+        if (hasKey) {
+            if (sources[key] != undefined) {
+                sources[key] = {blocked:true};
+                warn(key, "duplicate_anchor");
+            } else sources[key] = {receipt:receipt};
         }
-        var receipt:Object = {key:key,world:identity,loader:new MovieClipLoader()};
         var listener:Object = {receipt:receipt};
         listener.onLoadInit = function(target:MovieClip):Void {
-            org.flashNight.arki.render.SceneLightBridge.loadedSource(this.receipt,target);
+            org.flashNight.arki.render.SceneLightBridge.finishSource(this.receipt, target, true, "");
         };
         listener.onLoadError = function(target:MovieClip, reason:String):Void {
-            org.flashNight.arki.render.SceneLightBridge.loadFailed(this.receipt);
+            org.flashNight.arki.render.SceneLightBridge.finishSource(this.receipt, target, false, reason);
         };
-        receipt.listener = listener; sources[key] = {receipt:receipt};
-        receipt.loader.addListener(listener); receipt.loader.loadClip(url,clip);
+        receipt.listener = listener;
+        receipt.loader.addListener(listener);
+        if (!receipt.loader.loadClip(url, clip)) finishSource(receipt, clip, false, "request_rejected");
+        return sourceCancel(receipt);
     }
-    private static function loadedSource(receipt:Object, target:MovieClip):Void {
+
+    private static function sourceCancel(receipt:Object):Function {
+        return function():Void {
+            org.flashNight.arki.render.SceneLightBridge.releaseSource(receipt);
+        };
+    }
+
+    private static function releaseSource(receipt:Object):Void {
+        if (receipt.loader == undefined) return;
+        if (receipt.world === identity && sources[receipt.key].receipt === receipt) delete sources[receipt.key];
+        receipt.loader.removeListener(receipt.listener);
+        receipt.loader = null;
+        receipt.listener = null;
+    }
+
+    public static function finishSource(receipt:Object, target:MovieClip, ok:Boolean, detail:String):Void {
+        if (receipt.loader == undefined) return;
         if (receipt.world === identity && _root.gameworld.__sceneLightWorldIdentity === receipt.world
-            && sources[receipt.key].receipt === receipt) {
-            var token:Object = {}; target.__sceneLightInstanceIdentity = token;
-            _global.ASSetPropFlags(target,["__sceneLightInstanceIdentity"],1,false);
-            sources[receipt.key] = {clip:target,token:token};
+                && sources[receipt.key].receipt === receipt) {
+            if (ok) {
+                var token:Object = {};
+                target.__sceneLightInstanceIdentity = token;
+                _global.ASSetPropFlags(target, "__sceneLightInstanceIdentity", 1, 0);
+                sources[receipt.key] = {clip:target, token:token};
+            } else {
+                sources[receipt.key] = {blocked:true};
+                warn(receipt.key, "anchor_load_error");
+            }
         }
-        receipt.loader.removeListener(receipt.listener); receipt.loader = null; receipt.listener = null;
+        releaseSource(receipt);
+        if (receipt.onComplete !== undefined)
+            receipt.onComplete(target, receipt.context, ok, detail);
     }
-    private static function loadFailed(receipt:Object):Void {
-        if (receipt.world === identity && sources[receipt.key].receipt === receipt) {
-            sources[receipt.key] = {blocked:true};
-            warn(receipt.key, "anchor_load_error");
-        }
-        receipt.loader.removeListener(receipt.listener); receipt.loader = null; receipt.listener = null;
-    }
+
     public static function diag():String {
         return (enabled ? 1 : 0) + "" + (configured ? 1 : 0) + "1"
             + "" + (dirty ? 1 : 0) + "|" + capsSeen + ":" + capsNative + ":" + capsSlv

@@ -22,7 +22,6 @@ class org.flashNight.arki.corpse.CorpseStampSystem {
     /** @private {String} 印章影片剪辑在 gameworld 上的实例名 */
     private static var STAMP_MC_NAME:String = "global_corpseStampMC";
     /** @private {Number} 印章影片剪辑在 gameworld 上的深度，设置较高以避免遮挡 */
-    private static var STAMP_MC_DEPTH:Number = 1048100;
 
     // ------------------ 私有静态变量 ------------------
 
@@ -55,7 +54,7 @@ class org.flashNight.arki.corpse.CorpseStampSystem {
         }
 
         // 创建新的空影片剪辑作为印章
-        stampMC = gameWorld.createEmptyMovieClip(STAMP_MC_NAME, STAMP_MC_DEPTH);
+        stampMC = gameWorld.createEmptyMovieClip(STAMP_MC_NAME, org.flashNight.gesh.depth.WorldDepthSpace.CORPSE_STAMP_DEPTH);
 
         if (stampMC != undefined) {
             isInitialized = true;

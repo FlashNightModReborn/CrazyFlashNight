@@ -1,4 +1,5 @@
 ﻿import org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.*;
+import org.flashNight.arki.scene.SceneManager;
 /**
  * 进度验证组件 - 负责验证地图元件和关卡拾取物的任务进度限制
  */
@@ -9,6 +10,13 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.Progre
  */
 private static function safeRemove(target:MovieClip):Void {
     if (target == undefined) return;
+
+    var scene:SceneManager = SceneManager.getInstance();
+    if (scene.ownsWorldClip(target)) {
+        target._visible = false;
+        scene.destroyWorldClip(target, scene.captureWorldClip(target));
+        return;
+    }
 
     // 根层/关卡级别不允许直接删，给个兜底
     if (target == _root) { 

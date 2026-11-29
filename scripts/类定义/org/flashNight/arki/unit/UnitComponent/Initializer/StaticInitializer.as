@@ -2,6 +2,7 @@
 import org.flashNight.naki.DataStructures.*;
 import org.flashNight.neur.Event.*;
 import org.flashNight.gesh.depth.DepthManager;
+import org.flashNight.arki.scene.SceneManager;
 import org.flashNight.arki.bullet.BulletComponent.Collider.*;
 import org.flashNight.arki.component.Collider.*;
 import org.flashNight.gesh.arguments.*;
@@ -23,7 +24,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.StaticInitializer imple
         throw new Error("工具类待实现");
     }
 
-    public static function initializeUnit(target:MovieClip):Void {
+    public static function initializeUnit(target:MovieClip, staticElement:Boolean):Void {
         // 排除从非gameworld召唤出的单位
         if(target._parent !== _root.gameworld) return;
 
@@ -39,11 +40,12 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.StaticInitializer imple
         // 已同步执行 frame 初始化的兼容工厂做严格验收。
         target.__unitInitializedVersion = null;
 
-        // 出生 seed：立即注册进深度管理器，将创建暂存深度替换为 Twip 深度
-        DepthManager.instance.updateDepth(target, target._y);
-
-        // 劫持 swapDepths：将帧脚本的原生调用重定向到 DepthManager
-        DepthManager.instance.installHijack(target);
+        var scene:SceneManager = SceneManager.getInstance();
+        var depth:DepthManager = DepthManager.instance;
+        if (!scene.ownsWorldClip(target) && depth !== undefined && depth.addressSpace().contains(target)) {
+            // Focused unit fixtures can own their world directly.
+            if (depth.updateDepth(target, target._y) && !staticElement) depth.installHijack(target);
+        } else scene.declareDepth(target, "WorldY", undefined, 0, !staticElement);
 
         // 如果单位是第一次创建，此时不存在事件分发器
         // 如果单位是重初始化，则就会播报UnitReInitialized事件
@@ -131,7 +133,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.StaticInitializer imple
         BasicAttributeInitializer.initialize(target);
         
         // 4. 初始化单位组件
-        StaticInitializer.initializeUnit(target);
+        StaticInitializer.initializeUnit(target, true);
 
         // 5. 设置交互功能
         InteractionHandler.initialize(target);
@@ -186,7 +188,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.StaticInitializer imple
 
         QuantityRandomizer.randomizeQuantity(target);
         BasicAttributeInitializer.initialize(target);
-        StaticInitializer.initializeUnit(target);
+        StaticInitializer.initializeUnit(target, true);
 
         // 可选的功能
         if (!skipInteraction) {

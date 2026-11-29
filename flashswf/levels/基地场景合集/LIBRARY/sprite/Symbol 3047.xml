@@ -16,7 +16,11 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[function 非主角外观刷新()
+                <script><![CDATA[if (!this.__worldDepthDeclaration) {
+    this.__worldDepthDeclaration = {policy:"WorldY",offset:0,priority:1};
+    _root.地图元件.登记深度(this, "WorldY", 0, 1);
+}
+function 非主角外观刷新()
 {
 }
 击中效果 = "飙血";
@@ -34,7 +38,7 @@ if(方向 == "左")
             </DOMFrame>
             <DOMFrame index="1" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[this.swapDepths(this._y);
+                <script><![CDATA[;
 Z轴坐标 = this._y;
                 ]]></script>
               </Actionscript>

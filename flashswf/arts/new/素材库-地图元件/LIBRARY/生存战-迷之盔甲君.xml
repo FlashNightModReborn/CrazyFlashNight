@@ -16,12 +16,16 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[名字 = "迷之盔甲君";
+                <script><![CDATA[if (!this.__worldDepthDeclaration) {
+    this.__worldDepthDeclaration = {policy:"WorldY",offset:0,priority:1};
+    _root.地图元件.登记深度(this, "WorldY", 0, 1);
+}
+名字 = "迷之盔甲君";
 身高 = 185;
 性别 = "男";
 方向 = "右";
 _root.初始化NPC(this);
-this.swapDepths(this._y);
+;
 Z轴坐标 = this._y;
                 ]]></script>
               </Actionscript>

@@ -16,7 +16,11 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[//当前锁定目标
+                <script><![CDATA[if (!this.__worldDepthDeclaration) {
+    this.__worldDepthDeclaration = {policy:"Ground",offset:0,priority:1};
+    _root.地图元件.登记深度(this, "Ground", 0, 1);
+}
+//当前锁定目标
 //发射者
 if(!发射者 || 发射者.hp <= 0){
 	this.gotoAndStop("结束");
@@ -43,7 +47,7 @@ if(!追踪目标){
             </DOMFrame>
             <DOMFrame index="1" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[this.swapDepths(0);]]></script>
+                <script><![CDATA[;]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -77,7 +81,7 @@ if(!追踪目标){
             <DOMFrame index="27" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[//发射者.自瞄中 = false;
-this.removeMovieClip();
+_root.地图元件.销毁显示对象(this, this.__dmOwner);
 stop();
 ]]></script>
               </Actionscript>

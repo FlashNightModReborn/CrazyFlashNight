@@ -1240,18 +1240,6 @@ _root.主动战技函数.长枪.天启大封印.子弹元件名 = "天启大封�
  */
 _root.主动战技函数.长枪.天启大封印.地面效果元件名 = "天启大封印地面效果";
 
-/**
- * 地面效果 attach 时的**初始**深度：负值，压在所有单位桶位（≥0）之下。
- * 双保险 —— 元件第 2 帧自己的 this.swapDepths(0) 每轮循环还会再钉一次；
- * 这里压低只是为了消灭「attach 后 → 元件第 2 帧执行前」的一帧高深度窗口。
- *
- * 为什么取 -1000 而不是 0：0 属于单位桶位带（DepthManager 桶公式下，
- * 屏幕最上沿的单位桶位是 0~255），attachMovie 到**已被占用**的深度会
- * 静默失败；负深度不在单位桶位带里，且 -1000 > -16384（保留区下限），
- * removeMovieClip 依然有效。
- */
-_root.主动战技函数.长枪.天启大封印.地面效果初始深度 = -1000;
-
 /** 宿主实例名的后缀，用来在 gameworld 里按施术者反查宿主，也用于避免撞名 */
 _root.主动战技函数.长枪.天启大封印.实例名后缀 = "天启大封印";
 
@@ -1323,62 +1311,26 @@ _root.主动战技函数.长枪.天启大封印.落成子弹 = function(容器:M
     // 并还原它控制中的全部单位（终止是幂等的）。
     var 旧宿主:MovieClip = 世界[实例名];
     if (旧宿主 != undefined && 旧宿主 != null) {
-        旧宿主.removeMovieClip();
+        if (!org.flashNight.arki.skill.SealDomain.销毁待替换封印(旧宿主, 旧宿主.封印地面身份)) return null;
     }
 
     if (落点 == undefined || 落点 == null) {
         落点 = 接口.取落成位置(自机);
     }
 
-    // 地面效果**先挂**在负深度上（见 地面效果初始深度 的说明），宿主（光柱）
-    // 后挂 —— 两者同落点。地面效果的最终层级由元件第 2 帧自己的 swapDepths(0) 管。
-    var 地面效果:MovieClip = 世界.attachMovie(
-        接口.地面效果元件名,
-        实例名 + "地面效果",
-        接口.地面效果初始深度,
-        { _x: 落点.x,
-          _y: 落点.y }
-    );
-
-    var 宿主:MovieClip = 世界.attachMovie(
-        接口.子弹元件名,
-        实例名,
-        世界.getNextHighestDepth(),
-        { _x: 落点.x,
-          _y: 落点.y,
-          施术者: 自机 }
-    );
-
-    if (宿主 == undefined || 宿主 == null) {
-        // 宿主没建成（理论上极罕见）：地面效果不能留成孤儿
-        if (地面效果 != undefined && 地面效果 != null && 地面效果._parent != undefined) {
-            地面效果.removeMovieClip();
-        }
+    var scene:org.flashNight.arki.scene.SceneManager = org.flashNight.arki.scene.SceneManager.getInstance();
+    var 地面效果:MovieClip = scene.addInstance({Identifier:接口.地面效果元件名,
+        x:落点.x, y:落点.y, DepthPolicy:"Ground"}, 实例名 + "地面效果");
+    var 地面身份:Object = 地面效果.__dmOwner;
+    var 宿主:MovieClip = scene.addInstance({Identifier:接口.子弹元件名,
+        x:落点.x, y:落点.y, SortY:落点.y, InitializeParametersBeforeAttach:true,
+        Parameters:{施术者:自机}}, 实例名);
+    if (宿主 == undefined) {
+        _root.地图元件.销毁显示对象(地面效果, 地面身份);
         return null;
     }
-
-    // 光柱参与 Z 排序：一次性喂给 DepthManager。它的桶公式对 Y 严格单调，
-    // 而**静态物体喂一次即永久正确** —— 单位桶位随移动各自变化，但任何一个
-    // 单位与「固定 Y 的宿主桶位」的相对大小只取决于双方 Y，不会漂移。
-    // 不喂的话宿主就停在 getNextHighestDepth 的快照深度上：释放瞬间压住所有人，
-    // 之后单位往下走桶位超过快照就跳到光柱前，光柱又盖住下方桶位没超的单位。
-    // 失败（未标定 / 容量满）时什么都不做，维持修复前的快照深度行为。
-    // ⚠ 宿主从此在单位深度带里占一个槽位（容量 256）；连放两次的同名重建
-    //   走 DepthManager 的 同名异引用检测 自动回收旧槽位，不泄漏。
-    var 深度管理 = org.flashNight.gesh.depth.DepthManager.instance;
-    if (深度管理 != undefined && 深度管理 != null) {
-        深度管理.updateDepth(宿主, 宿主._y);
-    }
-
-    // 地面效果与宿主同生死：宿主被移除（50 秒到点自毁 / 连放两次清旧 /
-    // 提前解除 / 换场景清理）时经卸载链把它一并带走。
-    // 走 SealDomain 的卸载链封装（EventCoordinator），与 法阵交给宿主 同一套 ——
-    // 直接写 宿主.onUnload 会被 EventCoordinator 的 proxy 静默吞掉。
-    org.flashNight.arki.skill.SealDomain.挂卸载回调(宿主, function():Void {
-        if (地面效果 != undefined && 地面效果 != null && 地面效果._parent != undefined) {
-            地面效果.removeMovieClip();
-        }
-    });
+    宿主.封印地面身份 = 地面身份;
+    org.flashNight.arki.skill.SealDomain.绑定地面退场(宿主, 地面身份);
 
     return 宿主;
 };
@@ -1511,7 +1463,7 @@ _root.主动战技函数.长枪.天启大封印.落成 = function(容器:MovieCl
 
     var 状态:Object = 接口._落成核心(容器, 落点);
     if (保留法阵 && 状态 != undefined && 状态 != null) {
-        接口.法阵交给宿主(状态, 上下文.法阵);
+        接口.法阵交给宿主(状态, 上下文.法阵, 上下文.法阵身份);
     }
     return 状态;
 };
@@ -1521,8 +1473,8 @@ _root.主动战技函数.长枪.天启大封印.落成 = function(容器:MovieCl
  * （宿主本身落成后静止，所以法阵也不需要再跟谁走）。
  * 幂等：重复调用只接管一次。
  */
-_root.主动战技函数.长枪.天启大封印.法阵交给宿主 = function(状态:Object, 法阵:MovieClip):Void {
-    if (状态 == undefined || 状态 == null || 法阵 == undefined || 法阵 == null) {
+_root.主动战技函数.长枪.天启大封印.法阵交给宿主 = function(状态:Object, 法阵:MovieClip, 法阵身份:Object):Void {
+    if (状态 == undefined || 法阵 == undefined || 法阵.__dmOwner !== 法阵身份) {
         return;
     }
     if (状态.法阵已接管 === true) {
@@ -1542,9 +1494,7 @@ _root.主动战技函数.长枪.天启大封印.法阵交给宿主 = function(�
     // ⚠ 不能写 `宿主.onUnload = …`：宿主若被 EventCoordinator 注册过生命周期任务，
     //    它的 onUnload 已被换成 proxy 并被 watch 住，直接赋值会被静默丢弃。
     //    统一走 SealDomain 的卸载链封装。
-    org.flashNight.arki.skill.SealDomain.挂卸载回调(宿主, function():Void {
-        _root.主动战技函数.长枪.天启大封印._清法阵引用(法阵);
-    });
+    org.flashNight.arki.skill.SealDomain.绑定地面退场(宿主, 法阵身份);
 };
 
 /**
@@ -1742,24 +1692,21 @@ _root.主动战技函数.长枪.天启大封印.建上下文 = function(施术�
         上下文.法阵实例名 = String(施术者._name) + "天启大封印法阵";
         var 旧法阵:MovieClip = 世界[上下文.法阵实例名];
         if (旧法阵 != undefined && 旧法阵 != null) {
-            旧法阵.removeMovieClip();
+            if (!_root.地图元件.销毁显示对象(旧法阵, 旧法阵.__dmOwner)) return null;
         }
         // 缩放写在 initObject 里，法阵元件自身不需要事先在 CS6 里调好大小。
         // 法阵就是范围指示器：这个比例让它外圈压住 SealDomain 的椭圆判定边界。
         var 缩放:Number = 接口.法阵缩放;
         var 缩Y:Number = (接口.法阵同比缩放 === false) ? 100 : 缩放;
-        上下文.法阵 = 世界.attachMovie(
-            图形名,
-            上下文.法阵实例名,
-            世界.getNextHighestDepth(),
-            { _x: 施术者._x + 接口.法阵兜底距离 * ((施术者.方向 == "左") ? -1 : 1),
-              _y: 施术者._y + 接口.法阵Y偏移,
-              _xscale: 缩放,
-              _yscale: 缩Y,
-              发射者: 施术者,
-              循环最大次数: 0,
-              索敌距离: 接口.索敌距离上限 }
-        );
+        上下文.法阵 = org.flashNight.arki.scene.SceneManager.getInstance().addInstance({
+            Identifier:图形名, DepthPolicy:"Ground",
+            x:施术者._x + 接口.法阵兜底距离 * ((施术者.方向 == "左") ? -1 : 1),
+            y:施术者._y + 接口.法阵Y偏移,
+            InitializeParametersBeforeAttach:true,
+            Parameters:{_xscale:缩放, _yscale:缩Y, 发射者:施术者,
+                循环最大次数:0, 索敌距离:接口.索敌距离上限}
+        }, 上下文.法阵实例名);
+        上下文.法阵身份 = 上下文.法阵.__dmOwner;
         // 法阵元件自己正常播放动画（旋转 / 呼吸等）；位置由帧任务每帧覆盖，两者不冲突。
         // 只有想用静止贴图换性能时才调 接口._停播(上下文.法阵, 3);
     }
@@ -1869,14 +1816,13 @@ _root.主动战技函数.长枪.天启大封印.索敌每帧 = function(施术�
     }
     上下文.存活帧++;
 
-    // ① 有法阵 → 跟随全权交给它的 onClipEvent，这里只压层级
+    // ① 有法阵时，跟随交给它的 onClipEvent，Ground 地址保持稳定。
     var 法阵:MovieClip = 上下文.法阵;
     if (法阵 != undefined && 法阵 != null) {
-        if (法阵._parent == undefined) {
+        if (法阵._parent == undefined || 法阵.__dmOwner !== 上下文.法阵身份) {
             上下文.法阵 = null;                          // 被别处删了，下次 开始索敌 会重建
             return;
         }
-        法阵.swapDepths(法阵._y);
         return;
     }
 
@@ -1979,10 +1925,8 @@ _root.主动战技函数.长枪.天启大封印._摘索敌任务 = function(施�
 };
 
 /** 清掉一个法阵实例（按引用，不做名字反查），幂等 */
-_root.主动战技函数.长枪.天启大封印._清法阵引用 = function(法阵:MovieClip):Void {
-    if (法阵 != undefined && 法阵 != null) {
-        法阵.removeMovieClip();
-    }
+_root.主动战技函数.长枪.天启大封印._清法阵引用 = function(法阵:MovieClip, 法阵身份:Object):Void {
+    _root.地图元件.销毁显示对象(法阵, 法阵身份);
 };
 
 /**
@@ -2010,7 +1954,7 @@ _root.主动战技函数.长枪.天启大封印.撤法阵 = function(引用:Movi
     接口._摘索敌任务(施术者);
 
     // 清掉法阵实例（按引用，不做名字反查，避免和别的技能撞名）
-    接口._清法阵引用(上下文.法阵);
+    接口._清法阵引用(上下文.法阵, 上下文.法阵身份);
     上下文.法阵 = null;
 
     施术者["天启大封印索敌"] = null;

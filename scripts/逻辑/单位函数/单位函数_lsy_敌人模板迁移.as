@@ -347,6 +347,7 @@ _root.敌人函数.死亡检测 = function(para) {
     // 主控怪物由本局玩家生命期接管，不能进入敌人掉落/尸体移除分支。
     if (_root.敌人动作.handleDeath(this) === true) return;
     if (this.hp <= 0 && !this.已加经验值) {
+        var deathDepthOwner:Object = this.__dmOwner;
         if (this.斗兽标定隔离 === true) {
             return;
         }
@@ -362,11 +363,12 @@ _root.敌人函数.死亡检测 = function(para) {
         this.人物文字信息._visible = false;
         this.新版人物文字信息._visible = false;
         if (para.remainMovie === true) {
-            StaticDeinitializer.deInitializeUnit(this); // 不卸载元件直接注销单位
+            StaticDeinitializer.deInitializeUnit(this); // 只结束单位业务，保留显示身份
         } else {
             if (para.noCorpse !== true)
                 _root.add2map(this, 2); // 检测是否需要贴尸体
-            this.removeMovieClip(); // 移除单位
+            if (deathDepthOwner !== undefined && this.__dmOwner !== deathDepthOwner) return;
+            this.removeMovieClip(); // 单位业务与显示退场由既有卸载链收口
         }
     }
 };

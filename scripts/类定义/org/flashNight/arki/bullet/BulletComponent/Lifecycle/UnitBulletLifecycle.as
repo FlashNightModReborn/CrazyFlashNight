@@ -1,4 +1,5 @@
-﻿// 文件路径：org.flashNight.arki.bullet.BulletComponent.Lifecycle.UnitBulletLifecycle.as
+﻿import org.flashNight.gesh.depth.DepthManager;
+// 文件路径：org.flashNight.arki.bullet.BulletComponent.Lifecycle.UnitBulletLifecycle.as
 
 import org.flashNight.neur.Event.*;
 import org.flashNight.arki.component.Collider.*;
@@ -147,7 +148,7 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.UnitBulletLifecycle
 
         // === 步骤5.5：撤销 UpdateWheel 注册 ===
         // EventInitializer 的 UpdateEventComponent 把 UnitBullet 注册到 unitUpdateWheel
-        // 会触发 swapDepths（深度排序），干扰子弹渲染；UnitBullet 深度由 gameworld 层级自然管理
+        // 单位弹通过自己的运动/生命周期更新。初始化时已进入 WorldY。
         _root.帧计时器.unitUpdateWheel.remove(target);
 
         // === 步骤6：用 subscribeSingle 覆盖需要定制的事件处理器 ===
@@ -185,8 +186,13 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.UnitBulletLifecycle
      * @param target 要绑定的子弹对象
      */
     public function bindSafeRemove(target):Void {
-        var originalRemove:Function = target.removeMovieClip;
-        target.removeMovieClip = function():Void {
+        target.removeMovieClip = createRemoval(target.removeMovieClip, DepthManager.instance, target.__dmOwner);
+    }
+
+    private function createRemoval(originalRemove:Function, manager:DepthManager, owner:Object):Function {
+        return function():Void {
+            if ((owner !== undefined && this.__dmOwner !== owner) || this.__unitBulletRemoving === true) return;
+            this.__unitBulletRemoving = true;
             // 1. 单位侧清理
             TargetCacheManager.removeUnit(this);
             if (this.dispatcher) {
@@ -207,8 +213,9 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.UnitBulletLifecycle
                 this.polygonCollider = null;
             }
 
-            // 3. 原始 MovieClip 销毁
-            originalRemove.call(this);
+            // 3. 保留旧地址直到原生删除结束，解除生命与业务闩锁各自独立。
+            if (owner !== undefined) manager.destroyMovieClip(this, owner);
+            else originalRemove.call(this);
         };
     }
 

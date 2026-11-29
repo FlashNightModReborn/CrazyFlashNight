@@ -60,7 +60,11 @@ class org.flashNight.arki.scene.Cf6InteractivePropService {
         for(i=0;i<specs.length;i++) {
             var row:Object={spec:specs[i],token:{},frame:1,phase:"loading",ready:false,attempted:false,wait:0};
             row.name="__cf6Interactive"+(++serial);
-            row.holder=room.world.createEmptyMovieClip(row.name,room.world.getNextHighestDepth());
+            var receipt:Object=s.manager.reserveAttachment(room.world,{});
+            if(receipt===undefined) {fail(s,"creation-depth:"+row.spec.id);break;}
+            row.holder=room.world.createEmptyMovieClip(row.name,receipt.depth);
+            if(!s.manager.acceptAttachment(row.holder,receipt)) {fail(s,"placement:"+row.spec.id);break;}
+            row.depthOwner=receipt.owner;
             row.holder.__cf6InteractiveOwner=row.token;row.holder._x=row.spec.x;row.holder._y=row.spec.y;
             row.holder.Z轴坐标=row.spec.y;row.holder.createEmptyMovieClip("element",1);
             row.art=row.holder.element.createEmptyMovieClip("art",1);
@@ -111,12 +115,7 @@ class org.flashNight.arki.scene.Cf6InteractivePropService {
         h.dispatcher.subscribeSingle("hit",row.hit,h);
         h.dispatcher.subscribeSingle("kill",row.death,h);
         h.dispatcher.subscribeSingle("death",row.death,h);
-        // Unit update must not overwrite authored sortY with the display origin.
-        row.update=depthListener(s,row);h.dispatcher.subscribeSingle("UpdateEventComponent",row.update,h);
         if(!s.manager.updateDepth(h,row.spec.sortY) || h.aabbCollider==undefined) fail(s,"barrel-collider-depth");
-    }
-    private static function depthListener(s:Object,row:Object):Function {
-        return function():Void {if(Cf6InteractivePropService.owns(s,row)) s.manager.updateDepth(row.holder,row.spec.sortY);};
     }
     private static function hitListener(s:Object,row:Object):Function {
         return function(target:MovieClip):Void {if(target===row.holder) Cf6InteractivePropService.breakBarrel(s,row);};
@@ -280,8 +279,7 @@ class org.flashNight.arki.scene.Cf6InteractivePropService {
             if(sameWorld && row.holder.__cf6InteractiveOwner===row.token && s.room.world[row.name].__cf6InteractiveOwner===row.token
                 && row.holder._parent===s.room.world) {
                 if(row.ready && row.spec.kind=="barrel") TargetCacheManager.removeUnit(row.holder);
-                if(s.manager===DepthManager.instance) s.manager.removeMovieClip(row.holder);
-                row.holder.removeMovieClip();
+                if(s.manager===DepthManager.instance) s.manager.destroyMovieClip(row.holder,row.depthOwner);
             }
         }
         if(sameWorld && s.emitter.__cf6InteractiveOwner===s.token) {s.emitter.dispatcher.destroy();s.emitter.removeMovieClip();}

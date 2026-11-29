@@ -6,7 +6,11 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_root.全部翻译(this);
+                <script><![CDATA[if (!this.__worldDepthDeclaration) {
+    this.__worldDepthDeclaration = {policy:"WorldY",offset:0,priority:1};
+    _root.地图元件.登记深度(this, "WorldY", 0, 1);
+}
+_root.全部翻译(this);
 是否为敌人 = false;
 等级 = 1;
 hp = 1000000;
@@ -22,7 +26,7 @@ Z轴坐标 = this._y;
             </DOMFrame>
             <DOMFrame index="1" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[this.swapDepths(this._y);
+                <script><![CDATA[;
 ]]></script>
               </Actionscript>
               <elements/>

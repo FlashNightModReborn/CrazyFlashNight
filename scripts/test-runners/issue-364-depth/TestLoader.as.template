@@ -1,0 +1,7 @@
+﻿trace("FocusedTestRunId issue-364-depth Start: __FOCUSED_RUN_ID__");
+org.flashNight.gesh.depth.DepthManagerTest.runAllTests();
+org.flashNight.arki.scene.Cf6SceneInstanceTest.runAllTests();
+org.flashNight.arki.scene.Issue364SceneLoadTest.done = function():Void {
+    trace("FocusedTestRunId issue-364-depth Complete: __FOCUSED_RUN_ID__");
+};
+org.flashNight.arki.scene.Issue364SceneLoadTest.runAllTests();

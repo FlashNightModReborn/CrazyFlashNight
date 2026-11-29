@@ -93,6 +93,7 @@ org.flashNight.arki.spatial.move.GroundTargetMotion;
 org.flashNight.arki.spatial.move.Mover;
 org.flashNight.sara.util.Vertex3D;
 org.flashNight.gesh.depth.DepthManager;
+org.flashNight.gesh.depth.WorldDepthSpace;
 org.flashNight.arki.component.Effect.EffectSystem;
 org.flashNight.arki.render.CombatFxBridge;
 org.flashNight.arki.render.DecalStampQueue;

@@ -19,7 +19,11 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if (isNaN(this.Offset))
+                <script><![CDATA[if (!this.__worldDepthDeclaration) {
+    this.__worldDepthDeclaration = {policy:"WorldY",offset:0,priority:1};
+    _root.地图元件.登记深度(this, "WorldY", 0, 1);
+}
+if (isNaN(this.Offset))
 {
 	this.Offset = 100;
 }
@@ -31,7 +35,7 @@
             </DOMFrame>
             <DOMFrame index="1" duration="5" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[this.swapDepths(this._y);
+                <script><![CDATA[;
 Z轴坐标 = this._y;
 stop();]]></script>
               </Actionscript>
@@ -39,7 +43,7 @@ stop();]]></script>
             </DOMFrame>
             <DOMFrame index="6" duration="10" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[this.swapDepths(this._y);
+                <script><![CDATA[;
 Z轴坐标 = this._y;]]></script>
               </Actionscript>
               <elements/>
