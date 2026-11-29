@@ -147,11 +147,15 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             var rule:Object = {名字:"暂存测试材料", 最小数量:2, 最大数量:2, 总数:4};
             var box:Object = {presetName:"装备箱", row:2, col:4, 掉落物:[rule], killedCount:0};
             var kill:Function = function(target:Object):Boolean { target.killedCount++; return true; };
+            var rejected:Object = MapChestStashService.open({presetName:"装备箱", row:2, col:4}, kill);
+            check(rejected.handled && rejected.success === false && rejected.rejectedNoEffect === true
+                && !sm.hasRewardCommitPending(), "invalid map drop rules reject before a reward candidate");
             var plan:Object = LootMaterializationPlanner.planForStash(box);
             check(plan.success && rule.总数 == 4 && box.掉落物 != null, "map planning does not consume source");
             sm._configureSaveFlowForTest({flushResult:false});
             var no:Object = MapChestStashService.open(box, kill);
-            check(!no.success && no.error == "commit_pending" && box.killedCount == 0 && rule.总数 == 2 && box.掉落物 == null,
+            check(!no.success && no.rejectedNoEffect !== true && no.error == "commit_pending"
+                && box.killedCount == 0 && rule.总数 == 2 && box.掉落物 == null,
                 "exposed map false retains consumed source without ending entity");
             sm._configureSaveFlowForTest({flushResult:"pending"});
             var undecided:Object = MapChestStashService.open(box, kill);

@@ -9,7 +9,7 @@ import org.flashNight.arki.item.LootContainerService;
  *
  * 每个 gameworld 只订阅一个 interactionKeyDown；箱子在初始化和清理时
  * 显式注册/撤销，不扫描 gameworld。一次输入以距离平方和稳定注册序
- * 做单遍选择，最多只向一个胜出箱发布本地 pickUpBox。
+ * 做单遍选择，每轮最多尝试一个胜出目标。
  */
 class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.BoxInteractionArbiter {
 
@@ -201,20 +201,22 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.BoxInt
             var sceneManager:SceneInteractionManager = SceneInteractionManager.instance;
             sceneCurrent = sceneManager ? sceneManager.currentMC : null;
         }
-        BoxInteractionArbiter.dispatchWinner(gameworld, hero, sceneCurrent);
+        var winner:Object = BoxInteractionArbiter.selectWinner(gameworld, hero, sceneCurrent);
+        if (winner != null) winner.dispatcher.publish("pickUpBox", winner);
     }
 
     public static function dispatchKeyboard(gameworld:Object, hero:Object):Boolean {
-        return BoxInteractionArbiter.dispatchWinner(gameworld, hero, null);
+        var winner:MovieClip = MovieClip(BoxInteractionArbiter.selectWinner(gameworld, hero, null));
+        return winner != null && InteractionHandler.handlePickup(winner);
     }
 
     /** 单次候选快照 + 单遍最小值裁决。 */
-    private static function dispatchWinner(
-        gameworld:Object, hero:Object, sceneCurrent:Object):Boolean {
-        if (sceneCurrent != null || !hero) return false;
+    private static function selectWinner(
+        gameworld:Object, hero:Object, sceneCurrent:Object):Object {
+        if (sceneCurrent != null || !hero) return null;
 
         var entry:Object = BoxInteractionArbiter.findWorldEntry(gameworld);
-        if (entry == null) return false;
+        if (entry == null) return null;
         var records:Array = entry.activeRecords;
         var snapshot:Array = [];
         var i:Number;
@@ -244,11 +246,9 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.BoxInt
 
         if (winner == null || !winner.dispatcher ||
             typeof winner.dispatcher.publish != "function") {
-            return false;
+            return null;
         }
-        // 只发布胜出箱的本地事件，不写全局 consumed flag。
-        winner.dispatcher.publish("pickUpBox", winner);
-        return true;
+        return winner;
     }
 
     private static function canInteract(target:Object, hero:Object):Boolean {

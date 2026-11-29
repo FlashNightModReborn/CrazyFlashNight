@@ -124,7 +124,7 @@ class org.flashNight.arki.scene.SceneInteractionManager {
         if (this.currentMC != null && this.currentMC.enableInteractionKey === true
                 && this.currentIdentity != null && this.currentMC.__cf7SceneInteractionIdentity === this.currentIdentity) {
             this.interact();
-        } else if (!BoxInteractionArbiter.dispatchKeyboard(this.world, actor) && pickups != null) {
+        } else if (BoxInteractionArbiter.dispatchKeyboard(this.world, actor) === false && pickups != null) {
             pickups.pickUpKeyboard(this.world, actor);
         }
     }

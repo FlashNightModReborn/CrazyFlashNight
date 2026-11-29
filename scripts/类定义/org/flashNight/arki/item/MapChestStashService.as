@@ -70,7 +70,9 @@ class org.flashNight.arki.item.MapChestStashService {
             }
         }
         var plan:Object = LootMaterializationPlanner.planForStash(target);
-        if (plan == null || plan.success !== true) return rejected("materialization_failed");
+        if (plan == null || plan.success !== true) {
+            return rejected("materialization_failed", plan != null && plan.rejectedNoEffect === true);
+        }
         var context:Object = {source:"map_chest", reason:"opened_chest_stash", inventoryReason:"opened_chest_acquired", operationId:source, mergeScope:"operation"};
         var domain:Object = {target:target, plan:plan, killAction:killAction, delivery:{}};
         if (!RewardStashService.begin(source, context, resolved, domain)) return rejected(RewardStashService.lastError);
@@ -130,5 +132,7 @@ class org.flashNight.arki.item.MapChestStashService {
         catch (effectError) { trace("[MapChestStash] committed entity projection: " + effectError); }
     }
 
-    private static function rejected(error:String):Object { return {handled:true, success:false, error:error}; }
+    private static function rejected(error:String, rejectedNoEffect:Boolean):Object {
+        return {handled:true, success:false, error:error, rejectedNoEffect:rejectedNoEffect === true};
+    }
 }

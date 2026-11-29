@@ -107,6 +107,8 @@ class org.flashNight.arki.item.LootMaterializationPlanner {
         var rawDrops:Object = target.掉落物;
         var described:Object = describeSourceRules(rawDrops, cap);
         if (!described.success) {
+            // 源规则校验在随机推进和奖励物化前结束。
+            journal.rejectedNoEffect = true;
             fail(journal, described.error, true);
             return false;
         }

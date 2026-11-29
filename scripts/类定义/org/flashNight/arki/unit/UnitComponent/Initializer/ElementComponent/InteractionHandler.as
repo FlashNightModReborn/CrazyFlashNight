@@ -98,67 +98,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.Intera
     private static function setupPickupHandler(target:MovieClip):Boolean {
         if (!target.dispatcher || typeof target.dispatcher.subscribe != "function") return false;
         var pickFunc:Function = function(target:MovieClip):Void {
-            var stashed:Object = org.flashNight.arki.item.MapChestStashService.open(target,
-                function(box:MovieClip):Boolean { return InteractionHandler.executePickup(box); });
-            if (stashed.handled) {
-                if (!stashed.success) InteractionHandler.notifyOpenRejected(String(stashed.error));
-                return;
-            }
-            // 生产 Web 战利品箱在 kill 前先拿到唯一 reservation，并完整物化奖励。
-            // 所有正网格箱都在这里进入 Web-only 权威；任何失败均保持 fail-closed，
-            // 不得重新暴露已经退役的 Flash 资源箱 UI。
-            var lootResult:Object = LootContainerService.beginMapChestOpen(target);
-            if (lootResult.handled) {
-                if (lootResult.reopen === true) {
-                    // 原 target 始终保留 _killed；这里只恢复同一 authority/panel，禁止
-                    // 再物化、再 kill、再执行 scavenger pickup 或重播拾取音效。
-                    var resumed:Object = LootContainerService.resumeSuspended(target);
-                    if (resumed == null || resumed.success !== true) {
-                        trace("[LootContainer] suspended reopen rejected: "
-                            + (resumed == null ? "unknown" : resumed.error));
-                        InteractionHandler.notifyOpenRejected(
-                            resumed == null ? "unknown" : resumed.error);
-                    }
-                    return;
-                }
-                if (lootResult.reserved !== true) {
-                    // Web-only 的 fail-closed 不能表现成“箱子偶尔没反应”：classifier /
-                    // authority fence 的精确原因留在 trace，同时给玩家分桶 toast 反馈；
-                    // 仍然禁止回弹 Flash UI。
-                    trace("[LootContainer] open rejected before materialization: reason="
-                        + (lootResult.reason == undefined ? "unknown" : lootResult.reason)
-                        + ", state="
-                        + (lootResult.state == undefined ? "none" : lootResult.state));
-                    InteractionHandler.notifyOpenRejected(
-                        lootResult.reason == undefined ? "unknown" : lootResult.reason);
-                    return;
-                }
-
-                var materialized:Object = LootMaterializationPlanner.materialize(target);
-                if (materialized == null || materialized.success !== true) {
-                    LootContainerService.abortReservedOpen(target, "materialization_failed");
-                    trace("[LootContainer] materialization rejected: "
-                        + (materialized == null ? "planner_returned_null" : materialized.error));
-                    InteractionHandler.notifyOpenRejected("materialization_failed");
-                    return;
-                }
-
-                var committed:Object = LootContainerService.commitReservedOpen(
-                    target, materialized.inventory,
-                    function(box:MovieClip):Boolean {
-                        return InteractionHandler.executePickup(box);
-                    });
-                if (!committed.success) {
-                    // 物化完成后 service/journal 是唯一恢复依据。这里绝不撤销或重投影
-                    // 到 Flash UI，否则会把协议/Host 故障伪装成一次成功的旧流程。
-                    trace("[LootContainer] reserved commit rejected: "
-                        + (committed.error == undefined ? "unknown" : committed.error));
-                    InteractionHandler.notifyOpenRejected(
-                        committed.error == undefined ? "unknown" : committed.error);
-                }
-                return;
-            }
-            InteractionHandler.executePickup(target);
+            InteractionHandler.handlePickup(target);
         };
         var deathFunc:Function = function(target:MovieClip):Void {
             // commitReservedOpen 要求 death 在同一 kill 调用栈内完成 own-target 证明。
@@ -190,6 +130,72 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.Intera
             delete target.__cf7InteractionDeathFunc;
             return false;
         }
+        return true;
+    }
+
+    /** 返回本次交互是否由目标消费。 */
+    public static function handlePickup(target:MovieClip):Boolean {
+        var stashed:Object = org.flashNight.arki.item.MapChestStashService.open(target,
+            function(box:MovieClip):Boolean { return InteractionHandler.executePickup(box); });
+        if (stashed.handled) {
+            if (!stashed.success) InteractionHandler.notifyOpenRejected(String(stashed.error));
+            return stashed.rejectedNoEffect !== true;
+        }
+        // 生产 Web 战利品箱在 kill 前先拿到唯一 reservation，并完整物化奖励。
+        // 所有正网格箱都在这里进入 Web-only 权威；任何失败均保持 fail-closed，
+        // 不得重新暴露已经退役的 Flash 资源箱 UI。
+        var lootResult:Object = LootContainerService.beginMapChestOpen(target);
+        if (lootResult.handled) {
+            if (lootResult.reopen === true) {
+                // 原 target 始终保留 _killed；这里只恢复同一 authority/panel，禁止
+                // 再物化、再 kill、再执行 scavenger pickup 或重播拾取音效。
+                var resumed:Object = LootContainerService.resumeSuspended(target);
+                if (resumed == null || resumed.success !== true) {
+                    trace("[LootContainer] suspended reopen rejected: "
+                        + (resumed == null ? "unknown" : resumed.error));
+                    InteractionHandler.notifyOpenRejected(
+                        resumed == null ? "unknown" : resumed.error);
+                }
+                return true;
+            }
+            if (lootResult.reserved !== true) {
+                // Web-only 的 fail-closed 不能表现成“箱子偶尔没反应”：classifier /
+                // authority fence 的精确原因留在 trace，同时给玩家分桶 toast 反馈；
+                // 仍然禁止回弹 Flash UI。
+                trace("[LootContainer] open rejected before materialization: reason="
+                    + (lootResult.reason == undefined ? "unknown" : lootResult.reason)
+                    + ", state="
+                    + (lootResult.state == undefined ? "none" : lootResult.state));
+                InteractionHandler.notifyOpenRejected(
+                    lootResult.reason == undefined ? "unknown" : lootResult.reason);
+                return true;
+            }
+
+            var materialized:Object = LootMaterializationPlanner.materialize(target);
+            if (materialized == null || materialized.success !== true) {
+                LootContainerService.abortReservedOpen(target, "materialization_failed");
+                trace("[LootContainer] materialization rejected: "
+                    + (materialized == null ? "planner_returned_null" : materialized.error));
+                InteractionHandler.notifyOpenRejected("materialization_failed");
+                return true;
+            }
+
+            var committed:Object = LootContainerService.commitReservedOpen(
+                target, materialized.inventory,
+                function(box:MovieClip):Boolean {
+                    return InteractionHandler.executePickup(box);
+                });
+            if (!committed.success) {
+                // 物化完成后 service/journal 是唯一恢复依据。这里绝不撤销或重投影
+                // 到 Flash UI，否则会把协议/Host 故障伪装成一次成功的旧流程。
+                trace("[LootContainer] reserved commit rejected: "
+                    + (committed.error == undefined ? "unknown" : committed.error));
+                InteractionHandler.notifyOpenRejected(
+                    committed.error == undefined ? "unknown" : committed.error);
+            }
+            return true;
+        }
+        InteractionHandler.executePickup(target);
         return true;
     }
 
