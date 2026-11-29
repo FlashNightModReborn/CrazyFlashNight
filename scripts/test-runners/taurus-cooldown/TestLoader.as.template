@@ -1,0 +1,7 @@
+﻿trace("FocusedTestRunId taurus-cooldown Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffectTest.onFinished = function():Void {
+    trace("FocusedTestRunId taurus-cooldown Complete: __FOCUSED_RUN_ID__");
+};
+org.flashNight.arki.unit.Action.Skill.ManualCooldownServiceTest.runAllTests();
+org.flashNight.arki.item.itemCollection.EquipmentInventoryTest.runAllTests();
+org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffectTest.runAllTests();

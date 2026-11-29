@@ -103,7 +103,12 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
         if (result.startSharedCooldown) {
             result.cooldownTime = getCooldownTimeFromPort(cooldownPort, result.skill);
             if (result.cooldownTime > 0) {
-                ManualCooldownService.start(ManualCooldownService.WEAPON_SKILL_KEY, result.cooldownTime);
+                var actions:Object = result.skill.战技函数;
+                var effect:Object = actions && actions.冷却效果 ? actions.冷却效果(unit) : null;
+                var onEnd:Function = effect != null ? effect.finish : null;
+                if (ManualCooldownService.startWithCompletion(
+                        ManualCooldownService.WEAPON_SKILL_KEY, result.cooldownTime, onEnd)
+                        && effect != null) effect.activate();
             }
         }
         return result;

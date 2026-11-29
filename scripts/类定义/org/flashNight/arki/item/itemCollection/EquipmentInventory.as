@@ -21,6 +21,9 @@ class org.flashNight.arki.item.itemCollection.EquipmentInventory extends Invento
     };
 
     private var mutationRevision:Number;
+    private var watchedRemovalSlot:String;
+    private var removalObserver:Function;
+    private var removalObserverOwner:Object;
 
     public function EquipmentInventory(_items:Object) {
         super(_items);
@@ -55,7 +58,12 @@ class org.flashNight.arki.item.itemCollection.EquipmentInventory extends Invento
         if (rejectsExitWrite()) return;
         if (isEmpty(key)) return;
         bumpMutationRevision();
-        super.remove(key);
+        if (TRANSACTION_KEYS[key] !== true) {
+            super.remove(key);
+            return;
+        }
+        delete items[key];
+        publishTransactionChange(key, "removed");
     }
 
     /**
@@ -73,8 +81,32 @@ class org.flashNight.arki.item.itemCollection.EquipmentInventory extends Invento
 
     public function setItems(_items:Object):Void {
         if (rejectsExitWrite()) return;
+        var key:String = watchedRemovalSlot;
+        var previous:Object = key != null ? getItem(key) : null;
         super.setItems(_items);
         bumpMutationRevision();
+        if (previous != null && getItem(key) !== previous) notifySlotRemoval(key);
+    }
+
+    /** 单槽同步观察位，独立于可选的 UI dispatcher。 */
+    public function bindSlotRemovalObserver(key:String, callback:Function, owner:Object):Boolean {
+        if (TRANSACTION_KEYS[key] !== true || callback == null || owner == null
+                || (removalObserverOwner != null && removalObserverOwner !== owner)) return false;
+        watchedRemovalSlot = key;
+        removalObserver = callback;
+        removalObserverOwner = owner;
+        return true;
+    }
+
+    public function unbindSlotRemovalObserver(owner:Object):Void {
+        if (removalObserverOwner !== owner) return;
+        watchedRemovalSlot = null;
+        removalObserver = null;
+        removalObserverOwner = null;
+    }
+
+    private function notifySlotRemoval(key:String):Void {
+        if (watchedRemovalSlot === key && removalObserver != null) removalObserver.call(removalObserverOwner);
     }
 
     /** 返回容器级单调写版本；不使用帧号或毫秒 tick。 */
@@ -114,13 +146,15 @@ class org.flashNight.arki.item.itemCollection.EquipmentInventory extends Invento
      */
     public function publishTransactionChange(key:String, changeKind:String):Void {
         if (TRANSACTION_KEYS[key] !== true) return;
+        var removesItem:Boolean = changeKind == "removed" || changeKind == "replaced";
+        if (removesItem) notifySlotRemoval(key);
         var eventDispatcher = getDispatcher();
         if (eventDispatcher == null) return;
         if (changeKind == "value") {
             eventDispatcher.publish("ItemValueChanged", this, key);
             return;
         }
-        if (changeKind == "removed" || changeKind == "replaced") {
+        if (removesItem) {
             eventDispatcher.publish("ItemRemoved", this, key);
         }
         if (changeKind == "added" || changeKind == "replaced") {

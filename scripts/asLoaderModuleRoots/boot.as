@@ -141,6 +141,7 @@ org.flashNight.arki.unit.Action.Skill.DrugInputService;
 org.flashNight.arki.unit.Action.Skill.EmergencyInjectionService;
 org.flashNight.arki.unit.Action.Skill.EmergencyInjector;
 org.flashNight.arki.unit.Action.Skill.ManualCooldownService;
+org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffect;
 org.flashNight.arki.item.drug.DrugProhibitionService;
 org.flashNight.arki.unit.Action.Huofeng.HuofengAudio;
 org.flashNight.arki.bullet.BulletComponent.Queue.BulletCancelQueueProcessor;

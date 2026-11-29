@@ -1524,6 +1524,8 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         // 冻结权威装备栏输入；后续 lifecycle 只能通过 RuntimeEquipmentProjection
         // 申请有所有权的运行态空槽借用，不能污染 CharacterBuild 的 canonical 判定。
         RuntimeEquipmentProjection.beginCanonical(target);
+        if (target._name === _root.控制目标)
+            org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffect.reconcileEquipment();
         initializeDominatorMode(target);
         org.flashNight.arki.unit.Action.Huofeng.HuofengRunState.reconcileEquipment(target);
 

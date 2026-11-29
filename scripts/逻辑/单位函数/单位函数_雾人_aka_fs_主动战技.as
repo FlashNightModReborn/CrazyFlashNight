@@ -932,17 +932,11 @@ _root.主动战技函数.兵器.摩羯之力 = {初始化: null,
         }}
 
 _root.主动战技函数.兵器.金牛之力 = {初始化: null,
+        冷却效果: org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffect.prepare,
         释放许可判定: function(自机) {
             return _root.控制目标 === 自机._name;
         },
         释放: function(自机) {
-            _root.发布消息("金牛之力发动，金币与K点爆率提升至50%，持续30秒！");
-            _root.打怪掉钱机率 = 2;
-            var timer = setTimeout(function() {
-                _root.打怪掉钱机率 = 6;
-                clearTimeout(timer);
-            }, 30000);
-            _root.发布调试消息("_root.打怪掉钱机率: " + _root.打怪掉钱机率);
             var 当前战技 = 自机.主动战技.兵器;
             var 子弹属性 = new Object();
             子弹属性.声音 = "";

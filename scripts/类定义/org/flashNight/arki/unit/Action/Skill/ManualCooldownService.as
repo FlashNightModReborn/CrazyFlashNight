@@ -47,6 +47,11 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
      * 冷却开始后至少等待一个 CooldownWheel tick；重复 start 被权威层拒绝。
      */
     public static function start(key:String, durationMs:Number):Boolean {
+        return startWithCompletion(key, durationMs, null);
+    }
+
+    /** 只在开始成功时登记，随该次冷却到期或复位执行一次。 */
+    public static function startWithCompletion(key:String, durationMs:Number, onEnd:Function):Boolean {
         if (!isValidKey(key)) return false;
 
         var state:Object = getState(key);
@@ -60,6 +65,7 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
         state.totalSteps = totalSteps;
         state.currentStep = 0;
         state.generation = nextGeneration++;
+        state.onEnd = onEnd;
         syncRenderer(key, state);
         scheduleNext(key, state.generation);
         return true;
@@ -78,6 +84,7 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
         state.currentStep = 0;
         hudRevision++;
         state.generation = nextGeneration++;
+        runCompletion(state);
         syncRenderer(key, state);
         return true;
     }
@@ -199,12 +206,19 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
         if (state.currentStep >= state.totalSteps) {
             state.ready = true;
             state.currentStep = 0;
+            runCompletion(state);
             syncRenderer(key, state);
             return;
         }
 
         syncRenderer(key, state);
         scheduleNext(key, generation);
+    }
+
+    private static function runCompletion(state:Object):Void {
+        var onEnd:Function = state.onEnd;
+        state.onEnd = null;
+        if (onEnd != null) onEnd();
     }
 
     private static function syncRenderer(key:String, state:Object):Void {
