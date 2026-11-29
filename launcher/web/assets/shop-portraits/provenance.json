@@ -906,8 +906,8 @@
       "kind": "exact-xfl-swf-pilot",
       "sourceSwf": {
         "path": "flashswf/levels/地图-彩蛋地图.swf",
-        "sha256": "5ee95d87068c853e72644ca01c47aabfb96499d1da19026fc47a5d1571c3bf2f",
-        "bytes": 4881675
+        "sha256": "c174329b4ba0bcd71bcc01d33322b462ebf350bb970ceb327049b441a2e31219",
+        "bytes": 4882117
       },
       "sourceXfl": [
         {
@@ -917,8 +917,8 @@
         },
         {
           "path": "flashswf/levels/地图-彩蛋地图/LIBRARY/NPC/NPC-heeho君/NPC-heeho君.xml",
-          "sha256": "51ccf73804abdd19a76e29eb4cfc9939562928a3d2d1dcc9591edaa5f4277f37",
-          "bytes": 5547
+          "sha256": "b323d70f1dd17c6c6f530a917fac5eb46236b028866f879213c684b95e6d09ea",
+          "bytes": 5768
         },
         {
           "path": "flashswf/levels/地图-彩蛋地图/LIBRARY/NPC/NPC-heeho君/霜精.xml",
@@ -1502,5 +1502,25 @@
       "bytes": 12118
     },
     "previousActiveSourceSha256": "d49257dbf93d44c1f95d733a8e51af5275cfb90429befe7431a79577628765c3"
+  },
+  "heehoSourceReplay": {
+    "previousSourceRevision": "e68823bbf7366d81b985e872a6cf95585860fd19",
+    "publishedFramePreserved": true,
+    "replayRawPngSha256": "31671527a1df7494041289847911216aac15c328c6f52c13ebe992bd807b8e91",
+    "replayNormalizedPngSha256": "b6c88eab1582dd62e076d8530420d9f1a3a447905903f2d402a3ccf90e58a336",
+    "replayChain": [
+      465,
+      270,
+      268,
+      1
+    ],
+    "replayPython": "3.12.10",
+    "replayPillow": "12.2.0",
+    "replayFfdec": "21.1.1",
+    "replayFfdecCli": {
+      "path": "tools/ffdec/ffdec.bat",
+      "sha256": "ed9f3d97ef0f1447e5cd048725c9df4ac009cc2c7ec93a2ade43b36854878690",
+      "bytes": 866
+    }
   }
 }
