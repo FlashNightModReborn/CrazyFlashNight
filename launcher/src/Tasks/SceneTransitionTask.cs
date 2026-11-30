@@ -23,6 +23,7 @@ namespace CF7Launcher.Tasks
         private string _automaticReportAttempt, _rejectedReportAttempt;
         private readonly bool _introSupported = !string.Equals(Environment.GetEnvironmentVariable("CF7_STAGE_INTRO_HANDOFF"),"0",StringComparison.Ordinal);
         internal bool Connected { get; private set; } = true;
+        internal bool HasConnectedOrdinaryCurtain => Connected && _current?.Value<long>("version") == 1;
         internal long Epoch => Interlocked.Read(ref _epoch);
         internal SceneTransitionTask(Action<Action> dispatch, Action<JObject> present, Action hide, Func<string, bool> send)
         { _dispatch=dispatch; _present=present; _hide=hide; _send=send; }

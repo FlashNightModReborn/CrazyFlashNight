@@ -2371,7 +2371,9 @@ class Program
                 ? SceneTransitionPresentationPolicy.ArenaWorker
                 : ((harnessPolicy!=null || worldCompositor.ProbeWithoutWgc)
                     ? SceneTransitionPresentationPolicy.AgentHarness
-                    : SceneTransitionPresentationPolicy.Interactive));
+                    : SceneTransitionPresentationPolicy.Interactive),
+            characterCreateEntryPending: () => !form.IsShutdownAdmissionClosed
+                && form.BootstrapPanel?.Visible == true && launchFlow?.CharacterCreateEntryPending == true);
         sceneTransition.ConfigureBattleDoorInput(r1);
         if(r1!=null && sceneTransition.SettlementSurface is {} transitionSurface) {
             transitionSurface.BindInputAuthority(r1, r1, enableUniversalTextFocus: true);

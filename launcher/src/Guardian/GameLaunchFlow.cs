@@ -256,6 +256,16 @@ namespace CF7Launcher.Guardian
             get { lock (_stateLock) { return _revealPerformed; } }
         }
 
+        internal bool CharacterCreateEntryPending
+        {
+            get
+            {
+                lock (_stateLock)
+                    return _state == State.Ready && _frontdoorMode == "create"
+                        && _characterCreateDurable && !_revealPerformed;
+            }
+        }
+
         internal StartupBootstrapClose? CommittedStartupClose
         {
             get { lock (_stateLock) { return _committedStartupClose; } }

@@ -165,6 +165,7 @@ namespace CF7Launcher.Tests.Guardian
             harness.SendBootstrap("bootstrap_ready", attempt);
             Assert.Equal(GameLaunchFlow.State.Ready.ToString(), harness.Flow.CurrentState);
             Assert.False(harness.Flow.RevealPerformed);
+            Assert.False(harness.Flow.CharacterCreateEntryPending);
             Assert.NotNull(GetPrivateField<Timer>(
                 harness.Flow, "_flashRevealWatchdog"));
 
@@ -210,6 +211,7 @@ namespace CF7Launcher.Tests.Guardian
             string createCallId = createRequest.Value<string>("callId");
             Assert.False(string.IsNullOrEmpty(createCallId));
             Assert.NotEqual(snapshotCallId, createCallId);
+            Assert.False(harness.Flow.CharacterCreateEntryPending);
 
             InvokePrivate(
                 harness.Flow,
@@ -239,12 +241,14 @@ namespace CF7Launcher.Tests.Guardian
             harness.Send(BuildCreateResponse(
                 "attempt-stale", slotKey, createCallId, "durable", true, true));
             Assert.Empty(harness.LastPlayed);
+            Assert.False(harness.Flow.CharacterCreateEntryPending);
             harness.Send(BuildCreateResponse(
                 attempt, slotKey, createCallId, "durable", true, true));
             harness.Send(BuildCreateResponse(
                 attempt, slotKey, createCallId, "durable", true, true));
             Assert.Empty(harness.LastPlayed);
             Assert.Equal("durable", harness.LastStatePhase());
+            Assert.True(harness.Flow.CharacterCreateEntryPending);
             Assert.Equal("一周目", harness.Archive.SlotCatalog.ReadAll()[slotKey]);
             Assert.NotNull(GetPrivateField<Timer>(
                 harness.Flow, "_frontdoorSceneWatchdog"));
@@ -258,6 +262,7 @@ namespace CF7Launcher.Tests.Guardian
             harness.Flow.ObserveUiData(new UiDataPacket(
                 "s:0|s:1|ga:" + attempt));
             Assert.True(harness.Flow.RevealPerformed);
+            Assert.False(harness.Flow.CharacterCreateEntryPending);
             Assert.Null(GetPrivateField<Timer>(
                 harness.Flow, "_flashRevealWatchdog"));
             Assert.Null(GetPrivateField<Timer>(
@@ -1095,6 +1100,7 @@ namespace CF7Launcher.Tests.Guardian
 
             Assert.Equal(GameLaunchFlow.State.Error.ToString(), harness.Flow.CurrentState);
             Assert.False(harness.Flow.RevealPerformed);
+            Assert.False(harness.Flow.CharacterCreateEntryPending);
             Assert.Null(GetPrivateField<Timer>(
                 harness.Flow, "_frontdoorSceneWatchdog"));
             JObject sceneError = Assert.Single(

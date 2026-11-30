@@ -26,6 +26,7 @@ namespace CF7Launcher.Guardian
         internal void ConfigurePassiveResume(Func<bool> eligible) => _passiveResumeEligible=eligible;
         private readonly Action<bool> _holdWorldInput;
         private readonly SceneTransitionPresentationPolicy _presentationPolicy;
+        private readonly Func<bool> _characterCreateEntryPending;
         private readonly CompositionHelpSurface _surface;
         private readonly SceneTransitionBackingForm _fallback;
         private readonly OverlayBase[] _overlays;
@@ -140,9 +141,11 @@ namespace CF7Launcher.Guardian
         internal SceneTransitionController(Form owner, Control anchor, string projectRoot,
             Action<Action> dispatch, Func<string,bool> send, Func<bool> admitted,
             Func<long,bool> scenePresented, Func<IntPtr,bool> handoffFocus, IEnumerable<OverlayBase> overlays, Action<bool> holdWorldInput,
-            string profileRoot = null, SceneTransitionPresentationPolicy presentationPolicy = null)
+            string profileRoot = null, SceneTransitionPresentationPolicy presentationPolicy = null,
+            Func<bool> characterCreateEntryPending = null)
         {
             _presentationPolicy=presentationPolicy ?? SceneTransitionPresentationPolicy.Interactive;
+            _characterCreateEntryPending=characterCreateEntryPending;
             _owner=owner; _anchor=anchor; _admitted=admitted; _scenePresented=scenePresented; _handoffFocus=handoffFocus;
             _holdWorldInput=holdWorldInput;
             _overlays=overlays.Where(o=>o!=null).Distinct().ToArray();
@@ -262,7 +265,9 @@ namespace CF7Launcher.Guardian
         private Rectangle Bounds() => _anchor.RectangleToScreen(_anchor.ClientRectangle);
         private bool BackgroundCurtainAllowed => _presentationPolicy.AllowsBackgroundCurtain(_latest,Task.Connected,
             _surface.SettlementInstance.Length>0,_bookshelfReturn?.Active==true,_exclusivePresentation());
-        private bool CurtainCanPresent => _presentationPolicy.CanPresentCurtain(_admitted(),_owner.Visible,
+        // The tutorial needs the painted cover before the launch flow can reveal gameplay.
+        private bool CurtainCanPresent => _presentationPolicy.CanPresentCurtain(
+            _admitted() || (Task.HasConnectedOrdinaryCurtain && _characterCreateEntryPending?.Invoke() == true), _owner.Visible,
             _owner.WindowState==FormWindowState.Minimized,Task.Connected,
             _surface.CanPresentTransitionFromForeground,BackgroundCurtainAllowed);
         private void Tick() {
