@@ -25,7 +25,7 @@ class org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffect {
         }, cast)) return;
         activeCast = cast;
         _root.打怪掉钱机率 = 2;
-        _root.发布消息("金牛之力发动，金币与K点爆率提升至50%，换下武器即解除。");
+        _root.发布消息("金牛之力发动，金币与K点爆率提升至50%。");
     }
 
     private static function finish(cast:Object):Void {
