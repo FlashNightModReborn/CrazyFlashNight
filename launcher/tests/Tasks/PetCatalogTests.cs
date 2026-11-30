@@ -269,7 +269,7 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Fact]
-        public void RepositoryCatalog_WarlordCommanders_UseChineseNamesEncounterGatesAndPremiumPrice()
+        public void RepositoryCatalog_WarlordCommanders_UseChineseNamesAllianceGatesAndPremiumPrice()
         {
             string projectRoot = FindProjectRoot();
             PetCatalog catalog = PetCatalogLoader.Load(projectRoot);
@@ -281,7 +281,19 @@ namespace CF7Launcher.Tests.Tasks
             string[] names = { "吴豫", "阎凝儿", "袁望" };
             string[] identifiers = { "敌人-Itinerant", "敌人-Gazer", "敌人-Surveyor" };
             int[] heights = { 175, 180, 180 };
-            int[] unlockTasks = { 28, 43, 28 };
+
+            string posted = null;
+            using var task = new PetTask(delegate { return false; }, delegate(string p) { }, projectRoot);
+            task.SetPostToWeb(delegate(string json) { posted = json; });
+            Bind(task);
+            JObject request = PetRequest("{\"callId\":\"web-warlord-gates\",\"rosterType\":\"partner\"}");
+            request["categoryIndex"] = catalog.Categories.IndexOf(warlordCategory);
+            task.HandleWebRequest("adopt_list", request);
+
+            JObject response = JObject.Parse(posted);
+            Assert.True((bool)response["success"]);
+            Assert.Equal((int)request["categoryIndex"], (int)response["selectedCategoryIndex"]);
+            JArray adoptable = Assert.IsType<JArray>(response["adoptable"]);
 
             for (int i = 0; i < ids.Length; i++)
             {
@@ -292,14 +304,31 @@ namespace CF7Launcher.Tests.Tasks
                 Assert.Equal("partner", commander.RosterType);
                 Assert.Equal(heights[i], commander.Height);
                 Assert.Equal(1, commander.InitialLevel);
-                Assert.Equal(1, commander.UnlockLevel);
-                Assert.Equal(unlockTasks[i], commander.UnlockTask);
+                Assert.Equal(20, commander.UnlockLevel);
+                Assert.Equal(75, commander.UnlockTask);
                 Assert.True(commander.Unique);
                 Assert.Equal(0, commander.Price);
                 Assert.Equal(12000, commander.KPrice);
                 Assert.Equal(0, commander.IncreasePrice);
                 Assert.Contains(warlordCategory.Rows, row => row.Contains(ids[i]));
+
+                JToken listing = Assert.Single(adoptable, item => (int)item["petId"] == ids[i]);
+                Assert.Equal(20, (int)listing["unlockLevel"]);
+                Assert.Equal(75, (int)listing["unlockTask"]);
             }
+        }
+
+        [Fact]
+        public void RepositoryCatalog_RosterTypesReflectCompanionRoles()
+        {
+            PetCatalog catalog = PetCatalogLoader.Load(FindProjectRoot());
+            int[] partners = { 26, 27, 28, 29, 30, 37, 62, 64, 67, 75, 81, 97, 102, 106 };
+            int[] mechanical = { 38, 40, 91 };
+            int[] pets = { 36, 39, 47, 50, 53, 98 };
+
+            Assert.All(partners, id => Assert.Equal("partner", catalog.PetsById[id].RosterType));
+            Assert.All(mechanical, id => Assert.Equal("mechanical", catalog.PetsById[id].RosterType));
+            Assert.All(pets, id => Assert.Equal("pet", catalog.PetsById[id].RosterType));
         }
 
         private static void Bind(PetTask task)
