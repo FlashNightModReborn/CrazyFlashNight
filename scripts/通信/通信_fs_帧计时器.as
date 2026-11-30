@@ -497,7 +497,7 @@ _root.帧计时器.readBattleDoorAttackRun = function(unit:Object, recent:Boolea
             || (primary && attack.frame !== cell.snapshot.systemFrame)) return null;
     var vk:Number = primary ? unit.A键 : unit.B键;
     var press:Number = recent ? cell.getRecentActorPress(unit, vk) : cell.getActorPress(unit, vk);
-    if (press !== attack.press || (!primary && !recent && press <= unit.__comboBPressConsumed)) return null;
+    if (press !== attack.press || (!primary && !recent && press <= (unit.__comboBPressConsumed || 0))) return null;
     return attack.shifted;
 };
 

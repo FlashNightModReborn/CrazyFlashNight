@@ -498,7 +498,8 @@ _root.技能函数.手枪搓招检查 = function(自机:MovieClip):Number {
 	// 必须按着 B
 	if (!自机.动作B) return 0;
 	// 同一次按下只尝试一次
-	if (passive ? (press == 0 || press <= 自机.__comboBPressConsumed) : 自机.__手枪搓招B已消费) return 0;
+	var consumed:Number = 自机.__comboBPressConsumed || 0;
+	if (passive ? (press == 0 || press <= consumed) : 自机.__手枪搓招B已消费) return 0;
 
 	var 表:Array = _root.技能函数.手枪搓招表;
 	for (var i:Number = 0; i < 表.length; i++) {
@@ -525,7 +526,7 @@ _root.技能函数.手枪搓招检查 = function(自机:MovieClip):Number {
 		delete 自机.__手枪搓招输入;
 		if (!挂载成功) {
 			// 容器缺失等异常：不吞键，让原状态机逻辑继续跑
-			if (passive && 自机.__comboBPressConsumed === press) delete 自机.__comboBPressConsumed;
+			if (passive && 自机.__comboBPressConsumed === press) 自机.__comboBPressConsumed = consumed;
 			else if (!passive) delete 自机.__手枪搓招B已消费;
 			return 0;
 		}

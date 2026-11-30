@@ -172,7 +172,8 @@ _root.技能函数._技能释放 = function(自机:MovieClip, 技能名:String, 
 	if (input.passiveActive === true) {
 		if (!input.isInputAdmitted() || !input.isCurrentActor(自机)) return -1;
 		var press:Number = 触发码 == 1 ? originPress : input.getActorPress(自机, 自机.B键);
-		if (!(press > 0) || press <= 自机.__comboBPressConsumed) return -1;
+		// 新控制对象尚无消费序号，AVM1 比较前按 0 处理。
+		if (!(press > 0) || press <= (自机.__comboBPressConsumed || 0)) return -1;
 		自机.__comboBPressConsumed = press;
 	} else {
 		if (自机.__黑猫技能B已消费) return -1;
