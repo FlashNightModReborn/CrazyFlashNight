@@ -263,3 +263,166 @@ _root.gameCommands["tabletInfraUpgrade"] = function(params:Object):Void{
 		infrastructure:_root.平板基建等级快照(),
 		assets:_root.平板基建资产快照()});
 };
+
+_root.平板基建缺失材料 = function(name:String):Object{
+	var sys:Object = _root.基建系统;
+	var project:Object = (sys != undefined && sys.dict != undefined) ? sys.dict[name] : undefined;
+	if(name == "" || project == undefined || project.Level == undefined || project.Level.length < 2){
+		return {ok:false, error:"unknown_infra"};
+	}
+	if(sys.infrastructure == undefined || sys.infrastructure[name] == undefined){
+		return {ok:false, error:"not_unlocked"};
+	}
+	var level:Number = isNaN(Number(sys.infrastructure[name])) ? 0 : Number(sys.infrastructure[name]);
+	var maxLevel:Number = project.Level.length - 1;
+	if(level >= maxLevel){
+		return {ok:false, level:level, error:"max_level"};
+	}
+	var levelData:Object = project.Level[level];
+	var missingReqs:Array = [];
+	if(levelData.Material != undefined && levelData.Material.length > 0){
+		var reqList:Array = [];
+		for(var mi:Number = 0; mi < levelData.Material.length; mi++){
+			var mat = levelData.Material[mi];
+			reqList.push(String(mat.Name) + "#" + mat.Value);
+		}
+		var itemArr:Array = org.flashNight.arki.item.ItemUtil.getRequirementFromTask(reqList);
+		var ownedIndex:Object = org.flashNight.arki.item.ProcurementPlanService.buildOwnedIndex();
+		var usedOwned:Object = {};
+		for(var ri:Number = 0; ri < itemArr.length; ri++){
+			var req:Object = itemArr[ri];
+			var itemName:String = String(req.name || "");
+			if(itemName == "") continue;
+			var required:Number = Number(req.value);
+			if(isNaN(required) || required <= 0) required = 1;
+			var ownedSummary:Object = org.flashNight.arki.item.ProcurementPlanService.buildOwnedSummary(itemName, ownedIndex);
+			var isEquip:Boolean = org.flashNight.arki.item.ItemUtil.isEquipment(itemName);
+			var totalOwned:Number = 0;
+			var maxEnhancement:Number = 0;
+			if(org.flashNight.arki.item.ItemUtil.isMaterial(itemName)){
+				totalOwned = Number(ownedSummary.material);
+			} else if(org.flashNight.arki.item.ItemUtil.isInformation(itemName)){
+				totalOwned = Number(ownedSummary.information);
+			} else {
+				totalOwned = Number(ownedSummary.usable);
+				if(isEquip) maxEnhancement = Number(ownedSummary.usableMaxEnhancement);
+			}
+			var priorUsed:Number = Number(usedOwned["$" + itemName] || 0);
+			var remainingOwned:Number = totalOwned - priorUsed;
+			if(remainingOwned < 0) remainingOwned = 0;
+			var isQty:Boolean = req.isQuantity === true;
+			if(isEquip && !isQty){
+				if(maxEnhancement >= required){
+					usedOwned["$" + itemName] = priorUsed + 1;
+					continue;
+				}
+				missingReqs.push({
+					name:itemName,
+					missingQty:1,
+					itemKind:"equipment",
+					requiredEnhancement:(required > 1 ? required : 0)
+				});
+			} else {
+				var usedNow:Number = remainingOwned < required ? remainingOwned : required;
+				usedOwned["$" + itemName] = priorUsed + usedNow;
+				var shortfall:Number = required - remainingOwned;
+				if(shortfall <= 0) continue;
+				missingReqs.push({
+					name:itemName,
+					missingQty:Math.ceil(shortfall),
+					itemKind:(isEquip ? "equipment" : "stack"),
+					requiredEnhancement:0
+				});
+			}
+		}
+	}
+	return {
+		ok:true,
+		name:name,
+		level:level,
+		scopeKey:name + ":" + String(level),
+		missingReqs:missingReqs
+	};
+};
+
+_root.gameCommands["tabletInfraRemoteBuyPreview"] = function(params:Object):Void{
+	var name:String = (params == undefined) ? "" : String(params.name || "");
+	var info:Object = _root.平板基建缺失材料(name);
+	if(!info.ok){
+		var errBody:Object = {task:"tablet_response", success:false, name:name, error:String(info.error || "unknown_infra")};
+		if(info.level != undefined) errBody.level = info.level;
+		_root.平板回执(params, errBody);
+		return;
+	}
+	var quote:Object = org.flashNight.arki.item.RemoteProcurementService.buildQuote(
+		"tablet", info.scopeKey, info.missingReqs, true);
+	if(quote == null || quote.success !== true){
+		_root.平板回执(params, {task:"tablet_response", success:false, name:name, level:info.level,
+			error:String(quote == null ? "preview_failed" : (quote.error || "preview_failed"))});
+		return;
+	}
+	_root.平板回执(params, {
+		task:"tablet_response",
+		success:true,
+		name:name,
+		level:info.level,
+		buyRatePermille:quote.buyRatePermille,
+		errandFeePercent:quote.errandFeePercent,
+		balance:quote.balance,
+		baseTotal:quote.baseTotal,
+		errandFee:quote.errandFee,
+		totalCost:quote.totalCost,
+		canAfford:quote.canAfford,
+		canCommit:quote.canCommit,
+		quoteToken:quote.quoteToken,
+		purchasableItems:quote.purchasableItems,
+		unpurchasableItems:quote.unpurchasableItems
+	});
+};
+
+_root.gameCommands["tabletInfraRemoteBuyCommit"] = function(params:Object):Void{
+	var name:String = (params == undefined) ? "" : String(params.name || "");
+	var token:String = (params == undefined || params.expectedQuoteToken == undefined)
+		? "" : String(params.expectedQuoteToken);
+	var info:Object = _root.平板基建缺失材料(name);
+	if(!info.ok){
+		var errBody:Object = {task:"tablet_response", success:false, name:name, error:String(info.error || "unknown_infra")};
+		if(info.level != undefined) errBody.level = info.level;
+		_root.平板回执(params, errBody);
+		return;
+	}
+	if(token == ""){
+		_root.平板回执(params, {task:"tablet_response", success:false, name:name, level:info.level, error:"stale_state"});
+		return;
+	}
+	var res:Object = org.flashNight.arki.item.RemoteProcurementService.commitQuote(
+		"tablet", token, info.scopeKey,
+		{source:"tablet_remote_buy", reason:"tablet_infra_remote_buy", infraName:name, mergeScope:"operation"});
+	if(res == null || res.success !== true){
+		_root.平板回执(params, {
+			task:"tablet_response",
+			success:false,
+			name:name,
+			level:info.level,
+			error:String(res == null ? "commit_failed" : (res.error || "commit_failed")),
+			infrastructure:_root.平板基建等级快照(),
+			assets:_root.平板基建资产快照()
+		});
+		return;
+	}
+	_root.发布消息(name + " 已补齐可购材料");
+	_root.平板回执(params, {
+		task:"tablet_response",
+		success:true,
+		name:name,
+		level:info.level,
+		purchasedItems:res.purchasedItems,
+		baseTotal:res.baseTotal,
+		errandFee:res.errandFee,
+		errandFeePercent:res.errandFeePercent,
+		totalCost:res.totalCost,
+		balance:res.balance,
+		infrastructure:_root.平板基建等级快照(),
+		assets:_root.平板基建资产快照()
+	});
+};

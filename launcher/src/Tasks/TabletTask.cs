@@ -76,6 +76,8 @@ namespace CF7Launcher.Tasks
             {
                 case "snapshot": action = "tabletInfraSync"; return true;
                 case "upgrade": action = "tabletInfraUpgrade"; isWrite = true; return true;
+                case "remote_buy_preview": action = "tabletInfraRemoteBuyPreview"; return true;
+                case "remote_buy_commit": action = "tabletInfraRemoteBuyCommit"; isWrite = true; return true;
                 case "open_npc_shop": action = "tabletOpenNpcShop"; return true;
                 case "open_ragchat": action = "openRagTerminal"; return true;
                 default: action = null; return false;
@@ -104,14 +106,36 @@ namespace CF7Launcher.Tasks
                 normalized["shopId"] = shopId;
                 return true;
             }
-            if (cmd == "upgrade")
+            if (cmd == "upgrade" || cmd == "remote_buy_preview")
             {
                 string name = payload.Value<string>("name");
                 if (!IsSafeName(name)) return false;
                 normalized["name"] = name;
                 return true;
             }
+            if (cmd == "remote_buy_commit")
+            {
+                string name = payload.Value<string>("name");
+                string token = payload.Value<string>("expectedQuoteToken");
+                if (!IsSafeName(name) || !IsSafeQuoteToken(token)) return false;
+                normalized["name"] = name;
+                normalized["expectedQuoteToken"] = token;
+                return true;
+            }
             return false;
+        }
+
+        private static bool IsSafeQuoteToken(string token)
+        {
+            if (string.IsNullOrEmpty(token) || token.Length > 160) return false;
+            for (int i = 0; i < token.Length; i++)
+            {
+                char c = token[i];
+                if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+                        || c == '.' || c == '_' || c == '-'))
+                    return false;
+            }
+            return true;
         }
 
         /// <summary>Web→C# 面板域入口（domain='tablet'）。</summary>
@@ -212,6 +236,10 @@ namespace CF7Launcher.Tasks
                 if (!_pendingCalls.TryComplete(fid, out call)) return;
             }
             PendingRequest entry = call.Context;
+            bool success = msg["success"] != null && msg["success"].Type == JTokenType.Boolean
+                ? msg["success"].Value<bool>()
+                : msg["ok"] != null && msg["ok"].Type == JTokenType.Boolean
+                    && msg["ok"].Value<bool>();
             JObject web = new JObject
             {
                 ["type"] = "panel_resp",
@@ -219,13 +247,36 @@ namespace CF7Launcher.Tasks
                 ["domain"] = "tablet",
                 ["cmd"] = entry.WebCmd ?? "",
                 ["callId"] = call.WebCallId,
-                ["success"] = msg["success"] != null && msg["success"].Type == JTokenType.Boolean
-                    ? msg["success"].Value<bool>()
-                    : msg["ok"] != null && msg["ok"].Type == JTokenType.Boolean
-                        && msg["ok"].Value<bool>()
+                ["success"] = success
             };
+            if (entry.WebCmd == "remote_buy_preview" && success)
+            {
+                if (!TryAppendRemoteBuyPreview(msg, entry, web))
+                {
+                    PostMalformedRemoteBuyResponse(entry, call.WebCallId, false);
+                    return;
+                }
+                Post(web.ToString(Formatting.None));
+                return;
+            }
+            if (entry.WebCmd == "remote_buy_commit" && success)
+            {
+                if (!TryAppendRemoteBuyCommit(msg, entry, web))
+                {
+                    PostMalformedRemoteBuyResponse(entry, call.WebCallId, true);
+                    return;
+                }
+                Post(web.ToString(Formatting.None));
+                return;
+            }
             if (msg["error"] != null && msg["error"].Type == JTokenType.String)
-                web["error"] = msg["error"];
+            {
+                string err = msg["error"].Value<string>();
+                web["error"] = err;
+                if (entry.WebCmd == "remote_buy_commit"
+                    && string.Equals(err, "commit_failed", StringComparison.Ordinal))
+                    web["unknown"] = true;
+            }
             if (msg["name"] != null && msg["name"].Type == JTokenType.String)
                 web["name"] = msg["name"];
             if (msg["level"] != null && msg["level"].Type == JTokenType.Integer)
@@ -237,6 +288,264 @@ namespace CF7Launcher.Tasks
             if (msg["ragAvailable"] != null && msg["ragAvailable"].Type == JTokenType.Boolean)
                 web["ragAvailable"] = msg["ragAvailable"].Value<bool>();
             Post(web.ToString(Formatting.None));
+        }
+
+        private void PostMalformedRemoteBuyResponse(PendingRequest entry, string webCallId, bool unknown)
+        {
+            JObject malformed = new JObject
+            {
+                ["type"] = "panel_resp",
+                ["panel"] = "tablet",
+                ["domain"] = "tablet",
+                ["cmd"] = entry.WebCmd ?? "",
+                ["callId"] = webCallId,
+                ["success"] = false,
+                ["error"] = "malformed_response"
+            };
+            if (unknown) malformed["unknown"] = true;
+            Post(malformed.ToString(Formatting.None));
+        }
+
+        private static bool TryReadSafeLong(JToken token, long min, long max, out long value)
+        {
+            value = 0;
+            if (token == null || token.Type != JTokenType.Integer) return false;
+            try { value = token.Value<long>(); }
+            catch { return false; }
+            return value >= min && value <= max;
+        }
+
+        private static bool IsSafeDisplayText(JToken token, int maxLen, out string value)
+        {
+            value = null;
+            if (token == null || token.Type != JTokenType.String) return false;
+            string s = token.Value<string>();
+            if (string.IsNullOrWhiteSpace(s) || s.Length > maxLen) return false;
+            for (int i = 0; i < s.Length; i++)
+            {
+                if (char.IsControl(s[i])) return false;
+            }
+            value = s;
+            return true;
+        }
+
+        private static bool HasExactProperties(JObject obj, params string[] expected)
+        {
+            if (obj == null || obj.Count != expected.Length) return false;
+            var allowed = new System.Collections.Generic.HashSet<string>(expected, StringComparer.Ordinal);
+            if (allowed.Count != expected.Length) return false;
+            foreach (var p in obj.Properties())
+            {
+                if (!allowed.Contains(p.Name)) return false;
+            }
+            return true;
+        }
+
+        private static JArray ParseRemoteBuyItems(JToken token, bool requireNonEmpty, out long sumLineTotal)
+        {
+            sumLineTotal = 0;
+            var arr = token as JArray;
+            if (arr == null) return null;
+            if (requireNonEmpty && arr.Count == 0) return null;
+            if (arr.Count > 200) return null;
+            var clean = new JArray();
+            foreach (var el in arr)
+            {
+                var obj = el as JObject;
+                string name;
+                string displayName;
+                string icon;
+                string itemKind;
+                string shopId;
+                string shopLabel;
+                long catalogIndex;
+                long quantity;
+                long basePrice;
+                long unitPrice;
+                long lineTotal;
+                if (obj == null
+                    || !HasExactProperties(obj, "name", "displayName", "icon", "itemKind",
+                        "shopId", "shopLabel", "catalogIndex", "quantity",
+                        "basePrice", "unitPrice", "lineTotal")
+                    || !IsSafeDisplayText(obj["name"], 256, out name)
+                    || !IsSafeDisplayText(obj["displayName"], 256, out displayName)
+                    || !IsSafeDisplayText(obj["icon"], 256, out icon)
+                    || !IsSafeDisplayText(obj["itemKind"], 16, out itemKind)
+                    || (itemKind != "stack" && itemKind != "equipment")
+                    || !IsSafeDisplayText(obj["shopId"], 128, out shopId)
+                    || !IsSafeDisplayText(obj["shopLabel"], 256, out shopLabel)
+                    || !TryReadSafeLong(obj["catalogIndex"], 0, 9007199254740991L, out catalogIndex)
+                    || !TryReadSafeLong(obj["quantity"], 1, 9007199254740991L, out quantity)
+                    || !TryReadSafeLong(obj["basePrice"], 0, 9007199254740991L, out basePrice)
+                    || !TryReadSafeLong(obj["unitPrice"], 0, 9007199254740991L, out unitPrice)
+                    || !TryReadSafeLong(obj["lineTotal"], 0, 9007199254740991L, out lineTotal))
+                    return null;
+                if (sumLineTotal > 9007199254740991L - lineTotal) return null;
+                sumLineTotal += lineTotal;
+                clean.Add(new JObject
+                {
+                    ["name"] = name,
+                    ["displayName"] = displayName,
+                    ["icon"] = icon,
+                    ["itemKind"] = itemKind,
+                    ["shopId"] = shopId,
+                    ["shopLabel"] = shopLabel,
+                    ["catalogIndex"] = catalogIndex,
+                    ["quantity"] = quantity,
+                    ["basePrice"] = basePrice,
+                    ["unitPrice"] = unitPrice,
+                    ["lineTotal"] = lineTotal
+                });
+            }
+            return clean;
+        }
+
+        private static JArray ParseUnpurchasableItems(JToken token)
+        {
+            var arr = token as JArray;
+            if (arr == null || arr.Count > 200) return null;
+            var clean = new JArray();
+            foreach (var el in arr)
+            {
+                var obj = el as JObject;
+                string name;
+                string displayName;
+                string icon;
+                string itemKind;
+                string reason;
+                string reasonLabel;
+                long missingQty;
+                if (obj == null
+                    || !HasExactProperties(obj, "name", "displayName", "icon", "itemKind",
+                        "missingQty", "reason", "reasonLabel")
+                    || !IsSafeDisplayText(obj["name"], 256, out name)
+                    || !IsSafeDisplayText(obj["displayName"], 256, out displayName)
+                    || !IsSafeDisplayText(obj["icon"], 256, out icon)
+                    || !IsSafeDisplayText(obj["itemKind"], 16, out itemKind)
+                    || (itemKind != "stack" && itemKind != "equipment")
+                    || !IsSafeDisplayText(obj["reason"], 64, out reason)
+                    || !IsSafeDisplayText(obj["reasonLabel"], 256, out reasonLabel)
+                    || !TryReadSafeLong(obj["missingQty"], 1, 9007199254740991L, out missingQty))
+                    return null;
+                clean.Add(new JObject
+                {
+                    ["name"] = name,
+                    ["displayName"] = displayName,
+                    ["icon"] = icon,
+                    ["itemKind"] = itemKind,
+                    ["missingQty"] = missingQty,
+                    ["reason"] = reason,
+                    ["reasonLabel"] = reasonLabel
+                });
+            }
+            return clean;
+        }
+
+        private static bool TryAppendRemoteBuyPreview(JObject msg, PendingRequest entry, JObject web)
+        {
+            long level;
+            long buyRatePermille;
+            long errandFeePercent;
+            long balance;
+            long baseTotal;
+            long errandFee;
+            long totalCost;
+            long sumLineTotal;
+            string reqName = entry.NormalizedPayload != null ? entry.NormalizedPayload.Value<string>("name") : null;
+            string name = msg["name"] != null && msg["name"].Type == JTokenType.String ? msg["name"].Value<string>() : null;
+            if (!HasExactProperties(msg, "task", "callId", "success", "name", "level",
+                    "buyRatePermille", "errandFeePercent", "balance", "baseTotal", "errandFee",
+                    "totalCost", "canAfford", "canCommit", "quoteToken",
+                    "purchasableItems", "unpurchasableItems")
+                || !IsSafeName(name)
+                || !string.Equals(name, reqName, StringComparison.Ordinal)
+                || !TryReadSafeLong(msg["level"], 0, 99, out level)
+                || !TryReadSafeLong(msg["buyRatePermille"], 0, 9007199254740991L, out buyRatePermille)
+                || !TryReadSafeLong(msg["errandFeePercent"], 30, 30, out errandFeePercent)
+                || !TryReadSafeLong(msg["balance"], 0, 9007199254740991L, out balance)
+                || !TryReadSafeLong(msg["baseTotal"], 0, 9007199254740991L, out baseTotal)
+                || !TryReadSafeLong(msg["errandFee"], 0, 9007199254740991L, out errandFee)
+                || !TryReadSafeLong(msg["totalCost"], 0, 9007199254740991L, out totalCost)
+                || msg["canAfford"] == null || msg["canAfford"].Type != JTokenType.Boolean
+                || msg["canCommit"] == null || msg["canCommit"].Type != JTokenType.Boolean
+                || msg["quoteToken"] == null || msg["quoteToken"].Type != JTokenType.String)
+                return false;
+            JArray purchasable = ParseRemoteBuyItems(msg["purchasableItems"], false, out sumLineTotal);
+            JArray unpurchasable = ParseUnpurchasableItems(msg["unpurchasableItems"]);
+            if (purchasable == null || unpurchasable == null) return false;
+            long expectedFee = baseTotal > 0 ? (baseTotal * 30L + 99L) / 100L : 0L;
+            if (sumLineTotal != baseTotal || errandFee != expectedFee || totalCost != baseTotal + errandFee)
+                return false;
+            bool canAfford = msg["canAfford"].Value<bool>();
+            bool canCommit = msg["canCommit"].Value<bool>();
+            if (canAfford != (balance >= totalCost)) return false;
+            if (canCommit != (purchasable.Count > 0 && canAfford)) return false;
+            string quoteToken = msg["quoteToken"].Value<string>();
+            if (canCommit)
+            {
+                if (!IsSafeQuoteToken(quoteToken)) return false;
+            }
+            else if (!string.Equals(quoteToken, string.Empty, StringComparison.Ordinal))
+            {
+                return false;
+            }
+            web["name"] = name;
+            web["level"] = level;
+            web["buyRatePermille"] = buyRatePermille;
+            web["errandFeePercent"] = errandFeePercent;
+            web["balance"] = balance;
+            web["baseTotal"] = baseTotal;
+            web["errandFee"] = errandFee;
+            web["totalCost"] = totalCost;
+            web["canAfford"] = canAfford;
+            web["canCommit"] = canCommit;
+            web["quoteToken"] = quoteToken;
+            web["purchasableItems"] = purchasable;
+            web["unpurchasableItems"] = unpurchasable;
+            return true;
+        }
+
+        private static bool TryAppendRemoteBuyCommit(JObject msg, PendingRequest entry, JObject web)
+        {
+            long level;
+            long baseTotal;
+            long errandFee;
+            long errandFeePercent;
+            long totalCost;
+            long balance;
+            long sumLineTotal;
+            string reqName = entry.NormalizedPayload != null ? entry.NormalizedPayload.Value<string>("name") : null;
+            string name = msg["name"] != null && msg["name"].Type == JTokenType.String ? msg["name"].Value<string>() : null;
+            if (!HasExactProperties(msg, "task", "callId", "success", "name", "level",
+                    "purchasedItems", "baseTotal", "errandFee", "errandFeePercent",
+                    "totalCost", "balance", "infrastructure", "assets")
+                || !IsSafeName(name)
+                || !string.Equals(name, reqName, StringComparison.Ordinal)
+                || !TryReadSafeLong(msg["level"], 0, 99, out level)
+                || !TryReadSafeLong(msg["errandFeePercent"], 30, 30, out errandFeePercent)
+                || !TryReadSafeLong(msg["baseTotal"], 0, 9007199254740991L, out baseTotal)
+                || !TryReadSafeLong(msg["errandFee"], 0, 9007199254740991L, out errandFee)
+                || !TryReadSafeLong(msg["totalCost"], 0, 9007199254740991L, out totalCost)
+                || !TryReadSafeLong(msg["balance"], 0, 9007199254740991L, out balance))
+                return false;
+            JArray purchased = ParseRemoteBuyItems(msg["purchasedItems"], true, out sumLineTotal);
+            JObject infra = ParseInfrastructure(msg["infrastructure"]);
+            JObject assets = ParseAssets(msg["assets"]);
+            if (purchased == null || infra == null || assets == null) return false;
+            long expectedFee = baseTotal > 0 ? (baseTotal * 30L + 99L) / 100L : 0L;
+            if (sumLineTotal != baseTotal || errandFee != expectedFee || totalCost != baseTotal + errandFee)
+                return false;
+            web["name"] = name;
+            web["level"] = level;
+            web["purchasedItems"] = purchased;
+            web["baseTotal"] = baseTotal;
+            web["errandFee"] = errandFee;
+            web["errandFeePercent"] = errandFeePercent;
+            web["totalCost"] = totalCost;
+            web["balance"] = balance;
+            web["infrastructure"] = infra;
+            web["assets"] = assets;
+            return true;
         }
 
         /// <summary>assets 透传：money + materials/skills 名称→整数映射，供"所需/拥有"展示。</summary>

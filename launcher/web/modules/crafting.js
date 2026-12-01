@@ -7,7 +7,7 @@ var CraftingPanel = (function() {
         _materialSnapshotId = '';
     var _category = '', _snapshot = null, _preview = null, _stalePreview = null, _previewCheckpoint = null, _selectedIndex = -1, _craftCount = 1;
     var _busy = false, _previewBusy = false, _planBusy = false, _queuedCommitIntent = null,
-        _organizerBusy = false, _organizerMounted = false;
+        _organizerBusy = false, _organizerMounted = false, _remoteBuyBusy = false;
     var _planFocusRecipeId = '', _planFocusAction = '', _planFeedback = null, _commitError = '';
     var _needsReconcile = false, _needsRefresh = false, _reconcileEpoch = 0, _generation = 0;
     var _previewFlight = null, _previewQueued = null, _checkpointRetryIntent = null;
@@ -274,6 +274,7 @@ var CraftingPanel = (function() {
             onQuantityChange:setCraftCount,
             onQuantityDraftChange:onQuantityDraftChange,
             onToggleBattleBox:toggleUseBattleBox,
+            onRemoteBuyMaterials:requestRemoteBuyPreview,
             onPlanToggle:toggleSelectedPlan,
             onPlanAdjust:adjustSelectedPlan,
             onCommit:commitCraft,
@@ -447,7 +448,7 @@ var CraftingPanel = (function() {
     }
 
     function selectRecipe(recipeIndex) {
-        if (_busy || _planBusy || _procurementNavigation || _nestedRecipeNavigation
+        if (_busy || _planBusy || _organizerBusy || _remoteBuyBusy || _procurementNavigation || _nestedRecipeNavigation
                 || _needsReconcile || recipeIndex < 0) return;
         _queuedCommitIntent = null;
         _selectedIndex = recipeIndex; _craftCount = 1; _preview = null; _stalePreview = null; _commitError = ''; clearPreviewCheckpoint();
@@ -600,7 +601,7 @@ var CraftingPanel = (function() {
         var output = displayPreview && displayPreview.output;
         var previewCurrent = previewMatchesCurrent();
         var cost = displayPreview && displayPreview.cost || {};
-        var canCommit = !_busy && !_previewBusy && !_planBusy && !_organizerBusy
+        var canCommit = !_busy && !_previewBusy && !_planBusy && !_organizerBusy && !_remoteBuyBusy
             && !_procurementNavigation && !_nestedRecipeNavigation
             && !_needsReconcile && !_needsRefresh && !hasPendingQuantityDraft()
             && previewCurrent && preview.canCommit === true && !!preview.craftToken;
@@ -632,7 +633,7 @@ var CraftingPanel = (function() {
             planLabel:_planBusy ? '同步中…'
                 : '待合成 ×' + Number(recipe && recipe.plannedCrafts || 0),
             planPressed:Number(recipe && recipe.plannedCrafts) > 0,
-            planDisabled:_planBusy || _busy || _previewBusy || _organizerBusy
+            planDisabled:_planBusy || _busy || _previewBusy || _organizerBusy || _remoteBuyBusy
                 || !!_procurementNavigation || !!_nestedRecipeNavigation
                 || _needsReconcile || _needsRefresh,
             planAriaLabel:Number(recipe && recipe.plannedCrafts) > 0
@@ -651,22 +652,26 @@ var CraftingPanel = (function() {
             materials:displayPreview && displayPreview.materials || [],
             battleBoxAccessible:battleBoxAccessible(),
             useBattleBox:_useBattleBox && battleBoxAccessible(),
-            battleBoxToggleDisabled:_busy || _planBusy || _organizerBusy
+            battleBoxToggleDisabled:_busy || _planBusy || _organizerBusy || _remoteBuyBusy
                 || !!_procurementNavigation || !!_nestedRecipeNavigation
                 || _needsReconcile || _needsRefresh,
+            remoteBuyBusy:_remoteBuyBusy,
+            remoteBuyDisabled:_busy || _previewBusy || _planBusy || _organizerBusy || _remoteBuyBusy
+                || !!_procurementNavigation || !!_nestedRecipeNavigation
+                || _needsReconcile || _needsRefresh || hasPendingQuantityDraft() || !previewCurrent,
             moneyText:formatNumber(cost.money),
             kpointsText:formatNumber(cost.kpoints),
             enoughSpace:!!(displayPreview && displayPreview.enoughSpace),
             batchEligible:!!(recipe && recipe.batchEligible === true),
             craftCount:_craftCount,
             presetMax:displayPreview ? Number(displayPreview.maxCraftCount) || 0 : 0,
-            quantityDisabled:_busy || _planBusy || _organizerBusy || !!_procurementNavigation
+            quantityDisabled:_busy || _planBusy || _organizerBusy || _remoteBuyBusy || !!_procurementNavigation
                 || !!_nestedRecipeNavigation
                 || _needsReconcile || _needsRefresh,
             canCommit:canCommit,
             canQueueCommit:canQueueCommit,
             commitQueued:queuedCommit,
-            commitBusy:_busy || _previewBusy || _planBusy || !!_procurementNavigation
+            commitBusy:_busy || _previewBusy || _planBusy || _remoteBuyBusy || !!_procurementNavigation
                 || !!_nestedRecipeNavigation,
             commitLabel:_busy ? '提交中…' : queuedCommit ? '核算后合成…' : '确认合成',
             commitStatus:commitStatus,
@@ -1267,7 +1272,7 @@ var CraftingPanel = (function() {
             }
             return;
         }
-        if (_busy || _planBusy || _procurementNavigation
+        if (_busy || _planBusy || _remoteBuyBusy || _procurementNavigation
                 || _nestedRecipeNavigation
                 || _needsReconcile || _needsRefresh || !previewMatchesCurrent()
                 || !_preview.canCommit || !_preview.craftToken || !_preview.acceptedPlan) return;
@@ -1306,6 +1311,156 @@ var CraftingPanel = (function() {
         });
         issuing = false;
         if (!callId) { _busy = false; renderDetail(); refreshControls(); }
+    }
+
+    function requestRemoteBuyPreview() {
+        if (_busy || _previewBusy || _planBusy || _organizerBusy || _remoteBuyBusy
+                || _procurementNavigation || _nestedRecipeNavigation
+                || _needsReconcile || _needsRefresh || !_category || _selectedIndex < 0
+                || !previewMatchesCurrent()) return false;
+        var recipe = findRecipe(_selectedIndex);
+        if (!recipe) return false;
+        var payload = {
+            v:1,
+            category:_category,
+            recipeIndex:_selectedIndex,
+            craftCount:_craftCount
+        };
+        if (_preview && _preview.technique) payload.technique = _preview.technique;
+        if (_useBattleBox && battleBoxAccessible()) payload.useBattleBox = true;
+        _remoteBuyBusy = true; renderDetail(); refreshControls();
+        var generation = _generation;
+        var callId = request('remoteBuyPreview', payload, function(response) {
+            _remoteBuyBusy = false;
+            if (generation !== _generation || _mode !== 'recipes') {
+                renderDetail(); refreshControls(); return;
+            }
+            if (!response || !response.success) {
+                toast(errorMessage(response && response.error));
+                cue('rejected');
+                renderDetail(); refreshControls();
+                return;
+            }
+            renderDetail(); refreshControls();
+            openRemoteBuyModal(response, payload);
+        });
+        if (!callId) { _remoteBuyBusy = false; renderDetail(); refreshControls(); return false; }
+        return true;
+    }
+
+    function formatRemoteBuyDetailLines(quote) {
+        var lines = [];
+        var buyList = quote.purchasableItems || [];
+        var cantList = quote.unpurchasableItems || [];
+        if (buyList.length) {
+            lines.push('【可远程代购清单】');
+            for (var i = 0; i < buyList.length; i++) {
+                var item = buyList[i];
+                lines.push('・' + item.displayName + ' ×' + formatNumber(item.quantity)
+                    + '（' + item.shopLabel + ' · 单价 ' + formatNumber(item.unitPrice)
+                    + ' 金币，小计 ' + formatNumber(item.lineTotal) + ' 金币）');
+            }
+            lines.push('');
+            var rateNote = quote.buyRatePermille !== 1000
+                ? '（含当前商店倍率 ' + (quote.buyRatePermille / 10).toFixed(1).replace(/\.0$/, '') + '%）'
+                : '';
+            lines.push('材料原价小计：' + formatNumber(quote.baseTotal) + ' 金币' + rateNote);
+            lines.push('免跑腿费（+30% 向上取整）：' + formatNumber(quote.errandFee) + ' 金币');
+            lines.push('合计需支付：' + formatNumber(quote.totalCost) + ' 金币（当前持有 '
+                + formatNumber(quote.balance) + ' 金币）');
+        }
+        if (cantList.length) {
+            if (lines.length) lines.push('');
+            lines.push('【无法远程购买的缺失材料】');
+            for (var j = 0; j < cantList.length; j++) {
+                var cant = cantList[j];
+                lines.push('・' + cant.displayName + '（缺 ' + formatNumber(cant.missingQty) + '）：'
+                    + cant.reasonLabel);
+            }
+        }
+        return lines.join('\n');
+    }
+
+    function openRemoteBuyModal(quote, previewPayload) {
+        if (!_shell || typeof _shell.openModal !== 'function') return;
+        var buyList = quote.purchasableItems || [];
+        var cantList = quote.unpurchasableItems || [];
+        var message = '';
+        if (!buyList.length) {
+            message = '当前缺失材料均无法从已解锁金币 NPC 商店购买，请查看下方原因说明。';
+        } else if (!quote.canAfford) {
+            message = '材料与 30% 免跑腿费合计需要 ' + formatNumber(quote.totalCost)
+                + ' 金币，当前持有金币不足。';
+        } else if (cantList.length) {
+            message = '将为您从已解锁 NPC 商店代购以上可买材料（其余不可购项保留缺口）。';
+        } else {
+            message = '将为您从已解锁 NPC 商店补齐全部缺失材料，并按材料价格另收 30% 免跑腿费。';
+        }
+        var actions = quote.canCommit === true
+            ? [
+                {id:'cancel', label:'取消'},
+                {id:'confirm', label:'确认支付 ' + formatNumber(quote.totalCost) + ' 金币',
+                    primary:true, audioCue:'activate',
+                    onSelect:function() { commitRemoteBuy(quote, previewPayload); }}
+            ]
+            : [{id:'close', label:'知道了', primary:true}];
+        var modal = _shell.openModal({
+            kind:quote.canCommit ? 'confirm' : 'notice',
+            kicker:'合成材料代购 · 免跑腿服务',
+            title:'补齐所需材料',
+            message:message,
+            detail:formatRemoteBuyDetailLines(quote),
+            actions:actions
+        });
+        var detailNode = modal && modal.dialog && modal.dialog.querySelector('.workbench-modal-detail');
+        if (detailNode) detailNode.style.whiteSpace = 'pre-line';
+    }
+
+    function commitRemoteBuy(quote, previewPayload) {
+        if (_busy || _previewBusy || _planBusy || _organizerBusy || _remoteBuyBusy
+                || _needsReconcile || _needsRefresh || !quote || !quote.quoteToken) return;
+        _remoteBuyBusy = true; _commitError = ''; refreshControls(); renderDetail();
+        var preferred = previewPayload.recipeIndex, preferredCount = previewPayload.craftCount;
+        var commitPayload = {
+            v:1,
+            category:previewPayload.category,
+            recipeIndex:previewPayload.recipeIndex,
+            craftCount:previewPayload.craftCount,
+            expectedQuoteToken:quote.quoteToken
+        };
+        if (previewPayload.technique) commitPayload.technique = previewPayload.technique;
+        if (previewPayload.useBattleBox) commitPayload.useBattleBox = true;
+        var issuing = true;
+        var callId = request('remoteBuyCommit', commitPayload, function(response) {
+            var dispatched = !issuing;
+            _remoteBuyBusy = false;
+            if (response && response.success) {
+                toast('已补齐 ' + response.purchasedItems.length + ' 项材料，花费 '
+                    + formatNumber(response.totalCost) + ' 金币', 'success', {silent:true});
+                cue('success');
+                _preview = null; clearPreviewCheckpoint();
+                refreshSnapshot(preferred, preferredCount);
+                return;
+            }
+            if (isWriteAmbiguous(response, dispatched)) {
+                enterNeedsReconcile();
+                toast('补齐材料结果尚未确认，正在重新同步。', 'warning', {silent:true});
+                cue('unknown');
+                requestPreview();
+            } else if (requiresAuthorityRefresh(response)) {
+                toast(errorMessage(response && response.error), 'error', {silent:true});
+                cue('rejected');
+                _preview = null; clearPreviewCheckpoint(); _needsRefresh = true;
+                refreshSnapshot(preferred, preferredCount);
+                return;
+            } else {
+                toast(errorMessage(response && response.error), 'error', {silent:true});
+                cue('rejected');
+            }
+            renderDetail(); refreshControls();
+        });
+        issuing = false;
+        if (!callId) { _remoteBuyBusy = false; renderDetail(); refreshControls(); }
     }
 
     function refreshSnapshot(preferredIndex, preferredCount) {
@@ -2544,43 +2699,44 @@ var CraftingPanel = (function() {
         else if (_procurementNavigation) _shell.setStatus('正在前往商店', 'loading');
         else if (_organizerBusy) _shell.setStatus('正在打开战备箱', 'loading');
         else if (_planBusy) _shell.setStatus('正在同步标记', 'loading');
+        else if (_remoteBuyBusy) _shell.setStatus('材料代购中', 'loading');
         else if (_busy || _previewBusy) _shell.setStatus('核算中', 'loading');
         else if (_snapshot) _shell.setStatus('已同步', 'idle');
         else _shell.setStatus('同步中', 'loading');
         if (_retryButton) {
             _retryButton.textContent = _needsReconcile ? '重新核对' : '重新同步';
             _retryButton.style.display = _needsReconcile || _needsRefresh ? '' : 'none';
-            _retryButton.disabled = _previewBusy || !!_procurementNavigation
+            _retryButton.disabled = _previewBusy || _remoteBuyBusy || !!_procurementNavigation
                 || !!_nestedRecipeNavigation;
         }
         if (_organizerButton) _organizerButton.disabled = _busy || _previewBusy || _planBusy
-            || _organizerBusy || !!_procurementNavigation || !!_nestedRecipeNavigation
+            || _organizerBusy || _remoteBuyBusy || !!_procurementNavigation || !!_nestedRecipeNavigation
             || _needsReconcile || _needsRefresh;
         if (_nestedReturnButton) {
             _nestedReturnButton.disabled = _busy || _previewBusy || _planBusy
-                || _organizerBusy || !!_procurementNavigation || !!_nestedRecipeNavigation;
+                || _organizerBusy || _remoteBuyBusy || !!_procurementNavigation || !!_nestedRecipeNavigation;
         }
         if (_switchModeButton) {
             _switchModeButton.disabled = _busy || _previewBusy || _planBusy
-                || _organizerBusy || !!_procurementNavigation || !!_nestedRecipeNavigation
+                || _organizerBusy || _remoteBuyBusy || !!_procurementNavigation || !!_nestedRecipeNavigation
                 || _needsReconcile || _needsRefresh;
         }
         if (_returnMaterialsButton) {
             _returnMaterialsButton.disabled = _busy || _previewBusy || _planBusy
-                || _organizerBusy || _organizerMounted
+                || _organizerBusy || _organizerMounted || _remoteBuyBusy
                 || !!_procurementNavigation || !!_nestedRecipeNavigation
                 || _needsReconcile || _needsRefresh;
         }
         if (_returnCharacterBuildButton && _returnNavigationTimer === null) {
             _returnCharacterBuildButton.disabled = _busy || _previewBusy || _planBusy
-                || _organizerBusy || !!_procurementNavigation || !!_nestedRecipeNavigation
+                || _organizerBusy || _remoteBuyBusy || !!_procurementNavigation || !!_nestedRecipeNavigation
                 || _needsReconcile || _needsRefresh;
         }
         if (_filterNavigator) _filterNavigator.setDisabled(_busy || _previewBusy || _planBusy
-            || _organizerBusy || !!_procurementNavigation || !!_nestedRecipeNavigation
+            || _organizerBusy || _remoteBuyBusy || !!_procurementNavigation || !!_nestedRecipeNavigation
             || _needsReconcile || _needsRefresh);
         if (_craftableToggle) _craftableToggle.disabled = _busy || _previewBusy || _planBusy
-            || _organizerBusy || !!_procurementNavigation || !!_nestedRecipeNavigation
+            || _organizerBusy || _remoteBuyBusy || !!_procurementNavigation || !!_nestedRecipeNavigation
             || _needsReconcile || _needsRefresh;
         if (_helpAction && _helpAction.button) {
             _helpAction.button.disabled = !!_procurementNavigation || !!_nestedRecipeNavigation;
@@ -2591,7 +2747,7 @@ var CraftingPanel = (function() {
                     recipeDensityIndex < recipeDensityButtons.length;
                     recipeDensityIndex++) {
                 recipeDensityButtons[recipeDensityIndex].disabled = _busy || _planBusy
-                    || _organizerBusy || !!_procurementNavigation
+                    || _organizerBusy || _remoteBuyBusy || !!_procurementNavigation
                     || !!_nestedRecipeNavigation;
             }
         }
@@ -2633,7 +2789,7 @@ var CraftingPanel = (function() {
         _nestedReturnStack = []; _recipeReturnContext = null;
         _planFocusRecipeId = ''; _planFocusAction = ''; _planFeedback = null;
         _previewFlight = null; _previewQueued = null;
-        _craftCount = 1; _organizerBusy = false; _organizerMounted = false;
+        _craftCount = 1; _organizerBusy = false; _organizerMounted = false; _remoteBuyBusy = false;
         _needsReconcile = false; _needsRefresh = false; _reconcileEpoch = 0; _tooltipCache = {};
         function mountDedicatedPanel(panelApi, flagSetter, extraDeps) {
             flagSetter(true);
@@ -2862,7 +3018,7 @@ var CraftingPanel = (function() {
         if (_scaleHandle) { _scaleHandle.detach(); _scaleHandle = null; }
         if (_shell) _shell.closeModal();
         _inspector = null;
-        _busy = false; _previewBusy = false; _planBusy = false; _organizerBusy = false;
+        _busy = false; _previewBusy = false; _planBusy = false; _organizerBusy = false; _remoteBuyBusy = false;
         _useBattleBox = false;
         _planFocusRecipeId = ''; _planFocusAction = ''; _planFeedback = null;
         _organizerMounted = false; _snapshot = null; _preview = null; _stalePreview = null; _queuedCommitIntent = null;
@@ -3117,10 +3273,12 @@ var CraftingPanel = (function() {
         if (A && typeof A.cue === 'function') A.cue(name);
     }
     function errorMessage(error) {
-        var messages = {category_not_found:'未找到该合成分类。', recipe_not_found:'配方已变化。', item_not_found:'未找到该材料或配方物品。',
+        var messages = {category_not_found:'未找到该合成分类。', invalid_category:'未找到该合成分类。', recipe_not_found:'配方已变化。', item_not_found:'未找到该材料或配方物品。',
             level_locked:'角色等级与逆向等级不足。', material_missing:'所需材料不足。',
             infrastructure_locked:'基建等级不足。', insufficient_money:'金币不足。',
             insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。', stale_state:'物品状态已变化，请重新核对。',
+            nothing_purchasable:'当前没有可从商店购买的缺失材料。', invalid_price:'商品定价异常，请稍后重试。',
+            commit_failed:'补齐材料未完成，已恢复原有资产。',
             batch_not_supported:'该配方包含装备产物或装备素材，只能逐份合成。',
             busy:'正在处理另一项合成，请稍候。', reconcile_required:'上次提交结果需要重新核对。',
             stale_snapshot:'材料目录已更新，请重新同步。',

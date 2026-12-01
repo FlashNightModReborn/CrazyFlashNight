@@ -1575,6 +1575,9 @@
     justify-content:space-between;
     gap:8px;
 }
+.crafting-material-head > h3 {
+    margin-right:auto;
+}
 .crafting-material-head h3 {
     margin:0;
 }

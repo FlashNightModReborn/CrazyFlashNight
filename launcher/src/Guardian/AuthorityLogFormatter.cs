@@ -76,6 +76,7 @@ namespace CF7Launcher.Guardian
                 "open", "openMany", "consume", "query", "inboxSnapshot",
                 "bulkQuery", "saveCart", "checkoutPreview", "checkoutCommit",
                 "checkout", "claim", "claimBatch", "materials", "materialDetail", "setPlan",
+                "remoteBuyPreview", "remoteBuyCommit", "remote_buy_preview", "remote_buy_commit",
                 "open_npc_shop", "open_procurement_shop", "open_procurement_kshop",
                 "return_crafting_recipe",
                 "batchPreview", "tradePreview", "buy", "batchSell", "tradeCommit",
@@ -90,6 +91,8 @@ namespace CF7Launcher.Guardian
                 "shopCheckoutPreview", "shopCheckoutCommit", "shopCheckout", "shopClaim", "shopClaimBatch",
                 "craftingSnapshot", "craftingMaterials", "craftingMaterialDetail",
                 "craftingPreview", "craftingTooltip", "craftingPlanSet", "craftingCommit",
+                "craftingRemoteBuyPreview", "craftingRemoteBuyCommit",
+                "tabletInfraRemoteBuyPreview", "tabletInfraRemoteBuyCommit",
                 "craftingMaterialShopAuthorize", "craftingProcurementShopAuthorize",
                 "craftingProcurementKShopAuthorize",
                 "npcShopSnapshot", "npcShopTooltip", "npcShopBatchPreview",
@@ -123,6 +126,8 @@ namespace CF7Launcher.Guardian
                 ["batchToken"] = "batchToken",
                 ["expectedTradeToken"] = "expectedTradeToken",
                 ["tradeToken"] = "tradeToken",
+                ["expectedQuoteToken"] = "expectedQuoteToken",
+                ["quoteToken"] = "quoteToken",
                 ["expectedLearnToken"] = "expectedLearnToken",
                 ["learnToken"] = "learnToken",
                 ["capsuleOpenId"] = "capsuleOpenId",
@@ -137,7 +142,8 @@ namespace CF7Launcher.Guardian
             "expectedTuningToken", "tuningToken", "expectedCheckoutToken",
             "checkoutToken", "expectedPurchasedToken", "purchasedToken",
             "expectedCraftToken", "craftToken", "expectedBatchToken", "batchToken",
-            "expectedTradeToken", "tradeToken", "expectedLearnToken", "learnToken", "capsuleOpenId",
+            "expectedTradeToken", "tradeToken", "expectedQuoteToken", "quoteToken",
+            "expectedLearnToken", "learnToken", "capsuleOpenId",
             "expectedLease", "slotLease", "closeLease", "transactionId"
         };
 
@@ -532,6 +538,8 @@ namespace CF7Launcher.Guardian
                         case "tooltip": return "craftingTooltip";
                         case "setPlan": return "craftingPlanSet";
                         case "commit": return "craftingCommit";
+                        case "remoteBuyPreview": return "craftingRemoteBuyPreview";
+                        case "remoteBuyCommit": return "craftingRemoteBuyCommit";
                         default: return null;
                     }
                 case "NpcShopTask":

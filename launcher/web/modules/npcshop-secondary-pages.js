@@ -930,7 +930,7 @@
         }
         var totalLines = buyLines.length + sellLines.length;
         if (!totalLines) {
-            this._summary.innerHTML = '<span class="npcshop-live-hint">单击商品加购 · 单击背包待售 · 双击快捷交易</span>';
+            this._summary.innerHTML = '<span class="npcshop-live-hint">单击商品加购 · 单击背包待售 · 双击/右键快捷交易</span>';
         } else {
             var parts = [];
             if (buyLines.length) parts.push('<span class="npcshop-live-buy">待购 ' + buyCount + ' 件 (-' + buyTotal.toLocaleString() + ' 金币)</span>');

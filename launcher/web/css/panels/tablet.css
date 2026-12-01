@@ -327,3 +327,120 @@
 }
 
 .tablet-dim { color: var(--wb-semantic-tablet-muted-text); font-size: 11.5px; }
+
+.tablet-infra-req-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tablet-infra-remote-buy-btn {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 3px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  font-family: inherit;
+  cursor: pointer;
+  background: var(--wb-semantic-tablet-row-surface);
+  border: var(--wb-semantic-tablet-row-border);
+  color: var(--wb-semantic-tablet-contact-text);
+  text-shadow: var(--wb-semantic-tablet-contact-glow);
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.tablet-infra-remote-buy-btn:hover:not(:disabled) {
+  background: var(--wb-semantic-tablet-infra-hover);
+  border-color: var(--wb-semantic-tablet-row-selected-line);
+  color: var(--wb-semantic-tablet-strong-text);
+}
+.tablet-infra-remote-buy-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tablet-remote-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4%;
+  background: var(--wb-semantic-tablet-stage-surface);
+  background: color-mix(in srgb, var(--wb-semantic-tablet-stage-surface) 82%, transparent);
+}
+.tablet-remote-modal {
+  width: min(88%, 540px);
+  max-height: 86%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--wb-semantic-tablet-stage-surface);
+  border: var(--wb-semantic-tablet-row-border);
+  box-shadow: var(--wb-semantic-tablet-frame-shadow);
+  color: var(--wb-semantic-tablet-body-text);
+  font-family: 'Microsoft YaHei', 'Segoe UI', sans-serif;
+}
+.tablet-remote-modal-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wb-semantic-tablet-strong-text);
+  text-shadow: var(--wb-semantic-tablet-contact-glow);
+}
+.tablet-remote-modal-msg {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--wb-semantic-tablet-row-hint);
+}
+.tablet-remote-modal-body {
+  overflow-y: auto;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--wb-semantic-tablet-material-info-surface);
+  border: var(--wb-semantic-tablet-row-border);
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-line;
+  color: var(--wb-semantic-tablet-body-text);
+}
+.tablet-remote-modal-warn {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 3px;
+  border-left: var(--wb-semantic-tablet-material-info-border);
+  color: var(--wb-semantic-tablet-material-tag-text);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.tablet-remote-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+.tablet-remote-modal-btn {
+  padding: 4px 12px;
+  border-radius: 3px;
+  font-size: 11.5px;
+  font-family: inherit;
+  cursor: pointer;
+  background: var(--wb-semantic-tablet-row-surface);
+  border: var(--wb-semantic-tablet-row-border);
+  color: var(--wb-semantic-tablet-row-text);
+}
+.tablet-remote-modal-btn:hover {
+  background: var(--wb-semantic-tablet-row-hover);
+  color: var(--wb-semantic-tablet-strong-text);
+}
+.tablet-remote-modal-btn.primary {
+  background: var(--wb-semantic-tablet-infra-selected);
+  border-color: var(--wb-semantic-tablet-row-selected-line);
+  color: var(--wb-semantic-tablet-strong-text);
+}
+.tablet-remote-modal-btn.primary:hover {
+  background: var(--wb-semantic-tablet-row-selected);
+}

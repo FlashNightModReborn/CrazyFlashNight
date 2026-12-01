@@ -75,6 +75,12 @@ class org.flashNight.arki.item.CraftingPanelService {
         _root.gameCommands["craftingCommit"] = function(params) {
             org.flashNight.arki.item.CraftingPanelService.handle("commit", params);
         };
+        _root.gameCommands["craftingRemoteBuyPreview"] = function(params) {
+            org.flashNight.arki.item.CraftingPanelService.handle("remoteBuyPreview", params);
+        };
+        _root.gameCommands["craftingRemoteBuyCommit"] = function(params) {
+            org.flashNight.arki.item.CraftingPanelService.handle("remoteBuyCommit", params);
+        };
         _root.gameCommands["openCraftingWorkbench"] = function(params):Boolean {
             return org.flashNight.arki.item.CraftingPanelService.openPanel(
                 params == undefined ? "" : String(params.category || ""),
@@ -191,11 +197,20 @@ class org.flashNight.arki.item.CraftingPanelService {
         if (commandName == "materials") return executeMaterials(params);
         if (commandName == "materialDetail") return executeMaterialDetail(params);
         if (commandName == "preview") return executePreview(params);
+        if (commandName == "remoteBuyPreview") return executeRemoteBuyPreview(params);
         if (commandName == "tooltip") return executeTooltip(params);
         if (commandName == "setPlan") {
             _busy = true;
             try {
                 return ProcurementPlanService.setPlan(params);
+            } finally {
+                _busy = false;
+            }
+        }
+        if (commandName == "remoteBuyCommit") {
+            _busy = true;
+            try {
+                return executeRemoteBuyCommit(params);
             } finally {
                 _busy = false;
             }
@@ -652,6 +667,145 @@ class org.flashNight.arki.item.CraftingPanelService {
             throw bbRestoreError;
         }
         if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = backup.dirty;
+    }
+
+    private static function buildRemoteBuyContext(params:Object):Object {
+        if (params == undefined || params == null) return {ok:false, error:"invalid_payload"};
+        var category:String = String(params.category || "");
+        var recipeIndex:Number = Number(params.recipeIndex);
+        var craftCount:Number = Number(params.craftCount);
+        if (!isStrictWholeNumber(recipeIndex) || recipeIndex < 0 || recipeIndex > 999) {
+            return {ok:false, error:"invalid_payload"};
+        }
+        if (!isStrictWholeNumber(craftCount) || craftCount < 1 || craftCount > MAX_CRAFT_COUNT) {
+            return {ok:false, error:"invalid_payload"};
+        }
+        var resolved:Object = resolveRecipe(category, recipeIndex);
+        if (!resolved.success) return {ok:false, error:String(resolved.error || "recipe_not_found")};
+        var recipe:Object = resolved.recipe;
+        if (!org.flashNight.arki.scene.Cf6Type61Service.recipeAllowed(String(recipe.recipeId))) {
+            return {ok:false, error:"recipe_not_found"};
+        }
+        var declaredTech:Object = declaredTechnique(recipe);
+        var chosenTechnique:Object = null;
+        if (declaredTech == null) {
+            if (params.technique != undefined) return {ok:false, error:"technique_not_supported"};
+        } else {
+            chosenTechnique = matchTechnique(declaredTech, params.technique);
+            if (chosenTechnique == null) return {ok:false, error:"technique_mismatch"};
+        }
+        if (params.useBattleBox != undefined && typeof params.useBattleBox != "boolean") {
+            return {ok:false, error:"invalid_payload"};
+        }
+        var useBattleBox:Boolean = params.useBattleBox === true;
+        var scopeKey:String = category + ":" + String(recipeIndex) + ":" + String(craftCount)
+            + ":" + (useBattleBox ? "1" : "0")
+            + ":" + (chosenTechnique != null && chosenTechnique.karmotrine === true ? "k1" : "k0");
+        return {
+            ok:true,
+            category:category,
+            recipeIndex:recipeIndex,
+            craftCount:craftCount,
+            recipe:recipe,
+            chosenTechnique:chosenTechnique,
+            useBattleBox:useBattleBox,
+            scopeKey:scopeKey
+        };
+    }
+
+    private static function executeRemoteBuyPreview(params:Object):Object {
+        var ctx:Object = buildRemoteBuyContext(params);
+        if (!ctx.ok) return fail(String(ctx.error));
+        var plan:Object = buildPlan(ctx.category, ctx.recipeIndex, ctx.recipe,
+            ctx.craftCount, false, null, null, ctx.chosenTechnique, ctx.useBattleBox);
+        if (plan == null || !plan.success) {
+            return plan == null ? fail("preview_failed") : plan;
+        }
+        var rows:Array = plan.materials instanceof Array ? plan.materials : [];
+        var missingReqs:Array = [];
+        for (var i:Number = 0; i < rows.length; i++) {
+            var row:Object = rows[i];
+            if (row == null || row.enough === true) continue;
+            if (String(row.itemKind) == "equipment" && row.isQuantity !== true && Number(row.required) > 1) {
+                missingReqs.push({
+                    name:String(row.name),
+                    missingQty:1,
+                    itemKind:"equipment",
+                    requiredEnhancement:Number(row.required)
+                });
+            } else {
+                var shortfall:Number = Number(row.required) - Number(row.owned);
+                if (isNaN(shortfall) || shortfall < 1) shortfall = 1;
+                missingReqs.push({
+                    name:String(row.name),
+                    missingQty:Math.ceil(shortfall),
+                    itemKind:String(row.itemKind || "stack"),
+                    requiredEnhancement:0
+                });
+            }
+        }
+        var quote:Object = org.flashNight.arki.item.RemoteProcurementService.buildQuote(
+            "crafting", ctx.scopeKey, missingReqs, true);
+        if (quote == null || quote.success !== true) {
+            return fail(String(quote == null ? "preview_failed" : (quote.error || "preview_failed")));
+        }
+        var res:Object = {
+            success:true,
+            v:1,
+            category:ctx.category,
+            recipeIndex:ctx.recipeIndex,
+            craftCount:ctx.craftCount,
+            buyRatePermille:quote.buyRatePermille,
+            errandFeePercent:quote.errandFeePercent,
+            balance:quote.balance,
+            baseTotal:quote.baseTotal,
+            errandFee:quote.errandFee,
+            totalCost:quote.totalCost,
+            canAfford:quote.canAfford,
+            canCommit:quote.canCommit,
+            quoteToken:quote.quoteToken,
+            purchasableItems:quote.purchasableItems,
+            unpurchasableItems:quote.unpurchasableItems
+        };
+        if (ctx.chosenTechnique != null) res.technique = ctx.chosenTechnique;
+        if (ctx.useBattleBox) res.useBattleBox = true;
+        return res;
+    }
+
+    private static function executeRemoteBuyCommit(params:Object):Object {
+        var ctx:Object = buildRemoteBuyContext(params);
+        if (!ctx.ok) return fail(String(ctx.error));
+        var token:String = params.expectedQuoteToken == undefined || params.expectedQuoteToken == null
+            ? "" : String(params.expectedQuoteToken);
+        if (token == "") return fail("stale_state");
+        var assetCtx:Object = {
+            source:"crafting_remote_buy",
+            reason:"crafting_remote_buy",
+            category:ctx.category,
+            recipeIndex:ctx.recipeIndex,
+            recipeName:String(ctx.recipe.name),
+            craftCount:ctx.craftCount,
+            mergeScope:"operation"
+        };
+        var result:Object = org.flashNight.arki.item.RemoteProcurementService.commitQuote(
+            "crafting", token, ctx.scopeKey, assetCtx);
+        if (result == null || result.success !== true) {
+            return fail(String(result == null ? "commit_failed" : (result.error || "commit_failed")));
+        }
+        _plan = null;
+        var res:Object = {
+            success:true,
+            v:1,
+            operation:"remoteBuyCommit",
+            category:ctx.category,
+            purchasedItems:result.purchasedItems,
+            baseTotal:result.baseTotal,
+            errandFee:result.errandFee,
+            errandFeePercent:result.errandFeePercent,
+            totalCost:result.totalCost,
+            balance:result.balance
+        };
+        return res;
     }
 
     private static function buildPlan(category:String, recipeIndex:Number, recipe:Object,
