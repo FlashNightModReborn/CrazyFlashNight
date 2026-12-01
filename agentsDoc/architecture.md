@@ -12,7 +12,7 @@
 > 不允许通配 `githubusercontent.com` 子域。
 
 **文档角色**：系统拓扑 canonical doc。  
-**最后核对代码基线**：release source commit `cda82e6e4128faf8664235e48b3ed0d84c14a553`（2026-08-29，装备调制最终态、不可用反馈与交换误报修复；deployment `43c8ad6ea23f677bcb2dd7d406e8024b831d93dc`）。
+**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；本轮核对 11 月输入所有权、asLoader 三包与 V8 双引擎；其他专项仍按各自证据范围）。
 
 当前正式 runtime 的身份、发布状态和专项验收只读 [runtime release consensus](../config/build/runtime-release-consensus.json)、[runtime manifest](../runtime/cf7-runtime-manifest.tsv)、[runtime 构建契约](../docs/runtime-build-reproducibility.md)与[测试选择矩阵](testing-guide.md#select)。本架构文档不复制发布收据或历史测试数字；Audio H2 继续作为独立专项，不由通用 promotion 代签。
 
@@ -63,7 +63,9 @@
 - 子资源与主 SWF 共享运行时上下文，不以现代沙箱或模块系统隔离
 - `_root`、MovieClip、帧驱动 FSM、XML 数据加载仍是核心工程现实
 - 这条链的验证与构建依赖 Flash / JSFL / IDE 协同，不属于可直接命令行编译的普通脚本项目
-- **启动子系统（asLoader）**：承载 `org.flashNight.*` 类字节码 + boot 序列的 symbol，2026-06 已从 82 帧塌成**单帧 + `BootSequencer` 状态机**（反直觉，架构导览 + 待测见 [../docs/asLoader-README.md](../docs/asLoader-README.md)）
+- **启动子系统（asLoader）**：resident `scripts/asLoader.swf`、shared `scripts/asLoaderShared.swf`、boot `scripts/asLoaderLogic.swf` 三包分别承接常驻引导、共享类和启动逻辑。
+  类归属与目标以 [模块清单](../tools/asloader-modules.json) 为准，`BootSequencer` 继续编排启动；跨图续跑、引导与转场变更使用 `scripts/publish-asloader-modules.ps1` 同步三包，不沿用单包发布假定。
+  加载与卸载边界见 [asLoader README](../docs/asLoader-README.md)。
 - **玩家手动输入与 Skill 权威**：`通信_fs_帧计时器.as` 每帧把武器技能、12 槽快捷技能与药剂输入交给 `WeaponSkillInputService` / `QuickSkillInputService` / `DrugInputService`。药剂域是 `2 组 × 4 通道`：容器有 8 个物理槽，`7/8/9/0` 始终只映射 4 条 lane，`6` 以上升沿切换活动组。`ManualCooldownService` 独占 `weapon:shared + quick:1..12 + drug:0..3 + drug:switch` 共 18 条逻辑冷却；上下同列槽共享 `drug:lane`，切换不重置 lane 冷却。冷却继续使用 CooldownWheel 调度，保持暂停期间推进与跨场景存活；活动组跨死亡/场景保留，读档/新角色重置且不写存档。快捷槽描述符与 equip/unequip/reorder 由 `SkillLoadoutService` 权威维护，`QuickSkillInputService` 不再依赖玩家信息 HUD MovieClip 取槽；学习、升级、纯被动与快照投影由 `SkillPanelService` 裁决，并通过独立 `skills` domain 连接 Web。玩家信息 XFL 的五个控制器只显示键位、`药剂组切换图标` 只投影 `○ / × + 1 / 2`、`Symbol 1791` 只投影冷却动画，它们缺失或时间轴重绑都不能成为输入、冷却或容器权威。完整契约见[双药剂组 ADR](../docs/双药剂组-八槽共享冷却-ADR-2026-08-27.md)。
 
 ### B. Flash CS6 编译与自动化 smoke 链
@@ -115,7 +117,8 @@
 
 ### E. Native & Build 链
 
-- `launcher/scripts/` 中的 TypeScript 只编译现役 `GameInput` DFA；发布 bundle 文件名仍为历史兼容的 `hit-number-bundle.js`
+- ClearScript V8 承载两个独立工作负载：`launcher/scripts/` 的 `GameInput` 搓招 DFA（兼容 bundle 名 `hit-number-bundle.js`），以及 `launcher/tooltip-engine/` 的结构化 Tooltip 内容引擎。
+  `V8Runtime` 保留输入逐帧锁；`TooltipService` 在独立常驻 worker 上拥有 `TooltipV8Engine`，不共享输入 engine/锁。后者只消费授权快照与目录，不接管 AS2 计算或物资事务；契约见 [Tooltip 内容引擎](../launcher/tooltip-engine/README.md)。
 - `launcher/native/sol_parser/` 通过 Rust 生成 `sol_parser.dll`
 - `launcher/native/` 的 Audio Platform v2 以多个 C/C++ TU 构建，并把静态 libvorbis/libopus 与 bridge 链接成单一 `miniaudio.dll`；构建输入与 decoder 依赖由 tracked manifest/lock 固定
 - Windows runtime 发布已分成正交控制面：prepare 只派生 tracked 资产；policy 只读审计并签发绑定 Git tree 的 receipt；纯 producer 只消费 artifact source + producer recipe + toolchain lock，在隔离输出中生成 payload/manifest，不让政策变化进入 build identity
@@ -205,7 +208,7 @@
   latch 跨 close/rebind/pending cleanup 保留，只由锁存后发出的有效成功 Flash snapshot 清除，早期迟到 snapshot 不得解锁；期间写入 fail-closed，
   Web 不自动重放，也不把未知结果展示为确定未执行。cancel 半恢复继续保留首次基线并等待权威对账。
 - Minigame：统一 `minigame_session` envelope。`blackmarket` 首版是 `dev + shadowOnly` 的全目录算法测试渠道：目录与影子余额只存在于 Web 开发会话，Host 只负责打开/关闭和脱敏日志，不拥有黑市经济。装备通过私有视觉 port 复用现役 `EquipmentInspector`：非颈部防具按 `fieldsByGender` 生成 fit/draw 字段，只渲染装备实际占用的局部肢体组件；武器解析完整单件或复合 dressup 商品图；两者再由 `MercPortraits` 有界队列生成透明快照。同组防具先协商双方共有的 authored 性别分支，无共同分支则整组封存；没有完整 dressup 的装备只允许影子态保 Alpha 锐化图标回退。统一 `item-surface` 管线按 Alpha/不透明背景分割 → 正交旋转 → 可选 RGB 保边锐化 → 精确 SDF → 自动骨架锚点 → 实际 Alpha 覆盖预算 → 休眠军用纳米机器人污泥生成；宏观 fBm 泥团、Worley 蜂群接缝、静态结节与冷金属微粒只改变材质，不改变遮挡预算。面板与主 SWF 共用 `1024×576` 逻辑画布，只允许 `PanelScale` 随宿主整体等比缩放，不按物理 viewport 重排。卡片与独立放大检视共享固定 `512×768` 覆泥母版；`inspection-focus` 只消费旋转后的 `objectBounds` 与污泥外扩半径，为共享 `WorkbenchInspectionViewport` 计算 fit/聚焦 zoom 和视线中心偏移，切侧、旋转与重开均重算。平移/缩放/90° 整体旋转不重跑污泥、不暴露真实标题且不改变购买选择。切组和生成失败期间只显示不含身份的封存层，原始解码图始终隐藏；当前可见六件优先交给独立 `OffscreenCanvas` worker，不支持时只允许单件主线程计算并保留 backend/置信度诊断。O1 诊断扩展是默认关闭、生命周期有界的只读旁路：精确环境值启用后，Web heartbeat、Host outstanding/socket tuple 与 AS2 `business/pause/scene/frame` tuple 只用于一次主动复现归因，不改变任何 owner、超时或业务状态。正式接入仍须新增 AS2 page draft/page object 权威与版本化 panel domain，不能从 minigame 注册或视觉 worker 推导为业务上线。
-- WebView2 浏览器策略：`WebView2BrowserPolicy` 由 BootstrapPanel 与运行态 WebOverlayForm 在 `EnsureCoreWebView2Async` 后、首次导航前共同消费。生产默认关闭用户 zoom/pinch、browser accelerator、DevTools 与默认右键；只有显式、默认 false 的 `webView2DeveloperMode` / `CF7_WEBVIEW2_DEV_MODE` 恢复未被 Host 热键合同保留的 accelerator、DevTools 与默认右键，Host 的 DPI/PanelScale `ZoomFactor` 写入不受影响。`KeyboardHook` / `HotkeyGuard` 仍保留 `Ctrl+W/R/P/O/F/Q`，因此开发态浏览器 reload 正例是 `F5`，`Ctrl+R` 继续走 Host 合同。该诊断能力不从 Git dev repository、热重载或其他隐式模式推导。
+- WebView2 浏览器策略：`WebView2BrowserPolicy` 由 BootstrapPanel 与运行态 WebOverlayForm 在 `EnsureCoreWebView2Async` 后、首次导航前共同消费。生产默认关闭用户 zoom/pinch、browser accelerator、DevTools 与默认右键；只有显式、默认 false 的 `webView2DeveloperMode` / `CF7_WEBVIEW2_DEV_MODE` 恢复未被 Host 热键合同保留的 accelerator、DevTools 与默认右键，Host 的 DPI/PanelScale `ZoomFactor` 写入不受影响。`KeyboardHook` 与输入所有权按当前热键合同路由保留组合键；旧 `HotkeyGuard` 独立进程已退役，不以历史 hook 行为判定新输入路径。该诊断能力不从 Git dev repository、热重载或其他隐式模式推导。
 - 性能诊断边界：运行态 Web overlay 可分别启用 `webOverlayDisableCssAnimations`、`webOverlayDisableVisualizers` 做 A/B；`webOverlayLowEffects` 是聚合保护开关，并额外降低 map panel 的全屏 scanline / radar / pulse、CSS filter/drop-shadow 与覆膜合成成本。`webView2DisableGpu` 同时作用于 BootstrapPanel 与运行态 WebOverlayForm，用于定位 WebView2 GPU 合成责任面，不作为默认运行方案。`nativeCursorOverlay=false` 只关闭 C# cursor layered window，恢复系统鼠标，用于隔离 cursor 迁移与 WebView2 overlay 满载。双显卡调度通过 `tools/set-launcher-gpu-preference.ps1` 管理 Windows 每应用高性能 GPU 偏好；运行态采样用 `tools/sample-launcher-gpu.ps1` 按 launcher / flash / bootstrap / web_overlay 分组读取 GPU engine；静态复杂度审计用 `tools/audit-web-overlay-complexity.js` 统计 overlay CSS / JS 中的合成与布局风险点。GPU 偏好只能影响系统调度意愿，不能保证无 MUX 笔记本的最终桌面合成绕过核显。
 - WebView2 user-data 边界：BootstrapPanel 与运行态 WebOverlayForm 使用不同 user-data 目录，避免诊断参数改变 WebView2 browser process group 后互相破坏初始化。BootstrapPanel 在 reveal 后隐藏时请求 WebView2 suspend，避免启动页在游戏态继续占 GPU。
 
@@ -231,6 +234,17 @@
 - 入口页与深文档职责分离
 
 
-### 输入守护与诊断补强（2026-09-13）
+<a id="输入守护与诊断补强2026-09-13"></a>
+### 输入所有权与被动 Flash
 
-最后核对代码基线：release source commit `fbbc47a8c0829019bec7b53b3cf173d948f9bba5`。`KeyboardHook` 专用线程与 `HotkeyGuard` 独立进程并存，后者由同一 Core apphost 子模式启动，父 PID/可执行路径/MVID 校验后才安装 hook；历史根 `hotkey_guard.exe` 不再消费。两侧 Ctrl 独立校准与 NativeHud 队列时间围栏不依赖诊断开关。白名单键盘决策、鼠标队列状态、AS2 采样/移动门与文件归属边界统一见[焦点诊断 §9.17/§9.18](../docs/焦点管理-诊断与卡顿排查-2026-05-24.md#918-2026-09-13输入边沿防御与分层观察)。
+正常 Guardian 入口在 `Program.cs` 创建 `SessionInputAuthority`，统一物理键账本、游戏准入、文本 lease、指针票据和撤销回执。
+`KeyboardHook` 的物理输入观察汇入该权威；`PanelHostController` 与 `WorldCompositor` 消费同一会话与代际边界。
+`PassiveFlashInputMode` 现只允许 `Disabled`，表示禁用 Flash 原生活动输入通道，游戏键盘仍通过 I1 协议交给 AS2。
+
+生产路径已移除 `HotkeyGuard` 独立进程与 `PanelFocusRestoreGate`，不再向 Flash HWND 主动 `SetFocus` 交接。
+修改器和插嘴文本框结束编辑时仍有 `SetFocus(IntPtr.Zero)`，仅释放当前线程自身编辑焦点，再由权威回执请求游戏键盘，不向其他窗口转交焦点。
+根目录 `hotkey_guard.exe` 是未消费的历史文件，文档退役不授权删除二进制或启动脚本。
+
+`Guardian/UnifiedHost/UnifiedInputHost.cs` 保留独立合成/输入探针实现，不是当前正常入口的主窗口。
+旧 `--unified-input-candidate` 选项已被 `SessionInputAuthority.ValidateArgs` 拒绝；不能按早期候选说明恢复该分支。
+现役主窗仍为 `GuardianForm`，源码职责与验证路由见 [Launcher](../launcher/README.md#source-map) 和 [Host 验证](testing-guide.md#host)。

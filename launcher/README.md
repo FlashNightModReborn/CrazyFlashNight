@@ -1,7 +1,7 @@
 # CF7:ME Guardian Launcher
 
 **文档角色**：Guardian Launcher 子系统 source of truth。这里维护稳定架构、运行边界、入口、配置、协议注册表和验证路由；项目总览见 [README](../README.md)，任务路由见 [AGENTS](../AGENTS.md)。<br>
-**最后核对代码基线**：release source `1d03e77cb2666a4686e41ab4a647e180d2e5d0bc`（2026-09-09，理发店目录网格与 portrait 投影）；正式发布状态只读 manifest、consensus 与 runtime 文档。军阀专项边界另见[基础闭环施工交接](../docs/军阀-基础闭环施工交接-2026-09-05.md)。
+**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；核对输入所有权、asLoader 三包与 V8 双引擎）；正式发布状态只读 manifest、consensus 与 runtime 文档，其他专项边界仍按对应合同。
 
 ## 当前真值与阅读顺序
 
@@ -18,7 +18,7 @@
 Guardian Launcher 是 C# WinForms 长跑宿主，负责：
 
 - 从 native bootstrap 进入受校验的 .NET Core 进程；
-- WebView2 预检、Bootstrap UI、Flash Player SA 嵌入和前台/焦点管理；
+- WebView2 预检、Bootstrap UI、Flash Player SA 被动嵌入与统一输入所有权；
 - HTTP、XMLSocket、V8、Host ↔ Web 与 Host ↔ AS2 通信；
 - Native HUD、Web Overlay、Panel 生命周期和输入屏障；
 - 启动期存档决议、诊断、原生音频和 Agent Runtime 的受信宿主边界。
@@ -88,7 +88,14 @@ bootstrap preflight
 `publish_done.marker`、进程存在或页面加载完成都不能单独代表成功。真实启动结论必须绑定新鲜日志、实际进程路径和对应 runtime identity。
 ### 窗口与输入所有权
 
-`GuardianForm` 是主窗口与 Flash 容器。运行态 UI 由 Native HUD、Web Overlay、Panel backdrop/input shield 和原生 cursor 按状态组合；Panel 打开时由 `PanelHostController` 统一协调 snapshot、焦点、输入屏障、Native HUD suspend/resume 和 WebView2 几何。右上 × 保留退出并在按钮内显示保存状态：成功短暂亮起/淡出，未确认静止，空闲无动画；不扩大合成/命中区。见 [R1 收尾记录](../docs/R1存盘API迁移收尾-2026-09-05.md)。
+`GuardianForm` 是正常入口主窗；`WorldCompositor` 呈现被动 Flash 与原生合成内容，`PanelHostController` 协调 snapshot、输入屏障、HUD suspend/resume 和 WebView2 几何。
+`Program.cs` 创建 `SessionInputAuthority`，统一物理输入账本、游戏键盘准入、文本 lease、指针票据及撤销回执。
+`PassiveFlashInputMode` 仅允许 `Disabled`：Flash 原生活动输入被禁用，游戏键盘经 I1 进入 AS2，并非关闭统一输入功能。
+
+`HotkeyGuard` 独立进程和 `PanelFocusRestoreGate` 已从 C# 生产实现退役，不再向 Flash HWND 主动 `SetFocus`。
+修改器与插嘴文本框退出编辑仍可 `SetFocus(IntPtr.Zero)` 清除自身线程焦点，再凭输入权威回执请求游戏键盘；这两处不是向游戏抢焦点。
+根目录历史 `hotkey_guard.exe` 不被现役源码消费，保留文件不表示仍有守护进程。
+右上 × 的保存状态与退出业务保持现役合同，见 [R1 收尾记录](../docs/R1存盘API迁移收尾-2026-09-05.md)。
 
 正式 Panel 由 LauncherCommandRouter 与领域 handler 授权；AS2 裁决游戏状态及存档写入，Web DOM 不授予业务能力。身份、版本及迟到回包规则见 [迁移护栏](../agentsDoc/as2-web-panel-migration.md)；NPC 菜单沿用 NativeHud 风格、注释以旧 Web 为视觉和交互权威的工作区增量及人验边界见 [专项 ADR](../docs/NPC菜单与原生注释迁移-ADR-2026-09-12.md)。
 ### 通信面
@@ -102,7 +109,7 @@ bootstrap preflight
 | V8 | 搓招 `GameInput` DFA；独立 Tooltip 内容引擎 | GameInput 保留原 engine/锁；Tooltip 使用独立常驻 worker/engine，不进入输入逐帧锁。模块源与加载闭包必须可复验；V8 不持有伤害数字状态 |
 | named pipe / MCP | CF7 Agent Runtime | 观察 grant 与 write lease 分离，绑定 peer/session/frame/generation |
 
-Tooltip 内容服务的契约、消费者和当前候选证据见 [Issue #262 交付报告](../docs/reports/issue-262-tooltip-migration.md)；独立宿主复现见 [TooltipService.Host](tests/TooltipService.Host/README.md)。Windows/CS6 与真实玩家入口状态按专项证据记录。
+Tooltip 内容与 ABI 权威见 [Tooltip 内容引擎](tooltip-engine/README.md)；消费者和专项证据见 [Issue #262 交付报告](../docs/reports/issue-262-tooltip-migration.md)，独立宿主复现见 [TooltipService.Host](tests/TooltipService.Host/README.md)。Windows/CS6 与真实玩家入口状态按专项证据记录。
 
 ### Loot feed 与纸娃娃烘焙协议
 
@@ -143,7 +150,7 @@ Agent Runtime 的 wire、受信 runner、credential bootstrap、30 秒预算和 
 
 <a id="source-map"></a>
 ## 源码职责地图
-**最后核对代码基线**：commit `7f9b41951413d985022ac4b8c0517f2b67bd86e2`（2026-11-19；本轮复核 Tooltip 源码工作区即时编译与包快照职责）；其他子系统保留原有核对范围。
+**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；复核 InputOwnership、UnifiedHost 探针与 Tooltip 双引擎职责）；其他子系统保留原有核对范围。
 
 本节是职责地图，不是手写文件 inventory。C# 主项目采用 SDK 默认递归 `**/*.cs`，实际排除项以 [主 csproj 的 `DefaultItemExcludes`](CRAZYFLASHER7MercenaryEmpire.csproj)为准；测试项目同样使用 SDK 隐式项。
 
@@ -153,7 +160,7 @@ Agent Runtime 的 wire、受信 runner、credential bootstrap、30 秒预算和 
 | [CRAZYFLASHER7MercenaryEmpire.csproj](CRAZYFLASHER7MercenaryEmpire.csproj) | Host 编译边界、依赖、嵌入资源和确定性构建设置 |
 | [src/Program.cs](src/Program.cs) | Core 入口、运行模式、依赖装配和启动顺序 |
 | [src/FixedWebViewRuntime.cs](src/FixedWebViewRuntime.cs) | 随包固定 WebView2 引擎的完整性校验、缓存准备和所有生产宿主的显式版本/路径校验；见 [固定引擎与输入失败回收](../docs/fixed-webview2-runtime.md) |
-| [src/Guardian](src/Guardian/) | 窗口、WebView2、Native HUD、Panel、焦点；对白呈现见 [Hud/Dialogue](src/Guardian/Hud/Dialogue/)，图像服务见 [Dialogue](src/Guardian/Dialogue/) |
+| [src/Guardian](src/Guardian/) | 主窗、WebView2、HUD、Panel、`InputOwnership/SessionInputAuthority` 与 `WorldCompositor`；对白见 [Hud/Dialogue](src/Guardian/Hud/Dialogue/)，图像见 [Dialogue](src/Guardian/Dialogue/) |
 | [src/Fonts](src/Fonts/) | XML-hash runtime 投影、face-major 来源解析、已验证字节快照缓存、Native role 创建与 WebView2 exact-set/ETag 资源处理 |
 | [src/Tasks](src/Tasks/) | Flash/Host 任务与领域消息；[NativeDialogueTask](src/Tasks/NativeDialogueTask.cs) 校验对白快照与输入归属；竞技场标定仍按 session ID 反查 canonical roster |
 | [src/Tooltips](src/Tooltips/) | Tooltip 异步调度、源码工作区即时编译/包快照校验、独立 Logic V8 及现役响应边界增强；AS2 保留真实实例与事务权威 |
@@ -178,11 +185,12 @@ Agent Runtime 的 wire、受信 runner、credential bootstrap、30 秒预算和 
 世界光照由 `src/Guardian/WorldCompositor/`、`src/Tasks/WorldLightingTask.cs` 和 `native/world-compositor/` 接管，配套构建默认启用；AS2 视觉状态约 2 Hz 投影，玩法权威不迁移。`RenderSchedule` / `PerfDecisionEngine.Render` 统一调度实际 Flash 视口、quality 与 softU，x64 输入桥处理缩放后的鼠标事件。
 启动命令、预设、配置与人验边界见 [世界光照捕获合成](perf/flash-compositor/README.md)；原生模块由正式 producer 独立构建，部署事实以 runtime manifest/consensus 为准。
 
-统一输入候选的共享宿主位于 [src/Guardian/UnifiedHost](src/Guardian/UnifiedHost/)，统一使用 `CompositionSceneHost`、Raw Input 账本与 handoff 协调器。
-C1 工程保留薄启动适配；Core 的显式 `--unified-input-candidate c1` 分支位于现有 runtime 校验之后，仅接受已验证隔离候选，并在构造旧 Guardian／Overlay／InputShield 之前独占返回。
-诊断注入默认关闭。真实基地 B1 profile 尚未开放；源码接入不能代替该场景的人验，进度见 [B1 检查点](../docs/reports/统一输入-B1共享底座与冷装配检查点-2026-09-24.md)。
+[src/Guardian/UnifiedHost](src/Guardian/UnifiedHost/) 保留 `UnifiedInputHost` 独立 backend assembly probe，供 C1 fixture 复用 `CompositionSceneHost`、Raw Input 与 handoff 组件。
+正常 Core 入口没有 `--unified-input-candidate c1` 分支，输入参数校验会拒绝旧候选开关；现役仍由 `GuardianForm` 装配 `SessionInputAuthority` 与 `WorldCompositor`。
+[早期 B1 检查点](../docs/reports/统一输入-B1共享底座与冷装配检查点-2026-09-24.md)只作为历史证据，不能覆盖当前启动路径。
 
-工作树基线 `e210db872d` 的正常游戏试点仅将帮助面板分流到 `CompositionHelpSurface`；由 `PanelHostController.CompositionHelp.cs` 复用暂停、实例与几何合同。帮助合成已经维护者人验通过并授权推广为正式默认；根目录 `本地开发启动.cmd` 继续作为唯一开发入口，不再需要候选开关或专项转发 CMD。其他面板和世界输入尚未切换，验收及回退见[真实游戏帮助面板试点](../docs/reports/统一输入-真实游戏帮助面板试点-2026-09-24.md)。
+帮助面板由 `CompositionHelpSurface` 与 `PanelHostController.CompositionHelp.cs` 复用暂停、实例及几何合同；世界输入消费同一会话权威。
+根目录 `本地开发启动.cmd` 仍为开发入口；历史帮助试点证据见 [专项记录](../docs/reports/统一输入-真实游戏帮助面板试点-2026-09-24.md)。
 
 U12 游戏内过场由 `SceneTransitionController` 复用独立合成表面。返回时使用原完整 Loot Panel/View、双栏和生产样式；遮罩确认显示后，原 Loot 权威会话即可接通，奖励/整理操作与基地加载并行。
 基地捕获完成只更新同一页面的就绪能力，保留同一个 DOM、Core、HWND、密度、搜索及滚动状态；AS2 先结束过场时间轴，Host 再取得普通面板暂停。提前关闭由原 exact 业务关闭裁决，加载页继续遮盖；失败重试保留同一奖励会话及未知写锁。
@@ -201,7 +209,7 @@ Worker 默认固定 180p／LOW、最低表现预算与 320×180 输出，关闭 
 
 ## 构建、候选与发布
 
-**最后核对代码基线**：commit `3a2f434ceea4c0a07bad3a915bd314921f0f6863`（2026-11-15；本轮复核 Tooltip bundle/catalog 的 prepare、policy 与打包闭包）；其他发布边界仍按下述 canonical 契约。
+**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；复核 asLoader 三包入口与 Tooltip bundle/catalog 分工）；其他发布边界仍按下述 canonical 契约。
 ### 日常开发
 
 推荐使用仓库级开发入口：
@@ -236,6 +244,8 @@ powershell -File launcher/build.ps1 -BuilderId local-dev
 正式发布必须遵守 [runtime build reproducibility](../docs/runtime-build-reproducibility.md#release-protocol)：冻结 immutable request，由注册本地 X509 worker 与另一真实 faultDomain 对同一 identity/closure 生成证明，经 production policy 与 strict v2 verifier 后，才允许 `tools/promote-runtime-bundle.ps1` 原子写入正式闭包。
 
 正式产物的文件数、大小与 SHA-256 只读 [runtime manifest](../runtime/cf7-runtime-manifest.tsv)；当前共识只读 [runtime release consensus](../config/build/runtime-release-consensus.json)。普通 docs/Web/AS2 修改不因此自动触发 runtime promotion。
+
+asLoader 的 Flash 产物为 `scripts/asLoader.swf`、`scripts/asLoaderShared.swf`、`scripts/asLoaderLogic.swf`。引导、跨图续跑与转场逻辑变更统一经 `scripts/publish-asloader-modules.ps1` 同步三包；模块目标和类归属见 [清单](../tools/asloader-modules.json)，不以单包重编代替模块发布。
 
 ## 测试入口与证据边界
 **最后核对代码基线**：commit `3a2f434ceea4c0a07bad3a915bd314921f0f6863`（2026-11-15；本轮复核 Tooltip Linux Host、Node 与响应 schema 回归入口）。

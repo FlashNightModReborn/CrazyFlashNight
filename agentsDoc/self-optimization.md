@@ -56,11 +56,11 @@
 如果本次会话修改了文档，收尾时额外检查：
 
 1. 是否改到了正确的 canonical doc，而不是只改了入口摘要
-2. 是否更新了高变动文档 / 章节的 commit 基线
+2. 对应子系统真源实质变化且已复核时，是否更新了该文档 / 章节的 commit 基线；无关文档不跟随刷新
 3. 是否清理了已知过时叙述，而不是把新叙述和旧叙述并存
 4. 是否补上了新的维护触发器、测试入口或路径变更
-5. Launcher 文档是否仍与 runtime consensus/manifest、配置、用户偏好、CLI、测试分区、Bootstrap cmd 和 Panel registry exact-set 一致
-6. 是否运行了：
+5. 仅本次触及 `launcher/` 相关真源或 `launcher/README.md` 时，核对 runtime consensus/manifest、配置、用户偏好、CLI、测试分区、Bootstrap cmd 与 Panel registry exact-set
+6. 局部文档迭代用 `--doc-only`；治理改动最终交付或第 5 项触发时，运行无参全量：
 
 ```powershell
 chcp.com 65001 | Out-Null
@@ -94,8 +94,9 @@ node tools/validate-doc-governance.js
 
 决策规则：
 
-- 对其他 Agent 也有用 → 轨道 A
-- 仅当前会话 / 当前 Agent 有用 → 轨道 B
+- 跨会话且对其他 Agent 可复用的稳定知识 → 轨道 A；已有 canonical 正文只留指针。
+- 私有长期记忆只存跨会话复用的稳定环境/工具线索，附核验日期与失效条件；使用前复核。
+- 会话临时进度、未完待办与一次性状态 → 留在宿主会话/任务上下文，不进入任何长期记忆。
 
 ## 6. 维护准则
 

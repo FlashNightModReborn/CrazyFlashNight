@@ -1,7 +1,7 @@
 # 技术栈保留 / 收敛评估
 
 **文档角色**：技术栈决策 canonical doc。  
-**最后核对代码基线**（全局技术栈评估的历史锚点）：commit `9f8f0c225`（2026-04-20）；它不是下文 §3 的 Agent Runtime source baseline。§3 保留 F7 C1 与 F8 协议冻结的历史锚点；当前 P4/P5 formal release source 为 `bf9be8c43b223b84f487464a7e6aa9eb8211630b` / tree `44de7f66421a908723f196718e42867dce601f30`，F8 implementation/release source `53caabc90941826ddacf626f536b0f473adbf049` / `6f3d50a52413c747b05b74be88d6ee46650f4597` 只保留为被当前列车继承的协议底座历史。
+**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；核对 §1–§2 的输入、asLoader 与 V8 栈边界）。§3 保留 F7/F8 的历史协议与专项证据；现役正式身份只读 [runtime consensus](../config/build/runtime-release-consensus.json)，不由本轮源码审计代签发布。
 
 ## 1. 总结结论
 
@@ -21,8 +21,8 @@
 
 | 栈 / 组件 | 当前角色 | 保留理由 |
 |----------|----------|----------|
-| AS2 / Flash CS6 | 核心游戏逻辑、资产编译 | 无现实替代链路，且游戏主体绑定该运行时 |
-| C# Guardian Launcher | 宿主、启动链、总线、音频、存档决议 | 已是运行时中枢，不再是可随意替换的外设 |
+| AS2 / Flash CS6 | 核心游戏逻辑、资产编译；asLoader 为 resident/shared/boot 三包 | 保留 `BootSequencer` 与帧卸载合同，三包统一经 `scripts/publish-asloader-modules.ps1` 构建 |
+| C# Guardian Launcher | 宿主、总线、音频、存档决议与 `SessionInputAuthority` 输入权威 | 正常主窗仍是 `GuardianForm`，配合 `WorldCompositor`；`UnifiedInputHost` 保留为独立探针 |
 | WebView2 overlay / Panel 系统 | 启动引导、运行态 UI、小游戏 | 已承载 UI 迁移成果，回退成本高 |
 | 本地通信总线（XMLSocket / HTTP / TaskRegistry） | Flash ↔ Host 的既有契约 | 现有运行时集成依赖明确，替换风险高 |
 
@@ -30,7 +30,7 @@
 
 | 栈 / 组件 | 当前角色 | 收敛原则 |
 |----------|----------|----------|
-| TypeScript / ClearScript V8 | Launcher 内嵌 `GameInput` DFA 与构建工具链 | 只服务于 `launcher/`，不扩展成新的独立应用层；伤害数字 reducer 不回流 V8 |
+| TypeScript / ClearScript V8 | `GameInput` 搓招 DFA 与独立 Tooltip 内容引擎 | Tooltip 常驻 worker/engine 不共享输入逐帧锁，不接管 AS2 业务计算；内容契约见 [Tooltip README](../launcher/tooltip-engine/README.md)，伤害数字 reducer 不回流 V8 |
 | Rust `sol_parser` | 单一 native 解析边界件 | 保持单一职责，不把 Rust 扩成新的业务主栈 |
 | PowerShell 自动化 | Windows 启动、Flash smoke、诊断 | 保留，但避免把核心业务逻辑沉到脚本层 |
 | Node 运行时 | TypeScript 构建、QA、developer JSONL/MCP 客户端与便利包装 | 只作为工具/适配运行时；无人值守安全身份、session truth、策略与执行器均在受验证的 C# Core/Host，不把 Node 或 PowerShell 叙述为生产 authority |
@@ -41,6 +41,7 @@
 | 旧概念 / 旧叙述 | 当前处理 |
 |----------------|----------|
 | “项目就是单纯的 AS2 + Flash CS6 技术栈” | 停止作为顶层项目概述使用 |
+| `HotkeyGuard` 独立进程、`PanelFocusRestoreGate` 与向 Flash 主动抢焦点 | 源码已退役；原生文本退出的 `SetFocus(IntPtr.Zero)` 仅清除自身焦点，输入交还仍归 `SessionInputAuthority` |
 | “当前运行态依赖 Node.js 本地服务器” | 停止扩散，仅保留历史语境说明 |
 | V8/Flash 同时维护伤害数字 renderer 或 fallback | 已退役；C# 是唯一 reducer/painter，AS2 只在 `H1` 时产出段事件 |
 | 与当前架构不符的旧版本 / 旧路径 / 旧测试说明 | 逐步清理并交给治理巡检拦截 |

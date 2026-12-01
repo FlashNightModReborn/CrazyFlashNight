@@ -2,13 +2,14 @@
 
 ## Quick Sheet（速查）
 
-- **.as 编码**：必须 UTF-8 with BOM；禁止从零新建，必须复制现有文件再改名（帧脚本 `.as` 同样适用——丢 BOM 会被编译器**静默跳过**且不报错）
+- **.as 产物**：新建或修改后检查首 3 字节为 `EF BB BF`（UTF-8 BOM）；class 与 FLA `#include` 帧脚本同样适用，后者丢 BOM 可静默产出空 DoAction。
 - **禁止 `package`**：AS2 无此关键字，类名需全路径 `class org.flashNight...ClassName {}`
 - **帧脚本 import**：必须通配符 `import org.flashNight.xxx.*`，禁止具体类导入
 - **类型**：无 `int`/`uint`（用 `Number`）、无 `Vector.<T>`（用 `Array`）、无 `const`（用 `var`/`static var`）
 - **事件**：无 `addEventListener`，用回调赋值 `mc.onPress = handler`
-- **显示对象**：无 `Sprite`/`Stage`，核心是 `MovieClip`
-- **禁用 API**：无 `JSON.parse`（用 `LiteJSON`）、无 `setTimeout`（用帧计时器）、无 `Promise`、无模板字符串、无解构
+- **显示对象**：无 AS3 `Sprite` / `DisplayObject`；核心是 `MovieClip`，原生顶层静态 `Stage` 可读舞台尺寸。
+- **语言事实**：无原生 `JSON.parse`（用 `LiteJSON`）、`Promise`、模板字符串或解构；Flash 8 已有全局 `setTimeout` / `clearTimeout`。
+- **计时策略**：战斗、技能、Buff、AI 等游戏逻辑用 `_root.帧计时器`；墙钟定时仅用于启动握手等帧外协议边界，并配对清理。
 - **保留字陷阱**：`eq/ne/lt/gt/le/ge/and/or/not/add/on/native` 等保留字不可作参数名；对象属性用 `obj["native"]`。AS2 对象字面量不用带引号的键名，保留字属性在创建对象后用方括号赋值。
 - **字典对象**：仅限封闭内部字典可 `obj.__proto__ = null`；凡会泄露到模块边界的数据/配置对象保持普通 `Object`
 - **proto-null 判空**：对断原型对象禁用 `== null` / `!= null` / `== undefined` / `!= undefined`
@@ -27,11 +28,22 @@
 3. 中文字符串 BOM 缺失 + 多字节序列被工具截断：运行时显示 fffd
 
 ### Agent 操作 .as 文件的安全流程
-1. **新建文件**：先复制一个已有的 `.as` 文件，重命名，再修改内容（保留 BOM 头）
-2. **大范围编辑**：大规模修改同一个文件可能触发工具重新生成文件内容，同样会丢失 BOM 头。如发生此情况，按上述复制流程重新操作
-3. **禁止从零新建** `.as` 文件（无法保证 BOM 头）；必须复制现有文件再改名
-4. **TestLoader.as 等帧脚本 `.as` 同样在 BOM 约束内**——它们不是 class 文件但仍被编译器读取，丢 BOM 触发上述第 2 种静默失败
-5. **批量替换大段内容时的字节级 fallback**：复制源文件后如需把整个 class body 改写成 runner / 小型帧脚本，直接 Edit 整文件有 BOM 丢失风险。改用字节级写入：取源文件前 3 字节（已确认是 BOM）+ 新内容的 UTF-8 字节，调 `[System.IO.File]::WriteAllBytes($path, $bom + $contentBytes)`。**`Out-File -Encoding utf8` / `Set-Content -Encoding utf8` 等高层 cmdlet 在 PS5.1 上不可靠**（BOM 写入歧义），只有 `WriteAllBytes` 字节级 API 才保证 BOM 字节序。验证：`[System.IO.File]::ReadAllBytes($path)[0..2]` 应为 `EF BB BF`。2026-05-29 用此法在 `scripts/TestLoader.as` 上端到端验证过 117/117 测试通过
+
+1. 新建、复制或整文件重写均可；落盘后验证前 3 字节严格为 `EF BB BF`，不以编辑器显示的编码名称代替字节检查。
+2. Windows PowerShell 5.1 的 `-Encoding UTF8` 写 UTF-8 BOM；PowerShell 7+（`pwsh`）默认 `utf8NoBOM`。跨版本脚本可显式使用 `[System.Text.UTF8Encoding]::new($true)`；整文件重写后仍须核对字节头。
+3. `TestLoader.as` 等被 FLA `#include` 的帧脚本也必须验头；Compiler `0 errors` 不能证明这些脚本已进入 DoAction，测试还要有本轮 suite 行为证据。
+
+单文件检查（替换参数为本次文件）：
+
+```sh
+node -e "const b=require('fs').readFileSync(process.argv[1]);if(b.subarray(0,3).toString('hex')!=='efbbbf')process.exit(1)" scripts/TestLoader.as
+```
+
+### 定时器的语言能力与项目策略
+
+Flash 8 全局 `setTimeout` / `clearTimeout` 是语言运行时能力。现役 `neur/Server/BootstrapHandshake.as` 用它们设置和清理启动握手超时。
+战斗、技能、Buff、AI 等受帧率与暂停管辖的逻辑使用 `_root.帧计时器`，沿对应游戏时钟推进；不要把墙钟与暂停中的玩法时间混用。
+仅帧外协议边界可用墙钟，完成、取消和卸载路径须释放同一计时器；闭包存活还需遵守下文帧卸载约束。
 
 ---
 
@@ -64,7 +76,8 @@
 - 本项目自定义事件系统位于：`org.flashNight.neur/`（参阅 game-systems.md）
 
 ### 显示对象
-- AS2 无 `Sprite`、`DisplayObject`、`Stage`（这些是 AS3 概念）
+- AS2 无 AS3 的 `Sprite`、`DisplayObject` 类；原生顶层静态 `Stage` 存在，不是可实例化的显示对象。
+- `Stage.width` / `Stage.height` 的现役用例见 `arki/camera/HorizontalScroller.as`；不要把 AS3 `flash.display.Stage` 的类型模型套到这里。
 - AS2 核心显示对象是 `MovieClip`
 - 创建子 MC：`parentMC.createEmptyMovieClip("name", depth)`
 - 附加库元件：`parentMC.attachMovie("linkageId", "name", depth)`
@@ -91,12 +104,14 @@
 - `MovieClipLoader.loadClip` 完成后，加载前设置的外部 `setMask` 绑定可能已被清除；在 `onLoadInit` 核对目标与遮罩归属后重绑。像素验证同时检查颜色/纹理与窗口外透明，只有alpha非零会把遮罩自身的纯黑填充误判为正常背景。
 
 ### 帧脚本闭包陷阱（asLoader 架构）
-- 帧脚本通过 `#include` 注入 asLoader 的 as链接影片剪辑，加载完成后该 MovieClip 被 `removeMovieClip()` 移除
+- boot 包帧脚本通过 `#include` 注入临时 as链接影片剪辑；handoff 后该 MovieClip 被 `removeMovieClip()` 移除，不能把 resident 包的常驻性套给它
 - **移除后帧脚本的 activation object 被回收**，闭包捕获的所有局部变量变为 `undefined`
 - **禁止**：在帧脚本中创建需要持久存在的闭包（`addProperty` / `setTimeout` / `EventBus` 回调）并捕获局部变量
 - **正确做法**：将需要持久闭包的逻辑放在 class 方法中（class 方法的 activation object 独立于 MovieClip 生命周期），帧脚本只做同步初始化调用
 - 示例：`ws.setupLegacyBridge()` 在 class 方法内用 `var self = this` 创建 `addProperty` 闭包，而非在帧脚本中用局部变量 `ws` 创建
-- **2026-06 塌缩后**：asLoader 已从 82 帧塌成**单帧**（架构导览见 [docs/asLoader-README.md](../docs/asLoader-README.md)）。2026-11-05候选的定义装载已由生成器分帧，业务仍由同一状态机执行；asLoader仍在handoff后被移除，故上述陷阱不变；`BootSequencer`（class + 挂 `_root` 的 `onEnterFrame` tick clip）即「持久闭包 / 异步逻辑住 class」的范本——握手 / loader 队列 / await 全在类里，单帧只做同步 `#include` 调用。
+- 现役 asLoader 按 `tools/asloader-modules.json` 分为 resident `scripts/asLoader.swf`、shared `scripts/asLoaderShared.swf` 与 boot `scripts/asLoaderLogic.swf`。
+  三包由 `scripts/publish-asloader-modules.ps1` 统一生成、编译与核验；定义装载分包不改变 boot 临时 MovieClip 的卸载边界。
+  `BootSequencer` 仍以 class 和挂 `_root` 的 tick clip 承接异步初始化；帧脚本只做同步接线。架构导览见 [asLoader README](../docs/asLoader-README.md)。
 
 ### AVM1 静默失败陷阱（塌缩暴露：编译 0 错但运行时坏）
 - **异步局部变量捕获仍须看实际产物**：2026-09-07 的 `MapPanelService` 中，外层局部 `callId` 被 CS6 编为 `StoreRegister 1`，内层回调却以 `GetVariable("callId")` 读取；结果 wire 静默省略编号，Host 已收到数据仍等到超时。该写法改为独立回调工厂的形参后，发布字节码将参数分配到 activation scope（register 0）；fresh CS6 测试从 5 项回包断言失败转为 26/26。不要据此笼统认定所有局部闭包都坏，或只凭“放在 class 中”认定捕获必定有效；跨回调请求身份须以延迟／乱序 wire 回读验证。入口见 `scripts/run-map-domain-tests.ps1` 与[地图工作台说明](../tools/map-workbench/README.md)。
@@ -120,7 +135,9 @@
 
 ### 不存在的语法/API
 - `===` / `!==` **存在**（勿误标为不存在）
-- `>=`/`<=` 实现为 `!(<)`/`!(>)`，NaN 时行为危险：`NaN >= x` 为 true（因为 `NaN < x` 返回 **undefined** 而非 false，`!(undefined)` = true）。**优先用 `>`/`<` 严格不等式**可自然过滤 NaN（返回 undefined→falsy），比 `>=`/`<=` 更安全。**`while(i <= NaN)` 会死循环！**
+- SWF v15 / AVM1 的 `>=` / `<=` 可编为严格比较再取反。`NaN >= x`、`x <= undefined` 因比较结果为 `undefined`，取反后得到 `true`；带这种条件的循环或拒绝门可能持续命中。
+  #386 的 `press <= 自机.__comboBPressConsumed` 即为未初始化消费序号反例：`ActionGreater` 后接 `ActionNot`，首按被拒绝；修复见 commit `b246f48f1ea20971b9a5e5dca8069863d91c2fa0`。
+  比较前按业务域初始化或校验操作数；该序号域约定缺失与零都表示未消费，因此可用 `|| 0`。其他字段须单独确定默认值和 NaN 处理，不能照搬；需要保留相等语义时，不要机械把 `<=` 改成 `<`。
 - `NaN == NaN`（同一变量）返回 **true**（违反 IEEE 754）。`x != x` 不能用作 NaN 检测。用 `isNaN(x)` 或 `(x - x) != 0`（后者同时检测 Infinity，且性能更优~39ns vs ~184ns）
 - `Number(null)` / `Number("")` / `Number(" ")` 返回 **NaN**（标准 JS 返回 0），`isNaN(null)` 返回 true
 - `null == undefined` 为 true（与 JS 一致），`if (x != null)` 可同时排除 null 和 undefined
@@ -191,7 +208,7 @@ AS1/Flash 4 时代的运算符关键词在 AS2 中仍是**保留字**，用作�
 | `for (var i of arr)` | `for (var i = 0; i < arr.length; i++)` |
 | `obj?.prop` | 直接 `obj.prop`（AS2 不崩溃） |
 | `JSON.parse(str)` | 自定义解析或 XML 解析 |
-| `setTimeout`/`setInterval` | 优先用帧计时器或 `EnhancedCooldownWheel` |
+| 用墙钟驱动战斗、技能、Buff、AI | 用 `_root.帧计时器`；原生定时器仅用于帧外协议边界并配对清理 |
 | `var gt:Number` / `obj.lt` | 避开 Flash 4 保留字（§2 详述） |
 | `n.toFixed(2)` | `Math.round(n * 100) / 100` |
 | `{"key": value}` | `{key: value}`；保留字键用 `obj["key"]` |

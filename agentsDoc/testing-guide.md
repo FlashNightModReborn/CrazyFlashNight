@@ -1,6 +1,6 @@
 # 测试指南：按改动选择验证
 
-**文档角色**：验证选择矩阵。**最后核对代码基线**：commit `2e5e32321506fa1fb2693f3928205f8c45b4235e`（2026-09-17）。
+**文档角色**：验证选择矩阵。**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01，核对验证时机与 asLoader 三包入口；专题细节以各节基线为准）。
 
 <a id="select"></a>
 ## 选择与证据边界
@@ -18,11 +18,19 @@
 promotion 不代签该业务的 `standard_entry_verified`。说明实际运行的路径、目标与证据种类；未运行就写未运行。
 同一工具重复出现在多行只执行一次；新授权只在真的超出范围时申请。
 
+验证按受影响范围分三档；专题已有的强制前置和保护门继续有效：
+
+1. **局部实现与小步迭代**：命中模块 focused tests、静态门与必要编译；相关输入未变，不重复运行仍有效的检查。
+2. **跨层集成候选形成**：补齐受影响消费端协议链、对应 harness 与故障恢复，不把局部通过扩大为集成通过。
+3. **正式交付或发布**：涉及 Launcher 的交付执行 `launcher/tests/run_tests.ps1` 全量串行回归；发布另走对应闭包。
+   文档、纯数据等未触及 Host 的任务不因此启动 Launcher 全量或发布；各路线只选择自己的门。
+
 <a id="docs"></a>
 ## 文档、导航与工程纪律
 
 **触发：** 文档内容/入口、路径归属、校验器或派生清单说明发生变化。
-**必需：** 对照受影响规范和机器真源，执行 `node tools/validate-doc-governance.js` 与 `git diff --check`。
+**必需：** 对照受影响规范和机器真源；局部文档迭代可用 `node tools/validate-doc-governance.js --doc-only` 与 `git diff --check`。
+治理改动最终交付运行无参全量 `node tools/validate-doc-governance.js`，确认原级联门未退化。
 新/改链接验证目标文件、精确锚点、条件和停止位置；根入口及矩阵测 UTF-8 字节与真实阅读范围，不以压行达标。
 修改巡检器再执行 `node tools/test-doc-governance.js`（巡检器 fixture 单测）。
 **条件扩展：** 装备函数所有权、运行闭包、面板注册或数据来源实际改变时，追加对应已有生成/一致性检查。
@@ -49,7 +57,8 @@ promotion 不代签该业务的 `standard_entry_verified`。说明实际运行�
 检查 `.as` BOM、调用/装载兼容、成功及失败边界。非 class 帧 runner 禁止具体类 import；使用包通配或全限定名。
 编译操作以 [CS6 工具说明](../scripts/FlashCS6自动化编译.md) 为准；不用活动文档猜目标。
 
-目标为逻辑注入时 `-Target publish`，测试为 `-Target test`，仅主 XFL 为 `-Target main`；
+逻辑注入交付用 `scripts/publish-asloader-modules.ps1` 同步 `asLoader.swf`、`asLoaderLogic.swf`、`asLoaderShared.swf`；
+`compile_test.ps1 -Target publish` 是同一三包发布入口的兼容别名，支持 `-PlanOnly` / `-ForceFull`。测试为 `-Target test`，仅主 XFL 为 `-Target main`；
 独立资源使用 `-Target <xfl> -PublishOnly -VerifySwf <swf>`。
 `publish_done.marker` 仅结束等待；要求本轮新鲜 Compiler `0/0` 和目标 SWF 刷新。
 TestLoader 另需本轮 suite 的新鲜 trace 或新鲜导出 Output Panel，无失败断言；两种证据不可混称。
@@ -72,8 +81,8 @@ SWF 编译后执行增量类归属，最终打包/CI 核对生产闭包；strict
 **触发：** 新命令、schema/身份/版本、打开/关闭、数据所有权、写锁、token、回包或原入口退休。
 **必需：** 先读 [权威核心](as2-web-panel-migration.md#authority-core) 及命中的领域合同；
 闭合 Web cmd → C# action → AS2 handler → response → consumer，覆盖 exact 身份、拒绝、迟到、重入、未知结果与恢复。
-Host 命令注册/审计白名单/dispatch 映射一起核对；改源码须跑对应 AS2 focused、Host focused 与既有 Launcher 全量要求，
-以及该面板生产脚本闭包的 Node/browser/静态门。纯 Mock 不代签生产 opener/session/Host/Flash 链。
+Host 命令注册/审计白名单/dispatch 映射一起核对；局部迭代跑对应 AS2 focused、Host focused 与面板 Node/静态门，
+集成候选补对应 browser/harness；Launcher 全量按上述交付时机及既有专题明确要求执行。纯 Mock 不代签生产 opener/session/Host/Flash 链。
 
 **持久写条件：** 追加 [存档与资产](#save)。未知写按业务 exact operation 身份查询对账，不盲重放、不从投影猜成功。
 **退休条件：** 查生产 opener、Host dispatch、主/子 SWF 实例和 import 的可达性；有 linkage 不等于仍可达。
@@ -104,8 +113,8 @@ Host 命令注册/审计白名单/dispatch 映射一起核对；改源码须跑�
 ## Host、通信、启动与自动化
 
 **触发：** C#、V8/native glue、Launcher 配置/CLI、bootstrap、bus 或自动化工具。
-**必需：** [源码职责](../launcher/README.md#source-map) 与相应 README；执行命中 focused tests 和
-`powershell -File launcher/tests/run_tests.ps1` 的既有适用要求，保持 runner policy 单点维护。
+**必需：** [源码职责](../launcher/README.md#source-map) 与相应 README；局部迭代只跑命中 focused tests、静态门与必要编译。
+跨层集成候选补消费端协议、harness 与故障恢复；正式交付或发布执行 `powershell -File launcher/tests/run_tests.ps1` 全量串行回归，保持 runner policy 单点维护。
 涉及配置、CLI、bootstrap、panel/minigame 注册时，精确集合巡检必须随源码保持一致。
 **候选条件：** 需要运行/视觉验证且已授权时才建隔离候选；记录实际执行的候选与身份。
 全流程无人值守 E2E 与后台/锁屏驱动使用 [cf7_harness 指南](../tools/cf7-agent/README.md#agent-harness-mcp)（仅限 `cf7_agent_*` 隔离槽）。

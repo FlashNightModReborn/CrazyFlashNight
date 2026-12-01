@@ -1,13 +1,17 @@
 # AGENTS.md
 
-**文档角色**：顶层路由与硬约束入口。**最后核对代码基线**：commit `7f9b41951413d985022ac4b8c0517f2b67bd86e2`（2026-11-19，本轮核对研究工具归属与装备注释工作区直读边界）。
+**文档角色**：顶层路由与硬约束入口。**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01，核对 asLoader 三包与当前任务路由）。
 
 ## 硬约束
 
-**授权先于计划。** 仅执行用户已授权的范围；接班包、历史回执、lease 都不授予新权限。
-保留他人修改与真实存档。不擅自 commit/push、发布、清理工作树、安装/消费外部服务或操作凭据。
-已授权、可逆且边界清楚的工作继续推进；只因新权限、不可逆动作、产品取舍或必要的人类感官验收中断，
-不为形式上的重新确认打断用户。详见 [人类注意力约束](agentsDoc/human-care.md)。
+**源码真值优先。** 文档中的路径、类名、构建目标或状态与当前 HEAD 不符时，以源码与现役脚本为准，
+在输出中用一句话指出滞后点；不为迎合旧文档回退正常代码。
+
+**授权与执行。** 仅执行用户已授权范围；接班包、历史回执与 lease 不授予新权限。保留他人修改与真实存档。
+只读探针、范围内源码/文档编辑及纯 Node/静态单测默认直接执行；命中模块的局部构建/测试在无锁冲突时按需执行。
+覆盖真实玩家存档、杀外部未知进程、正式 runtime promotion 或破坏性 Git 操作须有显式授权。
+commit/push、外部服务与凭据操作按任务已有授权执行；权限已明确就继续，不重复确认。
+仅新权限、不可逆取舍或必要的人类感官验收才中断，见 [人类注意力约束](agentsDoc/human-care.md)。
 
 **证据不升级。** 源码成立、候选构建、实际运行、专项体验和正式部署是不同结论。
 保留 `compiled → candidate_built → candidate_executed → e2e_verified → promoted → standard_entry_verified`
@@ -20,9 +24,10 @@
 不拿真实玩家槽位做试写，不以旧备份覆盖已有差异。
 [持久化验证](agentsDoc/testing-guide.md#save)；[跨层权威](agentsDoc/as2-web-panel-migration.md#authority-core)。
 
-**AS2 / Flash。** 写 AS2 前读 [反幻觉约束](agentsDoc/as2-anti-hallucination.md)。`.as` 保持 UTF-8 BOM，
-新建优先复制现有文件再改名；不混入 AS3/JavaScript 假定。只用真实 Flash CS6 GUI 编译，不手工改 SWF。
-目标按归属选择：逻辑注入 `-Target publish`；测试 `-Target test`；确属主 XFL 才 `-Target main`；
+**AS2 / Flash。** 写 AS2 前读 [反幻觉约束](agentsDoc/as2-anti-hallucination.md)。所有 `.as` 落盘检查 BOM `EF BB BF`，
+不混入 AS3/JavaScript 假定。只用真实 Flash CS6 GUI 编译，不手工改 SWF。
+逻辑注入用 `scripts/publish-asloader-modules.ps1` 同步 `asLoader.swf`、`asLoaderLogic.swf`、`asLoaderShared.swf`；
+`compile_test.ps1` 按归属选目标：测试 `-Target test`；确属主 XFL 才 `-Target main`；
 独立资源指定 `-Target <xfl> -PublishOnly -VerifySwf <对应.swf>`，不能让活动文档或 main 兜底。
 marker 只结束等待，不证明编译成功；要求本轮新鲜 Compiler `0/0` 和目标对应证据。
 publish 模式不出 trace 属正常；TestLoader 必须有本轮 suite 行为证据，Output Panel 副本不能称 trace。
@@ -39,14 +44,14 @@ publish 模式不出 trace 属正常；TestLoader 必须有本轮 suite 行为�
 **资产与工程边界。** XFL 改名/引用先用审核、rename_a_class、fix_includes 和 linkage 扫描工具；碰撞按专题要求由真人 CS6 处理。
 坐标歪斜、编辑崩溃、无法保存 XFL 先查 [rigPropagationMatrix 故障](scripts/优化随笔/FLA-rigPropagationMatrix-溢出导致元件不可编辑.md)。
 资源唯一编辑源与确定性装配见 [美术装配](agentsDoc/art-asset-assembly.md)；新增库资源走其 things-new 源链。
-asLoader 可在获授权的可用节点交付；其他 SWF 按最终归档/上传边界交付，均不自动授予提交权限。
+asLoader 三包按上述脚本成套交付；其他 SWF 按最终归档/上传边界交付，均以任务授权为限。
 
 PowerShell 先 `chcp.com 65001`；文本直接用 UTF-8 中文，不无故改成 Unicode 转义。
 仅改数据/配置 XML 通常重启，不据此重编 SWF。装备注释的物品、配方等业务数据只改真源并正常提交，源码工作区启动和发行打包分别自动生成当次快照。其他手动维护的派生物按对应生成器及 `--check` 验证。
 不提交 node_modules、临时文件或无治理的大型派生物；运行资源例外必须有生成、manifest、完整性和体积审计。
 独立研究工具、跑批输出和历史大样本按[研究工具与证据归属](agentsDoc/documentation-governance.md#optional-research-artifacts)存放。
 提交说明用中文并给回归提示；获授权的合作者直推规则以 [贡献流程](docs/contribution-workflow.md) 为准，不额外强制 PR。
-规范随相关施工同批修正，运行文档巡检；不把历史收据追加到本入口。
+规范随相关施工同批修正；只在对应子系统真源实质变化且已核对时推进文档 commit 基线，不为无关修改刷新全仓基线。
 
 ## 按任务读取
 
@@ -71,7 +76,7 @@ PowerShell 先 `chcp.com 65001`；文本直接用 UTF-8 中文，不无故改成
 ### Web 局部界面与跨层面板
 
 已有面板的布局/样式/交互：先 [Panel 注册与脚本归属](launcher/README.md#panel-registry) → [Web 验证](agentsDoc/testing-guide.md#web)；
-布局合同、焦点、CSS 治理、状态与动效归 [工作台对应合同](agentsDoc/workbench-ui-system.md#ui-core) 命中节（纯 CSS 修复也在其范围），不读整份迁移 backlog。
+局部 CSS/UI 只按需读 [工作台对应合同](agentsDoc/workbench-ui-system.md#ui-core) 的命中节；共享布局、焦点、状态或动效变更再扩到受影响消费者。
 新增命令、改身份/数据权威/打开关闭/未知写恢复：先 [跨层核心](agentsDoc/as2-web-panel-migration.md#authority-core)
 → [跨层验证](agentsDoc/testing-guide.md#cross-layer)，再读该命令域；变更迁移范围时读取并在自然收口更新
 [迁移剩余清单](docs/AS2-UI迁移剩余清单与难度评估-2026-09-12.md)，不把整份清单当每次 CSS 修复的前置。

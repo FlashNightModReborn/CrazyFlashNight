@@ -17,7 +17,7 @@
 
 **必跑**：
 
-- `node tools/validate-doc-governance.js`（级联 `tools/validate-equip-fn-coverage.js`：装备目录 ≡ frame37 ≡ README 索引）。
+- 局部文档迭代：`node tools/validate-doc-governance.js --doc-only`；治理改动最终交付运行无参全量 `node tools/validate-doc-governance.js`（含 Launcher 对账与 `tools/validate-equip-fn-coverage.js`：装备目录 ≡ frame37 ≡ README 索引）。
 - `git diff --check`。
 - 修改巡检器本身时追加 `node tools/test-doc-governance.js`（巡检器纯文本 fixture 单测，现役入口）。
 
@@ -844,7 +844,17 @@ page tab badge 计数 >= 10 时夹到 "9+"（`map-ui30`）、pixel-level hittest
 <a id="host"></a>
 ## Host、总线与自动化
 
-**普通开发**：先跑 `launcher/tests/run_tests.ps1`；需未提交 Worktree 的人类可见检查时，推荐运行 `automation/dev.ps1`（或根 `本地开发启动.cmd`）：它按当前 Worktree build identity 精确复用/生成 candidate，始终 `NOT_DEPLOYED`，并硬核验 `runtimeMode=isolated_candidate`、`processPath`、`coreSha256`、`buildIdentity`、`payloadClosure`。
+**本节最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；输入权威与验证时机）。
+
+**验证时机**：既有专题明确要求的前置与保护门不变；下列阶段只决定何时执行，不削减正式交付义务。
+
+1. 局部实现与小步迭代：命中模块 focused tests / 静态门 / 必要编译；相关输入未变不重复采样。
+2. 跨层集成候选形成：受影响消费端协议链、对应 harness 与故障恢复。
+3. 正式交付或发布：`launcher/tests/run_tests.ps1` 全量串行回归；发布另执行对应部署闭包。
+
+需未提交 Worktree 的人类可见检查时，运行 `automation/dev.ps1`（或根 `本地开发启动.cmd`）。
+它按当前 Worktree build identity 精确复用/生成 candidate，始终 `NOT_DEPLOYED`，
+并核验 `runtimeMode=isolated_candidate`、`processPath`、`coreSha256`、`buildIdentity`、`payloadClosure`。
 `automation/start.ps1` 无 `-CandidateRoot` 只属于已 promotion 正式入口；`start.ps1 -CandidateRoot` 仅作指定产物的低层诊断兼容入口。native 源码直推后 Audit 应成功报告 `source-ahead`，不要求每次立即 promotion（发布协议见 [正式 runtime 发布](#runtime)）。
 
 **Launcher xUnit runner policy（机器核对一致）**：`launcher/tests/xunit.runner.json` 是全量 `launcher/tests/run_tests.ps1` 的 canonical execution policy，冻结且只允许 v2.8 schema、`diagnosticMessages=true` 与 `parallelizeTestCollections=false` 三项治理键（已核对当前文件内容与此一致）。runner 严格预检 source；csproj 复制配置；程序集自检 output copy 的三项 exact 类型/值；
@@ -861,7 +871,8 @@ testhost 在 `console;verbosity=normal` 诊断流中还必须恰好一次出现 
 **WebView2 GPU 与浏览器输入策略**：`powershell -ExecutionPolicy Bypass -File tools/set-launcher-gpu-preference.ps1 -List` + `powershell -ExecutionPolicy Bypass -File tools/sample-launcher-gpu.ps1 -DurationSeconds 6` + `node tools/audit-web-overlay-complexity.js` + `launcher/tests/run_tests.ps1`（共享浏览器策略矩阵、
 AppConfig/env 与双宿主接线包含在全量）。
 `audit-workbench-ui` 只覆盖 Web/CSS 与发布接线，不能代替 Host 证据。GPU `-Apply` / `-Revert` 后完整重启并复核 engine；机器不稳定时先跑静态复杂度审计。输入策略用 exact candidate 分别走 Bootstrap 与 Overlay：生产态验证 Ctrl±、Ctrl+滚轮、F5、F12、默认右键均不改变页面或打开浏览器 chrome，自动填充/密码保存关闭，普通 wheel、inspection wheel、CDP 输入、PanelScale、命中坐标仍正常；真实 pinch 只能由触控/触控板输入证明，CDP 合成 pinch 不记 E2E。
-以 `CF7_WEBVIEW2_DEV_MODE=1` 重启后只恢复未被 Host 保留的 accelerator、DevTools 与右键，zoom/pinch 与自动填充/密码保存仍禁；`KeyboardHook` / `HotkeyGuard` 保留 `Ctrl+W/R/P/O/F/Q`，所以开发态用 `F5` 作 reload 正例，`Ctrl+R` 在两种模式都继续走 Host 合同。至少覆盖 100%/150% DPI。文本记录：当前 exact candidate 只在本机 150% DPI 完成双宿主 production/development 实机 smoke；
+以 `CF7_WEBVIEW2_DEV_MODE=1` 重启后只恢复未被 Host 保留的 accelerator、DevTools 与右键，zoom/pinch 与自动填充/密码保存仍禁；`KeyboardHook` 保留 `Ctrl+W/R/P/O/F/Q`，游戏键盘准入由 `SessionInputAuthority` 管理；HotkeyGuard 独立进程与 `PanelFocusRestoreGate` 已退役。
+开发态用 `F5` 作 reload 正例，`Ctrl+R` 在两种模式都继续走 Host 合同。至少覆盖 100%/150% DPI。文本记录：当前 exact candidate 只在本机 150% DPI 完成双宿主 production/development 实机 smoke；
 100% DPI 与真实 pinch 仍待物理设备，不能称完整 D 批 E2E（该限制仍有效）。
 
 **协议延迟专项门**：改 `ServerManager`、`FrameBroadcaster`、JSON callback / push、总线发现或协议 benchmark 时，跑 `powershell -ExecutionPolicy Bypass -File scripts/protocol_latency_cycle.ps1 -StopBusAfter -Json`；需要抖动分布再跑 `protocol_latency_sweep.ps1 -Runs <N> -Json`。

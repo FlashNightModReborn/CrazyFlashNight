@@ -1,7 +1,7 @@
 # 编码规范与多栈边界
 
 **文档角色**：编码规范 canonical doc。  
-**最后核对代码基线**：commit `b852c0eba1`（2026-06-17）。
+**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；核对输入所有权、asLoader 三包和 V8 双引擎）。
 
 ## 1. 总原则
 
@@ -18,13 +18,15 @@
 - `.as` 文件必须 **UTF-8 with BOM**
 - AS2 语法与幻觉防护以 [as2-anti-hallucination.md](as2-anti-hallucination.md) 为准
 - 性能相关具体决策以 [as2-performance.md](as2-performance.md) 为准
-- asLoader / 启动序列架构（单帧塌缩 + BootSequencer + chunk + 82 包并集头）以 [../docs/asLoader-README.md](../docs/asLoader-README.md) 为准
+- asLoader 现为 `asLoader.swf` / `asLoaderShared.swf` / `asLoaderLogic.swf` 三包，统一用 `scripts/publish-asloader-modules.ps1` 生成与编译；类归属见 [模块清单](../tools/asloader-modules.json)，加载合同见 [asLoader README](../docs/asLoader-README.md)。
 
 ## 3. C# Launcher 规范
 
 > Guardian Launcher（`launcher/`）使用 **C# (`LangVersion=latest`) / `net10.0-windows` / SDK-style csproj / FDD `dotnet publish --self-contained false` + native bootstrap**（2026-05-28 由 .NET Framework 4.6.2 + MSBuild + packages.config 迁来）。
 
 - 任务注册统一经 `TaskRegistry.RegisterAll()`，不要在 `Program.cs` 散装扩散
+- 输入归 `SessionInputAuthority`；文本框、Panel 与 `WorldCompositor` 使用其准入与撤销合同，不恢复主动向 Flash `SetFocus`、`HotkeyGuard` 或 `PanelFocusRestoreGate`。原生编辑退出可释放自身焦点（`SetFocus(IntPtr.Zero)`），游戏键盘由权威回执交还。
+- `UnifiedInputHost` 是保留的独立探针，正常主窗仍为 `GuardianForm`；实现边界见 [架构职责链](architecture.md#runtime-chains)。
 - 高/低频消息分层明确：快车道前缀 ≠ JSON 路由
 - 本地服务默认只绑定 `localhost`
 - 代码风格：`LangVersion=latest` 允许 modern C# 特性（string interpolation / null propagation / pattern matching / expression-bodied members 等），但**不要为了用而用**——新代码风格统一以模块内现有代码为准；遗留 C# 5 风格的文件保留原状直到有功能性改动需要重写
@@ -45,12 +47,13 @@
 ## 5. TypeScript / V8 / Rust 边界规范
 
 - 这两类子栈属于**受控边界件**，不要把它们扩成新的“默认主栈”
-- TypeScript 只服务于 `launcher/scripts/` 的构建与 V8 运行时代码
+- TypeScript / ClearScript V8 当前承载 `launcher/scripts/` 的 GameInput 搓招 DFA 和 `launcher/tooltip-engine/` 的结构化 Tooltip 内容引擎。
+- Tooltip 使用独立常驻 V8 worker/engine，不进入 GameInput 逐帧锁，不复算 AS2 业务权威；内容 ABI 与验证入口见 [Tooltip README](../launcher/tooltip-engine/README.md)。
 - Rust 只服务于明确的 native 边界件，如 `sol_parser`
 - 当这两类子栈的职责发生变化时，必须同步更新：
   - `launcher/README.md`
   - `docs/tech-stack-rationalization.md`
-  - 必要时更新 `AGENTS.md` 的 Context Packs
+  - 必要时更新 `AGENTS.md` 的按任务读取路由
 
 ## 6. PowerShell 与自动化规范
 

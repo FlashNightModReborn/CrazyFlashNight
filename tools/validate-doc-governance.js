@@ -138,7 +138,7 @@ function validateLocalMarkdownLinks(rel) {
         if (!target) continue;
         try { target = decodeURIComponent(target); } catch (e) { /* existence check reports it */ }
         var resolved = path.resolve(path.dirname(abs(rel)), target);
-        expect(fs.existsSync(resolved), "broken local markdown link: " + match[1] + " [" + rel + "]");
+        expect(liveMarkdownIo.exists(resolved), "broken local markdown link: " + match[1] + " [" + rel + "]");
     }
 }
 
@@ -814,9 +814,56 @@ function readCachedAbs(absPath) {
     return cachedFileText[absPath];
 }
 
+// 一次扫描只解析一次 sparse 配置/索引；缺失目标的 HEAD 查询按路径缓存。
+// 仅 skip-worktree 条目可回退，普通检出文件的删除不能被历史树掩盖。
+function createMarkdownExists(root) {
+    root = path.resolve(root);
+    var sparsePaths = null;
+    var cachedHead = Object.create(null);
+    function loadSparsePaths() {
+        sparsePaths = Object.create(null);
+        var config = runGitText(root, ["config", "--bool", "core.sparseCheckout"]);
+        if (config === null || config.trim() !== "true") return;
+        var index = runGitText(root, ["ls-files", "--cached", "-t", "-z"]);
+        if (index === null) return;
+        index.split("\0").forEach(function (entry) {
+            // staged 删除/rename 的旧路径不在索引，因而不会加入回退集合。
+            if (entry.slice(0, 2) !== "S ") return;
+            var rel = entry.slice(2);
+            while (rel && rel !== ".") {
+                sparsePaths[rel] = true;
+                rel = path.posix.dirname(rel);
+            }
+        });
+    }
+    return function (absPath) {
+        var rel = path.relative(root, path.resolve(absPath)).replace(/\\/g, "/");
+        if (rel === ".." || rel.indexOf("../") === 0 || path.isAbsolute(rel)) return false;
+        if (fs.existsSync(absPath)) return true;
+        if (sparsePaths === null) loadSparsePaths();
+        if (!sparsePaths[rel]) return false;
+        if (!Object.prototype.hasOwnProperty.call(cachedHead, rel)) {
+            // HEAD:path 解析只查树；cat-file -e 会在 blobless 克隆中拉取省略的大二进制。
+            cachedHead[rel] = runGitText(root, ["rev-parse", "--verify", "--quiet", "HEAD:" + rel]) !== null;
+        }
+        return cachedHead[rel];
+    };
+}
+
+function hasAgentsEntry(text) {
+    var header = text.replace(/^\uFEFF/, "").split(/\r?\n/).slice(0, 10).join("\n");
+    var imported = false;
+    eachNonFenceLine(header, function (line) {
+        if (/^@(?:\.\/)?AGENTS\.md[ \t]*$/.test(line)) imported = true;
+    });
+    return imported || extractMarkdownLinks(header).some(function (link) {
+        return /^(?:\.\/)?AGENTS\.md(?:#|$)/.test(link.target);
+    });
+}
+
 var cachedAnchors = {};
 var liveMarkdownIo = {
-    exists: function (absPath) { return fs.existsSync(absPath); },
+    exists: createMarkdownExists(ROOT),
     anchors: function (absPath) {
         if (!Object.prototype.hasOwnProperty.call(cachedAnchors, absPath)) {
             var t = readCachedAbs(absPath);
@@ -855,6 +902,8 @@ function collectChangedMarkdownLines(root) {
 }
 
 function main() {
+
+var docOnly = process.argv.slice(2).indexOf("--doc-only") !== -1;
 
 for (var i = 0; i < REQUIRED_FILES.length; i++) expectFile(REQUIRED_FILES[i]);
 for (var j = 0; j < AGENTS_REFERENCES.length; j++) expectFile(AGENTS_REFERENCES[j]);
@@ -1025,6 +1074,9 @@ expect(currentRuntimeSection.indexOf("cf7-runtime-manifest.tsv") !== -1, "launch
 expect(currentRuntimeSection.indexOf("runtime-build-reproducibility.md") !== -1, "launcher current truth missing release canonical link");
 expect(!/[A-F0-9]{64}/i.test(currentRuntimeSection), "launcher current truth must link machine identity instead of copying 64-hex receipts");
 
+if (docOnly) {
+    console.log("[doc-governance] notice: --doc-only skips Launcher source/manifest reconciliation; run without flags for the full gate");
+} else {
 var consensus = JSON.parse(read("config/build/runtime-release-consensus.json"));
 var manifestLines = read("runtime/cf7-runtime-manifest.tsv").split(/\r?\n/);
 var manifestMeta = {};
@@ -1154,6 +1206,7 @@ for (var mg = 0; mg < minigameEntries.length; mg++) {
     if (exists(minigameReadme)) minigameDirs.push(minigameEntries[mg]);
 }
 expectExactSet("launcher minigame registry", panelDocMinigames, minigameDirs);
+}
 
 // ---- Tech stack matrix shape ----
 
@@ -1188,8 +1241,7 @@ expectContains("agentsDoc/documentation-governance.md", /## 7\. 文档体量预�
 
 expectContains("AGENTS.md", /agentsDoc\/agent-harness\.md/, "AGENTS missing agent-harness link");
 expectContains("AGENTS.md", /agentsDoc\/human-care\.md/, "AGENTS missing human-care link");
-expectContains("CLAUDE.md", /agentsDoc\/agent-harness\.md/, "CLAUDE missing agent-harness link");
-expectContains("CLAUDE.md", /agentsDoc\/human-care\.md/, "CLAUDE missing human-care link");
+expect(hasAgentsEntry(read("CLAUDE.md")), "CLAUDE header missing @AGENTS.md or AGENTS.md entry link [CLAUDE.md]");
 
 // ---- New doc minimum content shape ----
 
@@ -1376,12 +1428,16 @@ for (var lk = 0; lk < WORLDBUILDING_DOCS.length; lk++) {
 // ---- Equipment-function coverage (delegated) ----
 // 装备函数三方一致性（目录 ≡ frame37 #include ≡ README 索引）。详见该脚本头注。
 
+if (docOnly) {
+    console.log("[doc-governance] notice: --doc-only skips validate-equip-fn-coverage.js; run without flags for equipment coverage");
+} else {
 var equipCov = cp.spawnSync("node", [abs("tools/validate-equip-fn-coverage.js")], {
     cwd: ROOT,
     stdio: ["ignore", "inherit", "inherit"]
 });
 if (equipCov.status !== 0) {
     errors.push("装备函数覆盖校验失败：node tools/validate-equip-fn-coverage.js（见上方明细）");
+}
 }
 
 // ---- Repo-wide local markdown link & fragment audit ----
@@ -1492,6 +1548,8 @@ if (require.main === module) {
 
 // 纯文本检查函数导出，供 tools/test-doc-governance.js 的 fixture 复用；require 本文件不触发巡检。
 module.exports = {
+    createMarkdownExists: createMarkdownExists,
+    hasAgentsEntry: hasAgentsEntry,
     ACTIVE_MEMORY_ENTRIES: ACTIVE_MEMORY_ENTRIES,
     LINK_BLOCK_FILES: LINK_BLOCK_FILES,
     listRepoMarkdownFiles: listRepoMarkdownFiles,

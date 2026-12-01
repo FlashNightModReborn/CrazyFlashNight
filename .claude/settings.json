@@ -12,6 +12,12 @@
       "Agent(*)",
       "TodoWrite",
       "NotebookEdit(*)"
+    ],
+    "deny": [
+      "Bash(taskkill *Flash*)",
+      "Bash(Stop-Process *Flash*)",
+      "Bash(git checkout --theirs *.swf)",
+      "Bash(git push --force*)"
     ]
   }
 }

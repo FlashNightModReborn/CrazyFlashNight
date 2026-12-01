@@ -9,6 +9,7 @@ var cp = require("node:child_process");
 var fs = require("node:fs");
 var os = require("node:os");
 var path = require("node:path");
+var vm = require("node:vm");
 
 var v = require("./validate-doc-governance.js");
 
@@ -62,7 +63,8 @@ test("exports are functions and require does not run the CLI", function () {
     var names = ["extractMarkdownLinks", "slugifyHeading", "collectAnchors", "splitLinkTarget",
         "findReadabilityIssues", "exceedsByteBudget", "lineCountOf", "lineBudgetNotice", "diffExactSet",
         "findMustReadCycles", "isMustReadLine", "classifyLinkClause", "extractMustReadTargets",
-        "checkMarkdownLinks", "parseGitDiffAddedLines", "linkIssueSeverity", "collectChangedMarkdownLines"];
+        "checkMarkdownLinks", "parseGitDiffAddedLines", "linkIssueSeverity", "collectChangedMarkdownLines",
+        "createMarkdownExists", "hasAgentsEntry"];
     for (var i = 0; i < names.length; i++) assert.strictEqual(typeof v[names[i]], "function", names[i]);
 });
 
@@ -635,6 +637,184 @@ test("M3 the real MEMORY compile preamble keeps a suffix mention from stealing i
     assert.strictEqual(errors.length, 1);
     assert.strictEqual(errors[0].line, 9);
     assert.ok(/levels/.test(errors[0].message));
+});
+
+// ---- P0：入口转接、显式轻量模式与真实 sparse Git fixture ----
+
+test("CLAUDE header routes through AGENTS import or entry link without duplicate deep links", function () {
+    assert.ok(v.hasAgentsEntry("@AGENTS.md\n\n复用宿主任务机制。\n"));
+    assert.ok(v.hasAgentsEntry("\uFEFF@AGENTS.md\r\n"));
+    assert.ok(v.hasAgentsEntry("# Claude\n\n[项目入口](./AGENTS.md#硬约束)\n"));
+    assert.ok(!v.hasAgentsEntry("[harness](agentsDoc/agent-harness.md) [care](agentsDoc/human-care.md)\n"));
+    assert.ok(!v.hasAgentsEntry("```\n@AGENTS.md\n```\n"));
+    assert.ok(!v.hasAgentsEntry("[other](elsewhere/AGENTS.md)\n"));
+    assert.ok(!v.hasAgentsEntry(new Array(11).join("intro\n") + "@AGENTS.md\n"));
+});
+
+function makeGitFixture(files) {
+    var repo = makeFixtureRepo(files);
+    repo.git = function (args) {
+        var result = cp.spawnSync("git", args, { cwd: repo.root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+        assert.strictEqual(result.status, 0, "git " + args.join(" ") + ": " + result.stderr);
+        return result.stdout;
+    };
+    try {
+        repo.git(["init", "--quiet"]);
+        repo.git(["add", "."]);
+        repo.git(["-c", "user.email=fixture@example.invalid", "-c", "user.name=fixture", "-c", "commit.gpgsign=false",
+            "commit", "--quiet", "-m", "fixture"]);
+        return repo;
+    } catch (e) { repo.cleanup(); throw e; }
+}
+
+test("sparse lookup accepts only committed skip-worktree paths and their directories", function () {
+    var repo = makeGitFixture({
+        "shown/a.md": "# Present\n", "shown/deleted.md": "# Deleted\n",
+        "omitted/asset.swf": "binary fixture", "omitted/引导.swf": "unicode fixture"
+    });
+    try {
+        repo.git(["sparse-checkout", "init", "--no-cone"]);
+        repo.git(["sparse-checkout", "set", "--no-cone", "/*", "!/omitted/"]);
+        assert.ok(!fs.existsSync(path.join(repo.root, "omitted/asset.swf")));
+        fs.unlinkSync(path.join(repo.root, "shown/deleted.md"));
+        var exists = v.createMarkdownExists(repo.root);
+        assert.ok(exists(path.join(repo.root, "shown/a.md")));
+        assert.ok(exists(path.join(repo.root, "omitted/asset.swf")));
+        assert.ok(exists(path.join(repo.root, "omitted/引导.swf")));
+        assert.ok(exists(path.join(repo.root, "omitted")));
+        assert.ok(!exists(path.join(repo.root, "shown/deleted.md")), "ordinary deletion must not fall back to HEAD");
+        assert.ok(!exists(path.join(repo.root, "omitted/nonexistent.swf")));
+        assert.ok(!exists(path.dirname(repo.root)), "existing paths outside the root stay out of scope");
+        // 二次查询走相同快照，不能让缺失路径变成存在。
+        assert.ok(!exists(path.join(repo.root, "omitted/nonexistent.swf")));
+    } finally { repo.cleanup(); }
+});
+
+test("sparse lookup excludes staged deletions, removed directories, rename sources and new index-only paths", function () {
+    var repo = makeGitFixture({
+        "shown/rename.md": "# Rename\n", "removed/only.swf": "removed", "omitted/asset.swf": "kept"
+    });
+    try {
+        repo.git(["sparse-checkout", "init", "--no-cone"]);
+        repo.git(["sparse-checkout", "set", "--no-cone", "/*", "!/removed/", "!/omitted/"]);
+        repo.git(["rm", "--cached", "--sparse", "removed/only.swf"]);
+        repo.git(["mv", "shown/rename.md", "shown/renamed.md"]);
+        fs.writeFileSync(path.join(repo.root, "shown/new.swf"), "new staged content");
+        repo.git(["add", "shown/new.swf"]);
+        repo.git(["update-index", "--skip-worktree", "shown/new.swf"]);
+        fs.unlinkSync(path.join(repo.root, "shown/new.swf"));
+        var exists = v.createMarkdownExists(repo.root);
+        assert.ok(!exists(path.join(repo.root, "removed/only.swf")));
+        assert.ok(!exists(path.join(repo.root, "removed")));
+        assert.ok(!exists(path.join(repo.root, "shown/rename.md")));
+        assert.ok(exists(path.join(repo.root, "shown/renamed.md")));
+        assert.ok(!exists(path.join(repo.root, "shown/new.swf")), "index-only path has no HEAD object");
+        assert.ok(exists(path.join(repo.root, "omitted/asset.swf")));
+    } finally { repo.cleanup(); }
+});
+
+test("blobless sparse lookup validates HEAD paths without fetching omitted binary blobs", function () {
+    var source = makeGitFixture({ "shown/a.md": "# Present\n", "omitted/asset.swf": "intentionally unmaterialized binary fixture" });
+    var cloneParent = fs.mkdtempSync(path.join(os.tmpdir(), "cf7-doc-partial-"));
+    var cloneRoot = path.join(cloneParent, "clone");
+    function gitInClone(args) {
+        var result = cp.spawnSync("git", args, { cwd: cloneRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+        assert.strictEqual(result.status, 0, "git " + args.join(" ") + ": " + result.stderr);
+        return result.stdout;
+    }
+    try {
+        source.git(["config", "uploadpack.allowFilter", "true"]);
+        source.git(["clone", "--filter=blob:none", "--no-checkout", require("node:url").pathToFileURL(source.root).href, cloneRoot]);
+        gitInClone(["sparse-checkout", "init", "--no-cone"]);
+        gitInClone(["sparse-checkout", "set", "--no-cone", "/*", "!/omitted/"]);
+        gitInClone(["checkout", "--quiet"]);
+        var blob = gitInClone(["rev-parse", "HEAD:omitted/asset.swf"]).trim();
+        var missingBefore = gitInClone(["rev-list", "--objects", "--missing=print", "HEAD"]);
+        assert.ok(missingBefore.indexOf("?" + blob) !== -1, "fixture must omit the binary blob");
+        var packDir = path.join(cloneRoot, ".git/objects/pack");
+        var packsBefore = fs.readdirSync(packDir).sort();
+        assert.ok(v.createMarkdownExists(cloneRoot)(path.join(cloneRoot, "omitted/asset.swf")));
+        assert.deepStrictEqual(fs.readdirSync(packDir).sort(), packsBefore, "existence check must not lazy-fetch a new pack");
+        assert.ok(gitInClone(["rev-list", "--objects", "--missing=print", "HEAD"]).indexOf("?" + blob) !== -1);
+    } finally { source.cleanup(); fs.rmSync(cloneParent, { recursive: true, force: true }); }
+});
+
+test("ordinary Git and non-Git missing files never use historical fallback", function () {
+    var repo = makeGitFixture({ "asset.swf": "fixture" });
+    var plain = makeFixtureRepo({ "present.md": "# Plain\n" });
+    try {
+        fs.unlinkSync(path.join(repo.root, "asset.swf"));
+        assert.ok(!v.createMarkdownExists(repo.root)(path.join(repo.root, "asset.swf")));
+        assert.ok(v.createMarkdownExists(plain.root)(path.join(plain.root, "present.md")));
+        assert.ok(!v.createMarkdownExists(plain.root)(path.join(plain.root, "missing.md")));
+    } finally { repo.cleanup(); plain.cleanup(); }
+});
+
+// 执行真实 CLI 源码但把 IO 换成内存 fixture：文档刻意不合规，验证轻量模式仍报告文档错误；
+// 同时观察源文件读取与 delegated 子进程，防止只改旗标解析却漏包实际跨子系统门。
+function runCliFixture(args) {
+    var source = fs.readFileSync(path.join(__dirname, "validate-doc-governance.js"), "utf8");
+    var reads = [];
+    var spawned = [];
+    var output = [];
+    var exitCode = null;
+    var fixtureModule = { exports: {} };
+    var exitSignal = {};
+    var fakeFs = {
+        existsSync: function () { return true; },
+        readFileSync: function (file) {
+            var rel = path.relative(path.resolve(__dirname, ".."), file).replace(/\\/g, "/");
+            reads.push(rel);
+            return rel === "config/build/runtime-release-consensus.json" ? "{}" : "";
+        },
+        readdirSync: function () { return []; },
+        statSync: function () { return { isDirectory: function () { return false; } }; }
+    };
+    var fakeCp = {
+        spawnSync: function (command, commandArgs) {
+            spawned.push([command].concat(commandArgs));
+            return { status: 1, stdout: Buffer.from("") };
+        }
+    };
+    function fixtureRequire(name) {
+        if (name === "fs") return fakeFs;
+        if (name === "child_process") return fakeCp;
+        if (name === "path") return path;
+        throw new Error("unexpected fixture dependency: " + name);
+    }
+    fixtureRequire.main = fixtureModule;
+    function log(value) { output.push(String(value)); }
+    try {
+        vm.runInNewContext(source, {
+            __dirname: __dirname, require: fixtureRequire, module: fixtureModule, Buffer: Buffer,
+            process: { argv: ["node", "validate-doc-governance.js"].concat(args), exit: function (code) { exitCode = code; throw exitSignal; } },
+            console: { log: log, warn: log, error: log }
+        }, { filename: "validate-doc-governance.js" });
+    } catch (e) { if (e !== exitSignal) throw e; }
+    return { reads: reads, spawned: spawned, output: output.join("\n"), exitCode: exitCode };
+}
+
+test("CLI --doc-only skips source reconciliation and equipment subprocess but keeps document errors", function () {
+    var light = runCliFixture(["--doc-only"]);
+    assert.strictEqual(light.exitCode, 1, "invalid documents still fail the lightweight gate");
+    assert.ok(/AGENTS hard-constraints section missing/.test(light.output));
+    assert.ok(/notice: --doc-only skips Launcher/.test(light.output));
+    assert.ok(/notice: --doc-only skips validate-equip/.test(light.output));
+    assert.ok(!light.reads.some(function (file) { return /^(?:launcher\/(?:src|native|web)\/|config\/build\/runtime|runtime\/)/.test(file); }));
+    assert.ok(!light.spawned.some(function (command) { return command[0] === "node"; }));
+});
+
+test("CLI without flags still reconciles Launcher sources and propagates equipment coverage failure", function () {
+    var full = runCliFixture([]);
+    assert.strictEqual(full.exitCode, 1);
+    ["config/build/runtime-release-consensus.json", "runtime/cf7-runtime-manifest.tsv", "launcher/src/Config/AppConfig.cs",
+        "launcher/src/Config/UserPrefs.cs", "launcher/src/Program.cs", "launcher/src/Guardian/BootstrapMessageHandler.cs",
+        "launcher/native/bootstrap/bootstrap.cpp", "launcher/web/modules/panels-lazy-registry.js"].forEach(function (file) {
+        assert.ok(full.reads.indexOf(file) !== -1, file);
+    });
+    assert.ok(full.spawned.some(function (command) { return command[0] === "node" && /validate-equip-fn-coverage\.js$/.test(command[1]); }));
+    assert.ok(/装备函数覆盖校验失败/.test(full.output));
+    assert.ok(!/notice: --doc-only/.test(full.output));
 });
 
 if (failed) {
