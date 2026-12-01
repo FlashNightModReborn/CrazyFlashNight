@@ -1,3 +1,4 @@
+# This workflow and its checks are policy-only inputs in config/build/runtime-inputs.v2.json.
 name: Launcher window topology
 on:
   pull_request:
