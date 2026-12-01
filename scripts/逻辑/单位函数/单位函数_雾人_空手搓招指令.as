@@ -81,13 +81,40 @@ _root.技能函数.记录冷兵器搓招技能 = function(自机:MovieClip, 技�
 	}
 	// 每层 0.5% 冷兵器增伤（赋值「增益」对已有值取 Math.max；层数只增不减，安全）
 	自机.buff.赋值("刀锋利度", "倍率", 1 + 0.005 * Number(自机.__冷兵器连携层数), "增益");
-	// 20 秒后过期：清层数 + 删倍率（相同/不同技能再次释放都会重置这条唯一任务 → 即续期）
+
+	// ── 左下角 buff 栏同步（2026-12-02 裁定）：HUD-only MetaBuff，不参与数值计算 ──
+	// 范式对齐 火凤 HuofengSetRuntime.makeStatus：空子buff + 计时门控组件 + hudInfo。
+	// 层数由 hudInfo.stacks 承载（PlayerHudBuffProjection 每帧实时重读）；剩余时间由
+	// TimeLimitComponent（600 帧 = 20 秒@30fps）承载并渲染进度条，续期即 setRemaining(600)。
+	var hudManager:Object = 自机.buffManager;
+	if (hudManager != undefined && hudManager.addBuff != undefined) {
+		var hudBuff:Object = (自机.__冷兵器连携HUDid != undefined)
+			? hudManager.getBuffById(自机.__冷兵器连携HUDid) : null;
+		if (hudBuff == undefined || hudBuff == null || hudBuff.isDestroyed()) {
+			hudBuff = new org.flashNight.arki.component.Buff.MetaBuff(
+				[], [new org.flashNight.arki.component.Buff.Component.TimeLimitComponent(600)], 0);
+			hudBuff.hudInfo = {name:"冷兵器连携",
+				description:"冷兵器搓招/技能连携：20秒内每释放不同搓招+1层（上限20层），每层0.5%冷兵器增伤；相同技能刷新持续时间。",
+				polarity:"benefit", stacks:Number(自机.__冷兵器连携层数)};
+			自机.__冷兵器连携HUDid = hudManager.addBuff(hudBuff, null);
+		} else {
+			hudBuff.hudInfo.stacks = Number(自机.__冷兵器连携层数);
+			var hudTimer:Object = hudBuff.getPrimaryTimer();
+			if (hudTimer != undefined && hudTimer != null) hudTimer.setRemaining(600);
+		}
+	}
+
+	// 20 秒后过期：清层数 + 删倍率 + 摘除 HUD 图标（相同/不同技能再次释放都会重置这条唯一任务 → 即续期）
 	var 过期自机:MovieClip = 自机;
 	_root.帧计时器.添加或更新任务(过期自机, "冷兵器连携过期", function() {
 		delete 过期自机.__冷兵器连携层数;
 		delete 过期自机.__冷兵器连携上次技能;
 		if (过期自机.buff != undefined && 过期自机.buff.删除 != undefined) {
 			过期自机.buff.删除("刀锋利度", "倍率");
+		}
+		if (过期自机.buffManager != undefined && 过期自机.__冷兵器连携HUDid != undefined) {
+			过期自机.buffManager.removeBuff(过期自机.__冷兵器连携HUDid);
+			delete 过期自机.__冷兵器连携HUDid;
 		}
 	}, 20000);
 };
