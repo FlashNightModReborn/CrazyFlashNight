@@ -394,3 +394,106 @@
 .npcshop-help-rules > b { color:var(--npcshop-accent,var(--wb-semantic-warning)); font-size:10px; }
 .npcshop-help-rules > span { padding:3px 7px; color:var(--wb-text); border:1px solid var(--wb-line); background:color-mix(in srgb,var(--wb-surface) 72%,var(--wb-bg)); font-size:10px; }
 .npcshop-help-rules > small { margin-left:auto; max-width:235px; color:var(--wb-muted); font-size:10px; line-height:1.4; text-align:right; }
+
+.npcshop-catalog-search {
+    display:flex;
+    align-items:center;
+    gap:4px;
+    margin:4px 0 0;
+}
+.npcshop-catalog-search .workbench-search-input {
+    flex:1 1 auto;
+    border-color:color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 32%,var(--wb-line));
+}
+.npcshop-catalog-search .workbench-search-input:focus-visible {
+    border-color:var(--npcshop-accent,var(--wb-semantic-warning));
+}
+.npcshop-catalog-search-clear {
+    flex:0 0 auto;
+    min-width:22px;
+    height:24px;
+    padding:0 5px;
+    border:1px solid var(--wb-line);
+    border-radius:2px;
+    background:var(--wb-surface);
+    color:var(--wb-muted);
+    font:700 11px/1 Consolas,monospace;
+    cursor:pointer;
+}
+.npcshop-catalog-search-clear[hidden] { display:none; }
+.npcshop-catalog-search-clear:hover,
+.npcshop-catalog-search-clear:focus-visible {
+    border-color:var(--npcshop-accent,var(--wb-semantic-warning));
+    color:var(--wb-text);
+}
+.npcshop-live-draft {
+    position:relative;
+    flex:0 0 auto;
+}
+.npcshop-live-draft[hidden] { display:none; }
+.npcshop-live-draft > summary {
+    display:inline-flex;
+    align-items:center;
+    min-height:24px;
+    padding:0 8px;
+    border:1px solid color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 45%,var(--wb-line));
+    border-radius:2px;
+    background:var(--wb-surface);
+    color:var(--npcshop-light,var(--wb-semantic-warning));
+    font:600 11px/1.2 "Microsoft YaHei",sans-serif;
+    list-style:none;
+    cursor:pointer;
+}
+.npcshop-live-draft > summary::-webkit-details-marker { display:none; }
+.npcshop-live-draft[open] > .npcshop-live-draft-lines {
+    position:absolute;
+    right:0;
+    bottom:calc(100% + 6px);
+    z-index:45;
+    width:min(360px,70vw);
+    max-height:210px;
+    padding:6px;
+    border:1px solid color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 55%,var(--wb-line));
+    border-radius:2px;
+    background:var(--wb-bg);
+    box-shadow:var(--wb-shadow-raised);
+}
+.npcshop-live-draft-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:4px 5px;
+    border-bottom:1px solid var(--wb-line);
+    color:var(--wb-text);
+    font-size:11px;
+}
+.npcshop-live-draft-row:last-child { border-bottom:0; }
+.npcshop-live-draft-controls {
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
+    flex:0 0 auto;
+}
+.npcshop-live-quantity-step {
+    min-width:22px;
+    height:22px;
+    padding:0 4px;
+}
+.npcshop-live-quantity-input,
+.npcshop-settlement-quantity-input {
+    width:52px;
+    height:22px;
+    padding:0 4px;
+    box-sizing:border-box;
+    border:1px solid var(--wb-line);
+    border-radius:2px;
+    background:var(--wb-bg);
+    color:var(--wb-text);
+    text-align:center;
+    font:700 11px/1 Consolas,monospace;
+}
+.npcshop-live-quantity-input:focus-visible,
+.npcshop-settlement-quantity-input:focus-visible {
+    border-color:var(--npcshop-accent,var(--wb-semantic-warning));
+}

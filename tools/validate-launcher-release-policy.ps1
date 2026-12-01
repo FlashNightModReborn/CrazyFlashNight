@@ -357,6 +357,8 @@ function Get-Cf7ProductionChecks {
         'modules\inventory-workbench-owned-view.js', 'modules\npcshop-runtime.js',
         'modules\npcshop-material-navigation.js', 'modules\npcshop-secondary-pages.js',
         'modules\npcshop.js', 'modules\crafting-runtime.js',
+        'modules\crafting-workshop-session.js',
+        'modules\equipment-compare.js',
         'modules\crafting-detail-presenter.js', 'modules\crafting.js',
         'modules\hairdresser-runtime.js', 'modules\hairdresser.js',
         'modules\plastic-surgery-runtime.js', 'modules\plastic-surgery.js', 'modules\sleep-runtime.js', 'modules\sleep-panel.js',

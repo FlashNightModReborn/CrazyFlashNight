@@ -1051,4 +1051,40 @@ test('Crafting BattleBox opt-in validates snapshot flag, requirement routes, acc
         {cmd:'preview',metadata:{payload:{recipeIndex:0,craftCount:1}}}),true);
 });
 
+test('Crafting preview and commit accept optional closed returnedMods and fail closed on malformed rows', () => {
+    const validRow = {
+        name:'测试配件A', displayName:'测试配件A展示', icon:'测试配件A图标',
+        count:2, sourceItemName:'旧枪械', sourceItemDisplayName:'旧枪械展示'
+    };
+    const preview = previewResponse(true);
+    preview.returnedMods = [clone(validRow)];
+    assert.strictEqual(Runtime.validateBusinessResponse(preview,
+        {cmd:'preview',metadata:{payload:{recipeIndex:0,craftCount:1}}}),true);
+    const commit = commitResponse();
+    commit.returnedMods = [clone(validRow)];
+    assert.strictEqual(Runtime.validateBusinessResponse(commit,{cmd:'commit'}),true);
+
+    const mutations = [
+        value => { value.returnedMods = []; },
+        value => { value.returnedMods = 'bad'; },
+        value => { value.returnedMods = Array.from({length:65}, (_, i) => Object.assign(clone(validRow), {name:'m' + i})); },
+        value => { value.returnedMods = [clone(validRow), clone(validRow)]; },
+        value => { value.returnedMods[0].extra = true; },
+        value => { delete value.returnedMods[0].sourceItemDisplayName; },
+        value => { value.returnedMods[0].count = 0; },
+        value => { value.returnedMods[0].count = 1.5; },
+        value => { value.returnedMods[0].name = '   '; },
+        value => { value.returnedMods[0].icon = ' Undefined '; }
+    ];
+    for (const mutate of mutations) {
+        const badPreview = clone(preview);
+        mutate(badPreview);
+        assert.strictEqual(Runtime.validateBusinessResponse(badPreview,
+            {cmd:'preview',metadata:{payload:{recipeIndex:0,craftCount:1}}}),false);
+        const badCommit = clone(commit);
+        mutate(badCommit);
+        assert.strictEqual(Runtime.validateBusinessResponse(badCommit,{cmd:'commit'}),false);
+    }
+});
+
 console.log('Crafting runtime identity boundary ' + passed + '/' + passed + ' passed');

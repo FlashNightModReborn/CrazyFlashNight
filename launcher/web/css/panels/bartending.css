@@ -708,6 +708,29 @@
 .bart-result.matched .bart-result-info small { color:var(--bt-ready); }
 .bart-result.is-molotov .bart-result-info small { color:var(--bt-ink); }
 .bart-result-hint { font-size:11px; line-height:1.45; color:var(--bt-muted); }
+.bart-search-wrap {
+    display:flex; align-items:center; gap:4px;
+    padding:2px 7px; border:1px solid var(--bt-line); border-radius:2px;
+    background:var(--wb-bartending-bart-close-background, transparent);
+}
+.bart-search-input {
+    width:136px; border:none; outline:none; background:transparent;
+    color:var(--wb-bartending-bart-brand-h1-color); font-size:11px;
+}
+.bart-search-input::placeholder { color:var(--bt-muted); }
+.bart-search-clear {
+    width:16px; height:16px; padding:0; border:none; background:transparent;
+    color:var(--bt-muted); font-size:12px; line-height:1; cursor:pointer;
+}
+.bart-search-clear:hover { color:var(--bt-neon); }
+.bart-proc-row { display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; }
+.bart-proc-btn {
+    padding:1px 6px; font-size:10px; line-height:1.3; white-space:nowrap;
+    border:1px solid var(--bt-pink); border-radius:2px;
+    background:transparent; color:var(--bt-neon); cursor:pointer;
+}
+.bart-proc-btn:hover:not(:disabled) { border-color:var(--bt-neon); }
+.bart-proc-btn:disabled { opacity:.45; cursor:default; }
 
 /* 底部上酒出杯栏 */
 .bart-card-footer {

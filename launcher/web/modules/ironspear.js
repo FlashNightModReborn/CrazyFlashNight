@@ -10,11 +10,18 @@ var IronspearPanel = (function() {
     'use strict';
     var _host = null;
     var _el = null, _statusEl = null, _bookEl = null, _docEl = null,
-        _veilEl = null, _closeButton = null, _moneyEl = null, _kpointsEl = null;
+        _veilEl = null, _closeButton = null, _moneyEl = null, _kpointsEl = null,
+        _searchInputEl = null, _searchClearEl = null;
     var _snapshot = null, _recipes = [], _selectedIndex = -1,
         _selectedRecipe = null, _preview = null, _craftCount = 1;
-    var _busy = false, _previewBusy = false, _generation = 0, _previewSeq = 0;
+    var _busy = false, _previewBusy = false, _procurementBusy = false, _generation = 0, _previewSeq = 0;
     var _commitFeedback = null;
+    var _searchQuery = '';
+    var _draftStore = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+        && typeof CraftingWorkshopSession.DraftStore === 'function')
+        ? new CraftingWorkshopSession.DraftStore() : null;
+    var _pendingRestore = null;
+    var _boundKeyDown = null;
     // 图腾资产根：正式壳从 launcher/web 相对解析；dev harness 深两级需覆写。
     var TOTEM_SRC = (window.CF7_IRONSPEAR_ASSET_ROOT || 'assets/ironspear/') + 'totem.svg';
 
@@ -23,19 +30,73 @@ var IronspearPanel = (function() {
         _generation++; _previewSeq++;
         _snapshot = null; _recipes = []; _selectedIndex = -1;
         _selectedRecipe = null; _preview = null;
-        _craftCount = 1; _busy = false; _previewBusy = false; _commitFeedback = null;
+        _craftCount = 1; _busy = false; _previewBusy = false; _procurementBusy = false; _commitFeedback = null;
+        _searchQuery = '';
+        if (_draftStore) _draftStore.clear();
+        _pendingRestore = null;
+        if (_host && _host.returnContext && _host.returnContext.category === '铁枪会') {
+            _pendingRestore = _host.returnContext;
+        } else if (_host && Number(_host.preferredIndex) >= 0) {
+            _pendingRestore = {
+                recipeIndex: Number(_host.preferredIndex),
+                craftCount: Number(_host.preferredCount) || 1,
+                scrollTop: 0,
+                detailScrollTop: 0
+            };
+        }
         buildDOM();
         if (shellEl) shellEl.appendChild(_el);
+        _boundKeyDown = function(event) {
+            if (!_el || !event || event.isComposing || event.keyCode === 229) return;
+            if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                var active = document.activeElement;
+                var tag = active && active.tagName ? active.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select'
+                        || (active && active.isContentEditable)) return;
+                if (_searchInputEl) {
+                    event.preventDefault();
+                    _searchInputEl.focus();
+                    if (typeof _searchInputEl.select === 'function') _searchInputEl.select();
+                }
+            }
+        };
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+            document.addEventListener('keydown', _boundKeyDown);
+        }
         refresh();
     }
 
     function unmount() {
         _generation++; _previewSeq++;
+        if (_boundKeyDown) {
+            if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+                document.removeEventListener('keydown', _boundKeyDown);
+            }
+            _boundKeyDown = null;
+        }
         releaseTooltipTree(_el);
         if (_el && _el.parentNode) _el.parentNode.removeChild(_el);
         _el = null; _host = null; _snapshot = null; _preview = null;
-        _selectedIndex = -1; _selectedRecipe = null;
-        _busy = false; _previewBusy = false;
+        _searchInputEl = null; _searchClearEl = null;
+        _selectedIndex = -1; _selectedRecipe = null; _pendingRestore = null;
+        _busy = false; _previewBusy = false; _procurementBusy = false;
+        if (_draftStore) _draftStore.clear();
+    }
+
+    function consumeEscape(activeEl) {
+        if (_searchInputEl && (activeEl === _searchInputEl || _searchQuery)) {
+            if (_searchQuery) {
+                _searchQuery = '';
+                _searchInputEl.value = '';
+                if (_searchClearEl) _searchClearEl.hidden = true;
+                renderBook();
+            }
+            if (activeEl === _searchInputEl && typeof _searchInputEl.blur === 'function') {
+                _searchInputEl.blur();
+            }
+            return true;
+        }
+        return false;
     }
 
     function buildDOM() {
@@ -56,6 +117,49 @@ var IronspearPanel = (function() {
         _statusEl = document.createElement('div');
         _statusEl.className = 'isp-status';
         _statusEl.textContent = '图腾接入中';
+        var searchWrap = document.createElement('div');
+        searchWrap.className = 'isp-search-wrap';
+        _searchInputEl = document.createElement('input');
+        _searchInputEl.type = 'search';
+        _searchInputEl.className = 'isp-search-input';
+        _searchInputEl.placeholder = '搜品目 (/)';
+        _searchInputEl.value = _searchQuery;
+        _searchInputEl.setAttribute('aria-label', '按名称筛选铁枪会订单簿');
+        _searchInputEl.setAttribute('data-browser-native', '1');
+        _searchClearEl = document.createElement('button');
+        _searchClearEl.type = 'button';
+        _searchClearEl.className = 'isp-search-clear';
+        _searchClearEl.textContent = '×';
+        _searchClearEl.setAttribute('aria-label', '清空搜索');
+        _searchClearEl.hidden = !_searchQuery;
+        _searchInputEl.addEventListener('input', function() {
+            _searchQuery = _searchInputEl.value || '';
+            _searchClearEl.hidden = !_searchQuery;
+            renderBook();
+        });
+        _searchInputEl.addEventListener('keydown', function(event) {
+            if (event.isComposing || event.keyCode === 229) return;
+            if (event.key === 'Escape') {
+                event.stopPropagation();
+                if (_searchQuery) {
+                    _searchQuery = '';
+                    _searchInputEl.value = '';
+                    _searchClearEl.hidden = true;
+                    renderBook();
+                } else {
+                    _searchInputEl.blur();
+                }
+            }
+        });
+        _searchClearEl.addEventListener('click', function() {
+            _searchQuery = '';
+            _searchInputEl.value = '';
+            _searchClearEl.hidden = true;
+            renderBook();
+            _searchInputEl.focus();
+        });
+        searchWrap.appendChild(_searchInputEl);
+        searchWrap.appendChild(_searchClearEl);
         var metrics = document.createElement('div');
         metrics.className = 'isp-metrics';
         _moneyEl = document.createElement('span');
@@ -73,6 +177,7 @@ var IronspearPanel = (function() {
             if (_host && _host.requestClose) _host.requestClose('header');
         });
         header.appendChild(totem); header.appendChild(brand);
+        header.appendChild(searchWrap);
         header.appendChild(_statusEl); header.appendChild(metrics);
         header.appendChild(_closeButton);
 
@@ -107,7 +212,30 @@ var IronspearPanel = (function() {
             applyBalance(response.balance);
             setStatus('图腾在线', 'ready');
             _recipes = response.recipes || [];
-            if (_selectedRecipe) {
+            var restore = _pendingRestore;
+            _pendingRestore = null;
+            var restoreApplied = false;
+            if (restore && restore.recipeIndex >= 0) {
+                var restoredRecipe = findRecipe(restore.recipeIndex);
+                var idOk = restoredRecipe && ((!restore.returnSource && !restore.recipeId)
+                    || String(restoredRecipe.recipeId || '') === String(restore.recipeId || ''));
+                if (idOk) {
+                    restoreApplied = true;
+                    _searchQuery = String(restore.searchQuery || '');
+                    if (_searchInputEl) _searchInputEl.value = _searchQuery;
+                    if (_searchClearEl) _searchClearEl.hidden = !_searchQuery;
+                    if (restore.useBattleBox === true && _host && typeof _host.applyReturnBattleBox === 'function') {
+                        _host.applyReturnBattleBox(true);
+                    }
+                    _selectedIndex = Number(restoredRecipe.recipeIndex);
+                    _selectedRecipe = restoredRecipe;
+                    _craftCount = restoredRecipe.batchEligible === true
+                        ? Math.max(1, Math.min(99, Math.floor(Number(restore.craftCount) || 1)))
+                        : 1;
+                    if (_draftStore) _draftStore.set('铁枪会', _selectedIndex, _craftCount, 99);
+                    _preview = null;
+                }
+            } else if (_selectedRecipe) {
                 var found = findRecipe(_selectedRecipe.recipeIndex);
                 if (!found) {
                     _previewSeq++; _previewBusy = false;
@@ -115,7 +243,13 @@ var IronspearPanel = (function() {
                 } else _selectedRecipe = found;
             }
             renderBook(); renderDoc();
-            if (_selectedRecipe) requestPreview();
+            var bookList = _bookEl ? _bookEl.querySelector('.isp-book-list') : null;
+            if (restoreApplied && bookList && restore.scrollTop > 0) {
+                bookList.scrollTop = restore.scrollTop;
+            }
+            if (_selectedRecipe) {
+                requestPreview(restoreApplied && restore.detailScrollTop > 0 ? restore.detailScrollTop : null);
+            }
         });
         if (!callId) {
             setStatus('接入失败', 'error');
@@ -132,16 +266,38 @@ var IronspearPanel = (function() {
         return null;
     }
 
+    function visibleRecipes() {
+        var q = String(_searchQuery || '').trim().toLowerCase();
+        if (!q) return _recipes;
+        var out = [];
+        for (var i = 0; i < _recipes.length; i++) {
+            var recipe = _recipes[i];
+            var displayName = String((recipe && recipe.output && recipe.output.displayName) || recipe.title || '').toLowerCase();
+            if (displayName.indexOf(q) !== -1) out.push(recipe);
+        }
+        return out;
+    }
+
     function selectRecipe(recipeIndex) {
+        if (_busy || _procurementBusy) return;
         var recipe = findRecipe(recipeIndex);
         if (!recipe) return;
         if (_selectedRecipe && _selectedRecipe.recipeIndex === recipe.recipeIndex) {
-            deselect(); return;
+            if (!_previewBusy && (!_preview || Number(_preview.craftCount) !== _craftCount)) {
+                requestPreview();
+            }
+            return;
+        }
+        if (_selectedRecipe && _draftStore) {
+            _draftStore.set('铁枪会', _selectedIndex, _craftCount, 99);
         }
         _previewSeq++; _previewBusy = false;
         _selectedIndex = Number(recipeIndex);
         _selectedRecipe = recipe;
-        _craftCount = 1; _preview = null; _commitFeedback = null;
+        _craftCount = (recipe.batchEligible === true && _draftStore)
+            ? _draftStore.get('铁枪会', _selectedIndex, 99)
+            : 1;
+        _preview = null; _commitFeedback = null;
         renderBook(); renderDoc(); requestPreview();
     }
 
@@ -152,7 +308,7 @@ var IronspearPanel = (function() {
         renderBook(); renderDoc();
     }
 
-    function requestPreview() {
+    function requestPreview(restoreDetailScroll) {
         if (!_selectedRecipe || _busy) return;
         var seq = ++_previewSeq;
         _previewBusy = true; renderDoc();
@@ -171,7 +327,7 @@ var IronspearPanel = (function() {
             } else {
                 _preview = response;
             }
-            renderDoc();
+            renderDoc(restoreDetailScroll);
         });
         if (!callId && seq === _previewSeq) {
             _previewBusy = false;
@@ -197,7 +353,7 @@ var IronspearPanel = (function() {
     }
 
     function commit() {
-        if (_busy || _previewBusy || !_preview || !_preview.canCommit
+        if (_busy || _previewBusy || _procurementBusy || !_preview || !_preview.canCommit
                 || !_preview.craftToken || !_selectedRecipe) return;
         _busy = true; _commitFeedback = null; renderDoc();
         var generation = _generation;
@@ -207,8 +363,10 @@ var IronspearPanel = (function() {
             if (generation !== _generation || !_el) return;
             _busy = false;
             if (response && response.success) {
+                var modSuffix = (response.returnedMods && response.returnedMods.length)
+                    ? '（已自动卸下返还插件至材料栏）' : '';
                 toast('已交付 ' + (response.crafted && response.crafted.displayName
-                    ? response.crafted.displayName : craftedName), 'success', {silent:true});
+                    ? response.crafted.displayName : craftedName) + modSuffix, 'success', {silent:true});
                 cue('success');
                 _commitFeedback = null;
                 _preview = null;
@@ -261,6 +419,8 @@ var IronspearPanel = (function() {
     // ── 左页：订单簿 ──
     function renderBook() {
         if (!_bookEl) return;
+        var prevList = _bookEl.querySelector('.isp-book-list');
+        var prevScroll = prevList ? prevList.scrollTop : 0;
         releaseTooltipTree(_bookEl);
         _bookEl.innerHTML = '';
         var head = document.createElement('div');
@@ -274,14 +434,21 @@ var IronspearPanel = (function() {
         _bookEl.appendChild(lead);
         var list = document.createElement('div');
         list.className = 'isp-book-list';
+        var visible = visibleRecipes();
         if (!_recipes.length && _snapshot) {
             var empty = document.createElement('div');
             empty.className = 'isp-empty';
             empty.textContent = '节点暂无可下发订单。';
             list.appendChild(empty);
+        } else if (!visible.length && _recipes.length) {
+            var filteredEmpty = document.createElement('div');
+            filteredEmpty.className = 'isp-empty';
+            filteredEmpty.textContent = '未找到匹配“' + _searchQuery.trim() + '”的品目。';
+            list.appendChild(filteredEmpty);
         }
-        for (var i = 0; i < _recipes.length; i++) {
-            var recipe = _recipes[i];
+        for (var i = 0; i < visible.length; i++) {
+            var recipe = visible[i];
+            var origIdx = _recipes.indexOf(recipe);
             var item = document.createElement('button');
             item.type = 'button';
             item.className = 'isp-item ' + availabilityClass(recipe.availability)
@@ -290,7 +457,7 @@ var IronspearPanel = (function() {
             item.setAttribute('data-audio-cue', 'activate');
             var num = document.createElement('span');
             num.className = 'isp-item-num';
-            num.textContent = orderNo(recipe, i);
+            num.textContent = orderNo(recipe, origIdx >= 0 ? origIdx : i);
             var icon = document.createElement('span');
             icon.className = 'isp-item-icon';
             mountIcon(icon, recipe.output.icon, 'isp-icon-xs');
@@ -307,6 +474,7 @@ var IronspearPanel = (function() {
             list.appendChild(item);
         }
         _bookEl.appendChild(list);
+        if (prevScroll > 0) list.scrollTop = prevScroll;
         function bindRecipe(recipeIndex) {
             return function() { selectRecipe(recipeIndex); };
         }
@@ -320,8 +488,11 @@ var IronspearPanel = (function() {
     }
 
     // ── 右页：加工工契 ──
-    function renderDoc() {
+    function renderDoc(restoreDetailScroll) {
         if (!_docEl) return;
+        var prevPaper = _docEl.querySelector('.isp-paper');
+        var prevDetailScroll = restoreDetailScroll != null ? restoreDetailScroll
+            : (prevPaper ? prevPaper.scrollTop : 0);
         releaseTooltipTree(_docEl);
         _docEl.innerHTML = '';
         _docEl.appendChild(_veilEl);
@@ -349,6 +520,7 @@ var IronspearPanel = (function() {
             return;
         }
         renderDocBody(paper);
+        if (prevDetailScroll > 0) paper.scrollTop = prevDetailScroll;
     }
 
     function renderDocBody(paper) {
@@ -408,6 +580,15 @@ var IronspearPanel = (function() {
             list.appendChild(wait);
         }
         paper.appendChild(list);
+        var modNotice = (_preview && typeof CraftingWorkshopSession !== 'undefined'
+            && CraftingWorkshopSession && typeof CraftingWorkshopSession.formatReturnedMods === 'function')
+            ? CraftingWorkshopSession.formatReturnedMods(_preview.returnedMods) : null;
+        if (modNotice && modNotice.summaryText) {
+            var modEl = document.createElement('p');
+            modEl.className = 'isp-doc-note mod-return';
+            modEl.textContent = modNotice.summaryText;
+            paper.appendChild(modEl);
+        }
         var noticeText = _commitFeedback || previewBlockingNote();
         if (noticeText) {
             var feedback = document.createElement('p');
@@ -437,7 +618,7 @@ var IronspearPanel = (function() {
         confirm.type = 'button';
         confirm.className = 'isp-confirm';
         confirm.textContent = _busy ? '交付中…' : _previewBusy ? '核价中…' : '落印执行';
-        var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy;
+        var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy && !_procurementBusy;
         confirm.disabled = !committable;
         if (!committable) {
             confirm.setAttribute('aria-disabled', 'true');
@@ -467,29 +648,61 @@ var IronspearPanel = (function() {
         var minus = document.createElement('button');
         minus.type = 'button'; minus.textContent = '−';
         minus.setAttribute('aria-label', '减少一件');
-        minus.disabled = _craftCount <= 1 || _busy || _previewBusy;
+        minus.disabled = _craftCount <= 1 || _busy || _procurementBusy;
         minus.addEventListener('click', function() { setCraftCount(_craftCount - 1); });
         var input = document.createElement('input');
         input.className = 'isp-count-input';
         input.type = 'text'; input.inputMode = 'numeric';
         input.value = String(_craftCount);
+        input.disabled = _busy || _procurementBusy;
         input.setAttribute('aria-label', '交付数量');
         input.addEventListener('change', function() {
             setCraftCount(Number(input.value));
         });
         input.addEventListener('keydown', function(event) {
+            if (event.isComposing || event.keyCode === 229) return;
             if (event.key === 'Enter') { input.blur(); }
             else if (event.key === 'Escape') {
+                event.stopPropagation();
                 input.value = String(_craftCount); input.blur();
             }
         });
         var plus = document.createElement('button');
         plus.type = 'button'; plus.textContent = '+';
         plus.setAttribute('aria-label', '增加一件');
-        plus.disabled = _craftCount >= maxCount() || _busy || _previewBusy;
+        plus.disabled = _craftCount >= maxCount() || _busy || _procurementBusy;
         plus.addEventListener('click', function() { setCraftCount(_craftCount + 1); });
         stepper.appendChild(minus); stepper.appendChild(input); stepper.appendChild(plus);
         return stepper;
+    }
+
+    function openProcurement(material, source, opener) {
+        if (_busy || _procurementBusy || !_selectedRecipe
+                || !_host || typeof _host.openProcurementShop !== 'function') return;
+        _procurementBusy = true;
+        renderDoc();
+        var bookList = _bookEl ? _bookEl.querySelector('.isp-book-list') : null;
+        var paper = _docEl ? _docEl.querySelector('.isp-paper') : null;
+        var ok = _host.openProcurementShop({
+            recipe: _selectedRecipe,
+            material: material,
+            source: source,
+            opener: opener,
+            returnState: {
+                craftCount: _craftCount,
+                scrollTop: bookList ? bookList.scrollTop : 0,
+                detailScrollTop: paper ? paper.scrollTop : 0,
+                searchQuery: _searchQuery
+            },
+            onSettled: function() {
+                _procurementBusy = false;
+                renderDoc();
+            }
+        });
+        if (!ok) {
+            _procurementBusy = false;
+            renderDoc();
+        }
     }
 
     function renderDocMaterials(list, preview) {
@@ -507,6 +720,8 @@ var IronspearPanel = (function() {
             line.appendChild(nameEl); line.appendChild(mark);
             list.appendChild(line);
         }
+        var directShop = !!(_host && typeof _host.hasDirectShopNavigation === 'function'
+            && _host.hasDirectShopNavigation());
         var materials = preview.materials || [];
         for (var m = 0; m < materials.length; m++) {
             var material = materials[m];
@@ -517,13 +732,42 @@ var IronspearPanel = (function() {
             mountIcon(iconNode, material.icon, 'isp-icon-sm');
             var nameNode = document.createElement('span');
             nameNode.className = 'isp-req-name';
+            var proc = (!material.enough && typeof CraftingWorkshopSession !== 'undefined'
+                && CraftingWorkshopSession && typeof CraftingWorkshopSession.projectMaterialProcurement === 'function')
+                ? CraftingWorkshopSession.projectMaterialProcurement(material, directShop) : null;
             nameNode.textContent = material.displayName
                 + (material.consumed ? '' : '（样）')
-                + ' ×' + material.required + '（存 ' + material.owned + '）';
+                + ' ×' + material.required + '（存 ' + material.owned
+                + (proc && proc.deficitText ? '，' + proc.deficitText : '') + '）';
+            node.appendChild(iconNode); node.appendChild(nameNode);
+            if (proc && proc.actions && proc.actions.length) {
+                var actWrap = document.createElement('span');
+                actWrap.className = 'isp-req-actions';
+                for (var ai = 0; ai < proc.actions.length; ai++) {
+                    (function(act) {
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'isp-proc-btn';
+                        btn.setAttribute('data-procurement-source', act.kind);
+                        btn.textContent = act.buttonText;
+                        btn.disabled = !act.enabled || _busy || _procurementBusy;
+                        if (act.reason) btn.title = act.reason;
+                        btn.setAttribute('aria-label', act.enabled
+                            ? ('前往' + act.label + '采购 ' + material.displayName)
+                            : (act.reason + '，无法前往' + act.label));
+                        btn.setAttribute('data-audio-cue', 'activate');
+                        btn.addEventListener('click', function(ev) {
+                            ev.stopPropagation();
+                            openProcurement(material, act.source, btn);
+                        });
+                        actWrap.appendChild(btn);
+                    })(proc.actions[ai]);
+                }
+                node.appendChild(actWrap);
+            }
             var markNode = document.createElement('span');
             markNode.className = 'isp-req-mark';
             markNode.textContent = material.enough ? '核验通过' : '核验未过';
-            node.appendChild(iconNode); node.appendChild(nameNode);
             node.appendChild(markNode);
             _host.bindTooltip(node, material);
             list.appendChild(node);
@@ -571,6 +815,8 @@ var IronspearPanel = (function() {
         value = Math.max(1, Math.min(maxCount(), value));
         if (value === _craftCount) { renderDoc(); return; }
         _craftCount = value;
+        if (_selectedRecipe && _draftStore) _draftStore.set('铁枪会', _selectedIndex, _craftCount, 99);
+        if (_preview) _preview = Object.assign({}, _preview, {canCommit:false, craftToken:''});
         _commitFeedback = null;
         renderDoc(); requestPreview();
     }
@@ -602,6 +848,7 @@ var IronspearPanel = (function() {
             material_missing:'用料不足。', insufficient_money:'金币不足。',
             insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
             stale_state:'物品状态已变化，请重新核验。', batch_not_supported:'该品目只能逐件交付。',
+            mod_return_failed:'返还已装插件失败，已中止合成以保护原装备。',
             busy:'工位正在处理另一项订单。', reconcile_required:'上次交付结果需要重新核对。',
             stale_snapshot:'订单簿已更新，请重新接入。',
             malformed_response:'回包不完整。', timeout:'节点响应超时。',
@@ -624,12 +871,14 @@ var IronspearPanel = (function() {
         mount:mount,
         unmount:unmount,
         refresh:refresh,
+        consumeEscape:consumeEscape,
         onBattleBoxChanged:onBattleBoxChanged,
         isCommitting:function() { return _busy; },
-        isBusy:function() { return _busy || _previewBusy; },
+        isBusy:function() { return _busy || _previewBusy || _procurementBusy; },
         debugState:function() { return {
             selectedIndex:_selectedIndex,
             craftCount:_craftCount, busy:_busy, previewBusy:_previewBusy,
+            procurementBusy:_procurementBusy, searchQuery:_searchQuery,
             recipes:_recipes.length
         }; }
     };

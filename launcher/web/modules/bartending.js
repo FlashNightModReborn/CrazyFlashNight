@@ -17,7 +17,8 @@ var BartendingPanel = (function() {
         _closeButton = null, _moneyEl = null, _kpointsEl = null,
         _tabsEl = null, _chipsEl = null, _resultEl = null,
         _shakerEl = null, _timerFillEl = null, _shakerStateEl = null,
-        _shakerHintEl = null, _shakerKickerEl = null, _mixBtnEl = null;
+        _shakerHintEl = null, _shakerKickerEl = null, _mixBtnEl = null,
+        _searchInputEl = null, _searchClearEl = null;
     var _snapshot = null, _spec = null, _specFailed = false,
         _materials = null, _materialsBusy = false, _materialsFailed = false;
     var _filter = {tab:'name', value:''};
@@ -30,8 +31,11 @@ var BartendingPanel = (function() {
     var _audioLog = [];
     var _revealed = false;
     var _matched = null, _preview = null;
-    var _busy = false, _previewBusy = false, _generation = 0, _previewSeq = 0;
+    var _busy = false, _previewBusy = false, _procurementBusy = false, _generation = 0, _previewSeq = 0;
     var _commitFeedback = null;
+    var _searchQuery = '';
+    var _pendingRestore = null;
+    var _boundKeyDown = null;
 
     var TOTAL_SLOT_MAX = 20;
     var HARD_SHAKE_MS = 5000;
@@ -286,23 +290,72 @@ var BartendingPanel = (function() {
         _unlockedSecrets = {};
         _audioLog = [];
         _matched = null; _preview = null;
-        _busy = false; _previewBusy = false; _commitFeedback = null;
+        _busy = false; _previewBusy = false; _procurementBusy = false; _commitFeedback = null;
+        _searchQuery = '';
+        _pendingRestore = null;
+        if (_host && _host.returnContext && _host.returnContext.category === '调酒') {
+            _pendingRestore = _host.returnContext;
+        }
         resetMix();
         buildDOM();
         if (shellEl) shellEl.appendChild(_el);
+        _boundKeyDown = function(event) {
+            if (!_el || !event || event.isComposing || event.keyCode === 229) return;
+            if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                var active = document.activeElement;
+                var tag = active && active.tagName ? active.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select'
+                        || (active && active.isContentEditable)) return;
+                if (_searchInputEl) {
+                    event.preventDefault();
+                    _searchInputEl.focus();
+                    if (typeof _searchInputEl.select === 'function') _searchInputEl.select();
+                }
+            }
+        };
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+            document.addEventListener('keydown', _boundKeyDown);
+        }
         loadSpec();
         refresh();
     }
 
     function unmount() {
         _generation++; _previewSeq++;
+        if (_boundKeyDown) {
+            if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+                document.removeEventListener('keydown', _boundKeyDown);
+            }
+            _boundKeyDown = null;
+        }
         stopShakeTimerOnly();
         if (_el && _el.parentNode) _el.parentNode.removeChild(_el);
         _el = null; _host = null; _snapshot = null; _spec = null; _preview = null;
-        _materials = null; _matched = null; _mix = null;
+        _materials = null; _matched = null; _mix = null; _pendingRestore = null;
         _shakerEl = null; _timerFillEl = null; _shakerStateEl = null;
         _shakerHintEl = null; _shakerKickerEl = null; _mixBtnEl = null;
-        _busy = false; _previewBusy = false; _materialsBusy = false;
+        _searchInputEl = null; _searchClearEl = null;
+        _busy = false; _previewBusy = false; _procurementBusy = false; _materialsBusy = false;
+    }
+
+    function consumeEscape(activeEl) {
+        if (_searchInputEl && (activeEl === _searchInputEl || _searchQuery)) {
+            if (_searchQuery) {
+                _searchQuery = '';
+                _searchInputEl.value = '';
+                if (_searchClearEl) _searchClearEl.hidden = true;
+                renderList();
+            }
+            if (activeEl === _searchInputEl && typeof _searchInputEl.blur === 'function') {
+                _searchInputEl.blur();
+            }
+            return true;
+        }
+        if (_inspectedIndex !== null) {
+            closeInspect();
+            return true;
+        }
+        return false;
     }
 
     function buildDOM() {
@@ -317,6 +370,50 @@ var BartendingPanel = (function() {
         _statusEl = document.createElement('div');
         _statusEl.className = 'bart-status';
         _statusEl.textContent = '同步中';
+        var searchWrap = document.createElement('div');
+        searchWrap.className = 'bart-search-wrap';
+        _searchInputEl = document.createElement('input');
+        _searchInputEl.type = 'search';
+        _searchInputEl.className = 'bart-search-input';
+        _searchInputEl.placeholder = '搜已收录酒名 (/)';
+        _searchInputEl.value = _searchQuery;
+        _searchInputEl.setAttribute('aria-label', '按酒品名称筛选已收录酒单');
+        _searchInputEl.setAttribute('data-browser-native', '1');
+        _searchClearEl = document.createElement('button');
+        _searchClearEl.type = 'button';
+        _searchClearEl.className = 'bart-search-clear';
+        _searchClearEl.textContent = '×';
+        _searchClearEl.setAttribute('aria-label', '清空搜索');
+        _searchClearEl.hidden = !_searchQuery;
+        _searchInputEl.addEventListener('input', function() {
+            _searchQuery = _searchInputEl.value || '';
+            _searchClearEl.hidden = !_searchQuery;
+            _inspectedIndex = null;
+            renderList();
+        });
+        _searchInputEl.addEventListener('keydown', function(event) {
+            if (event.isComposing || event.keyCode === 229) return;
+            if (event.key === 'Escape') {
+                event.stopPropagation();
+                if (_searchQuery) {
+                    _searchQuery = '';
+                    _searchInputEl.value = '';
+                    _searchClearEl.hidden = true;
+                    renderList();
+                } else {
+                    _searchInputEl.blur();
+                }
+            }
+        });
+        _searchClearEl.addEventListener('click', function() {
+            _searchQuery = '';
+            _searchInputEl.value = '';
+            _searchClearEl.hidden = true;
+            renderList();
+            _searchInputEl.focus();
+        });
+        searchWrap.appendChild(_searchInputEl);
+        searchWrap.appendChild(_searchClearEl);
         var metrics = document.createElement('div');
         metrics.className = 'bart-metrics';
         _moneyEl = document.createElement('span');
@@ -334,6 +431,7 @@ var BartendingPanel = (function() {
             if (_host && _host.requestClose) _host.requestClose('header');
         });
         header.appendChild(brand); header.appendChild(_statusEl);
+        header.appendChild(searchWrap);
         header.appendChild(metrics); header.appendChild(_closeButton);
 
         var body = document.createElement('div');
@@ -426,6 +524,7 @@ var BartendingPanel = (function() {
                     if (_mix.counts[names[i]] === undefined) _mix.counts[names[i]] = 0;
                 }
                 syncUnlockedSecretsFromSnapshot();
+                tryApplyPendingRestore();
             }
             renderAll();
         }).catch(function() {
@@ -445,6 +544,44 @@ var BartendingPanel = (function() {
                 _unlockedSecrets[r.recipeId] = true;
             }
         }
+    }
+
+    function tryApplyPendingRestore() {
+        if (!_pendingRestore || !_spec || !_snapshot) return false;
+        var restore = _pendingRestore;
+        _pendingRestore = null;
+        var snap = snapshotByIndex(restore.recipeIndex);
+        if (!snap || String(snap.recipeId || '') !== String(restore.recipeId || '')) return false;
+        _searchQuery = String(restore.searchQuery || '');
+        if (_searchInputEl) _searchInputEl.value = _searchQuery;
+        if (_searchClearEl) _searchClearEl.hidden = !_searchQuery;
+        if (restore.useBattleBox === true && _host && typeof _host.applyReturnBattleBox === 'function') {
+            _host.applyReturnBattleBox(true);
+        }
+        var ms = restore.mixState;
+        if (ms && typeof ms === 'object') {
+            var names = slotNames();
+            _mix = { counts: {}, ice: ms.ice === true, aged: ms.aged === true, shake: String(ms.shake || 'none') };
+            for (var i = 0; i < names.length; i++) {
+                var n = names[i];
+                var v = ms.counts && ms.counts[n] != null ? Math.floor(Number(ms.counts[n]) || 0) : 0;
+                _mix.counts[n] = Math.max(0, Math.min(20, v));
+            }
+            _revealed = ms.revealed === true;
+            if (ms.filter) {
+                _filter = { tab: String(ms.filter.tab || 'name'), value: String(ms.filter.value || '') };
+            }
+            if (typeof ms.inspectedIndex === 'number') _inspectedIndex = ms.inspectedIndex;
+        }
+        renderAll();
+        if (_listEl && restore.scrollTop > 0) _listEl.scrollTop = restore.scrollTop;
+        if (_revealed) {
+            _matched = matchMix();
+            _preview = null;
+            renderStation();
+            if (_matched) requestPreview();
+        }
+        return true;
     }
 
     function isSecretRecipe(recipe) {
@@ -474,8 +611,9 @@ var BartendingPanel = (function() {
             syncUnlockedSecretsFromSnapshot();
             applyBalance(response.balance);
             setStatus(response.note || '就绪', 'ready');
+            var restoredNow = tryApplyPendingRestore();
             renderAll();
-            if (_revealed) evaluateRevealedMix();
+            if (!restoredNow && _revealed) evaluateRevealedMix();
         });
         if (!callId) {
             setStatus('发送失败', 'error');
@@ -774,13 +912,27 @@ var BartendingPanel = (function() {
         _busy = true; _commitFeedback = null; renderStation();
         var generation = _generation;
         var craftedName = _matched.recipe.title;
+        var expectedReturnedMods = Array.isArray(_preview.returnedMods) ? JSON.stringify(_preview.returnedMods) : '';
         _host.request('commit', {category:'调酒',
             expectedCraftToken:_preview.craftToken}, function(response) {
             if (generation !== _generation || !_el) return;
             _busy = false;
             if (response && response.success) {
+                var actualReturnedMods = Array.isArray(response.returnedMods) ? JSON.stringify(response.returnedMods) : '';
+                if (actualReturnedMods !== expectedReturnedMods) {
+                    toast('调制结果与预览不一致，正在重新同步。', 'warning', {silent:true});
+                    cue('unknown');
+                    _preview = null;
+                    refresh();
+                    if (_matched) requestPreview();
+                    return;
+                }
+                var modNotice = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                        && typeof CraftingWorkshopSession.formatReturnedMods === 'function')
+                    ? CraftingWorkshopSession.formatReturnedMods(response.returnedMods) : null;
+                var modSuffix = modNotice ? ('（' + modNotice.compactText + '）') : '';
                 toast('已上酒：' + (response.crafted && response.crafted.displayName
-                    ? response.crafted.displayName : craftedName), 'success', {silent:true});
+                    ? response.crafted.displayName : craftedName) + modSuffix, 'success', {silent:true});
                 playGlassServe();
                 cue('success');
                 _commitFeedback = null;
@@ -1056,15 +1208,21 @@ var BartendingPanel = (function() {
 
     function filteredRecipes() {
         if (!_spec) return [];
+        var q = String(_searchQuery || '').trim().toLowerCase();
         var out = [];
         for (var i = 0; i < _spec.recipes.length; i++) {
             var recipe = _spec.recipes[i];
             var unlocked = isSecretUnlocked(recipe);
-            // 未解锁的隐藏酒单不在口味/种类/瓶装/首字母筛选中剧透，仅在「按名称」总览末尾显示机密卡
+            // 未解锁的隐藏酒单绝不在搜索或口味/种类/瓶装/首字母筛选中剧透，仅在「按名称」无搜索总览末尾显示机密卡
             if (!unlocked) {
-                if (_filter.tab !== 'name' || _filter.value) continue;
+                if (q || _filter.tab !== 'name' || _filter.value) continue;
                 out.push(recipe);
                 continue;
+            }
+            if (q) {
+                var snap = snapshotByIndex(recipe.recipeIndex);
+                var disp = String((snap && snap.output && snap.output.displayName) || recipe.title || '').toLowerCase();
+                if (disp.indexOf(q) === -1) continue;
             }
             if (_filter.tab === 'name' && _filter.value && !matchesNameGroup(recipe, _filter.value)) continue;
             if (_filter.tab === 'flavor' && _filter.value && recipe.flavor !== _filter.value) continue;
@@ -1719,11 +1877,11 @@ var BartendingPanel = (function() {
         note.textContent = footerNote();
         footer.appendChild(note);
 
-        var confirm = document.createElement('button');
+            var confirm = document.createElement('button');
         confirm.type = 'button';
         confirm.className = 'bart-confirm';
         confirm.textContent = _busy ? '调制中…' : _previewBusy ? '核算中…' : '上酒';
-        var committable = _revealed && !!_matched && !!_preview && _preview.canCommit && !_busy && !_previewBusy;
+        var committable = _revealed && !!_matched && !!_preview && _preview.canCommit && !_busy && !_previewBusy && !_procurementBusy;
         confirm.disabled = !committable;
         if (!committable) confirm.setAttribute('aria-disabled', 'true');
         confirm.addEventListener('click', commit);
@@ -1731,6 +1889,43 @@ var BartendingPanel = (function() {
 
         board.appendChild(footer);
         _stationEl.appendChild(board);
+    }
+
+    function openProcurement(material, source, opener) {
+        if (_busy || _procurementBusy || !_matched
+                || !_host || typeof _host.openProcurementShop !== 'function') return;
+        var snap = snapshotByIndex(_matched.recipe.recipeIndex);
+        if (!snap) return;
+        _procurementBusy = true;
+        renderResult();
+        var ok = _host.openProcurementShop({
+            recipe: snap,
+            material: material,
+            source: source,
+            opener: opener,
+            returnState: {
+                craftCount: 1,
+                scrollTop: _listEl ? _listEl.scrollTop : 0,
+                searchQuery: _searchQuery,
+                mixState: {
+                    counts: _mix ? Object.assign({}, _mix.counts) : {},
+                    ice: !!(_mix && _mix.ice),
+                    aged: !!(_mix && _mix.aged),
+                    shake: _mix ? String(_mix.shake || 'none') : 'none',
+                    revealed: _revealed === true,
+                    filter: { tab: _filter.tab, value: _filter.value },
+                    inspectedIndex: _inspectedIndex
+                }
+            },
+            onSettled: function() {
+                _procurementBusy = false;
+                renderResult();
+            }
+        });
+        if (!ok) {
+            _procurementBusy = false;
+            renderResult();
+        }
     }
 
     function molotovSvgHtml() {
@@ -1782,6 +1977,60 @@ var BartendingPanel = (function() {
 
             info.appendChild(name);
             info.appendChild(state);
+            if (_preview && Array.isArray(_preview.returnedMods) && _preview.returnedMods.length
+                    && typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                    && typeof CraftingWorkshopSession.formatReturnedMods === 'function') {
+                var returnedInfo = CraftingWorkshopSession.formatReturnedMods(_preview.returnedMods);
+                if (returnedInfo) {
+                    var modNote = document.createElement('small');
+                    modNote.className = 'bart-mod-return-note';
+                    modNote.setAttribute('data-returned-mods', '1');
+                    modNote.textContent = returnedInfo.summaryText;
+                    info.appendChild(modNote);
+                }
+            }
+            if (_preview && !_preview.canCommit && Array.isArray(_preview.materials)
+                    && typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                    && typeof CraftingWorkshopSession.projectMaterialProcurement === 'function') {
+                var directShop = !!(_host && typeof _host.hasDirectShopNavigation === 'function'
+                    && _host.hasDirectShopNavigation());
+                var procRow = document.createElement('div');
+                procRow.className = 'bart-proc-row';
+                for (var mi = 0; mi < _preview.materials.length; mi++) {
+                    var mat = _preview.materials[mi];
+                    if (!mat || mat.enough) continue;
+                    var proc = CraftingWorkshopSession.projectMaterialProcurement(mat, directShop);
+                    if (!proc) continue;
+                    if (proc.hasRelocate && proc.relocateText) {
+                        var relNote = document.createElement('small');
+                        relNote.className = 'bart-proc-relocate';
+                        relNote.textContent = mat.displayName + '：' + proc.relocateText;
+                        procRow.appendChild(relNote);
+                    }
+                    if (!proc.actions || !proc.actions.length) continue;
+                    for (var ai = 0; ai < proc.actions.length; ai++) {
+                        (function(material, act) {
+                            var btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'bart-proc-btn';
+                            btn.setAttribute('data-procurement-source', act.kind);
+                            btn.textContent = material.displayName + ' · ' + act.buttonText;
+                            btn.disabled = !act.enabled || _busy || _procurementBusy;
+                            if (act.reason) btn.title = act.reason;
+                            btn.setAttribute('aria-label', act.enabled
+                                ? ('前往' + act.label + '采购 ' + material.displayName)
+                                : (act.reason + '，无法前往' + act.label));
+                            btn.setAttribute('data-audio-cue', 'activate');
+                            btn.addEventListener('click', function(ev) {
+                                ev.stopPropagation();
+                                openProcurement(material, act.source, btn);
+                            });
+                            procRow.appendChild(btn);
+                        })(mat, proc.actions[ai]);
+                    }
+                }
+                if (procRow.childNodes.length) info.appendChild(procRow);
+            }
             body.appendChild(thumb);
             body.appendChild(info);
         } else if (_revealed && !_matched && mixHasAnyPour()) {
@@ -1935,7 +2184,8 @@ var BartendingPanel = (function() {
         var messages = {category_not_found:'未找到调酒分类。', recipe_not_found:'酒单已变化。',
             item_not_found:'未找到该原料或酒品。', level_locked:'角色等级与逆向等级不足。',
             infrastructure_locked:'吧台设备未就绪。',
-            material_missing:'所需原料不足。', insufficient_money:'金币不足。',
+            material_missing:'所需原料不足。', mod_return_failed:'已装插件无法返还至材料栏，本次调制已取消（未扣材料）。',
+            insufficient_money:'金币不足。',
             insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
             stale_state:'物品状态已变化，请重新核对。', batch_not_supported:'该酒品只能逐杯调制。',
             technique_mismatch:'调制方式与配方不符，请核对摇法与选项。',
@@ -1954,12 +2204,15 @@ var BartendingPanel = (function() {
         mount:mount,
         unmount:unmount,
         refresh:refresh,
+        consumeEscape:consumeEscape,
         onBattleBoxChanged:onBattleBoxChanged,
         advanceShake:function(ms) { advanceShakeInternal(ms); },
         isCommitting:function() { return _busy; },
-        isBusy:function() { return _busy || _previewBusy; },
+        isBusy:function() { return _busy || _previewBusy || _procurementBusy; },
         debugState:function() { return {
             filter:{tab:_filter.tab, value:_filter.value},
+            searchQuery:_searchQuery,
+            procurementBusy:_procurementBusy,
             inspectedIndex:_inspectedIndex,
             mix:_mix ? {
                 counts:_mix.counts,

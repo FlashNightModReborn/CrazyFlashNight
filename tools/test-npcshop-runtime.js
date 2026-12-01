@@ -63,6 +63,31 @@ test('NPCShop same-name sale projection accepts only plain equipment', () => {
     assert.strictEqual(Runtime.isPlainProjectedItem({itemKind:'equipment', modSlotUsed:1}), false);
 });
 
+test('NPCShop live buy quantity is bounded by the catalog and preserves settlement presets', () => {
+    const line = {quantity:2, maxQuantity:8, purchaseLimit:6, maxPurchasable:9, item:{majorType:'收集品'}};
+    assert(Runtime.canEditLiveQuantity('purchase', line));
+    assert(!Runtime.canEditLiveQuantity('purchase', {...line, item:{majorType:'武器', itemKind:'equipment'}}));
+    for (const value of ['', 'x', '3.5', '1e2']) assert(!Runtime.setDraftQuantity('purchase', line, value, 'live'));
+    assert.strictEqual(line.quantity, 2);
+    assert(Runtime.setDraftQuantity('purchase', line, '0', 'live'));
+    assert.strictEqual(line.quantity, 1);
+    assert(Runtime.setDraftQuantity('purchase', line, '1234567890', 'live'));
+    assert.strictEqual(line.quantity, 8);
+    assert.strictEqual(Runtime.tradeQuantityLimit('purchase', line, 'number'), 6);
+    assert.strictEqual(Runtime.tradeQuantityLimit('purchase', line, 'maximum'), 9);
+});
+
+test('NPCShop live sale quantity requires one stack and respects currently held stock', () => {
+    const line = {scope:'slot', quantity:2, maxQuantity:10, item:{itemKind:'stack', quantity:4}};
+    assert(Runtime.canEditLiveQuantity('sale', line));
+    assert(Runtime.setDraftQuantity('sale', line, '99', 'live'));
+    assert.strictEqual(line.quantity, 4);
+    assert(!Runtime.canEditLiveQuantity('sale', {...line, scope:'same_name'}));
+    assert(!Runtime.canEditLiveQuantity('sale', {...line, item:{itemKind:'equipment', quantity:1}}));
+    line.item.quantity = 0;
+    assert(!Runtime.setDraftQuantity('sale', line, '1', 'live'));
+});
+
 test('NPCShop explicit material return emits the exact five-key envelope', () => {
     const input = {callId:'material-return.test-1',panelInstanceId:'npcshop.test~material'};
     assert.deepStrictEqual(Runtime.createReturnCraftingMaterialsMessage(input),{

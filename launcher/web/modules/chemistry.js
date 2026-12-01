@@ -9,30 +9,90 @@ var ChemistryPanel = (function() {
     var _host = null;
     var _el = null, _statusEl = null, _listEl = null, _blueprintEl = null,
         _wiresEl = null, _matsEl = null, _resultEl = null, _footEl = null,
-        _veilEl = null, _closeButton = null, _moneyEl = null, _kpointsEl = null;
+        _veilEl = null, _closeButton = null, _moneyEl = null, _kpointsEl = null,
+        _searchInputEl = null, _searchClearEl = null;
     var _snapshot = null, _recipes = [], _selectedIndex = -1,
         _selectedRecipe = null, _preview = null, _craftCount = 1;
-    var _busy = false, _previewBusy = false, _generation = 0, _previewSeq = 0;
+    var _busy = false, _previewBusy = false, _procurementBusy = false, _generation = 0, _previewSeq = 0;
     var _commitFeedback = null;
+    var _searchQuery = '';
+    var _draftStore = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+        && typeof CraftingWorkshopSession.DraftStore === 'function')
+        ? new CraftingWorkshopSession.DraftStore() : null;
+    var _pendingRestore = null;
+    var _boundKeyDown = null;
 
     function mount(shellEl, deps) {
         _host = deps;
         _generation++; _previewSeq++;
         _snapshot = null; _recipes = []; _selectedIndex = -1;
         _selectedRecipe = null; _preview = null;
-        _craftCount = 1; _busy = false; _previewBusy = false; _commitFeedback = null;
+        _craftCount = 1; _busy = false; _previewBusy = false; _procurementBusy = false; _commitFeedback = null;
+        _searchQuery = '';
+        if (_draftStore) _draftStore.clear();
+        _pendingRestore = null;
+        if (_host && _host.returnContext && _host.returnContext.category === '化学生产') {
+            _pendingRestore = _host.returnContext;
+        } else if (_host && Number(_host.preferredIndex) >= 0) {
+            _pendingRestore = {
+                recipeIndex: Number(_host.preferredIndex),
+                craftCount: Number(_host.preferredCount) || 1,
+                scrollTop: 0
+            };
+        }
         buildDOM();
         if (shellEl) shellEl.appendChild(_el);
+        _boundKeyDown = function(event) {
+            if (!_el || !event || event.isComposing || event.keyCode === 229) return;
+            if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                var active = document.activeElement;
+                var tag = active && active.tagName ? active.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select'
+                        || (active && active.isContentEditable)) return;
+                if (_searchInputEl) {
+                    event.preventDefault();
+                    _searchInputEl.focus();
+                    if (typeof _searchInputEl.select === 'function') _searchInputEl.select();
+                }
+            }
+        };
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+            document.addEventListener('keydown', _boundKeyDown);
+        }
         refresh();
     }
 
     function unmount() {
         _generation++; _previewSeq++;
+        if (_boundKeyDown) {
+            if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+                document.removeEventListener('keydown', _boundKeyDown);
+            }
+            _boundKeyDown = null;
+        }
         releaseTooltipTree(_el);
         if (_el && _el.parentNode) _el.parentNode.removeChild(_el);
         _el = null; _host = null; _snapshot = null; _preview = null;
-        _selectedIndex = -1; _selectedRecipe = null;
-        _busy = false; _previewBusy = false;
+        _searchInputEl = null; _searchClearEl = null;
+        _selectedIndex = -1; _selectedRecipe = null; _pendingRestore = null;
+        _busy = false; _previewBusy = false; _procurementBusy = false;
+        if (_draftStore) _draftStore.clear();
+    }
+
+    function consumeEscape(activeEl) {
+        if (_searchInputEl && (activeEl === _searchInputEl || _searchQuery)) {
+            if (_searchQuery) {
+                _searchQuery = '';
+                _searchInputEl.value = '';
+                if (_searchClearEl) _searchClearEl.hidden = true;
+                renderList();
+            }
+            if (activeEl === _searchInputEl && typeof _searchInputEl.blur === 'function') {
+                _searchInputEl.blur();
+            }
+            return true;
+        }
+        return false;
     }
 
     function buildDOM() {
@@ -47,6 +107,49 @@ var ChemistryPanel = (function() {
         _statusEl = document.createElement('div');
         _statusEl.className = 'chem-status';
         _statusEl.textContent = '同步中';
+        var searchWrap = document.createElement('div');
+        searchWrap.className = 'chem-search-wrap';
+        _searchInputEl = document.createElement('input');
+        _searchInputEl.type = 'search';
+        _searchInputEl.className = 'chem-search-input';
+        _searchInputEl.placeholder = '搜产物名 (/)';
+        _searchInputEl.value = _searchQuery;
+        _searchInputEl.setAttribute('aria-label', '按名称筛选化学生产目录');
+        _searchInputEl.setAttribute('data-browser-native', '1');
+        _searchClearEl = document.createElement('button');
+        _searchClearEl.type = 'button';
+        _searchClearEl.className = 'chem-search-clear';
+        _searchClearEl.textContent = '×';
+        _searchClearEl.setAttribute('aria-label', '清空搜索');
+        _searchClearEl.hidden = !_searchQuery;
+        _searchInputEl.addEventListener('input', function() {
+            _searchQuery = _searchInputEl.value || '';
+            _searchClearEl.hidden = !_searchQuery;
+            renderList();
+        });
+        _searchInputEl.addEventListener('keydown', function(event) {
+            if (event.isComposing || event.keyCode === 229) return;
+            if (event.key === 'Escape') {
+                event.stopPropagation();
+                if (_searchQuery) {
+                    _searchQuery = '';
+                    _searchInputEl.value = '';
+                    _searchClearEl.hidden = true;
+                    renderList();
+                } else {
+                    _searchInputEl.blur();
+                }
+            }
+        });
+        _searchClearEl.addEventListener('click', function() {
+            _searchQuery = '';
+            _searchInputEl.value = '';
+            _searchClearEl.hidden = true;
+            renderList();
+            _searchInputEl.focus();
+        });
+        searchWrap.appendChild(_searchInputEl);
+        searchWrap.appendChild(_searchClearEl);
         var metrics = document.createElement('div');
         metrics.className = 'chem-metrics';
         _moneyEl = document.createElement('span');
@@ -64,6 +167,7 @@ var ChemistryPanel = (function() {
             if (_host && _host.requestClose) _host.requestClose('header');
         });
         header.appendChild(brand); header.appendChild(_statusEl);
+        header.appendChild(searchWrap);
         header.appendChild(metrics); header.appendChild(_closeButton);
 
         var body = document.createElement('div');
@@ -111,7 +215,30 @@ var ChemistryPanel = (function() {
             applyBalance(response.balance);
             setStatus(response.note || '就绪', 'ready');
             _recipes = response.recipes || [];
-            if (_selectedRecipe) {
+            var restore = _pendingRestore;
+            _pendingRestore = null;
+            var restoreApplied = false;
+            if (restore && restore.recipeIndex >= 0) {
+                var restoredRecipe = findRecipe(restore.recipeIndex);
+                var idOk = restoredRecipe && ((!restore.returnSource && !restore.recipeId)
+                    || String(restoredRecipe.recipeId || '') === String(restore.recipeId || ''));
+                if (idOk) {
+                    restoreApplied = true;
+                    _searchQuery = String(restore.searchQuery || '');
+                    if (_searchInputEl) _searchInputEl.value = _searchQuery;
+                    if (_searchClearEl) _searchClearEl.hidden = !_searchQuery;
+                    if (restore.useBattleBox === true && _host && typeof _host.applyReturnBattleBox === 'function') {
+                        _host.applyReturnBattleBox(true);
+                    }
+                    _selectedIndex = Number(restoredRecipe.recipeIndex);
+                    _selectedRecipe = restoredRecipe;
+                    _craftCount = restoredRecipe.batchEligible === true
+                        ? Math.max(1, Math.min(99, Math.floor(Number(restore.craftCount) || 1)))
+                        : 1;
+                    if (_draftStore) _draftStore.set('化学生产', _selectedIndex, _craftCount, 99);
+                    _preview = null;
+                }
+            } else if (_selectedRecipe) {
                 var found = findRecipe(_selectedRecipe.recipeIndex);
                 if (!found) {
                     _previewSeq++; _previewBusy = false;
@@ -119,6 +246,9 @@ var ChemistryPanel = (function() {
                 } else _selectedRecipe = found;
             }
             renderList(); renderBlueprint();
+            if (restoreApplied && _listEl && restore.scrollTop > 0) {
+                _listEl.scrollTop = restore.scrollTop;
+            }
             if (_selectedRecipe) requestPreview();
         });
         if (!callId) {
@@ -136,16 +266,39 @@ var ChemistryPanel = (function() {
         return null;
     }
 
+    function visibleRecipes() {
+        var q = String(_searchQuery || '').trim().toLowerCase();
+        if (!q) return _recipes;
+        var out = [];
+        for (var i = 0; i < _recipes.length; i++) {
+            var recipe = _recipes[i];
+            var displayName = String((recipe && recipe.output && recipe.output.displayName) || recipe.title || '').toLowerCase();
+            if (displayName.indexOf(q) !== -1) out.push(recipe);
+        }
+        return out;
+    }
+
     function selectRecipe(recipeIndex) {
+        if (_busy || _procurementBusy) return;
         var recipe = findRecipe(recipeIndex);
         if (!recipe) return;
+        // Batch 1：同卡再次点击保持选中、数量、有效预览与滚动位置，不静默取消或置 1。
         if (_selectedRecipe && _selectedRecipe.recipeIndex === recipe.recipeIndex) {
-            deselect(); return;
+            if (!_previewBusy && (!_preview || Number(_preview.craftCount) !== _craftCount)) {
+                requestPreview();
+            }
+            return;
+        }
+        if (_selectedRecipe && _draftStore) {
+            _draftStore.set('化学生产', _selectedIndex, _craftCount, 99);
         }
         _previewSeq++; _previewBusy = false;
         _selectedIndex = Number(recipeIndex);
         _selectedRecipe = recipe;
-        _craftCount = 1; _preview = null; _commitFeedback = null;
+        _craftCount = (recipe.batchEligible === true && _draftStore)
+            ? _draftStore.get('化学生产', _selectedIndex, 99)
+            : 1;
+        _preview = null; _commitFeedback = null;
         renderList(); renderBlueprint(); requestPreview();
     }
 
@@ -201,7 +354,7 @@ var ChemistryPanel = (function() {
     }
 
     function commit() {
-        if (_busy || _previewBusy || !_preview || !_preview.canCommit
+        if (_busy || _previewBusy || _procurementBusy || !_preview || !_preview.canCommit
                 || !_preview.craftToken || !_selectedRecipe) return;
         _busy = true; _commitFeedback = null; renderBlueprint();
         var generation = _generation;
@@ -211,8 +364,10 @@ var ChemistryPanel = (function() {
             if (generation !== _generation || !_el) return;
             _busy = false;
             if (response && response.success) {
+                var modSuffix = (response.returnedMods && response.returnedMods.length)
+                    ? '（已自动卸下返还插件至材料栏）' : '';
                 toast('已合成 ' + (response.crafted && response.crafted.displayName
-                    ? response.crafted.displayName : craftedName), 'success', {silent:true});
+                    ? response.crafted.displayName : craftedName) + modSuffix, 'success', {silent:true});
                 cue('success');
                 _commitFeedback = null;
                 _preview = null;
@@ -267,16 +422,23 @@ var ChemistryPanel = (function() {
     // ── 左：两列合成目录 ──
     function renderList() {
         if (!_listEl) return;
+        var prevScroll = _listEl.scrollTop || 0;
         releaseTooltipTree(_listEl);
         _listEl.innerHTML = '';
+        var visible = visibleRecipes();
         if (!_recipes.length && _snapshot) {
             var empty = document.createElement('div');
             empty.className = 'chem-empty';
             empty.textContent = '这个分类还没有可合成的配方。';
             _listEl.appendChild(empty);
+        } else if (!visible.length && _recipes.length) {
+            var filteredEmpty = document.createElement('div');
+            filteredEmpty.className = 'chem-empty';
+            filteredEmpty.textContent = '未找到匹配“' + _searchQuery.trim() + '”的配方。';
+            _listEl.appendChild(filteredEmpty);
         }
-        for (var i = 0; i < _recipes.length; i++) {
-            var recipe = _recipes[i];
+        for (var i = 0; i < visible.length; i++) {
+            var recipe = visible[i];
             var cell = document.createElement('button');
             cell.type = 'button';
             cell.className = 'chem-cell ' + availabilityClass(recipe.availability)
@@ -297,6 +459,7 @@ var ChemistryPanel = (function() {
             cell.addEventListener('click', bindRecipe(recipe.recipeIndex));
             _listEl.appendChild(cell);
         }
+        _listEl.scrollTop = prevScroll;
         function bindRecipe(recipeIndex) {
             return function() { selectRecipe(recipeIndex); };
         }
@@ -337,6 +500,15 @@ var ChemistryPanel = (function() {
                 ? '等待核算结果…' : availabilityLabel(_selectedRecipe);
             _matsEl.appendChild(idle);
         }
+        var modNotice = (_preview && typeof CraftingWorkshopSession !== 'undefined'
+            && CraftingWorkshopSession && typeof CraftingWorkshopSession.formatReturnedMods === 'function')
+            ? CraftingWorkshopSession.formatReturnedMods(_preview.returnedMods) : null;
+        if (modNotice && modNotice.summaryText) {
+            var modEl = document.createElement('div');
+            modEl.className = 'chem-blueprint-note mod-return';
+            modEl.textContent = modNotice.summaryText;
+            _resultEl.appendChild(modEl);
+        }
         var noticeText = _commitFeedback || previewBlockingNote();
         if (noticeText && !_previewBusy) {
             var feedback = document.createElement('div');
@@ -346,7 +518,35 @@ var ChemistryPanel = (function() {
         }
     }
 
+    function openProcurement(material, source, opener) {
+        if (_busy || _procurementBusy || !_selectedRecipe
+                || !_host || typeof _host.openProcurementShop !== 'function') return;
+        _procurementBusy = true;
+        renderBlueprint();
+        var ok = _host.openProcurementShop({
+            recipe: _selectedRecipe,
+            material: material,
+            source: source,
+            opener: opener,
+            returnState: {
+                craftCount: _craftCount,
+                scrollTop: _listEl ? _listEl.scrollTop : 0,
+                searchQuery: _searchQuery
+            },
+            onSettled: function() {
+                _procurementBusy = false;
+                renderBlueprint();
+            }
+        });
+        if (!ok) {
+            _procurementBusy = false;
+            renderBlueprint();
+        }
+    }
+
     function renderMaterials(preview) {
+        var directShop = !!(_host && typeof _host.hasDirectShopNavigation === 'function'
+            && _host.hasDirectShopNavigation());
         var materials = preview.materials || [];
         // 分组：药剂/成品(storageKind drug|bag) 与 材料(material_collection) 分弧段，
         // 情报类并入材料组。
@@ -359,6 +559,8 @@ var ChemistryPanel = (function() {
             node.className = 'chem-mat ' + (material.enough ? 'met' : 'unmet');
             node.setAttribute('data-group', String(matGroup(material)));
             node.setAttribute('data-arc', '1');
+            var mainRow = document.createElement('div');
+            mainRow.className = 'chem-mat-main';
             var iconNode = document.createElement('span');
             iconNode.className = 'chem-mat-icon';
             mountIcon(iconNode, material.icon, 'chem-icon-sm');
@@ -366,14 +568,51 @@ var ChemistryPanel = (function() {
             nameNode.className = 'chem-mat-name';
             nameNode.textContent = material.displayName
                 + (material.consumed ? '' : '（不消耗）');
+            var proc = (!material.enough && typeof CraftingWorkshopSession !== 'undefined'
+                && CraftingWorkshopSession && typeof CraftingWorkshopSession.projectMaterialProcurement === 'function')
+                ? CraftingWorkshopSession.projectMaterialProcurement(material, directShop) : null;
             var count = document.createElement('span');
             count.className = 'chem-mat-count';
             count.textContent = material.owned + '/' + material.required;
             var markNode = document.createElement('span');
             markNode.className = 'chem-mat-mark ' + (material.enough ? 'ok' : 'no');
             markNode.textContent = material.enough ? '✓' : '✗';
-            node.appendChild(iconNode); node.appendChild(nameNode);
-            node.appendChild(count); node.appendChild(markNode);
+            mainRow.appendChild(iconNode); mainRow.appendChild(nameNode);
+            mainRow.appendChild(count); mainRow.appendChild(markNode);
+            node.appendChild(mainRow);
+            if (proc && ((proc.actions && proc.actions.length) || proc.deficitText)) {
+                var subRow = document.createElement('div');
+                subRow.className = 'chem-mat-proc';
+                if (proc.deficitText) {
+                    var defEl = document.createElement('span');
+                    defEl.className = 'chem-mat-deficit';
+                    defEl.textContent = proc.deficitText;
+                    subRow.appendChild(defEl);
+                }
+                if (proc.actions && proc.actions.length) {
+                    for (var ai = 0; ai < proc.actions.length; ai++) {
+                        (function(act) {
+                            var btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'chem-proc-btn';
+                            btn.setAttribute('data-procurement-source', act.kind);
+                            btn.textContent = act.buttonText;
+                            btn.disabled = !act.enabled || _busy || _procurementBusy;
+                            if (act.reason) btn.title = act.reason;
+                            btn.setAttribute('aria-label', act.enabled
+                                ? ('前往' + act.label + '采购 ' + material.displayName)
+                                : (act.reason + '，无法前往' + act.label));
+                            btn.setAttribute('data-audio-cue', 'activate');
+                            btn.addEventListener('click', function(ev) {
+                                ev.stopPropagation();
+                                openProcurement(material, act.source, btn);
+                            });
+                            subRow.appendChild(btn);
+                        })(proc.actions[ai]);
+                    }
+                }
+                node.appendChild(subRow);
+            }
             _host.bindTooltip(node, material);
             _matsEl.appendChild(node);
         }
@@ -415,7 +654,7 @@ var ChemistryPanel = (function() {
         var cx = (target.left + target.width / 2 - base.left) / scale;
         var cy = (target.top + target.height / 2 - base.top) / scale;
         // 半径受限于左边距与材料行宽（行向左展开）
-        var rowW = rows[0].offsetWidth || 190;
+        var rowW = rows[0].offsetWidth || 204;
         var R = Math.max(150, Math.min(300, cx - rowW - 40));
         var step = 24, groupGap = 16;
         var n = rows.length, groups = 0, lastGroup = null;
@@ -472,26 +711,29 @@ var ChemistryPanel = (function() {
             var minus = document.createElement('button');
             minus.type = 'button'; minus.textContent = '−';
             minus.setAttribute('aria-label', '减少一份');
-            minus.disabled = _craftCount <= 1 || _busy || _previewBusy;
+            minus.disabled = _craftCount <= 1 || _busy || _procurementBusy;
             minus.addEventListener('click', function() { setCraftCount(_craftCount - 1); });
             var input = document.createElement('input');
             input.className = 'chem-count-input';
             input.type = 'text'; input.inputMode = 'numeric';
             input.value = String(_craftCount);
+            input.disabled = _busy || _procurementBusy;
             input.setAttribute('aria-label', '合成份数');
             input.addEventListener('change', function() {
                 setCraftCount(Number(input.value));
             });
             input.addEventListener('keydown', function(event) {
+                if (event.isComposing || event.keyCode === 229) return;
                 if (event.key === 'Enter') { input.blur(); }
                 else if (event.key === 'Escape') {
+                    event.stopPropagation();
                     input.value = String(_craftCount); input.blur();
                 }
             });
             var plus = document.createElement('button');
             plus.type = 'button'; plus.textContent = '+';
             plus.setAttribute('aria-label', '增加一份');
-            plus.disabled = _craftCount >= maxCount() || _busy || _previewBusy;
+            plus.disabled = _craftCount >= maxCount() || _busy || _procurementBusy;
             plus.addEventListener('click', function() { setCraftCount(_craftCount + 1); });
             stepper.appendChild(minus); stepper.appendChild(input); stepper.appendChild(plus);
             _footEl.appendChild(stepper);
@@ -504,7 +746,7 @@ var ChemistryPanel = (function() {
         confirm.type = 'button';
         confirm.className = 'chem-confirm';
         confirm.textContent = _busy ? '合成中…' : _previewBusy ? '核算中…' : '确认合成';
-        var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy;
+        var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy && !_procurementBusy;
         confirm.disabled = !committable;
         if (!committable) {
             confirm.setAttribute('aria-disabled', 'true');
@@ -590,6 +832,8 @@ var ChemistryPanel = (function() {
         value = Math.max(1, Math.min(maxCount(), value));
         if (value === _craftCount) { renderBlueprint(); return; }
         _craftCount = value;
+        if (_selectedRecipe && _draftStore) _draftStore.set('化学生产', _selectedIndex, _craftCount, 99);
+        if (_preview) _preview = Object.assign({}, _preview, {canCommit:false, craftToken:''});
         _commitFeedback = null;
         renderBlueprint(); requestPreview();
     }
@@ -621,6 +865,7 @@ var ChemistryPanel = (function() {
             material_missing:'所需材料不足。', insufficient_money:'金币不足。',
             insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
             stale_state:'物品状态已变化，请重新核对。', batch_not_supported:'该产物只能逐份合成。',
+            mod_return_failed:'返还已装插件失败，已中止合成以保护原装备。',
             busy:'工坊正在处理另一项合成。', reconcile_required:'上次提交结果需要重新核对。',
             stale_snapshot:'配方目录已更新，请重新同步。',
             malformed_response:'回包不完整。', timeout:'合成响应超时。',
@@ -639,12 +884,14 @@ var ChemistryPanel = (function() {
         mount:mount,
         unmount:unmount,
         refresh:refresh,
+        consumeEscape:consumeEscape,
         onBattleBoxChanged:onBattleBoxChanged,
         isCommitting:function() { return _busy; },
-        isBusy:function() { return _busy || _previewBusy; },
+        isBusy:function() { return _busy || _previewBusy || _procurementBusy; },
         debugState:function() { return {
             selectedIndex:_selectedIndex,
             craftCount:_craftCount, busy:_busy, previewBusy:_previewBusy,
+            procurementBusy:_procurementBusy, searchQuery:_searchQuery,
             recipes:_recipes.length
         }; }
     };

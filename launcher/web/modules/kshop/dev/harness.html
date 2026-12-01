@@ -2151,11 +2151,12 @@ if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.defer
         addStackable(2);
         await wait(100);
         var staticStackCartRow=document.querySelector('.kshop-cart-row[data-idx="1"]');
-        assert('kshop-ui8quantity-entry','购物车可堆叠行内嵌精简 − / + 与整行移除，不渲染大滑条弹窗',
+        assert('kshop-ui8quantity-entry','可堆叠行提供数量输入、− / + 与整行移除，单件装备保持固定数量',
             staticStackCartRow
-                &&staticStackCartRow.querySelector('.kshop-cart-qty').textContent.indexOf('×2')>=0
+                &&staticStackCartRow.querySelector('.kshop-cart-quantity-input').value==='2'
                 &&staticStackCartRow.querySelectorAll('.kshop-cart-step-btn').length===2
                 &&staticStackCartRow.querySelector('.kshop-cart-remove-btn')
+                &&!document.querySelector('.kshop-cart-row[data-idx="0"] .kshop-cart-quantity-input')
                 &&!staticStackCartRow.querySelector('.workbench-quantity-control')
                 &&!document.querySelector('.kshop-qty-popup')
                 &&!document.querySelector('.kshop-qty-btn'));
@@ -3886,6 +3887,119 @@ if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.defer
                 returnCount:localCraftingReturnCount,closeCount:Host.closeCount}));
         Panels.close();
 
+        await Host.open(function(state) {
+            state.catalog[1].maxQuantity = 6;
+            state.catalog[1].dynamicCapacity = false;
+        });
+        function pressShopKey(target, key, extra) {
+            var event = new KeyboardEvent('keydown', Object.assign({key:key,bubbles:true,cancelable:true}, extra));
+            target.dispatchEvent(event);
+            return event.defaultPrevented;
+        }
+        function editShopField(input, value) {
+            input.value = value;
+            input.dispatchEvent(new Event('input', {bubbles:true}));
+        }
+        var ksearch = document.querySelector('.kshop-catalog-search input');
+        var slashAnchor = document.querySelector('.kshop-card[data-idx="0"]');
+        slashAnchor.focus();
+        var slashIgnoresIme = !pressShopKey(slashAnchor, '/', {isComposing:true})
+            && document.activeElement === slashAnchor;
+        var slashFocus = pressShopKey(slashAnchor, '/') && document.activeElement === ksearch;
+        editShopField(ksearch, 'rule.alpha');
+        var internalHidden = !document.querySelector('.kshop-card')
+            && document.querySelector('.kshop-grid .workbench-grid-empty').textContent.includes('清空搜索');
+        editShopField(ksearch, '手枪');
+        assert('kshop-inline-search','商城以 / 聚焦，只按玩家展示名即时筛选',
+            slashIgnoresIme && slashFocus && ksearch.type === 'search'
+                && ksearch.dataset.browserNative === '1' && internalHidden
+                && document.querySelectorAll('.kshop-card').length === 1
+                && !!document.querySelector('.kshop-card[data-idx="0"]'));
+        var firstSearchEscape = pressShopKey(ksearch, 'Escape') && !ksearch.value
+            && document.activeElement === ksearch && document.querySelectorAll('.kshop-card').length >= 5;
+        var secondSearchEscape = pressShopKey(ksearch, 'Escape') && document.activeElement !== ksearch;
+        editShopField(ksearch, '药剂');
+        document.querySelector('.kshop-workbench [data-mode="shop"]').focus();
+        window.__emitBridge('panel_esc', {reason:'escape'});
+        assert('kshop-inline-search-escape','DOM Esc 清空再失焦，Host Esc 清除失焦搜索且保持商城打开',
+            firstSearchEscape && secondSearchEscape && !ksearch.value && !Host.closeCount && Panels.getActive() === 'kshop');
+
+        click('.kshop-categories [data-filter-path="category"]');
+        click('.kshop-categories [data-filter-path="category/weapon"]');
+        editShopField(ksearch, '药剂');
+        var searchRespectsCategory = !document.querySelector('.kshop-card');
+        click('.kshop-catalog-search-clear');
+        var categorySurvivedClear = !ksearch.value && !!document.querySelector('.kshop-card[data-idx="0"]')
+            && !document.querySelector('.kshop-card[data-idx="1"]');
+        editShopField(ksearch, '手枪');
+        click('.kshop-workbench [data-mode="inventory"]');
+        click('.kshop-workbench [data-mode="shop"]');
+        assert('kshop-inline-search-scope','清空搜索保持分类，离开目录再返回时清除搜索词',
+            searchRespectsCategory && categorySurvivedClear && !ksearch.value
+                && document.querySelectorAll('.kshop-card').length > 1);
+        click('.kshop-catalog-view [data-filter-breadcrumb-path=""]');
+
+        addStackable(2);
+        function stackField() {
+            return document.querySelector('.kshop-cart-row[data-idx="1"] .kshop-cart-quantity-input');
+        }
+        function editStack(value) {
+            var input = stackField();
+            input.focus();
+            editShopField(input, value);
+            return input;
+        }
+        var inlineSent = countCmd('checkoutPreview') + countCmd('checkoutCommit');
+        var inlineInput = editStack('5');
+        pressShopKey(inlineInput, 'Enter', {isComposing:true});
+        pressShopKey(inlineInput, 'Escape', {keyCode:229});
+        var composingStayed = inlineInput.value === '5' && document.activeElement === inlineInput
+            && countCmd('checkoutPreview') + countCmd('checkoutCommit') === inlineSent;
+        var canceled = pressShopKey(inlineInput, 'Escape') && inlineInput.value === '2'
+            && document.activeElement !== inlineInput && Panels.getActive() === 'kshop';
+        var savedOnEnter = pressShopKey(editStack('99'), 'Enter') && stackField().value === '6'
+            && document.activeElement !== stackField() && document.querySelector('#kshop-cart-total').textContent === '30';
+        editStack('').blur();
+        var blankRestored = stackField().value === '6';
+        editStack('0').blur();
+        assert('kshop-inline-qty','数量输入隔离 IME/Enter/Esc，模糊输入复原，超限夹紧，零回落一件',
+            composingStayed && canceled && savedOnEnter && blankRestored && stackField().value === '1'
+                && stackField().inputMode === 'numeric' && stackField().dataset.browserNative === '1'
+                && document.querySelector('#kshop-cart-total').textContent === '5'
+                && countCmd('checkoutPreview') + countCmd('checkoutCommit') === inlineSent);
+        await waitFor(function() { return !document.querySelector('#kshop-quick-checkout').disabled; }, 1000);
+        Host.delays.checkoutCommit = 120;
+        Host.delays.bulkQuery = 120;
+        Host.nextCheckoutMalformed = true;
+        click('#kshop-quick-checkout');
+        await waitFor(function() { return document.querySelector('.workbench-modal[data-modal-kind="kshop-quick-checkout"] [data-action="confirm"]'); }, 1000);
+        click('.workbench-modal[data-modal-kind="kshop-quick-checkout"] [data-action="confirm"]');
+        var quantityLockedInFlight = stackField().disabled;
+        await waitFor(function() { return countCmd('bulkQuery') === 2; }, 1000);
+        assert('kshop-inline-qty-reconcile','结账及未知回包对账期间停用购物车数量输入',
+            quantityLockedInFlight && stackField().disabled && countCmd('checkoutCommit') === 1);
+        await waitFor(function() { return !document.querySelector('.kshop-write-busy'); }, 1000);
+        Panels.close();
+
+        Host.reset();
+        Host.openPanel('kshop', {
+            panelInstanceId:'panel.harness.kshop.inline-procurement',
+            navigationOrigin:'crafting_recipe', canReturnCraftingRecipe:true,
+            preferredItemName:'测试药剂', preferredCatalogIndex:1, preferredEntryId:'c1',
+            preferredKShopCategory:'医疗补给', returnRecipeCategory:'化学生产', returnRecipeIndex:3
+        });
+        await waitFor(function() { return document.querySelector('.kshop-procurement-focus'); }, 1000);
+        var initialProcurementFocus = document.activeElement;
+        pressShopKey(initialProcurementFocus, '/');
+        editShopField(ksearch, '手枪');
+        var targetFiltered = !document.querySelector('.kshop-procurement-focus')
+            && document.querySelector('.kshop-procurement-return-status').hidden;
+        click('.kshop-catalog-search-clear');
+        assert('kshop-inline-search-procurement','清除搜索恢复采购标记，不误报目录变化或抢走焦点',
+            targetFiltered && document.activeElement === ksearch
+                && !!document.querySelector('.kshop-card[data-idx="1"].kshop-procurement-focus'));
+        Panels.close();
+
         var mountThrowCleanup = 0;
         window.LazyLoader = {
             load:function() { return Promise.resolve(); }
@@ -4089,7 +4203,10 @@ if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.defer
                 document.body.appendChild(scaleProbe);
                 function measureAnchoredScale(scale) {
                     rootStyle.setProperty('--cf7-overlay-scale', String(scale));
-                    PanelTooltip.showAnchored('<div class="flash-tt-rich flash-tt-rich--merge" style="display:block;width:240px;height:80px">scale</div>', scaleProbe, {autoClose:0,outsideClick:false});
+                    // 现役 Tooltip 通过布局长度缩放，外层不再做 transform。
+                    PanelTooltip.showAnchored('<div class="flash-tt-rich flash-tt-rich--merge"'
+                        + ' style="display:block;width:calc(240px * var(--cf7-overlay-scale));height:calc(80px * var(--cf7-overlay-scale))">scale</div>',
+                        scaleProbe, {autoClose:0,outsideClick:false});
                     var anchorRect = rectOf(scaleProbe);
                     var tipRect = rectOf(tooltipNode);
                     return {

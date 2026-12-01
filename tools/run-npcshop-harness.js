@@ -6,6 +6,7 @@ const BrowserChildResourceClosure=require('./workbench-live-e2e/lib/browser-chil
 const ROOT=path.resolve(__dirname,'..'),WEB=path.join(ROOT,'launcher','web');
 const PLAYWRIGHT=path.join(ROOT,'launcher','perf','node_modules','playwright');
 const MATERIAL_NAVIGATION_ONLY=process.argv.includes('--material-navigation-only');
+const MATERIAL_NAVIGATION_CHECKS=24;
 const WORKBENCH_SOURCE=path.join(WEB,'modules','workbench.js');
 const WORKBENCH_PRIMITIVES_SOURCE=path.join(WEB,'modules','workbench-primitives.js');
 const INVENTORY_WORKBENCH_SOURCE=path.join(WEB,'modules','inventory-workbench.js');
@@ -241,7 +242,8 @@ async function run(){
       throw new Error('harness failed: '+JSON.stringify(bad));
     }
     if(MATERIAL_NAVIGATION_ONLY){
-      if(result.result.total!==23)throw new Error('PG-MATERIAL-NAVIGATION must contain exactly 23 checks, got '+result.result.total);
+      if(result.result.total!==MATERIAL_NAVIGATION_CHECKS)throw new Error('PG-MATERIAL-NAVIGATION expected '
+        +MATERIAL_NAVIGATION_CHECKS+' checks, got '+result.result.total);
       if(errors.length)throw new Error('page errors: '+errors.join(' | '));
       if(failed.length)throw new Error('failed requests: '+failed.join(' | '));
       output={passed:result.result.passed,total:result.result.total,contractQuantity:contractQuantity,
@@ -260,7 +262,8 @@ async function run(){
       const bad=materialNavigation.result?materialNavigation.result.checks.filter(c=>!c.ok):[];
       throw new Error('material navigation harness failed: '+JSON.stringify(bad));
     }
-    if(materialNavigation.result.total!==23)throw new Error('PG-MATERIAL-NAVIGATION must contain exactly 23 checks, got '+materialNavigation.result.total);
+    if(materialNavigation.result.total!==MATERIAL_NAVIGATION_CHECKS)throw new Error('PG-MATERIAL-NAVIGATION expected '
+      +MATERIAL_NAVIGATION_CHECKS+' checks, got '+materialNavigation.result.total);
     const reducedMotion=await probeReducedSecondaryPages(page,origin,contractQuantity);
     if(reducedMotion.some(result=>!result.pass)){
       throw new Error('reduced-motion secondary-page probe failed: '+JSON.stringify(reducedMotion));

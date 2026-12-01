@@ -1,10 +1,11 @@
 /** Presentation-only secondary pages for NPCShop. Domain requests stay in npcshop.js. */
 (function(root, factory) {
     'use strict';
-    var api = factory();
+    var api = factory(typeof module !== 'undefined' && module.exports
+        ? require('./npcshop-runtime.js') : root.NpcShopRuntime);
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (root) root.NpcShopSecondaryPages = api;
-})(typeof window !== 'undefined' ? window : globalThis, function() {
+})(typeof window !== 'undefined' ? window : globalThis, function(runtime) {
     'use strict';
 
     function noop() {}
@@ -17,6 +18,108 @@
     function cue(name) {
         var A = (typeof window !== 'undefined') ? window.BootstrapAudio : null;
         if (A && typeof A.cue === 'function') A.cue(name);
+    }
+
+    function catalogDisplayName(item) {
+        return String(item && (item.displayName || item.title) || '');
+    }
+
+    function matchesSearch(item, query) {
+        query = String(query || '').trim().toLowerCase();
+        return !query || catalogDisplayName(item).toLowerCase().includes(query);
+    }
+
+    function createCatalogSearch(chrome, navigation, render) {
+        var group = document.createElement('div');
+        group.className = 'npcshop-catalog-search';
+        var input = document.createElement('input');
+        input.type = 'search';
+        input.size = 16;
+        input.className = 'workbench-search-input';
+        input.placeholder = '搜索商品名称';
+        input.setAttribute('aria-label', '搜索商店商品名称');
+        input.setAttribute('aria-keyshortcuts', '/');
+        input.setAttribute('data-browser-native', '1');
+        var clear = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'npcshop-catalog-search-clear';
+        clear.textContent = '×';
+        clear.hidden = true;
+        clear.setAttribute('aria-label', '清空商店商品搜索');
+        group.appendChild(input);
+        group.appendChild(clear);
+        chrome.toolbar.insertBefore(group, chrome.toolbar.firstChild);
+
+        var query = '', composing = false;
+        function available() {
+            return Panels.getActive() === 'npcshop' && !navigation.isReturning()
+                && !input.closest('[hidden],[inert],[aria-hidden="true"]') && input.getClientRects().length > 0;
+        }
+        function update() {
+            if (navigation.isReturning()) return;
+            var next = input.value.trim().toLowerCase();
+            clear.hidden = !input.value;
+            if (query === next) return;
+            query = next;
+            render({preserveScroll:false});
+        }
+        function clearSearch() {
+            input.value = '';
+            update();
+        }
+        function consumeEscape() {
+            if (!available()) return false;
+            if (composing) return true;
+            if (input.value) clearSearch();
+            else if (document.activeElement === input) input.blur();
+            else return false;
+            return true;
+        }
+        function focusSearch(event) {
+            if (event.key !== '/' || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey
+                    || composing || event.isComposing || event.keyCode === 229 || !available()) return;
+            if (event.target.closest && event.target.closest(
+                'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-browser-native]')) return;
+            event.preventDefault();
+            input.focus({preventScroll:true});
+        }
+        input.addEventListener('compositionstart', function() { composing = true; });
+        input.addEventListener('compositionend', function() { composing = false; update(); });
+        input.addEventListener('input', function(event) {
+            if (!composing && !event.isComposing) update();
+        });
+        input.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape') return;
+            event.stopPropagation();
+            if (composing || event.isComposing || event.keyCode === 229) return;
+            event.preventDefault();
+            consumeEscape();
+        });
+        clear.addEventListener('click', function() {
+            input.focus({preventScroll:true});
+            clearSearch();
+        });
+        document.addEventListener('keydown', focusSearch);
+
+        return {
+            filter:function(items, renderer) {
+                renderer.options.emptyText = query
+                    ? '当前分组没有匹配商品；清空搜索或切换分组' : '当前分组暂无商品';
+                return query ? items.filter(function(item) { return matchesSearch(item, query); }) : items;
+            },
+            excludesTarget:function(catalog) {
+                if (!query) return false;
+                var target = navigation.debugState().catalogNavigation;
+                if (!target || target.notFound || target.manualCleared) return false;
+                return catalog.some(function(item) {
+                    return Number(item.catalogIndex) === target.preferredCatalogIndex
+                        && item.itemName === target.preferredItemName && !matchesSearch(item, query);
+                });
+            },
+            setDisabled:function(disabled) { input.disabled = clear.disabled = disabled; },
+            consumeEscape:consumeEscape,
+            destroy:function() { document.removeEventListener('keydown', focusSearch); }
+        };
     }
 
     function settlementViewModel(settlement, ui, errorMessage) {
@@ -118,6 +221,15 @@
         this._lineRecords = {purchase:{}, sale:{}};
         this.root = this._document.createElement('section');
         this.root.className = 'workbench-secondary-page npcshop-settlement-page';
+        var root = this.root;
+        this._keepImeLocal = function(event) {
+            if ((event.key === 'Enter' || event.key === 'Escape')
+                    && (event.isComposing || event.keyCode === 229)
+                    && root.contains(event.target) && event.target.matches('.npcshop-settlement-quantity-input')) {
+                event.stopImmediatePropagation();
+            }
+        };
+        this._document.defaultView.addEventListener('keydown', this._keepImeLocal, true);
         this.root.innerHTML = '<header class="npcshop-settlement-header"><div class="workbench-secondary-actions">'
             + '<button type="button" data-trade-back data-audio-cue="back">← 返回选购</button>'
             + '<button type="button" data-trade-help aria-label="商店操作帮助">？</button></div>'
@@ -156,6 +268,11 @@
     };
     SettlementPresenter.prototype.close = function(reason) { return this.secondary.close(reason || 'return'); };
     SettlementPresenter.prototype.isActive = function() { return this.secondary.isActive(); };
+    SettlementPresenter.prototype.consumeQuantityEscape = function() {
+        var active = this._document.activeElement;
+        if (!this.root.contains(active) || !active.__npcshopQuantityControl) return false;
+        return active.__npcshopQuantityControl.revertDraft();
+    };
     SettlementPresenter.prototype.setOrganizing = function(active) { this.root.classList.toggle('organizing-space', !!active); };
     SettlementPresenter.prototype.reset = function() {
         this._renderLines('purchase', [], {}); this._renderLines('sale', [], {});
@@ -250,6 +367,14 @@
                     self._ports.onSetQuantity(kind, identity, value, reason);
                 }
             });
+            var input = record.control.numberInput;
+            input.classList.add('npcshop-settlement-quantity-input');
+            input.inputMode = 'numeric';
+            input.setAttribute('data-browser-native', '1');
+            input.__npcshopQuantityControl = record.control;
+            input.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') event.stopPropagation();
+            });
             record.stepper.appendChild(record.control.root);
         }
         if (variant === 'same_name') {
@@ -279,8 +404,14 @@
             record.icon.innerHTML = this._ports.iconHtml(iconKey, 'kshop-icon');
         }
         record.name.textContent = displayName;
-        record.total.textContent = (kind === 'purchase' ? '-$' : '+$')
-            + Number(line.total || 0).toLocaleString();
+        var total = Number(line.total || 0), quantity = Number(line.quantity);
+        record.total.textContent = (kind === 'purchase' ? '-$' : '+$') + total.toLocaleString();
+        if (kind === 'purchase' && line.unitPrice != null) {
+            record.total.textContent += ' · $' + Number(line.unitPrice).toLocaleString() + ' / 件';
+        } else if (kind === 'sale' && line.scope === 'slot' && quantity > 0) {
+            record.total.textContent += ' · 折合 $' + (total / quantity).toLocaleString(
+                undefined, {maximumFractionDigits:2}) + ' / 件';
+        }
         var blocked = !!(ui.busy || ui.previewBusy);
         record.row.setAttribute('aria-label', displayName + '，'
             + (kind === 'purchase' ? '待购物品' : '待售物品') + '，可查看物品说明');
@@ -304,7 +435,7 @@
                 presetMax:effective,
                 sliderMax:authorityMaximum,
                 value:current,
-                disabled:blocked,
+                disabled:blocked || authorityMaximum <= 1,
                 maxLabel:'可用',
                 maxAriaLabel:'设为当前可直接结算上限'
             });
@@ -313,18 +444,17 @@
             record.bound.textContent = '同名匹配 ' + Number(line.matchedCount || 0) + ' 格，售出 '
                 + Number(line.eligibleCount || 0) + ' 格，保护 ' + Number(line.protectedCount || 0) + ' 格';
         } else {
-            var saleMaximum = Math.max(1, Math.floor(Number(intent.maxQuantity || 1)),
-                Math.floor(Number(intent.quantity || 1)));
+            var saleMaximum = runtime.tradeQuantityLimit('sale', intent);
             record.bound.hidden = true;
             record.bound.textContent = '';
             record.control.root.setAttribute('aria-label', displayName + '出售数量');
             record.control.update({
                 min:1,
-                max:saleMaximum,
+                max:Math.max(1, saleMaximum),
                 presetMax:saleMaximum,
                 sliderMax:saleMaximum,
                 value:intent.quantity,
-                disabled:blocked,
+                disabled:blocked || saleMaximum <= 1,
                 maxLabel:'全部',
                 maxAriaLabel:'设为全部可出售数量'
             });
@@ -423,6 +553,7 @@
         button.type = 'button'; button.textContent = label; button.addEventListener('click', handler); return button;
     };
     SettlementPresenter.prototype.destroy = function() {
+        this._document.defaultView.removeEventListener('keydown', this._keepImeLocal, true);
         this._organizeButton.removeEventListener('click', this._organizeHandler);
         var kinds = ['purchase', 'sale'];
         for (var kindIndex = 0; kindIndex < kinds.length; kindIndex++) {
@@ -484,6 +615,73 @@
         return {inspectable:true, actionable:true, reason:''};
     }
 
+    var tradeGestures = new WeakMap();
+
+    function bindTradeShortcuts(node, onQuickTrade) {
+        var state = tradeGestures.get(node.ownerDocument);
+        if (!state) {
+            state = {current:null, untrackedShortcut:false};
+            tradeGestures.set(node.ownerDocument, state);
+        }
+        function activeGesture() {
+            var gesture = state.current;
+            return gesture && gesture.node.isConnected ? gesture : null;
+        }
+        node.addEventListener('pointerdown', function(event) {
+            state.current = {node:node, id:event.pointerId, button:event.button, x:event.clientX, y:event.clientY};
+            state.untrackedShortcut = false;
+        });
+        function detectDrag(event) {
+            var gesture = activeGesture();
+            if (!gesture || gesture.id !== event.pointerId) return;
+            if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >= 6) gesture.blocked = true;
+        }
+        node.addEventListener('pointermove', function(event) { if (event.buttons) detectDrag(event); });
+        node.addEventListener('pointerup', detectDrag);
+        function blockGesture() {
+            var gesture = activeGesture();
+            if (!gesture) gesture = state.current = {node:node};
+            gesture.blocked = true;
+        }
+        node.addEventListener('pointerleave', function(event) {
+            var gesture = activeGesture();
+            if (gesture && gesture.id === event.pointerId && event.buttons) blockGesture();
+        });
+        node.addEventListener('pointercancel', blockGesture);
+        node.addEventListener('dragstart', blockGesture);
+        node.addEventListener('keydown', function(event) {
+            if (!event.repeat && (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
+                state.current = null;
+                state.untrackedShortcut = false;
+            }
+        });
+        node.addEventListener('click', function(event) {
+            var gesture = activeGesture();
+            var blocked = state.untrackedShortcut || (gesture
+                && (gesture.node !== node || gesture.button !== 0 || gesture.blocked || gesture.used));
+            if (event.button === 0 && (event.detail === 0 || !blocked)) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }, true);
+        function shortcut(event, doubleClick) {
+            if (event.target.closest && event.target.closest('button,input,select,textarea,[data-browser-native]')) return;
+            event.preventDefault();
+            event.stopPropagation();
+            var gesture = activeGesture();
+            if (state.untrackedShortcut || (doubleClick && event.button !== 0) || (!doubleClick && (event.buttons & ~2))
+                    || (gesture && (gesture.node !== node || gesture.blocked || gesture.used
+                        || gesture.button !== (doubleClick ? 0 : 2)))) return;
+            if (gesture) gesture.used = true;
+            else {
+                state.untrackedShortcut = true;
+                Promise.resolve().then(function() { state.untrackedShortcut = false; });
+            }
+            onQuickTrade(doubleClick);
+        }
+        node.addEventListener('dblclick', function(event) { shortcut(event, true); });
+        node.addEventListener('contextmenu', function(event) { shortcut(event, false); });
+    }
+
     function bindCatalogActivation(options) {
         options = options || {};
         var item = options.item || {};
@@ -499,19 +697,12 @@
             });
         }
         if (options.node && !item.locked && !atLimit && typeof options.onQuickTrade === 'function') {
-            options.node.addEventListener('dblclick', function(event) {
-                if (event.target && event.target.closest && event.target.closest('button')) return;
-                event.preventDefault();
-                options.onQuickTrade(item, true);
-            });
-            options.node.addEventListener('contextmenu', function(event) {
-                if (event.target && event.target.closest && event.target.closest('button')) return;
-                event.preventDefault();
-                options.onQuickTrade(item, false);
+            bindTradeShortcuts(options.node, function(doubleClick) {
+                options.onQuickTrade(item, doubleClick);
             });
         }
         return options.workbench.EntityTile.bindActivation(options.node, {
-            itemName:item.displayName,
+            itemName:catalogDisplayName(item),
             label:options.node.getAttribute('aria-label') || '',
             selected:!!options.selected,
             inspectable:true,
@@ -796,18 +987,25 @@
         this._ports = {
             onClear:requirePort(options, 'onClear'),
             onOpenSettlement:requirePort(options, 'onOpenSettlement'),
-            onDirectTrade:requirePort(options, 'onDirectTrade')
+            onDirectTrade:requirePort(options, 'onDirectTrade'),
+            onSetQuantity:requirePort(options, 'onSetQuantity')
         };
         this.root = this._document.createElement('footer');
         this.root.className = 'npcshop-live-trade-bar workbench-commit-bar';
         this.root.setAttribute('data-workbench-shell-footer', '');
         this.root.innerHTML = '<div class="npcshop-live-trade-summary" data-live-trade-summary></div>'
+            + '<details class="npcshop-live-draft" hidden><summary>调整数量</summary>'
+            + '<div class="npcshop-live-draft-lines npcshop-settlement-list" data-scroll-region tabindex="0" aria-label="待买待卖数量"></div></details>'
             + '<div class="npcshop-live-trade-actions">'
             + '<button type="button" class="workbench-mode-btn npcshop-bar-clear-btn" data-live-clear data-audio-cue="back" hidden>清空</button>'
             + '<button type="button" class="workbench-mode-btn npcshop-checkout-btn" data-live-detail data-audio-cue="open">明细核对</button>'
             + '<button type="button" class="workbench-mode-btn npcshop-bar-commit-btn" data-live-commit data-audio-cue="activate">完成交易</button>'
             + '</div>';
         this._summary = this.root.querySelector('[data-live-trade-summary]');
+        this._draft = this.root.querySelector('.npcshop-live-draft');
+        this._draftLines = this._draft.querySelector('.npcshop-live-draft-lines');
+        this._draftLines.style.maxBlockSize = '7rem';
+        this._draftRows = new Map();
         this._clearBtn = this.root.querySelector('[data-live-clear]');
         this._detailBtn = this.root.querySelector('[data-live-detail]');
         this._commitBtn = this.root.querySelector('[data-live-commit]');
@@ -816,6 +1014,132 @@
         this._commitBtn.addEventListener('click', this._ports.onDirectTrade);
         if (options.host) options.host.appendChild(this.root);
     }
+
+    LiveTradeBar.prototype._createDraftRow = function(kind, identity) {
+        var self = this, doc = this._document;
+        var row = doc.createElement('div');
+        row.className = 'npcshop-live-draft-row';
+        row.setAttribute('data-live-draft-kind', kind);
+        row.setAttribute('data-live-draft-key', identity);
+        var name = doc.createElement('b');
+        var quote = doc.createElement('small');
+        var controls = doc.createElement('span');
+        controls.className = 'npcshop-live-draft-controls';
+        var input = doc.createElement('input');
+        input.type = 'text';
+        input.inputMode = 'numeric';
+        input.size = 6;
+        input.className = 'npcshop-live-quantity-input';
+        input.setAttribute('data-browser-native', '1');
+        var record = {row:row, name:name, quote:quote, input:input};
+        var composing = false;
+
+        function apply(value) {
+            if (!record.disabled) self._ports.onSetQuantity(kind, identity, value);
+        }
+        function stepButton(label, delta) {
+            var button = doc.createElement('button');
+            button.type = 'button';
+            button.className = 'npcshop-live-quantity-step workbench-mode-btn';
+            button.textContent = label;
+            button.addEventListener('click', function() { apply(record.line.quantity + delta); });
+            return button;
+        }
+        record.minus = stepButton('−', -1);
+        record.plus = stepButton('+', 1);
+        input.addEventListener('compositionstart', function() { composing = true; });
+        input.addEventListener('compositionend', function() { composing = false; });
+        input.addEventListener('blur', function() {
+            var value = input.value;
+            input.value = String(record.line.quantity);
+            if (!composing && value !== input.value) apply(value);
+        });
+        input.__npcshopCancelLiveQuantity = function() {
+            if (composing) return;
+            input.value = String(record.line.quantity);
+            input.blur();
+        };
+        input.addEventListener('keydown', function(event) {
+            if (event.key !== 'Enter' && event.key !== 'Escape') return;
+            event.stopPropagation();
+            if (composing || event.isComposing || event.keyCode === 229) return;
+            event.preventDefault();
+            if (event.key === 'Escape') input.__npcshopCancelLiveQuantity();
+            else input.blur();
+        });
+        controls.appendChild(record.minus);
+        controls.appendChild(input);
+        controls.appendChild(record.plus);
+        row.appendChild(name);
+        row.appendChild(controls);
+        row.appendChild(quote);
+        return record;
+    };
+
+    LiveTradeBar.prototype._renderDraft = function(purchases, sales, rate, disabled) {
+        var self = this, active = this._document.activeElement;
+        var seen = new Set();
+        [['purchase', purchases], ['sale', sales]].forEach(function(group) {
+            var kind = group[0], lines = group[1], buying = kind === 'purchase';
+            Object.keys(lines).forEach(function(identity) {
+                var line = lines[identity];
+                if (!runtime.canEditLiveQuantity(kind, line)) return;
+                var key = kind + ':' + identity, record = self._draftRows.get(key);
+                if (!record) {
+                    record = self._createDraftRow(kind, identity);
+                    self._draftRows.set(key, record);
+                    self._draftLines.appendChild(record.row);
+                }
+                seen.add(key);
+                var quantity = line.quantity, item = line.item || {};
+                var name = (buying ? '待购 ' : '待售 ') + (item.displayName || item.title || '物品');
+                var unit = buying ? computePurchaseLineTotal(item, 1, rate) : projectedSaleUnitPrice(item);
+                var total = buying ? computePurchaseLineTotal(item, quantity, rate) : Math.floor(unit * quantity);
+                record.line = line;
+                record.disabled = disabled;
+                record.name.textContent = name;
+                record.input.setAttribute('aria-label', name + '数量');
+                record.minus.setAttribute('aria-label', name + '减少 1');
+                record.plus.setAttribute('aria-label', name + '增加 1');
+                record.quote.textContent = unit == null ? '结算核价'
+                    : ' $' + unit.toLocaleString() + ' / 件 · 预计 $' + total.toLocaleString();
+                if (disabled || active !== record.input || record.quantity !== quantity) {
+                    record.input.value = String(quantity);
+                }
+                record.quantity = quantity;
+                record.input.disabled = disabled;
+                record.minus.disabled = disabled || quantity <= 1;
+                record.plus.disabled = disabled || quantity >= runtime.tradeQuantityLimit(kind, line, 'live');
+            });
+        });
+        this._draftRows.forEach(function(record, key) {
+            if (seen.has(key)) return;
+            record.disabled = true;
+            record.row.remove();
+            self._draftRows.delete(key);
+        });
+        this._draft.hidden = !seen.size;
+        if (!seen.size) this._draft.open = false;
+    };
+
+    LiveTradeBar.prototype.consumeEditorEscape = function() {
+        var active = this._document.activeElement;
+        if (!this._draft.open || !this._draft.contains(active) || !active.__npcshopCancelLiveQuantity) return false;
+        active.__npcshopCancelLiveQuantity();
+        return true;
+    };
+
+    LiveTradeBar.prototype.consumeEscape = function() {
+        if (!this._draft.open || this.root.closest('[hidden],[inert],[aria-hidden="true"]')) return false;
+        this._draft.open = false;
+        this._draft.querySelector('summary').focus({preventScroll:true});
+        return true;
+    };
+
+    function consumeMainEscape(bar, search) {
+        return bar.consumeEditorEscape() || search.consumeEscape() || bar.consumeEscape();
+    }
+
     function computePurchaseLineTotal(item, quantity, buyRatePermille) {
         var qty = Math.max(1, Math.floor(Number(quantity) || 1));
         var base = item && item.basePrice != null ? Number(item.basePrice) : NaN;
@@ -824,6 +1148,11 @@
             return Math.floor((base * qty * rate) / 1000);
         }
         return qty * Number(item && item.unitPrice || 0);
+    }
+
+    function projectedSaleUnitPrice(item) {
+        var price = item && item.sellPrice != null ? Number(item.sellPrice) : NaN;
+        return isFinite(price) && price >= 0 ? price : null;
     }
 
     function captureDirectQuote(payload, purchaseIntents, saleIntents, shortcutIntent, state) {
@@ -858,8 +1187,8 @@
                 ? shortcutIntent.intent : (saleIntents && saleIntents[sId]);
             var sItem = sIntent && sIntent.item;
             var sQty = Math.max(1, Math.floor(Number(sReq.quantity) || 1));
-            var rawSell = sItem && sItem.sellPrice != null ? Number(sItem.sellPrice) : NaN;
-            var knownTotal = isFinite(rawSell) && rawSell >= 0 ? Math.floor(rawSell * sQty) : null;
+            var unitSell = projectedSaleUnitPrice(sItem);
+            var knownTotal = unitSell == null ? null : Math.floor(unitSell * sQty);
             if (knownTotal == null) hasUnknownSellPrice = true; else sellTotal += knownTotal;
             saleLines[sId] = {scope:String(sReq.scope || 'slot'), quantity:sQty, knownTotal:knownTotal};
         }
@@ -913,7 +1242,7 @@
         var purchases = state.purchases || {};
         var sales = state.sales || {};
         var buyLines = Object.keys(purchases), sellLines = Object.keys(sales);
-        var buyCount = 0, buyTotal = 0, sellCount = 0, sellTotal = 0, hasBulk = false;
+        var buyCount = 0, buyTotal = 0, sellCount = 0, sellTotal = 0, hasBulk = false, hasUnknownSellPrice = false;
         for (var i = 0; i < buyLines.length; i++) {
             var p = purchases[buyLines[i]];
             var pq = Math.max(1, Number(p && p.quantity) || 1);
@@ -925,16 +1254,18 @@
             var sq = Math.max(1, Number(s && s.quantity) || 1);
             if (s && s.scope === 'same_name') hasBulk = true;
             sellCount += sq;
-            var unitSell = Number(s && s.item && (s.item.sellPrice != null ? s.item.sellPrice : s.item.unitPrice) || 0);
-            sellTotal += sq * unitSell;
+            var unitSell = projectedSaleUnitPrice(s && s.item);
+            if (unitSell == null) hasUnknownSellPrice = true;
+            else sellTotal += Math.floor(sq * unitSell);
         }
         var totalLines = buyLines.length + sellLines.length;
         if (!totalLines) {
-            this._summary.innerHTML = '<span class="npcshop-live-hint">单击商品加购 · 单击背包待售 · 双击快捷交易</span>';
+            this._summary.innerHTML = '<span class="npcshop-live-hint">单击商品加购 · 单击背包待售 · 双击或右键快捷交易</span>';
         } else {
             var parts = [];
             if (buyLines.length) parts.push('<span class="npcshop-live-buy">待购 ' + buyCount + ' 件 (-' + buyTotal.toLocaleString() + ' 金币)</span>');
-            if (sellLines.length) parts.push('<span class="npcshop-live-sell">待售 ' + sellCount + ' 件' + (hasBulk ? ' · 含同名全售' : '（结算核价）') + '</span>');
+            if (sellLines.length) parts.push('<span class="npcshop-live-sell">待售 ' + sellCount + ' 件'
+                + (hasBulk ? ' · 含同名全售' : hasUnknownSellPrice ? '（结算核价）' : '（预计 +' + sellTotal.toLocaleString() + ' 金币）') + '</span>');
             var authTrade = state.preview && (state.preview.buyTotal != null && state.preview.sellTotal != null ? state.preview : state.preview.trade);
             if (authTrade && authTrade.buyTotal != null && authTrade.sellTotal != null) {
                 var authNet = Number(authTrade.sellTotal) - Number(authTrade.buyTotal);
@@ -946,6 +1277,7 @@
             this._summary.innerHTML = parts.join('');
         }
         var blocked = !!state.disabled;
+        this._renderDraft(purchases, sales, state.buyRatePermille, blocked);
         this._clearBtn.hidden = !totalLines;
         this._clearBtn.disabled = blocked || !totalLines;
         this._detailBtn.textContent = totalLines ? '明细核对 (' + totalLines + ')' : '明细核对';
@@ -1050,15 +1382,8 @@
                     });
                 }
                 if (canSell && slot && slot.occupied && onQuickTrade) {
-                    node.addEventListener('dblclick', function(event) {
-                        if (event.target && event.target.closest && event.target.closest('button')) return;
-                        event.preventDefault();
-                        onQuickTrade(viewId, slot, true);
-                    });
-                    node.addEventListener('contextmenu', function(event) {
-                        if (event.target && event.target.closest && event.target.closest('button')) return;
-                        event.preventDefault();
-                        onQuickTrade(viewId, slot, false);
+                    bindTradeShortcuts(node, function(doubleClick) {
+                        if (interaction(viewId).actionable) onQuickTrade(viewId, slot, doubleClick);
                     });
                 }
                 workbench.EntityTile.bindActivation(node, {
@@ -1151,6 +1476,7 @@
         var intents = options.getPurchaseIntents();
         var intent = intents[String(item.catalogIndex)];
         var selected = !!intent;
+        var name = catalogDisplayName(item);
         var atLimit = isFinite(Number(item.maxQuantity)) && Number(item.maxQuantity) <= 0;
         var markerText = item.locked ? '未解锁' : (atLimit ? '已达持有上限'
             : (selected ? '待购 ×' + intent.quantity : ''));
@@ -1159,7 +1485,7 @@
         var card = options.workbench.ItemCard.renderCatalog({
             skin:'npcshop', item:item, id:item.catalogIndex,
             iconHtml:options.iconHtml(item.icon, 'kshop-icon'),
-            name:item.displayName,
+            name:name,
             meta:options.itemFilter.catalogPath(item).map(function(part) {
                 return part.label;
             }).join(' · '),
@@ -1178,7 +1504,7 @@
             removeBtn.type = 'button';
             removeBtn.className = 'npcshop-intent-remove';
             removeBtn.textContent = '×';
-            removeBtn.setAttribute('aria-label', '取消待购 ' + item.displayName);
+            removeBtn.setAttribute('aria-label', '取消待购 ' + name);
             removeBtn.hidden = !selected;
             card.appendChild(removeBtn);
         }
@@ -1296,7 +1622,7 @@
         var next = {}, dropped = 0, changed = false;
         Object.keys(saleIntents || {}).forEach(function(oldIdentity) {
             var intent = saleIntents[oldIdentity], slot = null, identity = oldIdentity;
-            var previousLease = intent.source && intent.source.expectedLease;
+            var previousLease = intent.source && intent.source.expectedLease, previousMax = intent.maxQuantity;
             if (intent.source && intent.source.containerId === '背包' && !bag) {
                 next[oldIdentity] = intent;
                 return;
@@ -1336,8 +1662,10 @@
                 }
             }
             if (slot && !next[identity]) {
+                if (slot.item) intent.item = slot.item;
                 next[identity] = intent;
-                if (oldIdentity !== identity || previousLease !== intent.source.expectedLease) changed = true;
+                if (oldIdentity !== identity || previousLease !== intent.source.expectedLease
+                        || previousMax !== intent.maxQuantity) changed = true;
             } else dropped++;
         });
         return {next:next, dropped:dropped, changed:changed || dropped > 0};
@@ -1357,6 +1685,17 @@
             : {viewId:'material', key:String(slot.collectionKey), expectedLease:String(slot.slotLease)};
         payload.sales.push({source:src, quantity:1, scope:'slot'});
         return payload;
+    }
+
+    function buildSingleTrade(shopId, kind, target, key) {
+        var payload = buildSingleTradePayload(shopId, kind, target);
+        if (!payload) return null;
+        var item = kind === 'purchase' ? target : target.slot.item || {};
+        var maximum = kind === 'purchase' ? item.maxQuantity : item.quantity;
+        var intent = {quantity:1, maxQuantity:Math.max(1, Math.floor(Number(maximum) || 1)), item:item};
+        if (kind === 'purchase') intent.catalogIndex = Number(target.catalogIndex);
+        else Object.assign(intent, {identity:key, scope:'slot', source:payload.sales[0].source});
+        return {kind:kind, key:key, intent:intent, payload:payload};
     }
 
     function syncAllIntentCards(options) {
@@ -1382,6 +1721,9 @@
         HelpPresenter:HelpPresenter,
         SpaceOrganizerPresenter:SpaceOrganizerPresenter,
         LiveTradeBar:LiveTradeBar,
+        createCatalogSearch:createCatalogSearch,
+        matchesSearch:matchesSearch,
+        consumeMainEscape:consumeMainEscape,
         decorateCategoryButtons:decorateCategoryButtons,
         matchesCategory:matchesCategory,
         fullBag:fullBag,
@@ -1389,6 +1731,7 @@
         selectionPayload:selectionPayload,
         rebindSaleIntents:rebindSaleIntents,
         buildSingleTradePayload:buildSingleTradePayload,
+        buildSingleTrade:buildSingleTrade,
         computePurchaseLineTotal:computePurchaseLineTotal,
         captureDirectQuote:captureDirectQuote,
         describeQuoteDrift:describeQuoteDrift,

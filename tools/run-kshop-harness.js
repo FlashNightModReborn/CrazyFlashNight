@@ -792,6 +792,17 @@ function tooltipRegressionFailed(state) {
         || state.placement.anchorOverlap > 0;
 }
 
+async function probeInlineCartPointer(page, origin) {
+    await page.goto(origin + '/modules/kshop/dev/harness.html?visual=shop', {waitUntil:'load'});
+    await page.waitForFunction(() => window.__visualReady === true, null, {timeout:20000});
+    const row = page.locator('.kshop-cart-row[data-idx="1"]');
+    const field = row.locator('.kshop-cart-quantity-input');
+    await field.fill('4');
+    await row.locator('[data-step="1"]').click();
+    const quantity = await field.inputValue();
+    return {pass:quantity === '5', quantity};
+}
+
 async function snapshotSecondaryPage(page, selector) {
     return page.$eval(selector, node => {
         const style = getComputedStyle(node);
@@ -1250,6 +1261,7 @@ async function run() {
     const equipmentInspectorMotion = await probeEquipmentInspectorMotion(page);
     const reducedSecondaryMotion = await probeReducedSecondaryPage(page, origin);
     const ownedInventoryScrollbar = await probeOwnedInventoryScrollbar(page, origin, parseViewport());
+    const inlineCartPointer = await probeInlineCartPointer(page, origin);
     await page.goto('http://127.0.0.1:' + server.address().port + '/modules/kshop/dev/harness.html?visual=battlebox-real-icons', {waitUntil:'load'});
     await page.waitForFunction(() => window.__visualReady === true, null, {timeout:20000});
     const realTooltip = await page.evaluate(() => window.__visualTooltipState || null);
@@ -1258,11 +1270,11 @@ async function run() {
     await closeServer(server);
     const servedResourceLedger = resourceLedger.snapshot();
 
-    const output = {browser:'edge',executablePath,architectureAudit,qa,semanticBusyMotion,equipmentInspectorMotion,reducedSecondaryMotion,ownedInventoryScrollbar,
+    const output = {browser:'edge',executablePath,architectureAudit,qa,semanticBusyMotion,equipmentInspectorMotion,reducedSecondaryMotion,ownedInventoryScrollbar,inlineCartPointer,
         realTooltip,servedResourceLedger,pageErrors,failedRequests};
     const tooltipFailed = tooltipRegressionFailed(realTooltip);
     if (qa.failed || !semanticBusyMotion.pass || !equipmentInspectorMotion.pass
-            || !reducedSecondaryMotion.pass || !ownedInventoryScrollbar.pass || tooltipFailed
+            || !reducedSecondaryMotion.pass || !ownedInventoryScrollbar.pass || !inlineCartPointer.pass || tooltipFailed
             || pageErrors.length || failedRequests.length) {
         const failureSummary = {
             qa:{passed:qa.passed,total:qa.total,failed:qa.failed,
@@ -1271,6 +1283,7 @@ async function run() {
             equipmentInspectorMotion:!!equipmentInspectorMotion.pass,
             reducedSecondaryMotion:!!reducedSecondaryMotion.pass,
             ownedInventoryScrollbar:!!ownedInventoryScrollbar.pass,
+            inlineCartPointer,
             tooltipFailed:!!tooltipFailed,
             pageErrors,
             failedRequests

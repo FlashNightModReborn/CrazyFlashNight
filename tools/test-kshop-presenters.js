@@ -56,6 +56,15 @@ test('catalog matcher handles root, category, set and curated paths', () => {
     assert.strictEqual(Catalog.matchesCategory(catalog[0], ['curated', '补给'], ItemFilter), false);
 });
 
+test('catalog search only matches the player-facing name with lowercase field priority', () => {
+    const item = {displayname:'测试 Mk II', displayName:'备用名', item:'private-item', id:'entry-c1'};
+    assert(Catalog.matchesSearch(item, '  MK ii '));
+    for (const query of ['private', 'entry-c1', '备用名']) assert(!Catalog.matchesSearch(item, query));
+    assert(Catalog.matchesSearch({displayName:'备用名', item:'secret'}, '备用'));
+    assert(!Catalog.matchesSearch({item:'secret', name:'secret'}, 'secret'));
+    assert(Catalog.matchesSearch(item, '  '));
+});
+
 test('catalog activation is single-click add while drag remains an independent offer path', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'kshop-catalog-presenter.js'), 'utf8');
     assert.match(source, /dispatchAdd\(item, 'single_click'\)/);
@@ -90,6 +99,15 @@ test('cart quantity changes are immutable and remove at zero', () => {
     assert.deepStrictEqual(adjusted.cart, []);
     assert.deepStrictEqual(source, [{idx:2, qty:2}]);
     assert.deepStrictEqual(Cart.setItemQuantity(source, 2, 7).cart, [{idx:2, qty:7}]);
+});
+
+test('typed cart quantity clamps explicit zero to one and restores invalid drafts', () => {
+    for (const value of ['', '  ', 'abc', '1.5', '2e3']) assert.strictEqual(Cart.parseQuantityInput(value, 5), null);
+    assert.strictEqual(Cart.parseQuantityInput('0', 5), 1);
+    assert.strictEqual(Cart.parseQuantityInput('-3', 5), 1);
+    assert.strictEqual(Cart.parseQuantityInput('003', 5), 3);
+    assert.strictEqual(Cart.parseQuantityInput('9999999999999', 5), 5);
+    assert.strictEqual(Cart.parseQuantityInput('2', 0), null);
 });
 
 test('cart totals ignore catalog entries that disappeared', () => {

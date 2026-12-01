@@ -135,8 +135,8 @@
     pointer-events:none;
 }
 .chem-mat {
-    position:absolute; width:190px;
-    display:flex; align-items:center; gap:7px;
+    position:absolute; width:204px;
+    display:flex; flex-direction:column; gap:3px;
     padding:4px 8px 4px 5px;
     border:var(--wb-chemistry-chem-mat-border); border-radius:2px;
     background:var(--wb-chemistry-chem-mat-background);
@@ -144,6 +144,43 @@
     pointer-events:auto;
     box-shadow:var(--wb-chemistry-chem-mat-box-shadow);
     animation:var(--wb-chemistry-chem-mat-animation);
+}
+.chem-mat-main {
+    display:flex; align-items:center; gap:7px; min-width:0;
+}
+.chem-mat-proc {
+    display:flex; align-items:center; flex-wrap:wrap; gap:4px;
+    padding-left:29px;
+}
+.chem-mat-deficit {
+    font-size:10px; color:var(--ch-blocked);
+    font-family:Consolas,"Microsoft YaHei",monospace;
+}
+.chem-proc-btn {
+    padding:1px 6px; font-size:10px; line-height:1.25; white-space:nowrap;
+    border:1px solid var(--ch-line-strong); border-radius:2px;
+    background:transparent; color:var(--ch-ink); cursor:pointer;
+}
+.chem-proc-btn:hover:not(:disabled) { border-color:var(--ch-accent); color:var(--ch-accent); }
+.chem-proc-btn:disabled { opacity:.45; cursor:default; }
+.chem-search-wrap {
+    display:flex; align-items:center; gap:4px;
+    padding:2px 6px; border:1px solid var(--ch-line); border-radius:2px;
+    background:var(--wb-chemistry-chem-cell-background);
+}
+.chem-search-input {
+    width:138px; border:none; outline:none; background:transparent;
+    color:var(--ch-ink); font-size:11px;
+}
+.chem-search-input::placeholder { color:var(--ch-muted); }
+.chem-search-clear {
+    width:16px; height:16px; padding:0; border:none; background:transparent;
+    color:var(--ch-muted); font-size:12px; line-height:1; cursor:pointer;
+}
+.chem-search-clear:hover { color:var(--ch-ink); }
+.chem-blueprint-note.mod-return {
+    padding:4px 8px; border:1px solid var(--ch-ready); border-radius:2px;
+    color:var(--ch-ink); font-size:10.5px; text-align:left;
 }
 @keyframes chem-mat-in {
     from { opacity:0; transform:translateX(-8px); }

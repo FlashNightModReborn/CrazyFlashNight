@@ -11,6 +11,15 @@ function test(name, fn) {
     fn(); passed++; process.stdout.write('ok ' + passed + ' - ' + name + '\n');
 }
 
+test('catalog search matches only displayName or the title fallback', () => {
+    const item = {displayName:'测试 Mk II', title:'备用名', name:'internal-name', itemName:'internal-entry'};
+    assert(Pages.matchesSearch(item, '  MK ii '));
+    for (const query of ['internal', '备用名']) assert(!Pages.matchesSearch(item, query));
+    assert(Pages.matchesSearch({title:'备用名', name:'secret'}, '备用'));
+    assert(!Pages.matchesSearch({name:'secret', itemName:'secret'}, 'secret'));
+    assert(Pages.matchesSearch(item, '  '));
+});
+
 test('settlement view model exposes ready commit without inventing authority state', () => {
     const model = Pages.settlementViewModel({canCommit:true, saleLines:[]}, {}, error => 'E:' + error);
     assert.deepStrictEqual(model, {
@@ -264,7 +273,7 @@ test('settlement quantities use the shared number and slider control', () => {
     assert(presenterSource.includes('this._lineRecords = {purchase:{}, sale:{}}'));
     assert(presenterSource.includes("onSetQuantity:requirePort(options, 'onSetQuantity')"));
     assert(source.includes('onSetQuantity:setIntentQuantity'));
-    assert(source.includes("reason === 'maximum'"));
+    assert(source.includes('NpcShopRuntime.setDraftQuantity(kind, line, quantity, reason)'));
     assert(!presenterSource.includes('onPurchaseMax'));
     assert(!presenterSource.includes('onAdjust'));
 });

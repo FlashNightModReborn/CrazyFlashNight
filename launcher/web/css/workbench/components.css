@@ -488,3 +488,58 @@
     background:color-mix(in srgb,var(--dls-crystal) 12%,var(--wb-bg));
     border-color:color-mix(in srgb,var(--dls-crystal) 42%,transparent);
 }
+.kshop-catalog-search {
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    min-width:128px;
+    max-width:210px;
+    margin-left:auto;
+}
+.workbench-search-input {
+    width:100%;
+    min-width:0;
+    height:24px;
+    padding:0 7px;
+    box-sizing:border-box;
+    border:1px solid var(--wb-line);
+    border-radius:2px;
+    background:var(--wb-bg);
+    color:var(--wb-text);
+    font:11px/1.2 "Microsoft YaHei",sans-serif;
+}
+.workbench-search-input::placeholder { color:var(--wb-muted); }
+.workbench-search-input:focus-visible { border-color:var(--wb-accent); }
+.kshop-catalog-search-clear {
+    flex:0 0 auto;
+    min-width:22px;
+    height:24px;
+    padding:0 5px;
+    border:1px solid var(--wb-line);
+    border-radius:2px;
+    background:var(--wb-surface);
+    color:var(--wb-muted);
+    font:700 11px/1 Consolas,monospace;
+    cursor:pointer;
+}
+.kshop-catalog-search-clear[hidden] { display:none; }
+.kshop-catalog-search-clear:hover,
+.kshop-catalog-search-clear:focus-visible {
+    border-color:var(--wb-accent);
+    color:var(--wb-text);
+}
+.kshop-cart-quantity-input {
+    width:46px;
+    height:22px;
+    margin:0 3px;
+    padding:0 4px;
+    box-sizing:border-box;
+    border:1px solid var(--wb-line);
+    border-radius:2px;
+    background:var(--wb-bg);
+    color:var(--wb-text);
+    text-align:center;
+    font:700 11px/1 Consolas,monospace;
+}
+.kshop-cart-quantity-input:focus-visible { border-color:var(--wb-accent); }
+.kshop-cart-quantity-input:disabled { opacity:.55; cursor:not-allowed; }

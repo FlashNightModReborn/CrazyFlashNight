@@ -379,6 +379,29 @@
             && typeof value.met === 'boolean';
     }
 
+    function validReturnedModRow(row) {
+        return exactKeys(row, ['name', 'displayName', 'icon', 'count', 'sourceItemName', 'sourceItemDisplayName'])
+            && identityText(row.name, 128)
+            && identityText(row.displayName, 256)
+            && identityText(row.icon, 256)
+            && positiveInteger(row.count)
+            && identityText(row.sourceItemName, 128)
+            && identityText(row.sourceItemDisplayName, 256);
+    }
+
+    function validReturnedMods(value) {
+        if (!Array.isArray(value) || value.length < 1 || value.length > 64) return false;
+        var seen = Object.create(null);
+        for (var i = 0; i < value.length; i++) {
+            var row = value[i];
+            if (!validReturnedModRow(row)) return false;
+            var pairKey = row.sourceItemName + '\u0000' + row.name;
+            if (seen[pairKey]) return false;
+            seen[pairKey] = true;
+        }
+        return true;
+    }
+
     function validInfraRows(value, limit) {
         return Array.isArray(value) && value.length <= (limit || 32)
             && value.every(validInfraRow);
@@ -1068,12 +1091,14 @@
             if (own(data, 'infrastructure')) previewKeys.push('infrastructure');
             if (own(data, 'technique')) previewKeys.push('technique');
             if (own(data, 'useBattleBox')) previewKeys.push('useBattleBox');
+            if (own(data, 'returnedMods')) previewKeys.push('returnedMods');
             if (data.canCommit === true) previewKeys.push('craftToken', 'acceptedPlan');
             return exactKeys(data, previewKeys)
                 && validProjectedItem(data.output) && Array.isArray(data.materials)
                 && data.materials.every(validMaterial)
                 && (!own(data, 'infrastructure') || validInfraRows(data.infrastructure, 32))
                 && (!own(data, 'technique') || validTechnique(data.technique))
+                && (!own(data, 'returnedMods') || validReturnedMods(data.returnedMods))
                 && same(data.technique, payload.technique)
                 && (!own(data, 'useBattleBox') || data.useBattleBox === true)
                 && Boolean(data.useBattleBox === true) === Boolean(payload.useBattleBox === true)
@@ -1094,9 +1119,12 @@
         }
         if (cmd === 'setPlan') return validPlanMutation(data, payload);
         if (cmd === 'commit') {
-            return exactKeys(data, RESPONSE_ENVELOPE.concat(['success', 'v', 'operation',
+            var commitKeys = RESPONSE_ENVELOPE.concat(['success', 'v', 'operation',
                 'category', 'recipeIndex', 'craftCount', 'crafted', 'acceptedPlan',
-                'outputReceipt', 'balance', 'procurement']))
+                'outputReceipt', 'balance', 'procurement']);
+            if (own(data, 'returnedMods')) commitKeys.push('returnedMods');
+            return exactKeys(data, commitKeys)
+                && (!own(data, 'returnedMods') || validReturnedMods(data.returnedMods))
                 && data.operation === 'commit' && validProjectedItem(data.crafted)
                 && validAcceptedPlan(data.acceptedPlan, data, 'crafted')
                 && validOutputReceipt(data.outputReceipt, data.acceptedPlan, data.crafted)

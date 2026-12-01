@@ -6,6 +6,7 @@ var CraftingPanel = (function() {
     var _materialSnapshotIntentGeneration = 0, _materialSessionVersion = 0,
         _materialSnapshotId = '';
     var _category = '', _snapshot = null, _preview = null, _stalePreview = null, _previewCheckpoint = null, _selectedIndex = -1, _craftCount = 1;
+    var _recipeDraftCounts = {};
     var _busy = false, _previewBusy = false, _planBusy = false, _queuedCommitIntent = null,
         _organizerBusy = false, _organizerMounted = false;
     var _planFocusRecipeId = '', _planFocusAction = '', _planFeedback = null, _commitError = '';
@@ -15,10 +16,11 @@ var CraftingPanel = (function() {
     var _inspector = null, _tooltipScope = null;
     var _filterTree = null, _filterNavigator = null, _filterPath = [];
     var _craftableOnly = false, _useBattleBox = false;
+    var _searchQuery = '', _searchInputEl = null, _searchClearEl = null, _boundSearchKeyDown = null;
     var _densityController = null, _helpAction = null, _densityToggle = null;
     var _returnCharacterBuildButton = null, _returnNavigationTimer = null;
     var _returnMaterialsButton = null, _materialRecipeReturn = null;
-    var _nestedReturnStack = [], _nestedReturnButton = null, _switchModeButton = null, _recipeReturnContext = null;
+    var _nestedReturnStack = [], _nestedReturnButton = null, _switchModeButton = null, _recipeReturnContext = null, _pendingShopReturn = null;
     var _panelInstanceId = '', _canReturnCharacterBuild = false;
     var _cookingActive = false, _chemistryActive = false, _communeActive = false,
         _bartendingActive = false, _armoryActive = false, _ironspearActive = false;
@@ -240,13 +242,60 @@ var CraftingPanel = (function() {
             onChange:onFilterChange
         });
         var toolbar = document.createElement('div'); toolbar.className = 'crafting-catalog-toolbar';
+        var searchWrap = document.createElement('div');
+        searchWrap.className = 'crafting-search-wrap';
+        _searchInputEl = document.createElement('input');
+        _searchInputEl.type = 'search';
+        _searchInputEl.className = 'crafting-search-input';
+        _searchInputEl.placeholder = '搜产物名 (/)';
+        _searchInputEl.value = _searchQuery;
+        _searchInputEl.setAttribute('aria-label', '按产物名称筛选配方');
+        _searchInputEl.setAttribute('data-browser-native', '1');
+        _searchClearEl = document.createElement('button');
+        _searchClearEl.type = 'button';
+        _searchClearEl.className = 'crafting-search-clear';
+        _searchClearEl.textContent = '×';
+        _searchClearEl.setAttribute('aria-label', '清空配方搜索');
+        _searchClearEl.hidden = !_searchQuery;
+        _searchInputEl.addEventListener('input', function() {
+            _searchQuery = _searchInputEl.value || '';
+            _searchClearEl.hidden = !_searchQuery;
+            applyCatalogFilter();
+        });
+        _searchInputEl.addEventListener('keydown', function(event) {
+            if (event.isComposing || event.keyCode === 229) return;
+            if (event.key === 'Escape') {
+                event.stopPropagation();
+                if (_searchQuery) {
+                    _searchQuery = '';
+                    _searchInputEl.value = '';
+                    _searchClearEl.hidden = true;
+                    applyCatalogFilter();
+                } else {
+                    _searchInputEl.blur();
+                }
+            }
+        });
+        _searchClearEl.addEventListener('click', function() {
+            _searchQuery = '';
+            _searchInputEl.value = '';
+            _searchClearEl.hidden = true;
+            applyCatalogFilter();
+            _searchInputEl.focus();
+        });
+        searchWrap.appendChild(_searchInputEl);
+        searchWrap.appendChild(_searchClearEl);
+        var controls = document.createElement('div');
+        controls.className = 'crafting-catalog-controls';
         _craftableToggle = document.createElement('button');
         _craftableToggle.type = 'button';
         _craftableToggle.className = 'item-filter-option item-filter-control crafting-craftable-toggle';
         _craftableToggle.setAttribute('aria-pressed', 'false');
         _craftableToggle.innerHTML = '<span>只看可合成</span><small>0</small>';
         _craftableToggle.addEventListener('click', toggleCraftableOnly);
-        toolbar.appendChild(_filterNavigator.root); toolbar.appendChild(_craftableToggle);
+        controls.appendChild(searchWrap);
+        controls.appendChild(_craftableToggle);
+        toolbar.appendChild(_filterNavigator.root); toolbar.appendChild(controls);
         chrome.setToolbar(toolbar);
         _catalogRenderer = new Workbench.GridRenderer({
             className:'crafting-catalog-grid', emptyText:'当前筛选无可用配方；返回上级分类或关闭“只看可合成”',
@@ -355,6 +404,7 @@ var CraftingPanel = (function() {
     }
 
     function filteredRecipes(recipes) {
+        var q = String(_searchQuery || '').trim().toLowerCase();
         return recipes.filter(function(recipe) {
             var path = _filterPath || [], item = recipe.output || {}, matches = true;
             if (path[0] === 'category') matches = ItemFilter.matchesPath(item, path.slice(1), ItemFilter.catalogPath);
@@ -362,6 +412,10 @@ var CraftingPanel = (function() {
                 ? ItemFilter.setPath(item).length > 0
                 : ItemFilter.matchesPath(item, path.slice(1), ItemFilter.setPath);
             else if (path.length) matches = ItemFilter.matchesPath(item, path, ItemFilter.catalogPath);
+            if (matches && q) {
+                var disp = String((item && item.displayName) || recipe.title || '').toLowerCase();
+                matches = disp.indexOf(q) !== -1;
+            }
             return matches
                 && (!_craftableOnly || recipe.canCraftOne === true);
         });
@@ -446,11 +500,36 @@ var CraftingPanel = (function() {
         renderCatalog({preserveScroll:false});
     }
 
+    function recipeDraftKey(category, recipeIndex) {
+        return String(category || '') + '\0' + String(recipeIndex);
+    }
+
+    function restoredCraftCountFor(recipeIndex) {
+        var recipe = findRecipe(recipeIndex);
+        if (!recipe || recipe.batchEligible !== true) return 1;
+        var saved = Number(_recipeDraftCounts[recipeDraftKey(_category, recipeIndex)]);
+        return isFinite(saved) && saved >= 1 ? Math.max(1, Math.min(99, Math.floor(saved))) : 1;
+    }
+
     function selectRecipe(recipeIndex) {
         if (_busy || _planBusy || _procurementNavigation || _nestedRecipeNavigation
                 || _needsReconcile || recipeIndex < 0) return;
+        if (recipeIndex === _selectedIndex) {
+            if (_catalogRenderer) _catalogRenderer.setSelectedKey(String(recipeIndex));
+            if (!_previewBusy && !previewMatchesCurrent()) {
+                requestPreview();
+            } else {
+                refreshControls();
+            }
+            return;
+        }
+        if (_selectedIndex >= 0 && _category) {
+            _recipeDraftCounts[recipeDraftKey(_category, _selectedIndex)] = _craftCount;
+        }
         _queuedCommitIntent = null;
-        _selectedIndex = recipeIndex; _craftCount = 1; _preview = null; _stalePreview = null; _commitError = ''; clearPreviewCheckpoint();
+        _selectedIndex = recipeIndex;
+        _craftCount = restoredCraftCountFor(recipeIndex);
+        _preview = null; _stalePreview = null; _commitError = ''; clearPreviewCheckpoint();
         if (_catalogRenderer) _catalogRenderer.setSelectedKey(String(recipeIndex));
         cue('select');
         renderDetail({preserveScroll:false}); requestPreview();
@@ -668,6 +747,12 @@ var CraftingPanel = (function() {
             commitQueued:queuedCommit,
             commitBusy:_busy || _previewBusy || _planBusy || !!_procurementNavigation
                 || !!_nestedRecipeNavigation,
+            returnedModsNotice:(preview && typeof CraftingWorkshopSession !== 'undefined'
+                && CraftingWorkshopSession && typeof CraftingWorkshopSession.formatReturnedMods === 'function')
+                ? (function() {
+                    var modInfo = CraftingWorkshopSession.formatReturnedMods(preview.returnedMods);
+                    return modInfo && typeof modInfo.summaryText === 'string' ? modInfo.summaryText : '';
+                })() : '',
             commitLabel:_busy ? '提交中…' : queuedCommit ? '核算后合成…' : '确认合成',
             commitStatus:commitStatus,
             commitState:commitState,
@@ -819,6 +904,9 @@ var CraftingPanel = (function() {
         if (next === _craftCount) return false;
         _queuedCommitIntent = null;
         _craftCount = next;
+        if (_selectedIndex >= 0 && _category) {
+            _recipeDraftCounts[recipeDraftKey(_category, _selectedIndex)] = next;
+        }
         requestPreview();
         return true;
     }
@@ -1275,20 +1363,29 @@ var CraftingPanel = (function() {
         _busy = true; _commitError = ''; refreshControls(); renderDetail();
         var preferred = _selectedIndex, preferredCount = _craftCount;
         var expectedAcceptedPlan = _preview.acceptedPlan;
+        var expectedReturnedMods = Array.isArray(_preview.returnedMods) ? _preview.returnedMods : null;
         var issuing = true;
         var callId = request('commit', {category:_category, expectedCraftToken:_preview.craftToken}, function(response) {
             var dispatched = !issuing;
             _busy = false;
             // 权威结果音在响应回调播放，附带的 toast 保持静默（契约 §5.3/§6）
             if (response.success) {
-                if (!sameJson(response.acceptedPlan, expectedAcceptedPlan)) {
+                var actualReturnedMods = Array.isArray(response.returnedMods) ? response.returnedMods : null;
+                if (!sameJson(response.acceptedPlan, expectedAcceptedPlan)
+                        || !sameJson(actualReturnedMods, expectedReturnedMods)) {
                     enterNeedsReconcile();
                     toast('合成结果与预览不一致，正在确认实际结果。', 'warning', {silent:true});
                     cue('unknown');
                     requestPreview(); return;
                 }
-                toast('已合成 ' + response.crafted.displayName, 'success', {silent:true});
+                var modSuffix = (actualReturnedMods && actualReturnedMods.length)
+                    ? '（已自动卸下返还插件至材料栏）' : '';
+                toast('已合成 ' + response.crafted.displayName + modSuffix, 'success', {silent:true});
                 cue('success');
+                if (_detailPresenter && _detailPresenter.root && typeof Workbench !== 'undefined'
+                        && Workbench && typeof Workbench.triggerMotionClass === 'function') {
+                    Workbench.triggerMotionClass(_detailPresenter.root, 'wb-commit-settled');
+                }
                 _preview = null; clearPreviewCheckpoint(); refreshSnapshot(preferred, preferredCount); return;
             }
             if (isWriteAmbiguous(response, dispatched)) {
@@ -1321,7 +1418,30 @@ var CraftingPanel = (function() {
                 } else if (!_needsReconcile) _needsRefresh = true;
                 toast(errorMessage(response.error)); renderDetail(); refreshControls(); return;
             }
-            _snapshot = response; _needsRefresh = false; applyBalance(response.balance); rebuildFilterTree();
+            _snapshot = response; _needsRefresh = false; applyBalance(response.balance);
+            var shopReturn = _pendingShopReturn;
+            _pendingShopReturn = null;
+            if (shopReturn) {
+                var returnMatch = (response.recipes || []).find(function(recipe) {
+                    return recipe && Number(recipe.recipeIndex) === shopReturn.recipeIndex
+                        && String(recipe.recipeId || '') === shopReturn.recipeId;
+                });
+                if (returnMatch) {
+                    preferredIndex = Number(returnMatch.recipeIndex);
+                    preferredCount = shopReturn.craftCount;
+                    _useBattleBox = shopReturn.useBattleBox === true;
+                    _filterPath = Array.isArray(shopReturn.filterPath) ? shopReturn.filterPath.slice() : [];
+                    _craftableOnly = shopReturn.craftableOnly === true;
+                    _searchQuery = String(shopReturn.searchQuery || '');
+                } else {
+                    shopReturn = null;
+                    _filterPath = []; _craftableOnly = false; _searchQuery = ''; _useBattleBox = false;
+                    preferredIndex = NaN; preferredCount = 1;
+                }
+                if (_searchInputEl) _searchInputEl.value = _searchQuery;
+                if (_searchClearEl) _searchClearEl.hidden = !_searchQuery;
+            }
+            rebuildFilterTree();
             if (!battleBoxAccessible()) _useBattleBox = false;
             var recipes = response.recipes || [], visible = filteredRecipes(recipes);
             var next = Number(preferredIndex);
@@ -1336,6 +1456,14 @@ var CraftingPanel = (function() {
             _preview = null; _stalePreview = null; _queuedCommitIntent = null; clearPreviewCheckpoint();
             renderCatalog({preserveScroll:!selectionChanged});
             renderDetail({preserveScroll:!selectionChanged});
+            if (shopReturn) {
+                var catScrollEl = _catalogView && _catalogView.root && _catalogView.root.querySelector
+                    ? (_catalogView.root.querySelector('.workbench-pane-body, [data-scroll-region], .crafting-catalog-grid') || _catalogView.root) : null;
+                if (catScrollEl && shopReturn.scrollTop > 0) catScrollEl.scrollTop = shopReturn.scrollTop;
+                if (_detailPresenter && _detailPresenter.scroller && shopReturn.detailScrollTop > 0) {
+                    _detailPresenter.scroller.scrollTop = shopReturn.detailScrollTop;
+                }
+            }
             if (next >= 0) requestPreview(); else refreshControls();
         });
     }
@@ -1728,6 +1856,25 @@ var CraftingPanel = (function() {
             recipeIndex:intent.recipeIndex
         });
         if (!message) return false;
+        if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.saveReturnContext === 'function') {
+            var catalogScroll = _catalogView && _catalogView.root && _catalogView.root.querySelector
+                ? (_catalogView.root.querySelector('.workbench-pane-body, [data-scroll-region], .crafting-catalog-grid') || _catalogView.root) : null;
+            var detailScroll = _detailPresenter && _detailPresenter.scroller ? _detailPresenter.scroller : null;
+            CraftingWorkshopSession.saveReturnContext({
+                category: _category,
+                recipeId: String(recipe.recipeId),
+                recipeIndex: Number(recipe.recipeIndex),
+                returnSource: intent.shopKind === 'kshop' ? 'kshop_return' : 'npcshop_return',
+                craftCount: _craftCount,
+                useBattleBox: _useBattleBox && battleBoxAccessible(),
+                scrollTop: catalogScroll ? catalogScroll.scrollTop : 0,
+                detailScrollTop: detailScroll ? detailScroll.scrollTop : 0,
+                searchQuery: _searchQuery,
+                craftableOnly: _craftableOnly,
+                filterPath: _filterPath
+            });
+        }
         _procurementNavigation = intent;
         renderDetail();
         refreshControls();
@@ -1743,16 +1890,96 @@ var CraftingPanel = (function() {
         return true;
     }
 
+    function requestDedicatedProcurementNavigation(options) {
+        options = options || {};
+        var recipe = options.recipe || null;
+        var material = options.material || null;
+        var source = options.source || null;
+        var demand = material && material.procurement;
+        var direct = options.directShopNavigation === true;
+        if (_mode !== 'recipes' || _procurementNavigation || _nestedRecipeNavigation
+                || _materialShopNavigation || !_panelInstanceId
+                || !recipe || !recipe.recipeId || !material || !demand || !source
+                || (source.kind !== 'npcshop' && source.kind !== 'kshop')) {
+            return false;
+        }
+        if (!direct) {
+            toast('需要摩托车或越野车基建，才能直接前往商店采购。', 'warning');
+            return false;
+        }
+        var intent = {
+            dedicated: true,
+            onSettled: typeof options.onSettled === 'function' ? options.onSettled : null,
+            generation: ++_procurementNavigationGeneration,
+            lifecycleGeneration: _generation,
+            panelInstanceId: _panelInstanceId,
+            category: String(options.category || _category || ''),
+            recipeIndex: Number(recipe.recipeIndex),
+            recipeId: String(recipe.recipeId),
+            materialName: String(material.name || ''),
+            shopKind: String(source.kind),
+            shopId: String(source.shopId || ''),
+            entryId: String(source.entryId || ''),
+            kshopCategory: String(source.category || ''),
+            catalogIndex: Number(source.catalogIndex),
+            opener: options.opener || null,
+            stage: 'navigation',
+            requestCallId: '',
+            navigationCallId: 'craft-procurement-shop-' + (++_procurementNavigationSequence)
+        };
+        if (!intent.materialName || intent.catalogIndex < 0
+                || (intent.shopKind === 'npcshop' && !intent.shopId)
+                || (intent.shopKind === 'kshop' && !intent.entryId)) return false;
+        var messageFactory = intent.shopKind === 'kshop'
+            ? CraftingRuntime.createProcurementKShopNavigationMessage
+            : CraftingRuntime.createProcurementShopNavigationMessage;
+        var message = messageFactory({
+            callId: intent.navigationCallId,
+            panelInstanceId: intent.panelInstanceId,
+            materialName: intent.materialName,
+            shopId: intent.shopId,
+            catalogIndex: intent.catalogIndex,
+            entryId: intent.entryId,
+            kshopCategory: intent.kshopCategory,
+            recipeId: intent.recipeId,
+            category: intent.category,
+            recipeIndex: intent.recipeIndex
+        });
+        if (!message) return false;
+        if (options.returnState && typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.saveReturnContext === 'function') {
+            CraftingWorkshopSession.saveReturnContext(Object.assign({}, options.returnState, {
+                category: intent.category,
+                recipeId: intent.recipeId,
+                recipeIndex: intent.recipeIndex,
+                returnSource: intent.shopKind === 'kshop' ? 'kshop_return' : 'npcshop_return',
+                useBattleBox: _useBattleBox
+            }));
+        }
+        _procurementNavigation = intent;
+        var sent = false;
+        try { sent = Bridge.send(message) !== false; }
+        catch (_) { sent = false; }
+        if (!sent) return failProcurementNavigation(intent, 'navigation_unavailable');
+        _procurementNavigationTimer = setTimeout(function() {
+            if (procurementNavigationIsCurrent(intent)) {
+                failProcurementNavigation(intent, 'timeout');
+            }
+        }, CraftingRuntime.NAVIGATION_WATCHDOG_MS);
+        return true;
+    }
+
     function procurementNavigationIsCurrent(intent) {
+        if (!intent || _procurementNavigation !== intent
+                || intent.generation !== _procurementNavigationGeneration
+                || intent.lifecycleGeneration !== _generation
+                || intent.panelInstanceId !== _panelInstanceId
+                || _mode !== 'recipes' || _category !== intent.category
+                || (Panels.getActive && Panels.getActive() !== 'crafting')) return false;
+        if (intent.dedicated) return true;
         var recipe = findRecipe(_selectedIndex);
-        return !!intent && _procurementNavigation === intent
-            && intent.generation === _procurementNavigationGeneration
-            && intent.lifecycleGeneration === _generation
-            && intent.panelInstanceId === _panelInstanceId
-            && _mode === 'recipes' && _category === intent.category
-            && _selectedIndex === intent.recipeIndex
-            && recipe && recipe.recipeId === intent.recipeId
-            && (!Panels.getActive || Panels.getActive() === 'crafting');
+        return _selectedIndex === intent.recipeIndex
+            && !!(recipe && recipe.recipeId === intent.recipeId);
     }
 
     function handleProcurementShopNavigationFailure(data) {
@@ -1778,7 +2005,15 @@ var CraftingPanel = (function() {
             _procurementNavigationTimer = null;
         }
         _procurementNavigation = null;
-        toast(procurementNavigationError(error));
+        if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.clearReturnContext === 'function') {
+            CraftingWorkshopSession.clearReturnContext();
+        }
+        toast(procurementNavigationError(error), 'error');
+        if (intent.dedicated) {
+            if (typeof intent.onSettled === 'function') intent.onSettled(false, error);
+            return false;
+        }
         renderDetail();
         refreshControls();
         return false;
@@ -2582,6 +2817,16 @@ var CraftingPanel = (function() {
         if (_craftableToggle) _craftableToggle.disabled = _busy || _previewBusy || _planBusy
             || _organizerBusy || !!_procurementNavigation || !!_nestedRecipeNavigation
             || _needsReconcile || _needsRefresh;
+        if (_searchInputEl) {
+            _searchInputEl.disabled = _busy || _organizerBusy || !!_procurementNavigation
+                || !!_nestedRecipeNavigation || _needsReconcile || _needsRefresh;
+            if (_searchInputEl.value !== _searchQuery) _searchInputEl.value = _searchQuery;
+        }
+        if (_searchClearEl) {
+            _searchClearEl.disabled = _busy || _organizerBusy || !!_procurementNavigation
+                || !!_nestedRecipeNavigation || _needsReconcile || _needsRefresh;
+            _searchClearEl.hidden = !_searchQuery;
+        }
         if (_helpAction && _helpAction.button) {
             _helpAction.button.disabled = !!_procurementNavigation || !!_nestedRecipeNavigation;
         }
@@ -2623,14 +2868,32 @@ var CraftingPanel = (function() {
             && !!_panelInstanceId;
         var nextCategory = _mode === 'materials'
             ? '' : (typeof initData.category === 'string' ? initData.category : '');
-        if (nextCategory !== _category) { _filterPath = []; _craftableOnly = false; }
+        var isShopReturn = initData && (initData.source === 'npcshop_return' || initData.source === 'kshop_return');
+        if (nextCategory !== _category || isShopReturn) { _filterPath = []; _craftableOnly = false; _searchQuery = ''; }
         _useBattleBox = false;
         _category = nextCategory;
-        var preferredIndex = initData && Number(initData.preferredRecipeIndex);
+        var rawPreferredIndex = initData ? initData.preferredRecipeIndex : undefined;
+        var hasValidPreferredIndex = typeof rawPreferredIndex === 'number' && isFinite(rawPreferredIndex)
+            && Math.floor(rawPreferredIndex) === rawPreferredIndex && rawPreferredIndex >= 0;
+        var preferredIndex = hasValidPreferredIndex ? rawPreferredIndex : NaN;
         var preferredCount = initData && Number(initData.preferredCraftCount);
+        var restoredReturn = null;
+        if (isShopReturn && _mode === 'recipes' && hasValidPreferredIndex
+                && typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.consumeReturnContext === 'function') {
+            restoredReturn = CraftingWorkshopSession.consumeReturnContext(
+                _category, preferredIndex, initData.source);
+        } else if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.clearReturnContext === 'function') {
+            CraftingWorkshopSession.clearReturnContext();
+        }
+        if (isShopReturn && !restoredReturn) {
+            preferredIndex = NaN;
+            preferredCount = 1;
+        }
         _snapshot = null; _preview = null; _stalePreview = null; clearPreviewCheckpoint(); _selectedIndex = -1;
         _busy = false; _previewBusy = false; _planBusy = false; _queuedCommitIntent = null;
-        _nestedReturnStack = []; _recipeReturnContext = null;
+        _nestedReturnStack = []; _recipeReturnContext = null; _pendingShopReturn = restoredReturn;
         _planFocusRecipeId = ''; _planFocusAction = ''; _planFeedback = null;
         _previewFlight = null; _previewQueued = null;
         _craftCount = 1; _organizerBusy = false; _organizerMounted = false;
@@ -2641,13 +2904,29 @@ var CraftingPanel = (function() {
             _scaleHandle = typeof PanelScale !== 'undefined' ? PanelScale.attach(_shellEl, 1024, 576) : null;
             if (!_mux.openSession({ ownerPanel:'crafting', panelInstanceId:_panelInstanceId })) return false;
             Workbench.clearElement(_shellEl);
-            var bbBtn = null, previewSeq = 0, latestAcceptedSeq = 0, commitInFlight = false;
-            var lastAcceptedToken = '', lastAcceptedUseBb = false;
+            var bbBtn = null, commitInFlight = false, directShopNavigation = false;
+            var previewQueue = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                    && typeof CraftingWorkshopSession.PreviewQueue === 'function')
+                ? new CraftingWorkshopSession.PreviewQueue({
+                    send: function(intent, onDone) {
+                        var payload = {
+                            category: intent.category,
+                            recipeIndex: intent.recipeIndex,
+                            craftCount: intent.craftCount
+                        };
+                        if (intent.useBattleBox) payload.useBattleBox = true;
+                        if (intent.technique) payload.technique = intent.technique;
+                        return request('preview', payload, onDone);
+                    }
+                })
+                : null;
+            var previewSeq = 0, latestAcceptedSeq = 0;
+            var lastAcceptedToken = '', lastAcceptedUseBb = false, lastAcceptedIntent = null;
             function syncDedicatedBbBtn() {
                 if (!bbBtn) return;
                 bbBtn.setAttribute('aria-pressed', _useBattleBox ? 'true' : 'false');
                 bbBtn.classList.toggle('active', _useBattleBox);
-                bbBtn.disabled = commitInFlight;
+                bbBtn.disabled = commitInFlight || !!_procurementNavigation;
                 bbBtn.textContent = _useBattleBox ? '战备箱直扣：开' : '战备箱直扣';
             }
             function removeDedicatedBbBtn() {
@@ -2667,12 +2946,15 @@ var CraftingPanel = (function() {
                 bbBtn.title = '开启后允许本次预览与合成自动扣取战备箱已解锁物品';
                 syncDedicatedBbBtn();
                 bbBtn.addEventListener('click', function() {
-                    if (commitInFlight || (typeof panelApi.isCommitting === 'function' && panelApi.isCommitting())) return;
+                    if (commitInFlight || !!_procurementNavigation
+                            || (typeof panelApi.isCommitting === 'function' && panelApi.isCommitting())) return;
                     _useBattleBox = !_useBattleBox;
+                    if (previewQueue) previewQueue.invalidateToken();
                     previewSeq++;
                     latestAcceptedSeq = 0;
                     lastAcceptedToken = '';
                     lastAcceptedUseBb = _useBattleBox;
+                    lastAcceptedIntent = null;
                     syncDedicatedBbBtn();
                     if (typeof panelApi.onBattleBoxChanged === 'function') {
                         panelApi.onBattleBoxChanged(_useBattleBox);
@@ -2685,6 +2967,25 @@ var CraftingPanel = (function() {
                 var nextPayload = payload && typeof payload === 'object' ? Object.assign({}, payload) : payload;
                 if (cmd === 'preview' && nextPayload) {
                     if (_useBattleBox) nextPayload.useBattleBox = true; else delete nextPayload.useBattleBox;
+                    if (previewQueue) {
+                        var intent = {
+                            category: nextPayload.category || _category,
+                            recipeIndex: Number(nextPayload.recipeIndex),
+                            craftCount: Number(nextPayload.craftCount) || 1,
+                            useBattleBox: _useBattleBox,
+                            technique: nextPayload.technique || null,
+                            techniqueSig: nextPayload.technique ? JSON.stringify(nextPayload.technique) : ''
+                        };
+                        lastAcceptedIntent = null;
+                        return previewQueue.request(intent, function(response) {
+                            if (response && response.success) {
+                                lastAcceptedIntent = intent;
+                            } else {
+                                lastAcceptedIntent = null;
+                            }
+                            if (typeof cb === 'function') cb(response);
+                        });
+                    }
                     var mySeq = ++previewSeq;
                     var myUseBb = _useBattleBox;
                     latestAcceptedSeq = 0;
@@ -2713,16 +3014,23 @@ var CraftingPanel = (function() {
                 if (cmd === 'commit') {
                     var token = nextPayload && typeof nextPayload.expectedCraftToken === 'string'
                         ? nextPayload.expectedCraftToken : '';
-                    if (commitInFlight || latestAcceptedSeq !== previewSeq || !token
-                            || token !== lastAcceptedToken || lastAcceptedUseBb !== _useBattleBox) {
+                    var tokenValid = previewQueue
+                        ? (!commitInFlight && !previewQueue.isBusy() && !!lastAcceptedIntent
+                            && previewQueue.matchesAccepted(token, lastAcceptedIntent)
+                            && lastAcceptedIntent.useBattleBox === _useBattleBox)
+                        : (!commitInFlight && latestAcceptedSeq === previewSeq && !!token
+                            && token === lastAcceptedToken && lastAcceptedUseBb === _useBattleBox);
+                    if (!tokenValid) {
                         if (typeof cb === 'function') {
                             setTimeout(function() { cb({success:false, error:'stale_state'}); }, 0);
                         }
                         return null;
                     }
                     commitInFlight = true;
+                    if (previewQueue) previewQueue.invalidateToken();
                     lastAcceptedToken = '';
                     latestAcceptedSeq = 0;
+                    lastAcceptedIntent = null;
                     syncDedicatedBbBtn();
                     var commitCallId = request(cmd, nextPayload, function(response) {
                         commitInFlight = false;
@@ -2740,15 +3048,18 @@ var CraftingPanel = (function() {
                 }
                 return request(cmd, nextPayload, function(response) {
                     if (cmd === 'snapshot' && response && response.success) {
+                        directShopNavigation = !!(response.procurement && response.procurement.directShopNavigation === true);
                         if (response.battleBoxAccessible === true) {
                             ensureDedicatedBbBtn();
                         } else {
                             removeDedicatedBbBtn();
                             if (_useBattleBox) {
                                 _useBattleBox = false;
+                                if (previewQueue) previewQueue.invalidateToken();
                                 previewSeq++;
                                 lastAcceptedToken = '';
                                 lastAcceptedUseBb = false;
+                                lastAcceptedIntent = null;
                             }
                         }
                     }
@@ -2758,7 +3069,31 @@ var CraftingPanel = (function() {
             var deps = Object.assign({
                 request:dedicatedRequest, toast:toast, cue:cue, iconHtml:iconHtml,
                 formatNumber:formatNumber, requestClose:requestClose,
-                bindTooltip:bindTooltip, releaseTooltipTree:releaseTooltipTree
+                bindTooltip:bindTooltip, releaseTooltipTree:releaseTooltipTree,
+                preferredIndex: isFinite(preferredIndex) && preferredIndex >= 0 ? preferredIndex : -1,
+                preferredCount: isFinite(preferredCount) && preferredCount >= 1 ? preferredCount : 1,
+                returnContext: restoredReturn,
+                applyReturnBattleBox: function(useBb) {
+                    var nextBb = useBb === true && !!bbBtn;
+                    if (_useBattleBox === nextBb) return;
+                    _useBattleBox = nextBb;
+                    if (previewQueue) previewQueue.invalidateToken();
+                    previewSeq++;
+                    latestAcceptedSeq = 0;
+                    lastAcceptedToken = '';
+                    lastAcceptedUseBb = _useBattleBox;
+                    lastAcceptedIntent = null;
+                    syncDedicatedBbBtn();
+                },
+                hasDirectShopNavigation: function() { return directShopNavigation; },
+                isProcurementNavigating: function() { return !!_procurementNavigation; },
+                openProcurementShop: function(opts) {
+                    if (commitInFlight || _procurementNavigation) return false;
+                    return requestDedicatedProcurementNavigation(Object.assign({
+                        category: _category,
+                        directShopNavigation: directShopNavigation
+                    }, opts || {}));
+                }
             }, extraDeps || {});
             panelApi.mount(_shellEl, deps);
             return true;
@@ -2790,6 +3125,24 @@ var CraftingPanel = (function() {
                 ownerPanel:'crafting',
                 panelInstanceId:_panelInstanceId
             })) return false;
+        if (_mode === 'recipes' && typeof document !== 'undefined'
+                && typeof document.addEventListener === 'function') {
+            _boundSearchKeyDown = function(event) {
+                if (!_shellEl || !event || event.isComposing || event.keyCode === 229) return;
+                if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    var active = document.activeElement;
+                    var tag = active && active.tagName ? active.tagName.toLowerCase() : '';
+                    if (tag === 'input' || tag === 'textarea' || tag === 'select'
+                            || (active && active.isContentEditable)) return;
+                    if (_searchInputEl && !_searchInputEl.disabled) {
+                        event.preventDefault();
+                        _searchInputEl.focus();
+                        if (typeof _searchInputEl.select === 'function') _searchInputEl.select();
+                    }
+                }
+            };
+            document.addEventListener('keydown', _boundSearchKeyDown);
+        }
         if (_mode === 'materials') refreshMaterialsSnapshot();
         else refreshSnapshot(preferredIndex, preferredCount);
     }
@@ -2866,9 +3219,17 @@ var CraftingPanel = (function() {
         _useBattleBox = false;
         _planFocusRecipeId = ''; _planFocusAction = ''; _planFeedback = null;
         _organizerMounted = false; _snapshot = null; _preview = null; _stalePreview = null; _queuedCommitIntent = null;
-        _nestedReturnStack = []; _nestedReturnButton = null; _switchModeButton = null; _recipeReturnContext = null;
+        _recipeDraftCounts = {};
+        _nestedReturnStack = []; _nestedReturnButton = null; _switchModeButton = null; _recipeReturnContext = null; _pendingShopReturn = null;
         clearPreviewCheckpoint(); _needsReconcile = false; _needsRefresh = false; _reconcileEpoch = 0;
         disposeFilterNavigator(); _craftableToggle = null;
+        if (_boundSearchKeyDown) {
+            if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+                document.removeEventListener('keydown', _boundSearchKeyDown);
+            }
+            _boundSearchKeyDown = null;
+        }
+        _searchInputEl = null; _searchClearEl = null; _searchQuery = '';
         if (_materials) { _materials.destroy(); _materials = null; }
         if (_densityController) { _densityController.destroy(); _densityController = null; }
         if (_helpAction) { _helpAction.destroy(); _helpAction = null; }
@@ -2898,6 +3259,30 @@ var CraftingPanel = (function() {
         }
         if (_shell && _shell.hasModal()) {
             return _shell.closeModal(typeof reason === 'string' ? reason : 'close');
+        }
+        if (reason === 'escape' && _mode === 'recipes') {
+            var activeDedicated = _armoryActive ? (typeof ArmoryPanel !== 'undefined' ? ArmoryPanel : null)
+                : _cookingActive ? (typeof CookingPanel !== 'undefined' ? CookingPanel : null)
+                : _chemistryActive ? (typeof ChemistryPanel !== 'undefined' ? ChemistryPanel : null)
+                : _communeActive ? (typeof CommunePanel !== 'undefined' ? CommunePanel : null)
+                : _ironspearActive ? (typeof IronspearPanel !== 'undefined' ? IronspearPanel : null)
+                : _bartendingActive ? (typeof BartendingPanel !== 'undefined' ? BartendingPanel : null)
+                : null;
+            if (activeDedicated && typeof activeDedicated.consumeEscape === 'function'
+                    && activeDedicated.consumeEscape(document.activeElement)) return true;
+        }
+        if (reason === 'escape' && _mode === 'recipes' && _searchInputEl
+                && (document.activeElement === _searchInputEl || _searchQuery)) {
+            if (_searchQuery) {
+                _searchQuery = '';
+                _searchInputEl.value = '';
+                if (_searchClearEl) _searchClearEl.hidden = true;
+                applyCatalogFilter();
+            }
+            if (document.activeElement === _searchInputEl && typeof _searchInputEl.blur === 'function') {
+                _searchInputEl.blur();
+            }
+            return true;
         }
         if (reason === 'escape' && _mode === 'recipes' && hasPendingQuantityDraft()) {
             _detailPresenter.revertQuantityDraft();
@@ -3122,6 +3507,7 @@ var CraftingPanel = (function() {
             infrastructure_locked:'基建等级不足。', insufficient_money:'金币不足。',
             insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。', stale_state:'物品状态已变化，请重新核对。',
             batch_not_supported:'该配方包含装备产物或装备素材，只能逐份合成。',
+            mod_return_failed:'返还已装插件失败，已中止合成以保护原装备。',
             busy:'正在处理另一项合成，请稍候。', reconcile_required:'上次提交结果需要重新核对。',
             stale_snapshot:'材料目录已更新，请重新同步。',
             malformed_response:'合成响应不完整，请重试。', timeout:'合成响应超时。', client_timeout:'合成响应超时。', disconnected:'连接已断开。'};
@@ -3147,7 +3533,7 @@ var CraftingPanel = (function() {
         ironspearActive:_ironspearActive,
         ironspear:_ironspearActive && typeof IronspearPanel !== 'undefined' && IronspearPanel
             && typeof IronspearPanel.debugState === 'function' ? IronspearPanel.debugState() : null,
-        filterPath:_filterPath.slice(), craftableOnly:_craftableOnly,
+        filterPath:_filterPath.slice(), craftableOnly:_craftableOnly, searchQuery:_searchQuery,
         useBattleBox:_useBattleBox && battleBoxAccessible(),
         battleBoxAccessible:battleBoxAccessible(),
         craftableCount:_snapshot && _snapshot.recipes ? _snapshot.recipes.filter(function(recipe) { return recipe.canCraftOne === true; }).length : 0,

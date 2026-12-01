@@ -83,6 +83,39 @@
             && !item.tierSlotUsed && Number(item.modSlotUsed || 0) <= 0;
     }
 
+    function tradeQuantityLimit(kind, line, reason) {
+        var rawLimit = kind === 'purchase' && reason !== 'live' && line.purchaseLimit != null
+            ? line.purchaseLimit : line.maxQuantity;
+        var limit = isFinite(Number(rawLimit)) ? Math.floor(Number(rawLimit)) : 1;
+        if (kind === 'purchase' && reason === 'maximum') {
+            limit = Math.max(limit, Number(line.maxPurchasable) || 0);
+        }
+        if (kind === 'sale' && line.item) {
+            var held = Number(line.item.quantity);
+            if (line.item.itemKind === 'equipment') limit = Math.min(limit, 1);
+            if (line.item.quantity != null && isFinite(held)) limit = Math.min(limit, Math.floor(held));
+        }
+        return Math.max(0, limit);
+    }
+
+    function canEditLiveQuantity(kind, line) {
+        if (!line || tradeQuantityLimit(kind, line, 'live') <= 1) return false;
+        if (kind === 'sale') return line.scope === 'slot';
+        var item = line.item || {};
+        return item.itemKind === 'stack' || (item.itemKind !== 'equipment'
+            && ['消耗品', '材料', '收集品', '情报'].indexOf(item.majorType) >= 0);
+    }
+
+    function setDraftQuantity(kind, line, rawValue, reason) {
+        var text = String(rawValue).trim();
+        var limit = tradeQuantityLimit(kind, line, reason);
+        if (limit < 1 || !/^-?[0-9]+$/.test(text)) return false;
+        var next = Math.max(1, Math.min(limit, Number(text)));
+        if (next === line.quantity) return false;
+        line.quantity = next;
+        return true;
+    }
+
     function diagnosticOutcome(event, error) {
         if (event === 'request_issued') return 'issued';
         if (event === 'client_timeout') return 'client_timeout';
@@ -511,6 +544,9 @@
         validateInitData:function(value) { return !!parseInitData(value); },
         isShopCatalogIndex:shopCatalogIndex,
         isPlainProjectedItem:isPlainProjectedItem,
+        tradeQuantityLimit:tradeQuantityLimit,
+        canEditLiveQuantity:canEditLiveQuantity,
+        setDraftQuantity:setDraftQuantity,
         isNavigationCallId:function(value) {
             return typeof value === 'string' && NAVIGATION_CALL_ID_PATTERN.test(value);
         },

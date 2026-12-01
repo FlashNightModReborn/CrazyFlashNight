@@ -264,6 +264,15 @@ var CraftingDetailPresenter = (function() {
 
     Presenter.prototype._renderSummary = function(model) {
         clear(this.summaryHost);
+        var returnedModsText = typeof model.returnedModsNotice === 'string'
+            ? model.returnedModsNotice
+            : (model.returnedModsNotice && typeof model.returnedModsNotice.summaryText === 'string'
+                ? model.returnedModsNotice.summaryText : '');
+        if (returnedModsText) {
+            var modNote = textNode(this._document, 'div', 'crafting-returned-mods-note', returnedModsText);
+            modNote.setAttribute('role', 'status');
+            this.summaryHost.appendChild(modNote);
+        }
         var summary = this._document.createElement('section');
         summary.className = 'crafting-cost-summary';
         var money = textNode(this._document, 'span', '', '金币 ');

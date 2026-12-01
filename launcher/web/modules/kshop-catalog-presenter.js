@@ -23,6 +23,15 @@
         return !!item && isFinite(Number(item.maxQuantity)) && Number(item.maxQuantity) <= 0;
     }
 
+    function displayName(item) {
+        return String(item && (item.displayname || item.displayName) || '');
+    }
+
+    function matchesSearch(item, query) {
+        query = String(query || '').trim().toLowerCase();
+        return !query || displayName(item).toLowerCase().includes(query);
+    }
+
     function findCatalogItem(catalog, idx) {
         catalog = catalog || [];
         for (var i = 0; i < catalog.length; i++) {
@@ -72,6 +81,8 @@
         this._navigator = null;
         this._composition = null;
         this._iconsLoaded = false;
+        this._query = '';
+        this._searchComposing = false;
     }
 
     CatalogPresenter.prototype._catalog = function() {
@@ -121,8 +132,104 @@
             composition.categoryBar.removeChild(composition.categoryBar.firstChild);
         }
         composition.categoryBar.appendChild(this._navigator.root);
+        this._mountSearch(composition);
         if (densityController) densityController.register(composition.renderer);
         return composition.view;
+    };
+
+    CatalogPresenter.prototype._mountSearch = function(composition) {
+        var self = this;
+        if (this._searchShortcut) document.removeEventListener('keydown', this._searchShortcut);
+        var group = document.createElement('div');
+        group.className = 'kshop-catalog-search';
+        var input = this._searchInput = document.createElement('input');
+        input.type = 'search';
+        input.size = 16;
+        input.className = 'workbench-search-input';
+        input.placeholder = '搜索商品名称';
+        input.setAttribute('aria-label', '搜索商城商品名称');
+        input.setAttribute('aria-keyshortcuts', '/');
+        input.setAttribute('data-browser-native', '1');
+        var clear = this._clearSearchButton = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'kshop-catalog-search-clear';
+        clear.textContent = '×';
+        clear.hidden = true;
+        clear.setAttribute('aria-label', '清空商城商品搜索');
+        group.appendChild(input);
+        group.appendChild(clear);
+        composition.chrome.toolbar.insertBefore(group, composition.categoryBar);
+
+        input.addEventListener('compositionstart', function() { self._searchComposing = true; });
+        input.addEventListener('compositionend', function() {
+            self._searchComposing = false;
+            self._updateSearch();
+        });
+        input.addEventListener('input', function(event) {
+            if (!self._searchComposing && !event.isComposing) self._updateSearch();
+        });
+        input.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape') return;
+            event.stopPropagation();
+            if (self._searchComposing || event.isComposing || event.keyCode === 229) return;
+            event.preventDefault();
+            self.consumeEscape();
+        });
+        clear.addEventListener('click', function() {
+            input.focus({preventScroll:true});
+            self.clearSearch();
+        });
+        this._searchShortcut = function(event) {
+            if (event.key !== '/' || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey
+                    || self._searchComposing || event.isComposing || event.keyCode === 229 || !self._searchAvailable()) return;
+            if (event.target.closest && event.target.closest(
+                'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-browser-native]')) return;
+            event.preventDefault();
+            input.focus({preventScroll:true});
+        };
+        document.addEventListener('keydown', this._searchShortcut);
+    };
+
+    CatalogPresenter.prototype._searchAvailable = function() {
+        var input = this._searchInput;
+        return !!input && Panels.getActive() === 'kshop'
+            && !input.closest('[hidden],[inert],[aria-hidden="true"]') && input.getClientRects().length > 0;
+    };
+
+    CatalogPresenter.prototype._updateSearch = function() {
+        var value = this._searchInput.value;
+        var query = value.trim().toLowerCase();
+        this._clearSearchButton.hidden = !value;
+        if (query === this._query) return;
+        this._query = query;
+        if (this._intent.clearSelection) this._intent.clearSelection();
+        this.render({preserveScroll:false});
+    };
+
+    CatalogPresenter.prototype.clearSearch = function(render) {
+        if (!this._searchInput) return;
+        this._searchInput.value = '';
+        if (render !== false) this._updateSearch();
+        else {
+            this._query = '';
+            this._clearSearchButton.hidden = true;
+        }
+    };
+
+    CatalogPresenter.prototype.consumeEscape = function() {
+        if (!this._searchAvailable()) return false;
+        if (this._searchComposing) return true;
+        if (this._searchInput.value) this.clearSearch();
+        else if (document.activeElement === this._searchInput) this._searchInput.blur();
+        else return false;
+        return true;
+    };
+
+    CatalogPresenter.prototype.isProcurementFiltered = function() {
+        if (!this._query || !this._state.getProcurementIndex) return false;
+        var index = this._state.getProcurementIndex();
+        var target = index == null ? null : this.find(index);
+        return !!target && !matchesSearch(target, this._query);
     };
 
     CatalogPresenter.prototype.getComposition = function() { return this._composition; };
@@ -133,6 +240,8 @@
 
     CatalogPresenter.prototype.reset = function() {
         this._path = [];
+        this._searchComposing = false;
+        this.clearSearch(false);
         if (this._intent.clearSelection) this._intent.clearSelection();
     };
 
@@ -159,8 +268,12 @@
         var catalog = this._catalog();
         var visible = [];
         for (var i = 0; i < catalog.length; i++) {
-            if (matchesCategory(catalog[i], this._path, ItemFilter)) visible.push(catalog[i]);
+            if (matchesCategory(catalog[i], this._path, ItemFilter)
+                    && matchesSearch(catalog[i], this._query)) visible.push(catalog[i]);
         }
+        this._composition.renderer.options.emptyText = this._query
+            ? '当前分类没有匹配商品；清空搜索或切换分类'
+            : this._composition.emptyText;
         this._composition.renderer.render(visible, renderOptions);
         this.setSelected(this._state.getSelectedIdx ? this._state.getSelectedIdx() : null);
         this._composition.chrome.setMeta(visible.length + ' 件');
@@ -184,6 +297,7 @@
         var nosale = item.type === '非卖品';
         var atLimit = isAtLimit(item);
         var stackable = isStackable(item);
+        var name = displayName(item);
         var actionHtml = '';
         if (!nosale && !locked && !atLimit) {
             // 不挂声明式 cue: 加购可被本地拒绝, 由 handler 按结果播 activate/illegal (契约 §5.2)
@@ -194,10 +308,10 @@
         var card = Workbench.ItemCard.renderCatalog({
             skin:'kshop', item:item, id:item.idx,
             iconHtml:this._intent.iconHtml ? this._intent.iconHtml(item.icon) : '',
-            name:item.displayname, meta:item.subType || item.majorType || item.type,
+            name:name, meta:item.subType || item.majorType || item.type,
             price:item.price, priceLabel:'K', locked:locked || atLimit,
             lockReason:atLimit ? '已达持有上限' : ('Lv.' + item.level + ' 解锁'), nosale:nosale,
-            ariaLabel:item.displayname + '，K ' + item.price,
+            ariaLabel:name + '，K ' + item.price,
             balanceSummary:item.balanceSummary,
             extraHtml:actionHtml
         });
@@ -215,7 +329,7 @@
         var item = this.find(idx);
         if (item && this._intent.bindTooltip) this._intent.bindTooltip(card, item);
         Workbench.EntityTile.bindActivation(card, {
-            itemName:item ? item.displayname : '',
+            itemName:displayName(item),
             label:card.getAttribute('aria-label') || '',
             selected:this._state.getSelectedIdx && this._state.getSelectedIdx() === idx,
             inspectable:!!item,
@@ -226,7 +340,7 @@
         });
         var addButton = card.querySelector('.kshop-add-btn');
         if (addButton) {
-            Workbench.EntityTile.labelAction(addButton, item && item.displayname, '加入购物车');
+            Workbench.EntityTile.labelAction(addButton, displayName(item), '加入购物车');
             addButton.addEventListener('click', function(event) {
                 if (self._intent.addFromButton) self._intent.addFromButton(event);
             });
@@ -237,7 +351,7 @@
         if (!item) return;
         var reason = item.type === '非卖品' ? '该商品为非卖品，暂不支持购买。'
             : isAtLimit(item) ? '该商品已达持有上限，暂时无法继续购买。'
-            : this.isLocked(item) ? '需要达到 Lv.' + item.level + ' 才能购买“' + item.displayname + '”。'
+            : this.isLocked(item) ? '需要达到 Lv.' + item.level + ' 才能购买“' + displayName(item) + '”。'
             : '';
         if (reason && this._intent.toast) this._intent.toast(reason, 'warning');
         var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
@@ -264,6 +378,7 @@
         isLocked:isLocked,
         findCatalogItem:findCatalogItem,
         matchesCategory:matchesCategory,
+        matchesSearch:matchesSearch,
         buildCategoryTree:buildCategoryTree
     };
 });

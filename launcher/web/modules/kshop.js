@@ -141,6 +141,7 @@ var KShop = (function() {
             getPlayerLevel:function() { return _playerLevel; },
             getReverseLevel:function() { return _reverseLevel; },
             getSelectedIdx:function() { return _selectedCatalogIdx; },
+            getProcurementIndex:function() { return _procurementNavigation.debugState().preferredCatalogIndex; },
             canEdit:canEditCart
         },
         intent:{
@@ -156,7 +157,7 @@ var KShop = (function() {
             toast:toast,
             renderComplete:function() {
                 refreshWriteControls(_writeState || _writeCoordinator.debugState());
-                _procurementNavigation.applyTarget(false);
+                if (!_catalogPresenter.isProcurementFiltered()) _procurementNavigation.applyTarget(false);
             },
             iconsReady:function() { _cartController.render(); renderClaimed(); }
         }
@@ -434,7 +435,7 @@ var KShop = (function() {
         var blockWrites = !_shopReady || (state && !state.canStartWrite);
         var claimBlocked = !!blockWrites || inventoryBlocked;
         _el.classList.toggle('kshop-write-busy', !!blockWrites || !!(state && state.saveInFlight));
-        var editButtons = _el.querySelectorAll('.kshop-add-btn,.kshop-cart-remove-btn,.kshop-cart-step-btn');
+        var editButtons = _el.querySelectorAll('.kshop-add-btn,.kshop-cart-remove-btn,.kshop-cart-step-btn,.kshop-cart-quantity-input');
         for (var i = 0; i < editButtons.length; i++) editButtons[i].disabled = !!blockEdits;
         if (_checkoutBtn) _checkoutBtn.disabled = _cart.length === 0 || !!blockWrites;
         if (_quickCheckoutBtn) _quickCheckoutBtn.disabled = _cart.length === 0 || !!blockWrites;
@@ -648,6 +649,7 @@ var KShop = (function() {
 
     function showInventoryMode(restoreModeFocus) {
         if (!_workbenchShell) return;
+        _catalogPresenter.clearSearch();
         _cartController.closeSettlement();
         _el.setAttribute('data-workbench-skin', 'inventory');
         _workbenchShell.moveView('L', _backpackView);
@@ -752,18 +754,6 @@ var KShop = (function() {
     // ══════════════════════════════════════════
     //  Open / Data load
     // ══════════════════════════════════════════
-    function resetSessionScrollPositions() {
-        var roots = [];
-        var catalogGrid = _catalogPresenter && _catalogPresenter.getGrid();
-        var order = _cartController && _cartController.getComposition();
-        if (catalogGrid) roots.push(catalogGrid);
-        if (order && order.cartList) roots.push(order.cartList);
-        if (order && order.claimList) roots.push(order.claimList);
-        var ownedViews = _ownedPresenter ? _ownedPresenter.getViews() : [];
-        for (var i = 0; i < ownedViews.length; i++) if (ownedViews[i].renderer) roots.push(ownedViews[i].renderer.root);
-        for (var j = 0; j < roots.length; j++) { roots[j].scrollTop = 0; roots[j].scrollLeft = 0; }
-    }
-
     function onOpen(el, initData) {
         initData = initData || {};
         _panelInstanceId = typeof initData.panelInstanceId === 'string'
@@ -793,7 +783,8 @@ var KShop = (function() {
         _purchasedToken = '';
         _protocolCheckoutPreview = null;
         _catalogPresenter.reset();
-        resetSessionScrollPositions();
+        KShopViews.resetSessionScrollPositions(_catalogPresenter.getGrid(),
+            _cartController.getComposition(), _ownedPresenter.getViews());
         _tooltipPresenter.reset();
         _ownedTooltipSelectionSuppressed = false;
         _ownedPresenter.resetSession();
@@ -813,7 +804,7 @@ var KShop = (function() {
             })) return false;
         _writeCoordinator.open();
         showShopMode(false);
-        // 页码继续按会话记忆；分类筛选不跨打开/存档保留，避免新存档初始视图被旧筛选隐藏。
+        // 分类和搜索随目录会话重置，库存页码沿用现有记忆。
         _inventoryCoordinator.open(function(result) {
             if (!isKShopOpen()) return;
             _ownedPresenter.render();
@@ -839,7 +830,7 @@ var KShop = (function() {
                 _shopReady = true;
                 var applied = applyBulkSnapshot(resp);
                 _writeCoordinator.acceptAuthoritativeCart();
-                _procurementNavigation.applyTarget(true);
+                if (!_catalogPresenter.isProcurementFiltered()) _procurementNavigation.applyTarget(true);
                 // bulkQuery 返回的是清理后的影子，不代表 AS2 已把清理结果写回存档。
                 if (applied.cartAdjusted) markCartDirty();
             } else {
@@ -1050,6 +1041,7 @@ var KShop = (function() {
             else _workbenchShell.closeModal(reason || 'escape');
             return;
         }
+        if (reason === 'escape' && (_cartController.consumeQuantityEscape() || _catalogPresenter.consumeEscape())) return;
         if (_closing) return;
         _closing = true;
         if (!_writeCoordinator.close(function(resp) {

@@ -29,6 +29,12 @@
         return Math.min(999999, Math.floor(authority));
     }
 
+    function parseQuantityInput(value, maximum) {
+        var text = String(value).trim();
+        if (maximum < 1 || !/^-?[0-9]+$/.test(text)) return null;
+        return Math.max(1, Math.min(maximum, Number(text)));
+    }
+
     function sanitizeCart(cart, findCatalogItem, isStackable) {
         var next = [], adjusted = false, seen = {};
         cart = cart || [];
@@ -299,13 +305,25 @@
         return result.changed;
     };
 
-    CartController.prototype.setQuantity = function(idx, value) {
+    CartController.prototype.setQuantity = function(idx, value, inlineRow) {
         if (!this._state.canEdit()) return false;
         var item = this._state.findCatalogItem(idx);
         var maximum = quantityLimit(item, item && this._state.isStackable(item));
-        var result = setItemQuantity(this._cart(), idx, value, maximum);
-        if (result.changed) this._commitCart(result.cart);
-        return result.changed;
+        var cart = this._cart();
+        var result = setItemQuantity(cart, idx, value, maximum);
+        if (!result.changed) return false;
+        if (inlineRow && result.cart.length === cart.length) {
+            // Keep the pressed step or remove button attached when the field blurs.
+            var index = cart.indexOf(inlineRow.__workbenchItem);
+            var updated = result.cart[index];
+            result.cart = cart.slice();
+            result.cart[index] = updated;
+            inlineRow.__workbenchItem = updated;
+            inlineRow.querySelector('.kshop-cart-quantity-input').value = String(updated.qty);
+            inlineRow.querySelector('.kshop-cart-sub').textContent = Number(item.price) * updated.qty;
+        }
+        this._commitCart(result.cart);
+        return true;
     };
 
     CartController.prototype.render = function() {
@@ -331,15 +349,16 @@
         }
         var subtotal = Number(item.price) * cartItem.qty;
         var stackable = this._state.isStackable(item);
+        var displayName = item.displayname || item.displayName;
         var qtyHtml = stackable
             ? '<span class="kshop-cart-qty kshop-cart-stepper">'
                 + '<button class="kshop-cart-step-btn" type="button" data-step="-1" aria-label="减少 1">−</button>'
-                + '<b>×' + cartItem.qty + '</b>'
+                + '<input class="kshop-cart-quantity-input" type="text" inputmode="numeric" size="6" data-browser-native="1">'
                 + '<button class="kshop-cart-step-btn" type="button" data-step="1" aria-label="增加 1">+</button>'
                 + '</span>'
             : '<span class="kshop-cart-qty"><b>×' + cartItem.qty + '</b></span>';
         row.innerHTML = '<span class="kshop-cart-thumb">' + this._intent.iconHtml(item.icon, 'kshop-row-icon') + '</span>'
-            + '<span class="kshop-cart-copy"><b class="kshop-cart-name">' + this._intent.escapeHtml(item.displayname) + '</b><small>K ' + item.price + ' / 件</small></span>'
+            + '<span class="kshop-cart-copy"><b class="kshop-cart-name">' + this._intent.escapeHtml(displayName) + '</b><small>K ' + item.price + ' / 件</small></span>'
             + qtyHtml
             + '<span class="kshop-cart-sub">' + subtotal + '</span>'
             + '<button class="kshop-cart-remove-btn" type="button" data-audio-cue="back">×</button>';
@@ -348,18 +367,23 @@
 
     CartController.prototype.bindRow = function(row) {
         var self = this;
-        var item = this._state.findCatalogItem(Number(row.getAttribute('data-idx')));
+        var idx = Number(row.getAttribute('data-idx'));
+        var item = this._state.findCatalogItem(idx);
+        var displayName = item && (item.displayname || item.displayName);
         if (item) Workbench.EntityTile.bindActivation(row, {
-            itemName:item.displayname,
-            label:'查看商品详情；数量与移除操作使用行内按钮',
+            itemName:displayName,
+            label:'查看商品详情；数量与移除使用行内控件',
             inspectable:true,
             actionable:true,
             onActivate:function() {
                 if (self._intent.inspect) self._intent.inspect(Number(row.getAttribute('data-idx')), row);
             }
         });
+        var quantityInput = row.querySelector('.kshop-cart-quantity-input');
+        if (quantityInput) this._bindQuantityInput(quantityInput, row, displayName);
         var stepButtons = row.querySelectorAll('.kshop-cart-step-btn');
         for (var s = 0; s < stepButtons.length; s++) {
+            Workbench.EntityTile.labelAction(stepButtons[s], displayName, stepButtons[s].getAttribute('aria-label'));
             stepButtons[s].addEventListener('click', function(event) {
                 event.stopPropagation();
                 var step = Number(event.currentTarget.getAttribute('data-step')) || 0;
@@ -369,12 +393,54 @@
         var remove = row.querySelector('.kshop-cart-remove-btn');
         if (remove) {
             remove.setAttribute('aria-label', '从购物车移除'
-                + (item ? '“' + item.displayname + '”' : '该商品'));
+                + (displayName ? '“' + displayName + '”' : '该商品'));
             remove.addEventListener('click', function(event) {
                 event.stopPropagation();
                 self.adjust(Number(row.getAttribute('data-idx')), 0, true);
             });
         }
+    };
+
+    CartController.prototype._bindQuantityInput = function(input, row, displayName) {
+        var self = this;
+        var composing = false;
+        input.value = String(row.__workbenchItem.qty);
+        input.setAttribute('aria-label', displayName + '购物车数量');
+        input.addEventListener('compositionstart', function() { composing = true; });
+        input.addEventListener('compositionend', function() { composing = false; });
+
+        function cancel() {
+            if (composing) return;
+            input.value = String(row.__workbenchItem.qty);
+            input.blur();
+        }
+        input.__kshopCancelQuantity = cancel;
+        input.addEventListener('blur', function() {
+            var cartItem = row.__workbenchItem;
+            var item = self._state.findCatalogItem(cartItem.idx);
+            var limit = quantityLimit(item, self._state.isStackable(item));
+            var next = parseQuantityInput(input.value, limit);
+            input.value = String(cartItem.qty);
+            if (composing || input.disabled || !input.isConnected || !item || next == null || next === cartItem.qty
+                    || self._cart().indexOf(cartItem) < 0) return;
+            self.setQuantity(cartItem.idx, next, row);
+        });
+        input.addEventListener('keydown', function(event) {
+            if (event.key !== 'Enter' && event.key !== 'Escape') return;
+            event.stopPropagation();
+            if (composing || event.isComposing || event.keyCode === 229) return;
+            event.preventDefault();
+            if (event.key === 'Escape') cancel();
+            else input.blur();
+        });
+    };
+
+    CartController.prototype.consumeQuantityEscape = function() {
+        var active = document.activeElement;
+        if (!this._composition || !this._composition.root.contains(active)
+                || !active.__kshopCancelQuantity) return false;
+        active.__kshopCancelQuantity();
+        return true;
     };
 
     CartController.prototype.openSettlement = function() {
@@ -494,6 +560,7 @@
         CartController:CartController,
         copyCart:copyCart,
         quantityLimit:quantityLimit,
+        parseQuantityInput:parseQuantityInput,
         sanitizeCart:sanitizeCart,
         buildPayload:buildPayload,
         quantity:quantity,

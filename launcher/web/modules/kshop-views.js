@@ -28,9 +28,10 @@
         loading.className = 'kshop-loading';
         loading.id = 'kshop-loading';
         loading.textContent = '正在加载商品…';
+        var emptyText = '当前筛选无商品；返回上级分类或切换专柜';
         var renderer = new Workbench.GridRenderer({
             className: 'kshop-grid workbench-catalog-grid',
-            emptyText: '当前筛选无商品；返回上级分类或切换专柜',
+            emptyText: emptyText,
             keyOf: function(item) { return item.idx; },
             renderItem: options.renderItem,
             bindItem: options.bindItem
@@ -53,7 +54,7 @@
             getRoot: function() { return root; }
         };
         return { view: view, root: root, chrome: chrome, categoryBar: categoryBar,
-            grid: renderer.root, loading: loading, renderer: renderer };
+            grid: renderer.root, loading: loading, renderer: renderer, emptyText: emptyText };
     }
 
     function createOrder(options) {
@@ -150,6 +151,17 @@
             checkoutButton: checkoutButton,
             quickCheckoutButton: quickCheckoutButton
         };
+    }
+
+    function resetSessionScrollPositions(catalogGrid, order, ownedViews) {
+        var roots = [catalogGrid, order.cartList, order.claimList];
+        for (var i = 0; i < ownedViews.length; i++) {
+            if (ownedViews[i].renderer) roots.push(ownedViews[i].renderer.root);
+        }
+        roots.forEach(function(root) {
+            root.scrollTop = 0;
+            root.scrollLeft = 0;
+        });
     }
 
     function SettlementPage(options) {
@@ -478,6 +490,7 @@
     return {
         createCatalog: createCatalog,
         createOrder: createOrder,
+        resetSessionScrollPositions: resetSessionScrollPositions,
         SettlementPage: SettlementPage,
         quickCheckoutModalSpec: quickCheckoutModalSpec
     };
