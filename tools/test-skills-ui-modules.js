@@ -50,6 +50,33 @@ equal(Library.visibleEntries(snapshot, 'manage', '', {form:['passive'],status:[]
 equal(Library.visibleEntries(snapshot, 'trainer', '', {form:[],status:['unlearned'],school:[]}).map(x => x.skillKey),
     ['闪现'], 'trainer status facet');
 equal(Library.filterDefinitions('trainer').map(x => x.label), ['形态','学习','流派'], 'view-specific labels');
+const teacherPlayer = {level:20,skillPoints:10};
+const teacherRows = [
+    {...trainerEntries[0],skillKey:'解锁踩线',unlockLevel:20,unlockSP:10},
+    {...trainerEntries[0],skillKey:'等级不足',unlockLevel:21,unlockSP:0},
+    {...trainerEntries[0],skillKey:'技能点不足',unlockLevel:20,unlockSP:11},
+    {...trainerEntries[0],skillKey:'升级踩线',currentLevel:1,unlockLevel:20,upgradeSP:10},
+    {...trainerEntries[0],skillKey:'升级差点',currentLevel:1,unlockLevel:20,upgradeSP:11},
+    {...trainerEntries[0],skillKey:'升级等级不足',currentLevel:1,unlockLevel:21,upgradeSP:0},
+    {...trainerEntries[0],skillKey:'零点升级',currentLevel:1,unlockLevel:20,upgradeSP:0},
+    trainerEntries[1],
+    {...trainerEntries[0],skillKey:'损坏',stateHealth:'duplicate',writeBlocked:true}
+];
+const teacherSnapshot = {trainer:{entries:teacherRows},player:teacherPlayer};
+function teacherVisible(status, player = teacherPlayer, query = '') {
+    return Library.visibleEntries(teacherSnapshot, 'trainer', query, {status:[status]}, player).map(x => x.skillKey);
+}
+equal(teacherVisible('learnable'), ['解锁踩线'], 'current learning requires both level and unlock SP');
+equal(teacherVisible('upgradable'), ['升级踩线', '零点升级'], 'current upgrade excludes maxed, blocked and locked rows');
+equal(teacherVisible('upgradable', {level:20,skillPoints:0}), ['零点升级'], 'zero-cost upgrade survives SP change');
+equal(teacherVisible('learnable', null), [], 'missing player facts cannot mark a row learnable');
+equal(teacherVisible('upgradable', teacherPlayer, '升级踩线'), ['升级踩线'], 'availability composes with catalog search');
+equal(teacherVisible('unlearned'), ['解锁踩线','等级不足','技能点不足'], 'legacy progression facet includes eligible rows');
+const teacherStatus = Library.filterDefinitions('trainer', teacherPlayer).find(x => x.id === 'status');
+equal(teacherStatus.classifier(teacherRows[0])[0].id, 'learnable', 'facet state uses the same player projection');
+equal(teacherStatus.buildTree(teacherRows).children.find(x => x.id === 'upgradable').count, 2, 'count matches exact upgrade filter');
+equal(teacherStatus.buildTree([]).children.map(x => [x.id, x.count]), [['learnable',0],['upgradable',0]],
+    'eligibility options remain available at zero count');
 equal(Library.reorderBlockReason(learned[0], 'source', {writesDisabled:false,easyMode:false}),
     'equipped_skill_locked', 'normal-mode equipped source lock');
 equal(Library.reorderBlockReason(learned[0], 'source', {writesDisabled:false,easyMode:true}),
@@ -82,7 +109,7 @@ equal(Library.healthLabel({skillKey:'大招',currentLevel:0,maxLevel:10,unlockLe
 equal(Library.compactStateLabel({skillKey:'大招',currentLevel:0,maxLevel:10,unlockLevel:30,unlockSP:10,stateHealth:'ok'},
     'trainer', {level:30,skillPoints:5}), 'SP不足', 'trainer compact state uses unified SP label');
 equal(Library.ariaLabel({skillKey:'大招',currentLevel:0,maxLevel:10,unlockLevel:30,unlockSP:10,stateHealth:'ok'},
-    'trainer', {level:20,skillPoints:100}), '大招，等级 0/10，需 Lv.30；悬停查看技能说明', 'trainer aria label uses unified state');
+    'trainer', {level:20,skillPoints:100}), '大招，等级 0/10，需 Lv.30；按 Enter 检视，聚焦或悬停查看技能说明', 'trainer aria label uses unified state');
 equal(Library.compactStateLabel({skillKey:'坏数据',currentLevel:0,maxLevel:10,stateHealth:'invalid',writeBlocked:true},
     'trainer', {level:35,skillPoints:100}), '!', 'trainer compact blocked state keeps exclamation');
 
@@ -130,13 +157,21 @@ equal(Loadout.slotByNumber(snapshot, '2'), snapshot.loadout[1], 'numeric slot lo
 equal(Loadout.moveBlockReason(snapshot.loadout[0], snapshot.loadout[1], false), '', 'valid slot move');
 equal(Loadout.moveBlockReason(snapshot.loadout[0], snapshot.loadout[2], false), 'slot_locked',
     'unknown target blocks move');
-equal(Loadout.equipPlan(learned[0], snapshot.loadout[1],
+const equipSource = {...learned[0],equippedSlots:[]};
+equal(Loadout.equipPlan(equipSource, snapshot.loadout[1],
     {revision:7,writesDisabled:false}).direct, true, 'empty slot fills directly');
-const replacePlan = Loadout.equipPlan(learned[0],
-    {slot:4,skillKey:'闪现',writeBlocked:false}, {revision:7,writesDisabled:false});
+const occupiedTarget = {slot:4,skillKey:'闪现',stateHealth:'ok',writeBlocked:false};
+const replacePlan = Loadout.equipPlan(equipSource, occupiedTarget, {revision:7,writesDisabled:false});
 equal({direct:replacePlan.direct,replacing:replacePlan.replacingSkill,payload:replacePlan.payload},
     {direct:true,replacing:true,payload:{skillKey:'旋风斩',slot:4,expectedRevision:7}},
-    'R1 direct replacement produces immediate equip plan');
+    'explicit replacement produces an atomic equip plan');
+equal(Loadout.equipTargetLabel(equipSource, occupiedTarget), '旋风斩 → 槽 4（替换 闪现）', 'named replacement preview');
+equal(Loadout.equipTargetLabel(equipSource, snapshot.loadout[1]), '旋风斩 → 槽 2', 'empty target preview');
+equal(Loadout.equipPlan(equipSource, snapshot.loadout[2], {revision:7}).allowed, false, 'legacy slot cannot be replaced');
+equal(Loadout.canArm(learned[0], {easyMode:false}), false, 'ordinary mode forbids a second slot copy');
+equal(Loadout.canArm(learned[0], {easyMode:true}), true, 'easy mode permits another slot copy');
+equal(Loadout.canArm(learned[1], {}), false, 'passive entries cannot be armed');
+equal(Loadout.canArm(equipSource, {writesDisabled:true}), false, 'pending write guard blocks arm');
 equal(Loadout.unequipPlan(snapshot.loadout[0], {revision:9,writeBlocked:false}),
     {allowed:true,direct:true,payload:{slot:1,expectedRevision:9}}, 'R1 direct unload plan');
 equal(Interactions.probeUnequip(Interactions.quickSlotOffer(snapshot.loadout[0]), false),
@@ -205,8 +240,18 @@ equal(Interactions.requestNavigation({
 let closedModal = '';
 equal(Interactions.consumeClose({
     reason:'header',shell:{hasModal(){return true;},closeModal(reason){closedModal=reason;}}
-}), true, 'every close source consumes an active modal first');
-equal(closedModal, 'header', 'modal close retains the initiating reason');
+}), false, 'header close bypasses local transient layers');
+equal(closedModal, '', 'header does not dismiss just the modal');
+const escLayers = [];
+const closeContext = {
+    reason:'escape', shell:{hasModal:() => !escLayers.length,closeModal:() => escLayers.push('modal')},
+    cancelArmedSkill:() => escLayers.length === 1 && escLayers.push('equip'),
+    closeSecondary:() => escLayers.length === 2 && escLayers.push('secondary'),
+    returnToTrainer:() => escLayers.length === 3 && escLayers.push('trainer')
+};
+equal(Array.from({length:5}, () => Interactions.consumeClose(closeContext)), [true,true,true,true,false],
+    'one Escape is consumed by each layer before ordinary close');
+equal(escLayers, ['modal','equip','secondary','trainer'], 'transient layers precede navigation');
 equal(Interactions.consumeClose({
     reason:'backdrop',shell:{hasModal(){return false;}},searchExpanded:true
 }), false, 'backdrop bypasses local search/filter history and closes the panel');

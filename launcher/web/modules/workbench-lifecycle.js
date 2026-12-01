@@ -209,8 +209,49 @@
     PanelLifecycle.prototype.host = function() { return this._host; };
     PanelLifecycle.prototype.isActive = function() { return this._state === 'active'; };
 
+    var _motionCleanups = typeof WeakMap === 'function' ? new WeakMap() : null;
+    function triggerMotionClass(el, className) {
+        if (!el || !el.classList || !className) return false;
+        if (typeof el.closest === 'function' && el.closest('.reduced-presentation')) {
+            el.classList.remove(className);
+            return false;
+        }
+        var map = _motionCleanups ? _motionCleanups.get(el) : el.__wbMotionCleanups;
+        if (!map) {
+            map = Object.create(null);
+            if (_motionCleanups) _motionCleanups.set(el, map);
+            else el.__wbMotionCleanups = map;
+        }
+        if (typeof map[className] === 'function') map[className]();
+        el.classList.remove(className);
+        if (typeof el.offsetWidth === 'number') void el.offsetWidth;
+        var finished = false;
+        function cleanup() {
+            if (finished) return;
+            finished = true;
+            el.classList.remove(className);
+            if (typeof el.removeEventListener === 'function') {
+                el.removeEventListener('animationend', onEnd);
+                el.removeEventListener('animationcancel', onEnd);
+            }
+            if (map[className] === cleanup) delete map[className];
+        }
+        function onEnd(event) {
+            if (event && event.target && event.target !== el) return;
+            cleanup();
+        }
+        map[className] = cleanup;
+        if (typeof el.addEventListener === 'function') {
+            el.addEventListener('animationend', onEnd);
+            el.addEventListener('animationcancel', onEnd);
+        }
+        el.classList.add(className);
+        return true;
+    }
+
     return {
         DisposableStack: DisposableStack,
-        PanelLifecycle: PanelLifecycle
+        PanelLifecycle: PanelLifecycle,
+        triggerMotionClass: triggerMotionClass
     };
 });

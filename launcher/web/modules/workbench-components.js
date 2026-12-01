@@ -408,6 +408,9 @@
         }
         this._active = true;
         setClass(this.root, this._activeClass, true);
+        if (typeof Workbench !== 'undefined' && Workbench && typeof Workbench.triggerMotionClass === 'function') {
+            Workbench.triggerMotionClass(this.root, 'wb-subview-entering');
+        }
         this.root.setAttribute('aria-hidden', 'false');
         try {
             if (typeof this._options.onOpen === 'function') this._options.onOpen(context, this.root);

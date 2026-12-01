@@ -12,6 +12,35 @@
         0%,100% { outline-color:var(--wb-role-reject); }
         50% { outline-color:color-mix(in srgb,var(--wb-role-reject) 68%,var(--wb-text)); }
     }
+    @keyframes wb-shell-enter {
+        from { opacity:0; }
+        to { opacity:1; }
+    }
+    @keyframes wb-subview-enter {
+        from { opacity:0; }
+        to { opacity:1; }
+    }
+    @keyframes wb-commit-settle {
+        0% { box-shadow:0 0 0 1px var(--wb-role-success),0 0 10px color-mix(in srgb,var(--wb-role-success) 32%,transparent); }
+        100% { box-shadow:0 0 0 0 transparent; }
+    }
+    .workbench-shell.wb-entering {
+        animation:wb-shell-enter var(--wb-motion-structural) var(--wb-ease-standard) both;
+    }
+    .wb-subview-entering {
+        animation:wb-subview-enter var(--wb-motion-standard) var(--wb-ease-standard) both;
+    }
+    .wb-commit-settled {
+        animation:wb-commit-settle var(--wb-motion-standard) var(--wb-ease-standard) both;
+    }
+    .reduced-presentation .workbench-shell.wb-entering,
+    .reduced-presentation .wb-subview-entering,
+    .reduced-presentation .wb-commit-settled,
+    .workbench-shell.reduced-presentation.wb-entering,
+    .workbench-shell.reduced-presentation .wb-subview-entering,
+    .workbench-shell.reduced-presentation .wb-commit-settled {
+        animation:none;
+    }
     .workbench-commit-bar.busy .workbench-commit-primary {
         cursor:progress;
         filter:saturate(.72);

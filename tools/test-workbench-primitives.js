@@ -658,4 +658,43 @@ test('PointerDragController cancel before threshold is idempotent and does not e
     assert.strictEqual(sourceElement.listenerCount('pointerdown'), 0);
 }));
 
+test('WorkbenchLifecycle.triggerMotionClass applies once per transition, cleans up on animationend, and skips reduced-presentation', () => {
+    const Lifecycle = require('../launcher/web/modules/workbench-lifecycle.js');
+    assert.strictEqual(typeof Lifecycle.triggerMotionClass, 'function');
+    const listeners = {};
+    const classes = new Set();
+    const el = {
+        offsetWidth: 100,
+        classList: {
+            add(c) { classes.add(c); },
+            remove(c) { classes.delete(c); },
+            contains(c) { return classes.has(c); }
+        },
+        closest() { return null; },
+        addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+        removeEventListener(type, fn) {
+            if (!listeners[type]) return;
+            listeners[type] = listeners[type].filter(x => x !== fn);
+        }
+    };
+    assert.strictEqual(Lifecycle.triggerMotionClass(el, 'wb-entering'), true);
+    assert.strictEqual(classes.has('wb-entering'), true);
+    assert.strictEqual(listeners.animationend.length, 1);
+    // Re-trigger replaces prior listener rather than stacking duplicates.
+    assert.strictEqual(Lifecycle.triggerMotionClass(el, 'wb-entering'), true);
+    assert.strictEqual(listeners.animationend.length, 1);
+    // Child animationend must not prematurely clear host class.
+    listeners.animationend[0]({ target: {} });
+    assert.strictEqual(classes.has('wb-entering'), true);
+    // Host animationend clears class and removes listeners.
+    listeners.animationend[0]({ target: el });
+    assert.strictEqual(classes.has('wb-entering'), false);
+    assert.strictEqual(listeners.animationend.length, 0);
+    assert.strictEqual(listeners.animationcancel.length, 0);
+
+    el.closest = sel => (sel === '.reduced-presentation' ? el : null);
+    assert.strictEqual(Lifecycle.triggerMotionClass(el, 'wb-commit-settled'), false);
+    assert.strictEqual(classes.has('wb-commit-settled'), false);
+});
+
 process.stdout.write('workbench primitives: ' + passed + '/' + passed + ' passed\n');

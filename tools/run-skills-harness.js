@@ -67,7 +67,7 @@ function staticAudit() {
     if (!panel.includes('function scheduleLearnPreview') || !panel.includes('function hasFreshPreviewToken')
         || panel.includes("button('计算消耗'")) throw new Error('trainer selection must auto-preview and refresh stale learn tokens without a routine calculate button');
     if (!renderer.includes("range.type = 'range'") || !panel.includes('function stageDesiredLevel')
-        || !panel.includes('function targetMarkLevels') || !renderer.includes("value.type = 'number'")
+        || !renderer.includes('Trainer.targetMarkLevels(') || !renderer.includes("value.type = 'number'")
         || skillsSource.includes("button('升 1 级'")) throw new Error('trainer target level must support exact discrete range/number selection without a redundant plus-one preset');
     if (!renderer.includes("result.classList.add('stale')") || !renderer.includes('appendPreviewUpdateStatus')
         || !renderer.includes('上次消耗')) throw new Error('target adjustment must retain and clearly mark the previous authority preview');
@@ -89,7 +89,7 @@ function staticAudit() {
         || !panel.includes('Interactions.requestNavigation({')) throw new Error('character-origin skills manage return capability/contract missing');
     if (!interactions.includes('shell && shell.hasModal()') || !interactions.includes("reason !== 'escape'")
         || !interactions.includes('if (context.searchExpanded)')
-        || !interactions.includes('return popFilterPath(') || !panel.includes('Interactions.consumeClose(')
+        || !interactions.includes('popFilterPath(context.paths') || !panel.includes('Interactions.consumeClose(')
         || !panel.includes("function() { requestClose('header'); }")
         || !panel.includes("Bridge.send({type:'panel', panel:'skills', cmd:'close',")
         || !/panelInstanceId:panelInstanceId\}\)\s*===\s*false/.test(panel)
@@ -105,13 +105,14 @@ function staticAudit() {
         || !loadoutService.includes('function moveSlot') || !loadoutServiceTest.includes('testMoveSlotSwapsOccupied'))
         throw new Error('quick-slot atomic move/swap protocol and interaction missing');
     if (!panel.includes('new ItemFilter.FilterNavigator') || !panel.includes('skillFilterDefinitions')
-        || !panel.includes('filterPathsForView') || !panel.includes('matchesSkillFilter')) throw new Error('direct composable skill facet integration missing');
+        || !panel.includes('filterPathsForView') || !library.includes('ItemFilter.matchesAnyPath')) throw new Error('direct composable skill facet integration missing');
     if (!panel.includes('function setSearchExpanded') || !panel.includes("event.key !== '/'") || !panel.includes('skills-search-toggle')) throw new Error('on-demand skill search/keyboard entry missing');
     if (!panel.includes('new WorkbenchComponents.HelpAction')
         || !panel.includes('function skillHelpSpec')
         || !panel.includes("kind:'skills-help'")
         || !panel.includes('skills-help-btn')) throw new Error('shared contextual skill HelpAction missing');
-    if (!panel.includes('manageHelpDetail') || !panel.includes('quickEquipSkill')
+    if (!panel.includes('manageHelpDetail') || !panel.includes('function armSkill(')
+        || !renderer.includes('WorkbenchFocus.RovingGridFocus') || renderer.includes("addEventListener('dblclick'")
         || !panel.includes('commitLearnPreview') || !skillsSource.includes("operationId:'unequip_quick_slot'")
         || panel.includes('createLoadoutConfirmationToggle') || panel.includes("kind:'skills-learn-confirm'"))
         throw new Error('R1 direct loadout or R2 button-is-confirm learning contract missing');
@@ -442,6 +443,123 @@ async function probeSkillFeatures(page, viewport) {
     return {passed:checks.length,total:checks.length,checks,geometry,screenshot};
 }
 
+async function probeSkillTooltipWheel(page) {
+    let checks = 0;
+    function check(name, ok, detail) {
+        if (!ok) throw new Error(`Skills tooltip ${name}: ${JSON.stringify(detail)}`);
+        checks++;
+    }
+    const grid = page.locator('.skills-library-list');
+    const shortRow = grid.locator('[data-skill-key="短说明技能"]');
+    const longRow = grid.locator('[data-skill-key="长说明技能1"]');
+    const state = () => page.evaluate(() => ({...PanelTooltip.debugState(),
+        host:document.querySelector('.skills-library-list').scrollTop}));
+    const waitFor = (predicate, arg) => page.waitForFunction(predicate, arg, {timeout:1800});
+    async function resetHover(scrollTop) {
+        await page.mouse.move(4, 4);
+        await grid.evaluate((list, offset) => { PanelTooltip.hide(); list.scrollTop = offset; }, scrollTop);
+    }
+    const altWheel = async delta => {
+        await page.keyboard.down('Alt');
+        try { await page.mouse.wheel(0, delta); }
+        finally { await page.keyboard.up('Alt'); }
+    };
+    await page.evaluate(() => window.__openTooltipFixture());
+    await longRow.waitFor();
+    const reset = page.locator('.skills-filter-reset');
+    if (await reset.isVisible()) await reset.click();
+    await page.locator('.skills-density-toggle [data-layout-mode="full"]').click();
+
+    const writeCount = () => page.evaluate(() => __sent.filter(x => ['equip','moveSlot','reorder','unequip'].includes(x.cmd)).length);
+    const writesBeforeWheel = await writeCount();
+    await resetHover(0);
+    await shortRow.hover();
+    const short = await state();
+    check('short description stays in scan', short.pointerOwnerActive && !short.scrollable, short);
+    await altWheel(110);
+    await waitFor(offset => document.querySelector('.skills-library-list').scrollTop > offset, short.host);
+    check('Alt-wheel over short content reaches the library', (await state()).host > short.host);
+
+    await resetHover(0);
+    await grid.locator('[data-skill-key="长说明技能6"]').hover();
+    await grid.locator('[data-skill-key="长说明技能12"]').hover();
+    await longRow.hover();
+    const scan = await state();
+    check('long tooltip starts in pending hover', scan.scrollable && scan.inspectionState === 'pending', scan);
+    await page.mouse.wheel(0, 74);
+    await waitFor(offset => document.querySelector('.skills-library-list').scrollTop > offset, scan.host);
+    check('fast scan across adjacent skills keeps unmodified wheel with the library', (await state()).host > scan.host);
+
+    await resetHover(68);
+    await longRow.hover();
+    const pending = await state();
+    await altWheel(85);
+    await waitFor(() => PanelTooltip.debugState().offset > 0);
+    const inspected = await state();
+    check('trusted Alt-wheel immediately enters inspection and scrolls only the tooltip',
+        pending.inspectionState === 'pending' && inspected.inspectionState === 'inspect'
+        && inspected.offset > pending.offset && inspected.host === pending.host, {pending,inspected});
+
+    await page.mouse.wheel(0, 12000);
+    await waitFor(() => {
+        const s = PanelTooltip.debugState();
+        return Math.abs(s.contentHeight - s.viewportHeight - s.offset) <= 1;
+    });
+    const bottom = await state();
+    check('large wheel delta reaches the full reading extent without scrolling the library', bottom.host === inspected.host, bottom);
+    await page.mouse.wheel(0, 64);
+    await page.mouse.wheel(0, 64);
+    check('bottom grace absorbs two outward ticks', (await state()).host === bottom.host);
+    await page.mouse.wheel(0, 64);
+    await waitFor(offset => document.querySelector('.skills-library-list').scrollTop > offset, bottom.host);
+    check('continued bottom-edge wheel returns to native library scroll', (await state()).host > bottom.host);
+
+    await resetHover(68);
+    await longRow.hover();
+    await page.waitForFunction(() => PanelTooltip.debugState().inspectionState === 'inspect', null, {timeout:750});
+    const top = await state();
+    check('dwell opens the scrollable viewport at the top', top.offset === 0 && top.host > 0, top);
+    await page.mouse.wheel(0, -25);
+    await page.mouse.wheel(0, -25);
+    check('top grace absorbs two outward ticks', (await state()).host === top.host);
+    await page.mouse.wheel(0, 86);
+    await waitFor(() => PanelTooltip.debugState().offset > 0);
+    check('reversing at the edge immediately resumes tooltip scrolling', (await state()).host === top.host);
+    await page.mouse.wheel(0, -12000);
+    await waitFor(() => PanelTooltip.debugState().offset === 0);
+    await page.mouse.wheel(0, -25);
+    await page.mouse.wheel(0, -25);
+    await page.mouse.wheel(0, -55);
+    await waitFor(offset => document.querySelector('.skills-library-list').scrollTop < offset, top.host);
+    check('continued top-edge wheel returns to native library scroll', (await state()).host < top.host);
+
+    for (const slot of [1,6,12]) {
+        await resetHover(0);
+        const target = page.locator(`.skills-slot[data-slot="${slot}"]`);
+        const box = await target.boundingBox();
+        const point = {x:box.x + box.width / 2,y:box.y + box.height / 2};
+        await page.mouse.move(point.x, point.y);
+        await waitFor(() => PanelTooltip.debugState().inspectionState === 'inspect');
+        const geometry = await target.evaluate((node, cursor) => {
+            const tip = PanelTooltip.getElement(), t = tip.getBoundingClientRect(), a = node.getBoundingClientRect();
+            return {tier:tip.getAttribute('data-layout-preset'),
+                fits:t.left >= 0 && t.top >= 0 && t.right <= innerWidth + 1 && t.bottom <= innerHeight + 1,
+                overlapsAnchor:t.left < a.right - 1 && t.right > a.left + 1 && t.top < a.bottom - 1 && t.bottom > a.top + 1,
+                overlapsPointer:cursor.x >= t.left && cursor.x <= t.right && cursor.y >= t.top && cursor.y <= t.bottom,
+                hit:node.contains(document.elementFromPoint(cursor.x, cursor.y)),
+                viewport:[innerWidth,innerHeight], tip:[t.left,t.top,t.right,t.bottom], anchor:[a.left,a.top,a.right,a.bottom]};
+        }, point);
+        check(`tier14 avoids slot ${slot}, pointer and viewport edges`, geometry.tier === 'tier14' && geometry.fits
+            && !geometry.overlapsAnchor && !geometry.overlapsPointer && geometry.hit, geometry);
+    }
+    check('wheel modifiers do not send equip, move, reorder or unload commands', await writeCount() === writesBeforeWheel);
+    await page.locator('.workbench-header .workbench-close-btn').click();
+    const tooltip = await page.evaluate(() => PanelTooltip.debugState());
+    check('close retires the active tooltip and every view binding', tooltip.activeScopeCount === 0
+        && tooltip.activeBindingCount === 0 && tooltip.detachedBindingCount === 0, tooltip);
+    return checks;
+}
+
 async function runViewport(browser, server, viewport) {
     const page = await browser.newPage({viewport});
     const pageErrors = [], failedRequests = [];
@@ -453,24 +571,27 @@ async function runViewport(browser, server, viewport) {
     await page.goto(`http://127.0.0.1:${server.address().port}/modules/skills/dev/harness.html`, {waitUntil:'load'});
     await page.waitForFunction(() => window.__qaDone === true, null, {timeout:20000});
     const state = await page.evaluate(() => ({result:window.__qaResult,error:window.__qaError}));
-    const featureChecks = state.error ? null : await probeSkillFeatures(page, viewport).catch(async error => {
+    if (state.error) throw new Error(viewport.label + ': ' + state.error);
+    const bad = state.result && state.result.checks ? state.result.checks.filter(check => !check.ok) : [];
+    if (!state.result || state.result.passed !== state.result.total) throw new Error(viewport.label + ' harness failed: ' + JSON.stringify(bad));
+    const featureChecks = await probeSkillFeatures(page, viewport).catch(async error => {
         const detail = await page.evaluate(() => ({state:SkillsPanel.debugState(),sent:__sent.slice(-8),text:document.body.innerText.slice(-3000)}));
         throw new Error(error.message + '\nFeature state: ' + JSON.stringify(detail));
     });
-    const semanticRejectMotion = state.error ? null : await probeSemanticRejectMotion(page);
+    const semanticRejectMotion = await probeSemanticRejectMotion(page);
+    const tooltipChecks = await probeSkillTooltipWheel(page).catch(error => {
+        throw new Error(viewport.label + ': ' + error.message);
+    });
     await page.waitForLoadState('networkidle');
     await page.close();
-    if (state.error) throw new Error(viewport.label + ': ' + state.error);
     if (pageErrors.length) throw new Error(viewport.label + ' page errors: ' + pageErrors.join(' | '));
     if (failedRequests.length) throw new Error(viewport.label + ' failed requests: ' + failedRequests.join(' | '));
-    const bad = state.result && state.result.checks ? state.result.checks.filter(check => !check.ok) : [];
-    if (!state.result || state.result.passed !== state.result.total) throw new Error(viewport.label + ' harness failed: ' + JSON.stringify(bad));
     if (!semanticRejectMotion || !semanticRejectMotion.pass) {
         throw new Error(viewport.label + ' semantic reject motion failed: ' + JSON.stringify(semanticRejectMotion));
     }
     state.result.semanticRejectMotion = semanticRejectMotion;
     state.result.featureChecks = featureChecks;
-    state.result.passed += featureChecks.passed; state.result.total += featureChecks.total;
+    state.result.passed += featureChecks.passed + tooltipChecks; state.result.total += featureChecks.total + tooltipChecks;
     return state.result;
 }
 

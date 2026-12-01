@@ -14,11 +14,11 @@ var SkillsPanel = (function() {
 
     var _scaleEl = null, _scaleHandle = null, _shell = null, _tooltipScope = null, _helpAction = null;
     var _leftRoot = null, _rightRoot = null, _list = null, _search = null;
-    var _searchToggle = null, _searchControls = null, _searchClose = null, _searchExpanded = false;
+    var _searchToggle = null, _searchControls = null, _searchExpanded = false;
     var _filterNavigators = {}, _filterBoard = null, _filterResetButton = null;
     var _filterPaths = {manage:emptyFilterPaths(), trainer:emptyFilterPaths()};
-    var _refreshButton = null, _diagnosticButton = null, _switchButton = null, _helpButton = null, _closeButton = null, _returnFocus = null;
-    var _snapshot = null, _view = 'manage', _initData = null, _selectedKey = '';
+    var _refreshButton = null, _diagnosticButton = null, _switchButton = null, _returnFocus = null;
+    var _snapshot = null, _view = 'manage', _initData = null, _selectedKey = '', _armedSkillKey = '';
     var _desiredLevel = 1, _preview = null, _schemaError = '', _lastDiagnostic = null;
     var _previewTimer = null, _previewIntent = 0, _previewLoading = false, _previewError = '', _previewReceivedAt = 0;
     var _trainerExpired = false;
@@ -26,7 +26,7 @@ var SkillsPanel = (function() {
     var _density = null, _densityToggle = null;
     var _drag = null, _dragBroker = null, _dragSourceView = null, _dragSlotSourceView = null;
     var _dragTargetView = null, _dragSlotTargetView = null, _dragOrderTargetView = null, _dragUnequipTargetView = null;
-    var _switchWaitTimer = null, _switchPending = false, _switchPendingStatus = '';
+    var _switchWaitTimer = null, _switchPending = false, _switchPendingStatus = '', _switchFocusKey = '';
     var _config = (typeof window !== 'undefined' && window.__SKILLS_CONFIG__) || {};
     var _responseTrace = Diagnostics.createResponseTrace({
         send:function(message) { return Bridge.send(message); },
@@ -49,20 +49,20 @@ var SkillsPanel = (function() {
     var _renderer = Presenter.create({
         getState:function() {
             return {
-                view:_view, snapshot:_snapshot, selectedKey:_selectedKey, desiredLevel:_desiredLevel,
+                view:_view, snapshot:_snapshot, selectedKey:_selectedKey, armedSkillKey:_armedSkillKey, desiredLevel:_desiredLevel,
                 preview:_preview, previewLoading:_previewLoading, previewError:_previewError,
                 trainerExpired:_trainerExpired, schemaError:_schemaError, pendingFocusKey:_pendingFocusKey,
                 writeBlocked:_coordinator.isWriteBlocked(), coordinatorState:_coordinator.getState()
             };
         },
-        visibleEntries:visibleEntries, focusKeyOf:focusKeyOf, restoreFocusKey:restoreFocusKey,
+        focusKeyOf:focusKeyOf, restoreFocusKey:restoreFocusKey,
         clearElement:function(element) { Workbench.clearElement(element); },
         empty:empty, iconNode:iconNode, safeNumber:safeNumber, cooldownText:cooldownText,
         healthLabel:healthLabel, compactStateLabel:compactStateLabel, skillAriaLabel:skillAriaLabel,
         normalizeAS2Description:normalizeAS2Description, escapeHtml:escapeHtml, button:button,
         consumeDragClick:function() { return !!(_drag && _drag.consumeClick()); },
         selectSkill:selectSkill, reorderTo:reorderTo, adjacentVisibleEntry:adjacentVisibleEntry,
-        focusSibling:focusSibling, bindSkillTooltip:bindSkillTooltip, selectedEntry:selectedEntry,
+        bindSkillTooltip:bindSkillTooltip, selectedEntry:selectedEntry,
         copyDiagnostic:copyDiagnostic, requestClose:requestClose, writesDisabled:writesDisabled,
         featuresFor:featuresFor, openFeatures:openFeaturePage,
         writeCommand:writeCommand, stageDesiredLevel:stageDesiredLevel, setDesiredLevel:setDesiredLevel,
@@ -71,7 +71,7 @@ var SkillsPanel = (function() {
         prepareLearnConfirmation:prepareLearnConfirmation, scheduleLearnPreview:scheduleLearnPreview,
         errorMessage:Presenter.errorMessage, clearPendingFocus:function() { _pendingFocusKey = ''; },
         onSlotClick:onSlotClick, onSlotKeyDown:onSlotKeyDown, proposeUnequip:proposeUnequip,
-        quickEquipSkill:quickEquipSkill, entryByKey:entryByKey
+        canArmSkill:canArmSkill, armSkill:armSkill, cancelArmedSkill:cancelArmedSkill, equipPlan:equipPlan, entryByKey:entryByKey
     });
 
     var _featureEditor = Presenter.createFeatureEditor({
@@ -113,6 +113,7 @@ var SkillsPanel = (function() {
     }
 
     function beginOpen(initData) {
+        var viewFocus = _renderer.captureViewFocus(_shell) || _switchFocusKey;
         cleanupView(false);
         _tooltipScope = typeof PanelTooltip !== 'undefined' && PanelTooltip.createScope
             ? PanelTooltip.createScope('skills', {profile:'dense-inspect'}) : null;
@@ -125,36 +126,33 @@ var SkillsPanel = (function() {
         _previewLoading = false; _previewError = ''; _previewReceivedAt = 0; _trainerExpired = false; _pendingFocusKey = '';
         var opened = _coordinator.open(_initData);
         buildDOM();
+        _renderer.restoreViewFocus(viewFocus);
         if (!opened) {
+            _coordinator.close();
             _schemaError = '面板实例无效，无法建立技能会话。';
             renderAll();
             return;
         }
-        if (_scaleHandle) _scaleHandle.detach();
-        _scaleHandle = typeof PanelScale !== 'undefined' ? PanelScale.attach(_scaleEl, 1024, 576) : null;
+        if (!_scaleHandle && typeof PanelScale !== 'undefined') _scaleHandle = PanelScale.attach(_scaleEl, 1024, 576);
         if (_coordinator.getState() === 'needs_reconcile') _coordinator.retryReconcile();
         else if (_coordinator.getState() === 'idle') requestSnapshot();
         refreshStateControls();
     }
 
     function buildDOM() {
-        if (_helpAction) { _helpAction.destroy(); _helpAction = null; }
-        if (_shell) _shell.destroy();
-        Workbench.clearElement(_scaleEl);
-        _shell = new Workbench.DualPaneShell({
-            profile: _view === 'trainer' ? 'library-decision' : 'library-action-strip',
-            title: _view === 'trainer' ? '技能研习' : '我的技能',
-            subtitle: _view === 'trainer' ? '选择技能，查看说明后研习' : '技能库与快捷技能带',
-            status: '读取中',
-            leftLabel: _view === 'trainer' ? '教师目录' : '技能库',
-            rightLabel: _view === 'trainer' ? '研习操作' : '快捷技能带',
-            flowLabel: _view === 'trainer' ? '研习' : ''
-        });
+        if (!_shell) {
+            _shell = new Workbench.DualPaneShell({profile:_view === 'trainer' ? 'library-decision' : 'library-action-strip'});
+            var shellRoot = _shell.getRoot();
+            shellRoot.classList.add('skills-panel');
+            shellRoot.setAttribute('data-workbench-skin', 'skills');
+            _scaleEl.appendChild(shellRoot);
+        } else if (_shell.getRoot().getAttribute('data-skill-view') !== _view) {
+            if (_view === 'trainer') _shell.setProfile('library-decision');
+            else _shell.setProfile('library-action-strip');
+        }
         var root = _shell.getRoot();
-        root.classList.add('skills-panel');
         root.setAttribute('data-skill-view', _view);
-        root.setAttribute('data-workbench-skin', 'skills');
-        _scaleEl.appendChild(root);
+        Presenter.updateShellHeader(_shell, _view === 'trainer');
 
         _density = new Workbench.GridDensityController({panelId:'skills', compactClass:'skills-density-compact'});
         _density.register(root);
@@ -166,8 +164,8 @@ var SkillsPanel = (function() {
         if (densityLabel) densityLabel.textContent = '技能库';
         var fullDensity = _densityToggle.querySelector('[data-layout-mode="full"]');
         var compactDensity = _densityToggle.querySelector('[data-layout-mode="compact"]');
-        if (fullDensity) fullDensity.title = '技能库显示名称、等级与状态';
-        if (compactDensity) compactDensity.title = '技能库使用方块图标瓦片，一屏查看更多技能';
+        if (fullDensity) { fullDensity.title = '技能库显示名称、等级与状态'; fullDensity.setAttribute('data-focus-key', 'header:full'); }
+        if (compactDensity) { compactDensity.title = '技能库使用方块图标瓦片，一屏查看更多技能'; compactDensity.setAttribute('data-focus-key', 'header:compact'); }
         _shell.addHeaderAction(_densityToggle);
         if (_view === 'trainer') {
             _switchButton = button('管理技能', 'workbench-mode-btn skills-switch-manage-btn', requestManageView);
@@ -183,9 +181,8 @@ var SkillsPanel = (function() {
             _shell.addHeaderAction(_switchButton);
         }
         _helpAction = new WorkbenchComponents.HelpAction({shell:_shell, spec:skillHelpSpec()});
-        _helpButton = _helpAction.button;
-        _helpButton.classList.add('skills-help-btn');
-        _helpButton.title = '查看操作帮助';
+        _helpAction.button.classList.add('skills-help-btn');
+        _helpAction.button.setAttribute('data-focus-key', 'header:help');
         _refreshButton = button('刷新', 'workbench-mode-btn skills-refresh-btn', function() {
             if (_coordinator.getState() === 'needs_reconcile') _coordinator.retryReconcile();
             else requestSnapshot();
@@ -197,14 +194,14 @@ var SkillsPanel = (function() {
         });
         _diagnosticButton.hidden = true;
         _shell.addHeaderAction(_diagnosticButton);
-        _closeButton = button('×', 'workbench-close-btn', function() { requestClose('header'); });
-        _closeButton.setAttribute('aria-label', '关闭技能面板');
-        _closeButton.setAttribute('data-audio-cue', 'back');
-        _shell.addHeaderAction(_closeButton);
+        var closeButton = button('×', 'workbench-close-btn', function() { requestClose('header'); });
+        closeButton.setAttribute('aria-label', '关闭技能面板');
+        closeButton.setAttribute('data-audio-cue', 'back');
+        closeButton.setAttribute('data-focus-key', 'header:close');
+        _shell.addHeaderAction(closeButton);
 
         var leftView = createLeftView();
         var rightView = createRightView();
-        _shell.setDefault('L', leftView); _shell.setDefault('R', rightView);
         _shell.mountInitial(leftView, rightView);
         renderAll();
     }
@@ -236,8 +233,8 @@ var SkillsPanel = (function() {
             event.preventDefault(); event.stopPropagation(); setSearchExpanded(false);
             if (_searchToggle) _searchToggle.focus();
         });
-        _searchClose = button('收起', 'skills-search-close', function() { setSearchExpanded(false); });
-        controls.appendChild(_search); controls.appendChild(_searchClose); header.appendChild(controls);
+        var searchClose = button('收起', 'skills-search-close', function() { setSearchExpanded(false); });
+        controls.appendChild(_search); controls.appendChild(searchClose); header.appendChild(controls);
         _filterBoard = document.createElement('div');
         _filterBoard.className = 'skills-filter-board';
         skillFilterDefinitions().forEach(function(definition) {
@@ -288,29 +285,29 @@ var SkillsPanel = (function() {
         header.appendChild(_filterBoard);
         _list = document.createElement('div'); _list.className = 'skills-library-list';
         _list.setAttribute('role', 'listbox');
+        _list.setAttribute('aria-label', _view === 'trainer' ? '教师目录' : '技能库'); _list.tabIndex = -1;
         _leftRoot.appendChild(header); _leftRoot.appendChild(_list);
         installPointerDrag();
-        return simpleView('skills:library', 'catalog', ['L'], _leftRoot, renderList);
+        return simpleView('skills:library', 'catalog', ['L'], _leftRoot);
     }
 
     function createRightView() {
         _rightRoot = document.createElement('div');
         _rightRoot.className = 'workbench-view skills-action-view';
         if (_view === 'trainer') _rightRoot.classList.add('skills-trainer-view');
-        return simpleView('skills:actions', 'detail', ['R'], _rightRoot, renderDetail);
+        return simpleView('skills:actions', 'detail', ['R'], _rightRoot);
     }
 
-    function simpleView(key, kind, slots, root, renderer) {
+    function simpleView(key, kind, slots, root) {
         return {
             instanceKey: key, instancePolicy: 'singletonByBinding', viewKind: kind, allowedSlots: slots,
             mount: function(container) { container.appendChild(root); },
-            unmount: function() { if (root.parentNode) root.parentNode.removeChild(root); },
-            render: renderer
+            unmount: function() { if (root.parentNode) root.parentNode.removeChild(root); }
         };
     }
 
     function renderAll() {
-        renderMetrics(); refreshFilterModel(); renderList(); renderDetail(); refreshStateControls();
+        renderMetrics(); refreshFilterModel(); renderList(undefined, true); renderDetail(); refreshStateControls();
     }
 
     function renderMetrics() {
@@ -321,9 +318,18 @@ var SkillsPanel = (function() {
         _shell.setMetric('sp', '技能点', safeNumber(player.skillPoints));
     }
 
-    function renderList(renderOptions) { _renderer.renderList(_list, renderOptions); }
+    function renderList(renderOptions, renderingAll) {
+        var entries = visibleEntries();
+        _renderer.renderList(_list, entries, renderOptions);
+        if (_armedSkillKey && !entries.some(function(entry) { return entry.skillKey === _armedSkillKey; })) {
+            _armedSkillKey = '';
+            if (!renderingAll) renderDetail();
+        }
+        var equipButton = !renderingAll && _rightRoot && _rightRoot.querySelector('[data-focus-key="action:equip"]');
+        if (equipButton) equipButton.disabled = !canArmSkill(selectedEntry(), entries);
+    }
     function visibleEntries() {
-        return Library.visibleEntries(_snapshot, _view, _search ? _search.value : '', filterPathsForView());
+        return Library.visibleEntries(_snapshot, _view, _search ? _search.value : '', filterPathsForView(), trainerPlayer());
     }
     function setSearchExpanded(expanded) {
         _searchExpanded = !!expanded;
@@ -333,7 +339,8 @@ var SkillsPanel = (function() {
             _searchToggle.textContent = _searchExpanded ? '收起搜索' : '搜索';
         }
         if (_searchExpanded) {
-            if (_search) setTimeout(function() { if (_search) { _search.focus(); _search.select(); } }, 0);
+            var search = _search;
+            if (search) setTimeout(function() { if (_search === search && _searchExpanded) { search.focus(); search.select(); } }, 0);
             return;
         }
         if (_search && _search.value) {
@@ -343,7 +350,7 @@ var SkillsPanel = (function() {
     }
 
     function onPanelKeyDown(event) {
-        if (!event || event.defaultPrevented || event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (!event || event.isComposing || event.keyCode === 229 || event.defaultPrevented || event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
         var target = event.target;
         var tag = target && target.tagName ? String(target.tagName).toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || (_shell && _shell.hasModal())) return;
@@ -357,7 +364,8 @@ var SkillsPanel = (function() {
         skillFilterDefinitions().forEach(function(definition) {
             var navigator = _filterNavigators[definition.id];
             if (!navigator) return;
-            navigator.setModel(ItemFilter.build(entries, definition.classifier), paths[definition.id]);
+            var tree = definition.buildTree ? definition.buildTree(entries) : ItemFilter.build(entries, definition.classifier);
+            navigator.setModel(tree, paths[definition.id]);
             paths[definition.id] = navigator.path.slice();
             refreshFilterValue(definition.id);
         });
@@ -370,7 +378,7 @@ var SkillsPanel = (function() {
         if (!paths || Array.isArray(paths)) paths = _filterPaths[_view] = emptyFilterPaths();
         return paths;
     }
-    function skillFilterDefinitions() { return Library.filterDefinitions(_view); }
+    function skillFilterDefinitions() { return Library.filterDefinitions(_view, trainerPlayer()); }
     function clearSkillFilters() {
         var paths = filterPathsForView();
         skillFilterDefinitions().forEach(function(definition) {
@@ -419,11 +427,6 @@ var SkillsPanel = (function() {
         return id;
     }
 
-    function facet(id, label, order) { return [{id:id, label:label, order:order}]; }
-    function skillFormPath(entry) { return Library.formPath(entry); }
-    function skillStatusPath(entry) { return Library.statusPath(entry, _view); }
-    function skillSchoolPath(entry) { return Library.schoolPath(entry); }
-    function matchesSkillFilter(entry, paths) { return Library.matches(entry, paths, _view); }
     function syncSelectedSkillRows() {
         if (!_list) return;
         var rows = _list.querySelectorAll('.skills-library-row[data-skill-key]');
@@ -446,7 +449,10 @@ var SkillsPanel = (function() {
     }
 
     function selectedEntry() { return Library.entryByKey(_snapshot, _view, _selectedKey); }
-    function renderDetail() { _renderer.renderDetail(_rightRoot); _featureEditor.render(); }
+    function renderDetail() {
+        if (_armedSkillKey && !canArmSkill(entryByKey(_armedSkillKey))) _armedSkillKey = '';
+        _renderer.renderDetail(_rightRoot); _featureEditor.render();
+    }
     function featuresFor(skillKey) {
         return _snapshot && Array.isArray(_snapshot.features)
             ? _snapshot.features.filter(function(row) { return row.skillKey === skillKey; }) : [];
@@ -469,7 +475,6 @@ var SkillsPanel = (function() {
             expectedRevision:Number(_snapshot.revision)});
     }
 
-    function targetMarkLevels(min, max) { return Trainer.targetMarkLevels(min, max); }
     function trainerSkillPoints() {
         var points = Number(_snapshot && _snapshot.player && _snapshot.player.skillPoints);
         return isFinite(points) && points > 0 ? Math.floor(points) : 0;
@@ -609,49 +614,41 @@ var SkillsPanel = (function() {
         writeCommand('learnCommit', {expectedLearnToken:token});
     }
 
-    function quickEquipSkill(entry) {
-        if (_view !== 'manage' || !_snapshot || !entry) return;
-        if (writesDisabled(entry)) {
-            toast('该技能数据异常，当前只读不可写入。', 'warning', {silent:true});
-            cue('illegal');
-            return;
-        }
-        if (!entry.equippable) {
-            toast('纯被动或不可配置技能不能放入快捷槽。', 'warning', {silent:true});
-            cue('illegal');
-            return;
-        }
-        var slots = _snapshot.loadout || [];
-        var emptySlot = null;
-        for (var i = 0; i < slots.length; i++) {
-            if (slots[i] && !slots[i].skillKey && !slots[i].writeBlocked) {
-                emptySlot = slots[i];
-                break;
-            }
-        }
-        if (!emptySlot) {
-            toast('快捷栏已满，请点击或拖到要替换的快捷槽。', 'warning', {silent:true});
-            cue('illegal');
-            return;
-        }
-        selectSkill(entry.skillKey);
-        proposeEquip(entry, emptySlot);
+    function equipOptions(entry) {
+        var player = trainerPlayer();
+        return {writesDisabled:_view !== 'manage' || _switchPending || writesDisabled(entry),
+            easyMode:!!player && player.easyMode === true, revision:_snapshot && _snapshot.revision};
+    }
+    function canArmSkill(entry, entries) {
+        var options = equipOptions(entry);
+        return Loadout.canArm(entry, options) && (entries || visibleEntries()).indexOf(entry) >= 0
+            && _snapshot.loadout.some(function(slot) { return Loadout.equipPlan(entry, slot, options).allowed; });
+    }
+    function equipPlan(entry, slot) { return Loadout.equipPlan(entry, slot, equipOptions(entry)); }
+    function armSkill(skillKey) {
+        if (!canArmSkill(entryByKey(skillKey))) return;
+        _armedSkillKey = skillKey;
+        renderDetail();
+        _renderer.focusEquipTarget();
+    }
+    function cancelArmedSkill() {
+        if (!_armedSkillKey) return false;
+        var key = _armedSkillKey;
+        _armedSkillKey = '';
+        renderDetail();
+        if (key !== _selectedKey || !restoreFocusKey('action:equip')) restoreFocusKey('skill:' + key);
+        return true;
     }
 
-    function onSlotClick(slot, readOnly) {
+    function onSlotClick(slot) {
         if (_drag && _drag.consumeClick()) return;
-        if (readOnly) {
-            if (slot.skillKey) selectSkill(slot.skillKey);
-            return;
-        }
-        var entry = selectedEntry();
-        if (entry && entry.equippable && !entry.writeBlocked) proposeEquip(entry, slot);
+        if (_armedSkillKey) proposeEquip(entryByKey(_armedSkillKey), slot);
         else if (slot.skillKey) selectSkill(slot.skillKey);
-        else if (entry) toast(entry.writeBlocked ? '该技能数据异常，当前只读不可写入。' : '纯被动或不可配置技能不能放入快捷槽。', 'warning');
     }
 
     function onSlotKeyDown(event, slot) {
-        if (!event.altKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+        if (!event.altKey || event.isComposing || event.ctrlKey || event.metaKey
+                || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
         event.preventDefault(); event.stopPropagation();
         var target = loadoutSlot(Number(slot.slot) + (event.key === 'ArrowLeft' ? -1 : 1));
         if (!target) return;
@@ -668,11 +665,9 @@ var SkillsPanel = (function() {
         if (!callId && focusKey) _pendingFocusKey = '';
     }
     function proposeEquip(entry, slot) {
-        var plan = Loadout.equipPlan(entry, slot, {
-            writesDisabled:writesDisabled(entry),
-            revision:_snapshot && _snapshot.revision
-        });
+        var plan = equipPlan(entry && entryByKey(entry.skillKey), slot && loadoutSlot(slot.slot));
         if (!plan.allowed) return;
+        _armedSkillKey = '';
         cue('activate');
         writeCommand('equip', plan.payload);
     }
@@ -716,6 +711,7 @@ var SkillsPanel = (function() {
     function onAuthoritativeSnapshot(snapshot, source, response) {
         _responseTrace.refresh(response, function() {
             if (source === 'reconcile' && _view === 'trainer' && snapshot.view === 'manage') {
+                var viewFocus = _renderer.captureViewFocus(_shell);
                 cleanupView(false);
                 _view = 'manage';
                 _initData = {panelInstanceId:_coordinator.getPanelInstanceId(), view:'manage'};
@@ -723,6 +719,7 @@ var SkillsPanel = (function() {
                     ? PanelTooltip.createScope('skills', {profile:'dense-inspect'}) : null;
                 _responseTrace.open(_initData.panelInstanceId);
                 buildDOM();
+                _renderer.restoreViewFocus(viewFocus);
                 toast('技能状态已核对。教师连接已失效，已返回技能管理；研习请重新与教师对话。');
             }
             applyAuthoritativeSnapshot(snapshot);
@@ -845,7 +842,7 @@ var SkillsPanel = (function() {
         if (_rightRoot) {
             var controls = _rightRoot.querySelectorAll('button');
             for (var i = 0; i < controls.length; i++) {
-                if (state !== 'idle' && !controls[i].classList.contains('skills-close-allowed')) controls[i].disabled = true;
+                if (state !== 'idle' && !controls[i].matches('.skills-close-allowed, .skills-slot-main')) controls[i].disabled = true;
             }
         }
     }
@@ -864,7 +861,8 @@ var SkillsPanel = (function() {
         _dragTargetView = {
             instanceKey:'skills:loadout-target',
             probeAccept:function(offer, hit) {
-                return Interactions.probeEquip(offer, hit && hit.slot, _coordinator.isWriteBlocked());
+                var entry = offer && offer.sourceRef && entryByKey(offer.sourceRef.skillKey);
+                return Interactions.probeEquip(offer, hit && hit.slot, !equipPlan(entry, hit && hit.slot).allowed);
             }
         };
         _dragSlotTargetView = {
@@ -961,8 +959,7 @@ var SkillsPanel = (function() {
                 var activeSourceNode = _list.querySelector('.skills-library-row.dragging[data-skill-key]');
                 var activeSource = activeSourceNode ? entryByKey(activeSourceNode.getAttribute('data-skill-key')) : null;
                 return {view:_dragTargetView, hit:{slot:slot}, node:node,
-                    accepted:!!activeSource && activeSource.equippable === true && !!slot
-                        && !slot.writeBlocked && !_coordinator.isWriteBlocked()};
+                    accepted:equipPlan(activeSource, slot).allowed};
             },
             renderGhost:function(source) {
                 var ghost = document.createElement('div'); ghost.className = 'workbench-drag-ghost skills-drag-ghost';
@@ -978,7 +975,10 @@ var SkillsPanel = (function() {
                 if (typeof PanelTooltip !== 'undefined' && PanelTooltip) PanelTooltip.hide();
                 if (source && source.node) source.node.classList.add('dragging');
             },
-            onDragEnd:function(source) { if (source && source.node) source.node.classList.remove('dragging'); }
+            onDragEnd:function(source) {
+                if (source && source.node) source.node.classList.remove('dragging');
+                if (_armedSkillKey) _renderer.restoreEquipHighlights();
+            }
         });
     }
 
@@ -992,8 +992,8 @@ var SkillsPanel = (function() {
         var trainer = _view === 'trainer';
         var title = trainer ? '技能研习帮助' : '技能管理帮助';
         var message = trainer
-            ? '研习技能\n• 从左侧选择想学习或升级的技能。\n• 点击等级刻度、拖动滑条或直接输入目标等级。\n• 核对右侧消耗与研习后余额，点击研习按钮直接完成。'
-            : '装备与排序\n• 单击技能再点快捷槽可直接装备或替换；双击技能格直接装入空槽。\n• 技能可拖到快捷槽；快捷槽之间可直接拖动移动或交换。\n• 拖到另一个技能格可交换技能库顺序。\n• 右键快捷槽、点击右上角 × 或拖回技能库均可直接卸载。';
+            ? '研习技能\n• 用“当前可学”或“可升级”按角色等级与技能点筛选，再从左侧选择技能。\n• 点击等级刻度、拖动滑条或直接输入目标等级。\n• 核对右侧消耗与研习后余额，点击研习按钮直接完成。'
+            : '选中技能可检视说明。准备装备时，点击“装备到快捷槽”后选择目标；也可以直接拖到有效快捷槽。';
         var detail = trainer
             ? '等级规则\n• 未学与已学技能均可直接选择任意可负担目标等级，一次完成研习。\n• 可点任意可见刻度或拖动滑条；− / + 用于逐级微调。\n• 滑动时旧消耗会保留，松开后自动计算消耗且只计算最终等级。\n\n页面切换\n• “管理技能”可进入快捷技能管理。\n• 返回研习后会自动恢复当前目标并重新计算。'
             : manageHelpDetail();
@@ -1018,7 +1018,9 @@ var SkillsPanel = (function() {
     }
     function beginSwitchWait(buttonText, timeoutMessage, statusText) {
         cancelSwitchWait();
+        _switchFocusKey = _renderer.captureViewFocus(_shell);
         _switchPending = true; _switchPendingStatus = statusText || '';
+        if (_armedSkillKey) renderDetail();
         if (_switchButton) { _switchButton.setAttribute('data-idle-label', _switchButton.textContent);
             _switchButton.disabled = true; _switchButton.textContent = buttonText; }
         refreshStateControls();
@@ -1026,23 +1028,29 @@ var SkillsPanel = (function() {
             _switchWaitTimer = null; _switchPending = false;
             if (_switchButton) _switchButton.textContent = _switchButton.getAttribute('data-idle-label') ||
                 (_view === 'trainer' ? '管理技能' : '返回研习');
-            _switchPendingStatus = '';
+            _switchPendingStatus = ''; _switchFocusKey = '';
             refreshStateControls();
             toast(timeoutMessage);
         }, switchWaitTimeoutMs());
     }
     function cancelSwitchWait() {
         if (_switchWaitTimer !== null) { clearTimeout(_switchWaitTimer); _switchWaitTimer = null; }
-        _switchPending = false; _switchPendingStatus = '';
+        _switchPending = false; _switchPendingStatus = ''; _switchFocusKey = '';
     }
     function switchWaitTimeoutMs() { var value = Number(_config.switchTimeoutMs);
         return isFinite(value) && value >= 50 ? value : 3000; }
     function requestClose(reason) {
         reason = typeof reason === 'string' ? reason : 'close';
-        if (reason === 'escape' && _featureEditor.isActive() && !(_shell && _shell.hasModal())) { _featureEditor.close('escape'); return true; }
         if (Interactions.consumeClose({
                 reason:reason,
                 shell:_shell,
+                cancelArmedSkill:cancelArmedSkill,
+                closeSecondary:function() { if (!_featureEditor.isActive()) return false; _featureEditor.close('escape'); return true; },
+                returnToTrainer:function() {
+                    if (_view !== 'manage' || !_initData || _initData.canReturnTrainer !== true) return false;
+                    requestNavigation('trainer');
+                    return true;
+                },
                 searchExpanded:_searchExpanded,
                 collapseSearch:setSearchExpanded,
                 searchToggle:_searchToggle,
@@ -1079,16 +1087,18 @@ var SkillsPanel = (function() {
             if (_filterNavigators[definition.id]) _filterNavigators[definition.id].destroy();
         });
         _filterNavigators = {}; _filterBoard = null; _filterResetButton = null;
+        _renderer.destroyView();
         _featureEditor.destroy();
         if (_density) { _density.destroy(); _density = null; }
         _densityToggle = null;
         if (_tooltipScope) { _tooltipScope.dispose(); _tooltipScope = null; }
         if (_helpAction) { _helpAction.destroy(); _helpAction = null; }
-        if (_shell) { _shell.destroy(); _shell = null; }
+        if (_shell && detachScale === false) Presenter.releaseShellView(_shell);
+        else if (_shell) { _shell.destroy(); _shell.getRoot().remove(); _shell = null; }
         _leftRoot = null; _rightRoot = null; _list = null; _search = null;
-        _searchToggle = null; _searchControls = null; _searchClose = null; _searchExpanded = false;
-        _refreshButton = null; _diagnosticButton = null; _switchButton = null; _helpButton = null; _closeButton = null;
-        _pendingFocusKey = '';
+        _searchToggle = null; _searchControls = null; _searchExpanded = false;
+        _refreshButton = null; _diagnosticButton = null; _switchButton = null;
+        _pendingFocusKey = ''; _armedSkillKey = '';
         if (detachScale !== false && _scaleHandle) { _scaleHandle.detach(); _scaleHandle = null; }
         _snapshot = null; _preview = null; _schemaError = ''; _lastDiagnostic = null;
         _previewError = ''; _previewReceivedAt = 0; _trainerExpired = false;
@@ -1122,6 +1132,7 @@ var SkillsPanel = (function() {
             key:'skill:' + String(model.skillKey || ''), item:model,
             renderBasic:function(value) { return buildSkillTooltipHtml(value); },
             isSuppressed:function() {
+                if (slot && _armedSkillKey) return true;
                 var state = _drag && _drag.debugState ? _drag.debugState() : null;
                 return !!(state && state.phase && state.phase !== 'idle');
             }
@@ -1173,15 +1184,12 @@ var SkillsPanel = (function() {
     function healthLabel(entry) { return Library.healthLabel(entry, _view, trainerPlayer()); }
     function compactStateLabel(entry) { return Library.compactStateLabel(entry, _view, trainerPlayer()); }
     function skillAriaLabel(entry) { return Library.ariaLabel(entry, _view, trainerPlayer()); }
-    function focusSibling(node, delta) {
-        var rows = Array.prototype.slice.call(_list.querySelectorAll('.skills-library-row'));
-        var index = rows.indexOf(node), next = rows[index+delta]; if (next) next.focus();
-    }
     function focusKeyOf(node) { return node && node.getAttribute ? node.getAttribute('data-focus-key') || '' : ''; }
     function restoreFocusKey(key) {
-        if (!key) return;
+        if (!key) return false;
         var nodes = _scaleEl.querySelectorAll('[data-focus-key]');
-        for (var i=0;i<nodes.length;i++) if (nodes[i].getAttribute('data-focus-key') === key) { nodes[i].focus(); return; }
+        for (var i=0;i<nodes.length;i++) if (nodes[i].getAttribute('data-focus-key') === key && !nodes[i].disabled) { nodes[i].focus(); return true; }
+        return false;
     }
     function toast(message, severity, opts) { if (typeof Toast !== 'undefined' && Toast.add) Toast.add(message, severity, opts); }
     // 语义音效命令式入口（契约 §8）：仅本地拦截 / 权威结果路径使用，静态元素走 data-audio-cue
@@ -1192,7 +1200,7 @@ var SkillsPanel = (function() {
 
     return {
         debugState: function() {
-            return {view:_view, selectedKey:_selectedKey, desiredLevel:_desiredLevel, hasPreview:!!_preview,
+            return {view:_view, selectedKey:_selectedKey, armedSkillKey:_armedSkillKey, desiredLevel:_desiredLevel, hasPreview:!!_preview,
                 previewLoading:_previewLoading, previewError:_previewError, trainerExpired:_trainerExpired,
                 schemaError:_schemaError, snapshotRevision:_snapshot && _snapshot.revision,
                 densityMode:_density && _density.mode, loadoutConfirmationMode:'direct',

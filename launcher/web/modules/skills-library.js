@@ -29,13 +29,14 @@
         return null;
     }
 
-    function visibleEntries(snapshot, view, query, paths) {
+    function visibleEntries(snapshot, view, query, paths, player) {
         var source = sourceEntries(snapshot, view);
+        if (player === undefined) player = snapshot && snapshot.player;
         query = String(query || '').toLowerCase();
         return source.slice().filter(function(entry) {
             if (query && String(entry.skillKey || '').toLowerCase().indexOf(query) < 0
                     && String(entry.type || '').toLowerCase().indexOf(query) < 0) return false;
-            return matches(entry, paths, view);
+            return matches(entry, paths, view, player);
         }).sort(function(a, b) {
             var ai = a.orderIndex != null ? Number(a.orderIndex) : source.indexOf(a);
             var bi = b.orderIndex != null ? Number(b.orderIndex) : source.indexOf(b);
@@ -44,6 +45,10 @@
     }
 
     function facet(id, label, order) { return [{id:id, label:label, order:order}]; }
+    var trainerAvailability = {
+        learnable:facet('learnable', '当前可学', 40),
+        upgradable:facet('upgradable', '可升级', 50)
+    };
 
     function formPath(entry) {
         if (entry.passive && !entry.equippable) return facet('passive', '纯被动', 20);
@@ -52,13 +57,11 @@
         return facet('unsupported', '不可配置', 90);
     }
 
-    function statusPath(entry, view) {
+    function statusPath(entry, view, player) {
         if (entry.writeBlocked || entry.stateHealth !== 'ok') return facet('blocked', '异常', 90);
         if (view === 'trainer') {
-            var current = Number(entry.currentLevel || 0), max = Number(entry.maxLevel || 0);
-            if (current <= 0) return facet('unlearned', '未学习', 10);
-            if (max > 0 && current >= max) return facet('maxed', '已满级', 30);
-            return facet('learned', '已学习', 20);
+            var id = trainerState(entry, player).id;
+            return trainerAvailability[id] || trainerProgressPath(entry, id);
         }
         if (entry.passive && !entry.equippable) {
             return facet(entry.enabled ? 'passive_on' : 'passive_off',
@@ -66,6 +69,24 @@
         }
         return entry.equippedSlots && entry.equippedSlots.length
             ? facet('equipped', '已装备', 10) : facet('unequipped', '未装备', 20);
+    }
+
+    function trainerProgressPath(entry, id) {
+        if (id === 'maxed') return facet('maxed', '已满级', 30);
+        return Number(entry.currentLevel || 0) > 0 ? facet('learned', '已学习', 20) : facet('unlearned', '未学习', 10);
+    }
+
+    function trainerStatusPaths(entry, player) {
+        var path = statusPath(entry, 'trainer', player);
+        var id = path[0].id;
+        return trainerAvailability[id] ? [trainerProgressPath(entry, id), path] : [path];
+    }
+
+    function trainerStatusTree(entries, player) {
+        var tree = ItemFilter.buildMany(entries, function(entry) { return trainerStatusPaths(entry, player); });
+        // An active availability filter must continue to show zero results after SP changes.
+        var missing = Object.keys(trainerAvailability).filter(function(id) { return !ItemFilter.nodeAt(tree, [id]); });
+        return ItemFilter.fromFacets(tree.children.concat(missing.map(function(id) { return trainerAvailability[id][0]; })), tree.count);
     }
 
     function schoolPath(entry) {
@@ -85,18 +106,22 @@
         return selected ? facet(selected[0], selected[1], selected[2]) : [];
     }
 
-    function matches(entry, paths, view) {
+    function matches(entry, paths, view, player) {
         paths = paths && !Array.isArray(paths) ? paths : emptyFilterPaths();
+        var statusMatches = view === 'trainer'
+            ? ItemFilter.matchesAnyPath(entry, paths.status, function(value) { return trainerStatusPaths(value, player); })
+            : ItemFilter.matchesPath(entry, paths.status, function(value) { return statusPath(value, view, player); });
         return ItemFilter.matchesPath(entry, paths.form, formPath)
-            && ItemFilter.matchesPath(entry, paths.status, function(value) { return statusPath(value, view); })
-            && ItemFilter.matchesPath(entry, paths.school, schoolPath);
+            && statusMatches && ItemFilter.matchesPath(entry, paths.school, schoolPath);
     }
 
-    function filterDefinitions(view) {
+    function filterDefinitions(view, player) {
+        var status = {id:'status', label:view === 'trainer' ? '学习' : '配置',
+            classifier:function(entry) { return statusPath(entry, view, player); }};
+        if (view === 'trainer') status.buildTree = function(entries) { return trainerStatusTree(entries, player); };
         return [
             {id:'form', label:'形态', classifier:formPath},
-            {id:'status', label:view === 'trainer' ? '学习' : '配置',
-                classifier:function(entry) { return statusPath(entry, view); }},
+            status,
             {id:'school', label:'流派', classifier:schoolPath, collapsed:true}
         ];
     }
@@ -172,7 +197,7 @@
     function ariaLabel(entry, view, player) {
         var level = entry.currentLevel != null ? entry.currentLevel : entry.level;
         return String(entry.skillKey || '未知技能') + '，等级 ' + safeNumber(level) + '/'
-            + safeNumber(entry.maxLevel) + '，' + healthLabel(entry, view, player) + '；悬停查看技能说明';
+            + safeNumber(entry.maxLevel) + '，' + healthLabel(entry, view, player) + '；按 Enter 检视，聚焦或悬停查看技能说明';
     }
 
     return {

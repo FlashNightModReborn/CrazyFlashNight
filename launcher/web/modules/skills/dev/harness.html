@@ -75,7 +75,6 @@ function emit(data){(__handlers.panel_resp||[]).slice().forEach(function(fn){fn(
 function responseBase(message,ctx){return{type:'panel_resp',panel:'skills',domain:'skills',cmd:message.cmd,callId:message.callId,panelInstanceId:ctx.instance,writeEpoch:ctx.writeEpoch}}
 function applyWrite(message){var p=message.payload;
   if(message.cmd==='equip'){
-    loadout.forEach(function(slot){if(slot.skillKey===p.skillKey){slot.skillKey=null;slot.level=null;slot.iconKey=null;slot.stateHealth='ok'}});
     var target=loadout[p.slot-1];target.skillKey=p.skillKey;target.level=learnedRows.find(function(x){return x.skillKey===p.skillKey}).level;target.iconKey=p.skillKey;target.stateHealth='ok';target.writeBlocked=false;
     learnedRows.forEach(function(row){row.equippedSlots=loadout.filter(function(x){return x.skillKey===row.skillKey}).map(function(x){return x.slot})})
   }else if(message.cmd==='unequip'){
@@ -196,6 +195,11 @@ window.Icons={
   async function until(test,timeout){var end=Date.now()+(timeout||1200);while(Date.now()<end){if(test())return true;await wait(15)}return false}
   function sent(cmd){return __sent.filter(function(item){return item.cmd===cmd})}
   function row(key){return Array.prototype.find.call(document.querySelectorAll('.skills-library-row'),function(node){return node.getAttribute('data-skill-key')===key})}
+  function slotButton(slot){return document.querySelector('[data-slot="'+slot+'"] .skills-slot-main')}
+  function openEquip(key){row(key).click();document.querySelector('[data-focus-key="action:equip"]').click()}
+  function equipTo(key, slot){openEquip(key);slotButton(slot).click()}
+  function keydown(node,key,modifiers){node.dispatchEvent(new KeyboardEvent('keydown',Object.assign({key:key,bubbles:true,cancelable:true},modifiers)))}
+  function panelEscape(){(__handlers.panel_esc||[]).forEach(function(fn){fn({type:'panel_esc'})})}
   function clickModalConfirm(){var node=document.querySelector('.workbench-modal-action.primary');if(node)node.click();return!!node}
   function helpCapability(){
     var state=SkillsPanel.debugState();
@@ -219,6 +223,19 @@ window.Icons={
     learnedRows.push(learned('剑气释放',21,{level:1,type:'被动',passive:true,equippable:false}));
     setHost({instance:'inst-features',view:'manage',snapshotDelay:0,writeDelay:40,pendingWriteUntil:0,
       unknownNextWrite:false,malformedNextWrite:false,canReturnTrainer:false,canReturnCharacterBuild:false});
+  };
+  window.__openTooltipFixture=function(){
+    var hostScale=Math.min(innerWidth/1024,innerHeight/576);
+    document.documentElement.style.setProperty('--cf7-overlay-scale',String(hostScale));
+    learnedRows.push(learned('短说明技能',-1,{description:'短说明。'}));
+    for(var i=0;i<40;i++)learnedRows.push(learned('说明滚动样本'+i,100+i));
+    [1,6,12].forEach(function(slot,index){
+      var name='长说明技能'+slot;
+      var description=Array.from({length:80},function(_,line){return '第 '+(line+1)+' 行技能说明，检视时可滚动到末尾。'}).join('\n');
+      learnedRows.push(learned(name,101+index,{description:description,equippedSlots:[slot]}));
+      Object.assign(loadout[slot-1],{skillKey:name,level:1,iconKey:name,stateHealth:'ok',writeBlocked:false});
+    });
+    setHost({instance:'inst-tooltip-wheel',view:'manage',snapshotDelay:0});
   };
   try{
     Panels.init();setHost({instance:'inst-manage',view:'manage',snapshotDelay:0,invalidTrainer:false,canReturnTrainer:false,returnSession:null});
@@ -271,7 +288,8 @@ window.Icons={
       &&document.querySelector('.workbench-modal').textContent.indexOf('Alt + ↑ / ↓')>=0
       &&document.querySelector('.workbench-modal').textContent.indexOf('形态、配置和流派')>=0
       &&document.querySelector('.workbench-modal').textContent.indexOf('按 /')>=0
-      &&document.querySelector('.workbench-modal').textContent.indexOf('双击技能格')>=0
+      &&document.querySelector('.workbench-modal').textContent.indexOf('装备到快捷槽')>=0
+      &&document.querySelector('.workbench-modal').textContent.indexOf('Esc 取消选槽')>=0
       &&document.querySelector('.workbench-modal').textContent.indexOf('右键快捷槽')>=0
       &&!document.querySelector('[data-action="confirmation-mode"]')&&__sent.length===beforeHelp);
     var helpRect=document.querySelector('.workbench-modal').getBoundingClientRect(),panelRect=document.querySelector('.skills-panel').getBoundingClientRect();
@@ -408,24 +426,89 @@ window.Icons={
     document.querySelector('.skills-library-controls input').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
     ok('closing search clears its invisible filter',document.querySelector('.skills-library-controls').hidden
       &&SkillsPanel.debugState().searchQuery===''&&document.querySelectorAll('.skills-library-row').length===5);
-    var first=document.querySelector('.skills-library-row');first.focus();first.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
-    ok('keyboard arrows move library focus',document.activeElement!==first&&document.activeElement.classList.contains('skills-library-row'));
-    row('闪现').click();document.querySelector('[data-slot="2"] .skills-slot-main').click();
-    ok('R1 direct slot replacement commits without modal',!document.querySelector('.workbench-modal')&&sent('equip').length===1);
-    await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[1].skillKey==='闪现'});
+    var originalCatalog=learnedRows.slice();
+    for(var i=0;i<36;i++)learnedRows.push(learned('导航样本'+i,100+i));
+    __host.revision++;document.querySelector('.skills-refresh-btn').click();
+    await until(function(){return row('导航样本35')});
+    var grid=document.querySelector('.skills-library-list'),rows=Array.from(grid.querySelectorAll('.skills-library-row'));
+    function columns(){return rows.findIndex(function(node){return node.offsetTop!==rows[0].offsetTop})}
+    var fullColumns=columns(),focusedSkill=rows[0].getAttribute('data-skill-key');
+    rows[0].focus();keydown(rows[0],'ArrowRight');
+    var movedRight=document.activeElement===rows[1];keydown(document.activeElement,'ArrowLeft');
+    keydown(document.activeElement,'ArrowDown');var movedDown=document.activeElement===rows[fullColumns];
+    keydown(document.activeElement,'ArrowUp');var movedUp=document.activeElement===rows[0];
+    keydown(document.activeElement,'End');var movedEnd=document.activeElement===rows[rows.length-1];
+    keydown(document.activeElement,'Home');
+    ok('full grid arrows use rendered geometry and Home/End share one library tab stop',fullColumns>1&&movedRight&&movedDown&&movedUp&&movedEnd
+      &&document.activeElement===rows[0]&&grid.querySelectorAll('.skills-library-row[tabindex="0"]').length===1);
+    densityToggle.querySelector('[data-layout-mode="compact"]').click();var compactColumns=columns();
+    var stayedAcrossDensity=document.activeElement===row(focusedSkill);
+    keydown(document.activeElement,'ArrowDown');
+    ok('compact density keeps the focused key and uses its new column count',stayedAcrossDensity&&compactColumns>fullColumns
+      &&document.activeElement===rows[compactColumns]);
+    densityToggle.querySelector('[data-layout-mode="full"]').click();keydown(document.activeElement,'Home');
+    grid.style.maxWidth='168px';keydown(document.activeElement,'ArrowDown');
+    ok('a single full column still moves vertically by one rendered row',columns()===1&&document.activeElement===rows[1]);
+    grid.style.maxWidth='';keydown(document.activeElement,'Home');
+    learnedRows=originalCatalog;__host.revision++;document.querySelector('.skills-refresh-btn').click();
+    await until(function(){return !row('导航样本35')});
+    ok('catalog refresh restores the same key and a single reachable tab stop',document.activeElement===row(focusedSkill)
+      &&grid.querySelectorAll('.skills-library-row[tabindex="0"]').length===1);
+    row('旋风斩').click();slotButton(4).click();
+    ok('clicks on the library and occupied hotbar inspect without arming or writing',SkillsPanel.debugState().selectedKey==='闪现'
+      &&!SkillsPanel.debugState().armedSkillKey&&sent('equip').length===0&&loadout[3].skillKey==='闪现');
+    slotButton(4).focus();keydown(slotButton(4),'ArrowRight');var slotMovedRight=document.activeElement===slotButton(5);
+    keydown(document.activeElement,'ArrowLeft');
+    ok('plain hotbar arrows move focus only and keep one slot-main tab stop',slotMovedRight&&document.activeElement===slotButton(4)
+      &&document.querySelectorAll('.skills-slot-main[tabindex="0"]').length===1&&sent('moveSlot').length===0);
+    row('旋风斩').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
+    ok('double click has no hidden equip shortcut',sent('equip').length===0&&!SkillsPanel.debugState().armedSkillKey);
+    openEquip('旋风斩');row('缺图技能').click();
+    ok('inspection selection is independent from the explicitly armed skill',SkillsPanel.debugState().selectedKey==='缺图技能'
+      &&SkillsPanel.debugState().armedSkillKey==='旋风斩'&&sent('equip').length===0);
+    document.querySelector('[data-skill-filter="status"] [data-filter-path="equipped"]').click();
+    ok('filtering out the source disarms it without sending a write',!SkillsPanel.debugState().armedSkillKey&&sent('equip').length===0);
+    document.querySelector('.skills-filter-reset').click();
+    openEquip('旋风斩');document.querySelector('.skills-search-toggle').click();await wait(5);
+    var armedSearch=document.querySelector('.skills-library-controls input');
+    armedSearch.value='铁壁';armedSearch.dispatchEvent(new Event('input',{bubbles:true}));
+    ok('search disarms a hidden source and disables rearming the hidden inspection',!SkillsPanel.debugState().armedSkillKey
+      &&document.querySelector('[data-focus-key="action:equip"]').disabled&&sent('equip').length===0);
+    panelEscape();openEquip('旋风斩');
+    var closeBeforeArmEsc=sent('close').length;
+    panelEscape();
+    ok('Escape consumes the armed transient and restores its opener focus',!SkillsPanel.debugState().armedSkillKey
+      &&sent('close').length===closeBeforeArmEsc&&document.activeElement.getAttribute('data-focus-key')==='action:equip');
+    openEquip('旋风斩');learnedRows[1].equippable=false;__host.revision++;document.querySelector('.skills-refresh-btn').click();
+    await until(function(){return SkillsPanel.debugState().snapshotRevision===__host.revision});
+    ok('an existing arm is cleared when the authority makes the skill unequippable',!SkillsPanel.debugState().armedSkillKey
+      &&!document.querySelector('[data-skill-equip-target]')&&sent('equip').length===0);
+    learnedRows[1].equippable=true;__host.revision++;document.querySelector('.skills-refresh-btn').click();
+    await until(function(){return SkillsPanel.debugState().snapshotRevision===__host.revision});
+    openEquip('旋风斩');slotButton(4).focus();
+    var targetStatus=document.querySelector('.skills-detail-actions [role="status"]');
+    var namedOccupied=targetStatus.textContent==='旋风斩 → 槽 4（替换 闪现）';
+    var targetOne=slotButton(1).closest('.skills-slot');targetOne.dispatchEvent(new PointerEvent('pointerenter'));
+    var namedEmpty=targetStatus.textContent==='旋风斩 → 槽 1';targetOne.dispatchEvent(new PointerEvent('pointerleave'));
+    ok('armed targets preview exact empty and occupied slots and exclude locked or legacy slots',namedOccupied&&namedEmpty
+      &&targetStatus.textContent==='旋风斩 → 槽 4（替换 闪现）'&&targetOne.classList.contains('workbench-drop-active')
+      &&slotButton(2).disabled&&slotButton(3).disabled&&sent('equip').length===0);
+    var beforeReplace=SkillsPanel.debugState().snapshotRevision;slotButton(4).click();
+    ok('explicit target commits once without modal and consumes the arm',!document.querySelector('.workbench-modal')
+      &&!SkillsPanel.debugState().armedSkillKey&&sent('equip').length===1);
+    await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[3].skillKey==='旋风斩'});
     var equip=sent('equip').slice(-1)[0];
-    ok('equip sends one atomic write with revision',equip&&equip.payload.skillKey==='闪现'&&equip.payload.slot===2&&equip.payload.expectedRevision===7);
-    ok('equip success redraws authoritative snapshot',document.querySelector('[data-slot="2"] .skills-slot-name').textContent==='闪现');
-    var dblEquipCount=sent('equip').length;row('旋风斩').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
-    ok('double-clicking a skill row equips it into the first empty hotbar slot directly',!document.querySelector('.workbench-modal')&&sent('equip').length===dblEquipCount+1&&sent('equip').slice(-1)[0].payload.slot===1);
-    await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[0].skillKey==='旋风斩'},300);
+    ok('equip sends one atomic write with revision',equip&&equip.payload.skillKey==='旋风斩'&&equip.payload.slot===4&&equip.payload.expectedRevision===beforeReplace);
+    ok('equip success redraws authoritative snapshot',document.querySelector('[data-slot="4"] .skills-slot-name').textContent==='旋风斩');
+    equipTo('缺图技能',1);
+    await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[0].skillKey==='缺图技能'},300);
     var ctxUnequipCount=sent('unequip').length;document.querySelector('[data-slot="1"] .skills-slot-main').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
     ok('right-clicking an occupied hotbar slot unequips directly without modal',!document.querySelector('.workbench-modal')&&sent('unequip').length===ctxUnequipCount+1&&sent('unequip').slice(-1)[0].payload.slot===1);
     await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[0].skillKey===null},300);
-    var clearUnequipCount=sent('unequip').length;document.querySelector('[data-slot="2"] .skills-slot-clear').click();
+    var clearUnequipCount=sent('unequip').length;document.querySelector('[data-slot="4"] .skills-slot-clear').click();
     ok('clicking clear button on occupied hotbar slot unequips directly without modal',!document.querySelector('.workbench-modal')&&sent('unequip').length===clearUnequipCount+1);
-    await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[1].skillKey===null},300);
-    row('闪现').click();var emptyEquipCount=sent('equip').length;document.querySelector('[data-slot="4"] .skills-slot-main').click();
+    await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[3].skillKey===null},300);
+    var emptyEquipCount=sent('equip').length;equipTo('闪现',4);
     ok('equipping an empty slot executes directly without a modal',!document.querySelector('.workbench-modal')&&sent('equip').length===emptyEquipCount+1);
     await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[3].skillKey==='闪现'},300);
     var dragOffCount=sent('unequip').length;
@@ -436,7 +519,7 @@ window.Icons={
     await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[3].skillKey===null},300);
     ok('dragging a hotbar slot back onto the skill library unequips directly',!document.querySelector('.workbench-modal')&&sent('unequip').length===dragOffCount+1&&sent('unequip').slice(-1)[0].payload.slot===4);
     await wait(90);
-    row('闪现').click();document.querySelector('[data-slot="4"] .skills-slot-main').click();
+    equipTo('闪现',4);
     await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[3].skillKey==='闪现'},300);
     row('铁壁').click();var passiveButton=document.querySelector('.skills-detail-actions .skills-action-btn.primary');passiveButton.click();await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&learnedRows[2].enabled===false});
     ok('pure passive uses setPassive rather than a slot',sent('setPassive').slice(-1)[0].payload.enabled===false);
@@ -494,7 +577,7 @@ window.Icons={
       &&sent('equip').length===moveEquipCount&&sent('unequip').length===moveUnequipCount&&!document.querySelector('.workbench-modal'),
       JSON.stringify({move:quickMove||null,toasts:__toasts.slice(-3),state:SkillsPanel.debugState().coordinator,slots:[loadout[3],loadout[4]]}));
     await wait(90);
-    row('旋风斩').click();document.querySelector('[data-slot="6"] .skills-slot-main').click();
+    equipTo('旋风斩',6);
     await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[5].skillKey==='旋风斩'},300);
     var quickSwapSource=document.querySelector('[data-slot="5"]'),quickSwapTarget=document.querySelector('[data-slot="6"]');
     var quickSwapSourceRect=quickSwapSource.getBoundingClientRect(),quickSwapTargetRect=quickSwapTarget.getBoundingClientRect();
@@ -513,7 +596,7 @@ window.Icons={
     ok('Alt plus left or right swaps adjacent quick slots and follows the moved skill for repeated use',keyboardMove&&keyboardMove.payload.sourceSlot===6
       &&keyboardMove.payload.targetSlot===5&&document.activeElement===document.querySelector('[data-slot="5"] .skills-slot-main'),
       JSON.stringify({move:keyboardMove||null,toasts:__toasts.slice(-3),slots:[loadout[4],loadout[5]]}));
-    row('旋风斩').click();var dragRow=row('旋风斩'),rect=dragRow.getBoundingClientRect();
+    row('缺图技能').click();var dragRow=row('缺图技能'),rect=dragRow.getBoundingClientRect();
     dragRow.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:41,button:0,isPrimary:true,clientX:rect.left+4,clientY:rect.top+4}));
     document.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:41,clientX:rect.left+30,clientY:rect.top+20}));
     document.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerId:41}));
@@ -533,17 +616,23 @@ window.Icons={
     document.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:42,clientX:dropRect.left+15,clientY:dropRect.top+15,pointerType:'touch'}));
     ok('drag renders a skill ghost and valid-slot feedback',document.querySelector('.skills-drag-ghost')&&document.querySelector('[data-slot="7"]').classList.contains('workbench-drop-active'));
     document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:42,clientX:dropRect.left+15,clientY:dropRect.top+15,pointerType:'touch'}));
-    ok('pointer/touch drag to an empty slot shares the direct safe-mode equip path',!document.querySelector('.workbench-modal')&&sent('equip').slice(-1)[0].payload.slot===7);
-    await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[6].skillKey==='旋风斩'},300);
+    ok('pointer/touch drag to an empty slot submits without arming',!document.querySelector('.workbench-modal')
+      &&!SkillsPanel.debugState().armedSkillKey&&sent('equip').slice(-1)[0].payload.slot===7);
+    await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[6].skillKey==='缺图技能'},300);
     var slotSevenClear=document.querySelector('[data-slot="7"] .skills-slot-clear');slotSevenClear.focus();slotSevenClear.click();
     ok('direct unequip clears slot immediately without modal',!document.querySelector('.workbench-modal')&&sent('unequip').slice(-1)[0].payload.slot===7);
     await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[6].skillKey===null},300);
 
+    openEquip('缺图技能');var oldFocusedRow=row('闪现');oldFocusedRow.focus();
     __host.snapshotDelay=90;document.querySelector('.skills-refresh-btn').click();
     setHost({instance:'inst-trainer-A',view:'trainer',trainerSession:'trainer-A',snapshotDelay:0});
     await until(function(){return SkillsPanel.debugState().view==='trainer'&&document.querySelector('.skills-trainer-actions')});await wait(110);
     ok('same-panel manage to trainer performs real rebind',Panels.getActive()==='skills'&&SkillsPanel.debugState().coordinator.panelInstanceId==='inst-trainer-A');
     var trainerProfileShell=document.querySelector('.skills-panel');
+    ok('same-panel rebind reuses the shell, restores focus and retires old skill intent and tooltip bindings',
+      trainerProfileShell===manageProfileShell&&document.activeElement===row('闪现')&&!SkillsPanel.debugState().armedSkillKey
+      &&!oldFocusedRow.isConnected&&!oldFocusedRow.__panelTooltipBinding
+      &&PanelTooltip.debugState().activeScopeCount===1&&PanelTooltip.debugState().detachedBindingCount===0);
     ok('late old-instance snapshot cannot overwrite library-decision trainer view',
       document.querySelector('.workbench-title').textContent==='技能研习'
         &&SkillsPanel.debugState().view==='trainer'
@@ -705,6 +794,18 @@ window.Icons={
       &&row('重费体术').querySelector('.skills-row-badge').textContent==='SP不足'
       &&row('基础剑法').querySelector('.skills-row-badge').textContent==='已学'
       &&sent('learnPreview').length===previewsBeforeEligibilityRefresh+1);
+    var beforeTrainerFilter=sent('learnPreview').length,trainerFilter='[data-skill-filter="status"] ';
+    document.querySelector(trainerFilter+'[data-filter-path="learnable"]').click();
+    ok('trainer current-learning filter shows only level and SP eligible entries without previews',row('高阶奥义')&&row('新手冲拳')
+      &&!row('基础剑法')&&!row('满级心法')&&!row('重费体术')&&sent('learnPreview').length===beforeTrainerFilter);
+    document.querySelector(trainerFilter+'[data-filter-path="upgradable"]').click();
+    ok('trainer upgrade filter uses the same actionable state as its card badges',row('闪现')&&!row('预算训练')
+      &&document.querySelectorAll('.skills-library-row').length===1&&sent('learnPreview').length===beforeTrainerFilter);
+    __host.skillPoints=0;__host.revision++;document.querySelector('.skills-refresh-btn').click();
+    await until(function(){return SkillsPanel.debugState().snapshotRevision===__host.revision});
+    ok('SP loss keeps upgrade filter selected at zero results',SkillsPanel.debugState().filterPaths.status[0]==='upgradable'
+      &&document.querySelectorAll('.skills-library-row').length===0&&document.querySelector(trainerFilter+'[data-filter-path="upgradable"] small').textContent==='0');
+    document.querySelector('.skills-filter-reset').click();
     __host.trainerEntriesOverride=null;__host.playerLevel=35;
     __host.skillPoints=160;
     __host.previewBlocked=true;row('闪现').click();await until(function(){return document.querySelector('.skills-preview-result.blocked')},300);
@@ -780,7 +881,8 @@ window.Icons={
       &&SkillsPanel.debugState().switchPending===false&&!document.querySelector('.skills-switch-manage-btn').disabled
       &&sent('switch_manage').length===switchManageCount&&__toasts.length===switchToastCount+1
       &&__toasts.slice(-1)[0].indexOf('启动器连接不可用')>=0);
-    row('闪现').click();__host.undefinedNextSwitchReturn=true;document.querySelector('.skills-switch-manage-btn').click();
+    var switchShell=document.querySelector('.skills-panel');
+    row('闪现').focus();row('闪现').click();__host.undefinedNextSwitchReturn=true;document.querySelector('.skills-switch-manage-btn').click();
     ok('legacy undefined send result is not mistaken for business rejection',SkillsPanel.debugState().switchPending===true
       &&document.querySelector('.skills-switch-manage-btn').disabled
       &&document.querySelector('.skills-switch-manage-btn').textContent==='切换中…'
@@ -790,8 +892,16 @@ window.Icons={
     ok('trainer to manage uses an exact instance-bound nested control envelope',Object.keys(switchManage).sort().join(',')==='cmd,panel,panelInstanceId,payload,type'&&switchManage.panelInstanceId==='inst-trainer-switch'&&Object.keys(switchManage.payload).sort().join(',')==='focusSkillKey,v');
     ok('trainer-origin manage preserves focus and exposes the scoped return action',SkillsPanel.debugState().selectedKey==='闪现'
       &&!document.querySelector('.skills-switch-manage-btn')&&!document.querySelector('.skills-trainer-actions')&&document.querySelector('.skills-switch-trainer-btn'));
+    await until(function(){return row('闪现')});
+    ok('trainer to manage removes previous header metrics and reuses the same shell',document.querySelector('.skills-panel')===switchShell
+      &&!document.querySelector('.workbench-metric')&&document.activeElement===row('闪现')
+      &&document.querySelector('.skills-panel').getAttribute('data-profile')==='library-action-strip');
     var returnManageInstance=SkillsPanel.debugState().coordinator.panelInstanceId;
-    document.querySelector('.skills-switch-trainer-btn').click();
+    openEquip('缺图技能');var switchTrainerCount=sent('switch_trainer').length;
+    panelEscape();
+    ok('Escape cancels the arm before it can trigger trainer navigation',!SkillsPanel.debugState().armedSkillKey
+      &&sent('switch_trainer').length===switchTrainerCount&&SkillsPanel.debugState().view==='manage');
+    row('闪现').click();panelEscape();
     await until(function(){return SkillsPanel.debugState().view==='trainer'
       &&SkillsPanel.debugState().coordinator.panelInstanceId.indexOf('inst-trainer-return-')===0
       &&document.querySelector('.skills-trainer-actions')});
@@ -800,7 +910,8 @@ window.Icons={
       &&Object.keys(switchTrainer).sort().join(',')==='cmd,panel,panelInstanceId,payload,type'
       &&Object.keys(switchTrainer.payload).sort().join(',')==='focusSkillKey,v');
     ok('returned trainer restores learning actions without leaking return control',SkillsPanel.debugState().selectedKey==='闪现'
-      &&document.querySelector('.skills-trainer-actions')&&!document.querySelector('.skills-switch-trainer-btn'));
+      &&document.querySelector('.skills-trainer-actions')&&!document.querySelector('.skills-switch-trainer-btn')
+      &&document.querySelector('.skills-panel')===switchShell);
     __host.dropNextSwitch=true;document.querySelector('.skills-switch-manage-btn').click();
     ok('accepted switch enters an explicit pending state while waiting for Host rebind',SkillsPanel.debugState().switchPending===true
       &&document.querySelector('.skills-switch-manage-btn').disabled&&document.querySelector('.skills-switch-manage-btn').textContent==='切换中…');
@@ -867,15 +978,18 @@ window.Icons={
       &&returnEscapeClose.reason===undefined);
     setHost({instance:'inst-manage-B',view:'manage',canReturnTrainer:false,returnSession:null});await until(function(){return row('闪现')});
 
-    row('闪现').click();__host.writeDelay=75;document.querySelector('[data-slot="1"] .skills-slot-main').click();
+    document.querySelector('[data-slot="5"] .skills-slot-clear').click();
+    await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[4].skillKey===null});
+    document.querySelector('[data-slot="6"] .skills-slot-clear').click();
+    await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[5].skillKey===null});
+    __host.writeDelay=75;equipTo('闪现',1);
     __host.instance='inst-trainer-queued';__host.view='trainer';__host.trainerSession='trainer-Q';Panels.open('skills',{panelInstanceId:'inst-trainer-queued',view:'trainer',trainerSession:'trainer-Q'});
     __host.instance='inst-manage-last';__host.view='manage';Panels.open('skills',{panelInstanceId:'inst-manage-last',view:'manage'});
     ok('write-pending rebind keeps old session busy',SkillsPanel.debugState().coordinator.queuedRebind&&SkillsPanel.debugState().coordinator.state==='write_pending');
     await until(function(){return SkillsPanel.debugState().coordinator.panelInstanceId==='inst-manage-last'&&row('旋风斩')},800);
     ok('pending rebind applies only the last intent after settlement',SkillsPanel.debugState().view==='manage'&&SkillsPanel.debugState().coordinator.panelInstanceId==='inst-manage-last');
 
-    row('旋风斩').click();__host.unknownNextWrite=true;__host.writeDelay=8;
-    document.querySelector('[data-slot="5"] .skills-slot-main').click();
+    __host.unknownNextWrite=true;__host.writeDelay=8;equipTo('旋风斩',5);
     await until(function(){return SkillsPanel.debugState().coordinator.state==='needs_reconcile'},500);
     var reconcileRequest=sent('snapshot').filter(function(x){return x.payload.reconcileId}).slice(-1)[0];
     ok('client timeout enters needs_reconcile',SkillsPanel.debugState().coordinator.state==='needs_reconcile');
@@ -883,18 +997,23 @@ window.Icons={
     ok('unknown result shows player wording plus exception-only diagnosis',document.querySelector('.workbench-status').textContent==='结果待确认'
       &&!document.querySelector('.skills-header-diagnostic').hidden&&!document.querySelector('.skills-refresh-btn').hidden
       &&document.querySelector('.skills-refresh-btn').textContent==='确认结果');
-    ok('needs_reconcile disables every skill write control',Array.prototype.every.call(document.querySelectorAll('.skills-action-view button'),function(x){return x.disabled}));
+    var lockedEquipCount=sent('equip').length;slotButton(1).click();
+    ok('needs_reconcile blocks writes while occupied slots remain inspectable',Array.prototype.every.call(
+      document.querySelectorAll('.skills-action-view button:not(.skills-slot-main)'),function(x){return x.disabled})
+      &&SkillsPanel.debugState().selectedKey==='闪现'&&sent('equip').length===lockedEquipCount);
     await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'},900);
     ok('post-write reconciled watermark is the only clear path',SkillsPanel.debugState().coordinator.lastAppliedWriteEpoch===__host.writeEpoch);
     ok('unknown writes are never automatically replayed',sent('equip').filter(function(x){return x.payload.slot===5}).length===1);
 
-    row('闪现').click();__host.malformedNextWrite=true;document.querySelector('[data-slot="6"] .skills-slot-main').click();
+    __host.malformedNextWrite=true;equipTo('缺图技能',6);
     await until(function(){return sent('snapshot').filter(function(x){return x.payload.reconcileId}).length>=2},500);
     ok('Host requiresReconcile starts a player-facing automatic check',__toasts.some(function(x){return x.indexOf('正在自动核对')>=0}));
     await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'},500);
 
+    document.querySelector('[data-slot="1"] .skills-slot-clear').click();
+    await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&loadout[0].skillKey===null});
     __host.snapshotDelay=115;var revisionBeforeLate=__host.revision;document.querySelector('.skills-refresh-btn').click();
-    row('闪现').click();document.querySelector('[data-slot="8"] .skills-slot-main').click();
+    equipTo('闪现',8);
     await until(function(){return SkillsPanel.debugState().coordinator.state==='idle'&&__host.revision>revisionBeforeLate},500);
     var appliedAfterWrite=SkillsPanel.debugState().snapshotRevision;await wait(140);__host.snapshotDelay=0;
     ok('same-instance R1 then write then late R1 cannot roll revision back',SkillsPanel.debugState().snapshotRevision===appliedAfterWrite&&appliedAfterWrite===__host.revision);
@@ -940,7 +1059,9 @@ window.Icons={
       &&escClose.panelInstanceId==='inst-esc');
     setHost({instance:'inst-disconnect',view:'manage'});await until(function(){return document.querySelectorAll('.skills-slot').length===12});
     (__handlers.panel_cmd||[]).forEach(function(fn){fn({type:'panel_cmd',cmd:'force_close',panel:'skills',panelInstanceId:'inst-disconnect',reason:'disconnected'})});await wait(15);
-    ok('force-close/disconnect clears session and pending work',Panels.getActive()===null&&SkillsPanel.debugState().coordinator.state==='closed'&&SkillsPanel.debugState().coordinator.mux.pendingCount===0);
+    ok('force-close/disconnect clears session, shell and tooltip scope',Panels.getActive()===null&&SkillsPanel.debugState().coordinator.state==='closed'
+      &&SkillsPanel.debugState().coordinator.mux.pendingCount===0&&!document.querySelector('.skills-panel')
+      &&PanelTooltip.debugState().activeScopeCount===0&&PanelTooltip.debugState().detachedBindingCount===0);
     var result={passed:checks.filter(function(x){return x.ok}).length,total:checks.length,checks:checks,viewport:[innerWidth,innerHeight]};
     window.__qaResult=result;window.__qaDone=true;document.getElementById('qa-output').textContent=JSON.stringify(result,null,2)
   }catch(error){window.__qaError=error.stack||String(error);window.__qaDone=true;document.getElementById('qa-output').textContent=window.__qaError}

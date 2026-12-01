@@ -1819,6 +1819,23 @@
     background: var(--team-stone-soft, var(--wb-surface));
     border-bottom: 1px solid var(--wb-line);
 }
+.team-workbench .team-advance-back {
+    font-weight: 700;
+    color: var(--wb-text);
+    background: color-mix(in srgb, var(--wb-accent) 16%, var(--wb-surface));
+    border-color: color-mix(in srgb, var(--wb-accent) 52%, var(--wb-line));
+}
+.team-workbench .team-advance-back:hover {
+    background: color-mix(in srgb, var(--wb-accent) 26%, var(--wb-surface));
+    border-color: var(--wb-accent);
+}
+.team-workbench .team-advance-esc-hint {
+    margin-left: auto;
+    color: var(--wb-muted);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
 .team-workbench .team-advance-title {
     overflow: hidden;
     color: var(--wb-text);
@@ -1830,11 +1847,45 @@
 .team-workbench .team-advance-chips {
     margin-top: 0;
 }
+.team-workbench .team-advance-actionbar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    box-sizing: border-box;
+    background: color-mix(in srgb, var(--wb-surface) 92%, var(--wb-bg));
+    border-bottom: 1px solid var(--wb-line-soft);
+}
+.team-workbench .team-advance-actionbar .team-action-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+.team-workbench .team-advance-levelup-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.team-workbench .team-advance-stone-badge {
+    padding: 3px 8px;
+    color: var(--wb-text);
+    font: 700 11px "Consolas", monospace;
+    white-space: nowrap;
+    background: var(--wb-surface-alt, var(--wb-bg));
+    border: 1px solid var(--wb-line-soft);
+}
 .team-workbench .team-advance-actions {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-left: auto;
+}
+.team-workbench .team-advance-danger-sep {
+    width: 1px;
+    height: 18px;
+    margin: 0 2px;
+    background: var(--wb-line-soft);
 }
 .team-workbench .team-advance-body {
     flex: 1 1 auto;

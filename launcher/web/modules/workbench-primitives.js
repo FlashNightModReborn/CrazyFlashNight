@@ -293,6 +293,12 @@
         return !!this._selected && this._selected.node === node;
     };
 
+    function playDragCue(name) {
+        if (!name || typeof window === 'undefined' || !window.BootstrapAudio
+                || typeof window.BootstrapAudio.cue !== 'function') return;
+        try { window.BootstrapAudio.cue(name); } catch (_) {}
+    }
+
     function PointerDragController(options) {
         options = options || {};
         this._selectOnPointerDown = options.selectOnPointerDown !== false;
@@ -304,6 +310,7 @@
         this._onDragEnd = options.onDragEnd || function() {};
         this._broker = options.broker;
         this._allowInteractiveSource = options.allowInteractiveSource === true;
+        this._audio = options.audio !== false;
         this._threshold = Math.max(2, Number(options.threshold) || 5);
         this._timeoutMs = Math.max(50, Number(options.timeoutMs) || 1400);
         this._windowTarget = options.windowTarget
@@ -379,6 +386,13 @@
         if (!gesture.dragging && Math.sqrt(dx * dx + dy * dy) < this._threshold) return;
         if (!gesture.dragging) {
             gesture.dragging = true;
+            if (gesture.source && gesture.source.node && gesture.source.node.classList) {
+                gesture.source.node.classList.add('is-dragging');
+            }
+            if (typeof document !== 'undefined' && document.body && document.body.classList) {
+                document.body.classList.add('workbench-dragging');
+            }
+            if (this._audio) playDragCue('select');
             if (!this._selectOnPointerDown) this._broker.select(gesture.source.view, gesture.source.item, gesture.source.node);
             this._onDragStart(gesture.source);
             gesture.ghost = this._renderGhost ? this._renderGhost(gesture.source) : makeElement('div', 'workbench-drag-ghost');
@@ -390,6 +404,7 @@
             gesture.ghost.style.top = (event.clientY + 14) + 'px';
         }
         var nextTarget = this._resolveTarget ? this._resolveTarget(event.clientX, event.clientY, event) : null;
+        var prevTargetNode = gesture.target && gesture.target.node ? gesture.target.node : null;
         if (gesture.target && gesture.target.node && (!nextTarget || nextTarget.node !== gesture.target.node)) {
             gesture.target.node.classList.remove('workbench-drop-active');
             gesture.target.node.classList.remove('workbench-drop-rejected');
@@ -400,6 +415,9 @@
                 ? 'workbench-drop-active' : 'workbench-drop-rejected');
             gesture.target.node.classList.add(gesture.target.accepted === false
                 ? 'workbench-drop-rejected' : 'workbench-drop-active');
+            if (this._audio && gesture.target.node !== prevTargetNode && gesture.target.accepted !== false) {
+                playDragCue('hover');
+            }
         }
     };
 
@@ -410,7 +428,13 @@
             if (event.preventDefault) event.preventDefault();
             this._suppressedUntil = Date.now() + 80;
             if (gesture.target && gesture.target.view) {
-                this._broker.dispatch(gesture.source.view, gesture.source.item, gesture.target.view, gesture.target.hit || {}, 'drag');
+                // Note: never fire 'success' on raw drop; authority commit owns success cue.
+                var dispatched = this._broker.dispatch(gesture.source.view, gesture.source.item, gesture.target.view, gesture.target.hit || {}, 'drag');
+                if (this._audio && dispatched && dispatched.accepted === false) {
+                    playDragCue('illegal');
+                }
+            } else if (this._audio && gesture.target && gesture.target.accepted === false) {
+                playDragCue('illegal');
             }
         }
         this.cancel('complete');
@@ -425,6 +449,12 @@
         if (!gesture) return;
         if (gesture.dragging && reason !== 'complete') this._suppressedUntil = Date.now() + 80;
         clearTimeout(gesture.timer);
+        if (gesture.source && gesture.source.node && gesture.source.node.classList) {
+            gesture.source.node.classList.remove('is-dragging');
+        }
+        if (typeof document !== 'undefined' && document.body && document.body.classList) {
+            document.body.classList.remove('workbench-dragging');
+        }
         if (gesture.target && gesture.target.node) {
             gesture.target.node.classList.remove('workbench-drop-active');
             gesture.target.node.classList.remove('workbench-drop-rejected');

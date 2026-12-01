@@ -168,6 +168,9 @@
         this._root.setAttribute('data-workbench-version', '1');
         this._root.setAttribute('data-profile', profile);
         if (!this._slotMarkers) this._root.setAttribute('data-slot-markers', 'off');
+        if (typeof WorkbenchLifecycle !== 'undefined' && WorkbenchLifecycle && typeof WorkbenchLifecycle.triggerMotionClass === 'function') {
+            WorkbenchLifecycle.triggerMotionClass(this._root, 'wb-entering');
+        }
 
         this._header = makeElement('header', 'workbench-header');
         var identity = makeElement('div', 'workbench-identity');
@@ -987,6 +990,7 @@
         GridDensityController: GridDensityController,
         releaseElementBindings: releaseElementBindings,
         clearElement: clearElement,
+        triggerMotionClass: typeof WorkbenchLifecycle !== 'undefined' && WorkbenchLifecycle ? WorkbenchLifecycle.triggerMotionClass : null,
         WorkbenchState: WorkbenchState
     };
 });

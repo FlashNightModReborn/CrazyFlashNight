@@ -174,7 +174,10 @@
         return true;
     }
 
-    function requestClose() {
+    function requestClose(reason) {
+        if (reason === 'escape' && _activeController && typeof _activeController.consumeEscape === 'function') {
+            if (_activeController.consumeEscape()) return false;
+        }
         if (_activeController && _activeController.isBusy && _activeController.isBusy()) {
             // 关闭被操作锁拦下时同样给反馈，不再静默
             TeamShared.toast('操作进行中，请稍候…');

@@ -19,9 +19,10 @@ var PanelTooltip = (function() {
     var PROFILE_SIMPLE = 'simple-tooltip';
     var PROFILE_DENSE = 'dense-inspect';
     var PROFILE_PINNED = 'pinned-inspector';
-    var DEFAULT_INSPECTION_DELAY = 1000;
+    var DEFAULT_INSPECTION_DELAY = 320;
     var DEFAULT_INSPECTION_MOVE_TOLERANCE = 8;
     var DEFAULT_INSPECTION_SPEED = 0.45;
+    var INSPECTION_EDGE_GRACE = 2;
 
     var LAYOUT_TIERS = {
         wholeSideWidth: 1,
@@ -283,7 +284,7 @@ var PanelTooltip = (function() {
     }
 
     function inspectionLabel(state) {
-        if (state === 'pending') return '继续停留，展开完整说明';
+        if (state === 'pending') return '停留或 Alt + 滚轮，阅读完整说明';
         if (state === 'inspect') return '已进入检视 · 滚轮阅读 · Esc 退出';
         return '';
     }
@@ -686,6 +687,16 @@ var PanelTooltip = (function() {
                 document.addEventListener('mousedown', notePointerInput, true);
             }
             document.addEventListener('keydown', noteKeyboardInput, true);
+            window.addEventListener('blur', function() {
+                if (_pointerAsyncBinding && typeof _pointerAsyncBinding.onInspectionInterrupt === 'function') {
+                    _pointerAsyncBinding.onInspectionInterrupt('blur');
+                }
+            });
+            document.addEventListener('scroll', function(event) {
+                if (_pointerAsyncBinding && typeof _pointerAsyncBinding.onAnchorScroll === 'function') {
+                    _pointerAsyncBinding.onAnchorScroll(event && event.target);
+                }
+            }, true);
             window.addEventListener('resize', function() {
                 if (!_visible) return;
                 refreshReadingGeometry();
@@ -2164,7 +2175,7 @@ var PanelTooltip = (function() {
      *                                                     槽位容器）；事件与所有权仍归属 node
      *   - profile: 'simple-tooltip'|'dense-inspect'|'pinned-inspector'
      *                                                     默认 simple；密集格使用 dense
-     *   - inspectionDelay: number                          dense 稳定停留门槛，默认 1000ms
+     *   - inspectionDelay: number                          dense 稳定停留门槛，默认 320ms
      *   - inspectionMoveTolerance: number                  重新计时的位移阈值，默认 8px
      *   - inspectionSpeed: number                          重新计时的速度阈值，默认 0.45px/ms
      *   - events: 'pointer' | 'mouse'                     默认 pointer；mouse 兼容旧代码
@@ -2216,7 +2227,10 @@ var PanelTooltip = (function() {
         }
         var inspectionTimer = null;
         var inspectionStartedAt = 0;
+        var inspectionOrigin = null;
         var inspecting = false;
+        var inspectionInterrupted = false;
+        var edgeDirection = 0, edgeTicks = 0;
         var tooltipElement = getElement();
         var tooltipId = tooltipElement && tooltipElement.id ? tooltipElement.id : 'panel-tooltip';
         var describedByAtBind = node.getAttribute('aria-describedby');
@@ -2311,19 +2325,30 @@ var PanelTooltip = (function() {
         function resetInspectionProjection() {
             clearInspectionTimer();
             inspecting = false;
+            inspectionStartedAt = 0;
+            inspectionOrigin = null;
+            edgeDirection = edgeTicks = 0;
             projectOwnerInspection('scan');
             if (isVisible(owner) && profile === PROFILE_DENSE) projectTooltipInspection('scan');
         }
 
+        function interruptInspection() {
+            inspectionInterrupted = true;
+            resetInspectionProjection();
+        }
+
         function activateInspection(force) {
             if (profile !== PROFILE_DENSE || !isVisible(owner)
-                    || (!force && !canOwnPointer(lastPointerEvent, true))) return false;
+                    || (!force && (inspectionInterrupted || !inspectionStartedAt
+                        || !canOwnPointer(lastPointerEvent, true)))) return false;
             if (!scrollableViewport()) {
                 resetInspectionProjection();
                 return false;
             }
             clearInspectionTimer();
+            inspectionInterrupted = false;
             inspecting = true;
+            edgeDirection = edgeTicks = 0;
             projectOwnerInspection('inspect');
             projectTooltipInspection('inspect');
             return true;
@@ -2331,10 +2356,11 @@ var PanelTooltip = (function() {
 
         function refreshInspectionDwell() {
             clearInspectionTimer();
-            if (profile !== PROFILE_DENSE || inspecting || !isVisible(owner)
+            if (profile !== PROFILE_DENSE || inspecting || inspectionInterrupted
+                    || !inspectionStartedAt || !isVisible(owner)
                     || !canOwnPointer(lastPointerEvent, true)) return;
             // basic 态尚未溢出时不播空进度；rich 回包替换 DOM 后 contentChanged 会按
-            // 原始进入时刻补算剩余时间，已经停够 1s 则直接进入检视。
+            // 最近一次稳定停留起点补算剩余时间。
             if (!scrollableViewport()) {
                 projectOwnerInspection('scan');
                 projectTooltipInspection('scan');
@@ -2356,43 +2382,69 @@ var PanelTooltip = (function() {
 
         function beginInspectionDwell() {
             if (profile !== PROFILE_DENSE) return;
+            inspectionInterrupted = false;
             inspectionStartedAt = Date.now();
+            inspectionOrigin = lastPointerEvent;
             inspecting = false;
             refreshInspectionDwell();
         }
 
         function noteInspectionMotion(previous, current) {
             if (profile !== PROFILE_DENSE || !previous || !current || inspecting) return;
-            var dx = Number(current.clientX) - Number(previous.clientX);
-            var dy = Number(current.clientY) - Number(previous.clientY);
-            var distance = Math.sqrt(dx * dx + dy * dy);
+            var origin = inspectionOrigin || previous;
+            var distance = Math.hypot(current.clientX - origin.clientX, current.clientY - origin.clientY);
+            var step = Math.hypot(current.clientX - previous.clientX, current.clientY - previous.clientY);
             var elapsed = Math.max(1, Number(current.capturedAt) - Number(previous.capturedAt));
             if (distance >= inspectionMoveTolerance
-                    && (distance / elapsed >= inspectionSpeed
+                    && (step / elapsed >= inspectionSpeed
                         || distance >= inspectionMoveTolerance * 3)) {
-                inspectionStartedAt = Date.now();
-                refreshInspectionDwell();
+                beginInspectionDwell();
             }
         }
 
         function onInspectionContentChanged() {
             if (profile !== PROFILE_DENSE || !isVisible(owner)) return;
+            edgeDirection = edgeTicks = 0;
             if (inspecting && !scrollableViewport()) resetInspectionProjection();
             else refreshInspectionDwell();
         }
 
         function onOwnerWheel(event) {
-            if (profile !== PROFILE_DENSE || !inspecting || !isVisible(owner)
-                    || _pointerAsyncBinding !== binding) return;
+            if (profile !== PROFILE_DENSE || !isVisible(owner) || !canOwnPointer(event, false)
+                    || event.defaultPrevented || event.cancelable === false || event.ctrlKey
+                    || event.metaKey || event.shiftKey) return;
             var delta = Number(event.deltaY);
+            if (!isFinite(delta) || !delta || Math.abs(event.deltaX) > Math.abs(delta)) return;
+            var desc = scrollableViewport();
+            // A wheel gesture started during scan belongs to the list. Wait for a new dwell.
+            if (!inspecting && (!desc || !event.altKey)) {
+                if (!inspectionInterrupted) beginInspectionDwell();
+                return;
+            }
+            if (!desc) return;
+            if (!inspecting) {
+                if (event.altKey) {
+                    inspectionInterrupted = false;
+                    if (!inspectionStartedAt) inspectionStartedAt = Date.now();
+                }
+                if (!activateInspection(false)) return;
+                desc = scrollableViewport();
+                if (!desc) return;
+            }
             if (event.deltaMode === 1) delta *= 24;
             else if (event.deltaMode === 2) delta *= Math.max(40, window.innerHeight * 0.8);
-            // 检视态把整段 wheel gesture 明确归给说明文本；即使已经到边界也不把
-            // 同一手势漏给宿主滚动区，避免一个滚轮动作同时滚两层。
-            if (scrollReadingBy(delta, true)) {
-                event.preventDefault();
-                event.stopPropagation();
+            var direction = delta < 0 ? -1 : 1;
+            var room = direction < 0 ? desc.scrollTop : desc.scrollHeight - desc.clientHeight - desc.scrollTop;
+            if (room <= 0.5) {
+                if (edgeDirection !== direction) { edgeDirection = direction; edgeTicks = 0; }
+                if (edgeTicks >= INSPECTION_EDGE_GRACE) return;
+                edgeTicks++;
+            } else {
+                edgeDirection = edgeTicks = 0;
+                desc.scrollTop += delta;
             }
+            event.preventDefault();
+            event.stopPropagation();
         }
 
         function hasActivePointer() {
@@ -2532,7 +2584,7 @@ var PanelTooltip = (function() {
             }
         }
 
-        function showCurrent(event, source) {
+        function showCurrent(event, source, freshPointer) {
             var pointerSource = source === 'pointer';
             if (pointerSource) {
                 if (!canOwnPointer(event, false)) return false;
@@ -2583,12 +2635,19 @@ var PanelTooltip = (function() {
                 enter:onTooltipEnter,
                 leave:onTooltipLeave,
                 contentChanged:onInspectionContentChanged,
-                dismiss:resetInspectionProjection
+                dismiss:interruptInspection
             });
             requestRich(key, item);
             if (profile === PROFILE_DENSE) {
-                if (pointerSource) beginInspectionDwell();
-                else activateInspection(true);
+                if (pointerSource) {
+                    if (freshPointer === true) beginInspectionDwell();
+                    else if (!inspectionInterrupted && (inspecting || inspectionStartedAt > 0)) {
+                        if (inspecting) activateInspection(false);
+                        else refreshInspectionDwell();
+                    } else resetInspectionProjection();
+                } else {
+                    activateInspection(true);
+                }
             }
             return true;
         }
@@ -2669,7 +2728,7 @@ var PanelTooltip = (function() {
             activePointers[pointerId] = true;
             claimPointerBinding(binding);
             lastPointerEvent = pointerSnapshot(e);
-            showCurrent(e, 'pointer');
+            showCurrent(e, 'pointer', true);
         }
 
         function onMove(e) {
@@ -2685,9 +2744,10 @@ var PanelTooltip = (function() {
                 return;
             }
             claimPointerBinding(binding);
-            if (!isVisible(owner)) showCurrent(e, 'pointer');
+            if (!isVisible(owner)) showCurrent(e, 'pointer', true);
             else {
-                noteInspectionMotion(previousPointerEvent, lastPointerEvent);
+                if (inspectionInterrupted) beginInspectionDwell();
+                else noteInspectionMotion(previousPointerEvent, lastPointerEvent);
                 followMouse(e, owner);
             }
         }
@@ -2820,7 +2880,20 @@ var PanelTooltip = (function() {
             scope: scope,
             profile: profile,
             onPointerSuperseded: function() {
-                resetInspectionProjection();
+                interruptInspection();
+            },
+            onInspectionInterrupt: function() {
+                interruptInspection();
+            },
+            onAnchorScroll: function(scrollTarget) {
+                if (!scrollTarget) return;
+                if (_el && (_el === scrollTarget || (typeof _el.contains === 'function' && _el.contains(scrollTarget)))) {
+                    return;
+                }
+                if (scrollTarget === document || scrollTarget === window
+                        || (typeof scrollTarget.contains === 'function' && scrollTarget.contains(node))) {
+                    interruptInspection();
+                }
             },
             canRestorePointer: function() {
                 return !!lastPointerEvent && canOwnPointer(lastPointerEvent, false);

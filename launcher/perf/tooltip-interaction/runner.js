@@ -32,7 +32,7 @@ function staticAudit() {
     const source = fs.readFileSync(TOOLTIP_SOURCE, 'utf8');
     const css = fs.readFileSync(TOOLTIP_CSS, 'utf8');
     const requirements = [
-        [source.includes("var DEFAULT_INSPECTION_DELAY = 1000"), 'default inspection delay must stay 1000ms'],
+        [source.includes("var DEFAULT_INSPECTION_DELAY = 320"), 'default inspection delay must stay 320ms'],
         [source.includes("var PROFILE_DENSE = 'dense-inspect'"), 'dense profile missing'],
         [source.includes("var PROFILE_PINNED = 'pinned-inspector'"), 'pinned profile missing'],
         [source.includes('function showPinned('), 'showPinned API missing'],
@@ -247,11 +247,94 @@ async function runBrowserAudit(page) {
     });
     const boundaryBefore = await snapshot(page);
     await page.mouse.wheel(0, 420);
+    await page.waitForTimeout(40);
+    const boundaryTick1 = await snapshot(page);
+    assert(boundaryTick1.hostScrollTop === boundaryBefore.hostScrollTop,
+        'wheel tick 1 leaked to host during boundary grace', {boundaryBefore,boundaryTick1});
+    // Reverse scroll from boundary resets grace and scrolls tooltip upward without leaking to host.
+    await page.mouse.wheel(0, -140);
+    await page.waitForTimeout(40);
+    const reverseAfter = await snapshot(page);
+    assert(reverseAfter.descScrollTop < boundaryTick1.descScrollTop
+            && reverseAfter.hostScrollTop === boundaryBefore.hostScrollTop,
+        'reverse wheel did not scroll tooltip back up cleanly', {boundaryTick1,reverseAfter});
+    // Return to bottom and push past INSPECTION_EDGE_GRACE (2 grace ticks + 1 release tick).
+    await page.evaluate(() => {
+        const desc = document.querySelector('#panel-tooltip .flash-tt-desc,#panel-tooltip .kshop-tt-desc');
+        if (desc) desc.scrollTop = desc.scrollHeight;
+    });
+    const releaseBefore = await snapshot(page);
+    await page.mouse.wheel(0, 240);
+    await page.waitForTimeout(30);
+    const grace1 = await snapshot(page);
+    await page.mouse.wheel(0, 240);
+    await page.waitForTimeout(30);
+    const grace2 = await snapshot(page);
+    assert(grace1.hostScrollTop === releaseBefore.hostScrollTop && grace2.hostScrollTop === releaseBefore.hostScrollTop,
+        'wheel leaked before boundary grace ticks completed', {releaseBefore,grace1,grace2});
+    await page.mouse.wheel(0, 240);
     await page.waitForTimeout(50);
-    const boundaryAfter = await snapshot(page);
-    assert(boundaryAfter.hostScrollTop === boundaryBefore.hostScrollTop,
-        'wheel leaked to host at tooltip scroll boundary', {boundaryBefore,boundaryAfter});
-    record('wheel-ownership-and-boundary', {beforeWheel,state,boundaryBefore,boundaryAfter});
+    const releaseAfter = await snapshot(page);
+    assert(releaseAfter.hostScrollTop > releaseBefore.hostScrollTop,
+        'wheel did not release to host after boundary grace exhausted', {releaseBefore,releaseAfter});
+    assert(releaseAfter.state.inspectionState === 'scan' && releaseAfter.ownerStates[0] === '',
+        'anchor container scroll did not clear tooltip inspection takeover', {releaseBefore,releaseAfter});
+    record('wheel-ownership-and-boundary', {beforeWheel,state,boundaryTick1,reverseAfter,releaseAfter});
+
+    // Re-enter inspect cleanly on tile-0 (reset scroll after boundary release) and verify blur + hide clear takeover.
+    await reset(page, {inspectionDelay:320,longContent:true});
+    await moveToTile(page, 0, {wait:380});
+    const beforeBlur = await snapshot(page);
+    assert(beforeBlur.state.inspectionState === 'inspect', 'did not re-enter inspect before blur test', beforeBlur);
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await page.waitForTimeout(30);
+    const afterBlur = await snapshot(page);
+    assert(afterBlur.state.inspectionState === 'scan' && afterBlur.ownerStates[0] === '',
+        'window blur did not clear tooltip inspection takeover', {beforeBlur,afterBlur});
+    record('blur-clears-inspection', {beforeBlur:beforeBlur.state,afterBlur:afterBlur.state});
+
+    // Late rich content arriving after blur + binding.refresh() (without new pointer input) must stay in scan and never hijack wheel.
+    await reset(page, {inspectionDelay:140,longContent:true,richDelay:220});
+    await moveToTile(page, 0, {wait:60});
+    const refreshTriggered = await page.evaluate(() => {
+        window.dispatchEvent(new Event('blur'));
+        const tile = document.querySelector('[data-tile-index="0"]');
+        if (tile && tile.__panelTooltipBinding && typeof tile.__panelTooltipBinding.refresh === 'function') {
+            tile.__panelTooltipBinding.refresh();
+            return true;
+        }
+        return false;
+    });
+    assert(refreshTriggered === true, 'failed to invoke tile-0 binding.refresh() after blur');
+    await page.waitForTimeout(300);
+    const afterLateRichBlur = await snapshot(page);
+    assert(afterLateRichBlur.state.inspectionState === 'scan' && afterLateRichBlur.ownerStates[0] === '',
+        'late rich content after blur silently re-entered inspect without new pointer input', afterLateRichBlur);
+    const wheelBeforeLateRich = afterLateRichBlur.hostScrollTop;
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(40);
+    const wheelAfterLateRich = await snapshot(page);
+    assert(wheelAfterLateRich.hostScrollTop > wheelBeforeLateRich && wheelAfterLateRich.state.inspectionState === 'scan',
+        'wheel was hijacked after late rich content following blur', {afterLateRichBlur,wheelAfterLateRich});
+    record('late-rich-after-blur-stays-scan', {afterLateRichBlur:afterLateRichBlur.state,wheelAfterLateRich:wheelAfterLateRich.state});
+
+    // Verify PanelTooltip.hide() also clears inspection state cleanly.
+    await reset(page, {inspectionDelay:320,longContent:true});
+    await moveToTile(page, 0, {wait:380});
+    const beforeHide = await snapshot(page);
+    assert(beforeHide.state.inspectionState === 'inspect', 'did not enter inspect before hide test', beforeHide);
+    await page.evaluate(() => window.PanelTooltip && window.PanelTooltip.hide());
+    await page.waitForTimeout(30);
+    const afterHide = await snapshot(page);
+    assert(afterHide.state.inspectionState !== 'inspect' && afterHide.ownerStates[0] === '',
+        'PanelTooltip.hide did not clear tooltip inspection takeover', {beforeHide,afterHide});
+    record('hide-clears-inspection', {beforeHide:beforeHide.state,afterHide:afterHide.state});
+
+    // Re-enter inspect so pointer Escape test runs from active inspect state.
+    await reset(page, {inspectionDelay:320,longContent:true});
+    await moveToTile(page, 0, {wait:380});
+    const beforeEscInspect = await snapshot(page);
+    assert(beforeEscInspect.state.inspectionState === 'inspect', 'did not enter inspect before Escape test', beforeEscInspect);
 
     // 指针路径的 Esc 只退出检视回到 scan：浮层继续跟随指针，且不得冒泡给面板层
     await page.keyboard.press('Escape');

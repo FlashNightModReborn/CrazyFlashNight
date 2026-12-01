@@ -110,7 +110,7 @@
                 || (trainer
                     ? context.view !== 'manage' || context.initData.canReturnTrainer !== true
                     : context.view !== 'trainer' || context.trainerExpired)
-                || context.state !== 'idle' || typeof context.send !== 'function') return false;
+                || context.switchPending || context.state !== 'idle' || typeof context.send !== 'function') return false;
         var panelInstanceId = String(context.panelInstanceId
             || context.initData.panelInstanceId || '');
         if (!panelInstanceId) return false;
@@ -168,18 +168,20 @@
         context = context || {};
         var reason = context.reason;
         var shell = context.shell;
+        if (reason !== 'escape') return false;
         if (shell && shell.hasModal()) {
             shell.closeModal(reason);
             return true;
         }
-        if (reason !== 'escape') return false;
+        if (context.cancelArmedSkill && context.cancelArmedSkill()) return true;
         if (context.searchExpanded) {
             if (typeof context.collapseSearch === 'function') context.collapseSearch(false);
             if (context.searchToggle) context.searchToggle.focus();
             return true;
         }
-        return popFilterPath(context.paths, context.definitions, context.navigators,
-            context.activeElement);
+        if (context.closeSecondary && context.closeSecondary()) return true;
+        if (popFilterPath(context.paths, context.definitions, context.navigators, context.activeElement)) return true;
+        return !!(context.returnToTrainer && context.returnToTrainer());
     }
 
     return {

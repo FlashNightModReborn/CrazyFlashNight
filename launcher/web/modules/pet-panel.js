@@ -98,6 +98,7 @@
     var _reconcileMutationCmd = '';
     var _reconcileHireCandidate = null;
     var _busy = false;
+    var _pendingFocusedBtn = null;
     var _rosterType = 'partner';
     var _hireCandidate = null;      // 世界内招募候选（NPC 处，置顶在 roster 顶部的卡；null=普通管理）
     var _sortMode = 'default';
@@ -125,6 +126,10 @@
     var _commitBar = null;
     var _advancePage = null, _advanceBodyEl = null, _advanceTitleEl = null, _advanceChipsEl = null;
     var _advanceLeftEl = null, _advanceRightEl = null;
+    var _advanceActionBar = null, _advanceStoneBadge = null;
+    var _advDeployBtn = null, _advRestoreBtn = null, _advLevelupBtn = null,
+        _advBatchBtn = null, _advMaxBtn = null, _advDeleteBtn = null;
+    var _advanceActionState = null;
     var _advanceSlot = -1;
     var _managedGunScope = 'compatible';
     var _managedGunSelectedKey = '';
@@ -219,6 +224,10 @@
         _managedGunSelectedKey = '';
         _advanceBodyEl = null; _advanceTitleEl = null; _advanceChipsEl = null; _advanceSlot = -1;
         _advanceLeftEl = null; _advanceRightEl = null;
+        _advanceActionBar = null; _advanceStoneBadge = null;
+        _advDeployBtn = null; _advRestoreBtn = null; _advLevelupBtn = null;
+        _advBatchBtn = null; _advMaxBtn = null; _advDeleteBtn = null;
+        _advanceActionState = null;
         if (_commitBar) { _commitBar.destroy(); _commitBar = null; }
         if (_helpAction) { _helpAction.destroy(); _helpAction = null; }
         if (_tooltipScope) { _tooltipScope.dispose(); _tooltipScope = null; }
@@ -1728,8 +1737,98 @@
         }
         _advanceSlot = slotIndex;
         if (!_advancePage) buildAdvancePage();
+        rebuildAdvanceActionBar();
         renderAdvance();
         _advancePage.open({ initialFocus: _advanceRightEl });
+    }
+
+    function clearAdvanceActionBar() {
+        _advanceActionState = null;
+        if (_advanceActionBar) Workbench.clearElement(_advanceActionBar);
+        _advanceStoneBadge = null;
+        _advDeployBtn = null; _advRestoreBtn = null; _advLevelupBtn = null;
+        _advBatchBtn = null; _advMaxBtn = null; _advDeleteBtn = null;
+    }
+
+    function rebuildAdvanceActionBar() {
+        if (!_advanceActionBar) return;
+        clearAdvanceActionBar();
+
+        var levelupGroup = document.createElement('div');
+        levelupGroup.className = 'team-advance-levelup-group';
+
+        _advLevelupBtn = button('', 'team-action-btn team-act-levelup', null);
+        _advLevelupBtn.setAttribute('data-tone', 'primary');
+        _advLevelupBtn.setAttribute('data-advance-action', 'levelup');
+        _advLevelupBtn.addEventListener('click', function() {
+            if (!_advancePage || !_advancePage.isActive() || this !== _advLevelupBtn) return;
+            if (guardBlocked(this) || !_advanceActionState || !_advanceActionState.pet) return;
+            onLevelUp(this, _advanceActionState.pet, _advanceActionState.singleTarget, _advanceActionState.singleCost);
+        });
+        levelupGroup.appendChild(_advLevelupBtn);
+
+        _advBatchBtn = button('', 'team-action-btn team-act-levelup-batch', null);
+        _advBatchBtn.setAttribute('data-tone', 'primary');
+        _advBatchBtn.setAttribute('data-advance-action', 'levelup-batch');
+        _advBatchBtn.hidden = true;
+        _advBatchBtn.addEventListener('click', function() {
+            if (!_advancePage || !_advancePage.isActive() || this !== _advBatchBtn) return;
+            if (guardBlocked(this) || !_advanceActionState || !_advanceActionState.pet || !_advanceActionState.batchTarget) return;
+            onLevelUp(this, _advanceActionState.pet, _advanceActionState.batchTarget, _advanceActionState.batchCost);
+        });
+        levelupGroup.appendChild(_advBatchBtn);
+
+        _advMaxBtn = button('', 'team-action-btn team-act-levelup-max', null);
+        _advMaxBtn.setAttribute('data-tone', 'primary');
+        _advMaxBtn.setAttribute('data-advance-action', 'levelup-max');
+        _advMaxBtn.hidden = true;
+        _advMaxBtn.addEventListener('click', function() {
+            if (!_advancePage || !_advancePage.isActive() || this !== _advMaxBtn) return;
+            if (guardBlocked(this) || !_advanceActionState || !_advanceActionState.pet || !_advanceActionState.maxTarget) return;
+            onLevelUp(this, _advanceActionState.pet, _advanceActionState.maxTarget, _advanceActionState.maxCost);
+        });
+        levelupGroup.appendChild(_advMaxBtn);
+
+        _advanceStoneBadge = document.createElement('span');
+        _advanceStoneBadge.className = 'team-advance-stone-badge';
+        levelupGroup.appendChild(_advanceStoneBadge);
+        _advanceActionBar.appendChild(levelupGroup);
+
+        var actions = document.createElement('div');
+        actions.className = 'team-advance-actions';
+        _advDeployBtn = button('', 'team-action-btn team-act-deploy', null);
+        _advDeployBtn.setAttribute('data-tone', 'deploy');
+        _advDeployBtn.setAttribute('data-advance-action', 'deploy');
+        _advDeployBtn.addEventListener('click', function() {
+            if (!_advancePage || !_advancePage.isActive() || this !== _advDeployBtn) return;
+            if (guardBlocked(this) || !_advanceActionState || !_advanceActionState.pet) return;
+            onToggleDeploy(_advanceActionState.pet.slotIndex, this);
+        });
+        actions.appendChild(_advDeployBtn);
+
+        _advRestoreBtn = button('', 'team-action-btn team-act-restore', null);
+        _advRestoreBtn.setAttribute('data-tone', 'restore');
+        _advRestoreBtn.setAttribute('data-advance-action', 'restore');
+        _advRestoreBtn.addEventListener('click', function() {
+            if (!_advancePage || !_advancePage.isActive() || this !== _advRestoreBtn) return;
+            if (guardBlocked(this) || !_advanceActionState || !_advanceActionState.pet) return;
+            onRestoreStamina(_advanceActionState.pet.slotIndex, this);
+        });
+        actions.appendChild(_advRestoreBtn);
+
+        var dangerSep = document.createElement('span');
+        dangerSep.className = 'team-advance-danger-sep';
+        dangerSep.setAttribute('aria-hidden', 'true');
+        actions.appendChild(dangerSep);
+
+        _advDeleteBtn = button('删除', 'team-action-btn team-act-delete', function() {
+            if (!_advancePage || !_advancePage.isActive() || this !== _advDeleteBtn) return;
+            if (_advanceActionState && _advanceActionState.pet) confirmDelete(_advanceActionState.pet);
+        });
+        _advDeleteBtn.setAttribute('data-tone', 'danger');
+        _advDeleteBtn.setAttribute('data-advance-action', 'delete');
+        actions.appendChild(_advDeleteBtn);
+        _advanceActionBar.appendChild(actions);
     }
 
     function buildAdvancePage() {
@@ -1741,6 +1840,7 @@
             ariaLabel: meta().noun + '培养',
             host: _shell.getRoot(),
             onClose: function() {
+                clearAdvanceActionBar();
                 if (_managedGunBrowser) {
                     _managedGunBrowser.destroy();
                     _managedGunBrowser = null;
@@ -1754,8 +1854,9 @@
 
         var header = document.createElement('div');
         header.className = 'team-advance-header';
-        var back = button('‹ 返回', 'team-pane-btn team-advance-back', null);
+        var back = button('‹ 返回名册', 'team-pane-btn team-advance-back', null);
         back.setAttribute('aria-label', '返回名册');
+        back.title = '返回名册（Esc）';
         _advancePage.bindBack(back);
         header.appendChild(back);
         _advanceTitleEl = document.createElement('div');
@@ -1764,18 +1865,30 @@
         _advanceChipsEl = document.createElement('div');
         _advanceChipsEl.className = 'team-detail-chip-row team-advance-chips';
         header.appendChild(_advanceChipsEl);
-        var actions = document.createElement('div');
-        actions.className = 'team-advance-actions';
-        header.appendChild(actions);
+        var escHint = document.createElement('span');
+        escHint.className = 'team-advance-esc-hint';
+        escHint.textContent = 'Esc 返回名册';
+        escHint.setAttribute('aria-hidden', 'true');
+        header.appendChild(escHint);
         // 契约 §5.5：培养页 × = 关闭整个战队面板（主 header × 被二级页抑制，
         // 页内必须投影面板级关闭）；面板 teardown 统一销毁本页，故回调恒返回
         // false 阻止 SecondaryPage 先行自动关闭，busy/通道不可用由 requestClose 自反馈。
+        // #382：header 仅保留导航（左端返回名册）与面板级关闭（最右端 ×），业务动作全部迁入下方稳定操作栏。
         var advanceClose = button('×', 'workbench-close-btn team-pet-advance-close', null);
         advanceClose.setAttribute('aria-label', '关闭战队面板');
+        advanceClose.title = '关闭整个战队面板';
         advanceClose.setAttribute('data-audio-cue', 'back');
         _advancePage.bindClose(advanceClose, function() { requestClose(); return false; });
         header.appendChild(advanceClose);
         rootEl.appendChild(header);
+
+        // #382 固定培养操作栏：会话内节点跨刷新稳定不重建、不位移、不丢焦；
+        // 关闭培养页时销毁旧按钮，防止删除重领同槽后的残留按钮引用触发写入。
+        _advanceActionBar = document.createElement('div');
+        _advanceActionBar.className = 'team-advance-actionbar';
+        _advanceActionBar.setAttribute('role', 'toolbar');
+        _advanceActionBar.setAttribute('aria-label', '培养与管理操作');
+        rootEl.appendChild(_advanceActionBar);
 
         // H1 两栏：body 是 grid 容器（自身不滚动）；左右栏各自窄轨纵滚，右栏为进阶方案主滚动区
         _advanceBodyEl = document.createElement('div');
@@ -1794,11 +1907,18 @@
 
     function renderAdvance() {
         if (!_advancePage || !_advanceBodyEl) return;
+        if (!_advLevelupBtn) rebuildAdvanceActionBar();
         var pet = findPetBySlot(_advanceSlot);
         if (!pet) {
             if (_advancePage.isActive()) _advancePage.close('pet-gone');
             return;
         }
+        var prevLeftScroll = _advanceLeftEl ? _advanceLeftEl.scrollTop : 0;
+        var prevRightScroll = _advanceRightEl ? _advanceRightEl.scrollTop : 0;
+        var activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+        var activeAction = activeEl && _advancePage.root && _advancePage.root.contains(activeEl)
+            ? activeEl.getAttribute('data-advance-action') : null;
+
         var noun = meta().noun;
         _advanceTitleEl.textContent = pet.name + ' Lv.' + pet.level;
 
@@ -1806,117 +1926,139 @@
         var chips = statusChips(pet);
         for (var c = 0; c < chips.length; c++) _advanceChipsEl.appendChild(chips[c]);
 
-        // 顶部动作：出战 · 休息 / 恢复体力 / 强化 / 删除
-        var actions = _advancePage.root.querySelector('.team-advance-actions');
-        Workbench.clearElement(actions);
-
-        var deployBtn = button(pet.deployed ? '休息' : '出战', 'team-action-btn team-act-deploy', null);
-        deployBtn.setAttribute('data-tone', 'deploy');
-        deployBtn.setAttribute('aria-label', (pet.deployed ? '休息 ' : '出战 ') + pet.name);
-        var deployReason = '';
-        if (_snapshot && _snapshot.isCombatMap && !pet.deployed) deployReason = '战斗中无法调整出战阵容';
-        else if (pet.stamina <= 0 && !pet.deployed) deployReason = '体力耗尽，无法出战';
-        setActionBlocked(deployBtn, deployReason);
-        deployBtn.addEventListener('click', function() {
-            if (guardBlocked(this)) return;
-            onToggleDeploy(pet.slotIndex, this);
-        });
-        actions.appendChild(deployBtn);
-
-        var maxSt = pet.maxStamina || 200;
-        var restoreBtn = button('恢复 · ' + RESTORE_COST + '金', 'team-action-btn team-act-restore', null);
-        restoreBtn.setAttribute('data-tone', 'restore');
-        restoreBtn.setAttribute('aria-label', '恢复体力 ' + pet.name + '（' + RESTORE_COST + ' 金币）');
-        var restoreReason = '';
-        if (pet.stamina >= maxSt) restoreReason = '体力已满';
-        else if (_snapshot && (_snapshot.gold || 0) < RESTORE_COST) restoreReason = '金币不足（需 ' + RESTORE_COST + '）';
-        setActionBlocked(restoreBtn, restoreReason);
-        restoreBtn.addEventListener('click', function() {
-            if (guardBlocked(this)) return;
-            onRestoreStamina(pet.slotIndex, this);
-        });
-        actions.appendChild(restoreBtn);
-
+        // 原位更新稳定培养操作栏：保持按钮节点身份与坐标恒定，不清空重建。
         var levelLimit = _snapshot ? (_snapshot.levelLimit || 100) : 100;
         var ownedStones = (_snapshot && typeof _snapshot.stones === 'number') ? _snapshot.stones : null;
         var levelCosts = Array.isArray(pet.levelUpCosts) ? pet.levelUpCosts : null;
-        var levelupBtn = button('', 'team-action-btn team-act-levelup', null);
-        levelupBtn.setAttribute('data-tone', 'primary');
+        var quoteToken = String(pet.levelUpToken || '');
+
+        if (_advanceStoneBadge) {
+            _advanceStoneBadge.textContent = ownedStones !== null ? ('灵石 ' + ownedStones) : '灵石 --';
+            _advanceStoneBadge.hidden = ownedStones === null;
+        }
+
+        var nextActionState = {
+            pet: pet,
+            singleTarget: pet.level + 1,
+            singleCost: 1,
+            batchTarget: 0,
+            batchCost: 0,
+            maxTarget: 0,
+            maxCost: 0
+        };
+
+        // 1) 主强化 +1（恒在固定首槽）
+        _advLevelupBtn.setAttribute('data-quote-token', quoteToken);
+        _advLevelupBtn.setAttribute('aria-label', '强化 ' + pet.name);
         if (pet.level >= levelLimit) {
-            levelupBtn.textContent = '已满级';
-            setActionBlocked(levelupBtn, '已达等级上限');
+            _advLevelupBtn.textContent = '已满级';
+            setActionBlocked(_advLevelupBtn, '已达等级上限');
         } else {
             var xpNeededForCost = pet.xpNeeded || 0;
             var stoneCost = (levelCosts && levelCosts.length > 0)
                 ? Number(levelCosts[0])
                 : (pet.level * 2 + Math.floor(xpNeededForCost / 10000));
             if (!isFinite(stoneCost) || stoneCost < 1) stoneCost = 1;
-            levelupBtn.textContent = '强化 · 灵石×' + stoneCost;
-            levelupBtn.title = '消耗战宠灵石：' + stoneCost + '  |  经验：' + (pet.xp || 0) + '/' + (xpNeededForCost || '--');
-            if (ownedStones !== null && ownedStones < stoneCost) {
-                setActionBlocked(levelupBtn, '战宠灵石不足（需 ' + stoneCost + '）');
+            nextActionState.singleCost = stoneCost;
+            _advLevelupBtn.textContent = '强化 · 灵石×' + stoneCost;
+            if (_awaitingPostWriteSnapshot) {
+                setActionBlocked(_advLevelupBtn, '正在同步升级后的最新状态…');
+            } else if (ownedStones !== null && ownedStones < stoneCost) {
+                setActionBlocked(_advLevelupBtn, '战宠灵石不足（需 ' + stoneCost + '）');
+            } else {
+                setActionBlocked(_advLevelupBtn, '');
+                _advLevelupBtn.title = '消耗战宠灵石：' + stoneCost + '  |  经验：' + (pet.xp || 0) + '/' + (xpNeededForCost || '--');
             }
         }
-        levelupBtn.setAttribute('aria-label', '强化 ' + pet.name);
-        if (_awaitingPostWriteSnapshot) setActionBlocked(levelupBtn, '正在同步升级后的最新状态…');
-        levelupBtn.addEventListener('click', function() {
-            if (guardBlocked(this)) return;
-            onLevelUp(this, pet, pet.level + 1, stoneCost);
-        });
-        actions.appendChild(levelupBtn);
 
-        if (pet.level < levelLimit && levelCosts && levelCosts.length > 1) {
-            var batchN = Math.min(5, levelCosts.length);
+        // 2) +5 预设槽（紧跟 +1 右侧）
+        var showBatch = pet.level < levelLimit && levelCosts && levelCosts.length > 1;
+        _advBatchBtn.setAttribute('data-quote-token', quoteToken);
+        var batchN = 0;
+        if (showBatch) {
+            batchN = Math.min(5, levelCosts.length);
             var batchCost = 0;
             for (var bi = 0; bi < batchN; bi++) batchCost += Number(levelCosts[bi]) || 1;
-            var batchBtn = button('强化 +' + batchN + ' · 灵石×' + batchCost,
-                'team-action-btn team-act-levelup-batch', null);
-            batchBtn.setAttribute('data-tone', 'primary');
-            batchBtn.setAttribute('aria-label', '强化 ' + pet.name + ' 连升 ' + batchN + ' 级（战宠灵石 ×' + batchCost + '）');
-            batchBtn.title = '一次连升 ' + batchN + ' 级至 Lv.' + (pet.level + batchN) + '，消耗战宠灵石 ' + batchCost;
+            nextActionState.batchTarget = pet.level + batchN;
+            nextActionState.batchCost = batchCost;
+            _advBatchBtn.hidden = false;
+            _advBatchBtn.textContent = '强化 +' + batchN + ' · 灵石×' + batchCost;
+            _advBatchBtn.setAttribute('aria-label', '强化 ' + pet.name + ' 连升 ' + batchN + ' 级（战宠灵石 ×' + batchCost + '）');
             if (_awaitingPostWriteSnapshot) {
-                setActionBlocked(batchBtn, '正在同步升级后的最新状态…');
+                setActionBlocked(_advBatchBtn, '正在同步升级后的最新状态…');
             } else if (ownedStones !== null && ownedStones < batchCost) {
-                setActionBlocked(batchBtn, '战宠灵石不足（需 ' + batchCost + '）');
+                setActionBlocked(_advBatchBtn, '战宠灵石不足（需 ' + batchCost + '）');
+            } else {
+                setActionBlocked(_advBatchBtn, '');
+                _advBatchBtn.title = '一次连升 ' + batchN + ' 级至 Lv.' + (pet.level + batchN) + '，消耗战宠灵石 ' + batchCost;
             }
-            batchBtn.addEventListener('click', function() {
-                if (guardBlocked(this)) return;
-                onLevelUp(this, pet, pet.level + batchN, batchCost);
-            });
-            actions.appendChild(batchBtn);
+        } else {
+            _advBatchBtn.hidden = true;
+            setActionBlocked(_advBatchBtn, '');
+        }
 
-            if (ownedStones !== null) {
-                var maxSteps = 0, maxCost = 0;
-                for (var mi = 0; mi < levelCosts.length; mi++) {
-                    var sc = Number(levelCosts[mi]) || 1;
-                    if (maxCost + sc > ownedStones) break;
-                    maxCost += sc;
-                    maxSteps++;
-                }
-                if (maxSteps > 1 && maxSteps !== batchN) {
-                    var reachCap = (pet.level + maxSteps) >= levelLimit;
-                    var maxLabel = (reachCap ? '升至满级' : ('升至 Lv.' + (pet.level + maxSteps))) + ' · 灵石×' + maxCost;
-                    var maxBtn = button(maxLabel, 'team-action-btn team-act-levelup-max', null);
-                    maxBtn.setAttribute('data-tone', 'primary');
-                    maxBtn.setAttribute('aria-label', '将 ' + pet.name + ' 升至 Lv.' + (pet.level + maxSteps) + '（战宠灵石 ×' + maxCost + '）');
-                    maxBtn.title = '按当前灵石一次升至 Lv.' + (pet.level + maxSteps) + '，消耗战宠灵石 ' + maxCost;
-                    if (_awaitingPostWriteSnapshot) setActionBlocked(maxBtn, '正在同步升级后的最新状态…');
-                    maxBtn.addEventListener('click', function() {
-                        if (guardBlocked(this)) return;
-                        onLevelUp(this, pet, pet.level + maxSteps, maxCost);
-                    });
-                    actions.appendChild(maxBtn);
+        // 3) 升至最高预设槽（紧跟 +5 右侧，不影响 +1/+5 位置）
+        var showMax = false;
+        _advMaxBtn.setAttribute('data-quote-token', quoteToken);
+        if (showBatch && ownedStones !== null) {
+            var maxSteps = 0, maxCost = 0;
+            for (var mi = 0; mi < levelCosts.length; mi++) {
+                var sc = Number(levelCosts[mi]) || 1;
+                if (maxCost + sc > ownedStones) break;
+                maxCost += sc;
+                maxSteps++;
+            }
+            if (maxSteps > 1 && maxSteps !== batchN) {
+                showMax = true;
+                nextActionState.maxTarget = pet.level + maxSteps;
+                nextActionState.maxCost = maxCost;
+                var reachCap = (pet.level + maxSteps) >= levelLimit;
+                _advMaxBtn.hidden = false;
+                _advMaxBtn.textContent = (reachCap ? '升至满级' : ('升至 Lv.' + (pet.level + maxSteps))) + ' · 灵石×' + maxCost;
+                _advMaxBtn.setAttribute('aria-label', '将 ' + pet.name + ' 升至 Lv.' + (pet.level + maxSteps) + '（战宠灵石 ×' + maxCost + '）');
+                if (_awaitingPostWriteSnapshot) {
+                    setActionBlocked(_advMaxBtn, '正在同步升级后的最新状态…');
+                } else {
+                    setActionBlocked(_advMaxBtn, '');
+                    _advMaxBtn.title = '按当前灵石一次升至 Lv.' + (pet.level + maxSteps) + '，消耗战宠灵石 ' + maxCost;
                 }
             }
         }
+        if (!showMax) {
+            _advMaxBtn.hidden = true;
+            setActionBlocked(_advMaxBtn, '');
+        }
 
-        var deleteBtn = button('删除', 'team-action-btn team-act-delete', function() {
-            confirmDelete(pet);
-        });
-        deleteBtn.setAttribute('data-tone', 'danger');
-        deleteBtn.setAttribute('aria-label', '删除 ' + pet.name);
-        deleteBtn.title = '永久删除此' + noun;
-        actions.appendChild(deleteBtn);
+        // 4) 低频工具与危险区（右端隔离）
+        _advDeployBtn.textContent = pet.deployed ? '休息' : '出战';
+        _advDeployBtn.setAttribute('aria-label', (pet.deployed ? '休息 ' : '出战 ') + pet.name);
+        var deployReason = '';
+        if (_snapshot && _snapshot.isCombatMap && !pet.deployed) deployReason = '战斗中无法调整出战阵容';
+        else if (pet.stamina <= 0 && !pet.deployed) deployReason = '体力耗尽，无法出战';
+        setActionBlocked(_advDeployBtn, deployReason);
+        if (!deployReason) _advDeployBtn.title = pet.deployed ? '令此' + noun + '休息' : '派此' + noun + '出战';
+
+        var maxSt = pet.maxStamina || 200;
+        _advRestoreBtn.textContent = '恢复 · ' + RESTORE_COST + '金';
+        _advRestoreBtn.setAttribute('aria-label', '恢复体力 ' + pet.name + '（' + RESTORE_COST + ' 金币）');
+        var restoreReason = '';
+        if (pet.stamina >= maxSt) restoreReason = '体力已满';
+        else if (_snapshot && (_snapshot.gold || 0) < RESTORE_COST) restoreReason = '金币不足（需 ' + RESTORE_COST + '）';
+        setActionBlocked(_advRestoreBtn, restoreReason);
+        if (!restoreReason) _advRestoreBtn.title = '花费 ' + RESTORE_COST + ' 金币恢复全部体力';
+
+        _advDeleteBtn.setAttribute('aria-label', '删除 ' + pet.name);
+        _advDeleteBtn.title = '永久删除此' + noun;
+
+        _advanceActionState = nextActionState;
+
+        // 若焦点所在预设钮刚好隐藏，回落到稳定主强化钮，避免失焦回 body。
+        if ((activeAction === 'levelup-max' && !showMax)
+                || (activeAction === 'levelup-batch' && !showBatch)) {
+            if (_advLevelupBtn && typeof _advLevelupBtn.focus === 'function') {
+                try { _advLevelupBtn.focus({ preventScroll: true }); } catch (_) { _advLevelupBtn.focus(); }
+            }
+        }
 
         // body 两栏：左栏属性信息 / 战斗属性；右栏托管长枪候选 / 进阶方案。
         if (_managedGunBrowser) {
@@ -1999,6 +2141,8 @@
             }
         }
         _advanceRightEl.appendChild(promoSection);
+        if (_advanceLeftEl) _advanceLeftEl.scrollTop = prevLeftScroll;
+        if (_advanceRightEl) _advanceRightEl.scrollTop = prevRightScroll;
     }
 
     // 可解析进阶方案数（petDef.promotions 中 snapshot.schemes 命中的条数，与 renderPromotions 口径一致）
@@ -2368,6 +2512,10 @@
             if (finishMutationOp(btn, data)) return;
             if (data.success) {
                 _awaitingPostWriteSnapshot = true;
+                if (_advanceActionBar && typeof Workbench !== 'undefined' && Workbench
+                        && typeof Workbench.triggerMotionClass === 'function') {
+                    Workbench.triggerMotionClass(_advanceActionBar, 'wb-commit-settled');
+                }
                 renderAdvance();
                 requestSnapshot();   // 等级变化牵动门槛，需重拉
                 var levelSuffix = data.refreshDeferred ? '；出战实体将在下次重建时更新等级' : '';
@@ -2594,6 +2742,7 @@
     // busy 期间壳根挂 data-team-busy（旧版 .pet-busy 指针锁的 workbench 等价，供皮肤层投影）
     function beginOp(btn) {
         _busy = true;
+        _pendingFocusedBtn = (btn && typeof document !== 'undefined' && document.activeElement === btn) ? btn : null;
         if (btn) TeamShared.setPending(btn, true);
         if (_shell) {
             _shell.getRoot().setAttribute('data-team-busy', 'true');
@@ -2602,7 +2751,17 @@
     }
     function endOp(btn) {
         _busy = false;
+        var restoreBtn = (_pendingFocusedBtn && _pendingFocusedBtn === btn) ? _pendingFocusedBtn : null;
+        _pendingFocusedBtn = null;
         if (btn) TeamShared.setPending(btn, false);
+        if (restoreBtn && typeof document !== 'undefined' && !restoreBtn.disabled && !restoreBtn.hidden
+                && document.contains(restoreBtn)) {
+            var curActive = document.activeElement;
+            if (!curActive || curActive === document.body || curActive === document.documentElement
+                    || (_advancePage && _advancePage.root && curActive === _advancePage.root)) {
+                try { restoreBtn.focus({ preventScroll: true }); } catch (_) { restoreBtn.focus(); }
+            }
+        }
         if (_shell) {
             _shell.getRoot().removeAttribute('data-team-busy');
             if (_reconcileRequired) {
@@ -3156,12 +3315,38 @@
             }
         };
     }
+    function consumeEscape() {
+        if (_shell && typeof _shell.hasModal === 'function' && _shell.hasModal()) {
+            _shell.closeModal('escape');
+            return true;
+        }
+        if (_sortDropdown && typeof _sortDropdown.consumeEscape === 'function' && _sortDropdown.consumeEscape()) return true;
+        if (_filterDropdown && typeof _filterDropdown.consumeEscape === 'function' && _filterDropdown.consumeEscape()) return true;
+        if (_helpAction && typeof _helpAction.isOpen === 'function' && _helpAction.isOpen()
+                && typeof _helpAction.close === 'function') {
+            _helpAction.close();
+            return true;
+        }
+        if (_advancePage && _advancePage.isActive()) {
+            if (guardBusy()) return true;
+            _advancePage.close('escape');
+            return true;
+        }
+        if (_view === 'store') {
+            if (guardBusy()) return true;
+            backToRoster();
+            return true;
+        }
+        return false;
+    }
+
     window.PetTeamController = {
         create: createDOM,
         onOpen: onOpen,
         onClose: onClose,
         switchRoster: switchRoster,
         requestClose: requestClose,
+        consumeEscape: consumeEscape,
         resetToList: resetToList,
         isBusy: function() { return _busy; }
     };

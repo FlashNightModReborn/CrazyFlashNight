@@ -670,6 +670,7 @@ var MockHost = {
 <script src="modules/loadout-picker/loadout-picker.js"></script>
 <script src="modules/merc/merc-loadout-drop-policy.js"></script>
 <script src="modules/merc/merc-loadout-channel.js"></script>
+<script src="modules/equipment-compare.js"></script>
 <script src="modules/merc/merc-loadout-picker.js"></script>
 <script src="modules/portrait-resolver.js"></script>
 <script src="modules/pet-panel.js"></script>
@@ -1050,27 +1051,49 @@ var MockHost = {
       jNext0.textContent.indexOf('更多进阶方案')>=0 &&
       jCx0<=jSecRect0.width*0.12 && jCy0<=jSecRect0.height*0.25,
       'cx='+jCx0.toFixed(1)+', cy='+jCy0.toFixed(1));
-    // ── P4-3：战宠灵石余额 + 原子批量强化（+5 与灵石不足阻断）──
+    // ── P4-3 + #382：战宠灵石余额 + 原子批量强化 + 稳定节点/零位移/header 与业务动作隔离 ──
     var batchBtn=jSec0.querySelector('.team-act-levelup-batch');
+    var singleBtnBefore=jSec0.querySelector('.team-act-levelup');
+    var singleOffsetBefore=singleBtnBefore?{left:singleBtnBefore.offsetLeft,top:singleBtnBefore.offsetTop}:null;
     var batchLabelBefore=batchBtn?batchBtn.textContent:'';
+    var batchTokenBefore=batchBtn?batchBtn.getAttribute('data-quote-token'):'';
+    var advHeaderEl=jSec0.querySelector('.team-advance-header');
+    var headerHasNoBizActions=!!advHeaderEl &&
+      !advHeaderEl.querySelector('.team-act-levelup,.team-act-levelup-batch,.team-act-levelup-max,.team-act-deploy,.team-act-restore,.team-act-delete');
+    if(batchBtn) batchBtn.focus();
     window.petQuoteVersion=1;
     if(batchBtn) batchBtn.click();
-    await waitFor(function(){return MockHost.rejectedLevelQuotes===1 && jSec0.querySelector('.team-act-levelup-batch')!==batchBtn;},2000);
-    assert('team-pet-stale-quote','过期卡片被拒绝，刷新报价前后都无自动扣石',
-      MockHost.petLevels[1]===20 && MockHost.petStones===250 && MockHost.rejectedLevelQuotes===1);
+    await waitFor(function(){return MockHost.rejectedLevelQuotes===1 && jSec0.querySelector('.team-act-levelup-batch') && jSec0.querySelector('.team-act-levelup-batch').getAttribute('data-quote-token')==='q.1.20.1';},2000);
+    var batchNodeStable=jSec0.querySelector('.team-act-levelup-batch')===batchBtn;
+    var focusStableAfterReject=document.activeElement===batchBtn;
+    assert('team-pet-stale-quote','过期卡片被拒绝，刷新报价前后都无自动扣石且按钮节点稳定不失焦（#382）',
+      MockHost.petLevels[1]===20 && MockHost.petStones===250 && MockHost.rejectedLevelQuotes===1 &&
+      batchTokenBefore==='q.1.20.0' && batchNodeStable && focusStableAfterReject && headerHasNoBizActions,
+      'stable='+batchNodeStable+', focus='+focusStableAfterReject+', headerClean='+headerHasNoBizActions);
+    await wait(240);
+    var singleRectBefore=singleBtnBefore?singleBtnBefore.getBoundingClientRect():null;
     jSec0.querySelector('.team-act-levelup-batch').click();
     await waitFor(function(){ return MockHost.petLevels[1]===25 && MockHost.petStones===30; },2000);
     await wait(40);
     var singleBtnAfter=jSec0.querySelector('.team-act-levelup');
-    assert('team-p4-batch-levelup','P4-3：原子批量强化 +5 发出目标等级 targetLevel:25，等级 20→25、灵石 250→30，不足时按钮阻断',
+    var singleRectAfter=singleBtnAfter?singleBtnAfter.getBoundingClientRect():null;
+    var singleOffsetAfter=singleBtnAfter?{left:singleBtnAfter.offsetLeft,top:singleBtnAfter.offsetTop}:null;
+    var singlePosStable=!!singleRectBefore && !!singleRectAfter && !!singleOffsetBefore && !!singleOffsetAfter &&
+      singleOffsetBefore.left===singleOffsetAfter.left &&
+      singleOffsetBefore.top===singleOffsetAfter.top &&
+      Math.abs(singleRectBefore.left-singleRectAfter.left)<=0.5 &&
+      Math.abs(singleRectBefore.top-singleRectAfter.top)<=0.5 &&
+      singleBtnAfter===singleBtnBefore;
+    assert('team-p4-batch-levelup','P4-3 + #382：原子批量强化 +5 发出目标等级 targetLevel:25，等级 20→25、灵石 250→30，不足时阻断且主强化按钮零位移',
       batchLabelBefore==='强化 +5 · 灵石×220' &&
       MockHost.lastLevelUp && MockHost.lastLevelUp.slotIndex===1 && MockHost.lastLevelUp.targetLevel===25 &&
       MockHost.lastLevelUp.levelQuote.token==='q.1.20.1' && MockHost.lastLevelUp.levelQuote.stoneCost===220 &&
       MockHost.petLevels[1]===25 && MockHost.petStones===30 &&
       toastHas('连升 5 级') &&
       !!singleBtnAfter && singleBtnAfter.getAttribute('aria-disabled')==='true' &&
+      singlePosStable &&
       jSec0.scrollWidth<=jSec0.clientWidth,
-      'label='+batchLabelBefore+', lv='+MockHost.petLevels[1]+', stones='+MockHost.petStones);
+      'label='+batchLabelBefore+', lv='+MockHost.petLevels[1]+', stones='+MockHost.petStones+', posStable='+singlePosStable);
     MockHost.petStones=250; MockHost.petLevels[1]=20;
     var jAdvClose=jSec0.querySelector('.team-pet-advance-close');
     var jAdvCloseRect=jAdvClose?jAdvClose.getBoundingClientRect():null;
@@ -3620,7 +3643,39 @@ var MockHost = {
       guarded&&oldButton!==freshButton&&beforeFresh<=beforeLevel+1
       &&MockHost.petRequestCounts.level_up===beforeFresh+1&&MockHost.petStones===30
       &&MockHost.lastLevelUp.levelQuote.token==='q.1.20.'+window.petQuoteVersion);
-    Panels.close();MockHost.replacementFixture=null;
+    Panels.close();MockHost.replacementFixture=null;await wait(20);
+    // #382: Production Host panel_esc must unwind dropdowns & Pet advance page before closing Team, while × closes Team directly.
+    var escCloseBefore=MockHost.closeCount;
+    Panels.open('team',{initialTab:'pet',panelInstanceId:'panel.team.harness.panel-esc'});
+    await waitFor(function(){return !!document.querySelector('.team-pet-card');},2000);
+    var petDropdownTrigger=document.querySelector('.team-dropdown-trigger');
+    var dropdownClosedByEsc=false;
+    if(petDropdownTrigger){
+      petDropdownTrigger.click();await wait(20);
+      var dropdownWasOpen=!!document.querySelector('.team-dropdown.team-dropdown-open');
+      emit('panel_esc',{type:'panel_esc',reason:'escape'});await wait(30);
+      dropdownClosedByEsc=dropdownWasOpen && !document.querySelector('.team-dropdown.team-dropdown-open')
+        && Panels.isOpen() && MockHost.closeCount===escCloseBefore;
+    }
+    document.querySelector('.team-pet-card').click();await wait(20);
+    document.querySelector('.team-pet-detail .team-act-advance').click();
+    await waitFor(function(){return !!document.querySelector('.team-advance.active');},1000);
+    emit('panel_esc',{type:'panel_esc',reason:'escape'});await wait(30);
+    var advClosedByEsc=!document.querySelector('.team-advance.active') && Panels.isOpen() && MockHost.closeCount===escCloseBefore;
+    emit('panel_esc',{type:'panel_esc',reason:'escape'});
+    await waitFor(function(){return !Panels.isOpen();},1000);
+    var teamClosedBySecondEsc=!Panels.isOpen() && MockHost.closeCount===escCloseBefore+1;
+    Panels.open('team',{initialTab:'pet',panelInstanceId:'panel.team.harness.panel-esc-x'});
+    await waitFor(function(){return !!document.querySelector('.team-pet-card');},2000);
+    document.querySelector('.team-pet-card').click();await wait(20);
+    document.querySelector('.team-pet-detail .team-act-advance').click();
+    await waitFor(function(){return !!document.querySelector('.team-advance.active');},1000);
+    document.querySelector('.team-advance .workbench-close-btn').click();
+    await waitFor(function(){return !Panels.isOpen();},1000);
+    var xClosedTeamDirectly=!Panels.isOpen() && MockHost.closeCount===escCloseBefore+2;
+    assert('team-host-panel-esc','#382：Host panel_esc 先退下拉/培养页再关战队，培养页 × 直接关战队',
+      dropdownClosedByEsc && advClosedByEsc && teamClosedBySecondEsc && xClosedTeamDirectly,
+      'dropdownEsc='+dropdownClosedByEsc+', advEsc='+advClosedByEsc+', secondEsc='+teamClosedBySecondEsc+', xClose='+xClosedTeamDirectly);
     var failed=results.filter(function(x){return !x.pass;}).length;
     window.__qaResult={qa:{total:results.length,passed:results.length-failed,failed:failed,results:results}};
     document.getElementById('qa').textContent=(results.length-failed)+'/'+results.length+' passed';

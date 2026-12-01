@@ -7,13 +7,41 @@ var CursorFeedback = (function() {
     var pendingMoveTarget = null;
     var moveRaf = 0;
 
+    function isDisabledControl(node) {
+        if (!node) return false;
+        if (node.disabled === true) return true;
+        if (node.getAttribute("aria-disabled") === "true") return true;
+        if (node.getAttribute("data-entity-actionable") === "false") return true;
+        return false;
+    }
+
     function closestInteractive(node) {
         while (node && node !== document && node.nodeType === 1) {
-            if (node.getAttribute("data-cursor-state")) return node;
-            if (node.hasAttribute("data-key")) return node;
+            if (node.getAttribute("data-cursor-state")) {
+                return isDisabledControl(node) ? null : node;
+            }
+            if (node.hasAttribute("data-key")) {
+                return isDisabledControl(node) ? null : node;
+            }
             var tag = node.tagName ? node.tagName.toLowerCase() : "";
-            if (tag === "button" || tag === "a" || tag === "input" || tag === "select" || tag === "textarea") return node;
-            if (node.getAttribute("role") === "button") return node;
+            if (tag === "button" || tag === "a" || tag === "input" || tag === "select" || tag === "textarea") {
+                return isDisabledControl(node) ? null : node;
+            }
+            var role = node.getAttribute("role");
+            if (role === "button" || role === "tab" || role === "menuitem") {
+                return isDisabledControl(node) ? null : node;
+            }
+            if ((role === "option" || role === "gridcell" || role === "listitem")
+                    && (node.getAttribute("data-entity-actionable") === "true"
+                        || node.hasAttribute("data-workbench-key")
+                        || node.hasAttribute("data-audio-cue"))) {
+                return isDisabledControl(node) ? null : node;
+            }
+            if (node.getAttribute("data-entity-actionable") === "true"
+                    || node.classList.contains("is-dragging")
+                    || node.hasAttribute("data-workbench-drag")) {
+                return isDisabledControl(node) ? null : node;
+            }
             node = node.parentElement;
         }
         return null;
@@ -21,28 +49,32 @@ var CursorFeedback = (function() {
 
     function stateFromTarget(target) {
         if (!target) return "normal";
+        if (document.body && document.body.classList && document.body.classList.contains("workbench-dragging")) {
+            return "grab";
+        }
+        if (target.classList && target.classList.contains("is-dragging")) {
+            return "grab";
+        }
         var explicit = target.getAttribute("data-cursor-state");
         if (explicit) return explicit;
 
-        if (stateCache && stateCache.has(target)) return stateCache.get(target);
-
         var cursor = "";
         try { cursor = window.getComputedStyle(target).cursor || ""; } catch(e) {}
-        var result;
         switch (cursor) {
             case "grab":
             case "grabbing":
             case "move":
-                result = "grab"; break;
+                return "grab";
             case "crosshair":
-                result = "attack"; break;
+                return "attack";
+            case "not-allowed":
+            case "default":
+                return "normal";
             case "pointer":
             case "help":
             default:
-                result = "hoverGrab"; break;
+                return "hoverGrab";
         }
-        if (stateCache) stateCache.set(target, result);
-        return result;
     }
 
     function send(state, active, reason) {

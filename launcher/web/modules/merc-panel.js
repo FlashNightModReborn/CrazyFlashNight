@@ -3013,11 +3013,35 @@
         requestSnapshot();
     }
 
+    function consumeEscape() {
+        if (_shell && typeof _shell.hasModal === 'function' && _shell.hasModal()) {
+            _shell.closeModal('escape');
+            return true;
+        }
+        if (_helpAction && typeof _helpAction.isOpen === 'function' && _helpAction.isOpen()
+                && typeof _helpAction.close === 'function') {
+            _helpAction.close();
+            return true;
+        }
+        if (_detailPage && _detailPage.isActive()) {
+            if (_busy) { notifyBusy(); return true; }
+            _detailPage.close('escape');
+            return true;
+        }
+        if (_view === 'hire') {
+            if (_busy) { notifyBusy(); return true; }
+            backToRoster();
+            return true;
+        }
+        return false;
+    }
+
     window.MercTeamController = {
         create: createDOM,
         onOpen: onOpen,
         onClose: onClose,
         requestClose: requestClose,
+        consumeEscape: consumeEscape,
         resetToList: resetToList,
         isBusy: function() { return _busy; },
         // QA/harness 观测口：picker 交互态只读投影（不改任何行为）

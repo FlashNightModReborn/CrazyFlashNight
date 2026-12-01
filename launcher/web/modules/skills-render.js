@@ -3,10 +3,12 @@
     'use strict';
     var trainer = typeof module !== 'undefined' && module.exports
         ? require('./skills-trainer.js') : root && root.SkillsTrainer;
-    var api = factory(trainer);
+    var loadout = typeof module !== 'undefined' && module.exports
+        ? require('./skills-loadout.js') : root && root.SkillsLoadout;
+    var api = factory(trainer, loadout);
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (root) root.SkillsRender = api;
-})(typeof window !== 'undefined' ? window : globalThis, function(Trainer) {
+})(typeof window !== 'undefined' ? window : globalThis, function(Trainer, Loadout) {
     'use strict';
     if (!Trainer) throw new Error('SkillsRender requires SkillsTrainer.');
 
@@ -27,10 +29,39 @@
         return messages[error] || '技能操作失败。';
     }
 
+    function updateShellHeader(shell, trainer) {
+        shell.setTitle(trainer ? '技能研习' : '我的技能',
+            trainer ? '选择技能，查看说明后研习' : '技能库与快捷技能带');
+        shell.setSlotLabel('L', trainer ? '教师目录' : '技能库');
+        shell.setSlotLabel('R', trainer ? '研习操作' : '快捷技能带');
+        var rail = shell.getRoot().querySelector('.workbench-flow-rail');
+        var label = rail.querySelector('.workbench-flow-label');
+        if (trainer && !label) {
+            label = document.createElement('span');
+            label.className = 'workbench-flow-label'; label.textContent = '研习';
+            rail.appendChild(label);
+        } else if (!trainer && label) label.remove();
+    }
+
+    function releaseShellView(shell) {
+        if (shell.hasModal()) shell.closeModal('rebind');
+        ['L', 'R'].forEach(function(slot) {
+            var host = shell.getHost(slot), view = host.currentView;
+            host.unmount();
+            if (view) shell.unregisterView(view);
+        });
+        var root = shell.getRoot();
+        Workbench.clearElement(root.querySelector('.workbench-header-actions'));
+        Workbench.clearElement(root.querySelector('.workbench-metrics'));
+    }
+
     function create(ports) {
         if (!ports || typeof ports.getState !== 'function') {
             throw new Error('SkillsRender requires explicit state and intent ports.');
         }
+
+        var libraryFocus = null, pendingLibraryKey = '';
+        var loadoutFocus = null, loadoutFocusKey = '';
 
         function state() { return ports.getState(); }
 
@@ -42,18 +73,49 @@
             while (element && element.firstChild) element.removeChild(element.firstChild);
         }
 
-        function renderList(list, renderOptions) {
+        function captureViewFocus(shell) {
+            var active = document.activeElement;
+            if (!shell || !shell.getRoot().contains(active)) return '';
+            var key = ports.focusKeyOf(active);
+            return /^(skill:|header:)/.test(key) ? key : 'library';
+        }
+
+        function restoreViewFocus(key) {
+            if (!key || (key.indexOf('header:') === 0 && ports.restoreFocusKey(key))) return;
+            pendingLibraryKey = key.indexOf('skill:') === 0 ? key : 'skill:' + state().selectedKey;
+            libraryFocus.root.focus({preventScroll:true});
+        }
+
+        function scrollFocusIntoView(node) {
+            if (node) node.scrollIntoView({block:'nearest', inline:'nearest'});
+        }
+
+        function renderList(list, entries, renderOptions) {
             if (!list) return;
+            if (!libraryFocus) {
+                libraryFocus = new WorkbenchFocus.RovingGridFocus({
+                    root:list, keyAttribute:'data-focus-key', itemSelector:'.skills-library-row',
+                    columns:function() {
+                        return window.getComputedStyle(list).gridTemplateColumns.trim().split(/\s+/).length;
+                    },
+                    onActiveChange:function(key, node, reason) {
+                        if (reason === 'keyboard') scrollFocusIntoView(node);
+                    }
+                });
+            }
             renderOptions = renderOptions || {};
             var preserveScroll = renderOptions.preserveScroll !== false;
             var previousScrollTop = preserveScroll ? list.scrollTop : 0;
             var previousScrollLeft = preserveScroll ? list.scrollLeft : 0;
             var current = state();
-            var focusKey = ports.focusKeyOf(document.activeElement);
+            var hadFocus = list.contains(document.activeElement);
             function finishListRender() {
                 list.scrollTop = previousScrollTop;
                 list.scrollLeft = previousScrollLeft;
-                ports.restoreFocusKey(focusKey);
+                var hasItems = libraryFocus.refresh({preferredKey:pendingLibraryKey || 'skill:' + current.selectedKey, focus:hadFocus});
+                if (hadFocus && !hasItems) list.focus({preventScroll:true});
+                if (hadFocus && hasItems) scrollFocusIntoView(libraryFocus.getActiveNode());
+                if (hasItems) pendingLibraryKey = '';
             }
             clearElement(list);
             if (current.schemaError) {
@@ -61,14 +123,13 @@
                 finishListRender();
                 return;
             }
-            var entries = ports.visibleEntries();
             if (!entries.length) {
                 list.appendChild(ports.empty(current.snapshot ? '没有符合条件的技能' : '正在读取技能状态…'));
                 finishListRender();
                 return;
             }
             entries.forEach(function(entry) {
-                var row = document.createElement('div'); row.className = 'skills-library-row'; row.tabIndex = 0;
+                var row = document.createElement('div'); row.className = 'skills-library-row';
                 row.setAttribute('role', 'option'); row.setAttribute('data-skill-key', entry.skillKey);
                 row.setAttribute('data-focus-key', 'skill:' + entry.skillKey);
                 row.setAttribute('aria-selected', entry.skillKey === current.selectedKey ? 'true' : 'false');
@@ -91,27 +152,21 @@
                 tileState.textContent = ports.compactStateLabel(entry);
                 row.appendChild(icon); row.appendChild(copy); row.appendChild(badge); row.appendChild(tileLevel); row.appendChild(tileState);
                 row.setAttribute('aria-label', ports.skillAriaLabel(entry));
-                ports.bindSkillTooltip(row, entry);
                 row.addEventListener('click', function() {
                     if (ports.consumeDragClick()) return;
                     ports.selectSkill(entry.skillKey);
                 });
-                row.addEventListener('dblclick', function() {
-                    if (ports.consumeDragClick()) return;
-                    if (current.view === 'manage' && typeof ports.quickEquipSkill === 'function') {
-                        ports.quickEquipSkill(entry);
-                    }
-                });
                 row.addEventListener('keydown', function(event) {
+                    if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey) return;
                     if (current.view === 'manage' && event.altKey && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
                         event.preventDefault();
+                        event.stopImmediatePropagation();
                         ports.reorderTo(entry, ports.adjacentVisibleEntry(entry, event.key === 'ArrowDown' ? 1 : -1));
-                    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                        event.preventDefault(); ports.focusSibling(row, event.key === 'ArrowDown' ? 1 : -1);
-                    } else if (event.key === 'Enter' || event.key === ' ') {
+                    } else if (!event.altKey && (event.key === 'Enter' || event.key === ' ')) {
                         event.preventDefault(); ports.selectSkill(entry.skillKey);
                     }
                 });
+                ports.bindSkillTooltip(row, entry);
                 list.appendChild(row);
             });
             finishListRender();
@@ -121,6 +176,7 @@
             if (!root) return;
             var current = state();
             var focusKey = current.pendingFocusKey || ports.focusKeyOf(document.activeElement);
+            destroyLoadoutFocus();
             clearElement(root);
             if (current.trainerExpired) {
                 root.appendChild(renderTrainerExpired());
@@ -139,8 +195,10 @@
                     root.appendChild(renderTrainerActions(entry));
                 }
             } else {
-                root.appendChild(renderManageActions(entry));
-                if (current.snapshot) root.appendChild(renderLoadout(false));
+                var armed = current.armedSkillKey && ports.entryByKey(current.armedSkillKey);
+                var targetStatus = armed && document.createElement('div');
+                root.appendChild(renderManageActions(entry, armed, targetStatus));
+                if (current.snapshot) root.appendChild(renderLoadout(armed, targetStatus));
                 else root.appendChild(ports.empty('正在读取技能…'));
             }
             ports.restoreFocusKey(focusKey);
@@ -224,16 +282,26 @@
                 .trim();
         }
 
-        function renderManageActions(entry) {
+        function renderManageActions(entry, armed, targetStatus) {
             var current = state();
             var actions = document.createElement('section'); actions.className = 'skills-detail-actions';
+            if (entry) actions.appendChild(renderSelectionContext(entry, '当前检视'));
+            if (armed) {
+                targetStatus.className = 'skills-manage-desc';
+                targetStatus.setAttribute('role', 'status');
+                targetStatus.textContent = armed.skillKey + ' · 选择目标槽位';
+                actions.appendChild(targetStatus);
+                var cancel = ports.button('取消选槽', 'skills-action-btn', ports.cancelArmedSkill);
+                cancel.setAttribute('data-focus-key', 'action:cancel-equip');
+                actions.appendChild(cancel);
+                return actions;
+            }
             if (!entry) {
                 var hint = document.createElement('div'); hint.className = 'skills-action-hint';
-                hint.textContent = '单击选技能，双击装入空槽，右键或拖离快捷槽可卸载。';
+                hint.textContent = '单击技能或快捷槽检视技能。';
                 actions.appendChild(hint);
                 return actions;
             }
-            actions.appendChild(renderSelectionContext(entry, '已选择'));
             var summaryText = inlineSummaryText(entry.description);
             if (summaryText) {
                 var desc = document.createElement('div'); desc.className = 'skills-manage-desc';
@@ -249,12 +317,12 @@
                 });
                 passive.disabled = ports.writesDisabled(entry); passive.setAttribute('data-audio-cue', 'toggle');
                 passive.setAttribute('data-focus-key', 'action:passive'); actions.appendChild(passive);
-            } else if (!summaryText) {
-                var actionHint = document.createElement('div'); actionHint.className = 'skills-action-hint';
-                actionHint.textContent = entry.equippable
-                    ? '双击装入空槽，或点击/拖到下方快捷槽；右键槽位卸载。'
-                    : '可拖到其他技能格交换顺序；该技能不可装备到快捷栏。';
-                actions.appendChild(actionHint);
+            } else if (entry.equippable) {
+                var equip = ports.button('装备到快捷槽', 'skills-action-btn primary', function() { ports.armSkill(entry.skillKey); });
+                equip.setAttribute('aria-label', '装备' + entry.skillKey + '到快捷槽');
+                equip.setAttribute('data-focus-key', 'action:equip');
+                equip.disabled = !ports.canArmSkill(entry);
+                actions.appendChild(equip);
             }
             if (ports.featuresFor(entry.skillKey).length) {
                 var features = ports.button('子能力设置', 'skills-action-btn', function() {
@@ -480,26 +548,34 @@
             parent.appendChild(retry);
         }
 
-        function renderLoadout(readOnly) {
+        function renderLoadout(armed, targetStatus) {
             var current = state();
             var section = document.createElement('section'); section.className = 'skills-loadout-section';
             var heading = document.createElement('div'); heading.className = 'skills-section-title';
-            heading.textContent = readOnly ? '当前快捷栏' : '快捷技能'; section.appendChild(heading);
+            heading.textContent = '快捷技能'; section.appendChild(heading);
             var grid = document.createElement('div'); grid.className = 'skills-loadout-grid';
+            grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', '快捷技能槽位');
             var slots = current.snapshot && current.snapshot.loadout || [];
+            var hoveredTarget = '', focusedTarget = '';
+            function showTarget() {
+                var label = hoveredTarget || focusedTarget || (armed.skillKey + ' · 选择目标槽位');
+                targetStatus.textContent = label;
+                targetStatus.title = label;
+            }
             slots.forEach(function(slot) {
                 var card = document.createElement('div'); card.className = 'skills-slot';
                 card.setAttribute('data-slot', String(slot.slot));
                 card.setAttribute('data-state-health', slot.stateHealth || 'invalid');
                 if (!slot.skillKey) card.classList.add('empty');
-                if (!readOnly && slot.skillKey && slot.stateHealth === 'ok' && !slot.writeBlocked) card.classList.add('movable');
+                var movable = slot.skillKey && slot.stateHealth === 'ok' && !slot.writeBlocked;
+                if (movable) card.classList.add('movable');
                 if (slot.skillKey && slot.skillKey === current.selectedKey) card.classList.add('selected');
                 if (slot.writeBlocked || slot.stateHealth === 'duplicate') card.classList.add('corrupt');
-                var main = ports.button('', 'skills-slot-main', function() { ports.onSlotClick(slot, readOnly); });
+                var main = ports.button('', 'skills-slot-main', function() { ports.onSlotClick(slot); });
                 main.setAttribute('data-focus-key', 'slot:' + slot.slot);
                 main.title = '槽位 ' + slot.slot + ' · ' + (slot.keyLabel || '无按键') + ' · ' + (slot.skillKey || '空槽')
-                    + (!readOnly && slot.skillKey ? ' · 右键或点击 × 卸载' : '')
-                    + (!readOnly && slot.skillKey && slot.stateHealth === 'ok' ? ' · 可拖动调整，Alt+←/→ 与相邻槽交换' : '');
+                    + (slot.skillKey ? ' · 点击检视，右键或点击 × 卸载' : '')
+                    + (movable ? ' · 可拖动调整，Alt+←/→ 与相邻槽交换' : '');
                 var number = document.createElement('span'); number.className = 'skills-slot-number'; number.textContent = String(slot.slot);
                 var key = document.createElement('span'); key.className = 'skills-slot-key'; key.textContent = slot.keyLabel || '';
                 var icon = ports.iconNode(slot.iconKey, 'skills-slot-icon');
@@ -508,29 +584,70 @@
                 var name = document.createElement('span'); name.className = 'skills-slot-name'; name.textContent = slot.skillKey || '空槽';
                 main.appendChild(number); main.appendChild(key); main.appendChild(icon); main.appendChild(level); main.appendChild(name);
                 main.setAttribute('aria-label', '槽位 ' + slot.slot + '，按键 ' + (slot.keyLabel || '未设置') + '，'
-                    + (slot.skillKey || '空槽') + (!readOnly && slot.skillKey && slot.stateHealth === 'ok'
-                        ? '；可拖动调整，Alt 加左右方向键与相邻槽交换' : ''));
-                main.disabled = !readOnly && (current.writeBlocked || slot.writeBlocked);
-                if (!readOnly) main.addEventListener('keydown', function(event) { ports.onSlotKeyDown(event, slot); });
-                if (!readOnly && slot.skillKey) {
+                    + (slot.skillKey ? slot.skillKey + '；按 Enter 检视' : '空槽') + (movable
+                        ? '；Alt 加左右方向键与相邻槽交换' : ''));
+                if (armed) {
+                    main.disabled = !ports.equipPlan(armed, slot).allowed;
+                    if (!main.disabled) {
+                        var label = Loadout.equipTargetLabel(armed, slot);
+                        card.classList.add('workbench-drop-active');
+                        card.setAttribute('data-skill-equip-target', '');
+                        main.title = label;
+                        main.setAttribute('aria-label', '装备' + label);
+                        card.addEventListener('pointerenter', function() { hoveredTarget = label; showTarget(); });
+                        card.addEventListener('pointerleave', function() { hoveredTarget = ''; showTarget(); });
+                        main.addEventListener('focus', function() { focusedTarget = label; showTarget(); });
+                        main.addEventListener('blur', function() { focusedTarget = ''; showTarget(); });
+                    }
+                }
+                main.addEventListener('keydown', function(event) { ports.onSlotKeyDown(event, slot); });
+                if (slot.skillKey) {
                     main.addEventListener('contextmenu', function(event) {
                         event.preventDefault();
                         ports.proposeUnequip(slot);
                     });
                 }
                 card.appendChild(main);
-                if (!readOnly && slot.skillKey) {
+                if (slot.skillKey) {
                     var clear = ports.button('×', 'skills-slot-clear', function(event) {
                         event.stopPropagation(); ports.proposeUnequip(slot);
                     });
                     clear.setAttribute('aria-label', '卸载槽位 ' + slot.slot + ' 的 ' + slot.skillKey);
+                    clear.setAttribute('data-focus-key', 'slot-clear:' + slot.slot);
                     clear.disabled = current.writeBlocked || slot.writeBlocked; card.appendChild(clear);
                 }
                 if (slot.skillKey) ports.bindSkillTooltip(card, ports.entryByKey(slot.skillKey), slot);
                 grid.appendChild(card);
             });
             section.appendChild(grid);
+            loadoutFocus = new WorkbenchFocus.RovingGridFocus({root:grid, columns:slots.length,
+                itemSelector:'.skills-slot-main', keyAttribute:'data-focus-key', activeKey:loadoutFocusKey});
             return section;
+        }
+
+        function destroyLoadoutFocus() {
+            if (!loadoutFocus) return;
+            loadoutFocusKey = loadoutFocus.getActiveKey() || loadoutFocusKey;
+            loadoutFocus.destroy(); loadoutFocus = null;
+        }
+
+        function focusEquipTarget() {
+            var selectedTarget = loadoutFocus && loadoutFocus.getActiveNode();
+            if (selectedTarget) selectedTarget.focus({preventScroll:true});
+            else ports.restoreFocusKey('action:cancel-equip');
+        }
+
+        function restoreEquipHighlights() {
+            if (!loadoutFocus) return;
+            loadoutFocus.root.querySelectorAll('[data-skill-equip-target]').forEach(function(node) {
+                node.classList.add('workbench-drop-active');
+            });
+        }
+
+        function destroyView() {
+            if (libraryFocus) libraryFocus.destroy();
+            libraryFocus = null; pendingLibraryKey = '';
+            destroyLoadoutFocus(); loadoutFocusKey = '';
         }
 
         function buildSkillTooltipHtml(entry) {
@@ -553,7 +670,8 @@
         return {
             renderList:renderList,
             renderDetail:renderDetail,
-            renderLoadout:renderLoadout,
+            captureViewFocus:captureViewFocus, restoreViewFocus:restoreViewFocus, destroyView:destroyView,
+            focusEquipTarget:focusEquipTarget, restoreEquipHighlights:restoreEquipHighlights,
             syncTargetSelector:syncTargetSelector,
             buildSkillTooltipHtml:buildSkillTooltipHtml
         };
@@ -667,5 +785,6 @@
     }
 
     return {create:create, createFeatureEditor:createFeatureEditor,
+        updateShellHeader:updateShellHeader, releaseShellView:releaseShellView,
         successMessage:successMessage, errorMessage:errorMessage};
 });

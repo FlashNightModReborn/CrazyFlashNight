@@ -276,8 +276,14 @@
         return {
             root: rootEl,
             setActive: setActive,
+            isOpen: function() { return isOpen; },
             open: open,
             close: function() { closeMenu(false); },
+            consumeEscape: function() {
+                if (!isOpen) return false;
+                closeMenu(true);
+                return true;
+            },
             destroy: function() {
                 if (destroyed) return;
                 destroyed = true;

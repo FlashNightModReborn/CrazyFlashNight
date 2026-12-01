@@ -42,14 +42,31 @@
     document.addEventListener('pointerdown', resumeOnce, true);
     document.addEventListener('keydown', resumeOnce, true);
 
+    var _lastHoverEl = null;
+
     document.addEventListener('mouseover', function (e) {
         var t = e.target;
         if (!t || !t.closest) return;
         var el = t.closest('[data-audio-cue]');
-        if (!el || isSuppressed(el)) return;
+        if (!el || isSuppressed(el)) {
+            _lastHoverEl = null;
+            return;
+        }
+        var related = e.relatedTarget;
+        if (related && (related === el || el.contains(related))) return;
+        if (el === _lastHoverEl) return;
+        _lastHoverEl = el;
         // hover cue: 元素指定 data-audio-hover (覆写) 或默认 'hover'
         var hoverName = el.getAttribute('data-audio-hover');
         playCue(hoverName || 'hover');
+    });
+
+    document.addEventListener('mouseout', function (e) {
+        if (!_lastHoverEl) return;
+        var related = e.relatedTarget;
+        if (!related || !_lastHoverEl.contains(related)) {
+            _lastHoverEl = null;
+        }
     });
 
     // click cue 走 capture: 某些按钮会在自身 click handler 里立刻切 busy/disabled，
