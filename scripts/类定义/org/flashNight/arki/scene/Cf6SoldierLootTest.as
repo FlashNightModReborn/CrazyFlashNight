@@ -8,6 +8,7 @@ import org.flashNight.arki.pause.PauseManager;
 import org.flashNight.arki.render.FrameBroadcaster;
 import org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime;
 import org.flashNight.gesh.object.PersistedSnapshot;
+import org.flashNight.gesh.depth.DepthManager;
 import org.flashNight.neur.Server.SaveManager;
 import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
 
@@ -16,6 +17,7 @@ import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
 class org.flashNight.arki.scene.Cf6SoldierLootTest {
     private static var passed:Number,failed:Number,rolls:Number,caseIndex:Number;
     private static var slot:String,config:Object,world:MovieClip,sm:SaveManager,storage:SharedObject;
+    private static var fixtureDepth:DepthManager;
     private static var sourceRoll:Function,sourceRandom:Function,sourceUi:Function,saveStates:Array,gateHit:Boolean,choice:Number;
     private static function check(ok:Boolean,label:String):Void {
         if(ok)passed++;else{failed++;trace("[FAIL] Cf6SoldierLootTest "+label);}
@@ -44,11 +46,28 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
         gateHit=true;choice=0;rolls=0;saveStates=[];
         RewardInboxService.resetForTests();
         check(Cf6SoldierLoot.bind(config),"bind nonce run "+caseIndex);
-        if(world!=null)world.removeMovieClip();
-        world=_root.createEmptyMovieClip("__cf6LootWorld"+caseIndex,_root.getNextHighestDepth());_root.gameworld=world;
-        world.dispatcher=new LifecycleEventDispatcher(world);
-        _root.pickupItemManager=new PickUpManager();
+        openFixtureWorld("__cf6LootWorld"+caseIndex);
         check(Cf6SoldierActions.bindWorld(world,StageReturnFlow.worldIdentity(world),config,"A19"),"bind native world "+caseIndex);
+    }
+
+    private static function openFixtureWorld(name:String):Void {
+        closeFixtureWorld();
+        world = _root.createEmptyMovieClip(name, _root.getNextHighestDepth());
+        _root.gameworld = _root.游戏世界 = world;
+        world.游戏世界 = world;
+        world.createEmptyMovieClip("地图", 0);
+        world.dispatcher = new LifecycleEventDispatcher(world);
+        fixtureDepth = new DepthManager(world);
+        DepthManager.instance = fixtureDepth;
+        if (!fixtureDepth.calibrate(0, 400)) throw new Error("cf6_loot_fixture_depth_calibration");
+        _root.pickupItemManager = new PickUpManager();
+    }
+
+    private static function closeFixtureWorld():Void {
+        if (fixtureDepth != null) fixtureDepth.dispose();
+        if (world != null) world.removeMovieClip();
+        fixtureDepth = null;
+        world = null;
     }
     private static function actor(identity:String):MovieClip {
         var unit:MovieClip=world.createEmptyMovieClip(identity,world.getNextHighestDepth());
@@ -167,8 +186,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
 
         cleanState();unit=actor("abandon");Cf6SoldierLoot.combatDeath(unit);
         var before:Number=rolls;
-        world.removeMovieClip();world=_root.createEmptyMovieClip("__newGround",_root.getNextHighestDepth());
-        _root.gameworld=world;world.dispatcher=new LifecycleEventDispatcher(world);_root.pickupItemManager=new PickUpManager();
+        openFixtureWorld("__newGround");
         check(Cf6SoldierActions.bindWorld(world,StageReturnFlow.worldIdentity(world),config,"A19"),"rebind same map with a new world");
         tickFrames(60);
         check(bagQuantity("G1111")===0 && bagQuantity("步枪弹药")===0 && RewardStashService.peek()==null
@@ -201,6 +219,190 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
             "write then consume and throw finalizes exactly one pickup despite reentrant input");
         check(PlayerAssetTransaction.current()==null && Number(EventBus.getInstance()["_dispatchDepth"])===0,
             "write fault leaves transaction and EventBus ready");
+    }
+
+    private static function pickupWriteBoundaries():Void {
+        var failuresBefore:Number = failed;
+        cleanState();
+        var player:MovieClip = hero();
+        var manager:PickUpManager = _root.pickupItemManager;
+        manager.createCollectible("K点", 16, 200, 300, false, {精确货币数量:true});
+        var coin:MovieClip = groundItems("K点")[0];
+        var before:Number = _root.虚拟币;
+        var operation:String = "pickup_prepared_" + caseIndex;
+        check(sm.beginRewardCommit(operation, null, null), "real prepared reward candidate established");
+        try {
+            var pending:Object = manager.pickup(coin, player, false);
+            check(!pending.success && !pending.rejectedNoEffect && _root.虚拟币 === before
+                && coin.__pickupClaimed !== true && sm.hasRewardCommitPending(),
+                "prepared candidate blocks currency before claim and asset write");
+        } finally {
+            check(sm.cancelRewardCommit(operation), "restore exact prepared test candidate");
+        }
+        var frame:Object = PlayerAssetTransaction.begin({source:"test"});
+        try {
+            var busy:Object = manager.pickup(coin, player, false);
+            check(!busy.success && !busy.rejectedNoEffect && _root.虚拟币 === before
+                && coin.__pickupClaimed !== true, "open asset transaction blocks reentrant currency");
+        } finally {
+            PlayerAssetTransaction.rollback(frame);
+        }
+        var paid:Object = manager.pickup(coin, player, false);
+        check(paid.success && paid.didFinishPickup && _root.虚拟币 === before + 16
+            && groundItems("K点").length === 0, "currency writes exactly once and retires after the fences clear");
+
+        cleanState();
+        player = hero();
+        manager = _root.pickupItemManager;
+        var name:String = "__pickupAffinityDrug";
+        ItemUtil.itemDataDict[name] = {name:name, displayname:name, type:"消耗品", use:"药剂", data:{level:1}};
+        var drugs:DrugInventory = new DrugInventory(null, 8);
+        _root.物品栏.药剂栏 = drugs;
+        check(drugs.add(0, BaseItem.create(name, 1)), "seed an existing equipped drug to exercise its affinity path");
+        var plan:Object = ItemUtil.require([{name:name, value:2}]);
+        check(plan.药剂栏["0"].value === 2, "pickup plans the dose in the existing drug slot");
+        var claimId:String = "__pickupAffinityOneTime";
+        manager.createCollectible(name, 2, 200, 300, false, {一次性领取ID:claimId});
+        manager.createCollectible(name, 2, 215, 300, false, {一次性领取ID:claimId});
+        var copies:Array = groundItems(name);
+        var affinity:Object = org.flashNight.arki.item.DrugSlotAffinityService;
+        var original:Function = affinity.commitAcquireTarget;
+        affinity.commitAcquireTarget = function():Object { return {success:false,error:"fixture_affinity_after_write"}; };
+        try {
+            var partial:Object = manager.pickup(copies[0], player, false);
+            check(!partial.success && !partial.rejectedNoEffect && partial.didFinishPickup
+                && drugs.getItem("0").value === 3 && PickUpManager.isOneTimeClaimed(claimId),
+                "affinity failure stops the batch while preserving a fully delivered drug and its exact one-time ledger");
+            var retired:Object = manager.pickup(copies[1], player, false);
+            check(!retired.success && retired.rejectedNoEffect && !retired.didFinishPickup
+                && drugs.getItem("0").value === 3 && groundItems(name).length === 0,
+                "same-ID entity retires without repeating the dose or the pickup animation");
+        } finally {
+            affinity.commitAcquireTarget = original;
+        }
+        trace("[PICKUP_SETTLEMENT] failures=" + (failed - failuresBefore));
+    }
+
+    private static function keyboardFixture(player:MovieClip):Object {
+        player.area = player.createEmptyMovieClip("area", player.getNextHighestDepth());
+        player.area.beginFill(0);
+        player.area.moveTo(-70, -30);
+        player.area.lineTo(70, -30);
+        player.area.lineTo(70, 30);
+        player.area.lineTo(-70, 30);
+        player.area.lineTo(-70, -30);
+        player.area.endFill();
+        player.__cf7InputIdentity = {};
+        player.pickupActions = 0;
+        player.拾取 = function():Void { this.pickupActions++; };
+        var input:Object = {passiveActive:true, gateOpen:true, configInc:1,
+            snapshot:{systemFrame:1, keyboardEpoch:1}, dispatchEdge:{down:true,vk:69,seq:1},
+            playerIdentity:player.__cf7InputIdentity};
+        input.isInputAdmitted = function():Boolean { return this.gateOpen; };
+        input.isCurrentActor = function(actor:MovieClip):Boolean {
+            return actor.__cf7InputIdentity === this.playerIdentity && actor._parent === _root.gameworld;
+        };
+        input.isInputCurrent = function(epoch:Number, cancelSerial:Number, config:Number):Boolean {
+            return this.gateOpen && epoch === this.snapshot.keyboardEpoch && cancelSerial === 1 && config === this.configInc;
+        };
+        input.getKeyboardEpoch = function():Number { return this.snapshot.keyboardEpoch; };
+        input.getCancelSerial = function():Number { return 1; };
+        input.getActorPress = function():Number { return 1; };
+        _root.GameInput = input;
+        _root.互动键 = 69;
+        _root.暂停 = false;
+        return input;
+    }
+
+    private static function fixFixtureDropGeometry(name:String):Void {
+        // RSL's next frame copies the ground coordinate. Synchronous logic cases supply the same coordinate.
+        var drops:Array = groundItems(name);
+        for (var i:Number = 0; i < drops.length; i++) drops[i].Z轴坐标 = 300;
+    }
+
+    private static function keyboardPickupCases():Void {
+        var oldInput:Object = _root.GameInput;
+        var oldKey = _root.互动键;
+        var oldPause = _root.暂停;
+        try {
+            cleanState();
+            var player:MovieClip = hero();
+            keyboardFixture(player);
+            var manager:PickUpManager = _root.pickupItemManager;
+            var bag:Object = _root.物品栏.背包;
+            for (var i:Number = 0; i < 50; i++) bag.add(i, BaseItem.create("MP7", 1));
+            manager.createCollectible("G1111", 1, 200, 300, false, {});
+            fixFixtureDropGeometry("G1111");
+            for (i = 0; i < 10; i++) {
+                manager.createCollectible("K点", 16, 210 + i, 300, false, {精确货币数量:true});
+            }
+            fixFixtureDropGeometry("K点");
+            var before:Number = _root.虚拟币;
+            check(manager.pickUpKeyboard(world, player) && _root.虚拟币 === before + 160
+                && player.pickupActions === 1 && groundItems("K点").length === 0
+                && groundItems("G1111").length === 1 && groundItems("G1111")[0].__pickupClaimed !== true,
+                "one admitted ground gesture passes a full backpack item, takes ten K16, and animates once");
+
+            cleanState();
+            player = hero();
+            keyboardFixture(player);
+            manager = _root.pickupItemManager;
+            manager.createCollectible("K点", 16, 211, 300, false, {精确货币数量:true});
+            manager.createCollectible("K点", 17, 189, 300, false, {精确货币数量:true});
+            fixFixtureDropGeometry("K点");
+            before = _root.虚拟币;
+            var firstBalance:Number;
+            var calls:Number = 0;
+            var operation:String = "ground_listener_prepared_" + caseIndex;
+            var started:Boolean = false;
+            world.dispatcher.subscribe("Pickup", function():Void {
+                if (calls++ != 0) return;
+                firstBalance = _root.虚拟币;
+                started = sm.beginRewardCommit(operation, null, null);
+            });
+            try {
+                manager.pickUpKeyboard(world, player);
+                check(started && calls === 1 && firstBalance === before + 16 && _root.虚拟币 === firstBalance
+                    && groundItems("K点")[0].数量 === 17,
+                    "equal distance uses creation index and a synchronous prepared candidate stops the rest");
+            } finally {
+                if (started) check(sm.cancelRewardCommit(operation), "release exact prepared listener candidate");
+            }
+
+            cleanState();
+            player = hero();
+            var input:Object = keyboardFixture(player);
+            manager = _root.pickupItemManager;
+            manager.createCollectible("K点", 16, 210, 300, false, {精确货币数量:true});
+            fixFixtureDropGeometry("K点");
+            var scene:SceneInteractionManager = SceneInteractionManager.getInstance();
+            scene.init();
+            var target:MovieClip = world.createEmptyMovieClip("sceneInteractionFixture", world.getNextHighestDepth());
+            var invoked:Number = 0;
+            target.enableInteractionKey = false;
+            target.onHighlight = function():Void { input.gateOpen = false; };
+            target.onUnhighlight = function():Void {};
+            target.onInteract = function():Void { invoked++; };
+            scene.addInteraction(target, 40, 40, player._x, player.Z轴坐标);
+            target.enableInteractionKey = true;
+            before = _root.虚拟币;
+            scene.keyboardInteraction(false);
+            check(invoked === 0 && _root.虚拟币 === before && groundItems("K点").length === 1,
+                "stationary actor reselects newly enabled scene target; highlight revocation blocks scene and ground");
+            input.gateOpen = true;
+            input.snapshot.systemFrame++;
+            input.dispatchEdge.seq++;
+            target.onHighlight = function():Void {};
+            scene.keyboardInteraction(false);
+            check(invoked === 1 && _root.虚拟币 === before && groundItems("K点").length === 1,
+                "invoked scene consumes E without falling through to ground");
+            scene.dispose();
+        } finally {
+            SceneInteractionManager.getInstance().dispose();
+            _root.GameInput = oldInput;
+            _root.互动键 = oldKey;
+            _root.暂停 = oldPause;
+        }
     }
 
     private static function quickEquipmentCases():Void {
@@ -319,7 +521,8 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
     public static function runAllTests():Boolean {
         passed=failed=rolls=caseIndex=0;
         var keys:Array=["savePath","允许存档","角色名","等级","基础身价值","身价","存档系统","mydata","_saveExt","暂停","UpdateTaskProgress",
-            "物品栏","收集品栏","金钱","虚拟币","经验值","技能点数","gameworld","主角被动技能","商城已购买物品","UI系统","tasks_to_do","tasks_finished","task_chains_progress","等级限制","pickupItemManager","控制目标","getItemData","发布消息","soundEffectManager","刷新人物装扮"];
+            "物品栏","收集品栏","金钱","虚拟币","经验值","技能点数","gameworld","主角被动技能","商城已购买物品","UI系统","tasks_to_do","tasks_finished","task_chains_progress","等级限制","pickupItemManager","控制目标","getItemData","发布消息","soundEffectManager","刷新人物装扮","游戏世界","地图元件","Xmin","Xmax","重力加速度"];
+        var priorDepth:DepthManager = DepthManager.instance;
         var previous:Object={},present:Object={};for(var k:Number=0;k<keys.length;k++){previous[keys[k]]=_root[keys[k]];present[keys[k]]=_root.hasOwnProperty(keys[k]);}
         var oldData:Object=ItemUtil.itemDataDict,oldEquipment:Object=ItemUtil.equipmentDict,oldMaterial:Object=ItemUtil.materialDict,oldInfo:Object=ItemUtil.informationMaxValueDict;
         var loot:Object=Cf6SoldierLoot,actions:Object=Cf6SoldierActions,oldRoom:Object=actions.room;
@@ -337,6 +540,12 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
             _root.getItemData=function(name:String):Object {return ItemUtil.getRawItemData(name);};
             _root.发布消息=function(text:String):Void {};
             _root.soundEffectManager={playSound:function():Void {}};
+            _root.Xmin = 0;
+            _root.Xmax = 550;
+            _root.重力加速度 = 1;
+            _root.地图元件 = {销毁显示对象:function(clip:MovieClip, owner:Object):Boolean {
+                return DepthManager.instance.destroyMovieClip(clip, owner);
+            }};
             _root.刷新人物装扮=function():Object {return {status:"unchanged"};};
             _root.UpdateTaskProgress=function():Void {};_root.UI系统={};_root.tasks_to_do=[];_root.tasks_finished=[];_root.task_chains_progress={};_root.等级限制=100;
             ItemUtil.itemDataDict={};ItemUtil.equipmentDict={G1111:true,MP7:true};ItemUtil.materialDict={透镜:true};ItemUtil.informationMaxValueDict={};
@@ -346,7 +555,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
             config=Cf6FixedActionsFixture.config();config.lootPolicy=Cf6SoldierLootFixture.policy();
             // No prior player run is bound in this isolated test process.
             loot.context=null;loot.queue=[];loot.captured={};loot.legacyOperation="";
-            nativePickupCase();remainingWorldCases();listenerFaultCase();quickEquipmentCases();historicalCases();
+            nativePickupCase();remainingWorldCases();listenerFaultCase();pickupWriteBoundaries();keyboardPickupCases();quickEquipmentCases();historicalCases();
             check(WeaponAmmoRuntime.quoteInventoryPacks(40,0,40)==1 && WeaponAmmoRuntime.quoteInventoryPacks(40,8,40)==1
                 && WeaponAmmoRuntime.quoteInventoryPacks(40,80,40)==0,"ordinary paid reload quote is shared with real spend");
         }catch(error){check(false,"unexpected exception: "+error);}
@@ -357,7 +566,8 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
             check(RewardStashService.pendingOperationId()=="","fixture leaves no unknown write lock");
             if(loot.watcher!=null)loot.watcher.removeMovieClip();loot.watcher=null;
             if(actions.watcher!=null)actions.watcher.removeMovieClip();actions.watcher=null;actions.room=oldRoom;
-            if(world!=null)world.removeMovieClip();
+            closeFixtureWorld();
+            DepthManager.instance = priorDepth;
             ui.pushUiState=sourceUi;
             roller.rollDropWithContext=sourceRoll;LinearCongruentialEngine.instance.nextFloat=sourceRandom;
             ItemUtil.itemDataDict=oldData;ItemUtil.equipmentDict=oldEquipment;ItemUtil.materialDict=oldMaterial;ItemUtil.informationMaxValueDict=oldInfo;

@@ -1,4 +1,6 @@
 ﻿import org.flashNight.arki.scene.StageReturnFlow;
+import org.flashNight.arki.scene.CutsceneService;
+import org.flashNight.arki.dialogue.NativeDialogueService;
 import org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.BoxInteractionArbiter;
 import org.flashNight.arki.unit.Action.PickUp.PickUpManager;
 
@@ -52,53 +54,88 @@ class org.flashNight.arki.scene.SceneInteractionManager {
     }
 
 
-    public function update(heroX:Number, heroZ:Number):Void{
-        var minDiffManhattan = 9999;
-        var nextMC = null;
-        var nextIdentity:Object = null;
-
-        // 对于距离在范围内的影片剪辑，取曼哈顿距离最低者
-        for(var i=0; i < interactionInfoList.length; i++){
-            var info = interactionInfoList[i];
-            if(info.mc.enableInteractionKey !== true || info.mc.__cf7SceneInteractionIdentity !== info.identity){
-                continue;
-            }
-            var diffX = Math.abs(info.x - heroX);
-            var diffZ = Math.abs(info.y - heroZ);
-            
-            if(diffX < info.distX && diffZ < info.distZ){
-                var diffManhattan = diffX + diffZ;
-                if(diffManhattan < minDiffManhattan){
-                    nextMC = info.mc;
-                    nextIdentity = info.identity;
-                    minDiffManhattan = diffManhattan;
-                }
-            }
-        }
-
-        if(nextMC !== this.currentMC){
-            this.currentMC.onUnhighlight();
-        }
-        if(nextMC != null){
-            nextMC.onHighlight();
-        }
-        this.currentMC = nextMC;
-        this.currentIdentity = nextIdentity;
+    private static function canInvoke(target:Object, identity:Object):Boolean {
+        return identity != null && target.__cf7SceneInteractionIdentity === identity
+            && target._parent != null && target.enableInteractionKey === true
+            && typeof target.onInteract == "function";
     }
 
-    public function interact():Void{
-        if(this.currentMC != null){
-            this.currentMC.onUnhighlight();
-            this.currentMC.onInteract();
+    private function selectInteraction(heroX:Number, heroZ:Number):Object {
+        var nearest:Object = null;
+        var best:Number = 9999;
+        var interactions:Array = this.interactionInfoList;
+        for (var i:Number = 0; i < interactions.length; i++) {
+            var info:Object = interactions[i];
+            if (!canInvoke(info.mc, info.identity)) continue;
+            var dx:Number = Math.abs(info.x - heroX);
+            var dz:Number = Math.abs(info.y - heroZ);
+            var distance:Number = dx + dz;
+            if (dx < info.distX && dz < info.distZ && distance < best) {
+                nearest = info;
+                best = distance;
+            }
+        }
+        return nearest;
+    }
+
+    private function sameWorld(identity:Object):Boolean {
+        return identity != null && identity === this.worldIdentity
+            && _root.gameworld.__stageReturnWorldIdentity === identity;
+    }
+
+    public function update(heroX:Number, heroZ:Number):Void {
+        refreshHighlight(selectInteraction(heroX, heroZ), this.worldIdentity);
+    }
+
+    private function refreshHighlight(selection:Object, identity:Object):Boolean {
+        var selected:MovieClip = selection.mc;
+        var selectedIdentity:Object = selection.identity;
+        var previous:MovieClip = this.currentMC;
+        var previousIdentity:Object = this.currentIdentity;
+        if ((previous !== selected || previousIdentity !== selectedIdentity)
+                && previousIdentity != null && previous.__cf7SceneInteractionIdentity === previousIdentity) {
+            previous.onUnhighlight();
+        }
+        if (!sameWorld(identity)) return false;
+        if (selected != null) {
+            if (!canInvoke(selected, selectedIdentity)) return false;
+            selected.onHighlight();
+            if (!sameWorld(identity) || !canInvoke(selected, selectedIdentity)) return false;
+        }
+        this.currentMC = selected;
+        this.currentIdentity = selectedIdentity;
+        return true;
+    }
+
+    public function interact():Void {
+        invokeSelected(this.currentMC, this.currentIdentity, this.worldIdentity, null);
+    }
+
+    private function invokeSelected(target:MovieClip, targetIdentity:Object, identity:Object, gesture:Object):Void {
+        if (!sameWorld(identity) || !canInvoke(target, targetIdentity)) return;
+        if (this.currentIdentity === targetIdentity && this.currentMC === target) {
             this.currentMC = null;
             this.currentIdentity = null;
         }
+        target.onUnhighlight();
+        if (!sameWorld(identity) || !canInvoke(target, targetIdentity)
+                || (gesture != null && !keyboardStillAdmitted(gesture))) return;
+        // 调用即取得本次交互所有权；回调的 Void/undefined 不参与瀑布回退。
+        target.onInteract();
+    }
+
+    private function keyboardStillAdmitted(gesture:Object):Boolean {
+        var input:Object = _root.GameInput;
+        var actor:MovieClip = gesture.actor;
+        return sameWorld(gesture.worldIdentity) && !_root.暂停 && this.world.__combatAdmitted !== false
+            && input === gesture.input && input.isInputCurrent(gesture.epoch, gesture.cancelSerial, gesture.config)
+            && actor.__cf7InputIdentity === gesture.actorIdentity && input.isCurrentActor(actor) && actor.hp > 0
+            && !CutsceneService.blocksWorldInteraction() && !NativeDialogueService.hasActiveSession();
     }
 
     public function keyboardInteraction(repeat:Boolean):Void {
         var input:Object = _root.GameInput;
-        if (!input.isInputAdmitted() || _root.暂停 || this.worldIdentity == null
-                || _root.gameworld.__stageReturnWorldIdentity !== this.worldIdentity
+        if (!input.isInputAdmitted() || _root.暂停 || !sameWorld(this.worldIdentity)
                 || this.world.__combatAdmitted === false) return;
         var actor:MovieClip = this.world[_root.控制目标];
         if (!input.isCurrentActor(actor) || !(actor.hp > 0)) return;
@@ -119,12 +156,21 @@ class org.flashNight.arki.scene.SceneInteractionManager {
             this.armedActor = actor.__cf7InputIdentity;
         }
 
+        var gesture:Object = {worldIdentity:this.worldIdentity, actor:actor, actorIdentity:actor.__cf7InputIdentity,
+            input:input, epoch:input.getKeyboardEpoch(), cancelSerial:input.getCancelSerial(), config:input.configInc};
+        if (!keyboardStillAdmitted(gesture)) return;
+        var selection:Object = selectInteraction(actor._x, actor.Z轴坐标);
+        var selected:MovieClip = selection.mc;
+        var selectedIdentity:Object = selection.identity;
+        if (!refreshHighlight(selection, gesture.worldIdentity) || !keyboardStillAdmitted(gesture)) return;
         var pickups:PickUpManager = _root.pickupItemManager;
         if (pickups != null) pickups.setKeyboardHighlight(this.world, true);
-        if (this.currentMC != null && this.currentMC.enableInteractionKey === true
-                && this.currentIdentity != null && this.currentMC.__cf7SceneInteractionIdentity === this.currentIdentity) {
-            this.interact();
-        } else if (BoxInteractionArbiter.dispatchKeyboard(this.world, actor) === false && pickups != null) {
+        if (selected != null) {
+            invokeSelected(selected, selectedIdentity, gesture.worldIdentity, gesture);
+            return;
+        }
+        if (keyboardStillAdmitted(gesture) && !BoxInteractionArbiter.dispatchKeyboard(this.world, actor)
+                && pickups != null && pickups === _root.pickupItemManager && keyboardStillAdmitted(gesture)) {
             pickups.pickUpKeyboard(this.world, actor);
         }
     }

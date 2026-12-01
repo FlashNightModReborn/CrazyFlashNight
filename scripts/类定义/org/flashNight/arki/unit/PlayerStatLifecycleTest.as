@@ -370,7 +370,7 @@ class org.flashNight.arki.unit.PlayerStatLifecycleTest {
         var items:Object=org.flashNight.arki.item.ItemUtil;
         var oldData:Object=items.itemDataDict;var oldEquipment:Object=items.equipmentDict;
         var oldLookup:Function=_root.getItemData;var oldSound:Object=_root.soundEffectManager;var oldMessage:Function=_root.发布消息;
-        var oldAcquire:Function=_root.singleAcquire;
+        var oldPickupManager:Object=_root.pickupItemManager;
         var oldProjectionPort:Object=_root.玩家属性投影;
         try {
             items.itemDataDict={pickupStatGun:{name:"pickupStatGun",type:"武器",use:"长枪",data:{level:1,power:150,capacity:30}},pickupStatDrug:{name:"pickupStatDrug",type:"消耗品",use:"药剂",data:{}}};
@@ -410,11 +410,16 @@ class org.flashNight.arki.unit.PlayerStatLifecycleTest {
             org.flashNight.arki.unit.Action.PickUp.PickUpManager.resumePendingEquipmentMode(t);
             check(state.modeCalls==0 && t.__playerStatBody!==staleReceipt.body,"an unrelated new body never consumes a failed pickup's old mode continuation");
             t=legacyFixture();
-            _root.singleAcquire=function(name:String,count:Number):Boolean {return _root.物品栏.背包.add(-1,org.flashNight.arki.item.BaseItem.create(name,count));};
+            items.itemDataDict.pickupStatAmmo={name:"pickupStatAmmo",type:"消耗品",use:"弹夹",data:{}};
             world.dispatcher={publish:function():Void {}};
-            var drop:MovieClip=world.createEmptyMovieClip("__repeatPickup",world.getNextHighestDepth());drop.物品名="pickupStatDrug";drop.数量=1;
-            manager.pickup(drop,{hp:10,名字:"isolated companion"},false);manager.pickup(drop,{hp:10,名字:"isolated companion"},false);
-            check(_root.物品栏.背包.getItem("0").name=="pickupStatDrug" && _root.物品栏.背包.getItem("1")==null,
+            manager=new org.flashNight.arki.unit.Action.PickUp.PickUpManager();
+            _root.pickupItemManager=manager;
+            var drop:MovieClip=world.createEmptyMovieClip("__repeatPickup",world.getNextHighestDepth());
+            drop.物品名="pickupStatAmmo";drop.数量=1;drop.index=1;
+            var pickups:Object=manager.getPickupItemDict();
+            pickups[drop.index]=drop;
+            manager.pickup(drop,t,false);manager.pickup(drop,t,false);
+            check(_root.物品栏.背包.getItem("0").name=="pickupStatAmmo" && _root.物品栏.背包.getItem("1")==null,
                 "repeated input on the same real pickup entity consumes the real backpack write only once");drop.removeMovieClip();
             t=legacyFixture();state={starts:0,modeCalls:0};_root.刷新人物装扮=legacyFull(t,state);
             var candidate:Object=org.flashNight.arki.item.BaseItem.create("pickupStatGun",1);
@@ -437,7 +442,7 @@ class org.flashNight.arki.unit.PlayerStatLifecycleTest {
                 {item:null,collection:_root.物品栏.背包,index:1});
             check(success && state.starts==1 && t.__playerStatBody===body && c.diagnostics().dirtyMask==0,
                 "ordinary non-worn inventory movement does not declare equipment work or initialize the player");
-        } finally {items.itemDataDict=oldData;items.equipmentDict=oldEquipment;_root.getItemData=oldLookup;_root.soundEffectManager=oldSound;_root.发布消息=oldMessage;_root.singleAcquire=oldAcquire;_root.玩家属性投影=oldProjectionPort;}
+        } finally {items.itemDataDict=oldData;items.equipmentDict=oldEquipment;_root.getItemData=oldLookup;_root.soundEffectManager=oldSound;_root.发布消息=oldMessage;_root.pickupItemManager=oldPickupManager;_root.玩家属性投影=oldProjectionPort;}
     }
     private static function legacyFixture():MovieClip {
         var t:MovieClip=fixture();

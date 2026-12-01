@@ -415,7 +415,7 @@ class org.flashNight.arki.item.ItemUtil{
      * 任务、成就与脚本奖励的原子入口。商城和合成仍使用 acquire() 的严格容量
      * 语义，避免先扣款再折算。
      */
-    public static function acquireReward(itemArray:Array, context:Object):Object{
+    public static function acquireReward(itemArray:Array, context:Object, placement:Object):Object{
         var plan:Object = planRewardAcquire(itemArray);
         if(plan == null){
             return {success:false, error:"invalid_reward", items:[],
@@ -425,7 +425,7 @@ class org.flashNight.arki.item.ItemUtil{
             plan.success = true;
             return plan;
         }
-        plan.success = acquire(plan.items, context);
+        plan.success = acquire(plan.items, context, placement);
         if(!plan.success) plan.error = "inventory_full";
         return plan;
     }
@@ -894,6 +894,9 @@ class org.flashNight.arki.item.ItemUtil{
         // 前一项写入后重入并占用后一项预留槽。逐项核验实际 delta/身份，
         // 让拥有 exact snapshot 的复合领域在少发或错槽时恢复整批事实。
         var acquireExact:Boolean = true;
+        // 容器通知可同步修改槽位。逐写证明独立，聚合标记只记录本次调用是否曾实写。
+        var slotWrite:Object = placement == null ? null : {};
+        var placedQuantity:Number = 0;
         var recoverAcquireDispatch:Function =
             EventBus.getInstance().createDispatchRecoveryToken();
         try {
@@ -905,10 +908,12 @@ class org.flashNight.arki.item.ItemUtil{
             // 按请求量虚报。经验/技能点属进度聚合，只用于判定实写。
             if(list.金币 > 0) {
                 var moneyBefore:Number = Number(_root.金钱);
+                if (placement != null) placement.entered = true;
                 try {
                     _root.金钱 += list.金币;
                 } finally {
                     var rawCommittedMoney:Number = Number(_root.金钱) - moneyBefore;
+                    if (placement != null && rawCommittedMoney != 0 && !isNaN(rawCommittedMoney)) placement.wrote = true;
                     var committedMoney:Number = rawCommittedMoney;
                     if(committedMoney > list.金币) committedMoney = Number(list.金币);
                     if(rawCommittedMoney != Number(list.金币)) acquireExact = false;
@@ -925,10 +930,12 @@ class org.flashNight.arki.item.ItemUtil{
             }
             if(list.K点 > 0) {
                 var kpointBefore:Number = Number(_root.虚拟币);
+                if (placement != null) placement.entered = true;
                 try {
                     _root.虚拟币 += list.K点;
                 } finally {
                     var rawCommittedKpoint:Number = Number(_root.虚拟币) - kpointBefore;
+                    if (placement != null && rawCommittedKpoint != 0 && !isNaN(rawCommittedKpoint)) placement.wrote = true;
                     var committedKpoint:Number = rawCommittedKpoint;
                     if(committedKpoint > list.K点) committedKpoint = Number(list.K点);
                     if(rawCommittedKpoint != Number(list.K点)) acquireExact = false;
@@ -978,16 +985,22 @@ class org.flashNight.arki.item.ItemUtil{
                 var equippedBefore:Object = 装备栏.getItem(equipmentKey);
                 var equippedValueBefore:Number = equippedBefore == null
                     ? 0 : Number(equippedBefore.value);
+                if (slotWrite != null) slotWrite.wrote = false;
                 try {
                     if(equippedBefore == null
                             || String(equippedBefore.name)
                                 != String(equipmentReq.name)) {
                         acquireExact = false;
                     } else {
-                        装备栏.addValue(equipmentKey, Number(equipmentReq.value));
+                        if (slotWrite != null) placement.entered = true;
+                        装备栏.addValue(equipmentKey, Number(equipmentReq.value), slotWrite);
                         装备栏.getItem(equipmentKey).update(acquireLastUpdate);
                     }
                 } finally {
+                    if (slotWrite != null && slotWrite.wrote === true) {
+                        placement.wrote = true;
+                        placedQuantity += Number(equipmentReq.value);
+                    }
                     var equippedAfter:Object = 装备栏.getItem(equipmentKey);
                     var rawCommittedEquipped:Number = equippedAfter == null
                         || String(equippedAfter.name) != String(equipmentReq.name)
@@ -1020,13 +1033,20 @@ class org.flashNight.arki.item.ItemUtil{
                 var materialRequested:Number = Number(list.材料[materialName]);
                 var materialBefore:Number = Number(材料.getValue(materialName));
                 try {
-                    if (placement != null) placement.entered = true;
-                    if(材料.isEmpty(materialName)) 材料.add(materialName, materialRequested, placement);
-                    else 材料.addValue(materialName, materialRequested, placement);
+                    if (slotWrite != null) {
+                        placement.entered = true;
+                        slotWrite.wrote = false;
+                    }
+                    if(材料.isEmpty(materialName)) 材料.add(materialName, materialRequested, slotWrite);
+                    else 材料.addValue(materialName, materialRequested, slotWrite);
                 } finally {
+                    if (slotWrite != null && slotWrite.wrote === true) {
+                        placement.wrote = true;
+                        placedQuantity += materialRequested;
+                    }
                     var rawCommittedMaterial:Number =
                         Number(材料.getValue(materialName)) - materialBefore;
-                    var committedMaterial:Number = placement != null && placement.wrote
+                    var committedMaterial:Number = slotWrite != null && slotWrite.wrote
                         ? materialRequested : rawCommittedMaterial;
                     if(committedMaterial > materialRequested) committedMaterial = materialRequested;
                     if(rawCommittedMaterial != materialRequested) acquireExact = false;
@@ -1050,9 +1070,14 @@ class org.flashNight.arki.item.ItemUtil{
                 var informationRequested:Number = Number(list.情报[informationName]);
                 var informationBefore:Number = Number(情报.getValue(informationName));
                 try {
-                    if(情报.isEmpty(informationName)) 情报.add(informationName, informationRequested);
-                    else 情报.addValue(informationName, informationRequested);
+                    if (slotWrite != null) {
+                        placement.entered = true;
+                        slotWrite.wrote = false;
+                    }
+                    if(情报.isEmpty(informationName)) 情报.add(informationName, informationRequested, slotWrite);
+                    else 情报.addValue(informationName, informationRequested, slotWrite);
                 } finally {
+                    if (slotWrite != null && slotWrite.wrote === true) placement.wrote = true;
                     // InformationCollection.addValue 在同步 publish 后才执行上限钳制；
                     // listener fault 也必须先恢复既有上限不变量，再计算真实净增量。
                     if(情报.checkValues != undefined) 情报.checkValues();
@@ -1084,6 +1109,7 @@ class org.flashNight.arki.item.ItemUtil{
                 var drugIndex:Number = Number(drugKey);
                 var drugBefore:Object = 药剂栏.getItem(drugIndex);
                 var drugValueBefore:Number = drugBefore == null ? 0 : Number(drugBefore.value);
+                if (slotWrite != null) slotWrite.wrote = false;
                 try {
                     if(drugBefore != null
                             && String(drugBefore.name) != String(drugReq.name)) {
@@ -1092,12 +1118,18 @@ class org.flashNight.arki.item.ItemUtil{
                     } else if(药剂栏.isEmpty(drugIndex)){
                         var newDrugItem = BaseItem.create(
                             drugReq.name, drugReq.value, acquireLastUpdate);
-                        药剂栏.add(drugIndex, newDrugItem);
+                        if (slotWrite != null) placement.entered = true;
+                        药剂栏.add(drugIndex, newDrugItem, slotWrite);
                     } else {
-                        药剂栏.addValue(drugIndex, drugReq.value);
+                        if (slotWrite != null) placement.entered = true;
+                        药剂栏.addValue(drugIndex, drugReq.value, slotWrite);
                         药剂栏.getItem(drugIndex).update(acquireLastUpdate);
                     }
                 } finally {
+                    if (slotWrite != null && slotWrite.wrote === true) {
+                        placement.wrote = true;
+                        placedQuantity += Number(drugReq.value);
+                    }
                     var drugAfter:Object = 药剂栏.getItem(drugIndex);
                     var rawCommittedDrug:Number = drugAfter == null
                         || String(drugAfter.name) != String(drugReq.name)
@@ -1157,6 +1189,7 @@ class org.flashNight.arki.item.ItemUtil{
                     ? null : 背包.getItem(targetIndex);
                 var bagValueBefore:Number = bagBefore == null ? 0 : Number(bagBefore.value);
                 var bagIsEquipment:Boolean = ItemUtil.isEquipment(bagReq.name);
+                if (slotWrite != null) slotWrite.wrote = false;
                 try {
                     if(isNaN(targetIndex)
                             || (bagBefore != null
@@ -1175,13 +1208,17 @@ class org.flashNight.arki.item.ItemUtil{
                                 bagReq.name, bagReq.value, acquireLastUpdate);
                         }
                         if (placement != null) placement.entered = true;
-                        背包.add(targetIndex, newItem, placement);
+                        背包.add(targetIndex, newItem, slotWrite);
                     } else {
                         if (placement != null) placement.entered = true;
-                        背包.addValue(targetIndex, bagReq.value, placement);
+                        背包.addValue(targetIndex, bagReq.value, slotWrite);
                         背包.getItem(targetIndex).update(acquireLastUpdate);
                     }
                 } finally {
+                    if (slotWrite != null && slotWrite.wrote === true) {
+                        placement.wrote = true;
+                        placedQuantity += bagIsEquipment ? 1 : Number(bagReq.value);
+                    }
                     var bagAfter:Object = isNaN(targetIndex)
                         ? null : 背包.getItem(targetIndex);
                     var rawCommittedBag:Number = 0;
@@ -1194,7 +1231,7 @@ class org.flashNight.arki.item.ItemUtil{
                     }
                     var expectedBagCommit:Number = bagIsEquipment
                         ? 1 : Number(bagReq.value);
-                    var committedBag:Number = placement != null && placement.wrote
+                    var committedBag:Number = slotWrite != null && slotWrite.wrote
                         ? expectedBagCommit : rawCommittedBag;
                     if(committedBag > expectedBagCommit) {
                         committedBag = expectedBagCommit;
@@ -1237,6 +1274,7 @@ class org.flashNight.arki.item.ItemUtil{
             }
             throw acquireError;
         } finally {
+            if (placement != null) placement.acquiredQuantity = placedQuantity;
             if(acquireWrote) {
                 PlayerAssetTransaction.markAuthorityWrite(assetTransaction);
             }
@@ -1696,8 +1734,14 @@ class org.flashNight.arki.item.ItemUtil{
         return ItemUtil.require([{name:__name,value:__value}]);
     }
     //获得单个物品
-    public static function singleAcquire(__name:String,__value:Number, context:Object):Boolean{
-        return ItemUtil.acquire([{name:__name,value:__value}], context);
+    public static function singleAcquire(__name:String,__value:Number, context:Object, placement:Object):Boolean{
+        if (placement == null) return ItemUtil.acquire([{name:__name,value:__value}], context);
+        var expected:Number = ItemUtil.isEquipment(__name) ? 1 : __value;
+        try {
+            return ItemUtil.acquire([{name:__name,value:__value}], context, placement);
+        } finally {
+            placement.delivered = expected > 0 && placement.acquiredQuantity === expected;
+        }
     }
     //检索是否持有单个物品
     public static function singleContain(__name:String,__value:Number):Object{

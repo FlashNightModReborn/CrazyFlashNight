@@ -55,6 +55,7 @@ class org.flashNight.arki.pause.PauseManager {
 
     private static var _initialized:Boolean = false;
     private static var _rewardCommitPending:Boolean = false;
+    private static var _basePauseIsManual:Boolean = false;
     private static var _rewardResumeValue:Boolean = false;
 
     /** 保存授权尚未裁决时，普通 UI 关闭不能恢复游戏并改写候选。 */
@@ -117,6 +118,7 @@ class org.flashNight.arki.pause.PauseManager {
         PauseManager._claims = {};
         PauseManager._claimCount = 0;
         PauseManager._legacyAnimationCount = 0;
+        PauseManager._basePauseIsManual = false;
         PauseManager._unownedPause = false;
         PauseManager._claimWriting = false;
         PauseManager._writerTag = null;
@@ -138,6 +140,10 @@ class org.flashNight.arki.pause.PauseManager {
         // 业务约束：subscriber 内不要做"会改 _root.暂停 又依赖被其他 subscriber 同步观察到"的操作。
         var tag:String = PauseManager._writerTag;
         var legacyAnimationWrite:Boolean = tag == null && PauseManager._legacyAnimationCount > 0;
+        if (!PauseManager._claimWriting && tag != "reward_save" && !legacyAnimationWrite) {
+            // 只记录调用方基值，不能把 claim/reward 强制折叠后的 true 当作手动暂停。
+            PauseManager._basePauseIsManual = tag == "manual" && newVal === true;
+        }
         // claim 记账先于 reward 折叠：必须使用调用方原始入参（newVal 改写前），
         // 否则 pending 期被 reward 折成 true 的值会污染基值意图。
         // reward_save 自己的 force/resume 写不表达业务基值意图，跳过记账——
@@ -191,6 +197,13 @@ class org.flashNight.arki.pause.PauseManager {
 
     public static function isPaused():Boolean {
         return _root.暂停 === true;
+    }
+
+    public static function blocksMousePickupByPause():Boolean {
+        if (!PauseManager._initialized || PauseManager._rewardCommitPending || PauseManager._claimCount > 0) {
+            return true;
+        }
+        return PauseManager.isPaused() && !PauseManager._basePauseIsManual;
     }
 
     /**

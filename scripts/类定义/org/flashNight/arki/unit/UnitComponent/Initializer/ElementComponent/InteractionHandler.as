@@ -195,8 +195,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.Intera
             }
             return true;
         }
-        InteractionHandler.executePickup(target);
-        return true;
+        return InteractionHandler.executePickup(target);
     }
 
     /**
@@ -286,20 +285,16 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.Intera
      * @return Boolean 如果可以交互返回true
      */
     public static function canInteract(target:Object, hero:Object):Boolean {
-        if (!target || !hero || !target.area || !hero.area) {
-            return false;
-        }
-        
-        // 检查Z轴距离
-        var zDistance:Number = Math.abs(target.Z轴坐标 - hero.Z轴坐标);
-        if (zDistance >= INTERACTION_Z_DISTANCE) {
-            return false;
-        }
-        
-        // 检查区域碰撞
-        return hero.area.hitTest(target.area);
+        if (!target || !hero || !target.area || !hero.area || typeof hero.area.hitTest != "function"
+                || target.interactionEnabled === false || target.pickupEnabled === false
+                || target.skipInteraction === true
+                || (target._killed && !LootContainerService.canReopenSuspendedTarget(target))) return false;
+
+        var dx:Number = Number(target._x) - Number(hero._x);
+        var dz:Number = Number(target.Z轴坐标) - Number(hero.Z轴坐标);
+        return (dx - dx) == 0 && Math.abs(dz) < INTERACTION_Z_DISTANCE && hero.area.hitTest(target.area);
     }
-    
+
     /**
      * 执行拾取操作
      * @param target 要拾取的目标MovieClip

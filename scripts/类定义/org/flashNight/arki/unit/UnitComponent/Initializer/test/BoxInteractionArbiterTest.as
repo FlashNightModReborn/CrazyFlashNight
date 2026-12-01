@@ -25,7 +25,8 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.test.BoxInteractionArbi
         testA10SceneInteractionHasPriority();
         testA11LegacyElementStillConsumes();
         testA12GroundPickupStillConsumes();
-        trace("BoxInteractionArbiterTest: " + caseCount + "/13 cases, " +
+        testDisabledAndInvalidElements();
+        trace("BoxInteractionArbiterTest: " + caseCount + "/14 cases, " +
             assertionCount + " assertions passed");
     }
 
@@ -321,6 +322,31 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.test.BoxInteractionArbi
         assertTrue("A12", pickup.count == 1, "ground pickup consumer must still run");
         assertTrue("A12", first.dispatcher.pickUpCount + second.dispatcher.pickUpCount == 1,
             "ground pickup co-consumption must not cause a second box winner");
+        disposeWorld(world);
+        finishCase();
+    }
+
+    private static function testDisabledAndInvalidElements():Void {
+        var world:Object = makeWorld();
+        var hero:Object = makeHero();
+        var disabled:Object = makeTarget(world, "普通元件", 0, 0, 0, 0);
+        disabled.interactionEnabled = false;
+        disabled.pickupEnabled = false;
+        var invalid:Object = makeTarget(world, "普通元件", Number.POSITIVE_INFINITY, 0, 0, 0);
+        var unavailable:Object = makeTarget(world, "普通元件", 1, 0, 0, 0);
+        unavailable.dispatcher = null;
+        BoxInteractionArbiter.registerElement(disabled, world);
+        BoxInteractionArbiter.registerElement(invalid, world);
+        BoxInteractionArbiter.registerElement(unavailable, world);
+        emit(world, hero, null);
+        assertTrue("A13", disabled.dispatcher.pickUpCount === 0 && invalid.dispatcher.pickUpCount === 0, "no disabled or non-finite ordinary target may win an empty ranking");
+        var compatible:Object = makeTarget(world, "普通元件", 2, 0, 0, 0);
+        delete compatible.interactionEnabled;
+        delete compatible.pickupEnabled;
+        BoxInteractionArbiter.registerElement(compatible, world);
+        emit(world, hero, null);
+        assertTrue("A13", compatible.dispatcher.pickUpCount === 1, "historical absent flags remain eligible");
+        assertTrue("A13", disabled.dispatcher.pickUpCount === 0, "an explicit double disable stays excluded");
         disposeWorld(world);
         finishCase();
     }

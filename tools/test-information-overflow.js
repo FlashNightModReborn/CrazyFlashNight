@@ -23,8 +23,11 @@ assert(enemyDrop.includes('{精确货币数量:true}'));
 assert(!enemyDrop.includes('item.最大数量 = maxvalue - value'));
 assert(pickup.includes('ItemUtil.acquireReward'));
 assert(pickup.includes('var exactCurrency:Boolean = parameterObject.精确货币数量 === true'));
-assert(pickup.includes('if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;'));
-assert(taskRewards.includes('ItemUtil.acquireReward(itemArray)'));
+assert(pickup.includes('ItemUtil.acquireReward([{name:name, value:value}], context, placement)'));
+assert(/function receiveCurrency[\s\S]+?markDirtyRequired\(source.saveOwner\)[\s\S]+?_root\[balance\] = after;/.test(pickup));
+assert(taskRewards.includes('TaskRewardCommit.finish'));
+const taskRewardCommit = read('scripts/类定义/org/flashNight/arki/task/TaskRewardCommit.as');
+assert(taskRewardCommit.includes('ItemUtil.planRewardAcquire(positive)'));
 assert(achievement.includes('ItemUtil.acquireReward'));
 assert(grantEffect.includes('ItemUtil.acquireReward'));
 

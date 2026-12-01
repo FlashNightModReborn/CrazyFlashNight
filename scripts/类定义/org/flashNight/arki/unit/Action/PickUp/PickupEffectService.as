@@ -12,6 +12,7 @@
  *   "noBenefit" 配置有效但零收益（如满血），实体保留，可重试
  *   "rejected"  前置拒绝（占用中/目标死亡/配置不支持/换弹在途），零写入，实体保留
  *   "tooFar"    距离不满足近距规则，静默，实体保留
+ *   "unknown"   权威结果无法证明，保留占用以免重复施效
  *
  * 键盘/鼠标拾取的距离规则收拢在本类，调用方不再各自判定。
  * supplyAmmo 词条经 AmmoSupplyService 执行；含补弹效果的整包在换弹期间前置拒绝。
@@ -46,7 +47,7 @@ class org.flashNight.arki.unit.Action.PickUp.PickupEffectService {
      * 尝试为玩家本人领取一个战场补给实体。
      *
      * @param target 可拾取物 MovieClip（需带 物品名/Z轴坐标/area）
-     * @return "applied" / "noBenefit" / "rejected" / "tooFar"
+     * @return "applied" / "noBenefit" / "rejected" / "tooFar" / "unknown"
      */
     public static function tryClaim(target:MovieClip):String {
         // 同步领取占用：重复输入最前端退出；applied 时保持置位防止消耗前重入
@@ -54,7 +55,7 @@ class org.flashNight.arki.unit.Action.PickUp.PickupEffectService {
         target._supplyClaimed = true;
 
         var outcome:String = claimInternal(target);
-        if (outcome != "applied") target._supplyClaimed = false;
+        if (outcome != "applied" && outcome != "unknown") target._supplyClaimed = false;
         return outcome;
     }
 
@@ -109,15 +110,18 @@ class org.flashNight.arki.unit.Action.PickUp.PickupEffectService {
             var effect:IDrugEffect = DrugEffectRegistry.get(effectData.type);
             var hpBefore:Number = hero.hp;
             var mpBefore:Number = hero.mp;
-            if (!effect.execute(ctx, effectData)) continue;
+            var applied:Boolean = effect.execute(ctx, effectData);
+            if (effectData.type == "heal") {
+                var hpGain:Number = hero.hp - hpBefore;
+                var mpGain:Number = hero.mp - mpBefore;
+                if (!isFinite(hpGain) || !isFinite(mpGain) || hpGain < 0 || mpGain < 0) return "unknown";
+                if (hpGain > 0) benefits.push({kind: "healHp", value: hpGain});
+                if (mpGain > 0) benefits.push({kind: "healMp", value: mpGain});
+                continue;
+            }
+            if (!applied) continue;
 
             switch (effectData.type) {
-                case "heal":
-                    var hpGain:Number = Math.round(hero.hp - hpBefore);
-                    var mpGain:Number = Math.round(hero.mp - mpBefore);
-                    if (hpGain > 0) benefits.push({kind: "healHp", value: hpGain});
-                    if (mpGain > 0) benefits.push({kind: "healMp", value: mpGain});
-                    break;
                 case "buff":
                     benefits.push({kind: "buff", text: buffDescription(effectData)});
                     break;
@@ -128,9 +132,8 @@ class org.flashNight.arki.unit.Action.PickUp.PickupEffectService {
                     benefits.push({kind: "regen"});
                     break;
                 case "supplyAmmo":
-                    if (ctx._ammoSupplyChanged > 0) {
-                        benefits.push({kind: "ammo", value: ctx._ammoSupplyChanged});
-                    }
+                    if (!(ctx._ammoSupplyChanged > 0)) return "unknown";
+                    benefits.push({kind: "ammo", value: ctx._ammoSupplyChanged});
                     break;
             }
         }
@@ -167,10 +170,10 @@ class org.flashNight.arki.unit.Action.PickUp.PickupEffectService {
             var benefit:Object = benefits[i];
             switch (benefit.kind) {
                 case "healHp":
-                    parts.push("HP +" + benefit.value);
+                    parts.push("HP +" + (Math.round(benefit.value) || benefit.value));
                     break;
                 case "healMp":
-                    parts.push("MP +" + benefit.value);
+                    parts.push("MP +" + (Math.round(benefit.value) || benefit.value));
                     break;
                 case "buff":
                     parts.push("已获得强化（" + benefit.text + "）");

@@ -127,6 +127,45 @@ class org.flashNight.arki.scene.CutsceneServiceTest {
         setBase(false);
     }
 
+    private static function testMousePickupPause():Void {
+        setBase(true);
+        check(PauseManager.isPaused() && !PauseManager.blocksMousePickupByPause(),
+            "manual pickup permission leaves simulation pause intact");
+        _root.暂停 = true;
+        check(PauseManager.blocksMousePickupByPause(), "bare true replaces manual intent");
+
+        setBase(true);
+        var claim:String = PauseManager.lease(true, "dialogue");
+        check(PauseManager.blocksMousePickupByPause(), "dialogue blocks manual pickup");
+        setBase(false);
+        check(PauseManager.blocksMousePickupByPause(), "clearing manual intent does not release dialogue");
+        PauseManager.releaseLease(claim);
+        check(!PauseManager.isPaused() && !PauseManager.blocksMousePickupByPause(), "dialogue release restores manual false");
+
+        setBase(true);
+        claim = PauseManager.lease(true, "webpanel");
+        _root.暂停 = true;
+        PauseManager.releaseLease(claim);
+        check(PauseManager.blocksMousePickupByPause(), "bare pause survives claim release without manual authority");
+
+        for (var rewardFirst:Number = 0; rewardFirst < 2; rewardFirst++) {
+            setBase(true);
+            claim = PauseManager.leaseLegacyAnimation("animation");
+            PauseManager.setRewardCommitPending(true);
+            _root.暂停 = false;
+            check(PauseManager.blocksMousePickupByPause(), "reward and movie both block manual pickup");
+            if (rewardFirst == 1) PauseManager.setRewardCommitPending(false);
+            PauseManager.releaseLease(claim);
+            if (rewardFirst == 0) {
+                check(PauseManager.blocksMousePickupByPause(), "reward alone still blocks pickup");
+                PauseManager.setRewardCommitPending(false);
+            }
+            check(PauseManager.isPaused() && !PauseManager.blocksMousePickupByPause(),
+                "release order preserves manual permission " + rewardFirst);
+        }
+        setBase(false);
+    }
+
     public static function runAllTests():Void {
         PauseManager.install();
         _saved = {};
@@ -142,6 +181,7 @@ class org.flashNight.arki.scene.CutsceneServiceTest {
         _root.createEmptyMovieClip("外部动画加载壳mc", _root.getNextHighestDepth());
         _root.外部动画加载壳mc.swapDepths(-100);
         testPauseFlows();
+        testMousePickupPause();
         _cases = [
             {asset:"movie_gk_15_5", mode:"dialogue_first", natural:true},
             {asset:"movie_gk_15_5", mode:"movie_first"},

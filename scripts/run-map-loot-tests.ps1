@@ -340,7 +340,7 @@ try {
         # start/complete pair proves the test player reached a terminal state.
         $behaviorTerminalObserved = $true
         $requiredTracePatterns = @(
-            '(?m)^BoxInteractionArbiterTest: 13/13 cases, 53 assertions passed\r?$';
+            '(?m)^BoxInteractionArbiterTest: 14/14 cases, 56 assertions passed\r?$';
             '(?m)^=== LootContainerServiceTest start ===\r?$';
             "(?m)^LootContainerServiceTest Tests Passed: $expectedServicePassCount\r?$";
             '(?m)^LootContainerServiceTest Tests Failed: 0\r?$';

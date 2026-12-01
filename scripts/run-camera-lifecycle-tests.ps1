@@ -125,7 +125,7 @@ try {
     foreach ($test in $counts.Keys) {
         if ([regex]::Matches($trace,('(?m)^'+$test+' Tests Passed: '+$counts[$test]+'\r?$')).Count -ne 1) { throw ('Native suite assertion count differs: '+$test) }
     }
-    if ($Suite -eq 'map-loot' -and $trace -notmatch '(?m)^BoxInteractionArbiterTest: 13/13 cases, 53 assertions passed\r?$') { throw 'Box interaction native checks missing.' }
+    if ($Suite -eq 'map-loot' -and $trace -notmatch '(?m)^BoxInteractionArbiterTest: 14/14 cases, 56 assertions passed\r?$') { throw 'Box interaction native checks missing.' }
     if ($Suite -eq 'lee-trial' -and $trace -notmatch '(?m)^--- EnemyActionRuntimeTest: ([1-9][0-9]*)/\1 passed, 0 failed ---') { throw 'Enemy action runtime checks missing.' }
     if ([IO.File]::ReadAllText((Join-Path $evidence 'compile_output.txt'),[Text.Encoding]::UTF8) -match 'ASO 32K branch detected') { throw 'The native run required an unhealthy 32K retry.' }
     Copy-Item -LiteralPath $swf -Destination (Join-Path $evidence 'native-host.swf')

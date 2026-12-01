@@ -76,6 +76,7 @@ class org.flashNight.arki.unit.Action.PickUp.PickupEffectServiceTest {
             testSupplyAmmoRegisteredNoGunNoBenefit();
             testFullHpNoBenefit();
             testWoundedApplied();
+            testFractionalHealApplied();
             testDeadHeroRejected();
             testTooFar();
             testClaimLock();
@@ -194,6 +195,17 @@ class org.flashNight.arki.unit.Action.PickUp.PickupEffectServiceTest {
         assertEq("战场医疗包：HP +300", messages[0], "收益播报汇总实际恢复");
         check(_root.存档系统.dirtyMark == true, "applied 落脏");
         check(target._supplyClaimed === true, "applied 保持占用防止消耗前重入");
+    }
+
+    private static function testFractionalHealApplied():Void {
+        resetState();
+        var hero:MovieClip = makeHero(999.75, 1000, 1000, 1000);
+        var target:MovieClip = makeTarget("战场医疗包", 0);
+        check(PickupEffectService.tryClaim(target) == "applied" && hero.hp === 1000,
+            "实际恢复 0.25 HP 的补给已消费");
+        check(target._supplyClaimed === true && PickupEffectService.tryClaim(target) == "rejected",
+            "小数收益已领取且不能重复领取");
+        check(messages.length == 1 && messages[0] == "战场医疗包：HP +0.25", "小数正收益不播报为零");
     }
 
     private static function testDeadHeroRejected():Void {

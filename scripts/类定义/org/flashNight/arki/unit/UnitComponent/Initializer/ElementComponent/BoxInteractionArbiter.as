@@ -2,7 +2,6 @@
 import org.flashNight.arki.unit.UnitComponent.Targetcache.*;
 import org.flashNight.arki.scene.SceneInteractionManager;
 import org.flashNight.arki.scene.StageReturnFlow;
-import org.flashNight.arki.item.LootContainerService;
 
 /**
  * 箱子互动中央裁决器。
@@ -13,7 +12,6 @@ import org.flashNight.arki.item.LootContainerService;
  */
 class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.BoxInteractionArbiter {
 
-    private static var INTERACTION_Z_DISTANCE:Number = 50;
     private static var FARTHEST_DISTANCE:Number = Number.POSITIVE_INFINITY;
 
     /**
@@ -65,14 +63,14 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.BoxInt
     /** 注册箱子；重复注册幂等，撤销后重注册复用首次 order。 */
     public static function register(target:Object, gameworld:Object):Boolean {
         if (!target || !BoxInteractionArbiter.isBoxPreset(target.presetName)) return false;
-        return registerTarget(target, gameworld, false);
+        return registerTarget(target, gameworld);
     }
 
     public static function registerElement(target:Object, gameworld:Object):Boolean {
-        return target != null && registerTarget(target, gameworld, true);
+        return target != null && registerTarget(target, gameworld);
     }
 
-    private static function registerTarget(target:Object, gameworld:Object, element:Boolean):Boolean {
+    private static function registerTarget(target:Object, gameworld:Object):Boolean {
         if (!gameworld) gameworld = target._parent;
         if (!BoxInteractionArbiter.initialize(gameworld)) return false;
 
@@ -83,7 +81,6 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.BoxInt
             record = {
                 target: target,
                 identity: target.__cf7InteractionTargetIdentity,
-                element: element,
                 registrationOrder: entry.nextOrder++,
                 active: false
             };
@@ -228,13 +225,13 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.BoxInt
         for (i = 0; i < snapshot.length; i++) {
             var record:Object = snapshot[i];
             var target:Object = record.target;
-            if (!record.active || record.identity !== target.__cf7InteractionTargetIdentity) continue;
-            if (record.element) {
-                if (target._killed || !InteractionHandler.canInteract(target, hero)) continue;
-            } else if (!BoxInteractionArbiter.isBoxPreset(target.presetName)
-                    || !BoxInteractionArbiter.canInteract(target, hero)) continue;
+            if (!record.active || target._parent !== gameworld
+                    || record.identity !== target.__cf7InteractionTargetIdentity
+                    || typeof target.dispatcher.publish != "function"
+                    || !InteractionHandler.canInteract(target, hero)) continue;
 
             var distance:Number = BoxInteractionArbiter.distanceSquared(target, hero);
+            if (distance === FARTHEST_DISTANCE) continue;
             var order:Number = record.registrationOrder;
             if (winner == null || distance < bestDistance ||
                 (distance == bestDistance && order < bestOrder)) {
@@ -244,34 +241,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.BoxInt
             }
         }
 
-        if (winner == null || !winner.dispatcher ||
-            typeof winner.dispatcher.publish != "function") {
-            return null;
-        }
         return winner;
-    }
-
-    private static function canInteract(target:Object, hero:Object):Boolean {
-        if (!target) return false;
-        // kill 是一次性奖励物化的事实，永不清回 false。唯一例外只恢复 exact
-        // LOOT_SUSPENDED scene anchor 的交互资格，其余碰撞/Z/scene/input 门保持原样。
-        var suspendedReopen:Boolean = target._killed === true
-            && LootContainerService.canReopenSuspendedTarget(target);
-        if ((target._killed && !suspendedReopen) || target.interactionEnabled === false ||
-            target.pickupEnabled === false || !target.area || !hero.area ||
-            typeof hero.area.hitTest != "function") {
-            return false;
-        }
-
-        var targetZ:Number = Number(target.Z轴坐标);
-        var heroZ:Number = Number(hero.Z轴坐标);
-        var zDifference:Number = targetZ - heroZ;
-        // 严格不等式同时屏蔽 NaN/Infinity，避免 AVM1 >= 的 NaN 陷阱。
-        if (!BoxInteractionArbiter.isFiniteNumber(zDifference) ||
-            !(Math.abs(zDifference) < INTERACTION_Z_DISTANCE)) {
-            return false;
-        }
-        return hero.area.hitTest(target.area);
     }
 
     /** 只准入明确允许的普通直掉隐藏点，不触碰 Web 容器与开锁资格。 */
