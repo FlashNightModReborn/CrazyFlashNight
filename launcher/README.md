@@ -5,38 +5,21 @@
 
 ## 当前真值与阅读顺序
 
-选关双栏聚焦：废城沿用 Three r180；黑铁会总部E4已获用户整体认可，按选关页切换场景、隔离取景预设，共用简报/通关情报与出战区。总部失败回退二维，其余页面保持既有行为；实际游戏逐项复验范围见[选关施工范围](../docs/选关界面-webview迁移路线图.md#2026-09-20-黑铁会总部集成人类验收候选)。正式发布身份只读下列真源：
-
-- [runtime release consensus](../config/build/runtime-release-consensus.json)：request、release tree、build identity、payload closure、签名共识与 promotion 时间。
-- [runtime manifest](../runtime/cf7-runtime-manifest.tsv)：正式入口与 `runtime/` 的逐文件大小、SHA-256 和构建身份。
-- [runtime build reproducibility](../docs/runtime-build-reproducibility.md)：[当前发布协议流程](../docs/runtime-build-reproducibility.md#release-protocol)、[证据状态术语](../docs/runtime-build-reproducibility.md#evidence-states)与历史发布记录；现役身份只读机器真源。
-- [testing guide](../agentsDoc/testing-guide.md#select)：当前验证矩阵及专项 E2E 边界；C#/Web 字体改动另读 [字体 Gate E ADR](../docs/字体资产目录与语义角色解析-ADR-2026-08-20.md)、[字体目录](../fonts/README.md) 与 [fontctl](../tools/fontctl/README.md)。Web/Native 消费者、打包层和生产闭包已切换，维护者人工观感已接受；正式部署状态仍只读 runtime consensus 与标准入口证据。
-新接手建议依次阅读：本文的“系统边界” → “运行架构” → “源码职责地图” → “构建、候选与发布” → “测试入口与证据边界”。改 AS2/Web Panel 再读 [AS2 → Web Panel 迁移护栏](../agentsDoc/as2-web-panel-migration.md)；改双栏工作台交互或样式再读 [Workbench UI System](../agentsDoc/workbench-ui-system.md)。
+正式发布身份只读 [runtime consensus](../config/build/runtime-release-consensus.json)、[逐件 manifest](../runtime/cf7-runtime-manifest.tsv) 和 [发布协议](../docs/runtime-build-reproducibility.md#release-protocol)。
+按任务进入下文源码地图、构建或测试节；业务/跨层改动读 [权威核心](../agentsDoc/as2-web-panel-migration.md#authority-core)，局部工作台样式只读 [UI 合同](../agentsDoc/workbench-ui-system.md#ui-core) 命中节。
+选关的废城与总部场景、回退和专项验收见 [选关路线图](../docs/选关界面-webview迁移路线图.md#2026-09-20-黑铁会总部集成人类验收候选)；字体来源和角色见 [字体目录](../fonts/README.md) 与 [fontctl](../tools/fontctl/README.md)。
 
 ## 系统边界
 
 Guardian Launcher 是 C# WinForms 长跑宿主，负责：
 
-- 从 native bootstrap 进入受校验的 .NET Core 进程；
-- WebView2 预检、Bootstrap UI、Flash Player SA 被动嵌入与统一输入所有权；
-- HTTP、XMLSocket、V8、Host ↔ Web 与 Host ↔ AS2 通信；
-- Native HUD、Web Overlay、Panel 生命周期和输入屏障；
-- 启动期存档决议、诊断、原生音频和 Agent Runtime 的受信宿主边界。
+- native bootstrap 与 Core 启动、WebView2 预检、被动 Flash 嵌入及统一输入所有权；
+- HTTP/XMLSocket/V8 总线、Native HUD、Web/Panel 生命周期与输入屏障；
+- 启动存档决议、诊断、原生音频和 Agent Runtime 受信边界。
 
-它不负责：
-
-- 替代 AS2 业务裁决；Web 只能展示 Host/AS2 授权的数据和意图；现场对白 v2 由 C# 本地换句，AS2 保留会话发号、完成/取消、暂停与剧情权威，`nativeDialogueAction` 的 finish 仍是待裁决的请求；v1 快照回退继续保留（见[对白 wire v2 契约](../docs/对白权威迁移-wire-v2协议与分期立项-2026-09-16.md)）；
-- 用浏览器 harness 代签真实 WebView2 → Flash、物理输入或游戏内 E2E；
-- 通过 `launcher/build.ps1` 直接部署正式 runtime；
-- 把 Audio H2、截图或听感证据塞进通用 runtime promotion 门。
-
-Launcher 验收状态固定为：
-
-```text
-compiled → candidate_built → candidate_executed → e2e_verified → promoted → standard_entry_verified
-```
-
-每一级只陈述已取得的证据，不从静态检查、mock browser、candidate 或通用 smoke 外推更高状态。
+AS2 保留游戏业务、物资和存档写入权威；Web 仅展示授权数据及表达意图。现场对白 v2 的 Host 换句与 AS2 完成/取消边界见 [对白协议](../docs/对白权威迁移-wire-v2协议与分期立项-2026-09-16.md)。
+`build.ps1` 只构建候选；browser harness 不代签真实 Host/Flash、物理输入或游戏 E2E。证据层级固定为：
+`compiled → candidate_built → candidate_executed → e2e_verified → promoted → standard_entry_verified`。
 
 ## 技术栈与版本真源
 
@@ -53,11 +36,7 @@ compiled → candidate_built → candidate_executed → e2e_verified → promote
 
 ### 入口与进程
 
-```text
-CRAZYFLASHER7MercenaryEmpire.exe        native bootstrap，用户唯一正式入口
-└─ runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe
-   └─ GuardianForm + Flash SA + WebView2/V8 + Native HUD/Panel + Bus
-```
+正式入口为根 `CRAZYFLASHER7MercenaryEmpire.exe`，长跑宿主为 `runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe`；后者装配 Guardian、Flash SA、WebView2/V8、HUD/Panel 与总线。
 
 Bootstrap 使用纯 Win32/CRT，在启动 Core 前验证正式 runtime manifest、必要文件和 .NET Desktop Runtime。它把绝对项目根以 `--project-root` 传给 Core，并把剩余参数继续转发。启动 Core 后保留 5 秒早退观察窗：Core 非零或未知退出时写启动失败摘要；Core 仍在运行时 bootstrap 才退出。长跑进程始终是 `runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe`。
 
@@ -75,17 +54,10 @@ Core 创建的 Flash SA 与 `--embedded` 通讯终端通过 `OwnedChildProcessJo
 | `logs/launcher.log` | Host、Bus、Flash、Panel、Audio 与运行期诊断 |
 ### 启动时序
 
-```text
-bootstrap preflight
-  → Core runtime 自校验、字体 catalog / XML-hash projection 校验与 face-major 的 custom/cache/permanent 来源解析
-  → WebView2 fail-closed 预检 → GuardianForm / BootstrapPanel
-  → Steam、Flash trust、Audio、Bus、Task registry
-  → save list / ready / prewarm
-  → Flash title receipt → Bootstrap Web 启动前门 → bootstrap_reveal_ready 资源栅栏 → 当前 attempt 的 s:1|ga:<attemptId> 场景回执
-  → reveal → runtime panels and HUD
-```
+bootstrap 预检 → Core 自校验与字体投影 → WebView2/Guardian → Audio/Bus/Task 注册 → 存档选择与预热。
+揭幕须依次取得 Flash title、Bootstrap 启动前门、`bootstrap_reveal_ready` 及当前 attempt 的 `s:1|ga:<attemptId>`，再开放 runtime UI。
+marker、进程存在或页面加载不能代替成功；运行证据绑定新鲜日志、实际进程路径和 runtime identity。
 
-`publish_done.marker`、进程存在或页面加载完成都不能单独代表成功。真实启动结论必须绑定新鲜日志、实际进程路径和对应 runtime identity。
 ### 窗口与输入所有权
 
 `GuardianForm` 是正常入口主窗；`WorldCompositor` 呈现被动 Flash 与原生合成内容，`PanelHostController` 协调 snapshot、输入屏障、HUD suspend/resume 和 WebView2 几何。
@@ -97,7 +69,7 @@ bootstrap preflight
 根目录历史 `hotkey_guard.exe` 不被现役源码消费，保留文件不表示仍有守护进程。
 右上 × 的保存状态与退出业务保持现役合同，见 [R1 收尾记录](../docs/R1存盘API迁移收尾-2026-09-05.md)。
 
-正式 Panel 由 LauncherCommandRouter 与领域 handler 授权；AS2 裁决游戏状态及存档写入，Web DOM 不授予业务能力。身份、版本及迟到回包规则见 [迁移护栏](../agentsDoc/as2-web-panel-migration.md)；NPC 菜单沿用 NativeHud 风格、注释以旧 Web 为视觉和交互权威的工作区增量及人验边界见 [专项 ADR](../docs/NPC菜单与原生注释迁移-ADR-2026-09-12.md)。
+正式 Panel 由 LauncherCommandRouter 与领域 handler 授权；AS2 裁决游戏状态及存档写入，Web DOM 不授予业务能力。身份、版本及迟到回包规则见 [迁移护栏](../agentsDoc/as2-web-panel-migration.md)；NPC 菜单与原生注释的视觉、交互及专项人验边界见 [专项 ADR](../docs/NPC菜单与原生注释迁移-ADR-2026-09-12.md)。
 ### 通信面
 
 | 通道 | 用途 | 约束 |
@@ -113,36 +85,22 @@ Tooltip 内容与 ABI 权威见 [Tooltip 内容引擎](tooltip-engine/README.md)
 
 ### Loot feed 与纸娃娃烘焙协议
 
-- AS2 所有权变化由 `PlayerAssetTransaction` 在领域最外层提交后生成 detached receipt，再经 XMLSocket fire-and-forget `loot` v1 发送 `{v,direction,kind,itemKey,name,count,source,operationId,icon?,tier?,mergeScope?,reason?}`。完全缺 `v` 的旧格式只为现役 kill/gain 兼容；v1 错型、缺必填、未知 source 或非 safe 正整数均 fail-closed。
-- `LootFeedTask` 只把已提交事实投影到 NativeHud `LootFeedWidget`；资产写入/回滚仍由 AS2 领域权威负责，消费者失败不能反向破坏资产。地图 `loot_response` 是另一业务域，常驻 feed 无 Web fallback。范围、source 表、所有权排除项与存档终点见[玩家物资事务与双向播报 ADR](../docs/玩家物资事务与双向播报-ADR-2026-08-22.md)。
-- `LootFeedModel` 统一五槽池与可恢复队列；视觉键为 `direction/kind/itemKey/tier/派生调度策略/eliteLevel`，且展示名/图标须一致。`operationId/reason/mergeScope/raw source` 只留在 Host 幂等与审计层；跨 raw source 仅在策略完全相同且都非 `unknown` 时合并。`reload` 为 immediate exact-aggregate；Host 按 operation/effect 去重并拒绝冲突重放。
-- 绘制采用 5 个 26px 锚点切角金属卡、20px 图标与 12px 名称，宽度在 96–220px 内按 8px 微量化。gain 沿用 `×N` 且一件省略数量；资产 loss 使用珊瑚红 `−N`，一件也明确显示 `−1`。击杀带「击杀」标签，精英使用琥珀分段轨，Boss 使用金色双轨；我方倒地带青色「我方」标签、加深蓝底与青色轮廓、头像上的琥珀警告三角及独立「倒地」状态列，状态不画成资产 `−1`。标签与状态固定留位，长姓名省略。任务、开箱与普通物资不借用 Boss 视觉。
-  入场只做 4px/180ms SmoothStep 垂直归位；计数按 125ms 提交，用 180ms/1–2px SmoothStep 交叉淡化并仅在数字区增加有界色洗/底沿，击杀按本批增量增强但不缩放整卡、不发粒子；退场 280ms。
-  动态图标在卡片可见期间按 PNG/WebP 时间轴循环，独立单调时钟不受 UI delta 上限影响；同卡合并续播，抢占回 pending、panel/owner 隐藏及低动效期间冻结相位，恢复同卡续播，首次可见的新卡从零开始。低动效、静态策略和预算降级使用声明的 poster。
-  静态持有不申请内容重绘；仅实际图像变化参与视觉签名，32ms 请求门与 NativeHud 33ms 稳态合成门保持；socket burst 维持单 UI drain / 单批决策，bounds 只随卡片/等待行或方向感知的计数位数桶变化（gain `1→2`、loss `9→10` 才跨桶）。
-- 卡片顶边上报 `HudZoneLayout`，其上方为 fallback 消息行（原左上 toast）；视觉与分区见 [上层 HUD 风格锚定 ADR](../docs/上层HUD风格锚定与分区仲裁-ADR-2026-11-05.md)。
-- `LootIconCatalog` 从 `launcher/web/icons/manifest.json`、敌人头像 manifest 与 `launcher/data/doll-portraits` 解析图标。64px `Bitmap` 只由有界 LRU 持有；Loot 内容签名只读不含位图的时间轴/资源键，绘制在 Catalog 锁内取得当前帧并立即使用，暖态不重开 WebP、不建 decoder 或整组数组。动画整组超过预算或损坏时记住失败并使用声明的 poster/占位；重复 PNG 与缺帧替代保留时间槽。旧帧集 API 兼容其他消费者，不得跨 LRU 淘汰保存位图引用；共享服务所有权迁移另行处理。
-- 主角/佣兵击杀缺少预烘焙头像时，Host 发 WebView2 message `{type:"dollBake",key,requestId,tuple}`。Web 只负责渲染，并经 allowlisted task `doll_bake_result` 回传 `{key,requestId,pngBase64|error}`；`requestId` 必须与当前 key 的唯一在飞项 exact 匹配。缺失、foreign、duplicate、timeout 后迟到或无在飞项的回包一律拒绝，且不得清除更新请求。
-- `DollBakeTask` 只接受可完整解码的 exact 256×256 PNG。Web 离屏渲染显式固定 `pixelRatio:1` 并关闭一次性快照的动画循环，使传输尺寸不受宿主 125%、150%、175% DPI 放大。校验通过后才原子写入 `launcher/data/doll-portraits/<hex>.png`；拒绝尺寸/内容时记录 key、requestId 与原因。
-  调度器首次复用历史缓存时执行同一完整校验，旧尺寸或损坏文件不再短路请求而会触发重烘焙；目录读取端也拒绝非 256×256 文件。匹配请求的失败终态只释放该请求以允许重试；成功终态再触发 `PortraitReady`，让仍存活的占位卡重探图标。Web 不拥有任意文件名、缓存路径或跨 key 写权限。对白立绘复用该链：Host 发 `dialoguePortraitBake`，只收 `dialogue_portrait_result` 的 768 PNG；静态为 2x supersampled 无损 WebP，图像结果不构成剧情指令。
+`PlayerAssetTransaction` 在最外层提交后发送 detached `loot` v1 事实；`LootFeedTask` 只投影到 Native HUD，不拥有写入或回滚权威。协议、source 与去重边界见 [玩家物资事务 ADR](../docs/玩家物资事务与双向播报-ADR-2026-08-22.md)。
+`LootFeedModel` 管理五槽池、队列与视觉合并，领域提交和表现失败隔离。地图 `loot_response` 属另一业务域，常驻 feed 没有 Web fallback。
+纸娃娃与动态立绘由既有 Web 渲染服务生成，身份、缓存及采样窗口遵守 [高清立绘合同](../docs/对话框迁移与高清立绘治理-调研与施工准备-2026-09-12.md)；不要新增第二套外观计算器。
+
 ### 原生音频平台 v2
 
 原生音频 bridge、格式能力和可观测性以 [Audio Platform v2 ADR](../docs/原生音频平台-v2-格式能力桥接契约与可观测性-ADR-2026-08-09.md)为准。通用 runtime promotion 只证明供应链与部署完整性；Audio H2 仍是独立产品验收，不从通用 promotion 或其他 Panel smoke 外推；状态术语见 [runtime 证据状态](../docs/runtime-build-reproducibility.md#evidence-states)。
 前门 BGM 仅走 Native Audio v2，固定循环 `sounds/PTXOA馆长/主菜单.mp3`、gain `0.4`，不读槽位音量偏好。lease 只在 `Ready` 且 source 为空时获取，不重播自身也不抢异源。无 OP 的读档/建角/提交后加载保持到 actual reveal；OP 与 legacy 在 admission 让出。`SceneReady` 不交接音频，reveal 前 reset/error 可恢复；actual reveal 以 requestId-CAS 让出并由 AS2 接权，已 supersede 时不 stop，recovery 不复活已 revoke intent。
 ### 启动前门、存档库与建角
 
-启动器与游戏内面板共用固定 1024×576 画布，窗口、全屏与异形屏均居中等比缩放。首页、设置、存档、建角和片头均使用同一比例。
-
-欢迎页在人物立绘对侧显示入口。人物朝向由 `web/assets/bg/portraits.json` 指定，阵营名称与引言由 `web/modules/factions.js` 提供。PM19 启动后通过 `window.PM19Decor` 提供本次的轨道中心和可复算的签名，中央载入提示沿用现有 attempt 与 reveal 回执。顶栏与信道同步显示中文启动状态，悬停顶栏状态可查看宿主附带的细节。点击读数条可展开和收起信道。顶栏设置集中提供字号、片头和字体扩展，关于与帮助的正文独立滚动；诊断日志从“关于与帮助”或启动失败提示进入，不占顶栏。
-首页启动卡把存档铭牌与主按钮合为一块，无存档时只保留“新建角色”主动作与存档库入口；读数条按字号让位，优先保留最新信道事件。进入前门期间原生 HUD 刘海收起。加载时展示刚选择的角色与存档名，阶段跟随 Host 状态更新，等待较久时可以打开诊断日志。PM19 事件流在加载期间保留，返回欢迎页后由读数条承接。
-
-存档库可搜索、按最近游玩等条件排序，在选中项直接继续游戏或打开编辑。列表与详情复用佣兵装备胸像，用装备栏内已穿戴的头部、上衣和武器等装扮区分角色。可选择“大图浏览”，旧 Host 只提供衣裤鞋时按可用字段展示，缺少外观资料时显示名字首字。等级取自目录已有的角色进度，物理槽位与副本大小可在技术信息中查看。提交编辑后可以撤销最近一次成功保存，关闭并重启启动器仍有效。正常游戏写档或删除会使旧撤销失效。受损存档在前门打开原文、导出或导入修复。
-
-列表优先取一件武器和一件防具，详情展示全部已穿戴装备。悬停或用键盘聚焦详情图标可读物品注释，点击可固定。注释显示物品目录中的基础属性与说明。装备资料在源码工作区按当前物品表即时提供，发行包在打包时写出快照；可用 `node tools/build-bootstrap-equipment-reference.js --check` 校验。首页与存档库复用同一组 19 根指纹柱，槽位决定幻方行列、起始位置和读取方向，改名、换装和排序均保留原图形。
-
-玩家确认删除后，启动器清理本槽的 JSON、当前游戏的 Flash SOL 及名称映射。内部删除标记继续阻止旧数据回流。干净的删除记录不再出现在存档库，只有物理副本待清理或建角中断时才出现“待处理”。查看旧标记不触发删除。搭配旧版启动器时显示“移出列表”，确认前说明 Flash 副本需由新版清理。
-
-建角的身份登记、外观配置、选择难度可直接切换。人物铭牌同步角色名。上装、下装、鞋与可搜索的发型同屏呈现，悬停只试穿，点击才选定。金属底座在纸娃娃后层，以当前鞋底坐标固定身高缩放的落点。随机外观按当前性别选取衣装、发型和身高。选择难度展开完整规则，确认区显示姓名、难度与所选衣装，推荐标识与难度正文分行。最终提交仍校验姓名和选择。界面回归入口为 `node tools/run-bootstrap-harness.js`、`node tools/run-bootstrap-character-create-harness.js`。存档编辑跨重启、后续写入冲突和目录兼容由 `ArchiveTaskOrderingTests` 覆盖。
+前门、存档库、建角与片头共用 `1024×576` 画布和等比缩放；人物/阵营资源由 `portraits.json` 与 `factions.js` 拥有，PM19 装饰不参与启动判定。
+存档库支持搜索、排序、继续、编辑及跨重启撤销最近一次成功编辑；后续正常写档或删除使旧撤销失效。受损存档可读取原文、导出或导入修复。
+确认删除先写防回流标记，再清理本槽 JSON、当前游戏 SOL 与名称映射；“待处理”仅表示物理副本待清理或建角中断，查看标记不触发删除。
+装备参考在源码工作区即时提供，发行包生成快照；校验 `node tools/build-bootstrap-equipment-reference.js --check`。名字、槽位和装备外观不改变存档物理身份。
+建角的身份、外观和难度可直接切换，悬停只试穿、点击才选定，最终提交仍校验姓名与选择。
+界面回归：`node tools/run-bootstrap-harness.js`、`node tools/run-bootstrap-character-create-harness.js`；跨重启编辑、冲突和目录兼容由 `ArchiveTaskOrderingTests` 覆盖。
 
 ### Agent Runtime
 
@@ -180,58 +138,25 @@ Agent Runtime 的 wire、受信 runner、credential bootstrap、30 秒预算和 
 | [docs](docs/) | Launcher 内部 owner/生命周期专题文档 |
 <!-- launcher-source-map:end -->
 
-新增一级职责目录、移动入口或改变 SDK include/exclude 规则时，必须同步本节和文档治理检查。
-
-世界光照由 `src/Guardian/WorldCompositor/`、`src/Tasks/WorldLightingTask.cs` 和 `native/world-compositor/` 接管，配套构建默认启用；AS2 视觉状态约 2 Hz 投影，玩法权威不迁移。`RenderSchedule` / `PerfDecisionEngine.Render` 统一调度实际 Flash 视口、quality 与 softU，x64 输入桥处理缩放后的鼠标事件。
-启动命令、预设、配置与人验边界见 [世界光照捕获合成](perf/flash-compositor/README.md)；原生模块由正式 producer 独立构建，部署事实以 runtime manifest/consensus 为准。
-
-[src/Guardian/UnifiedHost](src/Guardian/UnifiedHost/) 保留 `UnifiedInputHost` 独立 backend assembly probe，供 C1 fixture 复用 `CompositionSceneHost`、Raw Input 与 handoff 组件。
-正常 Core 入口没有 `--unified-input-candidate c1` 分支，输入参数校验会拒绝旧候选开关；现役仍由 `GuardianForm` 装配 `SessionInputAuthority` 与 `WorldCompositor`。
-[早期 B1 检查点](../docs/reports/统一输入-B1共享底座与冷装配检查点-2026-09-24.md)只作为历史证据，不能覆盖当前启动路径。
-
-帮助面板由 `CompositionHelpSurface` 与 `PanelHostController.CompositionHelp.cs` 复用暂停、实例及几何合同；世界输入消费同一会话权威。
-根目录 `本地开发启动.cmd` 仍为开发入口；历史帮助试点证据见 [专项记录](../docs/reports/统一输入-真实游戏帮助面板试点-2026-09-24.md)。
-
-U12 游戏内过场由 `SceneTransitionController` 复用独立合成表面。返回时使用原完整 Loot Panel/View、双栏和生产样式；遮罩确认显示后，原 Loot 权威会话即可接通，奖励/整理操作与基地加载并行。
-基地捕获完成只更新同一页面的就绪能力，保留同一个 DOM、Core、HWND、密度、搜索及滚动状态；AS2 先结束过场时间轴，Host 再取得普通面板暂停。提前关闭由原 exact 业务关闭裁决，加载页继续遮盖；失败重试保留同一奖励会话及未知写锁。
-同一不可变报告的接通/关闭意图可跨加载/提示的显示 revision 前进；request/generation、单次准入与未知锁仍受校验。世界呈现、失败导航和 Loot 业务 revision 保持各自 exact 权威，不能据此重复写奖励。
-固定页面仅向既有 Loot/库存域开放 exact 当前实例入口，不进入通用 Web 任务路由。AS2 保留导航、奖励暂存与保存权威。按 commit `c724305c374de423bce06bd39de0b27e09638f4c` 加 2026-10-02 工作区核对，协议、自动门和人验见 [U12 专项](../docs/U12过场Web迁移与人力验收-2026-10-01.md)。
-
-未提交的 Arena Worker 候选通过进程入口固定 `SceneTransitionPresentationPolicy`：仅无报告的 v1 普通过场可在 Host Ready、连接有效、窗口可见且未最小化时于后台呈现。仍须取得真实 Web 绘制回执并满足原生场景围栏；不激活窗口、不交还焦点，也不得越过其他可见应用窗口提层。无玩家标定场景使用绑定执行身份、世界普通对象身份和过场代际的专用 ready / released 通知；完成真实揭幕后才生成首局单位和启动计时，不发布普通 `SceneReady` / `SceneTransitionReleased`。普通 Guardian、帮助、书架与奖励过场保留既有前台资格。
-
-静态场景可能停止产生新的捕获帧。明确的新鲜帧揭幕请求排入一次 Flash 主动重绘；同一请求场景的调色提交再排入一次重绘，无请求的启动调色不触发。当前输入桥确认重绘后，仍须等待时间戳越过对应围栏的真实捕获，才允许揭幕。重绘回执不单独授予呈现资格；新请求、场景替换、输入桥替换和源重置使旧回执失效，失败沿既有呈现故障路径处理，不靠单位动画或反复重试推动空场启动。
-
-Worker 默认固定 180p／LOW、最低表现预算与 320×180 输出，关闭 HUD、伤害数字和 Web 装饰性表现；仍保留真实场景围栏和 30 帧玩法时钟，普通性能配置不变。请求值与实际应用值分别记录。实现与候选实测边界见 [Worker P0–P1 合同](../docs/Arena-Worker-P0-P1-施工与验证-2026-10-11.md)。
-
-以 `38f24d4bc9d6d7a63941425639409cd4a3643df2` 加本轮未提交增量核对：隔离候选的 Worker launch v2 可在真实帧边界安装 D1/D2 消费者策略，保留装备/场景灯、实际捕获与揭幕；普通 Guardian 和 v1 Worker 保持原策略。F5 Q1-R 是独立的连接内格式协商。协议、源头停产、回退和验证入口见[流式成本与 Worker D1/D2](../docs/stream-cost-worker-d1-d2-2026-10-11.md)。
-
-实际栅格受 DPI 和有效客户区影响，不能把 180 上限写成实际源高度。本轮机器资格绑定连续亮屏状态与真实新帧 / 揭幕链；未把临时亮屏请求加入产品默认行为。最低表现候选已完成单 Worker、双 Worker、单侧故障与普通入口回归，短期完整吞吐比 1.4343；不代签 TDP、长时热稳态或人类输入体验。
+世界光照、捕获、缩放与呈现由 `WorldCompositor`、`WorldLightingTask` 和 native compositor 负责；AS2 保留玩法权威。构建、配置与诊断见 [合成器](perf/flash-compositor/README.md)。
+`UnifiedInputHost` 仅为独立 C1 backend assembly probe；正常 Core 拒绝旧候选开关，由 `GuardianForm` 装配 `SessionInputAuthority`。帮助使用 `CompositionHelpSurface` 与既有 Panel 暂停/实例合同。
+U12 由 `SceneTransitionController` 协调合成表面、世界揭幕和原 Loot 会话；就绪投影不解除未知写锁。协议、失败恢复与人验见 [U12](../docs/U12过场Web迁移与人力验收-2026-10-01.md)。
+Arena Worker 的专用槽、后台呈现、真实帧围栏、D1/D2 和普通入口隔离见 [Worker 合同](../docs/Arena-Worker-P0-P1-施工与验证-2026-10-11.md)及[流式策略](../docs/stream-cost-worker-d1-d2-2026-10-11.md)。
+静态场景的新鲜揭幕可请求一次 Flash 主动重绘，但回执不代替跨围栏的真实捕获；DPI 后实际栅格以运行记录为准，历史吞吐不代表长时热稳态。
 
 ## 构建、候选与发布
 
 **最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；复核 asLoader 三包入口与 Tooltip bundle/catalog 分工）；其他发布边界仍按下述 canonical 契约。
 ### 日常开发
 
-推荐使用仓库级开发入口：
+仓库开发入口选择或生成隔离 candidate，不写正式 `runtime/`：
 ```powershell
 chcp.com 65001 | Out-Null
 powershell -File automation/dev.ps1
 ```
-
-也可运行根目录 `本地开发启动.cmd`。这些入口选择或生成隔离 candidate，不修改正式 `runtime/`。
-
-开发入口默认把固定 WebView2 缓存放到 `%LOCALAPPDATA%\CF7BuildCache\w2`，避免 Steam 等深层工程目录超过解压后的 240 UTF-16 路径预算。`automation/dev.ps1` 和 `launcher/build.ps1` 均可传 `-WebView2CacheDirectory <短本机目录>`，参数一路转交 canonical producer，原路径、reparse 与交叠检查仍生效。独立工作树需要完整游戏预览时，工程根目录须命名为 `resources`。
-
-直接调用兼容编排器：
-
-```powershell
-chcp.com 65001 | Out-Null
-powershell -File launcher/build.ps1 -BuilderId local-dev
-```
-
-`launcher/build.ps1` 只执行 prepare → pure producer → policy，最高到 `candidate_built`。它不具备 promotion 权限，也不能把 candidate 复制到正式 runtime。
-
-原生源码装配按字节把 CRLF / CR 规范化为 LF，保留 BOM 和其他原始字节；实现使用编译循环，避免大文件逐字节解释执行。修改此路径运行 `launcher/tests/runtime-canonical-lf.tests.ps1`，先核对旧算法等价性，再建新 identity 的完整候选，不复写旧候选。
+根目录 `本地开发启动.cmd` 调用同一流程；也可 `powershell -File launcher/build.ps1 -BuilderId local-dev`，最高到 `candidate_built`，不能直拷正式目录。
+`automation/dev.ps1` / `launcher/build.ps1` 默认 WebView2 缓存为 `%LOCALAPPDATA%\CF7BuildCache\w2`，可传 `-WebView2CacheDirectory <短本机目录>`；独立工作树的完整预览根须命名为 `resources`。
+改原生源码 LF 规范化路径时跑 `launcher/tests/runtime-canonical-lf.tests.ps1`，再生成新 identity 候选，不复写旧候选；缓存边界见文末。
 
 ### 离线开发入口与身份绑定候选
 
@@ -245,7 +170,7 @@ powershell -File launcher/build.ps1 -BuilderId local-dev
 
 正式产物的文件数、大小与 SHA-256 只读 [runtime manifest](../runtime/cf7-runtime-manifest.tsv)；当前共识只读 [runtime release consensus](../config/build/runtime-release-consensus.json)。普通 docs/Web/AS2 修改不因此自动触发 runtime promotion。
 
-asLoader 的 Flash 产物为 `scripts/asLoader.swf`、`scripts/asLoaderShared.swf`、`scripts/asLoaderLogic.swf`。引导、跨图续跑与转场逻辑变更统一经 `scripts/publish-asloader-modules.ps1` 同步三包；模块目标和类归属见 [清单](../tools/asloader-modules.json)，不以单包重编代替模块发布。
+asLoader 的 Flash 产物为 `scripts/asLoader.swf`、`scripts/asLoaderShared.swf`、`scripts/asLoaderLogic.swf`。引导、跨图续跑与转场逻辑变更统一经 `scripts/publish-asloader-modules.ps1` 同步三包；`compile_test.ps1 -Target publish` 是转发到该入口的兼容别名；模块目标和类归属见 [清单](../tools/asloader-modules.json)。
 
 ## 测试入口与证据边界
 **最后核对代码基线**：commit `3a2f434ceea4c0a07bad3a915bd314921f0f6863`（2026-11-15；本轮复核 Tooltip Linux Host、Node 与响应 schema 回归入口）。
@@ -286,24 +211,14 @@ Runner 验证 exact SDK resolver 与串行 xUnit 策略，再从仓库根执行 
 
 ### Web、Panel 与专项验证
 
-Web/Node 与真实 Edge harness 按 [testing guide #web](../agentsDoc/testing-guide.md#web) 与 [details #web](../agentsDoc/testing-details.md#web)；AS2 runner 与 Flash CS6 publish-only smoke 按 [#as2](../agentsDoc/testing-guide.md#as2) 与 [details #flash-core](../agentsDoc/testing-details.md#flash-core)。
-candidate 与正式入口旅程按 [#runtime](../agentsDoc/testing-guide.md#runtime) 与 [发布协议](../docs/runtime-build-reproducibility.md#release-protocol) 选择。模块 README 可以给出本领域命令，但不能把 mock/browser harness 写成真实游戏 E2E。
-
-最小证据分层：
-
-| 证据 | 能证明 | 不能代替 |
-|---|---|---|
-| 静态检查、Node/xUnit | 源码合同和回归 | WebView2 → Flash、物理输入、视觉验收 |
-| browser harness | 真实浏览器 DOM/交互 | Launcher Host、Flash、正式 runtime |
-| candidate build/run | 隔离闭包可构建/执行 | promotion、标准入口 |
-| feature E2E | 对应冻结身份的业务旅程 | 未执行的其他领域 |
-| standard entry | 正式部署入口下的明确旅程 | 全产品或跨设备泛化 |
-
-测试结果若需长期保存，应进入专题 ADR/`docs/evidence/`，并绑定 source、process path、identity、closure 和未覆盖边界；不要回填本节的动态计数。
+局部迭代只跑命中 focused tests、静态门与必要编译；跨层候选扩到受影响协议链/harness；正式交付按 [Host 验证](../agentsDoc/testing-guide.md#host)执行全量串行与发布闭包。
+Web/Node/browser 选择见 [#web](../agentsDoc/testing-guide.md#web)，AS2/CS6 见 [#as2](../agentsDoc/testing-guide.md#as2)，候选与正式入口见 [#runtime](../agentsDoc/testing-guide.md#runtime)。
+完整 runner 与恢复前提在 [testing-details](../agentsDoc/testing-details.md)。静态、browser、真实业务 E2E、promotion 和 standard entry 分开陈述，不能跨域外推。
+专项结果进入对应 ADR/`docs/evidence/`，记录 source、实际进程、identity/closure 和未覆盖范围，不回填动态计数。
 
 ## 运行时配置
 
-地图 v2 定义、原任务端点、素材和有限 AS2 事实由同一 C# 地图域投影给 Web／NativeHud／作者预览；旧 sidecar 已退役。启动先恢复未完成作者批次或拒绝不一致内容。第二阶段尚未发布，须独立候选验收，不混用旧正式 Core；详见[地图内容工作台](../tools/map-workbench/README.md)。
+地图 v2 的来源、作者恢复与预览边界见 [地图内容工作台](../tools/map-workbench/README.md)；Web/NativeHud 使用同一 C# 投影。
 `config.toml` 是机器级启动配置，`launcher_user_prefs.json` 是用户偏好。解析权威为 [AppConfig.cs](src/Config/AppConfig.cs)，shipped value 见 [config.toml](../config.toml)。
 
 下表完整登记 `AppConfig` 当前识别的 key。`代码默认 / shipped` 不一致时必须同时写清，避免把缺 key 行为误当随仓配置。
@@ -336,29 +251,21 @@ candidate 与正式入口旅程按 [#runtime](../agentsDoc/testing-guide.md#runt
 <!-- launcher-config-registry:end -->
 `CF7_DIAG_FOCUS_PROBE` 是 `UiFreezeProbe` 的独立环境急停，不属于 `AppConfig` key。生产默认值、诊断建议和硬件边界以 `config.toml` 注释为准，README 不复制长注释。用户偏好落在 `%LOCALAPPDATA%/CF7FlashNight/launcher_user_prefs.json`；项目根同名文件只作一次性 legacy 导入。
 
-瞬间鼠标延迟诊断使用 `automation/diagnose-input.ps1 -Cursor Native` / `-Cursor System`；沿用本地开发候选核验及焦点滚动日志，不修改配置文件。
-仅 `CF7_INPUT_LATENCY=1` 且焦点录制开启时启用；启动和每个转场最多观察 30 秒，转场结束后保留至多 2 秒，20ms 发送一个最多单飞的界面线程探针，40ms 起记录尖刺。
-记录区分探针线程调度、UI 排队、鼠标钩子分发、本地回调与下游 hook 链、光标绘制及同步窗口调用，每个窗口最多 64 条尖刺，汇总保留省略数量与峰值。
-焦点录制还每秒采集一次原生呈现的最近 256 次提交摘要；主动静止/hold 不计入连续帧间隔，统计不触发 GPU 回读。不记录鼠标移动坐标，不注入输入；提交耗时不是显示器实际呈现延迟。细节见 [U12 记录](../docs/U12过场Web迁移与人力验收-2026-10-01.md)及[启动与呈现优化](../docs/startup-input-presentation-optimization.md)。
+鼠标延迟 A/B：`automation/diagnose-input.ps1 -Cursor Native` / `-Cursor System`。`CF7_INPUT_LATENCY=1` 与焦点录制同时开启才启用观察，不改配置、不注入输入；提交耗时不等于显示器延迟。
+采样窗口、日志上限与捕获诊断见 [启动与呈现优化](../docs/startup-input-presentation-optimization.md)及[U12](../docs/U12过场Web迁移与人力验收-2026-10-01.md)。
 <!-- launcher-user-prefs-registry:start -->
 当前字段为 `lastPlayedSlot`、`lastPlayedBySlot`、`introEnabled`、`sfxEnabled`、`ambientEnabled`、`tutorialsAutoOpen`、`uiFontScale`、`suppressedHighDpiWarningRaw`、`mapDisplayPreference`、
 `hudMotionMode`（`full/reduced/static`，仅控制玩家 HUD 表现）、`hitNumberMode`、`hitNumberWorldRowLimit`、`reducedPresentation`、`casEnabled`、`motionFeedbackEnabled`、`ragTerminalAutoStart`、`performance` 和 `previousPerformance`。
 
 玩家 HUD 的交互、动效与 Buff 显示合同见 [本轮优化说明](../docs/玩家HUD交互与动效优化-2026-10-23.md)。
 <!-- launcher-user-prefs-registry:end -->
-欢迎页的公开 Web 写入必须经过 `config_set` 白名单；游戏设置使用绑定实例的 `settings.host_set` 域白名单，Host-only 字段不得因前端同名而获得写权限。
-本机性能方案仅经绑定实例的 `settings.host_set` 写入：`performance={preset,mode,maxRenderHeight}`，预设为 `balanced/performance/quality`，模式为 `auto/fixed`；允许的高度集合以 `PerformancePolicy` 为准。
-`performanceUndo=true` 只撤销一次，是命令而非持久字段。snapshot 与这两种成功回包携同一 `{v:1,current,previous}` 状态；失败回滚两份本机配置，不写 Flash 存档，也不扩大欢迎页 `config_set` 白名单。
-切预设保留手填高度；配置保存与实际呈现确认分开，当前运行值见刘海屏。执行与验证见[动态分辨率与性能方案](perf/flash-compositor/README.md#动态分辨率与性能方案)。
-`tutorialsAutoOpen` 默认开启，作用于全部自动教程与玩家槽位。自动教程底栏的“关闭教程弹窗”或“设置 → 界面与音频 → 自动打开教程页面”都保存同一本机偏好；失败回滚。关闭后触发教程改为一次刘海屏通知提醒，手动帮助与场景操作图示继续可用。
-Help composition 端点仅新增 `tutorial_preference:disable_auto_open` / `tutorial_preference_result` 窄协议：version 1、callId 与当前 exact panelInstanceId。只允许关闭自动弹窗，不能调用 Settings RPC、修改其他偏好或游戏状态；保存确认后关闭当前教程，结果未知不重发。
+欢迎页写偏好只经 `config_set` 白名单，游戏内仅经绑定实例的 `settings.host_set`；Host-only 字段不能因前端同名获得写权限。
+本机 `performance={preset,mode,maxRenderHeight}` 与一次性 `performanceUndo=true` 共享 `{v:1,current,previous}`；失败回滚配置，不写 Flash 存档。范围与验证见 [性能方案](perf/flash-compositor/README.md#动态分辨率与性能方案)。
+`tutorialsAutoOpen` 控制自动教程；关闭后改为刘海屏提醒，手动帮助仍可用。Help 的 `tutorial_preference:disable_auto_open` 仅可关闭该偏好，exact instance/version/callId 校验后保存，未知结果不重发。
 
-<a id="打击伤害数字生产路径"></a> **打击伤害数字生产路径**：AS2 仍负责伤害结算，`HitNumberBatchProcessor` 仅发送结算后的逐段事实；C# `HitNumberRuntime` 是唯一表现状态机，负责短寿命状态、模式投影和世界行裁剪，`HitNumberOverlay` 消费 latest-wins frame 并以紧边界持久 DIB 绘制。打击数字不经过 V8；GameInput 与 Tooltip 分属独立 V8，Flash renderer 不再作为 fallback。
-机器全局偏好提供 `off/balanced/total/classic/detail` 五状态。默认 `balanced` 只保留同目标最近三次 Burst，并把总伤的“最新段来源色闪现→该次攻击贡献主体色”、属性来源色、固定效果色、emoji、贡献强度及吸血/护盾精确值投影到攻击摘要；`classic` 复刻旧 Flash 散射/14 帧动效，`detail` 按 Burst 原子展示逐段并按实际数字/属性标签边界扩格、缩列。四模式共用同一 11 色语义表，逐段项永远使用自身来源色；属性贡献可见度与模式标签密度为正交尺度，因此平衡/逐发可保持紧凑而不伪造低贡献。
-`total` 保留旧总伤表达：当前段颜色闪现后回落到贡献主体色，状态按伤害贡献衰减，吸血/护盾保留精确累计值，总伤与 hit 渐进追赶；伤害类型与粉碎使用独立文字槽，非 MISS 零伤保持来源色，MISS 不累计，淡出续击恢复同一条目，最新目标最后绘制，冲击脉冲受平衡字号上限约束。balanced/detail 同样把最新受击目标最后绘制。
-治疗由独立的 150ms 数值窗口输出 `CombatNumberVisualEvent`，与伤害共用四模式布局和动画；balanced 连续更新当前值，total 独立累计本周期恢复量，detail/classic 按已聚合窗口展示。只保留治疗语义的绿色、正号与独立生命周期，不进入伤害账本、hit 或总伤 reducer；见[统一表现 ADR](../docs/战斗数字统一表现管线-ADR-2026-11-05.md)。
-非零 `hitNumberWorldRowLimit` 是伤害与治疗共同占用的全局战斗数字行上限，有限 `detail` 另对每目标只保留最新六行；`0` 明确解除两层产品上限并保持真正无限制。四种显示模式仍保留屏外剔除和自然寿命，有限上限不拆攻击，切换立即建立新 generation 并重排。
-精确对账不占战斗键：暂停态设置通过 Host-local `hit_number_ledger` 分页读取固定 32,768 段环形账本，按目标/Burst 保留逐段事实并显式报告溢出；`off` 后停止接收新段，既有记录保留至 reset 或覆盖。验证入口见[专项视觉/性能 harness](../tools/hit-number-visual-harness/README.md)和[测试矩阵](../agentsDoc/testing-guide.md)；合成门不代签真实战斗的目标归属、打击感或高 hit 人类验收。
+<a id="打击伤害数字生产路径"></a> **打击伤害数字生产路径**：AS2 发逐段事实，C# `HitNumberRuntime` 独占 reducer/布局，`HitNumberOverlay` 绘制；不经过 V8，也无 Flash renderer fallback。
+`off/balanced/total/classic/detail`、共享行上限（`0` 为无限）与治疗独立聚合见 [统一表现 ADR](../docs/战斗数字统一表现管线-ADR-2026-11-05.md)。
+暂停态 `hit_number_ledger` 分页只读逐段账本并报告溢出；设置中的实时弹幕沙盒不共享真实战斗状态。布局/性能回归见 [专项 harness](../tools/hit-number-visual-harness/README.md)，合成门不代签打击感与真实目标归属。
 
 ## 命令行参数
 
@@ -471,47 +378,20 @@ Bootstrap 建角遮罩按 `openRequestId` 关联，snapshot 与有效首帧（�
 | `team` | 工作台 | `modules/team/team-panel.js` |
 | `tasks` | 业务 Panel | `modules/tasks/task-panel.js` |
 <!-- launcher-panel-registry:end -->
-- `modifier` 不注册为普通 Panel：由 `ModifierOverlay` 使用 1016×550 独立原生浮窗（843×456 逻辑设计）承载，不申请面板暂停、不进入全屏 backdrop；完整 XFL 素材、独立按钮与动态图标/通用注释的当前边界见[修改器迁移与原生修订](../docs/修改器-Web迁移-施工与验证-2026-11-01.md#01-当前原生界面修订2026-11-09)。
-- 所有 Panel：Host 拥有 open/admission、实例和跨 Panel 导航；Web 只消费授权 initData/snapshot。素材工作台从 **其他 → 工具** 打开，当前实例调用固定 Python 内核，候选图片映射 `asset-workbench.local`；旧 `icon_bake` 和三项旧烘焙菜单已退役。
-- NPC 店级资格由 `NpcShopAccessPolicy` 读取 [remote-access.json](../data/shops/remote-access.json)，复用地图地点/驻点规则并随现役事实桥返回；AS2 在来源导航和交易执行前复证当前角色上下文。书中与真实现场 NPC 的资格仍归 AS2，见 [店级资格](../agentsDoc/as2-web-panel-migration.md#npc-商店的店级资格issue-152)。
-- NPC 商店价格 wire 使用整数 `buyRatePermille` 与 safe-integer 金额；AS2/Host 按 `floor((basePrice × quantity) × rate / 1000)` 的同一顺序复验，Web 不重算价格。旧浮点 `buyMultiplier` 不兼容，Host、asLoader、Web 与 harness 必须进入同一 immutable candidate 原子交付；完整字段与 blocked-preview 边界见 [AS2 UI → Web Panel 迁移护栏](../agentsDoc/as2-web-panel-migration.md)。
-- Team 内嵌 `pets` / `mercs` 的全部请求（含 T800 武器命令与佣兵装备 tooltip）携 active `panelInstanceId`；Web 回包精确匹配 instance/callId/cmd，Host 拒绝 inactive/foreign/stale owner，replacement 清退旧 pending，迟到响应不可跨实例采用。业务写仍由白名单、revision/lease/token 与 AS2/Host 裁决，未知结果进入对账；T800 详见[施工记录](../docs/终结者T800-托管长枪与射击核心-施工-2026-08-22.md)。
-- LoadoutPicker 候选只接受装备槽、药剂槽或无 selector 背包总览三种 target。Character `equipmentEligibility` 在两种 scope 由 Host 复验；Merc `eligibleSlots` 由 AS2 两种 scope 签发。scope 只筛候选，白名单裁决 drop target，写后保留原 scope/anchor；Merc 按新 revision 恰好刷新一次 authority。详见[迁移护栏](../agentsDoc/as2-web-panel-migration.md)。
-- `equipment_tuning` 的 loadout `convert` 只接受 exact 背包 inventory target。已改变的成功 commit 必须包含一份完整背包 snapshot，其他 loadout 写与 convert no-op 必须包含零份；Host 依 operation/no-op 严格校验后，Web 才可在同一写锁下收敛 loadout/背包 authority。配件候选 snapshot 可携完整兼容目录，但 Web fresh open 默认只显示“已拥有”；全目录只能由玩家显式切换。
-- `equipment_tuning` 的已穿戴调制按 after effective data 复核玩家等级；`level_locked` 是 Host 可确定收束的业务拒绝，Web 显示“调制后的装备需要更高角色等级”。背包装备不受该玩家等级门限制。`replace_mod` 的候选可用性和 after `modSlotCapacity` 都来自拆件后的 probe；存档加载不做迁移、卸装或清洗。进阶页仅显示 `available=true` 并在 Web 空态解释缺料/顺序；四入口同排。候选错误留在 Web，flush/finalize 先取消旁路读，保存失败仍阻断。
-- 强化预览的 `insufficient_material` 可携只读 `materialShortage`（强化石的 `required/owned/missing`）；AS2 复用本次成本计算，Host/Web 校验非负整数与差额，仅接纳当前强化预览回执。Web 同时显示所需、持有和缺口，失败报价不签发 token 或恢复旧提交能力。
-- 合法配件变换可使 before/after effective `modSlotCapacity` 不同；Host 仍复核 `0..64` 整数、installed≤capacity、操作差分及 preview/commit/fresh snapshot 深绑定。空背包未建 Flash authority 时，仅 exact panel 在 idle 且无 pending/detaching/write 可本地 no-op detach；其余仍严格走 Flash，断线不可绕过。
-- Panel close/recovery 共用 lifecycle fence，迟到或旧实例不得关闭 replacement。W/B0 将 anchor 分为 valid / explicit-invalid / unavailable：invalid 在 pause/focus/presentation 前拒绝且不 fallback；valid 仅提交代际绑定 snapshot；同代同矩形恢复只按 committed snapshot 无焦点重放一次。当前状态与验收见[止血治理 ADR](../docs/AS2-WebPanel止血治理-窗口生命周期与Reward根事务-ADR-2026-09-01.md)。
-- Workbench 见 [UI System](../agentsDoc/workbench-ui-system.md)。关卡返回与日常交付共用 NativeHud 任务/地点/头像下拉栏；各自确认与执行，领奖不导航。`stage_outcome` v4/action v3；socket-only `task_delivery` v1 与 sync/action v1。候选协议与人验见[关卡结果 ADR §0E](../docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md#0e-2026-09-11-明确任务选择单次返回与到达确认隔离候选)。
-  respawn 恢复 HP/MP/可见性后清 `倒地/_killed`、死亡 latch 并 reset WatchDog。Reward Inbox 每批最多 50 项；单领/批领以 `operationId` 建 durable root，首个 child 写前落盘，完成后保留 terminal tombstone。未知写只按 `lootQuery(rootOperationId)` exact 终态收束，不从 projection 猜测或重放；`remaining=0` 也可建 recovery-only authority。
-  容量终态的 `blockedEntries` ID 集必须精确等于 remaining ID 集且每项只含容量错误；已提交 child 触发 Reward authority 重投影时 retained slot lease 可以权威轮换，Web 仍须按 exact root + applied/remaining delta + 物理槽占用接纳结果，保留 `target_full` 并显示“整理背包”。普通 Loot v2 仍固定 `targetContainerId:"自动"` 与三容器快照。
-  A1 兼容禁用只接受精确环境值 `CF7_REWARD_ROOT_ADMISSION=0`，Host/Web 此时拒绝新 Reward root admission，但继续允许 discovery/query/tombstone/quarantine；完整回滚还必须配套经验证的 `CLAIM_ROOT_ADMISSION_ENABLED=false` asLoader，不能只切单层开关。默认或其他字符串均保持 admission 开启。
-  关卡奖励退场前写 `_saveExt.stageSettlement.v=1` 并 strict flush；单领、批领和终态依 durable remaining/receipt journal 对账。SaveManager 读档重建 pending，Loot 恢复已落盘 operation/revision。flush 未确认时保持 `LOOT_COMMIT_PENDING`，不得回成功或释放场景；详见[关卡结果与基地结算 ADR](../docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md)。
-  地图普通导航受 AS2 lifecycle lock 保护；独立撤退由 AS2 冻结/落盘，Host 校验当前实例，未知结果只查询，见[地图主动撤退](../docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md#0c-2026-09-08-地图主动撤退入口)。loader staging 按 drop→reward 提交；跨淡出保持正整数 `callId`。Stage Select 先投递再关闭，transport false/throw 保留重试；NativeHud down 冻结 action/revision，suspend/hide/capture loss/外放取消。
-  有效 `stage_settlement` 报告可在 `remaining=0` 时 suspend/reopen，`map_chest` 不继承。Panel close 仅在 close 起点与恢复前两次 live foreground 都属于 CF7 时恢复 Flash，切到 QQ/浏览器后不得抢焦。完整权威与生命周期详见[关卡结果与基地结算 ADR](../docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md)。
-- `settings` 在 `1024×576` anchor 内全屏复用 Launcher bootstrap Web 壳的品牌铭牌、终端状态、DLS 青/锈红/骨白令牌与切角，不挂 `workbench-shell`。两页手工复刻的铭牌/kicker/分隔线/状态点/角标/扫描线/按钮/终端卡片已收敛为共享 [terminal.css](web/css/terminal.css)，bootstrap.html 与 overlay.html 均直接 link。新增公开 Web 可写设置字段须经 `config_set` 白名单并同步上方用户偏好注册表（见「运行时配置」节）；Host-only 字段不得因前端同名而获得写权限。
-  新表面层级/灰阶只取 [tokens.css](web/css/workbench/tokens.css) 的派生 token；顶栏承载按玩家高频心智划分的“常用 / 画面与战斗 / 键位 / 界面与音频”四页，不保留重复“作弊码”页，关闭未保存确认使用面板内自绘模态（淘汰原生 `window.confirm`），玩家解释统一走共享 `PanelTooltip` `simple-tooltip`（切页、滚动与弹层时即时收起），不使用原生 `title`。
-  默认“常用”首屏在 `1024×576` 下零滚动聚合 6 项高频功能：流程救援（尝试复活/立即返回基地 + 伤害对账日志入口）、声音（总/音乐音量、试听与界面音效开关）、性能三档预设快切、打击伤害数字五模式快切、镜头缩放行内缩略预览与倍率滑杆，以及底部单行作弊码输入。
-  完整作弊指令由 [cheat-codes.md](web/help/cheat-codes.md) 维护，并通过只复制、不自动执行的模态帮助展示，一键命令包装仍留给修改器迁移。高级表达式与 raw 命令一律按 save 处理；AS2 调用前置脏，部分写后异常返回 `command_ambiguous + requiresReconcile`。音量 preview 在首个 setter 前挂恢复租约，半应用或半恢复保留首次基线并允许重试。
-  非 preview 写的 timeout、`DeliveryUnknown` 或 malformed success 均建立 reconcile latch；它跨 owner close、同名 rebind 与 pending cleanup 保留，只由锁存后发出、格式有效且成功的 Flash snapshot 清除，早期迟到 snapshot 不得解锁。
-  latch 存在时后续写 fail-closed；Web 不显示“确定未执行”也不自动重放。cancel 半恢复保持面板与首次基线，先以权威 snapshot 对账再允许继续写。<br>36 键双列同屏，标签紧邻控件，键名/键值至少 12px。新“药剂组切换键”默认为 `6`；携键表的 snapshot/apply 精确使用 `keySchemaVersion:2`，旧 `6` 自定义绑定保留并为新动作确定分配空闲键。
-  药剂存档 feature 现为 `drugLoadout.version=3`：精确 8 槽 affinity 记录同名药剂最近耗尽位置。任务/商店/拾取、Character Build、DrugIcon 与 Loot v2 共享“最近耗尽原槽→现有同名最低槽→背包同名→背包空槽”规划；从未绑定的新药剂仍进背包。v2 读档迁移到 v3，future v4 原样保留并 fail closed，详见[双药剂组 ADR](../docs/双药剂组-八槽共享冷却-ADR-2026-08-27.md)。
-  Host 打开设置时将已有 16:9 Flash 进入帧按原裁切像素、JPEG 90 编成实例内静态图；上限 `4096×2304 / 8 MiB`，拒绝均匀近黑，不降采样至 `512×288`。Flash SA 为 DPI Unaware 且显示器 DPI 更高时，输出保持 `GetClientRect` 物理尺寸，GDI 源按 `windowDpi/monitorDpi` 换算并 `StretchBlt`；其他 awareness 1:1。日志同时记录 source/output，`BitBlt/StretchBlt` false 必须显式失败。
-  镜头倍率支持常用页严格 16:9 行内缩略预览与全屏二级模拟器。AS2 快照附带只读 `cameraPreview`（活动 `HorizontalScroller` 坐标/朝向/背景边界/实际入口倍率），Web 以同源公式复现角色偏置、底部 64px 状态栏扣除、边界钳制、小图左上角贴齐与动态镜头三档战斗倍率试看；未激活镜头场景平滑退回中心近似。
-  点歌器规则与磷光主题、物品栏网格密度批量开关集中在“界面与音频”；Andy Law 对话立绘风格对比直读 `assets/dialogue-portraits/manifest.json` 真实 WebP。
-  Agent Runtime 仅允许 exact `settings` 与 `settings_camera_preview`；后者固定映射到 `settings + initialView:"camera_preview"`。闭环先用 Flash metadata-only grant + `window.list` 等待 surface 稳定，再用 fresh WebOverlay WGC 验证；它不授予 Flash pixels/input，也不应用或保存设置。
-  打击伤害数字属于 Host `UserPrefs`，不再进入 AS2 的游戏设置 snapshot/save；五状态模式、世界行上限、暂停态 Web 对账日志及“画面与战斗”页实时弹幕沙盒统一以[生产路径](#打击伤害数字生产路径)为准。偏好逐项即时保存，失败恢复控件和内存权威值；旧 Flash renderer 均不再是运行时 fallback。
-  实时弹幕沙盒由独立虚拟主机 `https://cf7-hitpreview.local/frame` 承载（[HitNumberPreviewWebResources](src/Guardian/HitNumbers/HitNumberPreviewWebResources.cs) / [HitNumberPreviewSandbox](src/Guardian/HitNumbers/HitNumberPreviewSandbox.cs) / [HitNumberPreviewPresets](src/Guardian/HitNumbers/HitNumberPreviewPresets.cs)）。
-  沙盒与真实战斗 `HitNumberRuntime`/`LedgerStore` 彻底隔离，严格校验当前活动 `panelInstanceId`、白名单预设/模式/行数上限，纯只读返回透明 PNG 帧，并在设置面板关闭或重绑时立即回收 GDI 资源。
-- AS2/Host/Web 三层迁移、数据权威与旧 Flash UI 退役边界以 [迁移护栏](../agentsDoc/as2-web-panel-migration.md)为准。
-- 合成配方的默认完整密度、10 列紧凑网格、跨容器持有量、0–99 件存档标记、任务物资高亮、等高材料卡与 exact NPC 头像/摩托车或越野车商店路由以 [P1–P4 ADR](../docs/合成工作台-持有量标记采购联动-P1-P4-ADR-2026-08-17.md)为准。采购 demand 由 AS2 分别投影装备栏/战备箱计数及来源强化上限，材料行以“合成前需要从战备箱取出”或“合成前需要卸下装备”明确表达前置条件，项目浮层说明不会自动移动装备，Web 不猜位置也不把指引伪装成执行按钮。配方直达消费最新权威 preview 并由 Host/AS2 复证，不依赖材料档案 session；装备前置物同样合法。
-- 嵌套合成来源使用 28px 扳手方块：同分类在当前 snapshot 原地精确定位；跨分类复用只读 snapshot，并校验 exact producer tuple 后在同一 panel instance 内切换。多来源不得静默选首项。
-Minigame 专项说明分别位于 [lockbox](web/modules/minigames/lockbox/README.md)、[pinalign](web/modules/minigames/pinalign/README.md)、[gobang](web/modules/minigames/gobang/README.md)、[黑市全目录影子版](web/modules/minigames/blackmarket/README.md)和[军阀战术演习](web/modules/minigames/warlord/README.md)。
-`blackmarket` 保持 `dev + shadowOnly`、匿名表面与 `productionWrites=false`；close 绑定 exact instance。临时 O1 仅在 `CF7_BLACKMARKET_SOFTLOCK_OBSERVATION=1` 时由 Web/Host 双重放行：立即一次后每 10 秒发 heartbeat，每生命周期最多记录 64 条脱敏 tuple 并发送只读 AS2 probe；无 timeout、retry、watchdog、自动 close 或修复，默认关闭。测试见 [testing guide](../agentsDoc/testing-guide.md#web)。
-`warlord` vNext 已贯通 `stage-v1`、通用九节点、编组、五阵型和三档距离，并将规则泛化为 opaque N 阵营；Demo 2 是 80 节点“厚 ×”、四阵营、三个胜利组和四名指挥官。两关只由 `其他 → 测试 → 军阀演习测试` 暴露，默认生产目录不含军阀条目。
-Slice 6.1 已按 `APPROVE_COLLAPSE / PREFER_B` 收敛：`StageManager` 物化临时普通 `StageInfo` 并与标准 `wuxianguotu_1` / frame 209 独占场景生命周期；`SceneManager` 仅物理 init/remove，`StageRunSession` 仅父 GameStage，runner 仅 outer binding/result，service 仅战斗事实。
-Action 使用有界 handoff；Host 在捕获的同一 socket generation、同一 binding 上有限重发，AS2 duplicate 不重建场景，terminal 优先重投。玩家操控侧仅从实际参战的可信主角投影推导；普通部队交战使用 `none` 旁观，不按战略阵营授予操控权。
-整局 recovery 不承担第二套场景生命周期。交接、结算及面板关闭时释放隐藏沙盘，AS2 resume 显示静态终局，game reveal 后退休 Bootstrap WebView2。当前候选、历史失败、自动证据与人类验收只维护于[基础闭环施工交接](../docs/军阀-基础闭环施工交接-2026-09-05.md)。
+- `modifier` 是独立原生浮窗，不注册普通 Panel、不申请面板暂停；尺寸、素材和文本输入边界见 [修改器合同](../docs/修改器-Web迁移-施工与验证-2026-11-01.md#01-当前原生界面修订2026-11-09)。
+- Host 拥有 open/admission、实例与导航，AS2/领域服务拥有业务写；Web 只消费授权 snapshot。迟到回包不能关闭 replacement，关闭/重绑不能解除未知写锁。
+- NPC 资格、整数报价、Team active instance、LoadoutPicker、装备调制的有效等级/容量与结果 snapshot 数量见 [迁移护栏](../agentsDoc/as2-web-panel-migration.md#authority-core)，UI 布局/交互见 [UI System](../agentsDoc/workbench-ui-system.md#ui-core)。
+- 素材工作台从“其他 → 工具”进入，仅当前实例可调用固定 Python 内核，候选图片限定 `asset-workbench.local`；旧 `icon_bake` 及旧烘焙菜单已退役。
+- Reward Inbox 与 stage settlement 保持 durable root、child journal、terminal tombstone 和 strict flush；未知结果只 query/reconcile，不从列表或剩余数量推断。关闭、返回与奖励恢复见 [关卡结果 ADR](../docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md)。
+- `CF7_REWARD_ROOT_ADMISSION=0` 只关闭新 root admission，查询/恢复继续；完整回退须配套经验证的 AS2 `CLAIM_ROOT_ADMISSION_ENABLED=false`，不能只切一层。
+- `settings` 使用全屏 bootstrap shell；常用/画面与战斗/键位/界面与音频共用 terminal token。新公开字段同步白名单与本页偏好表，高级表达式和 raw 命令按 save 写处理。
+- 设置写的 timeout、`DeliveryUnknown`、malformed success 形成跨关闭/重绑 latch，只能由锁存后权威 snapshot 解开；preview 租约保留首次基线，半应用/半恢复不能伪报成功。细节见 [设置权威合同](../agentsDoc/as2-web-panel-migration.md#authority-core)。
+- 镜头预览消费 AS2 `cameraPreview`；Agent Runtime 的 `settings_camera_preview` 只是观察目标，不授予 Flash pixels/input 或应用设置。战斗数字沙盒独立状态/虚拟主机，关闭或重绑时释放资源。
+- 合成持有量、嵌套配方定位、采购联动与战备箱前提见 [合成 ADR](../docs/合成工作台-持有量标记采购联动-P1-P4-ADR-2026-08-17.md)，不得把导航指引伪装成自动移动装备。
+
+Minigame 分域合同：[lockbox](web/modules/minigames/lockbox/README.md)、[pinalign](web/modules/minigames/pinalign/README.md)、[gobang](web/modules/minigames/gobang/README.md)、[blackmarket](web/modules/minigames/blackmarket/README.md)、[warlord](web/modules/minigames/warlord/README.md)。
+`blackmarket` 保持 dev/shadow-only、零生产写入；可选 O1 只读观察不能自动重试/关闭或修复。`warlord` 仅测试入口暴露，AS2 独占 GameStage 生命周期，handoff 有界且 duplicate 不重建，状态见 [基础闭环](../docs/军阀-基础闭环施工交接-2026-09-05.md)。
+
 ## 存档编辑与诊断
 
 Flash 启动时由 `FlashStorageEnvironment` 根据实际 Roaming AppData 选择 `CF7FlashNight/flash-temp`，完成写入、刷盘、改名与读回探针后，仅设置 Flash 子进程的 `TEMP/TMP`；启动失败保留明确日志，不修改用户环境变量。启动日志和诊断包的 `flashStorage` 记录父进程环境、实际存档根、已准备的 Flash 临时目录和可用空间。空间信息用于诊断，不以任意容量阈值阻断游戏；网络重定向仍需相应环境的真实 Flash 验证。
@@ -536,25 +416,14 @@ Flash/AS2 变更的编译与 smoke 必须遵守 [Flash CS6 自动化说明](../s
 
 ## 维护规则
 
-- Core/Bootstrap 入口、参数或启动阶段变化；`AppConfig` key、环境覆盖或用户偏好写入边界变化；
-- Bootstrap `cmd`、Panel id、lazy 最终模块或 minigame 入口变化；
-- 测试分区、runner、SDK/包版本真源或验证入口变化；
-- Host/Web/AS2 协议、权威、生命周期或旧 UI 退役边界变化；
-- runtime 构建、候选、promotion 或正式入口术语变化；发布收据、动态测试计数、一次性 runId、截图和事故时间线进入 canonical ADR/`docs/evidence/` 或 Git 历史，不回填高频 README。
+入口/参数/启动阶段、配置/偏好、Bootstrap/Panel 注册表、测试分区/工具链、跨层协议或发布闭包改变时，同步本页对应真源摘要。
+发布收据、动态计数、runId、截图与事故时间线进入专题 ADR 或历史证据，不回填高频 README。
 PowerShell 先切换 UTF-8，再运行 `node tools/validate-doc-governance.js` 与 `git diff --check`。
 
-**统一奖励暂存**：已发布的奖励权威、存盘与恢复边界见[暂存 ADR](../docs/统一奖励暂存与非阻塞领取-ADR-2026-09-11.md)。共享收纳工作树（基线 commit `c1e51dd1e8dba6bf72452cfef3af8b6f09b36acf`）由 `inventory-workbench-storage-source.js` 适配单向暂存，复用现役双栏与 ItemUse；独立暂存视图退役。当前增量尚未人验或发布，入口、协议与候选证据见[施工方案](../docs/暂存物资并入共享收纳工作台-调研与施工方案-2026-09-12.md#10-共享收纳施工记录)。
+统一奖励暂存是共享收纳的内部来源；权威与恢复见 [暂存 ADR](../docs/统一奖励暂存与非阻塞领取-ADR-2026-09-11.md)，共享入口与既有证据见 [施工方案](../docs/暂存物资并入共享收纳工作台-调研与施工方案-2026-09-12.md#10-共享收纳施工记录)。
 
 ### Fixed WebView2 staging cache
 
-`build-runtime-candidate.ps1 -WebView2CacheDirectory C:\cf7-w2` selects an explicit short local cache; the
-default is `<projectRoot>\tmp\w2`. Direct staging uses `tools/stage-fixed-webview-runtime.ps1 -CacheDirectory
-C:\cf7-w2`. Existing LOCALAPPDATA caches are left untouched; no cache migration or system long-path setting
-change is performed.
-
-Before candidate replacement or staging writes, the producer checks the CAB, download temporary name, extraction
-tree, every locked engine file, and destination chunks against a 240 UTF-16-unit Windows path budget. Deep
-checkouts must supply a shorter explicit cache. Invalid Windows names, UNC/network roots, overlapping
-cache/destination paths, case-insensitive duplicate lock entries, and reparse ancestors are rejected. After the
-pinned CAB hash check, its file table must match the complete lock before extraction; complete file hashes,
-Microsoft signature, version, and chunk hashes remain required.
+直接 producer 使用 `launcher/build-runtime-candidate.ps1 -WebView2CacheDirectory C:\cf7-w2`；其缺省为 `<projectRoot>\tmp\w2`，不同于上文开发编排器的 LOCALAPPDATA 默认。独立 staging 用 `tools/stage-fixed-webview-runtime.ps1 -CacheDirectory C:\cf7-w2`。
+CAB、临时下载、解压树、锁定文件和目标 chunks 都受 240 UTF-16 路径预算约束；深目录传短缓存，拒绝非法名、网络根、路径交叠、重复 lock entry 和 reparse 祖先。
+缓存不自动迁移，也不修改系统长路径设置；pinned CAB hash、完整文件清单、逐件 hash、Microsoft 签名、版本及 chunk hash 均继续校验。
