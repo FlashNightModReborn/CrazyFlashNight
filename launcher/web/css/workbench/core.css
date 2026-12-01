@@ -6,18 +6,18 @@
     --workbench-compact-tile-size:48px;
     --workbench-compact-icon-size:40px;
     --workbench-compact-gap:4px;
-    --wb-bg:#090a0c;
-    --wb-surface:#101216;
+    --wb-bg:var(--wb-core-bg);
+    --wb-surface:var(--wb-core-surface);
     --wb-panel:var(--wb-surface);
-    --wb-surface-2:#15181d;
-    --wb-line:#34383f;
-    --wb-line-soft:#23272d;
+    --wb-surface-2:var(--wb-core-surface-2);
+    --wb-line:var(--wb-core-line);
+    --wb-line-soft:var(--wb-core-line-soft);
     --wb-line-strong:color-mix(in srgb,var(--wb-line) 72%,var(--wb-text));
     --wb-line-faint:color-mix(in srgb,var(--wb-line-soft) 58%,transparent);
-    --wb-text:#eef0f2;
-    --wb-muted:#8a9099;
-    --wb-accent:#f0a43a;
-    --wb-accent-soft:rgba(240,164,58,0.14);
+    --wb-text:var(--wb-core-text);
+    --wb-muted:var(--wb-core-muted);
+    --wb-accent:var(--wb-core-accent);
+    --wb-accent-soft:var(--wb-core-accent-soft);
     --wb-focus:var(--wb-role-focus);
     --wb-success:var(--wb-semantic-success);
     --wb-warning:var(--wb-semantic-warning);
@@ -32,12 +32,12 @@
     overflow:hidden;
     color:var(--wb-text);
     background:
-        linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px),
-        linear-gradient(180deg,rgba(255,255,255,0.012) 1px,transparent 1px),
+        linear-gradient(90deg,color-mix(in srgb,var(--wb-text) 2%,transparent) 1px,transparent 1px),
+        linear-gradient(180deg,color-mix(in srgb,var(--wb-text) 1.4%,transparent) 1px,transparent 1px),
         var(--wb-bg);
     background-size:32px 32px;
     border:1px solid var(--wb-line-strong);
-    font:12px/1.4 "Microsoft YaHei","Segoe UI",sans-serif;
+    font:12px/1.45 "Microsoft YaHei","Segoe UI",sans-serif;
 }
 .workbench-shell::after {
     content:'';
@@ -45,18 +45,18 @@
     inset:0;
     z-index:40;
     pointer-events:none;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,0.025),inset 0 -80px 100px rgba(0,0,0,0.18);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wb-text) 3%,transparent),inset 0 -80px 100px color-mix(in srgb,var(--wb-bg) 32%,transparent);
 }
 .workbench-header {
     position:relative;
     z-index:2;
     display:flex;
     align-items:center;
-    gap:18px;
+    gap:14px;
     min-width:0;
-    padding:9px 14px 9px 18px;
+    padding:7px 14px 7px 18px;
     box-sizing:border-box;
-    background:linear-gradient(90deg,#17191d 0%,#101216 62%,#0c0e11 100%);
+    background:linear-gradient(90deg,var(--wb-surface-2) 0%,var(--wb-surface) 62%,var(--wb-bg) 100%);
     border-bottom:1px solid var(--wb-line);
 }
 .workbench-header::before {
@@ -64,7 +64,7 @@
     position:absolute;
     left:0;
     bottom:-1px;
-    width:210px;
+    width:184px;
     height:2px;
     background:var(--wb-accent);
 }
@@ -74,12 +74,12 @@
 .workbench-slot-marker,
 .workbench-modal-kicker {
     color:var(--wb-muted);
-    font:600 9px/1.2 "Consolas","Microsoft YaHei",monospace;
-    letter-spacing:1.6px;
+    font:600 10px/1.2 "Consolas","Microsoft YaHei",monospace;
+    letter-spacing:1.2px;
 }
 .workbench-title {
     margin-top:2px;
-    color:#fff;
+    color:var(--wb-core-title);
     font-size:20px;
     font-weight:700;
     letter-spacing:1px;
@@ -99,6 +99,7 @@
     color:color-mix(in srgb,var(--wb-text) 82%,var(--wb-muted));
     background:color-mix(in srgb,var(--wb-bg) 86%,var(--wb-surface));
     border:1px solid var(--wb-line-soft);
+    border-radius:var(--wb-radius-xs);
     font:11px/1.2 "Consolas","Microsoft YaHei",monospace;
     text-align:center;
     letter-spacing:.4px;
@@ -120,15 +121,17 @@
 .workbench-status[data-state="error"]::before { color:var(--wb-danger); }
 .workbench-metrics { display:flex; align-items:stretch; gap:6px; }
 .workbench-metric {
-    min-width:96px;
+    min-width:94px;
     padding:4px 10px;
     box-sizing:border-box;
-    background:#0b0d0f;
+    background:color-mix(in srgb,var(--wb-bg) 78%,var(--wb-surface));
     border-left:2px solid var(--wb-accent);
+    border-radius:var(--wb-radius-xs);
 }
-.workbench-metric span { display:block; color:var(--wb-muted); font-size:10px; letter-spacing:1px; }
-.workbench-metric b { display:block; color:#fff1c7; font:700 17px/1.15 "Consolas",monospace; }
-.workbench-header-actions { display:flex; align-items:center; }
+.workbench-metric span { display:block; color:var(--wb-muted); font-size:10px; letter-spacing:.8px; }
+.workbench-metric b { display:block; color:var(--wb-core-metric-value); font:700 16px/1.15 "Consolas",monospace; font-variant-numeric:tabular-nums; }
+.workbench-header-actions { display:flex; align-items:center; gap:6px; }
+.workbench-header-actions [data-header-role="back"] { margin-right:4px; }
 
 /* 命中区下限：图标按钮 ≥24×24，主操作 ≥40×44 */
 .workbench-shell button,
@@ -154,17 +157,18 @@
 .kshop-workbench .kshop-close-btn {
     width:34px;
     height:34px;
+    margin-left:4px;
     padding:0;
-    color:#b7bbc1;
-    background:#121419;
-    border:1px solid #3a3e45;
-    border-radius:0;
+    color:color-mix(in srgb,var(--wb-text) 78%,var(--wb-muted));
+    background:var(--wb-surface);
+    border:1px solid var(--wb-line);
+    border-radius:var(--wb-radius-xs);
     clip-path:none;
     box-shadow:none;
     font:300 22px/30px "Segoe UI",sans-serif;
 }
 .workbench-close-btn:hover,
-.kshop-workbench .kshop-close-btn:hover { color:#fff; background:#722b32; border-color:#b44a53; box-shadow:none; }
+.kshop-workbench .kshop-close-btn:hover { color:var(--wb-core-title); background:color-mix(in srgb,var(--wb-danger) 55%,var(--wb-bg)); border-color:color-mix(in srgb,var(--wb-danger) 85%,var(--wb-text)); box-shadow:none; }
 
 .workbench-body {
     position:relative;
@@ -222,22 +226,24 @@
     min-width:0;
     min-height:0;
     overflow:hidden;
-    background:rgba(12,14,17,.94);
+    background:color-mix(in srgb,var(--wb-surface) 92%,var(--wb-bg));
     border:1px solid var(--wb-line-soft);
+    border-radius:var(--wb-radius-sm);
+    box-shadow:var(--wb-inner-highlight);
 }
 /* slotMarkers:false 官方 opt-out（DualPaneShell options）：领域自带栏位标签时
    marker 节点不挂载，槽体单行 grid 回收 22px 纵向空间（选择器挂在槽级，
    壳层 root 同步投影 data-slot-markers="off" 供审计/QA） */
 .workbench-slot[data-slot-markers="off"] { grid-template-rows:minmax(0,1fr); }
-.workbench-slot.active { border-color:var(--wb-line-strong); box-shadow:inset 0 0 0 1px rgba(255,255,255,.025); }
+.workbench-slot.active { border-color:var(--wb-line-strong); box-shadow:var(--wb-inner-highlight); }
 .workbench-slot.active .workbench-slot-marker b { background:var(--wb-accent); }
 .workbench-slot-marker {
     display:flex;
     align-items:center;
     gap:8px;
     padding:0 9px;
-    color:#737981;
-    background:#0c0e11;
+    color:var(--wb-muted);
+    background:color-mix(in srgb,var(--wb-bg) 72%,var(--wb-surface));
     border-bottom:1px solid var(--wb-line-soft);
 }
 .workbench-slot-marker b {
@@ -245,9 +251,10 @@
     place-items:center;
     width:16px;
     height:16px;
-    color:#15171a;
-    background:#9ba0a8;
-    font-size:9px;
+    color:var(--wb-bg);
+    background:color-mix(in srgb,var(--wb-text) 62%,var(--wb-muted));
+    border-radius:var(--wb-radius-xs);
+    font-size:10px;
 }
 .workbench-view-host,
 .workbench-view,
@@ -303,29 +310,29 @@
     gap:1px 8px;
     padding:8px 10px 7px;
     box-sizing:border-box;
-    background:#14171b;
+    background:color-mix(in srgb,var(--wb-surface-2) 68%,var(--wb-surface));
     border-bottom:1px solid var(--wb-line);
 }
 .workbench-view-heading { min-width:0; overflow:hidden; }
 .workbench-view-title-row { display:flex; align-items:baseline; gap:8px; min-width:0; min-height:24px; }
-.workbench-view-title { flex:0 1 auto; min-width:0; color:#f1f2f4; font-size:15px; font-weight:700; letter-spacing:.5px; white-space:nowrap; }
-.workbench-view-breadcrumb-host { flex:1 1 auto; min-width:0; overflow:hidden; color:#848d96; }
+.workbench-view-title { flex:0 1 auto; min-width:0; color:var(--wb-core-title); font-size:15px; font-weight:700; letter-spacing:.5px; white-space:nowrap; }
+.workbench-view-breadcrumb-host { flex:1 1 auto; min-width:0; overflow:hidden; color:var(--wb-muted); }
 .workbench-view-breadcrumb-host[hidden] { display:none; }
 .item-filter-breadcrumbs {
     display:flex; align-items:center; width:100%; min-width:0; overflow:hidden; white-space:nowrap;
-    font:10px/1.25 "Microsoft YaHei",sans-serif;
+    font:11px/1.3 "Microsoft YaHei",sans-serif;
 }
 .item-filter-breadcrumb-segment { display:inline-flex; flex:0 0 auto; align-items:center; min-width:0; }
-.item-filter-breadcrumb-separator { flex:0 0 auto; margin:0 3px; color:#58616a; }
+.item-filter-breadcrumb-separator { flex:0 0 auto; margin:0 3px; color:color-mix(in srgb,var(--wb-muted) 62%,var(--wb-bg)); }
 .item-filter-breadcrumb {
     max-width:112px; padding:0; overflow:hidden; color:inherit; border:0; background:none;
     font:inherit; white-space:nowrap; text-overflow:ellipsis; cursor:pointer;
 }
 .item-filter-breadcrumb:hover,
 .item-filter-breadcrumb:focus-visible { color:var(--wb-accent); text-decoration:underline; }
-.item-filter-breadcrumb[aria-current="page"] { color:#c9d0d6; }
+.item-filter-breadcrumb[aria-current="page"] { color:color-mix(in srgb,var(--wb-text) 86%,var(--wb-muted)); }
 .item-filter-breadcrumb:disabled { opacity:.45; cursor:not-allowed; text-decoration:none; }
-.item-filter-breadcrumb-ellipsis { display:none; color:#737c85; }
+.item-filter-breadcrumb-ellipsis { display:none; color:color-mix(in srgb,var(--wb-muted) 82%,var(--wb-bg)); }
 .item-filter-breadcrumbs.is-collapsed .item-filter-breadcrumb-middle { display:none; }
 .item-filter-breadcrumbs.is-collapsed .item-filter-breadcrumb-ellipsis { display:inline-flex; }
 .item-filter-breadcrumbs.is-collapsed .item-filter-breadcrumb-tail { flex:0 1 auto; }
@@ -388,6 +395,7 @@
     background:var(--wb-surface);
     border:1px solid var(--wb-line-strong);
     border-top:3px solid var(--wb-accent);
+    border-radius:var(--wb-radius-sm);
     box-shadow:var(--wb-shadow-overlay),var(--wb-inner-highlight);
 }
 .workbench-modal-title { margin:4px 0 9px; color:var(--wb-text); font-size:18px; font-weight:700; }
@@ -400,7 +408,7 @@
     color:color-mix(in srgb,var(--wb-text) 82%,var(--wb-muted));
     background:var(--wb-surface-2);
     border:1px solid var(--wb-line);
-    border-radius:0;
+    border-radius:var(--wb-radius-xs);
     font:600 12px/1.2 "Microsoft YaHei",sans-serif;
     cursor:pointer;
 }

@@ -176,6 +176,21 @@
     --term-ink-lo: color-mix(in srgb,var(--launcher-copy) 62%,var(--launcher-bg-1));
     --term-ink-faint: color-mix(in srgb,var(--launcher-copy) 45%,var(--launcher-bg-1));
     --term-control-h: 28px;
+
+    /* ── 双栏工作台 V2 R2 黑铁终端基础层级与圆角阶梯 ── */
+    --wb-radius-xs: 2px;
+    --wb-radius-sm: 3px;
+    --wb-core-bg: #080a0d;
+    --wb-core-surface: #0f1318;
+    --wb-core-surface-2: #161b22;
+    --wb-core-line: #343b44;
+    --wb-core-line-soft: #222830;
+    --wb-core-text: #eef1f4;
+    --wb-core-muted: #949da8;
+    --wb-core-accent: #f0a43a;
+    --wb-core-accent-soft: rgba(240,164,58,0.14);
+    --wb-core-title: #f5f7fa;
+    --wb-core-metric-value: #ffeec2;
 }
 
 /* 合成、菜谱、蓝图与公社档案：既有配色和动效值按原 selector 收至唯一 token 真源。 */

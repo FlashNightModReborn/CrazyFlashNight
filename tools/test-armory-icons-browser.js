@@ -61,8 +61,110 @@ async function main() {
         await sword.click();
         await page.waitForSelector('.arm-doc-list .arm-req');
         await iconBox(page.locator('.arm-bp-fg .arm-iconwrap.loaded > img'), 64);
+
+        // #366 Armory geometry protection assertions:
+        // 5-column left catalog, ~500px left col, ~507px body height, zero outer .arm-doc scroll,
+        // internal .arm-doc-list scroll on material overflow, and sticky visible .arm-doc-foot.
+        const geoBase = await page.evaluate(() => {
+            const list = document.querySelector('.arm-list');
+            const body = document.querySelector('.arm-body');
+            const items = document.querySelector('.arm-items');
+            const cards = Array.from(document.querySelectorAll('.arm-item'));
+            const doc = document.querySelector('.arm-doc');
+            const docList = document.querySelector('.arm-doc-list');
+            const foot = document.querySelector('.arm-doc-foot');
+            const cols = getComputedStyle(items).gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length;
+            const listRect = list.getBoundingClientRect();
+            const bodyRect = body.getBoundingClientRect();
+            const docRect = doc.getBoundingClientRect();
+            const footRect = foot.getBoundingClientRect();
+            const row0Top = cards.length ? Math.round(cards[0].getBoundingClientRect().top) : -1;
+            const firstFiveSameRow = cards.length >= 5
+                && cards.slice(0, 5).every(c => Math.abs(Math.round(c.getBoundingClientRect().top) - row0Top) <= 1);
+            const sixthOnNextRow = cards.length >= 6
+                && Math.round(cards[5].getBoundingClientRect().top) > row0Top + 20;
+            return {
+                cols,
+                firstFiveSameRow,
+                sixthOnNextRow,
+                listWidth: Math.round(listRect.width),
+                bodyHeight: Math.round(bodyRect.height),
+                docScrollHeight: doc.scrollHeight,
+                docClientHeight: doc.clientHeight,
+                footInsideDoc: footRect.bottom <= docRect.bottom + 1 && footRect.top >= docRect.top,
+                docListExists: !!docList
+            };
+        });
+        assert.equal(geoBase.cols, 5, '#366: armory catalog must stay 5 columns');
+        assert.equal(geoBase.firstFiveSameRow, true, '#366: first 5 armory cards must sit on row 0');
+        assert.equal(geoBase.sixthOnNextRow, true, '#366: 6th armory card must wrap to row 1');
+        assert.ok(Math.abs(geoBase.listWidth - 500) <= 2, '#366: .arm-list width must stay ~500px, got ' + geoBase.listWidth);
+        assert.ok(geoBase.bodyHeight >= 490 && geoBase.bodyHeight <= 520, '#366: .arm-body height must stay ~507px, got ' + geoBase.bodyHeight);
+        assert.ok(geoBase.docScrollHeight <= geoBase.docClientHeight + 1,
+            '#366: .arm-doc must have zero outer vertical scroll, got ' + geoBase.docScrollHeight + '/' + geoBase.docClientHeight);
+        assert.equal(geoBase.footInsideDoc, true, '#366: .arm-doc-foot must stay visible inside .arm-doc');
+
+        // Stress-test material overflow: only .arm-doc-list scrolls internally; .arm-doc stays unclipped and .arm-doc-foot stays anchored.
+        await page.evaluate(() => {
+            const extra = [];
+            for (let i = 0; i < 14; i++) {
+                extra.push({
+                    name: '测试合金_' + i,
+                    displayName: '军工合金材料 #' + (i + 1),
+                    icon: MATS[0].icon,
+                    required: i + 1,
+                    owned: 1,
+                    consumed: true,
+                    enough: i === 0
+                });
+            }
+            MATS.splice(0, MATS.length, ...extra);
+        });
+        await rifle.click();
+        await page.waitForFunction(() => document.querySelectorAll('.arm-doc-list .arm-req').length >= 14);
+        const geoOverflow = await page.evaluate(() => {
+            const doc = document.querySelector('.arm-doc');
+            const docList = document.querySelector('.arm-doc-list');
+            const foot = document.querySelector('.arm-doc-foot');
+            const docRect = doc.getBoundingClientRect();
+            const listRect = docList.getBoundingClientRect();
+            const footRectBefore = foot.getBoundingClientRect();
+            const footStyle = getComputedStyle(foot);
+            const listStyle = getComputedStyle(docList);
+            docList.scrollTop = 120;
+            const listScrolledTo = docList.scrollTop;
+            const docScrolledTo = doc.scrollTop;
+            const footRectAfter = foot.getBoundingClientRect();
+            return {
+                docScrollHeight: doc.scrollHeight,
+                docClientHeight: doc.clientHeight,
+                listScrollHeight: docList.scrollHeight,
+                listClientHeight: docList.clientHeight,
+                listOverflowY: listStyle.overflowY,
+                listScrolledTo,
+                docScrolledTo,
+                footVisible: footStyle.display !== 'none' && footStyle.visibility === 'visible'
+                    && parseFloat(footStyle.opacity) > 0.5 && footRectBefore.height >= 24,
+                footInsideDoc: footRectAfter.bottom <= docRect.bottom + 1,
+                footBelowList: footRectAfter.top >= listRect.bottom - 1,
+                footPinnedWhileScrolling: Math.abs(footRectAfter.top - footRectBefore.top) <= 1
+            };
+        });
+        assert.ok(geoOverflow.docScrollHeight <= geoOverflow.docClientHeight + 1,
+            '#366 overflow: .arm-doc must still have zero outer vertical scroll, got ' + geoOverflow.docScrollHeight + '/' + geoOverflow.docClientHeight);
+        assert.ok(geoOverflow.listScrollHeight > geoOverflow.listClientHeight + 20,
+            '#366 overflow: .arm-doc-list must scroll internally when materials overflow');
+        assert.ok(geoOverflow.listOverflowY === 'auto' || geoOverflow.listOverflowY === 'scroll',
+            '#366 overflow: .arm-doc-list must allow vertical scroll, got ' + geoOverflow.listOverflowY);
+        assert.ok(geoOverflow.listScrolledTo > 0 && geoOverflow.docScrolledTo === 0,
+            '#366 overflow: .arm-doc-list must actually scroll while .arm-doc stays at 0, got list=' + geoOverflow.listScrolledTo + ', doc=' + geoOverflow.docScrolledTo);
+        assert.equal(geoOverflow.footVisible, true, '#366 overflow: .arm-doc-foot must be visible and non-zero height');
+        assert.equal(geoOverflow.footInsideDoc, true, '#366 overflow: .arm-doc-foot must remain visible at bottom of .arm-doc');
+        assert.equal(geoOverflow.footBelowList, true, '#366 overflow: .arm-doc-foot must not overlap .arm-doc-list');
+        assert.equal(geoOverflow.footPinnedWhileScrolling, true, '#366 overflow: .arm-doc-foot must stay fixed while .arm-doc-list scrolls');
+
         assert.deepEqual(errors, []);
-        console.log('Armory icons passed: 36/64/20 px, ' + phases.seen + ' animation frames.');
+        console.log('Armory icons + #366 geometry passed: 36/64/20 px, 5 cols, list=' + geoBase.listWidth + 'px, body=' + geoBase.bodyHeight + 'px, ' + phases.seen + ' animation frames.');
     } finally {
         try { if (browser) await browser.close(); }
         finally { server.close(); }

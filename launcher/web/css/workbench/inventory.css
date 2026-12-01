@@ -1,12 +1,12 @@
 /* ── Workbench Gate A2: owned backpack ↔ warehouse thin slice ── */
 .workbench-mode-switch { display:flex; align-items:center; gap:5px; }
 .workbench-mode-btn {
-    min-height:27px; padding:0 10px; border:1px solid rgba(168,178,190,.24);
-    background:#12161b; color:#8e98a4; font:600 11px/1.1 Consolas,"Microsoft YaHei",sans-serif;
+    min-height:27px; padding:0 10px; border:1px solid var(--wb-line); border-radius:var(--wb-radius-xs);
+    background:var(--wb-surface); color:var(--wb-muted); font:600 11px/1.15 Consolas,"Microsoft YaHei",sans-serif;
     letter-spacing:.04em; cursor:pointer;
 }
-.workbench-mode-btn:hover,.workbench-mode-btn.active { color:#f2a04b; border-color:rgba(242,160,75,.66); background:#1b1712; }
-.workbench-mode-btn.warning { color:#f3bf72; border-color:rgba(243,191,114,.48); }
+.workbench-mode-btn:hover,.workbench-mode-btn.active { color:var(--wb-accent); border-color:color-mix(in srgb,var(--wb-accent) 68%,var(--wb-line)); background:color-mix(in srgb,var(--wb-accent) 12%,var(--wb-bg)); }
+.workbench-mode-btn.warning { color:var(--wb-warning); border-color:color-mix(in srgb,var(--wb-warning) 54%,var(--wb-line)); }
 .inventory-owned-view { height:100%; min-height:0; }
 .inventory-owned-grid {
     min-height:0; overflow:auto; padding:7px;
@@ -26,13 +26,13 @@
 .inventory-owned-warehouse .inventory-owned-grid { grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); }
 .inventory-slot-card {
     position:relative; min-width:0; height:var(--workbench-owned-card-height); display:flex; align-items:center; gap:5px;
-    padding:7px 5px 5px; border:1px solid rgba(154,166,180,.17); background:#0d1116;
-    color:#b9c0c8; cursor:pointer; overflow:hidden;
+    padding:7px 5px 5px; border:1px solid var(--wb-line-soft); border-radius:var(--wb-radius-xs); background:color-mix(in srgb,var(--wb-surface) 84%,var(--wb-bg));
+    color:color-mix(in srgb,var(--wb-text) 82%,var(--wb-muted)); cursor:pointer; overflow:hidden; box-shadow:var(--wb-inner-highlight);
 }
 .inventory-slot-card.occupied:hover,.inventory-slot-card.workbench-source-selected {
-    border-color:rgba(242,160,75,.72); background:#181610;
+    border-color:color-mix(in srgb,var(--wb-accent) 72%,var(--wb-line)); background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface));
 }
-.inventory-slot-card.workbench-drop-active { outline:1px solid #f2a04b; outline-offset:-3px; }
+.inventory-slot-card.workbench-drop-active { outline:1px solid var(--wb-accent); outline-offset:-3px; }
 .inventory-slot-card.write-locked { opacity:1; cursor:help; }
 .inventory-workbench-panel[data-quick-transfer-mode="deposit"] .inventory-owned-backpack .inventory-slot-card:not(.empty),
 .inventory-workbench-panel[data-quick-transfer-mode="withdraw"] .inventory-owned-warehouse .inventory-slot-card:not(.empty) {
@@ -1120,7 +1120,7 @@
     align-items:center;
     justify-content:flex-end;
     min-width:0;
-    gap:3px;
+    gap:5px;
     white-space:nowrap;
 }
 .inventory-workbench-mode-actions > * { flex:0 0 auto; }

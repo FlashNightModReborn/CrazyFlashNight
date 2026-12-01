@@ -74,8 +74,12 @@
         append(buildActions, 'storage', '收纳', options.onStorage);
         append(buildActions, 'stats', '个人信息', options.onStats);
         append(buildActions, 'skills', '技能配置', options.onSkills);
-        append(buildActions, 'back-build', '← 返回构筑', options.onBackBuild).hidden = true;
-        append(storageActions, 'return-build', '返回构筑', options.onReturnBuild).hidden = true;
+        var backBuildBtn = append(buildActions, 'back-build', '← 返回构筑', options.onBackBuild);
+        backBuildBtn.setAttribute('data-header-role', 'back');
+        backBuildBtn.hidden = true;
+        var returnBuildBtn = append(storageActions, 'return-build', '返回构筑', options.onReturnBuild);
+        returnBuildBtn.setAttribute('data-header-role', 'back');
+        returnBuildBtn.hidden = true;
         return {
             storageActions:storageActions,
             buildActions:buildActions,

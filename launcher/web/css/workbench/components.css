@@ -49,6 +49,7 @@
         color:var(--wb-muted);
         background:var(--wb-surface);
         border:1px solid var(--wb-line-soft);
+        border-radius:var(--wb-radius-xs);
         font:600 11px/1.2 "Microsoft YaHei",sans-serif;
         transition:color var(--wb-motion-micro) var(--wb-ease-standard),background-color var(--wb-motion-micro) var(--wb-ease-standard),border-color var(--wb-motion-micro) var(--wb-ease-standard),box-shadow var(--wb-motion-micro) var(--wb-ease-standard);
     }
@@ -105,6 +106,7 @@
         color:var(--wb-text);
         background:var(--wb-bg);
         border:1px solid var(--wb-line);
+        border-radius:var(--wb-radius-sm);
         box-shadow:var(--wb-shadow-overlay);
     }
     .workbench-dropdown-menu[hidden] { display:none; }
@@ -115,6 +117,7 @@
         text-align:left;
         background:transparent;
         border:1px solid transparent;
+        border-radius:var(--wb-radius-xs);
         font:600 11px/1.2 "Microsoft YaHei",sans-serif;
         white-space:nowrap;
     }
@@ -135,7 +138,9 @@
     .workbench-help-btn {
         width:30px;
         min-width:30px;
+        margin-left:2px;
         padding:0;
+        border-radius:var(--wb-radius-xs);
         font:800 14px/1 Consolas,"Microsoft YaHei",sans-serif;
     }
     .workbench-modal[data-modal-kind$="-help"] .workbench-modal-message,
