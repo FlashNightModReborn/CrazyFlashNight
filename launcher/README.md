@@ -1,7 +1,7 @@
 # CF7:ME Guardian Launcher
 
 **文档角色**：Guardian Launcher 子系统 source of truth。这里维护稳定架构、运行边界、入口、配置、协议注册表和验证路由；项目总览见 [README](../README.md)，任务路由见 [AGENTS](../AGENTS.md)。<br>
-**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；核对输入所有权、asLoader 三包与 V8 双引擎）；正式发布状态只读 manifest、consensus 与 runtime 文档，其他专项边界仍按对应合同。
+**最后核对代码基线**：commit `2e7cd5d60de292e0c404b61f6af7bbd4ce532a3d`（2026-12-01；核对输入所有权、捕获恢复暂停、过图移动预输入、asLoader 三包与 V8 双引擎）；正式发布状态只读 manifest、consensus 与 runtime 文档，其他专项边界仍按对应合同。
 
 ## 当前真值与阅读顺序
 
@@ -108,7 +108,7 @@ Agent Runtime 的 wire、受信 runner、credential bootstrap、30 秒预算和 
 
 <a id="source-map"></a>
 ## 源码职责地图
-**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；复核 InputOwnership、UnifiedHost 探针与 Tooltip 双引擎职责）；其他子系统保留原有核对范围。
+**最后核对代码基线**：commit `2e7cd5d60de292e0c404b61f6af7bbd4ce532a3d`（2026-12-01；复核 InputOwnership、WorldCompositor 捕获恢复、UnifiedHost 探针与 Tooltip 双引擎职责）；其他子系统保留原有核对范围。
 
 本节是职责地图，不是手写文件 inventory。C# 主项目采用 SDK 默认递归 `**/*.cs`，实际排除项以 [主 csproj 的 `DefaultItemExcludes`](CRAZYFLASHER7MercenaryEmpire.csproj)为准；测试项目同样使用 SDK 隐式项。
 
@@ -138,7 +138,7 @@ Agent Runtime 的 wire、受信 runner、credential bootstrap、30 秒预算和 
 | [docs](docs/) | Launcher 内部 owner/生命周期专题文档 |
 <!-- launcher-source-map:end -->
 
-世界光照、捕获、缩放与呈现由 `WorldCompositor`、`WorldLightingTask` 和 native compositor 负责；AS2 保留玩法权威。构建、配置与诊断见 [合成器](perf/flash-compositor/README.md)。
+世界光照、捕获、缩放与呈现由 `WorldCompositor`、`WorldLightingTask` 和 native compositor 负责；窗口切换恢复等待当前几何有效帧并经 `capture_recovery_pause_ack` 协调 AS2 暂停，普通/战斗过图移动预输入由 `SessionInputAuthority` 交接，见 [合成器](perf/flash-compositor/README.md) 与 [#353 R1](../docs/reports/issue353-r1-source-2026-12-01.md)。
 `UnifiedInputHost` 仅为独立 C1 backend assembly probe；正常 Core 拒绝旧候选开关，由 `GuardianForm` 装配 `SessionInputAuthority`。帮助使用 `CompositionHelpSurface` 与既有 Panel 暂停/实例合同。
 U12 由 `SceneTransitionController` 协调合成表面、世界揭幕和原 Loot 会话；就绪投影不解除未知写锁。协议、失败恢复与人验见 [U12](../docs/U12过场Web迁移与人力验收-2026-10-01.md)。
 Arena Worker 的专用槽、后台呈现、真实帧围栏、D1/D2 和普通入口隔离见 [Worker 合同](../docs/Arena-Worker-P0-P1-施工与验证-2026-10-11.md)及[流式策略](../docs/stream-cost-worker-d1-d2-2026-10-11.md)。
