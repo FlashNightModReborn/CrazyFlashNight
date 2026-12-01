@@ -225,6 +225,11 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
 onClipEvent (unload) {
     // 2026-11-27：shot 按真实弹数记账（霰弹枪 1 扳机 1 发，其余枪类扣「单发消耗」），
     // 卸载不做任何折算 —— 旧乘法会在每次释放末尾放大 shot 并与下一次释放互相污染（已废弃）。
+    // 2026-12-02：准星挂在 gameworld 上，容器卸载必须显式回收，否则会继续跟随目标残留。
+    if (多重打击准星 != undefined) {
+        多重打击准星.removeMovieClip();
+        多重打击准星 = undefined;
+    }
 }
 
 onClipEvent (enterFrame) {
@@ -240,6 +245,28 @@ onClipEvent (enterFrame) {
         多重打击索敌列表 = _root.技能函数.手枪搓招范围索敌(_parent._parent, 4, "前", 800);
         多重打击索敌顺序 = 0;
         多重打击轮次完毕 = false;
+        // 索敌准星（2026-12-02）：复用战术目镜同款「自瞄准星」元件。
+        // 该元件自带 onClipEvent：跟随 _parent.追踪目标 并回写 发射者.攻击目标，
+        // 目标死亡时按 发射者.索敌目标列表 顺次切换 —— 与「轮流锁定」表现一致。
+        // 发射者用轻量代理承接（元件只读 hp / 索敌目标列表 / 攻击目标 / 自瞄中）。
+        if (多重打击索敌列表.length > 0 && _root.gameworld != undefined) {
+            多重打击准星代理 = {
+                hp: 999999,
+                _name: _name + "准星代理",
+                _x: _parent._x, _y: _parent._y,
+                自瞄中: false, 攻击目标: null,
+                索敌目标列表: 多重打击索敌列表,
+                按距离索敌: function(距离, 强行, 优先属性, 优先排序) {
+                    var 列表 = this.索敌目标列表;
+                    return (列表 != undefined && 列表.length > 0) ? 列表[0].敌人 : null;
+                }
+            };
+            var 准星深度 = _root.gameworld.getNextHighestDepth();
+            多重打击准星 = _root.gameworld.attachMovie("自瞄准星",
+                _name + "多重打击准星" + 准星深度, 准星深度,
+                {_x:_parent._x, _y:_parent._y, _xscale:100, _yscale:100,
+                 发射者:多重打击准星代理, 循环最大次数:99, 索敌距离:800});
+        }
     }
     // 更新帧计数器
     当前已持续帧1++;
@@ -374,6 +401,11 @@ onClipEvent (enterFrame) {
                 子弹属性.fixedRotation = 多重瞄准角1;
                 子弹属性.子弹散射度 = 0;
             }
+            // 准星跟随本帧锁定目标（元件 enterFrame 持续贴目标坐标，此处只切目标）
+            if (多重打击准星 != undefined) {
+                多重打击准星.追踪目标 = 多重当前目标1;
+                多重打击准星代理.攻击目标 = 多重当前目标1._name;
+            }
             多重打击索敌顺序++;
             if (多重打击索敌顺序 >= 多重打击索敌列表.length) 多重打击轮次完毕 = true;
         }
@@ -499,6 +531,11 @@ onClipEvent (enterFrame) {
             if (!isNaN(多重瞄准角2)) {
                 子弹属性.fixedRotation = 多重瞄准角2;
                 子弹属性.子弹散射度 = 0;
+            }
+            // 准星跟随本帧锁定目标（与手枪1共享同一个准星实例）
+            if (多重打击准星 != undefined) {
+                多重打击准星.追踪目标 = 多重当前目标2;
+                多重打击准星代理.攻击目标 = 多重当前目标2._name;
             }
             多重打击索敌顺序++;
             if (多重打击索敌顺序 >= 多重打击索敌列表.length) 多重打击轮次完毕 = true;

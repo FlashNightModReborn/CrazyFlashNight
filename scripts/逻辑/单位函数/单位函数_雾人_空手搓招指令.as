@@ -86,6 +86,10 @@ _root.技能函数.记录冷兵器搓招技能 = function(自机:MovieClip, 技�
 	// 范式对齐 火凤 HuofengSetRuntime.makeStatus：空子buff + 计时门控组件 + hudInfo。
 	// 层数由 hudInfo.stacks 承载（PlayerHudBuffProjection 每帧实时重读）；剩余时间由
 	// TimeLimitComponent（600 帧 = 20 秒@30fps）承载并渲染进度条，续期即 setRemaining(600)。
+	// 描述里直接写出「当前层数 × 0.5% = 实际增伤」，便于实测核对叠层是否生效。
+	var 层数数值:Number = Number(自机.__冷兵器连携层数);
+	var 增伤百分比:String = String(Math.round(层数数值 * 5) / 10);
+	var 连携描述:String = "冷兵器威力 +" + 增伤百分比 + "%（" + 层数数值 + "层 × 0.5%）。20秒内释放不同搓招+1层，同技能刷新。";
 	var hudManager:Object = 自机.buffManager;
 	if (hudManager != undefined && hudManager.addBuff != undefined) {
 		var hudBuff:Object = (自机.__冷兵器连携HUDid != undefined)
@@ -94,11 +98,12 @@ _root.技能函数.记录冷兵器搓招技能 = function(自机:MovieClip, 技�
 			hudBuff = new org.flashNight.arki.component.Buff.MetaBuff(
 				[], [new org.flashNight.arki.component.Buff.Component.TimeLimitComponent(600)], 0);
 			hudBuff.hudInfo = {name:"冷兵器连携",
-				description:"冷兵器搓招/技能连携：20秒内每释放不同搓招+1层（上限20层），每层0.5%冷兵器增伤；相同技能刷新持续时间。",
-				polarity:"benefit", stacks:Number(自机.__冷兵器连携层数)};
+				description:连携描述,
+				polarity:"benefit", stacks:层数数值};
 			自机.__冷兵器连携HUDid = hudManager.addBuff(hudBuff, null);
 		} else {
-			hudBuff.hudInfo.stacks = Number(自机.__冷兵器连携层数);
+			hudBuff.hudInfo.stacks = 层数数值;
+			hudBuff.hudInfo.description = 连携描述;
 			var hudTimer:Object = hudBuff.getPrimaryTimer();
 			if (hudTimer != undefined && hudTimer != null) hudTimer.setRemaining(600);
 		}
