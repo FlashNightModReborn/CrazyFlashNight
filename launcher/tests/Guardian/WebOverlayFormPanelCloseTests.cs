@@ -650,7 +650,9 @@ namespace CF7Launcher.Tests.Guardian
             string panel = File.ReadAllText(FindRepositoryFile(
                 "launcher", "web", "modules", "team", "team-panel.js"));
             string close = Slice(
-                panel, "function requestClose()", "function onClose()");
+                panel, "function requestClose(reason)", "function onClose()");
+            Assert.Contains("reason === 'escape'", close);
+            Assert.Contains("_activeController.consumeEscape()", close);
             Assert.Contains("panelInstanceId: _panelInstanceId", close);
             Assert.DoesNotContain("Panels.close()", close);
             Assert.Contains("_closeTimer = setTimeout", close);
