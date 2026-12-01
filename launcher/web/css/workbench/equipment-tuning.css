@@ -806,7 +806,7 @@
     font:700 10px/1 Consolas,sans-serif;
     text-shadow:0 0 4px rgba(var(--dls-crystal-rgb),.55);
 }
-.kshop-workbench .workbench-mode-btn.equipment-tuning-view-switch[aria-pressed="true"] {
+:is([data-workbench-skin="inventory"],[data-workbench-skin="character"]) .workbench-mode-btn.equipment-tuning-view-switch[aria-pressed="true"] {
     color:var(--wb-bg);
     border-color:var(--dls-crystal);
     background:var(--dls-crystal);

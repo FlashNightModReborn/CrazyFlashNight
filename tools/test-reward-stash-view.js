@@ -70,7 +70,7 @@ function css(file){return fs.readFileSync(file,'utf8').replace(/@import url\("([
     if(f.unknown){f.state='needs_reconcile';f.pendingSettle=settle;}else setTimeout(settle,10);return true;},
    reconcile:()=>{f.queries++;f.unknown=false;setTimeout(f.pendingSettle,10);return true;}};
   f.shell=new Workbench.DualPaneShell({profile:'transfer-pair',title:'战备箱',status:'同步中',leftLabel:'背包',rightLabel:'战备箱'});
-  f.root=f.shell.getRoot();f.root.classList.add('kshop-workbench','inventory-workbench-panel');f.root.setAttribute('data-workbench-skin','inventory');f.root.style.cssText='position:relative;width:1024px;height:576px';document.body.appendChild(f.root);
+  f.root=f.shell.getRoot();f.root.classList.add('inventory-workbench-panel');f.root.setAttribute('data-workbench-skin','inventory');f.root.style.cssText='position:relative;width:1024px;height:576px';document.body.appendChild(f.root);
   f.density=new Workbench.GridDensityController({panelId:'stash-test',defaultMode:'compact'});
   const context={view:'build',epoch:1,storageReady:false,panelInstanceId:'stash.fixture',runtimeConfig:{},shell:f.shell};
   window.InventoryWorkbenchFeatureLoader={loadFeature:()=>Promise.resolve()};

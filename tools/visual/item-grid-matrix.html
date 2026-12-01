@@ -16,7 +16,7 @@
     .matrix-case{--wb-accent:#e5a64d;min-width:0;padding:10px;border:1px solid #2c3239;background:#0c0f13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.018)}
     .matrix-case h2{display:flex;justify-content:space-between;margin:0 0 8px;color:#cdd3da;font-size:12px}.matrix-case h2 small{color:#737e89;font:9px Consolas,monospace}
     .matrix-stage{min-height:180px;padding:8px;border:1px solid #222831;background:#080b0e;overflow:hidden}
-    .matrix-stage.kshop-workbench{display:block;width:auto;height:auto;min-height:180px;grid-template-rows:none}
+    .matrix-stage[data-workbench-skin]{display:block;width:auto;height:auto;min-height:180px;grid-template-rows:none}
     .matrix-stage .kshop-grid,.matrix-stage .npcshop-catalog-grid,.matrix-stage .inventory-owned-grid{position:relative;display:grid;align-content:start;overflow:visible}
     .matrix-stage .kshop-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}
     .matrix-stage .npcshop-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -57,7 +57,7 @@
     function section(title,density,kind){
       var shell=document.createElement('section');shell.className='matrix-case';shell.setAttribute('data-matrix-case',kind+'-'+density);
       shell.innerHTML='<h2>'+title+'<small>'+density.toUpperCase()+'</small></h2>';
-      var stage=document.createElement('div');stage.className='matrix-stage kshop-workbench';stage.setAttribute('data-workbench-skin',kind==='kshop'?'shop':'npcshop');shell.appendChild(stage);
+      var stage=document.createElement('div');stage.className='matrix-stage';stage.setAttribute('data-workbench-skin',kind==='kshop'?'shop':'npcshop');shell.appendChild(stage);
       document.getElementById('matrix').appendChild(shell);return stage;
     }
     function catalogCard(skin,id,state){
@@ -92,7 +92,7 @@
     }
     function addOverlayCase(){
       var stage=section('二级页面覆盖','body-overlay','overlay');stage.classList.add('matrix-overlay-stage');
-      var shell=new Workbench.DualPaneShell({profile:'catalog-decision',title:'商店',status:''}),root=shell.getRoot();root.classList.add('kshop-workbench','npcshop-panel','npcshop-helping');
+      var shell=new Workbench.DualPaneShell({profile:'catalog-decision',title:'商店',status:''}),root=shell.getRoot();root.classList.add('npcshop-panel','npcshop-helping');root.setAttribute('data-workbench-skin','npcshop');
       var overlay=document.createElement('section');overlay.className='workbench-secondary-page npcshop-help-page active';overlay.innerHTML='<header class="npcshop-help-header"><div><h2>商店操作帮助</h2><p>覆盖层从 48px 顶栏下沿开始。</p></div></header><div class="npcshop-help-grid"><article class="npcshop-help-card"><span class="npcshop-help-index">✓</span><div><h3>底层双栏不可见</h3><p>帮助、结算等二级页面共享同一覆盖锚点。</p></div></article></div>';
       root.appendChild(overlay);stage.appendChild(root);stage.parentNode.insertAdjacentHTML('beforeend','<div class="matrix-legend"><span>48px header</span><span>body fully covered</span></div>');
     }

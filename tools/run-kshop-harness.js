@@ -841,7 +841,7 @@ async function probeSemanticBusyMotion(page) {
             if (!fixture) {
                 fixture = document.createElement('div');
                 fixture.id = 'kshop-g3-motion-fixture';
-                fixture.className = 'workbench-shell kshop-workbench';
+                fixture.className = 'workbench-shell';
                 fixture.setAttribute('data-profile', 'catalog-checkout');
                 fixture.setAttribute('data-workbench-skin', 'shop');
                 fixture.style.cssText = 'position:fixed;left:0;top:0;width:360px;height:160px;z-index:9999';

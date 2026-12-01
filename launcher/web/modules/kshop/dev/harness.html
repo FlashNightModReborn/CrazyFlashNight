@@ -1624,7 +1624,7 @@ if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.defer
         dragProbe.remove();
         nativeProbe.remove();
 
-        var shell = document.querySelector('.workbench-shell.kshop-workbench');
+        var shell = document.querySelector('.workbench-shell[data-workbench-skin]');
         var leftHost = document.querySelector('.workbench-slot[data-slot="L"] .workbench-view-host');
         var rightHost = document.querySelector('.workbench-slot[data-slot="R"] .workbench-view-host');
         var shopPlayerText = shell.innerText;
@@ -2163,7 +2163,7 @@ if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.defer
         var checkoutBeforeModal = countCmd('checkoutCommit');
         var settlementOpener=document.querySelector('#kshop-checkout');
         var settlementNode=document.querySelector('.kshop-settlement-page');
-        var settlementUnderlay=document.querySelector('.kshop-workbench > .workbench-body');
+        var settlementUnderlay=document.querySelector('.workbench-shell > .workbench-body');
         await wait(220);
         var settlementInactiveMotion=secondaryMotionSnapshot(settlementNode);
         assert('kshop-ui8-motion-inactive',
@@ -2500,8 +2500,8 @@ if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.defer
         inventoryModeAction.click();
         await wait(20);
         assert('kshop-ui8g','Gate A2 挂载背包与战备箱 owned View，保留 physicalSlot',
-            document.querySelector('.workbench-shell.kshop-workbench').getAttribute('data-workbench-skin') === 'inventory'
-                && document.querySelector('.workbench-shell.kshop-workbench').getAttribute('data-kshop-mode') === 'inventory'
+            document.querySelector('.workbench-shell').getAttribute('data-workbench-skin') === 'inventory'
+                && document.querySelector('.workbench-shell').getAttribute('data-kshop-mode') === 'inventory'
                 && document.querySelector('.workbench-slot[data-slot="L"] .workbench-view-host').getAttribute('data-instance-key') === 'inventory:背包'
                 && document.querySelector('.workbench-slot[data-slot="R"] .workbench-view-host').getAttribute('data-instance-key') === 'inventory:战备箱'
                 && document.querySelectorAll('[data-item-model="owned"]').length === 2
@@ -3919,7 +3919,7 @@ if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.defer
             && document.activeElement === ksearch && document.querySelectorAll('.kshop-card').length >= 5;
         var secondSearchEscape = pressShopKey(ksearch, 'Escape') && document.activeElement !== ksearch;
         editShopField(ksearch, '药剂');
-        document.querySelector('.kshop-workbench [data-mode="shop"]').focus();
+        document.querySelector('.workbench-shell [data-mode="shop"]').focus();
         window.__emitBridge('panel_esc', {reason:'escape'});
         assert('kshop-inline-search-escape','DOM Esc 清空再失焦，Host Esc 清除失焦搜索且保持商城打开',
             firstSearchEscape && secondSearchEscape && !ksearch.value && !Host.closeCount && Panels.getActive() === 'kshop');
@@ -3932,8 +3932,8 @@ if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.defer
         var categorySurvivedClear = !ksearch.value && !!document.querySelector('.kshop-card[data-idx="0"]')
             && !document.querySelector('.kshop-card[data-idx="1"]');
         editShopField(ksearch, '手枪');
-        click('.kshop-workbench [data-mode="inventory"]');
-        click('.kshop-workbench [data-mode="shop"]');
+        click('.workbench-shell [data-mode="inventory"]');
+        click('.workbench-shell [data-mode="shop"]');
         assert('kshop-inline-search-scope','清空搜索保持分类，离开目录再返回时清除搜索词',
             searchRespectsCategory && categorySurvivedClear && !ksearch.value
                 && document.querySelectorAll('.kshop-card').length > 1);
@@ -4526,7 +4526,7 @@ if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.defer
             click('.kshop-categories [data-filter-path="category/weapon/刀"]');
         }
         if (mode === 'curated') click('.kshop-categories [data-filter-path="curated"]');
-        if (mode === 'help') click('.kshop-workbench .workbench-help-btn');
+        if (mode === 'help') click('.workbench-shell .workbench-help-btn');
         if (mode === 'modal' || mode === 'settlement') {
             click('#kshop-checkout');
             await waitFor(function(){ var button=document.querySelector('[data-kshop-settlement-commit]'); return button && !button.disabled; },500);

@@ -557,7 +557,6 @@ function activeResponse(message){var response=common(message);response.snapshots
     var organizerPage=document.querySelector('.loot-organizer-page.active');
     ok('settlement organizer restores the original KShop inventory skin instead of inheriting terminal settlement chrome',
       organizerPage&&organizerPage.classList.contains('npcshop-space-page')
-      &&organizerPage.classList.contains('kshop-workbench')
       &&organizerPage.getAttribute('data-workbench-skin')==='inventory'
       &&organizerPage.querySelector('.npcshop-space-header h2').textContent==='物品管理'
       &&!organizerPage.classList.contains('loot-stage-settlement'));

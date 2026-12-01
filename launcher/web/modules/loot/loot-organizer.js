@@ -179,7 +179,7 @@
         this.root = this._document.createElement('section');
         // 库存整理沿用商城切到“战备箱”时的原始灰阶库存皮肤；结算页自身
         // 仍使用启动器终端皮肤，两者不互相污染。
-        this.root.className = 'npcshop-space-page loot-organizer-page kshop-workbench';
+        this.root.className = 'npcshop-space-page loot-organizer-page';
         this.root.setAttribute('data-workbench-skin','inventory');
         this.root.setAttribute('data-loot-organizer','');
         this.root.innerHTML = '<header class="npcshop-space-header"><div class="workbench-secondary-actions">'

@@ -461,9 +461,7 @@ var InventoryWorkbench = (function() {
             rightLabel:_profile.title
         });
         _root = _shell.getRoot();
-        _root.classList.add(
-            'kshop-workbench',
-            'inventory-workbench-panel');
+        _root.classList.add('inventory-workbench-panel');
         _root.setAttribute('data-workbench-skin', 'inventory');
         _scaleEl.appendChild(_root);
 

@@ -511,7 +511,7 @@ var KShop = (function() {
             rightLabel: '购物车'
         });
         _el = _workbenchShell.getRoot();
-        _el.classList.add('kshop-workbench');
+        _el.setAttribute('data-workbench-skin', 'shop');
         _balanceEl = _workbenchShell.setMetric('kpoints', 'K', 0);
         _bagFreeEl = _workbenchShell.setMetric('bagFree', '背包余量', '—');
 

@@ -86,7 +86,7 @@ var CraftingPanel = (function() {
             flowLabel:_mode === 'materials' ? '检索' : '核算'
         });
         var root = _shell.getRoot();
-        root.classList.add('kshop-workbench', 'crafting-panel');
+        root.classList.add('crafting-panel');
         root.setAttribute('data-workbench-skin', 'crafting');
         root.setAttribute('data-crafting-view', _mode);
         // 品类换肤钩子：配方模式按品类着色；材料档案与品类无关，置空回落默认工作台色。

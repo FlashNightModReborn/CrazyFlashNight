@@ -198,7 +198,7 @@ function respond(message){var result=base(message);
     await until(function(){return view.debugState().hasSnapshot&&!view.debugState().readPending&&!view.debugState().hasPreview});
     ok('queued automatic preview keeps inspect disabled so modal focus owner cannot be replaced',document.querySelector('.equipment-tuning-inspect-trigger').disabled&&!view.inspectCurrentEquipment());
     await until(function(){return view.debugState().hasPreview});
-    document.getElementById('host').classList.add('kshop-workbench');
+    document.getElementById('host').setAttribute('data-workbench-skin', 'character');
     var w2Probe=document.createElement('button');w2Probe.className='workbench-mode-btn equipment-tuning-view-switch';w2Probe.setAttribute('aria-pressed','true');document.querySelector('.equipment-tuning-view').appendChild(w2Probe);
     var w2PressedBackground=getComputedStyle(w2Probe).backgroundColor;w2Probe.setAttribute('aria-pressed','false');var w2IdleBackground=getComputedStyle(w2Probe).backgroundColor;
     ok('double-class tuning header selector has a visible computed pressed state',w2PressedBackground!==w2IdleBackground&&w2PressedBackground.indexOf('61, 213, 255')>=0,JSON.stringify({pressed:w2PressedBackground,idle:w2IdleBackground}));

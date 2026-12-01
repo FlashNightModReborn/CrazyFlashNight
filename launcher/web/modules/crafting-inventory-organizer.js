@@ -80,7 +80,7 @@ var CraftingInventoryOrganizer = (function() {
             rightLabel:'战备箱'
         });
         _root = _shell.getRoot();
-        _root.classList.add('kshop-workbench', 'inventory-workbench-panel');
+        _root.classList.add('inventory-workbench-panel');
         _root.setAttribute('data-workbench-skin', 'inventory');
         _root.setAttribute('data-workbench-owner-context', 'crafting-organizer');
         if (Array.isArray(ownerContext.gapItems) && ownerContext.gapItems.length) {

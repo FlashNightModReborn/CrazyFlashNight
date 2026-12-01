@@ -74,8 +74,8 @@
 /* Icon-first density: one outer hit/selection boundary is retained, while the
    tile hugs the icon frame and never becomes smaller than a 44px pointer target.
    Quantity, enhancement and pending-transfer badges stay on the icon layer. */
-.kshop-workbench .inventory-owned-grid.item-grid-compact,
-.kshop-workbench .npcshop-owned-grid.item-grid-compact,
+:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"],[data-workbench-skin="character"],[data-workbench-skin="crafting"],[data-workbench-skin="npcshop"]) .inventory-owned-grid.item-grid-compact,
+:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"],[data-workbench-skin="character"],[data-workbench-skin="crafting"],[data-workbench-skin="npcshop"]) .npcshop-owned-grid.item-grid-compact,
 .inventory-owned-grid.item-grid-compact,
 .npcshop-owned-grid.item-grid-compact,
 .item-grid-compact .inventory-owned-grid,
@@ -107,8 +107,8 @@
 }
 .inventory-owned-grid.item-grid-compact > .workbench-grid-empty,
 .npcshop-owned-grid.item-grid-compact > .workbench-grid-empty { flex:1 0 100%; }
-.kshop-workbench .inventory-owned-grid.item-grid-compact > .inventory-slot-card.empty,
-.kshop-workbench .npcshop-owned-grid.item-grid-compact > .inventory-slot-card.empty {
+:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"],[data-workbench-skin="character"],[data-workbench-skin="crafting"],[data-workbench-skin="npcshop"]) .inventory-owned-grid.item-grid-compact > .inventory-slot-card.empty,
+:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"],[data-workbench-skin="character"],[data-workbench-skin="crafting"],[data-workbench-skin="npcshop"]) .npcshop-owned-grid.item-grid-compact > .inventory-slot-card.empty {
     flex:0 0 var(--workbench-compact-tile-size,48px);
     width:var(--workbench-compact-tile-size,48px);
     min-width:var(--workbench-compact-tile-size,48px);
@@ -151,8 +151,8 @@
 /* Catalog cards (KShop / NPC shop) in compact mode:
    collapse to a readable icon grid. Names and prices remain available through
    the shared tooltip; selection and direct actions stay visible on the tile. */
-.kshop-workbench .kshop-grid.item-grid-compact,
-.kshop-workbench .npcshop-catalog-grid.item-grid-compact,
+:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"],[data-workbench-skin="npcshop"]) .kshop-grid.item-grid-compact,
+:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"],[data-workbench-skin="npcshop"]) .npcshop-catalog-grid.item-grid-compact,
 .kshop-grid.item-grid-compact,
 .npcshop-catalog-grid.item-grid-compact,
 .item-grid-compact .kshop-grid,

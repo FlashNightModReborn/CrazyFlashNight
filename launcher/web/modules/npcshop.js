@@ -73,7 +73,7 @@ var NpcShop = (function() {
         _rightViews = {}; _ownedPanes = {}; _viewButtons = {};
         _shell = new Workbench.DualPaneShell({profile:'catalog-decision', title:_shopId, status:'同步中', leftLabel:'商品', rightLabel:'背包'});
         var root = _shell.getRoot();
-        root.classList.add('kshop-workbench', 'npcshop-panel');
+        root.classList.add('npcshop-panel');
         root.setAttribute('data-workbench-skin', 'npcshop');
         // 独立视觉（烹饪式路线）：frame 携带阵营主题变量，立绘底板压入商品目录槽；壳宽仍为 1024 设计画布
         _keeper = typeof NpcShopKeeper !== 'undefined' ? NpcShopKeeper.create({shopId:_shopId, shell:_shell}) : null;

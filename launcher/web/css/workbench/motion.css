@@ -73,17 +73,17 @@
 
 /* Compact KShop uses a 24px transparent hit target around a 16px glyph. The
    stronger skin selector must not paint the complete hit target as a button. */
-.kshop-workbench[data-workbench-skin="shop"] .item-grid-compact .kshop-add-btn,
-.kshop-workbench[data-workbench-skin="shop"] .item-grid-compact .kshop-add-btn:hover,
-.kshop-workbench[data-workbench-skin="shop"] .item-grid-compact .kshop-add-btn:focus-visible {
+[data-workbench-skin="shop"] .item-grid-compact .kshop-add-btn,
+[data-workbench-skin="shop"] .item-grid-compact .kshop-add-btn:hover,
+[data-workbench-skin="shop"] .item-grid-compact .kshop-add-btn:focus-visible {
     color:var(--dls-crystal);
     background:transparent;
     border:0;
     clip-path:none;
     box-shadow:none;
 }
-.kshop-workbench[data-workbench-skin="shop"] .item-grid-compact .kshop-add-btn:hover::after,
-.kshop-workbench[data-workbench-skin="shop"] .item-grid-compact .kshop-add-btn:focus-visible::after {
+[data-workbench-skin="shop"] .item-grid-compact .kshop-add-btn:hover::after,
+[data-workbench-skin="shop"] .item-grid-compact .kshop-add-btn:focus-visible::after {
     color:var(--wb-bg);
     background:var(--dls-crystal);
 }

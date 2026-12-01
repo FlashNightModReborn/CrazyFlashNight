@@ -197,7 +197,7 @@
         if (!item) return;
         var cached = this._catalogCache[idx];
         var root = anchorElement && anchorElement.closest
-            ? anchorElement.closest('.kshop-workbench') : null;
+            ? anchorElement.closest('.workbench-shell, [data-workbench-skin]') : null;
         var railAnchor = root && root.querySelector
             ? root.querySelector('.workbench-slot[data-slot="L"]') : null;
         var inspectorRequest = ++this._inspectorRequest;

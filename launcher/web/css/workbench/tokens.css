@@ -191,6 +191,46 @@
     --wb-core-accent-soft: rgba(240,164,58,0.14);
     --wb-core-title: #f5f7fa;
     --wb-core-metric-value: #ffeec2;
+
+    /* ── 共享工作台皮肤核心色板（shop / character / inventory）── */
+    --wb-skin-shop-bg: #05070a;
+    --wb-skin-shop-surface: #0a0e11;
+    --wb-skin-shop-surface-2: #10161a;
+    --wb-skin-shop-text: #e6f4f7;
+    --wb-skin-shop-muted: #76949e;
+    --wb-skin-shop-gold: #ffc447;
+    --wb-skin-shop-gold-bright: #ffd66f;
+    --wb-skin-shop-gold-ink: #211705;
+    --wb-skin-shop-danger: #d65b6c;
+    --wb-skin-shop-danger-bright: #ff7c8f;
+    --wb-skin-shop-ink-dark: #050b0d;
+    --wb-skin-shop-border-bright: #a6f0ff;
+
+    --wb-skin-char-bg: #05090c;
+    --wb-skin-char-surface: #091116;
+    --wb-skin-char-surface-2: #0d1920;
+    --wb-skin-char-text: #dff4f8;
+    --wb-skin-char-muted: #7998a2;
+    --wb-skin-char-ink-dark: #061116;
+    --wb-skin-char-danger: #df8178;
+    --wb-skin-char-danger-bright: #ffaca4;
+    --wb-skin-char-weight-light: #28e329;
+    --wb-skin-char-weight-normal: #f1ed25;
+    --wb-skin-char-weight-heavy: #ff3a16;
+
+    --wb-skin-inv-bg: #0a0a0b;
+    --wb-skin-inv-surface: rgba(17,17,18,.9);
+    --wb-skin-inv-surface-2: rgba(28,28,29,.9);
+    --wb-skin-inv-text: #dcdcdc;
+    --wb-skin-inv-muted: #989898;
+    --wb-skin-inv-accent: #e8e8e8;
+    --wb-skin-inv-bright: #ffffff;
+    --wb-skin-inv-ink-dark: #171717;
+    --wb-skin-inv-gold: #f2d45d;
+    --wb-skin-inv-level: #ffe44f;
+    --wb-skin-inv-brass: #c9b878;
+    --wb-skin-inv-danger: #e56969;
+    --wb-skin-inv-shadow: #000000;
 }
 
 /* 合成、菜谱、蓝图与公社档案：既有配色和动效值按原 selector 收至唯一 token 真源。 */
