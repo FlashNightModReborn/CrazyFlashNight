@@ -2,8 +2,8 @@
 
 **文档角色**：双栏工作台布局、交互与前端工程的当前合同。
 
-**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；
-核对现役入口，分离历史收据与稳定合同）。
+**最后核对代码基线**：commit `4a81a997a18a50c833aa06cf6da25ddbb978d83e`（2026-12-02；
+双栏工作台 V2 R2：`.kshop-workbench` 退场为正交 `[data-workbench-skin]` / `.workbench-shell`，`dense-inspect` 320ms 驻留与边界释放）。
 
 [历史批次与发布收据](../docs/archive/workbench-ui-system-history-2026-11.md)。
 
@@ -1060,18 +1060,18 @@ intro/desc 双栏只规定呈现，交互宿主必须从下列三种 profile 中
 - `dense-inspect`：用于物品格、装备栏、技能格等密集相邻目标。
   基础内容立即出现、异步 rich 回包在同一 owner 内连续替换；
   浮层始终 `pointer-events:none`，允许视觉覆盖相邻格，却不得改变底层 hit-test 或迫使鼠标寻找空地。
-  只有正文实际溢出时才启动稳定停留门：默认 1000ms，明显快速移动会重置进度；
+  只有正文实际溢出时才启动稳定停留门：默认 320ms，明显快速移动会重置进度；
   owner 和浮层同步播报 pending/inspect 状态，浮层状态位于内容流顶部的预留模式条，禁止绝对定位压住正文；
   模式条宽度跟随文案而非撑满双栏总宽，进入 inspect 1.2s 后折叠为 2px accent 细条把纵向空间还给正文（reduced-motion 下保持完整静态条），pending 态不做折叠。
   进入 inspect 时 owner 以一次外扩确认和稳定外轮廓提供就近反馈，轮廓不得被领域 hover 样式吞掉。
-  进入 inspect 后仍由原 owner 接收滚轮并滚动正文，同一 wheel gesture 即使到达边界也不泄漏给宿主滚动区；
+  进入 inspect 后仍由原 owner 接收滚轮并滚动正文；到达正文顶/底边界时先保留 2 拍宽限防误滑，反向滚轮立即回滚正文并清零边界计数，宽限耗尽后把滚轮事件释放回宿主滚动区，当宿主祖先实际发生滚动时退出检视；
   键盘 focus 可用 `PageUp/PageDown` 或 `Alt+↑/↓` 立即进入。
   正文滚动条保留 WebView2 原生滚动语义但使用 6px 无箭头皮肤，pending/inspect 分别以琥珀/绿色滑块表达状态；
   由于浮层不命中，它只表示阅读位置，不提供 hover 或可拖拽暗示。
   Esc 分两层：指针仍停留在 owner 上时（document capture 拦截）只退出检视回到 scan、浮层继续跟随指针，不冒泡给面板层；
 
   键盘 focus 路径由 owner 节点自身处理，直接关闭整个 tooltip。
-  离开 owner、切到新 owner、拖拽/选择抑制、Esc、整树替换、rebind 或 close 都退出；
+  离开 owner、切到新 owner、拖拽/选择抑制、窗口 blur、祖先容器滚动、`PanelTooltip.hide()`、Esc、整树替换、rebind 或 close 都立即退出检视，且迟到的异步 rich 回包或非新指针触发的 `refresh()`/`focusout` 不得在没有新指针输入前静默重入 `inspect`；
   玩家不需要、也不应尝试把鼠标移入浮层。
 - `pinned-inspector`：只由显式激活打开，作为稳定侧栏独立滚动；
   普通 hover 不得覆盖。
@@ -1320,9 +1320,8 @@ resolved `panels.css` 闭包中的全部现役 `!important` 由 `tools/workbench
 `WB-HIDDEN-001` 是迁移期间唯一新增的 semantic-hidden priority 例外；
 其他登记项只是待下降的历史兼容债务或 reduced-motion 跨 unlayered surface 的暂时语义例外，登记不等于认可继续扩张。
 
-`inventory-workbench` 根暂时保留历史类名 `.kshop-workbench`，因为现役 `skins.css` 仍以它作为共享工作台 skin selector 命名空间；
-实际面板身份由 `data-workbench-skin=inventory|character|shop` 与领域 controller 决定，该类不表示商城路由或商城 authority。
-只有另开 CSS selector migration、完成 atlas 与各领域 harness 的 computed-style 对照后才允许改名，不在角色构筑视觉收敛轮为语义洁癖扩大级联变更。
+历史寄生类名 `.kshop-workbench` 已随双栏工作台 V2 R2 退场，不再挂载于任何生产面板或测试壳；
+皮肤与玩家态密度选择器统一定位于正交的 `[data-workbench-skin]` 与 `.workbench-shell`，面板身份由 `data-workbench-skin`（`shop | inventory | character | crafting | npcshop | skills | team | arena | terminal | archive`）与领域 controller 决定。
 
 新 selector、字号、transition、animation 和颜色必须通过静态治理门。
 F0 已把 commit `c96f4c3d750561022b706c72a4d53050431e627d` 冻结为不可改写的债务基线：触碰行必须清零，当前树的裸颜色、9px 玩家中文、裸 duration/easing 与 `transition:all` 总数不得高于基线。
