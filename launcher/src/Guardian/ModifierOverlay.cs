@@ -10,12 +10,16 @@ using Newtonsoft.Json.Linq;
 namespace CF7Launcher.Guardian
 {
     /// <summary>
-    /// 修改器的独立 1016×550 原生浮窗。它不进入 PanelHost 的全屏面板、
+    /// 修改器的独立 1372×743 原生浮窗。它不进入 PanelHost 的全屏面板、
     /// 不申请面板暂停，也不复用 backup/input shield；AS2 会话和写权威仍归
     /// ModifierTask / ModifierPanelService。
     /// </summary>
     internal sealed class ModifierOverlay : IDisposable
     {
+        internal const int LegacyBaseWidth = 1016;
+        internal const int LegacyBaseHeight = 550;
+        internal const int BaseWidth = 1372;
+        internal const int BaseHeight = 743;
         private readonly record struct PanelIdentity(int Generation, int Connection, string Token, string Instance);
         private readonly record struct PendingOpen(JObject Data, int Connection);
         private enum FocusReturn { Returned, External, Failed, Stale }
@@ -374,16 +378,31 @@ namespace CF7Launcher.Guardian
 
         private Rectangle TargetRect()
         {
-            double scale = _owner.DeviceDpi / 96.0;
-            int width = Math.Max(1, (int)Math.Round(1016 * scale));
-            int height = Math.Max(1, (int)Math.Round(550 * scale));
-            Rectangle owner = _owner.Bounds;
-            int x = owner.Left + (owner.Width - width) / 2;
-            int y = owner.Top + (owner.Height - height) / 2;
-            if (_lastRect != Rectangle.Empty) { x = _lastRect.X; y = _lastRect.Y; }
-            Rectangle screen = Screen.FromControl(_owner).WorkingArea;
-            x = Math.Max(screen.Left, Math.Min(x, screen.Right - width));
-            y = Math.Max(screen.Top, Math.Min(y, screen.Bottom - height));
+            return ComputeTargetRect(_owner.Bounds, Screen.FromControl(_owner).WorkingArea,
+                _owner.DeviceDpi, _lastRect);
+        }
+
+        internal static Rectangle ComputeTargetRect(Rectangle ownerBounds, Rectangle workingArea,
+            int deviceDpi, Rectangle lastRect)
+        {
+            double scale = Math.Max(96, deviceDpi) / 96.0;
+            int width = Math.Max(1, (int)Math.Round(BaseWidth * scale));
+            int height = Math.Max(1, (int)Math.Round(BaseHeight * scale));
+            if (workingArea.Width > 0 && workingArea.Height > 0
+                && (width > workingArea.Width || height > workingArea.Height))
+            {
+                double fit = Math.Min(workingArea.Width / (double)width, workingArea.Height / (double)height);
+                width = Math.Max(1, Math.Min(workingArea.Width, (int)Math.Round(width * fit)));
+                height = Math.Max(1, Math.Min(workingArea.Height, (int)Math.Round(height * fit)));
+            }
+            int x = ownerBounds.Left + (ownerBounds.Width - width) / 2;
+            int y = ownerBounds.Top + (ownerBounds.Height - height) / 2;
+            if (lastRect != Rectangle.Empty) { x = lastRect.X; y = lastRect.Y; }
+            if (workingArea.Width > 0 && workingArea.Height > 0)
+            {
+                x = Math.Max(workingArea.Left, Math.Min(x, workingArea.Right - width));
+                y = Math.Max(workingArea.Top, Math.Min(y, workingArea.Bottom - height));
+            }
             return new Rectangle(x, y, width, height);
         }
     }

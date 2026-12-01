@@ -119,6 +119,8 @@ namespace CF7Launcher.Guardian
         private readonly Font _smallFont;
         private readonly Font _tinyFont;
         private readonly Font _statusFont;
+        private Font _inputFont;
+        private float _inputFontPixelSize;
         private readonly StringFormat _clip;
         private readonly StringFormat _ellipsis;
         private readonly StringFormat _center;
@@ -184,7 +186,7 @@ namespace CF7Launcher.Guardian
                 dollPortraitsDir: dollPortraitsDir ?? DressupRenderAssets.LootPortraitDirectory(webRoot),
                 npcPortraitIconsDir: Path.Combine(webRoot, "..", "..", "flashswf", "portraits", "icons"));
             _tooltip = new NativeTooltipWidget(this, _iconCatalog, null,
-                () => ModifierNativeLayout.ScaleFor(ClientSize));
+                () => TooltipScaleFor(ClientSize, DeviceDpi));
             _tooltip.RepaintRequested += delegate
             {
                 if (_disposed) return;
@@ -531,8 +533,8 @@ namespace CF7Launcher.Guardian
             _units = null;
             _selectedItem = -1;
             _selectedUnit = -1;
-            _itemPage = 1;
-            _unitPage = 1;
+            _itemPage = Math.Max(1, _itemPage);
+            _unitPage = Math.Max(1, _unitPage);
             _itemTotal = 0;
             _unitTotal = 0;
             _unitFrame = null;
@@ -544,14 +546,7 @@ namespace CF7Launcher.Guardian
             _statusTone = "pending";
             _unresolvedToken = null;
             _unresolvedOperation = null;
-            _activeTab = "economy";
-            _itemQuery.Text = "";
-            _itemQuantity.Text = "1";
-            _itemPageInput.Text = "1";
-            _taskId.Text = "1";
-            _unitLevel.Text = "1";
-            _unitCount.Text = "1";
-            _unitPageInput.Text = "1";
+            if (string.IsNullOrEmpty(_activeTab)) _activeTab = "economy";
             _hoverItem = -1;
             _hoverUnit = -1;
             _hoverAction = 0;
@@ -562,9 +557,12 @@ namespace CF7Launcher.Guardian
             _tooltipRequests.Clear();
             _armedAction = null;
             ClearCalls();
+            SyncPageInputs();
+            LoadBackground(_activeTab);
             UpdateInputVisibility();
             StartEditorInstances();
             UpdateInputLayout();
+            UpdateAnimationTimer();
             Invalidate();
             if (FocusTrace.Enabled)
                 FocusTrace.Record("modifier.open", new
@@ -574,6 +572,8 @@ namespace CF7Launcher.Guardian
                     input = FocusWindowSnapshot.Describe(_inputOverlay.IsHandleCreated ? _inputOverlay.Handle : IntPtr.Zero)
                 });
             LoadSnapshot(true);
+            if (_activeTab == "items") LoadItems();
+            else if (_activeTab == "units") LoadUnits();
         }
 
         private void LoadSnapshot(bool initial)
@@ -1275,10 +1275,48 @@ namespace CF7Launcher.Guardian
             _inputOverlay.Sync(Active && hasInputs && !_tooltip.Visible, Bounds);
         }
 
+        internal static float TooltipScaleFor(Size client, int deviceDpi)
+        {
+            float current = ModifierNativeLayout.ScaleFor(client);
+            float dpiScale = Math.Max(96, deviceDpi) / 96f;
+            var legacyClient = new Size(
+                Math.Max(1, (int)Math.Round(ModifierOverlay.LegacyBaseWidth * dpiScale)),
+                Math.Max(1, (int)Math.Round(ModifierOverlay.LegacyBaseHeight * dpiScale)));
+            float legacyScale = ModifierNativeLayout.ScaleFor(legacyClient);
+            return Math.Min(current, legacyScale);
+        }
+
+        internal static float InputFontPixelSizeFor(Size client)
+        {
+            return Math.Max(8f, (float)Math.Round(9.45f * ModifierNativeLayout.ScaleFor(client), 2));
+        }
+
+        private Font EnsureInputFont(Size client)
+        {
+            float pixelSize = InputFontPixelSizeFor(client);
+            if (_inputFont != null && Math.Abs(pixelSize - _inputFontPixelSize) < 0.25f) return _inputFont;
+            Font next = CreatePixelFont(pixelSize, FontStyle.Regular);
+            Font previous = _inputFont;
+            _inputFont = next;
+            _inputFontPixelSize = pixelSize;
+            if (_editors != null)
+            {
+                foreach (ModifierTextBox editor in _editors)
+                {
+                    if (editor != null && !editor.IsDisposed) editor.Font = next;
+                }
+            }
+            previous?.Dispose();
+            return next;
+        }
+
         private void PositionInput(ModifierTextBox input, Rectangle logicalRect, Size client)
         {
             Rectangle frame = ModifierNativeLayout.ToClient(logicalRect, client);
-            input.Font = _smallFont;
+            Font font = EnsureInputFont(client);
+            if (!ReferenceEquals(input.Font, font)) input.Font = font;
+            if (input != _itemPageInput && input != _unitPageInput)
+                input.HorizontalMargin = Math.Max(4, (int)Math.Round(4f * ModifierNativeLayout.ScaleFor(client) / 1.2f));
             input.AutoSize = true;
             int preferred = input.PreferredHeight;
             input.AutoSize = false;
@@ -1307,6 +1345,12 @@ namespace CF7Launcher.Guardian
         {
             try { return new Font("Microsoft YaHei UI", size, style, GraphicsUnit.Point); }
             catch { return new Font(FontFamily.GenericSansSerif, size, style, GraphicsUnit.Point); }
+        }
+
+        private static Font CreatePixelFont(float pixelSize, FontStyle style)
+        {
+            try { return new Font("Microsoft YaHei UI", pixelSize, style, GraphicsUnit.Pixel); }
+            catch { return new Font(FontFamily.GenericSansSerif, pixelSize, style, GraphicsUnit.Pixel); }
         }
 
         private void SetStatus(string text, string tone)
@@ -1546,7 +1590,7 @@ namespace CF7Launcher.Guardian
             graphics.TranslateTransform(offset.X, offset.Y);
             graphics.ScaleTransform(scale, scale);
             DrawButton(graphics, ModifierNativeLayout.Close, "close");
-            DrawButton(graphics, new Rectangle(163, 31, 25, 25), "drag");
+            DrawButton(graphics, ModifierNativeLayout.Drag, "drag");
             DrawTab(graphics, ModifierNativeLayout.EconomyTab, "economy");
             DrawTab(graphics, ModifierNativeLayout.ItemsTab, "items");
             DrawTab(graphics, ModifierNativeLayout.LevelTab, "level");
@@ -1635,7 +1679,7 @@ namespace CF7Launcher.Guardian
                     Trimming = StringTrimming.EllipsisCharacter
                 })
                 {
-                    DrawText(graphics, SearchPlaceholder, textRect, _smallFont, _itemQuery.HintColor, hintFormat);
+                    DrawText(graphics, SearchPlaceholder, textRect, EnsureInputFont(client), _itemQuery.HintColor, hintFormat);
                 }
             }
         }
@@ -1928,6 +1972,7 @@ namespace CF7Launcher.Guardian
             if (ArtHit(ModifierNativeLayout.LevelTab, "tab:level", logical)) return "tab:level";
             if (ArtHit(ModifierNativeLayout.UnitsTab, "tab:units", logical)) return "tab:units";
             if (ArtHit(ModifierNativeLayout.Close, "close", logical)) return "close";
+            if (ArtHit(ModifierNativeLayout.Drag, "drag", logical)) return "drag";
             if (_unresolvedToken != null && ArtHit(ModifierNativeLayout.Reconcile, "reconcile", logical)) return "reconcile";
             if (_activeTab == "economy")
             {
@@ -2578,8 +2623,11 @@ namespace CF7Launcher.Guardian
             });
         }
 
-        private bool IsTitleDragPoint(Point client)
+        internal bool IsTitleDragPoint(Point client)
         {
+            if (ClientSize.Width < 1 || ClientSize.Height < 1) return false;
+            Point logical = ModifierNativeLayout.ToLogical(client, ClientSize);
+            if (ArtHit(ModifierNativeLayout.Drag, "drag", logical)) return true;
             int dragLeft = (int)(ClientSize.Width * (169.0 / ModifierNativeLayout.Width));
             int dragRight = (int)(ClientSize.Width * (610.0 / ModifierNativeLayout.Width));
             int dragHeight = (int)(ClientSize.Height * (40.0 / ModifierNativeLayout.Height));
@@ -2591,9 +2639,16 @@ namespace CF7Launcher.Guardian
             CancelManagedPointer("modifier_title_drag");
             void MoveWindow()
             {
+                if (_tooltip.Visible || _tooltipItem != null)
+                {
+                    _tooltip.Reset();
+                    _tooltipItem = null;
+                    Invalidate();
+                }
                 ReleaseTextInputFocus();
                 ReleaseCapture();
                 SendMessage(Handle, 0x00A1, new IntPtr(2), IntPtr.Zero);
+                if (Active && !_disposed) SyncInputOverlay();
             }
             RunSurfaceGesture("modifier.surface.drag", point, 1, MoveWindow);
         }
@@ -2828,6 +2883,7 @@ namespace CF7Launcher.Guardian
         {
             CancelManagedPointer("modifier_moved");
             base.OnLocationChanged(e);
+            if (Active && !_disposed) SyncInputOverlay();
         }
 
         protected override void OnHandleDestroyed(EventArgs e)
@@ -2874,6 +2930,8 @@ namespace CF7Launcher.Guardian
                 _smallFont.Dispose();
                 _tinyFont.Dispose();
                 _statusFont.Dispose();
+                _inputFont?.Dispose();
+                _inputFont = null;
                 _clip.Dispose();
                 _ellipsis.Dispose();
                 _center.Dispose();

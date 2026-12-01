@@ -30,7 +30,8 @@ namespace CF7Launcher.Guardian
         {
             JObject states = Button(page, action)?["states"] as JObject;
             if (states == null) return null;
-            string state = action.StartsWith("tab:", StringComparison.Ordinal) ? "over"
+            string state = action.StartsWith("tab:", StringComparison.Ordinal)
+                ? (hover && states["up"] != null ? "up" : "over")
                 : pressed && states["down"] != null ? "down"
                 : hover && states["over"] != null ? "over" : "up";
             return SafePath(Text(states[state]));

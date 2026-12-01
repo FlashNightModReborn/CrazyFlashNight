@@ -696,5 +696,311 @@ namespace Launcher.Tests.Guardian
             }
             surface.SuspendPanel();
         }
+
+        [Fact]
+        public void ModifierSurfaceScalesInputsToOnePointThreeFiveWhileKeepingTooltipAtLegacyScale()
+        {
+            DirectoryInfo repository = new DirectoryInfo(AppContext.BaseDirectory);
+            while (repository != null && !File.Exists(Path.Combine(
+                repository.FullName, "launcher", "CRAZYFLASHER7MercenaryEmpire.csproj")))
+                repository = repository.Parent;
+            Assert.NotNull(repository);
+            string webRoot = Path.Combine(repository.FullName, "launcher", "web");
+
+            Assert.InRange(ModifierNativeSurface.TooltipScaleFor(new Size(1372, 743), 96), 1.19f, 1.21f);
+            Assert.InRange(ModifierNativeSurface.TooltipScaleFor(new Size(1715, 929), 120), 1.49f, 1.51f);
+            Assert.InRange(ModifierNativeSurface.TooltipScaleFor(new Size(2058, 1115), 144), 1.79f, 1.81f);
+            var compactSize = new Size(800, 430);
+            Assert.Equal(ModifierNativeLayout.ScaleFor(compactSize),
+                ModifierNativeSurface.TooltipScaleFor(compactSize, 96), 3);
+
+            float baseFontPx = ModifierNativeSurface.InputFontPixelSizeFor(new Size(1016, 550));
+            float scaled96FontPx = ModifierNativeSurface.InputFontPixelSizeFor(new Size(1372, 743));
+            Assert.InRange(scaled96FontPx / baseFontPx, 1.34f, 1.36f);
+
+            using var owner = new Form();
+            using var task = new ModifierTask(() => true, _ => true);
+            using var surface = new ModifierNativeSurface(owner, webRoot, "owned", task);
+            surface.PrepareAsync().GetAwaiter().GetResult();
+
+            double dpiScale = Math.Max(96, surface.DeviceDpi) / 96.0;
+            var scaledSize = new Size(
+                Math.Max(1, (int)Math.Round(ModifierOverlay.BaseWidth * dpiScale)),
+                Math.Max(1, (int)Math.Round(ModifierOverlay.BaseHeight * dpiScale)));
+            float expectedInputPx = ModifierNativeSurface.InputFontPixelSizeFor(scaledSize);
+            float expectedTooltipScale = ModifierNativeSurface.TooltipScaleFor(scaledSize, surface.DeviceDpi);
+
+            surface.ClientSize = scaledSize;
+            Assert.True(surface.ResumePanel(new Rectangle(-32000, -32000, scaledSize.Width, scaledSize.Height)));
+            try
+            {
+                using var frame = surface.RenderFrame();
+                Assert.Equal(scaledSize.Width, frame.Width);
+                Assert.Equal(scaledSize.Height, frame.Height);
+
+                object tooltip = typeof(ModifierNativeSurface).GetField(
+                    "_tooltip", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(surface);
+                float tooltipScale = (float)tooltip.GetType().GetMethod("CurrentScale",
+                    BindingFlags.Instance | BindingFlags.NonPublic).Invoke(tooltip, null);
+                Assert.InRange(tooltipScale, expectedTooltipScale - 0.01f, expectedTooltipScale + 0.01f);
+                Assert.True(tooltipScale < ModifierNativeLayout.ScaleFor(scaledSize) - 0.3f,
+                    $"Expected tooltip scale {tooltipScale} to stay unscaled below surface scale {ModifierNativeLayout.ScaleFor(scaledSize)}");
+
+                var overlay = (ModifierInputOverlay)typeof(ModifierNativeSurface).GetField(
+                    "_inputOverlay", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(surface);
+                string[] fieldNames = { "_itemQuery", "_itemQuantity", "_itemPageInput", "_taskId", "_unitLevel", "_unitCount", "_unitPageInput" };
+                foreach (string name in fieldNames)
+                {
+                    var input = (ModifierTextBox)typeof(ModifierNativeSurface).GetField(
+                        name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(surface);
+                    Assert.Equal(GraphicsUnit.Pixel, input.Font.Unit);
+                    Assert.InRange(input.Font.Size, expectedInputPx - 0.1f, expectedInputPx + 0.1f);
+                    Assert.True(overlay.TryGetInputFrame(input, out Rectangle inputFrame), $"Missing frame for {name}");
+                    Assert.True(input.Left >= inputFrame.Left + 1 && input.Right <= inputFrame.Right - 1,
+                        $"{name} X outside frame at 1.35x: input={input.Bounds} frame={inputFrame}");
+                    Assert.True(input.Top >= inputFrame.Top + 1 && input.Bottom <= inputFrame.Bottom - 1,
+                        $"{name} Y outside frame at 1.35x: input={input.Bounds} frame={inputFrame}");
+                    if (name == "_itemPageInput" || name == "_unitPageInput")
+                        Assert.Equal(0, input.HorizontalMargin);
+                    else
+                        Assert.True(input.HorizontalMargin >= 5, $"Expected scaled margin for {name}, got {input.HorizontalMargin}");
+                }
+            }
+            finally
+            {
+                surface.SuspendPanel();
+            }
+        }
+
+        [Fact]
+        public void ArrowButtonTriggersTitleDragAndSyncsInputOverlayOnMove()
+        {
+            DirectoryInfo repository = new DirectoryInfo(AppContext.BaseDirectory);
+            while (repository != null && !File.Exists(Path.Combine(
+                repository.FullName, "launcher", "CRAZYFLASHER7MercenaryEmpire.csproj")))
+                repository = repository.Parent;
+            Assert.NotNull(repository);
+            string webRoot = Path.Combine(repository.FullName, "launcher", "web");
+
+            var scaledSize = new Size(ModifierOverlay.BaseWidth, ModifierOverlay.BaseHeight);
+            using var owner = new Form();
+            using var task = new ModifierTask(() => true, _ => true);
+            using var surface = new ModifierNativeSurface(owner, webRoot, "owned", task);
+            surface.PrepareAsync().GetAwaiter().GetResult();
+            surface.ClientSize = scaledSize;
+            Assert.True(surface.ResumePanel(new Rectangle(-32000, -32000, scaledSize.Width, scaledSize.Height)));
+            try
+            {
+                MethodInfo hitAction = typeof(ModifierNativeSurface).GetMethod("HitAction", BindingFlags.Instance | BindingFlags.NonPublic);
+                var arrowLowerLogical = new Point(175, 48);
+                Assert.Equal("drag", hitAction.Invoke(surface, new object[] { arrowLowerLogical }));
+                Point arrowClient = ModifierNativeLayout.ToClient(new Rectangle(arrowLowerLogical.X, arrowLowerLogical.Y, 1, 1), scaledSize).Location;
+                Assert.True(surface.IsTitleDragPoint(arrowClient));
+
+                var closeLogical = new Point(630, 42);
+                Assert.Equal("close", hitAction.Invoke(surface, new object[] { closeLogical }));
+                Point closeClient = ModifierNativeLayout.ToClient(new Rectangle(closeLogical.X, closeLogical.Y, 1, 1), scaledSize).Location;
+                Assert.False(surface.IsTitleDragPoint(closeClient));
+
+                typeof(ModifierNativeSurface).GetMethod("SetTab", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(surface, new object[] { "items" });
+                var inputs = (Form)typeof(ModifierNativeSurface).GetField(
+                    "_inputOverlay", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(surface);
+                Assert.True(inputs.Visible);
+
+                var movedLocation = new Point(-31850, -31900);
+                surface.Location = movedLocation;
+                Assert.Equal(movedLocation, inputs.Location);
+            }
+            finally
+            {
+                surface.SuspendPanel();
+            }
+        }
+
+        [Fact]
+        public void ReopeningModifierPreservesTabPageAndInputsWithinSession()
+        {
+            DirectoryInfo repository = new DirectoryInfo(AppContext.BaseDirectory);
+            while (repository != null && !File.Exists(Path.Combine(
+                repository.FullName, "launcher", "CRAZYFLASHER7MercenaryEmpire.csproj")))
+                repository = repository.Parent;
+            Assert.NotNull(repository);
+            string webRoot = Path.Combine(repository.FullName, "launcher", "web");
+
+            var sentFrames = new System.Collections.Generic.List<string>();
+            using var owner = new Form();
+            using var task = new ModifierTask(() => true, text => { sentFrames.Add(text); return true; });
+            using var surface = new ModifierNativeSurface(owner, webRoot, "owned", task);
+            surface.PrepareAsync().GetAwaiter().GetResult();
+            var scaledSize = new Size(ModifierOverlay.BaseWidth, ModifierOverlay.BaseHeight);
+            surface.ClientSize = scaledSize;
+
+            MethodInfo setTab = typeof(ModifierNativeSurface).GetMethod("SetTab", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo applyItems = typeof(ModifierNativeSurface).GetMethod("ApplyItems", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo jumpItemPage = typeof(ModifierNativeSurface).GetMethod("JumpItemPage", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo applyUnits = typeof(ModifierNativeSurface).GetMethod("ApplyUnits", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo jumpUnitPage = typeof(ModifierNativeSurface).GetMethod("JumpUnitPage", BindingFlags.Instance | BindingFlags.NonPublic);
+            FieldInfo activeTabField = typeof(ModifierNativeSurface).GetField("_activeTab", BindingFlags.Instance | BindingFlags.NonPublic);
+            FieldInfo itemPageField = typeof(ModifierNativeSurface).GetField("_itemPage", BindingFlags.Instance | BindingFlags.NonPublic);
+            FieldInfo unitPageField = typeof(ModifierNativeSurface).GetField("_unitPage", BindingFlags.Instance | BindingFlags.NonPublic);
+
+            Assert.True(surface.ResumePanel(new Rectangle(-32000, -32000, scaledSize.Width, scaledSize.Height)));
+            Assert.True(surface.TryPost(new JObject
+            {
+                ["type"] = "panel_cmd",
+                ["panel"] = "modifier",
+                ["cmd"] = "open",
+                ["initData"] = new JObject { ["panelInstanceId"] = "mod.keep.1", ["token"] = "modifier.keep.1" }
+            }.ToString()));
+
+            setTab.Invoke(surface, new object[] { "items" });
+            applyItems.Invoke(surface, new object[] { new JObject
+            {
+                ["success"] = true, ["page"] = 1, ["pageSize"] = 64, ["total"] = 320, ["revision"] = 1,
+                ["items"] = new JArray()
+            } });
+            var itemQuery = (ModifierTextBox)typeof(ModifierNativeSurface).GetField("_itemQuery", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(surface);
+            var itemQuantity = (ModifierTextBox)typeof(ModifierNativeSurface).GetField("_itemQuantity", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(surface);
+            var itemPageInput = (ModifierTextBox)typeof(ModifierNativeSurface).GetField("_itemPageInput", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(surface);
+            itemQuery.Text = "药剂";
+            itemQuantity.Text = "5";
+            jumpItemPage.Invoke(surface, new object[] { 3 });
+
+            surface.SuspendPanel();
+            sentFrames.Clear();
+
+            Assert.True(surface.ResumePanel(new Rectangle(-32000, -32000, scaledSize.Width, scaledSize.Height)));
+            Assert.True(surface.TryPost(new JObject
+            {
+                ["type"] = "panel_cmd",
+                ["panel"] = "modifier",
+                ["cmd"] = "open",
+                ["initData"] = new JObject { ["panelInstanceId"] = "mod.keep.2", ["token"] = "modifier.keep.2" }
+            }.ToString()));
+
+            Assert.Equal("items", activeTabField.GetValue(surface));
+            Assert.Equal(3, itemPageField.GetValue(surface));
+            Assert.Equal("3", itemPageInput.Text);
+            Assert.Equal("药剂", itemQuery.Text);
+            Assert.Equal("5", itemQuantity.Text);
+            Assert.Contains(sentFrames, raw => JObject.Parse(raw.TrimEnd('\0')).Value<string>("action") == "modifierSnapshot");
+            Assert.Contains(sentFrames, raw =>
+            {
+                JObject p = JObject.Parse(raw.TrimEnd('\0'));
+                return p.Value<string>("action") == "modifierItems"
+                    && p.Value<int>("page") == 3
+                    && p.Value<string>("query") == "药剂";
+            });
+
+            setTab.Invoke(surface, new object[] { "units" });
+            applyUnits.Invoke(surface, new object[] { new JObject
+            {
+                ["success"] = true, ["page"] = 1, ["pageSize"] = 8, ["total"] = 32, ["revision"] = 2,
+                ["units"] = new JArray()
+            } });
+            jumpUnitPage.Invoke(surface, new object[] { 2 });
+            var unitPageInput = (ModifierTextBox)typeof(ModifierNativeSurface).GetField("_unitPageInput", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(surface);
+
+            surface.SuspendPanel();
+            sentFrames.Clear();
+
+            Assert.True(surface.ResumePanel(new Rectangle(-32000, -32000, scaledSize.Width, scaledSize.Height)));
+            Assert.True(surface.TryPost(new JObject
+            {
+                ["type"] = "panel_cmd",
+                ["panel"] = "modifier",
+                ["cmd"] = "open",
+                ["initData"] = new JObject { ["panelInstanceId"] = "mod.keep.3", ["token"] = "modifier.keep.3" }
+            }.ToString()));
+
+            Assert.Equal("units", activeTabField.GetValue(surface));
+            Assert.Equal(2, unitPageField.GetValue(surface));
+            Assert.Equal("2", unitPageInput.Text);
+            Assert.Contains(sentFrames, raw =>
+            {
+                JObject p = JObject.Parse(raw.TrimEnd('\0'));
+                return p.Value<string>("action") == "modifierUnits" && p.Value<int>("page") == 2;
+            });
+            surface.SuspendPanel();
+
+            using var freshSurface = new ModifierNativeSurface(owner, webRoot, "owned", task);
+            Assert.Equal("economy", activeTabField.GetValue(freshSurface));
+            Assert.Equal(1, itemPageField.GetValue(freshSurface));
+            Assert.Equal(1, unitPageField.GetValue(freshSurface));
+            var freshQuery = (ModifierTextBox)typeof(ModifierNativeSurface).GetField("_itemQuery", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(freshSurface);
+            Assert.Equal("", freshQuery.Text);
+        }
+
+        [Fact]
+        public void HoveringLeftTabsSwitchesTabTextToBlack()
+        {
+            DirectoryInfo repository = new DirectoryInfo(AppContext.BaseDirectory);
+            while (repository != null && !File.Exists(Path.Combine(
+                repository.FullName, "launcher", "CRAZYFLASHER7MercenaryEmpire.csproj")))
+                repository = repository.Parent;
+            Assert.NotNull(repository);
+            string webRoot = Path.Combine(repository.FullName, "launcher", "web");
+
+            var art = new ModifierArtCatalog(webRoot);
+            var scaledSize = new Size(ModifierOverlay.BaseWidth, ModifierOverlay.BaseHeight);
+            using var owner = new Form();
+            using var task = new ModifierTask(() => true, _ => true);
+            using var surface = new ModifierNativeSurface(owner, webRoot, "owned", task);
+            surface.PrepareAsync().GetAwaiter().GetResult();
+            surface.ClientSize = scaledSize;
+            Assert.True(surface.ResumePanel(new Rectangle(-32000, -32000, scaledSize.Width, scaledSize.Height)));
+            try
+            {
+                MethodInfo onMouseMove = typeof(ModifierNativeSurface).GetMethod("OnMouseMove", BindingFlags.Instance | BindingFlags.NonPublic);
+                (int darkCount, int whiteCount) SampleTabGlyphPixels(Bitmap bitmap, RectangleF assetRect)
+                {
+                    var textLogical = new Rectangle(
+                        (int)Math.Round(assetRect.X + assetRect.Width * 0.25f),
+                        (int)Math.Round(assetRect.Y + assetRect.Height * 0.28f),
+                        Math.Max(1, (int)Math.Round(assetRect.Width * 0.45f)),
+                        Math.Max(1, (int)Math.Round(assetRect.Height * 0.44f)));
+                    Rectangle clientRect = ModifierNativeLayout.ToClient(textLogical, scaledSize);
+                    int dark = 0;
+                    int white = 0;
+                    for (int y = Math.Max(0, clientRect.Top); y < Math.Min(bitmap.Height, clientRect.Bottom); y++)
+                        for (int x = Math.Max(0, clientRect.Left); x < Math.Min(bitmap.Width, clientRect.Right); x++)
+                        {
+                            Color px = bitmap.GetPixel(x, y);
+                            if (px.A > 200 && px.R < 40 && px.G < 40 && px.B < 40) dark++;
+                            if (px.A > 200 && px.R > 220 && px.G > 220 && px.B > 220) white++;
+                        }
+                    return (dark, white);
+                }
+
+                onMouseMove.Invoke(surface, new object[] { new MouseEventArgs(MouseButtons.None, 0, 10, 10, 0) });
+                using (var unhovered = surface.RenderFrame())
+                {
+                    foreach (string tab in new[] { "economy", "items", "level", "units" })
+                    {
+                        RectangleF rect = art.AssetRect("economy", "tab:" + tab);
+                        var (dark, white) = SampleTabGlyphPixels(unhovered, rect);
+                        Assert.True(dark <= 2, $"Expected no black text pixels while unhovered on {tab}, got {dark}");
+                        Assert.True(white > 50, $"Expected white text pixels while unhovered on {tab}, got {white}");
+                    }
+                }
+
+                foreach (string tab in new[] { "economy", "items", "level", "units" })
+                {
+                    RectangleF rect = art.AssetRect("economy", "tab:" + tab);
+                    Point centerClient = ModifierNativeLayout.ToClient(new Rectangle(
+                        (int)Math.Round(rect.X + rect.Width / 2f),
+                        (int)Math.Round(rect.Y + rect.Height / 2f), 1, 1), scaledSize).Location;
+                    onMouseMove.Invoke(surface, new object[] { new MouseEventArgs(MouseButtons.None, 0, centerClient.X, centerClient.Y, 0) });
+                    using var hovered = surface.RenderFrame();
+                    var (dark, _) = SampleTabGlyphPixels(hovered, rect);
+                    Assert.True(dark > 50, $"Expected black text pixels while hovering {tab}, got {dark}");
+                }
+            }
+            finally
+            {
+                surface.SuspendPanel();
+            }
+        }
     }
 }

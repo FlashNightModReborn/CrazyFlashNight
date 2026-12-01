@@ -13,6 +13,7 @@ namespace CF7Launcher.Guardian
         internal static readonly Rectangle ItemsTab = new Rectangle(1, 212, 175, 38);
         internal static readonly Rectangle LevelTab = new Rectangle(1, 268, 176, 38);
         internal static readonly Rectangle UnitsTab = new Rectangle(1, 323, 176, 38);
+        internal static readonly Rectangle Drag = new Rectangle(163, 31, 25, 25);
         internal static readonly Rectangle Close = new Rectangle(620, 31, 21, 22);
 
         internal static readonly Rectangle Money = new Rectangle(200, 165, 130, 37);

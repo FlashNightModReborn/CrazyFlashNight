@@ -180,7 +180,11 @@ namespace Launcher.Tests.Guardian
             Assert.False(moneyHit.IsEmpty);
             Assert.NotEqual(moneyImage, moneyHit);
             Assert.True(moneyHit.Contains(moneyHit.X + moneyHit.Width / 2, moneyHit.Y + moneyHit.Height / 2));
-            Assert.EndsWith("tab-economy-over.png", art.ButtonImage("economy", "tab:economy", false, false));
+            foreach (string tabName in new[] { "economy", "items", "level", "units" })
+            {
+                Assert.EndsWith($"tab-{tabName}-over.png", art.ButtonImage("economy", "tab:" + tabName, false, false));
+                Assert.EndsWith($"tab-{tabName}-up.png", art.ButtonImage("economy", "tab:" + tabName, true, false));
+            }
             Assert.True(art.ButtonFlipX("units", "unit_prev"));
             Assert.False(art.ButtonFlipX("units", "unit_next"));
             Assert.True(art.AssetRect("economy", "tab:items").Left >= 0);
@@ -197,6 +201,65 @@ namespace Launcher.Tests.Guardian
                 for (int x = 0; x < tab.Width; x++)
                     if (tab.GetPixel(x, y).A == 255) { opaqueWhite = true; break; }
             Assert.True(opaqueWhite);
+        }
+
+        [Fact]
+        public void ModifierOverlayTargetRectUsesOnePointThreeFiveScaleAndClampsToWorkingArea()
+        {
+            Assert.Equal(1016, ModifierOverlay.LegacyBaseWidth);
+            Assert.Equal(550, ModifierOverlay.LegacyBaseHeight);
+            Assert.Equal(1372, ModifierOverlay.BaseWidth);
+            Assert.Equal(743, ModifierOverlay.BaseHeight);
+
+            var owner = new Rectangle(100, 50, 1280, 720);
+            var fullHdWork = new Rectangle(0, 0, 1920, 1040);
+            Rectangle rect96 = ModifierOverlay.ComputeTargetRect(owner, fullHdWork, 96, Rectangle.Empty);
+            Assert.Equal(1372, rect96.Width);
+            Assert.Equal(743, rect96.Height);
+            Assert.True(fullHdWork.Contains(rect96));
+
+            var qhdWork = new Rectangle(0, 0, 2560, 1392);
+            Rectangle rect120 = ModifierOverlay.ComputeTargetRect(owner, qhdWork, 120, Rectangle.Empty);
+            Assert.Equal(1715, rect120.Width);
+            Assert.Equal(929, rect120.Height);
+            Assert.True(qhdWork.Contains(rect120));
+
+            double baseAspect = 1372.0 / 743.0;
+            var smallWork = new Rectangle(0, 0, 1366, 728);
+            Rectangle clampedSmall = ModifierOverlay.ComputeTargetRect(owner, smallWork, 96, Rectangle.Empty);
+            Assert.True(smallWork.Contains(clampedSmall));
+            Assert.Equal(728, clampedSmall.Height);
+            Assert.InRange(clampedSmall.Width / (double)clampedSmall.Height, baseAspect - 0.01, baseAspect + 0.01);
+
+            var highDpiOverflow = new Rectangle(0, 0, 1920, 1020);
+            Rectangle clampedDpi = ModifierOverlay.ComputeTargetRect(owner, highDpiOverflow, 144, new Rectangle(900, 700, 1372, 743));
+            Assert.True(highDpiOverflow.Contains(clampedDpi));
+            Assert.InRange(clampedDpi.Width / (double)clampedDpi.Height, baseAspect - 0.01, baseAspect + 0.01);
+        }
+
+        [Fact]
+        public void ModifierLayoutScalesCleanlyAtOnePointThreeFiveSize()
+        {
+            var baseClient = new Size(1016, 550);
+            var scaledClient = new Size(1372, 743);
+            float baseScale = ModifierNativeLayout.ScaleFor(baseClient);
+            float scaled = ModifierNativeLayout.ScaleFor(scaledClient);
+            Assert.InRange(scaled, 1.61f, 1.63f);
+            Assert.InRange(scaled / baseScale, 1.34f, 1.36f);
+
+            Rectangle[] probes =
+            {
+                ModifierNativeLayout.EconomyTab,
+                ModifierNativeLayout.ItemCell(17),
+                ModifierNativeLayout.UnitRow(3)
+            };
+            foreach (Rectangle source in probes)
+            {
+                Rectangle clientRect = ModifierNativeLayout.ToClient(source, scaledClient);
+                Point center = new Point(clientRect.X + clientRect.Width / 2, clientRect.Y + clientRect.Height / 2);
+                Point logical = ModifierNativeLayout.ToLogical(center, scaledClient);
+                Assert.True(source.Contains(logical), $"Expected {logical} inside {source}");
+            }
         }
     }
 }
