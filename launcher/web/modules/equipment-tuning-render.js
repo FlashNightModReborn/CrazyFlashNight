@@ -1247,6 +1247,23 @@ var EquipmentTuningRender = (function() {
                     self.render({previewOnly:true});
                 }
             });
+            button.addEventListener('contextmenu', function(event) {
+                if (button.disabled || !candidate.available) return;
+                if (modOp && self._root && self._root.classList.contains('equipment-tuning-mod-dragging')) return;
+                if (modOp && self._modDrag && self._modDrag.consumeClick()) return;
+                var capability = operation === 'install_tier' ? 'tier' : 'candidate';
+                if (!self._allowInteraction(capability)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                self.requestPreview(operation, {
+                    candidateKey:candidate.candidateKey,
+                    candidateName:candidate.itemName,
+                    replaceCandidateKey:self._replaceCandidateKey,
+                    replaceCandidateName:self._replaceCandidateName,
+                    quickCommit:modOp,
+                    directQuickCommit:modOp
+                });
+            });
             self._bindCandidateTooltip(button, candidate);
             list.appendChild(button);
         });
@@ -1422,6 +1439,18 @@ var EquipmentTuningRender = (function() {
                     if (!candidateKey) return;
                     if (selected) self._clearReplacementCandidate();
                     else self._selectReplacementCandidate(candidate);
+                });
+                button.addEventListener('contextmenu', function(event) {
+                    if (button.disabled || !candidateKey || !self._allowInteraction('detach')) return;
+                    if (self._root && self._root.classList.contains('equipment-tuning-mod-dragging')) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    self.requestPreview('detach_mod', {
+                        candidateKey:candidateKey,
+                        candidateName:String(name),
+                        quickCommit:true,
+                        directQuickCommit:true
+                    });
                 });
                 button.disabled = self._busy || self._readPending || self._needsReconcile || !candidateKey;
                 setCapability(button, 'slot', !candidateKey);

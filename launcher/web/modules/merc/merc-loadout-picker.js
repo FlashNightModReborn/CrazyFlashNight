@@ -285,6 +285,7 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
             + '    <div class="merc-loadout-candidate-actions" role="toolbar" aria-label="托管操作">'
             + '      <button type="button" data-build-action="commit" aria-label="先选择目标槽位" disabled>交付</button>'
             + '      <button type="button" data-build-action="unequip" aria-label="取回该槽托管装备" disabled>取回</button></div>'
+            + '    <div class="equipment-compare-strip merc-loadout-compare-strip" data-merc-compare-strip role="region" aria-label="佣兵装备属性对比" hidden></div>'
             + '    <div class="merc-loadout-candidate-scroll" data-scroll-region="merc-loadout-candidates">'
             + '      <div class="merc-loadout-candidate-list inventory-owned-grid" data-merc-candidate-list role="listbox" aria-label="可交付装备候选"></div></div>'
             + '    <div class="merc-loadout-inline-notice" data-merc-loadout-notice data-notice-kind="browsing">'
@@ -517,10 +518,28 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
                 raw: eq.raw || eq.name || '',
                 name: eq.name || '',
                 displayname: name,
-                level: Number(eq.level) || 0
+                level: Number(eq.level) || 0,
+                rarity: eq.rarity || '',
+                tierSlotUsed: eq.tierSlotUsed === true,
+                modSlotCapacity: Number(eq.modSlotCapacity) || 0,
+                modSlotUsed: Number(eq.modSlotUsed) || 0,
+                modSlots: Array.isArray(eq.modSlots) ? eq.modSlots : [],
+                compareStats: eq.compareStats || null
             },
             blocked: state === 'custody_corrupt'
         };
+    };
+    MercLoadoutPickerView.prototype._syncCompareStrip = function() {
+        var strip = this.root && this.root.querySelector('[data-merc-compare-strip]');
+        var cmp = typeof window !== 'undefined' && (window.EquipmentCompare || window.CF7 && window.CF7.EquipmentCompare);
+        if (!strip || !cmp || typeof cmp.compare !== 'function') { if (strip) strip.hidden = true; return false; }
+        var cand = this._selectedCandidateKey ? this._candidateByKey(this._selectedCandidateKey) : null;
+        if (!cand || this._operateReason) return cmp.renderStrip(strip, null);
+        var slotId = this._selectedSlotKey ? String(this._selectedSlotKey).split(':')[1] : '';
+        if (!slotId && cand.raw && Array.isArray(cand.raw.eligibleSlots) && cand.raw.eligibleSlots.length === 1) slotId = String(cand.raw.eligibleSlots[0]);
+        var eq = null, list = this._merc && this._merc.equips || [];
+        for (var i = 0; slotId && i < list.length; i++) if (String(list[i].slot) === slotId) { eq = list[i]; break; }
+        return cmp.renderStrip(strip, cmp.compare(eq ? this._slotItem(eq, this._slotStateOf(slotId)) : null, cand, { maxDeltas: 5 }));
     };
     MercLoadoutPickerView.prototype._renderSlots = function() {
         var merc = this._merc;

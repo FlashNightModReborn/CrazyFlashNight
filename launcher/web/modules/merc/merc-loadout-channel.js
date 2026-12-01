@@ -95,7 +95,13 @@
                     icon: item.icon || item.name || '',
                     enhancementLevel: Number(item.enhancementLevel) || 0,
                     itemKind: 'equipment',
-                    metaLine: meta.join(' · ')
+                    metaLine: meta.join(' · '),
+                    rarity: item.rarity || '',
+                    tierSlotUsed: item.tierSlotUsed === true,
+                    modSlotCapacity: Number(item.modSlotCapacity) || 0,
+                    modSlotUsed: Number(item.modSlotUsed) || 0,
+                    modSlots: Array.isArray(item.modSlots) ? item.modSlots : [],
+                    compareStats: item.compareStats || null
                 },
                 physicalSlot: Number(source.slot),
                 badgeKind: 'preview',

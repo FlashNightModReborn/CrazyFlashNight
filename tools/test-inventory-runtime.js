@@ -1887,4 +1887,49 @@ test('late write response cannot mutate or report into a reopened session', func
     assert.strictEqual(coordinator.getWindow('背包').snapshotSeq, 30);
 });
 
+test('optional compareStats accepts closed 19-key finite equipment stats and fails closed otherwise', function() {
+    const request = {containerId:'背包', offset:0, limit:2, filterKey:'all'};
+    const snapshot = makeSnapshot(request, 25);
+    const item = makeItem();
+    item.compareStats = {
+        reqLevel:20, power:180, defence:45, weight:3.5, hp:200, mp:50,
+        damage:12, capacity:30, interval:120, criticalhit:15, evasion:8,
+        accuracy:10, toughness:4, vampirism:2, force:5, punch:6,
+        knifepower:7, gunpower:9, bullet:1
+    };
+    occupy(snapshot, 0, item);
+    addFacetProjection(snapshot);
+    assert.strictEqual(InventoryRuntime.isValidSnapshot(snapshot, request), true);
+
+    const mutations = [
+        value => { value.slots[0].item.compareStats = {}; },
+        value => { value.slots[0].item.compareStats = []; },
+        value => { value.slots[0].item.compareStats.unknownStat = 5; },
+        value => { value.slots[0].item.compareStats.toString = 5; },
+        value => { value.slots[0].item.compareStats.constructor = 5; },
+        value => { value.slots[0].item.compareStats.power = '180'; },
+        value => { value.slots[0].item.compareStats.power = Infinity; },
+        value => { value.slots[0].item.compareStats.reqLevel = -1; },
+        value => { value.slots[0].item.compareStats.reqLevel = 12.5; },
+        value => { value.slots[0].item.compareStats.reqLevel = 2147483648; },
+        value => {
+            value.slots[0].item.itemKind = 'consumable';
+            value.slots[0].item.enhancementLevel = 0;
+            value.slots[0].item.maxEnhancementLevel = 0;
+            value.slots[0].item.isMaxEnhancement = false;
+            value.slots[0].item.tierSlotUsed = false;
+            value.slots[0].item.modSlotCapacity = 0;
+            value.slots[0].item.modSlotUsed = 0;
+            value.slots[0].item.modSlots = [];
+            value.slots[0].item.canUpgradeTier = false;
+            delete value.slots[0].item.balanceSummary;
+        }
+    ];
+    mutations.forEach(mutate => {
+        const bad = clone(snapshot);
+        mutate(bad);
+        assert.strictEqual(InventoryRuntime.isValidSnapshot(bad, request), false);
+    });
+});
+
 console.log('inventory-runtime model ' + passed + '/' + passed + ' passed');

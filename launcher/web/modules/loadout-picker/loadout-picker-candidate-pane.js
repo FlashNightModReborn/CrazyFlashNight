@@ -229,6 +229,7 @@ function() {
 
         prototype._syncCandidateSelection = function() {
             this._actionView.syncCandidateSelection(this._selectedCandidateKey);
+            if (typeof this._syncCompareStrip === 'function') this._syncCompareStrip();
         };
 
         prototype._candidateByKey = function(key) {
@@ -248,6 +249,7 @@ function() {
             }
             this._actionView.sync();
             if (typeof this._syncSlotFilterChip === 'function') this._syncSlotFilterChip();
+            if (typeof this._syncCompareStrip === 'function') this._syncCompareStrip();
         };
 
         prototype.setInteractionState = function(state) {

@@ -135,8 +135,10 @@
             selectPage();
             return batch.controller.commit({exitAfter:true});
         }
-        function handleSlotDblClick(event) {
+        function handleSlotQuickTransfer(event) {
             if (typeof options.cancelPendingActivate === 'function') options.cancelPendingActivate();
+            if (typeof document !== 'undefined' && document.body
+                    && document.body.classList && document.body.classList.contains('workbench-dragging')) return;
             if (!batch || !writable() || batch.controller.getMode() || batch.controller.isBusy()) return;
             var target = event && event.target;
             if (!target || !target.closest || target.closest('button')) return;
@@ -199,8 +201,9 @@
             bar.root.querySelector('.inventory-quick-transfer-actions').prepend(depositPageButton);
             dblClickRoot = bar.root.closest ? bar.root.closest('.inventory-workbench-panel') : null;
             if (dblClickRoot) {
-                dblClickHandler = handleSlotDblClick;
+                dblClickHandler = handleSlotQuickTransfer;
                 dblClickRoot.addEventListener('dblclick', dblClickHandler);
+                dblClickRoot.addEventListener('contextmenu', dblClickHandler);
             }
             update();
         }
@@ -238,7 +241,10 @@
         return {attach:attach, update:update, setSelection:setSelection,
             quantityFor:function(id,row) { return same(row,id) ? selectedQuantity() : undefined; },
             discard:discard, sort:sort, destroy:function() {
-                if (dblClickRoot && dblClickHandler) dblClickRoot.removeEventListener('dblclick', dblClickHandler);
+                if (dblClickRoot && dblClickHandler) {
+                    dblClickRoot.removeEventListener('dblclick', dblClickHandler);
+                    dblClickRoot.removeEventListener('contextmenu', dblClickHandler);
+                }
                 if (quantity) quantity.destroy();
                 selection = null; quantity = moveButton = pageButton = takePageButton = depositPageButton = batch = dblClickRoot = dblClickHandler = null;
             }};

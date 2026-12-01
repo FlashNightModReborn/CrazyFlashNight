@@ -230,6 +230,52 @@
             chip.disabled = this._interactionState !== 'idle';
             return true;
         };
+        prototype._syncCompareStrip = function() {
+            var strip = this.root && this.root.querySelector('[data-build-compare-strip]');
+            var cmp = typeof window !== 'undefined' && (window.EquipmentCompare || window.CF7 && window.CF7.EquipmentCompare);
+            if (!strip || !cmp || typeof cmp.compare !== 'function') {
+                if (strip) strip.hidden = true;
+                return false;
+            }
+            var candidate = this._selectedCandidateKey && typeof this._candidateByKey === 'function'
+                ? this._candidateByKey(this._selectedCandidateKey) : null;
+            if (!candidate || candidate.useAction || (candidate.presentation && candidate.presentation.itemKind !== 'equipment')) {
+                return cmp.renderStrip(strip, null);
+            }
+            var slotId = '', slotKind = '';
+            if (this._selectedSlotKey) {
+                var parts = String(this._selectedSlotKey).split(':');
+                slotKind = parts[0] || '';
+                slotId = parts[1] || '';
+            } else if (candidate.raw && Array.isArray(candidate.raw.eligibleSlots) && candidate.raw.eligibleSlots.length === 1) {
+                slotId = String(candidate.raw.eligibleSlots[0] || '');
+                slotKind = slotId ? 'equipment' : '';
+            }
+            if (slotKind === 'drug') return cmp.renderStrip(strip, null);
+            var currentSlot = slotId && this._snapshot && this._snapshot.equipment
+                ? (this._snapshot.equipment[slotId] || null) : null;
+            var opts = { maxDeltas: 5 };
+            if (slotId === '上装装备' && this._snapshot) {
+                var curItem = currentSlot && (currentSlot.item || currentSlot.presentation || currentSlot);
+                var candRawItem = candidate.raw && candidate.raw.item;
+                var curSupported = !!(curItem && supportsChestItem(curItem));
+                var candSupported = supportsChestItem(candidate.presentation || candRawItem);
+                opts.compareEmergency = true;
+                opts.currentEmergencySupported = curSupported;
+                opts.currentEmergency = curSupported
+                    ? ((curItem && curItem.emergencyInjection)
+                        || (this._snapshot.emergencyInjection && typeof this._snapshot.emergencyInjection === 'object'
+                            ? this._snapshot.emergencyInjection : null))
+                    : null;
+                opts.candidateEmergencySupported = candSupported;
+                opts.candidateEmergency = candSupported
+                    ? ((candRawItem && candRawItem.emergencyInjection)
+                        || (candidate.presentation && candidate.presentation.emergencyInjection)
+                        || null)
+                    : null;
+            }
+            return cmp.renderStrip(strip, cmp.compare(currentSlot, candidate, opts));
+        };
         prototype._hideSlotQuickBar = function() {
             var bar = this.root && this.root.querySelector('[data-slot-quickbar]');
             if (!bar) return false;
@@ -324,9 +370,25 @@
             }
             column.addEventListener('mouseover', onOver); column.addEventListener('contextmenu', onContext);
             column.addEventListener('mouseleave', onLeave); bar.addEventListener('click', onBarClick);
+            var candidateList = self._candidateList;
+            function onCandidateContext(event) {
+                if (self._interactionState !== 'idle' || self._candidateDragActive
+                        || (self._candidateDrag && self._candidateDrag.consumeClick())
+                        || self.root.getAttribute('data-build-subview') === 'tuning') return;
+                var target = event && event.target;
+                var node = target && target.closest ? target.closest('[data-candidate-key]') : null;
+                if (!node || !candidateList || !candidateList.contains(node)) return;
+                var candidate = typeof self._candidateByKey === 'function'
+                    ? self._candidateByKey(node.getAttribute('data-candidate-key')) : null;
+                if (!candidate || candidate.blocked === true || candidate.useAction) return;
+                event.preventDefault(); event.stopPropagation();
+                if (self._selectCandidate(candidate.key)) self._actionView.commitCandidate(candidate);
+            }
+            if (candidateList) candidateList.addEventListener('contextmenu', onCandidateContext);
             this._listeners.push(function() {
                 column.removeEventListener('mouseover', onOver); column.removeEventListener('contextmenu', onContext);
                 column.removeEventListener('mouseleave', onLeave); bar.removeEventListener('click', onBarClick);
+                if (candidateList) candidateList.removeEventListener('contextmenu', onCandidateContext);
             });
             return true;
         };

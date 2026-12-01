@@ -247,6 +247,31 @@
             && isFiniteIn(value.level, 0, 2147483647);
     }
 
+    var COMPARE_STATS_NUM_KEYS = Object.create(null);
+    ['power', 'defence', 'weight', 'hp', 'mp', 'damage', 'capacity', 'interval',
+        'criticalhit', 'evasion', 'accuracy', 'toughness', 'vampirism', 'force',
+        'punch', 'knifepower', 'gunpower', 'bullet'].forEach(function(k) {
+        COMPARE_STATS_NUM_KEYS[k] = true;
+    });
+
+    function isValidCompareStats(stats) {
+        if (!isProjectionObject(stats)) return false;
+        var keys = Object.keys(stats);
+        if (!keys.length || keys.length > 19) return false;
+        for (var i = 0; i < keys.length; i++) {
+            var key = keys[i];
+            var val = stats[key];
+            if (key === 'reqLevel') {
+                if (!isIntegerIn(val, 0, 2147483647)) return false;
+            } else if (COMPARE_STATS_NUM_KEYS[key] === true) {
+                if (typeof val !== 'number' || !isFinite(val)) return false;
+            } else {
+                return false;
+            }
+        }
+        return true;
+    }
+
     function isValidItemProjection(item) {
         var expectedKeys = ITEM_KEYS.slice(0);
         if (own(item, 'balanceSummary')) expectedKeys.push('balanceSummary');
@@ -254,6 +279,7 @@
             if (item.displayIssue !== 'balance_summary_invalid' || own(item, 'balanceSummary')) return false;
             expectedKeys.push('displayIssue');
         }
+        if (own(item, 'compareStats')) expectedKeys.push('compareStats');
         if (!hasExactKeys(item, expectedKeys)) return false;
 
         var requiredText = ['name', 'displayName', 'icon'];
@@ -297,6 +323,9 @@
         } else if (item.quantity <= 0 || item.enhancementLevel !== 0 || item.isMaxEnhancement
                 || item.tierSlotAvailable || item.tierSlotUsed || item.modSlotCapacity !== 0
                 || item.modSlotUsed !== 0 || item.modSlots.length !== 0) {
+            return false;
+        }
+        if (own(item, 'compareStats') && (item.itemKind !== 'equipment' || !isValidCompareStats(item.compareStats))) {
             return false;
         }
         return !own(item, 'balanceSummary') || isValidBalanceSummary(item.balanceSummary);
