@@ -24,6 +24,8 @@ class org.flashNight.arki.item.CraftingPanelService {
     private static var _planSeq:Number = 0;
     private static var _categories:Object = {};
     private static var MAX_CRAFT_COUNT:Number = 99;
+    private static var MAX_RETURNED_MOD_ROWS:Number = 64;
+    private static var MAX_SAFE_INTEGER:Number = 9007199254740991;
     private static var _availabilityPlanCount:Number = 0;
     private static var _maximumProbeCount:Number = 0;
 
@@ -481,14 +483,22 @@ class org.flashNight.arki.item.CraftingPanelService {
         var current:Object = buildPlan(category, Number(plan.recipeIndex), resolved.recipe,
             Number(plan.craftCount), false, null, null, plan.technique, useBattleBox);
         if (!current.success || current.stateSignature != String(plan.stateSignature)) return fail("stale_state");
+        // 汇总与库存 revision 可能不变，仍需核对预览选定的每个物理槽及其实例内容。
+        if (!deepEqual(current.acceptedPlan, plan.acceptedPlan, 0)
+                || !deepEqual(current.returnedMods, plan.returnedMods, 0)
+                || !sameContainmentPlan(plan.containmentPlan, current.containmentPlan)) return fail("stale_state");
         if (!current.canCommit) return fail(String(current.blockingError || "stale_state"));
-        // 配方、进阶配置与产物投影都必须在首次写入前与预览冻结计划完全一致。
-        if (!deepEqual(current.acceptedPlan, plan.acceptedPlan, 0)) return fail("stale_state");
+
+        var materials:Object = _root.收集品栏.材料;
+        var modDeltas:Object = null;
+        if (plan.returnedMods.length > 0) {
+            modDeltas = buildReturnedModDeltas(plan.returnedMods);
+            if (!canReturnMods(materials, modDeltas)) return fail("mod_return_failed");
+        }
 
         var bag:Object = _root.物品栏.背包;
         var drugs:Object = _root.物品栏.药剂栏;
         var battleBox:Object = _root.物品栏.战备箱;
-        var materials:Object = _root.收集品栏.材料;
         var intelligence:Object = _root.收集品栏.情报;
         var saveExt:Object = _root._saveExt;
         var procurementPlansExists:Boolean = saveExt != undefined && saveExt != null
@@ -496,7 +506,7 @@ class org.flashNight.arki.item.CraftingPanelService {
         var drugLoadoutExists:Boolean = saveExt != undefined && saveExt != null
             && saveExt.hasOwnProperty("drugLoadout");
         var battleBoxTouched:Object = useBattleBox ? {} : null;
-        var backup:Object = {bag:bag.toObject(), drugs:drugs.toObject(),
+        var backup:Object = {bag:inventoryRestoreSnapshot(bag), drugs:inventoryRestoreSnapshot(drugs),
             battleBoxOwner:battleBox, battleBoxTouched:battleBoxTouched,
             bagOwner:bag, drugOwner:drugs, materialOwner:materials, intelOwner:intelligence,
             saveOwner:_root.存档系统,
@@ -514,11 +524,18 @@ class org.flashNight.arki.item.CraftingPanelService {
             source:"crafting", reason:"craft_commit", mergeScope:"operation"
         };
         var assetTransaction:Object = PlayerAssetTransaction.begin(assetContext);
+        var modReturnReceipt:Object = null;
         try {
             // 制作的材料、产物、货币与采购进度共享同一存档权威；缺失时零写失败。
             PlayerAssetTransaction.markDirtyRequired(_root.存档系统);
-            if (!submitCraftingRequirements(current.requirements, useBattleBox, assetContext, battleBoxTouched, battleBox)) {
+            if (!submitCraftingRequirements(plan.containmentPlan, assetContext, battleBoxTouched)) {
                 return failAndRestore(backup, assetTransaction, "material_missing");
+            }
+            if (modDeltas != null) {
+                modReturnReceipt = applyReturnedMods(materials, modDeltas);
+                if (modReturnReceipt == null) {
+                    return failAndRestore(backup, assetTransaction, "mod_return_failed");
+                }
             }
             var actualRequire:Object = ItemUtil.singleRequire(current.output.name, current.output.value);
             var actualDelivery:Object = projectOutputDelivery(
@@ -560,6 +577,7 @@ class org.flashNight.arki.item.CraftingPanelService {
                 recipeIndex:Number(current.recipeIndex), craftCount:Number(current.craftCount),
                 crafted:current.output, acceptedPlan:plan.acceptedPlan,
                 outputReceipt:outputReceipt, balance:buildBalance(), procurement:procurement};
+            if (modReturnReceipt != null) successResponse.returnedMods = current.returnedMods;
         } catch (commitError) {
             trace("[CraftingPanelService] asset commit failed: " + commitError);
             return failAndRestore(backup, assetTransaction, "commit_failed");
@@ -567,6 +585,9 @@ class org.flashNight.arki.item.CraftingPanelService {
         // commit 之后绝不进入资产恢复 catch：消费者/强存盘异常不能把已发布或
         // 已耐久的事实恢复成旧资产状态。
         PlayerAssetTransaction.commit(assetTransaction);
+        if (modReturnReceipt != null) {
+            publishReturnedMods(materials, modReturnReceipt);
+        }
         // 音效属于提交后的可选副作用；失败不能回滚已提交资产或制造幽灵回执。
         try {
             if (_root.soundEffectManager != undefined) _root.soundEffectManager.playSound("收银机.mp3");
@@ -576,34 +597,34 @@ class org.flashNight.arki.item.CraftingPanelService {
         return successResponse;
     }
 
-    // 部分回滚后的原交易明细已经失真。保留 dirty 和未知写，等待原配方的权威对账。
-    private static function failAndRestore(backup:Object, transaction:Object, errorCode:String):Object {
-        var complete:Boolean = false;
-        try {
-            restoreState(backup);
-            complete = true;
-        } catch (restoreError) {
-            trace("[CraftingPanelService] incomplete restore: " + restoreError);
-            try {
-                if (backup.saveOwner != null) backup.saveOwner.dirtyMark = true;
-            } catch (dirtyError) {
-                trace("[CraftingPanelService] dirty restore failed: " + dirtyError);
-            }
-        } finally {
-            PlayerAssetTransaction.settleAfterException(transaction, false);
+    private static function inventoryRestoreSnapshot(inventory:Object):Object {
+        var snapshot:Object = inventory.toObject();
+        // 与 BaseItem.createFromObject 写回时的旧插件表示归一化保持一致。
+        for (var key:String in snapshot) {
+            var entry:Object = snapshot[key];
+            if (ItemUtil.isEquipment(String(entry.name)) && typeof entry.value == "object"
+                    && entry.value != null) entry.value.mods = BaseItem.readInstalledMods(entry.value.mods);
         }
-        if (complete) return fail(errorCode);
-        return fail("commit_failed");
+        return snapshot;
+    }
+
+    private static function hasRestoreOwners(backup:Object):Boolean {
+        return _root.物品栏.背包 === backup.bagOwner && _root.物品栏.药剂栏 === backup.drugOwner
+            && _root.收集品栏.材料 === backup.materialOwner && _root.收集品栏.情报 === backup.intelOwner
+            && _root.存档系统 === backup.saveOwner;
     }
 
     private static function restoreState(backup:Object):Void {
-        if (_root.物品栏.背包 !== backup.bagOwner || _root.物品栏.药剂栏 !== backup.drugOwner
-                || _root.收集品栏.材料 !== backup.materialOwner || _root.收集品栏.情报 !== backup.intelOwner
-                || _root.存档系统 !== backup.saveOwner) throw new Error("craft_restore_owner_changed");
-        _root.物品栏.背包.setItems(backup.bag);
-        _root.物品栏.药剂栏.setItems(backup.drugs);
-        _root.收集品栏.材料.setItems(backup.materials);
-        _root.收集品栏.情报.setItems(backup.intelligence);
+        if (!hasRestoreOwners(backup)) throw new Error("craft_restore_owner_changed");
+        // 先恢复材料，涵盖返还插件与配方产物落在同一材料键的情况。
+        // 材料未恢复时保持未知写，不能再把可能已返还的插件复制回装备。
+        backup.materialOwner.setItems(PersistedSnapshot.cloneData(backup.materials));
+        if (!PersistedSnapshot.sameData(backup.materialOwner.toObject(), backup.materials)) {
+            throw new Error("craft_restore_material_failed");
+        }
+        backup.bagOwner.setItems(PersistedSnapshot.cloneData(backup.bag));
+        backup.drugOwner.setItems(PersistedSnapshot.cloneData(backup.drugs));
+        backup.intelOwner.setItems(PersistedSnapshot.cloneData(backup.intelligence));
         _root.金钱 = Number(backup.money);
         _root.虚拟币 = Number(backup.kpoints);
         // consumeCompleted 先替换采购计划、再触发可扩展的 markDirty；后者
@@ -651,7 +672,34 @@ class org.flashNight.arki.item.CraftingPanelService {
         if (bbRestoreError != null) {
             throw bbRestoreError;
         }
-        if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = backup.dirty;
+        if (!hasRestoreOwners(backup)) throw new Error("craft_restore_owner_changed");
+        if (!PersistedSnapshot.sameData(backup.materialOwner.toObject(), backup.materials)
+                || !PersistedSnapshot.sameData(inventoryRestoreSnapshot(backup.bagOwner), backup.bag)
+                || !PersistedSnapshot.sameData(inventoryRestoreSnapshot(backup.drugOwner), backup.drugs)
+                || !PersistedSnapshot.sameData(backup.intelOwner.toObject(), backup.intelligence)) {
+            throw new Error("craft_restore_readback_failed");
+        }
+        if (backup.saveOwner != undefined) backup.saveOwner.dirtyMark = backup.dirty;
+    }
+
+    // 合成失败始终丢弃暂存回执与强存盘请求；恢复不完整时保留 dirty 以便对账。
+    private static function failAndRestore(backup:Object, transaction:Object, errorCode:String):Object {
+        var complete:Boolean = false;
+        try {
+            restoreState(backup);
+            complete = true;
+        } catch (restoreError) {
+            trace("[CraftingPanelService] incomplete restore: " + restoreError);
+            try {
+                if (backup.saveOwner != null) backup.saveOwner.dirtyMark = true;
+            } catch (dirtyError) {
+                trace("[CraftingPanelService] dirty restore failed: " + dirtyError);
+            }
+        } finally {
+            PlayerAssetTransaction.settleAfterException(transaction, false);
+        }
+        if (complete) return fail(errorCode);
+        return fail("commit_failed");
     }
 
     private static function buildPlan(category:String, recipeIndex:Number, recipe:Object,
@@ -669,11 +717,9 @@ class org.flashNight.arki.item.CraftingPanelService {
         var batchEligible:Boolean = isBatchEligible(recipe, baseRequirements);
         if (!batchEligible && craftCount != 1) return fail("batch_not_supported");
         var requirements:Array = scaleRequirements(baseRequirements, craftCount);
-        // contain() is the canonical deduction planner used by submit().  Project its
-        // concrete storage route instead of making the Web layer infer one from names.
-        var containmentPlan:Object = allowBattleBox
-            ? planCraftingContainment(requirements, true)
-            : ItemUtil.contain(requirements);
+        var containmentPlan:Object = planCraftingContainment(requirements, allowBattleBox);
+        var returnedMods:Array = projectReturnedMods(containmentPlan);
+        if (returnedMods == null) return fail("mod_return_failed");
         if (procurementSources == null) {
             procurementSources = ProcurementPlanService.buildPurchaseSourceIndex();
         }
@@ -773,10 +819,12 @@ class org.flashNight.arki.item.CraftingPanelService {
             craftCount, stateParts.join("|"), infrastructureSignature(infrastructureRows),
             outputDelivery.storageKind,
             outputDelivery.mode, outputDelivery.physicalSlot,
-            projectionSignature(outputPrototype), projectionSignature(technique)].join(";");
+            projectionSignature(outputPrototype), projectionSignature(technique),
+            returnedModSignature(returnedMods)].join(";");
         return {success:true, category:category, recipeIndex:recipeIndex, craftCount:craftCount,
             recipeSignature:recipeSignature(recipe), stateSignature:stateSignature,
-            requirements:requirements, materials:materialRows, output:output, cost:cost,
+            containmentPlan:containmentPlan, returnedMods:returnedMods,
+            materials:materialRows, output:output, cost:cost,
             infrastructure:infrastructureRows,
             outputDelivery:outputDelivery, acceptedPlan:acceptedPlan, technique:technique,
             useBattleBox:allowBattleBox,
@@ -798,6 +846,7 @@ class org.flashNight.arki.item.CraftingPanelService {
             enoughMoney:plan.enoughMoney, enoughKpoints:plan.enoughKpoints,
             enoughSpace:plan.enoughSpace, canCommit:plan.canCommit,
             blockingError:plan.blockingError};
+        if (plan.returnedMods.length > 0) result.returnedMods = plan.returnedMods;
         if (plan.technique != null) result.technique = plan.technique;
         if (plan.useBattleBox === true) result.useBattleBox = true;
         if (plan.canCommit) {
@@ -850,9 +899,7 @@ class org.flashNight.arki.item.CraftingPanelService {
     private static function canAffordCount(recipe:Object, requirements:Array,
             craftCount:Number, multiplier:Number, useBattleBox:Boolean):Boolean {
         var scaled:Array = scaleRequirements(requirements, craftCount);
-        var containmentPlan:Object = useBattleBox === true
-            ? planCraftingContainment(scaled, true)
-            : ItemUtil.contain(scaled);
+        var containmentPlan:Object = planCraftingContainment(scaled, useBattleBox);
         if (containmentPlan == null) return false;
         if (Number(_root.金钱) < adjustedUnitCost(recipe.price, multiplier) * craftCount) return false;
         if (Number(_root.虚拟币) < adjustedUnitCost(recipe.kprice, multiplier) * craftCount) return false;
@@ -865,9 +912,7 @@ class org.flashNight.arki.item.CraftingPanelService {
     private static function canDeliverCount(recipe:Object, requirements:Array,
             craftCount:Number, useBattleBox:Boolean):Boolean {
         var scaled:Array = scaleRequirements(requirements, craftCount);
-        var containmentPlan:Object = useBattleBox === true
-            ? planCraftingContainment(scaled, true)
-            : ItemUtil.contain(scaled);
+        var containmentPlan:Object = planCraftingContainment(scaled, useBattleBox);
         if (containmentPlan == null) return false;
         var outputValue:Number = Number(recipe.value);
         if (isNaN(outputValue) || outputValue <= 0) outputValue = 1;
@@ -981,23 +1026,19 @@ class org.flashNight.arki.item.CraftingPanelService {
     }
 
     /**
-     * 合成域专用的战备箱可选扣料规划器（严格只读，不修改全局 ItemUtil.contain）：
-     * 按 背包 → 药剂栏 → 已解锁战备箱前缀（slot < accessibleCapacity）顺序规划，
-     * 绝不触碰装备栏、仓库或战备箱未解锁尾部。
-     * 装备需求先按强化阈值降序预留，再由剩余件满足数量型装备需求。
+     * 合成扣料统一只读规划。堆叠品依次检查背包、药剂栏及勾选后的战备箱可访问前缀。
+     * 装备先按强化阈值降序预留，再选数量项。每项优先选择无插件装备。
      */
     private static function planCraftingContainment(requirements:Array, useBattleBox:Boolean):Object {
-        if (useBattleBox !== true) return ItemUtil.contain(requirements);
-        var list:Object = {背包:{}, 材料:{}, 情报:{}, 药剂栏:{}, 战备箱:{}};
         var bag:Object = _root.物品栏.背包;
         var drugs:Object = _root.物品栏.药剂栏;
-        var battleBox:Object = _root.物品栏.战备箱;
-        var materials:Object = _root.收集品栏.材料;
-        var intelligence:Object = _root.收集品栏.情报;
-        var accessibleCap:Number = InventoryPanelService.getAccessibleCapacity("战备箱");
-        var usedBag:Object = {};
-        var usedDrug:Object = {};
-        var usedBattleBox:Object = {};
+        var battleBox:Object = useBattleBox ? _root.物品栏.战备箱 : null;
+        var materials:Object = _root.收集品栏 == null ? null : _root.收集品栏.材料;
+        var intelligence:Object = _root.收集品栏 == null ? null : _root.收集品栏.情报;
+        var accessibleCap:Number = useBattleBox ? InventoryPanelService.getAccessibleCapacity("战备箱") : 0;
+        var list:Object = {背包:{}, 材料:{}, 情报:{}, 药剂栏:{}, 战备箱:{},
+            owners:{背包:bag, 材料:materials, 情报:intelligence, 药剂栏:drugs, 战备箱:battleBox},
+            slotInputs:{背包:{}, 药剂栏:{}, 战备箱:{}}};
 
         var ordered:Array = [];
         var equipThresholdReqs:Array = [];
@@ -1023,91 +1064,260 @@ class org.flashNight.arki.item.CraftingPanelService {
             var name:String = String(req.name || "");
             var need:Number = Number(req.value);
             var isQty:Boolean = req.isQuantity === true;
+            if (!isStrictWholeNumber(need) || need <= 0) return null;
             if (ItemUtil.isMaterial(name)) {
                 var prevMat:Number = Number(list.材料[name] || 0);
-                if (Number(materials.getValue(name)) < prevMat + need) return null;
+                var ownedMat:Number = materials == null ? NaN : Number(materials.getValue(name));
+                if (isNaN(ownedMat) || ownedMat < prevMat + need) return null;
                 list.材料[name] = prevMat + need;
                 continue;
             }
             if (ItemUtil.isInformation(name)) {
-                if (Number(intelligence.getValue(name)) < need) return null;
+                var ownedInfo:Number = intelligence == null ? NaN : Number(intelligence.getValue(name));
+                if (isNaN(ownedInfo) || ownedInfo < need) return null;
                 var prevInfo:Number = Number(list.情报[name] || 0);
                 list.情报[name] = Math.max(prevInfo, need);
                 continue;
             }
-            var isEquip:Boolean = ItemUtil.isEquipment(name);
-            need = allocateContainerForRequirement(bag, -1, name, need, isEquip, isQty, list.背包, usedBag);
-            if (!isEquip && need > 0) {
-                need = allocateContainerForRequirement(drugs, -1, name, need, false, true, list.药剂栏, usedDrug);
-            }
-            if (need > 0 && battleBox != null && accessibleCap > 0) {
-                need = allocateContainerForRequirement(battleBox, accessibleCap, name, need, isEquip, isQty, list.战备箱, usedBattleBox);
+            if (ItemUtil.isEquipment(name)) {
+                // 两轮都保持同优先级内的背包 → 可访问战备箱顺序。
+                for (var pass:Number = 0; pass < 2 && need > 0; pass++) {
+                    need = allocateEquipment(bag, -1, name, need, isQty, pass == 1,
+                        list.背包, list.slotInputs.背包);
+                    if (battleBox != null && accessibleCap > 0 && need > 0) {
+                        need = allocateEquipment(battleBox, accessibleCap, name, need, isQty, pass == 1,
+                            list.战备箱, list.slotInputs.战备箱);
+                    }
+                }
+            } else {
+                need = allocateStacks(bag, -1, name, need, list.背包, list.slotInputs.背包);
+                if (need > 0) need = allocateStacks(drugs, -1, name, need, list.药剂栏, list.slotInputs.药剂栏);
+                if (battleBox != null && accessibleCap > 0 && need > 0) {
+                    need = allocateStacks(battleBox, accessibleCap, name, need, list.战备箱, list.slotInputs.战备箱);
+                }
             }
             if (isNaN(need) || need > 0) return null;
         }
         return list;
     }
 
-    private static function allocateContainerForRequirement(inventory:Object, maxSlotExclusive:Number,
-            name:String, need:Number, isEquip:Boolean, isQty:Boolean,
-            planMap:Object, usedMap:Object):Number {
-        if (inventory == null || need <= 0) return need;
+    private static function sameContainmentPlan(preview:Object, current:Object):Boolean {
+        if (current == null) return false;
+        var containers:Array = ["背包", "药剂栏", "战备箱", "材料", "情报"];
+        for (var i:Number = 0; i < containers.length; i++) {
+            var kind:String = containers[i];
+            if (preview.owners[kind] !== current.owners[kind]
+                    || !deepEqual(preview[kind], current[kind], 0)) return false;
+            var plannedSlots:Object = preview.slotInputs[kind];
+            if (plannedSlots == null) continue;
+            for (var slotKey:String in plannedSlots) {
+                if (ObjectUtil.isInternalKey(slotKey)) continue;
+                var before:Object = plannedSlots[slotKey];
+                var after:Object = current.slotInputs[kind][slotKey];
+                if (after == null || before.ref !== after.ref || before.name !== after.name
+                        || before.equipment !== after.equipment || before.level !== after.level
+                        || before.quantity !== after.quantity || !deepEqual(before.mods, after.mods, 0)) return false;
+            }
+        }
+        return true;
+    }
+
+    private static function allocateEquipment(inventory:Object, maxSlotExclusive:Number,
+            name:String, need:Number, isQty:Boolean, withMods:Boolean,
+            planMap:Object, inputs:Object):Number {
+        if (inventory == null) return need;
         var indexes:Array = inventory.getIndexes();
         for (var idx:Number = 0; idx < indexes.length; idx++) {
             var slot:Number = Number(indexes[idx]);
             if (maxSlotExclusive >= 0 && (slot < 0 || slot >= maxSlotExclusive)) continue;
-            var slotKey:String = String(slot);
+            if (planMap[slot] != undefined) continue;
+            var item:Object = inventory.getItem(slot);
+            if (item == null || String(item.name) != name || item.value == null
+                    || typeof item.value != "object") continue;
+            var itemLevel:Number = Number(item.value.level);
+            if (!isQty && (!isFinite(itemLevel) || itemLevel < need)) continue;
+            var mods:Array = BaseItem.readInstalledMods(item.value.mods);
+            if ((mods.length > 0) != withMods) continue;
+            planMap[slot] = isQty ? 1 : need;
+            inputs[slot] = {ref:item, name:name, equipment:true, level:item.value.level, mods:mods.slice()};
+            if (!isQty) return 0;
+            need--;
+            if (need <= 0) return 0;
+        }
+        return need;
+    }
+
+    private static function allocateStacks(inventory:Object, maxSlotExclusive:Number,
+            name:String, need:Number, planMap:Object, inputs:Object):Number {
+        if (inventory == null) return need;
+        var indexes:Array = inventory.getIndexes();
+        for (var idx:Number = 0; idx < indexes.length; idx++) {
+            var slot:Number = Number(indexes[idx]);
+            if (maxSlotExclusive >= 0 && (slot < 0 || slot >= maxSlotExclusive)) continue;
             var item:Object = inventory.getItem(slot);
             if (item == null || String(item.name) != name) continue;
-            if (isEquip) {
-                if (usedMap[slotKey] === true) continue;
-                if (isQty) {
-                    usedMap[slotKey] = true;
-                    planMap[slotKey] = 1;
-                    need -= 1;
-                    if (need <= 0) return 0;
-                    continue;
-                }
-                var itemLv:Number = (item.value != null && typeof item.value == "object")
-                    ? Number(item.value.level || 0) : 0;
-                if (itemLv >= need) {
-                    usedMap[slotKey] = true;
-                    planMap[slotKey] = need;
-                    return 0;
-                }
-                continue;
-            }
-            var avail:Number = Number(item.value) - Number(usedMap[slotKey] || 0);
+            var planned:Number = Number(planMap[slot] || 0);
+            var quantity:Number = Number(item.value);
+            var avail:Number = quantity - planned;
             if (isNaN(avail) || avail <= 0) continue;
-            var take:Number = avail >= need ? need : avail;
-            usedMap[slotKey] = Number(usedMap[slotKey] || 0) + take;
-            planMap[slotKey] = Number(planMap[slotKey] || 0) + take;
+            var take:Number = Math.min(avail, need);
+            planMap[slot] = planned + take;
+            inputs[slot] = {ref:item, name:name, equipment:false, quantity:quantity};
             need -= take;
             if (need <= 0) return 0;
         }
         return need;
     }
 
-    private static function submitCraftingRequirements(requirements:Array, useBattleBox:Boolean,
-            assetContext:Object, battleBoxTouched:Object, battleBoxOwner:Object):Boolean {
-        if (useBattleBox !== true) return ItemUtil.submit(requirements, assetContext);
-        var plan:Object = planCraftingContainment(requirements, true);
+    private static function projectReturnedMods(plan:Object):Array {
+        var rows:Array = [];
+        if (plan == null) return rows;
+        var grouped:Object = {};
+        if (!appendReturnedMods(plan.slotInputs.背包, rows, grouped)
+                || !appendReturnedMods(plan.slotInputs.战备箱, rows, grouped)) return null;
+        rows.sort(function(left:Object, right:Object):Number {
+            if (left.sourceItemName != right.sourceItemName) {
+                return left.sourceItemName < right.sourceItemName ? -1 : 1;
+            }
+            if (left.name == right.name) return 0;
+            return left.name < right.name ? -1 : 1;
+        });
+        return rows;
+    }
+
+    private static function appendReturnedMods(inputs:Object, rows:Array, grouped:Object):Boolean {
+        for (var slotKey:String in inputs) {
+            if (ObjectUtil.isInternalKey(slotKey)) continue;
+            var input:Object = inputs[slotKey];
+            if (input.equipment !== true) continue;
+            var mods:Array = input.mods;
+            if (mods.length == 0) continue;
+            var sourceName:String = input.name;
+            if (!isReturnedModText(sourceName, 128)) return false;
+            var sourceData:Object = ItemUtil.getRawItemData(sourceName);
+            var sourceDisplayName:String = returnedModText(
+                sourceData == null ? undefined : sourceData.displayname, sourceName);
+            for (var i:Number = 0; i < mods.length; i++) {
+                if (typeof mods[i] != "string") return false;
+                var name:String = String(mods[i]);
+                if (!isReturnedModText(name, 128) || ObjectUtil.isInternalKey(name)
+                        || !ItemUtil.isMaterial(name)) return false;
+                var groupKey:String = sourceName.length + ":" + sourceName + name;
+                var row:Object = grouped[groupKey];
+                if (row != undefined) {
+                    row.count++;
+                    continue;
+                }
+                if (rows.length >= MAX_RETURNED_MOD_ROWS) return false;
+                var data:Object = ItemUtil.getRawItemData(name);
+                row = {name:name,
+                    displayName:returnedModText(data == null ? undefined : data.displayname, name),
+                    icon:returnedModText(data == null ? undefined : data.icon, name),
+                    count:1, sourceItemName:sourceName, sourceItemDisplayName:sourceDisplayName};
+                grouped[groupKey] = row;
+                rows.push(row);
+            }
+        }
+        return true;
+    }
+
+    private static function isReturnedModText(value:String, maxLength:Number):Boolean {
+        if (value.length > maxLength) return false;
+        var first:Number = -1;
+        var last:Number = 0;
+        for (var i:Number = 0; i < value.length; i++) {
+            var code:Number = value.charCodeAt(i);
+            if (code < 32 || (code >= 127 && code <= 159)) return false;
+            if (isReturnedModWhitespace(code)) continue;
+            if (first < 0) first = i;
+            last = i + 1;
+        }
+        return first >= 0 && value.substring(first, last).toLowerCase() != "undefined";
+    }
+
+    private static function isReturnedModWhitespace(code:Number):Boolean {
+        return code == 32 || code == 160 || code == 5760
+            || (code >= 8192 && code <= 8202) || code == 8232 || code == 8233
+            || code == 8239 || code == 8287 || code == 12288;
+    }
+
+    private static function returnedModText(value, fallback:String):String {
+        return typeof value == "string" && isReturnedModText(String(value), 256)
+            ? String(value) : fallback;
+    }
+
+    private static function returnedModSignature(rows:Array):String {
+        if (rows.length == 0) return "";
+        if (_json == undefined) _json = new LiteJSON();
+        // craftToken 指向已冻结计划，转义后的完整六字段清单参与其 stateSignature。
+        return _json.stringifySafe(rows);
+    }
+
+    private static function buildReturnedModDeltas(rows:Array):Object {
+        var deltas:Object = {};
+        for (var i:Number = 0; i < rows.length; i++) {
+            var name:String = rows[i].name;
+            var delta:Number = Number(deltas[name] || 0) + Number(rows[i].count);
+            if (!isStrictWholeNumber(delta) || delta <= 0 || delta > MAX_SAFE_INTEGER) return null;
+            deltas[name] = delta;
+        }
+        return deltas;
+    }
+
+    private static function canReturnMods(materials:Object, deltas:Object):Boolean {
+        try {
+            return materials != null && materials.isDict === true && deltas != null
+                && typeof materials.getValue == "function"
+                && typeof materials.canApplyTransactionDeltas == "function"
+                && typeof materials.transactionApplyDeltas == "function"
+                && typeof materials.toObject == "function" && typeof materials.setItems == "function"
+                && materials.exitWriteSeal == null
+                && materials.canApplyTransactionDeltas(deltas) === true;
+        } catch (preflightError) {
+            return false;
+        }
+    }
+
+    private static function applyReturnedMods(materials:Object, deltas:Object):Object {
+        if (_root.收集品栏 == null || _root.收集品栏.材料 !== materials) return null;
+        try {
+            var receipt:Object = materials.transactionApplyDeltas(deltas);
+            return receipt != null && receipt.success === true ? receipt : null;
+        } catch (returnError) {
+            trace("[CraftingPanelService] mod return failed: " + returnError);
+            return null;
+        }
+    }
+
+    private static function publishReturnedMods(materials:Object, receipt:Object):Void {
+        var recoverDispatch:Function = null;
+        try {
+            recoverDispatch = org.flashNight.neur.Event.EventBus.getInstance()
+                .createDispatchRecoveryToken();
+            materials.publishTransactionChanges(receipt.changes);
+        } catch (publishError) {
+            if (recoverDispatch != null) recoverDispatch();
+            trace("[CraftingPanelService] post-commit mod notification failed: " + publishError);
+        }
+    }
+
+    private static function submitCraftingRequirements(plan:Object, assetContext:Object,
+            battleBoxTouched:Object):Boolean {
         if (plan == null) return false;
         var hasBbEntries:Boolean = hasMapEntries(plan.战备箱);
-        var accessibleCap:Number = InventoryPanelService.getAccessibleCapacity("战备箱");
+        var accessibleCap:Number = hasBbEntries ? InventoryPanelService.getAccessibleCapacity("战备箱") : 0;
         var bag:Object = _root.物品栏.背包;
         var drugs:Object = _root.物品栏.药剂栏;
         var battleBox:Object = _root.物品栏.战备箱;
         var materials:Object = _root.收集品栏.材料;
-        if (hasBbEntries && (battleBox == null || battleBox !== battleBoxOwner || accessibleCap <= 0)) return false;
+        if (bag !== plan.owners.背包 || drugs !== plan.owners.药剂栏 || materials !== plan.owners.材料
+                || _root.收集品栏.情报 !== plan.owners.情报) return false;
+        if (hasBbEntries && (battleBox !== plan.owners.战备箱 || accessibleCap <= 0)) return false;
 
-        var expectedBag:Object = preflightContainerPlan(bag, -1, plan.背包);
-        if (expectedBag == null) return false;
-        var expectedDrug:Object = preflightContainerPlan(drugs, -1, plan.药剂栏);
-        if (expectedDrug == null) return false;
-        var expectedBattleBox:Object = hasBbEntries
-            ? preflightContainerPlan(battleBox, accessibleCap, plan.战备箱) : {};
-        if (expectedBattleBox == null) return false;
+        if (!preflightContainerPlan(bag, -1, plan.slotInputs.背包)) return false;
+        if (!preflightContainerPlan(drugs, -1, plan.slotInputs.药剂栏) || (hasMapEntries(plan.药剂栏)
+                && !org.flashNight.arki.item.DrugSlotAffinityService.previewNormalized(_root, drugs).ok)) return false;
+        if (hasBbEntries && !preflightContainerPlan(battleBox, accessibleCap, plan.slotInputs.战备箱)) return false;
         for (var matName:String in plan.材料) {
             if (ObjectUtil.isInternalKey(matName)) continue;
             var reqMatQty:Number = Number(plan.材料[matName]);
@@ -1128,29 +1338,29 @@ class org.flashNight.arki.item.CraftingPanelService {
                     matDelta > matQty ? matQty : matDelta, assetContext);
             }
         }
-        if (!deductContainerPlan(bag, -1, plan.背包, expectedBag, false, false, assetContext, null)) exact = false;
-        if (!deductContainerPlan(drugs, -1, plan.药剂栏, expectedDrug, true, false, assetContext, null)) exact = false;
-        if (hasBbEntries && !deductContainerPlan(battleBox, accessibleCap, plan.战备箱, expectedBattleBox, false, true, assetContext, battleBoxTouched)) exact = false;
+        if (!deductContainerPlan(bag, -1, plan.背包, plan.slotInputs.背包, false, false, assetContext, null)) exact = false;
+        if (!deductContainerPlan(drugs, -1, plan.药剂栏, plan.slotInputs.药剂栏, true, false, assetContext, null)) exact = false;
+        if (hasBbEntries && !deductContainerPlan(battleBox, accessibleCap, plan.战备箱,
+                plan.slotInputs.战备箱, false, true, assetContext, battleBoxTouched)) exact = false;
         return exact;
     }
 
     private static function preflightContainerPlan(inventory:Object, maxSlotExclusive:Number,
-            planMap:Object):Object {
-        var expected:Object = {};
-        for (var slotKey:String in planMap) {
+            inputs:Object):Boolean {
+        for (var slotKey:String in inputs) {
             if (ObjectUtil.isInternalKey(slotKey)) continue;
             var slotNum:Number = Number(slotKey);
-            if (isNaN(slotNum) || slotNum < 0 || (maxSlotExclusive >= 0 && slotNum >= maxSlotExclusive)) return null;
-            if (inventory == null) return null;
-            var item:Object = inventory.getItem(slotNum);
-            if (item == null) return null;
-            expected[slotKey] = {
-                ref:item,
-                name:String(item.name),
-                equipment:ItemUtil.isEquipment(String(item.name))
-            };
+            if (isNaN(slotNum) || slotNum < 0 || (maxSlotExclusive >= 0 && slotNum >= maxSlotExclusive)
+                    || inventory == null || !matchesSlotInput(inventory.getItem(slotNum), inputs[slotKey])) return false;
         }
-        return expected;
+        return true;
+    }
+
+    private static function matchesSlotInput(item:Object, input:Object):Boolean {
+        if (item == null || input == null || item !== input.ref || String(item.name) != input.name) return false;
+        if (input.equipment !== true) return Number(item.value) === input.quantity;
+        return item.value != null && item.value.level === input.level
+            && deepEqual(BaseItem.readInstalledMods(item.value.mods), input.mods, 0);
     }
 
     private static function deductContainerPlan(inventory:Object, maxSlotExclusive:Number,
@@ -1172,8 +1382,7 @@ class org.flashNight.arki.item.CraftingPanelService {
             }
             var item:Object = inventory.getItem(slotNum);
             var expected:Object = expectedMap[slotKey];
-            if (item == null || expected == null || String(item.name) != String(expected.name)
-                    || (expected.equipment && item !== expected.ref)) {
+            if (!matchesSlotInput(item, expected)) {
                 exact = false;
                 continue;
             }

@@ -89,7 +89,7 @@ namespace CF7Launcher.Tests.Tasks
             };
         }
 
-        private static JObject ItemProjection(bool includeBalanceSummary = false)
+        internal static JObject ItemProjection(bool includeBalanceSummary = false)
         {
             var item = new JObject
             {
@@ -2864,6 +2864,47 @@ namespace CF7Launcher.Tests.Tasks
             Assert.True(accepted);
             Assert.NotNull(clean.Property("balanceSummary"));
             Assert.Equal(-1, clean["balanceSummary"].Value<int>("weightLayers"));
+        }
+
+        [Theory]
+        [InlineData(null, true)]
+        [InlineData("{\"reqLevel\":10,\"power\":0,\"weight\":-2.5,\"bullet\":20}", true)]
+        [InlineData("{}", false)]
+        [InlineData("null", false)]
+        [InlineData("[]", false)]
+        [InlineData("{\"unknown\":1}", false)]
+        [InlineData("{\"power\":\"80\"}", false)]
+        [InlineData("{\"power\":NaN}", false)]
+        [InlineData("{\"power\":Infinity}", false)]
+        [InlineData("{\"reqLevel\":-1}", false)]
+        [InlineData("{\"reqLevel\":1.5}", false)]
+        [InlineData("{\"reqLevel\":2147483648}", false)]
+        [InlineData("{\"reqLevel\":0}", true)]
+        [InlineData("{\"reqLevel\":2147483647}", true)]
+        public void CompareStats_InventoryItemProjectionIsOptionalClosedAndFinite(string json, bool accepted)
+        {
+            JObject item = ItemProjection(true);
+            if (json != null) item["compareStats"] = JToken.Parse(json);
+            Assert.Equal(accepted, InventoryTask.TrySanitizeItem(item, out JObject clean));
+            if (accepted) Assert.True(JToken.DeepEquals(item["compareStats"], clean["compareStats"]));
+            else Assert.Null(clean);
+        }
+
+        [Fact]
+        public void CompareStats_StackProjectionCannotCarryEquipmentStats()
+        {
+            JObject item = ItemProjection();
+            item["itemKind"] = "stack";
+            item["enhancementLevel"] = 0;
+            item["tierSlotAvailable"] = false;
+            item["modSlotCapacity"] = 0;
+            item["modSlotUsed"] = 0;
+            item["modSlots"] = new JArray();
+            Assert.True(InventoryTask.TrySanitizeItem(item, out _));
+
+            item["compareStats"] = new JObject { ["reqLevel"] = 0 };
+            Assert.False(InventoryTask.TrySanitizeItem(item, out JObject clean));
+            Assert.Null(clean);
         }
 
         [Fact]

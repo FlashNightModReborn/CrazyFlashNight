@@ -6111,6 +6111,39 @@ namespace CF7Launcher.Tests.Guardian
             Assert.False(CharacterBuildProtocol.IsLoadoutProjection(payload, true));
         }
 
+        [Theory]
+        [InlineData(null, true)]
+        [InlineData("{\"reqLevel\":7,\"defence\":30.5,\"vampirism\":1}", true)]
+        [InlineData("{\"mana\":1}", false)]
+        [InlineData("{\"defence\":NaN}", false)]
+        [InlineData("{\"defence\":\"30.5\"}", false)]
+        [InlineData("{\"reqLevel\":-1}", false)]
+        [InlineData("{\"reqLevel\":1.5}", false)]
+        [InlineData("{\"reqLevel\":2147483648}", false)]
+        [InlineData("{\"reqLevel\":2147483647}", true)]
+        public void CompareStats_CharacterLoadoutValidatesAndPreservesCalculatedFields(string json, bool valid)
+        {
+            using var harness = new ProductionHarness();
+            const string callId = "prod.snapshot.compare-stats";
+            harness.Task.HandleWebRequest("snapshot",
+                WebRequest("snapshot", callId, new JObject { ["v"] = 1 }));
+            JObject response = SuccessResponse(Assert.Single(harness.Flash), "snapshot",
+                Generation, 3, 3, InitialDrugRevision, false);
+            JToken row = response["payload"]["equipment"][0];
+            JObject helmet = CandidateItem("头部装备", "equipment", 1);
+            if (json != null) helmet["compareStats"] = JToken.Parse(json);
+            row["occupied"] = true;
+            row["item"] = helmet;
+
+            harness.Task.HandleFlashResponse(response, null);
+
+            JObject web = Assert.Single(harness.Web);
+            Assert.Equal(valid, web.Value<bool>("success"));
+            if (valid) Assert.True(JToken.DeepEquals(helmet["compareStats"],
+                web["payload"]["equipment"][0]["item"]["compareStats"]));
+            else Assert.Equal("malformed_response", web.Value<string>("error"));
+        }
+
         private static ProductionHarness OpenProductionHarness(
             int timeoutMs = 1000)
         {

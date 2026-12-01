@@ -2046,6 +2046,38 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Theory]
+        [InlineData("equipment", "{\"power\":90,\"reqLevel\":40}", true)]
+        [InlineData("equipment", "{\"power\":NaN}", false)]
+        [InlineData("equipment", "{\"power\":\"90\"}", false)]
+        [InlineData("equipment", "{\"mana\":90}", false)]
+        [InlineData("stack", "{\"power\":90}", false)]
+        public void CompareStats_LootItemsOnlyAcceptClosedEquipmentStats(string kind, string json, bool valid)
+        {
+            using var harness = new Harness();
+            harness.Task.HandleWebRequest(Request("snapshot", "snapshot.compare"));
+            JObject response = ActiveResponse(Assert.Single(harness.Sent));
+            response["remainingCount"] = 1;
+            JObject loot = (JObject)response["snapshots"][0];
+            loot["filterItemCount"] = 1;
+            JObject item = ItemProjection();
+            item["itemKind"] = kind;
+            if (kind == "equipment") item["quantity"] = 1;
+            item["compareStats"] = JToken.Parse(json);
+            loot["slots"][0] = new JObject
+            {
+                ["physicalSlot"] = 0, ["occupied"] = true,
+                ["slotLease"] = "loot.compare.1", ["item"] = item
+            };
+            harness.Task.HandleFlashResponse(response, null);
+
+            JObject web = harness.PostedAt(0);
+            Assert.Equal(valid, web.Value<bool>("success"));
+            if (valid) Assert.True(JToken.DeepEquals(item["compareStats"],
+                web["snapshots"][0]["slots"][0]["item"]["compareStats"]));
+            else Assert.Equal("malformed_response", web.Value<string>("error"));
+        }
+
+        [Theory]
         [InlineData("item_name_undefined")]
         [InlineData("item_extra_balance_summary")]
         [InlineData("item_display_blank")]

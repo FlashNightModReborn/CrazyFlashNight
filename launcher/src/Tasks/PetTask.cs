@@ -29,6 +29,9 @@ namespace CF7Launcher.Tasks
             public string PanelInstanceId;
             public int? SlotIndex;
             public JObject LevelQuote;
+            public bool IsMutation => WebCmd is "adopt" or "world_adopt" or "deploy" or "advance"
+                or "expand_slot" or "rename" or "change_dog_form" or "restore_stamina"
+                or "equip_weapon" or "withdraw_weapon" or "level_up" or "delete";
         }
 
         private const int DefaultTimeoutMs = 10000;
@@ -318,27 +321,14 @@ namespace CF7Launcher.Tasks
             }
             PendingRequest entry = pendingCall.Context;
 
-            if (entry.WebCmd == "level_up")
+            if (!TrySanitizeFlashResponse(msg, entry))
             {
-                JToken successToken = msg["success"];
-                bool hasBoolSuccess = successToken != null && successToken.Type == JTokenType.Boolean;
-                if (!hasBoolSuccess || (successToken.Value<bool>() && !IsValidLevelUpSuccess(msg, entry)))
-                {
-                    var malformed = new JObject
-                    {
-                        ["type"] = "panel_resp",
-                        ["panel"] = "pets",
-                        ["cmd"] = entry.WebCmd,
-                        ["callId"] = pendingCall.WebCallId,
-                        ["panelInstanceId"] = entry.PanelInstanceId,
-                        ["success"] = false,
-                        ["error"] = "malformed_response",
-                        ["requiresReconcile"] = true
-                    };
-                    PostToWeb(malformed.ToString(Formatting.None));
-                    if (respond != null) respond(null);
-                    return;
-                }
+                // Even if its projection is unusable, a received write may already have taken effect.
+                bool weaponWrite = entry.WebCmd is "equip_weapon" or "withdraw_weapon";
+                RespondError(pendingCall.WebCallId, entry.WebCmd, entry.PanelInstanceId,
+                    weaponWrite ? "delivery_unknown" : "malformed_response", entry.IsMutation);
+                if (respond != null) respond(null);
+                return;
             }
 
             msg.Remove("task");
@@ -351,6 +341,150 @@ namespace CF7Launcher.Tasks
             string json = msg.ToString(Formatting.None);
             PostToWeb(json);
             if (respond != null) respond(null);
+        }
+
+        private static bool TrySanitizeFlashResponse(JObject response, PendingRequest entry)
+        {
+            if (response["success"]?.Type != JTokenType.Boolean) return false;
+            bool success = response.Value<bool>("success");
+            if (!success && !InventoryTask.IsStrictProjectionText(response["error"], 128, false)) return false;
+            if (success && entry.WebCmd == "level_up" && !IsValidLevelUpSuccess(response, entry)) return false;
+            if (success && (entry.WebCmd is "equip_weapon" or "withdraw_weapon")
+                && (!(response["managedLongGun"] is JObject)
+                    || (entry.WebCmd == "withdraw_weapon" && !(response["weapon"] is JObject)))) return false;
+
+            try
+            {
+                JToken inventory = response["inventorySnapshot"];
+                if (inventory != null && inventory.Type != JTokenType.Null)
+                {
+                    if (!InventoryTask.TrySanitizeSnapshot(inventory as JObject, out JObject clean)) return false;
+                    response["inventorySnapshot"] = clean;
+                }
+                if (response["weapon"] != null)
+                {
+                    if (!TrySanitizeWeapon(response["weapon"], false, out JObject clean)) return false;
+                    response["weapon"] = clean;
+                }
+                if (!TryReplaceManagedWeaponState(response)) return false;
+                if (response["snapshot"] == null) return !success || entry.WebCmd != "snapshot";
+                return response["snapshot"] is JObject snapshot && snapshot["pets"] is JArray pets
+                    && TrySanitizeRosterWeapons(pets);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidCastException or FormatException or OverflowException)
+            {
+                // Inventory's shared reader may throw when a scalar arrives as a container.
+                return false;
+            }
+        }
+
+        private static bool TrySanitizeRosterWeapons(JArray pets)
+        {
+            foreach (JToken token in pets)
+                if (!(token is JObject pet) || !TryReplaceManagedWeaponState(pet)) return false;
+            return true;
+        }
+
+        private static bool TryReplaceManagedWeaponState(JObject owner)
+        {
+            JToken token = owner["managedLongGun"];
+            if (token == null || token.Type == JTokenType.Null) return true;
+            if (!(token is JObject state) || state.Count != 10
+                || state["supported"]?.Type != JTokenType.Boolean || !state.Value<bool>("supported")
+                || !InventoryTask.TryReadInteger(state["rank"], 0, 2, out int rank)
+                || !InventoryTask.IsStrictProjectionText(state["rankLabel"], 128, false)
+                || !InventoryTask.TryReadInteger(state["levelLimit"], 1, int.MaxValue, out int levelLimit)
+                || !InventoryTask.IsStrictProjectionText(state["defaultWeapon"], 256, false)
+                || state["combatLocked"]?.Type != JTokenType.Boolean
+                || state["custodyCorrupt"]?.Type != JTokenType.Boolean
+                || !TrySanitizeOptionalWeapon(state["defaultWeaponView"], false, out JToken defaultWeapon)
+                || !TrySanitizeOptionalWeapon(state["weapon"], true, out JToken weapon)
+                || !(state["candidates"] is JArray candidates)) return false;
+
+            var cleanCandidates = new JArray();
+            foreach (JToken tokenCandidate in candidates)
+            {
+                if (!TrySanitizeWeaponCandidate(tokenCandidate as JObject, out JObject candidate)) return false;
+                cleanCandidates.Add(candidate);
+            }
+            owner["managedLongGun"] = new JObject
+            {
+                ["supported"] = true,
+                ["rank"] = rank,
+                ["rankLabel"] = state.Value<string>("rankLabel"),
+                ["levelLimit"] = levelLimit,
+                ["defaultWeapon"] = state.Value<string>("defaultWeapon"),
+                ["defaultWeaponView"] = defaultWeapon,
+                ["combatLocked"] = state.Value<bool>("combatLocked"),
+                ["weapon"] = weapon,
+                ["custodyCorrupt"] = state.Value<bool>("custodyCorrupt"),
+                ["candidates"] = cleanCandidates
+            };
+            return true;
+        }
+
+        private static bool TrySanitizeWeaponCandidate(JObject row, out JObject clean)
+        {
+            clean = null;
+            if (row == null || row.Count != 6
+                || !CharacterBuildProtocol.TryNormalizeBackpackSource(row["source"] as JObject, out JObject source)
+                || !TrySanitizeWeapon(row["item"], false, out JObject item)
+                || row["eligible"]?.Type != JTokenType.Boolean) return false;
+            bool eligible = row.Value<bool>("eligible");
+            if (!InventoryTask.IsStrictProjectionText(row["lockReason"], 128, eligible)
+                || !IsCandidateLevel(row["requirementLevel"], eligible)
+                || !IsCandidateLevel(row["levelLimit"], eligible)) return false;
+            clean = new JObject
+            {
+                ["source"] = source,
+                ["item"] = item,
+                ["eligible"] = eligible,
+                ["lockReason"] = row.Value<string>("lockReason"),
+                ["requirementLevel"] = row["requirementLevel"].DeepClone(),
+                ["levelLimit"] = row["levelLimit"].DeepClone()
+            };
+            return true;
+        }
+
+        private static bool IsCandidateLevel(JToken token, bool eligible)
+        {
+            // AS2 serializes an unavailable level as null for rejected candidates.
+            return (!eligible && token?.Type == JTokenType.Null)
+                || InventoryTask.TryReadInteger(token, 1, int.MaxValue, out _);
+        }
+
+        private static bool TrySanitizeOptionalWeapon(JToken token, bool custody, out JToken clean)
+        {
+            clean = JValue.CreateNull();
+            if (token?.Type == JTokenType.Null) return true;
+            if (!TrySanitizeWeapon(token, custody, out JObject weapon)) return false;
+            clean = weapon;
+            return true;
+        }
+
+        private static bool TrySanitizeWeapon(JToken token, bool custody, out JObject clean)
+        {
+            clean = null;
+            if (!(token is JObject item) || item["itemKind"]?.Type != JTokenType.String
+                || item.Value<string>("itemKind") != "equipment") return false;
+            if (!custody)
+                return InventoryTask.TrySanitizeItem(item, out clean) && clean.Value<string>("use") == "长枪";
+
+            // The custody view adds exactly two persisted ammo counters to the inventory item.
+            var standardItem = (JObject)item.DeepClone();
+            standardItem.Remove("frozenShot");
+            standardItem.Remove("frozenSubweaponShot");
+            if (!InventoryTask.TrySanitizeItem(standardItem, out clean) || clean.Value<string>("use") != "长枪"
+                || !IsFrozenCounter(item["frozenShot"]) || !IsFrozenCounter(item["frozenSubweaponShot"])) return false;
+            clean["frozenShot"] = item["frozenShot"].DeepClone();
+            clean["frozenSubweaponShot"] = item["frozenSubweaponShot"].DeepClone();
+            return true;
+        }
+
+        private static bool IsFrozenCounter(JToken token)
+        {
+            return token?.Type == JTokenType.Null
+                || (token?.Type is JTokenType.Integer or JTokenType.Float && double.IsFinite((double)token));
         }
 
         public void ClearPending()
@@ -527,7 +661,7 @@ namespace CF7Launcher.Tasks
         }
 
         private void RespondError(
-            string webCallId, string cmd, string panelInstanceId, string error)
+            string webCallId, string cmd, string panelInstanceId, string error, bool requiresReconcile = false)
         {
             var resp = new JObject();
             resp["type"] = "panel_resp";
@@ -537,6 +671,7 @@ namespace CF7Launcher.Tasks
             resp["panelInstanceId"] = panelInstanceId ?? "";
             resp["success"] = false;
             resp["error"] = error;
+            if (requiresReconcile) resp["requiresReconcile"] = true;
             PostToWeb(resp.ToString(Formatting.None));
         }
 

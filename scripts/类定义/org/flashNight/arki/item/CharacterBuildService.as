@@ -3028,8 +3028,8 @@ class org.flashNight.arki.item.CharacterBuildService {
     }
 
     /**
-     * loadout wire 固定复用 inventory 的 22 字段投影。测试 callback 或异常 fallback
-     * 也必须产出同形状，Host 无需为测试替身或降级分支放宽协议。
+     * loadout wire 复用 inventory 的必填投影及已计算的可选属性。测试 callback 或
+     * 异常 fallback 也必须保留必填形状。
      */
     private static function normalizeItemProjection(
         item:Object, projection:Object):Object {
@@ -3105,6 +3105,9 @@ class org.flashNight.arki.item.CharacterBuildService {
                 || projection.rarity == null
                     ? "" : String(projection.rarity)
         };
+        if (equipmentLike && projection.compareStats != undefined) {
+            result.compareStats = projection.compareStats;
+        }
         if (projection.balanceSummary != null
                 && typeof projection.balanceSummary == "object") {
             result.balanceSummary = projection.balanceSummary;

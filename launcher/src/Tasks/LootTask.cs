@@ -2803,7 +2803,11 @@ namespace CF7Launcher.Tasks
         private static bool TrySanitizeItem(JObject input, out JObject output)
         {
             output = null;
-            if (!HasExactKeys(input, ItemKeys)) return false;
+            if (input == null) return false;
+            JToken compareStats = input["compareStats"];
+            int optionalKeys = compareStats == null ? 0 : 1;
+            if (input.Count != ItemKeys.Count + optionalKeys || !HasRequiredKeys(input, ItemKeys))
+                return false;
             JObject row = new JObject();
             string[] strings = { "name", "displayName", "icon", "majorType", "use", "actionType",
                 "weaponType", "setId", "setName", "itemKind", "rarity" };
@@ -2847,6 +2851,9 @@ namespace CF7Launcher.Tasks
                 if (!TrySanitizeMod(input["modMeta"] as JObject, out meta)) return false;
                 row["modMeta"] = meta;
             }
+            if (!CompareStatsProjection.IsValidOptional(compareStats, (string)row["itemKind"] == "equipment"))
+                return false;
+            if (compareStats != null) row["compareStats"] = compareStats.DeepClone();
             output = row;
             return true;
         }

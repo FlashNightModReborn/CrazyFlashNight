@@ -775,17 +775,11 @@ class org.flashNight.arki.merc.MercPanelService {
                 lvl = (item.value != undefined && item.value.level > 1) ? Number(item.value.level) : defaultEquipLevel;
                 item.value.level = lvl;
             }
-            var calcData:Object = item.getData();
-            var iconKey:String = (calcData && calcData.icon) ? String(calcData.icon) : String(item.name);
-            var displayName:String = (calcData && calcData.displayname) ? String(calcData.displayname) : String(item.name);
-            equips.push({
-                slot:        slot,
-                raw:         custodyItem != null ? String(item.name) : String(raw),
-                name:        String(item.name),
-                icon:        iconKey,
-                displayname: displayName,
-                level:       lvl
-            });
+            var brief:Object = MercLoadoutService.buildItemBrief(item);
+            brief.slot = slot;
+            brief.raw = custodyItem != null ? String(item.name) : String(raw);
+            brief.level = lvl;
+            equips.push(brief);
         }
 
         // 性别列实际是字符串："男"/"女"（MercLibrary.loadFromList 原样存入

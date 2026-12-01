@@ -1636,19 +1636,10 @@ class org.flashNight.arki.item.InventoryPanelService {
             if (data != null && data.data != undefined && !isNaN(Number(data.data.modslot))) {
                 modSlotCapacity = Math.max(0, Math.floor(Number(data.data.modslot)));
             }
-            var mods:Object = item.value.mods;
-            if (mods instanceof Array) {
-                modSlotUsed = mods.length;
-                for (var modIndex:Number = 0; modIndex < mods.length && modIndex < 3; modIndex++) {
-                    modSlots.push(buildModSlotProjection(String(mods[modIndex])));
-                }
-            } else if (mods != undefined && mods != null) {
-                for (var modKey:String in mods) {
-                    modSlotUsed++;
-                    var legacyModValue:Object = mods[modKey];
-                    var legacyModName:String = typeof legacyModValue == "string" ? String(legacyModValue) : modKey;
-                    if (modSlots.length < 3) modSlots.push(buildModSlotProjection(legacyModName));
-                }
+            var mods:Array = BaseItem.readInstalledMods(item.value.mods);
+            modSlotUsed = mods.length;
+            for (var modIndex:Number = 0; modIndex < mods.length && modIndex < 3; modIndex++) {
+                modSlots.push(buildModSlotProjection(String(mods[modIndex])));
             }
             // 生产库存是 BaseItem；测试/未知历史对象缺 getData 时保持关闭，不在 Web 端猜升阶资格。
             if (data != null && typeof item.getData == "function") {
@@ -1685,6 +1676,10 @@ class org.flashNight.arki.item.InventoryPanelService {
             modMeta: looseModMeta,
             rarity: rarity == undefined ? "" : rarity
         };
+        if (isEquipment && data != null) {
+            var compareStats:Object = buildCompareStats(data);
+            if (compareStats != null) projection.compareStats = compareStats;
+        }
         // balanceSummary 只从未合并的 XML 原始记录与独立 balance 索引生成。
         // 实例进阶只选择已标定 profile，不用 getData 覆盖审计输入。
         var rawItemData:Object = org.flashNight.arki.item.ItemUtil.itemDataDict == undefined
@@ -1696,6 +1691,38 @@ class org.flashNight.arki.item.InventoryPanelService {
             : buildBalanceSummary(rawItemData, balanceRoot, profileKey);
         if (balanceSummary != null) projection.balanceSummary = balanceSummary;
         return projection;
+    }
+
+    private static var COMPARE_STAT_KEYS:Array = [
+        "power", "defence", "weight", "hp", "mp", "damage", "capacity", "interval",
+        "criticalhit", "evasion", "accuracy", "toughness", "vampirism", "force",
+        "punch", "knifepower", "gunpower", "bullet"
+    ];
+
+    private static function buildCompareStats(effective:Object):Object {
+        var data:Object = effective.data;
+        var stats:Object = {};
+        var populated:Boolean = false;
+        var level = data == null ? undefined : data.level;
+        if (!isCompareStatNumber(level)) level = effective.level;
+        if (isCompareStatNumber(level) && level >= 0 && level <= 2147483647
+                && Math.floor(level) == level) {
+            stats.reqLevel = level;
+            populated = true;
+        }
+        for (var i:Number = 0; i < COMPARE_STAT_KEYS.length; i++) {
+            var key:String = COMPARE_STAT_KEYS[i];
+            var value = data == null ? undefined : data[key];
+            if (key == "weight" && !isCompareStatNumber(value)) value = effective.weight;
+            if (!isCompareStatNumber(value)) continue;
+            stats[key] = value;
+            populated = true;
+        }
+        return populated ? stats : null;
+    }
+
+    private static function isCompareStatNumber(value):Boolean {
+        return typeof value == "number" && !isNaN(value) && isFinite(value);
     }
 
     private static function isStrictPositiveWholeNumber(value:Number):Boolean {

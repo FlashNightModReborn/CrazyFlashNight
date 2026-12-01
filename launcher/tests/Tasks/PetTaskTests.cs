@@ -267,6 +267,215 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Theory]
+        [InlineData("snapshot", null, true)]
+        [InlineData("snapshot", "{\"power\":135.5,\"reqLevel\":20}", true)]
+        [InlineData("snapshot", "{\"power\":\"135.5\"}", false)]
+        [InlineData("withdraw_weapon", "{\"power\":NaN}", false)]
+        public void CompareStats_ManagedWeaponProjectionsAreValidated(string cmd, string json, bool accepted)
+        {
+            JObject sent = null;
+            JObject web = null;
+            using var task = Bind(new PetTask(() => true, (Action<string>)(value =>
+                sent = JObject.Parse(value.TrimEnd('\0')))));
+            task.SetPostToWeb(value => web = JObject.Parse(value));
+            task.HandleWebRequest(cmd, Request("{\"callId\":\"pet.compare\",\"slotIndex\":4}"));
+
+            var weapon = InventoryTaskTests.ItemProjection();
+            weapon["frozenShot"] = 19;
+            weapon["frozenSubweaponShot"] = JValue.CreateNull();
+            if (json != null) weapon["compareStats"] = JToken.Parse(json);
+            JObject state = ManagedWeaponState();
+            state["weapon"] = weapon;
+            var flash = new JObject
+            {
+                ["task"] = "pet_response", ["callId"] = sent.Value<int>("callId"),
+                ["success"] = true
+            };
+            if (cmd == "snapshot")
+                flash["snapshot"] = new JObject
+                {
+                    ["pets"] = new JArray(new JObject { ["managedLongGun"] = state })
+                };
+            else
+            {
+                flash["managedLongGun"] = state;
+                flash["weapon"] = InventoryTaskTests.ItemProjection();
+            }
+            task.HandleFlashResponse(flash, null);
+
+            Assert.Equal(accepted, web.Value<bool>("success"));
+            if (accepted)
+                Assert.True(JToken.DeepEquals(weapon,
+                    web["snapshot"]["pets"][0]["managedLongGun"]["weapon"]));
+            else
+            {
+                Assert.Equal(cmd == "snapshot" ? "malformed_response" : "delivery_unknown",
+                    web.Value<string>("error"));
+                if (cmd == "snapshot") Assert.Null(web["requiresReconcile"]);
+                else Assert.True(web.Value<bool>("requiresReconcile"));
+            }
+        }
+
+        [Theory]
+        [InlineData("level_up")]
+        [InlineData("equip_weapon")]
+        [InlineData("withdraw_weapon")]
+        [InlineData("adopt")]
+        [InlineData("world_adopt")]
+        [InlineData("deploy")]
+        [InlineData("advance")]
+        [InlineData("expand_slot")]
+        [InlineData("rename")]
+        [InlineData("change_dog_form")]
+        [InlineData("restore_stamina")]
+        [InlineData("delete")]
+        public void MalformedEquipmentProjectionOnAnyWriteRequiresReconcile(string cmd)
+        {
+            JObject sent = null;
+            JObject web = null;
+            using var task = Bind(new PetTask(() => true, payload => sent = JObject.Parse(payload.TrimEnd('\0'))));
+            task.SetPostToWeb(payload => web = JObject.Parse(payload));
+            JObject request = LevelRequest("{\"callId\":\"pet.write.compare\",\"slotIndex\":1,\"count\":5}");
+            request["dogForm"] = "zombie";
+            task.HandleWebRequest(cmd, request);
+
+            JObject state = ManagedWeaponState();
+            state["defaultWeaponView"]["compareStats"] = new JObject { ["reqLevel"] = 2147483648L };
+            var response = new JObject
+            {
+                ["task"] = "pet_response", ["callId"] = sent.Value<int>("callId"), ["success"] = true,
+                ["slotIndex"] = 1, ["levelUpToken"] = "pet.quote.1", ["oldLevel"] = 20,
+                ["newLevel"] = 25, ["levelsGained"] = 5, ["stoneCost"] = 225,
+                ["managedLongGun"] = state
+            };
+            if (cmd == "withdraw_weapon") response["weapon"] = InventoryTaskTests.ItemProjection();
+            task.HandleFlashResponse(response, null);
+
+            Assert.False(web.Value<bool>("success"));
+            Assert.True(web.Value<bool>("requiresReconcile"));
+            Assert.Equal(cmd, web.Value<string>("cmd"));
+            Assert.Equal("pet.write.compare", web.Value<string>("callId"));
+            Assert.Equal(PanelInstance, web.Value<string>("panelInstanceId"));
+            Assert.Null(web["managedLongGun"]);
+        }
+
+        [Theory]
+        [InlineData("valid", true)]
+        [InlineData("missing_state", false)]
+        [InlineData("missing_weapon", false)]
+        [InlineData("unknown_weapon_field", false)]
+        public void WithdrawReplyRequiresManagedStateAndStrictReturnedWeapon(string variant, bool accepted)
+        {
+            JObject sent = null;
+            JObject web = null;
+            using var task = Bind(new PetTask(() => true, payload => sent = JObject.Parse(payload.TrimEnd('\0'))));
+            task.SetPostToWeb(payload => web = JObject.Parse(payload));
+            task.HandleWebRequest("withdraw_weapon", Request("{\"callId\":\"pet.withdraw\",\"slotIndex\":1}"));
+            JObject weapon = InventoryTaskTests.ItemProjection();
+            var response = new JObject
+            {
+                ["task"] = "pet_response", ["callId"] = sent.Value<int>("callId"), ["success"] = true,
+                ["operation"] = "withdraw", ["slotIndex"] = 1, ["targetSlot"] = 7,
+                ["managedLongGun"] = ManagedWeaponState(), ["weapon"] = weapon
+            };
+            if (variant == "missing_state") response.Remove("managedLongGun");
+            if (variant == "missing_weapon") response.Remove("weapon");
+            if (variant == "unknown_weapon_field") weapon["raw"] = "hidden";
+            task.HandleFlashResponse(response, null);
+
+            Assert.Equal(accepted, web.Value<bool>("success"));
+            if (accepted)
+            {
+                Assert.Null(web["requiresReconcile"]);
+                Assert.NotSame(weapon, response["weapon"]);
+                Assert.True(JToken.DeepEquals(weapon, web["weapon"]));
+            }
+            else
+            {
+                Assert.True(web.Value<bool>("requiresReconcile"));
+                Assert.Null(web["weapon"]);
+            }
+        }
+
+        [Theory]
+        [InlineData("valid", true)]
+        [InlineData("unavailable_candidate_levels", true)]
+        [InlineData("empty_row", false)]
+        [InlineData("null_item", false)]
+        [InlineData("empty_item", false)]
+        [InlineData("missing_identity", false)]
+        [InlineData("unknown_item_field", false)]
+        [InlineData("unknown_candidate_field", false)]
+        [InlineData("unknown_source_field", false)]
+        [InlineData("unknown_state_field", false)]
+        [InlineData("wrong_use", false)]
+        [InlineData("frozen_counter_on_candidate", false)]
+        public void ManagedWeaponCandidatesAreClosedAndRebuilt(string variant, bool accepted)
+        {
+            JObject sent = null;
+            JObject web = null;
+            using var task = Bind(new PetTask(() => true, payload => sent = JObject.Parse(payload.TrimEnd('\0'))));
+            task.SetPostToWeb(payload => web = JObject.Parse(payload));
+            task.HandleWebRequest("snapshot", Request("{\"callId\":\"pet.candidate\"}"));
+
+            JObject state = ManagedWeaponState();
+            var candidate = new JObject
+            {
+                ["source"] = new JObject { ["containerId"] = "背包", ["slot"] = 7, ["expectedLease"] = "lease-7" },
+                ["item"] = InventoryTaskTests.ItemProjection(),
+                ["eligible"] = true, ["lockReason"] = "", ["requirementLevel"] = 8, ["levelLimit"] = 15
+            };
+            switch (variant)
+            {
+                case "unavailable_candidate_levels":
+                    candidate["eligible"] = false;
+                    candidate["lockReason"] = "invalid_weapon_level";
+                    candidate["requirementLevel"] = JValue.CreateNull();
+                    candidate["levelLimit"] = JValue.CreateNull();
+                    break;
+                case "empty_row": candidate.RemoveAll(); break;
+                case "null_item": candidate["item"] = JValue.CreateNull(); break;
+                case "empty_item": candidate["item"] = new JObject(); break;
+                case "missing_identity": ((JObject)candidate["item"]).Remove("name"); break;
+                case "unknown_item_field": candidate["item"]["raw"] = "hidden"; break;
+                case "unknown_candidate_field": candidate["extra"] = true; break;
+                case "unknown_source_field": candidate["source"]["extra"] = true; break;
+                case "unknown_state_field": state["extra"] = true; break;
+                case "wrong_use": candidate["item"]["use"] = "手枪"; break;
+                case "frozen_counter_on_candidate": candidate["item"]["frozenShot"] = 19; break;
+            }
+            ((JArray)state["candidates"]).Add(candidate);
+            var pet = new JObject { ["managedLongGun"] = state };
+            task.HandleFlashResponse(new JObject
+            {
+                ["task"] = "pet_response", ["callId"] = sent.Value<int>("callId"), ["success"] = true,
+                ["snapshot"] = new JObject { ["pets"] = new JArray(pet) }
+            }, null);
+
+            Assert.Equal(accepted, web.Value<bool>("success"));
+            Assert.Null(web["requiresReconcile"]);
+            if (accepted)
+            {
+                Assert.NotSame(state, pet["managedLongGun"]);
+                Assert.NotSame(candidate["item"], pet["managedLongGun"]["candidates"][0]["item"]);
+                Assert.True(JToken.DeepEquals(state, web["snapshot"]["pets"][0]["managedLongGun"]));
+            }
+            else
+            {
+                Assert.Equal("malformed_response", web.Value<string>("error"));
+                Assert.Null(web["snapshot"]);
+            }
+        }
+
+        private static JObject ManagedWeaponState() => new JObject
+        {
+            ["supported"] = true, ["rank"] = 0, ["rankLabel"] = "初始", ["levelLimit"] = 15,
+            ["defaultWeapon"] = "测试步枪", ["defaultWeaponView"] = InventoryTaskTests.ItemProjection(),
+            ["combatLocked"] = false, ["weapon"] = JValue.CreateNull(), ["custodyCorrupt"] = false,
+            ["candidates"] = new JArray()
+        };
+
+        [Theory]
         [InlineData("equip_weapon")]
         [InlineData("withdraw_weapon")]
         [InlineData("weapon_tooltip")]

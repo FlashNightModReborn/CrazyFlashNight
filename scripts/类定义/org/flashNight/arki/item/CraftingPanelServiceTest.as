@@ -52,7 +52,7 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
         testStalePlanHasNoWrite();
         testProjectionDriftHasNoWrite();
         testAtomicCommitAndReplay();
-        testBattleBoxOptInDeductionAndRollback();
+        testInstalledModCrafting();
         testFiniteBookVoucher();
         testBlockedPreviewHasNoToken();
         testResponseWire();
@@ -2744,6 +2744,302 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             "craft token cannot be replayed");
     }
 
+    private static function testInstalledModCrafting():Void {
+        var modName:String = "测试配件A";
+        var data:Object = itemData(modName, "收集品", "材料", 0);
+        data.displayname = "测试插件名称";
+        data.icon = String.fromCharCode(160) + "undefined" + String.fromCharCode(160);
+        ItemUtil.itemDataDict[modName] = data;
+        ItemUtil.materialDict[modName] = true;
+        try {
+            testCraftPrefersUnmodifiedEquipment(false);
+            testCraftPrefersUnmodifiedEquipment(true);
+            testCraftBindingRejectsModSwap();
+            testCraftBindingRejectsPairSwap(true);
+            testCraftBindingRejectsPairSwap(false);
+            testCraftReturnsLegacyMods();
+            testCraftAggregatesReturnedMods();
+            testCraftModPreflight("overflow");
+            testCraftModPreflight("missing");
+            testCraftModPreflight("throws");
+            testCraftModReturnRollback(false);
+            testCraftModReturnRollback(true);
+            testCraftSilentRestoreRejection("materials");
+            testCraftSilentRestoreRejection("bag");
+            testCraftSilentRestoreRejection("drugs");
+            testCraftSilentRestoreRejection("intelligence");
+            testBattleBoxOptInDeductionAndRollback();
+        } finally {
+            delete ItemUtil.itemDataDict[modName];
+            delete ItemUtil.materialDict[modName];
+        }
+    }
+
+    private static function craftModPreview(useBattleBox:Boolean):Object {
+        return CraftingPanelService.execute("preview", {
+            category:"武器合成", recipeIndex:0, craftCount:1, useBattleBox:useBattleBox
+        });
+    }
+
+    private static function commitModPreview(preview:Object):Object {
+        return CraftingPanelService.execute("commit", {
+            category:"武器合成", expectedCraftToken:preview.craftToken
+        });
+    }
+
+    private static function testCraftPrefersUnmodifiedEquipment(useBattleBox:Boolean):Void {
+        resetOwned();
+        var bag:Object = _root.物品栏.背包;
+        var modded:Object = bag.getItem(0);
+        modded.value.mods = ["测试配件A"];
+        bag["add"](1, BaseItem.create("旧测试枪", 2));
+        var eligibleStorage:Object = useBattleBox ? _root.物品栏.战备箱 : bag;
+        eligibleStorage["add"](2, BaseItem.create("旧测试枪", 3));
+
+        var preview:Object = craftModPreview(useBattleBox);
+        var commit:Object = commitModPreview(preview);
+        check(preview.success && preview.canCommit && !preview.hasOwnProperty("returnedMods")
+                && preview.materials[1].storageKind == (useBattleBox ? "battlebox" : "bag")
+                && commit.success && !commit.hasOwnProperty("returnedMods")
+                && commit.crafted.enhancementLevel == 3 && bag.getItem(0) === modded
+                && bag.getItem(1).value.level == 2
+                && _root.收集品栏.材料.getValue("测试配件A") == 0,
+            "craft prefers an eligible unmodified copy across allowed containers: " + useBattleBox);
+    }
+
+    private static function testCraftBindingRejectsModSwap():Void {
+        resetOwned();
+        var bag:Object = _root.物品栏.背包;
+        var gun:Object = bag.getItem(0);
+        var preview:Object = craftModPreview(false);
+        var revision:Number = bag.getMutationRevision();
+        gun.value.mods.push("测试配件A");
+        var rejected:Object = commitModPreview(preview);
+        check(preview.canCommit && !preview.hasOwnProperty("returnedMods")
+                && !rejected.success && rejected.error == "stale_state"
+                && bag.getMutationRevision() == revision && bag.getItem(0) === gun
+                && _root.收集品栏.材料.getValue("测试矿石") == 5
+                && _root.收集品栏.材料.getValue("测试配件A") == 0
+                && _root.金钱 == 1000 && _root.虚拟币 == 100 && !_root.存档系统.dirtyMark,
+            "craft token rejects in-place installation after preview without an inventory revision");
+    }
+
+    private static function testCraftBindingRejectsPairSwap(swapMods:Boolean):Void {
+        resetOwned();
+        var bag:Object = _root.物品栏.背包;
+        var first:Object = bag.getItem(0);
+        var second:BaseItem = BaseItem.create("旧测试枪", 5, first.lastUpdate);
+        bag["add"](1, second);
+        _root.改装清单["武器合成"][0].materials = ["旧测试枪##2", "测试矿石#2"];
+        if (swapMods) {
+            first.value.mods = ["测试配件A"];
+            second.value.mods = ["测试矿石"];
+        }
+        var preview:Object = craftModPreview(false);
+        var bagRevision:Number = bag.getMutationRevision();
+        var materials:Object = _root.收集品栏.材料;
+        var materialRevision:Number = materials.getMutationRevision();
+        if (swapMods) {
+            // 原地互换，两个物理槽、装备引用和插件汇总均保持一致。
+            first.value.mods[0] = "测试矿石";
+            second.value.mods[0] = "测试配件A";
+        } else {
+            // 模拟绕过常规写 API 的改槽，保持候选的名称、强化和 revision 一致。
+            bag["items"][0] = second;
+            bag["items"][1] = first;
+        }
+        var receipts:Array = [];
+        PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { receipts.push(receipt); });
+        try {
+            var rejected:Object = commitModPreview(preview);
+            check(preview.canCommit && (swapMods ? preview.returnedMods.length == 2
+                    : !preview.hasOwnProperty("returnedMods"))
+                    && !rejected.success && rejected.error == "stale_state"
+                    && bag.getMutationRevision() == bagRevision && materials.getMutationRevision() == materialRevision
+                    && bag.getItem(0) === (swapMods ? first : second)
+                    && bag.getItem(1) === (swapMods ? second : first)
+                    && (!swapMods || (first.value.mods[0] == "测试矿石" && second.value.mods[0] == "测试配件A"))
+                    && materials.getValue("测试矿石") == 5 && materials.getValue("测试配件A") == 0
+                    && _root.金钱 == 1000 && _root.虚拟币 == 100 && _root.存档系统.dirtyMark === false
+                    && receipts.length == 0 && PlayerAssetTransaction.current() == null,
+                "craft token rejects a same-name pair with changed per-slot " + (swapMods ? "mods" : "instance"));
+        } finally {
+            PlayerAssetTransaction.setTestSink(null);
+        }
+    }
+
+    private static function testCraftReturnsLegacyMods():Void {
+        resetOwned();
+        var materials:DictCollection = _root.收集品栏.材料;
+        var gun:Object = _root.物品栏.背包.getItem(0);
+        var legacy:Object = {};
+        legacy["测试配件A"] = true;
+        var loaded:BaseItem = BaseItem.createFromObject({
+            name:"旧测试枪", value:{level:5, mods:legacy}, lastUpdate:10
+        });
+        // 兼容仍持有旧对象的实例，以及实际恢复后归一化成数组的存档。
+        gun.value.mods = legacy;
+        var preview:Object = craftModPreview(false);
+        var row:Object = preview.returnedMods == undefined ? null : preview.returnedMods[0];
+        var keys:Number = 0;
+        if (row != null) {
+            for (var key:String in row) keys++;
+        }
+        check(loaded.value.mods instanceof Array && loaded.value.mods[0] == "测试配件A"
+                && preview.canCommit && preview.returnedMods.length == 1
+                && row != null && keys == 6 && row.name == "测试配件A"
+                && row.displayName == "测试插件名称" && row.icon == "测试配件A" && row.count == 1
+                && row.sourceItemName == "旧测试枪" && row.sourceItemDisplayName == "旧测试枪"
+                && materials.getValue("测试配件A") == 0,
+            "legacy object plugin is retained on load and projected as one exact preview return");
+        var receipts:Array = [];
+        PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { receipts.push(receipt); });
+        var commit:Object = commitModPreview(preview);
+        PlayerAssetTransaction.setTestSink(null);
+        var hasPluginEffect:Boolean = false;
+        if (receipts.length == 1) {
+            for (var i:Number = 0; i < receipts[0].effects.length; i++) {
+                if (receipts[0].effects[i].name == "测试配件A") hasPluginEffect = true;
+            }
+        }
+        check(commit.success && commit.returnedMods.length == 1
+                && commit.returnedMods[0].name == row.name && commit.returnedMods[0].count == 1
+                && materials.getValue("测试配件A") == 1 && materials.getValue("测试矿石") == 3
+                && _root.物品栏.背包.getItem(0).name == "光棱射线弹-强化"
+                && receipts.length == 1 && !hasPluginEffect,
+            "successful craft returns the installed plugin to materials without an acquisition effect");
+    }
+
+    private static function testCraftAggregatesReturnedMods():Void {
+        resetOwned();
+        var bag:Object = _root.物品栏.背包;
+        bag.getItem(0).value.mods = ["测试配件A"];
+        var second:BaseItem = BaseItem.create("旧测试枪", 4);
+        var indexed:Object = {};
+        indexed["0"] = "测试配件A";
+        second.value.mods = indexed;
+        bag["add"](1, second);
+        var other:BaseItem = BaseItem.create("光棱射线弹-强化", 1);
+        other.value.mods = ["测试配件A"];
+        _root.物品栏.战备箱["add"](0, other);
+        _root.改装清单["武器合成"][0].materials = ["旧测试枪##2", "光棱射线弹-强化##1"];
+
+        var preview:Object = craftModPreview(true);
+        var commit:Object = commitModPreview(preview);
+        check(preview.canCommit && preview.returnedMods.length == 2
+                && preview.returnedMods[0].sourceItemName == "光棱射线弹-强化"
+                && preview.returnedMods[0].sourceItemDisplayName == "棱镜折射阵列"
+                && preview.returnedMods[0].count == 1
+                && preview.returnedMods[1].sourceItemName == "旧测试枪"
+                && preview.returnedMods[1].count == 2
+                && commit.success && commit.returnedMods.length == 2
+                && _root.收集品栏.材料.getValue("测试配件A") == 3
+                && _root.物品栏.战备箱.getItem(0) == null,
+            "preview groups by source and plugin in deterministic order while materials receive the total");
+    }
+
+    private static function testCraftModPreflight(fault:String):Void {
+        resetOwned();
+        var bag:Object = _root.物品栏.背包;
+        var materials:Object = _root.收集品栏.材料;
+        var gun:Object = bag.getItem(0);
+        gun.value.mods = ["测试配件A"];
+        if (fault == "overflow") materials["add"]("测试配件A", 9007199254740991);
+        var balance:Number = materials.getValue("测试配件A");
+        var materialRevision:Number = materials.getMutationRevision();
+        var bagRevision:Number = bag.getMutationRevision();
+        var preview:Object = craftModPreview(false);
+        if (fault == "missing") _root.收集品栏.材料 = null;
+        if (fault == "throws") {
+            materials.canApplyTransactionDeltas = function():Boolean {
+                throw new Error("mock mod return preflight fault");
+                return false;
+            };
+        }
+        var commit:Object = commitModPreview(preview);
+        _root.收集品栏.材料 = materials;
+        check(preview.canCommit && preview.returnedMods.length == 1
+                && !commit.success && commit.error == (fault == "missing" ? "stale_state" : "mod_return_failed")
+                && bag.getItem(0) === gun && bag.getMutationRevision() == bagRevision
+                && materials.getMutationRevision() == materialRevision
+                && materials.getValue("测试配件A") == balance && materials.getValue("测试矿石") == 5
+                && _root.金钱 == 1000 && _root.虚拟币 == 100 && !_root.存档系统.dirtyMark
+                && PlayerAssetTransaction.current() == null,
+            "mod return preflight rejects with zero writes: " + fault);
+    }
+
+    private static function testCraftModReturnRollback(failReturn:Boolean):Void {
+        resetOwned();
+        var bag:Object = _root.物品栏.背包;
+        var materials:Object = _root.收集品栏.材料;
+        bag.getItem(0).value.mods = ["测试配件A"];
+        materials["add"]("测试配件A", 2);
+        var preview:Object = craftModPreview(false);
+        var reachedFault:Boolean = false;
+        if (failReturn) {
+            materials.transactionApplyDeltas = function(deltas:Object):Object {
+                reachedFault = bag.getItem(0) == null && Number(deltas["测试配件A"]) == 1;
+                return {success:false, rollbackComplete:true};
+            };
+        } else {
+            bag["add"] = function(slot:Number, item:Object, placement:Object):Boolean {
+                reachedFault = materials.getValue("测试配件A") == 3
+                    && item.name == "光棱射线弹-强化";
+                return false;
+            };
+        }
+        var commit:Object = commitModPreview(preview);
+        var restored:Object = bag.getItem(0);
+        check(preview.canCommit && reachedFault && !commit.success
+                && commit.error == (failReturn ? "mod_return_failed" : "inventory_full")
+                && !commit.hasOwnProperty("returnedMods")
+                && restored instanceof BaseItem && restored.name == "旧测试枪"
+                && restored.value.mods.length == 1 && restored.value.mods[0] == "测试配件A"
+                && materials.getValue("测试配件A") == 2 && materials.getValue("测试矿石") == 5
+                && _root.金钱 == 1000 && _root.虚拟币 == 100 && !_root.存档系统.dirtyMark
+                && PlayerAssetTransaction.current() == null,
+            "crafting restores equipment, materials and returned plugins on commit failure: " + failReturn);
+    }
+
+    private static function testCraftSilentRestoreRejection(kind:String):Void {
+        resetOwned();
+        var owners:Object = {bag:_root.物品栏.背包, drugs:_root.物品栏.药剂栏,
+            materials:_root.收集品栏.材料, intelligence:_root.收集品栏.情报};
+        var target:Object = owners[kind];
+        var restoreAttempted:Boolean = false;
+        target.setItems = function(snapshot:Object):Void { restoreAttempted = true; };
+        var receipts:Array = [];
+        var strongSaves:Number = 0;
+        if (kind == "bag") {
+            target["add"] = function():Boolean {
+                PlayerAssetTransaction.requestStrongSave();
+                return false;
+            };
+        } else {
+            ProcurementPlanService.setPlan({v:1, recipeId:"craft.weapon.001", plannedCrafts:1, expectedRevision:0});
+            _root.存档系统.markDirty = function():Void {
+                if (kind == "drugs") target["add"](0, BaseItem.create("测试药剂", 1));
+                if (kind == "intelligence") target.addValue("测试图纸", 1);
+                PlayerAssetTransaction.requestStrongSave();
+                throw new Error("mock commit failure before restore");
+            };
+        }
+        _root.存档系统.dirtyMark = false;
+        PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { receipts.push(receipt); });
+        PlayerAssetTransaction.setTestStrongSaveSink(function():Boolean { strongSaves++; return true; });
+        try {
+            var preview:Object = craftModPreview(false);
+            var commit:Object = commitModPreview(preview);
+            check(preview.canCommit && restoreAttempted && !commit.success && commit.error == "commit_failed"
+                    && _root.存档系统.dirtyMark === true && receipts.length == 0 && strongSaves == 0
+                    && PlayerAssetTransaction.current() == null,
+                "silent restoration refusal keeps dirty and discards receipts and strong save: " + kind);
+        } finally {
+            PlayerAssetTransaction.setTestSink(null);
+            PlayerAssetTransaction.setTestStrongSaveSink(null);
+        }
+    }
+
     private static function testChangedBattleBoxOwner(missing:Boolean):Void {
         resetOwned();
         var original:Object = _root.物品栏.战备箱;
@@ -2900,6 +3196,7 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
                 && restoredBbGun.name == "旧测试枪"
                 && restoredBbGun.value.level == 5
                 && rollbackReceipts.length == 0 && serializedMatch
+                && _root.收集品栏.材料.getValue("测试配件A") == 0
                 && _root.收集品栏.材料.getValue("测试矿石") == 5
                 && _root.金钱 == 1000 && _root.虚拟币 == 100
                 && _root.存档系统.dirtyMark === false

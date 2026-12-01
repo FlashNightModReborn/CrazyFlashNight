@@ -1579,7 +1579,7 @@ namespace CF7Launcher.Tasks
                 && snapshot.Value<int>("limit") == expectedLimit;
         }
 
-        private static bool TrySanitizeSnapshot(JObject input, out JObject output)
+        internal static bool TrySanitizeSnapshot(JObject input, out JObject output)
         {
             output = null;
             if (!HasOnlyKeys(input,
@@ -1796,7 +1796,7 @@ namespace CF7Launcher.Tasks
                     "quantity", "enhancementLevel", "maxEnhancementLevel",
                     "isMaxEnhancement", "tierSlotAvailable", "tierSlotUsed",
                     "modSlotCapacity", "modSlotUsed", "modSlots", "modMeta", "rarity",
-                    "balanceSummary")
+                    "balanceSummary", "compareStats")
                 || !HasRequiredKeys(input,
                     "name", "displayName", "icon", "majorType", "use", "actionType",
                     "weaponType", "setId", "setName", "setOrder", "itemKind",
@@ -1895,6 +1895,9 @@ namespace CF7Launcher.Tasks
                     return false;
                 clean["balanceSummary"] = balance;
             }
+            JToken compareStats = input["compareStats"];
+            if (!CompareStatsProjection.IsValidOptional(compareStats, itemKind == "equipment")) return false;
+            if (compareStats != null) clean["compareStats"] = compareStats.DeepClone();
             output = clean;
             return true;
         }
@@ -1969,7 +1972,7 @@ namespace CF7Launcher.Tasks
             return true;
         }
 
-        private static bool TrySanitizeMods(JArray input, out JArray output)
+        internal static bool TrySanitizeMods(JArray input, out JArray output)
         {
             output = null;
             if (input == null || input.Count > 3) return false;
@@ -2269,7 +2272,7 @@ namespace CF7Launcher.Tasks
             catch { return false; }
         }
 
-        private static bool TryReadInteger(
+        internal static bool TryReadInteger(
             JToken token,
             int minimum,
             int maximum,
@@ -2306,7 +2309,7 @@ namespace CF7Launcher.Tasks
             return true;
         }
 
-        private static bool IsStrictProjectionText(
+        internal static bool IsStrictProjectionText(
             JToken token,
             int maxLength,
             bool allowEmpty)

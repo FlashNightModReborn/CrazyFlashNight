@@ -612,28 +612,32 @@ class org.flashNight.arki.merc.MercLoadoutService {
             ? Number(item.value.level)
             : DressupInitializer.getEquipmentDefaultLevel(Number(merc[0]), String(merc[1]));
         item.value.level = lvl;
-        var calcData:Object = item.getData();
-        return {
-            name:String(item.name),
-            displayname:(calcData && calcData.displayname)
-                ? String(calcData.displayname) : String(item.name),
-            icon:(calcData && calcData.icon) ? String(calcData.icon) : String(item.name),
-            level:lvl,
-            raw:String(raw)
-        };
+        var brief:Object = buildItemBrief(item);
+        brief.raw = String(raw);
+        brief.level = lvl;
+        return brief;
     }
 
-    private static function buildItemBrief(item:BaseItem):Object {
-        var data:Object = item.getData();
+    /** 佣兵槽位保留旧身份字段，装备元数据直接采用候选背包的投影。 */
+    public static function buildItemBrief(item:BaseItem):Object {
+        var projection:Object = InventoryPanelService.buildItemProjection(item);
         var lvl:Number = item.value == undefined ? NaN : Number(item.value.level);
         if (isNaN(lvl) || lvl < 1) lvl = 1;
-        return {
+        var brief:Object = {
             name:String(item.name),
-            displayname:(data && data.displayname)
-                ? String(data.displayname) : String(item.name),
-            icon:(data && data.icon) ? String(data.icon) : String(item.name),
+            displayname:projection == null ? String(item.name) : projection.displayName,
+            icon:projection == null ? String(item.name) : projection.icon,
             level:lvl
         };
+        if (projection != null && projection.itemKind == "equipment") {
+            brief.rarity = projection.rarity;
+            brief.tierSlotUsed = projection.tierSlotUsed;
+            brief.modSlotCapacity = projection.modSlotCapacity;
+            brief.modSlotUsed = projection.modSlotUsed;
+            brief.modSlots = projection.modSlots;
+            if (projection.compareStats != undefined) brief.compareStats = projection.compareStats;
+        }
+        return brief;
     }
 
     private static function useMatchesSlot(useName:String, useKey:String):Boolean {

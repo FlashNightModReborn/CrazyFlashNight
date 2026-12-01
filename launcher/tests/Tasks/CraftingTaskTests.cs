@@ -295,6 +295,141 @@ namespace Launcher.Tests.Tasks
         }
 
         [Theory]
+        [InlineData("match")]
+        [InlineData("missing")]
+        [InlineData("different-count")]
+        [InlineData("malformed")]
+        [InlineData("preflight-failed")]
+        public void ReturnedMods_CommitMustEchoPreviewOrReturnDefinitivePreflightFailure(string receipt)
+        {
+            var sent = new List<JObject>();
+            JObject web = null;
+            using var task = new CraftingTask(() => true, value =>
+            {
+                sent.Add(JObject.Parse(value.TrimEnd('\0')));
+                return true;
+            });
+            task.SetPostToWeb(value => web = JObject.Parse(value));
+
+            JObject request = Request("preview", "craft.mods.preview");
+            request["payload"]["craftCount"] = 1;
+            task.HandleWebRequest("preview", request);
+            JObject preview = CommittablePreviewResponse((int)sent[0]["callId"]);
+            preview["returnedMods"] = new JArray(ReturnedMod());
+            task.HandleFlashResponse(preview, null);
+            Assert.True((bool)web["success"]);
+            Assert.True(JToken.DeepEquals(preview["returnedMods"], web["returnedMods"]));
+
+            task.HandleWebRequest("commit", Request("commit", "craft.mods.commit"));
+            int fid = (int)sent[1]["callId"];
+            JObject response = CommitResponseFromPreview(fid, preview);
+            if (receipt == "preflight-failed")
+            {
+                response = new JObject
+                {
+                    ["task"] = "crafting_response", ["callId"] = fid,
+                    ["success"] = false, ["error"] = "mod_return_failed"
+                };
+            }
+            else if (receipt != "missing")
+            {
+                response["returnedMods"] = receipt == "malformed"
+                    ? new JArray()
+                    : new JArray(ReturnedMod(receipt == "different-count" ? 3 : 2));
+            }
+            task.HandleFlashResponse(response, null);
+
+            Assert.Equal(receipt == "match", (bool)web["success"]);
+            if (receipt == "match")
+            {
+                Assert.True(JToken.DeepEquals(preview["returnedMods"], web["returnedMods"]));
+                Assert.Equal("idle", task.WriteState);
+            }
+            else if (receipt == "preflight-failed")
+            {
+                Assert.Equal("mod_return_failed", (string)web["error"]);
+                Assert.Equal("idle", task.WriteState);
+                Assert.Null(web["requiresReconcile"]);
+            }
+            else
+            {
+                Assert.Equal("malformed_response", (string)web["error"]);
+                Assert.True((bool)web["requiresReconcile"]);
+                Assert.Null(web["returnedMods"]);
+            }
+        }
+
+        [Theory]
+        [InlineData("null")]
+        [InlineData("object")]
+        [InlineData("empty")]
+        [InlineData("too-many")]
+        [InlineData("extra-key")]
+        [InlineData("missing-key")]
+        [InlineData("invalid-text")]
+        [InlineData("long-name")]
+        [InlineData("zero-count")]
+        [InlineData("fractional-count")]
+        [InlineData("string-count")]
+        [InlineData("unsafe-count")]
+        [InlineData("duplicate-group")]
+        public void ReturnedMods_PreviewRejectsInvalidClosedProjection(string corruption)
+        {
+            var row = ReturnedMod();
+            JToken mods = new JArray(row);
+            switch (corruption)
+            {
+                case "null": mods = JValue.CreateNull(); break;
+                case "object": mods = new JObject(); break;
+                case "empty": mods = new JArray(); break;
+                case "too-many":
+                    for (int i = 0; i < 64; i++)
+                    {
+                        var additional = ReturnedMod();
+                        additional["name"] = "测试插件" + i;
+                        ((JArray)mods).Add(additional);
+                    }
+                    break;
+                case "extra-key": row["owner"] = "bag"; break;
+                case "missing-key": row.Remove("icon"); break;
+                case "invalid-text": row["sourceItemDisplayName"] = " Undefined "; break;
+                case "long-name": row["sourceItemName"] = new string('x', 129); break;
+                case "zero-count": row["count"] = 0; break;
+                case "fractional-count": row["count"] = 1.5; break;
+                case "string-count": row["count"] = "2"; break;
+                case "unsafe-count": row["count"] = 9007199254740992L; break;
+                case "duplicate-group": ((JArray)mods).Add(ReturnedMod()); break;
+            }
+            JObject flash = null;
+            JObject web = null;
+            using var task = new CraftingTask(() => true, value =>
+            {
+                flash = JObject.Parse(value.TrimEnd('\0'));
+                return true;
+            });
+            task.SetPostToWeb(value => web = JObject.Parse(value));
+            task.HandleWebRequest("preview", Request("preview", "craft.mods.invalid"));
+            JObject preview = PreviewResponse((int)flash["callId"]);
+            preview["returnedMods"] = mods;
+            task.HandleFlashResponse(preview, null);
+
+            Assert.False((bool)web["success"]);
+            Assert.Equal("malformed_response", (string)web["error"]);
+            Assert.Null(web["returnedMods"]);
+        }
+
+        private static JObject ReturnedMod(int count = 2)
+        {
+            return new JObject
+            {
+                ["name"] = "测试插件", ["displayName"] = "测试插件展示",
+                ["icon"] = "测试插件图标", ["count"] = count,
+                ["sourceItemName"] = "光棱射线弹-强化",
+                ["sourceItemDisplayName"] = "棱镜折射阵列"
+            };
+        }
+
+        [Theory]
         [InlineData("rarity")]
         [InlineData("maximum")]
         [InlineData("mod-meta")]

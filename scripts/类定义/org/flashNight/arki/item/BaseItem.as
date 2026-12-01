@@ -48,11 +48,24 @@ class org.flashNight.arki.item.BaseItem{
         var __name = initObject.name;
         var __value = initObject.value;
         if(!__value || !ItemUtil.isItem(__name)) return null;
-        // 修复：确保装备的mods字段始终是数组（含老存档 mods:{} 的归一化）
         if(ItemUtil.isEquipment(__name) && !(__value.mods instanceof Array)){
-            __value.mods = [];
+            __value.mods = readInstalledMods(__value.mods);
         }
         return new BaseItem(__name, __value, initObject.lastUpdate);
+    }
+
+    /** 旧槽位对象用字符串值或插件名键记录配件，空对象仍归一化为空数组。 */
+    public static function readInstalledMods(mods):Array {
+        if (mods instanceof Array) return mods;
+        var normalized:Array = [];
+        if (mods === null || typeof mods != "object") return normalized;
+        for (var key:String in mods) {
+            if (key.substr(0, 2) == "__"
+                    || (typeof mods.hasOwnProperty == "function" && !mods.hasOwnProperty(key))) continue;
+            var value:Object = mods[key];
+            normalized.push(typeof value == "string" ? String(value) : key);
+        }
+        return normalized;
     }
 
     /** 完整装备值可以在暂存、拾取与快捷装备之间使用同一构造入口。 */

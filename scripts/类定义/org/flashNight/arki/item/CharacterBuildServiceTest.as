@@ -39,6 +39,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         testReadinessProbeIsPure();
         testCf6ActorRefreshAdmission();
         testSnapshotProjectionAndCooldown();
+        testSnapshotCompareStats();
         testResolvedEquipmentAppearance();
         testLoadoutTooltipAuthority();
         testCandidateProjectionAndUseAuthority();
@@ -1305,6 +1306,41 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
             .resetForTests();
     }
 
+    private static function testSnapshotCompareStats():Void {
+        var root:Object = fixtureRoot(4);
+        var helmet:Object = root.物品栏.装备栏.getItem("头部装备");
+        helmet.getData = function():Object {
+            return {type:"防具", use:"头部装备", weight:2.5,
+                data:{level:19, defence:87.5, hp:0, vampirism:1.5,
+                    power:NaN, interval:1 / 0, capacity:"8",
+                    bullet:"步枪子弹", extraStat:100}};
+        };
+        var gun:Object = root.物品栏.装备栏.getItem("长枪");
+        gun.getData = function():Object {
+            return {type:"武器", use:"长枪", data:{level:0.5, power:NaN}};
+        };
+        var callback:Object = protocolCallbacks(root, false, true);
+        callback.projectItem = function(item:Object):Object {
+            return org.flashNight.arki.item.InventoryPanelService.buildItemProjection(item);
+        };
+        CharacterBuildService.testOnlyUseRoot(root);
+        CharacterBuildService.testOnlyUseCallbacks(callback);
+        var snapshot:Object = CharacterBuildService.execute(
+            "snapshot", wireParams("workbench.compare.1", "character-build.compare.1"));
+        var stats:Object = snapshot.payload.equipment[0].item.compareStats;
+        var keyCount:Number = 0;
+        if (stats != null) {
+            for (var key:String in stats) keyCount++;
+        }
+        check(snapshot.success && keyCount == 5 && stats.reqLevel === 19
+                && stats.defence === 87.5 && stats.weight === 2.5 && stats.hp === 0
+                && stats.vampirism === 1.5,
+            "构筑透传有效属性，省略别名、数值字符串、非有限数与弹种");
+        check(!snapshot.payload.equipment[6].item.hasOwnProperty("compareStats")
+                && !snapshot.payload.equipment[10].item.hasOwnProperty("compareStats"),
+            "缺少有效属性的装备与堆叠投影省略 compareStats");
+    }
+
     private static function testLoadoutTooltipAuthority():Void {
         var root:Object = fixtureRoot(3);
         var equipped:Object = equipment(
@@ -2128,6 +2164,9 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
 
         var panelId:String = "workbench.effective.chip";
         var fixture:Object = mutationFixture(root, panelId);
+        fixture.callback.projectItem = function(item:Object):Object {
+            return org.flashNight.arki.item.InventoryPanelService.buildItemProjection(item);
+        };
         var opened:Object = fixture.opened;
         var candidateParams:Object = wireParams(
             panelId, "character-build.effective.chip.candidates");
@@ -2147,6 +2186,11 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
                 && chipRow.equipmentEligibility.slots[0] == "长枪"
                 && chipRow.equipmentEligibility.blockedReason == "",
             "通用装备背包中普通强化与芯片实例均按 getData 的有效需求等级盖章");
+        check(ordinaryRow.item.compareStats.reqLevel === 10
+                && ordinaryRow.item.compareStats.power === ordinary.getData().data.power
+                && ordinaryRow.item.compareStats.power > Number(itemData["M4A1"].data.power)
+                && chipRow.item.compareStats.reqLevel === 27,
+            "构筑候选对比读取强化后的威力和配件调整后的需求等级");
         var chipParams:Object = equipmentMutationParams(
             "equipEquipment", panelId, opened, "长枪", 1);
         chipParams.requestCallId =

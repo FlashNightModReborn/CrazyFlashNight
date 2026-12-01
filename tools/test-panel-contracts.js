@@ -117,18 +117,23 @@ function run() {
       "private static function executeCommit(",
       "private static function restoreState(",
       "CraftingPanelService.executeCommit");
+    const craftingFailAndRestore = sectionBetween(crafting,
+      "private static function failAndRestore(",
+      "private static function buildPlan(",
+      "CraftingPanelService.failAndRestore");
     const rollbackCatch = craftingCommit.indexOf("catch (commitError)");
     const committed = craftingCommit.indexOf("PlayerAssetTransaction.commit(assetTransaction)");
     assert(rollbackCatch >= 0 && committed > rollbackCatch,
       "Crafting commit must isolate rollback-capable writes from the final receipt commit");
-    assert(craftingCommit.indexOf("var commitRestored:Boolean = false", rollbackCatch) >= 0
-      && craftingCommit.indexOf("restoreState(backup)", rollbackCatch) >= 0
-      && craftingCommit.indexOf("commitRestored = true", rollbackCatch) >= 0
-      && /PlayerAssetTransaction\.settleAfterException\(\s*assetTransaction,\s*!commitRestored\s*\)/
-        .test(craftingCommit.slice(rollbackCatch))
+    assert(craftingCommit.indexOf("return failAndRestore(backup, assetTransaction, \"commit_failed\")", rollbackCatch) >= 0
+      && craftingFailAndRestore.indexOf("restoreState(backup)") >= 0
+      && craftingFailAndRestore.indexOf("backup.saveOwner.dirtyMark = true") >= 0
+      && /PlayerAssetTransaction\.settleAfterException\(\s*transaction,\s*false\s*\)/
+        .test(craftingFailAndRestore)
       && craftingCommit.indexOf(
-        "PlayerAssetTransaction.rollback(assetTransaction)", rollbackCatch) < 0,
-      "Crafting pre-commit exception path must settle from the exact-restore outcome");
+        "PlayerAssetTransaction.rollback(assetTransaction)", rollbackCatch) < 0
+      && craftingFailAndRestore.indexOf("PlayerAssetTransaction.rollback(") < 0,
+      "Crafting pre-commit exception path must discard staged receipts and keep dirty on incomplete restore");
     assert(craftingCommit.includes("procurementPlansExists:procurementPlansExists")
       && craftingCommit.includes("ObjectUtil.clone(saveExt.procurementPlans)")
       && crafting.includes(

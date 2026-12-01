@@ -137,6 +137,238 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Equal(PanelInstance, resp.Value<string>("panelInstanceId"));
         }
 
+        [Theory]
+        [InlineData("preset", null, true, false)]
+        [InlineData("preset", "{\"reqLevel\":7,\"power\":118.5}", true, false)]
+        [InlineData("custody", "{\"defence\":8,\"weight\":2}", true, false)]
+        [InlineData("summary", "{\"vampirism\":2.5}", true, false)]
+        [InlineData("summary", "{\"power\":NaN}", false, false)]
+        [InlineData("custody", "{\"power\":\"8\"}", false, false)]
+        [InlineData("preset", "{\"magicdefence\":8}", false, false)]
+        [InlineData("preset", "{\"reqLevel\":-1}", false, false)]
+        [InlineData("custody", "{\"reqLevel\":1.5}", false, false)]
+        [InlineData("summary", "{\"reqLevel\":2147483648}", false, false)]
+        [InlineData("custody", "{\"reqLevel\":2}", false, true)]
+        public void CompareStats_MercSnapshotValidatesPresetCustodyAndEquippedRows(
+            string path, string json, bool valid, bool invalidMetadata)
+        {
+            JObject sent = null;
+            JObject web = null;
+            using var task = Bind(new MercTask(() => true, (Action<string>)(value =>
+                sent = JObject.Parse(value.TrimEnd('\0')))));
+            task.SetPostToWeb(value => web = JObject.Parse(value));
+            task.HandleWebRequest("snapshot", Request("{\"callId\":\"merc.compare\"}"));
+
+            JObject brief = EquipmentBrief(withMetadata: true);
+            if (path != "custody") brief["raw"] = "测试长枪#5";
+            if (invalidMetadata) brief["modSlotUsed"] = "0";
+            if (json != null) brief["compareStats"] = JToken.Parse(json);
+            var merc = new JObject { ["equips"] = new JArray() };
+            if (path == "summary")
+            {
+                brief["slot"] = 12;
+                ((JArray)merc["equips"]).Add(brief);
+            }
+            else
+            {
+                merc["loadout"] = EquipLoadout("12", brief, path == "custody");
+            }
+            task.HandleFlashResponse(new JObject
+            {
+                ["task"] = "merc_response", ["callId"] = sent.Value<int>("callId"),
+                ["success"] = true,
+                ["snapshot"] = new JObject { ["hiredMercs"] = new JArray(merc) }
+            }, null);
+
+            Assert.Equal(valid, web.Value<bool>("success"));
+            if (valid)
+            {
+                JToken result = web["snapshot"]["hiredMercs"][0];
+                Assert.True(JToken.DeepEquals(brief, path == "summary"
+                    ? result["equips"][0] : result["loadout"]["slots"]["12"][path]));
+            }
+            else
+            {
+                Assert.Equal("malformed_response", web.Value<string>("error"));
+                Assert.Null(web["snapshot"]);
+            }
+        }
+
+        [Theory]
+        [InlineData("legacy_equipment", true)]
+        [InlineData("legacy_preset", true)]
+        [InlineData("legacy_custody", true)]
+        [InlineData("dead_merc", true)]
+        [InlineData("hireable_merc", true)]
+        [InlineData("plain_grenade", true)]
+        [InlineData("three_mods", true)]
+        [InlineData("missing_rarity", false)]
+        [InlineData("missing_tierSlotUsed", false)]
+        [InlineData("missing_modSlotCapacity", false)]
+        [InlineData("missing_modSlotUsed", false)]
+        [InlineData("missing_modSlots", false)]
+        [InlineData("standalone_stats", false)]
+        [InlineData("missing_raw", false)]
+        [InlineData("missing_name", false)]
+        [InlineData("unknown_item_key", false)]
+        [InlineData("duplicate_slot", false)]
+        [InlineData("slot_below_equipment", false)]
+        [InlineData("slot_above_grenade", false)]
+        [InlineData("slot_string", false)]
+        [InlineData("grenade_with_stats", false)]
+        [InlineData("grenade_with_metadata", false)]
+        [InlineData("grenade_loadout_slot", false)]
+        [InlineData("aliased_loadout_slot", false)]
+        [InlineData("unknown_loadout_slot_field", false)]
+        [InlineData("mod_count_over_used", false)]
+        [InlineData("mod_count_over_three", false)]
+        public void MercEquipmentBriefsFollowTheProducerClosedSets(string variant, bool accepted)
+        {
+            bool legacy = variant.StartsWith("legacy_", StringComparison.Ordinal)
+                || variant is "plain_grenade" or "grenade_with_stats" or "standalone_stats";
+            JObject brief = EquipmentBrief(!legacy);
+            brief["raw"] = "测试长枪#5";
+            brief["slot"] = 12;
+            var merc = new JObject { ["equips"] = new JArray(brief) };
+            switch (variant)
+            {
+                case "legacy_preset":
+                    brief.Remove("slot");
+                    merc.Remove("equips");
+                    merc["loadout"] = EquipLoadout("12", brief, false);
+                    break;
+                case "legacy_custody":
+                    brief.Remove("slot");
+                    brief.Remove("raw");
+                    merc.Remove("equips");
+                    merc["loadout"] = EquipLoadout("12", brief, true);
+                    break;
+                case "dead_merc":
+                case "hireable_merc":
+                    var preset = (JObject)brief.DeepClone();
+                    preset.Remove("slot");
+                    JObject loadout = EquipLoadout("12", preset, false);
+                    loadout["canOperate"] = false;
+                    loadout["deployState"] = variant == "dead_merc" ? new JValue(-1) : JValue.CreateNull();
+                    merc["loadout"] = loadout;
+                    break;
+                case "plain_grenade":
+                case "grenade_with_stats":
+                case "grenade_with_metadata":
+                    brief["slot"] = 16;
+                    if (variant == "grenade_with_stats") brief["compareStats"] = new JObject { ["power"] = 8 };
+                    break;
+                case "three_mods":
+                case "mod_count_over_used":
+                case "mod_count_over_three":
+                    JToken mod = InventoryTaskTests.ItemProjection()["modSlots"][0];
+                    var mods = new JArray(mod.DeepClone(), mod.DeepClone(), mod.DeepClone());
+                    if (variant == "mod_count_over_three") mods.Add(mod.DeepClone());
+                    brief["modSlots"] = mods;
+                    brief["modSlotUsed"] = variant == "mod_count_over_used" ? 2 : mods.Count;
+                    break;
+                case "standalone_stats": brief["compareStats"] = new JObject { ["power"] = 8 }; break;
+                case "unknown_item_key": brief["extra"] = true; break;
+                case "duplicate_slot": ((JArray)merc["equips"]).Add(brief.DeepClone()); break;
+                case "slot_below_equipment": brief["slot"] = 5; break;
+                case "slot_above_grenade": brief["slot"] = 17; break;
+                case "slot_string": brief["slot"] = "12"; break;
+                case "grenade_loadout_slot":
+                case "aliased_loadout_slot":
+                case "unknown_loadout_slot_field":
+                    brief.Remove("slot");
+                    merc.Remove("equips");
+                    string key = variant == "grenade_loadout_slot" ? "16"
+                        : variant == "aliased_loadout_slot" ? "06" : "12";
+                    merc["loadout"] = EquipLoadout(key, brief, false);
+                    if (variant == "unknown_loadout_slot_field") merc["loadout"]["slots"][key]["extra"] = true;
+                    break;
+                default:
+                    if (variant.StartsWith("missing_", StringComparison.Ordinal))
+                        brief.Remove(variant.Substring("missing_".Length));
+                    break;
+            }
+
+            Assert.Equal(accepted, MercTask.HasValidMercSummary(merc));
+        }
+
+        [Theory]
+        [InlineData("valid", true)]
+        [InlineData("empty_row", false)]
+        [InlineData("empty_item", false)]
+        [InlineData("unknown_item_key", false)]
+        [InlineData("unknown_row_key", false)]
+        [InlineData("grenade_eligible_slot", false)]
+        public void LoadoutCandidatesAreClosedAndRebuilt(string variant, bool accepted)
+        {
+            JObject sent = null;
+            JObject web = null;
+            using var task = Bind(new MercTask(() => true, payload => sent = JObject.Parse(payload.TrimEnd('\0'))));
+            task.SetPostToWeb(payload => web = JObject.Parse(payload));
+            task.HandleWebRequest("loadout_candidates", Request("{\"callId\":\"merc.candidate\",\"mercIndex\":1,\"scope\":\"backpack\"}"));
+            var candidate = new JObject
+            {
+                ["source"] = new JObject { ["containerId"] = "背包", ["slot"] = 7, ["expectedLease"] = "lease-7" },
+                ["item"] = InventoryTaskTests.ItemProjection(), ["eligibleSlots"] = new JArray(12)
+            };
+            switch (variant)
+            {
+                case "empty_row": candidate.RemoveAll(); break;
+                case "empty_item": candidate["item"] = new JObject(); break;
+                case "unknown_item_key": candidate["item"]["raw"] = "hidden"; break;
+                case "unknown_row_key": candidate["extra"] = true; break;
+                case "grenade_eligible_slot": candidate["eligibleSlots"] = new JArray(16); break;
+            }
+            var response = new JObject
+            {
+                ["task"] = "merc_response", ["callId"] = sent.Value<int>("callId"), ["success"] = true,
+                ["candidates"] = new JArray(candidate)
+            };
+            task.HandleFlashResponse(response, null);
+
+            Assert.Equal(accepted, web.Value<bool>("success"));
+            if (accepted)
+            {
+                Assert.NotSame(candidate, response["candidates"][0]);
+                Assert.NotSame(candidate["item"], response["candidates"][0]["item"]);
+                Assert.True(JToken.DeepEquals(candidate, web["candidates"][0]));
+            }
+            else
+            {
+                Assert.Equal("malformed_response", web.Value<string>("error"));
+                Assert.Null(web["candidates"]);
+            }
+        }
+
+        private static JObject EquipmentBrief(bool withMetadata)
+        {
+            var brief = new JObject { ["name"] = "测试长枪", ["displayname"] = "测试武器", ["icon"] = "测试图标", ["level"] = 5 };
+            if (withMetadata)
+            {
+                brief["rarity"] = "rare";
+                brief["tierSlotUsed"] = false;
+                brief["modSlotCapacity"] = 3;
+                brief["modSlotUsed"] = 0;
+                brief["modSlots"] = new JArray();
+            }
+            return brief;
+        }
+
+        private static JObject EquipLoadout(string slot, JObject brief, bool custody) => new JObject
+        {
+            ["version"] = 1, ["loadoutRevision"] = 0, ["canOperate"] = true, ["equipLocked"] = false,
+            ["combatLocked"] = false, ["deployState"] = 0, ["writableSlots"] = new JArray(6, 7, 8, 9, 10, 11, 12, 13, 14, 15),
+            ["slots"] = new JObject
+            {
+                [slot] = new JObject
+                {
+                    ["state"] = custody ? "custody" : "preset",
+                    ["preset"] = custody ? JValue.CreateNull() : brief,
+                    ["custody"] = custody ? brief : JValue.CreateNull()
+                }
+            }
+        };
+
         [Fact]
         public void ExactTeamOwner_RejectsForeignReplacementAndLateResponse()
         {

@@ -78,6 +78,7 @@ namespace CF7Launcher.Tasks
             public int CraftCount;
             public JObject Output;
             public JObject AcceptedPlan;
+            public JArray ReturnedMods;
         }
 
         private sealed class RecipeNavigationAuthority
@@ -929,7 +930,8 @@ namespace CF7Launcher.Tasks
                 RecipeIndex = recipeIndex,
                 CraftCount = craftCount,
                 Output = (JObject)msg["output"].DeepClone(),
-                AcceptedPlan = (JObject)msg["acceptedPlan"].DeepClone()
+                AcceptedPlan = (JObject)msg["acceptedPlan"].DeepClone(),
+                ReturnedMods = (JArray)msg["returnedMods"]?.DeepClone()
             };
         }
 
@@ -2216,6 +2218,7 @@ namespace CF7Launcher.Tasks
             if (msg["technique"] != null) keyList.Add("technique");
             // useBattleBox 同为增量投影（仅在启用战备箱直扣时回显 true）。
             if (msg["useBattleBox"] != null) keyList.Add("useBattleBox");
+            if (msg["returnedMods"] != null) keyList.Add("returnedMods");
             if (canCommit)
             {
                 keyList.Add("craftToken");
@@ -2223,6 +2226,7 @@ namespace CF7Launcher.Tasks
             }
             string[] responseKeys = keyList.ToArray();
             if (!HasExactResponseKeys(msg, responseKeys)
+                || !AreValidReturnedMods(msg["returnedMods"])
                 || (msg["infrastructure"] != null && !IsInfrastructureRows(msg["infrastructure"]))
                 || !HasProtocolVersion(msg)
                 || !MatchesSelector(msg, entry, "category", "recipeIndex", "craftCount")
@@ -2326,9 +2330,10 @@ namespace CF7Launcher.Tasks
             int recipeIndex;
             int craftCount;
             var crafted = msg["crafted"] as JObject;
-            if (!HasExactResponseKeys(msg, "v", "operation", "category", "recipeIndex",
-                    "craftCount", "crafted", "acceptedPlan", "outputReceipt", "balance",
-                    "procurement")
+            if (!HasExactKeysWithOptional(msg, new[] { "task", "callId", "success", "v",
+                    "operation", "category", "recipeIndex", "craftCount", "crafted",
+                    "acceptedPlan", "outputReceipt", "balance", "procurement" }, "returnedMods")
+                || !AreValidReturnedMods(msg["returnedMods"])
                 || !HasProtocolVersion(msg)
                 || !string.Equals(ReadExactString(msg["operation"]), "commit", StringComparison.Ordinal)
                 || !MatchesSelector(msg, entry, "category")
@@ -2344,6 +2349,7 @@ namespace CF7Launcher.Tasks
                     entry.ExpectedPreview.Category, StringComparison.Ordinal)
                 || !JToken.DeepEquals(crafted, entry.ExpectedPreview.Output)
                 || !JToken.DeepEquals(msg["acceptedPlan"], entry.ExpectedPreview.AcceptedPlan)
+                || !JToken.DeepEquals(msg["returnedMods"], entry.ExpectedPreview.ReturnedMods)
                 || !IsOutputReceipt(msg["outputReceipt"],
                     msg["acceptedPlan"] as JObject, crafted)) return false;
             string itemKind = ReadExactString(crafted["itemKind"]);
@@ -2353,6 +2359,27 @@ namespace CF7Launcher.Tasks
             return itemKind == "equipment"
                 ? craftCount == 1 && quantity == 1 && enhancementLevel == value
                 : enhancementLevel == 0 && quantity == value && quantity >= craftCount;
+        }
+
+        private static bool AreValidReturnedMods(JToken token)
+        {
+            if (token == null) return true;
+            if (!(token is JArray rows) || rows.Count == 0 || rows.Count > 64) return false;
+
+            var groups = new HashSet<(string Source, string Name)>();
+            foreach (JToken row in rows)
+            {
+                var mod = row as JObject;
+                if (!HasExactKeys(mod, "name", "displayName", "icon", "count",
+                        "sourceItemName", "sourceItemDisplayName")
+                    || !IsIdentityTriple(mod)
+                    || !IsIdentityText(ReadExactString(mod["sourceItemName"]), 128)
+                    || !IsIdentityText(ReadExactString(mod["sourceItemDisplayName"]), 256)
+                    || !TryReadLongInteger(mod["count"], 1, MaxSafeInteger, out _)
+                    || !groups.Add(((string)mod["sourceItemName"], (string)mod["name"])))
+                    return false;
+            }
+            return true;
         }
 
         private static bool IsProjectedItem(JObject item, bool withRequiredLevel)
@@ -2775,6 +2802,7 @@ namespace CF7Launcher.Tasks
                 case "invalid_payload": case "category_not_found": case "recipe_not_found":
                 case "batch_not_supported":
                 case "stale_state": case "material_missing": case "insufficient_money":
+                case "mod_return_failed":
                 case "insufficient_kpoint": case "inventory_full": case "level_locked": case "busy": return true;
                 default: return false;
             }

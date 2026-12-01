@@ -100,14 +100,14 @@ if ([regex]::Matches($sceneSource,
     throw 'Merc attach must keep the single 加载单个佣兵 spawn block resolving loadout (grenade slot untouched) and schedule via PlayerSceneLifecycle.scheduleMercs.'
 }
 
-# 本 suite 现有循环会把 117 个静态 check 调用展开为 125 次运行时断言；把调用点
+# 本 suite 现有循环会把 120 个静态 check 调用展开为 128 次运行时断言；把调用点
 # 与下方 trace 期望同时锁住，避免 focused 施工只改测试却遗忘 runner 计数。
 $loadoutTestPath = Join-Path $repoRoot 'scripts\类定义\org\flashNight\arki\merc\MercLoadoutServiceTest.as'
 $loadoutTestSource = Get-Content -LiteralPath $loadoutTestPath -Raw -Encoding UTF8
 $loadoutCheckCallSites = [regex]::Matches(
     $loadoutTestSource, '(?m)^\s*check\s*\(').Count
-if ($loadoutCheckCallSites -ne 117) {
-    throw "MercLoadoutServiceTest check call-site count drifted: expected 117, actual $loadoutCheckCallSites. Recalculate the 125 runtime assertion contract."
+if ($loadoutCheckCallSites -ne 120) {
+    throw "MercLoadoutServiceTest check call-site count drifted: expected 120, actual $loadoutCheckCallSites. Recalculate the 128 runtime assertion contract."
 }
 if ($loadoutTestSource -notmatch 'class\s+org\.flashNight\.arki\.merc\.MercLoadoutServiceTest\s*\{' -or
     $loadoutTestSource -notmatch 'custody_not_empty' -or
@@ -354,7 +354,7 @@ $focusedRun = @{
         'scripts\逻辑\关卡系统\关卡系统_lsy_场景转换.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^MercLoadoutServiceTest Tests Passed: 125\r?$'
+        '(?m)^MercLoadoutServiceTest Tests Passed: 128\r?$'
         '(?m)^MercLoadoutServiceTest Tests Failed: 0\r?$'
         '(?m)^MercPersonalityTest Tests Passed: 24\r?$'
         '(?m)^MercPersonalityTest Tests Failed: 0\r?$'
@@ -363,7 +363,7 @@ $focusedRun = @{
         '(?m)^MercDefinitionCacheTest Tests Passed: 21\r?$'
         '(?m)^MercDefinitionCacheTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'MercLoadoutServiceTest 125/125 + MercPersonalityTest 24/24 + MercDialogueTest 31/31 + MercDefinitionCacheTest 21/21 passed'
+    SuccessSummary = 'MercLoadoutServiceTest 128/128 + MercPersonalityTest 24/24 + MercDialogueTest 31/31 + MercDefinitionCacheTest 21/21 passed'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

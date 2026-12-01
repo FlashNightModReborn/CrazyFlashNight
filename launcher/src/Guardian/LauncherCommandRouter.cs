@@ -4688,6 +4688,13 @@ namespace CF7Launcher.Guardian
                     LogManager.Log("[Router] OpenTeamPanel extras parse failed: " + ex.Message);
                 }
             }
+            if (jo["kind"] is JValue kind && kind.Type == JTokenType.String
+                && (string)kind == "merc" && jo["detail"] != null
+                && !MercTask.HasValidMercSummary(jo["detail"] as JObject))
+            {
+                LogManager.Log("[Router] OpenTeamPanel rejected malformed mercenary detail");
+                return;
+            }
             LogManager.Log("[Router] OpenTeamPanel view=" + (jo["view"] != null ? jo["view"].ToString() : "?")
                 + " kind=" + (jo["kind"] != null ? jo["kind"].ToString() : "?")
                 + " npcId=" + (jo["npcId"] != null ? jo["npcId"].ToString() : "?"));

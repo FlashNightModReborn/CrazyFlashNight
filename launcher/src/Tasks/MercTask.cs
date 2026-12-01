@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -21,9 +23,14 @@ namespace CF7Launcher.Tasks
         {
             public string WebCmd;
             public string PanelInstanceId;
+            public bool IsMutation => WebCmd is "hire" or "world_hire" or "deploy" or "dismiss" or "revive"
+                or "loadout_deliver" or "loadout_replace" or "loadout_withdraw";
         }
 
         private const int DefaultTimeoutMs = 10000;
+        private const int FirstEquipmentSlot = 6;
+        private const int LastEquipmentSlot = 15;
+        private const int GrenadeSlot = 16;
         private static readonly Regex ValidOpaque =
             new Regex("^[A-Za-z0-9._~-]{1,160}$", RegexOptions.Compiled);
 
@@ -240,6 +247,15 @@ namespace CF7Launcher.Tasks
             }
             PendingRequest entry = pendingCall.Context;
 
+            if (!TrySanitizeEquipmentProjections(msg))
+            {
+                // Team re-reads the roster before unlocking an ambiguous write.
+                RespondError(pendingCall.WebCallId, entry.WebCmd, entry.PanelInstanceId,
+                    entry.IsMutation ? "delivery_unknown" : "malformed_response");
+                if (respond != null) respond(null);
+                return;
+            }
+
             msg.Remove("task");
             msg["type"] = "panel_resp";
             msg["panel"] = "mercs";
@@ -250,6 +266,210 @@ namespace CF7Launcher.Tasks
             string json = msg.ToString(Formatting.None);
             PostToWeb(json);
             if (respond != null) respond(null);
+        }
+
+        private static bool TrySanitizeEquipmentProjections(JObject response)
+        {
+            try
+            {
+                if (!TrySanitizeMercSummaries(response["snapshot"], "hiredMercs")
+                    || !TrySanitizeMercSummaries(response["hireList"], "hireable")
+                    || !TrySanitizeLoadout(response["loadout"], out JObject loadout)) return false;
+                if (loadout != null) response["loadout"] = loadout;
+                JToken inventory = response["inventorySnapshot"];
+                if (inventory != null && inventory.Type != JTokenType.Null)
+                {
+                    if (!InventoryTask.TrySanitizeSnapshot(inventory as JObject, out JObject clean)) return false;
+                    response["inventorySnapshot"] = clean;
+                }
+                if (response["candidates"] == null) return true;
+                if (!TrySanitizeCandidates(response["candidates"] as JArray, out JArray candidates)) return false;
+                response["candidates"] = candidates;
+                return true;
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidCastException or FormatException or OverflowException)
+            {
+                return false;
+            }
+        }
+
+        private static bool TrySanitizeMercSummaries(JToken token, string field)
+        {
+            if (token == null) return true;
+            if (!(token is JObject roster) || !(roster[field] is JArray summaries)) return false;
+            foreach (JToken summary in summaries)
+                if (!HasValidMercSummary(summary as JObject)) return false;
+            return true;
+        }
+
+        // OpenTeamPanel also uses this entry before forwarding world-hire detail.
+        internal static bool HasValidMercSummary(JObject merc)
+        {
+            if (merc == null || !TrySanitizeLoadout(merc["loadout"], out JObject loadout)
+                || !TrySanitizeEquippedItems(merc["equips"], out JArray equips)) return false;
+            if (loadout != null) merc["loadout"] = loadout;
+            if (equips != null) merc["equips"] = equips;
+            return true;
+        }
+
+        private static bool TrySanitizeEquippedItems(JToken token, out JArray equips)
+        {
+            equips = null;
+            if (token == null) return true;
+            if (!(token is JArray rows)) return false;
+            var clean = new JArray();
+            var seen = new HashSet<int>();
+            foreach (JToken equip in rows)
+            {
+                if (!(equip is JObject row)
+                    || !InventoryTask.TryReadInteger(row["slot"], FirstEquipmentSlot, GrenadeSlot, out int slot)
+                    || !seen.Add(slot)
+                    || !TrySanitizeItemBrief(row, slot != GrenadeSlot, true, slot, out JObject brief)) return false;
+                clean.Add(brief);
+            }
+            equips = clean;
+            return true;
+        }
+
+        private static bool TrySanitizeLoadout(JToken token, out JObject clean)
+        {
+            clean = null;
+            if (token == null) return true;
+            if (!(token is JObject loadout) || loadout.Count != 8
+                || !InventoryTask.TryReadInteger(loadout["version"], 1, 1, out _)
+                || !InventoryTask.TryReadInteger(loadout["loadoutRevision"], 0, int.MaxValue, out int revision)
+                || loadout["canOperate"]?.Type != JTokenType.Boolean
+                || loadout["equipLocked"]?.Type != JTokenType.Boolean
+                || loadout["combatLocked"]?.Type != JTokenType.Boolean
+                || !IsValidDeployState(loadout["deployState"])
+                || !TrySanitizeEquipmentSlots(loadout["writableSlots"] as JArray, out JArray writableSlots)
+                || !(loadout["slots"] is JObject slots)) return false;
+
+            var cleanSlots = new JObject();
+            foreach (JProperty property in slots.Properties())
+            {
+                if (!int.TryParse(property.Name, NumberStyles.None, CultureInfo.InvariantCulture, out int slotId)
+                    || slotId < FirstEquipmentSlot || slotId > LastEquipmentSlot
+                    || property.Name != slotId.ToString(CultureInfo.InvariantCulture)
+                    || !(property.Value is JObject slot) || slot.Count != 3
+                    || slot["state"]?.Type != JTokenType.String
+                    || !TrySanitizeOptionalBrief(slot["preset"], true, out JToken preset)
+                    || !TrySanitizeOptionalBrief(slot["custody"], false, out JToken custody)) return false;
+                string state = slot.Value<string>("state");
+                if (!(state is "preset" or "custody" or "custody_corrupt")
+                    || ((state == "custody") != (custody.Type == JTokenType.Object))) return false;
+                cleanSlots[property.Name] = new JObject { ["state"] = state, ["preset"] = preset, ["custody"] = custody };
+            }
+            clean = new JObject
+            {
+                ["version"] = 1,
+                ["loadoutRevision"] = revision,
+                ["canOperate"] = loadout.Value<bool>("canOperate"),
+                ["equipLocked"] = loadout.Value<bool>("equipLocked"),
+                ["combatLocked"] = loadout.Value<bool>("combatLocked"),
+                ["deployState"] = loadout["deployState"].DeepClone(),
+                ["writableSlots"] = writableSlots,
+                ["slots"] = cleanSlots
+            };
+            return true;
+        }
+
+        private static bool IsValidDeployState(JToken token) => token?.Type == JTokenType.Null
+            || InventoryTask.TryReadInteger(token, -1, 1, out _);
+
+        private static bool TrySanitizeOptionalBrief(JToken token, bool withRaw, out JToken clean)
+        {
+            clean = JValue.CreateNull();
+            if (token?.Type == JTokenType.Null) return true;
+            if (!TrySanitizeItemBrief(token as JObject, true, withRaw, null, out JObject brief)) return false;
+            clean = brief;
+            return true;
+        }
+
+        private static bool TrySanitizeItemBrief(JObject item, bool equipment, bool withRaw, int? slot,
+            out JObject clean)
+        {
+            clean = null;
+            if (item == null || !InventoryTask.IsStrictProjectionText(item["name"], 256, false)
+                || !InventoryTask.IsStrictProjectionText(item["displayname"], 256, false)
+                || !InventoryTask.IsStrictProjectionText(item["icon"], 256, false)
+                || !InventoryTask.TryReadInteger(item["level"], 1, int.MaxValue, out int level)
+                || (withRaw && !InventoryTask.IsStrictProjectionText(item["raw"], 1024, false))) return false;
+
+            var brief = new JObject
+            {
+                ["name"] = item.Value<string>("name"),
+                ["displayname"] = item.Value<string>("displayname"),
+                ["icon"] = item.Value<string>("icon"),
+                ["level"] = level
+            };
+            if (withRaw) brief["raw"] = item.Value<string>("raw");
+            if (slot.HasValue) brief["slot"] = slot.Value;
+
+            if (item.Count != brief.Count)
+            {
+                JToken stats = item["compareStats"];
+                if (!equipment || item.Count != brief.Count + (stats == null ? 5 : 6)
+                    || !InventoryTask.IsStrictProjectionText(item["rarity"], 256, true)
+                    || item["tierSlotUsed"]?.Type != JTokenType.Boolean
+                    || !InventoryTask.TryReadInteger(item["modSlotCapacity"], 0, int.MaxValue, out int capacity)
+                    || !InventoryTask.TryReadInteger(item["modSlotUsed"], 0, int.MaxValue, out int used)
+                    || !InventoryTask.TrySanitizeMods(item["modSlots"] as JArray, out JArray mods)
+                    || mods.Count > used || !CompareStatsProjection.IsValidOptional(stats, true)) return false;
+                brief["rarity"] = item.Value<string>("rarity");
+                brief["tierSlotUsed"] = item.Value<bool>("tierSlotUsed");
+                brief["modSlotCapacity"] = capacity;
+                brief["modSlotUsed"] = used;
+                brief["modSlots"] = mods;
+                if (stats != null) brief["compareStats"] = stats.DeepClone();
+            }
+            clean = brief;
+            return true;
+        }
+
+        private static bool TrySanitizeEquipmentSlots(JArray slots, out JArray clean)
+        {
+            clean = null;
+            if (slots == null) return false;
+            var seen = new HashSet<int>();
+            var result = new JArray();
+            foreach (JToken token in slots)
+            {
+                if (!InventoryTask.TryReadInteger(token, FirstEquipmentSlot, LastEquipmentSlot, out int slot)
+                    || !seen.Add(slot)) return false;
+                result.Add(slot);
+            }
+            clean = result;
+            return true;
+        }
+
+        private static bool TrySanitizeCandidates(JArray candidates, out JArray clean)
+        {
+            clean = null;
+            if (candidates == null) return false;
+            var result = new JArray();
+            foreach (JToken token in candidates)
+            {
+                if (!(token is JObject row) || (row.Count != 3 && row.Count != 6)
+                    || !CharacterBuildProtocol.TryNormalizeBackpackSource(row["source"] as JObject, out JObject source)
+                    || !InventoryTask.TrySanitizeItem(row["item"] as JObject, out JObject item)
+                    || !TrySanitizeEquipmentSlots(row["eligibleSlots"] as JArray, out JArray slots)) return false;
+                var candidate = new JObject { ["source"] = source, ["item"] = item, ["eligibleSlots"] = slots };
+                if (row.Count == 6)
+                {
+                    JToken requirement = row["requirementLevel"];
+                    if (row["eligible"]?.Type != JTokenType.Boolean
+                        || !InventoryTask.IsStrictProjectionText(row["lockReason"], 128, true)
+                        || (requirement?.Type != JTokenType.Null
+                            && !InventoryTask.TryReadInteger(requirement, 0, int.MaxValue, out _))) return false;
+                    candidate["eligible"] = row.Value<bool>("eligible");
+                    candidate["lockReason"] = row.Value<string>("lockReason");
+                    candidate["requirementLevel"] = requirement.DeepClone();
+                }
+                result.Add(candidate);
+            }
+            clean = result;
+            return true;
         }
 
         public void ClearPending()

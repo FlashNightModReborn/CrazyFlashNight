@@ -26,6 +26,7 @@ class org.flashNight.arki.merc.MercLoadoutServiceTest {
             testFreezeAndRuntimeIsolation();
             testLegacyCompatibility();
             testDeliverSuccessAndProjection();
+            testComparisonProjectionSymmetry();
             testDeliverGateMatrix();
             testEquipLockedFailsClosed();
             testDeliverCommitFailureAtomicity();
@@ -323,6 +324,57 @@ class org.flashNight.arki.merc.MercLoadoutServiceTest {
                 "预设槽按默认强化口径投影（10 级佣兵默认强化回落 1）");
         } finally {
             restoreRoot(s);
+        }
+    }
+
+    private static function testComparisonProjectionSymmetry():Void {
+        var saved:Object = saveRoot();
+        var helmetData:Object = ItemUtil.itemDataDict["测试头盔"];
+        var weaponData:Object = ItemUtil.itemDataDict["测试长枪B"];
+        ItemUtil.equipmentDict["测试头盔"] = true;
+        helmetData.data.defence = 18;
+        weaponData.data.power = 137.5;
+        weaponData.data.weight = 6;
+        weaponData.rarity = "rare";
+        try {
+            var scene:Object = setupMercScene(3);
+            var m:Array = scene.merc;
+            var bag:ArrayInventory = scene.bag;
+            bag["add"](0, new BaseItem("测试长枪B",
+                {level:6, tier:"二阶", mods:["战术背带"]}, 30));
+            var candidates:Object = MercLoadoutService.buildCandidates(m, 12, "slot");
+            var candidate:Object = candidates.candidates[0];
+            var delivered:Object = MercLoadoutService.deliver(0, "m1", "12", 0, candidate.source);
+            var loadout:Object = MercLoadoutService.buildLoadoutProjection(m, 0);
+            var preset:Object = loadout.slots["6"].preset;
+            var custody:Object = loadout.slots["12"].custody;
+
+            check(preset != null && preset.raw == "测试头盔" && preset.level == 1
+                    && preset.compareStats.reqLevel === 3 && preset.compareStats.defence === 18
+                    && preset.rarity == "" && preset.tierSlotUsed === false
+                    && preset.modSlotCapacity == 0 && preset.modSlotUsed == 0
+                    && preset.modSlots.length == 0,
+                "预设槽随默认强化投影权威属性和候选同形元数据");
+            check(delivered.success && custody != null && custody.level == 6
+                    && custody.compareStats.reqLevel === candidate.item.compareStats.reqLevel
+                    && custody.compareStats.power === 137.5
+                    && custody.compareStats.power === candidate.item.compareStats.power
+                    && custody.compareStats.weight === candidate.item.compareStats.weight,
+                "同一实例的候选与托管属性保持一致");
+            check(custody.rarity == "rare" && custody.rarity == candidate.item.rarity
+                    && custody.tierSlotUsed === true
+                    && custody.tierSlotUsed === candidate.item.tierSlotUsed
+                    && custody.modSlotCapacity == 1 && custody.modSlotCapacity == candidate.item.modSlotCapacity
+                    && custody.modSlotUsed == 1 && custody.modSlotUsed == candidate.item.modSlotUsed
+                    && custody.modSlots[0].name == candidate.item.modSlots[0].name,
+                "托管槽保留候选的品质、进阶和插件元数据");
+        } finally {
+            delete ItemUtil.equipmentDict["测试头盔"];
+            delete helmetData.data.defence;
+            delete weaponData.data.power;
+            delete weaponData.data.weight;
+            delete weaponData.rarity;
+            restoreRoot(saved);
         }
     }
 

@@ -693,6 +693,7 @@ namespace CF7Launcher.Guardian
             var expectedKeys = new HashSet<string>(
                 ItemKeys,
                 StringComparer.Ordinal);
+            if (item["compareStats"] != null) expectedKeys.Add("compareStats");
             if (hasBalance) expectedKeys.Add("balanceSummary");
             if (hasAppearance) expectedKeys.Add("appearance");
             if (hasEmergencyInjection) expectedKeys.Add("emergencyInjection");
@@ -814,8 +815,8 @@ namespace CF7Launcher.Guardian
                 return false;
             }
 
-            return (!hasBalance
-                    || IsBalanceSummary(item["balanceSummary"] as JObject))
+            return CompareStatsProjection.IsValidOptional(item["compareStats"], itemKind == "equipment")
+                && (!hasBalance || IsBalanceSummary(item["balanceSummary"] as JObject))
                 && (!hasAppearance || (EquipmentSlotSet.Contains(use)
                     && IsEquipmentAppearance(item["appearance"] as JObject)))
                 && (!hasEmergencyInjection
