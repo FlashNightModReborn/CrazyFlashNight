@@ -146,6 +146,11 @@ Write-Host "  diagnostic messages       : on"
 Write-Host "  parallel test collections : off"
 Write-Host ""
 
+Write-Host "[Window topology] source preflight..." -ForegroundColor Yellow
+& $env:CF7_NODE_EXE (Join-Path $projectRoot 'tools/validate-window-topology.js')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Write-Host ""
+
 Write-Host "[Step 2] dotnet test (Release)..." -ForegroundColor Yellow
 # Push-Location $projectRoot 保证 global.json (repo root) 被 dotnet host 找到，SDK exact pin 生效
 Push-Location $projectRoot

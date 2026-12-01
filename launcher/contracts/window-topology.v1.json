@@ -1,0 +1,421 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "7e90a1675915d2b905de58214abfcaf0d22fb3c8",
+  "historicalAnchor": "e25ef3f714fbcdaea5563f02e04eef87f343b1a1",
+  "evidence": "static-source",
+  "entries": [
+    {
+      "id": "guardian",
+      "scope": "game",
+      "role": "GuardianForm 是游戏任务栏根，由 Program 正常装配。",
+      "topology": "顶层，无 owner。常规桌面为可激活任务栏根。FlashHostPanel、BootstrapPanel 和日志控件属于该窗的子树。",
+      "lifetime": "普通 Host 装配一次。worker 与诊断模式可采用不同的可见性策略。",
+      "input": "顶层应用激活由 Guardian/WindowManager 判断，游戏键盘准入由 SessionInputAuthority 裁决。",
+      "disposal": "Program / ProcessManager 关闭会话，Guardian Dispose 清理它的 WinForms 子树。",
+      "retirement": "保留游戏根。",
+      "sites": {
+        "launcher/src/Guardian/GuardianForm.cs": ["class:GuardianForm Form"],
+        "launcher/src/Program.cs": ["new:GuardianForm GuardianFormform="]
+      }
+    },
+    {
+      "id": "exit-probe",
+      "scope": "probe",
+      "role": "ExitGuardProbe 的两条 GuardianForm 创建路径。",
+      "topology": "使用独立 CLI 进程内的 GuardianForm，实际可见性由对应探测模式决定。",
+      "lifetime": "专用退出探测分流，每次试验选择一条创建路径。",
+      "input": "用于验证退出边界，普通启动与游戏输入不会经过该 probe。",
+      "disposal": "退出探测分支 using 释放自己的 GuardianForm。",
+      "retirement": "保留既有退出回归用夹具。",
+      "sites": {
+        "launcher/src/Guardian/ExitGuardProbe.cs": ["new:GuardianForm using(varform=","new:GuardianForm using(varform="]
+      }
+    },
+    {
+      "id": "flash-source",
+      "scope": "framework",
+      "role": "外部 Flash Standalone 播放器创建源窗口。GameLaunchFlow 与 ProcessManager 负责启动，WindowManager 嵌入已有 HWND。",
+      "topology": "正常嵌入 Guardian.FlashHostPanel 的子树，WGC 源与 WorldCompositionSurface 输出保持分离。早期隐藏与退出 detach 是现役例外阶段。",
+      "lifetime": "每游戏会话一条播放器进程与源窗口绑定，变化时重绑实际源。系统/播放器内部句柄上界未知。",
+      "input": "AS2 拥有舞台业务，Host 拥有游戏准入，原生桥投递世界指针。播放器成为捕获源不赋予键盘恢复权。",
+      "disposal": "WindowManager 隐藏、解除绑定或复位父链，ProcessManager 负责播放器退出和进程兜底。",
+      "retirement": "保留来源与输出隔离。",
+      "sites": {
+        "launcher/src/Guardian/WindowManager.cs": ["api:SetParent privatestaticexternIntPtr(IntPtrhWndChild,IntPtrhWndNewParent)","api:SetParentLogged privatestaticvoid(IntPtrhwnd,IntPtrparent,stringaction)","api:SetParent IntPtrprevious=(hwnd,parent)","api:SetParentLogged (hwnd,hiddenHost.Handle,)","api:SetParentLogged (hwnd,_hostPanel.Handle,)","api:SetParentLogged (_flashHwnd,IntPtr.Zero,)"]
+      }
+    },
+    {
+      "id": "bootstrap-web-child",
+      "scope": "framework",
+      "role": "启动页 WebView2 子控件。Guardian 创建 BootstrapPanel，后者创建控件和浏览器环境。",
+      "topology": "Guardian 子树中的 child WebView2，任务栏及激活归 Guardian。浏览器、IME 等内部 HWND 由框架创建。",
+      "lifetime": "有启动 Web 目录的正常入口一次，bus-only 等分支省略。导航或 WebView2 初始化期间的内部句柄数未知。",
+      "input": "仅处理启动页 UI 命中和文本，游戏开始后输入仍归会话权威。",
+      "disposal": "Guardian 关闭 BootstrapPanel，BootstrapPanel 清理 WebView2、导航和其他资源。",
+      "retirement": "保留启动与选档承载。",
+      "sites": {
+        "launcher/src/Guardian/BootstrapPanel.cs": ["new:WebView2 _webView=","api:EnsureCoreWebView2Async awaitweb.(env)"],
+        "launcher/src/Guardian/GuardianForm.cs": ["new:BootstrapPanel _bootstrapPanel="]
+      }
+    },
+    {
+      "id": "bootstrap-curtain",
+      "scope": "game",
+      "role": "启动画面揭幕时使用的原生过渡幕。",
+      "topology": "Guardian owned popup，ShowWithoutActivation，不进任务栏。",
+      "lifetime": "启动揭幕条件命中时临时创建。候选建立失败立即销毁，下一次启动可重建。",
+      "input": "只呈现从启动画面到世界的淡出，游戏命中与键盘由原路处理。",
+      "disposal": "启动方完成或取消淡出后释放，幕窗自身 Dispose 清理定时器。",
+      "retirement": "保留当前揭幕。共享合成能等价承接后可另评退役。",
+      "sites": {
+        "launcher/src/Guardian/BootstrapRevealCurtain.cs": ["class:BootstrapRevealCurtain Form","new:BootstrapRevealCurtain curtain=","api:CreateHandle curtain.()"]
+      }
+    },
+    {
+      "id": "world-composition",
+      "scope": "game",
+      "role": "WGC 游戏世界输出窗。WorldCompositorController 在来源准备后装配。",
+      "topology": "Guardian owned layered/tool window，WS_EX_NOACTIVATE，不进任务栏；独立于 Flash WGC 捕获源。",
+      "lifetime": "每个常规合成控制器绑定一个正常输出面。捕获初始化失败或来源失效可能发生销毁与重建。",
+      "input": "世界、共享 HUD 和命中映射可共用呈现。指针经原生桥与票据，游戏按键由会话权威准入。",
+      "disposal": "WorldCompositorController 回收输出、指针桥和捕获 lease。",
+      "retirement": "保留现役来源／输出分离和恢复条件。",
+      "sites": {
+        "launcher/src/Guardian/WorldCompositor/WorldCompositionSurface.cs": ["class:WorldCompositionSurface Form"],
+        "launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs": ["new:WorldCompositionSurface _surface="]
+      }
+    },
+    {
+      "id": "world-no-wgc-probe",
+      "scope": "probe",
+      "role": "ProbeWithoutWgc 资格探测的 WorldCompositionSurface。",
+      "topology": "走非输入桌面的 R1 probe 路径，省略正常 WGC 输出；不是日常交互窗。",
+      "lifetime": "仅启用对应 probe 才创建，按该探测会话绑定。",
+      "input": "核指针桥绑定，正常桌面呈现和真实实体输入不在这个探测的证据范围。",
+      "disposal": "对应 probe / 合成控制器回收。",
+      "retirement": "保留验证入口，正常装配与其分开。",
+      "sites": {
+        "launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs": ["new:WorldCompositionSurface varsurface="]
+      }
+    },
+    {
+      "id": "web-workbench",
+      "scope": "game",
+      "role": "WebOverlayForm 现役 Web 工作台与旧 HUD 承载，含一个 WebView2 控件。",
+      "topology": "Guardian owned Form，不进任务栏。idle 窗分支 NOACTIVATE/点击穿透；允许配置的面板激活分支会改变窗口样式。",
+      "lifetime": "Host 常规装配一个；路由在同一个 webOverlay 里复用。页面、浏览器子树及旧渲染失败回退按状态管理。",
+      "input": "Web 路由和 WebView2 负责面板命中与文本。SessionInputAuthority、PanelHostController 负责资格和会话。",
+      "disposal": "常规面板关闭隐藏/挂起；最终退出由 Host Dispose WebOverlayForm 与控件。",
+      "retirement": "保留共用承载。按域完成迁移并验收后再评旧 Web HUD 分支。",
+      "sites": {
+        "launcher/src/Guardian/WebOverlayForm.cs": ["class:WebOverlayForm Form","api:CreateHandle ()","new:WebView2 _webView=","api:EnsureCoreWebView2Async await_webView.(env)"],
+        "launcher/src/Program.cs": ["new:WebOverlayForm webOverlay="]
+      }
+    },
+    {
+      "id": "composition-panel",
+      "scope": "game",
+      "role": "帮助和情报分别由 ConfigureCompositionHelp / ConfigureCompositionIntelligence 建立 CompositionHelpSurface。共享类型和控制器创建逻辑也供过场用。",
+      "topology": "每个面板至多一个表面对象。可预热时先持有隐藏 HWND，ResumePanel 才绑定 Guardian Owner。不进任务栏，ShowWithoutActivation。",
+      "lifetime": "帮助通常在启动后预热，也可延迟。情报仅在配置的端点上建立；关闭会停用本次 exact 身份，COM 恢复可重新准备。",
+      "input": "各自 WebView2 composition 处理像素和命中，内容与文本按面板能力进入，PanelHost/会话权威协调资格。",
+      "disposal": "PanelHost 停用/退役 exact 端点并在 Host 退出释放表面；Dispose 关闭 controller 和 composition scene。",
+      "retirement": "现役独立承载，迁入共享层需分别验收焦点、文本和关闭。",
+      "sites": {
+        "launcher/src/Guardian/CompositionHelpSurface.cs": ["class:CompositionHelpSurface Form","api:CreateCoreWebView2CompositionControllerAsync varcontroller=awaitenvironment.(Handle)"],
+        "launcher/src/Guardian/PanelHostController.CompositionHelp.cs": ["api:ConfigureCompositionIntelligence internalvoid(string)","new:CompositionHelpSurface _compositionIntelligence=","api:ConfigureCompositionHelp internalvoid(string)","new:CompositionHelpSurface _compositionHelp="],
+        "launcher/src/Program.cs": ["api:ConfigureCompositionHelp panelHost.(webDir)","api:ConfigureCompositionIntelligence panelHost.(webDir)"]
+      }
+    },
+    {
+      "id": "scene-transition",
+      "scope": "game",
+      "role": "SceneTransitionController 生产装配一个 CompositionHelpSurface 与一个 SceneTransitionBackingForm 恢复后备。",
+      "topology": "Guardian owned。常规或 worker 的样式由各自策略设定，幕窗无任务栏入口，纯遮罩/worker 路径不得取得普通窗口激活。",
+      "lifetime": "控制器构造各一个对象；显示按转场触发，多个转场复用。WebView2 未就绪时可用现役原生幕，controller 故障可重准备用。",
+      "input": "过场、结算呈现及命中按当前状态，AS2 持有场景／结算权威，恢复幕抑制按键。",
+      "disposal": "转场结束隐藏，SceneTransitionController.Dispose 释放 timer、Web surface 和 native fallback。",
+      "retirement": "共享呈现和恢复证据闭合前保留 native fallback。",
+      "sites": {
+        "launcher/src/Guardian/SceneTransitionController.cs": ["new:SceneTransitionBackingForm _fallback=","new:CompositionHelpSurface _surface=","class:SceneTransitionBackingForm Form"],
+        "launcher/src/Program.cs": ["new:SceneTransitionController varsceneTransition="]
+      }
+    },
+    {
+      "id": "native-hud",
+      "scope": "game",
+      "role": "常驻主 NativeHudOverlay 与 OverlayBase 创建路径。INativeHudWidget 在既有面上扩展。",
+      "topology": "Guardian-owned NOACTIVATE layered/tool window，主 HUD 不进任务栏；共享 GPU HUD 路径保留独立窗口 fallback。",
+      "lifetime": "Program 主装配一个；共享输入/呈现切换不增加宿主。玩家信息额外实例另列。",
+      "input": "紧凑 HUD 可有控件命中，资格委托给会话权威；Widget 挂载自身不申请 HWND。",
+      "disposal": "Host Dispose 主 HUD 与 widgets；OverlayBase 负责该 HWND 和层资源。",
+      "retirement": "保留共享 GPU 未获资格时的独立绘制后备。",
+      "sites": {
+        "launcher/src/Guardian/NativeHudOverlay.cs": ["class:NativeHudOverlay OverlayBase"],
+        "launcher/src/Guardian/OverlayBase.cs": ["class:OverlayBase Form","api:CreateHandle ()"],
+        "launcher/src/Program.cs": ["new:NativeHudOverlay nativeHud="]
+      }
+    },
+    {
+      "id": "player-hud",
+      "scope": "game",
+      "role": "PlayerInfoSplitSurface 资源条及 PlayerHudRuntime 的 _bottom、_buffs 两个 NativeHudOverlay。",
+      "topology": "三个潜在 Guardian-owned NOACTIVATE 表面，不进任务栏。常规可共用主 HUD 或世界合成，独立窗口用于现役原生呈现与后备。",
+      "lifetime": "非 worker 会话装配资源面和两组 HUD 对象。CreateLive 共用 CreateFixture 实现；直接 fixture 分支受测试参数制约，成功后复用该资源面。",
+      "input": "状态权威为 PlayerHudController/AS2 相关快照，Widget 提供命中，世界合成共享输入仍走会话权威。",
+      "disposal": "PlayerHudRuntime 清理 timer、widget、_bottom、_buffs；Program drain 并 Dispose 资源面。",
+      "retirement": "共享呈现覆盖所有功能与失败回退后，再评独立窗退役。",
+      "sites": {
+        "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudRuntime.cs": ["new:NativeHudOverlay _bottom=","new:NativeHudOverlay _buffs="],
+        "launcher/src/Guardian/Hud/PlayerInfo/PlayerInfoSplitSurface.cs": ["class:PlayerInfoSplitSurface OverlayBase","api:CreateLive internalstaticPlayerInfoSplitSurface(Form)","api:CreateFixture varsurface=(owner)","api:CreateFixture internalstaticPlayerInfoSplitSurface(Form)","new:PlayerInfoSplitSurface varsurface="],
+        "launcher/src/Program.cs": ["api:CreateFixture .PlayerInfoSplitSurface.(form)","api:CreateLive playerInfoSurface=CF7Launcher.Guardian.Hud.PlayerInfo.PlayerInfoSplitSurface.(form)","new:PlayerHudRuntime playerHudRuntime="]
+      }
+    },
+    {
+      "id": "panel-backdrop-shield",
+      "scope": "game",
+      "role": "普通面板用 NativePanelBackdrop 和配置启用时的 InputShieldForm。",
+      "topology": "两个不同的 Guardian owned 表面，不进任务栏，通常 NOACTIVATE。Backdrop 承载背景，shield 可接面板遮挡区。",
+      "lifetime": "各个分支每会话最多为相应职责构造一个。按面板状态 show/hide，共享呈现可暂停独立显示。",
+      "input": "背景无文本，shield 只执行命中/遮挡与快照选择，面板准入和暂停责任仍归 Host。",
+      "disposal": "PanelHost 管理当前呈现，Host 退出释放两个表面。",
+      "retirement": "共享层证实等价后评估移除独立后备。",
+      "sites": {
+        "launcher/src/Guardian/InputShieldForm.cs": ["class:InputShieldForm OverlayBase"],
+        "launcher/src/Guardian/NativePanelBackdrop.cs": ["class:NativePanelBackdrop Form"],
+        "launcher/src/Program.cs": ["new:InputShieldForm inputShield=","new:NativePanelBackdrop backdrop="]
+      }
+    },
+    {
+      "id": "cursor",
+      "scope": "game",
+      "role": "DesktopCursorOverlay 与 CursorOverlayForm 为互斥的定制光标承载。",
+      "topology": "Desktop 路径为 unowned NOACTIVATE layered/tool 窗（跟踪 Guardian）；legacy 为 Guardian owned OverlayBase。不进任务栏。",
+      "lifetime": "仅非 worker、非 harness 且开启原生光标时选择一条路径。使用系统光标时无该窗。",
+      "input": "以显示光标为主。维护原焦点与捕获来源，光标窗不获得游戏键盘资格。",
+      "disposal": "Host dispose 活动光标，关闭其 hook/timer 与层资源。",
+      "retirement": "按独立光标资格评估 legacy 路径，系统光标仍可回退。",
+      "sites": {
+        "launcher/src/Guardian/CursorOverlayForm.cs": ["class:CursorOverlayForm OverlayBase"],
+        "launcher/src/Guardian/DesktopCursorOverlay.cs": ["class:DesktopCursorOverlay Form","api:CreateHandle ()"],
+        "launcher/src/Program.cs": ["new:DesktopCursorOverlay cursorOverlay=","new:CursorOverlayForm cursorOverlay="]
+      }
+    },
+    {
+      "id": "hit-number",
+      "scope": "game",
+      "role": "HitNumberOverlay 飘字显示。Program 装配一个。",
+      "topology": "Guardian owned OverlayBase，NOACTIVATE，不进任务栏，显示层不占用输入权威。",
+      "lifetime": "每 Host 一份对象，按业务帧出现或进入共享 GPU 呈现，显示策略可变化。",
+      "input": "文字/治疗表现跟随世界视口。无独立文本或游戏键盘。",
+      "disposal": "Host 关机 Dispose，OverlayBase 回收独立层。",
+      "retirement": "共享层和降级通过后再评现役 fallback。",
+      "sites": {
+        "launcher/src/Guardian/HitNumberOverlay.cs": ["class:HitNumberOverlay OverlayBase"],
+        "launcher/src/Program.cs": ["new:HitNumberOverlay HitNumberOverlayhnOverlay="]
+      }
+    },
+    {
+      "id": "modifier",
+      "scope": "game",
+      "role": "修改器 ModifierOverlay 装配主原生 surface，surface 装配文本编辑 companion。",
+      "topology": "主 HWND Guardian owned，编辑窗 owned by modifier；均不进任务栏，正常显示 NOACTIVATE。",
+      "lifetime": "每个修改器 controller 一对对象。主窗及编辑窗随打开、切页、关闭隐藏/复用，文本只在允许字段需要时显示。",
+      "input": "原生 surface 处理布局与命中。编辑窗处理原生编辑／IME，SetFocus(IntPtr.Zero) 仅清本线程文本。ModifierTask/AS2 持有业务权威。",
+      "disposal": "ModifierOverlay 正常关闭处理 token 并隐藏，最终 Dispose 主窗与编辑窗。",
+      "retirement": "保留七字段与 IME 已验收行为，另议合并后的体验和净收益。",
+      "sites": {
+        "launcher/src/Guardian/ModifierInputOverlay.cs": ["class:ModifierInputOverlay Form"],
+        "launcher/src/Guardian/ModifierNativeSurface.cs": ["class:ModifierNativeSurface OverlayBase","api:SetFocus privatestaticexternIntPtr(IntPtrhwnd)","new:ModifierInputOverlay _inputOverlay=","api:SetFocus (IntPtr.Zero)"],
+        "launcher/src/Guardian/ModifierOverlay.cs": ["new:ModifierNativeSurface _surface="],
+        "launcher/src/Program.cs": ["new:ModifierOverlay ModifierOverlaymodifierOverlay="]
+      }
+    },
+    {
+      "id": "interject-input",
+      "scope": "game",
+      "role": "DialogueInterjectInputOverlay 为剧情插话的原生文本窗。",
+      "topology": "AttachOwner 绑定 Guardian，不进任务栏，按文本态以非激活显示或进入自己的编辑焦点。",
+      "lifetime": "仅发现可用 RagTerminal 时装配一个；伴随剧情打开/隐藏，隐藏可复用对象。",
+      "input": "原生文本与 IME 在自己的 TextBox，SetFocus(IntPtr.Zero) 仅清自身文本。普通对话仍走既有剧情与输入权威。",
+      "disposal": "输入 binder/Host 关闭并 Dispose。",
+      "retirement": "已上线条件式存量，具备等价文本承载再议。",
+      "sites": {
+        "launcher/src/Guardian/Hud/Dialogue/DialogueInterjectInput.cs": ["class:DialogueInterjectInputOverlay Form","api:SetFocus privatestaticexternIntPtr(IntPtrhwnd)","api:SetFocus if(_textBox.Focused)(IntPtr.Zero)"],
+        "launcher/src/Program.cs": ["new:DialogueInterjectInputOverlay varinterjectOverlay="]
+      }
+    },
+    {
+      "id": "interject-config",
+      "scope": "game",
+      "role": "插话终端配置 DialogueInterjectConfigWindow，含 WebView2 child。",
+      "topology": "Show(form) 由 Guardian 拥有，不进任务栏。初始屏外等待 Web ready，显式打开后可激活。",
+      "lifetime": "RagTerminal 可用且用户请求时懒创建。当前可用实例复用，FormClosed 清引用后允许重建。",
+      "input": "配置 UI 与文本归该 WebView2，文本租约归现有输入权威，配置写归其业务服务。",
+      "disposal": "窗口 FormClosed 清主程序实例引用；窗 Dispose WebView2，Host 终止时关闭拥有的窗。",
+      "retirement": "现役独立例外，迁回工作台需核实 profile 和关闭契约。",
+      "sites": {
+        "launcher/src/Guardian/Hud/Dialogue/DialogueInterjectConfigWindow.cs": ["class:DialogueInterjectConfigWindow Form","new:WebView2 _webView=","api:EnsureCoreWebView2Async await_webView.(env)"],
+        "launcher/src/Program.cs": ["new:DialogueInterjectConfigWindow varwindow="]
+      }
+    },
+    {
+      "id": "launcher-dialogs",
+      "scope": "system",
+      "role": "启动失败、DPI 兼容提醒、路径选择、渲染故障和退出失败提示；含 native Bootstrap 的系统 MessageBox。",
+      "topology": "临时系统/框架或诊断窗。正常有 owner 时由启动根/当前表面所有，错误前尚无宿主时可无 owner。可激活为模态用途。",
+      "lifetime": "明确诊断、选择或失败时发生；逐入口创建，关闭后返回调用方。系统内部 HWND 数未知。",
+      "input": "系统输入焦点仅属于当次对话框，不能承接游戏会话键盘。",
+      "disposal": "ShowDialog/MessageBox 返回后由 Win32/WinForms 与调用方 using/Close 释放。",
+      "retirement": "保留必要系统、文件/故障交互，不将其扩展为新游戏窗。",
+      "sites": {
+        "launcher/native/bootstrap/bootstrap.cpp": ["api:MessageBoxW intchoice=(NULL)","api:MessageBoxW (NULL)","api:MessageBoxW intchoice=(NULL)"],
+        "launcher/src/Diagnostic/StartupFailureReporter.cs": ["new:StartupFailureDialog using(StartupFailureDialogdialog=","api:SystemDialog.Show MessageBox.(report.BuildDialogBody)","class:StartupFailureDialog Form","api:SystemDialog.Show MessageBox.(this)","api:SystemDialog.Show MessageBox.(this)"],
+        "launcher/src/Guardian/BootstrapPanel.cs": ["new:OpenFileDialog using(OpenFileDialogdlg=","new:SaveFileDialog using(SaveFileDialogdlg="],
+        "launcher/src/Guardian/HighDpiCompatibilityDetector.cs": ["new:Form Formdialog="],
+        "launcher/src/Guardian/WebOverlayForm.cs": ["new:OpenFileDialog usingvarpicker="],
+        "launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs": ["api:SystemDialog.Show MessageBox.(_owner)"],
+        "launcher/src/Program.cs": ["api:SystemDialog.Show MessageBox.(form)","api:SystemDialog.Show MessageBox.(form)"]
+      }
+    },
+    {
+      "id": "legacy-isolated",
+      "scope": "probe",
+      "role": "UnifiedInputHost、PassiveSourceForm 与 message-only RawInputSource 的历史隔离资格夹具。",
+      "topology": "生产程序集仍含这些类型，普通 Program 入口零接线。RawInputSource 的 HWND_MESSAGE 不激活，不显示。",
+      "lifetime": "仅隔离 source/presentation/input probe 路径有机会创建；普通启动和现役输入权威不使用它。",
+      "input": "监听原始输入或驱动隔离 WebView2/Win32 捕获。正常 Game session 由 SessionInputAuthority 接管。",
+      "disposal": "隔离宿主 Run/Dispose 释放 source、raw input 注册和 Web controller。",
+      "retirement": "保持普通 Program 零可达，待历史工具依赖清退后再删。",
+      "sites": {
+        "launcher/src/Guardian/InputOwnership/RawInputSource.cs": ["class:RawInputSource NativeWindow","api:CreateHandle (new)","api:RegisterRawInputDevices )(ours)","api:RegisterRawInputDevices if(!(desired)","api:RegisterRawInputDevices [DllImport(,SetLastError=true)]privatestaticexternbool(Device)"],
+        "launcher/src/Guardian/UnifiedHost/UnifiedInputHost.cs": ["class:UnifiedInputHost Form","class:PassiveSourceForm Form","new:PassiveSourceForm privatereadonlyFormsourceRoot=","new:UnifiedInputHost usingvarhost=","api:SetParent (child,sourceRoot.Handle)","new:RawInputSource inputProbe=","api:CreateCoreWebView2CompositionControllerAsync web=awaitenvironment.(Handle)","api:SetParent [DllImport()]privatestaticexternIntPtr(IntPtrchild,IntPtrparent)"]
+      }
+    },
+    {
+      "id": "session-authority",
+      "scope": "authority",
+      "role": "SessionInputAuthority 是游戏会话逻辑权威。KeyboardHook 和 InputBroker 是输入时序/投递适配；WebOverlay hook 仅用于光标相关观测。",
+      "topology": "这些入口自身不新增应用窗。R4 防止旧 guard 进程、旧焦点恢复入口复活。",
+      "lifetime": "每正常具备被动输入链的会话一个逻辑权威；低层 hook 随安装或目标线程变化重新绑定。",
+      "input": "物理电平、动作边沿、输入资格与文本租约由会话权威协调，投递端和 UI 消费者不可自行还 Flash 焦点。",
+      "disposal": "Program/Host 终止时解除 hook、释放 session adapter 与票据。",
+      "retirement": "保留唯一会话路由与退役零调用基线。",
+      "sites": {
+        "launcher/native/world-compositor/InputBroker.cpp": ["api:SetWindowsHookExW HHOOKhook=callback?(WH_GETMESSAGE)"],
+        "launcher/src/Guardian/InputOwnership/SessionInputAuthority.BattleDoor.cs": ["class:SessionInputAuthority partial"],
+        "launcher/src/Guardian/InputOwnership/SessionInputAuthority.Combo.cs": ["class:SessionInputAuthority partial"],
+        "launcher/src/Guardian/InputOwnership/SessionInputAuthority.cs": ["class:SessionInputAuthority ITextInputAuthority"],
+        "launcher/src/Guardian/InputOwnership/SessionInputAuthority.Pointer.cs": ["class:SessionInputAuthority partial"],
+        "launcher/src/Guardian/KeyboardHook.cs": ["api:SetWindowsHookEx privatestaticexternIntPtr(int)","api:SetWindowsHookEx IntPtrhook=(WH_KEYBOARD_LL)"],
+        "launcher/src/Guardian/WebOverlayForm.cs": ["api:SetWindowsHookEx privatestaticexternIntPtr(int)","api:SetWindowsHookEx _cursorHook=(WH_MOUSE_LL)"],
+        "launcher/src/Program.cs": ["new:SessionInputAuthority r1="]
+      }
+    },
+    {
+      "id": "managed-activation",
+      "scope": "authority",
+      "role": "WindowManager CloseFocus 和 WebOverlayForm 合法应用激活的现役来源。",
+      "topology": "目标为 Guardian root 或明确允许的 WebOverlay 宿主，不增 HWND。",
+      "lifetime": "仅在拥有前台和明确的打开/关闭条件下发生，声明、适配和实际调用点一并登记。",
+      "input": "现役属于 OS 激活交接。不得把它用作恢复 Flash 子窗键盘的独立权威。",
+      "disposal": "不拥有 HWND，结束条件沿确切的呼叫者与现有 close transaction。",
+      "retirement": "保留已裁决的本应用激活边界。",
+      "sites": {
+        "launcher/src/Guardian/WebOverlayForm.cs": ["api:SetForegroundWindow privatestaticexternbool(IntPtrhWnd)","api:SetForegroundWindow (overlayHwnd)"],
+        "launcher/src/Guardian/WindowManager.CloseFocus.cs": ["api:SetForegroundWindow if(expectedForeground!=root)_focusApi.(root)"],
+        "launcher/src/Guardian/WindowManager.cs": ["api:SetForegroundWindow bool(IntPtrwindowHandle)","api:SetForegroundWindow privatestaticexternbool(IntPtrhWnd)","api:SetForegroundWindow publicbool(IntPtrwindowHandle)","api:SetForegroundWindow returnWindowManager.(windowHandle)"]
+      }
+    },
+    {
+      "id": "agent-session-authority",
+      "scope": "authority",
+      "role": "AgentRuntime 对已绑定目标的原生刺激/观察，与普通玩家 SessionInputAuthority 的游戏准入分工。",
+      "topology": "入口自身无新顶层窗，以已有目标和用户动作/会话授权绑定；低层观测 hook 不持有窗。",
+      "lifetime": "仅启用 AgentRuntime、且作用于当前 session/观测条件。接入路径与普通玩家输入分别验证。",
+      "input": "Agent 入口授权与动作核验，正常游戏键盘资格仍由 SessionInputAuthority 管理。",
+      "disposal": "LauncherAgentRuntimeHost/现役原生入口清理持有的 hook 或端口。",
+      "retirement": "保留有限诊断和代理授权边界，不复用为第二游戏权威。",
+      "sites": {
+        "launcher/src/AgentRuntime/Integration/LauncherAgentRuntimeHost.cs": ["new:SessionNativeInputAuthority"],
+        "launcher/src/AgentRuntime/NativeInput/Win32NativeInputFacade.cs": ["api:SetWindowsHookEx _keyboardHook=(WhKeyboardLl)","api:SetWindowsHookEx _mouseHook=(WhMouseLl)","api:SetWindowsHookEx privatestaticexternIntPtr(int)","api:SetWindowsHookEx privatestaticexternIntPtr(int)"],
+        "launcher/src/AgentRuntime/Sessions/SessionNativeInputAuthority.cs": ["class:SessionNativeInputAuthority IAuthoritativeNativeInputTarget"]
+      }
+    },
+    {
+      "id": "wings-shell",
+      "scope": "game",
+      "role": "WingsShellHost 打开用户批准的 Wings shell 窗。",
+      "topology": "WingsShellForm 由 Guardian 所有，不进任务栏。作为显式用户操作的 shell 可在条件满足时激活。",
+      "lifetime": "已启用 Wings 后按路由懒创建，存活实例复用，关闭后按需重建。",
+      "input": "仅承接 Wings shell 意图、命中与文本；权限及实际玩家输入仍走各自现有权威。",
+      "disposal": "WingsShellHost 跟踪 FormClosed/Dispose 并释放实例。",
+      "retirement": "保留现役 Wings 承载，可在等价共享路由明确后另裁。",
+      "sites": {
+        "launcher/src/AgentRuntime/Integration/LauncherWingsRuntimeHost.cs": ["new:WingsShellHost _shell="],
+        "launcher/src/AgentRuntime/Wings/WingsShellHost.cs": ["new:WingsShellForm _form=","class:WingsShellForm Form"]
+      }
+    },
+    {
+      "id": "wings-consent",
+      "scope": "game",
+      "role": "WingsConsentPresentationPort 映射现役用户同意卡到 WingsConsentForm。",
+      "topology": "Guardian-owned tool window，不进任务栏。操作面可按同意路径获取必要激活。",
+      "lifetime": "随具体同意请求短时创建，各调用入口沿自己的 presenter/port。静态清册未给多个并行请求的全进程实测上界。",
+      "input": "承接用户的批准/拒绝输入，授权由同意 broker 和 exact 请求结算。",
+      "disposal": "请求结束、超时或 presenter 退出关闭并回收 Form。",
+      "retirement": "用户授权确认需要安全可见，迁移后复验再议退役。",
+      "sites": {
+        "launcher/src/AgentRuntime/Integration/LauncherAgentHairConsentPresenter.cs": ["new:WingsConsentPresentationPort _port="],
+        "launcher/src/AgentRuntime/Integration/LauncherWingsHairChooserPresenter.cs": ["new:WingsConsentPresentationPort _port="],
+        "launcher/src/AgentRuntime/Integration/LauncherWingsRuntimeHost.cs": ["new:WingsConsentPresentationPort"],
+        "launcher/src/AgentRuntime/Integration/LauncherWingsWindowActivationConsentPresenter.cs": ["new:WingsConsentPresentationPort _port="],
+        "launcher/src/AgentRuntime/Wings/WingsConsentPresentation.cs": ["new:WingsConsentForm varform=","class:WingsConsentForm Form"]
+      }
+    },
+    {
+      "id": "wings-hair",
+      "scope": "game",
+      "role": "用户批准发型选择时由对应 presenter 创建选择窗。",
+      "topology": "Guardian owned Form，不进任务栏，可由显式用户选择获得焦点。",
+      "lifetime": "相关请求懒创建，跟踪活动选择对象，按继续/取消/关闭结算；全进程并发实测上界未知。",
+      "input": "列表命中、选择和取消由该窗处理，变更授权/持续写归既有 Agent/游戏契约。",
+      "disposal": "presenter 关闭当前选择并清理对应 Form 与取消资源。",
+      "retirement": "保持现役用户确认，能由共用面稳定承接后再议。",
+      "sites": {
+        "launcher/src/AgentRuntime/Integration/LauncherWingsHairChooserPresenter.cs": ["new:LauncherWingsHairChooserForm","class:LauncherWingsHairChooserForm Form"],
+        "launcher/src/AgentRuntime/Integration/LauncherWingsStructuredActionCoordinator.cs": ["new:LauncherWingsHairChooserPresenter"]
+      }
+    },
+    {
+      "id": "wings-indicators",
+      "scope": "game",
+      "role": "Wings 观察/结构化动作指示窗。不同协调器构造的对象走同一个现役指示窗实现。",
+      "topology": "现役 Guardian-owned 状态窗，不进任务栏；按各自 Show/ShowWindow 路径显示。独立焦点实测未在清册范围内。",
+      "lifetime": "仅已启用 Wings 并有对应观察或动作。由各指示器的活动引用管理，同屏具体并发上界静态未确定。",
+      "input": "通知呈现/指示，动作批准和游戏输入归各自权威，勿借指示窗新增输入权威。",
+      "disposal": "结束当次活动或退出 runtime 时指示器清理对应 Form。",
+      "retirement": "后续优先评估以现有 HUD/工作台状态位承接，存量按规则冻结。",
+      "sites": {
+        "launcher/src/AgentRuntime/Integration/LauncherWingsObservationIndicator.cs": ["new:Form varform="],
+        "launcher/src/AgentRuntime/Integration/LauncherWingsPlayerAssistAuthority.cs": ["new:LauncherWingsObservationIndicator"],
+        "launcher/src/AgentRuntime/Integration/LauncherWingsStructuredActionCoordinator.cs": ["new:LauncherWingsStructuredActionIndicator","new:LauncherWingsStructuredActionIndicator","new:LauncherWingsStructuredActionIndicator"],
+        "launcher/src/AgentRuntime/Integration/LauncherWingsStructuredActionIndicator.cs": ["new:Form varform="]
+      }
+    },
+    {
+      "id": "agent-enrollment",
+      "scope": "development",
+      "role": "LauncherAgentDeveloperEnrollmentPresenter 的显式开发者注册/口令对话框。",
+      "topology": "有可用 Guardian 时用它作 ShowDialog owner，不进任务栏，模态输入归该请求。",
+      "lifetime": "仅显式启用开发接口并发起注册时短暂出现，按请求创建。",
+      "input": "输入与授权状态受注册事务管理，与普通游戏路径隔离。",
+      "disposal": "ShowDialog 返回和异常路径由 presenter 的 using 释放。",
+      "retirement": "保留隔离工具，普通 UI 不经此承载新增。",
+      "sites": {
+        "launcher/src/AgentRuntime/Integration/LauncherAgentDeveloperEnrollmentPresenter.cs": ["new:EnrollmentDialog","class:EnrollmentDialog Form"],
+        "launcher/src/AgentRuntime/Integration/LauncherAgentRuntimeHost.cs": ["new:LauncherAgentDeveloperEnrollmentPresenter"]
+      }
+    }
+  ]
+}

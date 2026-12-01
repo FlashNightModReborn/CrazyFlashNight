@@ -1,0 +1,47 @@
+name: Launcher window topology
+on:
+  pull_request:
+    branches: [main]
+    paths: &topology_paths
+      - 'launcher/**/*.cs'
+      - 'launcher/CRAZYFLASHER7MercenaryEmpire.csproj'
+      - 'launcher/native/**'
+      - 'launcher/contracts/window-topology.v1.json'
+      - 'launcher/tests/Guardian/R4RetirementZeroCallTests.cs'
+      - 'launcher/tests/run_tests.ps1'
+      - 'tools/*-window-topology.js'
+      - '.github/workflows/launcher-window-topology.yml'
+  push:
+    branches: [main]
+    paths: *topology_paths
+permissions:
+  contents: read
+jobs:
+  source-topology:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /launcher/**/*.cs
+            /launcher/native/
+            /launcher/contracts/window-topology.v1.json
+            /tools/validate-window-topology.js
+            /tools/test-window-topology.js
+            /docs/**/*.md
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check classified production sites
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "$BASE_SHA" = 0000000000000000000000000000000000000000 ]; then
+            BASE_SHA=$(git rev-parse HEAD^)
+          fi
+          git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          node tools/validate-window-topology.js --base "$BASE_SHA"
+      - run: node --test tools/test-window-topology.js

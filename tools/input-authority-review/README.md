@@ -2,6 +2,30 @@
 
 本工具沿用原 G01–G60 与 RET-01–26。`criteria.json` 保留两份裁决输入的名称、SHA-256 和逐项断言。验收报告保留原始结果、运行边界与独立复核结论。原 R5 档案可作为历史输入，报告只写新的文件。
 
+<a id="window-topology-checks"></a>
+
+## #380 窗口拓扑与焦点回归
+
+规则归[渲染 ADR](../../docs/launcher-渲染架构-长期决策-2026-05-21.md#window-topology-guardrails)，实际装配与保留条件见[清册](../../launcher/contracts/window-topology.v1.json)。在仓库根运行下列命令。
+
+```powershell
+node tools/validate-window-topology.js
+node --test tools/test-window-topology.js
+powershell -NoProfile -ExecutionPolicy Bypass -File launcher/tests/run_tests.ps1 -Filter 'FullyQualifiedName~R4RetirementZeroCallTests|FullyQualifiedName~SceneTransitionWindowOrderTests'
+```
+
+静态门登记生产源码的类型、可识别构造与工厂入口、Win32/控制器调用和焦点目标。比较源码绑定与出现次数。普通 CI 追加 `--base` 核对清册增量，Host runner 每次进 xUnit 前做当前树检查。语法扫描可抓直接新增路径和同类再创建。既有创建点在循环、重试或运行条件变化后的实际调用次数，仍以生产装配审阅和 HWND 夹具核对。
+
+R4 使用实际 STA 桌面 HWND 核修改器主窗和编辑窗的两轮打开/关闭、owner、NOACTIVATE、句柄复用和 Dispose。转场夹具核独立合成面与后备幕的装配、任务栏属性、销毁和 worker 窗序。用例记录属于 Windows 夹具层。桌面环境不满足时静态门可单独验收，Windows 项登记 BLOCKED。
+
+产品侧焦点回归沿用本页的原始刺激和回执，场景、输入与窗口观测须属于同一次旅程。现场归因、实体输入和正式包复验由 [#103](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/103) 的 `FIELD_INPUT_CHAIN_V1` 承接。
+
+- 标准入口冷启动读档。新建角色后进入首场教学，再重启读回。
+- HUD 扳手打开修改器，覆盖七字段、IME、关窗后首键。持键操作非模态 HUD。
+- 战斗房门续跑，观察移动和动作边沿。通缉令拖拽到窗外松手，检查捕获释放。
+- 剧情推进和跳过。Alt-Tab、最大化、还原及全屏往返。
+- 死亡复活、结算、撤退和退出，检查已收尾的窗口、暂停及输入状态。
+
 ## 决定性局部复验
 
 在仓库根目录执行。`$candidate` 指向已构建的绝对候选目录，`$runRoot` 指向本轮空闲证据目录。

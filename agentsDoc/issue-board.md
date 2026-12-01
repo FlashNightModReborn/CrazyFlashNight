@@ -44,6 +44,8 @@
 
 **模板 A·机器施工卡（默认）**：目标（含验收口径）/ 权威文档（仓内路径）/ 授权依据（引用既有授权，不新授）/ 本次范围 / 验证门（链接 testing-guide 适用章节 + 本卡新增条件，不照抄计数，关闭时附本轮结果）/ 禁区（不删编译锁与 scratch 备份；`.as` 保持 UTF-8 BOM；未知写不盲重放、不用 UI 投影/关窗/换会话解除未知写锁；marker 不当作编译成功证据；只用真实 Flash CS6 GUI 编译不手工改 SWF；不混入 AS3/JavaScript 假定；涉持久写先读对应权威与恢复合同）/ 关闭凭证。
 
+涉及 UI 迁移或权威切流的模板 A 工单，完成证据引用[迁移完成定义](as2-web-panel-migration.md#migration-completion)。
+
 **模板 B·列车卡**（= A + 发布段；仅当完成条件含正式 runtime 发布时打 `runtime-release`）：发布段按 `docs/runtime-build-reproducibility.md#release-protocol` 现行协议执行（冻结 immutable source commit/tag/request → 双 faultDomain 对同一冻结树独立生产并达成同一 build identity/payload closure 共识 → strict v2 production policy receipt 全项通过 → 唯一 promotion writer → CI 事后 Audit）；授权状态以既有授权记录为准。
 
 **模板 C·人工验收卡**：验收对象／环境／身份（候选运行/正式 runtime/素材评审）/ 验收旅程 / 判定标准 / 回执格式（验收人+日期+机器+结果+证据）/ 前置依赖。回执只证明所验范围；批量窗口回执逐项标明通过/失败/未测与卡号，一条总体好评不得关闭整批。验收方式=决策裁决的卡不用模板 C，完工证据 = 裁决文档 + 批示评论。

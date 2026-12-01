@@ -8,6 +8,7 @@ using System.Windows.Forms;
 using CF7Launcher.Guardian;
 using CF7Launcher.Guardian.WorldCompositor;
 using CF7Launcher.Tasks;
+using Newtonsoft.Json.Linq;
 using Xunit;
 
 namespace CF7Launcher.Tests.Guardian;
@@ -38,6 +39,7 @@ public sealed class R4RetirementZeroCallTests
             "launcher/src/Guardian/PanelHostController.TransitionSettlement.cs",
             "launcher/src/Guardian/WebOverlayForm.cs",
             "launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs",
+            "launcher/src/Guardian/WorldCompositor/WorldCompositorController.GeometryRecovery.cs",
             "launcher/src/Guardian/WorldCompositor/WorldCompositionSurface.cs",
             "launcher/native/world-compositor/InputBridge.cpp",
         })
@@ -170,6 +172,122 @@ public sealed class R4RetirementZeroCallTests
         finally { LogManager.Init(null, null); }
     });
 
+    [Fact]
+    public void ModifierJourneysReuseTheOwnedEditorPairAndReleaseBothHwnds() => R1UiAdapterTests.Sta(() =>
+    {
+        using var root = new GuardianForm();
+        try
+        {
+            root.Show();
+            IntPtr rootHandle = root.Handle;
+            var baseline = OwnedThreadWindows(rootHandle);
+            using var task = new ModifierTask(() => true, _ => true);
+            using var modifier = new ModifierOverlay(root, "owned", "owned", task, (_, _) => true, null);
+            var authority = R1UiAdapterTests.StartGameAuthority();
+            modifier.BindInputAuthority(authority, authority);
+            modifier.Prewarm();
+
+            IntPtr surfaceHandle = IntPtr.Zero;
+            IntPtr editorHandle = IntPtr.Zero;
+            foreach (string token in new[] { "modifier.test.topology.first", "modifier.test.topology.reopen" })
+            {
+                Assert.True(modifier.Open(ModifierTask.BuildOpenData("nativehud_modifier",
+                    new JObject { ["token"] = token }.ToString())));
+                Assert.True(modifier.IsOpen);
+                var surface = Assert.Single(root.OwnedForms.OfType<ModifierNativeSurface>());
+                Assert.True(surface.Visible);
+                typeof(ModifierNativeSurface).GetMethod("SetTab", Declared).Invoke(surface, new object[] { "items" });
+                var editor = Assert.Single(surface.OwnedForms.OfType<ModifierInputOverlay>());
+                Assert.True(editor.Visible);
+                Assert.False(surface.ShowInTaskbar);
+                Assert.False(editor.ShowInTaskbar);
+
+                if (surfaceHandle == IntPtr.Zero)
+                {
+                    surfaceHandle = surface.Handle;
+                    editorHandle = editor.Handle;
+                }
+                Assert.Equal(surfaceHandle, surface.Handle);
+                Assert.Equal(editorHandle, editor.Handle);
+                Assert.NotEqual(surfaceHandle, editorHandle);
+                Assert.Equal(rootHandle, GetWindow(surfaceHandle, 4 /* GW_OWNER */));
+                Assert.Equal(surfaceHandle, GetWindow(editorHandle, 4 /* GW_OWNER */));
+                Assert.NotEqual(0, GetExtendedStyle(surface) & NoActivate);
+                Assert.NotEqual(0, GetExtendedStyle(editor) & NoActivate);
+                Assert.True(OwnedThreadWindows(rootHandle)
+                    .SetEquals(baseline.Append(surfaceHandle).Append(editorHandle)));
+
+                modifier.CloseFromHost();
+                Assert.False(modifier.IsOpen);
+                Assert.False(surface.Visible);
+                Assert.False(editor.Visible);
+                Assert.True(IsWindow(surfaceHandle));
+                Assert.True(IsWindow(editorHandle));
+            }
+
+            modifier.Dispose();
+            Assert.False(IsWindow(editorHandle));
+            Assert.False(IsWindow(surfaceHandle));
+            Assert.True(IsWindow(rootHandle));
+            Assert.True(OwnedThreadWindows(rootHandle).SetEquals(baseline));
+        }
+        finally { LogManager.Init(null, null); }
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TransitionAssemblyKeepsAndDisposesItsDistinctNativeHwnds(bool worker) => R1UiAdapterTests.Sta(() =>
+    {
+        using var root = new GuardianForm();
+        try
+        {
+            IntPtr rootHandle = root.Handle;
+            var baseline = OwnedThreadWindows(rootHandle);
+            var policy = worker ? SceneTransitionPresentationPolicy.ArenaWorker : SceneTransitionPresentationPolicy.Interactive;
+            using var transition = new SceneTransitionController(
+                root, root.FlashHostPanel, "owned", action => action(), _ => true, () => true,
+                _ => false, _ => false, Array.Empty<OverlayBase>(), _ => { }, presentationPolicy: policy);
+            var fallback = Assert.Single(root.OwnedForms.OfType<SceneTransitionBackingForm>());
+            var surface = transition.SettlementSurface;
+            Assert.Null(surface.Owner); // Preheated surface binds Guardian on first resume.
+            Assert.False(fallback.ShowInTaskbar);
+            Assert.False(surface.ShowInTaskbar);
+            Assert.True(ShowsWithoutActivation(surface));
+
+            IntPtr fallbackHandle = fallback.Handle;
+            IntPtr surfaceHandle = surface.Handle;
+            Assert.NotEqual(fallbackHandle, surfaceHandle);
+            Assert.Equal(rootHandle, GetWindow(fallbackHandle, 4 /* GW_OWNER */));
+            Assert.Equal(worker, (GetExtendedStyle(fallback) & NoActivate) != 0);
+            Assert.True(OwnedThreadWindows(rootHandle).SetEquals(baseline.Append(fallbackHandle)));
+
+            transition.Dispose();
+            Assert.False(IsWindow(fallbackHandle));
+            Assert.False(IsWindow(surfaceHandle));
+            Assert.True(IsWindow(rootHandle));
+            Assert.True(OwnedThreadWindows(rootHandle).SetEquals(baseline));
+        }
+        finally { LogManager.Init(null, null); }
+    });
+
+    private static HashSet<IntPtr> OwnedThreadWindows(IntPtr root)
+    {
+        var windows = new HashSet<IntPtr>();
+        EnumThreadWindows(GetCurrentThreadId(), (window, _) =>
+        {
+            for (IntPtr owner = GetWindow(window, 4 /* GW_OWNER */); owner != IntPtr.Zero;
+                 owner = GetWindow(owner, 4 /* GW_OWNER */))
+            {
+                if (owner != root) continue;
+                windows.Add(window);
+                break;
+            }
+            return true;
+        }, IntPtr.Zero);
+        return windows;
+    }
+
     private static string MemberNames(Type type) =>
         string.Join("\n", type.GetMembers(Declared).Select(member => member.Name));
 
@@ -196,4 +314,11 @@ public sealed class R4RetirementZeroCallTests
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetAncestor(IntPtr window, uint flags);
+    private delegate bool EnumWindowProc(IntPtr window, IntPtr param);
+    [DllImport("user32.dll")]
+    private static extern bool EnumThreadWindows(uint threadId, EnumWindowProc callback, IntPtr param);
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")]
+    private static extern bool IsWindow(IntPtr window);
 }

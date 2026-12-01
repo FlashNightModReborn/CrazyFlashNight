@@ -80,6 +80,7 @@ PowerShell 先 `chcp.com 65001`；文本直接用 UTF-8 中文，不无故改成
 新增命令、改身份/数据权威/打开关闭/未知写恢复：先 [跨层核心](agentsDoc/as2-web-panel-migration.md#authority-core)
 → [跨层验证](agentsDoc/testing-guide.md#cross-layer)，再读该命令域；变更迁移范围时读取并在自然收口更新
 [迁移剩余清单](docs/AS2-UI迁移剩余清单与难度评估-2026-09-12.md)，不把整份清单当每次 CSS 修复的前置。
+新增 UI、改变窗口承载或切换输入权威时同步核对[窗口准入](docs/launcher-渲染架构-长期决策-2026-05-21.md#window-topology-guardrails)与[迁移完成定义](agentsDoc/as2-web-panel-migration.md#migration-completion)。
 
 ### Host、启动、通信与自动化
 
