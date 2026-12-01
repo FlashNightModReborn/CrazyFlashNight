@@ -72,7 +72,6 @@ namespace CF7Launcher.Guardian
         private FormBorderStyle _savedBorderStyle;
         private FormWindowState _savedWindowState;
         private System.Windows.Forms.Timer _viewportSettleTimer;
-        private System.Windows.Forms.Timer _viewportLongSettleTimer;
         private string _viewportSettleReason = "viewport_refresh";
         private bool _runtimeViewportWasMaximized;
         private int _runtimeViewportLastSizeCode = -1;
@@ -589,6 +588,41 @@ namespace CF7Launcher.Guardian
             _kbHook = null;
         }
 
+        private Panel _worldCaptureError;
+        internal void ShowWorldCaptureError(string detail,Action retry)
+        {
+            ClearWorldCaptureError();
+            var container=new Panel { Dock=DockStyle.Fill, BackColor=Color.FromArgb(25,30,39) };
+            var heading=new Label { Dock=DockStyle.Top, Height=55, Padding=new Padding(18,0,12,0),
+                ForeColor=Color.White, TextAlign=ContentAlignment.MiddleLeft, Text="世界画面暂时无法恢复" };
+            var body=new Label { Dock=DockStyle.Top, Height=56, Padding=new Padding(18,0,12,0),
+                ForeColor=Color.White, Text=detail };
+            var footer=new FlowLayoutPanel { Dock=DockStyle.Top, Height=54, Padding=new Padding(14,8,0,0) };
+            if(retry!=null) {
+                var button=new Button { Text="重试画面", AutoSize=true, FlatStyle=FlatStyle.Flat,
+                    BackColor=Color.FromArgb(58,70,88), ForeColor=Color.White };
+                button.Click+=(_,_) => { button.Enabled=false; retry(); };
+                footer.Controls.Add(button);
+            }
+            var close=new Button { Text="关闭游戏", AutoSize=true, FlatStyle=FlatStyle.Flat,
+                BackColor=Color.FromArgb(58,70,88), ForeColor=Color.White };
+            close.Click+=(_,_) => Close();
+            footer.Controls.Add(close);
+            container.Controls.Add(footer);
+            container.Controls.Add(body);
+            container.Controls.Add(heading);
+            _worldCaptureError=container;
+            _flashPanel.Controls.Add(container);
+            container.BringToFront();
+        }
+
+        internal void ClearWorldCaptureError()
+        {
+            _worldCaptureError?.Dispose();
+            _worldCaptureError=null;
+        }
+
+        internal bool NativeMoveSizeActive { get; private set; }
         protected override void WndProc(ref Message m)
         {
             // Flash 子窗口的裸 Alt / F10 可把 SC_KEYMENU 转发到顶层宿主。
@@ -596,6 +630,15 @@ namespace CF7Launcher.Guardian
             if (FlashWindowMenuPolicy.SuppressBareMenuActivation(m.Msg, m.WParam, m.LParam))
             {
                 m.Result = IntPtr.Zero;
+                return;
+            }
+
+            const int EnterSizeMove=0x0231, ExitSizeMove=0x0232;
+            if(m.Msg==EnterSizeMove) NativeMoveSizeActive=true;
+            if(m.Msg==ExitSizeMove) {
+                NativeMoveSizeActive=false;
+                base.WndProc(ref m);
+                ScheduleViewportRefresh("guardian_move_size_finished");
                 return;
             }
 
@@ -923,57 +966,18 @@ namespace CF7Launcher.Guardian
 
         private void ScheduleViewportRefresh(string reason)
         {
-            _viewportSettleReason = reason;
-            RefreshRuntimeViewport(reason + ":immediate");
-
-            if (this.IsHandleCreated)
-            {
-                try
-                {
-                    this.BeginInvoke(new Action(delegate()
-                    {
-                        RefreshRuntimeViewport(reason + ":deferred");
-                    }));
-                }
-                catch { }
-            }
-
-            if (_viewportSettleTimer == null)
-            {
-                _viewportSettleTimer = new System.Windows.Forms.Timer();
-                _viewportSettleTimer.Interval = 120;
-                _viewportSettleTimer.Tick += delegate
-                {
-                    if (_viewportSettleTimer != null)
-                        _viewportSettleTimer.Stop();
-                    RefreshRuntimeViewport(_viewportSettleReason + ":settled_120ms");
+            _viewportSettleReason=reason;
+            RefreshRuntimeViewport(reason+":immediate");
+            if(_viewportSettleTimer==null) {
+                _viewportSettleTimer=new System.Windows.Forms.Timer();
+                _viewportSettleTimer.Tick+=(_,_) => {
+                    _viewportSettleTimer.Stop();
+                    RefreshRuntimeViewport(_viewportSettleReason+":settled");
                 };
             }
-
             _viewportSettleTimer.Stop();
+            _viewportSettleTimer.Interval=IsDpiRelatedReason(reason) ? 500 : 120;
             _viewportSettleTimer.Start();
-
-            if (!IsDpiRelatedReason(reason))
-            {
-                if (_viewportLongSettleTimer != null)
-                    _viewportLongSettleTimer.Stop();
-                return;
-            }
-
-            if (_viewportLongSettleTimer == null)
-            {
-                _viewportLongSettleTimer = new System.Windows.Forms.Timer();
-                _viewportLongSettleTimer.Interval = 500;
-                _viewportLongSettleTimer.Tick += delegate
-                {
-                    if (_viewportLongSettleTimer != null)
-                        _viewportLongSettleTimer.Stop();
-                    RefreshRuntimeViewport(_viewportSettleReason + ":settled_500ms");
-                };
-            }
-
-            _viewportLongSettleTimer.Stop();
-            _viewportLongSettleTimer.Start();
         }
 
         private static bool IsDpiRelatedReason(string reason)
@@ -1871,12 +1875,6 @@ namespace CF7Launcher.Guardian
                     _viewportSettleTimer.Stop();
                     _viewportSettleTimer.Dispose();
                     _viewportSettleTimer = null;
-                }
-                if (_viewportLongSettleTimer != null)
-                {
-                    _viewportLongSettleTimer.Stop();
-                    _viewportLongSettleTimer.Dispose();
-                    _viewportLongSettleTimer = null;
                 }
                 StopInputObservation();
                 CleanupTrayIcon();

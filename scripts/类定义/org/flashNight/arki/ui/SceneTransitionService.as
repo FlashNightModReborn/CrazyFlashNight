@@ -159,10 +159,11 @@ class org.flashNight.arki.ui.SceneTransitionService {
             worldReady:false,worldPresented:false,covered:false,revealed:false,actionSent:false,lastSend:-1000,
             report:org.flashNight.arki.scene.StageRunSession.parallelReturnReport(fade.__stageReturnToken),
             reportVisible:true,reportHandoff:false};
-        var doorOffer:Object=fade.__battleDoorOffer;
-        delete fade.__battleDoorOffer;
-        _session.doorCarry=BattleDoorInput.cover(_session.requestId,
-            _session.report == null && fade.跳转帧 === "wuxianguotu_1" && fade.__stageReturnToken == null ? doorOffer : null);
+        var door:Object=fade.__sceneDoorRequest;
+        delete fade.__sceneDoorRequest;
+        if (door!=null && door.frame===fade.跳转帧 && door.source===_session.oldWorld
+                && _session.report==null && fade.__stageReturnToken==null) _session.door=door;
+        _session.doorCarry=BattleDoorInput.cover(_session.requestId,_session.door.movement);
         _session.timingStarted = org.flashNight.dev.PanelTiming.start();
         // A retry carries the existing business session; it cannot create another
         // report or reset a write whose outcome is still unknown.
@@ -173,6 +174,24 @@ class org.flashNight.arki.ui.SceneTransitionService {
     private static function owns(s:Object, fade:Object):Boolean {
         return s != null && fade != null && s.fade == fade
             && fade.__transitionProjectionIdentity === s.identity;
+    }
+    /** Frame 13 consumes the accepted door's landing marker before attaching the world. */
+    public static function applyDoorArrival(fade:Object,frame):Void {
+        var s:Object=_session;
+        if (owns(s,fade) && s.covered===true && s.door!=null && s.door.frame===frame && _root.gameworld==undefined)
+            _root.场景进入位置名=s.door.entrance;
+    }
+    /** A covered scene owns input while its exact new hero finishes initialization. */
+    public static function ownsCoveredBirth(actor:Object):Boolean {
+        var s:Object=_session;
+        var world:Object=_root.gameworld;
+        var gate:Object=world.__playerSceneGate;
+        var spawn:Object=actor.__playerSceneSpawn;
+        return owns(s,_root.淡出动画) && s.covered===true && (s.phase==="cover" || s.phase==="loading")
+            && _root.GameInput.passiveActive===true && !_root.GameInput.isInputAdmitted()
+            && gate.world!=null && gate.world===world.__stageReturnWorldIdentity && gate.world!==s.oldWorld
+            && gate.published!==true && gate.failed!==true && spawn!=null && spawn===gate.hero
+            && spawn.gate===gate && actor===world[_root.控制目标] && actor.__playerSceneActorIdentity===spawn.identity;
     }
     /** 呈现等待与第 17 帧初始化标记分离；报告开窗须等成功尾帧或明确取消撤幕。 */
     public static function supportsIntroHandoff():Boolean {
@@ -394,9 +413,13 @@ class org.flashNight.arki.ui.SceneTransitionService {
         }
         if(now-s.waitAt<30000 || s.waitReported===true) return;
         s.waitReported=true;
+        var actor:Object=_root.gameworld[_root.控制目标];
+        var gate:Object=_root.gameworld.__playerSceneGate;
         var message:String="[SceneTransition] loading_stalled request="+s.requestId
             +" fade="+frame+" root="+_root._currentframe+" target="+s.fade.跳转帧
             +" world="+_root.gameworld.场景名+" ready="+s.worldReady
+            +" entrance="+_root.场景进入位置名+" actor="+(actor!=null)
+            +" actorReady="+gate.actorReady+" setup="+gate.setup
             +" placement="+org.flashNight.arki.scene.SharedScenePlacement.diagnostics().state;
         trace(message);
         if(typeof _root.server.sendServerMessage=="function") _root.server.sendServerMessage(message);

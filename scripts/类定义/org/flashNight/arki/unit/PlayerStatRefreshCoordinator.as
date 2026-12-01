@@ -225,8 +225,8 @@ class org.flashNight.arki.unit.PlayerStatRefreshCoordinator {
         target.__playerStatInitializing=true;target.__playerStatFullReady=null;plan.open++;
         if(isHero) {
             currentCoordinator.revokeReady(target,target.__playerStatBody);
-            // The ordinary door's covered birth already waits for this hero's ready gate.
-            if (plan.ticket!=null || !org.flashNight.arki.scene.BattleDoorInput.ownsCoveredBirth(target))
+            // The scene curtain already holds input until this hero is ready.
+            if (plan.ticket!=null || !org.flashNight.arki.ui.SceneTransitionService.ownsCoveredBirth(target))
                 currentCoordinator.adapter.blockIdentityFault();
         }
         return {plan:plan,open:true};

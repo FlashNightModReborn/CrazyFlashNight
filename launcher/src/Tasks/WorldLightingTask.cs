@@ -12,6 +12,7 @@ namespace CF7Launcher.Tasks
         private readonly Action<WorldLightingFrame> _adopt;
         private readonly Action _reset;
         private long _epoch;
+        internal Action<JObject> CapturePauseAck { get; set; }
         internal WorldLightingTask(Action<Action> dispatch, Action<WorldLightingFrame> adopt, Action reset)
         { _dispatch=dispatch; _adopt=adopt; _reset=reset; }
         internal string Handle(JObject message)
@@ -25,6 +26,18 @@ namespace CF7Launcher.Tasks
             } catch (Exception error) { LogManager.Log("[WorldLighting] "+error.Message); }
             return null;
         }
+        internal string HandleCapturePauseAck(JObject message)
+        {
+            if(message?["payload"] is not JObject payload) return null;
+            long epoch=Interlocked.Read(ref _epoch);
+            _dispatch(() => {
+                if(epoch!=Interlocked.Read(ref _epoch)) return;
+                try { CapturePauseAck?.Invoke(payload); }
+                catch(Exception error) { LogManager.Log("event=world_capture_pause_ack_rejected "+error.GetType().Name); }
+            });
+            return null;
+        }
+
         internal void Disconnected()
         {
             Interlocked.Increment(ref _epoch);

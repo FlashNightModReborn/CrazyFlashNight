@@ -77,27 +77,36 @@ class org.flashNight.arki.scene.PlayerSceneLifecycle {
         intent.generation=generation;intent.gate=gate;intent.frame=frame;intent.targetStage=gate.stage+1;
         return intent;
     }
-    private static function admitIntent(intent:Object):Boolean {
-        if(intent==null) return true;
-        if(intent.generation!==generation || !isReady(intent.gate)
-                || (transfer!=null && (transfer.status()=="captured" || transfer.status()=="committed" || transfer.status()=="bound"))) return false;
-        activeIntent=intent;return true;
+    private static function canAdmitIntent(intent:Object):Boolean {
+        return intent==null || (intent.generation===generation && isReady(intent.gate)
+            && (transfer==null || (transfer.status()!="captured" && transfer.status()!="committed" && transfer.status()!="bound")));
     }
-    public static function requestFade(frame:String, carry:Object):Boolean {
+    private static function admitIntent(intent:Object):Boolean {
+        if (!canAdmitIntent(intent)) return false;
+        if (intent!=null) activeIntent=intent;
+        return true;
+    }
+    public static function requestFade(frame:String):Boolean {
         var intent:Object=makeIntent(frame);
         var fade:Object=_root.淡出动画;
-        if(typeof fade.淡出跳转帧!="function") return false;
-        // The accepted timeline synchronously publishes its first cover before this call returns.
-        if (carry != null && intent != null && intent.gate === carry.gate) fade.__battleDoorOffer=carry;
-        var accepted:Boolean=false;
-        try { accepted=fade.淡出跳转帧(frame)===true; }
-        finally {
-            if (carry != null && fade.__battleDoorOffer === carry) delete fade.__battleDoorOffer;
-            if (!accepted) org.flashNight.arki.scene.BattleDoorInput.reject(carry);
+        return typeof fade.淡出跳转帧=="function" && fade.淡出跳转帧(frame)===true && admitIntent(intent);
+    }
+    /** The accepted door owns the destination, landing marker and optional held movement. */
+    public static function requestDoor(frame:String, entrance:String, effect:MovieClip, keyboard:Boolean):Boolean {
+        var intent:Object=makeIntent(frame);
+        if (!canAdmitIntent(intent) || !SceneTransitionGuard.prepareDoor(frame)) return false;
+        if (intent!=null) activeIntent=intent;
+        var fade:Object=_root.淡出动画;
+        _root.转场景记录数据();
+        fade.__sceneDoorRequest={frame:frame,entrance:entrance,
+            source:StageReturnFlow.worldIdentity(_root.gameworld),
+            movement:keyboard ? org.flashNight.arki.scene.BattleDoorInput.offer(frame,entrance) : null};
+        if (effect!=null) effect.play();
+        else {
+            _root.开始Web过场(fade);
+            fade.gotoAndPlay(2);
         }
-        var admitted:Boolean=accepted && admitIntent(intent);
-        if (!admitted) org.flashNight.arki.scene.BattleDoorInput.reject(carry);
-        return admitted;
+        return true;
     }
     /** prepareDoor 成功之后、播放开门效果之前调用。 */
     public static function recordAdmittedDoor(frame:String):Boolean {return admitIntent(makeIntent(frame));}

@@ -15,7 +15,7 @@
 
 namespace {
 FILE* gLog=nullptr;
-HWND gChild=nullptr, gOwner=nullptr;
+HWND gChild=nullptr, gOwner=nullptr, gParent=nullptr;
 WNDPROC gPrior=nullptr;
 MSG gSaved{};bool gHasSaved=false;
 volatile LONG gStopReader=0,gReaderCalls=0;
@@ -67,13 +67,13 @@ void MaybeFocusKill() {
     DeleteFileW(gFocusKill);
 }
 void FitToParent() {
-    RECT rc{}; if(gOwner && GetClientRect(gOwner,&rc) && rc.right>0 && rc.bottom>0) {
+    RECT rc{}; if(gParent && GetClientRect(gParent,&rc) && rc.right>0 && rc.bottom>0) {
         if(gRenderHeight>0 && gRenderHeight<rc.bottom) {
             rc.right=MulDiv(rc.right,gRenderHeight,rc.bottom);
             rc.bottom=gRenderHeight;
         }
         RECT me{}; GetWindowRect(gChild,&me);
-        POINT tl{}; ClientToScreen(gOwner,&tl);
+        POINT tl{}; ClientToScreen(gParent,&tl);
         if(me.left!=tl.x || me.top!=tl.y+gGeometryOffsetY || me.right-me.left!=rc.right || me.bottom-me.top!=rc.bottom)
             MoveWindow(gChild,0,gGeometryOffsetY,rc.right,rc.bottom,FALSE);
     }
@@ -146,6 +146,15 @@ LRESULT CALLBACK ChildProc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) {
     if(message==WM_NCDESTROY) { FlushCounters(); PostQuitMessage(0); }
     return DefWindowProcW(hwnd,message,wp,lp);
 }
+void LogWindow(const char* stage, HWND window) {
+    DWORD pid=0;
+    DWORD tid=GetWindowThreadProcessId(window,&pid);
+    Log("WINDOW %s hwnd=0x%p pid=%lu tid=%lu parent=0x%p root=0x%p owner=0x%p style=0x%llX exstyle=0x%llX dpi=%u dpiContext=0x%p threadDpiContext=0x%p",
+        stage,(void*)window,pid,tid,(void*)GetParent(window),(void*)GetAncestor(window,GA_ROOT),
+        (void*)GetWindow(window,GW_OWNER),(unsigned long long)GetWindowLongPtrW(window,GWL_STYLE),
+        (unsigned long long)GetWindowLongPtrW(window,GWL_EXSTYLE),GetDpiForWindow(window),
+        GetWindowDpiAwarenessContext(window),GetThreadDpiAwarenessContext());
+}
 int Fail(const char* why) { if(gLog){Log("FAIL %s err=%lu",why,GetLastError());std::fclose(gLog);} return 4; }
 }
 
@@ -155,12 +164,15 @@ int wmain(int argc,wchar_t** argv) {
         if(!wcscmp(argv[i],L"--stress-iat"))stress=wcstoul(argv[i+1],nullptr,10)!=0;
         else if(!wcscmp(argv[i],L"--disabled-source"))disabledSource=wcstoul(argv[i+1],nullptr,10)!=0;
         else if(!wcscmp(argv[i],L"--owner")) gOwner=(HWND)_wcstoui64(argv[i+1],nullptr,10);
+        else if(!wcscmp(argv[i],L"--parent")) gParent=(HWND)_wcstoui64(argv[i+1],nullptr,10);
         else if(!wcscmp(argv[i],L"--log")) logPath=argv[i+1];
         else if(!wcscmp(argv[i],L"--stall")) wcscpy_s(gStall,argv[i+1]);
         else if(!wcscmp(argv[i],L"--focuskill")) wcscpy_s(gFocusKill,argv[i+1]);
         else if(!wcscmp(argv[i],L"--hwndfile")) hwndFile=argv[i+1];
     }
     if(!gOwner||!logPath||!hwndFile) return 2;
+    if(!gParent) gParent=gOwner;
+    if(!IsWindow(gParent) || GetAncestor(gParent,GA_ROOT)!=gOwner) return 2;
     TouchImports();
     // _SH_DENYNO：驱动进程要实时尾随本日志做分层断言。
     gLog=_wfsopen(logPath,L"wb",_SH_DENYNO); if(!gLog) return 3;
@@ -175,26 +187,24 @@ int wmain(int argc,wchar_t** argv) {
     wc.lpszClassName=L"CF7.G1Target"; wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);
     if(!RegisterClassW(&wc)) return Fail("register_class");
 
-    // 生产拓扑：Flash 源窗是宿主顶层窗的跨进程子窗口。先建真实顶层窗再 SetParent；
-    // 若环境拒收跨进程 SetParent，退回直接以 owner 为父创建 WS_CHILD。
-    gChild=CreateWindowExW(0,wc.lpszClassName,L"g1-target",WS_OVERLAPPED|WS_VISIBLE,
+    // Keep the original target HWND and verify the topology after SetParent.
+    gChild=CreateWindowExW(0,wc.lpszClassName,L"g1-target",WS_OVERLAPPED,
         0,0,100,80,nullptr,nullptr,wc.hInstance,nullptr);
     if(!gChild) return Fail("create_toplevel");
-    Log("CREATE_TOP hwnd=0x%p",(void*)gChild);
-    if(!SetParent(gChild,gOwner)) {
-        DestroyWindow(gChild);
-        gChild=CreateWindowExW(0,wc.lpszClassName,L"g1-target",WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS,
-            0,0,100,80,gOwner,nullptr,wc.hInstance,nullptr);
-        if(!gChild) return Fail("create_child");
-        Log("CREATE_CHILD hwnd=0x%p",(void*)gChild);
-    } else {
-        SetWindowLongW(gChild,GWL_STYLE,WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS);
-        Log("REPARENT hwnd=0x%p parent=0x%p",(void*)gChild,(void*)GetParent(gChild));
-    }
-    HWND root=GetAncestor(gChild,GA_ROOT);
-    Log("TOPOLOGY hwnd=0x%p parent=0x%p root=0x%p rootIsOwner=%d",
-        (void*)gChild,(void*)GetParent(gChild),(void*)root,root==gOwner?1:0);
-    if(root!=gOwner) return Fail("root_not_owner");
+    LogWindow("before_reparent",gChild);
+    SetLastError(ERROR_SUCCESS);
+    LONG_PTR previousStyle=SetWindowLongPtrW(gChild,GWL_STYLE,WS_CHILD|WS_CLIPSIBLINGS);
+    DWORD styleError=GetLastError();
+    if(previousStyle==0 && styleError!=ERROR_SUCCESS) return Fail("child_style");
+    SetLastError(ERROR_SUCCESS);
+    HWND previousParent=SetParent(gChild,gParent);
+    DWORD parentError=GetLastError();
+    Log("SET_PARENT hwnd=0x%p requested=0x%p previous=0x%p error=%lu",
+        (void*)gChild,(void*)gParent,(void*)previousParent,parentError);
+    LogWindow("after_reparent",gChild);
+    if((!previousParent && parentError!=ERROR_SUCCESS) || GetParent(gChild)!=gParent ||
+        GetAncestor(gChild,GA_ROOT)!=gOwner || !(GetWindowLongPtrW(gChild,GWL_STYLE)&WS_CHILD))
+        return Fail("reparent_topology");
     if(disabledSource) {
         EnableWindow(gChild,FALSE);
         bool disabled=(GetWindowLongPtrW(gChild,GWL_STYLE)&WS_DISABLED)!=0 && !IsWindowEnabled(gChild);
@@ -202,7 +212,8 @@ int wmain(int argc,wchar_t** argv) {
         if(!disabled) return Fail("source_disable_unconfirmed");
     }
     FitToParent();
-    ShowWindow(gChild,SW_SHOW);
+    ShowWindow(gChild,SW_SHOWNA);
+    LogWindow("source_ready",gChild);
 
     FILE* hf=nullptr; _wfopen_s(&hf,hwndFile,L"wb");
     if(hf) { std::fprintf(hf,"child=%llu pid=%lu tid=%lu owner=%llu\n",

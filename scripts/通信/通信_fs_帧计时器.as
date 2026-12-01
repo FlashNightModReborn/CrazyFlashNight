@@ -384,7 +384,7 @@ _root.帧计时器.readControlMask = function(unit:Object):Number {
         (Key.isDown(_root.奔跑键) ? 128 : 0);
 };
 
-_root.帧计时器.projectControlMask = function(unit:Object, mask:Number):Void {
+_root.帧计时器.projectControlMask = function(unit:Object, mask:Number, carriedRunDirection:Number):Void {
     // 解码位掩码更新控制对象状态
     unit.左行 = (mask & 1) != 0;
     unit.右行 = (mask & 2) != 0;
@@ -405,7 +405,7 @@ _root.帧计时器.projectControlMask = function(unit:Object, mask:Number):Void 
     var shiftRun:Boolean = !actionsPressed && ((mask & 128) != 0);
 
     var doubleRun:Boolean = false;
-    var dir:Number = unit.doubleTapRunDirection;
+    var dir:Number = unit.doubleTapRunDirection || carriedRunDirection;
     if (dir) {  // dir 为 null/undefined/0 时都为 false
         var leftPressed:Boolean = (mask & 1) != 0;
         var rightPressed:Boolean = (mask & 2) != 0;
@@ -422,7 +422,7 @@ _root.帧计时器.projectControlMask = function(unit:Object, mask:Number):Void 
 _root.帧计时器.projectBattleDoorControl = function(unit:Object, raw:Number, admitted:Boolean):Void {
     var frame:Number = this.server.currentFrame;
     var carry:Number = org.flashNight.arki.scene.BattleDoorInput.controlMask(unit, frame, admitted);
-    this.projectControlMask(unit, raw | carry);
+    this.projectControlMask(unit,raw | carry,org.flashNight.arki.scene.BattleDoorInput.carriedRunDirection(carry));
     if (!admitted) {
         unit.__battleDoorAAttack = unit.__battleDoorBAttack = null;
         return;

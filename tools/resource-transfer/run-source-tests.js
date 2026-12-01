@@ -96,21 +96,25 @@ check('stage_exit_replacement_identity_rejected',()=>{const f=exitFixture();f.st
 check('stage_exit_rejected_admission_does_not_stop',()=>{const f=exitFixture();f.state.pressed=true;f.manager.nextStage=()=>{f.state.advanced++;return false;};f.call();assert.equal(f.state.advanced,1);assert.equal(f.state.stopped,0);});
 // Exercise the same AS2 functions with independent room, actor and wire identities.
 const carryPath='scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as';
-function doorJourney() {
-    const root={控制目标:'hero',奔跑键:16,savePath:'isolated',当前为战斗地图:true,关卡标志:'wuxianguotu_1',
-        淡出动画:{跳转帧:'wuxianguotu_1',__transitionProjectionIdentity:{}}};
+function doorJourney(battle=true) {
+    const destination=battle ? 'wuxianguotu_1' : '基地房顶';
+    const entrance=battle ? '出生地' : '门2';
+    const root={控制目标:'hero',奔跑键:16,savePath:'isolated',当前为战斗地图:battle,
+        关卡标志:battle ? destination : '基地1层',
+        淡出动画:{跳转帧:destination,__transitionProjectionIdentity:{}}};
     const run={runId:'run.1',outcome:'active',life:'alive'};
     const manager={currentStage:0};
     const keys=[65,68,87,83,16], context={}, ready={value:true}, clip={inside:true,x:20};
     let scene=8;
     function room(stage) {
-        const identity={}, body={}, gate={manager,world:identity,stage,context,run,slot:root.savePath,
-            published:true,setup:true,started:true,hero:{identity:body}};
+        const identity={}, body={}, gate={manager:battle ? manager : null,world:identity,
+            stage:battle ? stage : -1,context,run,slot:root.savePath,
+            published:true,setup:true,started:battle,hero:{identity:body}};
         const actor={左键:65,右键:68,上键:87,下键:83,hp:20,_x:20,Z轴坐标:30,area:{},
             __playerSceneSpawn:{kind:'player'},__enemyActionRuntime:{},__playerSceneActorIdentity:body,
             localToGlobal(point){point.x=clip.x;point.y=30;}};
         const door={__battleDoorGeometry:{},_width:30,_height:60,hitTest(){return clip.inside;},getBounds(){return {xMin:15,yMin:15,xMax:30,yMax:60};}};
-        return {hero:actor,门1:door,场景名:'wuxianguotu_1',globalToLocal(){},
+        return {hero:actor,门1:door,门2:door,场景名:battle ? destination : '基地场景-'+(stage>0 ? destination : '基地1层'),globalToLocal(){},
             __stageReturnWorldIdentity:identity,__playerSceneGate:gate};
     }
     const cell=root.GameInput={sessionId:'S',connectionIncarnation:1,bound:true,passiveActive:true,
@@ -118,31 +122,34 @@ function doorJourney() {
         snapshot:{systemFrame:32,keyboardEpoch:1,observationGeneration:2,observedThrough:3}};
     const globals={_root:root,trace(){},current:null,entry:null,observingPause:false,pauseGeneration:{},PauseManager:{install(){},subscribe(fn){root.pause=fn;}},KeyManager:{getKeySettingsRevision:()=>1},
         PlayerSceneLifecycle:{isReady:gate=>ready.value && gate===root.gameworld.__playerSceneGate},
-        StageRunSession:{getRunAuthority:()=>run,getCurrentRunId:()=>run.runId},
+        StageReturnFlow:{matchesScene:(name,frame)=>name===frame || name==='基地场景-'+frame},
         WorldLightingBridge:{sceneNumber:()=>scene}};
     const api=source.methods(carryPath,['cancel','observePause','onPause','uintField','ordinaryActor','report','rejectControl','offer','cover',
-        'sceneResetWire','matchesTarget','ownsCoveredBirth','finish','observeEntry','controlMask',
+        'sceneResetWire','matchesTarget','started','carriedRunDirection','finish','observeEntry','controlMask',
         'actionScope','allowsExit'],globals);
     root.gameworld=room(0);
-    const offer=api.offer(manager);
+    if(!battle) root.gameworld.hero.doubleTapRunDirection=1;
+    const sourceWorld=root.gameworld.__stageReturnWorldIdentity;
+    const offer=api.offer(destination,entrance);
     assert.equal(offer.descriptor.carried,0);
     assert.deepEqual(Array.from(offer.descriptor.keys),keys);
     api.cover('tr:7',offer);
     function arrive({sendReset=true,replace=false,revealed=true}={}) {
         scene++;root.当前为战斗地图=false;root.gameworld=room(manager.currentStage+1);
+        root.关卡标志=destination;
         const wire=sendReset ? api.sceneResetWire() : null;
-        manager.currentStage++;root.当前为战斗地图=true;
+        manager.currentStage++;root.当前为战斗地图=battle;
         if(replace)root.gameworld=room(manager.currentStage);
         if(revealed) api.finish('tr:7',true,root.gameworld,root.gameworld.__stageReturnWorldIdentity,scene);
         cell.snapshot.keyboardEpoch++;
         cell.battleDoor={requestId:'tr:7',sourceScene:8,targetScene:scene,epoch:2,
-            observationGeneration:2,observedThrough:4,firstMask:130,mask:130,runUp:0};
+            observationGeneration:2,observedThrough:4,firstMask:battle ? 130 : 2,mask:battle ? 130 : 2,runUp:0};
         return wire;
     }
     const project=(frame,admitted=true)=>{cell.snapshot.systemFrame=frame;
         return api.controlMask(root.gameworld.hero,frame,admitted);};
     const exit=(frame,pressed=false)=>api.allowsExit(root.gameworld.hero,root.gameworld.门1,68,pressed,frame);
-    return {root,cell,api,manager,ready,clip,offer,arrive,project,exit};
+    return {root,cell,api,manager,ready,clip,offer,arrive,project,exit,destination,entrance,sourceWorld};
 }
 check('door_carry_revealed_first_frame_and_repeat',()=>{const f=doorJourney();assert.equal(f.project(33),0);
     assert.equal(f.api.sceneResetWire(),'R');assert.equal(f.arrive(),'R|D1|7|8|9');
@@ -156,24 +163,71 @@ check('door_carry_reset_must_bind_the_released_world',()=>{
 check('door_carry_overlap_then_reentry',()=>{const f=doorJourney();f.arrive();f.project(34);f.project(35);
     assert.equal(f.exit(35),false);f.clip.inside=false;f.clip.x=10;f.project(36);f.clip.inside=true;f.clip.x=20;
     assert.equal(f.exit(36),false);f.project(37);assert.equal(f.exit(37),true);
-    const next=f.api.offer(f.manager);assert.equal(next.descriptor.carried,130);assert.equal(next.descriptor.targetStage,2);});
+    const next=f.api.offer(f.destination,f.entrance);assert.equal(next.descriptor.carried,130);});
 check('door_carry_waits_for_first_controlled_tick',()=>{const f=doorJourney();f.arrive();f.ready.value=false;
     assert.equal(f.project(34,false),0);f.ready.value=true;assert.equal(f.project(35),130);});
-check('door_carry_birth_is_scoped_to_its_closed_target',()=>{
-    const f=doorJourney();
+check('covered_birth_uses_the_same_exact_world_owner_without_a_carry',()=>{
+    const f=doorJourney(false);
     f.arrive({revealed:false});
     const hero=f.root.gameworld.hero, gate=f.root.gameworld.__playerSceneGate;
     const spawn=hero.__playerSceneSpawn;
     spawn.gate=gate;spawn.identity=hero.__playerSceneActorIdentity;
     gate.hero=spawn;gate.published=false;
-    assert.equal(f.api.ownsCoveredBirth(hero),false);
+    const fade=f.root.淡出动画;
+    const session={fade,identity:fade.__transitionProjectionIdentity,phase:'loading',covered:true,oldWorld:f.sourceWorld};
+    const service='scripts/类定义/org/flashNight/arki/ui/SceneTransitionService.as';
+    const api=source.methods(service,['owns','ownsCoveredBirth'],{_root:f.root,_session:session});
+    assert.equal(api.ownsCoveredBirth(hero),false);
     f.cell.gateOpen=false;
-    assert.equal(f.api.ownsCoveredBirth(hero),true);
+    assert.equal(api.ownsCoveredBirth(hero),true);
     gate.published=true;
-    assert.equal(f.api.ownsCoveredBirth(hero),false);
+    assert.equal(api.ownsCoveredBirth(hero),false);
     gate.published=false;
-    f.root.淡出动画.__transitionProjectionIdentity={};
-    assert.equal(f.api.ownsCoveredBirth(hero),false);
+    fade.__transitionProjectionIdentity={};
+    assert.equal(api.ownsCoveredBirth(hero),false);
+});
+check('ordinary_door_preserves_double_tap_run_until_the_direction_is_released',()=>{
+    const f=doorJourney(false);
+    assert.equal(f.arrive(),'R|D1|7|8|9');
+    assert.equal(f.project(34),2);
+    assert.equal(f.api.carriedRunDirection(2),1);
+    assert.equal(f.exit(34),false);
+    f.cell.battleDoor.mask=0;
+    assert.equal(f.project(35),0);
+    assert.equal(f.api.carriedRunDirection(0),0);
+});
+check('only_the_admitted_door_supplies_the_landing_marker',()=>{
+    const service='scripts/类定义/org/flashNight/arki/ui/SceneTransitionService.as';
+    const fade={__transitionProjectionIdentity:{}};
+    const session={fade,identity:fade.__transitionProjectionIdentity,covered:true,door:{frame:'武器库',entrance:'门1'}};
+    const root={场景进入位置名:'门2'};
+    const api=source.methods(service,['owns','applyDoorArrival'],{_root:root,_session:session});
+    api.applyDoorArrival(fade,'基地1层');
+    assert.equal(root.场景进入位置名,'门2');
+    api.applyDoorArrival(fade,'武器库');
+    assert.equal(root.场景进入位置名,'门1');
+});
+check('a_second_door_cannot_replace_an_animated_departure',()=>{
+    const guardPath='scripts/类定义/org/flashNight/arki/scene/SceneTransitionGuard.as';
+    const lifecyclePath='scripts/类定义/org/flashNight/arki/scene/PlayerSceneLifecycle.as';
+    const fade={},sourceWorld={},movement={};
+    let animations=0,records=0;
+    const root={淡出动画:fade,gameworld:{identity:sourceWorld},场景进入位置名:'出生地',转场景记录数据(){records++;}};
+    const flow={canBeginSceneLoad:()=>true,worldIdentity:world=>world.identity};
+    const guard=source.methods(guardPath,['prepareDoor'],{_root:root,org:{flashNight:{arki:{scene:{StageReturnFlow:flow}}}}});
+    const ports={_root:root,StageReturnFlow:flow,SceneTransitionGuard:guard,makeIntent:()=>null,canAdmitIntent:()=>true,
+        org:{flashNight:{arki:{scene:{BattleDoorInput:{offer:()=>movement}}}}}};
+    const lifecycle=source.methods(lifecyclePath,['requestDoor'],ports);
+    assert.equal(lifecycle.requestDoor('武器库','门1',{play(){animations++;}},true),true);
+    const first=fade.__sceneDoorRequest;
+    assert.equal(lifecycle.requestDoor('基地1层','门2',{play(){animations++;}},true),false);
+    assert.equal(fade.__sceneDoorRequest,first);
+    assert.equal(first.entrance,'门1');
+    assert.equal(first.source,sourceWorld);
+    assert.equal(first.movement,movement);
+    assert.equal(root.场景进入位置名,'出生地');
+    assert.equal(animations,1);
+    assert.equal(records,1);
 });
 check('door_carry_late_reveal_cannot_restore_first_frame',()=>{
     const f=doorJourney();
@@ -183,7 +237,7 @@ check('door_carry_late_reveal_cannot_restore_first_frame',()=>{
 });
 check('door_carry_missing_at_first_frame_fails_closed',()=>{const f=doorJourney();f.arrive();
     const retained=f.cell.battleDoor;f.cell.battleDoor=null;assert.equal(f.project(34),0);
-    f.cell.battleDoor=retained;assert.equal(f.project(35),0);assert.equal(f.api.offer(f.manager).descriptor.carried,0);});
+    f.cell.battleDoor=retained;assert.equal(f.project(35),0);assert.equal(f.api.offer(f.destination,f.entrance).descriptor.carried,0);});
 check('door_carry_pause_retires_active',()=>{const f=doorJourney();f.arrive();f.project(34);
     assert.equal(f.project(35,false),0);assert.equal(f.project(36),0);});
 check('door_carry_edge_order_zero_mask_visible_once',()=>{const f=doorJourney();f.arrive();f.project(34);
@@ -211,12 +265,13 @@ check('door_carry_door_boundary_jitter_does_not_rearm',()=>{const f=doorJourney(
     f.clip.inside=false;f.clip.x=31;f.project(35);f.clip.inside=true;f.clip.x=20;f.project(36);
     assert.equal(f.exit(36),false);});
 check('door_carry_no_capability_uses_original_transition',()=>{const f=doorJourney();f.cell.doorCarryVersion=0;
-    assert.equal(f.api.offer(f.manager),null);assert.equal(f.api.cover('tr:9',f.offer),null);});
+    assert.equal(f.api.offer(f.destination,f.entrance),null);assert.equal(f.api.cover('tr:9',f.offer),null);});
 function stageAdvance(origin, options={}) {
     const token={}, authored={source:false,base:0,handoffs:[],covers:0}, root={当前为战斗地图:true,
         返回基地(){authored.base++;},转场景记录数据(){}};
     const world={门1:{__battleDoorExit:token},允许通行:true}, optionsScene={};
-    const owners={PlayerSceneLifecycle:{requestFade(frame,carry){authored.handoffs.push(carry);return true;}},
+    const owners={PlayerSceneLifecycle:{requestFade(frame){authored.handoffs.push(frame);return true;},
+        requestDoor(frame,entrance,effect,keyboard){if(keyboard) authored.covers++;return true;}},
         LeeAssaultService:{canAdvance:()=>true}};
     const ports={_root:root,org:{flashNight:{arki:{scene:owners}}},isActive:true,isFinished:false,isFailed:false,
         currentStage:0,stageMode:'action',trace(){},isCleared:true,gameworld:world,

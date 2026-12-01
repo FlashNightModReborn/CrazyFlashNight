@@ -11,6 +11,41 @@ using Newtonsoft.Json.Linq;
 using Xunit;
 namespace CF7Launcher.Tests.Guardian {
     public class WorldCompositorTests {
+        [Fact]
+        public void RecoveryPauseRejectsStaleAckAndRetainsReleaseIntentAcrossDetach()
+        {
+            int epoch=1;
+            JObject wire=null;
+            var bridge=new CaptureRecoveryPause(()=>epoch,(message,sentEpoch)=> {
+                Assert.Equal(epoch,sentEpoch);
+                wire=JObject.Parse(message.TrimEnd('\0'));
+                return true;
+            });
+            var source=new IntPtr(21);
+            bridge.Hold(2,source,4,100);
+            JObject Ack(bool hold) {
+                var result=(JObject)wire.DeepClone();
+                result["paused"]=true;
+                result["claim"]=hold ? "c-1" : "";
+                result["effectiveGameFrame"]=140;
+                return result;
+            }
+            var old=Ack(true);
+            var wrong=(JObject)old.DeepClone();
+            wrong["scene"]=1;
+            Assert.False(bridge.Accept(wrong));
+            Assert.True(bridge.Accept(old));
+            epoch=0;
+            bridge.Release(2,source,4,160);
+            epoch=2;
+            bridge.Pump(300);
+            Assert.Equal(2,(int)wire["connection"]);
+            Assert.Equal(2,(int)wire["revision"]);
+            Assert.False((bool)wire["hold"]);
+            Assert.False(bridge.Accept(old));
+            Assert.True(bridge.Accept(Ack(false))); // another owner may still hold pause
+        }
+
         private static object TransitionPaint(WorldCompositorController controller) =>
             typeof(WorldCompositorController).GetField("_transitionPaintRequest",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(controller);
         private static double TransitionPaintAfter(object request) =>
@@ -161,6 +196,22 @@ namespace CF7Launcher.Tests.Guardian {
             Assert.True(c.KeyboardBlockRequested);
             c.BeginCaptureWait(CaptureWaitReason.RenderRefresh,true);
             Assert.True(c.KeyboardBlockRequested);
+        }
+
+        [Fact] public void ScenePresentationWaitDoesNotMaskANewGeometryFailure()
+        {
+            using var owner=new Form(); using var c=RenderController(owner);
+            SetTransitionScene(c,3);
+            c.HoldTransitionInput(true);
+            c.RequireFreshTransitionFrame(3);
+            var method=typeof(WorldCompositorController).GetMethod("PendingPresentationReason",BindingFlags.NonPublic|BindingFlags.Instance);
+            CaptureWaitReason Reason(bool unverified) => (CaptureWaitReason)method.Invoke(c,new object[]{unverified});
+            Assert.Equal(CaptureWaitReason.ScenePresentation,Reason(false));
+            c.BeginCaptureWait(Reason(false),false);
+            Assert.True(c.KeyboardBlockRequested);
+            Assert.Equal(CaptureWaitReason.GeometryInvalid,Reason(true));
+            c.BeginCaptureWait(Reason(true),true);
+            Assert.Equal(CaptureWaitReason.GeometryInvalid,Reason(false));
         }
 
         private static void GeometryWait(WorldCompositorController controller,double now) =>

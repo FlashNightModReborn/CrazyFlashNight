@@ -86,6 +86,9 @@ class org.flashNight.neur.Server.ServerManager {
     private var _authoredWorldDrag:Object;
     private var _authoredWorldDragMouse:Object;
     private var _inputResetPending:Boolean = false;
+    private var _capturePauseIntent:Object;
+    private var _capturePauseClaim:String = "";
+    private var _capturePauseAckPending:Boolean = false;
 
     // ==================== JSON ====================
     private var jsonParser:FastJSON;
@@ -426,6 +429,7 @@ class org.flashNight.neur.Server.ServerManager {
         // 本拍只采样一次。分发中取得或释放的暂停租约从下一拍生效。
         gameFrameAdvanced = (_root.暂停 !== true);
         if (gameFrameAdvanced) gameFrame++;
+        if (_capturePauseAckPending) publishCapturePauseAck();
         eventBus.publish("frameUpdate", currentFrame);
         hasSentThisFrame = false;
     }
@@ -1400,6 +1404,12 @@ class org.flashNight.neur.Server.ServerManager {
             trace("[GameCmd] Missing action");
             return;
         }
+        // This fixed verb changes only the recovery pause claim. The exit seal
+        // above and all reward/write admission below keep their normal authority.
+        if (action == "captureRecoveryPause") {
+            applyCaptureRecoveryPause(params);
+            return;
+        }
         if (action == "jukeboxPlay" && !isExactJukeboxPlayCommand(params)) {
             trace("[GameCmd] Rejected malformed jukeboxPlay command");
             return;
@@ -1428,6 +1438,48 @@ class org.flashNight.neur.Server.ServerManager {
         } else {
             trace("[GameCmd] Unknown action: " + action);
         }
+    }
+
+    private static function capturePauseInt(value:Object, lower:Number):Boolean {
+        return typeof value == "number" && isFinite(Number(value)) && Number(value) >= lower
+            && Math.floor(Number(value)) == Number(value) && Number(value) <= 2147483647;
+    }
+
+    private function applyCaptureRecoveryPause(request:Object):Void {
+        if (request == null || typeof request.run != "string" || request.run.length != 32
+                || typeof request.source != "string" || request.source.length < 1 || request.source.length > 16
+                || !capturePauseInt(request.connection, 1) || !capturePauseInt(request.scene, 1)
+                || !capturePauseInt(request.embed, 0) || !capturePauseInt(request.operation, 1)
+                || typeof request.hold != "boolean" || request.revision !== (request.hold ? 1 : 2)
+                || request.scene !== org.flashNight.arki.weather.WorldLightingBridge.getScene()) return;
+        var prior:Object = _capturePauseIntent;
+        if (prior != null) {
+            if (request.run !== prior.run || request.connection < prior.connection || request.operation < prior.operation)
+                return;
+            if (request.operation === prior.operation && (request.scene !== prior.scene || request.source !== prior.source
+                    || request.embed !== prior.embed || request.revision < prior.revision)) return;
+        }
+        // The server keeps this lease across an XMLSocket detach. A new intent
+        // in the same current Flash run either reuses it or explicitly retires it.
+        if (request.hold && _capturePauseClaim == "")
+            _capturePauseClaim = org.flashNight.arki.pause.PauseManager.lease(true, "capture_recovery");
+        if (!request.hold && _capturePauseClaim != "") {
+            org.flashNight.arki.pause.PauseManager.releaseLease(_capturePauseClaim);
+            _capturePauseClaim = "";
+        }
+        _capturePauseIntent = { run:request.run, connection:request.connection, scene:request.scene,
+            source:request.source, embed:request.embed, operation:request.operation, revision:request.revision, hold:request.hold };
+        _capturePauseAckPending = true;
+    }
+
+    private function publishCapturePauseAck():Void {
+        var intent:Object = _capturePauseIntent;
+        if (intent == null || !isSocketConnected || (intent.hold && (gameFrameAdvanced || _capturePauseClaim == ""))) return;
+        _capturePauseAckPending = sendTaskToNode("capture_recovery_pause_ack", {
+            run:intent.run, connection:intent.connection, scene:intent.scene, source:intent.source, embed:intent.embed,
+            operation:intent.operation, revision:intent.revision, hold:intent.hold, claim:_capturePauseClaim,
+            effectiveGameFrame:gameFrame, paused:!gameFrameAdvanced
+        }, null) !== true;
     }
 
     public function onSocketClose():Void {

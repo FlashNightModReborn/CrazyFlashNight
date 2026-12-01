@@ -2248,6 +2248,7 @@ class Program
             opaqueHudEnabled:workerPolicy==null && playerInfoFixtureCase==null,
             isAppActive:() => form.ActivationState.IsAppActive && !form.ActivationState.IsMinimized,
             shakeCatalog:worldShakeCatalog);
+        windowManager.CaptureOwnsLayout = () => worldCompositor.OwnsFlashLayout;
         captureKeyboardReady = () => !worldCompositor.KeyboardBlockRequested;
         var physicalHook=form.GetPanelEscapeSource() as KeyboardHook;
         void refreshPassiveAdmission()
@@ -2326,6 +2327,7 @@ class Program
         worldCompositor.ConfigurePostprocessing(workerPolicy==null && userPrefs.CasEnabled,
             workerPolicy==null && userPrefs.MotionFeedbackEnabled);
         worldCompositor.PerformanceUnavailable=perfEngine.NotifyRenderUnavailable;
+        worldCompositor.PerformanceRestoredAfterFault=perfEngine.ResetRenderSource;
         var initialRender=RenderSchedule.Stages(userPrefs.Performance,windowManager.AvailableFlashSourceHeight)[0];
         worldCompositor.ApplyRenderSelection(initialRender,workerPolicy==null ? renderSettings.Sharpness : 0);
         windowManager.SetFlashRenderHeight(initialRender.Height);
@@ -2352,6 +2354,11 @@ class Program
         var worldLightingTask = new WorldLightingTask(
             dispatchToUi,
             worldCompositor.Adopt, worldCompositor.ResetSource);
+        var captureRecoveryPause = new CF7Launcher.Guardian.WorldCompositor.CaptureRecoveryPause(
+            () => socketServer.TryGetReadyGeneration(out int generation) ? generation : 0,
+            socketServer.TrySendIfGen);
+        worldCompositor.ConfigureCaptureRecoveryPause(captureRecoveryPause);
+        worldLightingTask.CapturePauseAck = value => captureRecoveryPause.Accept(value);
         var inputLatency = CF7Launcher.Diagnostic.InputLatencyProbe.StartConfigured(form,
             !config.NativeCursorOverlayEnabled ? "system" : config.UseDesktopCursorOverlay ? "desktop" : "legacy");
         Action<bool> passiveTransitionModal=null;

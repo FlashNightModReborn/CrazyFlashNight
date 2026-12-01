@@ -1503,17 +1503,16 @@ class org.flashNight.arki.scene.StageManager {
         }
         if(currentStage < stageInfoList.length - 1){
             if (gameworld != null) gameworld.__autoAdvanceOnClearPending = false;
-            _root.场景进入位置名 = "出生地";
-            _root.转场景记录数据();
-            var carry:Object=null;
             var destination:StageInfo=stageInfoList[currentStage+1];
             if (keyboardExit != null && keyboardExit === gameworld.门1.__battleDoorExit
                     && gameworld.允许通行 === true && isCleared && stageMode == "action"
                     && !currentStageInfo.autoAdvanceOnClear && destination.basicInfo.Intro == null
                     && _root.当前为战斗地图 === true && gameworld._arenaCalibrationStage !== true) {
-                carry=BattleDoorInput.offer(this);
+                return org.flashNight.arki.scene.PlayerSceneLifecycle.requestDoor("wuxianguotu_1","出生地",null,true);
             }
-            return org.flashNight.arki.scene.PlayerSceneLifecycle.requestFade("wuxianguotu_1",carry);
+            _root.场景进入位置名 = "出生地";
+            _root.转场景记录数据();
+            return org.flashNight.arki.scene.PlayerSceneLifecycle.requestFade("wuxianguotu_1");
         }else{
             _root.返回基地();
             return true;

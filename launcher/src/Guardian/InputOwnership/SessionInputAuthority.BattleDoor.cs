@@ -5,8 +5,8 @@ using Newtonsoft.Json.Linq;
 
 namespace CF7Launcher.Guardian.InputOwnership;
 
-internal sealed record BattleDoorOffer(string RunId, int SourceScene, int SourceStage, int TargetStage,
-    int Epoch, int Generation, int Through, int Carried, int[] Keys)
+internal sealed record BattleDoorOffer(int SourceScene, int Epoch, int Generation, int Through, int Carried, int[] Keys,
+    int? DoubleTapDirection = null)
 {
     private static bool Integer(JToken token, int minimum, out int result)
     {
@@ -18,24 +18,33 @@ internal sealed record BattleDoorOffer(string RunId, int SourceScene, int Source
     internal static bool TryRead(JToken token, out BattleDoorOffer offer)
     {
         offer = null;
-        if (token is not JObject value || value.Count != 9
-            || value["runId"]?.Type != JTokenType.String
-            || !SessionInputAuthority.IsToken(value.Value<string>("runId"))
-            || !Integer(value["sourceScene"], 1, out int sourceScene)
-            || !Integer(value["sourceStage"], 0, out int sourceStage)
-            || !Integer(value["targetStage"], 1, out int targetStage) || targetStage - 1 != sourceStage
+        if (token is not JObject value || !Integer(value["sourceScene"], 1, out int sourceScene)
             || !Integer(value["epoch"], 1, out int epoch)
             || !Integer(value["generation"], 1, out int generation)
             || !Integer(value["through"], 0, out int through)
             || !Integer(value["carried"], 0, out int carried) || (carried & ~143) != 0
             || value["keys"] is not JArray keys || keys.Count != 5)
             return false;
+        int? doubleTapDirection = null;
+        if (value.TryGetValue("doubleTapDirection", out var doubleTap))
+        {
+            doubleTapDirection = doubleTap.Type == JTokenType.Integer ? doubleTap.ToString() switch
+            {
+                "-1" => -1, "0" => 0, "1" => 1, _ => null
+            } : null;
+            if (value.Count != 7 || !doubleTapDirection.HasValue) return false;
+        }
+        // Previously shipped senders add battle run and stage metadata to this same envelope.
+        else if (value.Count != 6 && (value.Count != 9
+            || value["runId"]?.Type != JTokenType.String || !SessionInputAuthority.IsToken(value.Value<string>("runId"))
+            || !Integer(value["sourceStage"], 0, out int sourceStage)
+            || !Integer(value["targetStage"], 1, out int targetStage) || targetStage - 1 != sourceStage))
+            return false;
         var binding = new int[keys.Count];
         for (int i = 0; i < binding.Length; i++)
             if (!Integer(keys[i], 1, out binding[i]) || binding[i] > 255)
                 return false;
-        offer = new(value.Value<string>("runId"), sourceScene, sourceStage, targetStage,
-            epoch, generation, through, carried, binding);
+        offer = new(sourceScene, epoch, generation, through, carried, binding, doubleTapDirection);
         return true;
     }
 }
@@ -51,7 +60,7 @@ internal sealed partial class SessionInputAuthority
         internal readonly int Request = request;
         internal readonly BattleDoorOffer Offer = offer;
         internal readonly Dictionary<int, int> Contributors = new();
-        internal int ResetScene, TargetScene, GrantMask, Mask;
+        internal int ResetScene, TargetScene, GrantMask, Mask, DoubleTapRole;
         internal long RunUp;
     }
 
@@ -75,57 +84,80 @@ internal sealed partial class SessionInputAuthority
 
             var previous = _activeDoor;
             bool sameBinding = previous != null && previous.TargetScene == offer.SourceScene
-                && previous.Offer.RunId == offer.RunId && previous.Offer.TargetStage == offer.SourceStage
                 && previous.Offer.Keys.SequenceEqual(offer.Keys);
             var hold = new DoorHold(request, offer);
-            bool AdmittedAtDoor(int key) => _doorAdmittedAt[key] > 0 && _doorAdmittedAt[key] <= offer.Through;
-            void Add(int key, int role, bool bindingAdmitted)
+            int doubleTapRole = offer.DoubleTapDirection switch { -1 => 1, 1 => 2, _ => 0 };
+            void Add(int key, int binding, int role)
             {
-                if (_physical[key] == ObservedKeyState.Down
-                    && (bindingAdmitted && AdmittedAtDoor(key)
-                        || sameBinding && (offer.Carried & previous.Contributors.GetValueOrDefault(key) & role) != 0))
-                    hold.Contributors[key] = hold.Contributors.GetValueOrDefault(key) | role;
+                if (_physical[key] != ObservedKeyState.Down) return;
+                long admitted = _doorAdmittedAt[key];
+                long bindingAdmitted = _doorAdmittedAt[binding];
+                bool inherited = sameBinding && (offer.Carried & previous.Contributors.GetValueOrDefault(key) & role) != 0;
+                if (!inherited && (admitted == 0 || bindingAdmitted == 0)) return;
+                hold.Contributors[key] = hold.Contributors.GetValueOrDefault(key) | role;
+                if (role == doubleTapRole && (inherited || admitted <= offer.Through && bindingAdmitted <= offer.Through))
+                    hold.DoubleTapRole = role;
             }
 
-            void AddBinding(int key, int role)
+            for (int i = 0; i < DoorRoles.Length; i++)
             {
-                bool bindingAdmitted = AdmittedAtDoor(key);
-                if (key is >= 16 and <= 18)
+                int binding = offer.Keys[i];
+                if (binding is >= 16 and <= 18)
                 {
-                    int left = 0xA0 + (key - 16) * 2;
-                    Add(left, role, bindingAdmitted);
-                    Add(left + 1, role, bindingAdmitted);
+                    int left = 0xA0 + (binding - 16) * 2;
+                    Add(left, binding, DoorRoles[i]);
+                    Add(left + 1, binding, DoorRoles[i]);
+                    if (_physical[left] == ObservedKeyState.Down || _physical[left + 1] == ObservedKeyState.Down) continue;
                 }
-                else Add(key, role, bindingAdmitted);
+                Add(binding, binding, DoorRoles[i]);
             }
-
-            for (int i = 0; i < 4; i++)
-            {
-                int opposite = offer.Keys[i ^ 1];
-                if (_physical[opposite] != ObservedKeyState.Down && _doorMotionAt[opposite] <= offer.Through)
-                    AddBinding(offer.Keys[i], DoorRoles[i]);
-            }
-            AddBinding(offer.Keys[4], DoorRoles[4]);
-            hold.Mask = DoorMask(hold);
+            hold.Mask = ResolveDoorIntent(hold);
             _pendingDoor = hold;
-            LogManager.Log($"event=battle_door_capture id=tr:{request} run={offer.RunId} source={offer.SourceScene}"
-                + $" stage={offer.SourceStage} epoch={_epoch} generation={offer.Generation} through={offer.Through}"
+            LogManager.Log($"event=battle_door_capture id=tr:{request} source={offer.SourceScene}"
+                + $" epoch={_epoch} generation={offer.Generation} through={offer.Through}"
                 + $" physicalThrough={_physical.Prefix.Sequence} mask={hold.Mask} vks={string.Join(",", hold.Contributors.Keys)}");
         }
     }
 
-    private bool ObserveBattleDoorKey(ObservedInputEdge? observation)
+    private bool ObserveBattleDoorKey(ObservedInputEdge? observation, bool allowBusiness)
     {
         if (!_battleDoorEnabled || observation is not { } edge) return false;
         if (!edge.Duplicate) _doorMotionAt[edge.Key] = edge.Prefix.Sequence;
         if (edge.Source == InputObservationSource.Injected) _doorAdmittedAt[edge.Key] = 0;
-        return UpdateBattleDoor(edge);
+        return UpdateBattleDoor(edge, allowBusiness);
     }
+
     private static int DoorMask(DoorHold hold)
     {
         int mask = 0;
         foreach (int roles in hold.Contributors.Values) mask |= roles;
         return mask;
+    }
+
+    private int ResolveDoorIntent(DoorHold hold)
+    {
+        long left = 0, right = 0, up = 0, down = 0;
+        int run = 0;
+        foreach (var (key, roles) in hold.Contributors)
+        {
+            long order = _doorMotionAt[key];
+            if ((roles & 1) != 0) left = Math.Max(left, order);
+            if ((roles & 2) != 0) right = Math.Max(right, order);
+            if ((roles & 4) != 0) up = Math.Max(up, order);
+            if ((roles & 8) != 0) down = Math.Max(down, order);
+            run |= roles & 128;
+        }
+        return run | (left > right ? 1 : right > left ? 2 : 0) | (up > down ? 4 : down > up ? 8 : 0);
+    }
+
+    private static void RetainDoorRoles(DoorHold hold, int roles)
+    {
+        foreach (int key in hold.Contributors.Keys.ToArray())
+        {
+            int remaining = hold.Contributors[key] & roles;
+            if (remaining == 0) hold.Contributors.Remove(key);
+            else hold.Contributors[key] = remaining;
+        }
     }
 
     internal void ObserveBattleDoorReveal(int request, long targetScene)
@@ -196,6 +228,9 @@ internal sealed partial class SessionInputAuthority
         }
         _pendingDoor = null;
         hold.GrantMask = hold.Mask;
+        hold.DoubleTapRole &= hold.Mask;
+        // Restore only the resolved intent. The ordinary input epoch takes over from here.
+        RetainDoorRoles(hold, hold.Mask);
         if (hold.Mask != 0) _activeDoor = hold;
         LogManager.Log($"event=battle_door_grant id=tr:{hold.Request} source={hold.Offer.SourceScene} target={hold.TargetScene}"
             + $" epoch={_epoch} generation={hold.Offer.Generation} through={_physical.Prefix.Sequence} mask={hold.Mask} raw={AdmittedHex}");
@@ -206,7 +241,7 @@ internal sealed partial class SessionInputAuthority
         return observed == binding || GenericModifier(observed) == binding;
     }
 
-    private bool UpdateBattleDoor(in ObservedInputEdge observation)
+    private bool UpdateBattleDoor(in ObservedInputEdge observation, bool allowBusiness)
     {
         var hold = _pendingDoor ?? _activeDoor;
         if (hold == null) return false;
@@ -214,39 +249,48 @@ internal sealed partial class SessionInputAuthority
         bool wasGranted = ReferenceEquals(_activeDoor, hold);
         int before = hold.Mask;
         if (!observation.Down || observation.Source == InputObservationSource.Injected)
-            hold.Contributors.Remove(key);
-        if (observation.Down && !observation.Duplicate && !wasGranted)
         {
-            // An opposite direction during the cover cancels the old axis even
-            // though the newly pressed key is suppressed in the next epoch.
-            int axes = 0;
-            for (int i = 0; i < 4; i++)
-                if (MatchesDoorKey(key, hold.Offer.Keys[i])) axes |= DoorRoles[i ^ 1];
-            if (axes != 0)
-            {
-                foreach (int held in hold.Contributors.Keys.ToArray())
-                {
-                    int remaining = hold.Contributors[held] & ~axes;
-                    if (remaining == 0) hold.Contributors.Remove(held);
-                    else hold.Contributors[held] = remaining;
-                }
-            }
+            if (!hold.Contributors.Remove(key)) return false;
         }
-        hold.Mask = DoorMask(hold);
+        else
+        {
+            if (wasGranted || observation.Duplicate || !allowBusiness) return false;
+            int roles = 0;
+            for (int i = 0; i < DoorRoles.Length; i++)
+                if (MatchesDoorKey(key, hold.Offer.Keys[i])) roles |= DoorRoles[i];
+            if (roles == 0) return false;
+            hold.Contributors[key] = roles;
+        }
+        int held = DoorMask(hold);
+        if (!wasGranted) hold.DoubleTapRole &= held;
+        hold.Mask = wasGranted ? held : ResolveDoorIntent(hold);
         if (before == hold.Mask) return false;
         if (wasGranted && (before & 128) != 0 && (hold.Mask & 128) == 0)
             hold.RunUp = observation.Prefix.Sequence;
-        LogManager.Log($"event=battle_door_drop id=tr:{hold.Request} epoch={_epoch}"
+        string change = wasGranted ? "drop" : "intent";
+        LogManager.Log($"event=battle_door_{change} id=tr:{hold.Request} epoch={_epoch}"
             + $" generation={observation.Prefix.Generation} seq={observation.Prefix.Sequence} vk={key}"
             + $" down={observation.Down} before={before} mask={hold.Mask} granted={wasGranted}");
         return wasGranted;
+    }
+
+    private void GiveDoorAxisToLiveInput(int vk)
+    {
+        if (_activeDoor is not { } hold) return;
+        int opposite = 0;
+        for (int i = 0; i < 4; i++)
+            if (hold.Offer.Keys[i] == vk) opposite |= DoorRoles[i ^ 1];
+        if ((hold.Mask & opposite) == 0) return;
+        hold.Mask &= ~opposite;
+        RetainDoorRoles(hold, hold.Mask);
     }
 
     private string BuildBattleDoorBatch(string rawBatch)
     {
         if (_activeDoor is not { } hold) return rawBatch;
         if (hold.Mask == 0) _activeDoor = null;
+        string doubleTap = hold.Offer.DoubleTapDirection.HasValue ? $"|{hold.DoubleTapRole}" : "";
         return "I1|CarryBatch|" + rawBatch["I1|InputBatch|".Length..]
-            + $"|{hold.Request}|{hold.Offer.SourceScene}|{hold.TargetScene}|{hold.GrantMask}|{hold.Mask}|{hold.RunUp}";
+            + $"|{hold.Request}|{hold.Offer.SourceScene}|{hold.TargetScene}|{hold.GrantMask}|{hold.Mask}|{hold.RunUp}" + doubleTap;
     }
 }

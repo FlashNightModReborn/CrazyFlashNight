@@ -44,6 +44,9 @@ namespace CF7Launcher.Tests.Tasks
             ChestSessionId="chest:1",LootContainerId="container:1",ContainerEpoch=1,
             SourceKind=LootPanelCoordinator.StageSettlementSource,SettlementReport=Report()},"loot:1");
         [Theory]
+        [InlineData(-2, false)]
+        [InlineData(-1, true)]
+        [InlineData(0, true)]
         [InlineData(3, true)]
         [InlineData(4, false)]
         public void OptionalDoorMetadataCannotBlockNormalRevealAndHide(int targetStage, bool accepted)
@@ -51,6 +54,12 @@ namespace CF7Launcher.Tests.Tasks
             var descriptor=new JObject {["runId"]="run.1.1",["sourceScene"]=2,["sourceStage"]=2,
                 ["targetStage"]=targetStage,["epoch"]=5,["generation"]=1,["through"]=60,["carried"]=0,
                 ["keys"]=new JArray(65,68,87,83,16)};
+            if(targetStage<=0) {
+                descriptor.Remove("runId");
+                descriptor.Remove("sourceStage");
+                descriptor.Remove("targetStage");
+                if(targetStage<0) descriptor["doubleTapDirection"]=targetStage;
+            }
             Assert.Equal(accepted,BattleDoorOffer.TryRead(descriptor,out _));
             JObject Door(string phase,int revision,int scene)
             {
@@ -62,6 +71,7 @@ namespace CF7Launcher.Tests.Tasks
             }
             var r=new Rig();
             r.Task.Handle(Door("cover",1,2));
+            Assert.True(r.Task.HasConnectedOrdinaryCurtain);
             Assert.True(r.Task.Presented(Receipt()));
             r.Task.Handle(Door("reveal",2,3));
             Assert.True(r.Task.Presented(Receipt("revealed",2)));

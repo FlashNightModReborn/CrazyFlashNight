@@ -50,6 +50,8 @@ if /i "%~1"=="g1fixture" (
     if not exist "%CF7_NATIVE_OUTPUT_DIR%\g1fixture" mkdir "%CF7_NATIVE_OUTPUT_DIR%\g1fixture"
     cl.exe %COMMON% /std:c++17 g1-fixture\G1Target.cpp /Fo"%CF7_NATIVE_OUTPUT_DIR%\g1fixture\G1Target.obj" /Fe"%CF7_NATIVE_OUTPUT_DIR%\G1Target.exe" /link /INCREMENTAL:NO /Brepro user32.lib gdi32.lib
     if errorlevel 1 goto :failed
+    cl.exe %COMMON% /std:c++20 g1-fixture\G1CaptureProbe.cpp /Fo"%CF7_NATIVE_OUTPUT_DIR%\g1fixture\G1CaptureProbe.obj" /Fe"%CF7_NATIVE_OUTPUT_DIR%\G1CaptureProbe.exe" /link /INCREMENTAL:NO /Brepro d3d11.lib dxgi.lib windowsapp.lib user32.lib
+    if errorlevel 1 goto :failed
 )
 rem Explicit isolated C1-I scene only; excluded from default runtime outputs.
 if /i "%~1"=="c1fixture" (

@@ -99,7 +99,7 @@ class org.flashNight.arki.scene.StageReturnFlow {
             data.__stageReturnToken = _transition.token;
         return data;
     }
-    private static function matchesScene(sceneName:String, frame):Boolean {
+    public static function matchesScene(sceneName:String, frame):Boolean {
         if (typeof frame == "number") return _root.关卡标志 === frame && _root._currentframe === frame;
         return sceneName === frame || sceneName === "基地场景-" + frame;
     }

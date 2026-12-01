@@ -42,7 +42,10 @@ namespace G1Fixture
 
     internal sealed class Options
     {
-        internal string Evidence, Root, Mode="queue";
+        internal string Evidence, Root, Mode="queue", CaptureTarget;
+        internal bool GeometryMode => Mode is "geometry" or "maximize";
+        internal bool CaptureSourceMode => Mode == "capture-source";
+        internal bool UsesPanel => GeometryMode || CaptureSourceMode;
         internal static Options Parse(string[] args)
         {
             var o = new Options();
@@ -51,8 +54,15 @@ namespace G1Fixture
                 if (args[i] == "--evidence") o.Evidence = Path.GetFullPath(args[i + 1]);
                 else if (args[i] == "--mode") o.Mode=args[i+1];
                 else if (args[i] == "--root") o.Root = Path.GetFullPath(args[i + 1]);
+                else if (args[i] == "--capture-target") o.CaptureTarget = args[i+1];
+                else throw new ArgumentException("Unknown G1 option: " + args[i]);
             }
-            if (o.Evidence == null || o.Root == null) throw new ArgumentException("need --evidence <dir> --root <repo>");
+            if (args.Length % 2 != 0 || o.Evidence == null || o.Root == null)
+                throw new ArgumentException("need --evidence <dir> --root <repo>");
+            if (o.Mode is not ("queue" or "renew" or "failure" or "geometry" or "maximize" or "capture-source"))
+                throw new ArgumentException("Unknown G1 mode: " + o.Mode);
+            if (o.CaptureSourceMode ? o.CaptureTarget is not ("S" or "F" or "panel") : o.CaptureTarget != null)
+                throw new ArgumentException("Use --capture-target S|F|panel with capture-source only.");
             return o;
         }
     }
@@ -66,6 +76,7 @@ namespace G1Fixture
         private StreamWriter _log;
         private Form _third;
         internal Form Owner;
+        private Panel _sourcePanel;
         private WorldCompositionSurface _surface;
         private WorldCompositorController _controller;
         private NativePointerBridge _bridge;
@@ -146,6 +157,12 @@ namespace G1Fixture
         [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(Point screenPoint);
         [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
         [DllImport("user32.dll")] private static extern bool IsWindowEnabled(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern IntPtr GetParent(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr hwnd, uint command);
+        [DllImport("user32.dll", EntryPoint="GetWindowLongPtrW")] private static extern IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
+        [DllImport("user32.dll")] private static extern IntPtr GetWindowDpiAwarenessContext(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern IntPtr GetThreadDpiAwarenessContext();
+        [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
         [DllImport("user32.dll")] private static extern uint RegisterWindowMessage(string s);
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
         [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr h, int n);
@@ -302,7 +319,21 @@ namespace G1Fixture
                 Location = new Point(60, 60), ClientSize = new Size(560, 400) };
             Owner.Activated += (s, e) => HostLog($"owner_activated fg=0x{GetForegroundWindow().ToInt64():X}");
             Owner.Deactivate += (s, e) => HostLog($"owner_deactivate_fired fg=0x{GetForegroundWindow().ToInt64():X}");
+            if (_opt.UsesPanel) {
+                _sourcePanel = new Panel { Dock = DockStyle.Fill, BackColor = Color.Magenta };
+                Owner.Controls.Add(_sourcePanel);
+            }
             Owner.Show();
+        }
+
+        private void LogWindow(string role, IntPtr window)
+        {
+            uint tid = GetWindowThreadProcessId(window, out uint pid);
+            HostLog($"window role={role} hwnd=0x{window:X} pid={pid} tid={tid} parent=0x{GetParent(window):X}"
+                + $" root=0x{GetAncestor(window, 2):X} owner=0x{GetWindow(window, 4):X}"
+                + $" style=0x{GetWindowLongPtr(window, -16):X} exstyle=0x{GetWindowLongPtr(window, -20):X}"
+                + $" dpi={GetDpiForWindow(window)} dpiContext=0x{GetWindowDpiAwarenessContext(window):X}"
+                + $" hostThreadDpiContext=0x{GetThreadDpiAwarenessContext():X}");
         }
 
         internal async Task RunAsync()
@@ -313,7 +344,7 @@ namespace G1Fixture
                     await Task.Delay(250);
                     string recorded=_logAll.ToString();
                     Assert(recorded.Contains(" stage=9 "),"endpoint_trace_attached","separate mapping opened in actual target");
-                    if(_opt.Mode!="failure" && _opt.Mode!="geometry" && _opt.Mode!="maximize") {
+                    if (_opt.Mode != "failure" && !_opt.UsesPanel) {
                         var enters=Regex.Matches(recorded,@"TRACE session=(\d+) ordinal=\d+ qpc=\d+ frequency=\d+ stage=1 seq=(\d+) epoch=\d+ msg=0x201 ");
                         bool paired=enters.Count>0;
                         foreach(Match entered in enters)paired &= Regex.IsMatch(recorded,
@@ -359,8 +390,15 @@ namespace G1Fixture
             if (File.Exists(hwndFile)) File.Delete(hwndFile);
             if (File.Exists(_stallPath)) File.Delete(_stallPath);
             if (File.Exists(_focusKillPath)) File.Delete(_focusKillPath);
-            _target = Process.Start(Path.Combine(rundir, "G1Target.exe"),
-                $"--owner {(long)Owner.Handle} --log \"{_targetLogPath}\" --stall \"{_stallPath}\" --focuskill \"{_focusKillPath}\" --hwndfile \"{hwndFile}\"" + (_opt.Mode == "renew" ? " --stress-iat 1 --disabled-source 1" : ""));
+            var parent = _sourcePanel?.Handle ?? Owner.Handle;
+            bool disabledSource = _opt.UsesPanel || _opt.Mode == "renew";
+            var targetStart = new ProcessStartInfo(Path.Combine(rundir, "G1Target.exe")) { UseShellExecute = false };
+            foreach (string arg in new[] { "--owner", Owner.Handle.ToInt64().ToString(),
+                "--parent", parent.ToInt64().ToString(), "--log", _targetLogPath, "--stall", _stallPath,
+                "--focuskill", _focusKillPath, "--hwndfile", hwndFile,
+                "--disabled-source", disabledSource ? "1" : "0", "--stress-iat", _opt.Mode == "renew" ? "1" : "0" })
+                targetStart.ArgumentList.Add(arg);
+            _target = Process.Start(targetStart);
             Assert(await WaitFile(hwndFile, 8000), "target_started", $"pid={_target?.Id}");
             var ids = File.ReadAllText(hwndFile);
             HostLog("target_ids " + ids.Trim());
@@ -371,14 +409,23 @@ namespace G1Fixture
                 $"hwndfile pid={_targetPid} launched pid={_target.Id} (reject stale)");
             Assert(await WaitTargetSince(0, "PUMP_START", 8000), "target_pump", $"child=0x{_child.ToInt64():X} pid={_targetPid}");
 
-            if(_opt.Mode=="geometry" || _opt.Mode=="maximize") {await RunGeometry();return;}
-
-            if (_opt.Mode == "renew")
-            {
-                bool sourceProfile = !IsWindowEnabled(_child) && TargetSince(0).Contains("SOURCE_PROFILE disabled=1");
-                Assert(sourceProfile, "target_source_disabled", "G1Target confirmed the stock disabled source profile before broker Start");
+            LogWindow("S", Owner.Handle);
+            if (_sourcePanel != null) LogWindow("panel", parent);
+            LogWindow("F", _child);
+            bool exactTopology = GetParent(_child) == parent && GetAncestor(_child, 2) == Owner.Handle;
+            Assert(exactTopology, "target_original_hwnd_topology", "F parent and Guardian root match the launched target");
+            if (!exactTopology) throw new InvalidOperationException("Unexpected G1 target topology.");
+            if (disabledSource) {
+                const int WindowStyleDisabled = 0x08000000;
+                bool sourceProfile = !IsWindowEnabled(_child)
+                    && (GetWindowLongPtr(_child, -16).ToInt64() & WindowStyleDisabled) != 0
+                    && TargetSince(0).Contains("SOURCE_PROFILE disabled=1");
+                Assert(sourceProfile, "target_source_disabled", "WS_DISABLED and disabled state confirmed before broker Start");
                 if (!sourceProfile) throw new InvalidOperationException("Required disabled source profile was not established.");
             }
+            if (_opt.GeometryMode) { await RunGeometry(); return; }
+            if (_opt.CaptureSourceMode) { await RunCaptureSource(); return; }
+
             _bridge = await NativePointerBridge.Start(_child, Owner.Handle);
             _brokerProc = (Process)F(_bridge, "_broker").GetValue(_bridge);
             HostLog($"broker pid={_brokerProc.Id} source=0x{_child.ToInt64():X} owner=0x{Owner.Handle.ToInt64():X}");
@@ -525,6 +572,83 @@ namespace G1Fixture
             HostLog($"RESULT failures={_failures} asserts={_asserts.Count}");
             File.WriteAllLines(Path.Combine(_opt.Evidence,"summary.txt"),_asserts);
         }
+        private async Task RunCaptureSource()
+        {
+            using var cover = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false,
+                StartPosition = FormStartPosition.Manual, BackColor = Color.FromArgb(249, 177, 17) };
+            _bridge = await NativePointerBridge.Start(_child, Owner.Handle);
+            var bridgeSession = _bridge.SessionIdentity;
+            LogWindow("P", cover.Handle);
+            (IntPtr Window, uint Pid) target = _opt.CaptureTarget switch {
+                "F" => (_child, (uint)_targetPid),
+                "panel" => (_sourcePanel.Handle, (uint)Environment.ProcessId),
+                _ => (Owner.Handle, (uint)Environment.ProcessId)
+            };
+            bool painting = SendMessageTimeout(_child, _cmdMsg, new IntPtr(11), IntPtr.Zero, 2, 1000, out _) != IntPtr.Zero;
+            if (!painting) throw new InvalidOperationException("Could not start the source fixture paint clock.");
+            cover.Bounds = Owner.RectangleToScreen(Owner.ClientRectangle);
+            cover.Show(Owner);
+            cover.Refresh();
+            await Task.Delay(200);
+            if (_opt.CaptureTarget == "S") {
+                var negative = await ReadRawSource(cover.Handle, (uint)Environment.ProcessId, "output", "P_negative");
+                Assert(negative.Code == 0, "capture_output_negative_control", "capturing P must expose its distinct marker");
+                if (negative.Code != 0) return;
+            }
+            if (!await Measure("covered_normal")) return;
+            Owner.WindowState = FormWindowState.Maximized;
+            await Task.Delay(250);
+            if (SendMessageTimeout(_child, _cmdMsg, new IntPtr(11), new IntPtr(270), 2, 1000, out _) == IntPtr.Zero)
+                throw new InvalidOperationException("Could not apply the bounded fixture DRS change.");
+            cover.Bounds = Owner.RectangleToScreen(Owner.ClientRectangle);
+            cover.Refresh();
+            await Task.Delay(200);
+            if (!await Measure("covered_max_drs")) return;
+            cover.Width /= 2;
+            cover.Refresh();
+            await Task.Delay(120);
+            await Measure("partial_cover_max_drs");
+            Assert(!IsWindowEnabled(_child) && GetAncestor(_child, 2) == Owner.Handle && _bridge.SessionIdentity == bridgeSession,
+                "capture_bound_input_identity", "window capture leaves disabled F and the input session rooted at S");
+
+            async Task<bool> Measure(string phase)
+            {
+                var observation = await ReadRawSource(target.Window, target.Pid, "source", phase);
+                var marker = Regex.Match(observation.Raw, @"result=two_fresh_source_frames rawA=(\d+),(\d+) rawB=(\d+),(\d+)");
+                bool okay = observation.Code == 0 && marker.Success;
+                if (okay) {
+                    var flashOrigin = Point.Empty;
+                    var rawA = new Point(int.Parse(marker.Groups[1].Value),int.Parse(marker.Groups[2].Value));
+                    var rawB = new Point(int.Parse(marker.Groups[3].Value),int.Parse(marker.Groups[4].Value));
+                    okay = ClientToScreen(_child, ref flashOrigin);
+                    var actual = new Point(flashOrigin.X+27-rawA.X, flashOrigin.Y+39-rawA.Y);
+                    var independent = new Point(flashOrigin.X+73-rawB.X, flashOrigin.Y+57-rawB.Y);
+                    var targetOrigin = Point.Empty;
+                    bool targetMapped = ClientToScreen(target.Window, ref targetOrigin);
+                    okay &= actual == independent && (_opt.CaptureTarget == "S" || (targetMapped && actual == targetOrigin));
+                    HostLog($"capture_origin phase={phase} measured={actual} independent={independent} client={targetOrigin}");
+                }
+                Assert(okay, "raw_source_"+phase, $"target={_opt.CaptureTarget} pid={target.Pid} nativeExit={observation.Code}");
+                return okay;
+            }
+        }
+
+        private async Task<(int Code, string Raw)> ReadRawSource(IntPtr target, uint pid, string kind, string phase)
+        {
+            var start = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"G1CaptureProbe.exe")) {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true
+            };
+            foreach (string arg in new[] { target.ToInt64().ToString(), pid.ToString(), kind }) start.ArgumentList.Add(arg);
+            using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not launch G1CaptureProbe.");
+            var stdout = process.StandardOutput.ReadToEndAsync();
+            try { await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(8)); }
+            catch (TimeoutException) { process.Kill(); await process.WaitForExitAsync(); }
+            string raw = await stdout;
+            File.WriteAllText(Path.Combine(_opt.Evidence,"capture-"+phase+".txt"), raw);
+            HostLog($"capture_probe target={_opt.CaptureTarget} phase={phase} exit={process.ExitCode} {raw.Trim().Replace('\n',' ')}");
+            return (process.ExitCode,raw);
+        }
+
         private async Task RunGeometry()
         {
             Owner.BackColor=Color.Magenta;

@@ -52,24 +52,32 @@ class org.flashNight.arki.scene.BattleDoorRuntimeTest {
         return world;
     }
 
-    private static function wire(batch:Number, source:Number, direction:Number, runUp:Number):String {
-        var through:Number=batch == 1 ? 108 : runUp;
+    private static function wire(batch:Number,source:Number,firstMask:Number,mask:Number,runUp:Number,doubleTapRole:Number):String {
+        var through:Number=batch==1 ? 108 : 112;
         return "I1|CarryBatch|"+session+"|1|5|"+batch+"|6|"+through+"|"+neutral+"|0|-|2|"
-            +source+"|"+(source+1)+"|130|"+direction+"|"+runUp;
+            +source+"|"+(source+1)+"|"+firstMask+"|"+mask+"|"+runUp+"|"+doubleTapRole;
     }
 
-    private static function journey(holder:MovieClip, revealBeforeGrant:Boolean):Void {
+    private static function journey(holder:MovieClip,revealBeforeGrant:Boolean,battle:Boolean,replanned:Boolean):Void {
         var run:Object=runClass.getRunAuthority();
-        var manager:Object={currentStage:0};
+        var manager:Object=battle ? {currentStage:0} : null;
+        var destination:String=battle ? "wuxianguotu_1" : "武器库";
+        var firstMask:Number=battle ? 130 : replanned ? 137 : 2;
+        var doubleTapRole:Number=battle || replanned ? 0 : 2;
+        var afterRelease:Number=battle ? 2 : replanned ? 9 : 0;
         var context:Object={};
         var input:Object=cell();
         _root.GameInput=input;
         var guest:Object=socket(input);
         var source:Number=lightingClass.sceneNumber();
         check(input.doorCarryVersion===1,"guest observed version handshake");
-        var from:MovieClip=room(holder,"source",0,manager,context,run);
+        var from:MovieClip=room(holder,"source",battle ? 0 : -1,manager,context,run);
+        if (!battle) {
+            from.场景名="基地场景-地下室1层";
+            from.hero.doubleTapRunDirection=1;
+        }
         _root.gameworld=from;
-        _root.当前为战斗地图=true;
+        _root.当前为战斗地图=battle;
         var projection:Object=statClass.production();
         var sourceWorld:Object=from.__stageReturnWorldIdentity;
         var body:Object={};
@@ -77,17 +85,22 @@ class org.flashNight.arki.scene.BattleDoorRuntimeTest {
         check(projection.bindHero(from.hero,sourceWorld,body,projection.contextToken()),"bound the source hero's stat body");
         if (typeof statClass.detachSceneBinding == "function") statClass.detachSceneBinding({});
         check(projection.world===sourceWorld,"a different world cannot detach the source binding");
-        _root.淡出动画={跳转帧:"wuxianguotu_1",__transitionProjectionIdentity:{}};
-        var offer:Object=doorClass.offer(manager);
+        _root.淡出动画={跳转帧:destination,__transitionProjectionIdentity:{}};
+        var offer:Object=doorClass.offer(destination,battle ? "出生地" : "门1");
         var descriptor:Object=doorClass.cover("tr:2",offer);
         check(descriptor != null && descriptor.sourceScene===source,"captured source offer");
         input.gateOpen=false;
         _root.当前为战斗地图=false;
         if (typeof statClass.detachSceneBinding == "function") statClass.detachSceneBinding(sourceWorld);
         from.removeMovieClip();
-        var target:MovieClip=room(holder,"target",1,manager,context,run);
+        var target:MovieClip=room(holder,"target",battle ? 1 : -1,manager,context,run);
+        if (!battle) target.场景名="基地场景-"+destination;
         _root.gameworld=target;
+        _root.关卡标志=destination;
         lightingClass.sceneChanged();
+        var fade:Object=_root.淡出动画;
+        transitionClass._session={fade:fade,identity:fade.__transitionProjectionIdentity,phase:"loading",
+            covered:true,oldWorld:sourceWorld};
         check(doorClass.sceneResetWire()==="R|D1|2|"+source+"|"+(source+1),"qualified scene reset");
         var gap:Object=projection.flush("player_info");
         trace("[BattleDoorRuntime] scene gap stat="+gap.reason+" paused="+_root.暂停);
@@ -107,19 +120,19 @@ class org.flashNight.arki.scene.BattleDoorRuntimeTest {
         delete target.hero.__playerStatInitializing;
         if (!revealBeforeGrant) statClass.endSceneInitialization(sceneScope);
         targetGate.published=true;spawn.resourcesReady=true;
-        manager.currentStage=1;
-        _root.当前为战斗地图=true;
+        if (battle) manager.currentStage=1;
+        _root.当前为战斗地图=battle;
         if (revealBeforeGrant) {
             reveal(target,source+1,descriptor);
             check(doorClass.controlMask(target.hero,100,false)===0,"hold is closed until raw grant");
         }
-        guest.onSocketData(wire(1,source,130,0));
+        guest.onSocketData(wire(1,source,firstMask,firstMask,0,doubleTapRole));
         check(guest._inputWire.staged != null,"the real AS2 wire handler staged the raw neutral grant");
-        check(guest._inputWire.staged.doorCarry.mask===130,"the real AS2 wire handler parsed the carry grant");
+        check(guest._inputWire.staged.doorCarry.mask===firstMask,"the real AS2 wire handler parsed the carry grant");
         guest.commitPassiveInput();
         check(input.gateOpen===true && input.snapshot.keyboardEpoch===5 && input.snapshot.edges.length===0
             && input.snapshot.words.join("")==="00000000","committed a new neutral raw epoch");
-        check(input.battleDoor.mask===130,"committed the carry at the same input barrier");
+        check(input.battleDoor.mask===firstMask,"committed the carry at the same input barrier");
         if (!revealBeforeGrant) {
             check(doorClass.controlMask(target.hero,101,false)===0,"carry waits while gameplay input is closed");
             reveal(target,source+1,descriptor);
@@ -128,13 +141,17 @@ class org.flashNight.arki.scene.BattleDoorRuntimeTest {
         var active:Object=doorClass.actionScope(target.hero,101);
         trace("[BattleDoorRuntime] first frame order="+(revealBeforeGrant ? "reveal-first" : "grant-first")+" mask="+mask
             +" latched="+input.battleDoor.mask+" actorScope="+active.mask);
-        check(mask===130 && active.mask===130,"first target control frame uses D and Shift before the fade tail");
+        check(mask===firstMask && active.mask===firstMask,"first target control frame inherits movement before the fade tail");
+        if (!battle) check(doorClass.carriedRunDirection(mask)===(replanned ? 0 : 1),
+            "only the uninterrupted source direction inherits the old double-tap");
         _root.淡出动画._currentframe=36;
         transitionClass.clear();
         guest.currentFrame=102;
-        guest.onSocketData(wire(2,source,2,112));
+        guest.onSocketData(wire(2,source,firstMask,afterRelease,(firstMask&128)!=0 ? 112 : 0,doubleTapRole));
         guest.commitPassiveInput();
-        check(doorClass.controlMask(target.hero,102,true)===2,"real Shift release preserves only direction");
+        mask=doorClass.controlMask(target.hero,102,true);
+        check(mask===afterRelease && doorClass.carriedRunDirection(mask)===0,
+            "release drops the relevant held level in the active epoch");
         doorClass.cancel();
         projection.detachHeroBinding();
         target.removeMovieClip();
@@ -183,8 +200,10 @@ class org.flashNight.arki.scene.BattleDoorRuntimeTest {
             transitionClass.sendOverride=function(payload:Object):Boolean {return true;};
             _root.savePath="battle_door_native_fixture";_root.控制目标="hero";_root.关卡标志="wuxianguotu_1";
             _root.奔跑键=16;_root.暂停=false;_root.全鼠标控制=false;
-            journey(holder,false);
-            journey(holder,true);
+            journey(holder,false,true,false);
+            journey(holder,true,true,false);
+            journey(holder,true,false,false);
+            journey(holder,true,false,true);
         } catch (error) {
             check(false,"fixture raised "+error);
         } finally {

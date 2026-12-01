@@ -17,20 +17,24 @@ public sealed class BattleDoorInputTests
         yield return [Array.Empty<int>(), 130];
         yield return [new[] { -LeftShift }, 2];
         yield return [new[] { -Right }, 128];
-        yield return [new[] { -Right, Right }, 128];
-        yield return [new[] { -LeftShift, LeftShift }, 2];
-        yield return [new[] { -LeftShift, RightShift }, 2];
-        yield return [new[] { RightShift, -LeftShift }, 2];
-        yield return [new[] { -Right, Left }, 128];
-        yield return [new[] { -Right, -LeftShift, Right, LeftShift }, 0];
-        yield return [new[] { Left }, 128];
-        yield return [new[] { Left, -Left }, 128];
-        yield return [new[] { Up }, 130];
+        yield return [new[] { -Right, Right }, 130];
+        yield return [new[] { -LeftShift, LeftShift }, 130];
+        yield return [new[] { -LeftShift, RightShift }, 130];
+        yield return [new[] { RightShift, -LeftShift }, 130];
+        yield return [new[] { -Right, Left }, 129];
+        yield return [new[] { -Right, -LeftShift, Right, LeftShift }, 130];
+        yield return [new[] { Left }, 129];
+        yield return [new[] { Left, -Left }, 130];
+        yield return [new[] { Left, Right }, 129]; // autorepeat cannot take over the axis
+        yield return [new[] { Up }, 134];
+        yield return [new[] { Up, Down }, 138];
+        yield return [new[] { Up, Down, -Down }, 134];
+        yield return [new[] { -Right, -LeftShift, Up, -Up }, 0];
     }
 
     [Theory]
     [MemberData(nameof(LoadingCases))]
-    public void CoverOnlyNarrowsTheActuallyAdmittedPhysicalHold(int[] changes, int expected)
+    public void CoverUsesTheLatestStillHeldMovementOnEachAxis(int[] changes, int expected)
     {
         var input = Start();
         var offer = Hold(input, Right, LeftShift, B);
@@ -48,14 +52,78 @@ public sealed class BattleDoorInputTests
     }
 
     [Fact]
-    public void PreAdmissionFenceAndContestedAxesCannotHarvestANewHold()
+    public void AlreadyAdmittedKeysPressedDuringTheDoorAnimationCanPreplanTheArrival()
     {
         var input = Start();
         var offer = Hold(input, Right);
         Hold(input, Left, LeftShift);
-        Key(input, Left, false);
         Begin(input, offer);
-        Assert.Equal(0, CarryMask(Reveal(input, 1, 11)));
+        Assert.Equal(129, CarryMask(Reveal(input, 1, 11)));
+    }
+
+    [Fact]
+    public void KeysCanChangeUntilTheExactTargetInputGrant()
+    {
+        var input=Start();
+        Begin(input,Hold(input,Up));
+        input.CancelSceneReset(1,"R|D1|1|10|11");
+        Key(input,Up,false);
+        Key(input,Left);
+        input.ObserveBattleDoorReveal(1,11);
+        Key(input,Down);
+        Key(input,LeftShift);
+        input.SetBusinessEligible(true,"ready");
+        var grant=Batch(input);
+        Assert.Equal(137,CarryMask(grant));
+        Assert.Equal(Neutral,grant[8]);
+        Assert.Equal("0",grant[9]);
+    }
+
+    [Fact]
+    public void CoverDoesNotTurnActionsShortcutsOrInjectedDownsIntoMovement()
+    {
+        var input=Start();
+        Begin(input,Hold(input,Right));
+        Key(input,B);
+        input.ObserveKey(Left,true,source:InputObservationSource.Injected);
+        input.ObserveKey(Up,true,allowBusiness:false);
+        Assert.Equal(2,CarryMask(Reveal(input,1,11)));
+        Assert.True(input.IsSuppressed(B));
+        Key(input,B,false);
+        Key(input,B);
+        Assert.Contains(",75,D",Batch(input)[10]);
+    }
+
+    [Theory]
+    [InlineData(false,"2")]
+    [InlineData(true,"0")]
+    public void OnlyAnUninterruptedSourceDirectionContinuesADoubleTap(bool repress,string expectedRole)
+    {
+        var input=Start();
+        Begin(input,Hold(input,Right) with { DoubleTapDirection=1 });
+        if (repress)
+        {
+            Key(input,Right,false);
+            Key(input,Right);
+        }
+        var grant=Reveal(input,1,11);
+        Assert.Equal(2,CarryMask(grant));
+        Assert.Equal(18,grant.Length);
+        Assert.Equal(expectedRole,grant[17]);
+    }
+
+    [Fact]
+    public void FreshOppositeInputAfterTheGrantTakesOverFromTheCarriedAxis()
+    {
+        var input=Start();
+        Begin(input,Hold(input,Right,LeftShift));
+        Assert.Equal(130,CarryMask(Reveal(input,1,11)));
+        Key(input,Left);
+        var turn=Batch(input);
+        Assert.Contains(",65,D",turn[10]);
+        Assert.Equal(128,CarryMask(turn));
+        Key(input,Left,false);
+        Assert.Equal(128,CarryMask(Batch(input)));
     }
 
     [Fact]
@@ -127,6 +195,7 @@ public sealed class BattleDoorInputTests
                 input.SetBusinessEligible(false,reason);
                 break;
         }
+        Key(input,Up);
         Assert.Equal(0, CarryMask(Reveal(input, 1, 11)));
         Key(input, Right, false);
         Key(input, Right);
@@ -142,7 +211,7 @@ public sealed class BattleDoorInputTests
         var input = Start();
         Begin(input, Hold(input, Right, LeftShift));
         var first = Reveal(input, 1, 11);
-        var next = new BattleDoorOffer("run.1.1",11,1,2,(int)input.CurrentKeyboardEpoch,
+        var next = new BattleDoorOffer(11,(int)input.CurrentKeyboardEpoch,
             (int)input.ObservationGeneration,int.Parse(first[7]),sourceMask,Keys);
         Begin(input, next, 2);
         Assert.Equal(expected, CarryMask(Reveal(input, 2, 12)));
@@ -159,7 +228,7 @@ public sealed class BattleDoorInputTests
         var latest=Drain(input).Last();
         Assert.Equal(2,CarryMask(latest));
         Assert.True(input.IsSuppressed(16));
-        var next=new BattleDoorOffer("run.1.1",11,1,2,(int)input.CurrentKeyboardEpoch,
+        var next=new BattleDoorOffer(11,(int)input.CurrentKeyboardEpoch,
             (int)input.ObservationGeneration,int.Parse(latest[7]),2,Keys);
         Begin(input,next,2);
         Assert.Equal(2,CarryMask(Reveal(input,2,12)));
@@ -267,7 +336,7 @@ public sealed class BattleDoorInputTests
         foreach(int key in keys) Key(input,key);
         input.Heartbeat();
         var latest=Drain(input).Last();
-        return new("run.1.1",10,0,1,(int)input.CurrentKeyboardEpoch,(int)input.ObservationGeneration,
+        return new(10,(int)input.CurrentKeyboardEpoch,(int)input.ObservationGeneration,
             int.Parse(latest[7]),0,Keys);
     }
 

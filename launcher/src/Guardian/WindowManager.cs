@@ -923,7 +923,7 @@ namespace CF7Launcher.Guardian
             }
             catch { }
             ShowWindow(hwnd, SW_SHOWNOACTIVATE);
-            ResizeFlashToPanel();
+            if(!IsPreparingPassiveReveal) ResizeFlashToPanelCore();
             ApplyPassiveStyle(hwnd);
             CompleteEmbedBindings(needFullEmbed);
         }
@@ -996,9 +996,11 @@ namespace CF7Launcher.Guardian
             }
         }
 
+        internal Func<bool> CaptureOwnsLayout { get; set; }
+
         public void ResizeFlashToPanel()
         {
-            if (!IsPreparingPassiveReveal) ResizeFlashToPanelCore();
+            if (!IsPreparingPassiveReveal && CaptureOwnsLayout?.Invoke()!=true) ResizeFlashToPanelCore();
         }
 
         private bool ResizeFlashToPanelCore()

@@ -20,6 +20,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File launcher/native/world-compos
 powershell -NoProfile -ExecutionPolicy Bypass -File launcher/native/world-compositor/g1-fixture/run.ps1 -Mode failure
 powershell -NoProfile -ExecutionPolicy Bypass -File launcher/native/world-compositor/g1-fixture/run.ps1 -Mode geometry
 powershell -NoProfile -ExecutionPolicy Bypass -File launcher/native/world-compositor/g1-fixture/run.ps1 -Mode maximize
+powershell -NoProfile -ExecutionPolicy Bypass -File launcher/native/world-compositor/g1-fixture/run.ps1 -Mode capture-source -CaptureTarget S
 ```
 
 - `queue`：端点失焦、owner Deactivate、未见 Down 撤销、队列满导致 CancelPostFailure；另测已交付 Down 后取消失败且无后续数据的持久清理。
@@ -27,6 +28,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File launcher/native/world-compos
 - `failure`：目标主动加外层 WNDPROC 模拟恢复所有权冲突；关闭必须未确认、后继必须拒绝、目标进程保持存活。最后仅关闭本轮自建测试目标。
 - `geometry`：生产 Controller、实际 WGC/D3D、67% 原生源；不泵 Host 消息时移动 owner，检查 P 可见性和屏幕远端像素。主动隐藏 P 并刷新 parent 的负控应露出未被 F 覆盖的底色。此处不是 Adobe Flash，也不是多屏/DPI 验收。
 - `maximize`：在 geometry 基础上，切到 100% 源，构造 F 比 P 下移 1px 但仍在 S 内的反例；执行三轮真正的最大化/恢复，检查顶端像素、实际 crop、捕获代次变化及 P HWND/输入会话不变。必须检查截图中的遮挡，其他应用盖住采样点时不得把颜色失败归因于渲染；源码/真实 Flash/人类体验仍分别记录。
+
+- `capture-source` 在真实 `F→panel→S` 夹具拓扑中用 `G1CaptureProbe.exe` 读取未裁剪的 WGC 帧。先跑 `S` 正控，再用相同构造测 `F`，失败后才测 `panel`。独立 P 的颜色情况用于检测自捕获。此全幅诊断仅进入夹具。
 
 runner 为本轮子进程临时设置 `CF7_FOCUS_TRACE=1` 并恢复原值。broker 创建独立的 128 项诊断共享环，v4 输入映射大小与线协议不变；目标 UI 线程仅写原子字段，broker 取出后写 stdout。`TRACE` 的 QPC 是端点时间，日志行前缀是 broker 被读取的时间，不可用后者量端点延迟。覆盖时打印 `TRACE_GAP`，缺项不得补造。原窗口过程返回不是 AS2 on(release) 或业务 ACK。
 

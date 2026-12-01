@@ -12,10 +12,10 @@ $run=@{
     )
     ExpectedTracePatterns=@(
         '(?m)^\[BattleDoorRuntime\] loaded compiled Resident and Shared SWFs\r?$'
-        '(?m)^BattleDoorRuntimeTest Tests Passed: 28\r?$'
+        '(?m)^BattleDoorRuntimeTest Tests Passed: 58\r?$'
         '(?m)^BattleDoorRuntimeTest Tests Failed: 0\r?$'
     )
-    SuccessSummary='Host carry wire committed and reached the first target input frame in both reveal orders.'
+    SuccessSummary='Movement reached the first target input frame in battle and ordinary scenes, including revised mid-transition directions and run.'
     TimeoutSeconds=$TimeoutSeconds
     SkipCompile=$SkipCompile
 }

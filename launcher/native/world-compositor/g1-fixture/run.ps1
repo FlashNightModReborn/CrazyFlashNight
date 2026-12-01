@@ -4,10 +4,14 @@
 # → 实跑并把证据写入 <repo>\tmp\g1-evidence-<时间>\，保留历史证据。
 param(
     [string]$OutDir = '',
-    [ValidateSet('queue','renew','failure','geometry','maximize')][string]$Mode = 'queue',
+    [ValidateSet('queue','renew','failure','geometry','maximize','capture-source')][string]$Mode = 'queue',
+    [ValidateSet('S','F','panel')][string]$CaptureTarget,
     [switch]$ManagedBuildOnly
 )
 $ErrorActionPreference = 'Stop'
+if (($Mode -eq 'capture-source') -ne [bool]$CaptureTarget) {
+    throw 'Use -CaptureTarget S|F|panel with -Mode capture-source only.'
+}
 chcp.com 65001 | Out-Null
 $root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))
 if (-not $OutDir) { $OutDir = Join-Path $root 'tmp\native-out' }
@@ -42,6 +46,7 @@ Copy-Item -Force (Join-Path $OutDir 'FlashInputBroker.exe') $run
 Copy-Item -Force (Join-Path $OutDir 'FlashInputBridge.dll') $run
 Copy-Item -Force (Join-Path $OutDir 'FlashCompositorNative.dll') $run
 Copy-Item -Force (Join-Path $OutDir 'G1Target.exe') $run
+Copy-Item -Force (Join-Path $OutDir 'G1CaptureProbe.exe') $run
 
 # 4) 实跑（真实前台切换 + 真实鼠标点击；运行期间勿动鼠标/键盘）。
 #    DOTNET_ROOT 指向 pinned 本地 .NET 10，证据目录本轮新建。
@@ -52,7 +57,10 @@ $env:DOTNET_ROOT_X64 = $env:DOTNET_ROOT
 $priorTrace=$env:CF7_FOCUS_TRACE
 try {
     $env:CF7_FOCUS_TRACE='1'
-    & (Join-Path $run 'G1Host.exe') --root $root --evidence $ev --mode $Mode
+    $fixtureArgs = @('--root', $root, '--evidence', $ev, '--mode', $Mode)
+    if ($CaptureTarget) { $fixtureArgs += @('--capture-target', $CaptureTarget) }
+    Write-Host "G1_EVIDENCE=$ev"
+    & (Join-Path $run 'G1Host.exe') @fixtureArgs
     $code = $LASTEXITCODE
 } finally { $env:CF7_FOCUS_TRACE=$priorTrace }
 Write-Host "G1_RUN_EXIT=$code"

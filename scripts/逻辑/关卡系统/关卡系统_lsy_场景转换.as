@@ -601,9 +601,15 @@ _root.场景转换函数.请求打开Web选关 = function(source){
 	return ok;
 }
 
-_root.场景转换函数.门方向按住 = function(actor:MovieClip, vk:Number):Boolean {
+_root.场景转换函数.门方向按住 = function(actor:MovieClip, vk:Number, door:MovieClip):Boolean {
 	var input:Object = _root.GameInput;
-	if (input.passiveActive === true && (_root.暂停 || input.getActorPress(actor, vk) == 0)) return false;
+	if (input.passiveActive === true) {
+		if (_root.暂停 || !input.isInputAdmitted()) return false;
+		var pressed:Boolean = input.getActorPress(actor, vk) > 0;
+		if (door != null)
+			return org.flashNight.arki.scene.BattleDoorInput.allowsExit(actor,door,vk,pressed,_root.server.currentFrame);
+		if (!pressed) return false;
+	}
 	switch (vk) {
 		case _root.上键: return Boolean(actor.上行);
 		case _root.下键: return Boolean(actor.下行);
@@ -619,34 +625,24 @@ _root.场景转换函数.切换场景 = function(对应门名, 目标场景帧, 
 	if (_root.场景转换函数.Web选关打开中) return;
 
 	var 控制对象 = 游戏世界[_root.控制目标];
-	var 对应方向:Boolean = _root.场景转换函数.门方向按住(控制对象, 同时按键值);
-	
+	var 选关:Boolean = 目标场景帧 == "关卡地图";
 	var currentFrame:Number = _root.帧计时器.当前帧数;
-	// _root.发布消息("场景转换函数.切换场景 " + (currentFrame - _root.场景转换函数.上次切换帧数) + " " + 对应方向 + " " + this.hitTest(控制对象.area) + " " + 控制对象.hp);
-	if ((currentFrame - _root.场景转换函数.上次切换帧数 > 15) && 对应方向 && this.hitTest(控制对象.area) && 控制对象.hp > 0){
-		
-		var pt = {x:控制对象._x, y:控制对象.Z轴坐标};
-		游戏世界.localToGlobal(pt);
-		if (this.hitTest(pt.x, pt.y, true)){
-			_root.场景进入位置名 = 对应门名;
-			_root.转场景记录数据();
-			_root.场景转换函数.上次切换帧数 = currentFrame;
-			if (目标场景帧 == "关卡地图") {
-				if (!_root.场景转换函数.请求打开Web选关("as2_legacy_stage_gate"))
-					_root.最上层发布文字提示("选关面板暂时无法打开，请稍后重试。");
-				return;
-			}
-			if (开门效果 == null || 开门效果 == ""){
-				if (!org.flashNight.arki.scene.PlayerSceneLifecycle.requestFade(目标场景帧)) return;
-				this.gotoAndStop(3);
-			}else{
-				if (!org.flashNight.arki.scene.SceneTransitionGuard.prepareDoor(目标场景帧)) return;
-                if (!org.flashNight.arki.scene.PlayerSceneLifecycle.recordAdmittedDoor(目标场景帧)) return;
-				游戏世界[开门效果].play();
-				this.gotoAndStop(3);
-			}
-		}
+	if (!(控制对象.hp > 0) || 目标场景帧 == "" || (currentFrame - _root.场景转换函数.上次切换帧数 <= 15)
+			|| !_root.场景转换函数.门方向按住(控制对象,同时按键值,选关 ? null : this)
+			|| !this.hitTest(控制对象.area)) return;
+	var pt:Object = {x:控制对象._x, y:控制对象.Z轴坐标};
+	游戏世界.localToGlobal(pt);
+	if (!this.hitTest(pt.x,pt.y,true)) return;
+	if (选关) {
+		_root.场景转换函数.上次切换帧数 = currentFrame;
+		if (!_root.场景转换函数.请求打开Web选关("as2_legacy_stage_gate"))
+			_root.最上层发布文字提示("选关面板暂时无法打开，请稍后重试。");
+		return;
 	}
+	var 效果:MovieClip = (开门效果 == null || 开门效果 == "") ? null : 游戏世界[开门效果];
+	if (!org.flashNight.arki.scene.PlayerSceneLifecycle.requestDoor(目标场景帧,对应门名,效果,true)) return;
+	_root.场景转换函数.上次切换帧数 = currentFrame;
+	this.gotoAndStop(3);
 }
 
 _root.场景转换函数.打开Web选关 = function(对应门名, 目标场景帧, 开门效果, 同时按键值, source){
@@ -702,6 +698,7 @@ _root.从加载失败返回 = function():Boolean {
 _root.跳转地图 = function(跳转帧, 返回令牌:String){
 	if (!org.flashNight.arki.scene.StageReturnFlow.beginSceneLoad(返回令牌, 跳转帧)) return;
     org.flashNight.arki.scene.SceneTransitionGuard.beginNavigation(_root);
+    org.flashNight.arki.ui.SceneTransitionService.applyDoorArrival(_root.淡出动画,跳转帧);
     if (!org.flashNight.arki.ui.BookshelfPanelService.applyAtSceneBoundary(跳转帧)) {
         // 保留这次真实目的地，加载失败页的重试不能沿用旧房间标志。
         _root.关卡标志 = 跳转帧;

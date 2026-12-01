@@ -1,10 +1,10 @@
 ﻿import org.flashNight.arki.key.KeyManager;
 import org.flashNight.arki.pause.PauseManager;
 import org.flashNight.arki.scene.PlayerSceneLifecycle;
-import org.flashNight.arki.scene.StageRunSession;
+import org.flashNight.arki.scene.StageReturnFlow;
 import org.flashNight.arki.weather.WorldLightingBridge;
 
-/** Keyboard movement across one accepted ordinary battlefield exit. */
+/** Keyboard movement across one accepted passage between scenes. */
 class org.flashNight.arki.scene.BattleDoorInput {
     private static var current:Object;
     private static var entry:Object;
@@ -49,7 +49,7 @@ class org.flashNight.arki.scene.BattleDoorInput {
         current=null;
         return 0;
     }
-    public static function offer(manager:Object):Object {
+    public static function offer(destination:String,entrance:String):Object {
         var cell:Object = _root.GameInput;
         var world:Object = _root.gameworld;
         var actor:Object = world[_root.控制目标];
@@ -60,8 +60,7 @@ class org.flashNight.arki.scene.BattleDoorInput {
                 || !cell.isInputAdmitted() || _root.暂停 || _root.全鼠标控制
                 || world.__stageIntroExecutionHeld === true || world.__combatAdmitted === false
                 || !ordinaryActor(actor) || !PlayerSceneLifecycle.isReady(gate) || gate.published !== true
-                || gate.manager !== manager || gate.run !== StageRunSession.getRunAuthority()
-                || !uintField(scene,1) || !uintField(gate.stage,0) || gate.stage >= 2147483647
+                || !uintField(scene,1)
                 || !uintField(snapshot.keyboardEpoch,1) || !uintField(snapshot.observationGeneration,1)
                 || !uintField(snapshot.observedThrough,0)) return null;
         var keys:Array = [actor.左键, actor.右键, actor.上键, actor.下键, _root.奔跑键];
@@ -70,11 +69,15 @@ class org.flashNight.arki.scene.BattleDoorInput {
         }
         observePause();
         var prior:Object=actionScope(actor,snapshot.systemFrame);
-        return {gate:gate, manager:manager, pauseGeneration:pauseGeneration, session:cell.sessionId, connection:cell.connectionIncarnation,
-            keyRevision:KeyManager.getKeySettingsRevision(), actor:actor.__playerSceneActorIdentity,
-            descriptor:{runId:StageRunSession.getCurrentRunId(),sourceScene:scene,sourceStage:gate.stage,
-                targetStage:gate.stage+1,epoch:snapshot.keyboardEpoch,keys:keys,
-                generation:snapshot.observationGeneration,through:snapshot.observedThrough,carried:prior == null ? 0 : prior.mask}};
+        var carried:Number=prior==null ? 0 : prior.mask;
+        var direction:Number=actor.doubleTapRunDirection || carriedRunDirection(carried);
+        return {gate:gate,destination:destination,entrance:entrance,pauseGeneration:pauseGeneration,
+            session:cell.sessionId,connection:cell.connectionIncarnation,
+            keyRevision:KeyManager.getKeySettingsRevision(),actor:actor.__playerSceneActorIdentity,
+            runDirection:direction,
+            descriptor:{sourceScene:scene,epoch:snapshot.keyboardEpoch,keys:keys,
+                generation:snapshot.observationGeneration,through:snapshot.observedThrough,carried:carried,
+                doubleTapDirection:direction<0 ? -1 : direction>0 ? 1 : 0}};
     }
     /** Each first cover supersedes any preceding room's local authorization. */
     public static function cover(requestId:String, offer:Object):Object {
@@ -90,9 +93,6 @@ class org.flashNight.arki.scene.BattleDoorInput {
         current=offer;
         return offer.descriptor;
     }
-    public static function reject(offer:Object):Void {
-        if (offer != null && current === offer) current=null;
-    }
     /** SceneChanged is emitted before the target's actor gate is built. Bind its
      * reset to the same admitted fade and the first distinct shared world. */
     public static function sceneResetWire():String {
@@ -100,9 +100,8 @@ class org.flashNight.arki.scene.BattleDoorInput {
         var world:Object=_root.gameworld;
         if (t == null || t.target != null || t.resetWorld != null || t.fade !== _root.淡出动画
                 || t.fadeIdentity == null || t.fade.__transitionProjectionIdentity !== t.fadeIdentity
-                || t.fade.跳转帧 !== "wuxianguotu_1" || _root.关卡标志 !== "wuxianguotu_1"
-                || world.场景名 !== "wuxianguotu_1"
-                || t.gate.run !== StageRunSession.getRunAuthority()
+                || t.fade.跳转帧 !== t.destination || _root.关卡标志 !== t.destination
+                || !StageReturnFlow.matchesScene(String(world.场景名),t.destination)
                 || world.__stageReturnWorldIdentity == null || world.__stageReturnWorldIdentity === t.gate.world
                 || _root.GameInput.doorCarryVersion !== 1) return "R";
         var scene:Number=WorldLightingBridge.sceneNumber();
@@ -114,29 +113,25 @@ class org.flashNight.arki.scene.BattleDoorInput {
     }
 
     private static function matchesTarget(ticket:Object,gate:Object,owner:Object):Boolean {
-        return gate!=null && gate.world===owner && gate.run===ticket.gate.run && gate.manager===ticket.manager
-            && gate.stage===ticket.descriptor.targetStage && gate.context===ticket.gate.context && gate.slot===ticket.gate.slot;
+        return gate!=null && gate.world===owner && gate.context===ticket.gate.context && gate.slot===ticket.gate.slot
+            && (ticket.gate.manager==null || (gate.manager===ticket.gate.manager && gate.run===ticket.gate.run
+                && gate.stage===ticket.gate.stage+1));
     }
 
-    /** The owned curtain still holds input while its new hero is being initialized. */
-    public static function ownsCoveredBirth(actor:Object):Boolean {
-        var t:Object=current;
-        var world:Object=_root.gameworld;
-        if (t==null || t.target!=null || world==null) return false;
-        var gate:Object=world.__playerSceneGate;
-        var spawn:Object=actor.__playerSceneSpawn;
-        var inTarget:Boolean=t.resetWorld===world && t.resetIdentity===world.__stageReturnWorldIdentity
-            && t.resetScene===WorldLightingBridge.sceneNumber();
-        var sameFade:Boolean=t.fade===_root.淡出动画 && t.fade.__transitionProjectionIdentity===t.fadeIdentity;
-        var stillCovered:Boolean=sameFade && !_root.GameInput.isInputAdmitted() && !_root.暂停;
-        var expectedGate:Boolean=matchesTarget(t,gate,t.resetIdentity) && gate.failed!==true && gate.published!==true;
-        var expectedBirth:Boolean=spawn!=null && spawn===gate.hero && spawn.gate===gate && spawn.kind==="player"
-            && actor===world[_root.控制目标] && actor.__playerSceneActorIdentity===spawn.identity;
-        if (inTarget && stillCovered && expectedGate && expectedBirth) return true;
-        report("birth_pause",t.requestId,"targetWorld="+inTarget+" covered="+stillCovered+" sameFade="+sameFade
-            +" gate="+expectedGate+" birth="+expectedBirth+" published="+gate.published
-            +" frame="+_root.GameInput.snapshot.systemFrame);
-        return false;
+    private static function started(gate:Object):Boolean {
+        return gate.published===true && gate.setup===true
+            && (gate.manager==null || (gate.started===true && gate.startDispatching!==true));
+    }
+
+    /** Double-tap is a movement intent tied to its still-held direction, not a synthetic Shift. */
+    public static function carriedRunDirection(mask:Number):Number {
+        if ((mask&3)==0) return 0;
+        // A new Down during cover selects a direction. Only the uninterrupted
+        // source hold can continue the old double tap.
+        if (current.wire.doubleTapRole===0) return 0;
+        var direction:Number=current.runDirection;
+        if ((direction<0 && (mask&1)!=0) || (direction>0 && (mask&2)!=0)) return direction;
+        return 0;
     }
 
     public static function finish(requestId:String, released:Boolean, world:Object, owner:Object, scene:Number):Void {
@@ -153,15 +148,16 @@ class org.flashNight.arki.scene.BattleDoorInput {
             report("finish_rejected",requestId,"released="+released+" currentWorld="+(world===_root.gameworld)
                 +" resetWorld="+(world===ticket.resetWorld)+" resetOwner="+(owner===ticket.resetIdentity)
                 +" resetScene="+ticket.resetScene+" scene="+scene+" lightingScene="+WorldLightingBridge.sceneNumber()
-                +" gate="+(gate!=null)+" gateOwner="+(gate.world===owner)+" sameRun="+(gate.run===ticket.gate.run)
-                +" sameManager="+(gate.manager===ticket.manager)+" stage="+gate.stage+" expectedStage="+ticket.descriptor.targetStage
+                +" gate="+(gate!=null)+" gateOwner="+(gate.world===owner)
                 +" sameContext="+(gate.context===ticket.gate.context)+" sameSlot="+(gate.slot===ticket.gate.slot));
             current=null;return;
         }
         ticket.target=gate;
         ticket.targetActor=gate.hero.identity;
         ticket.targetScene=scene;
-        ticket.doorIdentity=world.门1.__battleDoorGeometry;
+        // Battle maps use their authored exit geometry for the spawn-overlap fence.
+        ticket.arrivalDoor=gate.manager==null ? world[ticket.entrance] : world.门1;
+        ticket.doorIdentity=ticket.arrivalDoor.__battleDoorGeometry;
         entry=ticket;
         report("finish_ready",requestId,"scene="+scene+" stage="+gate.stage+" frame="+_root.GameInput.snapshot.systemFrame
             +" snapshotEpoch="+_root.GameInput.snapshot.keyboardEpoch+" admitted="+_root.GameInput.isInputAdmitted());
@@ -175,13 +171,13 @@ class org.flashNight.arki.scene.BattleDoorInput {
                 || actor == null || t.targetActor !== actor.__playerSceneActorIdentity) {entry=null;return;}
         if (t.outsideFrame !== undefined && frame > t.outsideFrame) {entry=null;return;}
         if (t.entrySample === frame || !admitted || !_root.GameInput.isInputAdmitted() || _root.暂停
-                || !t.target.started || t.target.startDispatching === true || !PlayerSceneLifecycle.isReady(t.target)
+                || !started(t.target) || !PlayerSceneLifecycle.isReady(t.target)
                 || !ordinaryActor(actor) || world.__stageIntroExecutionHeld === true || world.__combatAdmitted === false
                 || !uintField(frame,1) || frame !== _root.GameInput.snapshot.systemFrame) return;
         t.entrySample=frame;
         if (t.birthFrame === undefined) {t.birthFrame=frame;t.birthPressFloor=_root.GameInput.pressSerial;}
-        var door:Object=world.门1;
-        if (t.doorIdentity == null || door.__battleDoorGeometry !== t.doorIdentity
+        var door:Object=t.arrivalDoor;
+        if (door == null || (t.doorIdentity!=null && door.__battleDoorGeometry!==t.doorIdentity)
                 || actor.area == null || !(door._width > 0 && door._height > 0)) return;
         var point:Object={x:0,y:0};
         actor.localToGlobal(point);
@@ -209,9 +205,8 @@ class org.flashNight.arki.scene.BattleDoorInput {
         }
         if (world.__playerSceneGate !== gate || world.__stageReturnWorldIdentity !== gate.world)
             return rejectControl(t,frame,"world");
-        if (gate.run !== StageRunSession.getRunAuthority() || gate.run.outcome !== "active" || gate.run.life === "dead"
-                || t.manager.currentStage !== gate.stage || t.targetScene !== WorldLightingBridge.sceneNumber())
-            return rejectControl(t,frame,"stage");
+        if (t.targetScene !== WorldLightingBridge.sceneNumber())
+            return rejectControl(t,frame,"scene");
         if (cell.doorCarryVersion !== 1 || cell.sessionId !== t.session || cell.connectionIncarnation !== t.connection)
             return rejectControl(t,frame,"connection");
         if (KeyManager.getKeySettingsRevision() !== t.keyRevision || String(_root.savePath) !== gate.slot)
@@ -223,7 +218,7 @@ class org.flashNight.arki.scene.BattleDoorInput {
         if (actor.左键 !== keys[0] || actor.右键 !== keys[1] || actor.上键 !== keys[2]
                 || actor.下键 !== keys[3] || _root.奔跑键 !== keys[4]) return rejectControl(t,frame,"keys_changed");
         if (!admitted || !cell.isInputAdmitted() || _root.暂停 || _root.全鼠标控制
-                || gate.published !== true || !gate.setup || !gate.started || gate.startDispatching === true
+                || !started(gate)
                 || world.__stageIntroExecutionHeld === true || world.__combatAdmitted === false
                 || !PlayerSceneLifecycle.isReady(gate)) {
             if (t.frame !== undefined) return rejectControl(t,frame,"control_closed");
@@ -243,7 +238,8 @@ class org.flashNight.arki.scene.BattleDoorInput {
                 || wire.targetScene !== t.targetScene || wire.epoch !== cell.snapshot.keyboardEpoch
                 || wire.epoch <= t.descriptor.epoch || wire.observationGeneration !== t.descriptor.generation
                 || !uintField(wire.firstMask,0) || (wire.firstMask & 143) !== wire.firstMask
-                || !uintField(wire.mask,0) || (wire.mask & 143) !== wire.mask)
+                || !uintField(wire.mask,0) || (wire.mask & 143) !== wire.mask
+                || (wire.doubleTapRole>0 && wire.doubleTapRole!==(t.runDirection<0 ? 1 : t.runDirection>0 ? 2 : 0)))
             return rejectControl(t,frame,"wire_scope");
         if (t.frame === frame) return t.mask;
         if (t.frame === undefined) {
@@ -271,7 +267,8 @@ class org.flashNight.arki.scene.BattleDoorInput {
     /** Real new presses keep their normal behavior. A carried level must approach the exit in the new room. */
     public static function allowsExit(actor:Object, door:Object, vk:Number, pressed:Boolean, frame:Number):Boolean {
         var initial:Object=entry;
-        if (initial != null && initial.target === _root.gameworld.__playerSceneGate && door.__battleDoorGeometry === initial.doorIdentity) {
+        if (initial != null && initial.target === _root.gameworld.__playerSceneGate && door===initial.arrivalDoor
+                && (initial.doorIdentity==null || door.__battleDoorGeometry===initial.doorIdentity)) {
             if (initial.birthFrame === undefined || frame <= initial.birthFrame) return false;
             if (initial.outsideFrame === undefined || frame <= initial.outsideFrame) {
                 if (!pressed || !(_root.GameInput.getActorPress(actor,vk) > initial.birthPressFloor)) return false;
@@ -281,9 +278,9 @@ class org.flashNight.arki.scene.BattleDoorInput {
         if (t == null || t.target == null || t.target !== _root.gameworld.__playerSceneGate) return pressed;
         if (t.frame === undefined || frame <= t.firstFrame) return false;
         if (pressed) return true;
-        if (t.frame !== frame || t.outsideFrame === undefined || frame <= t.outsideFrame
-                || t.doorIdentity == null || door.__battleDoorGeometry !== t.doorIdentity
-                || actionScope(actor,frame) == null) return false;
+        if (t.frame !== frame || actionScope(actor,frame) == null) return false;
+        if (door===t.arrivalDoor && (t.outsideFrame===undefined || frame<=t.outsideFrame
+                || (t.doorIdentity!=null && door.__battleDoorGeometry!==t.doorIdentity))) return false;
         var keys:Array=t.descriptor.keys;
         for (var i:Number=0; i<4; i++) if (vk === keys[i] && (t.mask & (1 << i)) != 0) return true;
         return false;
@@ -300,7 +297,7 @@ class org.flashNight.arki.scene.BattleDoorInput {
                 +batch.observationGeneration+" carryFields="+(parts == null ? 0 : parts.length));
         }
         if (parts == null) return previous != null && previous.mask === 0 ? previous : null;
-        if (version !== 1 || parts.length !== 17) return null;
+        if (version !== 1 || (parts.length !== 17 && parts.length !== 18)) return null;
         if (newEpoch) {
             if (batch.seq !== 1 || batch.edgeCount !== 0) return null;
             for (var i:Number = 0; i < 8; i++) if (batch.words[i] !== 0) return null;
@@ -311,6 +308,11 @@ class org.flashNight.arki.scene.BattleDoorInput {
         var first:Number = parse(parts[14], 1);
         var mask:Number = parse(parts[15], 0);
         var runUp:Number = parse(parts[16], 0);
+        var doubleTapRole:Number;
+        if (parts.length === 18) {
+            doubleTapRole=parse(parts[17],0);
+            if (doubleTapRole<0 || doubleTapRole>2 || (doubleTapRole&first)!==doubleTapRole) return null;
+        }
         if (request < 1 || source < 1 || target <= source || first < 1 || (first & 143) !== first
                 || mask < 0 || (mask & first) !== mask || runUp < 0 || runUp > batch.observedThrough
                 || (newEpoch && (first !== mask || runUp !== 0))) return null;
@@ -319,11 +321,12 @@ class org.flashNight.arki.scene.BattleDoorInput {
         var id:String = "tr:" + request;
         if (previous != null && (previous.requestId !== id || previous.sourceScene !== source
                 || previous.targetScene !== target || previous.firstMask !== first
-                || (mask & previous.mask) !== mask || (previous.runUp !== 0 && previous.runUp !== runUp)
+                || previous.doubleTapRole !== doubleTapRole || (mask & previous.mask) !== mask || (previous.runUp !== 0 && previous.runUp !== runUp)
                 || (previous.runUp === 0 && lostRun && runUp <= state.observedThrough))) return null;
         if (newEpoch) report("wire_ready",id,"epoch="+batch.epoch+" source="+source+" target="+target
             +" generation="+batch.observationGeneration+" mask="+mask);
         return {requestId:id, sourceScene:source, targetScene:target, epoch:batch.epoch, firstMask:first, mask:mask,
-            runUp:runUp, observationGeneration:batch.observationGeneration, observedThrough:batch.observedThrough};
+            runUp:runUp, doubleTapRole:doubleTapRole,
+            observationGeneration:batch.observationGeneration, observedThrough:batch.observedThrough};
     }
 }

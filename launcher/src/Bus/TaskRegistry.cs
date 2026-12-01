@@ -640,7 +640,10 @@ namespace CF7Launcher.Bus
                 router.RegisterSync(NativeGuidanceTask.TaskKey, nativeGuidanceTask.Handle);
             if (sceneTransitionTask != null)
                 router.RegisterSync(SceneTransitionTask.TaskKey, sceneTransitionTask.Handle);
-            if (worldLightingTask != null) router.RegisterSync("world_lighting", worldLightingTask.Handle);
+            if (worldLightingTask != null) {
+                router.RegisterSync("world_lighting", worldLightingTask.Handle);
+                router.RegisterSync("capture_recovery_pause_ack", worldLightingTask.HandleCapturePauseAck);
+            }
             // LUT 实验室（dev 面板）：Program.cs 无条件构造；Web ingress 由
             // WebOverlayForm.IsLutLabIngressAllowed 按 task 名放行，httpCallable 保持 false。
             if (lutLabTask != null)
@@ -1026,6 +1029,7 @@ namespace CF7Launcher.Bus
             first = AppendTask(sb, "meridians_response",   "json_async","AS2<->C#",false, first);
             first = AppendTask(sb, "native_interaction","json_sync", "AS2->C#", false, first);
             first = AppendTask(sb, "world_lighting","json_sync", "AS2->C#", false, first);
+            first = AppendTask(sb, "capture_recovery_pause_ack","json_sync", "AS2->C#", false, first);
             first = AppendTask(sb, "lutlab.grabFrame","json_async","Web->C#", false, first);
             first = AppendTask(sb, "lutlab.bakeXml", "json_async","Web->C#", false, first);
             first = AppendTask(sb, "native_dialogue","json_async", "AS2->C#", false, first);

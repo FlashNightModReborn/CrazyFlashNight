@@ -265,11 +265,12 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
             if(!_physical.HasQualifiedBaseline) {ObserveSourceLost("baseline_unknown");return false;}
             if(inputSerial!=0)_inputSerial=inputSerial;
             var observation=_physical.Observe(_physical.Prefix.Generation,vk,down,source,deviceId);
-            bool doorChanged=ObserveBattleDoorKey(observation);
+            bool doorChanged=ObserveBattleDoorKey(observation,allowBusiness);
             string edge=ProjectObservation(observation,allowBusiness);
             if(generic!=0) {
                 var alias=_physical.ObserveModifierAlias(generic,source);
-                doorChanged|=ObserveBattleDoorKey(alias);
+                // Only the side-specific observation owns a physical contributor.
+                if(_battleDoorEnabled && source==InputObservationSource.Injected) _doorAdmittedAt[generic]=0;
                 string modifier=ProjectObservation(alias,allowBusiness);
                 if(modifier!=null)edge=edge==null ? modifier : edge+";"+modifier;
             }
@@ -311,8 +312,10 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
         uint bit=1u<<(vk&31);
         if(((_admitted[word]&bit)!=0)==down)return null;
         if(down)_admitted[word]|=bit; else _admitted[word]&=~bit;
-        if(_battleDoorEnabled)
+        if(_battleDoorEnabled) {
             _doorAdmittedAt[vk]=down && observed.Source!=InputObservationSource.Injected ? observed.Prefix.Sequence : 0;
+            if(down && observed.Source!=InputObservationSource.Injected) GiveDoorAxisToLiveInput(vk);
+        }
         return $"{observed.Prefix.Sequence},{vk},{(down?"D":"U")}";
     }
     private bool EnqueueBatch(string edges)

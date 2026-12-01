@@ -37,13 +37,13 @@ function hold(mask = 130, runUp = 0) {
     return [7, 12, 13, 130, mask, runUp];
 }
 
-function projectAttack(frame, raw, wire, edges) {
+function projectAttack(frame, raw, wire, edges, heldRunDirection = 0) {
     const actor = {A键: 74, B键: 75, _x: 100, Z轴坐标: 200};
     const press = vk => edges.some(edge => edge.vk === vk && edge.down) ? 7 : 0;
     const cell = {snapshot: {edges, keyboardEpoch: 3, systemFrame: frame}, cancelSerial: 1,
         isCurrentActor: unit => unit === actor, getRecentActorPress: (_unit,vk) => press(vk),
         getActorPress: (_unit,vk) => press(vk)};
-    const carryProjection = {controlMask: () => wire.mask, actionScope: () => wire};
+    const carryProjection = {controlMask: () => wire.mask, actionScope: () => wire, carriedRunDirection: () => heldRunDirection};
     const root = {GameInput: cell, 奔跑键: 16};
     const globals = {_root:root, trace() {}, Key:{isDown:() => (raw & 128) !== 0},
         KeyManager: {getKeySettingsRevision: () => 3},
@@ -62,6 +62,13 @@ function projectAttack(frame, raw, wire, edges) {
 }
 
 const tests = [
+    ['ordinary double-tap carry projects run without becoming the Shift modifier', () => {
+        const wire = {mask: 2, firstMask: 2};
+        const {actor} = projectAttack(10, 0, wire, [], 1);
+        assert.equal(actor.右行, true);
+        assert.equal(actor.强制奔跑, true);
+        assert.equal(actor.按住奔跑键, false);
+    }],
     ['grant is neutral in I1, and stages only the movement roles', () => {
         const {feed, faults} = newInput();
         const grant = feed(1, 100, {door: hold()});
@@ -71,6 +78,21 @@ const tests = [
         assert.equal(grant.doorCarry.mask, 130);
         assert.equal(grant.observedThrough, 100);
         assert.deepEqual(faults, []);
+    }],
+    ['the next scene can start with a replanned diagonal and Run level', () => {
+        const {feed, faults} = newInput();
+        const grant = feed(1, 100, {door: [7, 12, 13, 137, 137, 0, 0]});
+        assert.equal(grant.doorCarry.mask, 137);
+        assert.equal(grant.doorCarry.doubleTapRole, 0);
+        assert.equal(grant.edges.length, 0);
+        assert.deepEqual(faults, []);
+    }],
+    ['a double-tap continuation must name a held initial direction and stay fixed', () => {
+        const wrongDirection = newInput();
+        assert.equal(wrongDirection.feed(1, 100, {door: [...hold(), 1]}).doorCarry, null);
+        const {feed} = newInput();
+        assert.equal(feed(1, 100, {door: [...hold(), 2]}).doorCarry.doubleTapRole, 2);
+        assert.equal(feed(2, 102, {door: [...hold(2, 101), 0]}).doorCarry, null);
     }],
     ['missing, extra or invalid optional fields cannot mint a late grant', () => {
         for (const door of [null, [7], [...hold(), 9], [7,12,13,146,146,0]]) {
