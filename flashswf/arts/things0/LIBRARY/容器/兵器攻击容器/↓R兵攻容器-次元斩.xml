@@ -16,7 +16,22 @@
               <Actionscript>
                 <script><![CDATA[X轴追踪移动 = _root.敌人二级函数.X轴追踪移动;
 Z轴追踪移动 = _root.敌人二级函数.Z轴追踪移动;
-_parent.UpdateSmallState("次元斩开始");]]></script>
+_parent.UpdateSmallState("次元斩开始");
+// 次元斩复读上限（2026-12-02 裁定）：参照十六夜月华次数模式 ——
+// 单次搓招链内最多完整连放 4 次（首次 + 3 次复读），超限直接收招。
+// 计数挂在容器时间轴上，容器重挂（指令侧重新释放）时自然重置。
+if (typeof 次元斩次数 == "undefined")
+{
+	var 次元斩次数 = 1;
+}
+else if (次元斩次数 >= 4)
+{
+	_root.兵器攻击路由.动画完毕(this,_parent);
+}
+else
+{
+	次元斩次数 += 1;
+}]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -163,7 +178,8 @@ shootZ = 追踪目标.Z轴坐标;]]></script>
 	if (自机._name == _root.控制目标)
 	{
 		_parent.次元斩可派生();
-		if (自机.动作C)
+		// 复读门槛：次数未达 4 上限才允许 动作C 循环回放（与帧首计数器双重收口）
+		if (自机.动作C && _parent.次元斩次数 <= 4)
 		{
 			//_root.发布消息("尝试出次元斩");
 			_parent.gotoAndPlay("次元斩");

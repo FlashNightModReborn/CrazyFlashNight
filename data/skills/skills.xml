@@ -1163,11 +1163,11 @@
         <MP>0</MP>
     </Skill>
     <Skill id="86">
-        <Name>前冲射击</Name>
+        <Name>多重打击</Name>
         <Type>被动</Type>
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
-解锁&lt;font color="#ffee00"&gt;手枪前冲射击&lt;/font&gt;：手枪站立、行走、奔跑中&lt;font color="#ffee00"&gt;Shift+→+B&lt;/font&gt;。向前突进，同时向前开火。
+解锁&lt;font color="#ffee00"&gt;多重打击&lt;/font&gt;：手枪站立、行走、奔跑中&lt;font color="#ffee00"&gt;Shift+→+B&lt;/font&gt;。锁定角色前方180度范围内最多4名敌人（按血量高低优先），对目标轮流发射子弹（射击比例参照换弹打击，索敌方式参照战术目镜）。
 基础强度：可用，无升级收益。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>1</MaxLevel>

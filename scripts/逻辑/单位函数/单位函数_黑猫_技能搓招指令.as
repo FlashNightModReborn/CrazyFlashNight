@@ -186,6 +186,11 @@ _root.技能函数._技能释放 = function(自机:MovieClip, 技能名:String, 
 	var 结果:Object = QuickSkillInputService.releaseBySkillName(自机, 技能名, 自机.B键);
 	if (结果 == null || 结果.released !== true) return -1;
 
+	// 冷兵器连携 buff（2026-12-02）：冷兵器技能释放成功即记录（免学习被动，见 空手搓招指令.as）
+	if (org.flashNight.arki.unit.Action.Huofeng.HuofengRules.coldMode(自机)) {
+		_root.技能函数.记录冷兵器搓招技能(自机, 技能名);
+	}
+
 	// 旧容器本帧的同帧跳转保护 + 输入让位
 	RoutingIntent.markWeaponSameFrameJump(自机, _root.帧计时器.当前帧数);
 	_root.技能函数._本帧输入让位(自机);
