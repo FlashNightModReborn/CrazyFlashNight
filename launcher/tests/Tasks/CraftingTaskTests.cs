@@ -28,7 +28,17 @@ namespace Launcher.Tests.Tasks
             else
             {
                 payload["category"] = "武器合成";
-                if (cmd == "preview") { payload["recipeIndex"] = 3; payload["craftCount"] = 2; }
+                if (cmd == "preview" || cmd == "remoteBuyPreview")
+                {
+                    payload["recipeIndex"] = 3;
+                    payload["craftCount"] = 2;
+                }
+                if (cmd == "remoteBuyCommit")
+                {
+                    payload["recipeIndex"] = 3;
+                    payload["craftCount"] = 2;
+                    payload["expectedQuoteToken"] = "rpq_crafting_1";
+                }
                 if (cmd == "commit") payload["expectedCraftToken"] = "craft.10.1";
             }
             return new JObject
@@ -58,6 +68,8 @@ namespace Launcher.Tests.Tasks
         [InlineData("tooltip", "craftingTooltip")]
         [InlineData("setPlan", "craftingPlanSet")]
         [InlineData("commit", "craftingCommit")]
+        [InlineData("remoteBuyPreview", "craftingRemoteBuyPreview")]
+        [InlineData("remoteBuyCommit", "craftingRemoteBuyCommit")]
         public void WebRequest_MapsStrictCommands(string cmd, string expectedAction)
         {
             var sentCommands = new List<JObject>();
@@ -759,6 +771,44 @@ namespace Launcher.Tests.Tasks
                 task.HandleFlashResponse(PreviewResponse(exactFid), null);
                 Assert.Equal("idle", task.WriteState);
             }
+        }
+
+        [Fact]
+        public void MissingModReturnKeepsRecipeInCatalogAndBlocksCraftAuthority()
+        {
+            var sent = new List<JObject>();
+            var web = new List<JObject>();
+            using var task = new CraftingTask(() => true, value =>
+            {
+                sent.Add(JObject.Parse(value.TrimEnd('\0')));
+                return true;
+            });
+            task.SetPostToWeb(value => web.Add(JObject.Parse(value)));
+            task.HandleWebRequest("snapshot", Request("snapshot", "craft.mods.catalog"));
+            JObject catalog = SnapshotResponse((int)sent[sent.Count - 1]["callId"]);
+            catalog["recipes"][0]["availability"] = "mod_return_failed";
+            catalog["recipes"][0]["canCraftOne"] = false;
+            task.HandleFlashResponse(catalog, null);
+            Assert.Equal("mod_return_failed", (string)web[0]["recipes"][0]["availability"]);
+
+            JObject request = Request("preview", "craft.mods.blocked");
+            request["payload"]["craftCount"] = 1;
+            task.HandleWebRequest("preview", request);
+            JObject preview = CommittablePreviewResponse((int)sent[sent.Count - 1]["callId"]);
+            preview["maxCraftCount"] = 0;
+            preview["canCommit"] = false;
+            preview["blockingError"] = "mod_return_failed";
+            preview.Remove("craftToken");
+            preview.Remove("acceptedPlan");
+            task.HandleFlashResponse(preview, null);
+            Assert.True(web[1].Value<bool>("success"));
+            Assert.False(web[1].Value<bool>("canCommit"));
+            Assert.True(web[1].Value<bool>("enoughMaterials"));
+            Assert.Null(web[1]["craftToken"]);
+            Assert.Equal("mod_return_failed", web[1].Value<string>("blockingError"));
+            task.HandleWebRequest("commit", Request("commit", "craft.mods.no.authority"));
+            Assert.Equal(2, sent.Count);
+            Assert.False(web[2].Value<bool>("success"));
         }
 
         [Fact]
@@ -2082,6 +2132,153 @@ namespace Launcher.Tests.Tasks
                 task.HandleWebRequest("preview", bigReq);
                 Assert.Equal(sendsBeforeBig, sent.Count);
                 Assert.Equal("invalid_payload", (string)posted[posted.Count - 1]["error"]);
+            }
+        }
+
+        private static JObject RemoteBuyPreviewResponse(int fid, long baseTotal, long errandFee, long balance,
+            bool canCommit, string quoteToken)
+        {
+            return new JObject
+            {
+                ["task"] = "crafting_response",
+                ["callId"] = fid,
+                ["success"] = true,
+                ["v"] = 1,
+                ["category"] = "武器合成",
+                ["recipeIndex"] = 3,
+                ["craftCount"] = 2,
+                ["buyRatePermille"] = 1000,
+                ["errandFeePercent"] = 30,
+                ["balance"] = balance,
+                ["baseTotal"] = baseTotal,
+                ["errandFee"] = errandFee,
+                ["totalCost"] = baseTotal + errandFee,
+                ["canAfford"] = balance >= baseTotal + errandFee,
+                ["canCommit"] = canCommit,
+                ["quoteToken"] = quoteToken,
+                ["purchasableItems"] = new JArray
+                {
+                    new JObject
+                    {
+                        ["name"] = "铁矿",
+                        ["displayName"] = "铁矿",
+                        ["icon"] = "铁矿",
+                        ["itemKind"] = "stack",
+                        ["shopId"] = "Shop Girl",
+                        ["shopLabel"] = "补给商",
+                        ["catalogIndex"] = 2,
+                        ["quantity"] = 1,
+                        ["basePrice"] = baseTotal,
+                        ["unitPrice"] = baseTotal,
+                        ["lineTotal"] = baseTotal
+                    }
+                },
+                ["unpurchasableItems"] = new JArray()
+            };
+        }
+
+        [Fact]
+        public void RemoteBuy_EnforcesPricingInvariantsClearsPreviewAuthorityAndEntersReconcile()
+        {
+            var sent = new List<JObject>();
+            var posted = new List<JObject>();
+            using (var task = new CraftingTask(() => true, value =>
+            {
+                sent.Add(JObject.Parse(value.TrimEnd('\0')));
+                return true;
+            }, 30))
+            {
+                task.SetPostToWeb(value => posted.Add(JObject.Parse(value)));
+
+                // 1) Valid preview with ceil(101 * 0.30) = 31 errand fee
+                task.HandleWebRequest("remoteBuyPreview", Request("remoteBuyPreview", "craft.rb.prev.ok"));
+                task.HandleFlashResponse(
+                    RemoteBuyPreviewResponse((int)sent[sent.Count - 1]["callId"], 101, 31, 500, true, "rpq_crafting_1"),
+                    null);
+                JObject prevOk = posted[posted.Count - 1];
+                Assert.True((bool)prevOk["success"]);
+                Assert.Equal(31L, (long)prevOk["errandFee"]);
+                Assert.Equal(132L, (long)prevOk["totalCost"]);
+
+                // 2) Floor errand fee tampered to 30 rejected as malformed_response
+                task.HandleWebRequest("remoteBuyPreview", Request("remoteBuyPreview", "craft.rb.prev.badfee"));
+                task.HandleFlashResponse(
+                    RemoteBuyPreviewResponse((int)sent[sent.Count - 1]["callId"], 101, 30, 500, true, "rpq_crafting_2"),
+                    null);
+                Assert.False((bool)posted[posted.Count - 1]["success"]);
+                Assert.Equal("malformed_response", (string)posted[posted.Count - 1]["error"]);
+
+                // 3) Dispatching remoteBuyCommit invalidates previous craft preview authority
+                PrimeCommitAuthority(task, sent);
+                task.HandleWebRequest("remoteBuyCommit", Request("remoteBuyCommit", "craft.rb.commit.1"));
+                int rbCommitFid = (int)sent[sent.Count - 1]["callId"];
+                task.HandleFlashResponse(new JObject
+                {
+                    ["task"] = "crafting_response",
+                    ["callId"] = rbCommitFid,
+                    ["success"] = true,
+                    ["v"] = 1,
+                    ["operation"] = "remoteBuyCommit",
+                    ["category"] = "武器合成",
+                    ["purchasedItems"] = new JArray
+                    {
+                        new JObject
+                        {
+                            ["name"] = "铁矿",
+                            ["displayName"] = "铁矿",
+                            ["icon"] = "铁矿",
+                            ["itemKind"] = "stack",
+                            ["shopId"] = "Shop Girl",
+                            ["shopLabel"] = "补给商",
+                            ["catalogIndex"] = 2,
+                            ["quantity"] = 1,
+                            ["basePrice"] = 101,
+                            ["unitPrice"] = 101,
+                            ["lineTotal"] = 101
+                        }
+                    },
+                    ["baseTotal"] = 101,
+                    ["errandFee"] = 31,
+                    ["errandFeePercent"] = 30,
+                    ["totalCost"] = 132,
+                    ["balance"] = 368
+                }, null);
+                Assert.True((bool)posted[posted.Count - 1]["success"]);
+                Assert.Equal(132L, (long)posted[posted.Count - 1]["totalCost"]);
+
+                // Old craftToken is now stale
+                int sendsBeforeStaleCommit = sent.Count;
+                task.HandleWebRequest("commit", Request("commit", "craft.rb.stale.craft"));
+                Assert.Equal(sendsBeforeStaleCommit, sent.Count);
+                Assert.Equal("stale_state", (string)posted[posted.Count - 1]["error"]);
+
+                // 4) Non-definitive remoteBuyCommit triggers requiresReconcile and recovers on matching preview
+                int countBeforeTimeout = posted.Count;
+                task.HandleWebRequest("remoteBuyCommit", Request("remoteBuyCommit", "craft.rb.commit.timeout"));
+                Thread.Sleep(120);
+                Assert.True(posted.Count > countBeforeTimeout);
+                JObject timeoutResp = posted[posted.Count - 1];
+                Assert.Equal("timeout", (string)timeoutResp["error"]);
+                Assert.True((bool)timeoutResp["requiresReconcile"]);
+
+                // While needs_reconcile is active, another write is blocked with reconcile_required
+                task.HandleWebRequest("remoteBuyCommit", Request("remoteBuyCommit", "craft.rb.commit.blocked"));
+                Assert.Equal("reconcile_required", (string)posted[posted.Count - 1]["error"]);
+
+                // Matching preview probe clears reconcile
+                JObject probeReq = Request("preview", "craft.rb.reconcile.probe");
+                probeReq["payload"]["craftCount"] = 1;
+                task.HandleWebRequest("preview", probeReq);
+                int probeFid = (int)sent[sent.Count - 1]["callId"];
+                JObject probeResp = RoutedPreviewResponse(probeFid, "bag", "bag", "insert", 1, true);
+                probeResp["recipeIndex"] = 3;
+                probeResp["acceptedPlan"]["recipeIndex"] = 3;
+                task.HandleFlashResponse(probeResp, null);
+                Assert.True((bool)posted[posted.Count - 1]["success"]);
+
+                task.HandleWebRequest("remoteBuyCommit", Request("remoteBuyCommit", "craft.rb.commit.after"));
+                Assert.Equal("remoteBuyCommit", (string)sent[sent.Count - 1]["action"] == "craftingRemoteBuyCommit"
+                    ? "remoteBuyCommit" : "unexpected");
             }
         }
     }

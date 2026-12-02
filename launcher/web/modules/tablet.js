@@ -473,6 +473,16 @@
       r.need + (known ? '/' + r.own : '/?') + (r.skill ? '级' : '')));
     return row;
   }
+  function infraHasMissingMaterials(it, lv) {
+    if (!infraSynced || !infraAssets || lv == null || lv >= it.maxLevel) return false;
+    var rows = infraCostRows(it, lv);
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (!r || r.skill || r.label === '金币') continue;
+      if (r.own != null && r.own < r.need) return true;
+    }
+    return false;
+  }
   function renderInfraReq(reqEl, it, lv) {
     reqEl.textContent = '';
     var head = '当前等级：' + (lv == null ? 0 : lv);
@@ -480,7 +490,22 @@
       reqEl.appendChild(el('div', 'tablet-infra-req-head', head + '，已达到最大等级。'));
       return;
     }
-    reqEl.appendChild(el('div', 'tablet-infra-req-head', head + '，升到下一级需要：'));
+    var headRow = el('div', 'tablet-infra-req-head tablet-infra-req-head-row');
+    headRow.appendChild(el('span', 'tablet-infra-req-title', head + '，升到下一级需要：'));
+    if (infraHasMissingMaterials(it, lv)) {
+      var buyBtn = el('button', 'tablet-infra-remote-buy-btn', remoteBuyBusy ? '核算中…' : '补齐材料');
+      buyBtn.type = 'button';
+      buyBtn.disabled = !!(upgradeBusy || remoteBuyBusy);
+      buyBtn.title = '从已解锁金币 NPC 商店远程补齐可购材料（另收 30% 免跑腿费）';
+      buyBtn.setAttribute('data-tablet-remote-buy', 'true');
+      listen(buyBtn, 'mouseenter', function () { cue('hover'); });
+      listen(buyBtn, 'click', function () {
+        cue('toggle');
+        requestRemoteBuyPreview(it);
+      });
+      headRow.appendChild(buyBtn);
+    }
+    reqEl.appendChild(headRow);
     var rows = infraCostRows(it, lv);
     var skillGate = el('div', 'tablet-infra-req-head');
     var list = el('div', 'tablet-infra-req-list');
@@ -491,9 +516,163 @@
     if (skillGate.childNodes.length) reqEl.appendChild(skillGate);
     reqEl.appendChild(list);
   }
+  var remoteBuyBusy = false, remoteModalEl = null, remoteModalEsc = null;
+  function closeRemoteModal() {
+    if (remoteModalEsc) {
+      try { window.removeEventListener('keydown', remoteModalEsc, true); } catch (e) {}
+      remoteModalEsc = null;
+    }
+    if (remoteModalEl && remoteModalEl.parentNode) {
+      remoteModalEl.parentNode.removeChild(remoteModalEl);
+    }
+    remoteModalEl = null;
+  }
+  function fmtNum(v) {
+    var n = Number(v || 0);
+    return isNaN(n) ? '0' : n.toLocaleString();
+  }
+  function showRemoteBuyModal(it, quote) {
+    closeRemoteModal();
+    if (!stage || !stage.isConnected || !quote) return;
+    var backdrop = el('div', 'tablet-remote-modal-backdrop');
+    var dialog = el('div', 'tablet-remote-modal');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+
+    dialog.appendChild(el('h3', 'tablet-remote-modal-title', (it.name || '基建') + ' · 补齐所需材料'));
+    var buyList = quote.purchasableItems || [];
+    var cantList = quote.unpurchasableItems || [];
+    var msgText = '';
+    if (!buyList.length) {
+      msgText = '当前缺失材料均无法从已解锁金币 NPC 商店购买，请查看下方原因说明。';
+    } else if (!quote.canAfford) {
+      msgText = '以上可购材料与 30% 免跑腿费合计需要 ' + fmtNum(quote.totalCost) + ' 金币，当前持有金币不足。';
+    } else if (cantList.length) {
+      msgText = '将为您代购所有可从已解锁金币 NPC 商店买到的材料（其余不可购项保留缺口）。';
+    } else {
+      msgText = '将为您从已解锁金币 NPC 商店补齐全部缺失材料，并另收 30% 免跑腿费（向上取整）。';
+    }
+    dialog.appendChild(el('div', 'tablet-remote-modal-msg', msgText));
+
+    var detailLines = [];
+    if (buyList.length) {
+      detailLines.push('【可远程代购清单】');
+      buyList.forEach(function (item) {
+        detailLines.push('・' + item.displayName + ' ×' + fmtNum(item.quantity)
+          + '（' + item.shopLabel + ' · 单价 ' + fmtNum(item.unitPrice)
+          + ' 金币，小计 ' + fmtNum(item.lineTotal) + ' 金币）');
+      });
+      detailLines.push('');
+      var rateNote = quote.buyRatePermille !== 1000
+        ? '（含商店折扣倍率 ' + (quote.buyRatePermille / 10).toFixed(1).replace(/\.0$/, '') + '%）'
+        : '';
+      detailLines.push('材料原价小计：' + fmtNum(quote.baseTotal) + ' 金币' + rateNote);
+      detailLines.push('免跑腿费（+30% 向上取整）：' + fmtNum(quote.errandFee) + ' 金币');
+      detailLines.push('合计需支付：' + fmtNum(quote.totalCost) + ' 金币（当前持有 ' + fmtNum(quote.balance) + ' 金币）');
+    }
+    if (detailLines.length) {
+      dialog.appendChild(el('div', 'tablet-remote-modal-body', detailLines.join('\n')));
+    }
+    if (cantList.length) {
+      var warnLines = ['【无法远程购买的缺失材料】'];
+      cantList.forEach(function (cant) {
+        warnLines.push('・' + cant.displayName + '（缺 ' + fmtNum(cant.missingQty) + '）：' + cant.reasonLabel);
+      });
+      dialog.appendChild(el('div', 'tablet-remote-modal-warn', warnLines.join('\n')));
+    }
+
+    var actions = el('div', 'tablet-remote-modal-actions');
+    var primaryBtn = null;
+    if (quote.canCommit === true) {
+      var cancelBtn = el('button', 'tablet-remote-modal-btn', '取消');
+      cancelBtn.type = 'button';
+      cancelBtn.addEventListener('click', function () { cue('back'); closeRemoteModal(); });
+      actions.appendChild(cancelBtn);
+
+      var confirmBtn = el('button', 'tablet-remote-modal-btn primary',
+        '确认支付 ' + fmtNum(quote.totalCost) + ' 金币');
+      confirmBtn.type = 'button';
+      confirmBtn.addEventListener('click', function () {
+        cue('activate');
+        commitRemoteBuy(it, quote);
+      });
+      actions.appendChild(confirmBtn);
+      primaryBtn = confirmBtn;
+    } else {
+      var closeBtn = el('button', 'tablet-remote-modal-btn primary', '知道了');
+      closeBtn.type = 'button';
+      closeBtn.addEventListener('click', function () { cue('back'); closeRemoteModal(); });
+      actions.appendChild(closeBtn);
+      primaryBtn = closeBtn;
+    }
+    dialog.appendChild(actions);
+    backdrop.appendChild(dialog);
+    backdrop.addEventListener('click', function (ev) {
+      if (ev && ev.target === backdrop) { cue('back'); closeRemoteModal(); }
+    });
+    remoteModalEsc = function (ev) {
+      if (ev && ev.key === 'Escape') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        cue('back');
+        closeRemoteModal();
+      }
+    };
+    window.addEventListener('keydown', remoteModalEsc, true);
+    stage.appendChild(backdrop);
+    remoteModalEl = backdrop;
+    if (primaryBtn && typeof primaryBtn.focus === 'function') primaryBtn.focus();
+  }
+  function requestRemoteBuyPreview(it) {
+    if (!it || upgradeBusy || remoteBuyBusy) return;
+    remoteBuyBusy = true;
+    domainRequest('remote_buy_preview', { name: it.name },
+      { kind: 'remote_buy_preview', singleFlight: true },
+      function (resp) {
+        remoteBuyBusy = false;
+        if (currentView === 'infrastructure') render();
+        if (resp && resp.success) {
+          status('');
+          showRemoteBuyModal(it, resp);
+        } else {
+          cue('illegal');
+          status('补齐核算失败：' + respErrorText(resp));
+        }
+      });
+    render();
+    status('正在核算可补齐材料…');
+  }
+  function commitRemoteBuy(it, quote) {
+    if (!it || upgradeBusy || remoteBuyBusy || !quote || !quote.quoteToken) return;
+    closeRemoteModal();
+    remoteBuyBusy = true;
+    domainRequest('remote_buy_commit', { name: it.name, expectedQuoteToken: quote.quoteToken },
+      { kind: 'remote_buy_commit', write: true, singleFlight: true },
+      function (resp) {
+        remoteBuyBusy = false;
+        if (resp && resp.infrastructure && typeof resp.infrastructure === 'object') {
+          infraLevels = resp.infrastructure; infraSynced = true;
+        }
+        if (resp && resp.assets && typeof resp.assets === 'object') infraAssets = resp.assets;
+        if (resp && resp.success) {
+          cue('activate');
+          status((resp.name || it.name) + ' 已补齐可购材料，花费 ' + fmtNum(resp.totalCost) + ' 金币');
+        } else {
+          cue('illegal');
+          status(resp && resp.unknown
+            ? '补齐结果未知——以基地实际资产为准'
+            : '补齐失败：' + respErrorText(resp));
+        }
+        if (currentView === 'infrastructure') render();
+      });
+    render();
+    status('正在远程采购材料…');
+  }
+
   // 写权走 AS2 tabletInfraUpgrade 回环；unknown 结果不乐观显示
   function doUpgrade(it) {
-    if (!it || upgradeBusy) return;
+    if (!it || upgradeBusy || remoteBuyBusy) return;
+    closeRemoteModal();
     upgradeBusy = true;
     domainRequest('upgrade', { name: it.name },
       { kind: 'upgrade', write: true, singleFlight: true },
@@ -539,7 +718,7 @@
     entries.forEach(function (it, i) {
       var row = el('button', 'tablet-infra-row' + (i === selectedInfra ? ' selected' : ''));
       row.type = 'button'; row.textContent = it.name;
-      listen(row, 'click', function () { selectedInfra = i; status(''); render(); });
+      listen(row, 'click', function () { closeRemoteModal(); selectedInfra = i; status(''); render(); });
       list.appendChild(row);
     });
     overlay.appendChild(list);
@@ -608,6 +787,7 @@
     if (ib.upgrade) {
       var canAct = !!(it && infraSynced && lv != null && lv < it.maxLevel && !upgradeBusy);
       var upHot = hotspot('infrastructure', ib.upgrade, '升级', function () {
+        if (upgradeBusy || remoteBuyBusy) return;
         var shortage = infraShortageText(infraCostRows(it, lv));
         if (shortage) {
           cue('illegal');
@@ -803,7 +983,7 @@
     infraLevels = (initData.infrastructure && typeof initData.infrastructure === 'object')
       ? initData.infrastructure : {};
     infraSynced = !!initData.infrastructure;
-    upgradeBusy = false;
+    upgradeBusy = false; remoteBuyBusy = false; closeRemoteModal();
     mux = createMux();
     status('载入平板数据…');
     loadData().then(function () {
@@ -831,7 +1011,7 @@
     if (mux) { try { mux.destroy(); } catch (e) {} mux = null; }
     disposers.splice(0).forEach(function (f) { try { f(); } catch (e) {} });
     manifest = null; selectedContact = selectedInfra = selectedMaterial = -1; currentView = 'hub';
-    infraLevels = {}; infraSynced = false; upgradeBusy = false;
+    infraLevels = {}; infraSynced = false; upgradeBusy = false; remoteBuyBusy = false; closeRemoteModal();
     switching = false; closingOnce = false;
     if (ambientTimer) { clearInterval(ambientTimer); ambientTimer = null; }
     for (var key in ambientImgs) { try { ambientImgs[key].remove(); } catch (e) {} }

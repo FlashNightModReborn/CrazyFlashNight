@@ -242,13 +242,14 @@
             if (!candidate || candidate.useAction || (candidate.presentation && candidate.presentation.itemKind !== 'equipment')) {
                 return cmp.renderStrip(strip, null);
             }
+            var eligibility = candidate.raw && candidate.raw.equipmentEligibility;
             var slotId = '', slotKind = '';
             if (this._selectedSlotKey) {
                 var parts = String(this._selectedSlotKey).split(':');
                 slotKind = parts[0] || '';
                 slotId = parts[1] || '';
-            } else if (candidate.raw && Array.isArray(candidate.raw.eligibleSlots) && candidate.raw.eligibleSlots.length === 1) {
-                slotId = String(candidate.raw.eligibleSlots[0] || '');
+            } else if (eligibility && Array.isArray(eligibility.slots) && eligibility.slots.length === 1) {
+                slotId = eligibility.slots[0];
                 slotKind = slotId ? 'equipment' : '';
             }
             if (slotKind === 'drug') return cmp.renderStrip(strip, null);

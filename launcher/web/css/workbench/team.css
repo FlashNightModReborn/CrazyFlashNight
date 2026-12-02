@@ -228,10 +228,10 @@
             color-mix(in srgb, var(--wb-text) 15%, var(--wb-bg)),
             color-mix(in srgb, var(--wb-text) 11%, var(--wb-bg)));
     /* ── K-B-3 温玉浮雕（浅石牌第三轮重做）：暖玉白渐变 hi text 88% / lo text 76%
-       （J3 的 86/74 再分化——顶端更亮、底端更沉，拉开浮雕纵深），各掺 2~3%
+       （J3 的 86/74 再分化——顶端更亮、底端更沉，拉开浮雕纵深），各掺 4%
        energetic 微暖不死白；hi/lo 独立成 token 供 QA 探针断言明度档 ── */
-    --team-placard-hi: color-mix(in srgb, color-mix(in srgb, var(--wb-text) 88%, var(--wb-bg)) 97.5%, var(--dls-energetic));
-    --team-placard-lo: color-mix(in srgb, color-mix(in srgb, var(--wb-text) 76%, var(--wb-bg)) 97%, var(--dls-energetic));
+    --team-placard-hi: color-mix(in srgb, color-mix(in srgb, var(--wb-text) 88%, var(--wb-bg)) 96%, var(--dls-energetic));
+    --team-placard-lo: color-mix(in srgb, color-mix(in srgb, var(--wb-text) 76%, var(--wb-bg)) 96%, var(--dls-energetic));
     --team-marble-btn:
         linear-gradient(180deg,
             color-mix(in srgb, var(--wb-bg) 5%, transparent),

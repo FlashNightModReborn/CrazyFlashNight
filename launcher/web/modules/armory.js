@@ -786,7 +786,7 @@ var ArmoryPanel = (function() {
                 var actWrap = document.createElement('span');
                 actWrap.className = 'arm-req-actions';
                 for (var ai = 0; ai < proc.actions.length; ai++) {
-                    (function(act) {
+                    (function(material, act) {
                         var btn = document.createElement('button');
                         btn.type = 'button';
                         btn.className = 'arm-proc-btn';
@@ -803,7 +803,7 @@ var ArmoryPanel = (function() {
                             openProcurement(material, act.source, btn);
                         });
                         actWrap.appendChild(btn);
-                    })(proc.actions[ai]);
+                    })(material, proc.actions[ai]);
                 }
                 node.appendChild(actWrap);
             }
@@ -821,6 +821,7 @@ var ArmoryPanel = (function() {
             case 'ready': return '可投产';
             case 'infrastructure_locked': return '缺设备';
             case 'level_locked': return '等级不足';
+            case 'mod_return_failed': return '插件无法返还';
             case 'material_missing': return '物资不足';
             case 'insufficient_money': return '经费不足';
             case 'insufficient_kpoint': return 'K点不足';
@@ -892,7 +893,7 @@ var ArmoryPanel = (function() {
             material_missing:'所需物资不足。', insufficient_money:'金币不足。',
             insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
             stale_state:'物品状态已变化，请重新核对。', batch_not_supported:'该产物只能逐件生产。',
-            mod_return_failed:'返还已装插件失败，已中止合成以保护原装备。',
+            mod_return_failed:'已装插件无法安全返还。请换用未装插件的装备，或在战备箱备好后启用直扣。',
             busy:'产线正在处理另一项生产。', reconcile_required:'上次提交结果需要重新核对。',
             stale_snapshot:'排产目录已更新，请重新同步。',
             malformed_response:'回包不完整。', timeout:'生产响应超时。',

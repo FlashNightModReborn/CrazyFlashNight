@@ -493,6 +493,36 @@ async function runViewport(browser, port, viewport) {
         check(failedRequests.length === 0, label + ' has no failed requests', failedRequests.join(' | '));
 
         const base = await metrics(page);
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        const hostReduced = await page.evaluate(() => {
+            const root = document.querySelector('.workbench-shell');
+            const targets = [root, root.querySelector('.workbench-body'), root.querySelector('.workbench-header')];
+            const classes = ['wb-entering', 'wb-subview-entering', 'wb-commit-settled'];
+            const names = () => targets.map(el => getComputedStyle(el).animationName);
+            targets.forEach((el, i) => Workbench.triggerMotionClass(el, classes[i]));
+            const before = names();
+            // The Host changes both values when the player toggles 精简演出.
+            document.documentElement.classList.add('perf-reduced-presentation');
+            window.CF7_REDUCED_PRESENTATION = true;
+            const during = names();
+            const restarted = targets.some((el, i) => Workbench.triggerMotionClass(el, classes[i]));
+            const detached = Workbench.triggerMotionClass(document.createElement('div'), 'wb-entering');
+            document.documentElement.classList.remove('perf-reduced-presentation');
+            delete window.CF7_REDUCED_PRESENTATION;
+            return {before, during, restarted, detached};
+        });
+        check(hostReduced.before.join(',') === 'wb-shell-enter,wb-subview-enter,wb-commit-settle'
+            && hostReduced.during.every(name => name === 'none') && !hostReduced.restarted && !hostReduced.detached,
+            label + ' host reduced presentation suppresses shell, subview and commit motion',
+            JSON.stringify(hostReduced));
+        await page.emulateMedia({reducedMotion:'reduce'});
+        const systemReduced = await page.evaluate(() => {
+            const root = document.querySelector('.workbench-shell');
+            return !Workbench.triggerMotionClass(root, 'wb-entering')
+                && getComputedStyle(root).animationName === 'none';
+        });
+        check(systemReduced, label + ' system reduced motion suppresses shell entry independently');
+        await page.emulateMedia({reducedMotion:'no-preference'});
         const statsDegradation = await page.evaluate(() => {
             const host = document.createElement('div');
             const scroll = document.createElement('div');

@@ -353,6 +353,25 @@ test('Crafting accepts complete canonical identity leaves for every item respons
     }
 });
 
+test('Unknown installed mods keep the recipe visible and do not grant commit authority', () => {
+    const snapshot = snapshotResponse();
+    const recipe = snapshot.recipes[0];
+    recipe.canCraftOne = false;
+    recipe.availability = 'mod_return_failed';
+    const snapshotEntry = {cmd:'snapshot',metadata:{payload:{category:'武器合成'}}};
+    assert.strictEqual(Runtime.validateBusinessResponse(snapshot,snapshotEntry),true);
+    recipe.canCraftOne = true;
+    assert.strictEqual(Runtime.validateBusinessResponse(snapshot,snapshotEntry),false);
+
+    const preview = previewResponse(true);
+    preview.blockingError = 'mod_return_failed';
+    assert.strictEqual(Runtime.validateBusinessResponse(preview,{cmd:'preview'}),false);
+    preview.canCommit = false;
+    delete preview.craftToken;
+    delete preview.acceptedPlan;
+    assert.strictEqual(Runtime.validateBusinessResponse(preview,{cmd:'preview'}),true);
+});
+
 test('Crafting recipe catalog accepts book grouping and infrastructure rows', () => {
     const response = snapshotResponse();
     response.recipes[0].book = '炉具料理配方';
@@ -1085,6 +1104,58 @@ test('Crafting preview and commit accept optional closed returnedMods and fail c
         mutate(badCommit);
         assert.strictEqual(Runtime.validateBusinessResponse(badCommit,{cmd:'commit'}),false);
     }
+});
+
+test('Crafting remote buy validates 30% ceiling errand fee, quoteToken, and unpurchasable reasons (#368)', () => {
+    const reqMeta = {cmd:'remoteBuyPreview',metadata:{payload:{v:1,category:'武器合成',recipeIndex:0,craftCount:1}}};
+    const validPreview = envelope('remoteBuyPreview', {
+        success:true, v:1, category:'武器合成', recipeIndex:0, craftCount:1,
+        buyRatePermille:1000, errandFeePercent:30, balance:500,
+        baseTotal:101, errandFee:31, totalCost:132,
+        canAfford:true, canCommit:true, quoteToken:'rpq_crafting_1',
+        purchasableItems:[{
+            name:'铁矿', displayName:'铁矿', icon:'铁矿', itemKind:'stack',
+            shopId:'Shop Girl', shopLabel:'补给商', catalogIndex:2,
+            quantity:1, basePrice:101, unitPrice:101, lineTotal:101
+        }],
+        unpurchasableItems:[{
+            name:'稀有零件', displayName:'稀有零件', icon:'稀有零件', itemKind:'stack',
+            missingQty:2, reason:'no_gold_shop', reasonLabel:'无金币 NPC 商店出售（需关卡掉落或合成获取）'
+        }]
+    });
+    assert.strictEqual(Runtime.validateBusinessResponse(clone(validPreview), reqMeta), true);
+
+    const floorFee = clone(validPreview);
+    floorFee.errandFee = 30;
+    floorFee.totalCost = 131;
+    assert.strictEqual(Runtime.validateBusinessResponse(floorFee, reqMeta), false);
+
+    const missingToken = clone(validPreview);
+    missingToken.quoteToken = '';
+    assert.strictEqual(Runtime.validateBusinessResponse(missingToken, reqMeta), false);
+
+    const leakedToken = clone(validPreview);
+    leakedToken.balance = 50;
+    leakedToken.canAfford = false;
+    leakedToken.canCommit = false;
+    assert.strictEqual(Runtime.validateBusinessResponse(leakedToken, reqMeta), false);
+
+    leakedToken.quoteToken = '';
+    assert.strictEqual(Runtime.validateBusinessResponse(leakedToken, reqMeta), true);
+
+    const validCommit = envelope('remoteBuyCommit', {
+        success:true, v:1, operation:'remoteBuyCommit', category:'武器合成',
+        purchasedItems:clone(validPreview.purchasableItems),
+        baseTotal:101, errandFee:31, errandFeePercent:30, totalCost:132, balance:368
+    });
+    assert.strictEqual(Runtime.validateBusinessResponse(clone(validCommit),
+        {cmd:'remoteBuyCommit',metadata:{payload:{v:1,category:'武器合成',recipeIndex:0,craftCount:1,expectedQuoteToken:'rpq_crafting_1'}}}), true);
+
+    const emptyCommit = clone(validCommit);
+    emptyCommit.purchasedItems = [];
+    emptyCommit.baseTotal = 0; emptyCommit.errandFee = 0; emptyCommit.totalCost = 0;
+    assert.strictEqual(Runtime.validateBusinessResponse(emptyCommit,
+        {cmd:'remoteBuyCommit',metadata:{payload:{category:'武器合成'}}}), false);
 });
 
 console.log('Crafting runtime identity boundary ' + passed + '/' + passed + ' passed');

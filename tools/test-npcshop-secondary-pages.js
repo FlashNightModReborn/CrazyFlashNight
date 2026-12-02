@@ -322,4 +322,9 @@ test('purchase line total matches AS2 permille rounding and drift guard detects 
     assert.strictEqual(driftedModel.context, drift);
 });
 
+test('live trade bar empty hint mentions both double-click and right-click quick trade (#377)', () => {
+    const presenterSource = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop-secondary-pages.js'), 'utf8');
+    assert(presenterSource.includes('<span class="npcshop-live-hint">单击商品加购 · 单击背包待售 · 双击/右键快捷交易</span>'));
+});
+
 process.stdout.write('NPC secondary pages: ' + passed + '/' + passed + ' passed\n');

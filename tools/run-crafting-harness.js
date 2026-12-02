@@ -368,7 +368,7 @@ function edge(){return[
   path.join(process.env['ProgramFiles(x86)']||'C:\\Program Files (x86)','Microsoft','Edge','Application','msedge.exe'),
   path.join(process.env.ProgramFiles||'C:\\Program Files','Microsoft','Edge','Application','msedge.exe')
 ].find(fs.existsSync)}
-function server(resourceLedger){return new Promise(resolve=>{const s=http.createServer((req,res)=>{const pathname=decodeURIComponent(url.parse(req.url).pathname);const file=path.normalize(path.join(WEB,pathname));const rel=path.relative(WEB,file);if(rel.startsWith('..')||path.isAbsolute(rel)){res.writeHead(403);res.end();return}const occurrence=resourceLedger.begin(req.url,file);fs.readFile(file,(err,data)=>{if(err){occurrence.failure('read_failed');res.writeHead(404);res.end();return}const ext=path.extname(file),mime=ext==='.html'?'text/html; charset=utf-8':ext==='.css'?'text/css; charset=utf-8':ext==='.js'?'text/javascript; charset=utf-8':'application/octet-stream';occurrence.success(data,mime);res.writeHead(200,{'Content-Type':mime});res.end(data)})});s.listen(0,'127.0.0.1',()=>resolve(s))})}
+function server(resourceLedger){return new Promise(resolve=>{const s=http.createServer((req,res)=>{const pathname=decodeURIComponent(url.parse(req.url).pathname);const file=path.normalize(path.join(WEB,pathname));const rel=path.relative(WEB,file);if(rel.startsWith('..')||path.isAbsolute(rel)){res.writeHead(403);res.end();return}const occurrence=resourceLedger.begin(req.url,file);fs.readFile(file,(err,data)=>{if(err){occurrence.failure('read_failed');res.writeHead(404);res.end();return}const ext=path.extname(file),mime=ext==='.html'?'text/html; charset=utf-8':ext==='.css'?'text/css; charset=utf-8':ext==='.js'?'text/javascript; charset=utf-8':ext==='.svg'?'image/svg+xml':'application/octet-stream';occurrence.success(data,mime);res.writeHead(200,{'Content-Type':mime});res.end(data)})});s.listen(0,'127.0.0.1',()=>resolve(s))})}
 async function runViewport(browser,serverInstance,viewport,query){
   const page=await browser.newPage({viewport}),errors=[],failed=[];
   page.on('pageerror',error=>errors.push(error.message));
@@ -406,7 +406,7 @@ async function run(){
       const procurement=[];
       for(const viewport of viewports){
         const result=await runViewport(browser,serverInstance,viewport,'?scenario=pg-crafting-procurement');
-        if(result.total!==18)throw new Error('PG-CRAFTING-PROCUREMENT must contain exactly 18 checks, got '+result.total);
+        if(result.total!==29)throw new Error('PG-CRAFTING-PROCUREMENT must contain exactly 29 checks, got '+result.total);
         procurement.push(result);
       }
       output={mode:'procurement-only',executablePath,viewports,procurement,
@@ -483,7 +483,7 @@ async function run(){
         if(infrastructureResult.total!==9)throw new Error('PG-MATERIAL-INFRASTRUCTURE must contain exactly 9 checks, got '+infrastructureResult.total);
         infrastructure.push(infrastructureResult);
         const procurementResult=await runViewport(browser,serverInstance,viewport,'?scenario=pg-crafting-procurement');
-        if(procurementResult.total!==18)throw new Error('PG-CRAFTING-PROCUREMENT must contain exactly 18 checks, got '+procurementResult.total);
+        if(procurementResult.total!==29)throw new Error('PG-CRAFTING-PROCUREMENT must contain exactly 29 checks, got '+procurementResult.total);
         procurement.push(procurementResult);
       }
       output={mode:'full',executablePath,viewports,baseline,coverage,fault,identity,legacy,sessionLock,recipeJump,materialShop,infrastructure,procurement,

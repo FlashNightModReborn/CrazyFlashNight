@@ -1484,9 +1484,20 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
 
   // Contract vector → real Web max path: prove a value well above 99 remains a successful,
   // adjustable preview before the Host/AS2 business authority makes its final decision.
-  Panels.close();manualLayout=false;Panels.open('npcshop',{shopId:'前治安官'});await wait();
+  Panels.close();manualLayout=false;Panels.open('npcshop',{shopId:'前治安官'});
+  await waitForCondition(function(){
+    var state=NpcShop.debugState(), inventory=state.inventory;
+    return state.shopId==='前治安官' && inventory.ready && !inventory.refreshRequired && !inventory.busyOwner
+      && document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]');
+  },'reopened quantity scenario has both shop and inventory authority');
   catalog[1].maxQuantity=999999;window.__tradePreviewMaxOverride=window.__contractPurchaseProbe;
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();document.querySelector('.npcshop-checkout-btn').click();await wait();
+  document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();
+  await waitForCondition(function(){
+    var checkout=document.querySelector('.npcshop-checkout-btn');
+    return checkout && !checkout.disabled;
+  },'staged quantity scenario purchase enables checkout');
+  document.querySelector('.npcshop-checkout-btn').click();
+  await waitForCondition(function(){return quantityInput('[data-purchase-lines]')},'quantity editor mounted');
   var adaptiveQuantity=document.querySelector('[data-purchase-lines] .workbench-quantity-control');
   var adaptiveRange=quantityRange('[data-purchase-lines]');
   var adaptiveAccent=adaptiveQuantity?getComputedStyle(adaptiveQuantity).getPropertyValue('--quantity-accent').trim():'';
@@ -1771,7 +1782,7 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
       &&!document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]'));
   document.querySelector('.npcshop-catalog-view [data-filter-breadcrumb-path=""]').click();
   ok('NPC live bar lists the implemented click, double-click and contextmenu gestures',
-    shortcutHint==='单击商品加购 · 单击背包待售 · 双击或右键快捷交易');
+    shortcutHint==='单击商品加购 · 单击背包待售 · 双击/右键快捷交易');
 
   var liveEquipment=document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="2"]');
   liveEquipment.click();

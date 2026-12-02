@@ -99,20 +99,24 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
 if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons') window.Icons = {
     loaded:false,
     loadCalls:0,
-    deferMs:0,
+    holdManifest:!new URLSearchParams(location.search).get('visual')
+        && new URLSearchParams(location.search).get('identity') !== '1',
+    pendingLoads:[],
     load:function(callback){
-        var self=this;
         this.loadCalls += 1;
         if (this.loaded) { if (callback) callback(); return; }
-        var finish=function(){ self.loaded=true; if (callback) callback(); };
-        if (this.deferMs > 0) setTimeout(finish,this.deferMs); else finish();
+        if (callback) this.pendingLoads.push(callback);
+        if (!this.holdManifest) this.completeManifest();
+    },
+    completeManifest:function(){
+        this.loaded=true;
+        this.pendingLoads.splice(0).forEach(function(callback){ callback(); });
     },
     html:function(name, cls){
         if (!this.loaded) return '';
         return '<span class="'+(cls || 'kshop-icon')+'" data-icon="'+String(name)+'"></span>';
     }
 };
-if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.deferMs = 35;
 </script>
 <script src="modules/game-ui-behavior.js"></script>
 <script src="modules/panels.js"></script>
@@ -1357,18 +1361,15 @@ if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.defer
         // Panel 生命周期级资源门：本 WebView 会话首个 panel 在 icon manifest 完成前
         // 不得创建内容或发业务快照；该门位于 Panels，后续迁移 UI 无需各自复制。
         var coldPanelOpen = Host.open();
-        await wait(10);
-        var sharedIconGateHeld = countCmd('bulkQuery') === 0
-            && Panels.getActive() === null && !Panels.requiredAssetsReady();
+        var sharedIconGateHeld = Icons.loadCalls === 1 && !Icons.loaded
+            && countCmd('bulkQuery') === 0 && Panels.getActive() === null && !Panels.requiredAssetsReady();
+        Icons.completeManifest();
         await coldPanelOpen;
-        Icons.deferMs = 0;
-        var sharedIconReady = sharedIconGateHeld && Icons.loaded && Panels.requiredAssetsReady()
+        var sharedIconReady = sharedIconGateHeld && countCmd('bulkQuery') === 1 && Icons.loaded && Panels.requiredAssetsReady()
             && document.querySelectorAll('[data-icon]').length >= 3;
         assert('panel-ui0','共享 Panel 前置在首次迁移 UI 打开前完成图标 manifest',
             sharedIconReady,
             'gate=' + sharedIconGateHeld + ' assets=' + Panels.requiredAssetsReady());
-        // 身份协议的纯同步变异检查放在冷启动资源门之后，避免增加门前 CPU 时间，
-        // 把 35ms 的 manifest 延迟耗尽并令资源门观察退化成非确定性时序测试。
         recordIdentityProtocolChecks();
         var firstShopRequest = Host.sent.filter(function(message){ return message.domain !== 'inventory' && message.callId; })[0];
         assert('kshop-ui1','首次打开使用 namespaced callId 并渲染目录',
@@ -3456,7 +3457,7 @@ if (window.Icons && typeof window.Icons.deferMs === 'number') window.Icons.defer
         var storageBodyFooter = storageBody.querySelector(':scope > [data-workbench-body-footer]');
         assert('workbench-ui1','正常战备箱工作台默认紧凑、可切完整，常驻调制入口并按 40 槽显示最多 6 页',
             workbenchBulkQueries === 0
-                && sharedIconReady && Icons.loaded
+                && Panels.requiredAssetsReady() && Icons.loaded
                 && workbenchState.battleboxAccessibleCapacity === 240
                 && workbenchState.page.pageCount === 6
                 && battleboxPageOptions.length === 6

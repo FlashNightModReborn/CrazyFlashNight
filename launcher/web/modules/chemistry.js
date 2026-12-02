@@ -591,7 +591,7 @@ var ChemistryPanel = (function() {
                 }
                 if (proc.actions && proc.actions.length) {
                     for (var ai = 0; ai < proc.actions.length; ai++) {
-                        (function(act) {
+                        (function(material, act) {
                             var btn = document.createElement('button');
                             btn.type = 'button';
                             btn.className = 'chem-proc-btn';
@@ -608,7 +608,7 @@ var ChemistryPanel = (function() {
                                 openProcurement(material, act.source, btn);
                             });
                             subRow.appendChild(btn);
-                        })(proc.actions[ai]);
+                        })(material, proc.actions[ai]);
                     }
                 }
                 node.appendChild(subRow);
@@ -796,6 +796,7 @@ var ChemistryPanel = (function() {
             case 'ready': return '可合成';
             case 'infrastructure_locked': return '缺设备';
             case 'level_locked': return '等级不足';
+            case 'mod_return_failed': return '插件无法返还';
             case 'material_missing': return '缺材料';
             case 'insufficient_money': return '金币不足';
             case 'insufficient_kpoint': return 'K点不足';
@@ -865,7 +866,7 @@ var ChemistryPanel = (function() {
             material_missing:'所需材料不足。', insufficient_money:'金币不足。',
             insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
             stale_state:'物品状态已变化，请重新核对。', batch_not_supported:'该产物只能逐份合成。',
-            mod_return_failed:'返还已装插件失败，已中止合成以保护原装备。',
+            mod_return_failed:'已装插件无法安全返还。请换用未装插件的装备，或在战备箱备好后启用直扣。',
             busy:'工坊正在处理另一项合成。', reconcile_required:'上次提交结果需要重新核对。',
             stale_snapshot:'配方目录已更新，请重新同步。',
             malformed_response:'回包不完整。', timeout:'合成响应超时。',

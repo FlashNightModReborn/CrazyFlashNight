@@ -52,10 +52,83 @@ _root.技能函数.搓招监控 = function(招式名:String, 触发码:Number):N
 			+ " | 按键=[" + 输入状态 + "]"
 			+ (触发码 == 1 ? " DFA识别=" + (自机.当前搓招名 || "无") + 缓冲延迟 : ""));
 	}
+
+	// 冷兵器连携 buff（2026-12-02）：仅兵器模式的搓招触发计数（空手搓招不参与）
+	if (触发码 > 0 && 自机.攻击模式 == "兵器") {
+		_root.技能函数.记录冷兵器搓招技能(自机, 招式名);
+	}
+
 	return 触发码;
 };
 
-// 裁判：被动技能的「启用」标记是否生效。
+// ============================================================================
+// 冷兵器连携 buff（2026-12-02，免学习被动）
+//   触发：冷兵器搓招（兵器搓招指令 → 搓招监控，门控 攻击模式=="兵器"）
+//         或冷兵器技能（黑猫 _技能释放 成功，门控 HuofengRules.coldMode）
+//   规则：释放不同搓招技能 +1 层（上限 20），相同技能仅刷新持续时间；持续 20 秒
+//   收益：每层 2% 冷兵器增伤（2026-12-02 二轮裁定，原 0.5%）
+//         → buff「刀锋利度」倍率 = 1 + 0.02 × 层数（满 20 层 = ×1.4）
+//         （更新() 把 刀锋利度 回写为 刀属性.power = 基础值 × 倍率 + 加算）
+//   过期：添加或更新任务（对象+标签唯一，刷新时替换回调，间隔毫秒），到期删倍率并清层数
+// ============================================================================
+_root.技能函数.记录冷兵器搓招技能 = function(自机:MovieClip, 技能名:String):Void {
+	if (自机 == undefined || 自机 == null || 技能名 == undefined || 技能名 == null) return;
+	if (自机.buff == undefined || 自机.buff.赋值 == undefined) return;
+	if (自机.__冷兵器连携上次技能 != 技能名) {
+		var 旧层数:Number = Number(自机.__冷兵器连携层数);
+		if (isNaN(旧层数) || 旧层数 < 0) 旧层数 = 0;
+		自机.__冷兵器连携层数 = Math.min(旧层数 + 1, 20);
+		自机.__冷兵器连携上次技能 = 技能名;
+	}
+	// 每层增伤系数（2026-12-02 二轮裁定：0.005 → 0.02，满 20 层 = +40% 刀属性.power）
+	// 单点可调：改这里即可同时作用于数值与 buff 栏描述文案。
+	var 每层增伤:Number = 0.02;
+	// 赋值「增益」对已有值取 Math.max；层数只增不减，安全
+	自机.buff.赋值("刀锋利度", "倍率", 1 + 每层增伤 * Number(自机.__冷兵器连携层数), "增益");
+
+	// ── 左下角 buff 栏同步（2026-12-02 裁定）：HUD-only MetaBuff，不参与数值计算 ──
+	// 范式对齐 火凤 HuofengSetRuntime.makeStatus：空子buff + 计时门控组件 + hudInfo。
+	// 层数由 hudInfo.stacks 承载（PlayerHudBuffProjection 每帧实时重读）；剩余时间由
+	// TimeLimitComponent（600 帧 = 20 秒@30fps）承载并渲染进度条，续期即 setRemaining(600)。
+	// 描述里直接写出「当前层数 × 每层增伤 = 实际增伤」，便于实测核对叠层是否生效。
+	var 层数数值:Number = Number(自机.__冷兵器连携层数);
+	var 每层百分比:String = String(Math.round(每层增伤 * 1000) / 10);
+	var 增伤百分比:String = String(Math.round(层数数值 * 每层增伤 * 1000) / 10);
+	var 连携描述:String = "冷兵器威力 +" + 增伤百分比 + "%（" + 层数数值 + "层 × " + 每层百分比
+		+ "%，上限20层）。20秒内释放不同搓招+1层，同技能刷新。";
+	var hudManager:Object = 自机.buffManager;
+	if (hudManager != undefined && hudManager.addBuff != undefined) {
+		var hudBuff:Object = (自机.__冷兵器连携HUDid != undefined)
+			? hudManager.getBuffById(自机.__冷兵器连携HUDid) : null;
+		if (hudBuff == undefined || hudBuff == null || hudBuff.isDestroyed()) {
+			hudBuff = new org.flashNight.arki.component.Buff.MetaBuff(
+				[], [new org.flashNight.arki.component.Buff.Component.TimeLimitComponent(600)], 0);
+			hudBuff.hudInfo = {name:"冷兵器连携",
+				description:连携描述,
+				polarity:"benefit", stacks:层数数值};
+			自机.__冷兵器连携HUDid = hudManager.addBuff(hudBuff, null);
+		} else {
+			hudBuff.hudInfo.stacks = 层数数值;
+			hudBuff.hudInfo.description = 连携描述;
+			var hudTimer:Object = hudBuff.getPrimaryTimer();
+			if (hudTimer != undefined && hudTimer != null) hudTimer.setRemaining(600);
+		}
+	}
+
+	// 20 秒后过期：清层数 + 删倍率 + 摘除 HUD 图标（相同/不同技能再次释放都会重置这条唯一任务 → 即续期）
+	var 过期自机:MovieClip = 自机;
+	_root.帧计时器.添加或更新任务(过期自机, "冷兵器连携过期", function() {
+		delete 过期自机.__冷兵器连携层数;
+		delete 过期自机.__冷兵器连携上次技能;
+		if (过期自机.buff != undefined && 过期自机.buff.删除 != undefined) {
+			过期自机.buff.删除("刀锋利度", "倍率");
+		}
+		if (过期自机.buffManager != undefined && 过期自机.__冷兵器连携HUDid != undefined) {
+			过期自机.buffManager.removeBuff(过期自机.__冷兵器连携HUDid);
+			delete 过期自机.__冷兵器连携HUDid;
+		}
+	}, 20000);
+};
 // 技能面板停用会把技能表第 5 列写成 false，projectPassiveSkills 同步到 主角被动技能[k].启用；
 // 旧存档存在 1/"1"/"true" 等历史取值，统一按 SkillLoadoutService.parseLegacyBoolean 的已知取值归一。
 _root.技能函数.被动技能启用 = function(技能:Object):Boolean {

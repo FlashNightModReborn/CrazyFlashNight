@@ -744,7 +744,7 @@ var IronspearPanel = (function() {
                 var actWrap = document.createElement('span');
                 actWrap.className = 'isp-req-actions';
                 for (var ai = 0; ai < proc.actions.length; ai++) {
-                    (function(act) {
+                    (function(material, act) {
                         var btn = document.createElement('button');
                         btn.type = 'button';
                         btn.className = 'isp-proc-btn';
@@ -761,7 +761,7 @@ var IronspearPanel = (function() {
                             openProcurement(material, act.source, btn);
                         });
                         actWrap.appendChild(btn);
-                    })(proc.actions[ai]);
+                    })(material, proc.actions[ai]);
                 }
                 node.appendChild(actWrap);
             }
@@ -779,6 +779,7 @@ var IronspearPanel = (function() {
             case 'ready': return '可承接';
             case 'infrastructure_locked': return '工位未备';
             case 'level_locked': return '资历未至';
+            case 'mod_return_failed': return '插件无法返还';
             case 'material_missing': return '用料未齐';
             case 'insufficient_money': return '工酬不足';
             case 'insufficient_kpoint': return 'K点不足';
@@ -848,7 +849,7 @@ var IronspearPanel = (function() {
             material_missing:'用料不足。', insufficient_money:'金币不足。',
             insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
             stale_state:'物品状态已变化，请重新核验。', batch_not_supported:'该品目只能逐件交付。',
-            mod_return_failed:'返还已装插件失败，已中止合成以保护原装备。',
+            mod_return_failed:'已装插件无法安全返还。请换用未装插件的装备，或在战备箱备好后启用直扣。',
             busy:'工位正在处理另一项订单。', reconcile_required:'上次交付结果需要重新核对。',
             stale_snapshot:'订单簿已更新，请重新接入。',
             malformed_response:'回包不完整。', timeout:'节点响应超时。',

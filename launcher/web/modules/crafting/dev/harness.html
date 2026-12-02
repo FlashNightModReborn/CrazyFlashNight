@@ -800,6 +800,7 @@ function respond(message){
 <script src="../../crafting-materials.js"></script>
 <script src="../../crafting-detail-presenter.js"></script>
 <script src="../../inventory-runtime.js"></script>
+<script src="../../crafting-workshop-session.js"></script>
 <script src="../../crafting-runtime.js"></script>
 <script src="../../crafting.js"></script>
 <script>
@@ -2050,6 +2051,69 @@ async function runPgMaterialShopNavigation(){
     Panels.getActive()===null&&sameLifecycle(Panels.getLastClosedLifecycle(),replacementTuple));
   window.__materialShopAccessMode='unavailable'
 }
+async function checkDedicatedProcurementButtons() {
+  const base=document.createElement('base');
+  base.href='/';
+  document.head.prepend(base);
+  const panels=[
+    ['armory','ArmoryPanel','武器合成'], ['cooking','CookingPanel','烹饪'],
+    ['chemistry','ChemistryPanel','化学生产'], ['commune','CommunePanel','公社防具'],
+    ['ironspear','IronspearPanel','铁枪会']
+  ];
+  const materials=['采购首项','采购中项','采购末项'].map(function(name,index){
+    return Object.assign(projectedMaterial(name,3,0,true,false,'unavailable',[]),{
+      procurement:{obtainMissing:3,relocateMissing:0,sources:[
+        {kind:'npcshop',shopId:'Shop Girl',catalogIndex:10+index,label:'商店'}
+      ]}
+    });
+  });
+  for(const [file,panelName,category] of panels){
+    await new Promise(function(resolve,reject){
+      const script=document.createElement('script');
+      script.src='/modules/'+file+'.js'; script.onload=resolve; script.onerror=reject;
+      document.head.appendChild(script);
+    });
+    const panel=window[panelName],host=document.createElement('section'),clicks=[];
+    document.body.appendChild(host);
+    try{
+      panel.mount(host,{
+        category:category,preferredIndex:0,preferredCount:1,
+        formatNumber:String,iconHtml:function(){return ''},bindTooltip:function(){},
+        hasDirectShopNavigation:function(){return true},
+        request:function(cmd,payload,done){
+          if(cmd==='snapshot'){
+            const catalog=snapshot('基础防具');
+            catalog.recipes[0].output.icon='般若赤鬼半覆面';
+            done(catalog);
+          }
+          else if(cmd==='preview'){
+            const response=preview(0,1,'基础防具',false);
+            response.materials=materials;response.canCommit=false;
+            done(response);
+          }else throw new Error('Unexpected '+panelName+' command '+cmd);
+          return 'dedicated-'+cmd;
+        },
+        openProcurementShop:function(opts){
+          clicks.push([opts.material.name,opts.source.catalogIndex]);
+          return false;
+        }
+      });
+      for(let i=0;i<materials.length;i++){
+        const buttons=host.querySelectorAll('[data-procurement-source="npcshop"]');
+        if(buttons.length!==materials.length)break;
+        buttons[i].click();
+      }
+      ok('PG '+panelName+' first, middle and last material buttons send their own item and source',
+        clicks.length===materials.length&&clicks.every(function(pair,index){
+          return pair[0]===materials[index].name&&pair[1]===10+index;
+        }),JSON.stringify(clicks));
+    }finally{
+      panel.unmount();
+      host.remove();
+    }
+  }
+}
+
 async function runPgCraftingProcurement(){
   if(Panels.getActive())Panels.close();
   localStorage.removeItem('cf7.itemgrid.mode.crafting-recipes');
@@ -2263,11 +2327,11 @@ async function runPgCraftingProcurement(){
       battleBox:battleBoxEquipment&&battleBoxEquipment.textContent,
       equipped:equippedEquipment&&equippedEquipment.textContent}));
 
-  var bbToggle=document.querySelector('.crafting-battlebox-toggle');
+  var bbToggle=document.querySelector('.crafting-battlebox-toggle[role="switch"]');
   var bbPreviewBefore=__sent.filter(function(m){return m.cmd==='preview'&&m.payload&&m.payload.useBattleBox===true}).length;
   if(bbToggle)bbToggle.click();
   await waitFor(function(){return !CraftingPanel.debugState().previewBusy&&CraftingPanel.debugState().useBattleBox===true},1200);
-  var bbToggleOn=document.querySelector('.crafting-battlebox-toggle');
+  var bbToggleOn=document.querySelector('.crafting-battlebox-toggle[role="switch"]');
   var bbStatusOn=document.querySelector('[data-material-name="战备箱中的测试装备"] .crafting-material-status');
   var bbRowOn=document.querySelector('[data-material-name="战备箱中的测试装备"]');
   var bbPreviewAfter=__sent.filter(function(m){return m.cmd==='preview'&&m.payload&&m.payload.useBattleBox===true}).length;
@@ -2344,6 +2408,64 @@ async function runPgCraftingProcurement(){
       &&document.querySelector('.crafting-plan-btn').textContent==='待合成 ×0'
       &&!document.querySelector('.crafting-card-planned:not([hidden])'));
 
+  function materialRouteRequests(){
+    return __sent.filter(function(message){return message.cmd==='snapshot'
+      ||message.cmd==='open_procurement_shop'||message.cmd==='open_procurement_kshop'}).length;
+  }
+  function tryMaterialNavigationWhileBuying(){
+    const buttons=Array.from(document.querySelectorAll(
+      '.crafting-material-shop-btn,.crafting-material-crafting-btn'));
+    const before=materialRouteRequests();
+    buttons.forEach(function(button){button.dispatchEvent(new MouseEvent('click',{bubbles:true}))});
+    return buttons.length>=5&&buttons.every(function(button){return button.disabled})
+      &&before===materialRouteRequests()&&CraftingPanel.debugState().selectedIndex===0;
+  }
+  __bridgeFaults.push({cmd:'remoteBuyPreview',mode:'drop'});
+  document.querySelector('.crafting-remote-buy-btn').click();
+  const quoteRequest=__sent.filter(function(message){return message.cmd==='remoteBuyPreview'}).slice(-1)[0];
+  ok('PG pending remote quote blocks every shop and child-recipe material action',
+    !!quoteRequest&&tryMaterialNavigationWhileBuying()&&!document.querySelector('.workbench-modal'));
+  emit({type:'panel_resp',domain:'crafting',panel:'crafting',
+    panelInstanceId:quoteRequest.panelInstanceId,cmd:quoteRequest.cmd,callId:quoteRequest.callId,
+    success:true,v:1,category:quoteRequest.payload.category,recipeIndex:0,craftCount:1,buyRatePermille:1000,
+    errandFeePercent:30,balance:1000,baseTotal:100,errandFee:30,totalCost:130,canAfford:true,canCommit:true,
+    quoteToken:'rpq_navigation_test',unpurchasableItems:[],purchasableItems:[{
+      name:'测试矿石',displayName:'测试矿石',icon:'测试矿石',itemKind:'stack',shopId:'Shop Girl',
+      shopLabel:'Shop Girl',catalogIndex:58,quantity:1,basePrice:100,unitPrice:100,lineTotal:100
+    }]});
+  const confirmBuy=document.querySelector('.workbench-modal [data-action="confirm"]');
+  __bridgeFaults.push({cmd:'remoteBuyCommit',mode:'error',error:'insufficient_money',delayMs:150});
+  if(confirmBuy)confirmBuy.click();
+  const payRequest=__sent.filter(function(message){return message.cmd==='remoteBuyCommit'}).slice(-1)[0];
+  ok('PG confirmed remote payment retains its quote token and blocks competing material routes',
+    !!payRequest&&payRequest.payload.expectedQuoteToken==='rpq_navigation_test'&&tryMaterialNavigationWhileBuying());
+  await waitFor(function(){var b=document.querySelector('.crafting-remote-buy-btn');return b&&!b.disabled},1400);
+  ok('PG rejected remote payment restores material routes on the original recipe',
+    CraftingPanel.debugState().selectedIndex===0
+    &&!!document.querySelector('.crafting-material-crafting-btn:not(:disabled)')
+    &&!!document.querySelector('.crafting-material-shop-btn:not(:disabled)')
+    &&!document.querySelector('.workbench-modal'));
+
+  function searchRecipes(text) {
+    var input=document.querySelector('.crafting-search-input');
+    input.value=text;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  searchRecipes('测试药剂');
+  await waitFor(function(){return !CraftingPanel.debugState().previewBusy},1500);
+  quantityButton('增加 1').click();
+  await waitFor(function(){return !CraftingPanel.debugState().previewBusy},1500);
+  var draftCount=CraftingPanel.debugState().craftCount;
+  searchRecipes('没有这个产物');
+  searchRecipes('测试药剂');
+  await waitFor(function(){return !CraftingPanel.debugState().previewBusy},1500);
+  var draftState=CraftingPanel.debugState();
+  var draftPreview=__sent.filter(function(message){return message.cmd==='preview'}).slice(-1)[0];
+  ok('PG recipe search through zero matches restores the selected recipe quantity in the next preview',
+    draftCount===2&&draftState.craftCount===draftCount
+    &&draftPreview.payload.recipeIndex===1&&draftPreview.payload.craftCount===draftCount);
+  searchRecipes('新测试枪');
+  await waitFor(function(){return !CraftingPanel.debugState().previewBusy},1500);
   var nestedRow=document.querySelector('[data-material-name="测试药剂"]');
   var nestedButtons=Array.prototype.slice.call(nestedRow.querySelectorAll(
     '.crafting-material-crafting-btn[data-procurement-source="crafting"]'));
@@ -2370,11 +2492,17 @@ async function runPgCraftingProcurement(){
   ok('PG procurement same-category nested route clears no authority boundary and focuses the exact existing recipe card',
     __sent.filter(function(message){return message.cmd==='snapshot'}).length===snapshotsBeforeSame
       &&CraftingPanel.debugState().selectedIndex===1
-      &&focusedSame&&focusedSame.getAttribute('data-workbench-key')==='1');
+      &&focusedSame&&focusedSame.getAttribute('data-workbench-key')==='1'
+      &&document.querySelector('.crafting-search-input').value===''
+      &&CraftingPanel.debugState().craftCount===draftCount);
 
-  document.querySelector('[data-workbench-key="0"]').click();
+  document.querySelector('.crafting-nested-return-btn').click();
   await waitFor(function(){var state=CraftingPanel.debugState();return state.selectedIndex===0
     &&!state.previewBusy},1500);
+  ok('PG returning from a same-category child restores the parent search and selection',
+    document.querySelector('.crafting-search-input').value==='新测试枪'
+    &&document.querySelectorAll('.crafting-recipe-card').length===1
+    &&document.activeElement.getAttribute('data-workbench-key')==='0');
   var crossRow=document.querySelector('[data-material-name="测试药剂"]');
   var crossButton=Array.prototype.slice.call(crossRow.querySelectorAll(
     '.crafting-material-crafting-btn')).filter(function(button){return button.getAttribute(
@@ -2393,6 +2521,14 @@ async function runPgCraftingProcurement(){
       &&document.querySelectorAll('.crafting-recipe-card').length===1,
     JSON.stringify({snapshot:crossSnapshot,state:CraftingPanel.debugState(),
       focused:focusedCross&&focusedCross.getAttribute('data-workbench-key')}));
+
+  document.querySelector('.crafting-nested-return-btn').click();
+  await waitFor(function(){var state=CraftingPanel.debugState();return state.category==='武器合成'
+    &&state.selectedIndex===0&&!state.previewBusy&&document.querySelector('.crafting-output-card')},1800);
+  ok('PG returning from a cross-category child restores the parent search and recipe',
+    document.querySelector('.crafting-search-input').value==='新测试枪'
+    &&document.querySelectorAll('.crafting-recipe-card').length===1
+    &&CraftingPanel.debugState().selectedIndex===0&&!CraftingPanel.debugState().needsRefresh);
 
   Panels.close();await wait();
   window.__procurementDirectShopNavigation=false;
@@ -2414,6 +2550,7 @@ async function runPgCraftingProcurement(){
 try{
   if(window.__craftingHarnessScenario==='pg-crafting-procurement'){
     await runPgCraftingProcurement();
+    await checkDedicatedProcurementButtons();
     var procurementResult={passed:checks.filter(function(x){return x.ok}).length,total:checks.length,checks:checks};
     window.__qaResult=procurementResult;window.__qaDone=true;document.getElementById('qa-output').textContent=JSON.stringify(procurementResult,null,2);return
   }
@@ -3369,7 +3506,7 @@ try{
     !CraftingPanel.debugState().queuedCommit
       &&__sent.filter(function(x){return x.cmd==='commit'}).length===cancelCommitsBefore);
   var bbToggleCommitsBefore=__sent.filter(function(x){return x.cmd==='commit'}).length;
-  document.querySelector('.crafting-battlebox-toggle').click();
+  document.querySelector('.crafting-battlebox-toggle[role="switch"]').click();
   var commitDisabledDuringBbToggle=document.querySelector('.crafting-commit-btn').disabled;
   document.querySelector('.crafting-commit-btn').click();
   await waitFor(function(){return !CraftingPanel.debugState().previewBusy},1200);

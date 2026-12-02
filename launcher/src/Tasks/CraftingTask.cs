@@ -123,7 +123,7 @@ namespace CF7Launcher.Tasks
         };
         private static readonly HashSet<string> AvailabilityCodes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "ready", "infrastructure_locked", "level_locked", "material_missing",
+            "ready", "infrastructure_locked", "level_locked", "material_missing", "mod_return_failed",
             "insufficient_money",
             "insufficient_kpoint", "inventory_full", "output_projection_failed"
         };
@@ -515,7 +515,7 @@ namespace CF7Launcher.Tasks
                     }
                     _recipeNavigationAuthority = null;
                 }
-                else if (cmd == "preview" || cmd == "snapshot")
+                else if (cmd == "preview" || cmd == "snapshot" || cmd == "remoteBuyCommit")
                 {
                     _previewEpoch++;
                     _previewAuthority = null;
@@ -672,6 +672,8 @@ namespace CF7Launcher.Tasks
                 case "tooltip": action = "craftingTooltip"; return true;
                 case "setPlan": action = "craftingPlanSet"; isWrite = true; return true;
                 case "commit": action = "craftingCommit"; isWrite = true; return true;
+                case "remoteBuyPreview": action = "craftingRemoteBuyPreview"; return true;
+                case "remoteBuyCommit": action = "craftingRemoteBuyCommit"; isWrite = true; return true;
                 default: action = null; return false;
             }
         }
@@ -732,8 +734,11 @@ namespace CF7Launcher.Tasks
             if (cmd == "snapshot"
                 && !materialNavigationSnapshot
                 && !HasExactKeys(payload, "v", "category")) return false;
-            if (cmd == "preview" && !HasExactKeysWithOptional(
+            if ((cmd == "preview" || cmd == "remoteBuyPreview") && !HasExactKeysWithOptional(
                     payload, new[] { "v", "category", "recipeIndex", "craftCount" },
+                    "technique", "useBattleBox")) return false;
+            if (cmd == "remoteBuyCommit" && !HasExactKeysWithOptional(
+                    payload, new[] { "v", "category", "recipeIndex", "craftCount", "expectedQuoteToken" },
                     "technique", "useBattleBox")) return false;
             if (cmd == "commit" && !HasExactKeys(
                     payload, "v", "category", "expectedCraftToken")) return false;
@@ -750,7 +755,7 @@ namespace CF7Launcher.Tasks
                 }
                 return true;
             }
-            if (cmd == "preview")
+            if (cmd == "preview" || cmd == "remoteBuyPreview" || cmd == "remoteBuyCommit")
             {
                 int recipeIndex;
                 int craftCount;
@@ -758,6 +763,13 @@ namespace CF7Launcher.Tasks
                 if (!TryReadInteger(payload["craftCount"], 1, 99, out craftCount)) return false;
                 normalized["recipeIndex"] = recipeIndex;
                 normalized["craftCount"] = craftCount;
+                if (cmd == "remoteBuyCommit")
+                {
+                    string quoteToken = ReadExactString(payload["expectedQuoteToken"]);
+                    if (string.IsNullOrEmpty(quoteToken) || !ValidToken.IsMatch(quoteToken))
+                        return false;
+                    normalized["expectedQuoteToken"] = quoteToken;
+                }
                 // 调酒类目的调制方式选择是增量投影：缺省走旧协议，
                 // 出现时必须是完整合法的 {shake, ice, aged, karmotrine}。
                 if (payload["technique"] != null)
@@ -1038,6 +1050,8 @@ namespace CF7Launcher.Tasks
                 case "tooltip": authoritative = IsAuthoritativeTooltip(msg, entry); break;
                 case "setPlan": authoritative = IsAuthoritativeSetPlan(msg, entry); break;
                 case "commit": authoritative = IsAuthoritativeCommit(msg, entry); break;
+                case "remoteBuyPreview": authoritative = IsAuthoritativeRemoteBuyPreview(msg, entry); break;
+                case "remoteBuyCommit": authoritative = IsAuthoritativeRemoteBuyCommit(msg, entry); break;
                 default: authoritative = false; break;
             }
             if (!authoritative) return false;
@@ -2282,7 +2296,10 @@ namespace CF7Launcher.Tasks
                 && msg.Value<bool>("enoughMoney")
                 && msg.Value<bool>("enoughKpoints")
                 && msg.Value<bool>("enoughSpace");
-            if (canCommit != allConditions) return false;
+            bool modReturnBlocked = ReadExactString(msg["blockingError"]) == "mod_return_failed";
+            if (modReturnBlocked && (!msg.Value<bool>("enoughMaterials") || batchEligible
+                || maxCraftCount != 0 || msg["returnedMods"] != null)) return false;
+            if (canCommit != (allConditions && !modReturnBlocked)) return false;
             if (canCommit)
             {
                 if (maxCraftCount < craftCount) return false;
@@ -2380,6 +2397,148 @@ namespace CF7Launcher.Tasks
                     return false;
             }
             return true;
+        }
+
+        private static bool IsRemoteBuyItemList(JArray items, bool requireNonEmpty, out long sumLineTotal)
+        {
+            sumLineTotal = 0;
+            if (items == null) return false;
+            if (requireNonEmpty && items.Count == 0) return false;
+            foreach (JToken token in items)
+            {
+                var item = token as JObject;
+                long catalogIndex;
+                long quantity;
+                long basePrice;
+                long unitPrice;
+                long lineTotal;
+                if (item == null
+                    || !HasExactKeys(item, "name", "displayName", "icon", "itemKind",
+                        "shopId", "shopLabel", "catalogIndex", "quantity",
+                        "basePrice", "unitPrice", "lineTotal")
+                    || !IsIdentityText(ReadExactString(item["name"]), 256)
+                    || !IsIdentityText(ReadExactString(item["displayName"]), 256)
+                    || !IsIdentityText(ReadExactString(item["icon"]), 256)
+                    || !IsIdentityText(ReadExactString(item["shopId"]), 128)
+                    || !IsIdentityText(ReadExactString(item["shopLabel"]), 256)
+                    || !TryReadLongInteger(item["catalogIndex"], 0, MaxSafeInteger, out catalogIndex)
+                    || !TryReadPi(item["quantity"], out quantity)
+                    || !TryReadLongInteger(item["basePrice"], 0, MaxSafeInteger, out basePrice)
+                    || !TryReadLongInteger(item["unitPrice"], 0, MaxSafeInteger, out unitPrice)
+                    || !TryReadLongInteger(item["lineTotal"], 0, MaxSafeInteger, out lineTotal))
+                    return false;
+                string itemKind = ReadExactString(item["itemKind"]);
+                if (itemKind != "stack" && itemKind != "equipment") return false;
+                if (sumLineTotal > MaxSafeInteger - lineTotal) return false;
+                sumLineTotal += lineTotal;
+            }
+            return true;
+        }
+
+        private static bool IsRemoteUnpurchasableList(JArray items)
+        {
+            if (items == null) return false;
+            foreach (JToken token in items)
+            {
+                var item = token as JObject;
+                long missingQty;
+                if (item == null
+                    || !HasExactKeys(item, "name", "displayName", "icon", "itemKind",
+                        "missingQty", "reason", "reasonLabel")
+                    || !IsIdentityText(ReadExactString(item["name"]), 256)
+                    || !IsIdentityText(ReadExactString(item["displayName"]), 256)
+                    || !IsIdentityText(ReadExactString(item["icon"]), 256)
+                    || !IsIdentityText(ReadExactString(item["reason"]), 64)
+                    || !IsIdentityText(ReadExactString(item["reasonLabel"]), 256)
+                    || !TryReadPi(item["missingQty"], out missingQty))
+                    return false;
+                string itemKind = ReadExactString(item["itemKind"]);
+                if (itemKind != "stack" && itemKind != "equipment") return false;
+            }
+            return true;
+        }
+
+        private static bool IsAuthoritativeRemoteBuyPreview(JObject msg, PendingRequest entry)
+        {
+            int recipeIndex;
+            int craftCount;
+            long buyRatePermille;
+            long balance;
+            long baseTotal;
+            long errandFee;
+            long totalCost;
+            long sumLineTotal;
+            var keyList = new List<string>
+            {
+                "v", "category", "recipeIndex", "craftCount", "buyRatePermille",
+                "errandFeePercent", "balance", "baseTotal", "errandFee", "totalCost",
+                "canAfford", "canCommit", "quoteToken", "purchasableItems", "unpurchasableItems"
+            };
+            if (msg["technique"] != null) keyList.Add("technique");
+            if (msg["useBattleBox"] != null) keyList.Add("useBattleBox");
+            if (!HasExactResponseKeys(msg, keyList.ToArray())
+                || !HasProtocolVersion(msg)
+                || !MatchesSelector(msg, entry, "category", "recipeIndex", "craftCount")
+                || !TryReadInteger(msg["recipeIndex"], 0, 999, out recipeIndex)
+                || !TryReadInteger(msg["craftCount"], 1, 99, out craftCount)
+                || !TryReadLongInteger(msg["buyRatePermille"], 0, MaxSafeInteger, out buyRatePermille)
+                || !IsExactInteger(msg["errandFeePercent"], 30)
+                || !TryReadLongInteger(msg["balance"], 0, MaxSafeInteger, out balance)
+                || !TryReadLongInteger(msg["baseTotal"], 0, MaxSafeInteger, out baseTotal)
+                || !TryReadLongInteger(msg["errandFee"], 0, MaxSafeInteger, out errandFee)
+                || !TryReadLongInteger(msg["totalCost"], 0, MaxSafeInteger, out totalCost)
+                || !HasExactBooleanFields(msg, "canAfford", "canCommit")
+                || !IsRemoteBuyItemList(msg["purchasableItems"] as JArray, false, out sumLineTotal)
+                || !IsRemoteUnpurchasableList(msg["unpurchasableItems"] as JArray))
+                return false;
+            if ((msg["technique"] != null && !IsTechnique(msg["technique"]))
+                    || !JToken.DeepEquals(msg["technique"], entry.NormalizedPayload["technique"]))
+                return false;
+            if ((msg["useBattleBox"] != null
+                    && (msg["useBattleBox"].Type != JTokenType.Boolean || !msg["useBattleBox"].Value<bool>()))
+                    || !JToken.DeepEquals(msg["useBattleBox"], entry.NormalizedPayload["useBattleBox"]))
+                return false;
+            long expectedFee = baseTotal > 0 ? (baseTotal * 30L + 99L) / 100L : 0L;
+            if (sumLineTotal != baseTotal || errandFee != expectedFee || totalCost != baseTotal + errandFee)
+                return false;
+            bool canAfford = msg.Value<bool>("canAfford");
+            bool canCommit = msg.Value<bool>("canCommit");
+            if (canAfford != (balance >= totalCost)) return false;
+            int purchasableCount = ((JArray)msg["purchasableItems"]).Count;
+            if (canCommit != (purchasableCount > 0 && canAfford)) return false;
+            string quoteToken = ReadExactString(msg["quoteToken"]);
+            if (canCommit)
+            {
+                if (string.IsNullOrEmpty(quoteToken) || !ValidToken.IsMatch(quoteToken)) return false;
+            }
+            else if (!string.Equals(quoteToken, string.Empty, StringComparison.Ordinal))
+            {
+                return false;
+            }
+            return true;
+        }
+
+        private static bool IsAuthoritativeRemoteBuyCommit(JObject msg, PendingRequest entry)
+        {
+            long baseTotal;
+            long errandFee;
+            long totalCost;
+            long balance;
+            long sumLineTotal;
+            if (!HasExactResponseKeys(msg, "v", "operation", "category", "purchasedItems",
+                    "baseTotal", "errandFee", "errandFeePercent", "totalCost", "balance")
+                || !HasProtocolVersion(msg)
+                || !string.Equals(ReadExactString(msg["operation"]), "remoteBuyCommit", StringComparison.Ordinal)
+                || !MatchesSelector(msg, entry, "category")
+                || !IsExactInteger(msg["errandFeePercent"], 30)
+                || !TryReadLongInteger(msg["baseTotal"], 0, MaxSafeInteger, out baseTotal)
+                || !TryReadLongInteger(msg["errandFee"], 0, MaxSafeInteger, out errandFee)
+                || !TryReadLongInteger(msg["totalCost"], 0, MaxSafeInteger, out totalCost)
+                || !TryReadLongInteger(msg["balance"], 0, MaxSafeInteger, out balance)
+                || !IsRemoteBuyItemList(msg["purchasedItems"] as JArray, true, out sumLineTotal))
+                return false;
+            long expectedFee = baseTotal > 0 ? (baseTotal * 30L + 99L) / 100L : 0L;
+            return sumLineTotal == baseTotal && errandFee == expectedFee && totalCost == baseTotal + errandFee;
         }
 
         private static bool IsProjectedItem(JObject item, bool withRequiredLevel)
@@ -2799,11 +2958,12 @@ namespace CF7Launcher.Tasks
             if (msg.Value<bool>("success")) return true;
             switch (msg.Value<string>("error"))
             {
-                case "invalid_payload": case "category_not_found": case "recipe_not_found":
-                case "batch_not_supported":
+                case "invalid_payload": case "invalid_category": case "category_not_found":
+                case "recipe_not_found": case "batch_not_supported":
                 case "stale_state": case "material_missing": case "insufficient_money":
                 case "mod_return_failed":
-                case "insufficient_kpoint": case "inventory_full": case "level_locked": case "busy": return true;
+                case "insufficient_kpoint": case "inventory_full": case "level_locked":
+                case "nothing_purchasable": case "busy": return true;
                 default: return false;
             }
         }
@@ -2845,6 +3005,16 @@ namespace CF7Launcher.Tasks
                 _reconcileCategory = writeEntry.ExpectedPreview.Category;
                 _reconcileRecipeIndex = writeEntry.ExpectedPreview.RecipeIndex;
                 JToken bbTok = writeEntry.ExpectedPreview.AcceptedPlan?["useBattleBox"];
+                _reconcileUseBattleBox = bbTok != null && bbTok.Type == JTokenType.Boolean && bbTok.Value<bool>();
+            }
+            else if (writeEntry != null && writeEntry.WebCmd == "remoteBuyCommit"
+                && writeEntry.NormalizedPayload != null)
+            {
+                _reconcileCategory = ReadExactString(writeEntry.NormalizedPayload["category"]);
+                int idx;
+                if (TryReadInteger(writeEntry.NormalizedPayload["recipeIndex"], 0, 999, out idx))
+                    _reconcileRecipeIndex = idx;
+                JToken bbTok = writeEntry.NormalizedPayload["useBattleBox"];
                 _reconcileUseBattleBox = bbTok != null && bbTok.Type == JTokenType.Boolean && bbTok.Value<bool>();
             }
         }

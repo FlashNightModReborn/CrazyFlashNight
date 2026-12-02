@@ -419,6 +419,7 @@ org.flashNight.arki.merc.ManagedLongGunService;
 org.flashNight.arki.task.TaskPanelService;
 org.flashNight.arki.stageSelect.StageSelectPanelService;
 org.flashNight.arki.item.CraftingPanelService;
+org.flashNight.arki.item.RemoteProcurementService;
 org.flashNight.gesh.json.LoadJson.NPCSkillLoader;
 org.flashNight.arki.ui.GymPreviewPanelService;
 org.flashNight.arki.ui.GymTrainingPanelService;

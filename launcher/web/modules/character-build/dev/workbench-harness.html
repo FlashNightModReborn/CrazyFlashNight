@@ -83,6 +83,7 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
         '刀':dressup.equipment.blade,
         '手雷':dressup.equipment.grenade
     };
+    if (new URLSearchParams(location.search).has('issue156-probe')) equipmentBySlot['刀'] = '';
     var appearanceBySlot = {};
     var enhancementBySlot = {};
     equipmentKeys.forEach(function(slotKey, index) {
@@ -245,6 +246,7 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
                     ] : []
                 } : null
             };
+            if (row.item && slotKey === '长枪') row.item.compareStats = {power:120};
             if (row.item && appearanceBySlot[slotKey]) row.item.appearance = appearanceBySlot[slotKey];
             if (row.item && slotKey === '上装装备'
                     && (itemName === '统合61式胸甲' || itemName === '钛合金61式胸甲')) {
@@ -515,6 +517,9 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
                             harness.itemUse.potionQuantity,0,[]),
                         [], '')
                 ];
+                candidateRows[0].item.compareStats = {power:145};
+                candidateRows[2].item.compareStats = {knifepower:73};
+                candidateRows[3].item.compareStats = {power:85};
                 if (backpackOverview) {
                     candidateRows[5].useAction = {
                         command:'consume',
@@ -574,6 +579,7 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
                             roleLabel:'结构与功能', symbol:'square-solid', scope:'weapon'}]
                     }
                 };
+                if (message.payload.slotKey === '长枪') compatibleRow.item.compareStats = {power:145};
                 if (message.payload.slotKey) {
                     compatibleRow.equipmentEligibility = {
                         slots:message.payload.slotKey === '手枪'
@@ -2392,7 +2398,21 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
             var issue156Reads = commandCount('candidates');
             var issue156StorageActivations = window.__routeHarness.storage.activations;
             check('issue156 overview captures a nonzero scroll', issue156SavedScroll > 0);
+            var compareStrip = document.querySelector('[data-build-compare-strip]');
+            document.querySelector('[data-candidate-key^="backpack:12:"]').click();
+            check('overview shows an absolute stat when the single target slot is empty',
+                !compareStrip.hidden && compareStrip.textContent.includes('装备预览：')
+                && compareStrip.querySelector('[data-stat-key="knifepower"]').textContent === '冷兵器加成 73');
+            document.querySelector('[data-candidate-key^="backpack:13:"]').click();
+            check('overview previews a two-slot pistol without picking a hand',
+                !compareStrip.hidden && compareStrip.textContent.includes('装备预览：')
+                && compareStrip.querySelector('[data-stat-key="power"]').textContent === '威力 85');
             issue156Bag().click();
+            check('overview compares a single-slot rifle with the worn rifle without writing',
+                !compareStrip.hidden && compareStrip.textContent.includes('对比：')
+                && compareStrip.querySelector('[data-stat-key="power"]').textContent === '威力 +25'
+                && issue156State().view.selectedSlotKey === ''
+                && commandCount('equipEquipment') === issue156Writes);
             check('issue156 fresh targetless bag selection exposes enabled tuning',
                 issue156State().view.selectedSlotKey === ''
                 && !document.querySelector('[data-build-action="tune"]').hidden
@@ -2437,6 +2457,10 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
                     return candidateProjectionReady(issue156State(), 'weapon:长枪', 1);
                 }));
                 issue156Bag().click();
+                var pinnedStrip = document.querySelector('[data-build-compare-strip]');
+                check('selected rifle slot matches the overview delta, sameName=' + issue156SameName,
+                    !pinnedStrip.hidden && pinnedStrip.textContent.includes('对比：')
+                    && pinnedStrip.querySelector('[data-stat-key="power"]').textContent === '威力 +25');
                 document.querySelector('[data-roving-key="weapon:长枪"]').click();
                 check('issue156 same-slot reselect clears bag identity, sameName=' + issue156SameName,
                     issue156State().view.selectedCandidateKey === ''

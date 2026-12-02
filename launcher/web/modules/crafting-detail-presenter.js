@@ -224,9 +224,23 @@ var CraftingDetailPresenter = (function() {
         clear(this.materialHost);
         var list = this._document.createElement('section');
         list.className = 'crafting-material-list';
+        var materialsList = model.materials || [];
+        var hasMissingMaterials = materialsList.some(function(item) { return item && item.enough === false; });
         var head = this._document.createElement('div');
         head.className = 'crafting-material-head';
         head.appendChild(textNode(this._document, 'h3', '', '所需材料'));
+        if (hasMissingMaterials && typeof this._options.onRemoteBuyMaterials === 'function') {
+            var selfRemote = this;
+            var remoteBtn = this._document.createElement('button');
+            remoteBtn.type = 'button';
+            remoteBtn.className = 'workbench-mode-btn crafting-battlebox-toggle crafting-remote-buy-btn';
+            remoteBtn.textContent = model.remoteBuyBusy === true ? '核算中…' : '补齐材料';
+            remoteBtn.disabled = model.remoteBuyDisabled === true;
+            remoteBtn.title = '从已解锁金币 NPC 商店远程补齐可购材料（另收 30% 免跑腿费）';
+            remoteBtn.setAttribute('data-crafting-remote-buy', 'true');
+            remoteBtn.addEventListener('click', function() { selfRemote._options.onRemoteBuyMaterials(); });
+            head.appendChild(remoteBtn);
+        }
         var bbToggle = null;
         if (model.battleBoxAccessible === true && typeof this._options.onToggleBattleBox === 'function') {
             var self = this;

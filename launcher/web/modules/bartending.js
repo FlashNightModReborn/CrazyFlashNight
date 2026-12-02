@@ -1238,6 +1238,7 @@ var BartendingPanel = (function() {
             case 'ready': return '可调';
             case 'infrastructure_locked': return '缺设备';
             case 'level_locked': return '等级不足';
+            case 'mod_return_failed': return '插件无法返还';
             case 'material_missing': return '缺原料';
             case 'insufficient_money': return '金币不足';
             case 'insufficient_kpoint': return 'K点不足';
@@ -2184,7 +2185,7 @@ var BartendingPanel = (function() {
         var messages = {category_not_found:'未找到调酒分类。', recipe_not_found:'酒单已变化。',
             item_not_found:'未找到该原料或酒品。', level_locked:'角色等级与逆向等级不足。',
             infrastructure_locked:'吧台设备未就绪。',
-            material_missing:'所需原料不足。', mod_return_failed:'已装插件无法返还至材料栏，本次调制已取消（未扣材料）。',
+            material_missing:'所需原料不足。', mod_return_failed:'已装插件无法安全返还。请换用未装插件的装备，或在战备箱备好后启用直扣。',
             insufficient_money:'金币不足。',
             insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
             stale_state:'物品状态已变化，请重新核对。', batch_not_supported:'该酒品只能逐杯调制。',

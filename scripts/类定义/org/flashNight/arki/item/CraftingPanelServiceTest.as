@@ -1,4 +1,5 @@
 ﻿import org.flashNight.arki.item.CraftingPanelService;
+import org.flashNight.arki.item.RemoteProcurementService;
 import org.flashNight.arki.item.EquipmentUtil;
 import org.flashNight.arki.item.ProcurementPlanService;
 import org.flashNight.arki.item.MaterialArchiveProjector;
@@ -58,6 +59,7 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
         testResponseWire();
         testResponseWireEscaping();
         testHandleDirectDispatch();
+        testRemoteProcurementAuthority();
         org.flashNight.arki.item.NpcShopAccessFixture.restore();
         trace("CraftingPanelServiceTest Tests Passed: " + passed);
         trace("CraftingPanelServiceTest Tests Failed: " + failed);
@@ -2754,6 +2756,7 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
         try {
             testCraftPrefersUnmodifiedEquipment(false);
             testCraftPrefersUnmodifiedEquipment(true);
+            testUnavailableModKeepsRecipeVisible();
             testCraftBindingRejectsModSwap();
             testCraftBindingRejectsPairSwap(true);
             testCraftBindingRejectsPairSwap(false);
@@ -2805,6 +2808,37 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
                 && bag.getItem(1).value.level == 2
                 && _root.收集品栏.材料.getValue("测试配件A") == 0,
             "craft prefers an eligible unmodified copy across allowed containers: " + useBattleBox);
+    }
+
+    private static function testUnavailableModKeepsRecipeVisible():Void {
+        resetOwned();
+        var bag:Object = _root.物品栏.背包;
+        var box:Object = _root.物品栏.战备箱;
+        var legacyGun:Object = bag.getItem(0);
+        var before:Object = craftModPreview(false);
+        legacyGun.value.mods = ["已下架测试插件"];
+        var stale:Object = commitModPreview(before);
+        var catalog:Object = CraftingPanelService.execute("snapshot", {category:"武器合成"});
+        var blocked:Object = craftModPreview(false);
+        check(!stale.success && stale.error == "stale_state"
+                && catalog.success && catalog.recipes[0].recipeId == "craft.weapon.001"
+                && !catalog.recipes[0].canCraftOne && catalog.recipes[0].availability == "mod_return_failed"
+                && blocked.success && blocked.enoughMaterials && !blocked.canCommit
+                && blocked.blockingError == "mod_return_failed" && blocked.maxCraftCount == 0
+                && !blocked.hasOwnProperty("craftToken") && !blocked.hasOwnProperty("returnedMods")
+                && bag.getItem(0) === legacyGun && _root.收集品栏.材料.getValue("测试矿石") == 5
+                && _root.金钱 == 1000 && !_root.存档系统.dirtyMark,
+            "unreturnable legacy plugin keeps recipe visible and blocks writes until a safe input is selected");
+        box["add"](0, BaseItem.create("旧测试枪", 3));
+        var preview:Object = craftModPreview(true);
+        var committed:Object = commitModPreview(preview);
+        check(preview.success && preview.canCommit && preview.materials[1].storageKind == "battlebox"
+                && committed.success && committed.crafted.enhancementLevel == 3
+                && !committed.hasOwnProperty("returnedMods") && box.getItem(0) == null
+                && bag.getItem(0) === legacyGun && legacyGun.value.mods[0] == "已下架测试插件"
+                && _root.收集品栏.材料.getValue("测试矿石") == 3
+                && _root.收集品栏.材料.getValue("已下架测试插件") == 0 && _root.金钱 == 910,
+            "battle box opt-in replans and consumes the bare copy while the legacy item stays intact");
     }
 
     private static function testCraftBindingRejectsModSwap():Void {
@@ -3693,6 +3727,178 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             if (key != "success" && key != "error") return false;
         }
         return keyCount == 2;
+    }
+
+    private static function testRemoteProcurementAuthority():Void {
+        resetOwned();
+        var previousUi:Object = _root.UI系统;
+        var previousNpcView:Object = previousUi == undefined ? undefined : previousUi.NPC商店WebView;
+        if (_root.UI系统 == undefined) _root.UI系统 = {};
+
+        var mockBuyRate:Number = 850;
+        _root.UI系统.NPC商店WebView = {
+            getBuyRatePermille:function():Number { return mockBuyRate; }
+        };
+
+        ItemUtil.itemDataDict["测试矿石"].price = 100;
+        ItemUtil.itemDataDict["测试药剂"].price = 50;
+        ItemUtil.itemDataDict["测试短剑"] = itemData("测试短剑", "武器", "刀", 1);
+        ItemUtil.itemDataDict["测试短剑"].price = 50;
+        ItemUtil.equipmentDict["测试短剑"] = true;
+        ItemUtil.itemDataDict["情报解锁料"] = itemData("情报解锁料", "收集品", "材料", 0);
+        ItemUtil.itemDataDict["情报解锁料"].price = 60;
+        ItemUtil.itemDataDict["禁售矿"] = itemData("禁售矿", "收集品", "材料", 0);
+        ItemUtil.itemDataDict["禁售矿"].price = 70;
+        ItemUtil.itemDataDict["纯K点料"] = itemData("纯K点料", "收集品", "材料", 0);
+        ItemUtil.itemDataDict["纯K点料"].price = 80;
+        ItemUtil.itemDataDict["纯掉落料"] = itemData("纯掉落料", "收集品", "材料", 0);
+        ItemUtil.itemDataDict["纯掉落料"].price = 90;
+        ItemUtil.materialDict["情报解锁料"] = true;
+        ItemUtil.materialDict["禁售矿"] = true;
+        ItemUtil.materialDict["纯K点料"] = true;
+        ItemUtil.materialDict["纯掉落料"] = true;
+
+        var shopsObj:Object = {};
+        shopsObj["测试商人"] = {};
+        shopsObj["测试商人"]["0"] = "测试矿石";
+        shopsObj["测试商人"]["1"] = "旧测试枪";
+        shopsObj["测试商人"]["2"] = {name:"情报解锁料", requiredInfo:"缺口情报"};
+        shopsObj["测试商人"]["3"] = "测试短剑";
+        shopsObj["封锁商人"] = {};
+        shopsObj["封锁商人"]["0"] = "禁售矿";
+        _root.shops = shopsObj;
+        org.flashNight.arki.item.NpcShopAccessFixture.deny("封锁商人", true);
+        _root.kshop_list = [{id:"k-mat", item:"纯K点料", type:"材料", price:10}];
+
+        _root.改装清单["武器合成"].push({
+            recipeId:"craft.weapon.remotebuy.mix",
+            title:"混装补货测试",
+            name:"测试药剂",
+            value:1,
+            price:0,
+            kprice:0,
+            materials:["测试矿石#9", "情报解锁料#1", "禁售矿#1", "纯K点料#1", "纯掉落料#1", "旧测试枪#8"]
+        });
+        _root.改装清单["武器合成"].push({
+            recipeId:"craft.weapon.remotebuy.bag",
+            title:"入包回滚测试",
+            name:"测试药剂",
+            value:1,
+            price:0,
+            kprice:0,
+            materials:["测试短剑#1"]
+        });
+        _root.改装清单["武器合成"].push({
+            recipeId:"craft.weapon.remotebuy.ready",
+            title:"可立即合成配方",
+            name:"测试药剂",
+            value:1,
+            price:10,
+            kprice:0,
+            materials:["测试矿石#2"]
+        });
+
+        RemoteProcurementService.testOnlyReset();
+        _root.金钱 = 1000;
+
+        // 1) Discount rate buyRatePermille + 30% ceiling errand fee
+        var quoteMix:Object = CraftingPanelService.execute("remoteBuyPreview", {
+            v:1, category:"武器合成", recipeIndex:2, craftCount:1
+        });
+        check(quoteMix != null && quoteMix.success === true
+            && quoteMix.buyRatePermille === 850
+            && quoteMix.baseTotal === 340
+            && quoteMix.errandFee === 102
+            && quoteMix.totalCost === 442
+            && RemoteProcurementService.computeErrandFee(101) === 31
+            && RemoteProcurementService.computeErrandFee(0) === 0,
+            "remote procurement applies buyRatePermille and 30% ceiling errand fee");
+
+        // 2) Locked shop, missing info, K-shop only, drop-only, enhancement threshold are explained not fabricated
+        var reasonsByItem:Object = {};
+        for (var ui:Number = 0; quoteMix.unpurchasableItems != null && ui < quoteMix.unpurchasableItems.length; ui++) {
+            reasonsByItem[quoteMix.unpurchasableItems[ui].name] = quoteMix.unpurchasableItems[ui].reason;
+        }
+        check(quoteMix.purchasableItems.length === 1
+            && quoteMix.purchasableItems[0].name == "测试矿石"
+            && quoteMix.purchasableItems[0].quantity === 4
+            && quoteMix.unpurchasableItems.length === 5
+            && reasonsByItem["情报解锁料"] == "info_locked"
+            && reasonsByItem["禁售矿"] == "shop_locked"
+            && reasonsByItem["纯K点料"] == "kshop_only"
+            && reasonsByItem["纯掉落料"] == "no_gold_shop"
+            && reasonsByItem["旧测试枪"] == "enhancement_required",
+            "remote procurement classifies all unpurchasable reasons without fabricating locked sources");
+
+        // 3) Commit buys accessible materials atomically, deducts totalCost, and invalidates prior craft token
+        var craftPrev:Object = CraftingPanelService.execute("preview", {
+            v:1, category:"武器合成", recipeIndex:4, craftCount:1
+        });
+        var oldCraftToken:String = String(craftPrev.craftToken || "");
+        var oreBefore:Number = Number(_root.收集品栏.材料.getValue("测试矿石"));
+        var buyCommit:Object = CraftingPanelService.execute("remoteBuyCommit", {
+            v:1, category:"武器合成", recipeIndex:2, craftCount:1,
+            expectedQuoteToken:quoteMix.quoteToken
+        });
+        var staleCraftAttempt:Object = CraftingPanelService.execute("commit", {
+            v:1, category:"武器合成", expectedCraftToken:oldCraftToken
+        });
+        check(oldCraftToken != ""
+            && buyCommit != null && buyCommit.success === true
+            && buyCommit.totalCost === 442
+            && Number(_root.金钱) === 558
+            && Number(_root.收集品栏.材料.getValue("测试矿石")) === oreBefore + 4
+            && exactFailure(staleCraftAttempt, "stale_state"),
+            "remote buy commit grants materials atomically, deducts money+30% fee, and clears prior craft token");
+
+        // 4) Consumed quoteToken rejects replay cleanly
+        var replayAttempt:Object = CraftingPanelService.execute("remoteBuyCommit", {
+            v:1, category:"武器合成", recipeIndex:2, craftCount:1,
+            expectedQuoteToken:quoteMix.quoteToken
+        });
+        check(exactFailure(replayAttempt, "stale_state")
+            && Number(_root.金钱) === 558,
+            "remote buy quoteToken is single-use and rejects replay");
+
+        // 5) Insufficient money blocks minting token in preview
+        _root.收集品栏.材料.addValue("测试矿石", -4); // back to 5 so missing=4 again
+        _root.金钱 = 100;
+        var poorPreview:Object = CraftingPanelService.execute("remoteBuyPreview", {
+            v:1, category:"武器合成", recipeIndex:2, craftCount:1
+        });
+        check(poorPreview != null && poorPreview.success === true
+            && poorPreview.canAfford === false
+            && poorPreview.canCommit === false
+            && poorPreview.quoteToken === "",
+            "remote buy preview with insufficient money blocks commit token");
+
+        // 6) Full bag failure rolls back money and inventory atomically
+        _root.金钱 = 1000;
+        mockBuyRate = 1000;
+        var fullBagPreview:Object = CraftingPanelService.execute("remoteBuyPreview", {
+            v:1, category:"武器合成", recipeIndex:3, craftCount:1
+        });
+        // Fill all remaining bag slots (capacity 5, slot 0 already occupied by 旧测试枪)
+        for (var slotIdx:Number = 1; slotIdx < 5; slotIdx++) {
+            _root.物品栏.背包.add(slotIdx, BaseItem.create("旧测试枪", 1));
+        }
+        var fullBagCommit:Object = CraftingPanelService.execute("remoteBuyCommit", {
+            v:1, category:"武器合成", recipeIndex:3, craftCount:1,
+            expectedQuoteToken:fullBagPreview.quoteToken
+        });
+        check(fullBagPreview != null && fullBagPreview.canCommit === true
+            && exactFailure(fullBagCommit, "inventory_full")
+            && Number(_root.金钱) === 1000
+            && _root.物品栏.背包.getItem(1).name == "旧测试枪",
+            "remote buy commit rolls back money and preserves inventory on inventory_full");
+
+        org.flashNight.arki.item.NpcShopAccessFixture.deny("封锁商人", false);
+        delete ItemUtil.equipmentDict["测试短剑"];
+        RemoteProcurementService.testOnlyReset();
+        if (previousUi == undefined) delete _root.UI系统;
+        else if (previousNpcView == undefined) delete _root.UI系统.NPC商店WebView;
+        else _root.UI系统.NPC商店WebView = previousNpcView;
+        setup();
     }
 
     private static function check(ok:Boolean, label:String):Void {

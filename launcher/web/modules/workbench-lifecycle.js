@@ -212,17 +212,20 @@
     var _motionCleanups = typeof WeakMap === 'function' ? new WeakMap() : null;
     function triggerMotionClass(el, className) {
         if (!el || !el.classList || !className) return false;
-        if (typeof el.closest === 'function' && el.closest('.reduced-presentation')) {
+        var map = _motionCleanups ? _motionCleanups.get(el) : el.__wbMotionCleanups;
+        if (map && typeof map[className] === 'function') map[className]();
+        var view = el.ownerDocument && el.ownerDocument.defaultView;
+        if ((view && (view.CF7_REDUCED_PRESENTATION === true
+                || (typeof view.matchMedia === 'function' && view.matchMedia('(prefers-reduced-motion: reduce)').matches)))
+                || (typeof el.closest === 'function' && el.closest('.reduced-presentation'))) {
             el.classList.remove(className);
             return false;
         }
-        var map = _motionCleanups ? _motionCleanups.get(el) : el.__wbMotionCleanups;
         if (!map) {
             map = Object.create(null);
             if (_motionCleanups) _motionCleanups.set(el, map);
             else el.__wbMotionCleanups = map;
         }
-        if (typeof map[className] === 'function') map[className]();
         el.classList.remove(className);
         if (typeof el.offsetWidth === 'number') void el.offsetWidth;
         var finished = false;

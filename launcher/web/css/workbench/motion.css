@@ -33,9 +33,9 @@
     .wb-commit-settled {
         animation:wb-commit-settle var(--wb-motion-standard) var(--wb-ease-standard) both;
     }
-    .reduced-presentation .workbench-shell.wb-entering,
-    .reduced-presentation .wb-subview-entering,
-    .reduced-presentation .wb-commit-settled,
+    :is(.perf-reduced-presentation,.reduced-presentation) .workbench-shell.wb-entering,
+    :is(.perf-reduced-presentation,.reduced-presentation) .wb-subview-entering,
+    :is(.perf-reduced-presentation,.reduced-presentation) .wb-commit-settled,
     .workbench-shell.reduced-presentation.wb-entering,
     .workbench-shell.reduced-presentation .wb-subview-entering,
     .workbench-shell.reduced-presentation .wb-commit-settled {

@@ -434,7 +434,7 @@
             && typeof value.canCraftOne === 'boolean'
             && ['ready', 'infrastructure_locked', 'level_locked', 'material_missing',
                 'insufficient_money',
-                'insufficient_kpoint', 'inventory_full'].indexOf(value.availability) >= 0
+                'insufficient_kpoint', 'inventory_full', 'mod_return_failed'].indexOf(value.availability) >= 0
             && value.canCraftOne === (value.availability === 'ready');
     }
 
@@ -1039,6 +1039,45 @@
 
     // Crafting owns several distinct response shapes. Keep their identity-leaf
     // validation here instead of teaching a shared primitive to guess aliases.
+    function validRemoteBuyItem(item) {
+        return exactKeys(item, ['name', 'displayName', 'icon', 'itemKind',
+            'shopId', 'shopLabel', 'catalogIndex', 'quantity',
+            'basePrice', 'unitPrice', 'lineTotal'])
+            && identityText(item.name, 256)
+            && identityText(item.displayName, 256)
+            && identityText(item.icon, 256)
+            && (item.itemKind === 'stack' || item.itemKind === 'equipment')
+            && identityText(item.shopId, 128)
+            && identityText(item.shopLabel, 256)
+            && safeInteger(item.catalogIndex)
+            && positiveInteger(item.quantity)
+            && safeInteger(item.basePrice)
+            && safeInteger(item.unitPrice)
+            && safeInteger(item.lineTotal);
+    }
+
+    function validRemoteUnpurchasable(item) {
+        return exactKeys(item, ['name', 'displayName', 'icon', 'itemKind',
+            'missingQty', 'reason', 'reasonLabel'])
+            && identityText(item.name, 256)
+            && identityText(item.displayName, 256)
+            && identityText(item.icon, 256)
+            && (item.itemKind === 'stack' || item.itemKind === 'equipment')
+            && positiveInteger(item.missingQty)
+            && identityText(item.reason, 64)
+            && identityText(item.reasonLabel, 256);
+    }
+
+    function remoteBuySumMatches(items, baseTotal, errandFee, totalCost) {
+        var sum = 0;
+        for (var i = 0; i < items.length; i++) {
+            if (sum > MAX_SAFE_INTEGER - items[i].lineTotal) return false;
+            sum += items[i].lineTotal;
+        }
+        var expectedFee = baseTotal > 0 ? Math.floor((baseTotal * 30 + 99) / 100) : 0;
+        return sum === baseTotal && errandFee === expectedFee && totalCost === baseTotal + errandFee;
+    }
+
     function validateBusinessResponse(data, entry) {
         var cmd = entry && entry.cmd;
         var payload = entry && entry.metadata && entry.metadata.payload || {};
@@ -1094,6 +1133,7 @@
             if (own(data, 'returnedMods')) previewKeys.push('returnedMods');
             if (data.canCommit === true) previewKeys.push('craftToken', 'acceptedPlan');
             return exactKeys(data, previewKeys)
+                && (data.blockingError !== 'mod_return_failed' || data.canCommit === false)
                 && validProjectedItem(data.output) && Array.isArray(data.materials)
                 && data.materials.every(validMaterial)
                 && (!own(data, 'infrastructure') || validInfraRows(data.infrastructure, 32))
@@ -1129,6 +1169,57 @@
                 && validAcceptedPlan(data.acceptedPlan, data, 'crafted')
                 && validOutputReceipt(data.outputReceipt, data.acceptedPlan, data.crafted)
                 && validCommitState(data.procurement);
+        }
+        if (cmd === 'remoteBuyPreview') {
+            var rbpKeys = RESPONSE_ENVELOPE.concat(['success', 'v', 'category', 'recipeIndex',
+                'craftCount', 'buyRatePermille', 'errandFeePercent', 'balance', 'baseTotal',
+                'errandFee', 'totalCost', 'canAfford', 'canCommit', 'quoteToken',
+                'purchasableItems', 'unpurchasableItems']);
+            if (own(data, 'technique')) rbpKeys.push('technique');
+            if (own(data, 'useBattleBox')) rbpKeys.push('useBattleBox');
+            return exactKeys(data, rbpKeys)
+                && data.v === 1
+                && data.category === payload.category
+                && recipeIndex(data.recipeIndex) && data.recipeIndex === payload.recipeIndex
+                && positiveInteger(data.craftCount) && data.craftCount === payload.craftCount
+                && safeInteger(data.buyRatePermille)
+                && data.errandFeePercent === 30
+                && safeInteger(data.balance)
+                && safeInteger(data.baseTotal)
+                && safeInteger(data.errandFee)
+                && safeInteger(data.totalCost)
+                && typeof data.canAfford === 'boolean'
+                && typeof data.canCommit === 'boolean'
+                && typeof data.quoteToken === 'string'
+                && Array.isArray(data.purchasableItems)
+                && data.purchasableItems.every(validRemoteBuyItem)
+                && Array.isArray(data.unpurchasableItems)
+                && data.unpurchasableItems.every(validRemoteUnpurchasable)
+                && (!own(data, 'technique') || validTechnique(data.technique))
+                && same(data.technique, payload.technique)
+                && (!own(data, 'useBattleBox') || data.useBattleBox === true)
+                && Boolean(data.useBattleBox === true) === Boolean(payload.useBattleBox === true)
+                && remoteBuySumMatches(data.purchasableItems, data.baseTotal, data.errandFee, data.totalCost)
+                && data.canAfford === (data.balance >= data.totalCost)
+                && data.canCommit === (data.purchasableItems.length > 0 && data.canAfford)
+                && (data.canCommit ? strictText(data.quoteToken) : data.quoteToken === '');
+        }
+        if (cmd === 'remoteBuyCommit') {
+            return exactKeys(data, RESPONSE_ENVELOPE.concat(['success', 'v', 'operation',
+                'category', 'purchasedItems', 'baseTotal', 'errandFee',
+                'errandFeePercent', 'totalCost', 'balance']))
+                && data.v === 1
+                && data.operation === 'remoteBuyCommit'
+                && data.category === payload.category
+                && data.errandFeePercent === 30
+                && Array.isArray(data.purchasedItems)
+                && data.purchasedItems.length > 0
+                && data.purchasedItems.every(validRemoteBuyItem)
+                && safeInteger(data.baseTotal)
+                && safeInteger(data.errandFee)
+                && safeInteger(data.totalCost)
+                && safeInteger(data.balance)
+                && remoteBuySumMatches(data.purchasedItems, data.baseTotal, data.errandFee, data.totalCost);
         }
         if (cmd === 'tooltip') {
             // Host has already translated the one allowed legacy displayname
