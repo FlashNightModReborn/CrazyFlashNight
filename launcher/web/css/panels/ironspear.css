@@ -288,6 +288,10 @@
     font-size: 13px;
     letter-spacing: 2px;
     color: var(--isp-bronze);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
 }
 .isp-doc-list { display: flex; flex-direction: column; gap: 4px; }
 .isp-doc-note { margin: 6px 0; font-size: 12px; color: var(--isp-ink-dim); }
@@ -344,6 +348,9 @@
 }
 .isp-proc-btn:hover:not(:disabled) { border-color: var(--isp-bronze); color: var(--isp-ink); }
 .isp-proc-btn:disabled { opacity: 0.45; cursor: default; }
+.isp-remote-wrap { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; letter-spacing: 0; }
+.isp-remote-hint { font-size: 10.5px; color: var(--isp-ink-dim); }
+.isp-remote-buy-btn { padding: 2px 8px; font-weight: 700; }
 .isp-req {
     display: flex;
     align-items: center;

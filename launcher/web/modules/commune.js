@@ -274,8 +274,47 @@ var CommunePanel = (function() {
         return out;
     }
 
+    function isRemoteBuying() {
+        return !!(_host && typeof _host.isRemoteBuying === 'function' && _host.isRemoteBuying());
+    }
+
+    function canRemoteBuy() {
+        return !!(_host && typeof _host.openRemoteBuy === 'function');
+    }
+
+    function hasMissingMaterials(preview) {
+        if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.hasMissingMaterials === 'function') {
+            return CraftingWorkshopSession.hasMissingMaterials(preview);
+        }
+        return !!(preview && Array.isArray(preview.materials)
+            && preview.materials.some(function(item) { return item && item.enough === false; }));
+    }
+
+    function remoteBuyText(prop, fallback) {
+        return (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+            && CraftingWorkshopSession[prop]) || fallback;
+    }
+
+    function buildRemoteBuyButton(cls, onClick) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = cls;
+        btn.setAttribute('data-crafting-remote-buy', 'true');
+        btn.setAttribute('data-audio-cue', 'activate');
+        btn.textContent = isRemoteBuying()
+            ? remoteBuyText('REMOTE_BUY_BUSY_LABEL', '核算中…')
+            : remoteBuyText('REMOTE_BUY_LABEL', '补齐材料');
+        btn.title = remoteBuyText('REMOTE_BUY_TOOLTIP',
+            '从已解锁金币 NPC 商店远程补齐可购材料（另收 30% 免跑腿费）');
+        btn.setAttribute('aria-label', '从已解锁金币 NPC 商店远程补齐可购材料，另收 30% 免跑腿费');
+        btn.disabled = _busy || _previewBusy || _procurementBusy || isRemoteBuying();
+        btn.addEventListener('click', onClick);
+        return btn;
+    }
+
     function selectRecipe(recipeIndex) {
-        if (_busy || _procurementBusy) return;
+        if (_busy || _procurementBusy || isRemoteBuying()) return;
         var recipe = findRecipe(recipeIndex);
         if (!recipe) return;
         if (_selectedRecipe && _selectedRecipe.recipeIndex === recipe.recipeIndex) {
@@ -334,7 +373,7 @@ var CommunePanel = (function() {
     }
 
     function onBattleBoxChanged() {
-        if (_busy || !_el) return false;
+        if (_busy || isRemoteBuying() || !_el) return false;
         _previewSeq++;
         _commitFeedback = null;
         if (_selectedRecipe) {
@@ -349,8 +388,8 @@ var CommunePanel = (function() {
     }
 
     function commit() {
-        if (_busy || _previewBusy || _procurementBusy || !_preview || !_preview.canCommit
-                || !_preview.craftToken || !_selectedRecipe) return;
+        if (_busy || _previewBusy || _procurementBusy || isRemoteBuying()
+                || !_preview || !_preview.canCommit || !_preview.craftToken || !_selectedRecipe) return;
         _busy = true; _commitFeedback = null; renderDoc();
         var generation = _generation;
         var craftedName = _selectedRecipe.title;
@@ -550,9 +589,31 @@ var CommunePanel = (function() {
             + '逐条审计、照章执行，不得挪用。';
         paper.appendChild(official);
 
-        var listTitle = document.createElement('p');
+        var listTitle = document.createElement('div');
         listTitle.className = 'comm-doc-list-title';
-        listTitle.textContent = '物资调拨清单：';
+        var listTitleLabel = document.createElement('span');
+        listTitleLabel.textContent = '物资调拨清单：';
+        listTitle.appendChild(listTitleLabel);
+        if (_preview && hasMissingMaterials(_preview) && canRemoteBuy()) {
+            var remoteWrap = document.createElement('span');
+            remoteWrap.className = 'comm-remote-wrap';
+            var remoteHint = document.createElement('span');
+            remoteHint.className = 'comm-remote-hint';
+            remoteHint.textContent = '可远程代购（+30% 免跑腿费）';
+            remoteWrap.appendChild(remoteHint);
+            remoteWrap.appendChild(buildRemoteBuyButton('comm-proc-btn comm-remote-buy-btn', function(ev) {
+                ev.stopPropagation();
+                _host.openRemoteBuy({
+                    recipe: _selectedRecipe,
+                    craftCount: _craftCount,
+                    opener: ev.currentTarget,
+                    onStateChange: renderDoc,
+                    onCommitted: function() { _preview = null; _commitFeedback = null; refresh(); },
+                    onNeedSync: function() { _preview = null; refresh(); }
+                });
+            }));
+            listTitle.appendChild(remoteWrap);
+        }
         paper.appendChild(listTitle);
         var list = document.createElement('div');
         list.className = 'comm-doc-list';
@@ -609,11 +670,13 @@ var CommunePanel = (function() {
         cost.className = 'comm-cost';
         cost.textContent = costText(recipe);
         actions.appendChild(cost);
+        var remoteBuying = isRemoteBuying();
         var confirm = document.createElement('button');
         confirm.type = 'button';
         confirm.className = 'comm-confirm';
-        confirm.textContent = _busy ? '投产中…' : _previewBusy ? '核算中…' : '投产（确认合成）';
-        var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy && !_procurementBusy;
+        confirm.textContent = _busy ? '投产中…' : remoteBuying ? '代购中…' : _previewBusy ? '核算中…' : '投产（确认合成）';
+        var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy
+            && !_procurementBusy && !remoteBuying;
         confirm.disabled = !committable;
         if (!committable) {
             confirm.setAttribute('aria-disabled', 'true');
@@ -653,13 +716,13 @@ var CommunePanel = (function() {
         var minus = document.createElement('button');
         minus.type = 'button'; minus.textContent = '−';
         minus.setAttribute('aria-label', '减少一件');
-        minus.disabled = _craftCount <= 1 || _busy || _procurementBusy;
+        minus.disabled = _craftCount <= 1 || _busy || _procurementBusy || isRemoteBuying();
         minus.addEventListener('click', function() { setCraftCount(_craftCount - 1); });
         var input = document.createElement('input');
         input.className = 'comm-count-input';
         input.type = 'text'; input.inputMode = 'numeric';
         input.value = String(_craftCount);
-        input.disabled = _busy || _procurementBusy;
+        input.disabled = _busy || _procurementBusy || isRemoteBuying();
         input.setAttribute('aria-label', '投产数量');
         input.addEventListener('change', function() {
             setCraftCount(Number(input.value));
@@ -675,14 +738,14 @@ var CommunePanel = (function() {
         var plus = document.createElement('button');
         plus.type = 'button'; plus.textContent = '+';
         plus.setAttribute('aria-label', '增加一件');
-        plus.disabled = _craftCount >= maxCount() || _busy || _procurementBusy;
+        plus.disabled = _craftCount >= maxCount() || _busy || _procurementBusy || isRemoteBuying();
         plus.addEventListener('click', function() { setCraftCount(_craftCount + 1); });
         stepper.appendChild(minus); stepper.appendChild(input); stepper.appendChild(plus);
         return stepper;
     }
 
     function openProcurement(material, source, opener) {
-        if (_busy || _procurementBusy || !_selectedRecipe
+        if (_busy || _procurementBusy || isRemoteBuying() || !_selectedRecipe
                 || !_host || typeof _host.openProcurementShop !== 'function') return;
         _procurementBusy = true;
         renderDoc();
@@ -754,7 +817,7 @@ var CommunePanel = (function() {
                         btn.className = 'comm-proc-btn';
                         btn.setAttribute('data-procurement-source', act.kind);
                         btn.textContent = act.buttonText;
-                        btn.disabled = !act.enabled || _busy || _procurementBusy;
+                        btn.disabled = !act.enabled || _busy || _procurementBusy || isRemoteBuying();
                         if (act.reason) btn.title = act.reason;
                         btn.setAttribute('aria-label', act.enabled
                             ? ('前往' + act.label + '采购 ' + material.displayName)
@@ -815,6 +878,7 @@ var CommunePanel = (function() {
     }
 
     function setCraftCount(next) {
+        if (_busy || _procurementBusy || isRemoteBuying()) return;
         var value = Math.floor(Number(next));
         if (isNaN(value)) value = 1;
         value = Math.max(1, Math.min(maxCount(), value));
@@ -881,7 +945,7 @@ var CommunePanel = (function() {
         consumeEscape:consumeEscape,
         onBattleBoxChanged:onBattleBoxChanged,
         isCommitting:function() { return _busy; },
-        isBusy:function() { return _busy || _previewBusy || _procurementBusy; },
+        isBusy:function() { return _busy || _previewBusy || _procurementBusy || isRemoteBuying(); },
         debugState:function() { return {
             selectedIndex:_selectedIndex,
             craftCount:_craftCount, busy:_busy, previewBusy:_previewBusy,

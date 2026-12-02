@@ -194,4 +194,26 @@ test('projectMaterialProcurement uses authoritative obtainMissing/relocateMissin
     assert.match(mods.summaryText, /扩容弹匣 ×2/);
 });
 
+test('hasMissingMaterials and remote-buy copy constants handle missing vs satisfied previews', () => {
+    assert.equal(Session.REMOTE_BUY_LABEL, '补齐材料');
+    assert.equal(Session.REMOTE_BUY_BUSY_LABEL, '核算中…');
+    assert.match(Session.REMOTE_BUY_TOOLTIP, /30% 免跑腿费/);
+    assert.match(Session.REMOTE_BUY_SHORT_HINT, /30% 免跑腿费/);
+    assert.equal(Session.hasMissingMaterials(null), false);
+    assert.equal(Session.hasMissingMaterials({}), false);
+    assert.equal(Session.hasMissingMaterials({ materials: [] }), false);
+    assert.equal(Session.hasMissingMaterials({
+        materials: [
+            { name: '糖', enough: true },
+            { name: '盐', enough: true }
+        ]
+    }), false);
+    assert.equal(Session.hasMissingMaterials({
+        materials: [
+            { name: '糖', enough: true },
+            { name: '酱油', enough: false }
+        ]
+    }), true);
+});
+
 console.log('crafting workshop session tests: ' + passed + '/' + passed);

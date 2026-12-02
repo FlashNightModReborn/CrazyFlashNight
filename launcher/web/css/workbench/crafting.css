@@ -1622,3 +1622,19 @@
     color:var(--wb-accent);
     background:var(--wb-accent-soft);
 }
+.crafting-dedicated-modal-layer {
+    --wb-bg:var(--wb-core-bg);
+    --wb-surface:var(--wb-core-surface);
+    --wb-surface-2:var(--wb-core-surface-2);
+    --wb-line:var(--wb-core-line);
+    --wb-line-soft:var(--wb-core-line-soft);
+    --wb-line-strong:color-mix(in srgb,var(--wb-line) 72%,var(--wb-text));
+    --wb-text:var(--wb-core-text);
+    --wb-muted:var(--wb-core-muted);
+    --wb-accent:var(--wb-core-accent);
+    --wb-danger:var(--wb-semantic-danger);
+    font:12px/1.45 "Microsoft YaHei","Segoe UI",sans-serif;
+}
+.crafting-dedicated-modal-layer .workbench-modal-detail {
+    white-space:pre-line;
+}

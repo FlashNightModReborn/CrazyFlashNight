@@ -216,7 +216,10 @@
 }
 .arm-doc-desc { margin:0; font-size:12px; line-height:1.5; color:var(--wb-armory-arm-panel-color); flex:none; }
 
-.arm-doc-list-title { margin:0; font-size:10.5px; letter-spacing:.2em; color:var(--wb-armory-arm-muted); flex:none; }
+.arm-doc-list-title {
+    margin:0; font-size:10.5px; letter-spacing:.2em; color:var(--wb-armory-arm-muted); flex:none;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
 /* 调拨清单吸收剩余高度：常态整页不出纵向滚动，材料极多时只有清单内部滚动 */
 .arm-doc-list {
     display:flex; flex-direction:column; gap:3px;
@@ -244,6 +247,9 @@
 }
 .arm-proc-btn:hover:not(:disabled) { border-color:var(--wb-armory-arm-red-soft); color:var(--wb-armory-arm-red); }
 .arm-proc-btn:disabled { opacity:.45; cursor:default; }
+.arm-remote-wrap { display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; letter-spacing:0; }
+.arm-remote-hint { font-size:10px; color:var(--wb-armory-arm-muted); }
+.arm-remote-buy-btn { font-weight:700; border-color:var(--wb-armory-arm-red-soft); }
 .arm-req.met { border-left-color:var(--wb-armory-arm-ready); }
 .arm-req.unmet { border-left-color:var(--wb-armory-arm-blocked); }
 .arm-req.infra { font-weight:600; }

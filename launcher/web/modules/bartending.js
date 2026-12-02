@@ -897,8 +897,95 @@ var BartendingPanel = (function() {
         }
     }
 
+    function isRemoteBuying() {
+        return !!(_host && typeof _host.isRemoteBuying === 'function' && _host.isRemoteBuying());
+    }
+
+    function canRemoteBuy() {
+        return !!(_host && typeof _host.openRemoteBuy === 'function');
+    }
+
+    function hasMissingMaterials(preview) {
+        if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.hasMissingMaterials === 'function') {
+            return CraftingWorkshopSession.hasMissingMaterials(preview);
+        }
+        return !!(preview && Array.isArray(preview.materials)
+            && preview.materials.some(function(item) { return item && item.enough === false; }));
+    }
+
+    function remoteBuyText(prop, fallback) {
+        return (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+            && CraftingWorkshopSession[prop]) || fallback;
+    }
+
+    function buildRemoteBuyButton(cls, onClick) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = cls;
+        btn.setAttribute('data-crafting-remote-buy', 'true');
+        btn.setAttribute('data-audio-cue', 'activate');
+        btn.textContent = isRemoteBuying()
+            ? remoteBuyText('REMOTE_BUY_BUSY_LABEL', '核算中…')
+            : remoteBuyText('REMOTE_BUY_LABEL', '补齐材料');
+        btn.title = remoteBuyText('REMOTE_BUY_TOOLTIP',
+            '从已解锁金币 NPC 商店远程补齐可购材料（另收 30% 免跑腿费）');
+        btn.setAttribute('aria-label', '从已解锁金币 NPC 商店远程补齐可购材料，另收 30% 免跑腿费');
+        btn.disabled = _busy || _previewBusy || _procurementBusy || _shaking || isRemoteBuying();
+        btn.addEventListener('click', onClick);
+        return btn;
+    }
+
+    function refreshAfterRemoteBuy() {
+        if (!_el || !_host) return;
+        if (_statusEl) {
+            _statusEl.textContent = '同步中';
+            _statusEl.setAttribute('data-state', 'loading');
+        }
+        loadMaterials();
+        var generation = _generation;
+        var callId = _host.request('snapshot', {category:'调酒'}, function(response) {
+            if (generation !== _generation || !_el) return;
+            if (!response || !response.success) {
+                setStatus('读取失败', 'error');
+                toast(errorMessage(response && response.error));
+                renderStation(); return;
+            }
+            _snapshot = response;
+            syncUnlockedSecretsFromSnapshot();
+            applyBalance(response.balance);
+            setStatus(response.note || '就绪', 'ready');
+            if (_revealed && _matched) {
+                _preview = null;
+                _commitFeedback = null;
+                renderAll();
+                requestPreview();
+            } else {
+                renderAll();
+            }
+        });
+        if (!callId) {
+            setStatus('发送失败', 'error');
+            toast('合成通道不可用，请关闭后重试。', 'error');
+        }
+    }
+
+    function openRemoteBuyForRecipe(recipe, technique, opener) {
+        if (_busy || _previewBusy || _procurementBusy || _shaking || isRemoteBuying()
+                || !recipe || !canRemoteBuy()) return;
+        _host.openRemoteBuy({
+            recipe: recipe,
+            craftCount: 1,
+            technique: technique || null,
+            opener: opener,
+            onStateChange: function() { renderList(); renderStation(); },
+            onCommitted: refreshAfterRemoteBuy,
+            onNeedSync: refreshAfterRemoteBuy
+        });
+    }
+
     function onBattleBoxChanged() {
-        if (_busy || !_el) return false;
+        if (_busy || isRemoteBuying() || !_el) return false;
         _previewSeq++;
         _commitFeedback = null;
         if (_revealed && _matched) {
@@ -913,7 +1000,8 @@ var BartendingPanel = (function() {
     }
 
     function commit() {
-        if (_busy || _previewBusy || !_revealed || !_matched || !_preview
+        if (_busy || _previewBusy || _procurementBusy || isRemoteBuying()
+                || !_revealed || !_matched || !_preview
                 || !_preview.canCommit || !_preview.craftToken) return;
         _busy = true; _commitFeedback = null; renderStation();
         var generation = _generation;
@@ -985,7 +1073,7 @@ var BartendingPanel = (function() {
     }
 
     function setCount(name, next) {
-        if (_busy || _shaking) return;
+        if (_busy || _shaking || isRemoteBuying()) return;
         var value = Math.floor(Number(next));
         if (isNaN(value) || value < 0) value = 0;
         var current = _mix.counts[name] || 0;
@@ -1010,7 +1098,7 @@ var BartendingPanel = (function() {
     }
 
     function toggleOption(field) {
-        if (_busy || _shaking) return;
+        if (_busy || _shaking || isRemoteBuying()) return;
         unsealIfRevealed();
         _lastPouredSlot = '';
         _lastPouredCellIndex = -1;
@@ -1030,7 +1118,7 @@ var BartendingPanel = (function() {
     }
 
     function startShake() {
-        if (_busy || _shaking) return;
+        if (_busy || _shaking || isRemoteBuying()) return;
         if (!mixHasAnyPour()) {
             toast('调酒壶为空——请先投放至少 1 份提取物。', 'warning', {silent:true});
             cue('rejected');
@@ -1097,7 +1185,7 @@ var BartendingPanel = (function() {
     }
 
     function toggleShakeTimer() {
-        if (_busy) return;
+        if (_busy || isRemoteBuying()) return;
         if (_shaking) {
             stopShake();
         } else {
@@ -1107,7 +1195,7 @@ var BartendingPanel = (function() {
 
     /** 免摇直调开壶（用于烈焰摩艾等 shake === 'none' 的配方，或玩家不摇壶直接揭晓）。 */
     function directReveal() {
-        if (_busy) return;
+        if (_busy || isRemoteBuying()) return;
         if (!mixHasAnyPour()) {
             toast('调酒壶为空——请先投放至少 1 份提取物。', 'warning', {silent:true});
             cue('rejected');
@@ -1123,7 +1211,7 @@ var BartendingPanel = (function() {
     }
 
     function resetAll() {
-        if (_busy) return;
+        if (_busy || isRemoteBuying()) return;
         playResetDrain();
         resetMix();
         _matched = null; _preview = null; _commitFeedback = null;
@@ -1477,12 +1565,15 @@ var BartendingPanel = (function() {
         formulaSec.className = 'bart-detail-section';
         var fTitle = document.createElement('div');
         fTitle.className = 'bart-detail-sec-title';
-        fTitle.textContent = '五色提取物配比 · INGREDIENTS';
+        var fTitleLabel = document.createElement('span');
+        fTitleLabel.textContent = '五色提取物配比 · INGREDIENTS';
+        fTitle.appendChild(fTitleLabel);
         formulaSec.appendChild(fTitle);
 
         var rows = document.createElement('div');
         rows.className = 'bart-formula-rows';
         var slots = slotNames();
+        var detailHasMissing = false;
         for (var s = 0; s < slots.length; s++) {
             var sName = slots[s];
             var reqCount = (recipe.ingredients && recipe.ingredients[sName]) || 0;
@@ -1509,6 +1600,7 @@ var BartendingPanel = (function() {
             var owned = meta ? Number(meta.owned) : null;
             var countEl = document.createElement('span');
             var enough = isOptK || owned === null || owned >= reqCount;
+            if (!isOptK && owned !== null && owned < reqCount) detailHasMissing = true;
             countEl.className = 'bart-formula-count ' + (enough ? 'ok' : 'no');
             countEl.textContent = isOptK ? '可选 (0/1)' : ('×' + reqCount + (owned !== null ? ' (存' + owned + ')' : ''));
 
@@ -1518,6 +1610,22 @@ var BartendingPanel = (function() {
             rows.appendChild(row);
         }
         formulaSec.appendChild(rows);
+        if (detailHasMissing && canRemoteBuy()) {
+            var declaredTech = recipe.technique ? {
+                shake: recipe.technique.shake,
+                ice: recipe.technique.ice === true,
+                aged: recipe.technique.aged === true,
+                karmotrine: false
+            } : null;
+            fTitle.appendChild(buildRemoteBuyButton('bart-proc-btn bart-remote-buy-btn', function(ev) {
+                ev.stopPropagation();
+                openRemoteBuyForRecipe(recipe, declaredTech, ev.currentTarget);
+            }));
+            var detailRemoteHint = document.createElement('div');
+            detailRemoteHint.className = 'bart-detail-remote-hint';
+            detailRemoteHint.textContent = '缺料可点上方「补齐材料」远程代购，另收 30% 免跑腿费';
+            formulaSec.appendChild(detailRemoteHint);
+        }
         detail.appendChild(formulaSec);
 
         // 调制工序
@@ -1838,11 +1946,12 @@ var BartendingPanel = (function() {
         var wingActions = document.createElement('div');
         wingActions.className = 'bart-wing-actions';
 
+        var remoteBuying = isRemoteBuying();
         var mixBtn = document.createElement('button');
         mixBtn.type = 'button';
         mixBtn.className = 'bart-tech-btn bart-mix-btn' + (_shaking ? ' active' : '');
         mixBtn.textContent = _shaking ? '停止' : '调制';
-        mixBtn.disabled = _busy || (!mixHasAnyPour() && !_shaking);
+        mixBtn.disabled = _busy || remoteBuying || (!mixHasAnyPour() && !_shaking);
         mixBtn.addEventListener('click', toggleShakeTimer);
         _mixBtnEl = mixBtn;
 
@@ -1850,7 +1959,7 @@ var BartendingPanel = (function() {
         directBtn.type = 'button';
         directBtn.className = 'bart-tech-btn bart-direct-btn' + (_revealed && _mix.shake === 'none' ? ' active' : '');
         directBtn.textContent = '直调';
-        directBtn.disabled = _busy || _shaking || !mixHasAnyPour();
+        directBtn.disabled = _busy || _shaking || remoteBuying || !mixHasAnyPour();
         directBtn.setAttribute('title', '不摇晃调酒壶，直接开壶兑出（用于免摇配方）');
         directBtn.addEventListener('click', directReveal);
 
@@ -1875,7 +1984,7 @@ var BartendingPanel = (function() {
         redo.type = 'button';
         redo.className = 'bart-tech-btn redo' + (isMolotov ? ' is-urgent' : '');
         redo.textContent = '重做';
-        redo.disabled = _busy;
+        redo.disabled = _busy || remoteBuying;
         redo.addEventListener('click', resetAll);
         footer.appendChild(redo);
 
@@ -1887,8 +1996,9 @@ var BartendingPanel = (function() {
             var confirm = document.createElement('button');
         confirm.type = 'button';
         confirm.className = 'bart-confirm';
-        confirm.textContent = _busy ? '调制中…' : _previewBusy ? '核算中…' : '上酒';
-        var committable = _revealed && !!_matched && !!_preview && _preview.canCommit && !_busy && !_previewBusy && !_procurementBusy;
+        confirm.textContent = _busy ? '调制中…' : remoteBuying ? '代购中…' : _previewBusy ? '核算中…' : '上酒';
+        var committable = _revealed && !!_matched && !!_preview && _preview.canCommit
+            && !_busy && !_previewBusy && !_procurementBusy && !remoteBuying;
         confirm.disabled = !committable;
         if (!committable) confirm.setAttribute('aria-disabled', 'true');
         confirm.addEventListener('click', commit);
@@ -1899,7 +2009,7 @@ var BartendingPanel = (function() {
     }
 
     function openProcurement(material, source, opener) {
-        if (_busy || _procurementBusy || !_matched
+        if (_busy || _procurementBusy || isRemoteBuying() || !_matched
                 || !_host || typeof _host.openProcurementShop !== 'function') return;
         var snap = snapshotByIndex(_matched.recipe.recipeIndex);
         if (!snap) return;
@@ -1996,44 +2106,57 @@ var BartendingPanel = (function() {
                     info.appendChild(modNote);
                 }
             }
-            if (_preview && !_preview.canCommit && Array.isArray(_preview.materials)
-                    && typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
-                    && typeof CraftingWorkshopSession.projectMaterialProcurement === 'function') {
+            if (_preview && !_preview.canCommit && Array.isArray(_preview.materials)) {
                 var directShop = !!(_host && typeof _host.hasDirectShopNavigation === 'function'
                     && _host.hasDirectShopNavigation());
                 var procRow = document.createElement('div');
                 procRow.className = 'bart-proc-row';
-                for (var mi = 0; mi < _preview.materials.length; mi++) {
-                    var mat = _preview.materials[mi];
-                    if (!mat || mat.enough) continue;
-                    var proc = CraftingWorkshopSession.projectMaterialProcurement(mat, directShop);
-                    if (!proc) continue;
-                    if (proc.hasRelocate && proc.relocateText) {
-                        var relNote = document.createElement('small');
-                        relNote.className = 'bart-proc-relocate';
-                        relNote.textContent = mat.displayName + '：' + proc.relocateText;
-                        procRow.appendChild(relNote);
-                    }
-                    if (!proc.actions || !proc.actions.length) continue;
-                    for (var ai = 0; ai < proc.actions.length; ai++) {
-                        (function(material, act) {
-                            var btn = document.createElement('button');
-                            btn.type = 'button';
-                            btn.className = 'bart-proc-btn';
-                            btn.setAttribute('data-procurement-source', act.kind);
-                            btn.textContent = material.displayName + ' · ' + act.buttonText;
-                            btn.disabled = !act.enabled || _busy || _procurementBusy;
-                            if (act.reason) btn.title = act.reason;
-                            btn.setAttribute('aria-label', act.enabled
-                                ? ('前往' + act.label + '采购 ' + material.displayName)
-                                : (act.reason + '，无法前往' + act.label));
-                            btn.setAttribute('data-audio-cue', 'activate');
-                            btn.addEventListener('click', function(ev) {
-                                ev.stopPropagation();
-                                openProcurement(material, act.source, btn);
-                            });
-                            procRow.appendChild(btn);
-                        })(mat, proc.actions[ai]);
+                if (hasMissingMaterials(_preview) && canRemoteBuy()) {
+                    procRow.appendChild(buildRemoteBuyButton('bart-proc-btn bart-remote-buy-btn', function(ev) {
+                        ev.stopPropagation();
+                        if (_matched) {
+                            openRemoteBuyForRecipe(_matched.recipe, _matched.technique, ev.currentTarget);
+                        }
+                    }));
+                    var remoteHint = document.createElement('small');
+                    remoteHint.className = 'bart-remote-hint';
+                    remoteHint.textContent = remoteBuyText('REMOTE_BUY_SHORT_HINT', '缺料可远程代购（+30% 免跑腿费）');
+                    procRow.appendChild(remoteHint);
+                }
+                if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                        && typeof CraftingWorkshopSession.projectMaterialProcurement === 'function') {
+                    for (var mi = 0; mi < _preview.materials.length; mi++) {
+                        var mat = _preview.materials[mi];
+                        if (!mat || mat.enough) continue;
+                        var proc = CraftingWorkshopSession.projectMaterialProcurement(mat, directShop);
+                        if (!proc) continue;
+                        if (proc.hasRelocate && proc.relocateText) {
+                            var relNote = document.createElement('small');
+                            relNote.className = 'bart-proc-relocate';
+                            relNote.textContent = mat.displayName + '：' + proc.relocateText;
+                            procRow.appendChild(relNote);
+                        }
+                        if (!proc.actions || !proc.actions.length) continue;
+                        for (var ai = 0; ai < proc.actions.length; ai++) {
+                            (function(material, act) {
+                                var btn = document.createElement('button');
+                                btn.type = 'button';
+                                btn.className = 'bart-proc-btn';
+                                btn.setAttribute('data-procurement-source', act.kind);
+                                btn.textContent = material.displayName + ' · ' + act.buttonText;
+                                btn.disabled = !act.enabled || _busy || _procurementBusy || isRemoteBuying();
+                                if (act.reason) btn.title = act.reason;
+                                btn.setAttribute('aria-label', act.enabled
+                                    ? ('前往' + act.label + '采购 ' + material.displayName)
+                                    : (act.reason + '，无法前往' + act.label));
+                                btn.setAttribute('data-audio-cue', 'activate');
+                                btn.addEventListener('click', function(ev) {
+                                    ev.stopPropagation();
+                                    openProcurement(material, act.source, btn);
+                                });
+                                procRow.appendChild(btn);
+                            })(mat, proc.actions[ai]);
+                        }
                     }
                 }
                 if (procRow.childNodes.length) info.appendChild(procRow);
@@ -2103,6 +2226,7 @@ var BartendingPanel = (function() {
         var count = _mix.counts[name] || 0;
         var owned = meta ? Number(meta.owned) : null;
         var total = totalPoured();
+        var remoteBuying = isRemoteBuying();
         var slot = document.createElement('div');
         slot.className = 'bart-slot' + (count > 0 ? ' filled' : '')
             + (_lastPouredSlot === name ? ' is-pumping' : '')
@@ -2118,7 +2242,7 @@ var BartendingPanel = (function() {
         icon.setAttribute('title', '点击投入 1 份' + name);
         if (meta && meta.icon) icon.innerHTML = _host.iconHtml(meta.icon, 'bart-icon-sm');
         icon.addEventListener('click', function() {
-            if (!_busy && !_shaking && total < TOTAL_SLOT_MAX) setCount(name, count + 1);
+            if (!_busy && !_shaking && !isRemoteBuying() && total < TOTAL_SLOT_MAX) setCount(name, count + 1);
         });
 
         var label = document.createElement('span');
@@ -2144,7 +2268,7 @@ var BartendingPanel = (function() {
         var minus = document.createElement('button');
         minus.type = 'button'; minus.textContent = '−';
         minus.setAttribute('aria-label', '减少一份' + name);
-        minus.disabled = _busy || _shaking || count <= 0;
+        minus.disabled = _busy || _shaking || remoteBuying || count <= 0;
         minus.addEventListener('click', function() { setCount(name, count - 1); });
 
         var value = document.createElement('span');
@@ -2154,7 +2278,7 @@ var BartendingPanel = (function() {
         var plus = document.createElement('button');
         plus.type = 'button'; plus.textContent = '+';
         plus.setAttribute('aria-label', '增加一份' + name);
-        plus.disabled = _busy || _shaking || total >= TOTAL_SLOT_MAX;
+        plus.disabled = _busy || _shaking || remoteBuying || total >= TOTAL_SLOT_MAX;
         plus.addEventListener('click', function() { setCount(name, count + 1); });
 
         stepper.appendChild(minus); stepper.appendChild(value); stepper.appendChild(plus);
@@ -2169,7 +2293,7 @@ var BartendingPanel = (function() {
             + (_mix[field] === true ? ' active' : '');
         button.textContent = label;
         button.setAttribute('aria-pressed', _mix[field] === true ? 'true' : 'false');
-        button.disabled = _busy || _shaking;
+        button.disabled = _busy || _shaking || isRemoteBuying();
         button.addEventListener('click', function() { toggleOption(field); });
         return button;
     }
@@ -2215,7 +2339,7 @@ var BartendingPanel = (function() {
         onBattleBoxChanged:onBattleBoxChanged,
         advanceShake:function(ms) { advanceShakeInternal(ms); },
         isCommitting:function() { return _busy; },
-        isBusy:function() { return _busy || _previewBusy || _procurementBusy; },
+        isBusy:function() { return _busy || _previewBusy || _procurementBusy || isRemoteBuying(); },
         debugState:function() { return {
             filter:{tab:_filter.tab, value:_filter.value},
             searchQuery:_searchQuery,

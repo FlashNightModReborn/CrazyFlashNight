@@ -188,6 +188,7 @@
 .comm-doc-list-title {
     margin:0 0 4px; font-size:12px; font-weight:700;
     color:var(--cm-ink);
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
 }
 .comm-doc-list { display:flex; flex-direction:column; }
 .comm-req {
@@ -241,6 +242,9 @@
 }
 .comm-proc-btn:hover:not(:disabled) { border-color:var(--cm-ink); color:var(--cm-ink); }
 .comm-proc-btn:disabled { opacity:.45; cursor:default; }
+.comm-remote-wrap { display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; }
+.comm-remote-hint { font-size:10px; font-weight:400; color:var(--cm-ink-soft); }
+.comm-remote-buy-btn { padding:2px 8px; font-weight:700; }
 .comm-doc-salute { margin:10px 0 4px; }
 .comm-doc-salute p { margin:0; font-size:12px; color:var(--cm-ink); }
 .comm-doc-salute .indent { text-indent:2em; }

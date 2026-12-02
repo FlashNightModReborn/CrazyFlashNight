@@ -459,3 +459,14 @@
     height:auto; min-height:26px; padding:3px 6px; justify-content:flex-start;
     border-left:2px solid var(--ck-ready); color:var(--ck-ink); font-size:10.5px;
 }
+.cooking-remote-bar {
+    flex:0 0 auto; height:32px; padding:0 4px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.cooking-remote-hint {
+    min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-size:10.5px; color:var(--ck-ink-soft);
+}
+.cooking-remote-buy-btn {
+    flex:0 0 auto; padding:2px 8px; font-weight:700;
+}

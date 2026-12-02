@@ -333,8 +333,48 @@ var CookingPanel = (function() {
         return [];
     }
 
+    function isRemoteBuying() {
+        return !!(_host && typeof _host.isRemoteBuying === 'function' && _host.isRemoteBuying());
+    }
+
+    function canRemoteBuy() {
+        return !!(_host && typeof _host.openRemoteBuy === 'function');
+    }
+
+    function hasMissingMaterials(preview) {
+        if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.hasMissingMaterials === 'function') {
+            return CraftingWorkshopSession.hasMissingMaterials(preview);
+        }
+        return !!(preview && Array.isArray(preview.materials)
+            && preview.materials.some(function(item) { return item && item.enough === false; }));
+    }
+
+    function remoteBuyText(prop, fallback) {
+        return (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+            && CraftingWorkshopSession[prop]) || fallback;
+    }
+
+    function buildRemoteBuyButton(cls, onClick) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = cls;
+        btn.setAttribute('data-crafting-remote-buy', 'true');
+        btn.setAttribute('data-audio-cue', 'activate');
+        btn.textContent = isRemoteBuying()
+            ? remoteBuyText('REMOTE_BUY_BUSY_LABEL', '核算中…')
+            : remoteBuyText('REMOTE_BUY_LABEL', '补齐材料');
+        var tip = remoteBuyText('REMOTE_BUY_TOOLTIP',
+            '从已解锁金币 NPC 商店远程补齐可购材料（另收 30% 免跑腿费）');
+        btn.title = tip;
+        btn.setAttribute('aria-label', '从已解锁金币 NPC 商店远程补齐可购材料，另收 30% 免跑腿费');
+        btn.disabled = _busy || _previewBusy || _procurementBusy || isRemoteBuying();
+        btn.addEventListener('click', onClick);
+        return btn;
+    }
+
     function selectBook(name) {
-        if (_busy || _procurementBusy) return;
+        if (_busy || _procurementBusy || isRemoteBuying()) return;
         _previewSeq++; _previewBusy = false;
         if (_selectedBook === name) {
             // 再点当前纸条：收回纸条，书本翻回空白页。
@@ -356,7 +396,7 @@ var CookingPanel = (function() {
 
     // 收卡只关配方纸：菜品保持选中、厨具照片留在左页。
     function closeRecipe() {
-        if (!_cardOpen) return;
+        if (!_cardOpen || _busy || _procurementBusy || isRemoteBuying()) return;
         if (_selectedRecipe && _draftStore) {
             _draftStore.set('烹饪', _selectedIndex, _craftCount, 99);
         }
@@ -374,7 +414,7 @@ var CookingPanel = (function() {
     }
 
     function selectRecipe(recipeIndex) {
-        if (_busy || _procurementBusy) return;
+        if (_busy || _procurementBusy || isRemoteBuying()) return;
         var recipe = findRecipe(recipeIndex);
         if (!recipe) return;
         if (_selectedRecipe && _selectedRecipe.recipeIndex === recipe.recipeIndex) {
@@ -456,8 +496,8 @@ var CookingPanel = (function() {
     }
 
     function commit() {
-        if (_busy || _previewBusy || _procurementBusy || !_preview || !_preview.canCommit
-                || !_preview.craftToken || !_selectedRecipe) return;
+        if (_busy || _previewBusy || _procurementBusy || isRemoteBuying()
+                || !_preview || !_preview.canCommit || !_preview.craftToken || !_selectedRecipe) return;
         _busy = true; _commitFeedback = null; renderRight();
         var generation = _generation;
         var craftedName = _selectedRecipe.title;
@@ -724,6 +764,26 @@ var CookingPanel = (function() {
         var body = document.createElement('div');
         body.className = 'cooking-recipe-body';
         if (_preview) {
+            if (hasMissingMaterials(_preview) && canRemoteBuy()) {
+                var remoteBar = document.createElement('div');
+                remoteBar.className = 'cooking-remote-bar';
+                var remoteHint = document.createElement('span');
+                remoteHint.className = 'cooking-remote-hint';
+                remoteHint.textContent = remoteBuyText('REMOTE_BUY_SHORT_HINT', '缺料可远程代购（+30% 免跑腿费）');
+                remoteBar.appendChild(remoteHint);
+                remoteBar.appendChild(buildRemoteBuyButton('cooking-proc-btn cooking-remote-buy-btn', function(ev) {
+                    ev.stopPropagation();
+                    _host.openRemoteBuy({
+                        recipe: _selectedRecipe,
+                        craftCount: _craftCount,
+                        opener: ev.currentTarget,
+                        onStateChange: renderRight,
+                        onCommitted: function() { _preview = null; _commitFeedback = null; refresh(); },
+                        onNeedSync: function() { _preview = null; refresh(); }
+                    });
+                }));
+                body.appendChild(remoteBar);
+            }
             renderRequirements(body, _preview);
             if (_previewBusy) {
                 var recalc = document.createElement('div');
@@ -765,13 +825,13 @@ var CookingPanel = (function() {
             var minus = document.createElement('button');
             minus.type = 'button'; minus.textContent = '−';
             minus.setAttribute('aria-label', '减少一份');
-            minus.disabled = _craftCount <= 1 || _busy || _procurementBusy;
+            minus.disabled = _craftCount <= 1 || _busy || _procurementBusy || isRemoteBuying();
             minus.addEventListener('click', function() { setCraftCount(_craftCount - 1); });
             var input = document.createElement('input');
             input.className = 'cooking-count-input';
             input.type = 'text'; input.inputMode = 'numeric';
             input.value = String(_craftCount);
-            input.disabled = _busy || _procurementBusy;
+            input.disabled = _busy || _procurementBusy || isRemoteBuying();
             input.setAttribute('aria-label', '烹饪份数');
             input.addEventListener('change', function() {
                 setCraftCount(Number(input.value));
@@ -787,7 +847,7 @@ var CookingPanel = (function() {
             var plus = document.createElement('button');
             plus.type = 'button'; plus.textContent = '+';
             plus.setAttribute('aria-label', '增加一份');
-            plus.disabled = _craftCount >= maxCount() || _busy || _procurementBusy;
+            plus.disabled = _craftCount >= maxCount() || _busy || _procurementBusy || isRemoteBuying();
             plus.addEventListener('click', function() { setCraftCount(_craftCount + 1); });
             stepper.appendChild(minus); stepper.appendChild(input); stepper.appendChild(plus);
             footer.appendChild(stepper);
@@ -796,11 +856,13 @@ var CookingPanel = (function() {
         cost.className = 'cooking-cost';
         cost.textContent = costText(recipe);
         footer.appendChild(cost);
+        var remoteBuying = isRemoteBuying();
         var confirm = document.createElement('button');
         confirm.type = 'button';
         confirm.className = 'cooking-confirm';
-        confirm.textContent = _busy ? '烹饪中…' : _previewBusy ? '核算中…' : '确认烹饪';
-        var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy && !_procurementBusy;
+        confirm.textContent = _busy ? '烹饪中…' : remoteBuying ? '代购中…' : _previewBusy ? '核算中…' : '确认烹饪';
+        var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy
+            && !_procurementBusy && !remoteBuying;
         confirm.disabled = !committable;
         if (!committable) {
             confirm.setAttribute('aria-disabled', 'true');
@@ -820,7 +882,7 @@ var CookingPanel = (function() {
     }
 
     function openProcurement(material, source, opener) {
-        if (_busy || _procurementBusy || !_selectedRecipe
+        if (_busy || _procurementBusy || isRemoteBuying() || !_selectedRecipe
                 || !_host || typeof _host.openProcurementShop !== 'function') return;
         _procurementBusy = true;
         renderRight();
@@ -897,7 +959,7 @@ var CookingPanel = (function() {
                         btn.className = 'cooking-proc-btn';
                         btn.setAttribute('data-procurement-source', act.kind);
                         btn.textContent = act.buttonText;
-                        btn.disabled = !act.enabled || _busy || _procurementBusy;
+                        btn.disabled = !act.enabled || _busy || _procurementBusy || isRemoteBuying();
                         if (act.reason) btn.title = act.reason;
                         btn.setAttribute('aria-label', act.enabled
                             ? ('前往' + act.label + '采购 ' + material.displayName)
@@ -941,6 +1003,7 @@ var CookingPanel = (function() {
     }
 
     function setCraftCount(next) {
+        if (_busy || _procurementBusy || isRemoteBuying()) return;
         var value = Math.floor(Number(next));
         if (isNaN(value)) value = 1;
         value = Math.max(1, Math.min(maxCount(), value));
@@ -1006,7 +1069,7 @@ var CookingPanel = (function() {
         consumeEscape:consumeEscape,
         onBattleBoxChanged:onBattleBoxChanged,
         isCommitting:function() { return _busy; },
-        isBusy:function() { return _busy || _previewBusy || _procurementBusy; },
+        isBusy:function() { return _busy || _previewBusy || _procurementBusy || isRemoteBuying(); },
         debugState:function() { return {
             book:_selectedBook, selectedIndex:_selectedIndex, cardOpen:_cardOpen,
             craftCount:_craftCount, busy:_busy, previewBusy:_previewBusy,

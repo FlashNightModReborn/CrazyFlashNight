@@ -8,7 +8,8 @@ var CraftingPanel = (function() {
     var _category = '', _snapshot = null, _preview = null, _stalePreview = null, _previewCheckpoint = null, _selectedIndex = -1, _craftCount = 1;
     var _recipeDraftCounts = {};
     var _busy = false, _previewBusy = false, _planBusy = false, _queuedCommitIntent = null,
-        _organizerBusy = false, _organizerMounted = false, _remoteBuyBusy = false;
+        _organizerBusy = false, _organizerMounted = false, _remoteBuyBusy = false,
+        _dedicatedRemoteBuyModal = null;
     var _planFocusRecipeId = '', _planFocusAction = '', _planFeedback = null, _commitError = '';
     var _needsReconcile = false, _needsRefresh = false, _reconcileEpoch = 0, _generation = 0;
     var _previewFlight = null, _previewQueued = null, _checkpointRetryIntent = null;
@@ -1493,21 +1494,25 @@ var CraftingPanel = (function() {
         return lines.join('\n');
     }
 
+    function remoteBuyModalMessage(quote) {
+        var buyList = (quote && quote.purchasableItems) || [];
+        var cantList = (quote && quote.unpurchasableItems) || [];
+        if (!buyList.length) {
+            return '当前缺失材料均无法从已解锁金币 NPC 商店购买，请查看下方原因说明。';
+        }
+        if (!quote.canAfford) {
+            return '材料与 30% 免跑腿费合计需要 ' + formatNumber(quote.totalCost)
+                + ' 金币，当前持有金币不足。';
+        }
+        if (cantList.length) {
+            return '将为您从已解锁 NPC 商店代购以上可买材料（其余不可购项保留缺口）。';
+        }
+        return '将为您从已解锁 NPC 商店补齐全部缺失材料，并按材料价格另收 30% 免跑腿费。';
+    }
+
     function openRemoteBuyModal(quote, previewPayload, recipeId) {
         if (!_shell || typeof _shell.openModal !== 'function') return;
-        var buyList = quote.purchasableItems || [];
-        var cantList = quote.unpurchasableItems || [];
-        var message = '';
-        if (!buyList.length) {
-            message = '当前缺失材料均无法从已解锁金币 NPC 商店购买，请查看下方原因说明。';
-        } else if (!quote.canAfford) {
-            message = '材料与 30% 免跑腿费合计需要 ' + formatNumber(quote.totalCost)
-                + ' 金币，当前持有金币不足。';
-        } else if (cantList.length) {
-            message = '将为您从已解锁 NPC 商店代购以上可买材料（其余不可购项保留缺口）。';
-        } else {
-            message = '将为您从已解锁 NPC 商店补齐全部缺失材料，并按材料价格另收 30% 免跑腿费。';
-        }
+        var message = remoteBuyModalMessage(quote);
         var actions = quote.canCommit === true
             ? [
                 {id:'cancel', label:'取消'},
@@ -3101,7 +3106,8 @@ var CraftingPanel = (function() {
                 if (!bbBtn) return;
                 bbBtn.setAttribute('aria-pressed', _useBattleBox ? 'true' : 'false');
                 bbBtn.classList.toggle('active', _useBattleBox);
-                bbBtn.disabled = commitInFlight || !!_procurementNavigation;
+                bbBtn.disabled = commitInFlight || _remoteBuyBusy || !!_dedicatedRemoteBuyModal
+                    || !!_procurementNavigation;
                 bbBtn.textContent = _useBattleBox ? '战备箱直扣：开' : '战备箱直扣';
             }
             function removeDedicatedBbBtn() {
@@ -3121,7 +3127,8 @@ var CraftingPanel = (function() {
                 bbBtn.title = '开启后允许本次预览与合成自动扣取战备箱已解锁物品';
                 syncDedicatedBbBtn();
                 bbBtn.addEventListener('click', function() {
-                    if (commitInFlight || !!_procurementNavigation
+                    if (commitInFlight || _remoteBuyBusy || !!_dedicatedRemoteBuyModal
+                            || !!_procurementNavigation
                             || (typeof panelApi.isCommitting === 'function' && panelApi.isCommitting())) return;
                     _useBattleBox = !_useBattleBox;
                     if (previewQueue) previewQueue.invalidateToken();
@@ -3137,6 +3144,214 @@ var CraftingPanel = (function() {
                 });
                 if (closeEl && closeEl.parentNode === hdr) hdr.insertBefore(bbBtn, closeEl);
                 else hdr.appendChild(bbBtn);
+            }
+            function openDedicatedRemoteBuyModal(quote, previewPayload, opts) {
+                if (_dedicatedRemoteBuyModal) {
+                    _dedicatedRemoteBuyModal.close('replace', false);
+                }
+                if (!_shellEl || !quote) return;
+                var opener = (opts && opts.opener)
+                    || (typeof document !== 'undefined' ? document.activeElement : null);
+                var layer = document.createElement('div');
+                layer.className = 'workbench-modal-layer crafting-dedicated-modal-layer';
+                layer.setAttribute('data-crafting-dedicated-remote-modal', '1');
+                var backdrop = document.createElement('div');
+                backdrop.className = 'workbench-modal-backdrop';
+                var dialog = document.createElement('section');
+                dialog.className = 'workbench-modal';
+                dialog.setAttribute('role', 'dialog');
+                dialog.setAttribute('aria-modal', 'true');
+                dialog.setAttribute('data-modal-kind', quote.canCommit === true ? 'confirm' : 'notice');
+                dialog.setAttribute('tabindex', '-1');
+                var kicker = document.createElement('div');
+                kicker.className = 'workbench-modal-kicker';
+                kicker.textContent = '合成材料代购 · 免跑腿服务';
+                var title = document.createElement('h2');
+                title.className = 'workbench-modal-title';
+                title.textContent = (opts && opts.recipe && opts.recipe.title ? opts.recipe.title + ' · ' : '')
+                    + '补齐所需材料';
+                var message = document.createElement('div');
+                message.className = 'workbench-modal-message';
+                message.textContent = remoteBuyModalMessage(quote);
+                var detail = document.createElement('div');
+                detail.className = 'workbench-modal-detail';
+                detail.textContent = formatRemoteBuyDetailLines(quote);
+                var actions = document.createElement('div');
+                actions.className = 'workbench-modal-actions';
+                var primaryBtn = null;
+                var modalHandle = null;
+                function closeModal(reason, restoreFocus) {
+                    if (modalHandle && _dedicatedRemoteBuyModal !== modalHandle) return;
+                    if (layer.parentNode) layer.parentNode.removeChild(layer);
+                    _dedicatedRemoteBuyModal = null;
+                    syncDedicatedBbBtn();
+                    if (reason !== 'cleanup' && opts && typeof opts.onStateChange === 'function') {
+                        opts.onStateChange();
+                    }
+                    if (restoreFocus !== false && opener
+                            && (opener.isConnected === undefined ? !!opener.parentNode : !!opener.isConnected)
+                            && typeof opener.focus === 'function') {
+                        opener.focus();
+                    }
+                }
+                modalHandle = { layer:layer, close:closeModal };
+                if (quote.canCommit === true) {
+                    var cancelBtn = document.createElement('button');
+                    cancelBtn.type = 'button';
+                    cancelBtn.className = 'workbench-modal-action';
+                    cancelBtn.setAttribute('data-action', 'cancel');
+                    cancelBtn.textContent = '取消';
+                    cancelBtn.addEventListener('click', function() {
+                        cue('back');
+                        closeModal('cancel', true);
+                    });
+                    actions.appendChild(cancelBtn);
+                    var confirmBtn = document.createElement('button');
+                    confirmBtn.type = 'button';
+                    confirmBtn.className = 'workbench-modal-action primary';
+                    confirmBtn.setAttribute('data-action', 'confirm');
+                    confirmBtn.setAttribute('data-audio-cue', 'activate');
+                    confirmBtn.textContent = '确认支付 ' + formatNumber(quote.totalCost) + ' 金币';
+                    confirmBtn.addEventListener('click', function() {
+                        closeModal('confirm', false);
+                        commitDedicatedRemoteBuy(quote, previewPayload, opts);
+                    });
+                    actions.appendChild(confirmBtn);
+                    primaryBtn = confirmBtn;
+                } else {
+                    var closeBtn = document.createElement('button');
+                    closeBtn.type = 'button';
+                    closeBtn.className = 'workbench-modal-action primary';
+                    closeBtn.setAttribute('data-action', 'close');
+                    closeBtn.textContent = '知道了';
+                    closeBtn.addEventListener('click', function() {
+                        cue('back');
+                        closeModal('close', true);
+                    });
+                    actions.appendChild(closeBtn);
+                    primaryBtn = closeBtn;
+                }
+                dialog.appendChild(kicker);
+                dialog.appendChild(title);
+                dialog.appendChild(message);
+                if (detail.textContent) dialog.appendChild(detail);
+                dialog.appendChild(actions);
+                backdrop.appendChild(dialog);
+                backdrop.addEventListener('click', function(event) {
+                    if (event && event.target === backdrop) {
+                        cue('back');
+                        closeModal('backdrop', true);
+                    }
+                });
+                layer.appendChild(backdrop);
+                layer.addEventListener('keydown', function(event) {
+                    if (event && event.key === '/') event.stopPropagation();
+                });
+                _shellEl.appendChild(layer);
+                _dedicatedRemoteBuyModal = modalHandle;
+                syncDedicatedBbBtn();
+                if (opts && typeof opts.onStateChange === 'function') opts.onStateChange();
+                if (primaryBtn && typeof primaryBtn.focus === 'function') primaryBtn.focus();
+            }
+            function commitDedicatedRemoteBuy(quote, previewPayload, opts) {
+                if (commitInFlight || _remoteBuyBusy || !!_procurementNavigation
+                        || !quote || !quote.quoteToken) return;
+                _remoteBuyBusy = true;
+                if (previewQueue) previewQueue.invalidateToken();
+                lastAcceptedToken = '';
+                latestAcceptedSeq = 0;
+                lastAcceptedIntent = null;
+                syncDedicatedBbBtn();
+                if (opts && typeof opts.onStateChange === 'function') opts.onStateChange();
+                var commitPayload = {
+                    v:1,
+                    category:previewPayload.category,
+                    recipeIndex:previewPayload.recipeIndex,
+                    craftCount:previewPayload.craftCount,
+                    expectedQuoteToken:quote.quoteToken
+                };
+                if (previewPayload.technique) commitPayload.technique = previewPayload.technique;
+                if (previewPayload.useBattleBox) commitPayload.useBattleBox = true;
+                var issuing = true;
+                var generation = _generation;
+                var callId = request('remoteBuyCommit', commitPayload, function(response) {
+                    var dispatched = !issuing;
+                    if (generation !== _generation) return;
+                    _remoteBuyBusy = false;
+                    syncDedicatedBbBtn();
+                    if (response && response.success) {
+                        var count = Array.isArray(response.purchasedItems)
+                            ? response.purchasedItems.length : 0;
+                        toast('已补齐 ' + count + ' 项材料，花费 '
+                            + formatNumber(response.totalCost) + ' 金币', 'success', {silent:true});
+                        cue('success');
+                        if (opts && typeof opts.onCommitted === 'function') opts.onCommitted(response);
+                        else if (typeof panelApi.refresh === 'function') panelApi.refresh();
+                        return;
+                    }
+                    if (isWriteAmbiguous(response, dispatched)) {
+                        toast('补齐材料结果尚未确认，正在重新同步。', 'warning', {silent:true});
+                        cue('unknown');
+                        if (opts && typeof opts.onNeedSync === 'function') opts.onNeedSync();
+                        else if (typeof panelApi.refresh === 'function') panelApi.refresh();
+                        return;
+                    }
+                    if (requiresAuthorityRefresh(response)) {
+                        toast(errorMessage(response && response.error), 'error', {silent:true});
+                        cue('rejected');
+                        if (opts && typeof opts.onNeedSync === 'function') opts.onNeedSync();
+                        else if (typeof panelApi.refresh === 'function') panelApi.refresh();
+                        return;
+                    }
+                    toast(errorMessage(response && response.error), 'error', {silent:true});
+                    cue('rejected');
+                    if (opts && typeof opts.onStateChange === 'function') opts.onStateChange();
+                });
+                issuing = false;
+                if (!callId) {
+                    _remoteBuyBusy = false;
+                    syncDedicatedBbBtn();
+                    if (opts && typeof opts.onStateChange === 'function') opts.onStateChange();
+                }
+            }
+            function openDedicatedRemoteBuy(opts) {
+                if (commitInFlight || _remoteBuyBusy || !!_dedicatedRemoteBuyModal
+                        || !!_procurementNavigation
+                        || (typeof panelApi.isCommitting === 'function' && panelApi.isCommitting())
+                        || !opts || !opts.recipe) return false;
+                var craftCount = Math.max(1, Math.floor(Number(opts.craftCount) || 1));
+                var previewPayload = {
+                    v:1,
+                    category:_category,
+                    recipeIndex:Number(opts.recipe.recipeIndex),
+                    craftCount:craftCount
+                };
+                if (opts.technique) previewPayload.technique = opts.technique;
+                if (_useBattleBox && !!bbBtn) previewPayload.useBattleBox = true;
+                _remoteBuyBusy = true;
+                syncDedicatedBbBtn();
+                if (opts && typeof opts.onStateChange === 'function') opts.onStateChange();
+                var generation = _generation;
+                var callId = request('remoteBuyPreview', previewPayload, function(response) {
+                    if (generation !== _generation) return;
+                    _remoteBuyBusy = false;
+                    syncDedicatedBbBtn();
+                    if (!response || !response.success) {
+                        toast(errorMessage(response && response.error));
+                        cue('rejected');
+                        if (opts && typeof opts.onStateChange === 'function') opts.onStateChange();
+                        return;
+                    }
+                    if (opts && typeof opts.onStateChange === 'function') opts.onStateChange();
+                    openDedicatedRemoteBuyModal(response, previewPayload, opts);
+                });
+                if (!callId) {
+                    _remoteBuyBusy = false;
+                    syncDedicatedBbBtn();
+                    if (opts && typeof opts.onStateChange === 'function') opts.onStateChange();
+                    return false;
+                }
+                return true;
             }
             function dedicatedRequest(cmd, payload, cb) {
                 var nextPayload = payload && typeof payload === 'object' ? Object.assign({}, payload) : payload;
@@ -3189,12 +3404,12 @@ var CraftingPanel = (function() {
                 if (cmd === 'commit') {
                     var token = nextPayload && typeof nextPayload.expectedCraftToken === 'string'
                         ? nextPayload.expectedCraftToken : '';
-                    var tokenValid = previewQueue
+                    var tokenValid = !_remoteBuyBusy && !_dedicatedRemoteBuyModal && (previewQueue
                         ? (!commitInFlight && !previewQueue.isBusy() && !!lastAcceptedIntent
                             && previewQueue.matchesAccepted(token, lastAcceptedIntent)
                             && lastAcceptedIntent.useBattleBox === _useBattleBox)
                         : (!commitInFlight && latestAcceptedSeq === previewSeq && !!token
-                            && token === lastAcceptedToken && lastAcceptedUseBb === _useBattleBox);
+                            && token === lastAcceptedToken && lastAcceptedUseBb === _useBattleBox));
                     if (!tokenValid) {
                         if (typeof cb === 'function') {
                             setTimeout(function() { cb({success:false, error:'stale_state'}); }, 0);
@@ -3262,8 +3477,11 @@ var CraftingPanel = (function() {
                 },
                 hasDirectShopNavigation: function() { return directShopNavigation; },
                 isProcurementNavigating: function() { return !!_procurementNavigation; },
+                isRemoteBuying: function() { return _remoteBuyBusy; },
+                openRemoteBuy: openDedicatedRemoteBuy,
                 openProcurementShop: function(opts) {
-                    if (commitInFlight || _procurementNavigation) return false;
+                    if (commitInFlight || _remoteBuyBusy || !!_dedicatedRemoteBuyModal
+                            || _procurementNavigation) return false;
                     return requestDedicatedProcurementNavigation(Object.assign({
                         category: _category,
                         directShopNavigation: directShopNavigation
@@ -3397,6 +3615,7 @@ var CraftingPanel = (function() {
         }
         if (_scaleHandle) { _scaleHandle.detach(); _scaleHandle = null; }
         if (_shell) _shell.closeModal();
+        if (_dedicatedRemoteBuyModal) _dedicatedRemoteBuyModal.close('cleanup', false);
         _inspector = null;
         _busy = false; _previewBusy = false; _planBusy = false; _organizerBusy = false; _remoteBuyBusy = false;
         _useBattleBox = false;
@@ -3442,6 +3661,10 @@ var CraftingPanel = (function() {
         }
         if (_shell && _shell.hasModal()) {
             return _shell.closeModal(typeof reason === 'string' ? reason : 'close');
+        }
+        if (_dedicatedRemoteBuyModal) {
+            _dedicatedRemoteBuyModal.close(typeof reason === 'string' ? reason : 'close', true);
+            return true;
         }
         if (_remoteBuyBusy) {
             toast('材料代购正在确认，请稍候。');

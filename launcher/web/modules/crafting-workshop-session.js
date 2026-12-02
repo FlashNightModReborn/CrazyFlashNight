@@ -259,6 +259,20 @@
         _returnContext = null;
     }
 
+    var REMOTE_BUY_LABEL = '补齐材料';
+    var REMOTE_BUY_BUSY_LABEL = '核算中…';
+    var REMOTE_BUY_TOOLTIP = '从已解锁金币 NPC 商店远程补齐可购材料（另收 30% 免跑腿费）';
+    var REMOTE_BUY_SHORT_HINT = '缺料可远程代购（+30% 免跑腿费）';
+
+    function hasMissingMaterials(preview) {
+        if (!preview || !Array.isArray(preview.materials)) return false;
+        for (var i = 0; i < preview.materials.length; i++) {
+            var entry = preview.materials[i];
+            if (entry && entry.enough === false) return true;
+        }
+        return false;
+    }
+
     /** Project actionable procurement actions for a single material row using authoritative demand fields. */
     function projectMaterialProcurement(material, directShopNavigation) {
         if (!material || material.enough) return null;
@@ -336,6 +350,11 @@
 
     return {
         RETURN_CONTEXT_TTL_MS: RETURN_CONTEXT_TTL_MS,
+        REMOTE_BUY_LABEL: REMOTE_BUY_LABEL,
+        REMOTE_BUY_BUSY_LABEL: REMOTE_BUY_BUSY_LABEL,
+        REMOTE_BUY_TOOLTIP: REMOTE_BUY_TOOLTIP,
+        REMOTE_BUY_SHORT_HINT: REMOTE_BUY_SHORT_HINT,
+        hasMissingMaterials: hasMissingMaterials,
         normalizeCount: normalizeCount,
         PreviewQueue: PreviewQueue,
         DraftStore: DraftStore,
