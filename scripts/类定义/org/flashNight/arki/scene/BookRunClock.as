@@ -23,8 +23,18 @@ class org.flashNight.arki.scene.BookRunClock {
         install();
         run.playTimeMs = 0;
         run.clockVersion = 1;
-        _session = {slot:String(_root.savePath), seed:run.seed, startedAt:run.startedAt,
-            bookId:run.bookId, last:getTimer(), elapsed:0, paused:held()};
+        bind(run,0);
+    }
+    public static function resume(run:Object):Boolean {
+        if (run.slot !== String(_root.savePath) || run.outcome !== "active" || run.clockVersion !== 1
+                || typeof run.playTimeMs != "number" || !isFinite(run.playTimeMs) || run.playTimeMs<0) return false;
+        install();
+        bind(run,run.playTimeMs);
+        return true;
+    }
+    private static function bind(run:Object,elapsedMs:Number):Void {
+        _session = {slot:String(_root.savePath), seed:run.seed, startedAt:run.startedAt, routeId:run.routeId,
+            bookId:run.bookId, last:getTimer(), elapsed:elapsedMs, paused:held()};
         if (_watch == null || _watch._name == undefined)
             _watch = _root.createEmptyMovieClip("__bookRunClock", _root.getNextHighestDepth());
         _watch.onEnterFrame = function():Void { org.flashNight.arki.scene.BookRunClock.tick(); };
@@ -32,7 +42,7 @@ class org.flashNight.arki.scene.BookRunClock {
     private static function matches(run:Object):Boolean {
         var s:Object = _session;
         return s != null && run != null && s.slot === String(_root.savePath) && run.slot === s.slot
-            && run.seed === s.seed && run.startedAt === s.startedAt && run.bookId === s.bookId;
+            && run.seed === s.seed && run.startedAt === s.startedAt && run.bookId === s.bookId && run.routeId === s.routeId;
     }
     /** 单独的积分函数让暂停边界可用确定性毫秒序列测试，无需真实等待。 */
     public static function accumulate(state:Object, now:Number, nextPaused:Boolean):Number {

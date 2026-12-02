@@ -292,6 +292,22 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             BookshelfPanelService.applyAtSceneBoundary();
             BookshelfPanelService.execute("query", {v:1,token:token});
             check(fake.replacements == 1 && _root.技能点数 == 145, "boundary/query repeats do not repeat context replacement or SP");
+            for (var n:Number=0;n<2;n++) {
+                setup();fake.bookStashed=true;fake.cleared=0;
+                var cf6:Object={slot:"bookrun_defeat_"+n,originSlot:"book_fixture_a",seed:49,bookId:"cf6-sting",
+                    startedAt:1000,routeId:n==0 ? "historical" : "type61",outcome:"active"};
+                var defeated:Object=PersistedSnapshot.clone(cf6);defeated.outcome="failure";
+                _root.savePath=cf6.slot;_root._saveExt.bookRun=defeated;_root.当前为战斗地图=true;
+                token=open();p={v:1,token:token,kind:"return",target:cf6.originSlot,snapshot:{ext:{bookshelf:{active:cf6}}}};
+                check(BookshelfPanelService.execute("commit",p).phase==="switching","defeat returns through the book panel "+cf6.routeId);
+                _root.gameworld.removeMovieClip();delete _root.gameworld;
+                check(BookshelfPanelService.applyAtSceneBoundary() && _root.savePath===cf6.originSlot
+                    && _root._saveExt.bookshelf.active.slot===cf6.slot && _root._saveExt.bookshelf.lastRun==null,
+                    "defeat retains the run and every map until explicit end "+cf6.routeId);
+                check(_root._saveExt.bookshelf.routes==null && _root.技能点数===100 && !fake.pending,
+                    "defeat alone posts no score or reward "+cf6.routeId);
+            }
+
         } finally {
             stageClass.canReturnBookContext = oldBook; stageClass.canNavigateAwayFromStage = oldNav;
             stageClass.getRunAuthority = oldAuthority; stageClass.dismissParallelReport = oldDismiss;
@@ -666,6 +682,26 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             BookshelfPanelService.execute("commit",{v:1,token:token,kind:"settle",target:type61Active.slot,snapshot:{ext:{bookRun:type61Result}}});
             check(type61History.clears===1 && _root._saveExt.bookshelf.routes["cf6-sting.historical"].clears===1,
                 "duplicate Type61 settlement changes neither route record");
+            for (var routeTest:Number=0;routeTest<2;routeTest++) {
+                setup(); token=open();
+                var which:String=routeTest==0 ? "historical" : "type61";
+                var replayOwner:Object=PersistedSnapshot.clone(cf6Active);
+                replayOwner.slot="bookrun_reload_fixture_"+routeTest;replayOwner.routeId=which;replayOwner.reloaded=true;
+                var lanes:Object={};lanes["cf6-sting."+which]={bestMs:19000,clears:2,history:[]};
+                _root._saveExt.bookshelf={active:replayOwner,routes:lanes};
+                var replayResult:Object=PersistedSnapshot.clone(replayOwner);
+                delete replayResult.reloaded;
+                replayResult.outcome="victory";replayResult.elapsedMs=6000;
+                result=BookshelfPanelService.execute("commit",{v:1,token:token,kind:"settle",target:replayOwner.slot,snapshot:{ext:{bookRun:replayResult}}});
+                check(result.phase==="save_pending" && _root.技能点数===100,"reload scoring waits for durable zero SP "+which);
+                result=BookshelfPanelService.execute("query",{v:1,token:token});
+                var normalLane:Object=routeTest==0 ? result.cf6Records : result.cf6Type61Records;
+                var reloadLane:Object=routeTest==0 ? result.cf6ReloadRecords : result.cf6Type61ReloadRecords;
+                check(normalLane.bestMs===19000 && normalLane.clears===2 && normalLane.history.length===0,"original ranking survives rewind "+which);
+                check(reloadLane.bestMs===6000 && reloadLane.clears===1 && reloadLane.history[0].runId===replayOwner.slot,"origin-owned reload lane "+which);
+                BookshelfPanelService.execute("commit",{v:1,token:token,kind:"settle",target:replayOwner.slot,snapshot:{ext:{bookRun:replayResult}}});
+                check(_root._saveExt.bookshelf.routes["cf6-sting."+which].reloaded.history.length===1 && _root._saveExt.bookshelf.active==null,"single explicit settlement "+which);
+            }
             testDirectStageReturn();
             testReturnUiWaitsForCurtain();
             testContextArrivalWaitsForCurtain();

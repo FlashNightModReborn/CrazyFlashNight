@@ -303,7 +303,11 @@ class org.flashNight.arki.scene.PlayerSceneLifecycle {
                     || !(ResourceNumber.positive(target.mp满血值) || (spawn.kind=="lee" && target.mp满血值===0 && target.mp===0))))) {
             spawn.gate.failed=true;ResourceNumber.reject(target,"spawn_tail_invalid");throw new Error("spawn_tail_invalid");
         }
-        if(spawn.handle!=null) {
+        if (spawn.hero && spawn.gate.cf6Entry!=null) {
+            if (!org.flashNight.arki.scene.Cf6CheckpointService.finishEntry(spawn.gate,target)) {
+                spawn.gate.failed=true;throw new Error("checkpoint_resources_invalid");
+            }
+        } else if(spawn.handle!=null) {
             var i:Object=identity(_root.gameworld,target,spawn.kind,spawn.gate.stage);
             // 显式 cap 由对应模式提供；普通角色没有通用溢出倍率。
             if(transfer==null || !transfer.consume(spawn.handle,target,i,target.__resourceTransferCaps)) {
@@ -342,6 +346,7 @@ class org.flashNight.arki.scene.PlayerSceneLifecycle {
         try {
             if(gate.published!==true) {
                 gate.published=true;
+                org.flashNight.arki.scene.Cf6CheckpointService.capture(gate,actor);
                 org.flashNight.arki.camera.HorizontalScroller.onPlayerBound(world,gate.world,actor);
                 if(!isReady(gate)) return;
                 if(gate.publishScene) org.flashNight.neur.Event.EventBus.instance.publish("SceneReady",world,gate.arrivalToken,gate.world);

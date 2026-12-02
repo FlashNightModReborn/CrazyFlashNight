@@ -186,6 +186,7 @@ launcher_user_prefs.json
 
 # Save shadow backups (player-specific, not source)
 saves/*.json
+saves/book-checkpoints/
 saves/*.json.previous-*
 saves/*.json.tmp-*
 saves/*.json.tmp

@@ -359,7 +359,8 @@ namespace CF7Launcher.Tasks
                         if (!TryLoadShadowSync(runSlot, out JObject saved, out _)) return false;
                         var run = saved["ext"]?["bookRun"] as JObject;
                         if (!SaveMigrator.ValidateResolvedSnapshot(saved) || run?.Value<string>("slot") != runSlot || run.Value<string>("originSlot") != origin
-                            || !new[] { "victory", "failure", "retreat", "abandoned" }.Contains(run.Value<string>("outcome"))) return false;
+                            || !(new[] { "victory", "failure", "defeat", "retreat", "abandoned" }.Contains(run.Value<string>("outcome"))
+                                || ExplicitCf6Settlement(shelf, run))) return false;
                         // Same atomic deletion authority used by the normal archive delete operation.
                         HandleDelete(new JObject { ["slot"] = runSlot });
                     }
@@ -369,8 +370,33 @@ namespace CF7Launcher.Tasks
                         foreach (string residue in Directory.GetFiles(_savesDir, runSlot + suffix + "*"))
                             if (Regex.IsMatch(Path.GetFileName(residue).Substring((runSlot + suffix).Length), @"^[a-fA-F0-9]{32}$"))
                                 File.Delete(residue);
+                    Cf6CheckpointStore.Retire(_savesDir, runSlot);
                     _prevSnapshots.Remove(runSlot);
                     return true;
+                }
+            });
+        }
+
+        private static bool ExplicitCf6Settlement(JObject shelf, JObject run)
+        {
+            if ((string)run["bookId"] != "cf6-sting" || (string)run["outcome"] != "active") return false;
+            string route = (string)run["routeId"];
+            if (route != "historical" && route != "type61") return false;
+            var records = shelf["routes"]?["cf6-sting." + route] as JObject;
+            return new[] { records?["history"], records?["reloaded"]?["history"] }.OfType<JArray>()
+                .Any(history => history.OfType<JObject>().Any(row => (string)row["runId"] == (string)run["slot"]
+                    && (string)row["bookId"] == "cf6-sting" && (string)row["routeId"] == route));
+        }
+
+        internal bool StoreCf6Checkpoint(Cf6CheckpointStore checkpoints, JObject enrollment, JObject body)
+        {
+            // Serialize a late Flash retry with the same tombstone authority used for explicit settlement.
+            return RunOnFifo(() => {
+                lock (_lock)
+                {
+                    string slot = (string)enrollment["slot"];
+                    if (IsTombstoned(slot)) throw new InvalidDataException("CF6 run already settled");
+                    return checkpoints.Capture(enrollment, body);
                 }
             });
         }

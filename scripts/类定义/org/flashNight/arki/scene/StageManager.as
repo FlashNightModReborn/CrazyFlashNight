@@ -517,7 +517,10 @@ class org.flashNight.arki.scene.StageManager {
 
         // 完整属性与资源均就绪后才允许 SceneReady/Start/波次启动。
         var resourceGate:Object;
-        if(!isWarlordAction) resourceGate=org.flashNight.arki.scene.PlayerSceneLifecycle.beginStage(gameworld,currentStage,this);
+        if(!isWarlordAction) {
+            resourceGate=org.flashNight.arki.scene.PlayerSceneLifecycle.beginStage(gameworld,currentStage,this);
+            org.flashNight.arki.scene.Cf6CheckpointService.bindEntry(resourceGate,currentBookMapId());
+        }
         // 加载玩家
         if (!isWarlordAction) {
             gameworld.出生地.是否从门加载角色();

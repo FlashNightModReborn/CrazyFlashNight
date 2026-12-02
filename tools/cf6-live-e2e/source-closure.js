@@ -9,11 +9,24 @@ const VEHICLE_ASSETS=Object.freeze([
     {swf:'flashswf/backgrounds/cf6/CF6_A07_BG.swf',xfl:'flashswf/backgrounds/cf6/CF6_A07_BG/CF6_A07_BG.xfl'},
     {swf:'flashswf/backgrounds/cf6/CF6_A07_sky.swf',xfl:'flashswf/backgrounds/cf6/CF6_A07_sky/CF6_A07_sky.xfl'}
 ]);
-const VEHICLE_CONSUMERS=Object.freeze(['Service','ActorAdapter','Combat','Timeline','Data','Rules']
-    .map(name=>'scripts/类定义/org/flashNight/arki/scene/Cf6Vehicle'+name+'.as'));
+const ROADSTER_CLASSES=Object.freeze(['Cf6RoadsterPresentation','Cf6RoadsterBurst','RoadsterPhaseClock','RoadsterWheelBlend']);
+const VEHICLE_CONSUMERS=Object.freeze([...['Service','ActorAdapter','Combat','Timeline','Data','Rules'].map(name=>'Cf6Vehicle'+name),...ROADSTER_CLASSES]
+    .map(name=>'scripts/类定义/org/flashNight/arki/scene/'+name+'.as'));
 const SCENIC_WINGS_SWF='flashswf/backgrounds/cf6/preparation/CF6_ScenicWings.swf';
 const ORIGINAL_SWF='flashswf/arts/new/Codex素材源稿/CF6地图/原作参考/crazyflasher6-cn.swf';
 const FILES = [
+    'scripts/类定义/org/flashNight/arki/scene/Cf6CheckpointRules.as',
+    'scripts/类定义/org/flashNight/arki/scene/Cf6CheckpointService.as',
+    'scripts/类定义/org/flashNight/arki/scene/BookRunClock.as',
+    'scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as',
+    'scripts/类定义/org/flashNight/arki/unit/Action/Skill/TaurusBattleSkillEffect.as',
+    'scripts/类定义/org/flashNight/arki/unit/Action/Skill/EmergencyInjectionService.as',
+    'launcher/src/Save/Cf6CheckpointStore.cs',
+    'launcher/src/Save/SaveMigrator.cs',
+    'launcher/src/Save/SolResolver.cs',
+    'launcher/src/Save/DurableFileWriter.cs',
+    'launcher/src/Tasks/ArchiveTask.cs',
+    'launcher/src/Bus/TaskRegistry.cs',
     'scripts/逻辑/关卡系统/关卡系统_lsy_场景转换.as',
     'scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as',
     'scripts/类定义/org/flashNight/arki/camera/HorizontalScroller.as',
@@ -123,7 +136,6 @@ const FILES = [
     'launcher/src/Tasks/BookComicTask.cs','launcher/src/Audio/AudioCoordinator.cs',
     'launcher/src/Guardian/LauncherCommandRouter.cs','launcher/src/Guardian/WebOverlayForm.cs',
     'scripts/类定义/org/flashNight/arki/scene/Cf6EconomyRules.as',
-    'scripts/类定义/org/flashNight/arki/scene/BookRunClock.as',
     'scripts/类定义/org/flashNight/arki/scene/SceneManager.as',
     'scripts/类定义/org/flashNight/arki/scene/StageInfo.as',
     'scripts/类定义/org/flashNight/arki/scene/StageManager.as',
@@ -410,13 +422,16 @@ function capture(root,routeId) {
     root=E.assertExactDirectory(path.resolve(root),'cf6_closure');
     const origins=textureOriginRoots(root);
     const pending=new Set(),folded=new Map(),rows=new Map(),edges=[];
+    const roadsterMembers=new Set();
+    let admittedRoadster=0;
     function add(ref,owner,kind){
         ref=relative(ref);inside(root,ref);
         const key=ref.toLowerCase();if(folded.has(key)&&folded.get(key)!==ref)throw Error('case-aliased closure resource: '+ref);
+        if (!pending.has(ref) && roadsterMembers.has(ref)) admittedRoadster++;
         folded.set(key,ref);pending.add(ref);
-        // Type61 additionally binds three bounded native actor XFL inventories.
-        // Keep the historical-route limit unchanged.
-        if(pending.size>(route.id==='type61'?12288:8192))throw Error('closure resource count exceeded');
+        // Only actual members of the audited Roadster library have a separate budget.
+        // Other historical inputs retain their original 8192-entry limit.
+        if(route.id==='type61' ? pending.size>12288 : pending.size-admittedRoadster>8192)throw Error('closure resource count exceeded');
         if(owner)edges.push({owner,target:ref,kind});return ref;
     }
     function read(ref){
@@ -707,7 +722,7 @@ function capture(root,routeId) {
         const base='tools/cf6-vehicle/',ref=base+'art-manifest.json',texturePath=base+'texture-manifest.json';
         const originalPath=base+'source/original-nodes.json',actionsPath=base+'source/actions.json',redrawPath=base+'redraw-manifest.json',seed=base+'texture-seed/';
         const archive='flashswf/arts/new/Codex素材源稿/CF6地图/',r2=archive+'A07-R2/cf6-stage7-redraw-r2/',r5=archive+'A08-R5/';
-        const fixed=[base+'prepare_art.py',base+'extract_source.py',base+'prepare_redraw.py',redrawPath,ORIGINAL_SWF,originalPath,actionsPath,
+        const fixed=[base+'prepare_art.py',base+'extract_source.py',base+'prepare_redraw.py',base+'roadster.py',base+'roadster-profile.json',redrawPath,ORIGINAL_SWF,originalPath,actionsPath,
             ...['build-a01.py','build-a08.py','build-layer.py','procedural_filter.py'].map(name=>'tools/cf6-map-runtime/native-vector/'+name),
             'tools/cf6-map-runtime/build.py','tools/cf6-map-runtime/extract-geometry.py','tools/swf-audit/swfscan.py',
             'tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py',r5+'reference/vehicles-props-DejaVuSans-Bold.ttf',
@@ -781,9 +796,10 @@ function capture(root,routeId) {
                     ||textureNames.has(item.name)||!Array.isArray(item.pixels)||item.pixels.length!==2
                     ||!item.pixels.every(v=>Number.isSafeInteger(v)&&v>0&&v<=8192))throw Error('invalid vehicle texture record');
             const target=base+'source/textures/'+item.name,absolute=inside(root,target);
-            if(typeof item.path!=='string'||!path.isAbsolute(item.path)
-                    ||!origins.some(origin=>path.resolve(item.path)===path.resolve(origin,target)))
-                throw Error('vehicle texture absolute path is outside exact repository binding');
+            const producerPath='source/textures/'+item.name;
+            if(typeof item.path!=='string'||(item.path!==producerPath && (!path.isAbsolute(item.path)
+                    ||!origins.some(origin=>path.resolve(item.path)===path.resolve(origin,target)))))
+                throw Error('vehicle texture path is outside exact repository binding');
             if(!outputMap.has(target)||outputMap.get(target).sha256!==identity)throw Error('omitted vehicle texture output');
             textureNames.add(item.name);textureFiles.add(target);
         }
@@ -798,6 +814,16 @@ function capture(root,routeId) {
         for(const row of inputRows){
             if(!allowedInputs.has(row.path))throw Error('unreviewed vehicle input: '+row.path);
             bound(row,'',ref,'vehicle_source');
+        }
+        const roadster=outputs.map(row=>row.path).filter(ref=>ref.startsWith('flashswf/arts/new/CF6Vehicle/LIBRARY/Codex/Roadster83Offline/')).sort();
+        if (roadster.length || manifest.roadster) {
+            if (manifest.roadster?.roadster_symbol_count!==605 || roadster.length!==605 ||
+                    E.sha256Text(roadster.join('\n')+'\n')!=='f3bfa2bd1d728791a56b44c95e4f50d35fec76e6a0e4e84e14027f0a5b2939bd')
+                throw Error('unreviewed Roadster source set');
+            for (const ref of roadster) {
+                roadsterMembers.add(ref);
+                if (pending.has(ref)) admittedRoadster++;
+            }
         }
         const nativeSources=new Map(selected.map(asset=>[asset.xfl,new Set()]));
         for(const row of outputs){
@@ -820,7 +846,8 @@ function capture(root,routeId) {
         add(base+'chapter_fragment.py',ref,'vehicle_chapter_producer');
         const runtimePath=base+'runtime-manifest.json';add(runtimePath,ref,'vehicle_runtime_manifest');
         const runtime=json(runtimePath),runtimeInputs=tableEntries(runtime.inputs,runtimePath),runtimeOutputs=tableEntries(runtime.outputs,runtimePath);
-        const expectedInputs=[base+'prepare_runtime.py',originalPath,base+'audio-manifest.json','tools/cf6-scene-completion/Cf6VehicleRules.as.txt',
+        const expectedInputs=[base+'prepare_runtime.py',originalPath,base+'audio-manifest.json',base+'roadster.py',base+'roadster-profile.json',
+            'flashswf/arts/new/CF6Vehicle/LIBRARY/CF6VehicleSource/1791.xml',...ROADSTER_CLASSES.map(name=>base+name+'.as.txt'),'tools/cf6-scene-completion/Cf6VehicleRules.as.txt',
             ...['ActorAdapter','Combat','Service','Timeline'].map(name=>base+'Cf6Vehicle'+name+'.as.txt')];
         if(runtime.schema!=='cf6-vehicle-runtime.v1'
                 ||E.canonicalJson(runtimeInputs.map(r=>r.path).sort())!==E.canonicalJson(expectedInputs.sort())
@@ -989,6 +1016,15 @@ function capture(root,routeId) {
             }
         }
     }
+    function validActorInputSet(tool, inputs) {
+        if (!Array.isArray(inputs) || inputs.length === 0) return false;
+        if (tool !== 'cf6-soldier-assets') return inputs.length <= 256;
+        // Exact producer inventory (build.py:build_inputs); each input's content is independently
+        // verified below. Increasing the size alone must not authorize a replacement or omission.
+        if (inputs.length !== 296 || inputs.some(row => !row || typeof row.path !== 'string')) return false;
+        const paths = inputs.map(row => row.path).sort();
+        return E.sha256Text(JSON.stringify(paths)) === '734e5116763cfe2d4801efdc3885ead2718aaec18d114a84f76e041f983393ba';
+    }
     function fixedActorSources(chapter){
         if(route.id!=='type61'||chapter.type61?.soldiers==null)return;
         for(const [tool,owner,schema] of [
@@ -998,8 +1034,8 @@ function capture(root,routeId) {
             ['cf6-guard-assets','Codex光头保安素材','cf6-guard.native-import.v1']]){
             const ref='tools/'+tool+'/native-manifest.json',base='flashswf/arts/new/'+owner;
             add(ref,route.chapterPath,'fixed_actor_manifest');const manifest=json(ref);
-            if(manifest.schema!==schema||manifest.owner!==base||!Array.isArray(manifest.buildInputs)
-                ||!manifest.buildInputs.length||manifest.buildInputs.length>256||!Array.isArray(manifest.outputs)
+            if(manifest.schema!==schema||manifest.owner!==base||!validActorInputSet(tool,manifest.buildInputs)
+                ||!Array.isArray(manifest.outputs)
                 ||manifest.outputs.length!==manifest.nativeSymbolCount||!manifest.outputs.length||manifest.outputs.length>800
                 ||!Array.isArray(manifest.projectFiles)||manifest.projectFiles.length!==4)
                 throw Error('invalid fixed actor source manifest: '+ref);

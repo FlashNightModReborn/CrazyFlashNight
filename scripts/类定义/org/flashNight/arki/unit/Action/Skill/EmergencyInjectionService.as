@@ -21,6 +21,19 @@ class org.flashNight.arki.unit.Action.Skill.EmergencyInjectionService {
         delete root.__emergencyInjectionMemory;
     }
 
+    public static function captureContinuation(root:Object):Object {
+        var memory:Object=root.__emergencyInjectionMemory;
+        if (memory == null) return null;
+        if (memory.slot !== String(root.savePath)) return undefined;
+        return {used:memory.used,lastHp:memory.lastHp};
+    }
+    public static function restoreContinuation(root:Object,saved:Object):Boolean {
+        if (!org.flashNight.arki.scene.Cf6CheckpointRules.validEmergency(saved)) return false;
+        if (saved === null) resetSession(root);
+        else root.__emergencyInjectionMemory={slot:String(root.savePath),used:saved.used,lastHp:saved.lastHp,
+            attempts:0,doses:0,observedDrops:0};
+        return true;
+    }
     public static function readValue(value:Object):Object {
         var saved:Object = value == undefined || value == null ? undefined : value.emergencyInjection;
         if (saved == undefined) return {version:VERSION, enabled:false, physicalSlot:-1, itemKey:""};

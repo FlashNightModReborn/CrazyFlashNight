@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using CF7Launcher.Tasks;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+namespace CF7Launcher.Save
+{
+    // Each map owns its first durable entry. Replaying a map never replaces that entry.
+    internal sealed class Cf6CheckpointStore
+    {
+        private static readonly Regex RunSlot = new(@"\Abookrun_[0-9a-f]{24}\z", RegexOptions.CultureInvariant);
+        private static readonly string[] Maps = new[] { "TUTORIAL" }.Concat(Enumerable.Range(1, 20)
+            .Select(i => "A" + i.ToString("00", CultureInfo.InvariantCulture))).ToArray();
+        private static readonly UTF8Encoding Utf8 = new(false, true);
+        private const int MaxBytes = 8 * 1024 * 1024;
+        private readonly string _directory;
+
+        internal Cf6CheckpointStore(string projectRoot)
+        {
+            _directory = Path.Combine(projectRoot, "saves", "book-checkpoints");
+        }
+
+        internal static bool IsMap(string id) => Array.IndexOf(Maps, id) >= 0;
+        private static string Str(JToken t) => t?.Type == JTokenType.String ? (string)t : null;
+        // AMF0 represents every Number as a double, JSON shadow may encode the same number as an integer.
+        private static bool Integer(JToken t, long min, long max)
+        {
+            if (t?.Type != JTokenType.Integer && t?.Type != JTokenType.Float) return false;
+            double n = (double)t;
+            return double.IsFinite(n) && n == Math.Truncate(n) && n >= min && n <= max;
+        }
+        private static bool Resource(JToken t, bool positive) =>
+            (t?.Type == JTokenType.Integer || t?.Type == JTokenType.Float)
+            && double.IsFinite((double)t) && (positive ? (double)t > 0 : (double)t >= 0);
+
+        private static bool Enrollment(JObject active) => active != null && Str(active["bookId"]) == "cf6-sting"
+            && (Str(active["routeId"]) == "historical" || Str(active["routeId"]) == "type61")
+            && RunSlot.IsMatch(Str(active["slot"]) ?? "") && BookshelfTask.IsPermanentSlot(Str(active["originSlot"]))
+            && Integer(active["seed"], 1, 2147483646) && Integer(active["startedAt"], 1, 9007199254740991L);
+
+        private static bool Valid(JObject active, string map, JObject body)
+        {
+            var snapshot = body?["snapshot"] as JObject;
+            var run = snapshot?["ext"]?["bookRun"] as JObject;
+            var entry = body?["entry"] as JObject;
+            if (!Enrollment(active) || !IsMap(map) || run == null || entry == null
+                || !Integer(entry["v"], 1, 1) || Str(entry["mapId"]) != map
+                || !SaveMigrator.ValidateResolvedSnapshot(snapshot) || run["started"]?.Type != JTokenType.Boolean
+                || !(bool)run["started"] || Str(run["outcome"]) != "active" || !Integer(run["clockVersion"], 1, 1)
+                || !Integer(run["playTimeMs"], 0, 9007199254740991L)
+                || (run["planSeed"] != null && !Integer(run["planSeed"], 1, 2147483646))
+                || !Integer(run["seed"],1,2147483646) || !Integer(run["startedAt"],1,9007199254740991L)
+                || (double)active["seed"] != (double)run["seed"] || (double)active["startedAt"] != (double)run["startedAt"]
+                || !new[] {"slot","originSlot","bookId","routeId"}.All(k => JToken.DeepEquals(active[k], run[k])))
+                return false;
+            var stats = entry["resources"] as JObject;
+            if (stats == null || !Resource(stats["hp"], true) || !Resource(stats["mp"], false)
+                || !Resource(stats["hpMax"], true) || !Resource(stats["mpMax"], true)
+                || entry["taurusActive"]?.Type != JTokenType.Boolean || entry["cooldowns"] is not JArray rows || rows.Count > 256)
+                return false;
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var token in rows)
+            {
+                if (token is not JObject row || Str(row["key"]) is not string key || !keys.Add(key)
+                    || !Regex.IsMatch(key, @"\A(?:weapon:shared|drug:switch|quick:(?:[1-9]|1[0-2])|drug:[0-3]|skill:[^\p{C}]{1,120})\z")
+                    || !Integer(row["totalSteps"], 1, int.MaxValue) || !Integer(row["remainingSteps"], 1, (long)row["totalSteps"])) return false;
+            }
+            var emergency = entry["emergency"];
+            if (emergency?.Type != JTokenType.Null && (emergency is not JObject e || e["used"]?.Type != JTokenType.Boolean
+                || !Resource(e["lastHp"], false))) return false;
+            return !(bool)entry["taurusActive"] || (keys.Contains("weapon:shared")
+                && Str(snapshot["inventory"]?["装备栏"]?["刀"]?["name"]) == "光斧金牛");
+        }
+
+        private string MapFile(JObject active, string map)
+        {
+            if (!Enrollment(active) || !IsMap(map)) throw new InvalidDataException("Invalid CF6 checkpoint identity");
+            return Path.Combine(_directory, (string)active["slot"], map + ".ckpt");
+        }
+
+        internal bool Capture(JObject active, JObject body)
+        {
+            string map = Str(body?["entry"]?["mapId"]);
+            if (!Valid(active, map, body)) throw new InvalidDataException("Invalid CF6 checkpoint");
+            string path = MapFile(active, map);
+            if (File.Exists(path)) { Read(active, map); return false; }
+            byte[] payload = Utf8.GetBytes(body.ToString(Formatting.None));
+            if (payload.Length > MaxBytes) throw new InvalidDataException("Oversize CF6 checkpoint");
+            byte[] header = Encoding.ASCII.GetBytes(Convert.ToHexString(SHA256.HashData(payload)) + "\n");
+            byte[] file = new byte[header.Length + payload.Length];
+            Buffer.BlockCopy(header, 0, file, 0, header.Length);
+            Buffer.BlockCopy(payload, 0, file, header.Length, payload.Length);
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            // Move without overwrite even if another process published since File.Exists.
+            try { DurableFileWriter.WriteAllBytes(path, file, (source, dest) => File.Move(source, dest)); }
+            catch (IOException) when (File.Exists(path)) { Read(active, map); return false; }
+            return true;
+        }
+
+        internal JObject Read(JObject active, string map)
+        {
+            using var stream = File.OpenRead(MapFile(active, map));
+            if (stream.Length < 67 || stream.Length > MaxBytes + 65) throw new InvalidDataException("Invalid CF6 checkpoint length");
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+            byte[] bytes = buffer.ToArray();
+            var payload = bytes.AsSpan(65);
+            if (bytes[64] != 10 || Encoding.ASCII.GetString(bytes, 0, 64) != Convert.ToHexString(SHA256.HashData(payload)))
+                throw new InvalidDataException("CF6 checkpoint digest mismatch");
+            using var reader = new JsonTextReader(new StringReader(Utf8.GetString(payload))) { DateParseHandling = DateParseHandling.None };
+            var body = JObject.Load(reader, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+            if (!Valid(active, map, body)) throw new InvalidDataException("CF6 checkpoint identity mismatch");
+            return body;
+        }
+
+        internal JArray List(JObject active)
+        {
+            var result = new JArray();
+            if (!Enrollment(active)) return result;
+            foreach (string map in Maps)
+            {
+                if (!File.Exists(MapFile(active, map))) continue;
+                try { Read(active, map); result.Add(map); }
+                catch (Exception e) when (e is IOException || e is JsonException || e is InvalidDataException || e is DecoderFallbackException)
+                { Guardian.LogManager.Log("[CF6] unreadable checkpoint " + map + ": " + e.GetType().Name); }
+            }
+            return result;
+        }
+
+        // Called only after the archive has verified the permanent settlement and tombstoned this run.
+        internal static void Retire(string savesDirectory, string slot)
+        {
+            if (!RunSlot.IsMatch(slot ?? "")) return;
+            string parent = Path.Combine(savesDirectory, "book-checkpoints");
+            string directory = Path.Combine(parent, slot);
+            if (!Directory.Exists(directory) || (File.GetAttributes(parent) & FileAttributes.ReparsePoint) != 0
+                || (File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0) return;
+            foreach (string map in Maps) File.Delete(Path.Combine(directory, map + ".ckpt"));
+            if (!Directory.EnumerateFileSystemEntries(directory).Any()) Directory.Delete(directory);
+        }
+    }
+}

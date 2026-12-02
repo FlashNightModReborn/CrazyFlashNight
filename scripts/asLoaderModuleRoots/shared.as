@@ -177,6 +177,8 @@ org.flashNight.arki.scene.Cf6SoldierPairs;
 org.flashNight.arki.collision.CollisionLayerRenderer;
 org.flashNight.arki.scene.BookRunService;
 org.flashNight.arki.scene.BookRunClock;
+org.flashNight.arki.scene.Cf6CheckpointRules;
+org.flashNight.arki.scene.Cf6CheckpointService;
 org.flashNight.arki.scene.Cf6MapMechanism;
 org.flashNight.arki.scene.StageManager;
 org.flashNight.arki.scene.SceneManager;

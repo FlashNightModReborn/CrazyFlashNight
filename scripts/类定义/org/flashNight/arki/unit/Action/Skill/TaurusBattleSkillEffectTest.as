@@ -31,6 +31,7 @@ class org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffectTest {
         testUnequipAndReequip();
         testCommittedReplacement();
         testResetAndInventoryReplacement();
+        testContinuation();
         startLowFrameRateTest();
     }
 
@@ -119,6 +120,46 @@ class org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffectTest {
         TaurusBattleSkillEffect.reconcileEquipment();
         check(!snapshot().ready && _root.打怪掉钱机率 == 6,
             "a replaced equipment container cancels the effect and preserves CD");
+    }
+
+    private static function testContinuation():Void {
+        var f:Object=fixture();
+        var oldNotice:Function=_root.发布消息;
+        var calls:Object={notices:0};
+        _root.发布消息=function():Void {calls.notices++;};
+        check(press(f.unit),"continuation begins with a real cast");
+        wheel.tick();
+        var active:Object=ManualCooldownService.captureContinuation();
+        check(active.taurusActive===true && active.cooldowns.length==1 && active.cooldowns[0].remainingSteps==900,
+            "live Taurus and 900 remaining steps are sampled together");
+        var newAxe:Object={name:"光斧金牛",value:{level:1}};
+        f.inventory.remove("刀");f.inventory.add("刀",newAxe,null);f.unit.刀=newAxe;
+        var revoked:Object=ManualCooldownService.captureContinuation();
+        check(revoked.taurusActive===false && revoked.cooldowns[0].remainingSteps==900 && _root.打怪掉钱机率==6,
+            "same serialized knife and cooldown distinguish revoked from active");
+        check(ManualCooldownService.restoreContinuation(revoked.cooldowns,false,f.unit) && _root.打怪掉钱机率==6,
+            "a cancelled cast imports the cooldown without activating its effect");
+        check(!ManualCooldownService.restoreContinuation([],true,f.unit) && !snapshot().ready,
+            "bad active input cannot retire a current generation");
+        check(ManualCooldownService.restoreContinuation(active.cooldowns,true,f.unit)
+                && calls.notices==1 && _root.打怪掉钱机率==2 && snapshot().currentStep==1,
+            "one silent activation uses the newly equipped instance at the saved step");
+        for (var i:Number=0;i<899;i++) wheel.tick();
+        check(!snapshot().ready && snapshot().currentStep==900 && _root.打怪掉钱机率==2,
+            "retired callbacks leave the active generation alone");
+        wheel.tick();
+        check(snapshot().ready && _root.打怪掉钱机率==6 && !ManualCooldownService.captureContinuation().taurusActive,
+            "restored buff and CD expire together");
+        check(active.taurusActive===true && active.cooldowns[0].remainingSteps==900,
+            "sampling returns a detached image");
+        check(ManualCooldownService.restoreContinuation(active.cooldowns,true,f.unit),"second import establishes a fresh cast");
+        ManualCooldownService.retireContinuation();wheel.tick();
+        check(snapshot().ready && _root.打怪掉钱机率==6 && calls.notices==1,
+            "leaving the temporary slot retires the exact effect and every callback");
+        var hero:Object={hp:1,mp:12,hp满血值:600,mp满血值:20,__resourceTransferCaps:{}};
+        check(org.flashNight.arki.scene.PlayerResourceTransfer.applyContinuation({hp:228,mp:0,hpMax:400,mpMax:25},hero)
+                && hero.hp==228 && hero.mp===0,"new maxima preserve absolute HP and zero MP");
+        _root.发布消息=oldNotice;
     }
 
     private static function startLowFrameRateTest():Void {

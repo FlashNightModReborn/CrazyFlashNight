@@ -5,6 +5,7 @@ import org.flashNight.arki.unit.UnitComponent.Targetcache.FactionManager;
 import org.flashNight.arki.bullet.BulletComponent.Collider.AABBColliderFactory;
 import org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor;
 import org.flashNight.arki.component.Collider.ColliderFactoryRegistry;
+import org.flashNight.arki.spatial.move.Mover;
 import org.flashNight.gesh.depth.DepthManager;
 import org.flashNight.gesh.object.ObjectUtil;
 import org.flashNight.gesh.xml.LoadXml.EnemyPropertiesLoader;
@@ -26,6 +27,7 @@ class org.flashNight.arki.unit.Cf6BodyScaleNativeTest {
         try {initialize();}catch(e){fail("initialize "+e);}
     }
     private static function initialize():Void {
+        if (typeof Mover.beginEnemyHitMove != "function") throw new Error("enemy template movement unavailable");
         for(var ai:Number=0;ai<Cf6BodyScaleNativeData.anchorCount();ai++) {
             _root["__bodyRsl"+ai]._visible=false;_root["__bodyRsl"+ai].unloadMovie();
         }

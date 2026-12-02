@@ -11,7 +11,13 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime {
 
     private static function rewardScope():String {
         var runId:String = org.flashNight.arki.scene.StageRunSession.getCurrentRunId();
-        if (runId != "" && runId != endedRewardRun) return "run:" + runId;
+        if (runId != "" && runId != endedRewardRun) {
+            var book:Object=_root._saveExt.bookRun;
+            // A CF6 room rewind recreates the stage runtime, while its original book sortie still owns these rounds.
+            if (book.bookId==="cf6-sting" && book.outcome==="active" && book.slot===_root.savePath
+                    && typeof book.slot=="string" && book.slot.indexOf("bookrun_")===0) return "book:"+book.slot;
+            return "run:" + runId;
+        }
         if (rewardSession == undefined) rewardSession = String(new Date().getTime()) + ":" + String(getTimer());
         return "session:" + rewardSession + ":" + rewardBoundary;
     }

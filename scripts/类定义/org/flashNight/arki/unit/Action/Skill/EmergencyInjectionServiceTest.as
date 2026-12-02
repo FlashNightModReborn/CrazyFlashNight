@@ -415,6 +415,13 @@ class org.flashNight.arki.unit.Action.Skill.EmergencyInjectionServiceTest {
             f.inventory.setDispatcher(null); f.unit.removeMovieClip();
         }
         ManualCooldownService.resetForTests(); PlayerAssetTransaction.resetForTests();
+        var root:Object={savePath:"bookrun_fixture"};
+        var e:Object={used:true,lastHp:225};
+        check(EmergencyInjectionService.restoreContinuation(root,e) && EmergencyInjectionService.captureContinuation(root).lastHp==225,
+            "emergency memory binds the restored physical slot");
+        root.savePath="origin";
+        check(EmergencyInjectionService.captureContinuation(root)===undefined && EmergencyInjectionService.restoreContinuation(root,null)
+                && EmergencyInjectionService.captureContinuation(root)===null,"crisis memory never crosses into the origin");
         trace("EmergencyInjectionServiceTest Tests Passed: " + passed);
         trace("EmergencyInjectionServiceTest Tests Failed: " + failed);
     }

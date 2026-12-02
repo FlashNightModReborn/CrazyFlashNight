@@ -42,6 +42,14 @@ class org.flashNight.arki.scene.PlayerResourceTransfer {
         sample={hp:v.hp,mp:v.mp,hpMax:v.hpMax,mpMax:v.mpMax};
         destination=null;handle=null;reason="";diagnostic="";state="captured";return true;
     }
+    public static function applyContinuation(saved:Object,target:Object):Boolean {
+        if (!pair(saved,"player") || !ResourceNumber.positive(target.hp满血值) || !ResourceNumber.positive(target.mp满血值)) return false;
+        var caps:Object=target.__resourceTransferCaps;
+        var hp:Number=project(saved.hp,saved.hpMax,target.hp满血值,caps.hp);
+        var mp:Number=project(saved.mp,saved.mpMax,target.mp满血值,caps.mp);
+        if (!ResourceNumber.positive(hp) || !ResourceNumber.nonnegative(mp)) return false;
+        target.hp=hp;target.mp=mp;return true;
+    }
     /** 只有持有原清场票据的成功销毁路径能提交。 */
     public function commit(ticket:Object):Boolean {
         if(state!="captured" || source.ticket!==ticket || source.frame!==ticket.frame) return false;

@@ -1,4 +1,5 @@
 ﻿// 文件路径：org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as
+import org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffect;
 
 /**
  * @class ManualCooldownService
@@ -168,6 +169,50 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
         nextGeneration = 1;
     }
 
+    public static function captureContinuation():Object {
+        var rows:Array=[];
+        for (var key:String in states) {
+            var s:Object=states[key];
+            if (!s.ready) rows.push({key:key,totalSteps:s.totalSteps,remainingSteps:s.totalSteps-s.currentStep});
+        }
+        var active:Object=TaurusBattleSkillEffect.captureActive();
+        if (active === null || !org.flashNight.arki.scene.Cf6CheckpointRules.validCooldowns(rows,_root.技能表对象)) return null;
+        return {cooldowns:rows,taurusActive:active};
+    }
+    public static function retireContinuation():Void {
+        TaurusBattleSkillEffect.retireContext();
+        for (var key:String in states) if (states[key].ready !== true) reset(key);
+    }
+    /** Synchronous restore: all channels, the new generation and its completion exist before the next wheel tick. */
+    public static function restoreContinuation(rows:Array,active:Boolean,unit:Object):Boolean {
+        if (!org.flashNight.arki.scene.Cf6CheckpointRules.validCooldowns(rows,_root.技能表对象) || typeof active != "boolean") return false;
+        var shared:Boolean=false;
+        for (var i:Number=0;i<rows.length;i++) if (rows[i].key === WEAPON_SKILL_KEY) shared=true;
+        if (active && (!shared || unit.刀.name !== "光斧金牛" || unit.刀 !== _root.物品栏.装备栏.getItem("刀"))) return false;
+        retireContinuation();
+        try {
+            var finish:Function=null;
+            if (active) {
+                finish=TaurusBattleSkillEffect.restoreActive(unit);
+                if (finish == null) return false;
+            }
+            for (i=0;i<rows.length;i++) {
+                var row:Object=rows[i], s:Object=getState(row.key);
+                s.ready=false;
+                s.totalSteps=row.totalSteps;
+                s.currentStep=row.totalSteps-row.remainingSteps;
+                s.generation=nextGeneration++;
+                s.onEnd=row.key === WEAPON_SKILL_KEY ? finish : null;
+                hudRevision++;
+                syncRenderer(row.key,s);
+                scheduleNext(row.key,s.generation);
+            }
+            return true;
+        } catch (failure) {
+            retireContinuation();
+            return false;
+        }
+    }
     private static function getState(key:String):Object {
         var state:Object = states[key];
         if (!state) {

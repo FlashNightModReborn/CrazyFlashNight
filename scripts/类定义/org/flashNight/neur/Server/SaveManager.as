@@ -2383,6 +2383,7 @@ class org.flashNight.neur.Server.SaveManager {
         }
         if (run == null && !validateMydata(snapshot)) return false;
         if (!Cf6SoldierLootRules.prepareLegacyReplacement(run == null ? snapshot.ext.bookRun : run, true)) return false;
+        org.flashNight.arki.scene.Cf6CheckpointService.leave(String(_root.savePath));
         clearPrefetch();
         org.flashNight.arki.scene.StageManager.getInstance().clear();
         resetPerCharacterMemory();
