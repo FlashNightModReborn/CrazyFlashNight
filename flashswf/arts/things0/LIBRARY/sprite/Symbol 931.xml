@@ -21362,11 +21362,11 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(unload){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("击倒");
-      _parent.投技目标 = "";
    }
+   _parent.投技目标 = "";
 }
 ]]></script>
                   </Actionscript>
@@ -21438,11 +21438,11 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(unload){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("击倒");
-      _parent.投技目标 = "";
    }
+   _parent.投技目标 = "";
 }
 ]]></script>
                   </Actionscript>
@@ -22797,7 +22797,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -22828,6 +22828,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -22846,7 +22848,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -22877,6 +22879,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -22895,7 +22899,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -22926,6 +22930,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -22944,7 +22950,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -22975,6 +22981,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -22993,7 +23001,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -23024,6 +23032,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -23042,7 +23052,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -23073,6 +23083,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -23127,7 +23139,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -23158,6 +23170,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -23176,7 +23190,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -23207,6 +23221,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -23225,7 +23241,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -23256,6 +23272,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -23274,7 +23292,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -23305,6 +23323,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -23323,7 +23343,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -23354,6 +23374,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -23372,7 +23394,7 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -23403,6 +23425,8 @@ _parent.刚体控制器.gotoAndStop("刚体开始");
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>

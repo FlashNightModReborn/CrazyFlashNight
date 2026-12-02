@@ -444,11 +444,11 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(unload){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("击倒");
-      _parent.投技目标 = "";
    }
+   _parent.投技目标 = "";
 }
 ]]></script>
                   </Actionscript>
@@ -509,7 +509,7 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -540,6 +540,8 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -558,7 +560,7 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -589,6 +591,8 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -607,7 +611,7 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -638,6 +642,8 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -656,7 +662,7 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -687,6 +693,8 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -705,7 +713,7 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -736,6 +744,8 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>
@@ -754,7 +764,7 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   if(_parent.投技目标 != "" and _parent.投技目标 != undefined)
+   if (_root.gameworld[_parent.投技目标].hp > 0)
    {
       _root.gameworld[_parent.投技目标].状态改变("被投");
       var myPoint = {x:this._x,y:this._y};
@@ -785,6 +795,8 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
          _root.gameworld[_parent.投技目标].方向 = "右";
       }
       _root.gameworld[_parent.投技目标].方向改变(_root.gameworld[_parent.投技目标].方向);
+   } else {
+      _parent.投技目标 = "";
    }
 }
 ]]></script>

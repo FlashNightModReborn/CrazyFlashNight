@@ -2,6 +2,7 @@
 import flash.geom.Matrix;
 import org.flashNight.neur.Event.EventDispatcher;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.KillEventComponent;
+import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.DeathEventComponent;
 import org.flashNight.arki.unit.UnitComponent.Status.ImpactStateHandler;
 import org.flashNight.arki.component.Damage.DamageResult;
 
@@ -13,6 +14,8 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
     private static var loader:MovieClipLoader, listener:Object;
     private static var passed:Number, failed:Number, ticks:Number, ready:Boolean, finished:Boolean;
     private static var cases:Array, staticUnits:Array, randomDeathUnits:Array;
+    private static var fatalLandings:Array;
+    private static var savedGore:Object;
     private static var impactDeathUnit:MovieClip;
     private static var links:Array = ["敌人-CF6普通男僵尸", "敌人-CF6女僵尸"];
 
@@ -21,12 +24,42 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
         else { failed++; trace("[TEST_FAIL] Cf6ZombieAssetTest: " + name); }
     }
 
+    private static function checkDeathEventRouting():Void {
+        var saved:Object = _root.敌人属性表;
+        _root.敌人属性表 = {带死亡行为: {死亡动作必播: true}, 普通单位: {}};
+        var unit:MovieClip = library.createEmptyMovieClip("deathEventProbe", library.getNextHighestDepth());
+        unit.兵种 = "带死亡行为";
+        unit.dispatcher = new EventDispatcher();
+        unit.状态改变 = function(next:String):Void { this.状态 = next; this.transitions++; };
+        DeathEventComponent.initialize(unit);
+        var routes:Array = [
+            ["带死亡行为", "击倒", 0, false, 1], ["带死亡行为", "倒地", 0, false, 1],
+            ["带死亡行为", "血腥死", 0, false, 0], ["普通单位", "倒地", 0, false, 0],
+            ["带死亡行为", "倒地", 1, false, 0], ["带死亡行为", "倒地", 0, true, 0]
+        ];
+        for (var i:Number = 0; i < routes.length; i++) {
+            var r:Array = routes[i];
+            unit.兵种 = r[0]; unit.状态 = r[1]; unit.hp = r[2]; unit.respawn = r[3]; unit.transitions = 0;
+            unit.Z轴坐标 = 140; unit._y = 73; unit.垂直速度 = -6;
+            unit.dispatcher.publish("death", unit);
+            unit.dispatcher.publish("death", unit);
+            var grounded:Boolean = r[0] == "带死亡行为" && r[2] <= 0 && !r[3];
+            check(unit._y == (grounded ? 140 : 73) && unit.垂直速度 == (grounded ? 0 : -6),
+                  "death event position " + r);
+            check(unit.transitions == r[4] && unit.状态 == (r[4] ? "血腥死" : r[1]), "death event route " + r);
+        }
+        unit.removeMovieClip();
+        _root.敌人属性表 = saved;
+    }
+
     public static function runAllTests():Void {
         passed = failed = ticks = 0;
         ready = finished = false;
         cases = [];
         staticUnits = [];
         randomDeathUnits = [];
+        fatalLandings = [];
+        savedGore = _root.血腥开关;
         library = _root.createEmptyMovieClip("__cf6ZombieLibrary", _root.getNextHighestDepth());
         driver = _root.createEmptyMovieClip("__cf6ZombieDriver", _root.getNextHighestDepth());
         library._visible = false;
@@ -113,6 +146,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
                 this.man.stop();
             };
             this.死亡检测 = function():Void {
+                if (this.fixtureDeaths == 0) this.fixtureFirstDeathFrame = this.man._currentframe;
                 this.fixtureDeaths++;
                 if (this.状态 == "血腥死") {
                     this.man.stop();
@@ -143,6 +177,11 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
         var moves:Array = ["attack", "hit0", "hit1", "down", "death0", "death1", "death2"];
         var expectedShots:Array = [2, 0, 0, 0, 0, 0, 0];
         for (var v:Number = 0; v < 2; v++) {
+            for (var g:Number = 0; g < 2; g++) {
+                var landing:MovieClip = library.attachMovie(links[v], "cf6LethalLanding_" + v + "_" + g, library.getNextHighestDepth(), {fixtureCase: -1});
+                check(landing != null, "attach lethal landing " + links[v]);
+                fatalLandings.push({unit: landing, gore: g == 1, firstDownCheck: v == 0 ? 11 : 25});
+            }
             for (var si:Number = 0; si < states.length; si++) {
                 var staticUnit:MovieClip = library.attachMovie(links[v], "cf6Static_" + v + "_" + si, library.getNextHighestDepth(), {fixtureCase: -1});
                 check(staticUnit != null, "attach static probe " + links[v] + " " + states[si]);
@@ -240,6 +279,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
             return;
         }
         if (ticks == 3) {
+            _root.血腥开关 = true;
             for (var si:Number = 0; si < staticUnits.length; si++) {
                 var sp:Object = staticUnits[si];
                 var u:MovieClip = sp.unit;
@@ -287,6 +327,23 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
             lethalBullet.水平击退速度 = 0;
             lethalBullet.垂直击退速度 = 0;
             ImpactStateHandler.handleImpactState(impactDeathUnit, lethalBullet, new DamageResult(), "右", true);
+            for (var n:Number = 0; n < fatalLandings.length; n++) {
+                var falling:MovieClip = fatalLandings[n].unit;
+                falling.状态改变("击倒");
+                falling.浮空 = true;
+                falling.hp = 0;
+                ImpactStateHandler.handleImpactState(falling, lethalBullet, new DamageResult(), "右", true);
+                check(falling.状态 == "击倒", "airborne lethal hit stays in flight until landing " + n);
+            }
+        }
+        if (ticks == 6 || ticks == 12) {
+            _root.血腥开关 = ticks == 6;
+            for (var l:Number = 0; l < fatalLandings.length; l++) {
+                var arrival:Object = fatalLandings[l];
+                if (arrival.gore != _root.血腥开关) continue;
+                arrival.unit.浮空 = false;
+                arrival.unit.状态改变("倒地");
+            }
         }
         if (ticks == 4) {
             for (var sj:Number = 0; sj < staticUnits.length; sj++) {
@@ -316,6 +373,17 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
                 "lethal hit after knockdown keeps native death animation instead of airborne knockdown");
         }
         if (ticks == 105) {
+            checkDeathEventRouting();
+            for (var fl:Number = 0; fl < fatalLandings.length; fl++) {
+                var landed:Object = fatalLandings[fl];
+                if (landed.gore) {
+                    check(landed.unit.状态 == "血腥死" && landed.unit.fixtureDeaths == 1,
+                        "lethal landing finishes one native death branch " + fl);
+                } else {
+                    check(landed.unit.状态 == "倒地" && landed.unit.fixtureFirstDeathFrame == landed.firstDownCheck,
+                        "first corpse check is on a grounded resting pose " + fl);
+                }
+            }
             for (var k:Number = 0; k < cases.length; k++) {
                 var item:Object = cases[k];
                 var act:MovieClip = item.actor;
@@ -347,6 +415,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
     private static function finish():Void {
         if (finished) return;
         finished = true;
+        _root.血腥开关 = savedGore;
         delete driver.onEnterFrame;
         if (loader != null) loader.removeListener(listener);
         trace("Cf6ZombieAssetTest: " + passed + " passed, " + failed + " failed; " + cases.length + " actual timeline cases");

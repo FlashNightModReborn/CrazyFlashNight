@@ -124,6 +124,18 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.DeathEve
         ImpactStateHandler.flushPendingDiagnostics(target);
         logDeathSnapshot(target);
         if(!target.respawn){
+            // 近战、爆炸的致命 hit 可把受击者留在击倒。只补由死亡时间轴驱动的单位行为。
+            if (target.hp <= 0 && _root.敌人属性表[target.兵种].死亡动作必播 === true) {
+                var knockedDown:Boolean = target.状态 == "击倒" || target.状态 == "倒地";
+                if (knockedDown || target.状态 == "血腥死") {
+                    // 投技可把身体移出地面。死亡攻击、换形和贴尸都要从实际落点开始。
+                    if (!isNaN(target.Z轴坐标)) {
+                        target._y = target.Z轴坐标;
+                        target.垂直速度 = 0;
+                    }
+                    if (knockedDown) target.状态改变("血腥死");
+                }
+            }
             // 遍历目标下的所有影片剪辑
             // 安全策略：只移除 target 的直接子元件（_parent === target），
             // 拒绝移除外部 MovieClip 引用（如存储在动态属性上的 gameworld 单位）

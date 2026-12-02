@@ -433,6 +433,10 @@ onClipEvent(unload){
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
    _root.播放音效("僵尸0" + (random(6) + 1) + ".wav");
+   if (this === _parent.man && _parent.hp <= 0 && _parent.状态 == "血腥死" && !isNaN(_parent.Z轴坐标)) {
+      _parent._y = _parent.Z轴坐标;
+      _parent.垂直速度 = 0;
+   }
    gotoAndPlay("a" + random(3));
 }
 ]]></script>

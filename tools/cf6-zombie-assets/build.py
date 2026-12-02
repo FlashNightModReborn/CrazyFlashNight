@@ -141,6 +141,16 @@ ATTACK_HITBOX_SCRIPT = """onClipEvent(load){
 }
 """
 
+CF6_LANDING_DEATH = """if (this === _parent.man && _parent.hp <= 0 && _parent.状态 == "倒地" && _root.血腥开关) {
+    _parent.状态改变("血腥死");
+}"""
+
+CF6_DEATH_GROUND = """   if (this === _parent.man && _parent.hp <= 0 && _parent.状态 == "血腥死" && !isNaN(_parent.Z轴坐标)) {
+      _parent._y = _parent.Z轴坐标;
+      _parent.垂直速度 = 0;
+   }
+"""
+
 PLAYER_STOP_SCRIPT = """onClipEvent(load){
    if(_root.控制目标 == _parent._parent._name)
    {
@@ -588,8 +598,9 @@ def build_action_clips(prefix: str, part_map: dict, live_tl: dict, death_frames:
     down_name = f'{act_prefix}/倒地'
     down_layers = [
         make_sparse_layer('Script Layer', len(down_frames), {
-            8: {'script': '_parent.死亡检测();'},
-            12: {'script': '_parent.死亡检测();'},
+            0: {'script': CF6_LANDING_DEATH},
+            cfg['settled_down_frame'] - 1: {'script': '_parent.死亡检测();'},
+            cfg['settled_down_frame'] + 3: {'script': '_parent.死亡检测();'},
             len(down_frames) - 1: {'script': '_parent.动画完毕();\n'},
         }),
         make_sparse_layer('控制层', len(down_frames), {
@@ -881,7 +892,7 @@ def build_action_clips(prefix: str, part_map: dict, live_tl: dict, death_frames:
                         matrix=(1, 0, 0, 1, *off['death']),
                         symbol_type='movie clip',
                         name='man',
-                        script='onClipEvent(load){\n   _root.播放音效("僵尸0" + (random(6) + 1) + ".wav");\n   gotoAndPlay("a" + random(3));\n}\n',
+                        script='onClipEvent(load){\n   _root.播放音效("僵尸0" + (random(6) + 1) + ".wav");\n' + CF6_DEATH_GROUND + '   gotoAndPlay("a" + random(3));\n}\n',
                         add_adjust_filter=True,
                     )
                 ],
@@ -971,6 +982,7 @@ def generate_male_zombie():
         'hit_callbacks': (14, 36),
         'knockdown_pose_index': 0,
         'down_slice': (6, 79),
+        'settled_down_frame': 11,
         'death_labels': (0, 77, 130),
         'death_callbacks': (76, 129, 172),
         'offsets': {
@@ -1039,6 +1051,7 @@ def generate_female_zombie():
         'hit_callbacks': (18, 40),
         'knockdown_pose_index': 5,
         'down_slice': (9, 89),
+        'settled_down_frame': 25,
         'death_labels': (0, 79, 148),
         'death_callbacks': (78, 147, 190),
         'offsets': {
@@ -1412,8 +1425,10 @@ def _layer_bbox(root_el):
 
 def check():
     manifest = json.loads((HERE / 'native-manifest.json').read_text(encoding='utf-8'))
-    audio.check(manifest,OWNER)
     failures = workspace_identity_failures(manifest)
+    if failures:
+        raise ValueError('\n'.join(failures))
+    audio.check(manifest,OWNER)
     mask_symbols_checked = 0
     for entry in manifest['outputs']:
         path = OWNER / entry['path']

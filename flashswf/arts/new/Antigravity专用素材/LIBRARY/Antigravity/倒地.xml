@@ -17,25 +17,30 @@
         </DOMLayer>
         <DOMLayer name="Script Layer" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="8" keyMode="9728">
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (this === _parent.man && _parent.hp <= 0 && _parent.状态 == "倒地" && _root.血腥开关) {
+    _parent.状态改变("血腥死");
+}]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="8" keyMode="9728">
+            <DOMFrame index="24" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[_parent.死亡检测();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="9" duration="3" keyMode="9728">
+            <DOMFrame index="25" duration="3" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="12" keyMode="9728">
+            <DOMFrame index="28" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[_parent.死亡检测();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="13" duration="66" keyMode="9728">
+            <DOMFrame index="29" duration="50" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="79" keyMode="9728">
