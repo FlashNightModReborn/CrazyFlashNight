@@ -62,24 +62,53 @@ _root.技能函数.搓招监控 = function(招式名:String, 触发码:Number):N
 };
 
 // ============================================================================
-// 冷兵器连携 buff（2026-12-02，免学习被动）
+// 冷兵器连携 buff（2026-12-02，免学习被动；叠层规则按 issue #396 FS 方案重做）
 //   触发：冷兵器搓招（兵器搓招指令 → 搓招监控，门控 攻击模式=="兵器"）
 //         或冷兵器技能（黑猫 _技能释放 成功，门控 HuofengRules.coldMode）
-//   规则：释放不同搓招技能 +1 层（上限 20），相同技能仅刷新持续时间；持续 20 秒
+//   叠层（有界无重复后缀，连换上限 5 招）：
+//     连换长度 u = min(上一拍 u + 1, 当前招距上次同名招式的间隔拍数, 5)，范围 1~5；
+//     0 层起手首招固定 +1 层并开启 20 秒计时；
+//     后续每招增量 = u - 1（连换 1/2/3/4/5 招 → +0/+1/+2/+3/+4，总上限 20 层）。
+//     ABAB 两招交替走选项A：每招 +1，20 招叠满（暂不做 ≥10 层软顶）。
+//     重复招式软回退不清零：同招连按 u=1、增量 +0 且不刷新计时（层数保留不掉）；
+//     中途重招（如 ABCBD）只缩短连换计数，下一次换招立即恢复。
+//   续期（堵死满层单招无限续杯）：仅加层资格成立（截断前增量 > 0，即首招或
+//     u ≥ 2）才刷新 20 秒 —— HUD 计时条 setRemaining 与底层到期任务共用同一门控；
+//     满层后同招复读 AAAA… 不续期，20 秒到点自然消失。
+//   重置：仅在 20 秒过期时清零层数、u 与近 4 招记录（到期回调统一处理）。
 //   收益：每层 2% 冷兵器增伤（2026-12-02 二轮裁定，原 0.5%）
 //         → buff「刀锋利度」倍率 = 1 + 0.02 × 层数（满 20 层 = ×1.4）
 //         （更新() 把 刀锋利度 回写为 刀属性.power = 基础值 × 倍率 + 加算）
-//   过期：添加或更新任务（对象+标签唯一，刷新时替换回调，间隔毫秒），到期删倍率并清层数
+//   实现：纯标量槽（u + 近 4 招 4 个字段），零数组分配，每次出招仅 4 次字符串比较。
 // ============================================================================
 _root.技能函数.记录冷兵器搓招技能 = function(自机:MovieClip, 技能名:String):Void {
 	if (自机 == undefined || 自机 == null || 技能名 == undefined || 技能名 == null) return;
 	if (自机.buff == undefined || 自机.buff.赋值 == undefined) return;
-	if (自机.__冷兵器连携上次技能 != 技能名) {
-		var 旧层数:Number = Number(自机.__冷兵器连携层数);
-		if (isNaN(旧层数) || 旧层数 < 0) 旧层数 = 0;
-		自机.__冷兵器连携层数 = Math.min(旧层数 + 1, 20);
-		自机.__冷兵器连携上次技能 = 技能名;
-	}
+
+	// ── 连换长度 u：有界无重复后缀（issue #396 FS 方案）──
+	var 旧层数:Number = Number(自机.__冷兵器连携层数);
+	if (isNaN(旧层数) || 旧层数 < 0) 旧层数 = 0;
+	var 上拍u:Number = Number(自机.__冷兵器连携u);
+	if (isNaN(上拍u) || 上拍u < 1) 上拍u = 0;   // 无记录（0层起手 / 过期后）按 0 起算
+	// 间隔拍数：近招1 最近……近招4 最远；不在近 4 招内 = 无同名约束（间隔只可能 ≥5，被 5 封顶吸收）
+	var 间隔:Number = 0;
+	if (技能名 == 自机.__冷兵器连携近招1) 间隔 = 1;
+	else if (技能名 == 自机.__冷兵器连携近招2) 间隔 = 2;
+	else if (技能名 == 自机.__冷兵器连携近招3) 间隔 = 3;
+	else if (技能名 == 自机.__冷兵器连携近招4) 间隔 = 4;
+	var 连换长度:Number = Math.min(上拍u + 1, 5);
+	if (间隔 > 0 && 间隔 < 连换长度) 连换长度 = 间隔;
+	if (旧层数 == 0) 连换长度 = 1;              // 0 层起手首招固定按连换 1 处理
+
+	var 本次增量:Number = (旧层数 == 0) ? 1 : (连换长度 - 1);
+	自机.__冷兵器连携层数 = Math.min(旧层数 + 本次增量, 20);
+	自机.__冷兵器连携u = 连换长度;
+	// 近 4 招滚动记录：每次出招都推进（含 +0 的单招连按），保证间隔判定正确
+	自机.__冷兵器连携近招4 = 自机.__冷兵器连携近招3;
+	自机.__冷兵器连携近招3 = 自机.__冷兵器连携近招2;
+	自机.__冷兵器连携近招2 = 自机.__冷兵器连携近招1;
+	自机.__冷兵器连携近招1 = 技能名;
+
 	// 每层增伤系数（2026-12-02 二轮裁定：0.005 → 0.02，满 20 层 = +40% 刀属性.power）
 	// 单点可调：改这里即可同时作用于数值与 buff 栏描述文案。
 	var 每层增伤:Number = 0.02;
@@ -89,14 +118,15 @@ _root.技能函数.记录冷兵器搓招技能 = function(自机:MovieClip, 技�
 	// ── 左下角 buff 栏同步（2026-12-02 裁定）：HUD-only MetaBuff，不参与数值计算 ──
 	// 范式对齐 火凤 HuofengSetRuntime.makeStatus：空子buff + 计时门控组件 + hudInfo。
 	// 层数由 hudInfo.stacks 承载（PlayerHudBuffProjection 每帧实时重读）；剩余时间由
-	// TimeLimitComponent（600 帧 = 20 秒@30fps）承载并渲染进度条，续期即 setRemaining(600)。
+	// TimeLimitComponent（600 帧 = 20 秒@30fps）承载并渲染进度条。
 	// 描述里直接写出「当前层数 × 每层增伤 = 实际增伤」，便于实测核对叠层是否生效。
 	var 层数数值:Number = Number(自机.__冷兵器连携层数);
 	var 每层百分比:String = String(Math.round(每层增伤 * 1000) / 10);
 	var 增伤百分比:String = String(Math.round(层数数值 * 每层增伤 * 1000) / 10);
 	var 连携描述:String = "冷兵器威力 +" + 增伤百分比 + "%（" + 层数数值 + "层 × " + 每层百分比
-		+ "%，上限20层）。20秒内释放不同搓招+1层，同技能刷新。";
+		+ "%，上限20层）。连续换招叠层更快（连换2~5招 → +1~+4层）；同招连按不加层不续时。";
 	var hudManager:Object = 自机.buffManager;
+	var 有加层资格:Boolean = (本次增量 > 0);      // 首招或连换 u≥2；单招连按不加层不续时
 	if (hudManager != undefined && hudManager.addBuff != undefined) {
 		var hudBuff:Object = (自机.__冷兵器连携HUDid != undefined)
 			? hudManager.getBuffById(自机.__冷兵器连携HUDid) : null;
@@ -110,24 +140,34 @@ _root.技能函数.记录冷兵器搓招技能 = function(自机:MovieClip, 技�
 		} else {
 			hudBuff.hudInfo.stacks = 层数数值;
 			hudBuff.hudInfo.description = 连携描述;
-			var hudTimer:Object = hudBuff.getPrimaryTimer();
-			if (hudTimer != undefined && hudTimer != null) hudTimer.setRemaining(600);
+			// 续期门控（issue #396 FS 方案）：与底层到期任务共用同一份资格判定
+			if (有加层资格) {
+				var hudTimer:Object = hudBuff.getPrimaryTimer();
+				if (hudTimer != undefined && hudTimer != null) hudTimer.setRemaining(600);
+			}
 		}
 	}
 
-	// 20 秒后过期：清层数 + 删倍率 + 摘除 HUD 图标（相同/不同技能再次释放都会重置这条唯一任务 → 即续期）
-	var 过期自机:MovieClip = 自机;
-	_root.帧计时器.添加或更新任务(过期自机, "冷兵器连携过期", function() {
-		delete 过期自机.__冷兵器连携层数;
-		delete 过期自机.__冷兵器连携上次技能;
-		if (过期自机.buff != undefined && 过期自机.buff.删除 != undefined) {
-			过期自机.buff.删除("刀锋利度", "倍率");
-		}
-		if (过期自机.buffManager != undefined && 过期自机.__冷兵器连携HUDid != undefined) {
-			过期自机.buffManager.removeBuff(过期自机.__冷兵器连携HUDid);
-			delete 过期自机.__冷兵器连携HUDid;
-		}
-	}, 20000);
+	// 20 秒后过期：清层数/u/近4招 + 删倍率 + 摘除 HUD 图标。
+	// 仅在有加层资格时重置（即续期）这条唯一任务 —— 同招连按不重置，到期自然清零。
+	if (有加层资格) {
+		var 过期自机:MovieClip = 自机;
+		_root.帧计时器.添加或更新任务(过期自机, "冷兵器连携过期", function() {
+			delete 过期自机.__冷兵器连携层数;
+			delete 过期自机.__冷兵器连携u;
+			delete 过期自机.__冷兵器连携近招1;
+			delete 过期自机.__冷兵器连携近招2;
+			delete 过期自机.__冷兵器连携近招3;
+			delete 过期自机.__冷兵器连携近招4;
+			if (过期自机.buff != undefined && 过期自机.buff.删除 != undefined) {
+				过期自机.buff.删除("刀锋利度", "倍率");
+			}
+			if (过期自机.buffManager != undefined && 过期自机.__冷兵器连携HUDid != undefined) {
+				过期自机.buffManager.removeBuff(过期自机.__冷兵器连携HUDid);
+				delete 过期自机.__冷兵器连携HUDid;
+			}
+		}, 20000);
+	}
 };
 // 技能面板停用会把技能表第 5 列写成 false，projectPassiveSkills 同步到 主角被动技能[k].启用；
 // 旧存档存在 1/"1"/"true" 等历史取值，统一按 SkillLoadoutService.parseLegacyBoolean 的已知取值归一。
