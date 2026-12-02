@@ -366,12 +366,13 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
             selectedToken:resolvedRoleColor(node,'--wb-role-selected')
         };
     }
-    function consumesFocusRing(snapshot) {
+    function consumesFocusRing(snapshot, expectedOffset) {
+        var offset = expectedOffset || '2px';
         return snapshot.focusVisible
             && snapshot.outlineColor===snapshot.token
             && snapshot.outlineStyle==='solid'
             && snapshot.outlineWidth==='2px'
-            && snapshot.outlineOffset==='2px';
+            && snapshot.outlineOffset===offset;
     }
     function countCmd(cmd) {
         return Host.sent.filter(function(message) { return message.cmd === cmd; }).length;
@@ -2255,8 +2256,8 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
         await waitFor(function(){return !kshopQuantityInput.disabled&&!KShop.debugState().previewBusy;},400);
         var quantityInputFocus=focusRingSnapshot(kshopQuantityInput);
         var quantityRangeFocus=focusRingSnapshot(kshopQuantityRange);
-        assert('g2-focus-input','真实 quantity input 的最终 focus-visible 轮廓消费工作台 focus 角色 token',
-            consumesFocusRing(quantityInputFocus),JSON.stringify(quantityInputFocus));
+        assert('g2-focus-input','真实 quantity input 的最终 focus-visible 轮廓消费工作台 focus 角色 token 并内收避免与步进钮重叠',
+            consumesFocusRing(quantityInputFocus,'-2px'),JSON.stringify(quantityInputFocus));
         assert('g2-focus-range','真实 quantity range 的最终 focus-visible 轮廓消费工作台 focus 角色 token',
             consumesFocusRing(quantityRangeFocus),JSON.stringify(quantityRangeFocus));
         var invalidPreviewCount=countCmd('checkoutPreview');

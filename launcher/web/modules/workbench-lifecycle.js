@@ -217,7 +217,8 @@
         var view = el.ownerDocument && el.ownerDocument.defaultView;
         if ((view && (view.CF7_REDUCED_PRESENTATION === true
                 || (typeof view.matchMedia === 'function' && view.matchMedia('(prefers-reduced-motion: reduce)').matches)))
-                || (typeof el.closest === 'function' && el.closest('.reduced-presentation'))) {
+                || (typeof el.closest === 'function'
+                    && (el.closest('.perf-reduced-presentation') || el.closest('.reduced-presentation')))) {
             el.classList.remove(className);
             return false;
         }

@@ -494,12 +494,10 @@
     border-color:color-mix(in srgb,var(--dls-crystal) 42%,transparent);
 }
 .kshop-catalog-search {
-    display:inline-flex;
+    display:flex;
     align-items:center;
     gap:4px;
-    min-width:128px;
-    max-width:210px;
-    margin-left:auto;
+    margin:3px 0 5px;
 }
 .workbench-search-input {
     width:100%;

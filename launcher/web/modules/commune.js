@@ -45,13 +45,19 @@ var CommunePanel = (function() {
         buildDOM();
         if (shellEl) shellEl.appendChild(_el);
         _boundKeyDown = function(event) {
-            if (!_el || !event || event.isComposing || event.keyCode === 229) return;
+            if (!_el || !event || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
             if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                if (typeof Panels !== 'undefined' && Panels && typeof Panels.getActive === 'function'
+                        && Panels.getActive() !== 'crafting') return;
+                var target = event.target;
                 var active = document.activeElement;
                 var tag = active && active.tagName ? active.tagName.toLowerCase() : '';
                 if (tag === 'input' || tag === 'textarea' || tag === 'select'
-                        || (active && active.isContentEditable)) return;
-                if (_searchInputEl) {
+                        || (active && active.isContentEditable)
+                        || (target && target.closest && target.closest(
+                            'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-browser-native]'))) return;
+                if (_searchInputEl && !_searchInputEl.disabled
+                        && !(_searchInputEl.closest && _searchInputEl.closest('[hidden],[inert],[aria-hidden="true"]'))) {
                     event.preventDefault();
                     _searchInputEl.focus();
                     if (typeof _searchInputEl.select === 'function') _searchInputEl.select();

@@ -14,6 +14,24 @@
         box-shadow:0 0 0 1px var(--wb-bg),0 0 0 3px color-mix(in srgb,var(--wb-focus) 38%,transparent);
     }
 
+    /* 文本/搜索/数字输入框位于紧凑工具栏、步进器或外包框内，鼠标点击即触发 :focus-visible；
+       采用贴边内收焦点环，避免 4px 外扩环压过相邻分类标签、清空钮或 −/+ 步进按钮。 */
+    .workbench-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.crafting-search-input):focus-visible,
+    .workbench-shell textarea:not(.character-build-slot):not(.merc-loadout-slot):focus-visible {
+        outline:2px solid var(--wb-focus);
+        outline-offset:-2px;
+        box-shadow:none;
+    }
+    .workbench-shell .crafting-search-wrap > input.crafting-search-input:focus-visible {
+        outline:0;
+        outline-offset:0;
+        box-shadow:none;
+    }
+    .workbench-shell .crafting-search-wrap:focus-within {
+        border-color:var(--wb-focus);
+        box-shadow:inset 0 0 0 1px var(--wb-focus);
+    }
+
     /* P1c→P2：arena 浏览面已迁入 DualPaneShell，壳内 focus 环由上方 .workbench-shell
        规则提供；扩域收窄到壳外残留（.arena-xshell = 定制赛总览/阵容编辑器/结算页/toast，
        含 textarea）。--wb-focus 由 arena skin 覆盖为战术橙（--wb-bg 在壳外不可解析，

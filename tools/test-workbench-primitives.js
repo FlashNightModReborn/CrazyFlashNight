@@ -695,6 +695,10 @@ test('WorkbenchLifecycle.triggerMotionClass applies once per transition, cleans 
     el.closest = sel => (sel === '.reduced-presentation' ? el : null);
     assert.strictEqual(Lifecycle.triggerMotionClass(el, 'wb-commit-settled'), false);
     assert.strictEqual(classes.has('wb-commit-settled'), false);
+
+    el.closest = sel => (sel === '.perf-reduced-presentation' ? el : null);
+    assert.strictEqual(Lifecycle.triggerMotionClass(el, 'wb-subview-entering'), false);
+    assert.strictEqual(classes.has('wb-subview-entering'), false);
 });
 
 process.stdout.write('workbench primitives: ' + passed + '/' + passed + ' passed\n');

@@ -61,7 +61,7 @@ function(InventoryWorkbenchConfig, global) {
 
     function helpDetail() {
         return '操作与确认规则\n'
-            + '• 无连带变化的单件配件安装、替换或卸下会一步直接生效。\n'
+            + '• 无连带变化的单件配件安装、替换或卸下会一步直接生效；候选配件与已装配件均支持右键快捷安装或卸下。\n'
             + '• ' + BOUNDARY_TEXT + '；强化、交换与进阶会先显示属性与材料预览，确认后再提交。';
     }
 

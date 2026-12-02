@@ -308,6 +308,7 @@
     border-radius: 3px;
     background: var(--isp-bg-2);
 }
+.isp-search-wrap:focus-within { border-color: var(--isp-bronze); }
 .isp-search-input {
     width: 130px;
     border: none;

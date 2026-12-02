@@ -189,8 +189,8 @@ var CraftingPanel = (function() {
             kind:'crafting-help',
             ariaLabel:'查看合成工作台帮助',
             title:'合成工作台帮助',
-            message:'选择配方后，右侧会显示材料、费用、容量与产物预览。批量配方可用 − / +、“最大”、数字输入或滑杆选择 1–99 份（单次最多 99 份）。计算期间仍可继续调整，提交会等最新份数核算完成。',
-            detail:'完整模式显示当前总持有量与位置明细；紧凑模式固定每行 10 个图标，适合同屏浏览成套配方。待合成标记两侧的 − / + 可设置 0–99 件，金币商店与 K 点商城会按标记数量高亮仍需购买的材料；进行中任务的提交/持有物资也会纳入高亮。缺失材料旁的扳手可前往它的合成配方：同分类直接定位，跨分类会先读取并核对目标配方。\n数字输入按 Enter 确认、按 Esc 撤回未确认文字。滑杆可用方向键逐份调整，Shift + 方向键每次 5 份，Page Up / Page Down 跨数量级，Home / End 到两端。“只看可合成”只筛选当前目录；“背包 / 战备箱”返回后会重新核算原配方。',
+            message:'选择配方后，右侧会显示材料、费用、容量与产物预览。顶部搜索框按名称即时筛选（按 / 聚焦、Esc 清空），切换配方或搜索会保留各自的批量份数。批量配方可用 − / +、“最大”、数字输入或滑杆选择 1–99 份，核算期间仍可继续调整。',
+            detail:'缺料采购与补齐\n• 缺少材料时，可点所需材料旁的“补齐材料”一键从已解锁金币商店代购可买项（另收 30% 免跑腿费），也可点单行来源或扳手直达商店或子配方，返回后自动恢复原筛选与份数。\n\n插件保护与操作\n• 消耗装备时优先使用无插件原件；若使用带插件装备，预览会提示并在制作时自动卸下返还至材料栏（无法返还的旧插件会阻断制作以保护原件）。\n• 待合成标记两侧的 − / + 可设 0–99 件，商店与 K 点商城会高亮仍需购买的材料；“只看可合成”筛选当前目录，“背包 / 战备箱”返回后自动重算。\n• 数字输入按 Enter 确认、Esc 撤回；滑杆支持方向键、Shift + 方向键（5 份）、Page Up / Page Down 与 Home / End。',
             actions:[{id:'close', label:'知道了', primary:true, audioCue:'back'}]
         }});
         var close = document.createElement('button');
@@ -3303,13 +3303,21 @@ var CraftingPanel = (function() {
         if (_mode === 'recipes' && typeof document !== 'undefined'
                 && typeof document.addEventListener === 'function') {
             _boundSearchKeyDown = function(event) {
-                if (!_shellEl || !event || event.isComposing || event.keyCode === 229) return;
+                if (!_shellEl || !event || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
                 if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    if (typeof Panels !== 'undefined' && Panels && typeof Panels.getActive === 'function'
+                            && Panels.getActive() !== 'crafting') return;
+                    if (_mode !== 'recipes' || _organizerMounted
+                            || (_shell && typeof _shell.hasModal === 'function' && _shell.hasModal())) return;
+                    var target = event.target;
                     var active = document.activeElement;
                     var tag = active && active.tagName ? active.tagName.toLowerCase() : '';
                     if (tag === 'input' || tag === 'textarea' || tag === 'select'
-                            || (active && active.isContentEditable)) return;
-                    if (_searchInputEl && !_searchInputEl.disabled) {
+                            || (active && active.isContentEditable)
+                            || (target && target.closest && target.closest(
+                                'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-browser-native]'))) return;
+                    if (_searchInputEl && !_searchInputEl.disabled
+                            && !(_searchInputEl.closest && _searchInputEl.closest('[hidden],[inert],[aria-hidden="true"]'))) {
                         event.preventDefault();
                         _searchInputEl.focus();
                         if (typeof _searchInputEl.select === 'function') _searchInputEl.select();

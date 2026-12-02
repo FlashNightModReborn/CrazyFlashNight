@@ -436,6 +436,7 @@
     padding:2px 6px; border:1px solid var(--ck-desk-line); border-radius:2px;
     background:var(--wb-cooking-cooking-close-background);
 }
+.cooking-search-wrap:focus-within { border-color:var(--ck-rule-red); }
 .cooking-search-input {
     width:138px; border:none; outline:none; background:transparent;
     color:var(--wb-cooking-cooking-brand-h1-color); font-size:11px;

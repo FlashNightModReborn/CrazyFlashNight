@@ -567,8 +567,8 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
         return this._ports.openModal ? !!this._ports.openModal({
             kind:'character-build-help',
             title:'角色构筑帮助',
-            message:'未选择栏位时默认显示背包总览，可把装备拖到高亮栏位；礼包与药剂则在选中后用明确按钮打开或服用。',
-            detail:'选择装备/药剂栏会切换到该栏位的兼容候选，主按钮仍用于装备或装入。背包总览中的可用物品只响应按钮或再次按 Enter，不响应双击；礼包内容进入待领取页，药剂由系统选择符合规则的冷却通道。结果未知时只查询原操作，不会自动重放。',
+            message:'未选择栏位时默认显示背包总览，选中装备候选会显示与当前装备的属性对比；可把装备拖到高亮栏位，或双击 / 右键候选快速装备（保留确认与保护规则）。礼包与药剂则在选中后用明确按钮打开或服用。',
+            detail:'选择装备 / 药剂栏会切换到该栏位的兼容候选，右键药剂栏可快速卸下，主按钮仍用于装备或装入。背包总览中的可用物品只响应按钮或再次按 Enter，不响应双击或右键；礼包内容进入待领取页，药剂由系统选择符合规则的冷却通道。结果未知时只查询原操作，不会自动重放。',
             actions:[{id:'close', label:'知道了', primary:true, audioCue:'confirm'}]
         }) : false;
     };

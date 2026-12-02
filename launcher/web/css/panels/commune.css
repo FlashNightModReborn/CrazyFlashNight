@@ -221,6 +221,7 @@
     padding:2px 6px; border:var(--wb-commune-comm-close-border); border-radius:2px;
     background:var(--wb-commune-comm-close-background);
 }
+.comm-search-wrap:focus-within { border-color:var(--cm-red); }
 .comm-search-input {
     width:138px; border:none; outline:none; background:transparent;
     color:var(--wb-commune-comm-brand-h1-color); font-size:11px;

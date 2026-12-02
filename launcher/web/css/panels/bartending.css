@@ -713,6 +713,7 @@
     padding:2px 7px; border:1px solid var(--bt-line); border-radius:2px;
     background:var(--wb-bartending-bart-close-background, transparent);
 }
+.bart-search-wrap:focus-within { border-color:var(--bt-neon); }
 .bart-search-input {
     width:136px; border:none; outline:none; background:transparent;
     color:var(--wb-bartending-bart-brand-h1-color); font-size:11px;

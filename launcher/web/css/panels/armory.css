@@ -76,6 +76,7 @@
     border:1px solid var(--wb-armory-arm-line); background:var(--wb-armory-arm-panel-2);
     color:var(--wb-armory-arm-ink); font-size:11px;
 }
+.arm-search-input:focus-visible { border-color:var(--wb-armory-arm-red-soft); }
 .arm-search-clear {
     position:absolute; right:2px; top:50%; transform:translateY(-50%);
     width:18px; height:18px; padding:0; border:0; background:transparent;

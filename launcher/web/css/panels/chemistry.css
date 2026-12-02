@@ -168,6 +168,7 @@
     padding:2px 6px; border:1px solid var(--ch-line); border-radius:2px;
     background:var(--wb-chemistry-chem-cell-background);
 }
+.chem-search-wrap:focus-within { border-color:var(--ch-accent); }
 .chem-search-input {
     width:138px; border:none; outline:none; background:transparent;
     color:var(--ch-ink); font-size:11px;
