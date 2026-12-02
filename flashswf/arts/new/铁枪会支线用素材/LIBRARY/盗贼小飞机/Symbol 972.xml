@@ -84,23 +84,6 @@ _root.地图元件.地图元件破碎动画(this, "无人机碎片", customConfi
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-   if(_parent._parent.浮空高度 > 0)
-   {
-      每帧降低高度 = Math.ceil(_parent._parent.浮空高度 / 8);
-   }
-}
-onClipEvent(enterFrame){
-   if(_parent._parent.浮空高度 > 0)
-   {
-      _parent._parent.浮空高度 -= 每帧降低高度;
-   }else{
-	   _parent._parent.浮空高度 = 0;
-   }
-}
-]]></script>
-                  </Actionscript>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>

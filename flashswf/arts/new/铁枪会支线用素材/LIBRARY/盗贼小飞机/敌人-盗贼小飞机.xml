@@ -100,13 +100,65 @@ x轴保持距离 = 200;
 
 击中效果 = "火花";
 
-初始化敌人模板 = _root.初始化敌人模板;
-初始化敌人模板();
-
 浮空高度 = 140;
 初始浮空高度 = 浮空高度;
+俯冲预备高度 = 105;
+升降速度 = 0;
 锁定高度 = false;
-浮动偏移y = -浮空高度;]]></script>
+浮动偏移y = -浮空高度;
+
+// 高度以单位局部像素计，切线以像素/帧计。普通经过点沿用前一段的速度。
+function 推进飞行高度(目标:Number, 帧数:Number, 末速:Number):Void {
+	if (目标 != this.飞行终点) {
+		var 起点:Number = this.浮空高度;
+		var 距离:Number = 目标 - 起点;
+		if (!(帧数 > 0)) 帧数 = Math.max(4, Math.min(10, Math.ceil(Math.abs(距离) / 10)));
+		// 三次 Hermite 系数只在换段时计算。约束起点切线，让中断后的惯性也留在飞行高度范围内。
+		var 起切线:Number = Math.max(-3 * 起点, Math.min(3 * (220 - 起点), this.升降速度 * 帧数));
+		var 末切线:Number = 末速 * 帧数;
+		this.飞行终点 = 目标;
+		this.飞行起点 = 起点;
+		this.飞行时长 = 帧数;
+		this.飞行帧 = 0;
+		this.飞行末速 = 末速;
+		this.飞行一次项 = 起切线;
+		this.飞行二次项 = 3 * 距离 - 2 * 起切线 - 末切线;
+		this.飞行三次项 = 起切线 + 末切线 - 2 * 距离;
+	}
+	if (this.飞行帧 >= this.飞行时长) {
+		this.升降速度 = 0;
+		return;
+	}
+	this.飞行帧++;
+	if (this.飞行帧 == this.飞行时长) {
+		this.浮空高度 = 目标;
+		this.升降速度 = this.飞行末速;
+	} else {
+		var t:Number = this.飞行帧 / this.飞行时长;
+		var a:Number = this.飞行三次项;
+		var b:Number = this.飞行二次项;
+		var c:Number = this.飞行一次项;
+		this.浮空高度 = this.飞行起点 + ((a * t + b) * t + c) * t;
+		this.升降速度 = ((3 * a * t + 2 * b) * t + c) / this.飞行时长;
+	}
+}
+
+function 定位飞行机身(机身:MovieClip):Void {
+	if (机身 == undefined) return;
+	if (机身.浮空初始y == undefined) 机身.浮空初始y = 机身._y;
+	机身._y = 机身.浮空初始y - this.浮空高度;
+}
+初始化敌人模板 = _root.初始化敌人模板;
+初始化敌人模板();
+// 换姿态时，子元件的 load 可能在下一帧才到。新机身要在切帧当下就挂到当前高度。
+if (飞行原状态改变 == undefined) {
+	飞行原状态改变 = 状态改变;
+	状态改变 = function(名称:String):Void {
+		this.飞行原状态改变(名称);
+		if (this.man.浮空初始y == undefined) this.定位飞行机身(this.man);
+	};
+}
+定位飞行机身(this.man);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -142,23 +194,88 @@ x轴保持距离 = 200;
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent (enterFrame) {
-	if (_root.重力加速度 >= 10)
-	{
-		if (!_parent.锁定高度)
-		{
-			_parent.锁定高度 = true;
+	var 单位:MovieClip = _parent;
+	if (!_root.暂停 && 单位.浮空高度 != undefined) {
+		var 机身:MovieClip = 单位.man;
+		var 重力锁定:Boolean = _root.重力加速度 >= 10;
+		if (重力锁定 && !单位.锁定高度 && 机身.攻击目标高度 != undefined) {
+			delete 机身.攻击目标高度;
 		}
-		_parent.浮空高度 = 5;
-	}
-	else if (_parent.锁定高度 && _parent.hp > 0)
-	{
-		_parent.锁定高度 = false;
-		_parent.浮空高度 = _parent.初始浮空高度;
-	}
-	_parent.浮动偏移y = -_parent.浮空高度;
-	if(_parent.浮动偏移y){
-		_parent.man._y = _parent.man.浮空初始y + _parent.浮动偏移y;
-		_parent.area._y = _parent.area.浮空初始y + _parent.浮动偏移y;
+		单位.锁定高度 = 重力锁定;
+
+		if (机身.坠落帧 != undefined) {
+			if (机身.坠落帧 < 8) {
+				机身.坠落帧++;
+				var 落程:Number = 机身.坠落帧 / 8;
+				单位.浮空高度 = 机身.坠落起始高度 * (1 - 落程 * 落程);
+			}
+		} else {
+			var 目标:Number = 机身.攻击目标高度;
+			var 帧数:Number = 0;
+			var 末速:Number = 0;
+			if (重力锁定) {
+				目标 = 5;
+				帧数 = 8;
+			} else if (目标 != undefined) {
+				帧数 = 机身.飞行用帧;
+				末速 = 机身.到点速度;
+			} else {
+				var 预备俯冲:Boolean = 单位.完成充能 && 单位.下次攻击标签 == "a1" &&
+					(单位.状态 == "空手站立" || 单位.状态 == "空手行走" || 单位.状态 == "空手跑");
+				目标 = 预备俯冲 ? 单位.俯冲预备高度 : 单位.初始浮空高度;
+			}
+			if (目标 != 单位.飞行终点 || 单位.飞行帧 < 单位.飞行时长 || 单位.升降速度 != 0) {
+				单位.推进飞行高度(目标, 帧数, 末速);
+			}
+		}
+
+		var 高度:Number = 单位.浮空高度;
+		var 高度变化:Boolean = 高度 != this.上次高度;
+		if (高度变化 || (机身 != undefined && 机身.浮空初始y == undefined)) 单位.定位飞行机身(机身);
+		// 攻击机身关键帧提供后坐偏移；退出动作就回到原框。
+		var dx:Number = 机身.受击偏移x || 0;
+		var dy:Number = 机身.受击偏移y || 0;
+		var 姿态变化:Boolean = dx != this.框偏移x || dy != this.框偏移y;
+		this.框偏移x = dx;
+		this.框偏移y = dy;
+		if (高度变化) {
+			this.上次高度 = 高度;
+			单位.浮动偏移y = -高度;
+			var 偏移:Number = 单位.初始浮空高度 - 高度;
+			if (单位.新版人物文字信息 != undefined) {
+				if (this.名牌初始y == undefined) this.名牌初始y = 单位.新版人物文字信息._y;
+				单位.新版人物文字信息._y = this.名牌初始y + 偏移;
+			}
+		}
+		if (高度变化 || 姿态变化) {
+			var 按钮 = 单位.空中选取框;
+			if (this.选取初始y == undefined) {
+				this.选取初始x = 按钮._x;
+				this.选取初始y = 按钮._y;
+			}
+			按钮._x = this.选取初始x + this.框偏移x;
+			按钮._y = this.选取初始y + 单位.初始浮空高度 - 高度 + this.框偏移y;
+		}
+		var 框:MovieClip = 单位.area;
+		if (框.浮空初始y != undefined && (高度变化 || 姿态变化 || this.上次横比 != 单位._xscale || this.上次碰撞器 !== 单位.aabbCollider)) {
+			框._x = 框.浮空初始x + this.框偏移x;
+			框._y = 框.浮空初始y - 高度 + this.框偏移y;
+			if (单位.aabbCollider != undefined) 单位.aabbCollider.updateFromUnitArea(单位);
+			this.上次横比 = 单位._xscale;
+			this.上次碰撞器 = 单位.aabbCollider;
+		}
+		if (高度变化 || this.显示阴影 != _root.是否阴影) {
+			this.显示阴影 = _root.是否阴影;
+			var 影:MovieClip = 单位.地面投影;
+			影._visible = this.显示阴影 == true;
+			if (影._visible && 影.初始横比 != undefined) {
+				var 离地比例:Number = Math.min(1, 高度 / 220);
+				var 大小:Number = 1.10 - 0.32 * 离地比例;
+				影._xscale = 影.初始横比 * 大小;
+				影._yscale = 影.初始纵比 * 大小;
+				影._alpha = 92 - 42 * 离地比例;
+			}
+		}
 	}
 }]]></script>
                   </Actionscript>
@@ -196,7 +313,7 @@ x轴保持距离 = 200;
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 964" symbolType="button">
+                <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 964" name="空中选取框" symbolType="button">
                   <matrix>
                     <Matrix a="2.11715698242188" d="2.28379821777344" tx="-26.45" ty="-198.35"/>
                   </matrix>
@@ -247,10 +364,12 @@ on(rollOut){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
+	this.浮空初始x = this._x;
 	this.浮空初始y = this._y;
 	if(_parent.浮动偏移y){
 		this._y += _parent.浮动偏移y;
 	}
+	if (_parent.aabbCollider != undefined) _parent.aabbCollider.updateFromUnitArea(_parent);
 }
 ]]></script>
                   </Actionscript>
@@ -360,10 +479,7 @@ on(rollOut){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-	this.浮空初始y = this._y;
-	if(_parent.浮动偏移y){
-		this._y += _parent.浮动偏移y;
-	}
+	_parent.定位飞行机身(this);
    gotoAndPlay(random(15));
 }
 ]]></script>
@@ -385,10 +501,7 @@ on(rollOut){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-	this.浮空初始y = this._y;
-	if(_parent.浮动偏移y){
-		this._y += _parent.浮动偏移y;
-	}
+	_parent.定位飞行机身(this);
 }
 ]]></script>
                   </Actionscript>
@@ -409,10 +522,7 @@ on(rollOut){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-	this.浮空初始y = this._y;
-	if(_parent.浮动偏移y){
-		this._y += _parent.浮动偏移y;
-	}
+	_parent.定位飞行机身(this);
 }
 ]]></script>
                   </Actionscript>
@@ -436,21 +546,7 @@ on(rollOut){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-	this.浮空初始y = this._y;
-	if(_parent.浮动偏移y){
-		this._y += _parent.浮动偏移y;
-	}
-	已降低高度 = 0;
-	if(_parent.浮空高度>=40 && !_parent.锁定高度){
-		已降低高度 = 40;
-		_parent.浮空高度 -= 已降低高度;
-	}
-	this.onUnload = function()
-	{
-		if(已降低高度){
-			_parent.浮空高度 += 已降低高度;
-		}
-	};
+	_parent.定位飞行机身(this);
 }
 ]]></script>
                   </Actionscript>
@@ -474,6 +570,7 @@ on(rollOut){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
+	_parent.定位飞行机身(this);
    gotoAndPlay(random(15));
    躲闪 = true;
 }
@@ -499,10 +596,7 @@ onClipEvent(unload){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-	this.浮空初始y = this._y;
-	if(_parent.浮动偏移y){
-		this._y += _parent.浮动偏移y;
-	}
+	_parent.定位飞行机身(this);
    gotoAndPlay("a" + random(2));
 }
 ]]></script>
@@ -524,10 +618,7 @@ onClipEvent(unload){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-	this.浮空初始y = this._y;
-	if(_parent.浮动偏移y){
-		this._y += _parent.浮动偏移y;
-	}
+	_parent.定位飞行机身(this);
    gotoAndPlay(_parent.攻击模式);
 }
 onClipEvent(unload){
@@ -568,10 +659,7 @@ onClipEvent(load){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-	this.浮空初始y = this._y;
-	if(_parent.浮动偏移y){
-		this._y += _parent.浮动偏移y;
-	}
+	_parent.定位飞行机身(this);
    _parent._y = _parent.Z轴坐标;
    _parent.倒地 = true;
    _parent.格斗架势 = true;
@@ -598,10 +686,7 @@ onClipEvent(unload){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-	this.浮空初始y = this._y;
-	if(_parent.浮动偏移y){
-		this._y += _parent.浮动偏移y;
-	}
+	_parent.定位飞行机身(this);
    gotoAndStop("a" + random(2));
 }
 ]]></script>
@@ -623,10 +708,9 @@ onClipEvent(unload){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-	this.浮空初始y = this._y;
-	if(_parent.浮动偏移y){
-		this._y += _parent.浮动偏移y;
-	}
+	_parent.定位飞行机身(this);
+	this.坠落起始高度 = _parent.浮空高度;
+	this.坠落帧 = 0;
    gotoAndPlay("a" + random(0));
 }
 ]]></script>
@@ -646,7 +730,7 @@ onClipEvent(unload){
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 124" centerPoint3DX="84.9" centerPoint3DY="87.15">
+                <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 124" name="地面投影" centerPoint3DX="84.9" centerPoint3DY="87.15">
                   <matrix>
                     <Matrix a="0.319610595703125" d="0.130126953125" tx="-1.75" ty="0.5"/>
                   </matrix>
@@ -655,14 +739,9 @@ onClipEvent(unload){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.是否阴影 == true)
-   {
-      this._visible = 1;
-   }
-   else
-   {
-      this._visible = 0;
-   }
+	this.初始横比 = this._xscale;
+	this.初始纵比 = this._yscale;
+	this._visible = _root.是否阴影 == true;
 }
 ]]></script>
                   </Actionscript>

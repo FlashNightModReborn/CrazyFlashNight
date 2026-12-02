@@ -48,20 +48,12 @@
 Z轴追踪移动 = _root.敌人二级函数.Z轴追踪移动;
 X轴追踪移动 = _root.敌人二级函数.X轴追踪移动;
 
-function 到达高度(预定高度, 爬升距离)
-{
-	if(_parent.锁定高度)
-	{
-		return;
-	}
-	
-	var 高度差 = 预定高度 - _parent.浮空高度;
-	
-if(_parent.浮空高度< 210 && !_parent.锁定高度){
-	已降低高度 -= 30;
-	_parent.浮空高度 += 30;
-}}
-
+function 飞至(目标:Number, 帧数:Number, 末速:Number):Void {
+	if (_parent.锁定高度) return;
+	攻击目标高度 = 目标;
+	飞行用帧 = 帧数;
+	到点速度 = 末速;
+}
 
 if (_parent.完成充能)
 {
@@ -87,179 +79,79 @@ else
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="4" keyMode="9728">
+            <DOMFrame index="1" duration="2" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度>30 && !_parent.锁定高度){
-	已降低高度 += 30;
-	_parent.浮空高度 -= 30;
-}]]></script>
+                <script><![CDATA[// 在接触前到位。中间两点保留向下速度，最低点收速。
+飞至(70, 2, -11);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="5" duration="4" keyMode="9728">
+            <DOMFrame index="3" duration="4" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度>30 && !_parent.锁定高度){
-	已降低高度 += 30;
-	_parent.浮空高度 -= 30;
-}]]></script>
+                <script><![CDATA[飞至(40, 4, -8.5);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="9" duration="4" keyMode="9728">
+            <DOMFrame index="7" duration="7" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度>30 && !_parent.锁定高度){
-	已降低高度 += 30;
-	_parent.浮空高度 -= 30;
-}]]></script>
+                <script><![CDATA[飞至(10, 3, 0);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="13" keyMode="9728">
+            <DOMFrame index="14" duration="6" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度>30 && !_parent.锁定高度){
-	已降低高度 += 20;
-	_parent.浮空高度 -= 20;
-}]]></script>
+                <script><![CDATA[飞至(_parent.初始浮空高度, 14, 0);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="14" duration="3" keyMode="9728">
+            <DOMFrame index="20" duration="12" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(已降低高度>40 && !_parent.锁定高度){
-	已降低高度 -= 40;
-	_parent.浮空高度 += 40;
-}]]></script>
+                <script><![CDATA[_parent.动画完毕();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="17" duration="3" keyMode="9728">
+            <DOMFrame index="32" duration="26" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(已降低高度>40 && !_parent.锁定高度){
-	已降低高度 -= 40;
-	_parent.浮空高度 += 40;
-}]]></script>
+                <script><![CDATA[// 射线蓄势时连续下压，发射前稳住机身。
+飞至(10, 17, 0);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="20" duration="15" keyMode="9728">
+            <DOMFrame index="58" duration="11" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.动画完毕();
-]]></script>
-              </Actionscript>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="35" duration="5" keyMode="9728">
-              <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度>30 && !_parent.锁定高度){
-	已降低高度 += 30;
-	_parent.浮空高度 -= 30;
-}]]></script>
-              </Actionscript>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="40" duration="5" keyMode="9728">
-              <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度>30 && !_parent.锁定高度){
-	已降低高度 += 30;
-	_parent.浮空高度 -= 30;
-}]]></script>
-              </Actionscript>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="45" duration="13" keyMode="9728">
-              <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度>30 && !_parent.锁定高度){
-	已降低高度 += 30;
-	_parent.浮空高度 -= 30;
-}]]></script>
-              </Actionscript>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="58" duration="6" keyMode="9728">
-              <Actionscript>
-                <script><![CDATA[if(已降低高度>40 && !_parent.锁定高度){
-	已降低高度 -= 40;
-	_parent.浮空高度 += 40;
-}]]></script>
-              </Actionscript>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="64" duration="5" keyMode="9728">
-              <Actionscript>
-                <script><![CDATA[if(已降低高度>40 && !_parent.锁定高度){
-	已降低高度 -= 40;
-	_parent.浮空高度 += 40;
-}]]></script>
+                <script><![CDATA[飞至(_parent.初始浮空高度, 16, 0);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="69" duration="7" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.动画完毕();
-]]></script>
+                <script><![CDATA[_parent.动画完毕();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="76" duration="6" keyMode="9728">
+            <DOMFrame index="76" duration="4" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度< 210 && !_parent.锁定高度){
-	已降低高度 -= 30;
-	_parent.浮空高度 += 30;
-}]]></script>
+                <script><![CDATA[飞至(130, 4, 0);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="82" duration="7" keyMode="9728">
+            <DOMFrame index="80" duration="20" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度< 210 && !_parent.锁定高度){
-	已降低高度 -= 30;
-	_parent.浮空高度 += 30;
-}]]></script>
+                <script><![CDATA[飞至(220, 20, 0);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="89" duration="6" keyMode="9728">
+            <DOMFrame index="100" duration="9" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度< 210 && !_parent.锁定高度){
-	已降低高度 -= 30;
-	_parent.浮空高度 += 30;
-}]]></script>
-              </Actionscript>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="95" duration="5" keyMode="9728">
-              <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度< 210 && !_parent.锁定高度){
-	已降低高度 -= 30;
-	_parent.浮空高度 += 30;
-}]]></script>
-              </Actionscript>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="100" duration="5" keyMode="9728">
-              <Actionscript>
-                <script><![CDATA[if(_parent.浮空高度< 210 && !_parent.锁定高度){
-	已降低高度 -= 30;
-	_parent.浮空高度 += 30;
-}]]></script>
-              </Actionscript>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="105" duration="4" keyMode="9728">
-              <Actionscript>
-                <script><![CDATA[if (_parent.浮空高度 > 30 && !_parent.锁定高度)
-{
-	已降低高度 += 30;
-	_parent.浮空高度 -= 30;
-}]]></script>
+                <script><![CDATA[// 充能时已确定下次攻击，近身分支提前进入俯冲预备高度。
+飞至(_parent.下次攻击标签 == "a1" ? _parent.俯冲预备高度 : _parent.初始浮空高度, 10, 0);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="109" duration="21" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[_parent.完成充能 = true;
-_parent.动画完毕();
-]]></script>
+_parent.动画完毕();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -1044,6 +936,11 @@ _parent.动画完毕();
         <DOMLayer name="Layer 6" color="#ECC726">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[// 以 Symbol 960 壳体内 (55, 27) 为准。变换到单位坐标后，相对原框心 (0, -46) 保留 ±8 像素摆幅。
+受击偏移x = -8;
+受击偏移y = 0;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1056,6 +953,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="2" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = 0;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1068,6 +969,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="5" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = 0;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1080,6 +985,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="7" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = 0;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1092,6 +1001,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="9" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -6;
+受击偏移y = 4;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1104,6 +1017,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="11" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -8;
+受击偏移y = 3;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1116,6 +1033,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="13" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -16;
+受击偏移y = 17;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1128,6 +1049,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="15" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -16;
+受击偏移y = 17;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1140,6 +1065,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="17" duration="15" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = 5;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1152,6 +1081,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="32" duration="6" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = 5;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1164,6 +1097,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="38" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -5;
+受击偏移y = 8;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1176,6 +1113,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="40" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -6;
+受击偏移y = 11;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1188,6 +1129,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="42" duration="10" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -1;
+受击偏移y = 12;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1200,6 +1145,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="52" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -1;
+受击偏移y = 12;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1212,6 +1161,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="54" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -23;
+受击偏移y = 10;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1224,6 +1177,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="56" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -19;
+受击偏移y = 1;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1236,6 +1193,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="58" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -22;
+受击偏移y = 0;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1248,6 +1209,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="60" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -6;
+受击偏移y = 0;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1260,6 +1225,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="62" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = 0;
+受击偏移y = 0;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1272,6 +1241,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="64" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = 0;
+受击偏移y = 0;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1284,6 +1257,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="66" duration="10" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = 5;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1296,6 +1273,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="76" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = 5;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1308,6 +1289,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="79" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = -4;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1320,6 +1305,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="82" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = 5;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1332,6 +1321,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="85" duration="4" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = -6;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1344,6 +1337,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="89" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = 5;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1356,6 +1353,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="92" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = -7;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1368,6 +1369,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="95" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = 5;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1380,6 +1385,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="97" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = -19;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1392,6 +1401,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="100" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -4;
+受击偏移y = 5;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1404,6 +1417,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="103" duration="4" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -1;
+受击偏移y = 20;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
@@ -1416,6 +1433,10 @@ _parent.动画完毕();
               </elements>
             </DOMFrame>
             <DOMFrame index="107" duration="23" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[受击偏移x = -1;
+受击偏移y = 7;]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="盗贼小飞机/Symbol 960" symbolType="graphic" loop="loop">
                   <matrix>
