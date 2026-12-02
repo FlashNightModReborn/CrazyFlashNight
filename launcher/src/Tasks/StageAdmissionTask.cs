@@ -23,6 +23,7 @@ namespace CF7Launcher.Tasks
             internal long Scene, Expires;
             internal JObject Scope;
             internal StageTaskEntryPolicy TaskEntry;
+            internal bool UsesStageRule => TaskEntry == null || TaskEntry.RequiresStageUnlock;
             internal JObject Selector;
             internal string State = "prepared";
             internal bool RequiresLoad, LoadConfirmed;
@@ -133,6 +134,7 @@ namespace CF7Launcher.Tasks
                             {
                                 Need(!map && catalog.HasTarget(names[0]), "invalid_stage");
                                 row.TaskEntry = new StageTaskEntryPolicy(row.Kind, names[0], row.Difficulty, input["selector"] as JObject, content.Catalog);
+                                if (row.TaskEntry.RequiresStageUnlock) row.TaskEntry.Scope.Merge(row.Scope);
                                 row.Scope = row.TaskEntry.Scope;
                             }
                             else if (StageAdmissionCatalog.IsSpecial(row.Kind))
@@ -184,9 +186,10 @@ namespace CF7Launcher.Tasks
                     Need(input["challenge"]?.Type == JTokenType.Boolean && input["force"]?.Type == JTokenType.Boolean, "invalid_stage_mode");
                     var facts = ValidateFacts(request.Scope, input["facts"] as JObject, content.Catalog);
                     bool challenge = (bool)input["challenge"], force = (bool)input["force"] && !challenge
-                        && (request.Kind == "difficulty" || request.Kind == "map" || request.Kind == "task" || request.Kind == "panel" || request.Kind == "legacy_difficulty");
+                        && (request.Kind == "difficulty" || request.Kind == "map" || request.Kind == "task" || request.Kind == "panel"
+                            || request.Kind == "legacy_difficulty" || request.TaskEntry?.RequiresStageUnlock == true);
                     var decisions = new JObject();
-                    if (request.TaskEntry == null)
+                    if (request.UsesStageRule)
                         foreach (string name in request.Names) decisions[name] = catalog.Decide(name, facts, force, request.Kind);
                     if (request.Intent == "snapshot")
                     {
@@ -195,8 +198,12 @@ namespace CF7Launcher.Tasks
                     }
                     request.State = "failed";
                     Need(!challenge || (request.Kind != "difficulty" && request.Kind != "legacy_difficulty") || request.Difficulty == "地狱", "challenge_requires_hell");
-                    if (request.TaskEntry == null) Need((bool)decisions[request.Names[0]]["unlocked"], "locked");
-                    else { string rejection = request.TaskEntry.Rejection(facts); Need(rejection == null, rejection); }
+                    if (request.UsesStageRule) Need((bool)decisions[request.Names[0]]["unlocked"], "locked");
+                    if (request.TaskEntry != null)
+                    {
+                        string rejection = request.TaskEntry.Rejection(facts);
+                        Need(rejection == null, rejection);
+                    }
                     request.State = "granted";
                     return Success(new JObject { ["operation"] = id, ["state"] = request.State, ["catalog"] = catalog.Digest,
                         ["binding"] = binding, ["stage"] = request.Names[0], ["difficulty"] = request.Difficulty,

@@ -12,6 +12,7 @@ namespace CF7Launcher.Data
         private readonly bool dispatch, replayable;
         private readonly long money, kpoints, level;
         internal JObject Scope { get; }
+        internal bool RequiresStageUnlock { get; }
         internal static bool Supports(string kind) => kind == "dispatch_board" || kind == "dungeon_task";
 
         internal StageTaskEntryPolicy(string kind, string stage, string difficulty, JObject selector, MapTaskCatalog catalog)
@@ -36,6 +37,7 @@ namespace CF7Launcher.Data
                 return;
             }
             Need(((string)task["chain"] ?? "").Split('#')[0] == "委托", "not_dungeon_task");
+            RequiresStageUnlock = (bool?)task["require_stage_unlock"] == true;
             string mode = Text(selector, "mode", 16);
             Need(mode == "normal" || mode == "challenge", "invalid_difficulty");
             string expected = mode == "challenge" ? (string)task["challenge"]?["difficulty"] : target[1];

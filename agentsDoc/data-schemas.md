@@ -578,6 +578,8 @@ AS2 `MapFactsSampler` 提供链进度、正历史次数、按现役 `taskComplet
 
 同一 `StageInfo` 可沿用旧 `UnlockCondition` 与 `AltUnlockCondition` 的任选一条语义，或使用只有一个根条件的 `<UnlockRule version="1">`。新旧字段混写会使目录加载失败，空字段也算混写。`stageCleared` 按关卡和难度读取已成功结算的记录。地铁和彩蛋入口的目的地和固定难度由 `data/stages/entry-policies.xml` 指定。
 
+委托任务可在任务 JSON 声明 `"require_stage_unlock": true`，使实际进图与选关地图共用目的地的解锁规则。非挑战模式下的选关修改器可以放开地图门槛，委托自身的等级和契约金条件仍在进图时检查。
+
 `node tools/audit-map-taskmarkers.js`、`node tools/audit-map-avatar-visibility.js` 和 task catalog 的端点校验均调用同一 C# `validate-content`，不各自保存名称、别名、阈值副本。
 
 ### task-catalog.json schema（派生产物，禁手改；WS6 事件日志/任务树）

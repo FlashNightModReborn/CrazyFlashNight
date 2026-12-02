@@ -79,7 +79,16 @@ async function main(){
         assert.equal(await page.evaluate(()=>StageSelectHarnessHost.enterMessages.length),0);
         report.checks.push('five-item legend and two 44px semantic region-jump buttons fit 1024×576, also in reduced motion; keyboard focus and navigation send zero stage-enter messages');
         await page.evaluate(()=>{const s=JSON.parse(JSON.stringify(window.__visibilitySnapshot));s.forceUnlock=true;StageSelectPanel._debugApplySnapshot(s);});await idle();
+        assert.equal(await page.locator('[data-stage-id="stage_10_18"] > .stage-select-stage-name').innerText(),'未解锁地点');
+        await page.evaluate(() => {
+            const snapshot = JSON.parse(JSON.stringify(window.__visibilitySnapshot));
+            snapshot.forceUnlock = true;
+            snapshot.nativeUnlockedStages = { ...snapshot.unlockedStages };
+            snapshot.unlockedStages['据点M'] = true;
+            StageSelectPanel._debugApplySnapshot(snapshot);
+        });await idle();
         assert.equal(await page.locator('[data-stage-id="stage_10_18"] > .stage-select-stage-name').innerText(),'据点M');
+        assert.equal(await page.locator('.stage-select-stage-button.is-force-unlocked[data-stage-id="stage_10_18"]').count(), 1);
         await page.evaluate(()=>{const s=JSON.parse(JSON.stringify(window.__visibilitySnapshot));s.forceUnlock=true;s.isChallengeMode=true;StageSelectPanel._debugApplySnapshot(s);});await idle();
         assert.equal(await page.locator('[data-stage-id="stage_10_18"] > .stage-select-stage-name').innerText(),'未解锁地点');
         await page.evaluate(()=>{const s=JSON.parse(JSON.stringify(window.__visibilitySnapshot));delete s.unlockedStages['据点M'];StageSelectPanel._debugApplySnapshot(s);});await idle();

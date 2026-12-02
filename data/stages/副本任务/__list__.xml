@@ -345,14 +345,21 @@
     <StageInfo>
         <Type>无限过图</Type>
         <Name>菲尼克斯Lv10</Name>
-        <UnlockCondition>22</UnlockCondition>
+        <UnlockRule version="1">
+            <any label="完成主线任务「挫其锋芒」">
+                <task id="77" state="finished"/>
+                <chain key="主线" min="780"/>
+            </any>
+        </UnlockRule>
         <Description />
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
         <Name>菲尼克斯Lv16</Name>
-        <UnlockCondition>22</UnlockCondition>
+        <UnlockRule version="1">
+            <rule key="菲尼克斯Lv10" label="完成主线任务「挫其锋芒」"/>
+        </UnlockRule>
         <Description />
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <Limitation>DisableKnockdownProtection</Limitation>
@@ -360,14 +367,18 @@
     <StageInfo>
         <Type>无限过图</Type>
         <Name>锡蒙利Lv10</Name>
-        <UnlockCondition>22</UnlockCondition>
+        <UnlockRule version="1">
+            <rule key="菲尼克斯Lv10" label="完成主线任务「挫其锋芒」"/>
+        </UnlockRule>
         <Description />
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
         <Name>锡蒙利Lv16</Name>
-        <UnlockCondition>22</UnlockCondition>
+        <UnlockRule version="1">
+            <rule key="菲尼克斯Lv10" label="完成主线任务「挫其锋芒」"/>
+        </UnlockRule>
         <Description />
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <Limitation>DisableKnockdownProtection</Limitation>

@@ -165,6 +165,63 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Equal("insufficient_level", dungeon.Rejection(facts));
         }
 
+        [Theory]
+        [InlineData("菲尼克斯Lv10", "20058", "简单")]
+        [InlineData("菲尼克斯Lv16", "20057", "冒险")]
+        [InlineData("锡蒙利Lv10", "20061", "冒险")]
+        [InlineData("锡蒙利Lv16", "20060", "修罗")]
+        public void DemonMapAndDungeonRequireTheFinalMainQuest(string stage, string taskId, string difficulty)
+        {
+            var catalog = Catalog.Value;
+            var host = new StageAdmissionTask(catalog, () => Runtime.Value, () => 1);
+            var bind = new JObject { ["version"]=1, ["op"]="bind", ["slot"]="fixture",
+                ["taskDigest"]=Runtime.Value.ContentDigest, ["playerEpoch"]=0, ["projection"]=catalog.Execution };
+            var identity = (JObject)host.Process(bind, 1)["result"];
+            var facts = JObject.Parse("{chains:{主线:77},tasks:{'77':{finished:0}},clears:{}}");
+            var assets = JObject.Parse("{level:8,money:0,kpoints:0}");
+            int sequence = 0;
+
+            JObject Enter(string kind, bool force = false, bool challenge = false)
+            {
+                var envelope = (JObject)identity.DeepClone();
+                envelope["version"]=1; envelope["slot"]="fixture"; envelope["scene"]=1;
+                envelope["operation"]="enter." + ++sequence; envelope["owner"]="panel." + sequence;
+                var prepare = (JObject)envelope.DeepClone();
+                prepare["op"]="prepare"; prepare["intent"]="enter"; prepare["kind"]=kind;
+                prepare["names"]=new JArray(stage); prepare["difficulty"]=difficulty;
+                var currentFacts = (JObject)facts.DeepClone();
+                if (kind == "dungeon_task")
+                {
+                    prepare["selector"]=new JObject { ["taskId"]=taskId, ["mode"]="normal" };
+                    currentFacts["assets"]=assets;
+                }
+                Assert.True((bool)host.Process(prepare, 1)["success"]);
+                envelope["op"]="decide"; envelope["facts"]=currentFacts;
+                envelope["challenge"]=challenge; envelope["force"]=force;
+                return host.Process(envelope, 1);
+            }
+
+            Assert.Equal("完成主线任务「挫其锋芒」", (string)catalog.Decide(stage, facts, false)["reason"]);
+            foreach (string kind in new[] { "task", "dungeon_task" })
+            {
+                foreach (int progress in new[] { 22, 77, 779 })
+                {
+                    facts["chains"]["主线"]=progress; facts["tasks"]["77"]["finished"]=0;
+                    Assert.Equal("locked", (string)Enter(kind)["error"]);
+                }
+                Assert.Equal("granted", (string)Enter(kind, force:true)["result"]["state"]);
+                Assert.Equal("locked", (string)Enter(kind, force:true, challenge:true)["error"]);
+                facts["chains"]["主线"]=780;
+                Assert.Equal("granted", (string)Enter(kind)["result"]["state"]);
+                facts["chains"]["主线"]=JValue.CreateNull(); facts["tasks"]["77"]["finished"]=1;
+                Assert.Equal("granted", (string)Enter(kind)["result"]["state"]);
+                facts["tasks"]["77"]["finished"]=JValue.CreateNull();
+                Assert.Equal("locked", (string)Enter(kind)["error"]);
+            }
+            assets["level"]=7;
+            Assert.Equal("insufficient_level", (string)Enter("dungeon_task", force:true)["error"]);
+        }
+
         [Fact]
         public void GrantIsSingleUseScopedToSlotGenerationTaskDefinitionAndOperation()
         {
