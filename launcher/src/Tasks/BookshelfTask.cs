@@ -78,6 +78,37 @@ namespace CF7Launcher.Tasks
         private string _originalInstance, _originalToken;
         private Action _originalRevoked;
         private SaveResolutionContext _saves;
+        private Cf6CheckpointStore _checkpoints;
+
+        private JObject CheckpointEnrollment(string origin)
+        {
+            if (!IsPermanentSlot(origin) || _checkpoints == null || (_automationSlotAdmission != null && !_automationSlotAdmission(origin))) return null;
+            var decision = _resolveSource != null ? _resolveSource(origin) : _saves.Resolver.Resolve(origin, _saves.SwfPath);
+            var active = decision.Snapshot?["ext"]?["bookshelf"]?["active"] as JObject;
+            return decision.Kind == DecisionKind.Snapshot && Text(active?["originSlot"]) == origin ? active : null;
+        }
+
+        internal void CaptureCheckpoint(JObject message, Action<string> respond)
+        {
+            var body = message?["payload"] as JObject;
+            string map = Text(body?["entry"]?["mapId"]);
+            var run = body?["snapshot"]?["ext"]?["bookRun"] as JObject;
+            string slot = Text(run?["slot"]);
+            bool ok = false;
+            try
+            {
+                var active = CheckpointEnrollment(Text(run?["originSlot"]));
+                if (active != null && Text(active["slot"]) == slot)
+                {
+                    bool created = _saves.Archive.StoreCf6Checkpoint(_checkpoints, active, body);
+                    ok = true;
+                    LogManager.Log("[CF6] checkpoint " + (created ? "stored" : "retained") + " slot=" + slot + " map=" + map);
+                }
+            }
+            catch (Exception ex) { LogManager.Log("[CF6] checkpoint write failed: " + ex.Message); }
+            respond?.Invoke(new JObject { ["task"]="cmd", ["action"]="cf6CheckpointReceipt", ["slot"]=slot,
+                ["mapId"]=map, ["ok"]=ok }.ToString(Formatting.None));
+        }
         private readonly Func<JArray> _catalogSource;
         private readonly Func<string, SolResolveResult> _resolveSource;
         private string _unresolved, _unresolvedKind, _unresolvedTarget, _unresolvedDestination;
@@ -121,7 +152,11 @@ namespace CF7Launcher.Tasks
             }, timeoutMs, Ended);
         }
         public void SetPermanentSlotApplied(Action<string> callback) { _permanentSlotApplied = callback; }
-        public void SetSaveContext(SaveResolutionContext saves) { _saves = saves; }
+        public void SetSaveContext(SaveResolutionContext saves)
+        {
+            _saves = saves;
+            _checkpoints = string.IsNullOrEmpty(saves?.ProjectRoot) ? null : new Cf6CheckpointStore(saves.ProjectRoot);
+        }
         internal void SetSettingsSourceApplied(Action<SettingsRecoveryAdmission> callback) { _settingsSourceApplied=callback; }
         public void SetPostToWeb(Action<string> post) { _post = post; }
         public void SetInvoker(Action<Action> invoke) { _invoke = invoke; }
@@ -206,11 +241,22 @@ namespace CF7Launcher.Tasks
                         string kind = Text(payload["kind"]), target = Text(payload["target"]);
                         if (_automationSlotAdmission != null
                             && (((kind == "switch" || kind == "return") && !_automationSlotAdmission(target))
-                                || (kind == "play" && !_automationSlotAdmission(_activeSlot))))
+                                || ((kind == "play" || kind == "checkpoint") && !_automationSlotAdmission(_activeSlot))))
                         { RejectAndRemember(callId, cmd, instance, "automation_slot_denied"); return; }
                         if (kind == "play" && IsPlayableTarget(target))
                             normalized["runSlot"] = "bookrun_" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
                                 _runNamespace + ":" + Text(payload["token"])))).Substring(0, 24).ToLowerInvariant();
+                        else if (kind == "checkpoint" && Cf6CheckpointStore.IsMap(target))
+                        {
+                            var active = CheckpointEnrollment(_activeSlot);
+                            if (active == null) { RejectAndRemember(callId, cmd, instance, "checkpoint_unavailable"); return; }
+                            JObject entry;
+                            try { entry = _checkpoints.Read(active, target); }
+                            catch (Exception) { RejectAndRemember(callId, cmd, instance, "checkpoint_unavailable"); return; }
+                            normalized["snapshot"] = entry["snapshot"];
+                            normalized["entry"] = entry["entry"];
+                            normalized["runSlot"] = active["slot"];
+                        }
                         else if ((kind == "switch" && IsPermanentSlot(target))
                             || (kind == "return" && IsPermanentSlot(target))
                             || (kind == "settle" && SaveSlotKey.IsValidExisting(target) && target.StartsWith("bookrun_", StringComparison.Ordinal)))
@@ -325,7 +371,9 @@ namespace CF7Launcher.Tasks
                 if (state && message["cf6Type61Records"] != null) state = ValidCf6Records(message["cf6Type61Records"] as JObject);
                 if (state && message["returningResult"]?.Type != JTokenType.Null && message["returningResult"] != null)
                     state = ValidResult(message["returningResult"] as JObject, true);
-                if (state && phase == "switching" && request.Kind == "play" && _contextObservation == null)
+                if (state && message["cf6ReloadRecords"] != null) state = ValidCf6Records(message["cf6ReloadRecords"] as JObject);
+                if (state && message["cf6Type61ReloadRecords"] != null) state = ValidCf6Records(message["cf6Type61ReloadRecords"] as JObject);
+                if (state && phase == "switching" && (request.Kind == "play" || request.Kind == "checkpoint") && _contextObservation == null)
                 { _contextObservation = request; _contextObservationExpires = DateTime.UtcNow.AddMinutes(2); }
                 if(state) {
                     _activeSlot=Text(message["activeSlot"]);
@@ -373,6 +421,17 @@ namespace CF7Launcher.Tasks
                     && message["outcomePending"]?.Type == JTokenType.Boolean && !message.Value<bool>("outcomePending"))
                 { _originalInstance = request.Instance; _originalToken = request.Token; }
                 else RevokeOriginal();
+                if (state && !message.Value<bool>("inRun") && Text(message["pendingBookId"]) == "cf6-sting"
+                    && message.Value<bool>("canSwitch") && (phase == "editing" || phase == "applied"))
+                {
+                    try
+                    {
+                        var active = CheckpointEnrollment(_activeSlot);
+                        if (active != null && Text(active["slot"]) == Text(message["pendingRun"]))
+                            result["checkpoints"] = _checkpoints.List(active);
+                    }
+                    catch (Exception ex) { LogManager.Log("[CF6] checkpoint list failed: " + ex.Message); }
+                }
                 result.Remove("task"); Send(result, call.WebCallId, request.Cmd, request.Instance);
             }
             respond?.Invoke(null);

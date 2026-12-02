@@ -103,6 +103,31 @@ namespace CF7Launcher.Tests.Tasks
             Assert.False(_archive.IsTombstoned(run)); Assert.Equal(before, File.ReadAllText(childPath));
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ExplicitCf6EndRetiresAnActiveWorkingCopyAndItsMapFiles(bool reloaded)
+        {
+            const string slot="bookrun_0123456789abcdef01234567", route="type61";
+            JObject parent=BuildValidMydata(),child=BuildValidMydata();
+            var record=new JObject { ["runId"]=slot,["bookId"]="cf6-sting",["routeId"]=route };
+            var lane=new JObject { ["history"]=new JArray(record) };
+            var routes=new JObject { ["cf6-sting."+route]=reloaded ? new JObject { ["reloaded"]=lane } : lane };
+            parent["ext"]=new JObject { ["bookshelf"]=new JObject { ["lastRun"]=slot,["active"]=null,["routes"]=routes } };
+            child["ext"]=new JObject { ["bookRun"]=new JObject { ["slot"]=slot,["originSlot"]="origin",
+                ["bookId"]="cf6-sting",["routeId"]=route,["outcome"]="active" } };
+            string dir=Path.Combine(_projectRoot,"saves");
+            File.WriteAllText(Path.Combine(dir,"origin.json"),parent.ToString());
+            File.WriteAllText(Path.Combine(dir,slot+".json"),child.ToString());
+            string maps=Directory.CreateDirectory(Path.Combine(dir,"book-checkpoints",slot)).FullName;
+            string owned=Path.Combine(maps,"A07.ckpt"), foreign=Path.Combine(maps,"keep.txt");
+            File.WriteAllText(owned,"immutable");File.WriteAllText(foreign,"unrelated");
+            Assert.True(_archive.TryRetireSettledBookRun("origin"));Assert.True(_archive.IsTombstoned(slot));
+            Assert.False(File.Exists(owned));Assert.Equal("unrelated",File.ReadAllText(foreign));
+            Assert.Throws<InvalidDataException>(()=>_archive.StoreCf6Checkpoint(new CF7Launcher.Save.Cf6CheckpointStore(_projectRoot),
+                new JObject { ["slot"]=slot },new JObject()));
+        }
+
         private JObject SendShadow(string slot, JObject data)
         {
             JObject msg = new JObject();

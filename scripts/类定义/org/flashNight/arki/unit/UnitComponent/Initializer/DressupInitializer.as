@@ -1526,6 +1526,8 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         RuntimeEquipmentProjection.beginCanonical(target);
         if (target._name === _root.控制目标)
             org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffect.reconcileEquipment();
+        if (target.__playerSceneSpawn.gate.cf6Entry != null)
+            org.flashNight.arki.scene.Cf6CheckpointService.activateEquipment(target);
         initializeDominatorMode(target);
         org.flashNight.arki.unit.Action.Huofeng.HuofengRunState.reconcileEquipment(target);
 

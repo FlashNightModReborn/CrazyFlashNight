@@ -598,7 +598,10 @@ namespace CF7Launcher.Bus
                 router.RegisterSyncForGeneration("modifier_close_receipt", modifierTask.HandlePanelCloseReceipt);
             }
             if (bookshelfTask != null)
+            {
                 router.RegisterAsync("bookshelf_response", bookshelfTask.HandleFlashResponse);
+                router.RegisterAsync("cf6Checkpoint", bookshelfTask.CaptureCheckpoint);
+            }
             if (gymTrainingTask != null)
                 router.RegisterAsync("gym_training_response", gymTrainingTask.HandleFlashResponse);
 
@@ -1000,6 +1003,7 @@ namespace CF7Launcher.Bus
             first = AppendTask(sb, "garage_purchase_response","json_async","AS2<->C#",false, first);
             first = AppendTask(sb, "subway_select_response","json_async","AS2<->C#",false, first);
             first = AppendTask(sb, "egg_select_response","json_async","AS2<->C#",false, first);
+            first = AppendTask(sb, "cf6Checkpoint", "json_async", "AS2->C#", false, first);
             first = AppendTask(sb, "bookshelf_response", "json_async", "AS2->C#", false, first);
             first = AppendTask(sb, "sleep_response", "json_async", "AS2<->C#", false, first);
             first = AppendTask(sb, "modifier_response", "json_async", "AS2<->C#", false, first);

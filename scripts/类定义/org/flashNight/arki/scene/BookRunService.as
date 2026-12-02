@@ -293,7 +293,13 @@ class org.flashNight.arki.scene.BookRunService {
                 || (run.bookId === "cf6-sting" && !BookDefinition.isCf6Route(run.routeId))) return "";
         var startMap:Number = 0;
         var planSeed:Number = run.seed;
-        if (_debug != null) {
+        var checkpoint:Number = org.flashNight.arki.scene.Cf6CheckpointService.startIndex(run);
+        if (checkpoint<0 && org.flashNight.arki.scene.Cf6CheckpointService.isEntering()) return "";
+        if (checkpoint>=0) {
+            startMap=checkpoint;
+            if (run.planSeed!==undefined) planSeed=run.planSeed;
+            _debug=null;
+        } else if (_debug != null) {
             if(_debug.bookId===undefined || (_debug.bookId===run.bookId && _debug.routeId===run.routeId)){
                 planSeed=_debug.seed;run.planSeed=planSeed;startMap=_debug.startMap;run.debug=true;
             }
@@ -335,13 +341,17 @@ class org.flashNight.arki.scene.BookRunService {
             manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token);
             _startError = "本章复活币未能准备，请返回原角色。"; return "";
         }
-        run.startedAt = new Date().getTime();
+        if (run.bookId !== "cf6-sting") run.startedAt = new Date().getTime();
         if (run.bookId === "cf6-sting") {
             _cf6PlanOwner=org.flashNight.gesh.object.PersistedSnapshot.clone(run);
             org.flashNight.gesh.string.Cf6NameRandomizer.resetPools();
         }
         run.started = true;
-        run.playTimeMs = 0; run.clockVersion = 1;
+        if (checkpoint>=0) {
+            if (!BookRunClock.resume(run)) {
+                manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token); return "";
+            }
+        } else {run.playTimeMs = 0; run.clockVersion = 1;}
         if (!SaveManager.getInstance().flushBeforeTransition("bookshelf.switch")) {
             manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token);
             run.started = false;

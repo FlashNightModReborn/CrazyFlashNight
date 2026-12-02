@@ -25,6 +25,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         _installed = true;
         _root.gameCommands["openBookshelfForAgent"] = function():Boolean { return org.flashNight.arki.ui.BookshelfPanelService.openForAgent(); };
         _root.gameCommands["openBookshelf"] = function(p) { org.flashNight.arki.ui.BookshelfPanelService.openPanel(); };
+        _root.gameCommands["cf6CheckpointReceipt"] = function(p:Object):Void { org.flashNight.arki.scene.Cf6CheckpointService.receipt(p); };
         _root.gameCommands["bookshelfSnapshot"] = function(p) { org.flashNight.arki.ui.BookshelfPanelService.handle("snapshot", p); };
         _root.gameCommands["bookshelfCommit"] = function(p) { org.flashNight.arki.ui.BookshelfPanelService.handle("commit", p); };
         _root.gameCommands["bookshelfQuery"] = function(p) { org.flashNight.arki.ui.BookshelfPanelService.handle("query", p); };
@@ -153,6 +154,19 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                 r.run.leeLoadout = org.flashNight.arki.skill.LeeSkillLoadout.copySlots(feature.leeLoadout);
             }
             r.destination = p.runSlot;
+        } else if (kind == "checkpoint") {
+            var savedRun:Object=p.snapshot.ext.bookRun;
+            if (run!=null || r.leeEntry===true || feature.active.originSlot!==r.slot || p.runSlot!==feature.active.slot
+                    || !org.flashNight.arki.scene.Cf6CheckpointRules.sameEnrollment(feature.active,savedRun)
+                    || feature.active.startedAt!==savedRun.startedAt || p.entry.mapId!==p.target) return fail(cmd,token,"invalid_target");
+            var config:Object=org.flashNight.arki.scene.BookDefinition.get("cf6-sting",savedRun.routeId);
+            if (config==null) return fail(cmd,token,"config_unavailable");
+            if (!org.flashNight.arki.scene.Cf6CheckpointRules.validEntry(savedRun,p.entry,p.snapshot.inventory.装备栏,
+                    _root.技能表对象,config)) return fail(cmd,token,"invalid_target");
+            r.run=PersistedSnapshot.cloneData(savedRun);
+            r.snapshot=PersistedSnapshot.cloneData(p.snapshot);
+            r.entry=PersistedSnapshot.cloneData(p.entry);
+            r.destination=p.runSlot;
         } else if (kind == "switch") {
             if (run != null || feature.active != null || p.target == r.slot || p.snapshot == null
                 || String(p.target).indexOf("bookrun_") == 0 || p.snapshot.ext.bookRun != null) return fail(cmd, token, "invalid_target");
@@ -184,14 +198,15 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                     || !SaveManager.registerSettingsDestination(p.settingsRollbackAuthority, r.slot)) return fail(cmd, token, "settings_recovery_required");
         }
         r.kind = kind; r.target = p.target; _job = r; _lastAccepted = r;
-        if (kind == "play") {
+        if (kind == "play" || kind == "checkpoint") {
             r.phase = "save_pending"; r.waitFor = "entry";
             if (!RewardStashService.begin(token + ".entry", {source:"bookshelf", reason:"book_enter"}, entryResolved, r)) {
                 _job = null; r.phase = "editing"; return fail(cmd, token, "busy");
             }
             if (_root._saveExt.bookshelf == null) _root._saveExt.bookshelf = {};
-            _root._saveExt.bookshelf.active = PersistedSnapshot.clone(r.run);
-            RewardStashService.end("book.entry|" + r.run.slot, {success:true}, "bookshelf.switch");
+            if (kind == "checkpoint") _root._saveExt.bookshelf.active.reloaded=true;
+            else _root._saveExt.bookshelf.active = PersistedSnapshot.clone(r.run);
+            RewardStashService.end((kind == "checkpoint" ? "book.reload|" + token : "book.entry|" + r.run.slot), {success:true}, "bookshelf.switch");
             if (r.entrySaved === true) beginFade(r);
         } else if (kind == "settle") settle(r);
         else beginFade(r);
@@ -220,7 +235,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             r.phase = "save_pending"; r.waitFor = "fence"; return;
         }
         r.phase = "switching";
-        var frame:String = r.kind == "play" ? "wuxianguotu_1" : "房间";
+        var frame:String = (r.kind == "play" || r.kind == "checkpoint") ? "wuxianguotu_1" : "房间";
         if (_root.淡出动画.淡出跳转帧(frame) !== true) {
             r.phase = "save_pending"; r.waitFor = "fence";
         } else if (r.fromStage === true) {
@@ -247,7 +262,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         if (r == null || r.phase != "switching") return true;
         var save:SaveManager = SaveManager.getInstance();
         if (r.adopted === true) {
-            if (r.kind != "play" || r.entryPrepared === true) return true;
+            if ((r.kind != "play" && r.kind != "checkpoint") || r.entryPrepared === true) return true;
             // 加载失败页的明确返回才恢复原角色；重试只继续这一次接纳，不再次换档。
             if (targetFrame == "房间") {
                 if (!save.flushBeforeTransition("bookshelf.switch")
@@ -275,9 +290,12 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             return true;
         }
         r.adopted = true; r.snapshot = null;
-        if (r.kind == "play") return prepareBookEntry(r);
+        if (r.kind == "play" || r.kind == "checkpoint") return prepareBookEntry(r);
         r.before = null;
-        if (r.kind == "return") settle(r);
+        if (r.kind == "return") {
+            if (r.result.bookId === "cf6-sting") r.retainedRun=true;
+            else settle(r);
+        }
         return true;
     }
     /** 接纳失败恢复原档时只改本次目的地，不能带原角色误入书中战场。 */
@@ -287,6 +305,8 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         return frame;
     }
     private static function prepareBookEntry(r:Object):Boolean {
+        if (r.kind == "checkpoint" && !org.flashNight.arki.scene.Cf6CheckpointService.admit(_root._saveExt.bookRun,r.entry))
+            return false;
         r.preparingEntry = true;
         var ready:Boolean = org.flashNight.arki.scene.BookRunService.prepareAtSceneBoundary();
         r.preparingEntry = false;
@@ -298,7 +318,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
     public static function isPreparingBookEntry(slot:String):Boolean {
         var r:Object = _job;
         var run:Object = _root._saveExt.bookRun;
-        return r != null && r.kind == "play" && r.phase == "switching" && r.adopted === true
+        return r != null && (r.kind == "play" || r.kind == "checkpoint") && r.phase == "switching" && r.adopted === true
             && r.preparingEntry === true && r.entryPrepared !== true && r.arrived !== true
             && slot === String(_root.savePath) && slot === r.destination && run.slot === slot
             && run.originSlot === r.slot && run.seed === r.run.seed && run.outcome == "active"
@@ -323,6 +343,10 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             var recordKey:String="cf6-sting."+result.routeId;
             if (state.routes[recordKey] == null) state.routes[recordKey]={};
             recordState=state.routes[recordKey];
+            if (state.active.reloaded===true) {
+                if (recordState.reloaded==null) recordState.reloaded={};
+                recordState=recordState.reloaded;
+            }
         }
         var quote:Object = trial ? {sp:0, reason:"debug"} : org.flashNight.arki.scene.BookRunRules.reward(result, recordState);
         var record:Object = org.flashNight.arki.scene.BookRunRules.resultRecord(result, quote, new Date().getTime());
@@ -358,7 +382,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         return true;
     }
     private static function completeRetainedReturn(r:Object):Void {
-        if (r !== _job || r.kind != "return" || (r.rewardSaved !== true && r.restored !== true) || r.arrived !== true
+        if (r !== _job || r.kind != "return" || (r.rewardSaved !== true && r.retainedRun !== true && r.restored !== true) || r.arrived !== true
             || (r.restored === true ? r.slot : r.destination) !== String(_root.savePath) || r.arrivalOwner !== StageReturnFlow.worldIdentity(_root.gameworld)
             || org.flashNight.arki.ui.SceneTransitionService.isPresentationPending()
             || _root.淡出动画.__returnFadeActive === true || _root.场景转换中 === true) return;
@@ -409,9 +433,10 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         return true;
     }
     /** Separate summaries keep the two CF6 routes and campus records independent. */
-    private static function cf6RecordProjection(feature:Object,routeId:String):Object {
+    private static function cf6RecordProjection(feature:Object,routeId:String,reloaded:Boolean):Object {
         if (!org.flashNight.arki.scene.BookDefinition.isCf6Route(routeId)) return null;
         var source:Object=feature.routes["cf6-sting."+routeId];
+        if (reloaded===true) source=source.reloaded;
         if (source == null || typeof source != "object") return null;
         var best:Number=source.bestMs == undefined ? 0 : source.bestMs;
         var clears:Number=source.clears == undefined ? 0 : source.clears;
@@ -471,6 +496,10 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         if (cf6 != null) projection.cf6Records=cf6;
         var type61:Object=cf6RecordProjection(feature,"type61");
         if (type61 != null) projection.cf6Type61Records=type61;
+        var reloaded:Object=cf6RecordProjection(feature,"historical",true);
+        if (reloaded!=null) projection.cf6ReloadRecords=reloaded;
+        reloaded=cf6RecordProjection(feature,"type61",true);
+        if (reloaded!=null) projection.cf6Type61ReloadRecords=reloaded;
         return projection;
     }
     private static function validPayload(cmd:String, p:Object):Boolean {
@@ -482,6 +511,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             if (typeof p.kind != "string" || typeof p.target != "string" || p.target == "") return false;
             allowed.kind = true; allowed.target = true;
             if (p.kind == "play") allowed.runSlot = true;
+            else if (p.kind == "checkpoint") { allowed.runSlot=true; allowed.snapshot=true; allowed.entry=true; }
             else if (p.kind == "switch" || p.kind == "return") allowed.snapshot = true;
             else if (p.kind == "settle") { allowed.snapshot = true; allowed.missingRun = true; }
             else return false;

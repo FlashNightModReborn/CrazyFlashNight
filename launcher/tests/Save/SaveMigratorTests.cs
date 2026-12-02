@@ -92,7 +92,7 @@ namespace CF7Launcher.Tests.Save
             Assert.Single((JArray)md["ext"]["rewardInbox"]["entries"]);
         }
 
-        private static JObject BuildValidMydata()
+        internal static JObject BuildValidMydata()
         {
             // 对齐 SaveManagerTest.as buildValidMydata()（L450-L472）
             JObject md = new JObject();

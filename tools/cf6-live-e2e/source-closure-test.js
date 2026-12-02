@@ -161,8 +161,16 @@ try{
                 const entry=declared(base+'/'+name);return {...entry,path:name};
             });
             const entry=declared(output);write(base+'.swf',swf());
+            let buildInputs=[declared('tools/'+tool+'/'+input)];
+            if (tool==='cf6-soldier-assets') {
+                const production=JSON.parse(fs.readFileSync(path.join(__dirname,'../cf6-soldier-assets/native-manifest.json'),'utf8'));
+                buildInputs=production.buildInputs.map(({path:ref})=>{
+                    if (!fs.existsSync(path.join(root,ref))) write(ref,ref.endsWith('.swf') ? swf() : 'soldier input fixture');
+                    return declared(ref);
+                });
+            }
             put('tools/'+tool+'/native-manifest.json',{schema,owner:base,nativeSymbolCount:1,
-                buildInputs:[declared('tools/'+tool+'/'+input)],outputs:[{...entry,path:'LIBRARY/__fixed_fixture.xml'}],projectFiles});
+                buildInputs,outputs:[{...entry,path:'LIBRARY/__fixed_fixture.xml'}],projectFiles});
         }
         const actors=C.capture(root,'type61');
         assert(actors.dependencies.some(x=>x.kind==='fixed_actor_native_source'));
@@ -174,17 +182,30 @@ try{
         const normalizedPath='scripts/逻辑/单位函数/单位函数_lsy_主角射击函数.as',normalizedFile=path.join(root,normalizedPath);
         const normalizedBefore=fs.existsSync(normalizedFile)?fs.readFileSync(normalizedFile):null;
         const soldierManifest='tools/cf6-soldier-assets/native-manifest.json',soldierBefore=parse(soldierManifest);
+        for (const change of [
+            rows => rows.pop(), rows => rows.push(rows[0]), rows => { rows[1]=rows[0]; },
+            rows => { rows[0]={...rows[0],path:'tools/unreviewed-soldier-input.as'}; }
+        ]) {
+            const changed=JSON.parse(JSON.stringify(soldierBefore));
+            change(changed.buildInputs);
+            put(soldierManifest,changed);
+            assert.throws(()=>C.capture(root,'type61'),/invalid fixed actor source manifest/);
+        }
+        put(soldierManifest,soldierBefore);
         try {
             write(normalizedPath,'\uFEFF// fixture\r\nstop();\r\n');
             const normalizedManifest=JSON.parse(JSON.stringify(soldierBefore));
-            normalizedManifest.buildInputs.push({path:normalizedPath,lineEndingNormalization:'lf',sha256:hash('\uFEFF// fixture\nstop();\n')});
+            const normalizedEntry={path:normalizedPath,lineEndingNormalization:'lf',sha256:hash('\uFEFF// fixture\nstop();\n')};
+            const inputIndex=normalizedManifest.buildInputs.findIndex(row=>row.path===normalizedPath);
+            assert(inputIndex>=0);
+            normalizedManifest.buildInputs[inputIndex]=normalizedEntry;
             put(soldierManifest,normalizedManifest);
             const normalized=C.capture(root,'type61');
             assert.equal(normalized.files.find(r=>r.relativePath===normalizedPath).sha256,hash('\uFEFF// fixture\r\nstop();\r\n'));
             write(normalizedPath,'\uFEFF// fixture\nstop();\n');
             assert.throws(()=>C.assertUnchanged(normalized,C.capture(root,'type61')),/changed/);
             write(normalizedPath,'\uFEFF// fixture\nplay();\n');assert.throws(()=>C.capture(root,'type61'),/normalized actor digest mismatch/);
-            normalizedManifest.buildInputs.at(-1).lineEndingNormalization='crlf';put(soldierManifest,normalizedManifest);
+            normalizedEntry.lineEndingNormalization='crlf';put(soldierManifest,normalizedManifest);
             assert.throws(()=>C.capture(root,'type61'),/source normalization/);
         } finally {if(normalizedBefore===null)fs.unlinkSync(normalizedFile);else write(normalizedPath,normalizedBefore);put(soldierManifest,soldierBefore);}
         const guardRef='tools/cf6-guard-assets/native-manifest.json',guardOriginal=parse(guardRef);
@@ -644,7 +665,7 @@ try{
     const vehicleExports={'361':'CF6VehicleGrenade','612':'CF6VehicleRaider','627':'CF6VehicleRoadblock','629':'CF6VehicleShield',
         '1791':'CF6VehicleRoad','1803':'CF6VehiclePlayer','1813':'CF6VehicleArmoredBoss','356':'CF6VehicleBullet','115':'CF6VehicleSpark','391':'CF6VehicleExplosion'};
     function restoreVehicle(){
-        const fixed=[vehicleBase+'prepare_art.py',vehicleBase+'extract_source.py',vehicleBase+'prepare_redraw.py',vehicleRedraw,C.ORIGINAL_SWF,vehicleOriginal,vehicleActions,
+        const fixed=[vehicleBase+'prepare_art.py',vehicleBase+'extract_source.py',vehicleBase+'prepare_redraw.py',vehicleBase+'roadster.py',vehicleBase+'roadster-profile.json',vehicleRedraw,C.ORIGINAL_SWF,vehicleOriginal,vehicleActions,
             ...['build-a01.py','build-a08.py','build-layer.py','procedural_filter.py'].map(name=>'tools/cf6-map-runtime/native-vector/'+name),
             'tools/cf6-map-runtime/build.py','tools/cf6-map-runtime/extract-geometry.py','tools/swf-audit/swfscan.py',
             'tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py',vr5+'reference/vehicles-props-DejaVuSans-Bold.ttf',
@@ -680,9 +701,10 @@ try{
             const dir=path.posix.dirname(asset.xfl),names=index===0?['CF6Vehicle',...Object.values(vehicleExports)]:index===2?['sky']:[];
             const include=[];
             for(const [number,name] of names.entries()){
-                const ref=dir+'/LIBRARY/part'+number+'.xml';
-                write(ref,'<DOMSymbolItem name="part'+number+'"'+(index===0?' linkageExportForAS="true" linkageIdentifier="'+name+'"':'')+'><timeline/></DOMSymbolItem>');
-                outputs[ref]=declared(ref);include.push('<Include href="part'+number+'.xml"/>');
+                const symbol=name==='CF6VehicleRoad'?'CF6VehicleSource/1791':'part'+number;
+                const ref=dir+'/LIBRARY/'+symbol+'.xml';
+                write(ref,'<DOMSymbolItem name="'+symbol+'"'+(index===0?' linkageExportForAS="true" linkageIdentifier="'+name+'"':'')+'><timeline/></DOMSymbolItem>');
+                outputs[ref]=declared(ref);include.push('<Include href="'+symbol+'.xml"/>');
             }
             const hasMedia=index!==1;
             write(dir+'/DOMDocument.xml','<DOMDocument>'+(hasMedia?media:'')+'<symbols>'+include.join('')+'</symbols></DOMDocument>');
@@ -716,9 +738,11 @@ try{
         put(vehicleBase+'audio-manifest.json',{schema:'cf6-vehicle-audio.v1',sourceSha256:hash(swf()),
             inputs:Object.fromEntries(audioInputs.map(ref=>[ref,declared(ref).sha256])),outputs:audioOutputs,new:newSounds,reused:reusedSounds,cues,
             events:Object.keys(cues).map(cue=>({cue,source:'source event',delivery:'once'}))});
-        const runtimeInputs=[vehicleBase+'prepare_runtime.py',vehicleOriginal,vehicleBase+'audio-manifest.json','tools/cf6-scene-completion/Cf6VehicleRules.as.txt',
+        const runtimeInputs=[vehicleBase+'prepare_runtime.py',vehicleOriginal,vehicleBase+'audio-manifest.json',vehicleBase+'roadster.py',vehicleBase+'roadster-profile.json',
+            'flashswf/arts/new/CF6Vehicle/LIBRARY/CF6VehicleSource/1791.xml',
+            ...['Cf6RoadsterPresentation','Cf6RoadsterBurst','RoadsterPhaseClock','RoadsterWheelBlend'].map(name=>vehicleBase+name+'.as.txt'),'tools/cf6-scene-completion/Cf6VehicleRules.as.txt',
             ...['ActorAdapter','Combat','Service','Timeline'].map(name=>vehicleBase+'Cf6Vehicle'+name+'.as.txt')];
-        for(const ref of runtimeInputs)if(ref!==vehicleOriginal&&ref!==vehicleBase+'audio-manifest.json')write(ref,'runtime source');
+        for(const ref of runtimeInputs)if(!fs.existsSync(path.join(root,ref)))write(ref,'runtime source');
         put(vehicleBase+'runtime-manifest.json',{schema:'cf6-vehicle-runtime.v1',
             inputs:Object.fromEntries(runtimeInputs.map(ref=>[ref,declared(ref).sha256])),
             outputs:Object.fromEntries(C.VEHICLE_CONSUMERS.map(ref=>[ref,declared(ref)]))});
@@ -732,7 +756,7 @@ try{
         assert(!noVehicle.files.some(row=>row.relativePath===vehicleManifest||row.relativePath.startsWith(vehicleSeed)));
     });
     put(chapterPath,vehicleChapter());const vehicleBaseline=C.capture(root);
-    test('actual A07 consumers bind all three exact native resources and six explicit runtime classes',()=>{
+    test('actual A07 consumers bind all three exact native resources and ten explicit runtime classes',()=>{
         const names=new Set(vehicleBaseline.files.map(row=>row.relativePath));
         for(const ref of [vehicleManifest,vehicleTexture,vehicleOriginal,vehicleActions,vehicleRedraw,vehicleSeed+'DOMDocument.xml',
             ...C.VEHICLE_ASSETS.flatMap(asset=>[asset.swf,asset.xfl]),...C.VEHICLE_CONSUMERS])assert(names.has(ref),ref);
@@ -766,6 +790,42 @@ try{
             const m=parse(vehicleManifest);delete m.inputs[ref];put(vehicleManifest,m);assert.throws(()=>C.capture(root));restoreVehicle();
         }
         const m=parse(vehicleManifest);write(vehicleSeed+'bin/native.dat','drifted');assert.throws(()=>C.capture(root),/digest mismatch/);restoreVehicle();
+    });
+    test('a Roadster count or foreign member alone cannot increase the historical inventory budget',()=>{
+        for(const mutate of [art=>{art.roadster={roadster_symbol_count:605};},
+            art=>{art.outputs['flashswf/arts/new/CF6Vehicle/LIBRARY/Codex/Roadster83Offline/foreign.xml']=declared(vehicleTexture);}]){
+            const art=parse(vehicleManifest);mutate(art);put(vehicleManifest,art);
+            assert.throws(()=>C.capture(root),/unreviewed Roadster source set/);restoreVehicle();
+        }
+    });
+    test('Roadster source and runtime are required and unrelated entries stay excluded',()=>{
+        const runtimePath=vehicleBase+'runtime-manifest.json',original=parse(runtimePath);
+        for(const mutate of [
+            r=>delete r.inputs[vehicleBase+'roadster-profile.json'],
+            r=>delete r.outputs['scripts/类定义/org/flashNight/arki/scene/RoadsterWheelBlend.as'],
+            r=>{r.inputs[vehicleBase+'foreign.py']=r.inputs[vehicleBase+'roadster.py'];delete r.inputs[vehicleBase+'roadster.py'];}
+        ]){
+            const candidate=JSON.parse(JSON.stringify(original));mutate(candidate);put(runtimePath,candidate);
+            assert.throws(()=>C.capture(root));put(runtimePath,original);
+        }
+    });
+    test('vehicle producer-relative texture binds its exact named and hashed output',()=>{
+        const t=parse(vehicleTexture),row=Object.values(t.textures)[0];
+        const name=row.name,ref=vehicleBase+'source/textures/'+name,original=fs.readFileSync(path.join(root,ref));
+        const repin=()=>{
+            put(vehicleTexture,t);
+            const art=parse(vehicleManifest);art.outputs[vehicleTexture]=declared(vehicleTexture);put(vehicleManifest,art);
+        };
+        row.path='source/textures/'+name;repin();
+        const positive=C.capture(root);
+        assert(positive.files.some(f=>f.relativePath===ref));
+        write(ref,'replacement texture');
+        assert.throws(()=>C.capture(root),/digest mismatch/);
+        write(ref,original);
+        for(const bad of ['source/textures/../textures/'+name,'source/textures/other.png','../source/textures/'+name]){
+            row.path=bad;repin();assert.throws(()=>C.capture(root),/texture path/);
+        }
+        restoreVehicle();
     });
     test('vehicle textures reject foreign absolute paths, names and missing output pins',()=>{
         for(const change of [t=>Object.values(t.textures)[0].path=path.resolve(root,'outside.png'),t=>Object.values(t.textures)[0].name='other.png']){

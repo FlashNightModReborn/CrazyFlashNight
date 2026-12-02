@@ -6,7 +6,7 @@
     var selected = null, busy = false, generation = 0, autoReturnAttempted = false, readFailed = false;
     var playingOriginal = false, statusAttention = false, leeResult = false;
     var shelfScene = null, shelfLoading = null, shelfFailed = false, panelScale = 1, shelfAbort = null;
-    var selectedChapter = 1, languages = {}, selectedRoute = 'historical';
+    var endConfirmation = '', selectedChapter = 1, languages = {}, selectedRoute = 'historical';
     var returning = false, transition = null, returnPoll = 0, transitionAck = '';
     var transitionEpoch = -1, transitionSequence = -1, transitionRevision = 0, transitionRetired = false;
     function el(id) { return host.querySelector('#bookshelf-' + id); }
@@ -14,7 +14,7 @@
     function onOpen(element, data) {
         host = element; token = data.token; instance = data.panelInstanceId;
         state = null; recovery = ''; slotSignature = ''; busy = false; autoReturnAttempted = false; readFailed = false; generation++;
-        playingOriginal = false; statusAttention = false;
+        playingOriginal = false; statusAttention = false; endConfirmation = '';
         leeResult = data.view === 'lee-result';
         selected = leeResult ? 'lee-trial' : null; shelfScene = null; shelfLoading = null; shelfFailed = false;
         returning = false; transition = null; transitionAck = '';
@@ -301,7 +301,7 @@
         else if (result.success) status(result.inRun ? '书中装备和成长只属于本次旅程。' : result.lastReward > 0 ? '上次重制版旅程获得 ' + result.lastReward + ' SP。' : '翻阅藏书，或走进另一段人生。', false);
         else {
             var messages = {busy:'仍有操作尚未完成，请稍后重试。', locked:'请先完成地铁站主线，或处理上一次旅程。',
-                config_unavailable:'关卡配置未能载入。请检查配置，稍后重新打开书架。', slot_corrupt:'这个档案需要在启动入口修复。', slot_needs_migration:'请先从启动入口读取一次这个旧档案。',
+                config_unavailable:'关卡配置未能载入。请检查配置，稍后重新打开书架。', checkpoint_unavailable:'所选入场存档无法读取，请刷新书架或选择其他地图。', slot_corrupt:'这个档案需要在启动入口修复。', slot_needs_migration:'请先从启动入口读取一次这个旧档案。',
                 slot_repairable:'这个档案需要在启动入口确认修复。', invalid_target:'档案状态已变化，请重新打开书架。',
                 client_timeout:'暂未收到结果，请核对原操作。', not_sent:'请求未能发送，请稍后重试。', timeout:'暂未收到结果，请核对原操作。', disconnected:'游戏连接暂时不可用。', save_unavailable:'档案暂时不可读取。'};
             status(messages[result.error] || '操作未完成，请重新读取或核对结果。');
@@ -311,7 +311,7 @@
         if (cmd === 'snapshot' && result.success && result.phase === 'editing'
                 && result.exitRequired && result.inRun && result.canSwitch && !recovery && !autoReturnAttempted) {
             autoReturnAttempted = true;
-            status(leeResult ? '正在保存本局记录并恢复原角色…' : '正在结束旅程，恢复原角色…');
+            status(leeResult ? '正在保存本局记录并恢复原角色…' : result.bookId === 'cf6-sting' ? '正在返回原角色，已到达的地图仍可重试…' : '正在结束旅程，恢复原角色…');
             commit('return', result.originSlot);
         } else if (cmd === 'snapshot' && !leeResult && result.success && result.phase === 'editing'
                 && !result.inRun && result.pendingRun && result.pendingBookId === 'lee-trial'
@@ -367,6 +367,7 @@
             if (detail.dataset.view !== detailKey) {
                 detail.textContent = ''; detail.dataset.view = detailKey;
                 if (chapter) {
+                    endConfirmation = '';
                     detail.innerHTML = '<div class="bookshelf-chapters" role="group" aria-label="闪客快打章节"></div>'
                         + '<h2></h2><p class="bookshelf-campus-intro">翻开系列中的一章，选择原版或重制版。</p>'
                         + '<div class="bookshelf-editions"><section><span class="bookshelf-edition-tag">原版</span><h3></h3>'
@@ -375,11 +376,19 @@
                         + '<section><span class="bookshelf-edition-tag">重制版</span><h3></h3>'
                         + '<p data-edition="remake-description"></p><p class="bookshelf-edition-note" data-edition="remake-note"></p>'
                         + '<label class="bookshelf-language" data-route-label>路线 <select data-action="route" aria-label="重制版路线"><option value="historical">史实路线 · 60级Andy</option><option value="type61">61计划 · 35级成长</option></select></label>'
-                        + '<button class="bookshelf-primary" data-action="remake"></button></section></div>';
+                        + '<div data-checkpoint-controls hidden><label class="bookshelf-language">已到达的地图 <select data-map aria-label="读取入场存档"></select></label>'
+                        + '<button data-action="checkpoint">从这张图重试</button></div>'
+                        + '<button class="bookshelf-primary" data-action="remake"></button><button data-cancel-end hidden>继续保留本局</button></section></div>';
                     if (chapter.remake.available) {
                         var records = document.createElement('section'); records.className = 'bookshelf-run-records';
                         records.setAttribute('aria-label', chapter.remake.id === 'cf6-sting' ? selectedRoute === 'type61' ? '毒刺行动61计划记录' : '毒刺行动史实路线记录' : '修理大学挑战记录');
                         detail.appendChild(records);
+                        if (chapter.remake.id === 'cf6-sting') {
+                            var reloadRecords = document.createElement('section');
+                            reloadRecords.className = 'bookshelf-run-records bookshelf-reload-records';
+                            reloadRecords.setAttribute('aria-label', '读档局战绩');
+                            detail.appendChild(reloadRecords);
+                        }
                     }
                     book.chapters.forEach(function(c, i) {
                         var button = document.createElement('button'); button.dataset.chapter = i + 1;
@@ -398,8 +407,8 @@
                         ? '重温 Andy 的校园往事。随时返回章节，重新载入会从头开始。'
                         : '读取本机正版合集中的游戏，体验原有剧情与战斗。' + (selectedChapter >= 3 ? '存档与当前角色独立。' : '');
                     detail.querySelector('[data-edition="remake-description"]').textContent = chapter.remake.available
-                        ? cf6 ? type61 ? '从35级普通61装甲起步，在假想重演中修复统合装甲，搭配枪械、插件和技能。Boss与电梯为地狱强度。本次旅程不支持中途续玩。'
-                            : '操作 60 级 Andy，沿二十张地图推进，选择枪械、技能与补给，完成毒刺行动。本次旅程不支持中途续玩。'
+                        ? cf6 ? type61 ? '从35级普通61装甲起步，在假想重演中修复统合装甲，搭配枪械、插件和技能。Boss 与电梯为地狱强度。每次进入新地图都会保存，战败后可在原角色书架选图重试。'
+                            : '操作 60 级 Andy，沿二十张地图推进，选择枪械、技能与补给，完成毒刺行动。每次进入新地图都会保存，战败后可在原角色书架选图重试。'
                             : '从 1 级 Andy Law 开始，挑选配给，学习技能，挑战修理大学。本次旅程不支持中途续玩。'
                         : '这一章的重制历险尚未制作。';
                     detail.querySelector('[data-edition="remake-note"]').textContent = chapter.remake.available
@@ -448,27 +457,60 @@
                 } else {
                     action.textContent = '重走黑龙堂'; action.disabled = !state.leeEntry || !state.canSwitch; action.onclick = function() { if (state.leeEntry) commit('play', 'lee-trial'); };
                 }
-                action.disabled = !state || !state.canSwitch || (!state.inRun && !state.pendingRun && !state.leeEntry);
+                action.disabled = !state || !state.canSwitch || state.pendingBookId === 'cf6-sting' || (!state.inRun && !state.pendingRun && !state.leeEntry);
             } else if (chapter) {
                 detail.querySelector('[data-action="route"]').disabled = !state || !state.canSwitch || state.inRun || !!state.pendingRun || busy || !!recovery || readFailed || returning || !!transition;
                 var originalAction = detail.querySelector('[data-action="original"]');
                 originalAction.disabled = !state || !state.canSwitch || state.inRun || !!state.pendingRun || busy || !!recovery || readFailed;
                 originalAction.textContent = state && (state.inRun || state.pendingRun) ? '结束重制版旅程后游玩' : '游玩原版';
                 originalAction.onclick = function() { playingOriginal = true; render(); };
+                var activeCf6 = !!state && !state.inRun && state.pendingBookId === 'cf6-sting' && !!state.pendingRun;
+                var sameRoute = activeCf6 && chapter.remake.id === 'cf6-sting' && state.pendingRouteId === selectedRoute;
+                var maps = sameRoute && Array.isArray(state.checkpoints) ? state.checkpoints : [];
+                var mapSelect = detail.querySelector('[data-map]');
+                if (mapSelect.dataset.source !== JSON.stringify(maps)) {
+                    var previous = mapSelect.value;
+                    mapSelect.textContent = '';
+                    maps.forEach(function(map) {
+                        var opt = document.createElement('option'); opt.value = map;
+                        opt.textContent = map === 'TUTORIAL' ? '训练房' : map; mapSelect.appendChild(opt);
+                    });
+                    mapSelect.value = maps.includes(previous) ? previous : maps[maps.length - 1] || '';
+                    mapSelect.dataset.source = JSON.stringify(maps);
+                }
+                var confirmEnd = sameRoute && endConfirmation === state.pendingRun;
+                detail.querySelector('[data-checkpoint-controls]').hidden = !maps.length || confirmEnd;
+                var load = detail.querySelector('[data-action="checkpoint"]');
+                load.disabled = mapSelect.disabled = !sameRoute || !state.canSwitch || !maps.length || busy || !!recovery || readFailed || returning || !!transition;
+                load.onclick = function() { if (maps.includes(mapSelect.value)) commit('checkpoint', mapSelect.value); };
+                var cancel = detail.querySelector('[data-cancel-end]');
+                cancel.hidden = !confirmEnd; cancel.disabled = busy || !!recovery;
+                cancel.onclick = function() { endConfirmation = ''; render(); };
                 if (!chapter.remake.available) {
                     action.textContent = '尚未制作'; action.onclick = null; action.disabled = true;
                 } else if (state && state.inRun) {
-                    action.textContent = '结束旅程，返回原角色'; action.onclick = function() { commit('return', state.originSlot); };
+                    action.textContent = state.bookId === 'cf6-sting' ? '暂离，返回原角色' : '结束旅程，返回原角色';
+                    action.onclick = function() { commit('return', state.originSlot); };
+                } else if (activeCf6) {
+                    action.textContent = !sameRoute ? '请到毒刺行动当前路线管理本局' : confirmEnd ? '确认结算并关闭本局存档' : '结束本局';
+                    action.onclick = function() {
+                        if (!sameRoute) return;
+                        if (confirmEnd) commit('settle', state.pendingRun);
+                        else { endConfirmation = state.pendingRun; render(); }
+                    };
                 } else if (state && state.pendingRun) {
                     action.textContent = '核对上次旅程'; action.onclick = function() { commit('settle', state.pendingRun); };
                 } else {
                     action.textContent = state && state.unlocked ? '进入重制版' : '完成地铁站主线后开放';
                     action.onclick = function() { var target = R.playTarget(chapter.remake.id, selectedRoute); if (target) commit('play', target); };
                 }
-                action.disabled = !chapter.remake.available || !state || !state.canSwitch || (!state.inRun && !state.pendingRun && !state.unlocked);
+                action.disabled = !chapter.remake.available || (activeCf6 && !sameRoute) || !state || !state.canSwitch || (!state.inRun && !state.pendingRun && !state.unlocked);
             }
             action.disabled = action.disabled || busy || !!recovery || readFailed || returning || !!transition;
-            if (chapter && chapter.remake.available) renderRecords(detail.querySelector('.bookshelf-run-records'), chapter.remake.id, selectedRoute);
+            if (chapter && chapter.remake.available) {
+                renderRecords(detail.querySelector('.bookshelf-run-records'), chapter.remake.id, selectedRoute, false);
+                renderRecords(detail.querySelector('.bookshelf-reload-records'), chapter.remake.id, selectedRoute, true);
+            }
         }
         el('recover').textContent = recovery ? '核对结果' : '重新读取';
         el('recover').hidden = returning && state && state.phase === 'switching' && !readFailed && !statusAttention
@@ -536,13 +578,15 @@
         return Math.floor(value / 60000) + ':' + String(Math.floor(value / 1000) % 60).padStart(2, '0')
             + '.' + String(Math.floor(value / 10) % 100).padStart(2, '0');
     }
-    function renderRecords(node, bookId, routeId) {
+    function renderRecords(node, bookId, routeId, reloaded) {
         if (!node) return;
         var type61 = bookId === 'cf6-sting' && routeId === 'type61';
         var records = state && (bookId === 'cf6-sting' ? type61 ? state.cf6Type61Records : state.cf6Records : state.records);
+        if (reloaded) records = state && (type61 ? state.cf6Type61ReloadRecords : state.cf6ReloadRecords);
         var hasSummary = !!records; records = records || {};
         var history = Array.isArray(records.history) ? records.history.filter(function(record) { return record.bookId === bookId; }) : [];
         var pending = state && state.returningResult;
+        if (bookId === 'cf6-sting') pending = null;
         if (pending && (pending.bookId !== bookId || bookId === 'cf6-sting' && (state.returningRouteId || 'historical') !== routeId)) pending = null;
         var last = history[0] || null;
         if (pending && (!last || pending.runId !== last.runId)) last = pending;
@@ -557,6 +601,7 @@
         }
         var labels = {victory:'通关', failure:'挑战失败', defeat:'挑战失败', retreat:'主动撤退', abandoned:'中途结束'};
         var reasons = {first_clear:'首次通关', personal_best:'刷新个人纪录', clear:bookId === 'cf6-sting' ? type61 ? '61计划通关' : '史实路线通关' : '通关奖励', debug:'调试局，不计成绩', incomplete:'未通关，无奖励', pending:'奖励确认中'};
+        if (bookId === 'cf6-sting') line('h3', reloaded ? '读档局战绩' : '连续游玩战绩');
         if (hasSummary) line('p', '个人最佳 ' + runTime(records.bestMs) + '　·　累计通关 ' + (records.clears || 0) + ' 次', 'bookshelf-record-summary');
         if (last) {
             var card = line('div', '', 'bookshelf-last-run');
@@ -565,7 +610,7 @@
             var reason = last.debug ? reasons.debug : reasons[last.reason] || '';
             line('b', last.sp > 0 ? '+' + last.sp + ' SP · 已入账' : last.reason === 'pending' ? reasons.pending : '本局无 SP 奖励', 'bookshelf-record-reward', card);
             line('small', reason, 'bookshelf-muted', card);
-        } else line('p', bookId === 'cf6-sting' ? type61 ? '当前没有可显示的61计划战绩。' : '当前没有可显示的史实路线战绩。' : '尚无详细战绩。旧档最佳用时继续保留，新挑战将在这里记录。', 'bookshelf-muted');
+        } else line('p', reloaded ? '尚无读档局战绩。' : bookId === 'cf6-sting' ? type61 ? '当前没有可显示的61计划战绩。' : '当前没有可显示的史实路线战绩。' : '尚无详细战绩。旧档最佳用时继续保留，新挑战将在这里记录。', 'bookshelf-muted');
         if (history.length) {
             var details = line('details', '', 'bookshelf-history'); details.open = expanded;
             line('summary', '最近挑战记录 · ' + history.length + ' 局（最多保留 20 局）', '', details);

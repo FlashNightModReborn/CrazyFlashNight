@@ -19,13 +19,13 @@ $focusedRun = @{
         'org.flashNight.arki.item.itemCollection.EquipmentInventoryTest'
     )
     ExpectedTracePatterns = @(
-        '(?m)^--- TaurusBattleSkillEffectTest: 25/25 passed, 0 failed ---\r?$'
+        '(?m)^--- TaurusBattleSkillEffectTest: 38/38 passed, 0 failed ---\r?$'
         '(?m)^Taurus slow-frame result: wall30sTick=[0-9]+ buffEndTick=901 cdEndTick=901 elapsedMs=[0-9]+\r?$'
         '(?m)^--- ManualCooldownServiceTest: 57/57 passed, 0 failed ---\r?$'
         '(?m)^EquipmentInventoryTest Tests Passed: 28\r?$'
         '(?m)^EquipmentInventoryTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'Taurus cooldown 25/25 at reduced tick rate, ManualCooldown 57/57, EquipmentInventory 28/28'
+    SuccessSummary = 'Taurus cooldown and continuation 38/38 at reduced tick rate, ManualCooldown 57/57, EquipmentInventory 28/28'
     TimeoutSeconds = $TimeoutSeconds
     AsyncBehaviorTimeoutSeconds = 180
 }

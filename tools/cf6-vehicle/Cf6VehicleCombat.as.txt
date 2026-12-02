@@ -56,11 +56,19 @@ class org.flashNight.arki.scene.Cf6VehicleCombat {
         return typeof clip=="movieclip" && clip.__cf6VehicleOwner===s.token
             && clip._parent===s.world && s.world[clip._name]===clip;
     }
+    public static function destroyDisplay(clip:MovieClip, owner:Object):Void {
+        if (owner !== undefined && DepthManager.instance.addressSpace() === owner.space) {
+            if (clip.getDepth() < 0) _root.地图元件.销毁显示对象(clip, owner);
+            else DepthManager.instance.destroyMovieClip(clip, owner);
+        } else if (owner === undefined) {
+            if (clip.getDepth() < 0) clip.swapDepths(clip._parent.getNextHighestDepth());
+            clip.removeMovieClip();
+        }
+    }
     public static function retire(s:Object,row:Object):Void {
         if(row==null || row.closed) return;
         if(owned(s,row.clip)) {
-            if(DepthManager.instance!=undefined) DepthManager.instance.removeMovieClip(row.clip);
-            row.clip.removeMovieClip();
+            destroyDisplay(row.clip,row.clip.__dmOwner);
         }
         row.closed=true;
     }

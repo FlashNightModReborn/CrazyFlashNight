@@ -82,6 +82,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
             testReloadCommitAndInitializationFences();
             testDualRoundSegmentKeepsHalfReloadPolicy();
             testRewardExpiresOutsideEquippedSlots();
+            testCheckpointSidearmBalances();
             testHeldTriggersAndLastPacket();
             testLongGunReloadInputOwnership();
             testDeferredPendingLifecycle();
@@ -471,6 +472,35 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
         assertNumber(1,s.chamber,"reward expiry preserves retained chamber");
         assertNumber(balance,s.reserve,"reward expiry preserves packet balance");
         assertNumber(7,total(u),"expired rewards are removed rather than relabeled as ordinary ammo");
+    }
+
+    private static function testCheckpointSidearmBalances():Void {
+        var oldPath=_root.savePath,oldExt=_root._saveExt;
+        var sessions:Object=org.flashNight.arki.scene.StageRunSession;
+        var previous:Function=sessions.getCurrentRunId;
+        var u:MovieClip=unit(8,3);
+        try {
+            _root.savePath="bookrun_0123456789abcdef01234567";
+            _root._saveExt={bookRun:{bookId:"cf6-sting",outcome:"active",slot:_root.savePath}};
+            sessions.getCurrentRunId=function():String {return "checkpoint.fixture.before";};
+            u.手枪=ObjectUtil.clone(u.长枪);u.手枪2=ObjectUtil.clone(u.长枪);
+            u.手枪属性=ObjectUtil.clone(u.长枪属性);u.手枪2属性=ObjectUtil.clone(u.长枪属性);
+            u.手枪属性.overload.reward=1;u.手枪2属性.overload.reward=1;
+            u.手枪弹匣容量=8;u.手枪2弹匣容量=8;u.手枪2.value.shot=6;
+            var left:Object=WeaponAmmoRuntime.ensure(u,"手枪"),right:Object=WeaponAmmoRuntime.ensure(u,"手枪2");
+            left.reserve=11;right.reserve=7;
+            WeaponAmmoRuntime.addReward(u,"手枪",6);WeaponAmmoRuntime.addReward(u,"手枪2",7);
+            var frozenLeft:Object=ObjectUtil.clone(u.手枪),frozenRight:Object=ObjectUtil.clone(u.手枪2);
+            sessions.getCurrentRunId=function():String {return "checkpoint.fixture.freshProcess";};
+            u.手枪=ObjectUtil.clone(frozenLeft);u.手枪2=ObjectUtil.clone(frozenRight);
+            left=WeaponAmmoRuntime.ensure(u,"手枪");right=WeaponAmmoRuntime.ensure(u,"手枪2");
+            check(left.reward===3 && right.reward===1,"checkpoint keeps independent earned rounds across a new stage run");
+            check(left.reserve===11 && right.reserve===7 && u.手枪.value.shot===frozenLeft.value.shot && u.手枪2.value.shot===frozenRight.value.shot,
+                "checkpoint preserves both paid reserves and actual shot counters");
+            _root.savePath="bookrun_111111111111111111111111";_root._saveExt.bookRun.slot=_root.savePath;
+            left=WeaponAmmoRuntime.ensure(u,"手枪");right=WeaponAmmoRuntime.ensure(u,"手枪2");
+            check(left.reward===0 && right.reward===0 && left.reserve===11 && right.reserve===7,"another CF6 sortie cannot carry over earned rounds");
+        } finally {sessions.getCurrentRunId=previous;_root.savePath=oldPath;_root._saveExt=oldExt;}
     }
 
     private static function testHeldTriggersAndLastPacket():Void {
