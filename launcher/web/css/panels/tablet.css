@@ -346,7 +346,9 @@
   border: var(--wb-semantic-tablet-row-border);
   color: var(--wb-semantic-tablet-contact-text);
   text-shadow: var(--wb-semantic-tablet-contact-glow);
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition: background var(--wb-motion-standard) var(--wb-ease-standard),
+              color var(--wb-motion-standard) var(--wb-ease-standard),
+              border-color var(--wb-motion-standard) var(--wb-ease-standard);
 }
 .tablet-infra-remote-buy-btn:hover:not(:disabled) {
   background: var(--wb-semantic-tablet-infra-hover);
