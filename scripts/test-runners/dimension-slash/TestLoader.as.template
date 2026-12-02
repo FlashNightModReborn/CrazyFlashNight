@@ -1,0 +1,25 @@
+﻿// 发行版独立播放器关闭 trace。仅在显式启动的同源本机探针中回传同一份观测。
+_root.bladeProbeRows = [];
+_root.dimensionSlashLog = function(line:String):Void {
+    trace(line);
+    _root.bladeProbeRows.push(line);
+};
+_root.dimensionSlashNext = function():Void {
+    org.flashNight.arki.unit.UnitComponent.Dressup.BladeAnchorTimingTest.runAllTests();
+};
+_root.bladeTimingComplete = function():Void {
+    _root.dimensionSlashLog("FocusedTestRunId dimension-slash Complete: __FOCUSED_RUN_ID__");
+    if (System.capabilities.playerType == "StandAlone" && _root._url.indexOf("http://127.0.0.1:") == 0 && _root.bladeProbeNonce) {
+        var report:LoadVars = new LoadVars();
+        report.nonce = _root.bladeProbeNonce;
+        report.rows = _root.bladeProbeRows.join("\n");
+        var reply:LoadVars = new LoadVars();
+        reply.onLoad = function(ok:Boolean):Void {
+            if (ok && this.received == "1") fscommand("quit");
+        };
+        report.sendAndLoad("/blade-probe-result", reply, "POST");
+    }
+};
+_root.dimensionSlashLog("FocusedTestRunId dimension-slash Start: __FOCUSED_RUN_ID__");
+_root.dimensionSlashLog("DimensionSlashFlash player=" + System.capabilities.version + " type=" + System.capabilities.playerType + " url=" + _root._url);
+org.flashNight.arki.unit.Action.Melee.DimensionSlashAssetTest.runAllTests();

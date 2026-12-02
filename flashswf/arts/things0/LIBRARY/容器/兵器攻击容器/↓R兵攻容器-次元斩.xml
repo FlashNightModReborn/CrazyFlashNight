@@ -36,38 +36,6 @@ else
               <elements/>
             </DOMFrame>
             <DOMFrame index="4" duration="11" keyMode="9728">
-              <Actionscript>
-                <script><![CDATA[var 索敌距离 = 550;
-var 是否强行重新索敌 = true;
-var 优先索敌属性 = "距离";
-var 优先索敌排序 = "顺序";
-var 是否追踪 = true;
-var 敌人顺序 = 0;
-if(_root.控制目标 == _parent._name){
-	//if(Key.isDown(_root.武器变形键)){
-		//是否强行重新索敌 = true;
-	//}
-	if(Key.isDown(_root.互动键)){
-		优先索敌属性 = "血量";
-		优先索敌排序 = "倒序";
-	}
-	if(Key.isDown(_root.奔跑键)){
-		是否追踪 = false;
-	}
-}
-var 追踪目标 = _parent.按距离索敌(索敌距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序);
-if(!追踪目标){
-	是否追踪 = false;
-}
-/*
-shootX = _root.gameworld[_parent.追踪目标]._x;
-shootY = _root.gameworld[_parent.追踪目标]._y;
-shootZ = _root.gameworld[_parent.追踪目标].Z轴坐标;
-*/
-shootX = 追踪目标._x;
-shootY = 追踪目标._y;
-shootZ = 追踪目标.Z轴坐标;]]></script>
-              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="15" keyMode="9728">
@@ -241,18 +209,29 @@ shootZ = 追踪目标.Z轴坐标;]]></script>
    {
       子弹敌我属性 = true;
    }
-   var myPoint = {x:this._x,y:this._y};
-   _parent.localToGlobal(myPoint);
-   _root.gameworld.globalToLocal(myPoint);
-   /*
-   shootX = myPoint.x;
-   shootY = myPoint.y;
-   */
-   shootX = _parent.shootX;
-   shootY = _parent.shootY;
-   shootZ = _parent.shootZ;
-   
-   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,shootZ,子弹敌我属性,击倒率,击中后子弹的效果);
+   // 每刀在发射处一次取点，连发时不沿用上一刀的目标。
+   var 玩家控制:Boolean = 自机._name == _root.控制目标;
+   var 目标;
+   if (!玩家控制 || !Key.isDown(_root.奔跑键)) {
+      var 血量优先:Boolean = 玩家控制 && Key.isDown(_root.互动键);
+      目标 = 自机.按距离索敌(550, true, 血量优先 ? "血量" : "距离", 血量优先 ? "倒序" : "顺序");
+   }
+   var shootX:Number = 目标._x;
+   var shootY:Number = 目标._y;
+   var shootZ:Number = 目标.Z轴坐标;
+   if (!目标 || typeof shootX != "number" || !isFinite(shootX)
+             || typeof shootY != "number" || !isFinite(shootY)
+             || typeof shootZ != "number" || !isFinite(shootZ)) {
+      shootX = 自机._x + (自机.方向 == "左" ? -300 : 300);
+      if (_root.Xmin < _root.Xmax) {
+         shootX = Math.max(_root.Xmin, Math.min(_root.Xmax, shootX));
+      }
+      shootY = 自机._y;
+      shootZ = 自机.Z轴坐标;
+   }
+   if (isFinite(shootX) && isFinite(shootY) && typeof shootZ == "number" && isFinite(shootZ)) {
+      _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,自机._name,shootX,shootY,shootZ,子弹敌我属性,击倒率,击中后子弹的效果);
+   }
 }]]></script>
                   </Actionscript>
                   <color>
