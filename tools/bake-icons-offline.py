@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import swf_placements
+from swf_placements import checked_sprite, first_frame_instance, remove_direct_layer_children
 from asset_timeline_export import FrameDedupeIndex, compressed_timeline_entries
 
 try:
@@ -1012,6 +1014,13 @@ def parse_color_transform(element: ET.Element | None) -> dict[str, Any] | None:
 
 def parse_filter_list(element: ET.Element) -> list[dict[str, Any]]:
     filters: list[dict[str, Any]] = []
+    for flag in ("HasClipDepth", "HasClipActions", "OpaqueBackground", "HasCacheAsBitmap"):
+        if element.get("placeFlag" + flag) == "true":
+            filters.append({"type": "unsupported", "reason": "placement_boundary", "filterType": flag})
+    if element.get("placeFlagHasVisible") == "true" and element.get("visible") not in ("1", "true"):
+        filters.append({"type": "unsupported", "reason": "hidden_placement", "filterType": "visibility"})
+    if element.get("placeFlagHasBlendMode") == "true" and element.get("blendMode") not in ("0", "1"):
+        filters.append({"type": "unsupported", "reason": "placement_boundary", "filterType": "blendMode"})
     color_transform = parse_color_transform(first_child_named(element, "colorTransform"))
     if color_transform is not None:
         filters.append(color_transform)
@@ -1059,50 +1068,9 @@ def parse_filter_list(element: ET.Element) -> list[dict[str, Any]]:
 
 
 def parse_sprite_graph(xml_path: Path) -> dict[int, dict[str, Any]]:
-    root = ET.parse(xml_path).getroot()
-    graph: dict[int, dict[str, Any]] = {}
-    for item in root.iter("item"):
-        if item.get("type") != "DefineSpriteTag":
-            continue
-        sprite_id_text = item.get("spriteId")
-        if not sprite_id_text:
-            continue
-        sprite_id = int(sprite_id_text)
-        children: list[int] = []
-        children_by_frame: dict[int, list[int]] = defaultdict(list)
-        child_instances: list[dict[str, Any]] = []
-        frame = 1
-        sub_tags = first_child_named(item, "subTags")
-        if sub_tags is None:
-            continue
-        for child in list(sub_tags):
-            child_type = child.get("type") or ""
-            child_id = child.get("characterId")
-            if child_type.startswith("PlaceObject") and child_id:
-                character_id = int(child_id)
-                children.append(character_id)
-                children_by_frame[frame].append(character_id)
-                instance: dict[str, Any] = {"characterId": character_id, "frame": frame}
-                depth = child.get("depth")
-                if depth and depth.lstrip("-").isdigit():
-                    instance["depth"] = int(depth)
-                instance["matrix"] = parse_xml_matrix(first_child_named(child, "matrix"))
-                filters = parse_filter_list(child)
-                if filters:
-                    instance["filters"] = filters
-                child_instances.append(instance)
-            if child_type == "ShowFrameTag":
-                frame += 1
-        graph[sprite_id] = {
-            "frameCount": int(item.get("frameCount") or 0),
-            "children": list(dict.fromkeys(children)),
-            "childrenByFrame": {
-                str(frame_number): list(dict.fromkeys(frame_children))
-                for frame_number, frame_children in children_by_frame.items()
-            },
-            "childInstances": child_instances,
-        }
-    return graph
+    def placement_fields(tag):
+        return {"matrix": parse_xml_matrix(tag.find("matrix")), "filters": parse_filter_list(tag)}
+    return swf_placements.parse_sprite_graph(xml_path, placement_fields)
 
 
 def script_define_id(path_part: str) -> int | None:
@@ -1173,7 +1141,6 @@ def animated_descendants(
 ) -> tuple[list[dict[str, Any]], int]:
     descendants: list[dict[str, Any]] = []
     stopped_descendants = 0
-    visited: set[tuple[int, bool]] = set()
 
     def child_ids_for(info: dict[str, Any], frame1_only: bool) -> list[int]:
         if frame1_only:
@@ -1182,11 +1149,9 @@ def animated_descendants(
 
     def visit(sprite_id: int, depth: int, path: list[int], frame1_only: bool) -> None:
         nonlocal stopped_descendants
-        visit_key = (sprite_id, frame1_only)
-        if depth > max_depth or visit_key in visited:
+        if depth > max_depth or sprite_id in path[:-1]:
             return
-        visited.add(visit_key)
-        info = graph.get(sprite_id)
+        info = checked_sprite(graph, sprite_id)
         if not info:
             return
         for child_id in child_ids_for(info, frame1_only):
@@ -1237,18 +1202,6 @@ def nested_animation_audit(
     }
 
 
-def first_frame_instance(
-    graph: dict[int, dict[str, Any]],
-    parent_id: int,
-    child_id: int,
-) -> dict[str, Any] | None:
-    info = graph.get(parent_id) or {}
-    for instance in info.get("childInstances") or []:
-        if instance.get("frame") == 1 and instance.get("characterId") == child_id:
-            return instance
-    return None
-
-
 def accumulated_frame1_matrix(
     graph: dict[int, dict[str, Any]],
     path: list[int],
@@ -1267,50 +1220,25 @@ def accumulated_frame1_filters(
     path: list[int],
 ) -> list[dict[str, Any]]:
     filters: list[dict[str, Any]] = []
-    for index in range(len(path) - 1):
+    complete_surface = True
+    for index in reversed(range(len(path) - 1)):
         instance = first_frame_instance(graph, path[index], path[index + 1])
         if not instance:
-            continue
-        filters.extend(list(instance.get("filters") or []))
+            return [{"type": "unsupported", "reason": "missing_placement", "path": path}]
+        stage = instance.get("filters") or []
+        if stage and not complete_surface:
+            return [{"type": "unsupported", "reason": "split_filtered_group", "path": path,
+                     "groupId": path[index + 1]}]
+        if index < len(path) - 2 and any(f.get("type") == "glow" for f in stage):
+            return [{"type": "unsupported", "reason": "ancestor_spatial_filter", "path": path,
+                     "groupId": path[index + 1]}]
+        # Each FilterList is already ordered. Flatten only across single-child,
+        # static wrappers whose whole painted surface is the exported leaf.
+        filters.extend(stage)
+        group = graph[path[index]]
+        active = [item for item in group["childInstances"] if item["frame"] == 1]
+        complete_surface = complete_surface and group.get("frameCount") == 1 and len(active) == 1
     return filters
-
-
-def remove_direct_layer_children(
-    xml_path: Path,
-    out_xml_path: Path,
-    removals: set[tuple[int, int]],
-) -> int:
-    tree = ET.parse(xml_path)
-    root = tree.getroot()
-    removed = 0
-    for item in root.iter("item"):
-        if item.get("type") != "DefineSpriteTag":
-            continue
-        sprite_id_text = item.get("spriteId")
-        if not sprite_id_text:
-            continue
-        parent_id = int(sprite_id_text)
-        sub_tags = first_child_named(item, "subTags")
-        if sub_tags is None:
-            continue
-        frame = 1
-        for child in list(sub_tags):
-            child_type = child.get("type") or ""
-            child_id = child.get("characterId")
-            if (
-                frame == 1
-                and child_type.startswith("PlaceObject")
-                and child_id
-                and (parent_id, int(child_id)) in removals
-            ):
-                sub_tags.remove(child)
-                removed += 1
-                continue
-            if child_type == "ShowFrameTag":
-                frame += 1
-    out_xml_path.parent.mkdir(parents=True, exist_ok=True)
-    tree.write(out_xml_path, encoding="utf-8", xml_declaration=True)
-    return removed
 
 
 def single_nested_icon_canvas_plan(
@@ -1349,9 +1277,11 @@ def single_nested_icon_canvas_plan(
 
     child_id = path[-1]
     source_parent_id = path[-2]
+    selected = first_frame_instance(graph, source_parent_id, child_id)
     return {
         "characterId": child_id,
         "sourceParentId": source_parent_id,
+        "removal": (source_parent_id, selected["depth"], selected.get("generation", 1), child_id),
         "sourceFrameCount": int(descendant.get("frameCount") or 1),
         "path": path,
         "matrix": matrix,
@@ -1430,13 +1360,14 @@ def direct_layered_icon_canvas_plan(
                 "matrix": matrix,
                 "filters": filters,
                 "depth": int(depth),
+                "generation": instance.get("generation", 1),
             }
         )
 
     layers.sort(key=lambda layer: int(layer.get("depth") or 0))
     return {
         "layers": layers,
-        "removals": {(character_id, int(layer["characterId"])) for layer in layers},
+        "removals": {(character_id, layer["depth"], layer["generation"], layer["characterId"]) for layer in layers},
         "baseDepthCount": len(base_depths),
     }, None
 
@@ -1474,6 +1405,15 @@ def layered_plan_payload(plan: dict[str, Any]) -> dict[str, Any]:
         "baseDepthCount": int(plan.get("baseDepthCount") or 0),
         "layers": layers[:8],
     }
+
+
+def nested_plan_failure(single_error, layered_error):
+    # A rejected split/placement effect is more specific than the alternative
+    # strategy being inapplicable (for example, not a direct child).
+    for error in (single_error, layered_error):
+        if error and error.get("type") == "unsupported":
+            return error
+    return layered_error or single_error or {"reason": "no_nested_icon_canvas_plan"}
 
 
 def default_nested_audit() -> dict[str, Any]:
@@ -1529,7 +1469,7 @@ def icon_animation_structure_payload(
                 **nested_plan_payload(single_plan),
             }
         else:
-            error = layered_error or single_error or {"reason": "no_nested_icon_canvas_plan"}
+            error = nested_plan_failure(single_error, layered_error)
             payload["classification"] = "nested-animation-unsupported"
             payload["unsupportedReason"] = error
         return payload
@@ -1837,17 +1777,20 @@ def apply_color_matrix_filter(image: Image.Image, filter_def: dict[str, Any]) ->
 
 def apply_glow_filter(image: Image.Image, filter_def: dict[str, Any]) -> Image.Image:
     source = image.convert("RGBA")
-    if filter_def.get("innerGlow") or filter_def.get("knockout"):
-        return source
+    supported, reason = supported_icon_filters([filter_def])
+    if not supported:
+        raise ValueError(reason)
     color = filter_def.get("color") or {}
+    opacity = clamp_u8(float(color.get("alpha", 255))) / 255.0
+    strength = max(0.0, float(filter_def.get("strength", 1.0)))
+    if opacity == 0 or strength == 0:
+        return source
     blur_x = float(filter_def.get("blurX") or 0)
     blur_y = float(filter_def.get("blurY") or 0)
     radius = max(0.0, (blur_x + blur_y) / 4.0)
     alpha = source.getchannel("A")
     if radius > 0:
         alpha = alpha.filter(ImageFilter.GaussianBlur(radius=radius))
-    strength = max(0.0, float(filter_def.get("strength") or 1.0))
-    color_alpha = clamp_u8(float(color.get("alpha", 255)) * strength)
     glow = Image.new(
         "RGBA",
         source.size,
@@ -1855,14 +1798,13 @@ def apply_glow_filter(image: Image.Image, filter_def: dict[str, Any]) -> Image.I
             clamp_u8(float(color.get("red", 0))),
             clamp_u8(float(color.get("green", 0))),
             clamp_u8(float(color.get("blue", 0))),
-            color_alpha,
+            0,
         ),
     )
-    glow.putalpha(alpha.point(lambda value: clamp_u8(value * strength)))
+    glow.putalpha(alpha.point(lambda value: clamp_u8(value * strength * opacity)))
     out = Image.new("RGBA", source.size, (0, 0, 0, 0))
     out.alpha_composite(glow)
-    if filter_def.get("compositeSource", True):
-        out.alpha_composite(source)
+    out.alpha_composite(source)
     return out
 
 
@@ -1871,9 +1813,15 @@ def supported_icon_filters(filters: list[dict[str, Any]]) -> tuple[bool, dict[st
         filter_type = filter_def.get("type")
         if filter_type in ("colorTransform", "colorMatrix"):
             continue
-        if filter_type == "glow" and not filter_def.get("innerGlow") and not filter_def.get("knockout"):
-            continue
+        if filter_type == "glow":
+            if (not filter_def.get("innerGlow") and not filter_def.get("knockout")
+                    and filter_def.get("compositeSource", True) and filter_def.get("passes", 1) == 1
+                    and filter_def.get("blurX", 0) == filter_def.get("blurY", 0)):
+                continue
+        if filter_type == "unsupported":
+            return False, dict(filter_def)
         return False, {
+            "type": "unsupported",
             "reason": "unsupported_filter",
             "filterType": filter_def.get("filterType") or filter_type or "<unknown>",
         }
@@ -2412,11 +2360,16 @@ def decoded_icon_digest(path: Path) -> str | None:
         return None
 
 
-def static_render_recipe_digest(ffdec_sha256: str, zoom: int, icon_size: int) -> str:
+def static_render_recipe_digest(ffdec_sha256: str, zoom: int, icon_size: int,
+                               backend_jars: dict[str, str] | None = None) -> str:
     payload = {
         "schema": STATIC_BAKE_PROVENANCE_SCHEMA,
         "recipeVersion": STATIC_RENDER_RECIPE_VERSION,
         "ffdecSha256": ffdec_sha256,
+        "ffdecJars": backend_jars or {},
+        "pillowVersion": Image.__version__,
+        "toolSha256": {name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                       for name in (Path(__file__).name, "swf_placements.py", "asset_timeline_export.py")},
         "zoom": int(zoom),
         "iconSize": int(icon_size),
     }
@@ -3098,7 +3051,7 @@ def export_nested_icon_canvas_entry(
     removed = remove_direct_layer_children(
         xml_path,
         stripped_xml,
-        {(source_parent_id, child_id)},
+        {tuple(plan["removal"])},
     )
     if removed <= 0:
         return None, {
@@ -3783,7 +3736,13 @@ def main() -> int:
     xml_paths_by_swf: dict[str, Path] = {}
     timeline_controls_by_swf: dict[str, dict[int, dict[str, Any]]] = {}
     ffdec_sha256 = sha256_file(ffdec)
-    static_recipe_sha256 = static_render_recipe_digest(ffdec_sha256, args.zoom, ICON_SIZE)
+    # The Windows launcher delegates rendering to these JARs. Updating the
+    # renderer without replacing its launcher must still change the recipe.
+    backend_jars = {jar.relative_to(ffdec.parent).as_posix(): sha256_file(jar)
+                    for jar in [ffdec.with_name("ffdec.jar"), ffdec.with_name("ffdec-cli.jar"),
+                                *sorted((ffdec.parent / "lib").glob("*.jar"))]
+                    if jar.is_file() and jar != ffdec}
+    static_recipe_sha256 = static_render_recipe_digest(ffdec_sha256, args.zoom, ICON_SIZE, backend_jars)
     source_artifact_states: dict[str, dict[str, Any]] = {}
     for swf_rel in by_swf:
         source_path = project_root / swf_rel
@@ -4161,6 +4120,15 @@ def main() -> int:
             nested_canvas_plan_error: dict[str, Any] | None = None
             layered_canvas_entry: dict[str, Any] | None = None
             layered_canvas_plan_error: dict[str, Any] | None = None
+            if (not args.export_animated_frames and (entry.get("animated") or entry.get("frames") or entry.get("nestedAnimation"))
+                    and nested_audit["nestedAnimatedDescendantCount"] > 0):
+                assessment = icon_animation_structure_payload(target, swf_rel, char_id, sprite_graph, timeline_controls)
+                refusal = assessment.get("unsupportedReason") or {}
+                if refusal.get("type") == "unsupported":
+                    record_issue(report, "nestedIconCanvasUnsupported", {"name": target.name, "swf": swf_rel,
+                                 "linkageId": target.linkage_id, "characterId": char_id, **refusal})
+                    report["counts"]["nested_icon_effect_refused"] += 1
+                    continue
             export_nested_canvas_animation = (
                 args.export_animated_frames
                 and not export_parent_animation
@@ -4221,11 +4189,7 @@ def main() -> int:
                 if layered_canvas_entry is None:
                     plan, plan_error = single_nested_icon_canvas_plan(sprite_graph, timeline_controls, char_id)
                     if plan is None:
-                        nested_canvas_plan_error = (
-                            layered_plan_error
-                            or plan_error
-                            or {"reason": "no_nested_icon_canvas_plan"}
-                        )
+                        nested_canvas_plan_error = nested_plan_failure(plan_error, layered_plan_error)
                     else:
                         nested_canvas_entry, nested_canvas_plan_error = export_nested_icon_canvas_entry(
                             ffdec=ffdec,
@@ -4259,6 +4223,11 @@ def main() -> int:
                     }
                     record_issue(report, "nestedIconCanvasUnsupported", payload)
                     report["counts"]["nested_icon_canvas_unsupported"] += 1
+                    if payload.get("type") == "unsupported":
+                        # Keep the previous images and entry together. Quietly
+                        # writing static f1 here would discard the requested animation.
+                        report["counts"]["nested_icon_effect_refused"] += 1
+                        continue
 
             if export_parent_animation or layered_canvas_entry is not None or nested_canvas_entry is not None:
                 # Static-f1 provenance must never authorize replacing an animated or layered entry.
@@ -4599,7 +4568,8 @@ def main() -> int:
                 manifest[target.name] = entry
             report["counts"]["processed"] += 1
 
-    if args.purge:
+    refused_effect = report["counts"].get("nested_icon_effect_refused", 0) > 0
+    if args.purge and not refused_effect:
         all_files = {"manifest.json"}
         for name in list(manifest.keys()):
             if name not in target_names:
@@ -4620,7 +4590,7 @@ def main() -> int:
                         path.unlink()
                     report["counts"]["purged_files"] += 1
 
-    if not args.dry_run:
+    if not args.dry_run and (not refused_effect or report["counts"].get("processed", 0)):
         save_manifest(manifest_path, manifest)
 
     for list_key in (
@@ -4677,6 +4647,8 @@ def main() -> int:
         )
     )
 
+    if counts.get("nested_icon_effect_refused", 0):
+        return 1
     if args.strict:
         strict_keys = ["unresolved", "symbol_errors", "missing_symbol", "export_errors", "missing_frame"]
         if any(counts.get(key, 0) > 0 for key in strict_keys):
