@@ -914,7 +914,7 @@
               <power>445%</power>
               <probability>35</probability>
               <gunProbability>40</gunProbability>
-              <threshold>120</threshold>
+              <threshold>1200</threshold>
               <output>15</output>
               <overloadTriggerInterval>6</overloadTriggerInterval>
               <overloadPowerMult>1.25</overloadPowerMult>
@@ -935,7 +935,7 @@
               <gunRotation>-90</gunRotation>
               <gunOffsetX>-113.6</gunOffsetX>
               <gunOffsetY>36.25</gunOffsetY>
-              <spearVisualOffsetY>-12</spearVisualOffsetY>
+              <spearVisualOffsetY>60</spearVisualOffsetY>
               <muzzleX>6.5</muzzleX>
               <muzzleY>330</muzzleY>
               <gunPowerCoeff>0.65</gunPowerCoeff>

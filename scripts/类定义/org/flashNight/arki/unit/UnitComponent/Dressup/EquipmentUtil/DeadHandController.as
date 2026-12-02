@@ -599,8 +599,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandContr
             if (ref.超载模式) { bs = 2; be = 16; }
         } else if (ref.当前武器模式 == "长枪") {
             hs = 32; he = 46;
-            gs = ref.超载模式 ? 32 : 17;
-            gripEnd = ref.超载模式 ? 46 : 31;
+            gs = ref.超载模式 ? 17 : 1;
+            gripEnd = ref.超载模式 ? 31 : 1;
             if (ref.超载模式) { bs = 2; be = 16; }
         }
 
