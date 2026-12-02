@@ -61,8 +61,11 @@ def write_json(path: Path, value):
 def digest(path: Path):
     if not path.is_file():
         return None
+    checksum = hashlib.sha256()
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            checksum.update(chunk)
+    return checksum.hexdigest()
 
 
 def safe_path(base: Path, relative: str) -> Path:
@@ -292,6 +295,8 @@ def workspace_lock():
             raise WorkbenchError("另一个素材任务正在写入，请稍后重试。")
         try:
             recover_transactions()
+            if (ROOT / DRESS / ".dressup-publication.json").is_file():
+                module("dressup_bake_guard").recover_publication(ROOT / DRESS)
             yield
         finally:
             stream.seek(0)
@@ -374,6 +379,17 @@ def check_snapshot(expected, message):
         raise WorkbenchError(message + "：" + "、".join(changed[:6]))
 
 
+def dressup_item_inputs():
+    ignored = module("bake-dressup-offline").IGNORED_ITEM_XML
+    return sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "data/items").glob("*.xml")
+                  if p.name not in ignored)
+
+
+def check_item_members(expected):
+    if expected is not None and dressup_item_inputs() != expected:
+        raise WorkbenchError("装扮物品 XML 清单已变化，请重新生成")
+
+
 def copy_refs(entry, source: Path, target: Path):
     for uri in image_refs(entry):
         path = safe_path(source, uri)
@@ -449,6 +465,14 @@ def run(job_id: str):
                            "tools/bake-icons-offline.py", "tools/bake-dressup-offline.py", "tools/asset-workbench/core.py",
                            "tools/ffdec/ffdec.jar", "tools/ffdec/ffdec.bat"} | set(row["libraries"])
             input_paths.update(module("bake-dressup-offline").presentation_input_paths(ROOT))
+            if skins or names:
+                tool_files = module("dressup_bake_guard").tool_files(ROOT, ffdec)
+                input_paths.update(p.relative_to(ROOT).as_posix() for p in tool_files.values())
+            if skins:
+                input_paths.add("launcher/web/modules/dressup-doll-renderer.js")
+            item_members = dressup_item_inputs() if skins else None
+            if item_members is not None:
+                input_paths.update(item_members)
             baseline = snapshot({ICONS + "/manifest.json", DRESS + "/manifest.json", DRESS + "/report.json", MAP})
             inputs = snapshot(input_paths)
             if source_map_path() != ROOT / MAP:
@@ -462,6 +486,8 @@ def run(job_id: str):
             before_icons, before_dress = folder / "preview/before/icons", folder / "preview/before/dressup"
             write_json(raw_icons / "manifest.json", old_icons)
             write_json(raw_dress / "manifest.json", old_dress)
+            if skins:
+                write_json(raw_dress / "report.json", read_json(ROOT / DRESS / "report.json", {"counts": {}}))
             for name in names:
                 copy_refs(old_icons.get(name, {}), ROOT / ICONS, before_icons)
             for key in skins:
@@ -482,7 +508,7 @@ def run(job_id: str):
                     args.extend(["--name", key])
                 run_process(job_id, args, env)
                 report = read_json(raw_dress / "report.json", {}).get("assetExport", {})
-                errors = {key: report.get(key) for key in ("missingSymbol", "symbolErrors", "exportErrors", "metadataErrors", "missingFrame", "timelineScriptErrors", "spriteGraphErrors", "missingNestedLayerFrame", "nestedLayerUnsupportedDescendants") if report.get(key)}
+                errors = module("dressup_bake_guard").publication_errors({"assetExport": report})
                 if errors:
                     raise WorkbenchError("装扮导出没有完成：" + json.dumps(errors, ensure_ascii=False))
             update(job_id, phase="校验图片、帧和注册点")
@@ -499,8 +525,11 @@ def run(job_id: str):
                     raise WorkbenchError("装扮索引存在，但没有生成可用帧")
                 validate_images(entry, raw_dress, True)
             check_snapshot(inputs, "导出期间来源发生变化，请重新生成")
+            check_item_members(item_members)
             check_snapshot(baseline, "导出期间项目图片清单发生变化，请重新生成")
             result = {"icons": selected_icons, "skins": selected_skins, "item": after_dress.get("items", {}).get(row["name"], row["appearance"])}
+            if skins:
+                result["dressupToolIdentity"] = report["toolIdentity"]
             write_json(folder / "result.json", result)
             merged_dress = copy.deepcopy(old_dress)
             merged_dress.setdefault("skinKeys", {}).update(selected_skins)
@@ -522,7 +551,8 @@ def run(job_id: str):
             candidate_paths.update("preview/after/icons/" + uri for entry in selected_icons.values() for uri in image_refs(entry))
             candidate_paths.update("preview/after/dressup/" + uri for entry in selected_skins.values() for uri in image_refs(entry))
             candidates = {path: digest(safe_path(folder, path)) for path in candidate_paths}
-            write_json(folder / "baseline.json", {"files": baseline, "inputs": inputs, "candidates": candidates})
+            write_json(folder / "baseline.json", {"files": baseline, "inputs": inputs, "candidates": candidates,
+                                                  "dressupItemInputs": item_members})
             return update(job_id, state="ready", phase="预览已就绪", iconCount=len(names), skinCount=len(skins),
                           previewRoot="https://asset-workbench.local/" + job_id + "/preview/",
                           warnings=["无对应来源的装扮将沿用现有基本款：" + "、".join(row["missingSources"])] if row["missingSources"] else [])
@@ -530,12 +560,20 @@ def run(job_id: str):
         return update(job_id, state="cancelled" if (folder / "cancel").exists() else "failed", phase="已取消" if (folder / "cancel").exists() else "生成失败", error=str(error))
 
 
+def publication_order(records, direction):
+    manifests = {ICONS + "/manifest.json", DRESS + "/manifest.json"}
+    # Both forward and reverse transitions first supply files required by the
+    # destination index, then switch indexes, then retire unreferenced files.
+    return sorted(records, key=lambda record: 2 if record[direction] is None else
+                  1 if record["path"] in manifests else 0)
+
+
 def restore_transaction(folder: Path, transaction, final_state="rolled_back"):
     for record in transaction["files"]:
         current = digest(safe_path(ROOT, record["path"]))
         if current not in (record["before"], record["after"]):
             raise WorkbenchError("项目在写入中断后被其他工具修改，保留现场：" + record["path"])
-    for record in reversed(transaction["files"]):
+    for record in publication_order(transaction["files"], "before"):
         path = safe_path(ROOT, record["path"])
         if record["before"] is None:
             path.unlink(missing_ok=True)
@@ -585,6 +623,7 @@ def apply(job_id: str, undo=False):
             raise WorkbenchError("只有通过检查的候选才能应用")
         baseline = read_json(folder / "baseline.json")
         check_snapshot(baseline["inputs"], "来源已变化，请重新生成")
+        check_item_members(baseline.get("dressupItemInputs"))
         check_snapshot(baseline["files"], "项目产物已变化，请重新生成")
         if any(digest(safe_path(folder, path)) != value for path, value in baseline["candidates"].items()):
             raise WorkbenchError("候选文件已变化，请重新生成")
@@ -601,10 +640,21 @@ def apply(job_id: str, undo=False):
                 files[ICONS + "/" + uri] = safe_path(folder / "preview/after/icons", uri).read_bytes()
         for key, entry in result["skins"].items():
             previous_refs.update(DRESS + "/" + uri for uri in image_refs(dress_manifest.get("skinKeys", {}).get(key, {})))
+            proof = entry.get("bakeProvenance") or {}
+            tools = result.get("dressupToolIdentity")
+            if (baseline.get("dressupItemInputs") is None or not tools
+                    or proof.get("toolSha256") != module("dressup_bake_guard").evidence_digest(tools)
+                    or not proof.get("sourceSha256") or not isinstance(proof.get("rootId"), int)
+                    or baseline["inputs"].get(proof["source"]) != proof["sourceSha256"]
+                    or set(proof.get("images", {})) != image_refs(entry)):
+                raise WorkbenchError("装扮候选缺少本次来源与生成工具凭据，请重新生成：" + key)
             validate_images(entry, folder / "preview/after/dressup", True)
             dress_manifest.setdefault("skinKeys", {})[key] = entry
             for uri in image_refs(entry):
-                files[DRESS + "/" + uri] = safe_path(folder / "preview/after/dressup", uri).read_bytes()
+                path = safe_path(folder / "preview/after/dressup", uri)
+                if digest(path) != proof["images"][uri]["fileSha256"]:
+                    raise WorkbenchError("装扮候选图片与生成凭据不符：" + uri)
+                files[DRESS + "/" + uri] = path.read_bytes()
         if result["skins"]:
             dress_manifest.setdefault("items", {})[job["item"]] = result["item"]
         live_refs = {ICONS + "/" + uri for uri in image_refs(icon_manifest)} | {DRESS + "/" + uri for uri in image_refs(dress_manifest)}
@@ -616,6 +666,9 @@ def apply(job_id: str, undo=False):
             files[DRESS + "/manifest.json"] = json_bytes(dress_manifest)
             report = read_json(ROOT / DRESS / "report.json", {})
             module("bake-dressup-offline").attach_animation_summary(dress_manifest, report)
+            tool_identity = result["dressupToolIdentity"]
+            tool_hash = module("dressup_bake_guard").evidence_digest(tool_identity)
+            report.setdefault("bakeToolchains", {})[tool_hash] = tool_identity
             report["workbenchUpdate"] = {"jobId": job_id, "item": job["item"], "skinKeys": list(result["skins"]), "validation": "selected_images_frames_origins"}
             files[DRESS + "/report.json"] = json_bytes(report)
         files[MAP] = (folder / "source-map.xml").read_bytes()
@@ -632,9 +685,12 @@ def apply(job_id: str, undo=False):
                 shutil.copyfile(path, backup)
             records.append({"path": relative, "before": before, "after": after})
         transaction = {"state": "applying", "files": records}
+        check_snapshot(baseline["inputs"], "来源已变化，请重新生成")
+        check_item_members(baseline.get("dressupItemInputs"))
+        check_snapshot(baseline["files"], "项目产物已变化，请重新生成")
         write_json(folder / "transaction.json", transaction)
         try:
-            for record in records:
+            for record in publication_order(records, "after"):
                 path = safe_path(ROOT, record["path"])
                 content = files[record["path"]]
                 if content is None:

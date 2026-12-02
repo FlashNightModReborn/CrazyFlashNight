@@ -75,6 +75,85 @@ class Transactions(unittest.TestCase):
             core.apply(self.job_id)
         self.assertEqual(self.project_files(), self.before)
 
+    def test_old_dressup_preview_requires_fresh_source_evidence(self):
+        result = core.read_json(self.folder / "result.json")
+        result["skins"] = {"skin": {"export": {"uri": "old.png"}}}
+        core.write_json(self.folder / "result.json", result)
+        baseline = core.read_json(self.folder / "baseline.json")
+        baseline["candidates"]["result.json"] = core.digest(self.folder / "result.json")
+        core.write_json(self.folder / "baseline.json", baseline)
+        with self.assertRaisesRegex(core.WorkbenchError, "重新生成"):
+            core.apply(self.job_id)
+        self.assertEqual(core.read_json(self.root / core.DRESS / "manifest.json")["skinKeys"], {})
+
+    def test_item_xml_added_after_preview_blocks_apply_before_writing(self):
+        with patch.object(core, "ROOT", Path(__file__).resolve().parents[2]):
+            core.module("bake-dressup-offline")
+        baseline = core.read_json(self.folder / "baseline.json")
+        baseline["dressupItemInputs"] = core.dressup_item_inputs()
+        core.write_json(self.folder / "baseline.json", baseline)
+        self.put("data/items/new-equipment.xml", b"<items/>")
+        with self.assertRaisesRegex(core.WorkbenchError, "XML 清单已变化"):
+            core.apply(self.job_id)
+        self.assertEqual(self.project_files(), self.before)
+
+    def test_live_indexes_have_all_images_at_every_forward_reverse_and_recovery_boundary(self):
+        class PowerCut(BaseException):
+            pass
+
+        self.png(core.ICONS + "/exclusive.png")
+        self.icons["物品"] = {"f1": "exclusive.png"}
+        core.write_json(self.root / core.ICONS / "manifest.json", self.icons)
+        baseline = core.read_json(self.folder / "baseline.json")
+        baseline["files"].update(core.snapshot({core.ICONS + "/exclusive.png", core.ICONS + "/manifest.json"}))
+        core.write_json(self.folder / "baseline.json", baseline)
+        original = self.project_files()
+        atomic, unlink = core.atomic_bytes, Path.unlink
+
+        def observe(operation, cut=None):
+            events = []
+            def check(path):
+                for base in (self.root / core.ICONS, self.root / core.DRESS):
+                    if not path.is_relative_to(base) or (path.suffix not in (".png", ".webp") and path.name != "manifest.json"):
+                        continue
+                    events.append(path.name)
+                    for uri in core.image_refs(core.read_json(base / "manifest.json")):
+                        self.assertTrue((base / uri).is_file(), (path.name, uri, events))
+                    if len(events) == cut:
+                        raise PowerCut()
+            def write(path, content):
+                atomic(path, content)
+                check(path)
+            def remove(path, **kwargs):
+                unlink(path, **kwargs)
+                check(path)
+            with patch.object(core, "atomic_bytes", write), patch.object(Path, "unlink", remove):
+                operation()
+            return events
+
+        def recover():
+            with core.workspace_lock():
+                pass
+
+        for undo in (False, True):
+            def prepare():
+                if core.status(self.job_id)["state"] == "applied":
+                    core.apply(self.job_id, True)
+                core.update(self.job_id, state="ready")
+                if undo:
+                    core.apply(self.job_id)
+            prepare()
+            events = observe(lambda: core.apply(self.job_id, undo))
+            self.assertIn("exclusive.png", events)
+            self.assertIn("new.webp", events)
+            self.assertIn("manifest.json", events)
+            for cut in range(1, len(events) + 1):
+                prepare()
+                with self.subTest(undo=undo, cut=cut), self.assertRaises(PowerCut):
+                    observe(lambda: core.apply(self.job_id, undo), cut)
+                observe(recover)
+                self.assertEqual(self.project_files(), original)
+
     def test_changed_output_blocks_apply(self):
         self.put(core.ICONS + "/old.png", b"someone else's edit")
         with self.assertRaisesRegex(core.WorkbenchError, "项目产物已变化"):

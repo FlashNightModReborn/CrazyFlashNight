@@ -492,23 +492,9 @@ class Renderer:
         own = el.find('./x:matrix/x:Matrix', NS)
         m = parse_matrix(own)
         tr = ' transform="%s"' % fmt_matrix(m) if m != IDENTITY else ''
-        # color transform / alpha
-        color = el.find('./x:color/x:Color', NS)
-        color_attrs, ct = self.color_transform(color, ct)
-        # filters
-        filt = el.find('./x:filters', NS)
-        filt_attr = self.filters_to_attr(filt, where)
-        blend = el.get('blendMode')
-        style = ' style="mix-blend-mode:%s"' % blend if blend and blend != 'normal' else ''
-        if blend and blend != 'normal':
-            self.note_unsupported('blendMode=' + blend, where,
-                                  '已写 mix-blend-mode；CairoSVG 光栅化可能忽略')
-
-        if tag == 'DOMGroup':
-            mem = el.find('./x:members', NS)
-            body = self.elements_to_svg(mem, where, ct) if mem is not None else ''
-            return '<g%s%s%s%s>%s</g>' % (tr, color_attrs, filt_attr, style, body)
-
+        if tag in ('DOMDynamicText', 'DOMStaticText'):
+            self.fields.append(self.text_record(el, tag, m))
+            return ''
         if tag == 'DOMSymbolInstance':
             ln = el.get('libraryItemName')
             iname = el.get('name', '')
@@ -529,6 +515,21 @@ class Renderer:
                 self.portraits.append(rec)
                 self.skipped.append({'symbol': ln, 'reason': 'portraitDep'})
                 return ''
+        color_attrs, ct = self.color_transform(el.find('./x:color/x:Color', NS), ct, where)
+        filt_attr = self.filters_to_attr(el.find('./x:filters', NS), where)
+        blend = el.get('blendMode')
+        style = ' style="mix-blend-mode:%s"' % blend if blend and blend != 'normal' else ''
+        if blend and blend != 'normal':
+            self.note_unsupported('blendMode=' + blend, where,
+                                  '已写 mix-blend-mode；CairoSVG 光栅化可能忽略')
+        attrs = ''.join((tr, color_attrs, filt_attr, style))
+
+        if tag == 'DOMGroup':
+            mem = el.find('./x:members', NS)
+            body = self.elements_to_svg(mem, where, ct) if mem is not None else ''
+            return '<g%s>%s</g>' % (attrs, body)
+
+        if tag == 'DOMSymbolInstance':
             stype = el.get('symbolType', 'movie clip')
             frame = int(el.get('firstFrame', 0))
             if stype == 'button':
@@ -539,29 +540,24 @@ class Renderer:
             except Unsupported as ex:
                 self.note_unsupported(str(ex), ln)
                 return ''
-            attrs = ''.join((tr, color_attrs, filt_attr, style))
             if iname:
                 attrs += ' data-name="%s"' % escape(iname)
             return '<g%s>%s</g>' % (attrs, body)
 
         if tag == 'DOMShape':
-            return self.shape_to_svg(el, tr + color_attrs, where, ct)
-
-        if tag in ('DOMDynamicText', 'DOMStaticText'):
-            self.fields.append(self.text_record(el, tag, m))
-            return ''
+            return self.shape_to_svg(el, attrs, where, ct)
 
         if tag == 'DOMRectangleObject':
             x, y = float(el.get('x', 0)), float(el.get('y', 0))
             w, h = float(el.get('objectWidth', 0)), float(el.get('objectHeight', 0))
             r = float(el.get('topLeftRadius', 0))
             return ('<rect x="%s" y="%s" width="%s" height="%s" rx="%s"%s/>'
-                    % (f(x), f(y), f(w), f(h), f(r), tr))
+                    % (f(x), f(y), f(w), f(h), f(r), attrs))
         if tag == 'DOMOvalObject':
             x, y = float(el.get('x', 0)), float(el.get('y', 0))
             w, h = float(el.get('objectWidth', 0)), float(el.get('objectHeight', 0))
             return ('<ellipse cx="%s" cy="%s" rx="%s" ry="%s"%s/>'
-                    % (f(x + w / 2), f(y + h / 2), f(w / 2), f(h / 2), tr))
+                    % (f(x + w / 2), f(y + h / 2), f(w / 2), f(h / 2), attrs))
 
         self.note_unsupported('元素:' + tag, where)
         return ''
@@ -696,9 +692,8 @@ class Renderer:
 
     # ---- color / filter ----
     # 颜色变换 ct = (rm, gm, bm, am, ro, go, bo, ao)，offset 0-255。
-    # 纯 alphaMultiplier 走组 opacity（合成后整乘，与 Flash 一致）；
-    # 其余折算进每个 fill/渐变 stop（逐通道线性，无渲染器依赖）。
-    def color_transform(self, color, ct):
+    # RGB 传给子层绘制；局部 alphaMultiplier 在本组所有图元合成后只应用一次。
+    def color_transform(self, color, ct, where='ColorTransform'):
         if color is None:
             return '', ct
         mult = tuple(float(color.get(k, '1')) for k in
@@ -713,22 +708,24 @@ class Renderer:
             channels = ((value >> 16) & 255, (value >> 8) & 255, value & 255)
             mult = tuple(mult[i] * (1 - tint) for i in range(3)) + mult[3:]
             off = tuple(off[i] * (1 - tint) + channels[i] * tint for i in range(3)) + off[3:]
-        el_ct = mult + off
-        # 组合：先内层后外层 c' = (c*im+io)*om+oo -> mult=im*om, off=io*om+oo
-        im, io = el_ct[:4], el_ct[4:]
-        om, oo = ct[:4], ct[4:]
-        ct2 = tuple(im[i] * om[i] for i in range(4)) + \
-              tuple(io[i] * om[i] + oo[i] for i in range(4))
-        if all(v == 0 for v in io) and el_ct[:3] == (1.0, 1.0, 1.0):
-            # 纯 alpha：组 opacity 精确（对重叠半透明也正确）
-            am = el_ct[3] * ct[3]
-            return ('' if am >= 1 else ' opacity="%.4f"' % am), ct
-        return '', ct2
+        opacity = ''
+        if off[3] == 0 and 0 <= mult[3] <= 1:
+            if mult[3] < 1:
+                opacity = ' opacity="%.4f"' % mult[3]
+            mult = mult[:3] + (1.0,)
+        else:
+            self.note_unsupported('ColorTransform alpha offset/range', where,
+                                  '按填充近似；需要整组合成对照')
+        # Composition order is child, then parent. Normal alpha multipliers
+        # have already been emitted on their own group.
+        ct2 = tuple(mult[i] * ct[i] for i in range(4)) + \
+              tuple(off[i] * ct[i] + ct[i + 4] for i in range(4))
+        return opacity, ct2
 
     def filters_to_attr(self, filt, where):
         if filt is None:
             return ''
-        parts, fid = [], None
+        parts = []
         for fl in filt:
             tag = fl.tag.rsplit('}', 1)[-1]
             if tag == 'DropShadowFilter':
@@ -739,22 +736,25 @@ class Renderer:
                 color = fl.get('color', '#000000')
                 if fl.get('inner') == 'true' or fl.get('hideObject') == 'true':
                     self.note_unsupported('DropShadow inner/hideObject', where)
-                key = ('filter', 'feDropShadow', dist, ang, blur, color, min(alpha, 1))
-                if key not in self._def_dedup:
-                    self._def_id += 1
-                    self._def_dedup[key] = 'fl%d' % self._def_id
-                    self.defs.append(
-                        '<filter id="%s" x="-50%%" y="-50%%" width="200%%" height="200%%">'
-                        '<feDropShadow dx="%s" dy="%s" stdDeviation="%s" flood-color="%s" '
-                        'flood-opacity="%s"/></filter>'
-                        % (self._def_dedup[key], f(dist * math.cos(ang)),
-                           f(-dist * math.sin(ang)), f(blur), color, f(min(alpha, 1))))
-                fid = self._def_dedup[key]
+                parts.append('<feDropShadow dx="%s" dy="%s" stdDeviation="%s" flood-color="%s" '
+                             'flood-opacity="%s"/>' % (f(dist * math.cos(ang)), f(-dist * math.sin(ang)),
+                                                      f(blur), escape(color), f(min(alpha, 1))))
             elif tag == 'BevelFilter':
                 self.note_unsupported('BevelFilter', where, '斜面高光/阴影未导出')
             else:
                 self.note_unsupported('Filter:' + tag, where)
-        return ' filter="url(#%s)"' % fid if fid else ''
+        if not parts:
+            return ''
+        # SVG filter primitives without an explicit "in" take the result of
+        # the previous primitive. Preserve the complete authored sequence.
+        key = ('filter', tuple(parts))
+        if key not in self._def_dedup:
+            self._def_id += 1
+            fid = 'fl%d' % self._def_id
+            self._def_dedup[key] = fid
+            self.defs.append('<filter id="%s" x="-50%%" y="-50%%" width="200%%" height="200%%">%s</filter>'
+                             % (fid, ''.join(parts)))
+        return ' filter="url(#%s)"' % self._def_dedup[key]
 
     # ---- 按钮 ----
     @staticmethod
@@ -791,6 +791,11 @@ class Renderer:
             self.skipped.append({'symbol': ln, 'reason': 'hitTestOnly'})
             self.buttons.append(rec)
             return ''
+        if filt_attr:
+            # Standalone button-state SVGs are cropped to their local up-state
+            # bounds. The placement filter belongs to the assembled button.
+            self.note_unsupported('button placement filter in separate state SVG', where,
+                                  '独立按钮 SVG 没有舞台滤镜的扩边；内联 up 态保留效果')
         for si, sname in enumerate(BUTTON_STATES[:3]):
             try:
                 body = self.render_symbol(ln, si, ln + ':' + sname, ct=ct)
@@ -946,6 +951,27 @@ def selftest():
     # -> bbox 必须相交为 mask 区；outer 帧 3 仅含该实例 -> bbox=mask+偏移。
     import tempfile
     X = 'xmlns="http://ns.adobe.com/xfl/2008/"'
+    # Mixed RGB/alpha and pure-alpha groups must composite overlapping paints
+    # before applying their own opacity. Explicit identity adds no extra stage.
+    painted = ('<DOMShape><fills><FillStyle index="1"><SolidColor color="#EE0000" alpha="0.5"/>'
+               '</FillStyle></fills><edges><Edge fillStyle1="1" edges="!0 0|200 0|200 200|0 200|0 0"/>'
+               '</edges></DOMShape>')
+    group = ('<DOMGroup %s><color><Color redMultiplier="0.5" alphaMultiplier="0.5"/></color>'
+             '<members><DOMGroup><color><Color alphaMultiplier="0.5"/></color><members>'
+             '<DOMGroup><color><Color/></color><members>%s%s</members></DOMGroup>'
+             '</members></DOMGroup></members></DOMGroup>') % (X, painted, painted)
+    output = ET.fromstring(r.element_to_svg(ET.fromstring(group), 'overlap'))
+    assert [float(n.get('opacity')) for n in output.iter() if 'opacity' in n.attrib] == [0.5, 0.5]
+    paints = list(output.iter('path'))
+    assert len(paints) == 2 and all(p.get('fill') == '#770000' and
+                                    float(p.get('fill-opacity')) == 0.5 for p in paints)
+    shadow = ('<DOMGroup %s><filters><DropShadowFilter color="#FF0000" distance="2" angle="0"/>'
+              '<DropShadowFilter color="#00FF00" distance="4" angle="180"/></filters>'
+              '<members>%s</members></DOMGroup>') % (X, painted)
+    target = ET.fromstring(r.element_to_svg(ET.fromstring(shadow), 'shadows'))
+    target_id = re.fullmatch(r'url\(#([\w-]+)\)', target.get('filter')).group(1)
+    definition, = [d for d in map(ET.fromstring, r.defs) if d.get('id') == target_id]
+    assert [n.get('flood-color') for n in definition] == ['#FF0000', '#00FF00'] and not r.unsupported
     # Stroke paint is inside <fill>; passing its SolidColor child would discard
     # the color/alpha and silently turn every authored stroke black.
     stroke_shape = ET.fromstring(('<DOMShape %s><strokes><StrokeStyle index="1">'
