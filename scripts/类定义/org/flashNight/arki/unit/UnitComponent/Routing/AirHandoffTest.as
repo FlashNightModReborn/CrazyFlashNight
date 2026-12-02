@@ -205,6 +205,44 @@ class org.flashNight.arki.unit.UnitComponent.Routing.AirHandoffTest {
         u.removeMovieClip();
     }
 
+    private static function jetCycle(mode:String, pattern:String, interval:Number, heightChange:Number, fuel:Number):Void {
+        var u:MovieClip = unit(mode);
+        u._y = -1200;
+        u.左键 = 37;
+        u.右键 = 39;
+        u.jetpack = _root.jetpack;
+        u.jetpackCheck = _root.jetpackCheck;
+        u.按键检测 = function(key:Number):Boolean {
+            if (key == 18) return this.alt;
+            return key == 39 && this.right;
+        };
+        var air:Object = _root.空中控制器;
+        air.启动(u, true);
+        air.启用跳跃浮空(u, u.man);
+        var lastFrame:Number = -1;
+        var lastHeight:Number = 0;
+        var pairs:Number = 0;
+        var matches:Boolean = true;
+        for (var frame:Number = 0; frame < 110; frame++) {
+            u.alt = pattern == "holdAlt" || frame == 0 || (pattern == "tapAltRight" && frame % 8 == 0);
+            u.right = pattern == "tapAltRight" || (pattern == "holdRight" && frame > 0);
+            u.jetpackCheck();
+            air._tick(u); // 本轮装备采样后到达的时间轮回调
+            if (frame < 40 || u.喷气背包气槽 != fuel || u.正在充气 == 2) continue;
+            var height:Number = u.Z轴坐标 - u._y;
+            if (lastFrame >= 0) {
+                pairs++;
+                if (frame - lastFrame != interval || height - lastHeight != heightChange) matches = false;
+            }
+            lastFrame = frame;
+            lastHeight = height;
+        }
+        check(matches && pairs >= 3 && u.__air.sources.jumpFloat.man === u.man && u.状态 == mode + "跳",
+              mode + " " + pattern + " fuel=" + fuel + " interval=" + interval + " height change=" + heightChange + " pairs=" + pairs);
+        air.停止(u);
+        u.removeMovieClip();
+    }
+
     public static function runAllTests():Void {
         passed = failed = 0;
         var oldGravity:Object = _root.重力加速度;
@@ -224,6 +262,16 @@ class org.flashNight.arki.unit.UnitComponent.Routing.AirHandoffTest {
         groundedRoute();
         cancelFastFall();
         pickupPose();
+        var oldFlightKey:Object = _root.飞行键;
+        _root.飞行键 = 18;
+        _root.重力加速度 = 1;
+        jetCycle("空手", "holdRight", 14, -16, 1);
+        jetCycle("兵器", "holdRight", 14, -16, 1);
+        jetCycle("空手", "holdAlt", 17, -46, 2);
+        jetCycle("兵器", "holdAlt", 17, -46, 2);
+        jetCycle("空手", "tapAltRight", 8, 72, 80);
+        jetCycle("兵器", "tapAltRight", 8, 72, 80);
+        _root.飞行键 = oldFlightKey;
         _root.重力加速度 = oldGravity;
         trace("AirHandoffTest: " + passed + " passed, " + failed + " failed");
     }

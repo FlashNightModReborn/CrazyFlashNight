@@ -51,6 +51,7 @@ $focusedRun=@{
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as',
         'scripts/类定义/org/flashNight/arki/unit/UnitAI/core/AIEnvironment.as',
         'scripts/逻辑/单位函数/单位函数_fs_空中控制器.as',
+        'scripts/逻辑/单位函数/单位函数_aka_升空函数.as',
         'scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as',
         'scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as',
         'scripts/逻辑/单位函数/单位函数_lsy_主角技能.as',
@@ -66,7 +67,7 @@ $focusedRun=@{
         'scripts/类定义/org/flashNight/arki/scene/BookRunClock.as',
         'scripts/类定义/org/flashNight/arki/scene/StageRunSession.as')
     ExpectedTracePatterns=@(
-        '(?m)^AirHandoffTest: 32 passed, 0 failed\r?$',
+        '(?m)^AirHandoffTest: 38 passed, 0 failed\r?$',
         '(?m)^--- ShootReloadTimelineTest: (?<native>[1-9][0-9]*)/\k<native> passed, 0 failed ---\r?$',
         '(?m)^\[COUPLED_RELOAD\] case=primary-first mainPacks=1 subPacks=1 resumedMain=[1-9][0-9]* resumedSub=[1-9][0-9]*\r?$',
         '(?m)^\[COUPLED_RELOAD\] case=secondary-first mainPacks=0 subPacks=1 resumedMain=[1-9][0-9]* resumedSub=[1-9][0-9]*\r?$',

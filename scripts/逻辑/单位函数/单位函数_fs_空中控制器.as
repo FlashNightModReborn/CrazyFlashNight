@@ -297,9 +297,13 @@ _root.空中控制器.更新喷气背包 = function(unit:MovieClip, active:Boole
 
 _root.空中控制器._普通喷气 = function(unit:MovieClip, sources:Object):Boolean {
     var state:String = unit.状态;
-    return sources.skillFloat == undefined && sources.naturalFall == undefined &&
-        sources.jumpFloat == undefined && sources.fastFall == undefined && sources.knockback == undefined &&
-        state != "技能" && state != "战技" && state.indexOf("跳") == -1 &&
+    if (sources.skillFloat != undefined || sources.naturalFall != undefined ||
+        sources.fastFall != undefined || sources.knockback != undefined) return false;
+    // 普通跳点火后仍由跳跃动画收尾，但背包与站立起飞共用一次纵向积分。
+    if (sources.jumpFloat != undefined) {
+        return (state == "空手跳" || state == "兵器跳") && !sources.jumpFloat.man.坠地中;
+    }
+    return state != "技能" && state != "战技" && state.indexOf("跳") == -1 &&
         state.indexOf("击倒") == -1 && state.indexOf("倒地") == -1;
 };
 
@@ -461,6 +465,7 @@ _root.空中控制器._tick = function(unit:MovieClip, jetImpulse:Number):Void {
     // 每次普通喷气的即时位移，加上当期 flySpeed；松键后仅惯性和重力继续生效。
     if (ordinaryJet) {
         var legacySpeed:Number = unit.flySpeed;
+        if (air.sources.jumpFloat != undefined && !jetImpulse) legacySpeed = -unit.垂直速度;
         if ((legacySpeed - legacySpeed) != 0) legacySpeed = -unit.垂直速度;
         // 场景或动作可先把角色放回地面。旧的上升惯性不能越过这次接地，飞行键的新推力仍可正常起飞。
         if (!jetImpulse && unit._y >= z - tol) legacySpeed = 0;

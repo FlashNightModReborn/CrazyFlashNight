@@ -444,7 +444,7 @@ _root.updateChildPosition = function(child:MovieClip, obj:MovieClip, initialY:Nu
 _root.主角的升空函数 = [];
 
 
-_root.jetpack = function(flySpeed, type, left, right, up, down)
+_root.jetpack = function(flySpeed, type, left, right, up, down, glide:Boolean)
 {
          自机 = this;
          var legacyImpulse:Number = 0;
@@ -485,8 +485,14 @@ _root.jetpack = function(flySpeed, type, left, right, up, down)
          {
             自机.downFlySpeed = down;
          }
+         if (glide) return 0; // 滑行时仅调整横移，纵向沿用惯性。
          _root.fly_isFly2 = false;
-         if(!自机.flySpeed || 自机.flySpeed < flySpeed)
+         var air:Object = 自机.__air;
+         var jumpJet:Boolean = air && air.sources.jumpFloat != undefined && _root.空中控制器._普通喷气(自机, air.sources);
+         if (jumpJet) {
+            // 跳跃上升、过顶和下落均从角色的实际速度接手，避免取回上次起飞的惯性。
+            自机.flySpeed = Math.max(-自机.垂直速度 || 0, flySpeed);
+         } else if(!自机.flySpeed || 自机.flySpeed < flySpeed)
          {
             自机.flySpeed = flySpeed;
          }
@@ -508,6 +514,10 @@ _root.jetpack = function(flySpeed, type, left, right, up, down)
              if (自机.状态 != "技能" && 自机.状态 != "战技") {
                 legacyImpulse = 自机.flySpeed;
              }
+          }
+          else if (jumpJet)
+          {
+             legacyImpulse = 自机.flySpeed;
           }
           else if(自机.垂直速度 > -1)
           {
@@ -570,7 +580,16 @@ _root.jetpackCheck = function()
             }
          }
          自机.正在充气 = 2;
-         if(自机.按键检测(_root.飞行键,0) == true && 自机.喷气背包气槽 > 0)
+         var flyHeld:Boolean = 自机.按键检测(_root.飞行键,0);
+         var height:Number = 自机.Z轴坐标 - 自机._y;
+         var airborne:Boolean = 自机.飞行浮空 && height > _root.空中控制器._TOL;
+         var side:Number = 0;
+         var gliding:Boolean = false;
+         if (自机.喷气背包气槽 > 0 && (flyHeld || airborne)) {
+            if (自机.按键检测(自机.左键,0)) side = -1;
+            else if (自机.按键检测(自机.右键,0)) side = 1;
+         }
+         if(flyHeld && 自机.喷气背包气槽 > 0)
          {
             自机.正在充气 = 0;
             if(自机.喷气背包气槽 <= 5)
@@ -582,13 +601,8 @@ _root.jetpackCheck = function()
                 飞行速度 = 10;
              }
              thrustNow = 飞行速度;
-             if(自机.按键检测(自机.左键,0))
-             {
-                legacyImpulseNow += 自机.jetpack(飞行速度,1,15,0,0,0);
-             }
-            else if(自机.按键检测(自机.右键,0))
-            {
-               legacyImpulseNow += 自机.jetpack(飞行速度,1,0,15,0,0);
+             if (side != 0) {
+                legacyImpulseNow += 自机.jetpack(飞行速度,1,side < 0 ? 15 : 0,side > 0 ? 15 : 0,0,0);
             }
             if(自机.按键检测(自机.上键,0))
             {
@@ -604,17 +618,14 @@ _root.jetpackCheck = function()
              }
           }
           // 切换动作或贴地修正可能先更新位置，方向键只在真实离地时短喷。
-          else if(自机.飞行浮空 && 自机.喷气背包气槽 > 0 && 自机._y < 自机.Z轴坐标 - _root.空中控制器._TOL)
+          else if(airborne && 自机.喷气背包气槽 > 0)
           {
-            if(自机.按键检测(自机.左键,0))
-            {
-               legacyImpulseNow += 自机.jetpack(5,1,10,0);
-               自机.正在充气 = 1;
-            }
-            else if(自机.按键检测(自机.右键,0))
-            {
-               legacyImpulseNow += 自机.jetpack(5,1,0,10);
-               自机.正在充气 = 1;
+            if (side != 0) {
+               // 按住方向点飞行键：在这次喷气的弧线内可转向、回气；落回点火高度后恢复方向短喷。
+               gliding = jet && jet.glideHeight != undefined && height > jet.glideHeight &&
+                   _root.空中控制器._普通喷气(自机, air.sources);
+               legacyImpulseNow += 自机.jetpack(5,1,side < 0 ? 10 : 0,side > 0 ? 10 : 0,0,0,gliding);
+               if (!gliding) 自机.正在充气 = 1;
             }
             //if(自机.按键检测(自机.上键,0) && ((自机.状态.indexOf("攻击") == -1 || 自机.状态.indexOf("枪") == -1) || 自机.按键检测(_root.奔跑键,0)))
             if(自机.按键检测(自机.上键,0) && (自机.状态.indexOf("枪") == -1 || 自机.按键检测(_root.奔跑键,0)))
@@ -632,6 +643,11 @@ _root.jetpackCheck = function()
           // 纵向物理统一交给空中控制器（技能/战技期间 onlyHoverInSkill=true → 只悬停）
           if (_root.空中控制器 && _root.空中控制器.更新喷气背包) {
              _root.空中控制器.更新喷气背包(自机, 自机.喷气背包开始飞行 == 1, thrustNow, true, legacyImpulseNow);
+              if (自机.喷气背包开始飞行 == 1) {
+                 jet = 自机.__air.sources.jetpack;
+                 if (thrustNow > 0 && side != 0 && jet.equipmentDriven && !jet.resumeFromOther) jet.glideHeight = height;
+                 else if ((!gliding || 自机.正在充气 == 1) && jet.glideHeight != undefined) delete jet.glideHeight;
+              }
           }
 
           if(自机.喷气背包开始飞行 == 1)
