@@ -21,6 +21,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandTunin
                 伤害类型: 参数对象.damageTypeBlunt || "破击",
                 魔法属性: 参数对象.magicTypeBlunt || "冲",
                 威力倍率: isFinite(Number(参数对象.powerMultBlunt)) ? Number(参数对象.powerMultBlunt) : 1.15,
+                刀光样式: 参数对象.overloadTrailBlunt || "死者之手_钝器",
                 枪头目标: {起始: 1, 结束: 1},
                 握柄目标: {起始: 2, 结束: 16},
                 刀口: [
@@ -34,6 +35,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandTunin
                 伤害类型: 参数对象.damageTypeSpear || "魔法",
                 魔法属性: 参数对象.magicTypeSpear || "电",
                 威力倍率: isFinite(Number(参数对象.powerMultSpear)) ? Number(参数对象.powerMultSpear) : 1.0,
+                刀光样式: 参数对象.overloadTrailSpear || "死者之手_长矛",
                 枪头目标: {起始: 2, 结束: 16},
                 握柄目标: {起始: 32, 结束: 46},
                 刀口: [
@@ -47,6 +49,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandTunin
                 伤害类型: 参数对象.damageTypeScythe || "魔法",
                 魔法属性: 参数对象.magicTypeScythe || "电",
                 威力倍率: isFinite(Number(参数对象.powerMultScythe)) ? Number(参数对象.powerMultScythe) : 1.05,
+                刀光样式: 参数对象.overloadTrailScythe || "死者之手_镰刀",
                 枪头目标: {起始: 17, 结束: 31},
                 握柄目标: {起始: 17, 结束: 31},
                 刀口: [

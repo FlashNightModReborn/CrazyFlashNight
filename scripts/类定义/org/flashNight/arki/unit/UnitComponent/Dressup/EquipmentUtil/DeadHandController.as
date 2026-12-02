@@ -576,10 +576,15 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandContr
 
         var nowF:Number = (_root.帧计时器 && isFinite(Number(_root.帧计时器.当前帧数))) ? Number(_root.帧计时器.当前帧数) : 0;
         var isAttackingMelee:Boolean = (typeof _root.兵器攻击检测 == "function" && _root.兵器攻击检测(u));
-        if (!_root.暂停 && ref.当前武器模式 == "兵器" && isAttackingMelee && u.刀_引用) {
+        // 刀光：常态不绘制；过载时按当前冷兵器形态取各自的独立样式（见 DeadHandTuning 形态配置表.刀光样式）
+        if (!_root.暂停 && ref.超载模式 && ref.当前武器模式 == "兵器" && isAttackingMelee && u.刀_引用) {
             var trailRenderer:Object = org.flashNight.arki.render.BladeMotionTrailsRenderer;
             if (trailRenderer && typeof trailRenderer.processBladeTrail == "function") {
-                trailRenderer.processBladeTrail(u, u.刀_引用, ref.超载模式 ? "蓝色魅影" : "白色蓝框");
+                var 刀光配置:Object = ref.形态配置表 ? (ref.形态配置表[ref.冷兵器模式] || ref.形态配置表["钝器"]) : null;
+                var 刀光样式:String = 刀光配置 ? 刀光配置.刀光样式 : null;
+                if (刀光样式 != undefined && 刀光样式 != "") {
+                    trailRenderer.processBladeTrail(u, u.刀_引用, 刀光样式);
+                }
             }
         }
         if (ref.超载模式) {

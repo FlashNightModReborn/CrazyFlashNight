@@ -61,6 +61,46 @@
         <tailFade>0.40</tailFade>
     </style>
 
+    <!-- ═══════ 死者之手 过载三形态 [由 DeadHandTuning 形态配置表.刀光样式 引用] ═══════ -->
+    <!-- 仅超载状态绘制，常态无刀光。三份互相独立，可直接改数值不影响其它武器。 -->
+    <!-- 几何字段含义：leadOffset 前缘前冲 / lagOffset 后缘拖曳(负=拖尾) / outerScale 刀口侧加宽 / innerScale 刀柄侧收窄 / tailFade 尾段alpha衰减 -->
+    <style name="死者之手_钝器">
+        <color>0x000000</color>
+        <lineColor>0x000000</lineColor>
+        <lineWidth>2</lineWidth>
+        <fillOpacity>50</fillOpacity>
+        <lineOpacity>50</lineOpacity>
+        <outerScale>1.30</outerScale>
+        <leadOffset>0.02</leadOffset>
+        <lagOffset>-0.02</lagOffset>
+        <innerScale>1.00</innerScale>
+        <tailFade>0.34</tailFade>
+    </style>
+    <style name="死者之手_长矛">
+        <color>0xC20000</color>
+        <lineColor>0xC20000</lineColor>
+        <lineWidth>2</lineWidth>
+        <fillOpacity>50</fillOpacity>
+        <lineOpacity>50</lineOpacity>
+        <outerScale>1.00</outerScale>
+        <leadOffset>0.18</leadOffset>
+        <lagOffset>-0.06</lagOffset>
+        <innerScale>0.90</innerScale>
+        <tailFade>0.10</tailFade>
+    </style>
+    <style name="死者之手_镰刀">
+        <color>0xC20000</color>
+        <lineColor>0xC20000</lineColor>
+        <lineWidth>2</lineWidth>
+        <fillOpacity>50</fillOpacity>
+        <lineOpacity>50</lineOpacity>
+        <outerScale>1.20</outerScale>
+        <leadOffset>0.08</leadOffset>
+        <lagOffset>-0.04</lagOffset>
+        <innerScale>0.95</innerScale>
+        <tailFade>0.26</tailFade>
+    </style>
+
     <!-- ═══════ 刀剑类 [需测试: 冰蓝碎光, 粉光幻影] ═══════ -->
     <style name="冰蓝碎光">
         <color>0xD9EEF0</color>
