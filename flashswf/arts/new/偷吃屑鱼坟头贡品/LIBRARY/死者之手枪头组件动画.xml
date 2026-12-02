@@ -1,8 +1,8 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="死者之手枪头组件动画" itemID="6676a100-0000067d" lastModified="1719052266" lastUniqueIdentifier="12">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="死者之手枪头组件动画" itemID="6676a100-0000067d" lastModified="1796182620" lastUniqueIdentifier="12">
   <timeline>
-    <DOMTimeline name="死者之手枪头组件动画" currentFrame="45">
+    <DOMTimeline name="死者之手枪头组件动画" currentFrame="30">
       <layers>
-        <DOMLayer name="图层 4" color="#FF4FFF" current="true" isSelected="true">
+        <DOMLayer name="图层 4" color="#FF4FFF">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -235,7 +235,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 6" color="#808080">
+        <DOMLayer name="图层 6" color="#808080" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -265,7 +265,7 @@
                     <Point x="24.2" y="29.4"/>
                   </transformationPoint>
                   <filters>
-                    <BlurFilter blurY="20"/>
+                    <BlurFilter blurX="1.25"/>
                   </filters>
                 </DOMSymbolInstance>
               </elements>
@@ -298,7 +298,7 @@
                     <Point x="17.8" y="33.85"/>
                   </transformationPoint>
                   <filters>
-                    <BlurFilter blurX="20"/>
+                    <BlurFilter blurY="1.25"/>
                   </filters>
                 </DOMSymbolInstance>
               </elements>
@@ -338,7 +338,7 @@
                     <Point x="24.2" y="29.4"/>
                   </transformationPoint>
                   <filters>
-                    <BlurFilter blurY="20"/>
+                    <BlurFilter blurX="1.25"/>
                   </filters>
                 </DOMSymbolInstance>
               </elements>

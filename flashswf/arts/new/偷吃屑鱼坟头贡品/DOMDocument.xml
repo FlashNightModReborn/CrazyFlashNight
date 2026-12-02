@@ -461,7 +461,7 @@
           <Include href="死者之手光剑框架.xml" loadImmediate="false" itemID="66743f12-00000248" lastModified="1718894855"/>
           <Include href="死者之手滑盖.xml" loadImmediate="false" itemID="66743f59-00000259" lastModified="1718894425"/>
           <Include href="死者之手滑盖2.xml" loadImmediate="false" itemID="66743f61-0000025d" lastModified="1718894433"/>
-          <Include href="死者之手枪头组件动画.xml" loadImmediate="false" itemID="6676a100-0000067d" lastModified="1719052266"/>
+          <Include href="死者之手枪头组件动画.xml" loadImmediate="false" itemID="6676a100-0000067d" lastModified="1796182620"/>
           <Include href="死者之手收纳模式.xml" loadImmediate="false" itemID="66743fa8-00000261" lastModified="1718894504"/>
           <Include href="死者之手手柄框架.xml" loadImmediate="false" itemID="66743f1f-0000024d" lastModified="1718894368"/>
           <Include href="死者之手握柄1.xml" loadImmediate="false" itemID="66743f34-00000251" lastModified="1718894388"/>
@@ -1005,7 +1005,7 @@
                                                   <Point x="119.6" y="-24.5"/>
                                              </transformationPoint>
                                         </DOMSymbolInstance>
-                                        <DOMSymbolInstance libraryItemName="刀-死者之手" centerPoint3DX="-185.45" centerPoint3DY="249.35">
+                                        <DOMSymbolInstance libraryItemName="刀-死者之手" selected="true" centerPoint3DX="-185.45" centerPoint3DY="249.35">
                                              <matrix>
                                                   <Matrix tx="-184.25" ty="128.95"/>
                                              </matrix>
@@ -1473,6 +1473,7 @@
      </persistentData>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="1115593" publishTime="1796182629"/>
           <PublishItem publishSize="1105965" publishTime="1794374142"/>
           <PublishItem publishSize="1088136" publishTime="1768068566"/>
           <PublishItem publishSize="1086129" publishTime="1750524033"/>
@@ -1492,6 +1493,5 @@
           <PublishItem publishSize="1056932" publishTime="1745465666"/>
           <PublishItem publishSize="1056932" publishTime="1745465365"/>
           <PublishItem publishSize="1056989" publishTime="1745465141"/>
-          <PublishItem publishSize="1056989" publishTime="1745465072"/>
      </publishHistory>
 </DOMDocument>

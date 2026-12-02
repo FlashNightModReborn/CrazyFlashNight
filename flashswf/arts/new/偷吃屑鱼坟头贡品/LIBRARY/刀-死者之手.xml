@@ -66,7 +66,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="主体" color="#4FFF4F" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="主体" color="#4FFF4F" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -82,11 +82,11 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="枪头" color="#FF800A" autoNamed="false">
+        <DOMLayer name="枪头" color="#FF800A" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="死者之手枪头组件动画" name="枪头组件" centerPoint3DX="8.9" centerPoint3DY="231.45">
+                <DOMSymbolInstance libraryItemName="死者之手枪头组件动画" name="枪头组件" selected="true" centerPoint3DX="8.9" centerPoint3DY="231.45">
                   <matrix>
                     <Matrix tx="-32.9" ty="131.7"/>
                   </matrix>
