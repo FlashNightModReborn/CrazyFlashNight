@@ -9,6 +9,9 @@
 * text=auto
 
 /tools/asloader-modules.json text eol=lf
+# These helper bytes participate in the dressup and icon bake recipes.
+/tools/dressup_bake_guard.py text eol=lf
+/tools/swf_placements.py text eol=lf
 /scripts/asLoaderBootstrap.as -text whitespace=cr-at-eol
 /scripts/asLoaderModuleRoots/*.as -text whitespace=cr-at-eol
 /data/rewards/choice-rewards.runtime.json -text whitespace=cr-at-eol

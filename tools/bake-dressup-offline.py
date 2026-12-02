@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+import importlib
 import json
 import math
 import os
@@ -10,14 +11,20 @@ import re
 import shutil
 import subprocess
 import struct
+import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 import zlib
 from collections import Counter, defaultdict
+from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import dressup_bake_guard as bake_guard
+import swf_placements
+from swf_placements import checked_sprite, remove_direct_layer_children
 from asset_timeline_export import FrameDedupeIndex, compressed_timeline_entries
 from dressup_attachments import attach_equipment_presentation, presentation_input_paths
 
@@ -109,6 +116,8 @@ DEFAULT_GENDERS = ("男", "女")
 # Only these two linkages have an approved isolated placement-effect bake.
 # Other nested assets keep their own display-list and preview contracts.
 REVIEWED_BODY_EFFECT_KEYS = {f"{gender}变装-A兵团精致战术背心身体" for gender in DEFAULT_GENDERS}
+CRIMSON_KEY = "刀-绯红女皇"
+CRIMSON_SOURCE_SHA256 = "21b5ecd0fb62484694e63e9e6e0b5f5da022fda3dc903f56ee69a9e43c4619b5"
 IGNORED_ITEM_XML = {"asset_source_map.xml", "list.xml", "bullets_cases.xml", "missileConfigs.xml"}
 ASSET_MAP_OVERRIDE: Path | None = None
 # units.json still contains one historical Arena template whose four armor
@@ -167,6 +176,7 @@ DRESSUP_FACE_SKINS = ("男变装-基本脸型", "女变装-基本脸型")
 EXPRESSION_SKIN_KEYS = frozenset(DRESSUP_FACE_SKINS)
 DEFAULT_FACE_EXPRESSION = "普通"
 PRESERVED_EXPORT_KEYS = (
+    "bakeProvenance",
     "export",
     "frames",
     "timelineFrames",
@@ -498,6 +508,8 @@ def parse_args() -> argparse.Namespace:
             "of the Canvas paper-doll pipeline."
         )
     )
+    parser.add_argument("--audit-nested-sources", action="store_true",
+                        help="Read current nested skin source bindings as JSON without generating assets.")
     parser.add_argument(
         "--output-dir",
         default=str(project_root / "launcher" / "web" / "assets" / "dressup"),
@@ -739,9 +751,7 @@ def load_items(project_root: Path, genders: tuple[str, ...]) -> tuple[dict[str, 
     items: dict[str, Any] = {}
     skin_keys: dict[str, dict[str, Any]] = {}
 
-    for path in sorted(items_dir.glob("*.xml")):
-        if path.name in IGNORED_ITEM_XML:
-            continue
+    for path in bake_guard.input_files(items_dir, "*.xml", include=lambda p: p.name not in IGNORED_ITEM_XML):
         root = xml_root(path)
         for item in root.findall("item"):
             name = child_text(item, "name") or f"{path.name}:{len(items)}"
@@ -1023,7 +1033,7 @@ def parse_symbol_file(path: Path) -> dict[str, Any]:
 
 def load_xfl_symbols(library_dir: Path) -> dict[str, dict[str, Any]]:
     symbols: dict[str, dict[str, Any]] = {}
-    for path in sorted(library_dir.rglob("*.xml")):
+    for path in bake_guard.input_files(library_dir, "**/*.xml"):
         try:
             symbol = parse_symbol_file(path)
         except ET.ParseError:
@@ -1599,10 +1609,8 @@ def scan_exact_missing_xml(project_root: Path, missing_keys: set[str]) -> dict[s
     if not missing_keys:
         return {}
     flash_root = project_root / "flashswf"
-    for xml_file in flash_root.rglob("*.xml"):
+    for xml_file in bake_guard.input_files(flash_root, "**/*.xml", include=lambda p: p.stem in missing_keys):
         asset_id = xml_file.stem
-        if asset_id not in missing_keys:
-            continue
         try:
             header = xml_file.read_text(encoding="utf-8", errors="ignore")[:3000]
         except OSError:
@@ -1635,7 +1643,7 @@ def strip_item_suffix(value: Any) -> str:
 
 
 def load_merc_item_usage(project_root: Path) -> dict[str, list[dict[str, Any]]]:
-    path = project_root / "data" / "merc" / "mercenaries.json"
+    path = bake_guard.track_file(project_root / "data" / "merc" / "mercenaries.json")
     if not path.exists():
         return {}
     try:
@@ -2535,56 +2543,14 @@ def parse_xml_matrix(element: ET.Element | None) -> Matrix:
 
 
 def parse_sprite_graph(xml_path: Path, effect_roots: tuple[int, ...] = ()) -> dict[int, dict[str, Any]]:
-    root = ET.parse(xml_path).getroot()
-    graph: dict[int, dict[str, Any]] = {}
-    for item in root.iter("item"):
-        if item.get("type") != "DefineSpriteTag":
-            continue
-        sprite_id_text = item.get("spriteId")
-        if not sprite_id_text:
-            continue
-        sprite_id = int(sprite_id_text)
-        children: list[int] = []
-        children_by_frame: dict[int, list[int]] = defaultdict(list)
-        child_instances: list[dict[str, Any]] = []
-        frame = 1
-        sub_tags = first_child_named(item, "subTags")
-        if sub_tags is None:
-            continue
-        for child in list(sub_tags):
-            child_type = child.get("type") or ""
-            child_id = child.get("characterId")
-            if child_type.startswith("PlaceObject") and child_id:
-                character_id = int(child_id)
-                children.append(character_id)
-                children_by_frame[frame].append(character_id)
-                instance: dict[str, Any] = {"characterId": character_id, "frame": frame}
-                depth = child.get("depth")
-                if depth and depth.lstrip("-").isdigit():
-                    instance["depth"] = int(depth)
-                matrix_node = first_child_named(child, "matrix")
-                instance["matrix"] = parse_xml_matrix(matrix_node)
-                boundary = [entry.get("type", "unknown") for entry in child.findall("./surfaceFilterList/item")]
-                for flag in ("HasColorTransform", "HasBlendMode", "HasClipDepth", "HasVisible"):
-                    if child.get("placeFlag" + flag) == "true":
-                        boundary.append(flag)
-                if boundary:
-                    instance["placementEffects"] = boundary
-                child_instances.append(instance)
-            if child_type == "ShowFrameTag":
-                frame += 1
-        graph[sprite_id] = {
-            "frameCount": int(item.get("frameCount") or 0),
-            "children": list(dict.fromkeys(children)),
-            "childrenByFrame": {
-                str(frame_number): list(dict.fromkeys(frame_children))
-                for frame_number, frame_children in children_by_frame.items()
-            },
-            "childInstances": child_instances,
-        }
-        if sprite_id in effect_roots:
-            graph[sprite_id]["placementTags"] = list(sub_tags)
-    return graph
+    def placement_fields(tag):
+        effects = [entry.get("type", "unknown") for entry in tag.findall("./surfaceFilterList/item")]
+        for flag in ("HasColorTransform", "HasBlendMode", "HasClipDepth", "HasVisible", "OpaqueBackground",
+                     "HasCacheAsBitmap", "HasRatio", "HasClipActions", "HasImage", "HasClassName"):
+            if tag.get("placeFlag" + flag) == "true":
+                effects.append(flag)
+        return {"matrix": parse_xml_matrix(tag.find("matrix")), "placementEffects": effects}
+    return swf_placements.parse_sprite_graph(xml_path, placement_fields, effect_roots)
 
 
 def reviewed_body_effect(
@@ -2667,7 +2633,6 @@ def animated_descendants(
     max_depth: int = 8,
 ) -> list[dict[str, Any]]:
     animated: list[dict[str, Any]] = []
-    visited: set[tuple[int, bool]] = set()
 
     def child_ids_for(info: dict[str, Any], frame1_only: bool) -> list[int]:
         if frame1_only:
@@ -2675,11 +2640,9 @@ def animated_descendants(
         return list(info.get("children") or [])
 
     def visit(sprite_id: int, depth: int, path: list[int], frame1_only: bool) -> None:
-        visit_key = (sprite_id, frame1_only)
-        if depth > max_depth or visit_key in visited:
+        if depth > max_depth or sprite_id in path[:-1]:
             return
-        visited.add(visit_key)
-        info = graph.get(sprite_id)
+        info = checked_sprite(graph, sprite_id)
         if not info:
             return
         for child_id in child_ids_for(info, frame1_only):
@@ -2705,149 +2668,92 @@ def animated_descendants(
     return animated
 
 
-def first_frame_instance(
-    graph: dict[int, dict[str, Any]],
-    parent_id: int,
-    child_id: int,
-) -> dict[str, Any] | None:
-    info = graph.get(parent_id) or {}
-    for instance in info.get("childInstances") or []:
-        if instance.get("frame") == 1 and instance.get("characterId") == child_id:
-            return instance
-    return None
-
-
-def accumulated_frame1_matrix(
-    graph: dict[int, dict[str, Any]],
-    path: list[int],
-) -> Matrix | None:
-    matrix = IDENTITY
-    for index in range(len(path) - 1):
-        instance = first_frame_instance(graph, path[index], path[index + 1])
-        if not instance:
-            return None
-        matrix = multiply(matrix, instance.get("matrix") or IDENTITY)
-    return matrix
-
-
-def direct_layer_draw_order(
-    graph: dict[int, dict[str, Any]],
-    parent_id: int,
-    child_id: int,
-) -> str:
-    info = graph.get(parent_id) or {}
-    target = first_frame_instance(graph, parent_id, child_id)
-    if not target or "depth" not in target:
-        return "over"
-    target_depth = int(target["depth"])
-    sibling_depths = [
-        int(instance["depth"])
-        for instance in (info.get("childInstances") or [])
-        if instance.get("frame") == 1
-        and instance.get("characterId") != child_id
-        and "depth" in instance
-    ]
-    if sibling_depths and target_depth < min(sibling_depths):
-        return "under"
-    return "over"
-
-
 def nested_layer_plans(
     graph: dict[int, dict[str, Any]],
     playback: dict[str, Any],
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], set[tuple[int, int]], int, int]:
-    nested = playback.get("nestedAnimation") or {}
-    descendants = nested.get("autoPlayingDescendants") or []
-    top_layers: list[dict[str, Any]] = []
-    flat_layers: list[dict[str, Any]] = []
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], set[tuple[int, int, int, int]], int, int]:
+    descendants = (playback.get("nestedAnimation") or {}).get("autoPlayingDescendants") or []
+    root_layers = []
+    by_instance = {}
+    # Each edge is (parent id, depth, generation, child id). A repeated child
+    # can share its texture, but its registration and z order belong to the edge.
+    relative_edges = {}
+    removed_depths = defaultdict(set)
+    removals = set()
     unsupported = 0
     composited = 0
-    removals: set[tuple[int, int]] = set()
-
-    def is_prefix(prefix: list[int], value: list[int]) -> bool:
-        return len(prefix) < len(value) and value[: len(prefix)] == prefix
-
-    for descendant in sorted(descendants, key=lambda item: len(item.get("path") or [])):
-        path = [int(part) for part in (descendant.get("path") or [])]
+    for descendant in sorted(descendants, key=lambda item: len(item["path"])):
+        path = descendant["path"]
         if len(path) < 2:
             unsupported += 1
             continue
-        child_id = path[-1]
-        parent_layer: dict[str, Any] | None = None
-        for candidate in flat_layers:
-            candidate_path = candidate.get("path") or []
-            if is_prefix(candidate_path, path):
-                if parent_layer is None or len(candidate_path) > len(parent_layer.get("path") or []):
-                    parent_layer = candidate
-        relative_path = path
-        if parent_layer is not None:
-            parent_path = parent_layer.get("path") or []
-            relative_path = [parent_path[-1]] + path[len(parent_path):]
-        matrix = accumulated_frame1_matrix(graph, relative_path)
-        if matrix is None:
-            if parent_layer is not None and int(parent_layer.get("sourceFrameCount") or 1) > 1:
-                parent_layer.setdefault("compositedDescendants", []).append(descendant)
-                composited += 1
+        chains = [()]
+        for parent, child in zip(path, path[1:]):
+            choices = swf_placements.frame1_instances(graph, parent, child)
+            if not choices:
+                # A descendant can appear after frame one of an already-baked
+                # animated surface. Keep it in that surface's native timeline.
+                for chain in chains:
+                    containing = next((by_instance[chain[:n]] for n in range(len(chain), 0, -1)
+                                       if chain[:n] in by_instance), None)
+                    if containing and containing["sourceFrameCount"] > 1:
+                        containing.setdefault("compositedDescendants", []).append(descendant)
+                        composited += 1
+                    else:
+                        unsupported += 1
+                chains = []
+                break
+            chains = [chain + ((parent, inst["depth"], inst.get("generation", 1), child),)
+                      for chain in chains for inst in choices]
+        for chain in chains:
+            if chain in by_instance:
                 continue
-            unsupported += 1
-            continue
-        source_parent_id = path[-2]
-        layer = {
-            "characterId": child_id,
-            "sourceParentId": source_parent_id,
-            "sourceFrameCount": int(descendant.get("frameCount") or 1),
-            "matrix": matrix.to_json(),
-            "drawOrder": direct_layer_draw_order(graph, source_parent_id, child_id),
-            "path": path,
-            "layers": [],
-        }
-        if parent_layer is None:
-            if len(path) > 2:
+            parent_key = next((chain[:n] for n in range(len(chain) - 1, 0, -1)
+                               if chain[:n] in by_instance), ())
+            relative = chain[len(parent_key):]
+            matrix = IDENTITY
+            for parent, depth, generation, child in relative:
+                instance = graph[parent]["frame1ByDepth"][depth]
+                matrix = multiply(matrix, instance.get("matrix") or IDENTITY)
+            parent, depth, generation, child = chain[-1]
+            layer = {
+                "characterId": child, "sourceParentId": parent,
+                "sourceFrameCount": int(descendant.get("frameCount") or 1), "matrix": matrix.to_json(),
+                "path": path, "layers": [],
+                "placementPath": [{"parent": p, "depth": d, "generation": g, "child": c} for p, d, g, c in chain],
+            }
+            if len(relative) > 1:
                 layer["compositeNote"] = "flattened-static-chain"
-            top_layers.append(layer)
-        else:
-            parent_layer.setdefault("layers", []).append(layer)
-        flat_layers.append(layer)
-        removals.add((source_parent_id, child_id))
-    return top_layers, flat_layers, removals, unsupported, composited
-
-
-def remove_direct_layer_children(
-    xml_path: Path,
-    out_xml_path: Path,
-    removals: set[tuple[int, int]],
-) -> int:
-    tree = ET.parse(xml_path)
-    root = tree.getroot()
-    removed = 0
-    for item in root.iter("item"):
-        if item.get("type") != "DefineSpriteTag":
-            continue
-        sprite_id_text = item.get("spriteId")
-        if not sprite_id_text:
-            continue
-        parent_id = int(sprite_id_text)
-        sub_tags = first_child_named(item, "subTags")
-        if sub_tags is None:
-            continue
-        frame = 1
-        for child in list(sub_tags):
-            child_type = child.get("type") or ""
-            child_id = child.get("characterId")
-            if (
-                frame == 1
-                and child_type.startswith("PlaceObject")
-                and child_id
-                and (parent_id, int(child_id)) in removals
-            ):
-                sub_tags.remove(child)
-                removed += 1
-                continue
-            if child_type == "ShowFrameTag":
-                frame += 1
-    out_xml_path.parent.mkdir(parents=True, exist_ok=True)
-    tree.write(out_xml_path, encoding="utf-8", xml_declaration=True)
-    return removed
+            siblings = by_instance[parent_key]["layers"] if parent_key else root_layers
+            siblings.append(layer)
+            by_instance[chain] = layer
+            relative_edges[chain] = relative
+            removals.add(chain[-1])
+            removed_depths[parent].add(depth)
+    # Every surviving shape/sprite, including a script-controlled static
+    # sibling, occupies a display-list depth until proved otherwise.
+    bounds = {}
+    for parent in {edge[0] for relative in relative_edges.values() for edge in relative}:
+        static_depths = [item["depth"] for item in graph[parent]["childInstances"]
+                         if item["depth"] not in removed_depths[parent]]
+        bounds[parent] = (min(static_depths), max(static_depths)) if static_depths else None
+    for chain, layer in by_instance.items():
+        positions = set()
+        for parent, depth, _, _ in relative_edges[chain]:
+            limits = bounds[parent]
+            if limits and limits[0] < depth:
+                positions.add("over")
+            if limits and limits[1] > depth:
+                positions.add("under")
+        if len(positions) > 1:
+            raise swf_placements.PlacementError(f"layer interleaves static base: {chain}")
+        layer["drawOrder"] = next(iter(positions), "over")
+    def draw_key(layer):
+        return tuple(edge["depth"] for edge in layer["placementPath"])
+    for layer in by_instance.values():
+        layer["layers"].sort(key=draw_key)
+    root_layers.sort(key=draw_key)
+    return root_layers, list(by_instance.values()), removals, unsupported, composited
 
 
 def remove_frame1_place_objects(
@@ -3270,6 +3176,7 @@ def exported_frame_entries(
             suffix = "__" + digest[:20]
         else:
             digest = frame_pixel_digest(source)
+            suffix = "__" + bake_guard.digest(source)[:20]
         frame_ref = dedupe.resolve(digest, index, f"{file_prefix}_{index}{suffix}.png")
         file_name = frame_ref.filename
         if not frame_ref.is_duplicate:
@@ -3390,14 +3297,12 @@ def expression_labels_for_asset(project_root: Path, asset: dict[str, Any]) -> di
     if not swf_rel.lower().endswith(".swf") or not symbol_name:
         return {}
     library_dir = project_root / swf_rel[: -len(".swf")] / "LIBRARY"
-    if not library_dir.exists():
-        return {}
     # symbolName 可能带 LIBRARY 内目录前缀（sprite/主角/男变装-基本脸型），文件名取末段。
     file_stem = symbol_name.rsplit("/", 1)[-1]
     xml_path: Path | None = None
     symbol: dict[str, Any] | None = None
     stem_match: tuple[Path, dict[str, Any]] | None = None
-    for candidate in sorted(library_dir.rglob(f"{file_stem}.xml")):
+    for candidate in bake_guard.input_files(library_dir, f"**/{file_stem}.xml"):
         try:
             parsed = parse_symbol_file(candidate)
         except ET.ParseError:
@@ -3527,7 +3432,7 @@ def attach_expression_entries(
                 if field in existing:
                     expr_entry[field] = existing[field]
         else:
-            file_name = f"{file_prefix}_expr_{source_frame}.png"
+            file_name = f"{file_prefix}_expr_{source_frame}__{bake_guard.digest(source_path)[:20]}.png"
             if not no_write:
                 shutil.copy2(source_path, asset_dir / file_name)
             size = image_size(source_path)
@@ -3562,6 +3467,68 @@ def attach_expression_entries(
     return referenced_names
 
 
+def crimson_parent_space_frames(ffdec, project_root, tmp_dir, swf_rel, root_id, source_sha256, layers, zoom, timeout):
+    """Rasterize the reviewed child through its placement scale before Flash's blur/glow."""
+    if (source_sha256 != CRIMSON_SOURCE_SHA256 or root_id != 812 or zoom != 2
+            or [layer["placementPath"] for layer in layers] !=
+            [[{"parent": 812, "depth": depth, "generation": 1, "child": 811}] for depth in (13, 15, 17)]):
+        raise ValueError("Unreviewed Crimson Queen source, export scale or nested placements")
+    tree = ET.parse(raw_xml_export_path(tmp_dir, swf_rel))
+    parent = next(tag for tag in tree.iter("item") if tag.get("type") == "DefineSpriteTag"
+                  and tag.get("spriteId") == str(root_id))
+    tags = parent.find("subTags")
+    template = next(tag for tag in tags if tag.get("characterId") == "811" and tag.get("depth") == "13")
+    parent.set("frameCount", "15")
+    del tags[:]
+    # Two zero-alpha bounds placements keep FFDec from cropping the filtered
+    # fringe at its geometric sprite rectangle. They exist only in this private
+    # export copy. The committed SWF and the three runtime instances stay intact.
+    for depth, offset in ((1, 0), (2, -160), (3, 160)):
+        placement = copy.deepcopy(template)
+        placement.set("depth", str(depth))
+        matrix = placement.find("matrix")
+        matrix.set("translateX", str(offset))
+        matrix.set("translateY", str(offset))
+        if depth != 1:
+            placement.set("placeFlagHasColorTransform", "true")
+            ET.SubElement(placement, "colorTransform", {"type": "CXFORMWITHALPHA", "hasAddTerms": "false",
+                "hasMultTerms": "true", "nbits": "10", "redMultTerm": "256", "greenMultTerm": "256",
+                "blueMultTerm": "256", "alphaMultTerm": "0"})
+        tags.append(placement)
+    for _ in range(15):
+        ET.SubElement(tags, "item", {"type": "ShowFrameTag"})
+    folder = tmp_dir / "crimson-placement"
+    folder.mkdir()
+    xml, swf = folder / "placement.xml", folder / "placement.swf"
+    tree.write(xml, encoding="utf-8", xml_declaration=True)
+    error = xml2swf(ffdec, project_root, xml, swf, swf_rel, timeout)
+    if error:
+        raise ValueError(f"Cannot build Crimson Queen parent-space surface: {error}")
+    png, svg = folder / "png", folder / "svg"
+    for export, dest in ((export_sprites_from_swf, png), (export_sprite_svgs_from_swf, svg)):
+        failure, _ = export(ffdec, project_root, swf, dest, swf_rel, [root_id], zoom, timeout)
+        if failure:
+            raise ValueError(f"Incomplete Crimson Queen parent-space export: {failure}")
+    frames = find_exported_frame_paths_in_dir(png, root_id)
+    digests = [frame_pixel_digest(frame) for frame in frames]
+    if len(frames) != 15 or len(set(digests)) != 8 or digests[:-1:2] != digests[1::2]:
+        raise ValueError("Unexpected Crimson Queen pose sequence")
+    for frame in frames:
+        with Image.open(frame) as image:
+            bounds = image.convert("RGBA").getchannel("A").getbbox()
+            if not bounds or bounds[0] == 0 or bounds[1] == 0 or bounds[2] == image.width or bounds[3] == image.height:
+                raise ValueError(f"Crimson Queen glow reaches the export boundary at {frame.name}")
+    for layer in layers:
+        source_matrix = layer["matrix"]
+        layer["parentSpaceRaster"] = {"recipe": "crimson-filtered-placement-v1", "sourceMatrix": source_matrix}
+        layer["rasterSprite"] = root_id
+        layer["reviewedPlacement"] = True
+        # Geometry scaling already contributed to the filtered pixels. Retain
+        # the independent position of each of the three source placements.
+        layer["matrix"] = Matrix(tx=source_matrix["tx"], ty=source_matrix["ty"]).to_json()
+    return png, svg
+
+
 def attach_direct_layer_exports(
     playback: dict[str, Any],
     layer_plans: list[dict[str, Any]],
@@ -3580,7 +3547,8 @@ def attach_direct_layer_exports(
 
     def export_layer(layer: dict[str, Any]) -> dict[str, Any] | None:
         character_id = int(layer["characterId"])
-        frames = find_exported_frame_paths_in_dir(layer_frame_dir, character_id)
+        raster_id = layer.get("rasterSprite", character_id)
+        frames = find_exported_frame_paths_in_dir(layer_frame_dir, raster_id)
         if not frames:
             export_report["missingNestedLayerFrame"].append(
                 {"characterId": character_id, "sourceParentId": layer.get("sourceParentId")}
@@ -3588,7 +3556,7 @@ def attach_direct_layer_exports(
             if layer.get("reviewedPlacement"):
                 raise ValueError(f"Missing animated surface for reviewed placement {layer['path']}")
             return None
-        origins = svg_frame_origins(find_exported_svg_paths_in_dir(layer_svg_dir, character_id))
+        origins = svg_frame_origins(find_exported_svg_paths_in_dir(layer_svg_dir, raster_id))
         if layer.get("reviewedPlacement") and (
                 len(frames) != layer["sourceFrameCount"] or set(origins) != set(range(1, len(frames) + 1))):
             raise ValueError(f"Incomplete PNG/SVG frames for reviewed placement {layer['path']}")
@@ -3634,11 +3602,14 @@ def attach_direct_layer_exports(
             "matrix": layer.get("matrix"),
             "drawOrder": layer.get("drawOrder") or "over",
             "path": layer.get("path"),
+            "placementPath": layer["placementPath"],
             "export": layer_export,
             "frames": frame_entries,
         }
         if layer.get("placementEffect"):
             exported["bakedPlacementEffect"] = layer["placementEffect"]
+        if layer.get("parentSpaceRaster"):
+            exported["parentSpaceRaster"] = layer["parentSpaceRaster"]
         if len(timeline_entries) < len(frame_entries):
             exported["timelineFrames"] = timeline_entries
         if layer.get("compositeNote"):
@@ -3809,7 +3780,7 @@ def export_skin_assets(
 
     for swf_rel, targets in by_swf.items():
         effect_roots = tuple(char_id for key, char_id in targets if key in reviewed_keys)
-        source_digest = hashlib.sha256((project_root / swf_rel).read_bytes()).hexdigest() if effect_roots else ""
+        source_digest = bake_guard.digest(project_root / swf_rel)
         error, fallback = export_sprites(
             ffdec,
             project_root,
@@ -3867,7 +3838,7 @@ def export_skin_assets(
                     )
 
         target_context: dict[str, dict[str, Any]] = {}
-        layer_removals: set[tuple[int, int]] = set()
+        layer_removals: set[tuple[int, int, int, int]] = set()
         layer_child_ids: set[int] = set()
         layer_parent_ids: set[int] = set()
         conditional_removals: set[tuple[int, int, int]] = set()
@@ -3897,17 +3868,13 @@ def export_skin_assets(
                     raise ValueError(f"{key} ({swf_rel}, sprite {char_id}): {exc}") from exc
             else:
                 for layer in flat_layer_plans:
-                    for parent_id, child_id in zip(layer["path"], layer["path"][1:]):
-                        placements = [p for p in sprite_graph[parent_id]["childInstances"]
-                                      if p["frame"] == 1 and p["characterId"] == child_id]
-                        risks = sorted({risk for p in placements for risk in p.get("placementEffects", [])})
-                        if len(placements) > 1:
-                            risks.append("multiple placements")
+                    for edge in layer["placementPath"]:
+                        parent_id, child_id, depth = edge["parent"], edge["child"], edge["depth"]
+                        instance = sprite_graph[parent_id]["frame1ByDepth"][depth]
+                        risks = instance.get("placementEffects") or []
                         if risks:
                             diagnostic = {"skinKey": key, "swf": swf_rel, "path": layer["path"],
-                                          "parent": parent_id, "child": child_id, "unsupported": risks}
-                            if key in names:
-                                raise ValueError(f"Unreviewed nested placement: {diagnostic}")
+                                          "parent": parent_id, "child": child_id, "depth": depth, "unsupported": risks}
                             export_report.setdefault("unreviewedNestedPlacements", []).append(diagnostic)
             export_report["nestedLayerUnsupportedDescendants"] += unsupported_layers
             export_report["nestedLayerCompositedDescendants"] += composited_layers
@@ -4090,6 +4057,13 @@ def export_skin_assets(
                     and find_exported_frame_paths_in_dir(base_frame_dir, char_id)
                     and find_exported_svg_paths_in_dir(base_svg_dir, char_id)):
                 raise ValueError(f"{key}: incomplete FFDec base/layer exports")
+            selected_layer_png, selected_layer_svg = layer_frame_dir, layer_svg_dir
+            if key == CRIMSON_KEY:
+                if not (base_frame_dir and base_svg_dir and find_exported_frame_paths_in_dir(base_frame_dir, char_id)
+                        and find_exported_svg_paths_in_dir(base_svg_dir, char_id)):
+                    raise ValueError("Crimson Queen requires the independently stripped static base")
+                selected_layer_png, selected_layer_svg = crimson_parent_space_frames(
+                    ffdec, project_root, tmp_dir, swf_rel, char_id, source_digest, layer_plans, zoom, timeout_seconds)
             origins = svg_frame_origins(find_exported_svg_paths(tmp_dir, swf_rel, char_id))
             if layer_plans and base_frame_dir:
                 base_frames = find_exported_frame_paths_in_dir(base_frame_dir, char_id)
@@ -4107,12 +4081,12 @@ def export_skin_assets(
                 origins,
                 export_report,
             )
-            if layer_plans and base_frame_dir and layer_frame_dir and layer_svg_dir:
+            if layer_plans and base_frame_dir and selected_layer_png and selected_layer_svg:
                 attach_direct_layer_exports(
                     playback,
                     layer_plans,
-                    layer_frame_dir,
-                    layer_svg_dir,
+                    selected_layer_png,
+                    selected_layer_svg,
                     asset_dir,
                     asset_dir_name,
                     file_prefix,
@@ -4215,6 +4189,10 @@ def export_skin_assets(
                 identity_keys=DRESSUP_TIMELINE_IDENTITY_KEYS,
             )
             skin_entry = manifest["skinKeys"][key]
+            skin_entry["bakeProvenance"] = {
+                "source": swf_rel, "sourceSha256": source_digest, "rootId": char_id,
+                "linkage": key if key in symbol_maps[swf_rel] else skin_entry["asset"]["symbolName"],
+            }
             skin_entry["export"] = export_metadata(frame_entries, zoom, fps, playback, timeline_entries)
             skin_entry["frames"] = frame_entries
             if runtime_variants:
@@ -4618,20 +4596,28 @@ def basic_exports_missing(manifest: dict[str, Any], existing_manifest: dict[str,
     return False
 
 
-def main() -> int:
-    args = parse_args()
-    project_root = Path(__file__).resolve().parents[1]
-    global ASSET_MAP_OVERRIDE
-    ASSET_MAP_OVERRIDE = resolve_path(args.asset_map, project_root) if args.asset_map else None
-    output_dir = resolve_path(args.output_dir, project_root)
+def build_candidate(args, project_root, output_dir, stage, inputs):
     genders = genders_from_arg(args.genders)
     tmp_dir = resolve_path(args.tmp_dir, project_root)
     preserved_skin_exports = 0
     preserved_basic_exports = 0
+    old_selected_uris = set()
     existing_manifest: dict[str, Any] | None = None
     existing_manifest_path = output_dir / "manifest.json"
     if existing_manifest_path.exists():
         existing_manifest = json.loads(existing_manifest_path.read_text(encoding="utf-8-sig"))
+    historical = existing_manifest
+    canonical_manifest = project_root / "launcher/web/assets/dressup/manifest.json"
+    if historical is None and canonical_manifest.exists():
+        historical = json.loads(canonical_manifest.read_bytes())
+    if args.audit_nested_sources:
+        if historical is None:
+            raise ValueError("Missing dressup manifest to audit")
+        current = {"skinKeys": {key: {"asset": asset} for key, asset in load_asset_map(project_root).items()}}
+        records = bake_guard.source_audit(project_root, historical, current, set(args.name) or None)
+        print(json.dumps({"records": records, "quarantined": [r for r in records if "reason" in r]},
+                         ensure_ascii=False, indent=2))
+        return 0
     if args.expressions_only:
         if (existing_manifest is None or not args.export_assets or not args.export_expressions
                 or not args.skip_basic_assets or args.export_missing_assets or args.prune_orphan_assets
@@ -4639,30 +4625,94 @@ def main() -> int:
             raise SystemExit("--expressions-only requires an existing manifest, explicit face names, --export-assets --export-expressions --skip-basic-assets; no missing/prune/limit sweep.")
         manifest = copy.deepcopy(existing_manifest)
         manifest["generatedAt"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        current_assets = load_asset_map(project_root)
+        for key in args.name:
+            if key in manifest["skinKeys"]:
+                manifest["skinKeys"][key]["asset"] = current_assets.get(key)
         old_report = output_dir / "report.json"
         report = json.loads(old_report.read_text(encoding="utf-8-sig")) if old_report.exists() else {"counts": {}}
+    elif args.export_assets and args.name and args.skip_basic_assets and not args.export_missing_assets and existing_manifest is not None:
+        # Re-select these skins from current item/linkage data. Unrelated rigs need
+        # neither rebuilding nor replacing when refreshing a named skin.
+        items, raw_skins = load_items(project_root, genders)
+        manifest = {"skinKeys": finalize_skin_keys(raw_skins, load_asset_map(project_root)), "items": items,
+                    "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+        old_report = output_dir / "report.json"
+        report = json.loads(old_report.read_bytes()) if old_report.is_file() else {"counts": {}}
     else:
         manifest, report = build_manifest(project_root, genders)
     expression_plans = load_expression_plans(args, project_root, manifest, report)
     if args.export_assets:
         export_names = set(args.name)
         missing_export_targets: list[str] = []
+        ffdec = resolve_path(args.ffdec, project_root)
+        tools = bake_guard.tool_files(project_root, ffdec)
+        tool_identity = {name: inputs[path] for name, path in tools.items()}
+        tool_identity["Pillow"] = getattr(Image, "__version__", None)
+        tool_identity["webRenderer"] = inputs[project_root / "launcher/web/modules/dressup-doll-renderer.js"]
+        recipe = {"zoom": args.zoom, "fps": args.fps, "staticStopPolicy": args.static_stop_policy,
+                  "toolSha256": bake_guard.evidence_digest(tool_identity)}
         if args.export_missing_assets:
             missing_export_targets = missing_export_skin_keys(manifest, existing_manifest, expression_plans)
+            for key, entry in (existing_manifest or {}).get("skinKeys", {}).items():
+                proof = entry.get("bakeProvenance")
+                if not proof or key not in manifest["skinKeys"]:
+                    continue
+                swf = project_root / proof["source"]
+                if swf not in inputs:
+                    inputs.update(bake_guard.snapshot({swf}))
+                if (any(proof.get(k) != v for k, v in recipe.items())
+                        or inputs[swf] != proof["sourceSha256"]
+                        or proof.get("expressionPlanSha256") != (
+                            bake_guard.evidence_digest(expression_plans[key]) if key in expression_plans else None)):
+                    if key not in missing_export_targets:
+                        missing_export_targets.append(key)
             export_names.update(missing_export_targets)
             report.setdefault("assetExport", {})["missingExportSkinKeys"] = len(missing_export_targets)
             report.setdefault("assetExport", {})["missingExportSamples"] = missing_export_targets[:40]
             report.setdefault("counts", {})["missingExportSkinKeys"] = len(missing_export_targets)
         require_name_match = bool(export_names or args.export_missing_assets)
-        if (export_names or args.limit > 0 or args.export_missing_assets) and existing_manifest is not None:
-            target_keys = set(
-                selected_skin_keys(
-                    manifest,
-                    export_names,
-                    args.limit,
-                    require_name_match=require_name_match,
-                )
-            )
+        target_keys = set(selected_skin_keys(manifest, export_names, args.limit, require_name_match))
+        absent_names = set(args.name) - target_keys
+        if absent_names and not args.limit:
+            raise bake_guard.Quarantined({"unresolvedSkinKeys": sorted(absent_names)})
+        source_paths = {project_root / manifest["skinKeys"][k]["asset"]["swf"] for k in target_keys}
+        if not args.skip_basic_assets:
+            source_paths.add(project_root / "flashswf/UI/对话框界面.swf")
+        inputs.update(bake_guard.snapshot(source_paths - inputs.keys()))
+        if not args.no_write:
+            old_selected_uris = {uri for key in target_keys for uri in
+                                 collect_entry_asset_uris((existing_manifest or {}).get("skinKeys", {}).get(key, {}))}
+            reference_dirs = {output_dir, canonical_manifest.parent}
+            old_images = {folder / uri for key in target_keys for folder in reference_dirs
+                          for uri in collect_entry_asset_uris((historical or {}).get("skinKeys", {}).get(key, {}))}
+            inputs.update(bake_guard.snapshot({p for p in old_images if p.is_file()}))
+        named_update = args.name and args.skip_basic_assets and not args.export_missing_assets and existing_manifest is not None
+        if existing_manifest is not None:
+            # The selector intentionally skips conflicts/missing sources. That must
+            # never implicitly remove or relabel an existing published export.
+            bake_guard.verify_retained_sources(project_root, existing_manifest, manifest, inputs,
+                                               rebuilding=target_keys, scoped=bool(named_update))
+        bindings = bake_guard.source_audit(project_root, historical or {}, manifest, target_keys, include_proven=True)
+        rejected = [r for r in bindings if "reason" in r]
+        if rejected:
+            raise bake_guard.Quarantined(rejected)
+        if any(record["layerCount"] for record in bindings) and args.static_stop_policy == "off":
+            raise ValueError("Cannot bypass placement analysis for existing nested skins")
+        if named_update:
+            changed = {key: manifest["skinKeys"][key] for key in target_keys}
+            item_names = {name for entry in changed.values() for name in entry.get("items", [])}
+            items = {name: manifest["items"][name] for name in item_names if name in manifest["items"]}
+            updated_at = manifest["generatedAt"]
+            manifest = copy.deepcopy(existing_manifest)
+            manifest["generatedAt"] = updated_at
+            manifest["skinKeys"].update(changed)
+            manifest["items"].update(items)
+            old_report_path = output_dir / "report.json"
+            if old_report_path.is_file():
+                report = json.loads(old_report_path.read_bytes())
+            preserved_skin_exports = sum(bool(v.get("export")) for k, v in manifest["skinKeys"].items() if k not in target_keys)
+        elif (export_names or args.limit > 0 or args.export_missing_assets) and existing_manifest is not None:
             preserved_skin_exports = preserve_incremental_skin_exports(
                 manifest,
                 existing_manifest,
@@ -4672,7 +4722,7 @@ def main() -> int:
             manifest,
             report,
             project_root,
-            output_dir,
+            stage,
             args.asset_dir,
             tmp_dir,
             resolve_path(args.ffdec, project_root),
@@ -4688,10 +4738,60 @@ def main() -> int:
             and not (args.export_missing_assets and not basic_exports_missing(manifest, existing_manifest)),
             expression_plans=expression_plans,
         )
+        errors = bake_guard.publication_errors(report)
+        if errors:
+            raise bake_guard.Quarantined(errors)
+        if not args.no_write:
+            superseded_uris = set()
+            expected_bindings = {binding["skinKey"]: binding for binding in bindings}
+            for key in sorted(target_keys):
+                entry = manifest["skinKeys"][key]
+                proof = entry["bakeProvenance"]
+                if inputs[project_root / proof["source"]] != proof["sourceSha256"]:
+                    raise ValueError("SWF changed during export: " + proof["source"])
+                binding = expected_bindings.get(key)
+                if binding and (binding["resolvedRoot"] != proof["rootId"]
+                                or binding["sourceSha256"] != proof["sourceSha256"]):
+                    raise bake_guard.Quarantined({"skinKey": key, "reason": "FFDecBindingMismatch",
+                                                  "binding": binding, "exportedRoot": proof["rootId"]})
+                previous = (historical or {}).get("skinKeys", {}).get(key, {})
+                superseded_uris.update(bake_guard.retain_identical_uris(
+                    entry, collect_entry_asset_uris(entry), collect_entry_asset_uris(previous),
+                    stage, (output_dir, canonical_manifest.parent)))
+                images = {}
+                for uri in sorted(collect_entry_asset_uris(entry)):
+                    path = stage / uri
+                    pixel_hash = frame_pixel_digest(path)
+                    if not pixel_hash.startswith("rgba:"):
+                        raise ValueError("Cannot decode RGBA for " + uri)
+                    # The reviewed RGB recipe already names frames by decoded pixels.
+                    # Keep their delivered encoding when another Pillow produces the same image.
+                    retained = output_dir / uri
+                    if not retained.exists() and existing_manifest is not None:
+                        retained = canonical_manifest.parent / uri
+                    if (key in REVIEWED_BODY_EFFECT_KEYS and retained.is_file()
+                            and frame_pixel_digest(retained) == pixel_hash):
+                        shutil.copy2(retained, path)
+                    images[uri] = {"fileSha256": bake_guard.digest(path),
+                                   "rgbaSha256": pixel_hash.removeprefix("rgba:")}
+                placements = (entry["export"].get("nestedAnimation") or {}).get("layers") or []
+                proof.update(recipe, placements=list(bake_guard.placement_records(placements)), images=images)
+                if key in expression_plans:
+                    proof["expressionPlanSha256"] = bake_guard.evidence_digest(expression_plans[key])
+            report.setdefault("assetExport", {})["toolIdentity"] = tool_identity
+            report.setdefault("bakeToolchains", {})[recipe["toolSha256"]] = tool_identity
+            if superseded_uris:
+                for uri in superseded_uris - collect_manifest_asset_uris(manifest, args.asset_dir):
+                    (stage / uri).unlink()
+                attach_animation_summary(manifest, report)
+            if args.export_missing_assets:
+                report["assetExport"]["missingExportSkinKeys"] = len(missing_export_targets)
+                report["assetExport"]["missingExportSamples"] = sorted(missing_export_targets)[:40]
         if preserved_skin_exports:
             report.setdefault("assetExport", {})["preservedSkinKeyExports"] = preserved_skin_exports
             report.setdefault("counts", {})["preservedSkinKeyExports"] = preserved_skin_exports
     elif existing_manifest is not None:
+        bake_guard.verify_retained_sources(project_root, existing_manifest, manifest, inputs)
         preserved_skin_exports = preserve_incremental_skin_exports(
             manifest,
             existing_manifest,
@@ -4700,25 +4800,84 @@ def main() -> int:
         if preserved_skin_exports:
             report.setdefault("assetExport", {})["preservedSkinKeyExports"] = preserved_skin_exports
             report.setdefault("counts", {})["preservedSkinKeyExports"] = preserved_skin_exports
-    if existing_manifest is not None:
+    if existing_manifest is not None and not (args.export_assets and named_update):
         preserved_basic_exports = preserve_basic_holder_exports(manifest, existing_manifest)
         if preserved_basic_exports:
             report.setdefault("assetExport", {})["preservedBasicHolderExports"] = preserved_basic_exports
             report.setdefault("counts", {})["preservedBasicHolderExports"] = preserved_basic_exports
     if not args.export_assets:
         attach_animation_summary(manifest, report)
+    retired = (old_selected_uris - collect_manifest_asset_uris(manifest, args.asset_dir)
+               if old_selected_uris else set())
     if args.prune_orphan_assets:
-        purged, samples = prune_orphan_asset_files(manifest, output_dir, args.asset_dir, args.no_write)
+        referenced = collect_manifest_asset_uris(manifest, args.asset_dir)
+        orphans = sorted(p for p in (output_dir / args.asset_dir).glob("*.png")
+                         if p.relative_to(output_dir).as_posix() not in referenced)
+        purged, samples = len(orphans), [p.relative_to(output_dir).as_posix() for p in orphans[:40]]
+        retired.update(p.relative_to(output_dir).as_posix() for p in orphans)
         report.setdefault("assetExport", {})["orphanAssetsPurged"] = purged
         report.setdefault("assetExport", {})["orphanAssetSamples"] = samples
         report.setdefault("counts", {})["orphanAssetsPurged"] = purged
     if not args.no_write:
-        write_json(output_dir / "manifest.json", manifest)
-        write_json(output_dir / "report.json", report)
+        retire_images = {uri: inputs[output_dir / uri] for uri in sorted(retired)
+                         if uri.startswith(args.asset_dir.rstrip("/") + "/") and inputs.get(output_dir / uri)}
+        if retire_images:
+            report.setdefault("assetExport", {})["retiredImageUris"] = sorted(retire_images)
+        write_json(stage / "manifest.json", manifest)
+        write_json(stage / "report.json", report)
+        bake_guard.promote(stage, output_dir, args.asset_dir, lambda: bake_guard.verify_snapshot(inputs), retire_images)
     if args.export_assets and not args.keep_tmp and tmp_dir.exists():
         remove_tree(tmp_dir, required=False)
     print(json.dumps(report["counts"], ensure_ascii=False, indent=2))
     return 0
+
+
+def main() -> int:
+    args = parse_args()
+    project_root = Path(__file__).resolve().parents[1]
+    global ASSET_MAP_OVERRIDE
+    ASSET_MAP_OVERRIDE = resolve_path(args.asset_map, project_root) if args.asset_map else None
+    output = resolve_path(args.output_dir, project_root).resolve()
+    asset_dir = Path(args.asset_dir)
+    if asset_dir.is_absolute() or ".." in asset_dir.parts or not asset_dir.parts:
+        raise ValueError("Asset directory must be a relative subdirectory of the output")
+    if args.audit_nested_sources:
+        return build_candidate(args, project_root, output, output, {})
+    with ExitStack() as stack:
+        lock_root = project_root / "tmp/dressup-bake-locks"
+        scratch = resolve_path(args.tmp_dir, project_root).resolve()
+        if args.export_assets:
+            validate_tmp_dir(scratch, project_root)
+            stack.enter_context(bake_guard.file_lock(lock_root / (bake_guard.evidence_digest(str(scratch)) + ".lock")))
+        if output == (project_root / "launcher/web/assets/dressup").resolve() and not args.no_write:
+            stack.enter_context(importlib.import_module("asset-workbench.core").workspace_lock())
+        if not args.no_write:
+            stack.enter_context(bake_guard.file_lock(lock_root / (bake_guard.evidence_digest(str(output)) + ".lock")))
+            bake_guard.recover_publication(output)
+        input_paths = {ASSET_MAP_OVERRIDE or project_root / "data/items/asset_source_map.xml",
+                       output / "manifest.json", output / "report.json"}
+        if args.export_assets:
+            input_paths.add(project_root / "launcher/web/assets/dressup/manifest.json")
+        if args.prune_orphan_assets:
+            input_paths.update((output / args.asset_dir).glob("*.png"))
+        if args.export_assets:
+            input_paths.update(bake_guard.tool_files(project_root, resolve_path(args.ffdec, project_root)).values())
+            input_paths.add(project_root / "launcher/web/modules/dressup-doll-renderer.js")
+        if not args.expressions_only:
+            input_paths.update(project_root / p for p in presentation_input_paths(project_root))
+        if args.expression_map:
+            input_paths.add(resolve_path(args.expression_map, project_root))
+        inputs = bake_guard.BakeInputs(input_paths)
+        stage = output
+        if not args.no_write:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            stage = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix=".dressup-stage-", dir=output.parent)))
+        try:
+            with inputs.tracking():
+                return build_candidate(args, project_root, output, stage, inputs)
+        except bake_guard.Quarantined as error:
+            print(str(error), file=sys.stderr)
+            return 2
 
 
 if __name__ == "__main__":

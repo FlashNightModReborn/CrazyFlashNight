@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dressup-manifest-v1",
-  "generatedAt": "2026-11-22T16:44:19+0800",
+  "generatedAt": "2026-12-02T08:29:54+0800",
   "genders": [
     "男",
     "女"
@@ -35294,12 +35294,161 @@
       "sourceFiles": [
         "武器_刀_长刀.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/伊恩的素材.swf",
+        "sourceSha256": "21b5ecd0fb62484694e63e9e6e0b5f5da022fda3dc903f56ee69a9e43c4619b5",
+        "rootId": 812,
+        "linkage": "刀-绯红女皇",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "cebd0af27083f5d73554c584324ce886eb92e41f73e248c9f94228f202a15c35",
+        "placements": [
+          {
+            "path": [
+              812,
+              811
+            ],
+            "matrix": {
+              "a": 1.0,
+              "b": 0.0,
+              "c": 0.0,
+              "d": 1.0,
+              "tx": -71.25,
+              "ty": 29.35
+            },
+            "placementPath": [
+              {
+                "parent": 812,
+                "depth": 13,
+                "generation": 1,
+                "child": 811
+              }
+            ],
+            "parentSpaceRaster": {
+              "recipe": "crimson-filtered-placement-v1",
+              "sourceMatrix": {
+                "a": 0.458954,
+                "b": 0.0,
+                "c": 0.0,
+                "d": 0.258682,
+                "tx": -71.25,
+                "ty": 29.35
+              }
+            }
+          },
+          {
+            "path": [
+              812,
+              811
+            ],
+            "matrix": {
+              "a": 1.0,
+              "b": 0.0,
+              "c": 0.0,
+              "d": 1.0,
+              "tx": -65.75,
+              "ty": 67.6
+            },
+            "placementPath": [
+              {
+                "parent": 812,
+                "depth": 15,
+                "generation": 1,
+                "child": 811
+              }
+            ],
+            "parentSpaceRaster": {
+              "recipe": "crimson-filtered-placement-v1",
+              "sourceMatrix": {
+                "a": 0.458954,
+                "b": 0.0,
+                "c": 0.0,
+                "d": 0.258682,
+                "tx": -65.75,
+                "ty": 67.6
+              }
+            }
+          },
+          {
+            "path": [
+              812,
+              811
+            ],
+            "matrix": {
+              "a": 1.0,
+              "b": 0.0,
+              "c": 0.0,
+              "d": 1.0,
+              "tx": -66.75,
+              "ty": 101.6
+            },
+            "placementPath": [
+              {
+                "parent": 812,
+                "depth": 17,
+                "generation": 1,
+                "child": 811
+              }
+            ],
+            "parentSpaceRaster": {
+              "recipe": "crimson-filtered-placement-v1",
+              "sourceMatrix": {
+                "a": 0.458954,
+                "b": 0.0,
+                "c": 0.0,
+                "d": 0.258682,
+                "tx": -66.75,
+                "ty": 101.6
+              }
+            }
+          }
+        ],
+        "images": {
+          "skins/71866106_1__5355a2ab0ac755dfbf3c.png": {
+            "fileSha256": "5355a2ab0ac755dfbf3c2404e6e550c8326e0aa70d43109905d3abe4a0c34e25",
+            "rgbaSha256": "2bc91751177b997d09f839987b00d776e354e483f6037d57391a66dfdb38663c"
+          },
+          "skins/71866106_layer811_11__d68c35e3d655f8631092.png": {
+            "fileSha256": "d68c35e3d655f8631092514a970a29b36a81f668d2e41358c410adda7ed8c14c",
+            "rgbaSha256": "a1144841de8ab7139b72c9ebb66bb1871d208a69c5e08b1571ad7a4c988bd935"
+          },
+          "skins/71866106_layer811_13__986fffa6bf071af01f56.png": {
+            "fileSha256": "986fffa6bf071af01f56ab81e070e37752716b60fe9bcfe512dd572709a5cbb1",
+            "rgbaSha256": "6882cffa150a26aabc005849127d16f374d402d56230097ed09d61dad10b0d8f"
+          },
+          "skins/71866106_layer811_15__be72769aa46e834c6983.png": {
+            "fileSha256": "be72769aa46e834c698335b085ed433cdfaddc48cda02bf99aac0cd716de4859",
+            "rgbaSha256": "85db5305028aadcea4843aac6f74ba1d86d12bb4160b3695e782c1f6630a5f1b"
+          },
+          "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png": {
+            "fileSha256": "4e082e2af2e7b0e3e26bd9fc8d6944665ac09103c7ce3578efa16039f0452c90",
+            "rgbaSha256": "288916f9a8e045769f7ad4adeb62b691c51bde49b0030da26956e4c2945e4d80"
+          },
+          "skins/71866106_layer811_3__e93614d7a4cac5ce650a.png": {
+            "fileSha256": "e93614d7a4cac5ce650a0c49902337e1c3f269755d3bc189105ee9aadf23bfab",
+            "rgbaSha256": "c6ad7c146fda3fc0420e7b3815bfc6a0ffc3133c3c11f668a111a3be7925b3e7"
+          },
+          "skins/71866106_layer811_5__ab63ba5dfb8b88bda3fb.png": {
+            "fileSha256": "ab63ba5dfb8b88bda3fbb610b07d2770f2396c93baecd22f941480e0aee95dc5",
+            "rgbaSha256": "1b3565841b101224c3a9e217a36475bbbf21a26ecd0e0b989be646f05d413ae4"
+          },
+          "skins/71866106_layer811_7__21af44f5dd65809692a2.png": {
+            "fileSha256": "21af44f5dd65809692a207ba79732d6a71e634f200ae7b5b61855216b898b747",
+            "rgbaSha256": "01aaa84eacf07aa075d2663efe110027453e5475123b499c194d4bfbc382dc41"
+          },
+          "skins/71866106_layer811_9__d3b3cd1f332497b2cd0a.png": {
+            "fileSha256": "d3b3cd1f332497b2cd0a324e37ff31c0f0b8d9cd43f636e28be1ababe5121254",
+            "rgbaSha256": "fe13bced9c9e4e8d39278eaa89f87483862febacde9a08c8992f5aa486f12a75"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/71866106_1.png",
+        "uri": "skins/71866106_1__5355a2ab0ac755dfbf3c.png",
         "width": 195,
         "height": 1161,
         "playback": "nested-animation",
@@ -35320,17 +35469,17 @@
           "descendantCount": 1,
           "maxDescendantFrameCount": 15,
           "strategy": "direct-layered",
-          "directLayerCandidateCount": 1,
+          "directLayerCandidateCount": 3,
           "layers": [
             {
               "characterId": 811,
               "sourceParentId": 812,
               "sourceFrameCount": 15,
               "matrix": {
-                "a": 0.458954,
-                "b": 0,
-                "c": 0,
-                "d": 0.258682,
+                "a": 1.0,
+                "b": 0.0,
+                "c": 0.0,
+                "d": 1.0,
                 "tx": -71.25,
                 "ty": 29.35
               },
@@ -35339,255 +35488,850 @@
                 812,
                 811
               ],
+              "placementPath": [
+                {
+                  "parent": 812,
+                  "depth": 13,
+                  "generation": 1,
+                  "child": 811
+                }
+              ],
               "export": {
                 "format": "png-sequence",
                 "zoom": 2,
-                "fps": 24,
+                "fps": 24.0,
                 "frameCount": 15,
-                "uri": "skins/71866106_layer811_1.png",
-                "width": 406,
-                "height": 861,
+                "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
+                "width": 218,
+                "height": 254,
                 "logicalFrameCount": 15,
                 "timelineFrameCount": 8,
                 "compressedFrameRefs": 7
               },
               "frames": [
                 {
-                  "uri": "skins/71866106_layer811_1.png",
+                  "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
                   "frame": 1,
                   "sourceFrame": 1,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_1.png",
+                  "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
                   "frame": 2,
                   "sourceFrame": 2,
                   "duplicateOfFrame": 1,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_3.png",
+                  "uri": "skins/71866106_layer811_3__e93614d7a4cac5ce650a.png",
                   "frame": 3,
                   "sourceFrame": 3,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_3.png",
+                  "uri": "skins/71866106_layer811_3__e93614d7a4cac5ce650a.png",
                   "frame": 4,
                   "sourceFrame": 4,
                   "duplicateOfFrame": 3,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_5.png",
+                  "uri": "skins/71866106_layer811_5__ab63ba5dfb8b88bda3fb.png",
                   "frame": 5,
                   "sourceFrame": 5,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_5.png",
+                  "uri": "skins/71866106_layer811_5__ab63ba5dfb8b88bda3fb.png",
                   "frame": 6,
                   "sourceFrame": 6,
                   "duplicateOfFrame": 5,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_7.png",
+                  "uri": "skins/71866106_layer811_7__21af44f5dd65809692a2.png",
                   "frame": 7,
                   "sourceFrame": 7,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_7.png",
+                  "uri": "skins/71866106_layer811_7__21af44f5dd65809692a2.png",
                   "frame": 8,
                   "sourceFrame": 8,
                   "duplicateOfFrame": 7,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_9.png",
+                  "uri": "skins/71866106_layer811_9__d3b3cd1f332497b2cd0a.png",
                   "frame": 9,
                   "sourceFrame": 9,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_9.png",
+                  "uri": "skins/71866106_layer811_9__d3b3cd1f332497b2cd0a.png",
                   "frame": 10,
                   "sourceFrame": 10,
                   "duplicateOfFrame": 9,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_11.png",
+                  "uri": "skins/71866106_layer811_11__d68c35e3d655f8631092.png",
                   "frame": 11,
                   "sourceFrame": 11,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_11.png",
+                  "uri": "skins/71866106_layer811_11__d68c35e3d655f8631092.png",
                   "frame": 12,
                   "sourceFrame": 12,
                   "duplicateOfFrame": 11,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_13.png",
+                  "uri": "skins/71866106_layer811_13__986fffa6bf071af01f56.png",
                   "frame": 13,
                   "sourceFrame": 13,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_13.png",
+                  "uri": "skins/71866106_layer811_13__986fffa6bf071af01f56.png",
                   "frame": 14,
                   "sourceFrame": 14,
                   "duplicateOfFrame": 13,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 },
                 {
-                  "uri": "skins/71866106_layer811_15.png",
+                  "uri": "skins/71866106_layer811_15__be72769aa46e834c6983.png",
                   "frame": 15,
                   "sourceFrame": 15,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 }
               ],
+              "parentSpaceRaster": {
+                "recipe": "crimson-filtered-placement-v1",
+                "sourceMatrix": {
+                  "a": 0.458954,
+                  "b": 0.0,
+                  "c": 0.0,
+                  "d": 0.258682,
+                  "tx": -71.25,
+                  "ty": 29.35
+                }
+              },
               "timelineFrames": [
                 {
-                  "uri": "skins/71866106_layer811_1.png",
+                  "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
                   "frame": 1,
                   "sourceFrame": 1,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
                   "durationFrames": 2,
                   "frameEnd": 2,
                   "sourceFrameEnd": 2
                 },
                 {
-                  "uri": "skins/71866106_layer811_3.png",
+                  "uri": "skins/71866106_layer811_3__e93614d7a4cac5ce650a.png",
                   "frame": 3,
                   "sourceFrame": 3,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
                   "durationFrames": 2,
                   "frameEnd": 4,
                   "sourceFrameEnd": 4
                 },
                 {
-                  "uri": "skins/71866106_layer811_5.png",
+                  "uri": "skins/71866106_layer811_5__ab63ba5dfb8b88bda3fb.png",
                   "frame": 5,
                   "sourceFrame": 5,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
                   "durationFrames": 2,
                   "frameEnd": 6,
                   "sourceFrameEnd": 6
                 },
                 {
-                  "uri": "skins/71866106_layer811_7.png",
+                  "uri": "skins/71866106_layer811_7__21af44f5dd65809692a2.png",
                   "frame": 7,
                   "sourceFrame": 7,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
                   "durationFrames": 2,
                   "frameEnd": 8,
                   "sourceFrameEnd": 8
                 },
                 {
-                  "uri": "skins/71866106_layer811_9.png",
+                  "uri": "skins/71866106_layer811_9__d3b3cd1f332497b2cd0a.png",
                   "frame": 9,
                   "sourceFrame": 9,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
                   "durationFrames": 2,
                   "frameEnd": 10,
                   "sourceFrameEnd": 10
                 },
                 {
-                  "uri": "skins/71866106_layer811_11.png",
+                  "uri": "skins/71866106_layer811_11__d68c35e3d655f8631092.png",
                   "frame": 11,
                   "sourceFrame": 11,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
                   "durationFrames": 2,
                   "frameEnd": 12,
                   "sourceFrameEnd": 12
                 },
                 {
-                  "uri": "skins/71866106_layer811_13.png",
+                  "uri": "skins/71866106_layer811_13__986fffa6bf071af01f56.png",
                   "frame": 13,
                   "sourceFrame": 13,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
                   "durationFrames": 2,
                   "frameEnd": 14,
                   "sourceFrameEnd": 14
                 },
                 {
-                  "uri": "skins/71866106_layer811_15.png",
+                  "uri": "skins/71866106_layer811_15__be72769aa46e834c6983.png",
                   "frame": 15,
                   "sourceFrame": 15,
-                  "width": 406,
-                  "height": 861,
-                  "originX": 85,
-                  "originY": 242.6
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                }
+              ]
+            },
+            {
+              "characterId": 811,
+              "sourceParentId": 812,
+              "sourceFrameCount": 15,
+              "matrix": {
+                "a": 1.0,
+                "b": 0.0,
+                "c": 0.0,
+                "d": 1.0,
+                "tx": -65.75,
+                "ty": 67.6
+              },
+              "drawOrder": "over",
+              "path": [
+                812,
+                811
+              ],
+              "placementPath": [
+                {
+                  "parent": 812,
+                  "depth": 15,
+                  "generation": 1,
+                  "child": 811
+                }
+              ],
+              "export": {
+                "format": "png-sequence",
+                "zoom": 2,
+                "fps": 24.0,
+                "frameCount": 15,
+                "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
+                "width": 218,
+                "height": 254,
+                "logicalFrameCount": 15,
+                "timelineFrameCount": 8,
+                "compressedFrameRefs": 7
+              },
+              "frames": [
+                {
+                  "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
+                  "frame": 1,
+                  "sourceFrame": 1,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
+                  "frame": 2,
+                  "sourceFrame": 2,
+                  "duplicateOfFrame": 1,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_3__e93614d7a4cac5ce650a.png",
+                  "frame": 3,
+                  "sourceFrame": 3,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_3__e93614d7a4cac5ce650a.png",
+                  "frame": 4,
+                  "sourceFrame": 4,
+                  "duplicateOfFrame": 3,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_5__ab63ba5dfb8b88bda3fb.png",
+                  "frame": 5,
+                  "sourceFrame": 5,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_5__ab63ba5dfb8b88bda3fb.png",
+                  "frame": 6,
+                  "sourceFrame": 6,
+                  "duplicateOfFrame": 5,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_7__21af44f5dd65809692a2.png",
+                  "frame": 7,
+                  "sourceFrame": 7,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_7__21af44f5dd65809692a2.png",
+                  "frame": 8,
+                  "sourceFrame": 8,
+                  "duplicateOfFrame": 7,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_9__d3b3cd1f332497b2cd0a.png",
+                  "frame": 9,
+                  "sourceFrame": 9,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_9__d3b3cd1f332497b2cd0a.png",
+                  "frame": 10,
+                  "sourceFrame": 10,
+                  "duplicateOfFrame": 9,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_11__d68c35e3d655f8631092.png",
+                  "frame": 11,
+                  "sourceFrame": 11,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_11__d68c35e3d655f8631092.png",
+                  "frame": 12,
+                  "sourceFrame": 12,
+                  "duplicateOfFrame": 11,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_13__986fffa6bf071af01f56.png",
+                  "frame": 13,
+                  "sourceFrame": 13,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_13__986fffa6bf071af01f56.png",
+                  "frame": 14,
+                  "sourceFrame": 14,
+                  "duplicateOfFrame": 13,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_15__be72769aa46e834c6983.png",
+                  "frame": 15,
+                  "sourceFrame": 15,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                }
+              ],
+              "parentSpaceRaster": {
+                "recipe": "crimson-filtered-placement-v1",
+                "sourceMatrix": {
+                  "a": 0.458954,
+                  "b": 0.0,
+                  "c": 0.0,
+                  "d": 0.258682,
+                  "tx": -65.75,
+                  "ty": 67.6
+                }
+              },
+              "timelineFrames": [
+                {
+                  "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
+                  "frame": 1,
+                  "sourceFrame": 1,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 2,
+                  "sourceFrameEnd": 2
+                },
+                {
+                  "uri": "skins/71866106_layer811_3__e93614d7a4cac5ce650a.png",
+                  "frame": 3,
+                  "sourceFrame": 3,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 4,
+                  "sourceFrameEnd": 4
+                },
+                {
+                  "uri": "skins/71866106_layer811_5__ab63ba5dfb8b88bda3fb.png",
+                  "frame": 5,
+                  "sourceFrame": 5,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 6,
+                  "sourceFrameEnd": 6
+                },
+                {
+                  "uri": "skins/71866106_layer811_7__21af44f5dd65809692a2.png",
+                  "frame": 7,
+                  "sourceFrame": 7,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 8,
+                  "sourceFrameEnd": 8
+                },
+                {
+                  "uri": "skins/71866106_layer811_9__d3b3cd1f332497b2cd0a.png",
+                  "frame": 9,
+                  "sourceFrame": 9,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 10,
+                  "sourceFrameEnd": 10
+                },
+                {
+                  "uri": "skins/71866106_layer811_11__d68c35e3d655f8631092.png",
+                  "frame": 11,
+                  "sourceFrame": 11,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 12,
+                  "sourceFrameEnd": 12
+                },
+                {
+                  "uri": "skins/71866106_layer811_13__986fffa6bf071af01f56.png",
+                  "frame": 13,
+                  "sourceFrame": 13,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 14,
+                  "sourceFrameEnd": 14
+                },
+                {
+                  "uri": "skins/71866106_layer811_15__be72769aa46e834c6983.png",
+                  "frame": 15,
+                  "sourceFrame": 15,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                }
+              ]
+            },
+            {
+              "characterId": 811,
+              "sourceParentId": 812,
+              "sourceFrameCount": 15,
+              "matrix": {
+                "a": 1.0,
+                "b": 0.0,
+                "c": 0.0,
+                "d": 1.0,
+                "tx": -66.75,
+                "ty": 101.6
+              },
+              "drawOrder": "over",
+              "path": [
+                812,
+                811
+              ],
+              "placementPath": [
+                {
+                  "parent": 812,
+                  "depth": 17,
+                  "generation": 1,
+                  "child": 811
+                }
+              ],
+              "export": {
+                "format": "png-sequence",
+                "zoom": 2,
+                "fps": 24.0,
+                "frameCount": 15,
+                "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
+                "width": 218,
+                "height": 254,
+                "logicalFrameCount": 15,
+                "timelineFrameCount": 8,
+                "compressedFrameRefs": 7
+              },
+              "frames": [
+                {
+                  "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
+                  "frame": 1,
+                  "sourceFrame": 1,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
+                  "frame": 2,
+                  "sourceFrame": 2,
+                  "duplicateOfFrame": 1,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_3__e93614d7a4cac5ce650a.png",
+                  "frame": 3,
+                  "sourceFrame": 3,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_3__e93614d7a4cac5ce650a.png",
+                  "frame": 4,
+                  "sourceFrame": 4,
+                  "duplicateOfFrame": 3,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_5__ab63ba5dfb8b88bda3fb.png",
+                  "frame": 5,
+                  "sourceFrame": 5,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_5__ab63ba5dfb8b88bda3fb.png",
+                  "frame": 6,
+                  "sourceFrame": 6,
+                  "duplicateOfFrame": 5,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_7__21af44f5dd65809692a2.png",
+                  "frame": 7,
+                  "sourceFrame": 7,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_7__21af44f5dd65809692a2.png",
+                  "frame": 8,
+                  "sourceFrame": 8,
+                  "duplicateOfFrame": 7,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_9__d3b3cd1f332497b2cd0a.png",
+                  "frame": 9,
+                  "sourceFrame": 9,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_9__d3b3cd1f332497b2cd0a.png",
+                  "frame": 10,
+                  "sourceFrame": 10,
+                  "duplicateOfFrame": 9,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_11__d68c35e3d655f8631092.png",
+                  "frame": 11,
+                  "sourceFrame": 11,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_11__d68c35e3d655f8631092.png",
+                  "frame": 12,
+                  "sourceFrame": 12,
+                  "duplicateOfFrame": 11,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_13__986fffa6bf071af01f56.png",
+                  "frame": 13,
+                  "sourceFrame": 13,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_13__986fffa6bf071af01f56.png",
+                  "frame": 14,
+                  "sourceFrame": 14,
+                  "duplicateOfFrame": 13,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                },
+                {
+                  "uri": "skins/71866106_layer811_15__be72769aa46e834c6983.png",
+                  "frame": 15,
+                  "sourceFrame": 15,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
+                }
+              ],
+              "parentSpaceRaster": {
+                "recipe": "crimson-filtered-placement-v1",
+                "sourceMatrix": {
+                  "a": 0.458954,
+                  "b": 0.0,
+                  "c": 0.0,
+                  "d": 0.258682,
+                  "tx": -66.75,
+                  "ty": 101.6
+                }
+              },
+              "timelineFrames": [
+                {
+                  "uri": "skins/71866106_layer811_1__4e082e2af2e7b0e3e26b.png",
+                  "frame": 1,
+                  "sourceFrame": 1,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 2,
+                  "sourceFrameEnd": 2
+                },
+                {
+                  "uri": "skins/71866106_layer811_3__e93614d7a4cac5ce650a.png",
+                  "frame": 3,
+                  "sourceFrame": 3,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 4,
+                  "sourceFrameEnd": 4
+                },
+                {
+                  "uri": "skins/71866106_layer811_5__ab63ba5dfb8b88bda3fb.png",
+                  "frame": 5,
+                  "sourceFrame": 5,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 6,
+                  "sourceFrameEnd": 6
+                },
+                {
+                  "uri": "skins/71866106_layer811_7__21af44f5dd65809692a2.png",
+                  "frame": 7,
+                  "sourceFrame": 7,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 8,
+                  "sourceFrameEnd": 8
+                },
+                {
+                  "uri": "skins/71866106_layer811_9__d3b3cd1f332497b2cd0a.png",
+                  "frame": 9,
+                  "sourceFrame": 9,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 10,
+                  "sourceFrameEnd": 10
+                },
+                {
+                  "uri": "skins/71866106_layer811_11__d68c35e3d655f8631092.png",
+                  "frame": 11,
+                  "sourceFrame": 11,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 12,
+                  "sourceFrameEnd": 12
+                },
+                {
+                  "uri": "skins/71866106_layer811_13__986fffa6bf071af01f56.png",
+                  "frame": 13,
+                  "sourceFrame": 13,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8,
+                  "durationFrames": 2,
+                  "frameEnd": 14,
+                  "sourceFrameEnd": 14
+                },
+                {
+                  "uri": "skins/71866106_layer811_15__be72769aa46e834c6983.png",
+                  "frame": 15,
+                  "sourceFrame": 15,
+                  "width": 218,
+                  "height": 254,
+                  "originX": 55.0,
+                  "originY": 78.8
                 }
               ]
             }
@@ -35596,7 +36340,7 @@
       },
       "frames": [
         {
-          "uri": "skins/71866106_1.png",
+          "uri": "skins/71866106_1__5355a2ab0ac755dfbf3c.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 195,

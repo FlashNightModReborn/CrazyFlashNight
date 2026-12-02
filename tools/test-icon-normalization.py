@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -37,8 +40,123 @@ def make_large_ffdec_canvas() -> Image.Image:
     return image
 
 
+def test_placement_filters(bake):
+    def matrix(scale, offset):
+        return {"type": "colorMatrix", "matrix": [
+            scale, 0, 0, 0, offset, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]}
+
+    def sprite(child_id, filters):
+        return {"frameCount": 1, "childInstances": [
+            {"characterId": child_id, "depth": 2, "frame": 1, "filters": filters}]}
+
+    sample = Image.new("RGBA", (1, 1), (100, 3, 4, 128))
+    graph = {1: sprite(2, [matrix(1, 100)]), 2: sprite(3, [matrix(0.5, 0)])}
+    stages = bake.accumulated_frame1_filters(graph, [1, 2, 3])
+    assert bake.apply_icon_filters(sample, stages).getpixel((0, 0)) == (150, 3, 4, 128)
+    # The inner list's first stage saturates at 255 before its second stage halves it.
+    graph[2] = sprite(3, [matrix(1, 200), matrix(0.5, 0)])
+    stages = bake.accumulated_frame1_filters(graph, [1, 2, 3])
+    assert bake.apply_icon_filters(sample, stages).getpixel((0, 0)) == (228, 3, 4, 128)
+    graph[2]["childInstances"].append({"characterId": 4, "depth": 8, "frame": 1})
+    allowed, failure = bake.supported_icon_filters(bake.accumulated_frame1_filters(graph, [1, 2, 3]))
+    assert not allowed and failure["reason"] == "split_filtered_group" and failure["groupId"] == 2
+    for rgba in ((0, 0, 0, 0), (30, 40, 50, 127), (200, 100, 20, 255)):
+        original = Image.new("RGBA", (1, 1), rgba)
+        assert bake.apply_icon_filters(original, [matrix(1, 0)]).tobytes() == original.tobytes()
+
+    source = Image.new("RGBA", (7, 7))
+    source.putpixel((3, 3), (0, 0, 0, 255))
+    glow = {"type": "glow", "blurX": 4, "blurY": 4, "strength": 1, "passes": 1,
+            "compositeSource": True, "color": {"red": 255, "green": 0, "blue": 0, "alpha": 0}}
+    assert bake.apply_icon_filters(source, [glow]).tobytes() == source.tobytes()
+    for alpha, expected in ((128, 4), (255, 8)):
+        glow["color"]["alpha"] = alpha
+        composed = bake.apply_icon_filters(source, [glow])
+        assert composed.getpixel((2, 3)) == (255, 0, 0, expected)
+        assert composed.getpixel((3, 3)) == source.getpixel((3, 3))
+    for change in ({"innerGlow": True}, {"knockout": True}, {"passes": 2}, {"blurX": 2}):
+        assert not bake.supported_icon_filters([dict(glow, **change)])[0]
+
+
+def test_refused_effect_keeps_published_files(bake):
+    # Mock only FFDec's process boundary. Drive the normal target lookup,
+    # graph, layout selection, CLI return code, manifest writer and purge.
+    def place(character, depth, effect=""):
+        return (f'<item type="PlaceObject3Tag" depth="{depth}" characterId="{character}" '
+                f'placeFlagHasCharacter="true">{effect}</item>')
+
+    def sprite(character, frames, contents):
+        return (f'<item type="DefineSpriteTag" spriteId="{character}" frameCount="{frames}">'
+                f'<subTags>{contents}' + '<item type="ShowFrameTag"/>' * frames + '</subTags></item>')
+
+    matrix = [1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]
+    cm = '<item type="COLORMATRIXFILTER"><matrix>' + ''.join(f'<item>{x}</item>' for x in matrix) + '</matrix></item>'
+    group = place(2, 1, '<surfaceFilterList>' + cm + '</surfaceFilterList>')
+    glow = place(3, 1, '<surfaceFilterList><item type="GLOWFILTER" innerGlow="true"/></surfaceFilterList>')
+    xml = '<root>' + sprite(1, 1, group) + sprite(2, 1, place(3, 1) + place(9, 2)) + sprite(3, 2, '') + sprite(4, 1, glow) + '</root>'
+
+    def ffdec(args, cwd, timeout):
+        if '-swf2xml' in args:
+            Path(args[-1]).write_text(xml, encoding="utf-8")
+        else:
+            mode, out = args[args.index('-export') + 1:][:2]
+            if mode == 'symbolClass':
+                (Path(out) / 'symbols.csv').write_text('1;图标-group\n4;图标-glow\n', encoding='utf-8')
+            elif mode == 'sprite':
+                for char in ('1', '4'):
+                    folder = Path(out) / ('DefineSprite_' + char)
+                    folder.mkdir()
+                    Image.new('RGBA', (2, 2), 'red').save(folder / '1.png')
+            else:
+                assert mode == 'script'
+        return subprocess.CompletedProcess(args, 0, "")
+
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        tool_dir, items, out = root / 'tools', root / 'data/items', root / 'published'
+        for folder in (tool_dir, items, out):
+            folder.mkdir(parents=True)
+        for name in ('bake-icons-offline.py', 'swf_placements.py', 'asset_timeline_export.py', 'ffdec'):
+            (tool_dir / name).write_text(name, encoding='utf-8')
+        (root / 'fixture.swf').write_bytes(b'fixture')
+        (items / 'list.xml').write_text('<list><items>two.xml</items></list>', encoding='utf-8')
+        (items / 'two.xml').write_text('<items><item><icon>group</icon></item><item><icon>glow</icon></item></items>')
+        (items / 'asset_source_map.xml').write_text('<assets><asset id="图标-group" swf="fixture.swf"/>'
+                                                   '<asset id="图标-glow" swf="fixture.swf"/></assets>', encoding='utf-8')
+        manifest = {}
+        for name in ('group', 'glow'):
+            uri = bake.crc32_hex(name) + '_1.png'
+            Image.new('RGBA', (4, 3), 'lime').save(out / uri)
+            manifest[name] = {'animated': True, 'f1': uri, 'frames': [{'uri': uri}]}
+        (out / 'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+        (out / 'prior-art.bin').write_bytes(b'keep on failed purge')
+        before = {p.name: p.read_bytes() for p in out.iterdir()}
+        report = root / 'report.json'
+        args = [str(tool_dir / 'bake-icons-offline.py'), '--ffdec', 'tools/ffdec', '--image-format', 'png',
+                '--output-dir', str(out), '--report', str(report), '--force-overwrite-existing']
+        for flags in (['--scope', 'items', '--name', 'glow,group', '--export-animated-frames'],
+                      ['--scope', 'items', '--name', 'glow,group'],
+                      ['--scope', 'all', '--export-animated-frames', '--purge', '--allow-layout-regression-risk']):
+            with patch.object(bake, '__file__', args[0]), patch.object(bake, 'run_command', ffdec), patch.object(sys, 'argv', args + flags):
+                assert bake.main() == 1
+            assert {p.name: p.read_bytes() for p in out.iterdir()} == before
+            result = json.loads(report.read_bytes())
+            assert result['counts']['nested_icon_effect_refused'] == 2
+            assert {i['reason'] for i in result['nestedIconCanvasUnsupported']} == {'split_filtered_group', 'unsupported_filter'}
+
+
 def main() -> None:
     bake = load_bake_module()
+    test_placement_filters(bake)
+    test_refused_effect_keeps_published_files(bake)
+    with tempfile.TemporaryDirectory() as dir_name:
+        folder = Path(dir_name)
+        for name in ("bake-icons-offline.py", "asset_timeline_export.py", "swf_placements.py"):
+            (folder / name).write_text(name, encoding="utf-8")
+        with patch.object(bake, "__file__", str(folder / "bake-icons-offline.py")):
+            original = bake.static_render_recipe_digest("ffdec-hash", 10, 128)
+            (folder / "swf_placements.py").write_text("changed placement semantics", encoding="utf-8")
+            assert original != bake.static_render_recipe_digest("ffdec-hash", 10, 128)
     bake.ICON_SIZE = 128
 
     large_canvas = make_large_ffdec_canvas()
