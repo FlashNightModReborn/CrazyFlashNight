@@ -16,9 +16,9 @@ Test Movie 只保存本次新增的 Flash trace 到 `scripts/flashlog.txt`，并
 ## 2. 前提条件与多机器环境分流
 
 - 已以管理员身份运行过一次 `scripts/setup_compile_env.bat`（部署 `cf7_compile_loader.jsfl`、`flash_project_path.cfg`、`mm.cfg`，并登记不限时的 `FlashCS6Task` 生命周期任务与显式调用 `Flash.exe "<Loader>"` 的 `CompileTriggerTask` 触发任务）
-- 已登记 `FlashCS6Task` 时，无需事先手动启动 Flash CS6，显式传 `-Target` 时也无需预先打开 `TestLoader`（`compile_test.ps1` 会按需自动冷启动干净宿主并从盘打开目标）；仅在省略 `-Target` 沿用旧行为时才要求目标已在前台打开
+- 编译命令必须选择目标。配置好的 Windows 节点使用 `FlashCS6Task` 冷启动编辑器，再由 `CompileTriggerTask` 执行与当前工作树匹配的 loader。
 - 已安装 Node.js；TestLoader 的 `function codeSize < 60000` 是硬门，缺少 `node` 或 `tools/swf-function-sizes.js` 时会在触发 Flash 前失败。非 TestLoader 目标缺少 Node 时，预编译 BOM 门仍只告警降级
-- 如果近期更新过编译自动化脚本、换过仓库路径或换过机器，先以管理员身份重新运行一次 `scripts/setup_compile_env.bat -SkipCleanup`
+- 更新本版 loader 或迁移工作树时，在旧工作树、编辑器和两项任务均已收束的维护窗口运行 setup。setup 核对旧绑定和已知 loader，并保留既有诊断。当前维护者的手动文档须先由本人处理。
 
 ### 多开发机兼容形态（标准安装 vs 绿色便携版）
 
@@ -46,18 +46,18 @@ Test Movie 只保存本次新增的 Flash trace 到 `scripts/flashlog.txt`，并
 
 ```powershell
 chcp.com 65001 | Out-Null
-powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1
+powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target test
 ```
 
 默认等待完成 marker 30 秒；慢 CPU / 低压设备可显式增大等待时间：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -TimeoutSeconds 120
+powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target test -TimeoutSeconds 120
 ```
 
 ### 选择编译目标（`-Target`，免手动切活动文档）
 
-不传 `-Target` = 编译 **Flash 当前活动文档**（旧行为）。传 `-Target` 则由参数指定，脚本写 `scripts/compile_target.cfg`；`compile_action.jsfl` 读取后立即删除该文件，并据此 close+reopen 目标 FLA 从盘重读：
+`-Target` 接受业务别名、精确本地 FLA/XFL 文件或恰有一个直属 XFL 的工程目录。相对路径以仓库根为基准。例如 `-Target flashswf/arts/things0/ -PublishOnly -VerifySwf flashswf/arts/things0.swf`。预检输出实际文件，并在模块路由前检查类型、DOMDocument 根和路径边界。多个入口会列出候选。目标和输出名可含中文、空格、`[]`、`#` 和字面 `%`。直接传文件系统中的名字，脚本逐段编码一次，并与 CS6 实际打开的文档和发布设置核对。`a b.xfl` 和 `a%20b.xfl` 是两个不同的文件。
 
 ```powershell
 # 测试构建（带 trace）：跑本机被 gitignore 的 TestLoader scratch 入口；仓库不保证固定 suite，专项施工须显式装入并记录 aggregate/template、suite 名与断言数
@@ -83,11 +83,11 @@ powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target script
 powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/UI/玩家信息界面/玩家信息界面.xfl' -PublishOnly -VerifySwf 'flashswf/UI/玩家信息界面.swf'
 ```
 
-`test`|`testloader` → `scripts/TestLoader`（`doc.testMovie()`）；`publish`|`asloader` → 按 `tools/asloader-modules.json` 串行发布 resident/shared/boot（均为 **publish-only**，原 RSL 入口仍是 `scripts/asLoader.swf`）；`main`|`mainfile`|`empire` → `CRAZYFLASHER7MercenaryEmpire/CRAZYFLASHER7MercenaryEmpire.xfl`（隐式 **publish-only** + 自动 `-VerifySwf CRAZYFLASHER7MercenaryEmpire.swf`）。因此 `publish/asloader/main` 别名都可省略 `-PublishOnly`；只有任意显式 FLA/XFL 路径需要禁止 testMovie 时才额外传该开关。`-Target` 决定编哪个，无需手动切到前台；publish-only 在诊断落盘后自动以“不保存”关闭本轮目标，TestLoader/testMovie 则保持打开供调试。**注意：实测表明关闭 XFL 文档几乎不释放 CS6 内置 AS2 编译器全局单例池已保留的 32 位虚拟地址空间（VA）**；真正回收 VA 依赖下文的编译前脏宿主自动轮换或显式 `-QuitFlashAfterPublish` 退出进程。
+`test/testloader` 运行 TestLoader。逻辑发布用 `scripts/publish-asloader-modules.ps1` 或兼容别名 `publish/asloader`，三包仍按模块清单发布。主工程用 `main/mainfile/empire`，自动验证仓库根对应 SWF。独立资源用 `-PublishOnly -VerifySwf` 明确产物。
 
 `run-focused-testloader.ps1` 对异步 XML/SWF 加载和后续帧检查，在子编译成功后最多额外等待 `AsyncBehaviorTimeoutSeconds` 秒，从原始 Flash 日志补读本轮 domain/runId 的后续记录。`AsyncBehaviorTimeoutSeconds` 默认 30 秒，和 `TimeoutSeconds` 均接受 1 至 3600 秒；专用 runner 可明确覆盖异步等待值，例如盾冲入口为 600 秒，异步行为窗口独立于编译 `TimeoutSeconds` 计时。延长等待不改变用例、帧数 watchdog 或结果判据。取第一个本轮 Start 或 Complete 起的完整后缀，随后仍严格要求单 Start、单 Complete、顺序正确、期望断言唯一、无失败哨兵和零 32K 重试；不接受其他 runId 或从多个重复块中挑一段通过。无 GUI 回归入口为 `powershell -File tools/test-focused-testloader-trace.ps1`（10 个正确/错误 run、顺序、重复和失败哨兵夹具）。超时未闭合仍保留原有不确定状态恢复门。
 
-批量发布大 XFL 时可额外传 `-QuitFlashAfterPublish`。该开关只接受 publish-only：JSFL 必须先完成 `doc.publish()`、保存 Compiler Errors、关闭目标并写 terminal marker，之后才 `fl.quit(false)`；调用方看到成功返回后再用既有 `FlashCS6Task` 启动干净实例。测试模式、畸形/残留 cfg 或 terminal 前退出都 fail-closed，不能用进程退出替代 SWF 刷新与 Compiler `0/0`。
+批量发布可显式指定 `-QuitFlashAfterPublish`。仅限已能核对归属的编辑器。父脚本等待本轮完成回执、编辑器实际退出和触发任务收束，再判定发布结果。done/error 并存会保留现场并返回失败。
 
 此外，由于 32 位 `Flash.exe` 用户态 VA 硬上限为 `4,095.9 MiB`，而 `asLoader` 单次发布峰值已达约 `3.75~3.97 GiB` 且关文档不释放编译器内存池，`compile_test.ps1` 内置了**机器级互斥锁与编译前 VA 水位自动轮换保护**：
 **三模块增量发布**使用已绑定的原生 CS6 触发任务，在仓库编译锁下按模块规划。默认布局为 Overlay Stubs。首轮建立本机原生全量基线。Overlay 从固定隔离目录 `tmp/asloader-p1/overlay-live` 读取本模块实现和外部类型声明；显式镜像使用 `tmp/asloader-p1/live`。每项 BUILD 均核验本轮 Compiler 0/0、Output 中的结束与零 32K 重试、SWF 刷新及类归属。SKIP 核验有效输入键、已安装 SWF 的原始 SHA 和原编译日志。三个模块保持既有装载次序和 SaveManager 的原 RSL 存档域。传统文件关联触发配置仍走旧全编入口；管理中的产物集要求已绑定的原生任务。
@@ -103,9 +103,9 @@ powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flash
 发现 `pending.json` 时先按现有 CS6 所有权、scratch 和未知结果合同核对现场。编译写入已静止后，在同一工程根执行 `python -B tools/asloader_artifact_set.py recover --root .`，再重新走标准发布入口。恢复程序逐件验旧、新 SHA；遇到第三方字节会保留现场。正常流程以 `-ForceFull` 关闭本次复用。详见[启动导览](../docs/asLoader-README.md)。
 
 - **双层互斥锁**：除仓库级 `Local\CF7_FlashCompile_<RepoHash>` 外，同时获取机器级 `Local\CF7_FlashCompile_MachineGlobal`，防止同一台机器的多个 worktree 并发抢占唯一的 `Flash.exe` 实例、全局 Commands 目录与 `.aso` 缓存。
-- **编译前脏宿主自动轮换**：非独占宿主租约（无 `testhost_ownership.marker`）下，若检测到当前 `Flash.exe` 的 `VirtualSize` 超过安全阈值（`asLoader` 与共享库 `asLoaderShared` 目标 `> 700 MiB`，包括单类驻留壳 `asLoaderBootstrap` 在内的其余目标 `> 2400 MiB`），脚本会在写编译 cfg 前自动调用 `quit_owned_test_host` 安全关闭可丢弃测试文档并退出旧宿主，再经 `FlashCS6Task` 冷启动干净实例；若 CS6 内打开了未保存或非测试的外部美术/业务文档，`quit_owned_test_host` 拒绝退进程并立即 fail-closed 报错，绝不丢弃人工修改。每次编译结束或异常退出时，终端均会输出本轮 `[CS6 VA 水位]` 起点、峰值占比与驻留值。
+- **编译前 VA 检查。** 继续执行现有重型模块和普通目标的 VA 阈值。轮换还须有本次工具建立的宿主和文档归属。遇到人工文档、共享播放器或无法核实的状态时，由编辑器使用者保存并关闭自己的文档。
 
-显式目标若已经在 CS6 打开，`compile_action.jsfl` 会先以“不保存”关闭，写入一次性 `compile_reopen.marker`；`compile_test.ps1` 校验 exact 目标与模式后最多重触发一次，再从磁盘打开并编译，确保外部编辑的 XFL XML 是 source of truth。关闭与重开必须分属两次 JSFL 调用：Flash CS6 在同一调用栈内关闭并立即重开 XFL 时可能直接中止宿主脚本。publish-only 在完成发布、保存 Compiler Errors 后还会关闭刚发布的目标；该尾部关闭发生在 terminal marker 之前，关闭失败不能伪装成成功。比较 cfg URI 与 `doc.pathURI` 时只做纯字符串 URI 解码、斜杠和大小写归一化；不要对所有已打开文档调用 `FLfile` 平台路径转换，未保存或含非 ASCII 路径的其他 XFL 可能让 CS6 绕过 JavaScript `try/catch` 整体中止。中文路径在两处可能分别表现为直写 Unicode 与 percent-encoded URI；不归一会漏关带 `*` 的旧文档，使 `doc.publish()` 复用旧 symbol 缓存。部分独立 XFL 在重开时会弹缺失字体确认框，计划任务会一直等不到 terminal marker；编译时间异常拉长时先截图/检查 CS6 前台并人工确认，不要重复触发多个编译任务。`-VerifySwf` 只能证明文件被重写，关键 XML 帧脚本还应以 FFDec 导出 script 检查新增标志串是否进入 SWF。
+冷启动先向 CS6 发出只读探测。编辑器返回本次随机标识和文档数后才派发编译；启动期间可重复同一探测。控制记录位于 `tmp/flash-toolchain/hosts/<PID>-<进程创建时间>-<Windows 会话号>/`。每次派发核对可执行文件和进程身份；CS6 跨命令按文档 ID、URI 及实际修改状态核对归属。同路径的已打开文档通过这些检查才可请求重开。关闭保留 CS6 保存提示。重开最多两阶段，两阶段使用同一宿主、精确 URI、模式和请求标识。
 
 > ⚠️ **编译单元归属铁律（踩过坑）**：`scripts/类定义/` 下的 **类**（如 `*PanelService`）与 `scripts/逻辑系统分区/*_WebView.as`、`scripts/展现/UI交互/*.as` 这些 **boot `#include` 脚本** 都编进 **asLoader**——asLoader 编译 class + 把方法注入 `_root`（`_root.gameCommands.*` 等）全局提供给主文件和其他 SWF 使用。**改这些必须 `-Target publish`（asLoader），`-Target main` 不会生效！** `-Target main` 只编主文件 FLA 自身的元件 / 时间轴帧脚本（如 `Symbol 1770`、主文件库元件增删）。判断方法：被改的东西在 `asLoaderManifest`(`grep 文件名 scripts/asLoaderManifest/`) 里 → 用 `publish`；路径属于 `CRAZYFLASHER7MercenaryEmpire/` → 用 `main`；路径属于 `flashswf/UI/*`、`flashswf/levels/*`、`flashswf/arts/*` 这类独立 XFL → 找同目录 `.xfl` 和 `PublishSettings.xml` 输出 SWF，用显式 `-Target <xfl> -PublishOnly -VerifySwf <swf>`；两边都动了 → 分别编。验证可 `ffdec -export script` 后 grep 改动标志串确认进了哪个 SWF。
 
@@ -120,64 +120,48 @@ powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flash
 测试模式在新 `testMovie()` 前调用 [`fl.closeAllPlayerDocuments()`](https://help.adobe.com/archive/en_US/flash/cs4/flash_cs4_extending.pdf)，关闭旧测试播放器，避免其继续向共享 trace 写入重复记录；编辑文档保持原有重开规则。普通 publish-only 不执行此清理；显式 `-QuitFlashAfterPublish` 在退出前结束测试播放器。该选项会丢弃其他打开文档的内存修改，只在本轮拥有这些文档且磁盘原件已保全时使用。终端 marker 与该调用不证明 CS6 进程已退出，后续需要空闲前台时必须另核实际窗口/进程。无 GUI 顺序验证为 `node tools/test-flash-compile-jsfl.js`，真实行为仍须唯一闭合 runId，不以去重日志代替通过。
 
 ```bash
-bash scripts/compile_test.sh
+bash scripts/compile_test.sh -Target test
 ```
 
 `compile_test.sh` 会把参数原样透传给 PowerShell 脚本：
 
 ```bash
-bash scripts/compile_test.sh -TimeoutSeconds 120
+bash scripts/compile_test.sh -Target test -TimeoutSeconds 120
 ```
 
 `TimeoutSeconds` 允许 `1..3600`，只调整等待 marker 的轮询上限，不改变编译内容或成功判据。
 
-`compile_test.ps1` 在 `Start-ScheduledTask` 前先写本轮 exact-owned in-flight `scripts/compile_state_uncertain.marker`；`[TIMEOUT]`、触发后的 host 崩溃或其它非 terminal 退出都会保留它，后续编译在仓库 mutex 内 fail-closed。terminal 路径只删除内容仍与本轮 in-flight body 完全相同的文件，避免旧 lease child 擦掉另一故障刚写入的新闸。非 terminal 路径保留 `compile_target.cfg` / `compile_mode.cfg` 给迟到 JSFL 按原目标消费，不能提前删 target 后让它回退并误编当前活动文档。focused / map / Gobang / protocol scratch writer 另在改写 `TestLoader.as` 前创建 `scripts/.testloader-scratch-recovery/<token>.as`、验证原件 SHA-256，并写 `scripts/testloader_scratch_inflight.marker`；普通编译见该 marker 一律拒绝，只有 installed/original SHA-256 均验证后才删除 marker 与 sidecar。先确认 Flash / `CompileTriggerTask` / 旧 test player 已静止并核对迟到的 marker、SWF 与 diagnostics；若 scratch marker 仍在，按其中 `backup_path/original_sha256/had_runner` 恢复 `scripts/TestLoader.as`，不能只删闸或把遗留 scratch 当原件。完成这些人工复核后再删除 compile uncertain marker；下轮在触发前会清理未被迟到 JSFL 消费的旧 cfg。lease 不是鉴权，marker 是人工复核与恢复材料，不会自动猜测覆盖。
+派发前写入带唯一 token 的 `scripts/compile_state_uncertain.marker`。超时、迟到冲突及畸形重开会保留原标记和诊断。先读取该标记，核对原请求、目标、任务、宿主与迟到产物。若还有 scratch、控制、字体或三包事务，按各原始记录逐项核实。保留原始失败，确认所有写入者已收束后再安排下一轮。
 
 首次冷启动由既有 `FlashCS6Task` 承接编辑器生命周期，再由 `CompileTriggerTask` 向它递交 JSFL。后者安装时有30秒执行上限，直接用它启动编辑器会提前终止较大的编译，即使外层等待设为180秒也无效。入口只接受同一个 CS6 程序、无参数、Highest、不限时的已登记启动任务；任务不符或15秒内没有进程则在编译触发前失败，不修改计划任务权限或时限。外层超时与不确定状态恢复规则照旧。
 
-二阶段重开请求是事务内握手，不是 terminal 成功证据。marker 正文固定为两行 exact `targetURI` + `test|publish`；PowerShell 只接受与本轮目标/模式一致的一次请求，漂移、畸形或第二次请求立即失败并清理本轮 cfg。首次 JSFL 返回后才允许重新触发计划任务，防止同一宿主调用栈内 close/open；成功、已知失败等 terminal 路径都会清理该 marker，timeout/nonterminal 则继续由 uncertain marker 阻断后续编译。可选 `compile_quit_after_publish.cfg` 只接受 exact `quit` 且读取即删，PowerShell finally 也会清理未消费指令，避免迟到退出污染下一轮。协议静态回归入口为 `node tools/test-flash-compile-jsfl.js`。
+重开回执依次记录精确目标 URI、模式和本轮 token。父脚本确认三项均匹配后只派发一次第二阶段。重复或畸形回执按未知状态保留原字节。
 
 仓库内唯一受支持的人工编译入口是 `compile_test.ps1` / `compile_test.sh`；`cf7_compile_loader.jsfl` 与 `compile_action.jsfl` 只是该事务内部组件，不应单独打开或执行。旧诊断入口 `test_publish.jsfl`、`test_trace.jsfl` 以及绕过事务的 `train_cycle.sh` 已删除；Gobang 长耗时回归改走持同一仓库 mutex 的 `gobang_trainer_cycle.ps1`。
 
 <a id="read-only-player-recovery"></a>
 ### 只读测试的自动停止与独占宿主
 
-可响应的旧 Test Movie 使用 `powershell -File scripts/compile_test.ps1 -StopTestPlayers`。控制仍持仓库 mutex、验证任务和 scratch admission；独立 nonce 回执确认关闭，再由下一次宿主调用确认 `closed=false`。该操作不编译、清面板、退出编辑器或自行清未知闸，控制回执存入 `tmp/flash-testplayer-control/`。迟到/错误 nonce、重复出现的播放器、未消费 cfg、宿主漂移或超时均拒绝恢复。Windows `Responding` 仅是采样提示，不能代替新鲜 JSFL 回执；CS6 冷初始化时可能短时为 false。
+`-StopTestPlayers`、`-ClearOwnedTestOutput`、`-QuitOwnedTestHost` 会重新检查绑定、宿主身份、文档 ID、租约与回执。共享编辑器中的其他 Test Movie 保持原状。
 
-`run-focused-testloader.ps1 -AutoStopReadOnlyPlayer` 的封闭白名单由 runner 源码裁决，限本轮已审阅的内存/只读 debt/probe；四个 debt runner 默认选用它。保留原失败及本轮原始 trace、Compiler、SWF，核对停止和迟到产物、SHA-256 恢复 scratch 后，才 exact-match 清本轮行为未知 marker。无 Complete、断言失败或异常仍返回失败；自动停止不是通过证据。持久写、真实槽位、交易/奖励及 DeliveryUnknown 不使用此例外。
+`-AutoStopReadOnlyPlayer` 仅用于已审阅的域。runner 为该轮建立独占测试宿主，关闭前重新核验资源。断言失败即使资源已成功回收也保留失败结果。
 
-可能卡死的只读测试可显式加 `-OwnedReadOnlyHost`。前置是无既有 Flash；用既有 `FlashCS6Task` 创建新宿主，绑定 PID/创建时刻/任务 executable，并由新鲜 JSFL 回执证明文档仅为可丢弃的 TestLoader。文档 open/new/切换监视器发现其他或未保存文档即写 taint，拒绝自动结束宿主。该宿主运行期间不要用于其他编辑工作。正常/失败收尾均只停止这次任务拥有的宿主；必须确认实际进程消失、trigger 与 lifecycle 任务空闲、迟到产物稳定、原件恢复及 marker exact-match，才能清本轮闸。不会盲重放，也不结束原先用户编辑器。
+`-OwnedReadOnlyHost` 要求启动前无旧编辑器。清理通过编辑器内的有界控制操作，核对原 PID、创建时刻、文档及实际退出。无响应或人工编辑会保留未决记录。
 
-确需给独占测试腾出宿主时，`-QuitOwnedTestHost` 仅接受空编辑器、可丢弃 TestLoader，以及 `compile_action.jsfl` 明列的六类CF6生成测试宿主（含地面拾取RSL宿主）；须属于本轮且已保全磁盘源及scratch原件。使用精确路径，不按前缀或通配放行其他、未保存或美术文档。inspect/output独占租约仍仅接受TestLoader。第一轮仅关闭目标，下一轮空编辑器才退出，另核实际进程退出；不能把退出请求回执当作退出。普通发布不带这些选项。
+`-QuitOwnedTestHost` 对照该进程实际登记的文档和受支持的测试宿主。仅路径同名无法证明所有权。
 
-协议回归：`node tools/test-flash-compile-jsfl.js`、`powershell -File tools/test-testplayer-control.ps1`、`powershell -File tools/test-focused-testloader-trace.ps1`。独占路径的真实新宿主/文档事件/进程退出仍由 focused 运行证明；只读例外不改变上文一般未知写与人工恢复合同。
+协议回归使用 `tools/test-flash-compile-target.ps1`、`tools/test-flash-compile-dispatch.ps1`、`tools/test-flash-host-binding.ps1`、`tools/test-flash-asset-authoring.ps1`、`tools/test-flash-compile-jsfl.js` 以及既有的播放器控制和 trace 夹具。实机验收另行记录。
 
 `run-student-repair-asset-tests.ps1` 默认使用独占宿主，验证全部70例时间轴及必要的位图断言。完整图像导出按需传 `-ExportBitmaps`，其成本与日常行为门分开；用例范围、无损行输出和入口见 [专项 README](test-runners/student-repair/README.md)。完整图像模式使用持同一mutex的 `clear_owned_test_output` 控制定期清空本轮已绑定、无taint的 Output Panel；仅清屏幕缓冲，原始 Flash Player 日志、Compiler 和既有输出文件保持。CLI `-ClearOwnedTestOutput` 还要求本轮 active scratch lease；独立nonce回执必须包含 `owned=true/output_cleared=true`，不关闭播放器、不改变宿主ownership nonce。迟到回执不放行，下次编译仍防御未消费控制cfg。focused 的 `TimeoutSeconds` 约束编译，`AsyncBehaviorTimeoutSeconds` 独立约束异步行为，不以编译预算截短行为等待。
 
 ## 4. 当前链路
 
-```
-compile_test.ps1 / compile_test.sh
-  → 取得仓库级 CF7_FlashCompile_<RepoHash> mutex（scratch 父 runner 以 exact-match lease 复用）+ 机器级 CF7_FlashCompile_MachineGlobal mutex
-  → 显式 TestLoader 目标先检查 node + swf-function-sizes.js；缺失则不触发 Flash
-  → 检查现有 Flash.exe VirtualSize 水位（asLoader > 700 MiB / 其余 > 2400 MiB 且无独占租约时，经 quit_owned_test_host 自动轮换干净宿主；有外部/未保存文档则 fail-closed）
-  → 若 Flash.exe 未运行，先由不限时 FlashCS6Task 冷启动编辑器并等待 UI 响应
-  → Start-ScheduledTask 'CompileTriggerTask'
-    → 已配置的 Flash.exe "<CF7 Loader 路径>"（Highest，不依赖 .jsfl 默认关联）
-    → cf7_compile_loader.jsfl
-      → compile_action.jsfl
-        → 目标已打开时关闭并写 compile_reopen.marker 后返回
-  → 若收到重开请求：校验 exact target/mode，最多重触发一次 CompileTriggerTask
-    → compile_action.jsfl（目标原本未打开，或二阶段重触发）从磁盘打开目标
-        → 清空独立 Compiler Errors 面板并删除旧导出
-        → 按 compile_mode.cfg 选择 doc.testMovie() 或 doc.publish()
-        → publish-only 保存诊断后关闭本轮目标；testMovie 保持打开
-        → fl.compilerErrors.save()（只保存本轮诊断）
-        → 仅当唯一汇总可解析、warnings=0、且汇总前逐行含「32K」的诊断数恰等于 errors 时重试一次
-          → 首轮诊断先 trace 到 Output Panel；混合/多行上下文/汇总后文本/不可解析格式均不重试
-          → publish_done.marker / flashlog / compiler_errors
-  → marker 后输出本轮 [CS6 VA 水位]，要求 compiler_errors 本轮刷新且严格 0/0
-  → TestLoader 另要求 SWF 刷新与 codeSize < 60000；生产 SWF 另核类归属门与继承顺序门
+```text
+调用方选择目标 → LiteralPath / XFL 目录预检 → 模块路由或精确 FLA/XFL
+→ 仓库与共享宿主互斥，复核任务、绑定和控制文件
+→ 提交精确 URI、模式和请求 token → 已绑定 loader → JSFL 打开并校验实际文档
+→ publish / testMovie → 本轮 Compiler、Output、SWF 或 suite 行为证据
+→ 核对绑定回执、冲突和适用的宿主退出条件
 ```
 
 ## 5. 关键产物与判据
@@ -187,8 +171,8 @@ compile_test.ps1 / compile_test.sh
 | `scripts/flashlog.txt` | Flash trace 副本 | 优先看是否为本次运行新鲜生成 |
 | `scripts/compile_output.txt` | Output Panel 副本 | 辅助看 JSFL / 输出面板文本；若触发纯 32K 重试，首轮完整诊断保存在这里 |
 | `scripts/compiler_errors.txt` | 最终 Compiler Errors 面板副本 | JSFL 会在每个目标编译前清独立面板并删除旧导出；PowerShell 要求文件存在、身份/mtime 属于本轮且内容严格 `0/0`；若发生纯 32K 重试，本文件属于第二轮 |
-| `scripts/compile_reopen.marker` | JSFL → PowerShell 二阶段重开请求 | 仅为一次性内部握手；exact target/mode 且每轮最多一次，不能视为完成或成功 |
-| `scripts/publish_done.marker` | JSFL 触发完成标记 | 不能单独代表编译并运行成功 |
+| `scripts/compile_reopen.marker` | JSFL 向父脚本请求二阶段重开 | 核对 target、mode、token，每轮最多一次 |
+| `scripts/publish_done.marker` | 编译步骤回执 | 核对两行 `ok` 和本轮 token，再验证 Compiler、SWF 及适用的退出或行为证据 |
 
 2026-07-21 17:12:59 +08 的最终资源箱回归使用 `-Target publish`（未额外传 `-PublishOnly`）实际走 `doc.publish()`：生成 `scripts/asLoader.swf` **1,041,903 bytes**，SHA-256 `AD799970A8A2AFD0F9A402C704934F08985A3144FA608A7564E17BC4899C815E`，Git blob `3dd59f73f9fc71128da99c2eb03796290df1e010`；本轮 Compiler Errors 为 **0/0**。该 publish-only 证据只证明目标 SWF 刷新与编译器零错误，AS2 行为结论由随后独立 fresh TestLoader 的 **166/166** trace 支撑。
 
@@ -278,7 +262,7 @@ powershell -ExecutionPolicy Bypass -File scripts/capture_screenshot.ps1
 
 1. **低水位崩溃（观测峰值 VA `< 2.0 GiB`）**：通常不是内存耗尽，而是 AS2 编译器前端在特定包通配 `import pkg.*` 或跨类符号消解时触发确定性空指针（如 `+0x1062FB0`）。此时重启宿主或电脑无效，应检查本轮新增/改动的 `.as` 与 `import` 写法。
 2. **高水位崩溃（观测峰值 VA `> 3.1 GiB`）或 32K 重试期退出**：32 位 `Flash.exe` 连续虚拟地址段耗尽（倍增内存池调用 `std::nothrow` 返回 `0` 后解引用）。核对本机 `AppCompatFlags\Layers` 未开启 `WIN7RTM`、确保在干净冷宿主上单跑 `asLoader`（`-TimeoutSeconds 900`），并检查 `compile_output.txt` 是否因单类字节码贴近 `32 KB`（`DoInitAction` 的 `SI16` 分支上限）触发了同进程二次编译重试；贴墙类应拆小以消除重试。
-3. **模态异常框卡死或长开机后期连续段挤压**：若 `Flash.exe` 卡在 `"FlashPro Fatal Exception"`（如 `0xC0000374`）使非提权终端无法 `Stop-Process`，且该实例由 `FlashCS6Task` 拉起，可执行 `Stop-ScheduledTask -TaskName 'FlashCS6Task'` 跨 UIPI 收束残留进程，再按上文核对静止态并清理本轮闸门；若干净冷宿主仍在 `~3.15 GiB` 处反复分配连续大块失败，重启 Windows 以刷新 WoW64 高地址系统 DLL 映射基址。
+3. **模态异常或连续地址段挤压。** 保留转储、进程身份和本轮故障回执。独占编辑器优先走已登记的有界退出。遇到弹窗、脏文档或归属不清时，把现场交给正在使用该编辑器的人。
 
 ### 仍然弹 UAC
 

@@ -1,6 +1,9 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=900,[ValidateRange(1,3600)][int]$AsyncBehaviorTimeoutSeconds=1800,[switch]$SkipCompile,[switch]$LifetimeOnly,[switch]$AllForms)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 & python -X utf8 -B (Join-Path $PSScriptRoot '../tools/cf6-type61/build-firepower-fixture.py') --check
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & python -X utf8 -B (Join-Path $PSScriptRoot '../tools/cf6-type61/build-fixed-actions-fixture.py') --check
@@ -48,3 +51,7 @@ $hostName=if($AllForms){'Cf6FirepowerProjectileHost'}else{'Cf6FixedProjectileHos
     -SuccessSummary 'Fixed158 real actor, factory, collision and projectile retirement; controlled damage magnitude and target observations' `
     -TimeoutSeconds $TimeoutSeconds -AsyncBehaviorTimeoutSeconds $AsyncBehaviorTimeoutSeconds -SkipCompile:$SkipCompile
 exit $LASTEXITCODE
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

@@ -1,5 +1,8 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=600,[switch]$SkipCompile,[switch]$Capture)
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 $template='scripts/test-runners/former-sheriff/TestLoader.as.template'
 if($Capture) {
     $root=Split-Path -Parent $PSScriptRoot
@@ -24,3 +27,7 @@ $focusedRun=@{
     SkipCompile=$SkipCompile
 }
 & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') @focusedRun
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

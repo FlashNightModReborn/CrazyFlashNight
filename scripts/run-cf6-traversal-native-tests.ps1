@@ -1,6 +1,9 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=600,[switch]$SkipCompile,[switch]$PrepareOnly)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 $projectDir=Split-Path -Parent $PSScriptRoot
 # A separate disposable native host; the passed appearance fixture remains unchanged.
 $hostSource=Join-Path $PSScriptRoot 'Cf6ActorAppearanceNativeHost'
@@ -31,3 +34,7 @@ if($PrepareOnly) {return}
     -ExpectedTracePatterns @('(?m)^Cf6TraversalNativeTest Tests Passed: 121\r?$', '(?m)^Cf6TraversalNativeTest Tests Failed: 0\r?$') `
     -SuccessSummary '112 native player/state/traversal assertions with elevator standing hold: three gun modes across 174-frame doors and 30-frame elevators, native walking legs and no upper-body reload traversal; no full-game acceptance' `
     -AsyncBehaviorTimeoutSeconds 180 -TimeoutSeconds $TimeoutSeconds -SkipCompile:$SkipCompile
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

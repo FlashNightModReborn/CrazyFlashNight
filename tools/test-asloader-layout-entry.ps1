@@ -72,6 +72,14 @@ function Get-ScheduledTask {
             [IO.File]::Copy($source,$target,$true)
         }
     }
+    foreach ($xfl in @('scripts/asLoader/asLoader.xfl','scripts/asLoaderShared/asLoaderShared.xfl',
+            'CRAZYFLASHER7MercenaryEmpire/CRAZYFLASHER7MercenaryEmpire.xfl')) {
+        $entryPath = Join-Path $fixture $xfl
+        $folder = [IO.Path]::GetDirectoryName($entryPath)
+        [void][IO.Directory]::CreateDirectory($folder)
+        [IO.File]::WriteAllText($entryPath,'PROXY-CS5')
+        [IO.File]::WriteAllText((Join-Path $folder 'DOMDocument.xml'),'<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/"/>')
+    }
     foreach ($name in @('Flash.exe','cf7_compile_loader.jsfl','flash_project_path.cfg')) {
         [IO.File]::WriteAllText((Join-Path $fixture $name),'fixture only')
     }

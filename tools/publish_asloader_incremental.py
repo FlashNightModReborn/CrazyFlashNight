@@ -26,7 +26,8 @@ def write_json(file, obj):
 
 
 def validation_identity():
-    related = ('scripts/compile_test.ps1', 'scripts/publish-asloader-modules.ps1',
+    related = ('scripts/compile_test.ps1','scripts/flash-toolchain/compile-target.ps1',
+            'scripts/flash-toolchain/host-binding.ps1','scripts/flash-toolchain/cf7_compile_loader.jsfl', 'scripts/publish-asloader-modules.ps1',
                'tools/publish_asloader_incremental.py', 'tools/asloader_artifact_set.py',
                'tools/asloader_toolchain.py', 'tools/asloader_incremental_inputs.py',
                'tools/build-choice-rewards.py', 'tools/choice_reward_catalog.py')
@@ -179,11 +180,14 @@ def main():
             receipt['phases'][label] = round(time.perf_counter() - begin, 3)
 
     def command(label, argv, cwd):
+        environment = None
+        if Path(argv[0]).name.lower() == 'powershell.exe':
+            environment = {k: v for k, v in os.environ.items() if k.casefold() != 'psmodulepath'}
         if args.plan_only:
-            subprocess.run(argv, cwd=cwd, check=True, stdout=subprocess.DEVNULL)
+            subprocess.run(argv, cwd=cwd, check=True, stdout=subprocess.DEVNULL, env=environment)
             return
         with (run/(label+'.log')).open('wb') as log:
-            result = timed(label, subprocess.run, argv, cwd=cwd, stdout=log, stderr=subprocess.STDOUT)
+            result = timed(label, subprocess.run, argv, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, env=environment)
         if result.returncode:
             raise ValueError(f'{label} exited {result.returncode}. See {run/(label+".log")}')
 

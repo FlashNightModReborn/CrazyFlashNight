@@ -2,13 +2,15 @@
 . (Join-Path (Split-Path -Parent $PSScriptRoot) 'scripts/test-runners/testplayer-control.ps1')
 $fixtureRoot = Join-Path (Split-Path -Parent $PSScriptRoot) ('tmp/testplayer-control-fixtures/' + [Guid]::NewGuid().ToString('N'))
 [void](New-Item -ItemType Directory -Path $fixtureRoot -Force)
+# These fixtures exercise the control protocol; the binding has its own Windows fixtures.
+function Open-Cf7NativeBinding { return @{Files=@();FlashExe='C:\Flash.exe'} }
 $script:submissions = 0
 $script:caseMode = ''
 $script:caseScripts = ''
 function Get-Process {
     param($Name,$Id,$ErrorAction)
     if ($script:fakeExited) { return @() }
-    return [pscustomobject]@{Id=123;StartTime=[DateTime]'2026-10-12T10:00:00Z';Path='C:\Flash.exe';Responding=($script:caseMode -cne 'unresponsive')}
+    return [pscustomobject]@{Id=123;StartTime=[DateTime]'2026-10-12T10:00:00Z';SessionId=[Diagnostics.Process]::GetCurrentProcess().SessionId;Path='C:\Flash.exe';Responding=($script:caseMode -cne 'unresponsive')}
 }
 function Get-ScheduledTask {
     param($TaskName)
@@ -31,6 +33,10 @@ function Start-ScheduledTask {
     if ($script:caseMode -ceq 'reappeared') { $closed = 'true' }
     if ($script:caseMode -ceq 'wrong-nonce') { $nonce = '0' * 32 }
     $body = "$nonce`nclosed=$closed`ndocuments=1`nfile:///C|/TestLoader.xfl"
+    if ($script:caseMode -ceq 'owned-stop') {
+        $body = "$nonce`nclosed=false`ndocuments=0`nowned=true`nexit_requested=true"
+        $script:fakeExited = $true
+    }
     if ($script:caseMode -like 'output-clear*') {
         $body = "$nonce`nclosed=false`ndocuments=1`nfile:///C|/TestLoader.xfl`nowned=true"
         if ($script:caseMode -ceq 'output-clear') { $body += "`noutput_cleared=true" }
@@ -57,8 +63,9 @@ foreach ($mode in @('close','already-stopped','reappeared','wrong-nonce','malfor
 $ownershipMarker = Join-Path $fixtureRoot 'owned.marker'
 $taintMarker = Join-Path $fixtureRoot 'taint.marker'
 $identity = @{pid=123;start_ticks=([DateTime]'2026-10-12T10:00:00Z').Ticks;observed_path='C:\Flash.exe';task_execute='C:\Flash.exe';ownership_marker=$ownershipMarker;ownership_body="fixture`nexclusive=true";taint_marker=$taintMarker}
+$script:caseScripts=$fixtureRoot
 foreach ($field in @('pid','start_ticks','observed_path','task_execute','task-idle','tainted','guard-changed','valid')) {
-    $script:caseMode = 'owned-stop';$script:fakeExited = $false;$script:stopSubmissions = 0
+    $script:caseMode = 'owned-stop';$script:fakeExited = $false;$script:stopSubmissions = 0;$script:submissions = 0
     $probe = $identity.Clone()
     [IO.File]::WriteAllText($ownershipMarker,$identity.ownership_body)
     Remove-Item -LiteralPath $taintMarker -ErrorAction SilentlyContinue
@@ -72,7 +79,7 @@ foreach ($field in @('pid','start_ticks','observed_path','task_execute','task-id
     $accepted = $false
     try { $stopped = Stop-Cf7OwnedReadOnlyTestHost -Identity $probe;$accepted=$stopped.process_exit_verified } catch {}
     if ($accepted -ne ($field -ceq 'valid')) { throw "Owned host identity fixture failed: $field" }
-    if ($field -cne 'valid' -and $script:stopSubmissions -ne 0) { throw 'Unowned host stop was submitted' }
+    if ($script:stopSubmissions -ne 0 -or ($field -cne 'valid' -and $script:submissions -ne 0)) { throw 'Unowned or forceful host stop was submitted' }
 }
 foreach ($mode in @('output-clear','output-clear-missing-ack')) {
     $script:caseMode=$mode;$script:submissions=0;$script:fakeExited=$false

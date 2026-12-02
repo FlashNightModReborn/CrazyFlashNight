@@ -70,7 +70,8 @@ def inspect(repo, executable, loader):
             compatibility = winreg.QueryValueEx(flags, str(executable))[0]
     except FileNotFoundError:
         compatibility = ''
-    for rel in ('scripts/compile_test.ps1','scripts/compile_action.jsfl','scripts/publish-asloader-modules.ps1',
+    for rel in ('scripts/compile_test.ps1','scripts/flash-toolchain/compile-target.ps1',
+            'scripts/flash-toolchain/host-binding.ps1','scripts/flash-toolchain/cf7_compile_loader.jsfl','scripts/compile_action.jsfl','scripts/publish-asloader-modules.ps1',
                 'tools/publish_asloader_incremental.py','tools/asloader_toolchain.py'):
         files[rel] = file_hash(repo / rel)
     description = {'schema': 1, 'flash': str(executable), 'commands': str(loader),

@@ -1,5 +1,8 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=600,[switch]$SkipCompile,[switch]$Capture,[switch]$CaptureLift)
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 $template='scripts/test-runners/phoenix-phase/TestLoader.as.template'
 if($Capture -or $CaptureLift) {
     $taskRoot=Split-Path -Parent $PSScriptRoot
@@ -32,3 +35,7 @@ $focusedRun=@{
 }
 if($CaptureLift){$focusedRun.ExpectedTracePatterns+='(?m)^PhoenixPhaseTest Motion Captures: 28\r?$'}
 & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') @focusedRun
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

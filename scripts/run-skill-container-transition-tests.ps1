@@ -1,6 +1,9 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=600)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 $root=Split-Path -Parent $PSScriptRoot
 $encoding=[Text.Encoding]::UTF8
 $main=[IO.File]::ReadAllText((Join-Path $root 'scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as'),$encoding)
@@ -46,3 +49,7 @@ $hostSettings=[IO.File]::ReadAllText((Join-Path $hostSource 'PublishSettings.xml
     -ExpectedTracePatterns @('(?m)^SkillContainerTransitionTest Tests Passed: 65\r?$','(?m)^SkillContainerTransitionTest Tests Failed: 0\r?$') `
     -SuccessSummary 'Actual things0 skill timelines, production routing and attribute functions; disposable unit fixture, no full-game hit acceptance' `
     -AsyncBehaviorTimeoutSeconds 180 -TimeoutSeconds $TimeoutSeconds
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

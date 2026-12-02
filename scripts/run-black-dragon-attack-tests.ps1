@@ -1,6 +1,9 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=300,[switch]$LegacyBaseline,[switch]$PrepareOnly)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 $projectDir=Split-Path -Parent $PSScriptRoot
 $domainDir=Join-Path $projectDir 'tmp/issue154-black-dragon'
 $hostTarget=Join-Path $domainDir 'host'
@@ -81,3 +84,7 @@ $focusedRun=@{
     AsyncBehaviorTimeoutSeconds=90
 }
 & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') @focusedRun
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

@@ -9,6 +9,8 @@ param([int]$TimeoutSeconds=900,[switch]$QuitFlashAfterPublish,
 $ErrorActionPreference='Stop'
 if ($ModuleLayout -and $ExperimentLayout) { throw 'Choose either -ModuleLayout or -ExperimentLayout.' }
 $repo=Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+Assert-Cf7FontAdmission $repo
 $normalized=[IO.Path]::GetFullPath($repo).TrimEnd('\').ToUpperInvariant()
 $hasher=[Security.Cryptography.SHA256]::Create()
 try {$repoHash=([BitConverter]::ToString($hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($normalized)))).Replace('-','').Substring(0,24)} finally {$hasher.Dispose()}
@@ -80,7 +82,8 @@ try {
         # bytes before Python imports them; the game sources remain editable.
         $toolPaths = @($PSCommandPath, $loader, (Join-Path (Split-Path -Parent $loader) 'flash_project_path.cfg'))
         $liveTools = @(
-            'scripts/compile_test.ps1','scripts/compile_action.jsfl',
+            'scripts/compile_test.ps1','scripts/flash-toolchain/compile-target.ps1',
+            'scripts/flash-toolchain/host-binding.ps1','scripts/flash-toolchain/cf7_compile_loader.jsfl','scripts/compile_action.jsfl',
             'scripts/test-runners/testloader-scratch-transaction.ps1','scripts/test-runners/testplayer-control.ps1',
             'tools/publish_asloader_incremental.py','tools/asloader_toolchain.py','tools/asloader_artifact_set.py',
             'tools/asloader_incremental_inputs.py','tools/build-asloader-modules.py','tools/asloader_module_api.py',

@@ -1,5 +1,8 @@
 ﻿param([int]$TimeoutSeconds = 300, [int]$AsyncBehaviorTimeoutSeconds = 180, [switch]$Capture)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 if ($Capture -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) { $TimeoutSeconds = 900 }
 if ($Capture -and -not $PSBoundParameters.ContainsKey('AsyncBehaviorTimeoutSeconds')) { $AsyncBehaviorTimeoutSeconds = 900 }
 $template = if ($Capture) { 'scripts/test-runners/cf2-tank-boss/TestLoader-capture.as.template' } else { 'scripts/test-runners/cf2-tank-boss/TestLoader.as.template' }
@@ -39,3 +42,7 @@ Write-Host "[CF2 tank evidence] $evidence"
 if ($before -cne $after) { throw 'Tank resource changed during its native regression.' }
 if ($null -ne $failure) { throw $failure }
 if ($result -ne 0) { exit $result }
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

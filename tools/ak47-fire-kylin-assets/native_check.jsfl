@@ -1,12 +1,13 @@
-(function () {
-    var report = projectURI + "/tmp/ak47-fire-kylin/native-save.txt";
-    var log = [];
+function verifyForPublish(targetURI, inputURI, report, runId) {
+    var log = ["RUN " + runId];
     function normalize(uri) {
         return decodeURI(String(uri)).replace(/\\/g, "/")
             .replace(/^file:\/\/\/([a-zA-Z])\|/, "file:///$1:").toLowerCase();
     }
     try {
-        var cfg = eval("(" + FLfile.read(projectURI + "/tools/ak47-fire-kylin-assets/assembly.json") + ")");
+        var values = String(FLfile.read(inputURI) || "").replace(/\r/g,"").split("\n");
+        if (values.length !== 3 || values[0] !== "CF7_KYLIN_1" || !(Number(values[2]) > 0)) throw new Error("Invalid native input");
+        var cfg = {cycleFrames:Number(values[1]),fps:Number(values[2])};
         var cycleFrames = cfg.cycleFrames;
         if (cycleFrames !== 8) throw new Error("Expected approved 8-frame eye loop");
         var doc = fl.getDocumentDOM();
@@ -59,4 +60,4 @@
         FLfile.write(report, log.join("\n"));
         throw error;
     }
-}());
+}

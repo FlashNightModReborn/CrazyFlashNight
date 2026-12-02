@@ -1,6 +1,9 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=600,[switch]$SkipCompile,[switch]$PrepareOnly)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 chcp.com 65001 | Out-Null
 $revivalRoot=Split-Path -Parent $PSScriptRoot
 foreach($revivalMap in @('A10','A13')) {
@@ -53,3 +56,7 @@ if($PrepareOnly) {return}
     -SuccessSummary '98 native assertions: same-world revival, actual elevators, frozen traversal and fresh depth ownership; memory run, no coins or saves' `
     -AsyncBehaviorTimeoutSeconds 120 -TimeoutSeconds $TimeoutSeconds -SkipCompile:$SkipCompile
 exit $LASTEXITCODE
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

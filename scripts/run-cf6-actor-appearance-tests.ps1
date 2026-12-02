@@ -1,6 +1,9 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=600,[switch]$SkipCompile)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 $projectDir=Split-Path -Parent $PSScriptRoot
 & python -X utf8 -B (Join-Path $projectDir 'tools/cf6-scene-completion/build_actor_appearance_fixture.py') --check
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
@@ -25,3 +28,7 @@ foreach($hostFile in @('Cf6ActorAppearanceNativeHost.xfl','DOMDocument.xml','Pub
     -ExpectedTracePatterns @('(?m)^Cf6ActorAppearanceTest Tests Passed: 52\r?$', '(?m)^Cf6ActorAppearanceTest Tests Failed: 0\r?$') `
     -SuccessSummary '52 native-hero/XML-dressup/authored-mask/door-layer pixel assertions; no real saves or full-game claim' `
     -AsyncBehaviorTimeoutSeconds 180 -TimeoutSeconds $TimeoutSeconds -SkipCompile:$SkipCompile
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

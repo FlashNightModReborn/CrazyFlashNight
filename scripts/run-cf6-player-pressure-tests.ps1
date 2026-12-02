@@ -1,5 +1,8 @@
 ﻿param([int]$TimeoutSeconds=600,[switch]$PrepareOnly)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 $root=Split-Path -Parent $PSScriptRoot
 $beforeRoot=Join-Path $root 'tmp/cf6-performance-repair-20261031/before'
 $archiveRoot=Join-Path $root 'tools/cf6-soldier-assets/evidence/20261031-pressure-baseline'
@@ -28,3 +31,7 @@ if($PrepareOnly){Write-Output 'Frozen baseline prepared and verified.';exit 0}
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') -DomainId cf6-player-pressure -TemplateRelativePath 'scripts/test-runners/cf6-player-pressure/TestLoader.as.template' -SuiteRelativePaths 'scripts/类定义/org/flashNight/arki/unit/Action/Melee/Cf6PlayerPressureTest.as' -SuiteFqns 'org.flashNight.arki.unit.Action.Melee.Cf6PlayerPressureTest' -AdditionalAsRelativePaths 'scripts/test-runners/cf6-playtest/PlaytestFixture.as' -ExpectedTracePatterns @('Cf6PlayerPressureTest: \d+ passed, 0 failed; 68 paired player-source cases') -SuccessSummary '改前改后原生素材、玩家来源受击框与受控移动压力对照完成；不代替真人PVE' -TimeoutSeconds $TimeoutSeconds -AsyncBehaviorTimeoutSeconds $TimeoutSeconds
 exit $LASTEXITCODE
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

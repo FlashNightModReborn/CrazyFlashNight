@@ -59,19 +59,15 @@ function Get-EvidenceIdentity([string]$Path) {
 function Write-FocusedBehaviorUncertain {
     param([Parameter(Mandatory = $true)][string]$Reason)
 
-    $prior = if (Test-Path -LiteralPath $uncertainMarker) {
-        [System.IO.File]::ReadAllText(
-            $uncertainMarker, [System.Text.Encoding]::UTF8)
-    } else {
-        ''
-    }
-    $body = '{0:o} | focused TestLoader: {1}' -f
-        [System.DateTime]::UtcNow, $Reason
-    if (-not [string]::IsNullOrWhiteSpace($prior)) {
-        $body += "`nprevious_marker:`n" + $prior
-    }
-    [System.IO.File]::WriteAllText(
-        $uncertainMarker, $body, [System.Text.UTF8Encoding]::new($false))
+    $body = '{0:o} | focused TestLoader: {1}' -f [DateTime]::UtcNow, $Reason
+    try { $stream=[IO.File]::Open($uncertainMarker,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read) }
+    catch [IO.IOException] { if ([IO.File]::Exists($uncertainMarker)) { return $null }; throw }
+    try {
+        $bytes=[Text.Encoding]::UTF8.GetBytes($body)
+        $stream.Write($bytes,0,$bytes.Length)
+        $stream.Flush($true)
+    } finally { $stream.Dispose() }
+    return $body
 }
 
 function Export-FocusedRawTrace([string]$Directory, [string]$Name) {
@@ -154,7 +150,6 @@ $runId = [System.Guid]::NewGuid().ToString('N')
 $installedHash = $null
 $scratchTransaction = $null
 $childCompileSucceeded = $false
-$childInvocationReturned = $false
 $behaviorTerminalObserved = $false
 $ownedBehaviorUncertain = $null
 $ownedHostIdentity = $null
@@ -219,7 +214,7 @@ try {
         throw 'Another Flash compile is using this repository; refusing to install a temporary TestLoader.'
     }
     if (Test-Path -LiteralPath $uncertainMarker) {
-        throw 'Compile state is uncertain. Confirm Flash/JSFL stopped, inspect late evidence, then remove scripts/compile_state_uncertain.marker.'
+        throw 'Compile state is uncertain. Inspect the existing request token, host identity and late evidence before another run.'
     }
     if (Test-Path -LiteralPath (Join-Path $scriptsDir 'testhost_ownership.marker')) {
         throw 'An earlier owned test host lease remains; inspect its failed cleanup before installing another runner.'
@@ -248,7 +243,7 @@ try {
         Write-Host ("[OK] {0} tracked runner static validation passed; compile skipped." -f
             $DomainId)
     } else {
-        if ($OwnedReadOnlyHost -or $OwnedDisposableSolHost) {
+        if ($OwnedReadOnlyHost -or $OwnedDisposableSolHost -or $AutoStopReadOnlyPlayer) {
             $ownedHostIdentity = Start-Cf7OwnedReadOnlyTestHost -ScriptsDirectory $scriptsDir
             $ownedSourceDirectory = Join-Path $projectDir ('tmp/focused-testloader-recovery/' + $runId + '/owned-source')
             [void](New-Item -ItemType Directory -Path $ownedSourceDirectory -Force)
@@ -272,7 +267,7 @@ try {
                 $targetArgs = @('-Target', $CompileTargetRelativePath, '-VerifySwf', $CompileSwfRelativePath)
             }
             & powershell -NoProfile -ExecutionPolicy Bypass -File $compilePath `
-                @targetArgs -TimeoutSeconds $TimeoutSeconds
+                @targetArgs -TimeoutSeconds $TimeoutSeconds -FocusedRunId $runId
         } finally {
             if ($null -eq $previousCompileLease) {
                 Remove-Item Env:CF7_FLASH_COMPILE_LEASE -ErrorAction SilentlyContinue
@@ -280,15 +275,14 @@ try {
                 $env:CF7_FLASH_COMPILE_LEASE = $previousCompileLease
             }
         }
-        $childInvocationReturned = $true
         if ($LASTEXITCODE -ne 0) {
             throw "$DomainId TestLoader exited $LASTEXITCODE."
         }
+        $childCompileSucceeded = $true
         if ($CompileTargetRelativePath) {
             & node (Join-Path $projectDir 'tools/swf-function-sizes.js') (Join-Path $projectDir $CompileSwfRelativePath) --max 60000
             if ($LASTEXITCODE -ne 0) { throw 'Focused native host exceeds the AVM1 function-size gate.' }
         }
-        $childCompileSucceeded = $true
 
         foreach ($path in $evidencePaths) {
             if (-not (Test-Path -LiteralPath $path)) {
@@ -389,11 +383,11 @@ try {
     }
 } finally {
     try {
-        if ($childCompileSucceeded -and -not $behaviorTerminalObserved) {
-            Write-FocusedBehaviorUncertain (
-                "child compile succeeded but exact behavior closure was not observed; " +
+        $intentPath=Join-Path $projectDir ('tmp/focused-testloader-recovery/' + $runId + '/compile-dispatch.json')
+        if (($childCompileSucceeded -or [IO.File]::Exists($intentPath)) -and -not $behaviorTerminalObserved) {
+            $ownedBehaviorUncertain = Write-FocusedBehaviorUncertain (
+                "child dispatch may have executed without exact behavior closure; " +
                 "domain=$DomainId; runId=$runId; the old test player may still append late evidence")
-            $ownedBehaviorUncertain = [IO.File]::ReadAllText($uncertainMarker, [Text.Encoding]::UTF8)
         }
     } finally {
         try {
@@ -417,7 +411,10 @@ try {
                 $cleanupAttempted = $true
                 $archiveDirectory = Join-Path $projectDir ('tmp/focused-testloader-recovery/' + $runId)
                 [void](New-Item -ItemType Directory -Path $archiveDirectory -Force)
-                if (Test-Path -LiteralPath $uncertainMarker) { $ownedBehaviorUncertain = [IO.File]::ReadAllText($uncertainMarker,[Text.Encoding]::UTF8) }
+                if ((Test-Path -LiteralPath $uncertainMarker) -and (-not $ownedBehaviorUncertain -or
+                    [IO.File]::ReadAllText($uncertainMarker) -cne $ownedBehaviorUncertain)) {
+                    throw 'The compile writer has an independent unresolved marker. Preserve its original bytes.'
+                }
                 foreach ($artifact in @($tracePath,$outputPath,$errorsPath,(Join-Path $scriptsDir 'TestLoader.swf'),$uncertainMarker)) {
                     if (Test-Path -LiteralPath $artifact) { Copy-Item -LiteralPath $artifact -Destination $archiveDirectory -Force }
                 }
@@ -446,36 +443,7 @@ try {
                     Remove-Item -LiteralPath $instructionPath
                 }
                 $cleanupReceipt = @{domain=$DomainId;run_id=$runId;player_stopped=$true;scratch_restored=$true;behavior_terminal=$behaviorTerminalObserved;test_pass_not_inferred=$true;owned_host=$ownedHostStop;utc=[DateTime]::UtcNow.ToString('o')}
-            } elseif ($AutoStopReadOnlyPlayer -and $childInvocationReturned -and
-                (-not (Test-Path -LiteralPath $uncertainMarker) -or $ownedBehaviorUncertain)) {
-                $cleanupAttempted = $true
-                $archiveDirectory = Join-Path $projectDir ('tmp/focused-testloader-recovery/' + $runId)
-                [void](New-Item -ItemType Directory -Path $archiveDirectory -Force)
-                foreach ($artifact in @($tracePath,$outputPath,$errorsPath,(Join-Path $scriptsDir 'TestLoader.swf'),$uncertainMarker)) {
-                    if (Test-Path -LiteralPath $artifact) { Copy-Item -LiteralPath $artifact -Destination $archiveDirectory -Force }
-                }
-                Export-FocusedRawTrace $archiveDirectory 'raw-trace-before-stop.txt'
-                $swfBeforeStop = Get-EvidenceIdentity (Join-Path $scriptsDir 'TestLoader.swf')
-                $previousStopLease = $env:CF7_FLASH_COMPILE_LEASE
-                try {
-                    $env:CF7_FLASH_COMPILE_LEASE = $compileLease
-                    & powershell -NoProfile -ExecutionPolicy Bypass -File $compilePath -StopTestPlayers
-                    if ($LASTEXITCODE -ne 0) { throw 'CS6 player stop was not acknowledged; unknown-state recovery remains blocked.' }
-                } finally {
-                    if ($null -eq $previousStopLease) { Remove-Item Env:CF7_FLASH_COMPILE_LEASE -ErrorAction SilentlyContinue }
-                    else { $env:CF7_FLASH_COMPILE_LEASE = $previousStopLease }
-                }
-                Export-FocusedRawTrace $archiveDirectory 'raw-trace-after-stop.txt'
-                if ((Get-EvidenceIdentity (Join-Path $scriptsDir 'TestLoader.swf')) -cne $swfBeforeStop) {
-                    throw 'A late compile changed the SWF during player stop; recovery remains blocked.'
-                }
-                $stoppedEvidence = @{}
-                foreach ($artifact in @($tracePath,$outputPath,$errorsPath)) { $stoppedEvidence[$artifact] = Get-EvidenceIdentity $artifact }
-                Start-Sleep -Milliseconds 250
-                foreach ($artifact in @($tracePath,$outputPath,$errorsPath)) {
-                    if ((Get-EvidenceIdentity $artifact) -cne $stoppedEvidence[$artifact]) { throw 'Late diagnostics changed after player stop; recovery remains blocked.' }
-                }
-                $cleanupReceipt = @{domain=$DomainId;run_id=$runId;player_stopped=$true;scratch_restored=$true;behavior_terminal=$behaviorTerminalObserved;test_pass_not_inferred=$true;utc=[DateTime]::UtcNow.ToString('o')}
+
             }
             } catch {
                 if ($cleanupAttempted -and -not (Test-Path -LiteralPath $uncertainMarker)) {

@@ -1,6 +1,6 @@
 ﻿# compile_test.ps1 - Agent 自动编译触发脚本 (PowerShell 版)
 #
-# 用法: powershell -File scripts/compile_test.ps1 [-TimeoutSeconds <秒>]
+# 用法: powershell -File scripts/compile_test.ps1 -Target <目标> [-TimeoutSeconds <秒>]
 #   -TimeoutSeconds 默认 30；低压平板 / 慢 CPU 编译耗时更长时调大，例如 -TimeoutSeconds 120
 
 param(
@@ -14,7 +14,7 @@ param(
     #   test / testloader → scripts/TestLoader（带 trace；实际 suite 由被忽略的 scripts/TestLoader.as scratch runner 决定）
     #   publish / asloader → scripts/asLoader（发布 asLoader.swf；自动启用 -VerifySwf scripts/asLoader.swf）
     #   <FLA/XFL 路径>     → 指定文档（相对仓库根或绝对路径）
-    #   省略             → 用 Flash 当前活动文档（向后兼容旧行为）
+    #   <XFL 工程目录>    → 选取唯一直属 XFL。编译必须有明确目标。
     [string]$Target = '',
     # 对任意 -Target 强制 publish-only（doc.publish() 而非 testMovie）：编译产出 SWF + Compiler Errors，
     # 不启动测试播放器。publish/asloader 与 main 目标已隐含 publish；资源 FLA（如 things0）想避免弹播放器时显式加此开关。
@@ -31,6 +31,9 @@ param(
     [switch]$Incremental,
     # A module parent may publish only its exact catalog XFL/SWF pair in a fixed workspace.
     [string]$ModuleWorkspace = '',
+    [ValidateSet('weapon-animation','ak47-fire-kylin-assets')][string]$NativeCheck,
+    [string]$NativeCheckRun,
+    [ValidatePattern('^[0-9a-f]{32}$')][string]$FocusedRunId,
     [ValidateSet('Mirror','Overlay')][string]$ModuleLayout,
     [ValidateScript({ $_ -cmatch '^[a-z0-9][a-z0-9-]{0,55}$' })][string]$ExperimentOutput
 )
@@ -46,36 +49,42 @@ $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $ScriptDir = Split-Path -Parent $PSCommandPath
 $ProjectDir = Split-Path -Parent $ScriptDir
 $moduleRoot = $ProjectDir
-$allowedRoots = @('live','workspace','overlay-workspace','overlay-live') | ForEach-Object {
-    Join-Path (Join-Path $ProjectDir 'tmp\asloader-p1') $_
-}
-if ($ModuleWorkspace) {
-    $moduleRoot = [IO.Path]::GetFullPath($ModuleWorkspace).TrimEnd('\')
-    if ($moduleRoot -notin $allowedRoots -or $env:CF7_FLASH_COMPILE_LEASE -notlike 'm1:*' -or
-        -not [IO.Path]::IsPathRooted($Target) -or -not [IO.Path]::IsPathRooted($VerifySwf) -or
-        -not $PublishOnly) { throw 'An exact workspace module publish requires its module parent and absolute XFL/SWF pair.' }
-} else {
-    foreach ($argument in @($Target,$VerifySwf)) {
-        if (-not $argument) { continue }
-        $path = if ([IO.Path]::IsPathRooted($argument)) { $argument } else { Join-Path $ProjectDir $argument }
-        foreach ($reserved in $allowedRoots) {
-            if ([IO.Path]::GetFullPath($path).StartsWith($reserved + '\', [StringComparison]::OrdinalIgnoreCase)) {
-                throw 'Use the module parent to publish an isolated module target.'
-            }
-        }
+. (Join-Path $ScriptDir 'flash-toolchain/compile-target.ps1')
+. (Join-Path $ScriptDir 'flash-toolchain/host-binding.ps1')
+$controlOnly = $StopTestPlayers -or $QuitOwnedTestHost -or $ClearOwnedTestOutput
+$resolvedTarget = $null
+$directModule = $null
+if ($controlOnly) {
+    if ($Target -or $VerifySwf -or $PublishOnly -or $QuitFlashAfterPublish -or $ModuleWorkspace) {
+        throw 'Player control cannot be combined with compilation.'
     }
+} else {
+    $resolvedTarget = Resolve-Cf7CompileTarget -Target $Target -ProjectRoot $ProjectDir -VerifySwf $VerifySwf `
+        -PublishOnly:$PublishOnly -ModuleWorkspace $ModuleWorkspace -ModuleChild:($env:CF7_FLASH_COMPILE_LEASE -like 'm1:*') `
+        -FocusedChild:($env:CF7_FLASH_COMPILE_LEASE -like 'v1:*')
+    if ($FocusedRunId -and ($env:CF7_FLASH_COMPILE_LEASE -notlike 'v1:*' -or $resolvedTarget.RequestedMode -ne 'test')) {
+        throw 'Focused run evidence requires the validated focused parent and test mode.'
+    }
+    if ($resolvedTarget.RequestedMode -eq 'publish' -and -not $resolvedTarget.ExpectedOutputPath) {
+        throw 'EXPECTED_SWF_REQUIRED: supply -VerifySwf with the output from the publish profile.'
+    }
+    if ($ModuleWorkspace) { $moduleRoot = [IO.Path]::GetFullPath($ModuleWorkspace).TrimEnd('\') }
+    else { $directModule = $resolvedTarget.ModuleName }
+    if ($QuitFlashAfterPublish -and $resolvedTarget.RequestedMode -ne 'publish') {
+        throw '-QuitFlashAfterPublish requires a publish-only target.'
+    }
+    Write-Host ('[INFO] {0} -> {1} ({2})' -f $Target,$resolvedTarget.CanonicalPath,$resolvedTarget.RequestedMode)
+}
+Assert-Cf7FontAdmission $ProjectDir
+$nativePlan = $null
+if ($NativeCheck -or $NativeCheckRun) {
+    if (-not $NativeCheck -or -not $NativeCheckRun -or $controlOnly -or $ModuleWorkspace -or -not $PublishOnly -or -not $VerifySwf) {
+        throw 'Native checks require an explicit publish-only document, output and run ID.'
+    }
+    . (Join-Path $ScriptDir 'flash-toolchain/native-check.ps1')
+    $nativePlan = Get-Cf7NativeCheckPlan $NativeCheck $NativeCheckRun $ProjectDir $resolvedTarget
 }
 $catalogFile = Join-Path $ProjectDir 'tools/asloader-modules.json'
-$directModule = $null
-if ($Target -match '\.xfl$' -and -not $ModuleWorkspace -and (Test-Path -LiteralPath $catalogFile)) {
-    $directPath = if ([IO.Path]::IsPathRooted($Target)) { $Target } else { Join-Path $ProjectDir $Target }
-    $directCatalog = Get-Content -LiteralPath $catalogFile -Raw -Encoding UTF8 | ConvertFrom-Json
-    foreach ($name in @('resident','shared','boot')) {
-        if ([IO.Path]::GetFullPath($directPath) -ieq [IO.Path]::GetFullPath((Join-Path $ProjectDir $directCatalog.$name.xfl))) {
-            $directModule = $name
-        }
-    }
-}
 $managedDirectory = Join-Path $ProjectDir 'tmp/asloader-artifact-set'
 function Test-ManagedLoaderSet {
     foreach ($name in @('active.json','pending.json','last-good.json')) {
@@ -92,13 +101,8 @@ if ($publicModulePublish -and -not $routeDirect) {
     $routeDirect = $directTrigger -and $directTrigger.Actions.Count -eq 1 -and
         [IO.Path]::GetFileName($directTrigger.Actions[0].Execute) -ieq 'Flash.exe'
 }
-if (($Target -match '^(publish|asloader)$' -or $routeDirect) -and (Test-Path -LiteralPath $catalogFile)) {
+if (($resolvedTarget.ResolvedAlias -eq 'publish' -or $routeDirect) -and (Test-Path -LiteralPath $catalogFile)) {
     if ($StopTestPlayers -or $QuitOwnedTestHost -or $ClearOwnedTestOutput) { throw 'Player control cannot be combined with publishing.' }
-    if ($VerifySwf) {
-        $moduleVerifyPath=if([IO.Path]::IsPathRooted($VerifySwf)){$VerifySwf}else{Join-Path $ProjectDir $VerifySwf}
-        $expected = if ($routeDirect) { Join-Path $ProjectDir $directCatalog.$directModule.swf } else { Join-Path $ScriptDir 'asLoader.swf' }
-        if ([IO.Path]::GetFullPath($moduleVerifyPath) -ine [IO.Path]::GetFullPath($expected)) { throw 'Target and verified loader artifact do not match.' }
-    }
     $moduleTimeout=if($PSBoundParameters.ContainsKey('TimeoutSeconds')){$TimeoutSeconds}else{900}
     $moduleArgs=@('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $ScriptDir 'publish-asloader-modules.ps1'),'-TimeoutSeconds',[string]$moduleTimeout)
     if($QuitFlashAfterPublish){$moduleArgs+='-QuitFlashAfterPublish'}
@@ -129,9 +133,12 @@ $ScratchTransactionScript = Join-Path $ScriptDir 'test-runners\testloader-scratc
 $LoaderFileName = 'cf7_compile_loader.jsfl'
 $compileTriggered = $false
 $compileTerminalObserved = $false
+$compilePassed = $false
+$terminalEvidence = $null
 $nonTerminalUncertainWritten = $false
 $compileUncertainToken = [System.Guid]::NewGuid().ToString('N')
 $inFlightUncertainBody = $null
+$script:cf7LastUncertainBody = $null
 
 function Read-FlashLogBytes {
     param([Parameter(Mandatory = $true)][string]$Path)
@@ -159,24 +166,76 @@ function Write-CompileUncertain {
 
     $body = '{0:o} | token={1} | {2}' -f
         [System.DateTime]::UtcNow, $compileUncertainToken, $Reason
-    [System.IO.File]::WriteAllText(
-        $UncertainMarker, $body, [System.Text.UTF8Encoding]::new($false))
-    return $body
+    $mode = if ($script:cf7LastUncertainBody) { [IO.FileMode]::Open } else { [IO.FileMode]::CreateNew }
+    try { $stream = [IO.File]::Open($UncertainMarker,$mode,[IO.FileAccess]::ReadWrite,[IO.FileShare]::Read) }
+    catch [IO.IOException] {
+        Write-Warning 'The uncertainty record could not be acquired. Preserve its original contents.'
+        return $null
+    }
+    try {
+        if ($mode -eq [IO.FileMode]::Open) {
+            $reader = [IO.StreamReader]::new($stream,[Text.Encoding]::UTF8,$true,1024,$true)
+            try { $previous = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            if ($previous -cne $script:cf7LastUncertainBody) {
+                Write-Warning 'The uncertainty record changed; preserving it.'
+                return $null
+            }
+            $stream.Position = 0
+            $stream.SetLength(0)
+        }
+        $bytes = [Text.Encoding]::UTF8.GetBytes($body)
+        $stream.Write($bytes,0,$bytes.Length)
+        $stream.Flush($true)
+        $script:cf7LastUncertainBody = $body
+        return $body
+    } finally { $stream.Dispose() }
 }
 
 function Remove-OwnedCompileUncertain {
     param([Parameter(Mandatory = $true)][string]$ExpectedBody)
 
     if (-not (Test-Path -LiteralPath $UncertainMarker)) {
-        return
+        throw 'UNCERTAIN_CONFLICT: the in-flight marker disappeared before the bound terminal was consumed.'
     }
     $actualBody = [System.IO.File]::ReadAllText(
         $UncertainMarker, [System.Text.Encoding]::UTF8)
     if ($actualBody -ceq $ExpectedBody) {
         Remove-Item -LiteralPath $UncertainMarker
     } else {
-        Write-Host '[WARN] uncertain marker 已由其他故障事件替换；保留该闸门，拒绝删除非本轮 marker。'
+        throw 'UNCERTAIN_CONFLICT: the in-flight marker changed; keep its original bytes.'
     }
+}
+
+function Confirm-Cf7TerminalInputs {
+    param([switch]$Rejected)
+    $expected=@{}
+    $expected[$TargetCfg]=$targetUri
+    $expected[$ModeCfg]=$modeBody
+    if ($QuitFlashAfterPublish) { $expected[$QuitCfg]=$compileUncertainToken }
+    $clear=@()
+    foreach ($path in @($TargetCfg,$ModeCfg,$QuitCfg,$ReopenMarker,(Join-Path $ScriptDir 'testplayer_control.cfg'))) {
+        if (-not (Test-Path -LiteralPath $path)) { continue }
+        if (-not $Rejected -or -not $expected.ContainsKey($path) -or [IO.File]::ReadAllText($path) -cne $expected[$path]) {
+            throw "CONFLICTING_RECEIPTS: unexpected instruction at terminal: $path"
+        }
+        $clear += $path
+    }
+    foreach ($path in $clear) { Remove-Item -LiteralPath $path -ErrorAction Stop }
+}
+
+function Save-Cf7FailedCompileEvidence {
+    $dir = Join-Path $ProjectDir ('tmp/flash-toolchain/failures/' + $compileUncertainToken)
+    [void][IO.Directory]::CreateDirectory($dir)
+    foreach ($file in @($Marker,$ErrorMarker,$ReopenMarker,$UncertainMarker,$CompileOutput,$CompilerErrors,$LocalFlashLog)) {
+        if ([IO.File]::Exists($file)) {
+            [IO.File]::Copy($file,(Join-Path $dir ([IO.Path]::GetFileName($file))),$false)
+        }
+    }
+    if ($terminalEvidence) {
+        $saved = Join-Path $dir $terminalEvidence.Name
+        if (-not [IO.File]::Exists($saved)) { [IO.File]::WriteAllBytes($saved,$terminalEvidence.Bytes) }
+    }
+    Write-Host ('[INFO] 本轮失败证据: ' + $dir)
 }
 
 function Get-FlashVaSnapshot {
@@ -224,6 +283,7 @@ function Get-ValidatedFlashLifecycleTask {
     param([Parameter(Mandatory = $true)]$TaskMode)
 
     $editorTask = Get-ScheduledTask -TaskName 'FlashCS6Task' -ErrorAction Stop
+    Assert-Cf7TaskPrincipal $editorTask
     $execPath = if ($editorTask.Actions.Count -eq 1) {
         ($editorTask.Actions[0].Execute | Out-String).Trim()
     } else {
@@ -248,7 +308,7 @@ function Get-ValidatedFlashLifecycleTask {
 function Convert-ToJsflUri {
     param([Parameter(Mandatory = $true)][string]$Path)
 
-    $resolved = (Resolve-Path $Path).Path.Replace('\', '/')
+    $resolved = (Resolve-Path -LiteralPath $Path).Path.Replace('\', '/')
     return 'file:///' + $resolved.Replace(':', '|')
 }
 
@@ -320,21 +380,19 @@ function Get-TaskMode {
         [Parameter(Mandatory = $true)][string]$ExpectedLoaderPath
     )
 
-    $action = $Task.Actions | Select-Object -First 1
+    if ($Task.Actions.Count -ne 1) { throw "Unexpected CompileTriggerTask action count." }
+    $action = $Task.Actions[0]
     $executeName = [System.IO.Path]::GetFileName(($action.Execute | Out-String).Trim())
     $arguments = ($action.Arguments | Out-String).Trim()
 
     $isNative = $executeName -ieq 'Flash.exe' -and $arguments -eq ('"{0}"' -f $ExpectedLoaderPath) -and
         (Test-Path -LiteralPath $action.Execute -PathType Leaf)
     $isDirect = $executeName -ieq 'cmd.exe' -and $arguments -eq ('/c start "" "{0}"' -f $ExpectedLoaderPath)
-    $isLegacy = $executeName -ieq 'powershell.exe' -and $arguments -match 'trigger_compile\.ps1'
-
     return [pscustomobject]@{
         Execute   = $action.Execute
         Arguments = $arguments
         IsNative  = $isNative
         IsDirect  = $isDirect
-        IsLegacy  = $isLegacy
     }
 }
 
@@ -380,7 +438,7 @@ try {
 }
 
 $taskMode = Get-TaskMode -Task $task -ExpectedLoaderPath $loaderPath
-if (-not ($taskMode.IsNative -or $taskMode.IsDirect -or $taskMode.IsLegacy)) {
+if (-not ($taskMode.IsNative -or $taskMode.IsDirect)) {
     Write-Host '[ERROR] CompileTriggerTask 不是受支持的触发方式，请重新运行 scripts/setup_compile_env.bat'
     Write-Host ('        Execute  : {0}' -f $taskMode.Execute)
     Write-Host ('        Arguments: {0}' -f $taskMode.Arguments)
@@ -408,6 +466,8 @@ $compileMutexAcquired = $false
 $machineCompileMutex = [System.Threading.Mutex]::new(
     $false, 'Local\CF7_FlashCompile_MachineGlobal')
 $machineCompileMutexAcquired = $false
+$hostFence = $null
+$controlHandles = [Collections.Generic.List[IO.FileStream]]::new()
 $compileLease = [string]$env:CF7_FLASH_COMPILE_LEASE
 $leaseOwnerPid = 0
 try {
@@ -437,18 +497,16 @@ try {
             exit 1
         }
         $leaseOwnerPid = [int]($compileLease.Split(':')[2])
+        if (-not (Test-Cf7CompileParent $leaseOwnerPid -ModuleChild:($compileLease.StartsWith('m1:')))) {
+            throw 'LEASE_OWNER_MISMATCH: this process is not a child of the declared live compiler owner.'
+        }
         if ($compileLease.StartsWith('m1:')) {
             # A module parent owns the same repository mutex without installing
             # TestLoader scratch. Its lease only admits catalogued publish XFLs.
             if (-not $PublishOnly -or -not $Target -or $StopTestPlayers -or $QuitOwnedTestHost -or $ClearOwnedTestOutput) { throw 'Module compile lease only admits explicit module publishing.' }
-            $leaseCatalog=Get-Content -LiteralPath (Join-Path $moduleRoot 'tools/asloader-modules.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-            $leaseTarget=if([IO.Path]::IsPathRooted($Target)){$Target}else{Join-Path $ProjectDir $Target}
-            $leaseSwf=if([IO.Path]::IsPathRooted($VerifySwf)){$VerifySwf}else{Join-Path $ProjectDir $VerifySwf}
-            $moduleName = @('resident','shared','boot') | Where-Object {
-                [IO.Path]::GetFullPath($leaseTarget) -eq [IO.Path]::GetFullPath((Join-Path $moduleRoot $leaseCatalog.$_.xfl)) -and
-                [IO.Path]::GetFullPath($leaseSwf) -eq [IO.Path]::GetFullPath((Join-Path $moduleRoot $leaseCatalog.$_.swf))
-            }
-            if (@($moduleName).Count -ne 1) { throw 'Module lease requires exactly one catalog XFL/SWF pair.' }
+            $leaseTarget = $resolvedTarget.CanonicalPath
+            $leaseSwf = $resolvedTarget.ExpectedOutputPath
+            if (-not $resolvedTarget.ModuleName -or -not $VerifySwf) { throw 'Module lease requires exactly one catalog XFL/SWF pair.' }
             $observeModule = $true
             if ($ModuleWorkspace) {
                 $shadowScripts = (Join-Path $moduleRoot 'scripts') + '\'
@@ -500,6 +558,29 @@ try {
         Write-Host '[ERROR] 本机另一工作树或会话正在驱动 Flash CS6；拒绝跨目录并发抢占单实例宿主。'
         exit 1
     }
+    $hostFence = Enter-Cf7HostMutex 'Global\CF7_FlashCompile_ScheduledTasks' $ProjectDir
+    Assert-Cf7FontAdmission $ProjectDir
+    $expectedLoader = Join-Path $ScriptDir 'flash-toolchain/cf7_compile_loader.jsfl'
+    foreach ($path in @($PSCommandPath, $loaderPath, $projectCfgPath, $expectedLoader,
+            (Join-Path $ScriptDir 'compile_action.jsfl'), (Join-Path $ScriptDir 'flash-toolchain/compile-target.ps1'),
+            (Join-Path $ScriptDir 'flash-toolchain/host-binding.ps1'))) {
+        $controlHandles.Add([IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read))
+    }
+    if ([IO.File]::ReadAllText($projectCfgPath).Trim() -ine $expectedProjectUri -or
+        (Get-FileHash -LiteralPath $loaderPath).Hash -ne (Get-FileHash -LiteralPath $expectedLoader).Hash) {
+        throw 'BINDING_CHANGED: install the matching CS6 loader in an idle maintenance window.'
+    }
+    if ($nativePlan) {
+        foreach ($path in @($nativePlan.Manifest,$nativePlan.Script,$nativePlan.Input,(Join-Path $ScriptDir 'flash-toolchain/native-check.ps1'))) {
+            $controlHandles.Add([IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read))
+        }
+        $checked = Get-Cf7NativeCheckPlan $NativeCheck $NativeCheckRun $ProjectDir $resolvedTarget
+        if ($checked.Script -ine $nativePlan.Script -or $checked.Input -ine $nativePlan.Input -or $checked.Report -ine $nativePlan.Report) { throw 'NATIVE_CHECK_CHANGED' }
+    }
+    $checkedTask = Get-ScheduledTask -TaskPath '\' -TaskName 'CompileTriggerTask' -ErrorAction Stop
+    Assert-Cf7TaskPrincipal $checkedTask
+    $checkedMode = Get-TaskMode -Task $checkedTask -ExpectedLoaderPath $loaderPath
+    if ($checkedMode.Execute -ine $taskMode.Execute -or $checkedMode.Arguments -ine $taskMode.Arguments) { throw 'TASK_BINDING_CHANGED' }
     try {
         Assert-Cf7TestLoaderScratchAdmission -MarkerPath $ScratchMarker `
             -RunnerPath (Join-Path $ScriptDir 'TestLoader.as') `
@@ -510,6 +591,7 @@ try {
         exit 1
     }
     if ($StopTestPlayers -or $QuitOwnedTestHost -or $ClearOwnedTestOutput) {
+        if (Test-Path -LiteralPath $UncertainMarker) { throw 'UNRESOLVED_COMPILE: retain the existing request and its player.' }
         if ($Target -or $VerifySwf -or $PublishOnly -or $QuitFlashAfterPublish) {
             throw 'StopTestPlayers cannot be combined with compilation or editor-exit options.'
         }
@@ -531,7 +613,7 @@ try {
     }
     if (Test-Path -LiteralPath $UncertainMarker) {
         Write-Host '[ERROR] 检测到 scripts/compile_state_uncertain.marker；上一轮可能仍有迟到的 Flash/JSFL 写入。'
-        Write-Host '        先确认 Flash/计划任务已静止并核对迟到 marker/SWF/diagnostics，再手工删除该文件。'
+        Write-Host '        读取原请求及迟到诊断，按 scripts/FlashCS6自动化编译.md 核对宿主和实际产物。'
         exit 1
     }
 
@@ -539,79 +621,23 @@ try {
 if ($directModule -and (Test-ManagedLoaderSet)) {
     throw 'A managed loader set must be built through -Target publish or an exact module -PublishOnly request.'
 }
-#   不传 -Target → 删除该文件 → JSFL 回退「当前活动文档」（向后兼容）。传 -Target → JSFL 读到后删除，避免旧目标残留。
+# 只在编译租约下提交已通过预检的精确文件身份。
 $TargetCfg = Join-Path $ScriptDir 'compile_target.cfg'
 $ModeCfg = Join-Path $ScriptDir 'compile_mode.cfg'
 $QuitCfg = Join-Path $ScriptDir 'compile_quit_after_publish.cfg'
-Remove-Item -Path $TargetCfg -ErrorAction SilentlyContinue
-Remove-Item -Path $ModeCfg -ErrorAction SilentlyContinue
-Remove-Item -Path $QuitCfg -ErrorAction SilentlyContinue
-Remove-Item -Path $ReopenMarker -ErrorAction SilentlyContinue
-$targetUri = ''
-$isTestLoaderTarget = $false
-$isAsLoaderTarget = $false
-# 编译动作模式：默认 test（testMovie，跑 trace / 刷新 SWF）。main（整套游戏主文件）走 publish——
-#   doc.publish() 只编译产出 SWF + 填充 fl.compilerErrors，不 testMovie 拉起全量游戏窗口（连不上 launcher
-#   socket 卡住 / 撞反盗版层 / 留僵尸窗口）。compile_action.jsfl 据 compile_mode.cfg 选 publish vs testMovie。
-$compileMode = 'test'
-if ($Target) {
-    switch -Regex ($Target.ToLower()) {
-        '^(test|testloader)$'  { $targetPath = Join-Path $ProjectDir 'scripts\TestLoader\TestLoader.xfl' }
-        '^(publish|asloader)$' {
-            $targetPath = Join-Path $ProjectDir 'scripts\asLoader\asLoader.xfl'
-            $compileMode = 'publish'   # asLoader 发布别名必须走 doc.publish()，不得误启 testMovie
-        }
-        '^(main|mainfile|empire)$' {
-            $targetPath = Join-Path $ProjectDir 'CRAZYFLASHER7MercenaryEmpire\CRAZYFLASHER7MercenaryEmpire.xfl'
-            $compileMode = 'publish'   # 主文件：publish-only，避免 testMovie 启动整套游戏
-        }
-        default {
-            $targetPath = if ([System.IO.Path]::IsPathRooted($Target)) { $Target } else { Join-Path $ProjectDir $Target }
-        }
-    }
-    if ($PublishOnly) { $compileMode = 'publish' }   # 显式 publish-only（任意 target）
-    if (-not (Test-Path $targetPath)) {
-        Write-Host ('[ERROR] 编译目标不存在: {0}' -f $targetPath)
-        Write-Host '        -Target 取值: test | publish | main | <FLA/XFL 路径>（相对仓库根或绝对）'
-        exit 1
-    }
-    $testLoaderXflPath = [System.IO.Path]::GetFullPath(
-        (Join-Path $ProjectDir 'scripts\TestLoader\TestLoader.xfl'))
-    $isTestLoaderTarget = [System.IO.Path]::GetFullPath($targetPath) -ieq $testLoaderXflPath
-    $asLoaderXflPath = [System.IO.Path]::GetFullPath(
-        (Join-Path $ProjectDir 'scripts\asLoader\asLoader.xfl'))
-    $isAsLoaderTarget = ([System.IO.Path]::GetFullPath($targetPath) -ieq $asLoaderXflPath) -or
-        ([System.IO.Path]::GetFileName($targetPath) -ieq 'asLoader.xfl')
-    $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
-    $functionSizeTool = Join-Path $ProjectDir 'tools\swf-function-sizes.js'
-    if ($isTestLoaderTarget -and
-        (-not $nodeCmd -or -not (Test-Path -LiteralPath $functionSizeTool))) {
-        Write-Host '[ERROR] TestLoader 编译前置缺少 node 或 tools/swf-function-sizes.js；function codeSize<60000 是硬门，拒绝触发 Flash。'
-        exit 1
-    }
-    if ($isTestLoaderTarget -and -not $VerifySwf) {
-        $VerifySwf = 'scripts/TestLoader.swf'
-        Write-Host '[INFO] TestLoader 目标 -> 自动启用 SWF 刷新与 function codeSize<60000 门'
-    }
-    $targetUri = Convert-ToJsflUri $targetPath
-    Write-Host ('[INFO] 编译目标: {0} -> {1} (模式: {2})' -f $Target, $targetPath, $compileMode)
-    # publish 目标自动启用 SWF 刷新门（testing-guide「asLoader publish 一律 -VerifySwf」铁律），除非用户已显式指定。
-    if (-not $VerifySwf -and ($Target.ToLower() -match '^(publish|asloader)$')) {
-        $VerifySwf = 'scripts/asLoader.swf'
-        Write-Host '[INFO] publish 目标 -> 自动启用 -VerifySwf scripts/asLoader.swf'
-    }
-    # main 目标 doc.publish() 按发布设置输出到仓库根 CRAZYFLASHER7MercenaryEmpire.swf（已实测确认）。
-    # 自动启用 SWF 刷新门（fail-closed，对齐 asLoader publish 铁律）：marker 产出但 SWF 未重写 = 判失败。
-    if (-not $VerifySwf -and ($Target.ToLower() -match '^(main|mainfile|empire)$')) {
-        $VerifySwf = 'CRAZYFLASHER7MercenaryEmpire.swf'
-        Write-Host '[INFO] main 目标 -> 自动启用 -VerifySwf CRAZYFLASHER7MercenaryEmpire.swf'
-    }
-} else {
-    Write-Host '[INFO] 编译目标: Flash 当前活动文档（未指定 -Target）'
+foreach ($pending in @($TargetCfg,$ModeCfg,$QuitCfg,$ReopenMarker,$Marker,$ErrorMarker)) {
+    if (Test-Path -LiteralPath $pending -ErrorAction Stop) { throw "UNRESOLVED_INSTRUCTION: preserve and inspect $pending" }
 }
-if ($QuitFlashAfterPublish -and $compileMode -ne 'publish') {
-    Write-Host '[ERROR] -QuitFlashAfterPublish 只允许用于 publish-only 目标。'
-    exit 1
+$targetUri = $resolvedTarget.DocumentUri
+$targetPath = $resolvedTarget.CanonicalPath
+$compileMode = $resolvedTarget.RequestedMode
+$VerifySwf = $resolvedTarget.ExpectedOutputPath
+$isTestLoaderTarget = $targetPath -ieq (Join-Path $ProjectDir 'scripts/TestLoader/TestLoader.xfl')
+$isAsLoaderTarget = [IO.Path]::GetFileName($targetPath) -ieq 'asLoader.xfl'
+$nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+$functionSizeTool = Join-Path $ProjectDir 'tools/swf-function-sizes.js'
+if ($isTestLoaderTarget -and (-not $nodeCmd -or -not (Test-Path -LiteralPath $functionSizeTool -PathType Leaf))) {
+    throw 'TestLoader requires Node and tools/swf-function-sizes.js before dispatch.'
 }
 
 # [asLoader 重构 P0] 预编译 BOM 门：被 #include 的 .as 丢 BOM 会被 CS6 静默跳过
@@ -640,8 +666,6 @@ if (Test-Path $BomChecker) {
     }
 }
 
-Remove-Item -Path $Marker -ErrorAction SilentlyContinue
-Remove-Item -Path $ErrorMarker -ErrorAction SilentlyContinue
 
 $capturePlayerTrace = $compileMode -ne 'publish'
 $flashLogBeforeItem = if ($capturePlayerTrace -and (Test-Path $FlashLog)) { Get-Item $FlashLog } else { $null }
@@ -664,8 +688,8 @@ $VerifySwfPath = $null
 $verifySwfBefore = $null
 if ($VerifySwf) {
     $VerifySwfPath = if ([System.IO.Path]::IsPathRooted($VerifySwf)) { $VerifySwf } else { Join-Path $ProjectDir $VerifySwf }
-    if (Test-Path $VerifySwfPath) {
-        $swfItemBefore = Get-Item $VerifySwfPath
+    if (Test-Path -LiteralPath $VerifySwfPath) {
+        $swfItemBefore = Get-Item -LiteralPath $VerifySwfPath
         $verifySwfBefore = [pscustomobject]@{ Mtime = $swfItemBefore.LastWriteTimeUtc; Size = $swfItemBefore.Length }
         Write-Host ('[INFO] SWF 刷新门已启用: {0} (基线 {1} bytes, {2})' -f $VerifySwfPath, $swfItemBefore.Length, $swfItemBefore.LastWriteTime)
     } else {
@@ -676,6 +700,8 @@ if ($VerifySwf) {
 # 32位 Flash CS6 虚拟地址空间上限为 4095.9 MiB，关闭文档不释放编译器全局 AST/符号表池已保留的 VA slab。
 # asLoader 单次发布峰值约 3.75~3.97 GiB，要求干净宿主（<= 700 MiB）；其余目标在脏宿主 > 2400 MiB 时自动轮换。
 # 若当前持有独占测试宿主租约（testhost_ownership.marker），保持原 PID 绑定，不在此处换宿主。
+$coldEditor = $null
+$startedEditorHere = $false
 $preCompileVa = Get-FlashVaSnapshot
 $isHeavyLoaderTarget = $isAsLoaderTarget -or ($targetPath -and ([IO.Path]::GetFileName($targetPath) -eq 'asLoaderShared.xfl'))
 $vaRotateThresholdMiB = if ($isHeavyLoaderTarget) { 700.0 } else { 2400.0 }
@@ -721,30 +747,41 @@ if (($taskMode.IsNative -or $taskMode.IsDirect) -and
         }
         Write-Host ('[WARN] FlashCS6Task 不可用，回退到传统触发器启动：{0}' -f $_.Exception.Message)
     }
-    if ($canColdStartViaLifecycleTask) {
-        try {
+    try {
+        $coldStartTime = [DateTime]::UtcNow
+        if ($canColdStartViaLifecycleTask) {
             Write-Host '[INFO] 冷启动CS6：复用已登记的不限时FlashCS6Task；编译触发任务不承接编辑器生命周期。'
             Start-ScheduledTask -TaskName 'FlashCS6Task' -ErrorAction Stop
-            $editorDeadline = [DateTime]::UtcNow.AddSeconds(15)
-            do {
-                Start-Sleep -Milliseconds 250
-                $editorProcess = Get-Process -Name Flash -ErrorAction SilentlyContinue | Select-Object -First 1
-            } while (-not $editorProcess -and [DateTime]::UtcNow -lt $editorDeadline)
-            if (-not $editorProcess) { throw 'CS6 did not start within 15 seconds.' }
-            $uiReadyDeadline = [DateTime]::UtcNow.AddSeconds(10)
-            do {
-                $editorProcess.Refresh()
-                if ($editorProcess.Responding) { break }
-                Start-Sleep -Milliseconds 250
-            } while ([DateTime]::UtcNow -lt $uiReadyDeadline)
-            Start-Sleep -Milliseconds 1000
-        } catch {
-            Write-Host ('[ERROR] 无法安全冷启动CS6，尚未触发编译：{0}' -f $_.Exception.Message)
-            exit 1
+        } else {
+            # The legacy file association opens only the idle loader at this point.
+            Start-ScheduledTask -TaskName 'CompileTriggerTask' -ErrorAction Stop
         }
+        $editorDeadline = [DateTime]::UtcNow.AddSeconds(15)
+        do {
+            Start-Sleep -Milliseconds 250
+            $editorProcess = Get-Process -Name Flash -ErrorAction SilentlyContinue | Select-Object -First 1
+        } while (-not $editorProcess -and [DateTime]::UtcNow -lt $editorDeadline)
+        if (-not $editorProcess) { throw 'CS6 did not start within 15 seconds.' }
+        if ($taskMode.IsNative -and $editorProcess.StartTime.ToUniversalTime() -ge $coldStartTime.AddSeconds(-1) -and
+            (Get-Cf7FlashImagePath $editorProcess) -ieq $taskMode.Execute -and @(Get-Process -Name Flash -ErrorAction Stop).Count -eq 1 -and
+            (Get-ScheduledTask -TaskName 'FlashCS6Task' -TaskPath '\').State -eq 'Running') {
+            $coldEditor = $editorProcess
+        }
+    } catch {
+        Write-Host ('[ERROR] 无法安全冷启动CS6，尚未触发编译：{0}' -f $_.Exception.Message)
+        exit 1
     }
+    $startedEditorHere = $true
 }
 
+$editors = @(Get-Process -Name Flash -ErrorAction Stop)
+if ($editors.Count -ne 1) { throw 'One identifiable CS6 editor is required for dispatch.' }
+$expectedImage = if ($taskMode.IsNative) { $taskMode.Execute } else { Get-Cf7FlashImagePath $editors[0] }
+if ([IO.Path]::GetFileName($expectedImage) -ine 'Flash.exe') { throw 'Unexpected Flash editor image.' }
+$editorEpoch = Open-Cf7EditorEpoch $ScriptDir $editors[0] $expectedImage
+if ($startedEditorHere -or $taskMode.IsDirect) {
+    Confirm-Cf7EditorReady $ScriptDir $editorEpoch -RequireEmpty:([bool]$coldEditor)
+}
 $vaAtStart = Get-FlashVaSnapshot
 $startVirtualMiB = if ($null -ne $vaAtStart) { $vaAtStart.VirtualMiB } else { 0.0 }
 $maxPeakVirtualMiB = if ($null -ne $vaAtStart) { $vaAtStart.PeakVirtualMiB } else { 0.0 }
@@ -752,33 +789,34 @@ $maxPeakVirtualMiB = if ($null -ne $vaAtStart) { $vaAtStart.PeakVirtualMiB } els
 Write-Host ('[INFO] 触发编译... (超时 {0}s)' -f $TimeoutSeconds)
 $compileStartedUtc = [System.DateTime]::UtcNow
 $compileClock = [Diagnostics.Stopwatch]::StartNew()
-if ($targetUri) {
-    [System.IO.File]::WriteAllText($TargetCfg, $targetUri, (New-Object System.Text.UTF8Encoding($false)))
-}
-# publish 模式（main）→ 写 compile_mode.cfg，compile_action.jsfl 读到后用 doc.publish() 而非 testMovie。
-if ($compileMode -eq 'publish') {
-    [System.IO.File]::WriteAllText($ModeCfg, $compileMode, (New-Object System.Text.UTF8Encoding($false)))
-} elseif (-not $Target -and (Test-ManagedLoaderSet)) {
-    # CS6 gets this request's three exact XFL paths as data; JSON parsing
-    # belongs to PowerShell. The existing one-shot mode file is consumed by JSFL.
-    $activeCatalog = Get-Content -LiteralPath $catalogFile -Raw -Encoding UTF8 | ConvertFrom-Json
-    if ($activeCatalog.schema -cne 'cf7-asloader-modules.v1') { throw 'Invalid asLoader catalog for active-document compilation.' }
-    $paths = @(foreach ($name in @('resident','shared','boot')) {
-        $rel = [string]$activeCatalog.$name.xfl
-        if ($rel -cnotmatch '^scripts/(?:[^/\\:%\r\n]+/)+[^/\\:%\r\n]+\.xfl$' -or
-                $rel.Split('/') -contains '..' -or $rel.Split('/') -contains '.') {
-            throw "Invalid active-document module path: $name"
-        }
-        $rel
-    })
-    if (@($paths | Sort-Object -Unique).Count -ne 3) { throw 'Expected three distinct asLoader XFL paths.' }
-    $activeRequest = (@('test','managed-active-v1') + $paths) -join [Environment]::NewLine
-    [System.IO.File]::WriteAllText($ModeCfg, $activeRequest, (New-Object System.Text.UTF8Encoding($false)))
-}
+$quitEditor = $null
 if ($QuitFlashAfterPublish) {
-    [System.IO.File]::WriteAllText($QuitCfg, 'quit', (New-Object System.Text.UTF8Encoding($false)))
+    $quitHosts = @(Get-Process -Name Flash -ErrorAction Stop)
+    if ($quitHosts.Count -ne 1 -or -not $taskMode.IsNative -or (Get-Cf7FlashImagePath $quitHosts[0]) -ine $taskMode.Execute) {
+        throw 'Quit requires one identifiable native editor.'
+    }
+    $quitEditor = $quitHosts[0]
 }
+$hostOrigin = if ($coldEditor) { 'cold' } else { 'shared' }
+$utf8 = [Text.UTF8Encoding]::new($false)
+$outputUri = if ($resolvedTarget.ExpectedOutputPath) { ConvertTo-Cf7DocumentUri $resolvedTarget.ExpectedOutputPath } else { '-' }
+$modeBody = @($compileMode,$compileUncertainToken,$hostOrigin,$targetUri,$outputUri) -join "`n"
+if ($nativePlan) { $modeBody += "`n$NativeCheck`n$NativeCheckRun" }
+$modeBody += "`n$editorEpoch"
 $inFlightUncertainBody = Write-CompileUncertain ('in-flight; target={0}' -f $Target)
+if (-not $inFlightUncertainBody) { throw 'UNCERTAIN_CONFLICT: dispatch was not attempted.' }
+[IO.File]::WriteAllText($ModeCfg,$modeBody,$utf8)
+if ($QuitFlashAfterPublish) { [IO.File]::WriteAllText($QuitCfg,$compileUncertainToken,$utf8) }
+if ($FocusedRunId) {
+    $intentDir = Join-Path $ProjectDir ('tmp/focused-testloader-recovery/' + $FocusedRunId)
+    [void][IO.Directory]::CreateDirectory($intentDir)
+    $intentPath = Get-Cf7CompilePath (Join-Path $intentDir 'compile-dispatch.json') $ProjectDir -AllowMissing
+    $intent = @{runId=$FocusedRunId;request=$compileUncertainToken;target=$targetUri;ownerPid=$leaseOwnerPid} | ConvertTo-Json -Compress
+    $stream = [IO.File]::Open($intentPath,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
+    try { $bytes=$utf8.GetBytes($intent); $stream.Write($bytes,0,$bytes.Length); $stream.Flush($true) }
+    finally { $stream.Dispose() }
+}
+[IO.File]::WriteAllText($TargetCfg,$targetUri,$utf8)
 $compileTriggered = $true
 $reopenRequestCount = 0
 Start-ScheduledTask -TaskName 'CompileTriggerTask'
@@ -788,7 +826,27 @@ while ($compileClock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
     if ($null -ne $vaSample -and $vaSample.PeakVirtualMiB -gt $maxPeakVirtualMiB) {
         $maxPeakVirtualMiB = $vaSample.PeakVirtualMiB
     }
+    if ((Test-Path -LiteralPath $Marker) -and (Test-Path -LiteralPath $ErrorMarker)) {
+        $nonTerminalUncertainWritten = $true
+        throw 'CONFLICTING_RECEIPTS: done and error both exist. Preserve the request and diagnostics.'
+    }
     if (Test-Path $Marker) {
+        if ([IO.File]::ReadAllText($Marker) -cne ("ok`n" + $compileUncertainToken)) {
+            $nonTerminalUncertainWritten = $true
+            throw 'CONFLICTING_RECEIPTS: done does not identify this request.'
+        }
+        if ($quitEditor) {
+            $quitEditor.Refresh()
+            if (-not $quitEditor.HasExited -or (Get-ScheduledTask -TaskName 'CompileTriggerTask' -TaskPath '\').State -eq 'Running') {
+                Start-Sleep -Milliseconds 150
+                continue
+            }
+            if (Test-Path -LiteralPath $ErrorMarker) {
+                $nonTerminalUncertainWritten = $true
+                throw 'CONFLICTING_RECEIPTS: quit failed after publication.'
+            }
+        }
+        Confirm-Cf7TerminalInputs
         $compileTerminalObserved = $true
         Remove-OwnedCompileUncertain -ExpectedBody $inFlightUncertainBody
         Write-Host ('[OK] 编译完成 ({0:N2}s)' -f $compileClock.Elapsed.TotalSeconds)
@@ -802,7 +860,8 @@ while ($compileClock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
             Write-Host ('[INFO] [CS6 VA 水位] 起点 {0} MiB -> 峰值 {1} MiB / 4095.9 MiB ({2}%) | 当前驻留 {3}' -f
                 $startVirtualMiB, $maxPeakVirtualMiB, $peakPct, $endResText)
         }
-        Remove-Item -Path $Marker -ErrorAction SilentlyContinue
+        $terminalEvidence = @{Name=[IO.Path]::GetFileName($Marker);Bytes=[IO.File]::ReadAllBytes($Marker)}
+        Remove-Item -LiteralPath $Marker -ErrorAction Stop
 
         $flashTraceContent = $null
         if ($capturePlayerTrace -and (Test-Path $FlashLog)) {
@@ -900,8 +959,8 @@ while ($compileClock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
         # 否则「marker 产出 + 0 错误」会与 testing-guide「SWF 已刷新」口径相反地假成功。
         $hasSwfStale = $false
         if ($VerifySwf) {
-            if (Test-Path $VerifySwfPath) {
-                $swfNow = Get-Item $VerifySwfPath
+            if (Test-Path -LiteralPath $VerifySwfPath) {
+                $swfNow = Get-Item -LiteralPath $VerifySwfPath
                 if ((-not $verifySwfBefore) -or ($swfNow.LastWriteTimeUtc -gt $verifySwfBefore.Mtime) -or ($swfNow.Length -ne $verifySwfBefore.Size)) {
                     Write-Host ('[OK] 目标 SWF 已刷新: {0} ({1} bytes, {2})' -f $VerifySwfPath, $swfNow.Length, $swfNow.LastWriteTime)
                 } else {
@@ -988,20 +1047,25 @@ while ($compileClock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
             }
         }
         if ($hasCompileError -or $hasTraceFailure -or $hasSwfStale -or $hasFunctionSizeFailure -or $hasOwnershipFailure -or $hasInheritanceFailure -or $hasDerivedFailure) {
-            Remove-Item -Path $TargetCfg, $ModeCfg, $QuitCfg, $ReopenMarker -ErrorAction SilentlyContinue
             exit 1
         }
-        Remove-Item -Path $TargetCfg, $ModeCfg, $QuitCfg, $ReopenMarker -ErrorAction SilentlyContinue
+        $compilePassed = $true
         exit 0
     }
 
     if (Test-Path $ErrorMarker) {
+        $failureBody = [IO.File]::ReadAllText($ErrorMarker) -split '\r?\n',3
+        if ($failureBody.Count -ne 3 -or $failureBody[0] -cne 'rejected' -or $failureBody[1] -cne $compileUncertainToken) {
+            $nonTerminalUncertainWritten = $true
+            throw ('JSFL failed with unresolved resource state. Preserve the marker and diagnostic: ' + ($failureBody -join ' '))
+        }
+        Confirm-Cf7TerminalInputs -Rejected
         $compileTerminalObserved = $true
         Remove-OwnedCompileUncertain -ExpectedBody $inFlightUncertainBody
         Write-Host '[ERROR] 编译失败:'
         Get-Content -Path $ErrorMarker -Encoding UTF8
-        Remove-Item -Path $ErrorMarker -ErrorAction SilentlyContinue
-        Remove-Item -Path $TargetCfg, $ModeCfg, $QuitCfg, $ReopenMarker -ErrorAction SilentlyContinue
+        $terminalEvidence = @{Name=[IO.Path]::GetFileName($ErrorMarker);Bytes=[IO.File]::ReadAllBytes($ErrorMarker)}
+        Remove-Item -LiteralPath $ErrorMarker -ErrorAction Stop
         exit 1
     }
 
@@ -1026,37 +1090,30 @@ while ($compileClock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
         $reopenTargetUri = if ($reopenParts.Count -ge 1) { $reopenParts[0] } else { '' }
         $reopenMode = if ($reopenParts.Count -ge 2) { $reopenParts[1] } else { '' }
         $reopenValid = (
-            $reopenParts.Count -eq 2 -and
+            $reopenParts.Count -eq 3 -and $reopenParts[2] -ceq $compileUncertainToken -and
             $reopenTargetUri -match '^file:///.*\.(fla|xfl)$' -and
             $reopenMode -match '^(test|publish)$' -and
             $reopenMode -eq $compileMode -and
-            ([string]::IsNullOrEmpty($targetUri) -or $reopenTargetUri -ceq $targetUri)
+            ($reopenTargetUri -ceq $targetUri)
         )
 
         if (-not $reopenValid -or $reopenRequestCount -ge 1) {
-            $compileTerminalObserved = $true
-            Remove-OwnedCompileUncertain -ExpectedBody $inFlightUncertainBody
-            Write-Host '[ERROR] JSFL 二阶段重开请求畸形、目标漂移或重复；拒绝再次触发。'
-            Write-Host ('        body: {0}' -f ($reopenBody -replace "[\r\n]+", ' | '))
-            Remove-Item -Path $TargetCfg, $ModeCfg, $QuitCfg, $ReopenMarker -ErrorAction SilentlyContinue
+            $nonTerminalUncertainWritten = $true
+            Write-Host '[ERROR] JSFL 二阶段重开请求畸形、目标漂移或重复。保留原请求及不确定标记。'
             exit 1
         }
 
+        $currentEditors = @(Get-Process -Name Flash -ErrorAction Stop)
+        if ($currentEditors.Count -ne 1 -or (Get-Cf7EditorEpoch $currentEditors[0]) -cne $editorEpoch) {
+            throw 'CS6 changed between close and reopen.'
+        }
         Remove-Item -LiteralPath $ReopenMarker
-        [System.IO.File]::WriteAllText(
-            $TargetCfg, $reopenTargetUri, (New-Object System.Text.UTF8Encoding($false)))
-        if ($reopenMode -eq 'publish') {
-            [System.IO.File]::WriteAllText(
-                $ModeCfg, $reopenMode, (New-Object System.Text.UTF8Encoding($false)))
-        } else {
-            Remove-Item -LiteralPath $ModeCfg -ErrorAction SilentlyContinue
-        }
-        # The first JSFL invocation consumes this one-shot option before asking
-        # for a reopen; re-arm the same request for its second invocation.
-        if ($QuitFlashAfterPublish) {
-            [System.IO.File]::WriteAllText(
-                $QuitCfg, 'quit', (New-Object System.Text.UTF8Encoding($false)))
-        }
+        $modeBody = @($compileMode,$compileUncertainToken,'shared',$targetUri,$outputUri) -join "`n"
+        if ($nativePlan) { $modeBody += "`n$NativeCheck`n$NativeCheckRun" }
+        $modeBody += "`n$editorEpoch"
+        [IO.File]::WriteAllText($ModeCfg,$modeBody,$utf8)
+        if ($QuitFlashAfterPublish) { [IO.File]::WriteAllText($QuitCfg,$compileUncertainToken,$utf8) }
+        [IO.File]::WriteAllText($TargetCfg,$reopenTargetUri,$utf8)
         $reopenRequestCount++
         # 计划任务默认忽略并发新实例；首阶段尚在 Running 时立即重触发会丢掉重开。
         $reopenTaskDeadline = [DateTime]::UtcNow.AddSeconds(15)
@@ -1080,28 +1137,35 @@ Write-Host '  - Flash CS6 未运行'
 Write-Host '  - TestLoader 未在 Flash 中打开'
 Write-Host '  - CompileTriggerTask 计划任务未创建'
 Write-Host '  - 仍在弹 UAC 或旧任务卡住'
-Write-Host '  - 慢 CPU / 低压平板编译未结束 → 用 -TimeoutSeconds 调大重试'
+Write-Host '  - 编译可能仍在进行。核对本轮 token、迟到回执与宿主，保留原始失败。'
 [void](Write-CompileUncertain ('timeout after {0}s; target={1}' -f $TimeoutSeconds, $Target))
 $nonTerminalUncertainWritten = $true
 exit 1
 } finally {
-    if ($observeModule) {
-        $timing = [ordered]@{target=$Target; childSeconds=$childClock.Elapsed.TotalSeconds
-            dispatchThroughChecksSeconds=if ($compileClock) { $compileClock.Elapsed.TotalSeconds } else { $null }
-            terminalObserved=$compileTerminalObserved; flashProcesses=@($moduleObservations.Values)}
-        Write-Host ('[CS6 telemetry] ' + ($timing | ConvertTo-Json -Depth 5 -Compress))
+    try {
+        if ($observeModule) {
+            $timing = [ordered]@{target=$Target; childSeconds=$childClock.Elapsed.TotalSeconds
+                dispatchThroughChecksSeconds=if ($compileClock) { $compileClock.Elapsed.TotalSeconds } else { $null }
+                terminalObserved=$compileTerminalObserved; flashProcesses=@($moduleObservations.Values)}
+            Write-Host ('[CS6 telemetry] ' + ($timing | ConvertTo-Json -Depth 5 -Compress))
+        }
+        if ($compileTriggered -and -not $compileTerminalObserved -and
+            -not $nonTerminalUncertainWritten) {
+            [void](Write-CompileUncertain ('compile_test exited before a terminal marker; target={0}' -f $Target))
+        }
+        if ($compileTriggered -and -not $compilePassed) {
+            try { Save-Cf7FailedCompileEvidence } catch { Write-Warning ('Could not archive compile diagnostics: ' + $_.Exception.Message) }
+        }
+    } finally {
+        foreach ($handle in $controlHandles) { $handle.Dispose() }
+        if ($hostFence) { $hostFence.ReleaseMutex(); $hostFence.Dispose() }
+        if ($machineCompileMutexAcquired) {
+            $machineCompileMutex.ReleaseMutex()
+        }
+        $machineCompileMutex.Dispose()
+        if ($compileMutexAcquired) {
+            $compileMutex.ReleaseMutex()
+        }
+        $compileMutex.Dispose()
     }
-    if (-not $StopTestPlayers -and -not $QuitOwnedTestHost) { Remove-Item -LiteralPath $QuitCfg -ErrorAction SilentlyContinue }
-    if ($compileTriggered -and -not $compileTerminalObserved -and
-        -not $nonTerminalUncertainWritten) {
-        [void](Write-CompileUncertain ('compile_test exited before a terminal marker; target={0}' -f $Target))
-    }
-    if ($machineCompileMutexAcquired) {
-        $machineCompileMutex.ReleaseMutex()
-    }
-    $machineCompileMutex.Dispose()
-    if ($compileMutexAcquired) {
-        $compileMutex.ReleaseMutex()
-    }
-    $compileMutex.Dispose()
 }

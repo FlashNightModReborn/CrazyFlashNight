@@ -1,6 +1,9 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=420,[switch]$SkipCompile)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 $repoDirectory=Split-Path -Parent $PSScriptRoot
 & python -X utf8 (Join-Path $repoDirectory 'tools/rock-queen-assets/build-test-host.py') --check
 if($LASTEXITCODE -ne 0) { throw 'Regenerate RockQueenNativeHost before running the native fixture.' }
@@ -41,7 +44,11 @@ try {
     if($createdShared -and -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'compile_state_uncertain.marker')) -and
             -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'testloader_scratch_inflight.marker')) -and
             (Get-FileHash -LiteralPath $sharedTarget -Algorithm SHA256).Hash -eq $sharedHash) {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'compile_test.ps1') -StopTestPlayers
+        & (Join-Path $PSScriptRoot 'compile_test.ps1') -StopTestPlayers
         if($LASTEXITCODE -eq 0) { Remove-Item -LiteralPath $sharedTarget }
     }
+}
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
 }

@@ -35,7 +35,7 @@ powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/pu
 powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target test -TimeoutSeconds 240
 ```
 
-- 主 XFL / linkage：`compile_test.ps1 -Target main`；独立资源：`-Target <实际XFL路径> -PublishOnly -VerifySwf <实际SWF路径>`。两个路径从该资源 `PublishSettings.xml` 核对，不回退到活动文档。
+- 主工程用 `compile_test.ps1 -Target main`。独立资源可传精确 FLA/XFL 或唯一直属 XFL 的工程目录，加 `-PublishOnly -VerifySwf <实际SWF路径>`。从发布设置核对产物。若目标已由人工打开，先处理该文档再派发。
 
 核对本轮 Compiler `0/0` 与目标产物/脚本复用证据；TestLoader 另须唯一新鲜 suite 行为、零失败与 runner 规定的重试判据。publish 无 trace 属正常。
 

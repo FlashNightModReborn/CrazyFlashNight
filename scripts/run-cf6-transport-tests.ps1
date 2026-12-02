@@ -1,6 +1,9 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=600)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 $projectDir=Split-Path -Parent $PSScriptRoot
 $hostSource=Join-Path $PSScriptRoot 'Cf6ActorAppearanceNativeHost'
 $hostTarget=Join-Path $projectDir 'tmp-cf6-transport-native-host'
@@ -22,3 +25,7 @@ $publish=[IO.File]::ReadAllText((Join-Path $hostSource 'PublishSettings.xml'),[T
  -ExpectedTracePatterns @('(?m)^Cf6TransportTest Tests Passed: 63\r?$', '(?m)^Cf6TransportTest Tests Failed: 0\r?$') `
  -SuccessSummary '63 actual transport SWF and event-wheel reservation/ownership/unknown-delivery assertions' `
  -AsyncBehaviorTimeoutSeconds 180 -TimeoutSeconds $TimeoutSeconds
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

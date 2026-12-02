@@ -1458,7 +1458,7 @@ for (var md = 0; md < repoMdFiles.length; md++) {
     var mdText = readCachedAbs(abs(mdRel));
     if (mdText === null) continue;
     if (ACTIVE_MEMORY_ENTRIES.indexOf(mdRel) !== -1) {
-        var targetIssues = checkActiveMemoryTargets(mdRel, mdText, read("scripts/compile_test.ps1"));
+        var targetIssues = checkActiveMemoryTargets(mdRel, mdText, read("scripts/flash-toolchain/compile-target.ps1"));
         for (var ti = 0; ti < targetIssues.length; ti++) {
             (targetIssues[ti].severity === "warn" ? warnings : errors).push(targetIssues[ti].message);
         }

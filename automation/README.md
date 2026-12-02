@@ -400,7 +400,7 @@ $cloud = ..\tools\invoke-runtime-github-build.ps1 -SourceCommitOid <full-commit>
 
 ```powershell
 chcp.com 65001 | Out-Null
-powershell -ExecutionPolicy Bypass -File ..\scripts\compile_test.ps1
+powershell -ExecutionPolicy Bypass -File ..\scripts\compile_test.ps1 -Target test
 ```
 
 asLoader 发布用 `powershell -ExecutionPolicy Bypass -File ..\scripts\compile_test.ps1 -Target publish -TimeoutSeconds 300`；`publish|asloader` 别名现已隐式选择 `doc.publish()` 并自动启用 `-VerifySwf scripts/asLoader.swf`，因此可省略 `-PublishOnly`。任意显式 FLA/XFL 路径只有在需要禁止 testMovie 时才额外传 `-PublishOnly`。本轮生产 AS2 已修改并发布：`scripts/asLoader.swf` 为 **1,030,706 bytes**，SHA-256 `297959B4313541022FB25853C7181B08A09D1438B81E6BE49463AD482747A518`，Git blob `52bb6a1e6b1cd3249e2c3ec4f32388a2c53d6ebc`，CS6 Compiler Errors/Warnings **0/0**。publish-only 不生成行为 trace，行为证据来自独立 fresh map-loot TestLoader runId `a7647504b7ea4aa7ae10c4feb535079d`：Arbiter **13/13**（**53 assertions**）、Service **142**、Planner **9**，Service + Planner 合计 **151**；AS2 BOM 门通过。
@@ -450,7 +450,7 @@ python ..\tools\missile-tuning-sim\run_sim.py scan --base-config cruise --object
 | `../本地开发启动.cmd` | `dev.ps1` 的根目录双击封装；失败默认暂停便于阅读错误 |
 | `start_game.ps1` | 兼容旧入口 |
 | `start_server.ps1` | 已废弃的旧入口 |
-| `publish.ps1` | 开发态批量发布辅助脚本 |
+| `publish.ps1` | 委托标准编译入口。`-Docs all` 依次发布 asLoader 三包和主工程，第一步失败即停止 |
 | `../一键提交到主线.cmd` | 自愿走 PR 讨论时的辅助入口；不参与主线准入 |
 
 ## 7. 相关文档

@@ -41,3 +41,5 @@ Flash 发布、FFDec 候选、生产图标清单、浏览器实际播放分别�
 嵌套动画烘焙为 WebP 时，全周期采用同一取景与比例，避免静态首帧的紧裁切使旋转起点突然放大；静态封面仍保留现有紧裁切。成功迁移后会移除旧 PNG 序列的 `frames` / `timelineFrames` / `f2`，再写入本次实际生成的字段，防止预览回到旧图。
 
 相关回归入口：`tools/test-icon-shared-animation-canvas.py`、`tools/test-icon-webp-migration.py`、`tools/test-icon-normalization.py`。发布后可运行 `python -X utf8 -B tools/tonghe-gold-assets/verify_swf.py` 检查真实 SWF 的 linkage、内外层帧数、遮罩与字体；该检查不代替播放器中的实际播放。
+
+字体发布从添加字形到 CS6 退出和卸载均持共享宿主租约。超时仅在有界时间内续等相同 token 的迟到回执。若仍未收束，保留 `tmp/tonghe-gold/font-lease.json` 和原失败结果。

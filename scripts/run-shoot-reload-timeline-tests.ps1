@@ -1,6 +1,9 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=300,[switch]$SkipCompile,[switch]$Hunter,[switch]$Awp)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 if ($Hunter -and $Awp) { throw '-Hunter and -Awp select different native matrices; run them separately.' }
 $projectDir=Split-Path -Parent $PSScriptRoot
 $hostSource=Join-Path $PSScriptRoot 'ShootReloadNativeHost'
@@ -117,3 +120,7 @@ if ($Awp) {
     $focusedRun.SuccessSummary = 'Production AWP control-block inputs, reload phases and bounded failure capture'
 }
 & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') @focusedRun
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

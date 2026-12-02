@@ -72,7 +72,7 @@ node tools/derive-arena-meta-teams.js --check
 node tools/derive-arena-factions.js --check
 ```
 
-新副本首次导入才运行 `build.py --ingest C:/Users/iuo/Downloads`。已有母版时该命令拒绝覆盖。补缓存先运行 `repair_caches.py`；若唯一未匹配图仍缺失，再运行 `powershell -File tools/newcomer-rescue-assets/import_bitmap.ps1`，它只让 CS6 导入图片和保存自有临时 FLA，持同一仓库编译 mutex，不执行编译，不修改其他文档。缓存完整后无需重复导入。
+新副本首次导入才运行 `build.py --ingest C:/Users/iuo/Downloads`。已有母版时该命令拒绝覆盖。补缓存先运行 `repair_caches.py`；若唯一未匹配图仍缺失，再运行 `powershell -File tools/newcomer-rescue-assets/import_bitmap.ps1`，它只让 CS6 导入图片和保存自有临时 FLA，持仓库和共享宿主租约直到缓存回装结束，不执行编译，不修改其他文档。缓存完整后无需重复导入。
 
 实际发布必须逐一使用 `tmp/newcomer-rescue/publish-targets.json` 中的 exact XFL/SWF 配对，例如：
 

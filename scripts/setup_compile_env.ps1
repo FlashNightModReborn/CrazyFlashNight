@@ -1,6 +1,7 @@
 ﻿param(
     [string]$FlashExe,
-    [switch]$SkipCleanup
+    [switch]$SkipCleanup,
+    [switch]$DebugLogOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,7 +29,7 @@ function Test-IsAdministrator {
 function Convert-ToJsflUri {
     param([Parameter(Mandatory = $true)][string]$Path)
 
-    $resolved = (Resolve-Path $Path).Path.Replace('\', '/')
+    $resolved = (Resolve-Path -LiteralPath $Path).Path.Replace('\', '/')
     return 'file:///' + $resolved.Replace(':', '|')
 }
 
@@ -100,23 +101,31 @@ function Get-LangRank {
     return 2
 }
 
-function Get-LoaderContent {
-@'
-// cf7_compile_loader.jsfl - dynamic loader
-var _cfg = fl.configURI + "Commands/flash_project_path.cfg";
-var _proj = FLfile.read(_cfg);
-if (_proj) {
-	_proj = _proj.replace(/[\r\n]+$/, "");
-	var _script = _proj + "/scripts/compile_action.jsfl";
-	if (FLfile.exists(_script)) {
-		eval(FLfile.read(_script));
-	} else {
-		fl.trace("[ERROR] not found: " + _script);
-	}
-} else {
-	fl.trace("[ERROR] no project config");
-}
-'@
+function Get-SetupRoots {
+    $roots = @($ProjectDir)
+    $candidates = @(Get-CommandsCandidates)
+    foreach ($candidate in $candidates) {
+        if (-not $candidate.ProjectUri) { continue }
+        if ($candidate.ProjectUri -notmatch '^file:///([a-z])\|(/[^\r\n]*)$') { throw 'UNKNOWN_COMMANDS_BINDING' }
+        $roots += [IO.Path]::GetFullPath($Matches[1] + ':' + $Matches[2])
+    }
+    $registered = @(Get-ScheduledTask -TaskPath '\' -ErrorAction Stop | Where-Object TaskName -eq 'CompileTriggerTask')
+    if ($registered.Count) {
+        if ($registered.Count -ne 1 -or $registered[0].Actions.Count -ne 1) { throw 'UNKNOWN_EXISTING_TRIGGER' }
+        $action = $registered[0].Actions[0]
+        $argsText = [string]$action.Arguments
+        if ([IO.Path]::GetFileName($action.Execute) -in @('Flash.exe','cmd.exe') -and
+            $argsText -match '(?i)(?:^"|\s")([^"]+\\(?:cf7_compile_loader|compile)\.jsfl)"$') {
+            $dir = [IO.Path]::GetDirectoryName($Matches[1])
+            if (-not @($candidates | Where-Object { $_.CommandsDir -ieq $dir -and $_.ProjectUri }).Count) {
+                throw 'OLD_BINDING_UNAVAILABLE: the registered Commands directory does not identify its previous worktree.'
+            }
+        } elseif ([IO.Path]::GetFileName($action.Execute) -ieq 'powershell.exe' -and
+                $argsText -match '(?i)-File\s+"([^"]+\\scripts\\trigger_compile\.ps1)"$') {
+            $roots += [IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName($Matches[1]))
+        } else { throw 'UNKNOWN_EXISTING_TRIGGER: preserve the current task definition for review.' }
+    }
+    return @($roots | Sort-Object -Unique)
 }
 
 function Write-Utf8File {
@@ -127,18 +136,21 @@ function Write-Utf8File {
     )
 
     $encoding = [System.Text.UTF8Encoding]::new($Bom)
-    [System.IO.File]::WriteAllText($Path, $Content, $encoding)
-}
-
-function Remove-PathIfExists {
-    param(
-        [Parameter(Mandatory = $true)][string]$Path,
-        [Parameter(Mandatory = $true)][string]$Label
-    )
-
-    if (Test-Path $Path) {
-        Remove-Item -Path $Path -Force -ErrorAction Stop
-        Write-Host ('[HEAL] 已清理 {0}: {1}' -f $Label, $Path)
+    $temporary = Join-Path ([IO.Path]::GetDirectoryName($Path)) ('.cf7-setup-' + [Guid]::NewGuid().ToString('N') + '.tmp')
+    try {
+        $stream = [IO.File]::Open($temporary,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try {
+            $preamble = $encoding.GetPreamble()
+            $stream.Write($preamble,0,$preamble.Length)
+            $bytes = $encoding.GetBytes($Content)
+            $stream.Write($bytes,0,$bytes.Length)
+            $stream.Flush($true)
+        } finally { $stream.Dispose() }
+        if ([IO.File]::Exists($Path)) {
+            [IO.File]::Replace($temporary,$Path,[Management.Automation.Language.NullString]::Value)
+        } else { [IO.File]::Move($temporary,$Path) }
+    } finally {
+        if ([IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) }
     }
 }
 
@@ -244,28 +256,6 @@ function Resolve-FlashExe {
     throw '未找到 Flash.exe，请重新运行 setup 并提供有效路径。'
 }
 
-function Clear-LegacyEnvironment {
-    param(
-        [Parameter(Mandatory = $true)][string]$ScriptDir,
-        [Parameter(Mandatory = $true)][string]$FlashLog
-    )
-
-    $repoArtifacts = @(
-        @{ Path = (Join-Path $ScriptDir 'publish_done.marker'); Label = '旧完成标记' }
-        @{ Path = (Join-Path $ScriptDir 'publish_error.marker'); Label = '旧错误标记' }
-        @{ Path = (Join-Path $ScriptDir 'compile_reopen.marker'); Label = '旧二阶段重开标记' }
-        @{ Path = (Join-Path $ScriptDir 'flashlog.txt'); Label = '旧本地 trace 日志' }
-        @{ Path = (Join-Path $ScriptDir 'compile_output.txt'); Label = '旧输出面板日志' }
-        @{ Path = (Join-Path $ScriptDir 'compile_env.sh'); Label = '旧 shell 环境文件' }
-    )
-
-    foreach ($artifact in $repoArtifacts) {
-        Remove-PathIfExists -Path $artifact.Path -Label $artifact.Label
-    }
-
-    Remove-PathIfExists -Path $FlashLog -Label '全局 Flash trace 日志'
-}
-
 function Register-CompileTask {
     param(
         [Parameter(Mandatory = $true)][string]$LoaderPath,
@@ -282,6 +272,23 @@ function Register-CompileTask {
     # 显式指定 CS6，避免 ShellExecute 经 .jsfl 默认关联转到 Animate / 打开方式选择器。
     $compileAction = New-ScheduledTaskAction -Execute $FlashExe -Argument ('"{0}"' -f $LoaderPath)
     Register-ScheduledTask -TaskName 'CompileTriggerTask' -Action $compileAction -Principal $principal -Settings $compileSettings -Description 'Run the CF7 loader JSFL with the configured Flash CS6 executable' -Force | Out-Null
+}
+
+function Test-CompileTasksCurrent {
+    param([string]$FlashExe, [string]$LoaderPath)
+    $tasks = @(Get-ScheduledTask -TaskPath '\' -ErrorAction Stop | Where-Object TaskName -in @('FlashCS6Task','CompileTriggerTask'))
+    if ($tasks.Count -ne 2) { return $false }
+    foreach ($task in $tasks) {
+        Assert-Cf7TaskPrincipal $task
+        $isEditor = $task.TaskName -eq 'FlashCS6Task'
+        $expectedArgs = if ($isEditor) { '' } else { '"' + $LoaderPath + '"' }
+        $limit = if ($isEditor) { 'PT0S' } else { 'PT30S' }
+        if ($task.State -ne 'Ready' -or $task.Actions.Count -ne 1 -or
+            $task.Actions[0].Execute -ine $FlashExe -or ([string]$task.Actions[0].Arguments) -ine $expectedArgs -or
+            $task.Principal.RunLevel -ne 'Highest' -or $task.Principal.LogonType -ne 'Interactive' -or
+            $task.Settings.MultipleInstances -ne 'IgnoreNew' -or $task.Settings.ExecutionTimeLimit -ne $limit) { return $false }
+    }
+    return $true
 }
 
 function Write-CompileEnvSh {
@@ -367,60 +374,89 @@ function Assert-SetupHealthy {
     }
 }
 
-if (-not (Test-IsAdministrator)) {
-    throw '请右键以管理员身份运行 scripts/setup_compile_env.bat。'
-}
-
 Write-Host '========================================'
 Write-Host ' Flash CS6 自动化编译环境配置'
 Write-Host '========================================'
 Write-Host ('[INFO] 项目目录: {0}' -f $ProjectDir)
 
-if (-not $SkipCleanup) {
-    Clear-LegacyEnvironment -ScriptDir $ScriptDir -FlashLog $FlashLog
+# -SkipCleanup remains accepted for compatibility. Setup preserves diagnostics.
+. (Join-Path $ScriptDir 'flash-toolchain/host-binding.ps1')
+. (Join-Path $ScriptDir 'flash-toolchain/compile-target.ps1')
+if ($ProjectDir -match '[#%]') { throw 'UNQUALIFIED_CS6_PATH: project binding contains literal # or %.' }
+$templatePath = Join-Path $ScriptDir 'flash-toolchain/cf7_compile_loader.jsfl'
+$loaderText = [IO.File]::ReadAllText($templatePath)
+if (-not $DebugLogOnly) { $flashExe = Resolve-FlashExe -Candidate $FlashExe }
+$held = [Collections.Generic.List[Threading.Mutex]]::new()
+try {
+    $roots = @(Get-SetupRoots)
+    foreach ($root in $roots) { $held.Add((Enter-Cf7HostMutex (Get-Cf7CompileMutexName $root) $root)) }
+    $held.Add((Enter-Cf7HostMutex 'Local\CF7_FlashCompile_MachineGlobal' $ProjectDir))
+    $held.Add((Enter-Cf7HostMutex 'Global\CF7_FlashCompile_ScheduledTasks' $ProjectDir))
+    if (@(Compare-Object $roots @(Get-SetupRoots)).Count) { throw 'SETUP_BINDING_CHANGED' }
+    Assert-Cf7SetupIdle -ProjectRoots $roots
+    $mmCfgPath = Get-Cf7CompilePath (Join-Path $env:USERPROFILE 'mm.cfg') $ProjectDir -AllowMissing
+    if (-not $DebugLogOnly) {
+        $commandsDir = Get-CommandsDir -ProjectDir $ProjectDir
+        $legacyLoaderPath = Get-Cf7CompilePath (Join-Path $commandsDir 'compile.jsfl') $ProjectDir -AllowMissing
+        $loaderPath = Get-Cf7CompilePath (Join-Path $commandsDir $LoaderFileName) $ProjectDir -AllowMissing
+        $projectCfgPath = Get-Cf7CompilePath (Join-Path $commandsDir 'flash_project_path.cfg') $ProjectDir -AllowMissing
+        $registerTasks = -not (Test-CompileTasksCurrent $flashExe $loaderPath)
+        if ($registerTasks -and -not (Test-IsAdministrator)) {
+            throw 'TASK_REGISTRATION_REQUIRED: use an administrator to install or repair the two CS6 tasks.'
+        }
+        foreach ($installed in @($legacyLoaderPath,$loaderPath)) {
+            if (-not (Test-Path -LiteralPath $installed)) { continue }
+            $old = [IO.File]::ReadAllText($installed)
+            if ($old.Replace("`r`n","`n") -ceq $loaderText.Replace("`r`n","`n")) { continue }
+            # The two project loaders shipped with different header comments and line endings.
+            $body = ($old -creplace '\A// (?:cf7_compile_loader|compile)\.jsfl - dynamic loader\r?\n','').Replace("`r",'').Trim()
+            $hasher = [Security.Cryptography.SHA256]::Create()
+            try { $digest = [BitConverter]::ToString($hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($body))).Replace('-','') }
+            finally { $hasher.Dispose() }
+            if ($digest -ne '3314677A6DFAAAA0D6C138E72BEDB5C70E32977C3AFE281C284414F3A145F5BE') { throw "UNRECOGNIZED_LOADER: preserve and review $installed before replacing it." }
+        }
+    }
+    $mmLines = if ([IO.File]::Exists($mmCfgPath)) { @([IO.File]::ReadAllLines($mmCfgPath)) } else { @() }
+    $otherOptions = @($mmLines | Where-Object { $_ -notmatch '^\s*(ErrorReportingEnable|TraceOutputFileEnable|MaxWarnings)\s*=' })
+    $settingsText = (@($otherOptions) + @($ExpectedMmCfg)) -join [Environment]::NewLine
+    Write-Utf8File -Path $mmCfgPath -Content ($settingsText + [Environment]::NewLine)
+    Write-Host ('[OK] mm.cfg: {0}' -f $mmCfgPath)
+
+    if ($DebugLogOnly) { return }
+    $projectUri = Convert-ToJsflUri $ProjectDir
+    Write-Utf8File -Path $projectCfgPath -Content ($projectUri + [Environment]::NewLine)
+    Write-Host ('[OK] Flash Commands: {0}' -f $commandsDir)
+    Write-Host ('[OK] 项目路径配置: {0}' -f $projectCfgPath)
+
+    Write-Utf8File -Path $loaderPath -Content $loaderText
+    Write-Host ('[OK] JSFL Loader: {0}' -f $loaderPath)
+
+    Write-Utf8File -Path $legacyLoaderPath -Content $loaderText
+
+    Write-Host ('[OK] Flash.exe: {0}' -f $flashExe)
+
+    if ($registerTasks) {
+        Register-CompileTask -LoaderPath $loaderPath -FlashExe $flashExe
+        Write-Host '[OK] Windows CS6 tasks registered'
+    } else {
+        Write-Host '[OK] Existing CS6 task definitions verified and reused'
+    }
+
+    $compileEnvPath = Join-Path $ScriptDir 'compile_env.sh'
+    Write-CompileEnvSh -EnvPath $compileEnvPath -LoaderPath $loaderPath -ScriptDir $ScriptDir -FlashLog $FlashLog
+    Write-Host ('[OK] Shell 环境配置: {0}' -f $compileEnvPath)
+
+    Assert-SetupHealthy -ProjectUri $projectUri -ProjectCfgPath $projectCfgPath -LoaderPath $loaderPath -FlashExe $flashExe -MmCfgPath $mmCfgPath
+    Write-Host '[OK] 环境自检通过'
+
+    if (Get-Process -Name Flash -ErrorAction SilentlyContinue) {
+        Write-Host '[INFO] Flash 当前正在运行。若刚更新了 Commands 目录中的旧 Loader，请重启 Flash 后再验证。'
+    }
+
+    Write-Host '========================================'
+    Write-Host ' 配置完成'
+    Write-Host '========================================'
+
+} finally {
+    for ($i = $held.Count - 1; $i -ge 0; $i--) { $held[$i].ReleaseMutex(); $held[$i].Dispose() }
 }
-
-$mmCfgPath = Join-Path $env:USERPROFILE 'mm.cfg'
-Write-Utf8File -Path $mmCfgPath -Content ($ExpectedMmCfg + [Environment]::NewLine)
-Write-Host ('[OK] mm.cfg: {0}' -f $mmCfgPath)
-
-$commandsDir = Get-CommandsDir -ProjectDir $ProjectDir
-$projectUri = Convert-ToJsflUri $ProjectDir
-$projectCfgPath = Join-Path $commandsDir 'flash_project_path.cfg'
-Write-Utf8File -Path $projectCfgPath -Content ($projectUri + [Environment]::NewLine)
-Write-Host ('[OK] Flash Commands: {0}' -f $commandsDir)
-Write-Host ('[OK] 项目路径配置: {0}' -f $projectCfgPath)
-
-$loaderPath = Join-Path $commandsDir $LoaderFileName
-Write-Utf8File -Path $loaderPath -Content (Get-LoaderContent)
-Write-Host ('[OK] JSFL Loader: {0}' -f $loaderPath)
-
-$legacyLoaderPath = Join-Path $commandsDir 'compile.jsfl'
-if (-not (Test-Path $legacyLoaderPath)) {
-    Write-Utf8File -Path $legacyLoaderPath -Content (Get-LoaderContent)
-    Write-Host ('[OK] 兼容 Loader: {0}' -f $legacyLoaderPath)
-} else {
-    Write-Host ('[INFO] 保留已有兼容 Loader: {0}' -f $legacyLoaderPath)
-}
-
-$flashExe = Resolve-FlashExe -Candidate $FlashExe
-Write-Host ('[OK] Flash.exe: {0}' -f $flashExe)
-
-Register-CompileTask -LoaderPath $loaderPath -FlashExe $flashExe
-Write-Host '[OK] 计划任务 FlashCS6Task 已更新'
-Write-Host '[OK] 计划任务 CompileTriggerTask 已更新'
-
-$compileEnvPath = Join-Path $ScriptDir 'compile_env.sh'
-Write-CompileEnvSh -EnvPath $compileEnvPath -LoaderPath $loaderPath -ScriptDir $ScriptDir -FlashLog $FlashLog
-Write-Host ('[OK] Shell 环境配置: {0}' -f $compileEnvPath)
-
-Assert-SetupHealthy -ProjectUri $projectUri -ProjectCfgPath $projectCfgPath -LoaderPath $loaderPath -FlashExe $flashExe -MmCfgPath $mmCfgPath
-Write-Host '[OK] 环境自检通过'
-
-if (Get-Process -Name Flash -ErrorAction SilentlyContinue) {
-    Write-Host '[INFO] Flash 当前正在运行。若刚更新了 Commands 目录中的旧 Loader，请重启 Flash 后再验证。'
-}
-
-Write-Host '========================================'
-Write-Host ' 配置完成'
-Write-Host '========================================'

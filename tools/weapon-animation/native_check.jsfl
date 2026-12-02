@@ -1,8 +1,25 @@
-// 由 publish.ps1 在已有编译互斥锁内调用，输入由 xfl_recoil.py 从 profile 生成。
-(function () {
-    var cfg = __weaponAnimationProbe;
+// Fixed CS6 operation. Arguments contain exact document, input and receipt identities.
+function verifyForPublish(targetURI, inputURI, reportURI, runId) {
+    var lines = String(FLfile.read(inputURI) || "").replace(/\r/g,"").split("\n");
+    if (lines.shift() !== "CF7_ANIMATION_1") throw new Error("Invalid native animation input");
+    var symbol = decodeURIComponent(lines.shift()), frameCount = Number(lines.shift());
+    if (!symbol || !(frameCount > 0 && frameCount <= 4096 && frameCount == Math.floor(frameCount))) throw new Error("Invalid frame count");
+    var cfg = {symbol:symbol,frameCount:frameCount,frames:[],entryUri:targetURI,reportUri:reportURI};
+    for (var f=0; f<frameCount; f++) cfg.frames.push({});
+    var keys = ["a","b","c","d","tx","ty"];
+    for (var row=0; row<lines.length; row++) {
+        if (!lines[row] && row == lines.length - 1) continue;
+        var cells = lines[row].split("\t"), frame = Number(cells[0]), name = decodeURIComponent(cells[1]);
+        if (cells.length != 8 || !cfg.frames[frame] || !name || cfg.frames[frame][name]) throw new Error("Invalid matrix row");
+        var matrix = {};
+        for (var k=0; k<keys.length; k++) {
+            if (!cells[k+2] || !isFinite(Number(cells[k+2]))) throw new Error("Invalid matrix value");
+            matrix[keys[k]] = Number(cells[k+2]);
+        }
+        cfg.frames[frame][name] = matrix;
+    }
     var doc = fl.getDocumentDOM();
-    var log = ["FLASH_VERSION " + fl.version], checked = 0, maxTranslationResidual = 0;
+    var log = ["RUN " + runId, "FLASH_VERSION " + fl.version], checked = 0, maxTranslationResidual = 0;
     function normalize(uri) {
         return decodeURI(String(uri)).replace(/\\/g, "/")
             .replace(/^file:\/\/\/([a-zA-Z])\|/, "file:///$1:").toLowerCase();
@@ -12,7 +29,6 @@
         if (!doc.library.editItem(cfg.symbol)) throw new Error("无法编辑动画元件 " + cfg.symbol);
         var timeline = doc.getTimeline();
         if (timeline.frameCount !== cfg.frameCount) throw new Error("原生时间轴帧数不符");
-        var keys = ["a", "b", "c", "d", "tx", "ty"];
         for (var frameIndex = 0; frameIndex < cfg.frameCount; frameIndex++) {
             timeline.currentFrame = frameIndex;
             var expected = cfg.frames[frameIndex], seen = {};
@@ -58,4 +74,4 @@
         FLfile.write(cfg.reportUri, log.join("\n"));
         throw error;
     }
-}());
+}

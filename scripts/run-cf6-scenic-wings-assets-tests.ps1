@@ -1,6 +1,9 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=600,[switch]$SkipCompile)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+try {
 chcp.com 65001 | Out-Null
 $scenicRoot=Split-Path -Parent $PSScriptRoot
 $scenicAsset=Join-Path $scenicRoot 'flashswf/backgrounds/cf6/preparation/CF6_ScenicWings.swf'
@@ -52,3 +55,7 @@ Install-ScenicHostFile (Join-Path $scenicHostTarget 'PublishSettings.xml') ([Tex
  -SuccessSummary '39 actual pink NPC Wings/production loader/depth/hit rejection/lifecycle and real clear-cue assertions; no full-game visual acceptance' `
  -AsyncBehaviorTimeoutSeconds 180 -TimeoutSeconds $TimeoutSeconds -SkipCompile:$SkipCompile
 exit $LASTEXITCODE
+} finally {
+    $prepareMutex.ReleaseMutex()
+    $prepareMutex.Dispose()
+}

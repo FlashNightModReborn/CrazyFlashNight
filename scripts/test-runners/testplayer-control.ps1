@@ -1,10 +1,14 @@
-﻿function Invoke-Cf7StopTestPlayers {
+﻿. (Join-Path (Split-Path -Parent $PSScriptRoot) 'flash-toolchain/host-binding.ps1')
+
+function Invoke-Cf7StopTestPlayers {
     param(
         [Parameter(Mandatory = $true)][string]$ScriptsDirectory,
         [ValidateRange(1, 30)][int]$ControlTimeoutSeconds = 10,
         [ValidateSet('stop_test_players','inspect_owned_test_host','quit_owned_test_host','clear_owned_test_output')]
         [string]$Operation = 'stop_test_players'
     )
+    $binding = Open-Cf7NativeBinding (Split-Path -Parent $ScriptsDirectory)
+    try {
     # Caller holds the same repository compile mutex, including scratch admission.
     $controlCfg = Join-Path $ScriptsDirectory 'testplayer_control.cfg'
     $controlReceipt = Join-Path $ScriptsDirectory 'testplayer_control.receipt'
@@ -20,7 +24,8 @@
     if ($hosts.Count -ne 1) {
         throw 'Player control requires one responsive CS6 host; no host is killed or cold-started.'
     }
-    $hostIdentity = '{0}|{1}|{2}' -f $hosts[0].Id, $hosts[0].StartTime.Ticks, $hosts[0].Path
+    $epoch = Open-Cf7EditorEpoch $ScriptsDirectory $hosts[0] $binding.FlashExe
+    $hostIdentity = '{0}|{1}|{2}' -f $hosts[0].Id, $hosts[0].StartTime.Ticks, (Get-Cf7FlashImagePath $hosts[0])
     $receiptDirectory = Join-Path (Split-Path -Parent $ScriptsDirectory) ('tmp/flash-testplayer-control/' + [Guid]::NewGuid().ToString('N'))
     [void](New-Item -ItemType Directory -Path $receiptDirectory -Force)
     $phases = @()
@@ -28,12 +33,12 @@
     for ($phase = 0; $phase -lt $phaseCount; $phase++) {
         $current = @(Get-Process -Name Flash -ErrorAction SilentlyContinue)
         if ($current.Count -ne 1 -or
-            ('{0}|{1}|{2}' -f $current[0].Id,$current[0].StartTime.Ticks,$current[0].Path) -cne $hostIdentity) { throw 'CS6 host identity changed during player control.' }
+            ('{0}|{1}|{2}' -f $current[0].Id,$current[0].StartTime.Ticks,(Get-Cf7FlashImagePath $current[0])) -cne $hostIdentity) { throw 'CS6 host identity changed during player control.' }
         # Responding is only a sampled window heuristic (and can be false during
         # cold initialization). The nonce-bound JSFL acknowledgement is the gate.
         $nonce = [Guid]::NewGuid().ToString('N')
         # Preserve prior receipt; nonce rejects stale and cross-run acknowledgements.
-        [IO.File]::WriteAllText($controlCfg, "$Operation`n$nonce", [Text.UTF8Encoding]::new($false))
+        [IO.File]::WriteAllText($controlCfg, "$Operation`n$nonce`n$epoch", [Text.UTF8Encoding]::new($false))
         Start-ScheduledTask -TaskName 'CompileTriggerTask' -ErrorAction Stop
         $deadline = [DateTime]::UtcNow.AddSeconds($ControlTimeoutSeconds)
         $body = $null
@@ -81,14 +86,17 @@
     }
     $current = @(Get-Process -Name Flash -ErrorAction SilentlyContinue)
     if ($current.Count -ne 1 -or
-        ('{0}|{1}|{2}' -f $current[0].Id,$current[0].StartTime.Ticks,$current[0].Path) -cne $hostIdentity) {
+        ('{0}|{1}|{2}' -f $current[0].Id,$current[0].StartTime.Ticks,(Get-Cf7FlashImagePath $current[0])) -cne $hostIdentity) {
         throw 'CS6 host changed after stop verification.'
     }
     return @{host=$hostIdentity;nonce=$nonce;phases=$phases;receipts=$receiptDirectory;stopped=($Operation -ceq 'stop_test_players');owned=($Operation -in @('inspect_owned_test_host','clear_owned_test_output'));output_cleared=($Operation -ceq 'clear_owned_test_output')}
+    } finally { foreach ($file in $binding.Files) { $file.Dispose() } }
 }
 
 function Start-Cf7OwnedReadOnlyTestHost {
     param([Parameter(Mandatory = $true)][string]$ScriptsDirectory)
+    $binding = Open-Cf7NativeBinding (Split-Path -Parent $ScriptsDirectory)
+    try {
     if (@(Get-Process -Name Flash -ErrorAction SilentlyContinue).Count -ne 0) {
         throw 'An owned read-only test host requires no pre-existing Flash process.'
     }
@@ -118,16 +126,16 @@ function Start-Cf7OwnedReadOnlyTestHost {
         (Get-ScheduledTask -TaskName 'FlashCS6Task').State -ne 'Running') {
         throw 'Fresh task-owned CS6 identity could not be established.'
     }
-    # Initial splash creation can momentarily report Responding=true before
-    # configuration loading occupies the UI thread. Let the host finish it.
-    Start-Sleep -Milliseconds 500
+    $epoch = Open-Cf7EditorEpoch $ScriptsDirectory $hosts[0] $binding.FlashExe
+    Confirm-Cf7EditorReady $ScriptsDirectory $epoch -RequireEmpty
     $ownership = Invoke-Cf7StopTestPlayers -ScriptsDirectory $ScriptsDirectory -Operation inspect_owned_test_host -ControlTimeoutSeconds 30
     if (-not $ownership.owned) { throw 'Fresh CS6 contains documents outside the disposable TestLoader scope.' }
     $ownershipBody = $ownership.nonce + "`nexclusive=true"
     if (-not (Test-Path -LiteralPath $ownershipMarker) -or [IO.File]::ReadAllText($ownershipMarker) -cne $ownershipBody) {
         throw 'The exact host ownership marker does not match its fresh JSFL receipt.'
     }
-    return @{pid=$hosts[0].Id;start_ticks=$hosts[0].StartTime.Ticks;observed_path=$hosts[0].Path;task_execute=$editorTask.Actions[0].Execute;preflight=$ownership.receipts;ownership_marker=$ownershipMarker;ownership_body=$ownershipBody;taint_marker=$taintMarker}
+    return @{pid=$hosts[0].Id;start_ticks=$hosts[0].StartTime.Ticks;observed_path=(Get-Cf7FlashImagePath $hosts[0]);task_execute=$editorTask.Actions[0].Execute;preflight=$ownership.receipts;ownership_marker=$ownershipMarker;ownership_body=$ownershipBody;taint_marker=$taintMarker}
+    } finally { foreach ($file in $binding.Files) { $file.Dispose() } }
 }
 
 function Stop-Cf7OwnedReadOnlyTestHost {
@@ -139,14 +147,15 @@ function Stop-Cf7OwnedReadOnlyTestHost {
         throw 'Owned editor document lease changed or was tainted; foreign documents are preserved.'
     }
     if ($hosts.Count -ne 1 -or $hosts[0].Id -ne $Identity.pid -or
-        $hosts[0].StartTime.Ticks -ne $Identity.start_ticks -or $hosts[0].Path -ine $Identity.observed_path -or
+        $hosts[0].StartTime.Ticks -ne $Identity.start_ticks -or (Get-Cf7FlashImagePath $hosts[0]) -ine $Identity.observed_path -or
         (Get-ScheduledTask -TaskName 'FlashCS6Task').State -ne 'Running' -or
         (Get-ScheduledTask -TaskName 'FlashCS6Task').Actions[0].Execute -ine $Identity.task_execute) {
         throw 'CS6 lifecycle identity drift; refusing to stop an unowned editor.'
     }
-    # Task Scheduler ends only the host created by this runner. No arbitrary PID
-    # killing, window input, task modification, or blind replay is performed.
-    Stop-ScheduledTask -TaskName 'FlashCS6Task' -ErrorAction Stop
+    # The editor checks its registered document IDs, modification state and taint
+    # immediately before asking CS6 to exit. Keep the original PID evidence.
+    $scriptsDirectory = Split-Path -Parent $Identity.ownership_marker
+    $control = Invoke-Cf7StopTestPlayers -ScriptsDirectory $scriptsDirectory -Operation quit_owned_test_host
     $deadline = [DateTime]::UtcNow.AddSeconds(10)
     do {
         $remaining = @(Get-Process -Id $Identity.pid -ErrorAction SilentlyContinue)
@@ -158,5 +167,5 @@ function Stop-Cf7OwnedReadOnlyTestHost {
     if ($remaining.Count -ne 0 -or -not $triggerIdle -or -not $editorIdle) {
         throw 'Owned host or JSFL trigger is still alive; recovery stays blocked.'
     }
-    return @{host=$Identity;stopped=$true;process_exit_verified=$true;trigger_idle=$true;editor_idle=$true}
+    return @{host=$Identity;stopped=$true;process_exit_verified=$true;trigger_idle=$true;editor_idle=$true;receipts=$control.receipts}
 }

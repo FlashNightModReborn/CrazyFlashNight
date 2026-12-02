@@ -86,7 +86,7 @@
 
 **入口**：`powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1` 或 `bash scripts/compile_test.sh`（等价 bash 入口，参数语义相同）。
 
-显式 `-Target` 免手动切活动文档；省略 `-Target` 则取当前活动文档。`publish_done.marker` 只结束等待；exit 0 还要求本轮新鲜、严格 `0/0` 的 `compiler_errors.txt`，并通过目标对应的 SWF / 行为门。编译操作链路与计划任务细节以 [scripts/FlashCS6自动化编译.md](../scripts/FlashCS6自动化编译.md) 为准，不用活动文档猜目标。
+编译入口要求显式目标。别名、精确文件和唯一入口的 XFL 工程目录均经过预检。本轮 Compiler 严格 0/0，另核对目标 SWF 或 suite 行为。操作与恢复见 [CS6 编译说明](../scripts/FlashCS6自动化编译.md)。
 
 成功判据按目标不同：
 
@@ -131,7 +131,7 @@
 
 **异常与崩溃恢复**：`compile_test.ps1` 在触发计划任务前先写 in-flight `compile_state_uncertain.marker`，故 child host 被硬杀时：已触发则闸仍在，写闸前被杀则尚未触发 Flash；无需由每个父 runner 再把普通编译失败一律升级为人工清闸。父 runner 自身崩溃由 scratch marker 阻断普通编译；
 编译 `[TIMEOUT]`，或 focused / Gobang / 协议在 child exit 0 后仍未观察到唯一 runId 终态时，则由 `compile_state_uncertain.marker` 阻断可能迟到的 JSFL/player。marker 带本轮唯一 token，terminal 只清除内容仍 exact-match 的本轮 in-flight body，不能擦掉其他故障的新 marker。必须先确认 Flash、计划任务和旧 test player 均已静止并核对迟到 marker/SWF/diagnostics。
-若 `testloader_scratch_inflight.marker` 存在，先读取其中 `runner_path/backup_path/original_sha256/had_runner`，验证 backup SHA-256 并按哈希恢复或确认原本不存在，再删除 marker 与 recovery sidecar；不得只删闸或把残留 scratch 当原件。完成这些人工复核后才可显式删除 `compile_state_uncertain.marker` 并调大 timeout 重试。
+若存在 scratch 标记，请先核对 `runner_path/backup_path/original_sha256/had_runner` 和实际字节。未决编译、控制请求和三包 journal 按[编译说明](../scripts/FlashCS6自动化编译.md)核对原事务及写入者。
 
 **已审阅只读夹具的自动停止例外**：`run-focused-testloader.ps1 -AutoStopReadOnlyPlayer` 仅接受源码内封闭的 debt/probe domain、template 与 suite 集合；有真实存档、交易、奖励或 DeliveryUnknown 的测试不在其中。其失败仍失败。父事务持 mutex，保留本轮原始 trace/Compiler/SWF/失败 marker，经同一编译入口的 nonce 控制调用关闭 Test Movie，再由第二次 JSFL 调用确认无播放器；核对迟到产物并 byte-exact 恢复 scratch 后，才可清自己 exact-owned 的行为未知 marker。
 需要防御编辑器无响应时显式选 `-OwnedReadOnlyHost`：要求没有既有 Flash，使用既有不限时生命周期任务启动新编辑器，JSFL 检查并监视仅有可丢弃 TestLoader 文档。其他/未保存文档打开即 taint，拒绝自动结束。只可停止本轮 PID/创建时刻/任务程序/文档 lease 全部一致的宿主，确认进程消失、两任务空闲、产物静止并恢复原件后恢复本轮闸；不重放测试、不扩大到业务未知写。`student-repair` 默认使用该路径，完整图像导出是按需诊断，见 [70例专项](../scripts/test-runners/student-repair/README.md)。具体命令和失败保留以 [CS6 说明](../scripts/FlashCS6自动化编译.md#read-only-player-recovery) 为准。
