@@ -1,3 +1,53 @@
 ﻿trace("FocusedTestRunId offscreen-corpse-retention Start: __FOCUSED_RUN_ID__");
-org.flashNight.arki.corpse.DeathEffectRendererTest.runAllTests();
-trace("FocusedTestRunId offscreen-corpse-retention Complete: __FOCUSED_RUN_ID__");
+var corpseLibrary:MovieClip = _root.createEmptyMovieClip("__corpseTestLibrary", _root.getNextHighestDepth());
+var corpseLoader:MovieClipLoader = new MovieClipLoader();
+var corpseListener:Object = {};
+var corpsePhase:String = "loading";
+var corpseStarted:Number = getTimer();
+function finishCorpseTest(failure:String):Void {
+    delete _root.onEnterFrame;
+    if (failure != undefined) trace("[TEST_FAIL] " + failure);
+    trace("FocusedTestRunId offscreen-corpse-retention Complete: __FOCUSED_RUN_ID__");
+}
+corpseListener.onLoadError = function(target:MovieClip, reason:String):Void {
+    finishCorpseTest("无法加载蛙型仿生僵尸素材: " + reason);
+};
+corpseListener.onLoadInit = function(library:MovieClip):Void {
+    library.stop();
+    // 素材库的首帧还摆着整套动作预览。任由预览播放会卸载库本身，连带移除待测蛙。
+    for (var key:String in library) {
+        var preview:Object = library[key];
+        if (typeof preview == "movieclip" && preview._parent === library) {
+            preview.stop();
+            preview._visible = false;
+        }
+    }
+    corpsePhase = "attach";
+};
+_root.onEnterFrame = function():Void {
+    var library:MovieClip = _root.__corpseTestLibrary;
+    if (getTimer() - corpseStarted > 18000) {
+        finishCorpseTest("蛙末帧等待超时 phase=" + corpsePhase + " actor=" + library.frog._currentframe + " man=" + library.frog.man._currentframe);
+    } else if (corpsePhase == "attach") {
+        library.attachMovie("敌人-蛙型仿生僵尸", "frog", library.getNextHighestDepth());
+        corpsePhase = "play";
+    } else if (corpsePhase == "play") {
+        var frog:MovieClip = library.frog;
+        frog.死亡检测 = function():Void {
+            this.man.stop();
+            this.人物文字信息._visible = false;
+            _root.corpsePhase = "terminal";
+        };
+        frog.gotoAndStop("血腥死");
+        corpsePhase = "playing";
+    } else if (corpsePhase == "terminal") {
+        try {
+            org.flashNight.arki.corpse.DeathEffectRendererTest.runAllTests();
+            finishCorpseTest();
+        } catch (error:Object) {
+            finishCorpseTest(String(error));
+        }
+    }
+};
+corpseLoader.addListener(corpseListener);
+corpseLoader.loadClip("../flashswf/arts/new/蛙型仿生僵尸.swf", corpseLibrary);

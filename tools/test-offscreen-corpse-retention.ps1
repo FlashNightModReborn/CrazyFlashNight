@@ -95,20 +95,19 @@ Assert-OffscreenCorpseRetention (
 [xml]$stage = $stageText
 $firePhoenixNodes = $stage.SelectNodes(
     '/GameStage/SubStage[@id="1"]/Wave/SubWave[@id="0"]' +
-    '/EnemyGroup/Enemy[Type="兵种67"]')
+    '/EnemyGroup/Enemy[Type="黑铁会.火凤"]')
 Assert-OffscreenCorpseRetention ($firePhoenixNodes.Count -eq 1) `
-    '总堂第二图首波恰有一只兵种67火凤验收实例'
+    '总堂第二图首波恰有一只火凤验收实例'
 if ($firePhoenixNodes.Count -eq 1) {
-    $parameters = [string]$firePhoenixNodes[0].Parameters
-    Assert-OffscreenCorpseRetention ($parameters -match
-        '(^|,)保留屏外尸体:true(,|$)') `
+    Assert-OffscreenCorpseRetention (
+        $null -ne $firePhoenixNodes[0].SelectSingleNode('Parameters/保留屏外尸体[.="true"]')) `
         '总堂第二图火凤显式启用屏外尸体保留'
     Assert-OffscreenCorpseRetention (
         [string]$firePhoenixNodes[0].Quantity -eq '1') `
         '验收实例数量固定为一只'
 }
 Assert-OffscreenCorpseRetention (
-    [regex]::Matches($stageText, '保留屏外尸体:true').Count -eq 1) `
+    $stage.SelectNodes('//Enemy/Parameters[保留屏外尸体="true" or contains(concat(",",normalize-space(text()),","),",保留屏外尸体:true,")]').Count -eq 1) `
     '当前关卡仅验收火凤实例启用标记'
 
 Write-Host ("Offscreen corpse retention checks: {0} passed, {1} failed" -f

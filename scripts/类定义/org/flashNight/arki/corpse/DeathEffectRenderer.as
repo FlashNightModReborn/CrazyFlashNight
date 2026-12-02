@@ -68,28 +68,10 @@ class org.flashNight.arki.corpse.DeathEffectRenderer {
         var gameWorld:MovieClip = _root.gameworld;
         var retainOffscreenCorpse:Boolean = DeathEffectRenderer.shouldRetainOffscreenCorpse(target);
 
-        // 同一个全局点分别转换到 gameWorld(剔除用) 与 deadbody(写 BD 用) 坐标系
-        var pt:Object = {x: 0, y: 0};
-        target.localToGlobal(pt);
-        var layerPt:Object = {x: pt.x, y: pt.y};
-        gameWorld.globalToLocal(pt);
+        var layerPt:Object = {x: 0, y: 0};
+        target.localToGlobal(layerPt);
+        if (DeathEffectRenderer.enableCulling && !retainOffscreenCorpse && shouldCullCorpse(target, layerPt)) return;
         gameWorld.deadbody.globalToLocal(layerPt);
-
-        // 离屏剔除（gameworld 平移+缩放闭式映射）
-        if (DeathEffectRenderer.enableCulling && !retainOffscreenCorpse) {
-
-            var sx:Number = gameWorld._xscale * 0.01;
-
-            // 局部(世界)中心 → 屏幕坐标
-            var gx:Number = gameWorld._x + pt.x * sx;
-            var gy:Number = gameWorld._y + pt.y * sx;
-
-            if (gx < -CORPSE_CULL_PAD || gx > Stage.width + CORPSE_CULL_PAD ||
-                gy < -CORPSE_CULL_PAD || gy > Stage.height + CORPSE_CULL_PAD) {
-                //_root.发布消息("离屏：直接拒绝绘制")
-                return; // 离屏：直接拒绝绘制
-            }
-        }
 
         // 获取 target 相对于全局的累积缩放
         var accumulatedScaleX:Number = 1;
@@ -140,25 +122,10 @@ class org.flashNight.arki.corpse.DeathEffectRenderer {
         if (!DeathEffectRenderer.isEnabled) return;
         var gameWorld:MovieClip = _root.gameworld;
         var retainOffscreenCorpse:Boolean = DeathEffectRenderer.shouldRetainOffscreenCorpse(target);
-        var worldPt:Object = {x: 0, y: 0};
-        target.localToGlobal(worldPt);
-        var layerPt:Object = {x: worldPt.x, y: worldPt.y};
-        gameWorld.globalToLocal(worldPt);
+        var layerPt:Object = {x: 0, y: 0};
+        target.localToGlobal(layerPt);
+        if (DeathEffectRenderer.enableCulling && !retainOffscreenCorpse && shouldCullCorpse(target, layerPt)) return;
         gameWorld.deadbody.globalToLocal(layerPt);
-
-        // 离屏剔除（gameworld 平移+缩放闭式映射）
-        if (DeathEffectRenderer.enableCulling && !retainOffscreenCorpse) {
-            
-            var sx:Number = gameWorld._xscale * 0.01;
-            // 局部(世界)中心 → 屏幕坐标
-            var gx:Number = gameWorld._x + worldPt.x * sx;
-            var gy:Number = gameWorld._y + worldPt.y * sx;
-
-            if (gx < -CORPSE_CULL_PAD || gx > Stage.width + CORPSE_CULL_PAD ||
-                gy < -CORPSE_CULL_PAD || gy > Stage.height + CORPSE_CULL_PAD) {
-                return; // 离屏：直接拒绝绘制
-            }
-        }
 
         // 将目标的角度（度）转换为弧度，以便 Math.cos/sin 计算
         var rotationRadians:Number = target._rotation * DEG_TO_RAD;
@@ -237,6 +204,17 @@ class org.flashNight.arki.corpse.DeathEffectRenderer {
     
     
     // ------------------ 私有工具方法 ------------------
+
+    private static function shouldCullCorpse(target:MovieClip, screenOrigin:Object):Boolean {
+        var w:Number = Stage.width;
+        var h:Number = Stage.height;
+        if (screenOrigin.x >= -CORPSE_CULL_PAD && screenOrigin.x <= w + CORPSE_CULL_PAD &&
+            screenOrigin.y >= -CORPSE_CULL_PAD && screenOrigin.y <= h + CORPSE_CULL_PAD) return false;
+
+        // 只在原点越过缓冲时测当前姿态。肢体或液迹仍在画面内就把整个末帧贴入地图。
+        var bounds:Object = target.getBounds(_root);
+        return !(bounds.xMax > 0 && bounds.xMin < w && bounds.yMax > 0 && bounds.yMin < h);
+    }
 
     /**
      * 只有显式布尔 true 才启用，避免字符串或任意 truthy 值意外扩大绘制范围。

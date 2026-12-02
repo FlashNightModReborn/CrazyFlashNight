@@ -1,7 +1,7 @@
 ﻿[CmdletBinding()]
 param(
     [ValidateRange(1, 3600)]
-    [int]$TimeoutSeconds = 240,
+    [int]$TimeoutSeconds = 480,
     [switch]$SkipCompile
 )
 
@@ -21,11 +21,11 @@ $focusedRun = @{
         'org.flashNight.arki.corpse.DeathEffectRendererTest'
     )
     ExpectedTracePatterns = @(
-        '(?m)^DeathEffectRendererTest Tests Passed: 15\r?$'
+        '(?m)^DeathEffectRendererTest Tests Passed: 28\r?$'
         '(?m)^DeathEffectRendererTest Tests Failed: 0\r?$'
-        '(?m)^DeathEffectRendererTest Cases Passed: 7/7\r?$'
+        '(?m)^DeathEffectRendererTest Cases Passed: 13/13\r?$'
     )
-    SuccessSummary = '15/15 assertions, 7/7 cases'
+    SuccessSummary = '28/28 assertions, 13/13 cases'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

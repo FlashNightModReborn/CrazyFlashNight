@@ -1062,7 +1062,7 @@ AS2 另必须覆盖手雷/药剂同名装入 merge、异名 swap、卸下 merge-
 ### 屏外尸体与场景碰撞专项门
 
 **屏外尸体保留专项门**：改 `DeathEffectRenderer` 离屏策略、`保留屏外尸体` 实例参数或黑铁会总堂第二图火凤验收配置时，先跑 `powershell -ExecutionPolicy Bypass -File tools/test-offscreen-corpse-retention.ps1`；再跑 `powershell -ExecutionPolicy Bypass -File scripts/run-offscreen-corpse-retention-tests.ps1 -SkipCompile` 验证 tracked suite/runner/BOM/恢复机制。
-需要 Flash 行为证据时去掉 `-SkipCompile`，只接受专用 runId 包围的 `DeathEffectRendererTest` 15/15、7/7 cases、0 failed（机器钉死 15）与本轮 Compiler Errors 0/0；必须覆盖未标记屏外单位仍跳过、标记单位普通/旋转入口实际写入 `BitmapData`、同步 draw 后恢复隐藏状态、全局尸体开关优先。静态门或 `-SkipCompile` 不能声称 Flash 编译通过。
+需要 Flash 行为证据时去掉 `-SkipCompile`，检查专用 runId 包围的全部断言、用例和本轮 Compiler Errors 0/0，计数由专项 runner 钉死。套件加载蛙型仿生僵尸 SWF，在血腥死末帧把两侧屏边的实际位图与关闭剔除的基准逐像素比对；同时覆盖完全屏外、原点余量、旋转落图、显式保留、临时可见度恢复和全局关闭。
 
 **SceneCollisionManager 专项门**：改场景碰撞来源、重绘或卸载顺序时，先跑 `powershell -ExecutionPolicy Bypass -File tools/test-scene-collision-manager.ps1`；再跑 `powershell -ExecutionPolicy Bypass -File scripts/run-scene-collision-manager-tests.ps1 -SkipCompile` 验证 tracked suite/runner/BOM/恢复机制。
 需要行为证据时去掉 `-SkipCompile`，只接受专用 runId 包围的 `SceneCollisionManagerTest` 42/42、5/5 cases、0 failed（机器钉死 42）与本轮 Compiler Errors 0/0；静态门或 `-SkipCompile` 不能声称 Flash 编译通过。

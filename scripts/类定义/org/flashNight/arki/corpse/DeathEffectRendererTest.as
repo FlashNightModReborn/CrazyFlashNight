@@ -45,14 +45,29 @@ class org.flashNight.arki.corpse.DeathEffectRendererTest {
             _caseCount++;
             testGlobalDisableStillWins();
             _caseCount++;
+            testRotatedFrameCrossesBottomEdge();
+            _caseCount++;
+            testOriginPadding();
+            _caseCount++;
+
+            // 专项 runner 在已发布蛙素材的真实末帧回调内执行这些检查。
+            var frog:MovieClip = _world.frog;
+            check(frog.man._currentframe == 52 && frog.man._totalframes == 52,
+                "C10 蛙血腥死时间线抵达第 52 帧的死亡检测");
+            _world._x = -200;
+            _deadbody._x = -20;
+            testFrogPose(frog, Stage.width + 68, -91, true, "C10 右侧 68");
+            testFrogPose(frog, Stage.width + 80, -91, true, "C11 右侧 80");
+            testFrogPose(frog, -80, 91, true, "C12 左侧翻面");
+            testFrogPose(frog, Stage.width + 600, -91, false, "C13 整只蛙在屏外");
 
             trace("DeathEffectRendererTest Tests Passed: " + _passed);
             trace("DeathEffectRendererTest Tests Failed: " + _failed);
-            if (_failed > 0 || _caseCount != 7) {
+            if (_failed > 0 || _caseCount != 13) {
                 throw new Error("DeathEffectRendererTest failed: "
-                    + _failed + " checks, " + _caseCount + "/7 cases");
+                    + _failed + " checks, " + _caseCount + "/13 cases");
             }
-            trace("DeathEffectRendererTest Cases Passed: 7/7");
+            trace("DeathEffectRendererTest Cases Passed: 13/13");
         } finally {
             cleanupScene();
             restoreState();
@@ -163,6 +178,64 @@ class org.flashNight.arki.corpse.DeathEffectRendererTest {
         target.removeMovieClip();
     }
 
+    private static function testRotatedFrameCrossesBottomEdge():Void {
+        clearLayer();
+        var actor:MovieClip = makeTarget("rotatedEdge", 150, Stage.height + 80, true, undefined);
+        actor.beginFill(0xFF3333);
+        actor.moveTo(-120, -4);
+        actor.lineTo(0, -4);
+        actor.lineTo(0, 4);
+        actor.lineTo(-120, 4);
+        actor.endFill();
+        actor._rotation = 90;
+        DeathEffectRenderer.renderRotatedCorpse(actor, 2);
+        check(_bitmap.getPixel32(150, Stage.height - 20) != 0, "C08 旋转末帧伸回屏幕的部分贴图");
+        check(isStampedAt(actor), "C08 同一次贴图保留屏外部分");
+        actor.removeMovieClip();
+    }
+
+    private static function testOriginPadding():Void {
+        clearLayer();
+        var actor:MovieClip = makeTarget("paddedEdge", Stage.width + 60, 100, true, undefined);
+        DeathEffectRenderer.renderCorpse(actor, 2);
+        check(isStampedAt(actor), "C09 原点仍在 60 像素余量时直接贴图");
+        clearLayer();
+        actor._x += 4;
+        DeathEffectRenderer.renderCorpse(actor, 2);
+        check(!isStampedAt(actor), "C09 原点越界且图形只碰到余量时跳过");
+        actor.removeMovieClip();
+    }
+
+    private static function testFrogPose(frog:MovieClip, screenX:Number, facingScale:Number,
+                                         visibleInViewport:Boolean, label:String):Void {
+        frog._x = screenX - _world._x;
+        frog._y = 220;
+        frog._xscale = facingScale;
+        frog._yscale = 91;
+        var edge:Number = (screenX < 0 ? 0 : Stage.width) - _world._x - _deadbody._x;
+
+        clearLayer();
+        DeathEffectRenderer.enableCulling = false;
+        DeathEffectRenderer.renderCorpse(frog, 2);
+        var reference:BitmapData = _bitmap.clone();
+        var ink:Rectangle = reference.getColorBoundsRect(0xFF000000, 0, false);
+        check(ink.height > 20 && (visibleInViewport ? ink.left < edge && ink.right > edge : ink.left > edge),
+            label + " 无剔除基准的实际像素位置");
+
+        clearLayer();
+        DeathEffectRenderer.enableCulling = true;
+        DeathEffectRenderer.renderCorpse(frog, 2);
+        if (visibleInViewport) {
+            var difference:Object = _bitmap.compare(reference);
+            check(difference === 0, label + " 整具尸身与液迹逐像素等于无剔除基准");
+            if (difference instanceof BitmapData) difference.dispose();
+        } else {
+            check(_bitmap.getColorBoundsRect(0xFF000000, 0, false).isEmpty(), label + " 尸体层保持透明");
+        }
+        reference.dispose();
+        _caseCount++;
+    }
+
     private static function makeTarget(
         name:String,
         x:Number,
@@ -199,11 +272,10 @@ class org.flashNight.arki.corpse.DeathEffectRendererTest {
 
     private static function setupScene():Void {
         _screenWidth = Math.max(Stage.width, 550);
-        var bitmapWidth:Number = _screenWidth + 300;
+        var bitmapWidth:Number = _screenWidth + 900;
         var bitmapHeight:Number = Math.max(Stage.height, 400) + 100;
 
-        _world = _root.createEmptyMovieClip(
-            "__deathEffectRendererTestWorld", _root.getNextHighestDepth());
+        _world = _root.__corpseTestLibrary;
         _root.gameworld = _world;
         _world._x = 0;
         _world._y = 0;
