@@ -310,6 +310,7 @@ test('pending quotes reuse interactive rows and an authoritative rollback restor
     let painted = 0, value = 6;
     const record = {remove:{}, control:{
         setDisabled(disabled) { this.disabled = disabled; },
+        setPresetMax(maximum) { this.preset = maximum; return true; },
         getValue() { return value; },
         update(state) { painted++; value = state.value; this.disabled = state.disabled; }
     }};
@@ -325,7 +326,8 @@ test('pending quotes reuse interactive rows and an authoritative rollback restor
     value = 5;
     presenter._setLineQuantity(record, 30, 24, 6, false);
     presenter._setLineQuantity(record, 30, 23, 6, false);
-    assert.strictEqual(painted, 3);
+    assert.strictEqual(painted, 2);
+    assert.strictEqual(record.control.preset, 23);
     assert.strictEqual(value, 6);
 });
 

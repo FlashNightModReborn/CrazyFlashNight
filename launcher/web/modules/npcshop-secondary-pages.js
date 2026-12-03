@@ -528,8 +528,13 @@
     };
     SettlementPresenter.prototype._setLineQuantity = function(record, authorityMaximum, effective, value, blocked) {
         record.quantityLocked = authorityMaximum <= 1;
-        if (record.quantityMax === authorityMaximum && record.quantityPreset === effective
-                && record.control.getValue() === Number(value)) return;
+        if (record.quantityMax === authorityMaximum && record.control.getValue() === Number(value)) {
+            if (record.quantityPreset === effective) return;
+            if (record.control.setPresetMax(effective)) {
+                record.quantityPreset = effective;
+                return;
+            }
+        }
         record.control.update({min:1, max:authorityMaximum, presetMax:effective, sliderMax:authorityMaximum, value:value,
             disabled:blocked || record.quantityLocked});
         record.quantityMax = authorityMaximum;

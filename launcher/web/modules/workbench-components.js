@@ -1400,15 +1400,18 @@
         if (this._sliderScale === 'log') return position / this._sliderSteps;
         return (position - this._min) / Math.max(1, this._sliderUpper() - this._min);
     };
+    QuantityControl.prototype._setSliderValueText = function(quantity) {
+        this.rangeInput.setAttribute('aria-valuetext',
+            this._presetMax >= this._min && this._presetMax < this._sliderUpper()
+                ? quantity + '；当前可直接结算 ' + this._presetMax
+                : String(quantity));
+    };
     QuantityControl.prototype._syncSliderAria = function(quantity) {
         quantity = this._sliderQuantity(quantity);
         this.rangeInput.setAttribute('aria-valuemin', String(this._min));
         this.rangeInput.setAttribute('aria-valuemax', String(this._sliderUpper()));
         this.rangeInput.setAttribute('aria-valuenow', String(quantity));
-        this.rangeInput.setAttribute('aria-valuetext',
-            this._presetMax >= this._min && this._presetMax < this._sliderUpper()
-                ? quantity + '；当前可直接结算 ' + this._presetMax
-                : String(quantity));
+        this._setSliderValueText(quantity);
         var progress = Math.max(0, Math.min(1, this._physicalProgress(quantity)));
         if (this.rangeInput.style && this.rangeInput.style.setProperty) {
             this.rangeInput.style.setProperty('--quantity-progress',
@@ -1536,8 +1539,9 @@
         this.setValue(next, {notify:true, reason:'range_keyboard', event:event});
         return true;
     };
+    var quantityNumberFormat = new Intl.NumberFormat('zh-CN');
     QuantityControl.prototype._formatSliderLabel = function(value) {
-        return Math.max(0, Math.floor(Number(value) || 0)).toLocaleString('zh-CN');
+        return quantityNumberFormat.format(Math.max(0, Math.floor(Number(value) || 0)));
     };
     QuantityControl.prototype._renderDisabled = function(sliderUpper) {
         var disabled = this._disabled || this._max <= 0;
@@ -1548,6 +1552,27 @@
         this.plusFiveButton.disabled = disabled || this._value >= this._max;
         this.maxButton.disabled = disabled || this._presetMax < this._min || this._value === this._presetMax;
         this.root.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+    };
+    QuantityControl.prototype._renderPreset = function(sliderUpper) {
+        this.rangeMidLabel.textContent = this._presetMax >= this._min && this._presetMax < sliderUpper
+            ? '可用 ' + this._formatSliderLabel(this._presetMax)
+            : this._formatSliderLabel(this._sliderToQuantity(this._sliderScale === 'log'
+                ? this._sliderSteps / 2 : (this._min + sliderUpper) / 2));
+        this.maxButton.setAttribute('aria-label', (this._options.maxAriaLabel || '设为当前可直接结算上限')
+            + (this._presetMax >= this._min ? ' ' + this._presetMax : '（当前为 0）'));
+        var markerVisible = this._presetMax >= this._min && this._presetMax < sliderUpper;
+        this.rangeMarker.hidden = !markerVisible;
+        this.rangeMarker.title = markerVisible
+            ? '当前可直接结算 ' + this._formatSliderLabel(this._presetMax) : '';
+        this.rangeMidLabel.title = markerVisible
+            ? '当前可用上限：' + this._formatSliderLabel(this._presetMax) : '';
+        if (markerVisible && this.rangeTrack.style && this.rangeTrack.style.setProperty) {
+            this.rangeTrack.style.setProperty('--quantity-effective-position',
+                Math.round(this._physicalProgress(this._presetMax) * 10000) / 100 + '%');
+        }
+        this.root.setAttribute('data-value-outside-preset',
+            this._presetMax >= this._min && this._value > this._presetMax ? 'true' : 'false');
+        this.root.setAttribute('data-preset-max', String(this._presetMax));
     };
     QuantityControl.prototype._render = function() {
         this.numberInput.min = String(this._min);
@@ -1575,27 +1600,12 @@
                 ? Number(this._numberDraft) : this._value;
         this.rangeInput.value = String(this._quantityToSlider(sliderQuantity));
         this.rangeMinLabel.textContent = this._formatSliderLabel(this._min);
-        this.rangeMidLabel.textContent = this._presetMax >= this._min && this._presetMax < sliderUpper
-            ? '可用 ' + this._formatSliderLabel(this._presetMax)
-            : this._formatSliderLabel(this._sliderToQuantity(this._sliderScale === 'log'
-                ? this._sliderSteps / 2 : (this._min + sliderUpper) / 2));
         this.rangeMaxLabel.textContent = this._formatSliderLabel(sliderUpper);
         this.maxButton.textContent = this._options.maxLabel || '最大';
-        this.maxButton.setAttribute('aria-label', (this._options.maxAriaLabel || '设为当前可直接结算上限')
-            + (this._presetMax >= this._min ? ' ' + this._presetMax : '（当前为 0）'));
         this.rangeInput.title = '拖动范围 ' + this._formatSliderLabel(this._min)
             + '–' + this._formatSliderLabel(sliderUpper)
             + (this._sliderScale === 'log' ? '（对数刻度；方向键按实际数量增减）' : '');
-        var markerVisible = this._presetMax >= this._min && this._presetMax < sliderUpper;
-        this.rangeMarker.hidden = !markerVisible;
-        this.rangeMarker.title = markerVisible
-            ? '当前可直接结算 ' + this._formatSliderLabel(this._presetMax) : '';
-        this.rangeMidLabel.title = markerVisible
-            ? '当前可用上限：' + this._formatSliderLabel(this._presetMax) : '';
-        if (markerVisible && this.rangeTrack.style && this.rangeTrack.style.setProperty) {
-            this.rangeTrack.style.setProperty('--quantity-effective-position',
-                Math.round(this._physicalProgress(this._presetMax) * 10000) / 100 + '%');
-        }
+        this._renderPreset(sliderUpper);
         this._syncSliderAria(sliderQuantity);
         this._renderDisabled(sliderUpper);
         this.plusFiveButton.hidden = this._options.showPlusFive === false;
@@ -1604,11 +1614,23 @@
         this.rangeShell.hidden = this.rangeInput.hidden;
         this.root.setAttribute('data-value', String(this._value));
         this.root.setAttribute('data-max', String(this._max));
-        this.root.setAttribute('data-preset-max', String(this._presetMax));
         this.root.setAttribute('data-slider-max', String(this._sliderMax));
         this.root.setAttribute('data-slider-scale', this._sliderScale);
-        this.root.setAttribute('data-value-outside-preset',
-            this._presetMax >= this._min && this._value > this._presetMax ? 'true' : 'false');
+    };
+    // A new quote can change affordability for many rows while their actual
+    // value, slider scale, physical limit and focus all stay the same.
+    QuantityControl.prototype.setPresetMax = function(value) {
+        if (this._destroyed || this.hasPendingDraft()) return false;
+        var maximum = Math.floor(Number(value));
+        if (!isFinite(maximum)) maximum = this._max;
+        maximum = Math.max(0, Math.min(this._max, maximum));
+        if (maximum !== this._presetMax) {
+            this._presetMax = maximum;
+            this._renderPreset(this._sliderUpper());
+            this._setSliderValueText(this._sliderQuantity(this._value));
+            this.maxButton.disabled = this._disabled || this._max <= 0 || maximum < this._min || this._value === maximum;
+        }
+        return true;
     };
     QuantityControl.prototype.setValue = function(value, meta) {
         if (this._destroyed || this._disabled) return false;
