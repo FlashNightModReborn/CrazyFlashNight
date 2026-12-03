@@ -483,7 +483,7 @@ function main() {
       const descriptors = NpcProduction.productionFiles(Common.CANONICAL_ROOT)
         .filter((entry) => entry.role === "shop_data" || entry.role === "item_data")
         .map((entry) => ({ role: entry.role, relativePath: entry.relativePath }));
-      const required = [Applicability.MATERIAL_CATALOG, Applicability.PURCHASE_AUTHORITY,
+      const required = [Applicability.MATERIAL_CATALOG, Applicability.PURCHASE_AUTHORITY, Applicability.ACQUISITION_AUTHORITY,
         Applicability.HOST_AUTHORITY].concat(descriptors.map((entry) => entry.relativePath));
       Array.from(new Set(required)).forEach((relativePath) => {
         const source = path.join(Common.CANONICAL_ROOT,

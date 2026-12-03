@@ -1,0 +1,9 @@
+﻿trace("FocusedTestRunId npc-native-perf Start: __FOCUSED_RUN_ID__");
+_root.preloaders = [];
+_root.loaders = [];
+#include "逻辑系统分区/商店系统_兼容.as"
+_root.perf403Complete = function():Void {
+    trace("PERF403_COMPLETE");
+    trace("FocusedTestRunId npc-native-perf Complete: __FOCUSED_RUN_ID__");
+};
+org.flashNight.arki.item.NpcNativePerformanceFixture.runAllTests();

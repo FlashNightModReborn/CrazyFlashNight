@@ -2177,6 +2177,43 @@ namespace Launcher.Tests.Tasks
             };
         }
 
+        [Theory]
+        [InlineData("remoteBuyPreview", "inventory_full")]
+        [InlineData("remoteBuyPreview", "domain_cap")]
+        [InlineData("remoteBuyCommit", "domain_cap")]
+        [InlineData("remoteBuyCommit", "quantity_overflow")]
+        [InlineData("remoteBuyCommit", "future_drug_loadout_version")]
+        [InlineData("remoteBuyCommit", "stale_state")]
+        [InlineData("remoteBuyCommit", "commit_failed")]
+        public void RemoteBuy_ForwardsCapacityDenialsAndPreservesUnknownRecovery(string command, string error)
+        {
+            var sent = new List<JObject>();
+            var posted = new List<JObject>();
+            using (var task = new CraftingTask(() => true, value =>
+            {
+                sent.Add(JObject.Parse(value.TrimEnd('\0')));
+                return true;
+            }, 200))
+            {
+                task.SetPostToWeb(value => posted.Add(JObject.Parse(value)));
+                task.HandleWebRequest(command, Request(command, "craft.remote.capacity"));
+                JObject outgoing = Assert.Single(sent);
+                Assert.Equal(command == "remoteBuyPreview" ? "craftingRemoteBuyPreview" : "craftingRemoteBuyCommit",
+                    (string)outgoing["action"]);
+                task.HandleFlashResponse(new JObject {
+                    ["task"] = "crafting_response", ["callId"] = (int)outgoing["callId"],
+                    ["success"] = false, ["error"] = error
+                }, null);
+                JObject response = posted[posted.Count - 1];
+                Assert.False((bool)response["success"]);
+                Assert.Equal(error, (string)response["error"]);
+                Assert.Null(response["quoteToken"]);
+                Assert.Equal(error == "commit_failed", response.Value<bool?>("requiresReconcile") == true);
+                Assert.Equal(error == "commit_failed" ? "needs_reconcile" : "idle", task.WriteState);
+                Assert.Single(sent);
+            }
+        }
+
         [Fact]
         public void RemoteBuy_EnforcesPricingInvariantsClearsPreviewAuthorityAndEntersReconcile()
         {

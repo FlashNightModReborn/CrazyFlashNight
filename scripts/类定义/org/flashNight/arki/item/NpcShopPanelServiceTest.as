@@ -30,22 +30,33 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         testPanelRequestEnvelopeEscaping();
         testSnapshotResponseWire();
         testTradePreviewResponseWire();
+        testPrivateTradeRowTransport();
+        testPrivateTradeRequestTransport();
+        testPreviewWireEscapingAndScope();
         testBuyRoutesCollections();
         testLargeStackPurchase();
         testOrdinarySellRetired();
         testBatchSell();
-        testRawSaleProofs();
         testAtomicTrade();
         testTradeUsesSaleProceeds();
         testSameNamePlainEquipmentSale();
         testOverlappingBulkAndExactSaleRejected();
         testReturnedModsAreAggregated();
         testDuplicateInformationCapacityClassification();
+        testAcquirePlanningParity();
+        testExpectedConsumptionView();
+        testSupplementalAcquisitionRoutes();
+        testShopScalarDestinations();
+        testNpcSkillPointRollback();
+        testTradeStrongSaveFailureFinality();
         testMultipleEquipmentPurchaseAndBounds();
         testPurchaseBoundsAtConfiguredLimit();
+        testPriceBoundaryCertificate();
         testTradeRejectsStaleAndReplay();
+        testSingleSaleLeaseValidation();
         testBuyListenerFaultRestoresExactSnapshot();
         testBatchSellListenerFaultRecovery();
+        testSaleMutationProofs();
         testRollbackTradeSalesFailureKeepsPostSaleFact();
         testBookShopIsolation();
         testRemoteAccessAndContext();
@@ -536,6 +547,421 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             "large NPC purchase charges and delivers the exact same quantity atomically");
     }
 
+    private static function testExpectedConsumptionView():Void {
+        resetOwned();
+        var oldExt:Object=_root._saveExt;
+        var oldLookup:Function=_root.getItemData;
+        var oldMoney=_root.金钱;
+        try {
+            _root._saveExt={drugLoadout:{version:3,slots:[],nextDepletedSequence:1}};
+            _root.getItemData=function(key:String):Object {return ItemUtil.getRawItemData(key);};
+            var bag:Object=_root.物品栏.背包, drugs:Object=_root.物品栏.药剂栏;
+            bag.add(2,BaseItem.create("药剂",3)); drugs.add(6,BaseItem.create("药剂",2));
+            var bagRef:Object=bag.getItem("2"), drugRef:Object=drugs.getItem("6");
+            var req:Array=[{name:"药剂",value:1}];
+            var inputs:Object={bag:[{slot:2,expectedRef:bagRef,expectedCount:3,loss:1}],drugs:[{slot:6,expectedRef:drugRef,expectedCount:2,loss:2}],collections:{材料:{},情报:{}},scalars:{}};
+            var before:Object=org.flashNight.gesh.object.PersistedSnapshot.cloneData(_root._saveExt);
+            var first:Object=ItemUtil.previewAcquire(req,inputs,{}), again:Object=ItemUtil.previewAcquire(req,inputs,{});
+            check(first!=null && again!=null && first.药剂栏["6"].__drugAffinityPlan.mode=="affinity_restore"
+                    && again.药剂栏["6"].__drugAffinityPlan.mode=="affinity_restore" && bagRef.value===3 && drugRef.value===2
+                    && org.flashNight.gesh.object.PersistedSnapshot.sameData(before,_root._saveExt),
+                "expected-consumption public view treats a depleted drug as its exact affinity without mutating live slots or the input view");
+
+            var rejection:Object={}; inputs.bag[0].expectedRef=drugRef;
+            var stale:Object=ItemUtil.previewAcquire(req,inputs,rejection);
+            inputs.bag[0].expectedRef=bagRef;inputs.bag.push(inputs.bag[0]);var dupError:Object={};
+            check(stale==null && rejection.error=="stale_state" && ItemUtil.previewAcquire(req,inputs,dupError)==null
+                    && dupError.error=="stale_state" && bagRef.value===3 && drugRef.value===2,
+                "expected-consumption preview rejects a foreign slot reference and repeated slot before planning");
+
+            var ceiling:Number=NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER;
+            _root.收集品栏.材料.setItems({强化石:ceiling-1});_root.收集品栏.情报.setItems({解锁情报:1});_root.金钱=ceiling;
+            var rewards:Array=[{name:"强化石",value:3},{name:"解锁情报",value:1},{name:"金币",value:2}];
+            var legacy:Object={collections:{材料:{强化石:-2},情报:{解锁情报:-1}},scalars:{金币:-2},bag:[],drugs:[]};
+            var nativeView:Object={materialDebits:{强化石:2},informationDebits:{解锁情报:1},scalarDebits:{金币:2}};
+            var mapped:Object=ItemUtil.previewAcquire(rewards,legacy,{}),existing:Object=ItemUtil.previewAcquire(rewards,nativeView,{});
+            _root.收集品栏.材料.setItems({强化石:1});var invalid:Object={};
+            check(mapped!=null && existing!=null && org.flashNight.gesh.object.PersistedSnapshot.sameData(mapped,existing)
+                    && ItemUtil.previewAcquire(rewards,legacy,invalid)==null && invalid.error=="stale_state" && _root.金钱===ceiling,
+                "signed collection and wallet deltas match debit views and an impossible old material loss refuses before spending");
+
+            _root.金钱=5000;_root.收集品栏.材料.setItems({强化石:ceiling-1});
+            var snap:Object=service().execute("snapshot",{shopId:"测试商店"});
+            var quote:Object=service().execute("tradePreview",{shopId:"测试商店",purchases:[{catalogIndex:1,quantity:1}],
+                sales:[{quantity:2,source:{viewId:"material",key:"强化石",expectedLease:snap.views.material.slots[0].slotLease}}]});
+            check(quote.success && quote.canCommit && quote.purchaseLines[0].maxByCapacity===3
+                    && _root.收集品栏.材料.getValue("强化石")===ceiling-1 && _root.testNpcShopSaveCount===0,
+                "a real NPC quotation offers exactly the three material units available after selling two near the collection cap");
+
+            var feature:Object={version:3,slots:[],nextDepletedSequence:4};
+            var bad:Object=org.flashNight.arki.item.DrugSlotAffinityService.recordShadowDepletion(feature,9,"药剂");
+            var recorded:Object=org.flashNight.arki.item.DrugSlotAffinityService.recordShadowDepletion(feature,3,"药剂");
+            check(!bad.success && bad.changed===false && bad.error=="invalid_depletion" && recorded.success && recorded.changed
+                    && recorded.slot===3 && recorded.sequence===4 && feature.nextDepletedSequence===5 && feature.slots[3].itemKey=="药剂",
+                "published shadow depletion validates the slot and returns the shared allocator's pre-increment sequence");
+        } finally {
+            _root.金钱=oldMoney;_root._saveExt=oldExt;_root.getItemData=oldLookup;resetOwned();
+        }
+    }
+
+
+    private static function testAcquirePlanningParity():Void {
+        resetOwned();
+        var oldExt:Object = _root._saveExt;
+        var oldLookup:Function = _root.getItemData;
+        var oldEquipment:Object = _root.物品栏.装备栏;
+        _root.getItemData = function(name:String):Object { return ItemUtil.getRawItemData(name); };
+        _root._saveExt = {};
+        var bag:Object = _root.物品栏.背包;
+        for (var i:Number = 0; i < bag.capacity; i++) bag.add(i, BaseItem.create("测试手枪", 1));
+        var bound:Object;
+        var summary:Object;
+        var quote:Object;
+        var allExact:Boolean = true;
+        for (i = 0; i < 8; i++) {
+            var slots:Array = [];
+            slots[i] = {itemKey:"药剂", lastDepletedSequence:9};
+            _root._saveExt.drugLoadout = {version:3, slots:slots, nextDepletedSequence:10};
+            quote = service().execute("tradePreview", {shopId:"测试商店", purchases:[{catalogIndex:0,quantity:1}], sales:[]});
+            var real:Object = ItemUtil.require([{name:"药剂",value:1}]);
+            if (!quote.canCommit || quote.purchaseLines[0].destinationView != "quickslot"
+                    || real.药剂栏[String(i)] == null || slots[i].lastDepletedSequence != 9) allExact = false;
+        }
+        check(allExact, "all eight empty affinity slots admit an exact full-bag trade without changing save metadata");
+        _root._saveExt = {};
+        _root.物品栏.装备栏 = {getItem:function(slot:String):Object {
+            return slot == "手雷" ? {name:"门槛商品", value:1} : null;
+        }};
+        summary = ItemUtil.summarizeShopAcquire([{name:"门槛商品",value:3}], null);
+        check(summary.enough && summary.requiredSlots == 0 && summary.names["$门槛商品"].destination == "equipment"
+                && ItemUtil.require([{name:"门槛商品",value:3}]).装备栏.手雷.value == 3,
+            "equipped grenade accepts a full bag, and the preview reports the equipped destination");
+        _root.物品栏.装备栏 = oldEquipment;
+        var max:Number = NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER;
+        _root.收集品栏.材料.add("强化石", max - 3);
+        var items:Array = [{name:"强化石",value:2},{name:"强化石",value:2},{name:"测试手枪",value:1}];
+        var view:Object = {bagRemaining:{}, materialDebits:{}};
+        view.bagRemaining["0"] = 0;
+        summary = ItemUtil.summarizeShopAcquire(items, view);
+        bound = ItemUtil.shopCapacityBound(summary, "强化石", 2, 8);
+        var legacyMin:Function = Math.min;
+        trace("[CFN403_MATERIAL_BOUND] beforeSaleDebit qty=2 other=2 headroom="
+            + summary.names["$强化石"].headroom + " availableSlots=" + summary.availableSlots
+            + " requiredSlots=" + summary.requiredSlots + " legacy=" + legacyMin.apply(Math,[8,8,1])
+            + " actual=" + bound.maximum + " expected=1");
+        check(summary.error == "domain_cap" && summary.missingSlots == 0 && bound.maximum == 1
+                && ItemUtil.shopCapacityBound(summary, "测试手枪", 1, 8).maximum == 0,
+            "post-sale vacancy cannot repair an unrelated material cap, and duplicate product rows share headroom");
+        view.materialDebits["强化石"] = 2;
+        summary = ItemUtil.summarizeShopAcquire(items, view);
+        var oracleMatches:Boolean = summary.enough && ItemUtil.previewAcquire(items, view, {}) != null;
+        var qty:Number;
+        for (qty = 1; qty <= 8; qty++) {
+            var testItems:Array = [{name:"强化石",value:qty},{name:"强化石",value:2},{name:"测试手枪",value:1}];
+            var accepted:Boolean = ItemUtil.previewAcquire(testItems, view, {}) != null;
+            bound = ItemUtil.shopCapacityBound(summary, "强化石", 2, 8);
+            if (accepted != (qty <= bound.maximum)) oracleMatches = false;
+        }
+        trace("[CFN403_MATERIAL_BOUND] afterSaleDebit qty=2 other=2 headroom="
+            + summary.names["$强化石"].headroom + " availableSlots=" + summary.availableSlots
+            + " requiredSlots=" + summary.requiredSlots + " legacy=" + legacyMin.apply(Math,[8,8,3])
+            + " actual=" + bound.maximum + " expected=3");
+        check(oracleMatches && bag.getItem("0") != null && _root.收集品栏.材料.getValue("强化石") == max - 3,
+            "all positive marginal quantities match the full readonly planner after a material sale");
+        bag.remove(0);
+        bag.add(0,BaseItem.create("药剂",max));
+        summary = ItemUtil.summarizeShopAcquire([{name:"药剂",value:1}], null);
+        check(summary.error == "quantity_overflow" && summary.requiredSlots == 0
+                && ItemUtil.require([{name:"药剂",value:1}]) == null,
+            "a full first stack blocks the preview without spilling into another slot");
+        _root._saveExt.drugLoadout = {version:999};
+        check(ItemUtil.summarizeShopAcquire([{name:"强化石",value:1}], null).enough
+                && ItemUtil.summarizeShopAcquire([{name:"药剂",value:1}], null).invalid,
+            "future drug metadata closes physical routing without blocking material-only purchases");
+        _root.金钱 = max;
+        _root.收集品栏.情报.add("解锁情报", 2);
+        var readView:Object = {scalarDebits:{金币:3}, informationDebits:{解锁情报:1}};
+        var scalarOk:Boolean = ItemUtil.previewAcquire([{name:"金币",value:2}], readView, {}) != null;
+        var overCap:Boolean = ItemUtil.previewAcquire([{name:"解锁情报",value:1}], readView, {}) == null;
+        readView.informationDebits["解锁情报"] = 2;
+        check(scalarOk && overCap && ItemUtil.previewAcquire([{name:"解锁情报",value:1}], readView, {}) != null
+                && _root.收集品栏.情报.getValue("解锁情报") == 2 && _root.金钱 == max,
+            "currency and over-cap intelligence apply actual debits before checking room without mutating live values");
+        var savedUse:String = ItemUtil.itemDataDict["门槛商品"].use;
+        ItemUtil.itemDataDict["门槛商品"].use = "战场补给";
+        var reject:Object = {};
+        check(ItemUtil.require([{name:"门槛商品",value:1}]) == null
+                && ItemUtil.previewAcquire([{name:"门槛商品",value:1}], null, reject) == null
+                && reject.error == "domain_rejected",
+            "battle supply cannot enter any normal inventory plan even without a rejection object");
+        ItemUtil.itemDataDict["门槛商品"].use = savedUse;
+        _root.getItemData = oldLookup;
+        _root._saveExt = oldExt;
+        resetOwned();
+    }
+
+    private static function testNpcSkillPointRollback():Void {
+        resetOwned();
+        PlayerAssetTransaction.resetForTests();
+        var oldSkill = _root.技能点数;
+        var hadSkill:Boolean = Object.prototype.hasOwnProperty.call(_root, "技能点数");
+        var oldWallet = _root.金钱;
+        var oldData:Object = ItemUtil.itemDataDict["技能点"];
+        var catalog:Object = _root.shops["测试商店"];
+        var oldEntry = catalog[94];
+        var bag:ArrayInventory = _root.物品栏.背包;
+        var holder:MovieClip = _root.createEmptyMovieClip("__npcSkillRollback", _root.getNextHighestDepth());
+        var receipts:Array = [];
+        var walletProperty:Boolean = false;
+        try {
+            ItemUtil.itemDataDict["技能点"] = itemData("技能点", "消耗品", "货币", 10);
+            catalog[94] = "技能点";
+            _root.技能点数 = 20;
+            PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { receipts.push(receipt); });
+            service().execute("snapshot", {shopId:"测试商店"});
+            var request:Object = {shopId:"测试商店", purchases:[{catalogIndex:94,quantity:2},{catalogIndex:0,quantity:1}], sales:[]};
+            var preview:Object = service().execute("tradePreview", request);
+            var observedSkill:Number = -1;
+            var dispatcher:LifecycleEventDispatcher = new LifecycleEventDispatcher(holder);
+            bag.setDispatcher(dispatcher);
+            dispatcher.subscribe("ItemAdded", function():Void {
+                observedSkill = _root.技能点数;
+                throw "npc_post_skill_item_fault";
+            });
+            var fault = null;
+            try { service().execute("tradeCommit", {shopId:"测试商店",expectedTradeToken:preview.tradeToken}); }
+            catch (mixedError) { fault = mixedError; }
+            bag.setDispatcher(null);
+            check(preview.success && fault == "npc_post_skill_item_fault" && observedSkill == 22
+                    && _root.技能点数 === 20 && _root.金钱 === 5000 && bag.getItem("0") == null
+                    && _root.存档系统.dirtyMark === false && _root.testNpcShopSaveCount == 0
+                    && receipts.length == 0 && PlayerAssetTransaction.current() == null,
+                "book-style mixed trade compensates skill points already granted before a later inventory listener fails");
+
+            var wallet:Number = 5000;
+            var debitSkill:Number = -1;
+            delete _root.金钱;
+            walletProperty = _root.addProperty("金钱", function():Number { return wallet; }, function(next:Number):Void {
+                var previous:Number = wallet;
+                wallet = next;
+                if (next < previous) { debitSkill = _root.技能点数; throw "npc_post_skill_debit_fault"; }
+            });
+            fault = null;
+            try { service().execute("buy", {shopId:"测试商店",catalogIndex:94,quantity:3}); }
+            catch (singleError) { fault = singleError; }
+            check(walletProperty && fault == "npc_post_skill_debit_fault" && debitSkill == 23
+                    && _root.技能点数 === 20 && _root.金钱 === 5000 && _root.存档系统.dirtyMark === false
+                    && _root.testNpcShopSaveCount == 0 && receipts.length == 0 && PlayerAssetTransaction.current() == null,
+                "legacy skill purchase restores both the applied skill grant and the already-mutated wallet on debit failure");
+            delete _root.金钱; walletProperty = false; _root.金钱 = 5000;
+            preview = service().execute("tradePreview", request);
+            var committed:Object = service().execute("tradeCommit", {shopId:"测试商店",expectedTradeToken:preview.tradeToken});
+            check(committed.success && _root.技能点数 === 22 && bag.getItem("0").value === 1
+                    && _root.金钱 === 5000 - preview.buyTotal && receipts.length == 1 && _root.testNpcShopSaveCount == 1,
+                "one new quote after the skill-point rollback charges once and grants exactly one mixed order");
+
+            delete _root.技能点数;
+            var absent:Object = ItemUtil.capturePlayerAssetSnapshot();
+            _root.技能点数 = 9;
+            var absentRestored:Boolean = ItemUtil.restorePlayerAssetSnapshot(absent);
+            var trulyAbsent:Boolean = !Object.prototype.hasOwnProperty.call(_root, "技能点数");
+            _root.技能点数 = undefined;
+            var ownUndefined:Object = ItemUtil.capturePlayerAssetSnapshot();
+            delete _root.技能点数;
+            var undefinedRestored:Boolean = ItemUtil.restorePlayerAssetSnapshot(ownUndefined);
+            check(absentRestored && trulyAbsent && undefinedRestored
+                    && Object.prototype.hasOwnProperty.call(_root, "技能点数") && _root.技能点数 === undefined,
+                "skill-point compensation distinguishes a missing legacy field from an explicitly undefined own field");
+
+            var malformed:Object = ItemUtil.capturePlayerAssetSnapshot();
+            delete malformed.hasSkillPoints;
+            _root.金钱 = 741; _root.技能点数 = 27; _root.存档系统.dirtyMark = false;
+            check(!ItemUtil.restorePlayerAssetSnapshot(malformed) && _root.金钱 === 741 && _root.技能点数 === 27
+                    && _root.存档系统.dirtyMark === true,
+                "snapshot with missing skill-point presence metadata rejects before applying any wallet compensation");
+
+            _root.技能点数 = 20; _root.存档系统.dirtyMark = false;
+            var unwriteable:Object = ItemUtil.capturePlayerAssetSnapshot();
+            delete _root.技能点数;
+            _root.addProperty("技能点数", function():Number { return 23; }, function(value:Number):Void {});
+            check(!ItemUtil.restorePlayerAssetSnapshot(unwriteable) && _root.技能点数 === 23 && _root.存档系统.dirtyMark === true,
+                "a skill-point setter rejecting compensation leaves the true value and dirty reconciliation state");
+        } finally {
+            bag.setDispatcher(null); holder.removeMovieClip();
+            if (walletProperty) delete _root.金钱;
+            _root.金钱 = oldWallet;
+            delete _root.技能点数;
+            if (hadSkill) _root.技能点数 = oldSkill;
+            if (oldEntry === undefined) delete catalog[94]; else catalog[94] = oldEntry;
+            if (oldData === undefined) delete ItemUtil.itemDataDict["技能点"]; else ItemUtil.itemDataDict["技能点"] = oldData;
+            PlayerAssetTransaction.resetForTests(); resetOwned();
+        }
+    }
+
+
+    private static function testShopScalarDestinations():Void {
+        resetOwned();
+        var oldK=_root.虚拟币, oldSkill=_root.技能点数, oldXP=_root.经验值;
+        var keys:Array=["金币","K点","经验值","技能点"], previous:Array=[];
+        var catalog:Object=_root.shops["测试商店"];
+        for(var i:Number=0;i<keys.length;i++) {
+            previous.push(ItemUtil.itemDataDict[keys[i]]);
+            ItemUtil.itemDataDict[keys[i]]=itemData(keys[i],"消耗品","货币",10);
+            catalog[91+i]=keys[i];
+        }
+        var bag:Object=_root.物品栏.背包;
+        for(i=0;i<bag.capacity;i++) bag.add(i,BaseItem.create("药剂",1));
+        var max:Number=NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER;
+        _root.金钱=max;_root.虚拟币=max-2;_root.技能点数=max-1;_root.经验值=max;
+        var view:Object={scalarDebits:{金币:3,经验值:1}};
+        var balanced:Object=ItemUtil.summarizeShopAcquire([{name:"金币",value:3},{name:"K点",value:2},
+            {name:"技能点",value:1},{name:"经验值",value:1}],view);
+        var blocked:Object=ItemUtil.summarizeShopAcquire([{name:"K点",value:2},{name:"K点",value:1}],null);
+        check(balanced.enough && balanced.requiredSlots==0 && balanced.names["$金币"].headroom==3
+                && balanced.names["$经验值"].headroom==1 && balanced.names["$技能点"].destination=="scalar"
+                && !blocked.enough && !blocked.invalid && blocked.error=="domain_cap" && blocked.names["$K点"].quantity==3
+                && ItemUtil.shopCapacityBound(blocked,"K点",2,9).maximum==1 && _root.虚拟币==max-2,
+            "four scalar resources use post-debit headroom and duplicate lines expose actionable limits in a full bag");
+        _root.金钱=5000;_root.虚拟币=10;_root.技能点数=20;_root.经验值=30;
+        service().execute("snapshot",{shopId:"测试商店"});
+        var req:Object={shopId:"测试商店",purchases:[{catalogIndex:92,quantity:2},{catalogIndex:94,quantity:3}],sales:[]};
+        var preview:Object=service().execute("tradePreview",req);
+        _root.技能点数=max;
+        var stale:Object=service().execute("tradeCommit",{shopId:"测试商店",expectedTradeToken:preview.tradeToken});
+        var zeroWrite:Boolean=!stale.success && stale.error=="domain_cap" && _root.金钱==5000
+            && _root.虚拟币==10 && _root.技能点数==max && _root.testNpcShopSaveCount==0;
+        _root.技能点数=20;preview=service().execute("tradePreview",req);
+        var result:Object=service().execute("tradeCommit",{shopId:"测试商店",expectedTradeToken:preview.tradeToken});
+        check(zeroWrite && preview.canCommit && preview.purchaseLines[0].destinationView=="scalar" && preview.purchaseLines[1].destinationView=="scalar"
+                && result.success && _root.金钱==5000-preview.buyTotal && _root.虚拟币==12 && _root.技能点数==23
+                && bag.getIndexes().length==bag.capacity,
+            "book-style scalar trade deducts the quoted gold and grants the exact K points and skill points");
+        var preSingle:Number=_root.金钱;
+        var buy:Object=service().execute("buy",{shopId:"测试商店",catalogIndex:92,quantity:2});
+        var safeWallet:Number=_root.金钱;
+        var refusedSingle:Object=service().execute("buy",{shopId:"测试商店",catalogIndex:91,quantity:1});
+        var refusedTrade:Object=service().execute("tradePreview",{shopId:"测试商店",purchases:[{catalogIndex:91,quantity:1}],sales:[]});
+        check(buy.success && buy.destinationView=="scalar" && safeWallet==preSingle-buy.total && _root.虚拟币==14
+                && refusedSingle.error=="domain_rejected" && refusedTrade.error=="domain_rejected" && refusedTrade.tradeToken==undefined
+                && _root.金钱==safeWallet && _root.技能点数==23,
+            "legacy scalar buy settles correctly and neither NPC purchase entry overwrites a gold item grant");
+        var xpBefore = _root.经验值, savesBefore = _root.testNpcShopSaveCount;
+        var blockedXPBuy:Object = service().execute("buy",{shopId:"测试商店",catalogIndex:93,quantity:1});
+        var blockedXPTrade:Object = service().execute("tradePreview",{shopId:"测试商店",purchases:[{catalogIndex:94,quantity:1},{catalogIndex:93,quantity:1}],sales:[]});
+        check(!blockedXPBuy.success && blockedXPBuy.error=="domain_rejected" && !blockedXPTrade.success && blockedXPTrade.error=="domain_rejected"
+                && blockedXPTrade.tradeToken==undefined && _root.经验值===xpBefore && _root.技能点数===23
+                && _root.金钱===safeWallet && _root.testNpcShopSaveCount===savesBefore,
+            "both NPC purchase entries reject hypothetical experience before granting, charging, or publishing a trade token");
+        var granted:Boolean=ItemUtil.acquire([{name:"金币",value:3},{name:"K点",value:2},{name:"经验值",value:1},{name:"技能点",value:1}]);
+        check(granted && _root.金钱==safeWallet+3 && _root.虚拟币==16 && _root.经验值==31 && _root.技能点数==24
+                && bag.getIndexes().length==bag.capacity,
+            "shared asset acquisition continues to grant all four scalar resources exactly without inventory slots");
+        for(i=0;i<keys.length;i++) {
+            if(previous[i]===undefined) delete ItemUtil.itemDataDict[keys[i]];
+            else ItemUtil.itemDataDict[keys[i]]=previous[i];
+            delete catalog[91+i];
+        }
+        _root.虚拟币=oldK;_root.技能点数=oldSkill;_root.经验值=oldXP;
+        resetOwned();
+    }
+
+
+    private static function testSupplementalAcquisitionRoutes():Void {
+        resetOwned();
+        var previousFeature:Object = _root._saveExt;
+        var oldLookup:Function = _root.getItemData;
+        var oldEquipment:Object = _root.物品栏.装备栏;
+        _root._saveExt = {};
+        _root.getItemData = function(key:String):Object { return ItemUtil.getRawItemData(key); };
+        var bag:Object = _root.物品栏.背包, drugs:Object = _root.物品栏.药剂栏;
+        var ordinary:Array = [{name:"药剂",value:1}];
+        var empty:Object = ItemUtil.summarizeShopAcquire(ordinary,null);
+        check(empty.availableSlots == 50 && empty.requiredSlots == 1,
+            "an initially empty fifty-slot bag accounts for its first unmatched drug");
+        for (var i:Number=0; i<25; i++) bag.add(i,BaseItem.create("测试手枪",1));
+        var half:Object = ItemUtil.summarizeShopAcquire(ordinary,null);
+        check(half.availableSlots == 25 && half.requiredSlots == 1 && ItemUtil.require(ordinary).背包["25"] != null,
+            "an initially half-filled bag gives an unmatched drug the lowest empty bag slot");
+        bag.add(25,BaseItem.create("药剂",3));
+        var view:Object = {bagRemaining:{}};
+        view.bagRemaining["25"] = 2;
+        var surviving:Object = ItemUtil.previewAcquire(ordinary,view,{});
+        check(surviving.背包["25"].__drugAffinityPlan.mode == "backpack_merge"
+                && surviving.背包["25"].__drugAffinityPlan.expectedValue == 2,
+            "post-sale planning merges into the exact surviving stack");
+        view.bagRemaining["25"] = 0;
+        var removed:Object = ItemUtil.previewAcquire(ordinary,view,{});
+        check(removed.背包["25"].__drugAffinityPlan.mode == "backpack_empty"
+                && bag.getItem(25).value == 3 && drugs.getItem(0) == null,
+            "selling the complete stack changes its destination into a fresh bag insertion");
+
+        resetOwned();
+        ItemUtil.itemDataDict["测试手雷甲"] = itemData("测试手雷甲","消耗品","手雷",10);
+        ItemUtil.itemDataDict["测试手雷乙"] = itemData("测试手雷乙","消耗品","手雷",10);
+        _root.物品栏.装备栏 = new org.flashNight.arki.item.itemCollection.EquipmentInventory(null);
+        var grenade:Array = [{name:"测试手雷甲",value:2}];
+        var noEquip:Object = ItemUtil.summarizeShopAcquire(grenade,null);
+        check(noEquip.names["$测试手雷甲"].destination == "bag" && ItemUtil.acquire(grenade)
+                && bag.getItem(0).name == "测试手雷甲" && bag.getItem(0).value == 2
+                && _root.物品栏.装备栏.getItem("手雷") == null,
+            "a purchased grenade with no equipped grenade stack lands in the bag");
+        var other:Object = BaseItem.create("测试手雷乙",5);
+        _root.物品栏.装备栏.add("手雷",other);
+        var different:Object = ItemUtil.summarizeShopAcquire(grenade,null);
+        check(different.names["$测试手雷甲"].destination == "bag" && ItemUtil.acquire(grenade)
+                && bag.getItem(0).value == 4 && _root.物品栏.装备栏.getItem("手雷") === other && other.value == 5,
+            "a different equipped grenade is preserved while the correct bag stack grows");
+        delete ItemUtil.itemDataDict["测试手雷甲"];
+        delete ItemUtil.itemDataDict["测试手雷乙"];
+        _root.物品栏.装备栏 = oldEquipment;
+
+        var slots:Array = [];
+        slots[2] = {itemKey:"药剂",lastDepletedSequence:9};
+        slots[6] = {itemKey:"药剂",lastDepletedSequence:9};
+        _root._saveExt.drugLoadout={version:3,slots:slots,nextDepletedSequence:10};
+        var dupe:Object = ItemUtil.require(ordinary);
+        check(dupe.药剂栏["6"].__drugAffinityPlan.mode == "affinity_restore"
+                && slots[2].lastDepletedSequence == 9 && slots[6].lastDepletedSequence == 9,
+            "duplicate depleted sequence numbers normalize deterministically without writing the save");
+        slots = [];
+        slots[2] = {itemKey:"药剂",lastDepletedSequence:NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER-1};
+        _root._saveExt.drugLoadout={version:3,slots:slots,nextDepletedSequence:NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER};
+        var shadow:Object = org.flashNight.arki.item.DrugSlotAffinityService.createAcquirePlanningState(_root,drugs,bag);
+        var predicted:Number = org.flashNight.arki.item.DrugSlotAffinityService.assignDepletedSequence(shadow.feature,6,"药剂");
+        var live:Object = org.flashNight.arki.item.DrugSlotAffinityService.recordDepleted(_root,drugs,6,"药剂");
+        check(live.success && predicted == 2 && live.sequence == predicted
+                && _root._saveExt.drugLoadout.nextDepletedSequence == 3
+                && _root._saveExt.drugLoadout.slots[2].lastDepletedSequence == 1,
+            "a near-MAX depletion compacts in the preview shadow and live save in the same order");
+        _root._saveExt = previousFeature;
+        _root.getItemData = oldLookup;
+        resetOwned();
+    }
+
+    private static function testTradeStrongSaveFailureFinality():Void {
+        var previousFlush:Function = _root.存档系统.flushDurableNow;
+        for (var mode:Number=0; mode<2; mode++) {
+            resetOwned();
+            _root.存档系统.flushDurableNow = function():Boolean {
+                _root.testNpcShopSaveCount++;
+                if (mode == 1) throw "test_trade_save_fault";
+                return false;
+            };
+            var quoted:Object = service().execute("tradePreview", {shopId:"测试商店",
+                purchases:[{catalogIndex:1,quantity:1}], sales:[]});
+            var command:Object = {shopId:"测试商店",expectedTradeToken:quoted.tradeToken};
+            var committed:Object = service().execute("tradeCommit",command);
+            var replay:Object = service().execute("tradeCommit",command);
+            check(quoted.canCommit && committed.success && replay.error == "stale_state"
+                    && _root.金钱 == 5000-quoted.buyTotal && _root.收集品栏.材料.getValue("强化石") == 1
+                    && _root.存档系统.dirtyMark === true && _root.testNpcShopSaveCount == 1,
+                mode == 0 ? "NPC strong-save false keeps committed money, item, dirty and consumed token"
+                    : "NPC strong-save throw keeps committed money, item, dirty and consumed token");
+        }
+        _root.存档系统.flushDurableNow = previousFlush;
+        resetOwned();
+    }
+
     private static function testDuplicateInformationCapacityClassification():Void {
         resetOwned();
         var capacity:Object = service().analyzeTradeCapacity({
@@ -585,6 +1011,194 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         check(response.task == "npcshop_response" && response.callId == 7 && response.success == true
             && response.catalog.length == 5 && response.views.bag == undefined
             && response.views.material.containerId == "材料","snapshot handler sends parseable domain-scoped response wire");
+    }
+
+    private static function testPreviewWireEscapingAndScope():Void {
+        var json:LiteJSON = new LiteJSON();
+        var key:String = "键\"\\\t";
+        var chars:String = String.fromCharCode(1,8,9,10,12,13,31,34,92,0xD83D,0xDE00,0xD800);
+        var inner:Object = {}; inner[key] = "中文" + chars;
+        var outer:Object = {}; outer[key] = [inner,inner,null,true,false,NaN,Infinity];
+        outer.nul = String.fromCharCode(0); outer.ignored = function():Void {}; outer.absent = undefined;
+        var first:String = json.stringifySafePreview(outer);
+        check(first === json.stringifySafe(outer) && first.indexOf("\\t") >= 0 && first.indexOf("\\u001f") >= 0,
+            "bulk wire preserves original code-unit/control escaping in keys, spans and nested arrays");
+        inner[key] = "新\"值"; outer.next = {};
+        check(json.stringifySafePreview(outer) === json.stringifySafe(outer) && json.stringifySafePreview(outer) !== first,
+            "a later preview observes mutable values without reusing a prior response image");
+        var owner:Object = service(), oldExecute:Function = owner.execute;
+        var oldK:Object = _root.UI系统.商城WebView, oldServer:Object = _root.server;
+        var calls:Array = [];
+        try {
+            _root.server = {sendSocketMessage:function(payload:String):Boolean { return true; }};
+            var codec:Object = {};
+            codec.stringifySafe = function(value:Object):String { calls.push("default"); return "{}"; };
+            codec.stringifySafePreview = function(value:Object):String { calls.push("bulk"); return "{}"; };
+            _root.UI系统.商城WebView = {json:codec};
+            owner.execute = function(command:String, params:Object):Object { return params.reply; };
+            var big:Array = new Array(40), small:Array = [{}];
+            owner.handle("tradePreview",{callId:1,reply:{success:true,purchaseLines:big,saleLines:[]}});
+            owner.handle("tradePreview",{callId:2,reply:{success:true,purchaseLines:small,saleLines:[]}});
+            owner.handle("snapshot",{callId:3,reply:{success:true,purchaseLines:big,saleLines:[]}});
+            owner.handle("tradePreview",{callId:4,reply:{success:false,error:"invalid_payload"}});
+            delete codec.stringifySafePreview;
+            owner.handle("tradePreview",{callId:5,reply:{success:true,purchaseLines:big,saleLines:[]}});
+            check(calls.join(",") == "bulk,default,default,default,default",
+                "only a sizeable valid trade preview opts in, with the standard serializer for older codecs");
+        } finally {
+            owner.execute = oldExecute; _root.UI系统.商城WebView = oldK; _root.server = oldServer;
+        }
+    }
+
+
+    private static function testPrivateTradeRequestTransport():Void {
+        resetOwned();
+        _root.物品栏.背包.add(0, BaseItem.create("药剂",2));
+        var owner:Object = service();
+        var oldServer:Object = _root.server, oldK:Object = _root.UI系统.商城WebView;
+        var json:LiteJSON = new LiteJSON();
+        try {
+            _root.server = {sendSocketMessage:function(payload:String):Boolean { this.sent=payload; return true; }};
+            _root.UI系统.商城WebView = {json:json};
+            var request:Function = function(command:String, params:Object):Object {
+                owner.handle(command,params);
+                return json.parse(String(_root.server.sent));
+            };
+            var plain:Object = request("snapshot",{shopId:"测试商店"});
+            var opted:Object = request("snapshot",{shopId:"测试商店",npcPreviewRequestWire:1});
+            var wrong:Object = request("snapshot",{shopId:"测试商店",npcPreviewRequestWire:"1"});
+            var denied:Object = request("snapshot",{shopId:"不存在的商店",npcPreviewRequestWire:1});
+            check(plain.success && plain.npcPreviewRequestWire===undefined && opted.success
+                && opted.npcPreviewRequestWire===1 && wrong.npcPreviewRequestWire===undefined
+                && !denied.success && denied.npcPreviewRequestWire===undefined,
+                "only successful snapshots acknowledge the numeric private request offer");
+            request("snapshot",{shopId:"测试商店"});
+            var lease:String = bagView().slots[0].slotLease;
+            var ordinary:Object = request("tradePreview",{shopId:"测试商店",purchases:[{catalogIndex:1,quantity:1}],
+                sales:[{source:{containerId:"背包",slot:0,expectedLease:lease},quantity:1,scope:"slot"}]});
+            var packed:Object = {shopId:"测试商店",callId:38,npcPreviewRequestWire:1,buyRows:[[1,1]],sellRows:[{b:0,expectedLease:lease}]};
+            var expanded:Object = request("tradePreview",packed);
+            check(ordinary.success && expanded.success && expanded.callId===38 && expanded.npcPreviewRequestWire===undefined
+                && expanded.buyTotal===ordinary.buyTotal && expanded.sellTotal===ordinary.sellTotal
+                && expanded.purchaseLines[0].catalogIndex===1 && expanded.saleLines[0].sourceIdentity===ordinary.saleLines[0].sourceIdentity
+                && expanded.saleLines[0].quantity===1 && expanded.tradeToken!=undefined
+                && packed.purchases===undefined && packed.sales===undefined,
+                "compact live buy and sale resolve exactly once through the ordinary source and price path");
+            var group:Object = owner.unpackPreviewRequest({npcPreviewRequestWire:1,buyRows:[],sellRows:[
+                {g:49,expectedLease:"group"}, {m:"甲材料",q:2147483647,expectedLease:"material"}],
+                shopId:"胶囊",capsuleOpenId:"o",capsulePanelInstanceId:"i"});
+            check(group.shopId==="胶囊" && group.capsuleOpenId==="o" && group.capsulePanelInstanceId==="i"
+                && group.sales[0].source.slot===49 && group.sales[0].scope==="same_name" && group.sales[0].policy==="plain_only"
+                && group.sales[0].quantity===undefined && group.sales[1].quantity===2147483647
+                && group.sales[1].source.viewId==="material" && group.sales[1].source.key==="甲材料",
+                "compressed source variants preserve group policy, material quantity and capsule authority");
+            var reject:Array = [
+                {npcPreviewRequestWire:"1",buyRows:[[1,1]],sellRows:[]}, {buyRows:[[1,1]],sellRows:[]},
+                {npcPreviewRequestWire:1,buyRows:[[1,1]],sellRows:[],purchases:[]},
+                {npcPreviewRequestWire:1,buyRows:[[1,1]],sellRows:[],sales:null},
+                {npcPreviewRequestWire:1,buyRows:new Array(41),sellRows:[]},
+                {npcPreviewRequestWire:1,buyRows:[],sellRows:new Array(51)},
+                {npcPreviewRequestWire:1,buyRows:[],sellRows:[]}, {npcPreviewRequestWire:1,buyRows:[[0,1]]}
+            ];
+            var badBuy:Array = [[10001,1],[-1,1],[0,"1"],[0,0],[0,1000000],[0,1,2],[1.5,1],{}];
+            var badSale:Array = [{b:"0",expectedLease:"x"},{b:50,expectedLease:"x"}, {m:"",expectedLease:"x"},
+                {b:0,g:1,expectedLease:"x"},{g:1,q:1,expectedLease:"x"}, {b:1,expectedLease:""},
+                {b:1,expectedLease:"x",extra:true},{q:1,expectedLease:"x"},{m:"m",q:2147483648,expectedLease:"x"},
+                {m:"m",q:null,expectedLease:"x"},[0,1],null];
+            for(var i:Number=0;i<badBuy.length;i++) reject.push({npcPreviewRequestWire:1,buyRows:[badBuy[i]],sellRows:[]});
+            for(i=0;i<badSale.length;i++) reject.push({npcPreviewRequestWire:1,buyRows:[],sellRows:[badSale[i]]});
+            var allClosed:Boolean = true;
+            for(i=0;i<reject.length;i++) {
+                reject[i].shopId="测试商店";
+                if (request("tradePreview",reject[i]).error!=="invalid_payload") allClosed=false;
+            }
+            check(allClosed, "malformed wire versions, mixed forms, bounds, unknown and ambiguous rows fail closed");
+            var oldCatalog:Object = _root.shops["测试商店"], oldMoney:Number = _root.金钱;
+            try {
+                var catalog:Object = {}, full:Array = [], tight:Array = [];
+                for (var boundary:Number = 0; boundary <= 40; boundary++) {
+                    catalog[boundary] = "强化石";
+                    if (boundary < 40) {
+                        full.push({catalogIndex:boundary, quantity:1});
+                        tight.push([boundary,1]);
+                    }
+                }
+                _root.shops["测试商店"] = catalog; _root.金钱 = 10000000;
+                var boundedState:Object = request("snapshot", {shopId:"测试商店",npcPreviewRequestWire:1});
+                var named40:Object = request("tradePreview", {shopId:"测试商店",purchases:full,sales:[]});
+                var compact40:Object = request("tradePreview", {shopId:"测试商店",npcPreviewRequestWire:1,buyRows:tight,sellRows:[]});
+                full.push({catalogIndex:40,quantity:1}); tight.push([40,1]);
+                var named41:Object = request("tradePreview", {shopId:"测试商店",purchases:full,sales:[]});
+                var compact41:Object = request("tradePreview", {shopId:"测试商店",npcPreviewRequestWire:1,buyRows:tight,sellRows:[]});
+                check(boundedState.success && named40.canCommit && compact40.canCommit
+                    && named40.purchaseLines.length == 40 && compact40.purchaseLines.length == 40
+                    && named41.error == "invalid_payload" && compact41.error == "invalid_payload" && _root.金钱 == 10000000,
+                    "public named and negotiated requests accept exactly forty purchases and reject the forty-first without payment");
+            } finally {
+                _root.shops["测试商店"] = oldCatalog; _root.金钱 = oldMoney;
+                request("snapshot", {shopId:"测试商店"});
+            }
+            var duplicate:Object = request("tradePreview",{shopId:"测试商店",npcPreviewRequestWire:1,buyRows:[[1,1],[1,2]],sellRows:[]});
+            var stale:Object = request("tradePreview",{shopId:"测试商店",npcPreviewRequestWire:1,buyRows:[],sellRows:[{b:0,expectedLease:"stale"}]});
+            var write:Object = request("tradeCommit",{shopId:"测试商店",expectedTradeToken:expanded.tradeToken,buyRows:[]});
+            check(duplicate.error==="duplicate_line" && !stale.success && write.error==="invalid_payload"
+                && _root.金钱===5000 && _root.testNpcShopSaveCount===0,
+                "the private preview path retains lease and duplicate validation and never dispatches a write");
+        } finally {
+            _root.server=oldServer; _root.UI系统.商城WebView=oldK;
+        }
+    }
+
+    private static function testPrivateTradeRowTransport():Void {
+        resetOwned();
+        _root.物品栏.背包.add(0,BaseItem.create("药剂",2));
+        var owner:Object = service();
+        owner.execute("snapshot",{shopId:"测试商店"});
+        var bag:Object = bagView();
+        var quote:Object = owner.execute("tradePreview",{shopId:"测试商店",
+            purchases:[{catalogIndex:1,quantity:1}],sales:[{source:{containerId:"背包",slot:0,
+                expectedLease:bag.slots[0].slotLease},quantity:1,scope:"slot"}]});
+        var p:Object = quote.purchaseLines[0], sale:Object = quote.saleLines[0];
+        var original:Function = owner.execute;
+        var oldServer:Object = _root.server, oldK:Object = _root.UI系统.商城WebView;
+        var codec:LiteJSON = new LiteJSON();
+        try {
+            _root.server = {sendSocketMessage:function(text:String):Boolean { this.sent=text; return true; }};
+            _root.UI系统.商城WebView = {json:codec};
+            owner.execute = function(command:String,params:Object):Object {
+                var dto:Object = {success:true,v:1,tradeToken:quote.tradeToken,purchaseLines:[],saleLines:[sale]};
+                for (var i:Number=0; i<params.n; i++) dto.purchaseLines.push(p);
+                return dto;
+            };
+            owner.handle("tradePreview",{callId:21,n:9});
+            var legacy:Object = codec.parse(String(_root.server.sent));
+            check(quote.success && legacy.purchaseLines.length===9 && legacy.saleLines.length===1
+                && legacy.npcPreviewWire===undefined && legacy.purchaseRows===undefined,
+                "a large preview from a legacy Host keeps its named public rows");
+            owner.handle("tradePreview",{callId:22,n:9,npcPreviewWire:1});
+            var packed:Object = codec.parse(String(_root.server.sent));
+            var pkeys:Array = ["catalogIndex","itemName","displayName","icon","itemKind","quantity","unitPrice","total",
+                "maxQuantity","purchaseLimit","maxAffordable","maxByCapacity","maxPurchasable","destinationView","limitingReason"];
+            var skeys:Array = ["sourceIdentity","itemName","displayName","icon","itemKind","quantity","total",
+                "scope","matchedCount","eligibleCount","protectedCount"];
+            var exact:Boolean = packed.purchaseRows[0].length===pkeys.length && packed.saleRows[0].length===skeys.length;
+            for(var j:Number=0;j<pkeys.length;j++) if(packed.purchaseRows[0][j]!==p[pkeys[j]])exact=false;
+            for(j=0;j<skeys.length;j++) if(packed.saleRows[0][j]!==sale[skeys[j]])exact=false;
+            check(exact && packed.callId===22 && packed.tradeToken===quote.tradeToken && packed.npcPreviewWire===1
+                && packed.purchaseRows.length===9 && packed.saleRows.length===1
+                && packed.purchaseLines===undefined && packed.saleLines===undefined
+                && quote.purchaseLines[0]===p && quote.saleLines[0]===sale,
+                "a negotiated compact quote carries all published values and preserves the source quote");
+            owner.handle("tradePreview",{callId:23,n:1,npcPreviewWire:1});
+            var small:Object = codec.parse(String(_root.server.sent));
+            owner.handle("tradePreview",{callId:24,n:9,npcPreviewWire:"1"});
+            var unexpected:Object = codec.parse(String(_root.server.sent));
+            check(small.purchaseLines.length===1 && small.npcPreviewWire===undefined
+                && unexpected.purchaseLines.length===9 && unexpected.npcPreviewWire===undefined,
+                "small and unnegotiated previews retain the ordinary Host response");
+        } finally {
+            owner.execute=original; _root.server=oldServer; _root.UI系统.商城WebView=oldK;
+        }
     }
 
     private static function testTradePreviewResponseWire():Void {
@@ -749,6 +1363,31 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         check(commit.success && _root.收集品栏.材料.getValue("测试插件") == 2
                 && !falsePluginGain,
             "trade commit aggregates returned mods without inventing an ownership gain");
+
+        resetOwned();
+        receipts.length = 0;
+        var bundle:Object = BaseItem.create("测试手枪",1);
+        bundle.value.mods = ["测试插件"];
+        _root.物品栏.背包.add(0,bundle);
+        _root.shops["测试商店"][75] = "测试插件";
+        _root.shopLayouts["测试商店"].sections[0].entries.push(75);
+        service().execute("snapshot",{shopId:"测试商店"});
+        bag = bagView();
+        preview = service().execute("tradePreview",{shopId:"测试商店",purchases:[{catalogIndex:75,quantity:3}],
+            sales:[{scope:"slot",quantity:1,source:{containerId:"背包",slot:0,expectedLease:bag.slots[0].slotLease}}]});
+        commit = service().execute("tradeCommit",{shopId:"测试商店",expectedTradeToken:preview.tradeToken});
+        var purchasedGain:Number = 0;
+        for (receiptIndex=0; receiptIndex<receipts.length; receiptIndex++) {
+            effects = receipts[receiptIndex].effects;
+            for (effectIndex=0; effectIndex<effects.length; effectIndex++) {
+                effect=effects[effectIndex];
+                if (effect.direction == "gain" && effect.name == "测试插件") purchasedGain += Number(effect.count);
+            }
+        }
+        check(preview.canCommit && commit.success && _root.收集品栏.材料.getValue("测试插件") == 4 && purchasedGain == 3,
+            "three purchased mods and one returned installed mod give four physical units and exactly three gains");
+        _root.shopLayouts["测试商店"].sections[0].entries.pop();
+        delete _root.shops["测试商店"][75];
         PlayerAssetTransaction.resetForTests();
     }
 
@@ -777,6 +1416,43 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             "equipment quantity expands into independent acquired instances");
     }
 
+    private static function testPriceBoundaryCertificate():Void {
+        var safe:Number = NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER;
+        var rows:Array = [[0,1000,0], [1001,850,850], [101,850,171], [100,0,0],
+            [safe,0,0], [Math.floor(safe/1000),1000,safe], [safe,1000,safe], [300,850,-1]];
+        var correct:Boolean = true;
+        for (var i:Number = 0; i < rows.length; i++) {
+            var row:Array = rows[i];
+            var target:Object = {basePrice:row[0], buyRatePermille:row[1], maxQuantity:20};
+            var last:Number = 0;
+            for (var q:Number = 1; q <= target.maxQuantity; q++) {
+                var base:Number = NumberUtil.multiplySafeNonNegativeIntegers(target.basePrice, q);
+                if (NumberUtil.floorPermille(base, target.buyRatePermille) <= row[2]) last = q;
+            }
+            if (service().pricedQuantityBound(target, row[2]) != last) correct = false;
+        }
+        var cache:Object = {};
+        var names:Object = {};
+        names["$first"] = {quantity:1, headroom:1, reason:"domain_cap"};
+        names["$second"] = {quantity:1, headroom:9, reason:"domain_cap"};
+        var capacity:Object = {names:names, failedGroups:0, requiredSlots:0, availableSlots:50, error:""};
+        var line:Object = {itemName:"first", quantity:1, total:100, basePrice:100, buyRatePermille:1000, maxQuantity:9};
+        var plan:Object = {projectedBalance:400};
+        var first:Object = service().getPurchaseBounds(plan, line, capacity, cache);
+        line.itemName = "second";
+        var second:Object = service().getPurchaseBounds(plan, line, capacity, cache);
+        // A hit must retain this row's own headroom; an entry in a colliding bucket must miss.
+        var quote:Object = cache["$100"];
+        quote.base = 101; quote.maxAffordable = 9;
+        var collision:Object = service().getPurchaseBounds(plan, line, capacity, cache);
+        plan.projectedBalance = 100;
+        var updated:Object = service().getPurchaseBounds(plan, line, capacity, cache);
+        correct = correct && first.maxByCapacity == 1 && second.maxByCapacity == 9
+            && first.maxAffordable == 5 && second.maxAffordable == 5 && collision.maxAffordable == 5
+            && updated.maxAffordable == 2;
+        check(correct, "affordable bound equals exhaustive forward prices, including free prices and safe product overflow");
+    }
+
     private static function testPurchaseBoundsAtConfiguredLimit():Void {
         resetOwned();
         _root.金钱 = 100000;
@@ -798,6 +1474,38 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         }
         check(!leaksInternalKeys,
             "tradePreview purchase lines project only contract keys for the bridge whitelist");
+    }
+
+    private static function testSingleSaleLeaseValidation():Void {
+        resetOwned();
+        var bag:Object = _root.物品栏.背包;
+        bag.add(0,BaseItem.create("药剂",4));
+        bag.add(1,BaseItem.create("测试手枪",1));
+        var snapshot:Object = bagView();
+        var stack:Object = {containerId:"背包",slot:0,expectedLease:snapshot.slots[0].slotLease};
+        var equipment:Object = {containerId:"背包",slot:1,expectedLease:snapshot.slots[1].slotLease};
+        var stackRequest:Object = {quantity:2,source:stack};
+        var equipRequest:Object = {quantity:1,source:equipment};
+        var accepts:Boolean = service().resolveExactTradeSale(stackRequest).success
+            && service().resolveExactTradeSale(equipRequest).success;
+        var raw:Object = ItemUtil.getRawItemData("药剂");
+        var originalDisplay = raw.displayname;
+        raw.displayname = "测试：改名的药剂";
+        var staleCatalog:Object = service().resolveExactTradeSale(stackRequest);
+        raw.displayname = originalDisplay;
+        var instance:Object = bag.getItem(0);
+        instance.getData = function():Object { return {displayname:"实例覆盖", rarity:"测试稀有度"}; };
+        var staleCustom:Object = service().resolveExactTradeSale(stackRequest);
+        var staleGroup:Object = service().resolveTradeSale({scope:"same_name", policy:"plain_only", source:stack});
+        delete instance.getData;
+        bag.getItem(0).value++;
+        var staleCount:Object = service().resolveExactTradeSale(stackRequest);
+        bag.getItem(1).value.level++;
+        var staleProjection:Object = service().resolveExactTradeSale(equipRequest);
+        check(accepts && staleGroup.error == "stale_state" && staleCatalog.error == "stale_state" && staleCustom.error == "stale_state"
+                && staleCount.error == "stale_state" && staleProjection.error == "stale_state"
+                && _root.金钱 == 5000 && bag.getItem(0).value == 5,
+            "one exact-sale check keeps stack count and equipment projection lease validation without any asset writes");
     }
 
     private static function testTradeRejectsStaleAndReplay():Void {
@@ -921,6 +1629,67 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         PlayerAssetTransaction.resetForTests();
     }
 
+    private static function testSaleMutationProofs():Void {
+        // Both production entry points call the same sale stage. Exercise their real
+        // plans/receipts and inject one failing collection operation at a time.
+        for (var scenario:Number = 0; scenario < 6; scenario++) {
+            resetOwned();
+            var bag:Object = _root.物品栏.背包;
+            var materials:Object = _root.收集品栏.材料;
+            bag.add(0, BaseItem.create("药剂", 4));
+            bag.add(1, BaseItem.create("药剂", 3));
+            materials.add("强化石", 5);
+            _root.存档系统.dirtyMark = false;
+            var snapshot:Object = service().execute("snapshot", {shopId:"测试商店"});
+            var slots:Object = bagView();
+            var sales:Array = scenario == 4 ? [{quantity:2,source:{viewId:"material",key:"强化石",
+                expectedLease:snapshot.views.material.slots[0].slotLease}}] : [
+                {quantity:scenario < 2 || scenario == 5 ? 4 : 2,
+                    source:{containerId:"背包",slot:0,expectedLease:slots.slots[0].slotLease}},
+                {quantity:3,source:{containerId:"背包",slot:1,expectedLease:slots.slots[1].slotLease}}];
+            var legacy:Boolean = scenario == 0;
+            var preview:Object = legacy ? service().execute("batchPreview", {itemNames:["药剂"]})
+                : service().execute("tradePreview", {shopId:"测试商店", purchases:[], sales:sales});
+            var oldRemove:Function = bag.remove, oldAddValue:Function = bag.addValue;
+            var oldMaterialAdd:Function = materials.addValue;
+            var removed:Number = 0;
+            if (scenario < 2 || scenario == 5) {
+                bag.remove = function(key):Void {
+                    removed++;
+                    if (scenario == 0 && removed == 2) return;
+                    oldRemove.call(this, key);
+                    if (scenario == 1 && removed == 1) {
+                        oldRemove.call(this, "1");
+                        this.add(1, BaseItem.create("药剂", 3));
+                    }
+                    if (scenario == 5 && removed == 2) this.add(0, BaseItem.create("药剂", 1));
+                };
+            } else if (scenario == 4) {
+                materials.addValue = function(key, delta):Void {};
+            } else {
+                bag.addValue = function(key, delta):Void {
+                    oldAddValue.call(this, key, scenario == 2 ? -1 : -3);
+                };
+            }
+            var receipts:Array = [];
+            PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { receipts.push(receipt); });
+            var rejected:Boolean = false;
+            try {
+                var result:Object = legacy ? service().execute("batchSell",
+                    {shopId:"测试商店", expectedBatchToken:preview.batchToken})
+                    : service().execute("tradeCommit", {shopId:"测试商店",expectedTradeToken:preview.tradeToken});
+                rejected = result.success === false;
+            } catch (error) { rejected = true; }
+            bag.remove = oldRemove; bag.addValue = oldAddValue; materials.addValue = oldMaterialAdd;
+            check(preview.success && rejected && bag.getItem("0").value === 4 && bag.getItem("1").value === 3
+                    && materials.getValue("强化石") === 5 && _root.金钱 === 5000
+                    && _root.存档系统.dirtyMark === false && !service().busy
+                    && receipts.length == 0 && PlayerAssetTransaction.current() == null,
+                "exact sale rejects and restores controlled mutation " + scenario);
+            PlayerAssetTransaction.resetForTests();
+        }
+    }
+
     private static function testRollbackTradeSalesFailureKeepsPostSaleFact():Void {
         resetOwned();
         var bag:ArrayInventory = _root.物品栏.背包;
@@ -946,42 +1715,6 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
                 && Number(item.value) == 4
                 && bag.getMutationRevision() > revisionBefore,
             "retrying trade compensation restores the exact object/count and advances revision");
-    }
-
-    private static function testRawSaleProofs():Void {
-        var material:Object = {value:10};
-        var materialCollection:Object = {};
-        materialCollection.getValue = function(key):Number { return Number(material.value); };
-        var sale:Object = {kind:"material",collection:materialCollection,key:"强化石",
-            itemName:"强化石",quantity:2,oldCount:10};
-        material.value = 8;
-        check(service().rawTradeSaleLoss(sale, null, 10, null) == 2,
-            "material raw loss equals the actual two-unit deduction");
-        sale.quantity = 3;
-        var fault = null;
-        try { service().rawTradeSaleLoss(sale, null, 10, null); } catch(error) { fault = error; }
-        check(fault == "trade_sale_raw_loss_mismatch",
-            "material under-deduction cannot be capped into a successful receipt");
-        sale.quantity = 2; material.value = 10; fault = null;
-        try { service().assertTradeSaleSourceCurrent(sale); } catch(sourceError) { fault = sourceError; }
-        check(fault == null, "material source is rechecked immediately before mutation");
-        material.value = 9; fault = null;
-        try { service().assertTradeSaleSourceCurrent(sale); } catch(changedError) { fault = changedError; }
-        check(fault == "trade_sale_material_source_changed",
-            "synchronous material source drift fails before the next write");
-
-        var item:Object = {name:"药剂",value:5};
-        var bag:Object = {current:item};
-        bag.getItem = function(key):Object { return this.current; };
-        sale = {kind:"bag",collection:bag,key:0,ref:item,itemName:"药剂",
-            full:false,oldCount:5,quantity:2};
-        item.value = 3;
-        check(service().rawTradeSaleLoss(sale, item, 5, item) == 2,
-            "stack raw loss uses actual before and after quantities");
-        sale.full = true; sale.quantity = 5; item.value = 3; fault = null;
-        try { service().rawTradeSaleLoss(sale, item, 5, item); } catch(fullError) { fault = fullError; }
-        check(fault == "trade_sale_raw_loss_mismatch",
-            "full-slot sale with a surviving slot fails instead of recording planned income");
     }
 
     private static function service():Object { return _root.UI系统.NPC商店WebView; }

@@ -175,6 +175,14 @@ if ($equipmentPublishCount -ne 6 -or
 # 冻结所有生产 begin 调用者。新增显式 frame 必须先在这里声明其异常结算合同，
 # 避免“正常路径能 commit、异常路径遗留栈顶”的调用点静默增长。
 $productionBeginContracts = @(
+    @{ Name = 'remote-procurement'; Path = (Join-Path $projectRoot 'scripts\类定义\org\flashNight\arki\item\RemoteProcurementService.as'); ExpectedBeginCount = 1; RequiredTokens = @(
+        'ItemUtil.capturePlayerAssetSnapshot()', 'PlayerAssetTransaction.begin(ctx)',
+        'PlayerAssetTransaction.markDirtyRequired(', 'PlayerAssetTransaction.commit(tx)',
+        'ItemUtil.restorePlayerAssetSnapshot(snapshot)', 'PlayerAssetTransaction.settleAfterException(tx, !restored)') },
+    @{ Name = 'world-pickup'; Path = (Join-Path $projectRoot 'scripts\类定义\org\flashNight\arki\unit\Action\PickUp\PickUpManager.as'); ExpectedBeginCount = 1; RequiredTokens = @(
+        'PlayerAssetTransaction.begin(context)', 'catch (writeError)', 'catch (settlementError)',
+        'PlayerAssetTransaction.hasAuthorityWrite(transaction)', 'PlayerAssetTransaction.settleAfterException(transaction, preserve)',
+        'PlayerAssetTransaction.commit(transaction)', 'PlayerAssetTransaction.rollback(transaction)') },
     @{ Name = 'reward-stash'; Path = $rewardStashPath; ExpectedBeginCount = 1; RequiredTokens = @(
         'SaveManager.getInstance().beginRewardCommit(', 'PlayerAssetTransaction.begin(context)',
         'ItemUtil.capturePlayerAssetSnapshot()', 'ItemUtil.restorePlayerAssetSnapshot(',
@@ -224,8 +232,9 @@ $productionBeginContracts = @(
         'ObjectUtil.clone(saveExt.procurementPlans)',
         '_root._saveExt.procurementPlans = ObjectUtil.clone(backup.procurementPlans);',
         'delete _root._saveExt.procurementPlans;',
-        'var submitRestored:Boolean = false;',
-        'assetTransaction, !submitRestored') },
+        'private static function failAndRestore(', 'restoreState(backup);',
+        'backup.saveOwner.dirtyMark = true;', 'if (complete) return fail(errorCode);',
+        'PlayerAssetTransaction.settleAfterException(transaction, false);', 'return fail("commit_failed");') },
     @{ Name = 'item-use'; Path = $itemUsePath; ExpectedBeginCount = 2; RequiredTokens = @(
         'catch (openError)', 'PlayerAssetTransaction.settleAfterException(',
         'restoreOpenState(', 'commit_pending') },
@@ -312,8 +321,8 @@ foreach ($contract in $productionBeginContracts) {
         }
     }
 }
-if ($auditedProductionBeginCount -ne 29) {
-    throw "生产 PlayerAssetTransaction.begin 审计总数漂移: $auditedProductionBeginCount/29"
+if ($auditedProductionBeginCount -ne 31) {
+    throw "生产 PlayerAssetTransaction.begin 审计总数漂移: $auditedProductionBeginCount/31"
 }
 $expectedProductionBeginPaths = @($productionBeginContracts | ForEach-Object {
     [System.IO.Path]::GetFullPath($_.Path).Substring($projectRoot.Length + 1).Replace('\', '/')
@@ -402,10 +411,10 @@ $directAuthorityContracts = @(
         FirstWrite='ItemUtil.singleAcquire('; Catch='buyAssetError'; DirtyExact=1 },
     @{ Name='npc-batch'; Path=$npcShopPath; Start='NPC商店WebView.executeBatchSell = function';
         End='NPC商店WebView.resolveTradePurchase = function'; Dirty='PlayerAssetTransaction.markDirtyRequired(';
-        FirstWrite='bag.remove(String(sellEntry.slot));'; Catch='batchSaleError'; DirtyExact=1 },
+        FirstWrite='this.applyTradeSales(plan.entries, assetContext);'; Catch='batchSaleError'; DirtyExact=1 },
     @{ Name='npc-trade'; Path=$npcShopPath; Start='NPC商店WebView.executeTradeCommit = function';
         End='NPC商店WebView.execute = function'; Dirty='PlayerAssetTransaction.markDirtyRequired(';
-        FirstWrite='sale.collection.remove(sale.key);'; Catch='tradeAssetError'; DirtyExact=1 },
+        FirstWrite='this.applyTradeSales(plan.sales, saleContext);'; Catch='tradeAssetError'; DirtyExact=1 },
     @{ Name='kshop-checkout'; Path=$kshopPath; Start='商城WebView.finalizeCheckout = function';
         End='_root.gameCommands["shopCheckoutPreview"]'; Dirty='PlayerAssetTransaction.markDirtyRequired(';
         FirstWrite='ItemUtil.acquire('; Catch='checkoutAssetError'; DirtyExact=1 },
@@ -703,12 +712,12 @@ $focusedRun = @{
         'scripts\通信\通信_鸡蛋_任务系统.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^PlayerAssetTransactionTest Tests Passed: 108\r?$'
+        '(?m)^PlayerAssetTransactionTest Tests Passed: 115\r?$'
         '(?m)^PlayerAssetTransactionTest Tests Failed: 0\r?$'
         '(?m)^ItemUtilSnapshotTest Tests Passed: 12\r?$'
         '(?m)^ItemUtilSnapshotTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'PlayerAssetTransaction core 108/108; ItemUtil exact snapshot 12/12; Quest durable finality follows in RewardStash 188/188'
+    SuccessSummary = 'PlayerAssetTransaction core 115/115; exact asset snapshots 12/12; Quest durable finality follows in RewardStash 198/198'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

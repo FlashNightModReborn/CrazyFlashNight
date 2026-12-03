@@ -245,6 +245,24 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
      * 单项批内规划：空 exact affinity（最近耗尽优先）→药剂栏同名
      * →背包同名→背包最低空位。活动组不参与排序。
      */
+    // A wide shop preview visits names in first-occurrence order. Index its
+    // private post-sale bag once, retaining the lowest physical match and vacancy.
+    public static function indexShopBackpack(state:Object):Number {
+        var first:Object = {};
+        var empty:Array = [];
+        var bag:Array = state.backpack;
+        for (var i:Number = 0; i < bag.length; i++) {
+            var entry:Object = bag[i];
+            if (entry == null) empty.push(i);
+            else {
+                var key:String = "$" + entry.name;
+                if (first[key] === undefined) first[key] = i;
+            }
+        }
+        state.shopBagIndex = {first:first, empty:empty, cursor:0};
+        return empty.length;
+    }
+
     public static function planAcquireTarget(
         state:Object,
         itemKey:String,
@@ -284,7 +302,7 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         }
 
         if (slot < 0 && isDrug && mergeable) {
-            slot = firstMergeSlot(state.drugs, itemKey, quantity);
+            slot = firstMergeSlot(state.drugs, itemKey, state.measureCapacity === true ? 0 : quantity);
             if (slot == -2) {
                 return {success:false, error:"quantity_overflow"};
             }
@@ -293,7 +311,14 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         var storageKind:String = "drug";
         var targetShadow:Object;
         if (slot < 0 && mergeable) {
-            slot = firstMergeSlot(state.backpack, itemKey, quantity);
+            var index:Object = state.shopBagIndex;
+            if (index != null) {
+                var first = index.first["$" + itemKey];
+                slot = first === undefined ? -1 : Number(first);
+                if (slot >= 0 && !isWholePositive(Number(state.backpack[slot].value))) slot = -2;
+            } else {
+                slot = firstMergeSlot(state.backpack, itemKey, state.measureCapacity === true ? 0 : quantity);
+            }
             if (slot == -2) {
                 return {success:false, error:"quantity_overflow"};
             }
@@ -303,7 +328,15 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
             }
         }
         if (slot < 0) {
-            slot = firstVacancy(state.backpack);
+            if (state.shopBagIndex != null) {
+                var emptyIndex:Object = state.shopBagIndex;
+                slot = emptyIndex.cursor < emptyIndex.empty.length ? emptyIndex.empty[emptyIndex.cursor++] : -1;
+            } else slot = firstVacancy(state.backpack);
+            if (slot < 0 && state.measureCapacity === true) {
+                // 批内同名已聚合。空格不足时仅报告需要的目的地，不扩展背包数组。
+                return {success:true, storageKind:"backpack", mode:"backpack_empty",
+                    slot:-1, itemKey:itemKey, quantity:quantity, expectedValue:0};
+            }
             if (slot < 0) {
                 return {success:false, error:"inventory_full"};
             }
@@ -320,6 +353,10 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         var expectedValue:Number = targetShadow == null
             ? 0 : Number(targetShadow.value);
         if (targetShadow == null) {
+            if (storageKind == "backpack" && state.shopBagIndex != null) {
+                var indexedFirst = state.shopBagIndex.first["$" + itemKey];
+                if (indexedFirst === undefined || slot < indexedFirst) state.shopBagIndex.first["$" + itemKey] = slot;
+            }
             shadow[slot] = {
                 ref:null,
                 name:itemKey,
@@ -327,7 +364,7 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
                 createdByPlanId:planId
             };
         } else {
-            targetShadow.value = Number(targetShadow.value) + quantity;
+            if (state.measureCapacity !== true) targetShadow.value = Number(targetShadow.value) + quantity;
         }
         return {
             success:true,
@@ -389,23 +426,6 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         return recordManualSlots(root, drugInventory, [slot], true);
     }
 
-    public static function recordShadowDepletion(feature:Object, slot:Number,
-            itemKey:String):Object {
-        if(feature == null || !(feature.slots instanceof Array) || !validSlot(slot)
-                || typeof itemKey != "string" || itemKey == "" || itemKey == "undefined") {
-            return {success:false,changed:false,error:"invalid_depletion"};
-        }
-        if (!isWholeNextSequence(Number(feature.nextDepletedSequence))
-                || Number(feature.nextDepletedSequence) >= MAX_SAFE_SEQUENCE) {
-            compactSequences(feature.slots);
-            feature.nextDepletedSequence = maximumSlotSequence(feature.slots) + 1;
-        }
-        var sequence:Number = Number(feature.nextDepletedSequence);
-        feature.slots[slot] = {itemKey:itemKey,lastDepletedSequence:sequence};
-        feature.nextDepletedSequence = sequence + 1;
-        return {success:true,changed:true,slot:slot,sequence:sequence};
-    }
-
     /** 最后一剂 exact 删除后记录原槽及耗尽顺序。 */
     public static function recordDepleted(
         root:Object,
@@ -427,8 +447,36 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         }
         var normalized:Object = reconcile(resolvedRoot, drugInventory);
         if (!normalized.ok) return normalized;
-        var feature:Object = resolvedRoot._saveExt.drugLoadout;
-        return recordShadowDepletion(feature, slot, itemKey);
+        var sequence:Number = assignDepletedSequence(resolvedRoot._saveExt.drugLoadout, slot, itemKey);
+        return {success:true, changed:true, slot:slot, sequence:sequence};
+    }
+
+    /** Apply a depletion only to the caller's shadow and retain its public result contract. */
+    public static function recordShadowDepletion(feature:Object, slot:Number, itemKey:String):Object {
+        if (feature == null || !(feature.slots instanceof Array) || !validSlot(slot)
+                || typeof itemKey != "string" || itemKey == "" || itemKey == "undefined") {
+            return {success:false, changed:false, error:"invalid_depletion"};
+        }
+        var sequence:Number = assignDepletedSequence(feature, slot, itemKey);
+        return {success:true, changed:true, slot:slot, sequence:sequence};
+    }
+
+    /** Assign the next depletion in either the normalized live feature or its isolated planning copy. */
+    public static function assignDepletedSequence(feature:Object, slot:Number, itemKey:String):Number {
+        if (!isWholeNextSequence(Number(feature.nextDepletedSequence))
+                || Number(feature.nextDepletedSequence)
+                    >= MAX_SAFE_SEQUENCE) {
+            compactSequences(feature.slots);
+            feature.nextDepletedSequence =
+                maximumSlotSequence(feature.slots) + 1;
+        }
+        var sequence:Number = Number(feature.nextDepletedSequence);
+        feature.slots[slot] = {
+            itemKey:itemKey,
+            lastDepletedSequence:sequence
+        };
+        feature.nextDepletedSequence = sequence + 1;
+        return sequence;
     }
 
     /**

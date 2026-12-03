@@ -65,6 +65,41 @@ namespace Launcher.Tests.Tasks
             };
         }
 
+        [Theory]
+        [InlineData("remote_buy_preview", "inventory_full")]
+        [InlineData("remote_buy_preview", "domain_cap")]
+        [InlineData("remote_buy_commit", "quantity_overflow")]
+        [InlineData("remote_buy_commit", "stale_state")]
+        [InlineData("remote_buy_commit", "commit_failed")]
+        public void RemoteBuy_FailureEnvelopeDoesNotIssueATokenOrReplayAWrite(string cmd, string error)
+        {
+            var sent = new List<JObject>();
+            var posted = new List<JObject>();
+            var task = new TabletTask(() => true, value =>
+            {
+                sent.Add(JObject.Parse(value.TrimEnd('\0')));
+                return true;
+            }, 200);
+            task.SetPostToWeb(value => posted.Add(JObject.Parse(value)));
+            task.SetActivePanelProvider(() => "tablet");
+            var payload = new JObject { ["name"] = "工坊" };
+            if (cmd == "remote_buy_commit") payload["expectedQuoteToken"] = "rpq_tablet_1";
+            task.HandleWebRequest(TabletRequest(cmd, "tab.remote.capacity", payload));
+            JObject outgoing = Assert.Single(sent);
+            Assert.Equal(cmd == "remote_buy_preview" ? "tabletInfraRemoteBuyPreview" : "tabletInfraRemoteBuyCommit",
+                (string)outgoing["action"]);
+            task.HandleFlashResponse(new JObject {
+                ["task"] = "tablet_response", ["callId"] = (int)outgoing["callId"], ["success"] = false,
+                ["error"] = error, ["name"] = "工坊", ["level"] = 1
+            }, null);
+            JObject response = posted[posted.Count - 1];
+            Assert.False((bool)response["success"]);
+            Assert.Equal(error, (string)response["error"]);
+            Assert.Null(response["quoteToken"]);
+            Assert.Equal(error == "commit_failed", response.Value<bool?>("unknown") == true);
+            Assert.Single(sent);
+        }
+
         [Fact]
         public void RemoteBuyPreview_ValidatesPayloadAnd30PercentCeilingFee()
         {

@@ -1137,7 +1137,8 @@ class org.flashNight.arki.item.InventoryPanelService {
         return sourceContainerId == "仓库" || sourceContainerId == "战备箱";
     }
 
-    private static function validateSlotRef(ref:Object, mustOccupy:Boolean, checkCount:Boolean):Object {
+    private static function validateSlotRef(ref:Object, mustOccupy:Boolean, checkCount:Boolean,
+            checkNumericStack:Boolean, saleFields:Boolean):Object {
         if (ref == undefined) return fail("invalid_payload");
         var containerId:String = String(ref.containerId);
         var inventory:ArrayInventory = resolveContainer(containerId);
@@ -1159,8 +1160,8 @@ class org.flashNight.arki.item.InventoryPanelService {
         if (item !== leaseArray(_leaseRefs, containerId)[slot]) return fail("stale_state");
         if (mustOccupy && item == null) return fail("stale_state");
         var slotCheck:Object = {success: true, containerId: containerId, inventory: inventory, slot: slot, item: item};
-        if (!confirmProjectionMatches(slotCheck)) return fail("stale_state");
-        if (checkCount) {
+        if (!confirmProjectionMatches(slotCheck, checkNumericStack === true || saleFields === true)) return fail("stale_state");
+        if (checkCount || (checkNumericStack === true && item != null && typeof item.value == "number")) {
             if (item == null || typeof item.value != "number") return fail("stale_state");
             if (Number(item.value) != Number(leaseArray(_leaseCounts, containerId)[slot])) return fail("stale_state");
             if (String(item.name) != String(leaseArray(_leaseMergeKeys, containerId)[slot])) return fail("stale_state");
@@ -1174,6 +1175,13 @@ class org.flashNight.arki.item.InventoryPanelService {
      */
     public static function validateExternalSlotRef(ref:Object, checkCount:Boolean):Object {
         return validateSlotRef(ref, true, checkCount == true);
+    }
+
+    // 出售项总是验证物理身份与确认投影，只有数值堆额外绑定快照数量与合并键。
+    public static function validateExternalSaleRef(ref:Object, groupSeed:Boolean):Object {
+        // An exact numeric sale checks its leased count; the same-name seed authorizes
+        // grouping, whose current quantities and protection are resolved by the caller.
+        return validateSlotRef(ref, true, false, groupSeed !== true, true);
     }
 
     /**
@@ -1196,9 +1204,9 @@ class org.flashNight.arki.item.InventoryPanelService {
         return buildSnapshot(containerId, inventory, offset, limit, "all");
     }
 
-    private static function confirmProjectionMatches(slotCheck:Object):Boolean {
+    private static function confirmProjectionMatches(slotCheck:Object, saleRef:Boolean):Boolean {
         var expected:Object = leaseArray(_leaseConfirm, slotCheck.containerId)[slotCheck.slot];
-        var current:Object = buildConfirmProjection(slotCheck.item);
+        var current:Object = buildConfirmProjection(slotCheck.item, saleRef);
         return confirmProjectionsEqual(expected, current);
     }
 
@@ -1588,11 +1596,17 @@ class org.flashNight.arki.item.InventoryPanelService {
         return {item:projection, confirmProjection:confirm};
     }
 
-    private static function buildItemProjectionInternal(item:Object, strictTier:Boolean):Object {
+    private static function buildItemProjectionInternal(item:Object, strictTier:Boolean, confirmFieldsOnly:Boolean):Object {
         if (item == null || item.name == undefined || item.value == undefined
                 || item.value == null) return null;
         var data:Object = null;
-        if (typeof item.getData == "function") {
+        // Stock numeric BaseItem.getData() only clones catalog metadata. Sale confirmation reads it live.
+        // Custom projections and equipment still go through their own instance getter.
+        if (confirmFieldsOnly === true && typeof item.value == "number"
+                && item.getData === BaseItem.prototype.getData
+                && !org.flashNight.arki.item.ItemUtil.isEquipment(item.name)) {
+            data = org.flashNight.arki.item.ItemUtil.getRawItemData(item.name);
+        } else if (typeof item.getData == "function") {
             try {
                 data = item.getData();
             } catch (dataError) {
@@ -1610,6 +1624,16 @@ class org.flashNight.arki.item.InventoryPanelService {
         var enhancementLevel:Number = isEquipment ? Number(item.value.level) : 0;
         if (isNaN(enhancementLevel)) enhancementLevel = 0;
         var rarity = data == null ? "" : (data.rarity != undefined ? data.rarity : data.品质);
+        var name:String = String(item.name);
+        var projection:Object = {
+            name:item.name,
+            displayName:projectLegacyIdentityField(identityData == null ? undefined : identityData.displayname, name),
+            itemKind:isEquipment ? "equipment" : "stack",
+            quantity:quantity, enhancementLevel:enhancementLevel,
+            rarity:rarity == undefined ? "" : rarity
+        };
+        if (confirmFieldsOnly === true) return projection;
+        projection.icon = projectLegacyIdentityField(identityData == null ? undefined : identityData.icon, name);
         var majorType = identityData == null ? "" : (identityData.type != undefined ? identityData.type : identityData.类型);
         var useName = identityData == null ? "" : identityData.use;
         var actionType = data == null ? "" : (data.actiontype != undefined ? data.actiontype : data.actionType);
@@ -1618,9 +1642,6 @@ class org.flashNight.arki.item.InventoryPanelService {
         var setName = data == null || data.setName == undefined ? "" : data.setName;
         var setOrder:Number = data == null ? 0 : Number(data.setOrder);
         if (isNaN(setOrder)) setOrder = 0;
-        var itemIdentity:Object = buildLegacyIdentityProjection(String(item.name), identityData);
-        var iconName:String = itemIdentity.icon;
-        var displayName:String = itemIdentity.displayName;
         var maxEnhancementLevel:Number = EquipmentUtil.getMaxLevel();
         var tierSlotUsed:Boolean = isEquipment && item.value.tier != undefined
             && item.value.tier != null && String(item.value.tier) != "";
@@ -1652,30 +1673,21 @@ class org.flashNight.arki.item.InventoryPanelService {
                 }
             }
         }
-        var projection:Object = {
-            name: item.name,
-            displayName: displayName,
-            icon: iconName,
-            majorType: majorType == undefined ? "" : majorType,
-            use: useName == undefined ? "" : useName,
-            actionType: actionType == undefined ? "" : actionType,
-            weaponType: weaponType == undefined ? "" : weaponType,
-            setId: setId,
-            setName: setName,
-            setOrder: setOrder,
-            itemKind: isEquipment ? "equipment" : "stack",
-            quantity: quantity,
-            enhancementLevel: enhancementLevel,
-            maxEnhancementLevel: maxEnhancementLevel,
-            isMaxEnhancement: isEquipment && enhancementLevel >= maxEnhancementLevel,
-            tierSlotAvailable: tierSlotAvailable,
-            tierSlotUsed: tierSlotUsed,
-            modSlotCapacity: modSlotCapacity,
-            modSlotUsed: modSlotUsed,
-            modSlots: modSlots,
-            modMeta: looseModMeta,
-            rarity: rarity == undefined ? "" : rarity
-        };
+        projection.majorType = majorType == undefined ? "" : majorType;
+        projection.use = useName == undefined ? "" : useName;
+        projection.actionType = actionType == undefined ? "" : actionType;
+        projection.weaponType = weaponType == undefined ? "" : weaponType;
+        projection.setId = setId;
+        projection.setName = setName;
+        projection.setOrder = setOrder;
+        projection.maxEnhancementLevel = maxEnhancementLevel;
+        projection.isMaxEnhancement = isEquipment && enhancementLevel >= maxEnhancementLevel;
+        projection.tierSlotAvailable = tierSlotAvailable;
+        projection.tierSlotUsed = tierSlotUsed;
+        projection.modSlotCapacity = modSlotCapacity;
+        projection.modSlotUsed = modSlotUsed;
+        projection.modSlots = modSlots;
+        projection.modMeta = looseModMeta;
         if (isEquipment && data != null) {
             var compareStats:Object = buildCompareStats(data);
             if (compareStats != null) projection.compareStats = compareStats;
@@ -2112,7 +2124,7 @@ class org.flashNight.arki.item.InventoryPanelService {
     }
 
     private static function projectLegacyIdentityField(value, fallback:String):String {
-        if (typeof value != "string") return fallback;
+        if (value === fallback || typeof value != "string") return fallback;
         var text:String = String(value);
         var start:Number = 0;
         var end:Number = text.length - 1;
@@ -2127,9 +2139,9 @@ class org.flashNight.arki.item.InventoryPanelService {
         return code <= 32 || code == 160;
     }
 
-    private static function buildConfirmProjection(item:Object):Object {
+    private static function buildConfirmProjection(item:Object, saleRef:Boolean):Object {
         if (item == null) return null;
-        var projection:Object = buildItemProjection(item);
+        var projection:Object = buildItemProjectionInternal(item, false, saleRef);
         return projection == null ? null : buildConfirmProjectionFromItem(item, projection);
     }
 

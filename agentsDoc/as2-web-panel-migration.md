@@ -111,6 +111,14 @@ NPC 场景菜单迁入 NativeHud，两个开发占位保留兼容接口，AS2 �
 **技能教师首次直学目标等级**：`SkillPanelService` 与 `SkillLoadoutService` 允许未学技能（`Lv.0`）按 `UnlockSP + (N-1)*UpgradeSP` 单事务预览并直学到 `Lv.1..MaxLevel`。
 
 - NPC 单件快捷交易有独立草稿。单件预览、改量、撤回和提交都只针对这笔交易。返回普通购物车后，单槽出售按物品和槽租约核对，同名全售按同名普通物品重新绑定，材料按当前持有量核对。
+- NPC 普通清单最多选 40 种购买、50 组出售。达到上限后可删减草稿或退出。首次核算失败时，明细保留每一行供删减，金额和容量显示待核算。重新取得与当前草稿匹配的报价后才可确认。同名全售使用普通装备槽作起点，同时保留玩家明确选择的强化、进阶和带插件装备。
+- 大额NPC预览可在当次请求协商私有行数组。Host校验真实报价的身份、行数、类型、金额与持有上限后，再将原有具名明细交给Web。旧Flash继续返回原格式，旧Host发出的请求仍收到具名明细。小单、写请求及失败回包沿用原协议。
+- 六一书中商店的「技能点」和「K点」直接计入角色。NPC 报价以 `scalar` 表示这类到账位置，单行可加数量由同单其他行与原有持有量共同决定。该类商品不占用背包格。已配置的商品仍按商店实际金币报价结算。交易失败时须复原技能点数及其原有字段状态。金币自购和会触发升级的经验值在 NPC 扣款前拒绝。任务等系统继续使用既有经验发放流程。
+- `ItemUtil.previewAcquire` 接受调用方提供的预计消耗。背包与药槽逐格核对原实例及数量，材料、情报和标量按有符号变化投影。过期引用返回 `stale_state`。这次预览的临时视图保留真实药剂目录和耗尽槽的亲和规则。正常成交仍由实时获取流程复核。
+- 资产快照在捕获时深拷贝容器的可变内容，同时记录实例归属。恢复时核对原持有者或本次事务已确认的候选对象，并读回字段。K 商店的确定性未保存错误码为 `cart_not_saved`，超过单笔种类数的提示带实际草稿行数。
+- NPC 与 K 点预览共用 `ItemUtil` 的获取规则。NPC 以卖出后的槽位、材料和返还配件计算容量。合成以实际扣料后的只读状态预测产物去向。合成、六个独立工坊与平板的远程代购先核可购子集的资金和交付条件，失败报价清除该域旧 token，提交时再核实时状态。
+- NPC 调量先锁定本次草稿版本并投递预览。等待期间保留当前行与键盘焦点；响应只更新变化的金额、数量和可操作状态。较宽的成功报价在一次序列化内复用已转义的字段名，Web 与 Host 收到的业务字段保持原有格式。
+- K 点混合清单的容量原因来自 AS2 整单规划。背包已满时，仍有持有额度的情报不会把提示改为“情报已满”；同名情报多行合计确实超过持有额度时显示对应容量提示。资金不足仍优先显示。
 - 战宠快照为每个可升级槽位提供 `levelUpToken` 和逐级费用。Web 确认时随 `level_up` 发送 `levelQuote` 的 token、起止等级及总石耗。Flash 核对宠物记录、费用和目标后扣石；Host 和 Web 核对成功回执中的同一 token 和金额。
   过期报价需要玩家查看新报价再确认。
 - 合成勾选战备箱后，事务保留实际扣料容器。失败时逐槽写回并读回核对。来源换箱、缺箱或写回不完整时，Flash 返回 `commit_failed`，保留脏标记并撤销本次暂存的资产通知。Host 标记 `requiresReconcile`，重新读取原配方和材料来源后才能再次提交。
@@ -471,10 +479,6 @@ collection lease / tradeToken 不能跨角色继承。预览后资格变化必�
 胶囊便携商店的旧 owner 拒绝、迟到和未知结果继续由专项自动门覆盖；源链、编译产物、Host 拒绝与真实游戏的历史证据范围见[联合复验记录](../docs/reports/胶囊便携商店资格与联合复验-2026-10-23.md)及
 [历史归档](../docs/archive/as2-web-panel-migration-history-2026-11.md)。
 
-NPC `tradePreview` 先冻结 exact 出售项，再以 `ItemUtil.previewAcquire` 的 post-sale 只读视图复用现役 `require` 共核规划购买与插件返还；预览不得改写真实容器、dirty 或事务。
-`destinationView` 来自实际计划，已装备同名手雷为 `equipment`、药剂原槽为 `quickslot`，材料/情报不占背包格。真实提交仍用 live `require/acquire` 重验。
-Remote/Crafting 代购在资金与目录合格时也先做同一共核容量预检；预检失败走现有确定失败 envelope 且不发 token，提交后容量漂移仍按原 stale/zero-write 合同处理。
-
 ### 武器平衡展示摘要（只读附加字段）
 
 库存行、K 点商城目录行和 NPC 商店目录行可带可选 `balanceSummary`：`{state:"confirmed",weightLayers:Number,formula:1,level:Number}`。该字段由 AS2 从 ItemUtil 独立 balance 缓存和原始武器数据生成；
@@ -500,9 +504,11 @@ K 点商城保留独立 `ShopTask` 和既有无 `domain` 的 `shop_response` 形
 `purchasedToken` 的成功回执，结账另带 `newBalance`，批量领取另带 `batchOperationId` 与 `replayed`。Web 当即显示交易成功，独立用 `bulkQuery` 更新目录和列表。读取失败只重试读取，直到本轮发起的完整快照通过才开放下一笔写。
 未标记的目录缺失、领取凭据不全和 `commit_pending` 继续走未知结果对账。
 
+购物车写入和结账最多 40 行。完整有效的历史购物车可读至 256 行，删至写入上限后可保存。超出读取预算、目录身份无效或重复的旧车保留原档。保存请求若在 Web 归一化时被拒绝，允许继续编辑；已投递但结果不明时使用只读查询核对，草稿与回读仍不一致时显示未保存，等待新的用户操作。批量领取继续按自己的 40 行边界验收。
+
 `checkoutPreview` 只接受 `{v:1,cart:[{idx,qty}]}`；AS2 按当前 `_root.kshop_list` 重解 item/价格/等级。目录逐行下发权威 `maxQuantity`：装备为 1，普通堆叠物品只受 `999999` 技术护栏，情报再与
 `ItemUtil.getInformationRemaining` 的实时剩余容量取最小值；旧 Host 未下发该字段时 Web 才兼容回退 999。`purchaseLimit`/`maxQuantity` 是显式设计配额或动态容量，不得再用统一 100/999 常量冒充策划规则。购物车恢复与
-`saveCart` 同样按权威上限清理；首次 `bulkQuery` 清理出的变化必须继续写回恢复影子，不能只停留在本次 Web 内存。`bulkQuery` 的旧购物车只读恢复可接纳 0–256 个合法唯一行供玩家删减；`saveCart/checkoutPreview/checkout` 仍严格最多 40 行。超过 256、重复或当前目录未知 idx 必须保持原档并明确失败，不得静默截断、去重后保存或把读上限扩大成写上限。整单由 `ItemUtil.require` 做无副作用容量预检，情报重复项先聚合且超过剩余量必须整体拒绝，不能依赖 `InformationCollection` 的末端
+`saveCart` 同样按权威上限清理；首次 `bulkQuery` 清理出的变化必须继续写回恢复影子，不能只停留在本次 Web 内存。整单由 `ItemUtil.require` 做无副作用容量预检，情报重复项先聚合且超过剩余量必须整体拒绝，不能依赖 `InformationCollection` 的末端
 clamp。预览逐行返回 `maxAffordable/maxByCapacity/maxPurchasable`，整单返回余额、总价、预计余额、`canCommit/blockingError` 与单次 token；情报容量不足使用 `destination_full`。`checkoutCommit`
 不再信任 Web cart，只消费缓存 plan 并重新解析当前目录、余额与容量；复核成功后先由 `ItemUtil.acquire` 全量计划并交付，再扣 K 点、清空恢复影子并强制存盘。余额或容量不足零写，`balance == total` 合法。收到完整 `catalog` 后 Web
 按最新持有上限清理购物车，动态上限为 0 时呈现 `sold_out/已达持有上限`。未知/畸形/超时 commit 仍进入 `needs_reconcile`，只允许 `bulkQuery + inventory snapshot` 对账，绝不重放 token。`_root.商城已购买物品`

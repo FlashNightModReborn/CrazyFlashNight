@@ -19,6 +19,7 @@
     var SHOP_CATALOG_INDEX_MAX = 10000;
     var MAX_PURCHASE_LINES = 40;
     var MAX_SALE_INTENTS = 50;
+    var MAX_SALE_QUANTITY = 2147483647;
     var NAVIGATION_WATCHDOG_MS = 6500;
     var DIAGNOSTIC_EVENTS = {
         request_issued:true, client_timeout:true, send_failed:true,
@@ -38,7 +39,7 @@
         npcshop_unavailable:true, stale_state:true, shop_not_found:true,
         item_not_found:true, locked:true, invalid_price:true,
         invalid_quantity:true, insufficient_quantity:true,
-        insufficient_money:true, inventory_full:true, destination_full:true,
+        insufficient_money:true, inventory_full:true, destination_full:true, domain_cap:true, quantity_overflow:true, domain_rejected:true,
         nothing_to_sell:true, sell_forbidden:true, busy:true,
         reconcile_required:true, unsupported_cmd:true
     };
@@ -90,93 +91,85 @@
             || Object.keys(map).length < maximum);
     }
 
-    function copySaleIntents(sales) {
-        var result = {};
-        Object.keys(sales || {}).forEach(function(identity) {
-            var line = sales[identity], source = line.source || {};
-            result[identity] = Object.assign({}, line, {source:Object.assign({}, source)});
-        });
-        return result;
-    }
-
-    function bagSlotForSale(sales, identity, bagSlots) {
-        var line = sales && sales[identity];
-        if (!line) return null;
-        for (var i = 0; i < bagSlots.length; i++) {
-            var slot = bagSlots[i];
-            if (slot && slot.occupied && Number(slot.physicalSlot) === Number(line.source && line.source.slot)
-                    && String(slot.item && slot.item.name) === String(line.item && line.item.name)) return slot;
+    function tradeSizeError(purchases, sales) {
+        if (purchases > MAX_PURCHASE_LINES) {
+            return '当前待购 ' + purchases + ' 种，单笔最多 ' + MAX_PURCHASE_LINES
+                + ' 种。请先移除 ' + (purchases - MAX_PURCHASE_LINES) + ' 种。';
         }
-        return null;
-    }
-
-    function changeSaleIntent(sales, identity, enabled, bagSlots, isPlainFn) {
-        var original = copySaleIntents(sales || {}), line = original[identity];
-        var next = copySaleIntents(original);
-        bagSlots = (bagSlots || []).filter(function(slot) { return slot && slot.occupied; })
-            .sort(function(a,b) { return Number(a.physicalSlot)-Number(b.physicalSlot); });
-        if (!line && enabled) {
-            var requestedSlot = Number(String(identity).split(':')[1]);
-            for (var s = 0; s < bagSlots.length; s++) {
-                if (Number(bagSlots[s].physicalSlot) !== requestedSlot) continue;
-                var slot = bagSlots[s];
-                line = {identity:identity,quantity:1,maxQuantity:1,scope:'slot',item:slot.item,
-                    source:{containerId:'背包',slot:requestedSlot,expectedLease:String(slot.slotLease)}};
-                original[identity] = next[identity] = line;
-                break;
-            }
+        if (sales > MAX_SALE_INTENTS) {
+            return '当前待售 ' + sales + ' 组，单笔最多 ' + MAX_SALE_INTENTS
+                + ' 组。请先移除 ' + (sales - MAX_SALE_INTENTS) + ' 组。';
         }
-        if (!line) return {next:sales || {},changed:false,error:'missing_line'};
-        if (!enabled) {
-            if (line.scope !== 'same_name') return {next:original,changed:false,error:''};
-            next[identity] = Object.assign({}, line, {scope:'slot'});
-            return {next:next,changed:true,error:''};
-        }
-        var name = String(line.item && line.item.name || ''), seed = null;
-        if (isPlainFn(line.item)) seed = bagSlotForSale(original, identity, bagSlots);
-        if (!seed || !isPlainFn(seed.item)) seed = null;
-        for (var i = 0; !seed && i < bagSlots.length; i++) {
-            if (String(bagSlots[i].item && bagSlots[i].item.name) === name
-                    && isPlainFn(bagSlots[i].item)) seed = bagSlots[i];
-        }
-        if (!seed) return {next:original,changed:false,error:'no_plain'};
-        Object.keys(next).forEach(function(key) {
-            var candidate = next[key];
-            if (!candidate.source || candidate.source.containerId !== '背包'
-                    || String(candidate.item && candidate.item.name) !== name) return;
-            if (candidate.scope === 'same_name' || isPlainFn(candidate.item)) delete next[key];
-        });
-        var seedIdentity = 'bag:' + Number(seed.physicalSlot), maximum = Math.max(1,
-            Math.floor(Number(seed.item && seed.item.quantity) || 1));
-        next[seedIdentity] = {identity:seedIdentity,quantity:maximum,maxQuantity:maximum,
-            scope:'same_name',item:seed.item || {},source:{containerId:'背包',
-                slot:Number(seed.physicalSlot),expectedLease:String(seed.slotLease)}};
-        if (Object.keys(next).length > MAX_SALE_INTENTS) {
-            return {next:original,changed:false,error:'sale_intent_limit'};
-        }
-        return {next:next,changed:true,error:''};
-    }
-
-    function canAddExactSale(sales, line, isPlainFn) {
-        if (!line || !line.item) return false;
-        var name = String(line.item.name || '');
-        var covered = Object.keys(sales || {}).some(function(identity) {
-            var existing = sales[identity];
-            return existing.scope === 'same_name' && existing.source
-                && existing.source.containerId === '背包'
-                && String(existing.item && existing.item.name) === name;
-        });
-        return !covered || !isPlainFn(line.item);
-    }
-
-    function validateTradePayloadLimits(payload) {
-        payload = payload || {};
-        var purchases = Array.isArray(payload.purchases) ? payload.purchases : [];
-        var sales = Array.isArray(payload.sales) ? payload.sales : [];
-        if (purchases.length > MAX_PURCHASE_LINES) return 'purchase_line_limit';
-        if (sales.length > MAX_SALE_INTENTS) return 'sale_intent_limit';
-        if (purchases.length + sales.length < 1) return 'empty_trade';
         return '';
+    }
+
+    function tradeRequestError(payload) {
+        var sizeError = tradeSizeError(payload.purchases.length, payload.sales.length);
+        if (sizeError) return sizeError;
+        if (payload.purchases.some(function(line) {
+            return !shopCatalogIndex(line.catalogIndex) || !Number.isInteger(line.quantity)
+                || line.quantity < 1 || line.quantity > 999999;
+        })) return '购买行中的商品编号或数量无效，请调整或移除该行。';
+        if (payload.sales.some(function(line) {
+            return line.scope !== 'same_name' && (!Number.isInteger(line.quantity)
+                || line.quantity < 1 || line.quantity > MAX_SALE_QUANTITY);
+        })) return '单格出售数量必须是 1 到 ' + MAX_SALE_QUANTITY + ' 的整数，请调整或移除该行。';
+        return '';
+    }
+
+    function selectSingleSale(line) {
+        if (!line || line.scope !== 'same_name' || !line.source || line.source.containerId !== '背包') return false;
+        line.scope = 'slot';
+        return true;
+    }
+
+    function includedInBulkSale(sales, slot, isPlain) {
+        if (!slot || !slot.item || !(isPlain || isPlainProjectedItem)(slot.item)) return false;
+        return Object.keys(sales).some(function(key) {
+            var intent = sales[key];
+            return intent.scope === 'same_name' && intent.item.name === slot.item.name;
+        });
+    }
+
+    function bulkSaleSeed(slots, name, previous, isPlain) {
+        var plain = isPlain || isPlainProjectedItem;
+        var first = null;
+        for (var i = 0; slots && i < slots.length; i++) {
+            var slot = slots[i];
+            if (!slot.occupied || !slot.item || slot.item.name !== name || !plain(slot.item)) continue;
+            if (previous && Number(slot.physicalSlot) === previous.slot
+                    && String(slot.slotLease) === previous.expectedLease) return slot;
+            if (!first || Number(slot.physicalSlot) < Number(first.physicalSlot)) first = slot;
+        }
+        return first;
+    }
+
+    // Only the game can expand plain_only. Keep explicit protected slots and other containers intact.
+    function withBulkSale(sales, target, slots) {
+        var noSeed = {error:'当前背包视图中没有可作为全售起点的同名普通装备。'};
+        if (!target || !target.item || target.item.itemKind !== 'equipment') return noSeed;
+        var name = target.item.name, existingSeed = null, next = {};
+        Object.keys(sales).forEach(function(key) {
+            var intent = sales[key];
+            if (intent.source.containerId !== '背包' || intent.item.name !== name
+                    || (intent.scope !== 'same_name' && !isPlainProjectedItem(intent.item))) {
+                next[key] = intent;
+            } else if (intent.scope === 'same_name') {
+                existingSeed = intent.source;
+            }
+        });
+        var seed = bulkSaleSeed(slots, name, existingSeed);
+        if (!seed) return noSeed;
+        var identity = 'bag:' + Number(seed.physicalSlot);
+        // A protected intent can hold an expired lease for a now-plain slot.
+        if (next[identity]) return {error:'该格的物品已变化，请重新同步背包。'};
+        next[identity] = {identity:identity, quantity:1, maxQuantity:1, scope:'same_name', item:seed.item,
+            source:{containerId:'背包', slot:Number(seed.physicalSlot), expectedLease:String(seed.slotLease)}};
+        var count = Object.keys(next).length;
+        if (count > MAX_SALE_INTENTS && count >= Object.keys(sales).length) {
+            return {error:'待售组数已满，请先移除一组。'};
+        }
+        return {sales:next};
     }
 
     function tradeQuantityLimit(kind, line, reason) {
@@ -188,6 +181,7 @@
         }
         if (kind === 'sale' && line.item) {
             var held = Number(line.item.quantity);
+            limit = Math.min(limit, MAX_SALE_QUANTITY);
             if (line.item.itemKind === 'equipment') limit = Math.min(limit, 1);
             if (line.item.quantity != null && isFinite(held)) limit = Math.min(limit, Math.floor(held));
         }
@@ -640,13 +634,11 @@
         validateInitData:function(value) { return !!parseInitData(value); },
         isShopCatalogIndex:shopCatalogIndex,
         isPlainProjectedItem:isPlainProjectedItem,
-        MAX_PURCHASE_LINES:MAX_PURCHASE_LINES,
-        MAX_SALE_INTENTS:MAX_SALE_INTENTS,
-        canAddIntent:canAddIntent,
-        changeSaleIntent:changeSaleIntent,
-        canAddExactSale:canAddExactSale,
-        validateTradePayloadLimits:validateTradePayloadLimits,
         tradeQuantityLimit:tradeQuantityLimit,
+        MAX_PURCHASE_LINES:MAX_PURCHASE_LINES, MAX_SALE_INTENTS:MAX_SALE_INTENTS,
+        canAddIntent:canAddIntent, tradeSizeError:tradeSizeError, selectSingleSale:selectSingleSale, includedInBulkSale:includedInBulkSale, withBulkSale:withBulkSale,
+        tradeRequestError:tradeRequestError,
+        bulkSaleSeed:bulkSaleSeed,
         canEditLiveQuantity:canEditLiveQuantity,
         setDraftQuantity:setDraftQuantity,
         isNavigationCallId:function(value) {
