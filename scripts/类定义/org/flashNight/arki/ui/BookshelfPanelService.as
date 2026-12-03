@@ -46,6 +46,30 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         if (slot.indexOf("cf7_agent_") != 0 || _root._saveExt.bookRun != null || !canSwitch()) return false;
         return openPanel();
     }
+    /** 第一防线任务板的独立招募能力；草案身份和续局凭据都绑定当前原角色。 */
+    public static function wastelandBrief():Object {
+        org.flashNight.arki.scene.WastelandRecruitDefinition.load();
+        var r:Object = _active;
+        if (r == null || !same(r) || r.phase != "editing") r = newSession();
+        r.wastelandEntry = true;
+        var config:Object = org.flashNight.arki.scene.WastelandRecruitDefinition.get();
+        var pending:Object = _root._saveExt.bookshelf.active;
+        var resume:Boolean = org.flashNight.arki.scene.WastelandRecruitService.isBook(pending.bookId)
+            && pending.originSlot === String(_root.savePath) && pending.outcome == "active";
+        if (resume) {
+            r.wastelandResume = PersistedSnapshot.cloneData(pending);
+        } else if (r.wastelandDraft == null) {
+            r.wastelandSeed = 1 + Math.floor(Math.random() * 2147483645);
+            r.wastelandDraft = org.flashNight.arki.scene.WastelandRecruitRules.draft(r.wastelandSeed);
+        }
+        return {success:true, token:r.token, canSwitch:canSwitch() && _job == null,
+            ready:config != null, resume:resume, runSlot:resume ? String(pending.slot) : "",
+            route:resume ? PersistedSnapshot.cloneData(pending.route) : [],
+            nextMapIndex:resume ? Number(pending.nextMapIndex || 0) : 0,
+            actor:resume ? PersistedSnapshot.cloneData(pending.actor) : PersistedSnapshot.cloneData(r.wastelandDraft),
+            starts:config == null ? [] : PersistedSnapshot.cloneData(config.starts),
+            maps:config == null ? [] : PersistedSnapshot.cloneData(config.maps), routeLength:6, levelCap:20};
+    }
     public static function openPanel():Boolean {
         org.flashNight.arki.scene.BookDefinition.load();
         org.flashNight.arki.scene.BookDefinition.load("cf6-sting","historical");
@@ -144,10 +168,19 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                 else org.flashNight.arki.scene.BookDefinition.load(bookId,routeId);
                 return fail(cmd, token, "config_unavailable");
             }
-            if ((trial ? r.leeEntry !== true || !leeStoryUnlocked(_root) : !unlocked())
+            var recruit:Boolean = org.flashNight.arki.scene.WastelandRecruitService.isBook(bookId);
+            if ((recruit ? r.wastelandEntry !== true || r.wastelandDraft == null
+                    : trial ? r.leeEntry !== true || !leeStoryUnlocked(_root) : !unlocked())
                     || run != null || feature.active != null) return fail(cmd, token, "locked");
-            r.run = {v:1, bookId:bookId, slot:p.runSlot, originSlot:r.slot,
-                seed:1 + Math.floor(Math.random() * 2147483645), startedAt:new Date().getTime(), outcome:"active"};
+            if (recruit) {
+                r.run = org.flashNight.arki.scene.WastelandRecruitRules.createRun(p.route, p.runSlot, r.slot,
+                    new Date().getTime(), r.wastelandSeed);
+                if (r.run == null) return fail(cmd, token, "invalid_route");
+                r.run.actor = PersistedSnapshot.cloneData(r.wastelandDraft);
+            } else {
+                r.run = {v:1, bookId:bookId, slot:p.runSlot, originSlot:r.slot,
+                    seed:1 + Math.floor(Math.random() * 2147483645), startedAt:new Date().getTime(), outcome:"active"};
+            }
             if (bookId === "cf6-sting") r.run.routeId = routeId;
             if (trial) {
                 r.run.debug = true;
@@ -156,17 +189,29 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             r.destination = p.runSlot;
         } else if (kind == "checkpoint") {
             var savedRun:Object=p.snapshot.ext.bookRun;
-            if (run!=null || r.leeEntry===true || feature.active.originSlot!==r.slot || p.runSlot!==feature.active.slot
-                    || !org.flashNight.arki.scene.Cf6CheckpointRules.sameEnrollment(feature.active,savedRun)
-                    || feature.active.startedAt!==savedRun.startedAt || p.entry.mapId!==p.target) return fail(cmd,token,"invalid_target");
-            var config:Object=org.flashNight.arki.scene.BookDefinition.get("cf6-sting",savedRun.routeId);
-            if (config==null) return fail(cmd,token,"config_unavailable");
-            if (!org.flashNight.arki.scene.Cf6CheckpointRules.validEntry(savedRun,p.entry,p.snapshot.inventory.装备栏,
-                    _root.技能表对象,config)) return fail(cmd,token,"invalid_target");
-            r.run=PersistedSnapshot.cloneData(savedRun);
-            r.snapshot=PersistedSnapshot.cloneData(p.snapshot);
-            r.entry=PersistedSnapshot.cloneData(p.entry);
-            r.destination=p.runSlot;
+            if (org.flashNight.arki.scene.WastelandRecruitService.isBook(feature.active.bookId)) {
+                if (run != null || r.wastelandEntry !== true || r.wastelandResume == null
+                        || feature.active.originSlot !== r.slot || p.runSlot !== feature.active.slot
+                        || p.target !== feature.active.slot || savedRun == null
+                        || !org.flashNight.arki.scene.WastelandRecruitRules.sameRun(feature.active, savedRun)
+                        || !org.flashNight.arki.scene.WastelandRecruitRules.validRun(savedRun)) return fail(cmd, token, "invalid_target");
+                r.run = PersistedSnapshot.cloneData(savedRun);
+                r.snapshot = PersistedSnapshot.cloneData(p.snapshot);
+                r.destination = p.runSlot;
+                r.wastelandResume = null;
+            } else {
+                if (run!=null || r.leeEntry===true || feature.active.originSlot!==r.slot || p.runSlot!==feature.active.slot
+                        || !org.flashNight.arki.scene.Cf6CheckpointRules.sameEnrollment(feature.active,savedRun)
+                        || feature.active.startedAt!==savedRun.startedAt || p.entry.mapId!==p.target) return fail(cmd,token,"invalid_target");
+                var config:Object=org.flashNight.arki.scene.BookDefinition.get("cf6-sting",savedRun.routeId);
+                if (config==null) return fail(cmd,token,"config_unavailable");
+                if (!org.flashNight.arki.scene.Cf6CheckpointRules.validEntry(savedRun,p.entry,p.snapshot.inventory.装备栏,
+                        _root.技能表对象,config)) return fail(cmd,token,"invalid_target");
+                r.run=PersistedSnapshot.cloneData(savedRun);
+                r.snapshot=PersistedSnapshot.cloneData(p.snapshot);
+                r.entry=PersistedSnapshot.cloneData(p.entry);
+                r.destination=p.runSlot;
+            }
         } else if (kind == "switch") {
             if (run != null || feature.active != null || p.target == r.slot || p.snapshot == null
                 || String(p.target).indexOf("bookrun_") == 0 || p.snapshot.ext.bookRun != null) return fail(cmd, token, "invalid_target");
@@ -305,8 +350,13 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         return frame;
     }
     private static function prepareBookEntry(r:Object):Boolean {
-        if (r.kind == "checkpoint" && !org.flashNight.arki.scene.Cf6CheckpointService.admit(_root._saveExt.bookRun,r.entry))
+        if (r.kind == "checkpoint" && org.flashNight.arki.scene.WastelandRecruitService.isBook(r.run.bookId)) {
+            if (_root._saveExt.bookRun == null
+                    || !org.flashNight.arki.scene.WastelandRecruitRules.sameRun(r.run, _root._saveExt.bookRun)) return false;
+            _root._saveExt.bookRun.reloaded = true;
+        } else if (r.kind == "checkpoint" && !org.flashNight.arki.scene.Cf6CheckpointService.admit(_root._saveExt.bookRun,r.entry)) {
             return false;
+        }
         r.preparingEntry = true;
         var ready:Boolean = org.flashNight.arki.scene.BookRunService.prepareAtSceneBoundary();
         r.preparingEntry = false;
@@ -331,11 +381,20 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         if (state.active.slot !== result.slot || result.originSlot !== String(_root.savePath)
             || state.active.seed !== result.seed || state.active.bookId !== result.bookId
             || (result.bookId === "cf6-sting" && (!org.flashNight.arki.scene.BookDefinition.isCf6Route(result.routeId) || state.active.routeId !== result.routeId))) { r.phase = "expired"; r.error = "context_changed"; _job = null; return; }
+        if (org.flashNight.arki.scene.WastelandRecruitService.isBook(result.bookId)
+                && result.graduate === true && org.flashNight.arki.scene.WastelandRecruitService.graduateDefinition(result) == null) {
+            r.waitFor = "reward"; r.phase = "save_pending"; r.error = "graduate_invalid"; return;
+        }
         r.waitFor = "reward"; r.phase = "save_pending";
         r.previousFeature = PersistedSnapshot.clone(state);
         if (!RewardStashService.begin(r.token + ".reward", {source:"level_reward", reason:"book_reward",
                 operationId:"book.reward." + result.slot, mergeScope:"operation"}, rewardResolved, r)) return;
         state = _root._saveExt.bookshelf;
+        if (org.flashNight.arki.scene.WastelandRecruitService.isBook(result.bookId) && result.graduate === true
+                && !org.flashNight.arki.scene.WastelandRecruitService.settleGraduate(result)) {
+            org.flashNight.arki.item.RewardStashService.cancel("graduate_rejected");
+            r.error = "graduate_rejected"; return;
+        }
         var trial:Boolean = result.bookId === "lee-trial";
         var recordState:Object=state;
         if (result.bookId === "cf6-sting") {
@@ -510,7 +569,10 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             allowed.settingsAuthority = true; allowed.settingsRollbackAuthority = true;
             if (typeof p.kind != "string" || typeof p.target != "string" || p.target == "") return false;
             allowed.kind = true; allowed.target = true;
-            if (p.kind == "play") allowed.runSlot = true;
+            if (p.kind == "play") {
+                allowed.runSlot = true;
+                if (p.target === org.flashNight.arki.scene.WastelandRecruitDefinition.BOOK_ID) allowed.route = true;
+            }
             else if (p.kind == "checkpoint") { allowed.runSlot=true; allowed.snapshot=true; allowed.entry=true; }
             else if (p.kind == "switch" || p.kind == "return") allowed.snapshot = true;
             else if (p.kind == "settle") { allowed.snapshot = true; allowed.missingRun = true; }

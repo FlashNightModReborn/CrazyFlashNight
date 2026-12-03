@@ -97,7 +97,7 @@
     "scriptsDirectFlushNowPhysical": 0,
     "scriptsAutoSavePhysical": 0,
     "scriptsLocalSavePhysical": 0,
-    "scriptsApiMarkDirtyPhysical": 8,
+    "scriptsApiMarkDirtyPhysical": 9,
     "scriptsApiRequestSavePhysical": 2,
     "scriptsApiFlushDurableNowPhysical": 12,
     "scriptsApiFlushBeforeTransitionPhysical": 6,
@@ -1195,7 +1195,7 @@
       "physicalId": "U6.1",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/scene/BookRunService.as",
-      "line": 233,
+      "line": 357,
       "frame": null,
       "legacyEntry": "apiFlushBeforeTransition",
       "legacyApi": "flushBeforeTransition(\"bookshelf.switch\")",
@@ -1219,7 +1219,7 @@
       "physicalId": "U6.2",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as",
-      "line": 219,
+      "line": 279,
       "frame": null,
       "legacyEntry": "apiFlushBeforeTransition",
       "legacyApi": "flushBeforeTransition(\"bookshelf.switch\")",
@@ -1243,7 +1243,7 @@
       "physicalId": "U6.3",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as",
-      "line": 260,
+      "line": 313,
       "frame": null,
       "legacyEntry": "apiFlushBeforeTransition",
       "legacyApi": "flushBeforeTransition(\"bookshelf.switch\")",
@@ -1267,7 +1267,7 @@
       "physicalId": "U6.4",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as",
-      "line": 253,
+      "line": 320,
       "frame": null,
       "legacyEntry": "apiFlushBeforeTransition",
       "legacyApi": "flushBeforeTransition(\"bookshelf.switch\")",
@@ -1336,10 +1336,17 @@
     },
     {
       "sourcePath": "scripts/类定义/org/flashNight/arki/scene/BookRunService.as",
-      "line": 324,
+      "line": 453,
       "api": "_root.存档系统.markDirty()",
       "liveState": "live",
       "notes": "书中终局数据等待正规返回与书架换槽的严格全量保存；不另占奖励候选。"
+    },
+    {
+      "sourcePath": "scripts/类定义/org/flashNight/arki/scene/WastelandRecruitService.as",
+      "line": 23,
+      "api": "_root.存档系统.markDirty()",
+      "liveState": "live",
+      "notes": "招募局进入下一段前持久推进 nextMapIndex；沿用场景转换的正规保存栅栏，不创建独立写入通道。"
     }
   ],
   "outOfScope": {

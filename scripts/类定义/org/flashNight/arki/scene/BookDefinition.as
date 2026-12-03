@@ -9,9 +9,10 @@ class org.flashNight.arki.scene.BookDefinition {
     private static var _type61Loading:Boolean = false;
     private static function selected(id:String):String {
         if (id != undefined && id != "") return id;
-        return _root._saveExt.bookRun.bookId === "cf6-sting" ? "cf6-sting" : "repair-campus";
+        var bookId:String = String(_root._saveExt.bookRun.bookId);
+        return bookId === "cf6-sting" || org.flashNight.arki.scene.WastelandRecruitService.isBook(bookId) ? bookId : "repair-campus";
     }
-    public static function supports(id:String):Boolean { return id === "repair-campus" || id === "cf6-sting"; }
+    public static function supports(id:String):Boolean { return id === "repair-campus" || id === "cf6-sting" || org.flashNight.arki.scene.WastelandRecruitService.isBook(id); }
     public static function isCf6Route(route:String):Boolean { return route === "historical" || route === "type61"; }
     public static function supportsTarget(target:String):Boolean { return supports(target) || target === "cf6-sting.type61"; }
     public static function bookForTarget(target:String):String { return target === "cf6-sting.type61" ? "cf6-sting" : target; }
@@ -23,6 +24,7 @@ class org.flashNight.arki.scene.BookDefinition {
     }
     public static function get(id:String, route:String):Object {
         id = selected(id);
+        if (org.flashNight.arki.scene.WastelandRecruitService.isBook(id)) return org.flashNight.arki.scene.WastelandRecruitDefinition.get();
         if (id === "cf6-sting") {
             route=selectedRoute(route);
             return route === "type61" ? _type61 : route === "historical" ? _cf6 : null;
@@ -31,7 +33,12 @@ class org.flashNight.arki.scene.BookDefinition {
         if (_data == null) _data = fallback();
         return _data;
     }
-    public static function ready(id:String, route:String):Boolean { return selected(id) === "cf6-sting" ? org.flashNight.arki.scene.BookDefinition.get(id,route) != null : selected(id) === "repair-campus" && _loaded; }
+    public static function ready(id:String, route:String):Boolean {
+        var selectedId:String = selected(id);
+        return selectedId === "cf6-sting" ? org.flashNight.arki.scene.BookDefinition.get(id,route) != null
+            : org.flashNight.arki.scene.WastelandRecruitService.isBook(selectedId) ? org.flashNight.arki.scene.WastelandRecruitDefinition.ready()
+            : selectedId === "repair-campus" && _loaded;
+    }
     /** Read slot-independent definition bytes while the front door is waiting. Validation
      *  and published route state are still owned by load(), after reward rules are ready. */
     public static function primeRoutes(owner:Object):Void {
@@ -41,6 +48,10 @@ class org.flashNight.arki.scene.BookDefinition {
 
     public static function load(id:String, route:String):Void {
         id = selected(id);
+        if (org.flashNight.arki.scene.WastelandRecruitService.isBook(id)) {
+            org.flashNight.arki.scene.WastelandRecruitDefinition.load();
+            return;
+        }
         if (id === "cf6-sting") {
             route=selectedRoute(route);
             if (route === "") return;

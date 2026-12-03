@@ -99,6 +99,7 @@ class org.flashNight.arki.item.RewardStashService {
             for(var key:String in snapshot.ext) if(key != "rewardInbox") candidateExt[key] = PersistedSnapshot.cloneData(snapshot.ext[key]);
             candidateExt.rewardInbox = converted.store;
             _root._saveExt = candidateExt;
+            _pending.candidateExt = candidateExt;
             PlayerAssetTransaction.markDirtyRequired(_root.存档系统);
             return true;
         } catch (prepareError) { lastError = String(cancel("save_unavailable").error); return false; }
@@ -128,7 +129,7 @@ class org.flashNight.arki.item.RewardStashService {
         var p:Object = _pending;
         if (p == null) return true;
         if (!committed) {
-            if (!ItemUtil.restorePlayerAssetSnapshot(p.before.assets)) return false;
+            if (!ItemUtil.restorePlayerAssetSnapshot(p.before.assets, p.candidateExt)) return false;
             _root._saveExt = PersistedSnapshot.cloneData(p.before.ext);
             restoreProgress(p.before.progress);
         }

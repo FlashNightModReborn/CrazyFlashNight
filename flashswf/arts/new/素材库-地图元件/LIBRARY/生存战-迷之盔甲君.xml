@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="生存战-迷之盔甲君" itemID="65c24b22-00000ce9" linkageExportForAS="true" linkageIdentifier="生存战-迷之盔甲君" lastModified="1740850734">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="生存战-迷之盔甲君" itemID="65c24b22-00000ce9" linkageExportForAS="true" linkageIdentifier="生存战-迷之盔甲君" lastModified="1796313890" lastUniqueIdentifier="1">
   <timeline>
-    <DOMTimeline name="生存战-迷之盔甲君" currentFrame="2">
+    <DOMTimeline name="生存战-迷之盔甲君">
       <layers>
         <DOMLayer name="Labels Layer" color="#EAE212">
           <frames>
@@ -20,7 +20,7 @@
     this.__worldDepthDeclaration = {policy:"WorldY",offset:0,priority:1};
     _root.地图元件.登记深度(this, "WorldY", 0, 1);
 }
-名字 = "迷之盔甲君";
+名字 = "电话亭";
 身高 = 185;
 性别 = "男";
 方向 = "右";
@@ -39,11 +39,11 @@ Z轴坐标 = this._y;
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#60DECC">
+        <DOMLayer name="Layer 3" color="#60DECC" locked="true">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="生存战素材/Symbol 38" name="area" centerPoint3DX="-4" centerPoint3DY="-116">
+                <DOMSymbolInstance libraryItemName="生存战素材/Symbol 38" name="area" selected="true" centerPoint3DX="-4" centerPoint3DY="-116">
                   <matrix>
                     <Matrix a="1.47552490234375" d="5.6412353515625" tx="-16.5" ty="-128.5"/>
                   </matrix>
@@ -71,13 +71,13 @@ Z轴坐标 = this._y;
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 5" color="#8AF640">
+        <DOMLayer name="Layer 5" color="#8AF640" locked="true" visible="false">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="生存战素材/Symbol 33" symbolType="button">
+                <DOMSymbolInstance libraryItemName="生存战素材/Symbol 33" selected="true" symbolType="button">
                   <matrix>
-                    <Matrix a="4.52328491210938" d="5.72062683105469" tx="-14.8" ty="-59.6"/>
+                    <Matrix a="5.55081176757813" d="8.57545471191406" tx="-3.8" ty="-89.6"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -112,7 +112,19 @@ on(rollOut){
         </DOMLayer>
         <DOMLayer name="Layer 6" color="#CC7E63">
           <frames>
-            <DOMFrame index="0" duration="9" keyMode="9728">
+            <DOMFrame index="0" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="生存战素材/Symbol 32" centerPoint3DX="84.7" centerPoint3DY="12.1">
+                  <matrix>
+                    <Matrix a="-1" ty="-67"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="5" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="生存战素材/Symbol 32" centerPoint3DX="84.7" centerPoint3DY="12.1">
                   <matrix>
@@ -122,7 +134,7 @@ on(rollOut){
                     <Point/>
                   </transformationPoint>
                   <filters>
-                    <AdjustColorFilter/>
+                    <GlowFilter color="#2F2020" strength="10"/>
                   </filters>
                 </DOMSymbolInstance>
               </elements>

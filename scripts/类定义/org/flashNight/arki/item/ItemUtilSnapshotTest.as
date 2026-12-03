@@ -28,7 +28,7 @@ class org.flashNight.arki.item.ItemUtilSnapshotTest {
 
     private function collection(items:Object):Object {
         var result:Object = {items:PersistedSnapshot.cloneData(items), silent:false};
-        result.toObject = function():Object { return PersistedSnapshot.cloneData(this.items); };
+        result.toObject = function():Object { return this.items; };
         result.setItems = function(value:Object):Void {
             if(this.silent === true) return;
             this.items = PersistedSnapshot.cloneData(value);
@@ -40,7 +40,9 @@ class org.flashNight.arki.item.ItemUtilSnapshotTest {
         var old:Object = {inventory:_root.物品栏, collections:_root.收集品栏,
             save:_root.存档系统, money:_root.金钱, kpoints:_root.虚拟币,
             extExists:Object.prototype.hasOwnProperty.call(_root, "_saveExt"), ext:_root._saveExt};
-        _root.物品栏 = {背包:collection({0:{name:"急救包",value:2}}),
+        var initialBag:Object = {};
+        initialBag["0"] = {name:"急救包",value:2};
+        _root.物品栏 = {背包:collection(initialBag),
             药剂栏:collection({}), 装备栏:collection({})};
         _root.收集品栏 = {材料:collection({}), 情报:collection({})};
         _root.存档系统 = {dirtyMark:false};
@@ -116,6 +118,7 @@ class org.flashNight.arki.item.ItemUtilSnapshotTest {
             check(_root.存档系统.dirtyMark === true, "owner 替换恢复失败保持 dirty");
             _root._saveExt = snapshot.saveExt;
             _root.存档系统.dirtyMark = false;
+            _root.物品栏.背包.items[0].value = 7;
             _root.物品栏.背包.silent = true;
             check(!ItemUtil.restorePlayerAssetSnapshot(snapshot),
                 "setItems 静默拒写由读回拒绝");

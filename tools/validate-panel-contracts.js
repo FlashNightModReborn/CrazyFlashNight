@@ -232,11 +232,9 @@ function validateSourceCheckSchema(check, at, errors) {
   const common = ["kind", "file"];
   const definitions = {
     "csharp-const-int": ["symbol", "fieldId", "boundary"],
-    "csharp-const-value": ["symbol", "value"],
     "csharp-integer-guard": ["argument", "minimum", "maximum", "occurrences"],
     "as2-number-assignment": ["symbol", "fieldId", "boundary"],
-    "as2-ternary-else-int": ["variable", "condition", "fieldId", "boundary"],
-    "javascript-number-assignment": ["symbol", "value"]
+    "as2-ternary-else-int": ["variable", "condition", "fieldId", "boundary"]
   };
   if (!Object.prototype.hasOwnProperty.call(definitions, check.kind)) {
     exactKeys(check, common, [], at, errors);
@@ -249,7 +247,7 @@ function validateSourceCheckSchema(check, at, errors) {
   stringValue(check.kind, at + ".kind", errors);
   safeRelativeFile(check.file, at + ".file", errors);
   specific.forEach(function (key) {
-    if (key === "occurrences" || key === "value") integerValue(check[key], at + "." + key, errors);
+    if (key === "occurrences") integerValue(check[key], at + ".occurrences", errors);
     else stringValue(check[key], at + "." + key, errors);
   });
   if (check.occurrences !== undefined && check.occurrences < 1) {
@@ -282,33 +280,8 @@ function validateSourceCheckSchema(check, at, errors) {
   }
 }
 
-function validateArrayFieldSchema(field, at, errors) {
-  if (!exactKeys(field, ["id", "requestPaths", "responsePaths", "minimum", "maximum"], [], at, errors)) return;
-  stringValue(field.id, at + ".id", errors);
-  integerValue(field.minimum, at + ".minimum", errors);
-  integerValue(field.maximum, at + ".maximum", errors);
-  ["requestPaths", "responsePaths"].forEach(function(kind) {
-    const paths = field[kind];
-    if (!Array.isArray(paths)) { addError(errors, "schema.array", at + "." + kind, "expected array"); return; }
-    paths.forEach(function(entry, index) {
-      const pathAt = at + "." + kind + "[" + index + "]";
-      const optional = kind === "responsePaths" ? ["matchesRequest"] : [];
-      if (!exactKeys(entry, ["cmd", "path"], optional, pathAt, errors)) return;
-      stringValue(entry.cmd, pathAt + ".cmd", errors);
-      stringValue(entry.path, pathAt + ".path", errors);
-      if (entry.matchesRequest !== undefined && typeof entry.matchesRequest !== "boolean") {
-        addError(errors, "schema.boolean", pathAt + ".matchesRequest", "expected boolean");
-      }
-    });
-  });
-  if (Array.isArray(field.requestPaths) && Array.isArray(field.responsePaths)
-      && field.requestPaths.length + field.responsePaths.length === 0) {
-    addError(errors, "schema.array_paths", at, "array field needs at least one request or response path");
-  }
-}
-
 function validateContractSchema(contract, errors) {
-  if (!exactKeys(contract, ["contractVersion", "authorityKinds", "domains", "vectors"], ["arrayVectors"], "$", errors)) return;
+  if (!exactKeys(contract, ["contractVersion", "authorityKinds", "domains", "vectors", "arrayCounts"], [], "$", errors)) return;
   integerValue(contract.contractVersion, "$.contractVersion", errors);
   if (!Array.isArray(contract.authorityKinds)) {
     addError(errors, "schema.array", "$.authorityKinds", "expected array");
@@ -324,7 +297,7 @@ function validateContractSchema(contract, errors) {
       const at = "$.domains[" + domainIndex + "]";
       if (!exactKeys(domain,
         ["id", "wireDomain", "hostTask", "flashResponseTask", "hostResponseHandler", "hostPayloadMode", "flashCommandHandler", "flashSources", "commands", "numericFields", "sourceChecks"],
-        ["arrayFields", "arrayConstraints"], at, errors)) return;
+        [], at, errors)) return;
       stringValue(domain.id, at + ".id", errors);
       stringValue(domain.wireDomain, at + ".wireDomain", errors);
       safeRelativeFile(domain.hostTask, at + ".hostTask", errors);
@@ -400,22 +373,6 @@ function validateContractSchema(contract, errors) {
           }
         });
       }
-      if (domain.arrayFields !== undefined) {
-        if (!Array.isArray(domain.arrayFields)) addError(errors, "schema.array", at + ".arrayFields", "expected array");
-        else domain.arrayFields.forEach(function(field, index) {
-          validateArrayFieldSchema(field, at + ".arrayFields[" + index + "]", errors);
-        });
-      }
-      if (domain.arrayConstraints !== undefined) {
-        if (!Array.isArray(domain.arrayConstraints)) addError(errors, "schema.array", at + ".arrayConstraints", "expected array");
-        else domain.arrayConstraints.forEach(function(constraint, index) {
-          const constraintAt = at + ".arrayConstraints[" + index + "]";
-          if (!exactKeys(constraint, ["cmd", "fields", "minTotal"], [], constraintAt, errors)) return;
-          stringValue(constraint.cmd, constraintAt + ".cmd", errors);
-          stringArray(constraint.fields, constraintAt + ".fields", errors);
-          integerValue(constraint.minTotal, constraintAt + ".minTotal", errors);
-        });
-      }
       if (!Array.isArray(domain.sourceChecks)) {
         addError(errors, "schema.array", at + ".sourceChecks", "expected sourceChecks array");
       } else {
@@ -461,24 +418,6 @@ function validateContractSchema(contract, errors) {
         }
       }
     }
-  }
-  if (contract.arrayVectors !== undefined) {
-    if (!isObject(contract.arrayVectors)) addError(errors, "schema.object", "$.arrayVectors", "expected object");
-    else Object.keys(contract.arrayVectors).forEach(function(domainKey) {
-      const vectors = contract.arrayVectors[domainKey];
-      if (!isObject(vectors)) { addError(errors, "schema.object", "$.arrayVectors." + domainKey, "expected object"); return; }
-      Object.keys(vectors).forEach(function(fieldId) {
-        const vector = vectors[fieldId], at = "$.arrayVectors." + domainKey + "." + fieldId;
-        if (!exactKeys(vector, ["fieldId", "valid", "invalid"], [], at, errors)) return;
-        stringValue(vector.fieldId, at + ".fieldId", errors);
-        ["valid", "invalid"].forEach(function(kind) {
-          if (!Array.isArray(vector[kind]) || vector[kind].length === 0) {
-            addError(errors, "schema.array", at + "." + kind, "expected non-empty integer array"); return;
-          }
-          vector[kind].forEach(function(value, index) { integerValue(value, at + "." + kind + "[" + index + "]", errors); });
-        });
-      });
-    });
   }
 }
 
@@ -640,27 +579,6 @@ function validateSemantics(contract, errors) {
       }
     });
 
-    const arrayFieldIds = new Set();
-    (domain.arrayFields || []).forEach(function(field, index) {
-      const fieldAt = domainAt + ".arrayFields[" + index + "]";
-      if (arrayFieldIds.has(field.id)) addError(errors, "contract.duplicate_array_field", fieldAt + ".id", "duplicate array field");
-      arrayFieldIds.add(field.id);
-      if (!Number.isSafeInteger(field.minimum) || !Number.isSafeInteger(field.maximum)
-          || field.minimum < 0 || field.maximum < field.minimum) {
-        addError(errors, "contract.array_range", fieldAt, "invalid array count range");
-      }
-      field.requestPaths.concat(field.responsePaths).forEach(function(entry, pathIndex) {
-        if (!commandNames.has(entry.cmd)) addError(errors, "contract.array_unknown_cmd", fieldAt + ".paths[" + pathIndex + "]", "unknown command");
-      });
-    });
-    (domain.arrayConstraints || []).forEach(function(constraint, index) {
-      const constraintAt = domainAt + ".arrayConstraints[" + index + "]";
-      if (!commandNames.has(constraint.cmd)) addError(errors, "contract.array_unknown_cmd", constraintAt + ".cmd", "unknown command");
-      constraint.fields.forEach(function(id) {
-        if (!arrayFieldIds.has(id)) addError(errors, "contract.array_unknown_field", constraintAt + ".fields", "unknown array field " + id);
-      });
-    });
-
     domain.sourceChecks.forEach(function (check, checkIndex) {
       const checkAt = domainAt + ".sourceChecks[" + checkIndex + "]";
       if (check.fieldId !== undefined) {
@@ -737,29 +655,6 @@ function validateSemantics(contract, errors) {
       if (!Object.prototype.hasOwnProperty.call(domainVectors, fieldId)) {
         addError(errors, "contract.vector_missing_field", "$.vectors." + domain.id, "missing vectors for " + fieldId);
       }
-    });
-  });
-
-  const arrayVectors = contract.arrayVectors || {};
-  Object.keys(arrayVectors).forEach(function(domainKey) {
-    if (!domainIds.has(domainKey)) addError(errors, "contract.array_vector_unknown_domain", "$.arrayVectors." + domainKey, "unknown domain");
-  });
-  contract.domains.forEach(function(domain) {
-    const fields = domain.arrayFields || [], vectors = arrayVectors[domain.id] || {};
-    if (fields.length && !arrayVectors[domain.id]) addError(errors, "contract.array_vector_missing_domain", "$.arrayVectors." + domain.id, "array fields need vectors");
-    fields.forEach(function(field) {
-      const vector = vectors[field.id], at = "$.arrayVectors." + domain.id + "." + field.id;
-      if (!vector) { addError(errors, "contract.array_vector_missing", at, "missing array vector"); return; }
-      if (vector.fieldId !== field.id) addError(errors, "contract.array_vector_field_id", at + ".fieldId", "field id mismatch");
-      vector.valid.forEach(function(value) {
-        if (value < field.minimum || value > field.maximum) addError(errors, "contract.array_vector_valid_outside", at + ".valid", "valid count outside declared range");
-      });
-      vector.invalid.forEach(function(value) {
-        if (value >= field.minimum && value <= field.maximum) addError(errors, "contract.array_vector_invalid_inside", at + ".invalid", "invalid count is inside declared range");
-      });
-    });
-    Object.keys(vectors).forEach(function(id) {
-      if (!fields.some(function(field) { return field.id === id; })) addError(errors, "contract.array_vector_unknown_field", "$.arrayVectors." + domain.id + "." + id, "unknown array field");
     });
   });
 
@@ -1090,8 +985,89 @@ function sourceReader(root, overrides, errors) {
   };
 }
 
+// Each binding either reads the literal maximum or verifies a relationship inside the owning implementation.
+// KShop accepts an empty transport envelope for checkout; the public AS2 transaction rejects the empty cart.
+function validateArrayCounts(contract, read, errors) {
+  const npc = "scripts/逻辑系统分区/商店系统_兼容.as", shop = "scripts/逻辑系统分区/商城系统_WebView.as";
+  const npcHost = "launcher/src/Tasks/NpcShopTask.cs", shopHost = "launcher/src/Tasks/ShopTask.cs";
+  const npcWeb = "launcher/web/modules/npcshop-runtime.js", shopWeb = "launcher/web/modules/kshop-runtime.js";
+  const cartWrite = [[shopHost, /const int MAX_CART_LINES\s*=\s*(\d+)/], [shopWeb, /var MAX_CART_LINES\s*=\s*(\d+)/],
+    [shopHost, /input\.Count\s*>\s*MAX_CART_LINES/]];
+  const checkout = cartWrite.concat([[shop, /cart\.length\s*<\s*1\s*\|\|\s*cart\.length\s*>\s*(\d+)/]]);
+  const rules = {
+    "npcshop.tradePreview.request.purchases": {min:0, response:["purchaseLines", "equal"], combined:true,
+      sources:[[npc, /if\s*\(purchases\.length\s*>\s*(\d+)/], [npc, /buys\.length\s*>\s*(\d+)/], [npcHost, /purchases\.Count\s*>\s*(\d+)/],
+        [npcWeb, /var MAX_PURCHASE_LINES\s*=\s*(\d+)/], [npcWeb, /purchases\s*>\s*MAX_PURCHASE_LINES/],
+        [npc, /purchases\.length\s*\+\s*sales\.length\s*<\s*1/], [npcHost, /purchases\.Count\s*\+\s*sales\.Count\s*<\s*1/],
+        [npcHost, /purchaseLines\.Count\s*!=\s*requestedPurchases\.Count/]]},
+    "npcshop.tradePreview.request.sales": {min:0, response:["saleLines", "equal"],
+      sources:[[npc, /\|\|\s*sales\.length\s*>\s*(\d+)/], [npc, /sells\.length\s*>\s*(\d+)/], [npcHost, /sales\.Count\s*>\s*(\d+)/],
+        [npcWeb, /var MAX_SALE_INTENTS\s*=\s*(\d+)/], [npcWeb, /sales\s*>\s*MAX_SALE_INTENTS/], [npcHost, /saleLines\.Count\s*!=\s*requestedSales\.Count/]]},
+    "kshop.saveCart.request.cart": {min:0, response:["cart", "at-most"],
+      sources:cartWrite.concat([[shopWeb, /normalizeCartPayload\(payload\.cart,\s*0,\s*MAX_CART_LINES\)/],
+        [shopHost, /input\.Count\s*>\s*authority\.Count/]])},
+    "kshop.checkoutPreview.request.cart": {min:1, response:["purchaseLines", "equal"],
+      sources:checkout.concat([[shopHost, /input\.Count\s*!=\s*expected\.Count/]])},
+    "kshop.checkout.request.cart": {min:1, sources:checkout},
+    "kshop.bulkQuery.response.cart": {min:0, sources:[[shopWeb, /var MAX_RECOVERED_CART_LINES\s*=\s*(\d+)/],
+      [shopHost, /const int MAX_RECOVERED_CART_LINES\s*=\s*(\d+)/],
+      [shopHost, /input\.Count\s*>\s*MAX_RECOVERED_CART_LINES/],
+      [shopWeb, /sanitizeCartSnapshot\(business\.cart,\s*catalog,\s*MAX_RECOVERED_CART_LINES\)/]]},
+    "kshop.claimBatch.request.rows": {min:1, response:["resultRows", "equal"], sources:[
+      [shopWeb, /var MAX_BATCH_ROWS\s*=\s*(\d+)/], [shopHost, /const int MAX_BATCH_ROWS\s*=\s*(\d+)/],
+      ["scripts/类定义/org/flashNight/arki/item/KShopLegacyClaimSupport.as", /var MAX_BATCH_ROWS:Number\s*=\s*(\d+)/],
+      [shopHost, /resultRows\.Count\s*!=\s*requestedRows\.Count/]]}
+  };
+  if (!exactKeys(contract.arrayCounts, Object.keys(rules), [], "$.arrayCounts", errors)) return;
+  const sourceCache = new Map();
+  for (const [id, binding] of Object.entries(rules)) {
+    const at = "$.arrayCounts." + id, field = contract.arrayCounts[id];
+    const keys = ["type", "minimum", "maximum", "valid", "invalid"];
+    if (binding.response) keys.push("responseCount");
+    if (binding.combined) keys.push("combinedMinimum");
+    if (!exactKeys(field, keys, [], at, errors)) continue;
+    if (field.type !== "array-count" || field.minimum !== binding.min
+        || !Number.isSafeInteger(field.maximum) || field.maximum <= field.minimum) {
+      addError(errors, "contract.array_count", at, "invalid bounded array count");
+      continue;
+    }
+    if (binding.response && (!exactKeys(field.responseCount, ["field", "relation"], [], at + ".responseCount", errors)
+        || field.responseCount.field !== binding.response[0] || field.responseCount.relation !== binding.response[1])) {
+      addError(errors, "contract.array_relationship", at, "response count must retain its request relationship");
+    }
+    if (binding.combined && (!exactKeys(field.combinedMinimum, ["with", "value"], [], at + ".combinedMinimum", errors)
+        || field.combinedMinimum.with !== "sales" || field.combinedMinimum.value !== 1)) {
+      addError(errors, "contract.array_relationship", at, "the two trade intent arrays cannot both be empty");
+    }
+    const inRange = n => n >= field.minimum && n <= field.maximum;
+    for (const side of ["valid", "invalid"]) {
+      const samples = field[side], accepted = side === "valid";
+      const edges = accepted ? [field.minimum, field.maximum - 1, field.maximum] : [field.minimum - 1, field.maximum + 1];
+      if (!Array.isArray(samples) || new Set(samples).size !== samples.length
+          || samples.some(n => !Number.isSafeInteger(n) || inRange(n) !== accepted)
+          || edges.some(n => !samples.includes(n))) {
+        addError(errors, "contract.array_vector", at + "." + side, "missing or contradictory count boundary vector");
+      }
+    }
+    for (const [file, pattern] of binding.sources) {
+      if (!sourceCache.has(file)) {
+        const source = read(file, at);
+        sourceCache.set(file, source === null ? null : {source, mask:codePositionMask(source)});
+      }
+      const entry = sourceCache.get(file);
+      if (entry === null) continue;
+      const matches = Array.from(entry.source.matchAll(new RegExp(pattern.source, "g")))
+        .filter(match => entry.mask[match.index]);
+      if (matches.length === 0 || matches.some(m => m[1] !== undefined && Number(m[1]) !== field.maximum)) {
+        addError(errors, "source.array_count", at, "count enforcement or response relationship drifted in " + file);
+      }
+    }
+  }
+}
+
 function validateSources(contract, root, overrides, errors) {
   const read = sourceReader(root, overrides, errors);
+  validateArrayCounts(contract, read, errors);
   const taskRegistryPath = "launcher/src/Bus/TaskRegistry.cs";
   const taskRegistrySource = read(taskRegistryPath, "$.taskRegistry");
   const taskRegistryCalls = taskRegistrySource === null
@@ -1312,18 +1288,34 @@ function validateSources(contract, root, overrides, errors) {
             ? "normalized"
             : "parsed";
         const expectedFlashCallId = exactIdentityMode ? "entry.FlashCallId" : "fid";
+        // The NPC bridge can encode a negotiated read-only preview directly
+        // from its normalized payload. Both branches must use the same gate.
+        const npcPreviewWire = domain.id === "npcshop" && expectedPayload === "normalized";
+        const dispatchPayload = npcPreviewWire ? "sendCompactRequest?null:normalized" : expectedPayload;
+        if (npcPreviewWire) {
+          const body = stripCodeComments(handleWebRequest.body);
+          const positions = codePositionMask(body);
+          const gate = /\bbool\s+sendCompactRequest\s*=\s*acceptsCompactPreview\s*&&\s*canSendCompactRequest\s*;/g;
+          const pack = /\bif\s*\(\s*sendCompactRequest\s*\)\s*PackCompactPreviewRequest\s*\(\s*flash\s*,\s*normalized\s*\)\s*;/g;
+          const calls = parseBareCalls(body, "PackCompactPreviewRequest");
+          const unique = pattern => Array.from(body.matchAll(pattern)).filter(match => positions[match.index]).length === 1;
+          if (!unique(gate) || !unique(pack) || calls.error || calls.calls.length !== 1) {
+            addError(errors, "source.csharp_flash_dispatch_drift", domainAt + ".hostTask",
+              "NPC preview encoding must use the negotiated gate and the validated request exactly once");
+          }
+        }
         const exactBuildCalls = buildCalls.calls.filter(function (call) {
           return call.receiver === "PanelBridge"
             && call.arguments.length >= 3
             && canonicalExpression(call.arguments[0]) === "action"
             && canonicalExpression(call.arguments[1]) === expectedFlashCallId
-            && canonicalExpression(call.arguments[2]) === expectedPayload;
+            && canonicalExpression(call.arguments[2]) === dispatchPayload;
         });
         if (buildCalls.error || buildCalls.calls.length !== 1 || exactBuildCalls.length !== 1) {
           addError(errors, "source.csharp_flash_dispatch_drift", domainAt + ".hostTask",
             buildCalls.error
               || "HandleWebRequest must contain exactly one PanelBridge.BuildFlashCommand(action, "
-                + expectedFlashCallId + ", " + expectedPayload + ") dispatch");
+                + expectedFlashCallId + ", " + dispatchPayload + ") dispatch");
         }
       }
       if (domain.hostPayloadMode === "passthrough-owner-sanitized"
@@ -1636,8 +1628,8 @@ function validateSources(contract, root, overrides, errors) {
       if (check.fieldId !== undefined) {
         const boundary = findBoundary(domain, check.fieldId, check.boundary);
         expectedValue = boundary ? boundary.value : null;
-      } else if (check.value !== undefined) expectedValue = check.value;
-      if (check.kind === "csharp-const-int" || check.kind === "csharp-const-value") {
+      }
+      if (check.kind === "csharp-const-int") {
         const pattern = new RegExp("\\bconst\\s+int\\s+" + escapeRegExp(check.symbol) + "\\s*=\\s*(-?\\d+)\\s*;", "g");
         const values = [];
         let match;
@@ -1681,17 +1673,6 @@ function validateSources(contract, root, overrides, errors) {
             "found " + (relevantCalls.length - recognizedCount)
               + " uncontracted integer guard(s) for " + check.argument);
         }
-      } else if (check.kind === "javascript-number-assignment") {
-        const pattern = new RegExp("\\bvar\\s+" + escapeRegExp(check.symbol) + "\\s*=\\s*(-?\\d+)\\s*;", "g");
-        const values = [];
-        let match;
-        while ((match = pattern.exec(source)) !== null) {
-          if (sourceCodePositions[match.index]) values.push(Number(match[1]));
-        }
-        if (values.length !== 1 || values[0] !== expectedValue) {
-          addError(errors, "source.javascript_assignment_drift", checkAt,
-            check.symbol + " parsed values " + JSON.stringify(values) + ", expected [" + expectedValue + "]");
-        }
       } else if (check.kind === "as2-number-assignment") {
         const pattern = new RegExp(escapeRegExp(check.symbol) + "(?:\\s*:\\s*[A-Za-z_$][\\w$]*)?\\s*=\\s*(-?\\d+)\\s*;", "g");
         const values = [];
@@ -1726,20 +1707,17 @@ function validateSources(contract, root, overrides, errors) {
 
 function countsFor(contract) {
   if (!contract || !Array.isArray(contract.domains)) {
-    return { domains: 0, commands: 0, numericFields: 0, vectors: 0, sourceChecks: 0, arrayFields: 0, arrayVectors: 0 };
+    return { domains: 0, commands: 0, numericFields: 0, vectors: 0, sourceChecks: 0 };
   }
   return {
     domains: contract.domains.length,
+    arrayCounts: isObject(contract.arrayCounts) ? Object.keys(contract.arrayCounts).length : 0,
     commands: contract.domains.reduce(function (sum, domain) { return sum + (Array.isArray(domain.commands) ? domain.commands.length : 0); }, 0),
     numericFields: contract.domains.reduce(function (sum, domain) { return sum + (Array.isArray(domain.numericFields) ? domain.numericFields.length : 0); }, 0),
     vectors: isObject(contract.vectors) ? Object.keys(contract.vectors).reduce(function (sum, key) {
       return sum + (isObject(contract.vectors[key]) ? Object.keys(contract.vectors[key]).length : 0);
     }, 0) : 0,
-    sourceChecks: contract.domains.reduce(function (sum, domain) { return sum + (Array.isArray(domain.sourceChecks) ? domain.sourceChecks.length : 0); }, 0),
-    arrayFields: contract.domains.reduce(function (sum, domain) { return sum + (Array.isArray(domain.arrayFields) ? domain.arrayFields.length : 0); }, 0),
-    arrayVectors: isObject(contract.arrayVectors) ? Object.keys(contract.arrayVectors).reduce(function (sum, key) {
-      return sum + (isObject(contract.arrayVectors[key]) ? Object.keys(contract.arrayVectors[key]).length : 0);
-    }, 0) : 0
+    sourceChecks: contract.domains.reduce(function (sum, domain) { return sum + (Array.isArray(domain.sourceChecks) ? domain.sourceChecks.length : 0); }, 0)
   };
 }
 

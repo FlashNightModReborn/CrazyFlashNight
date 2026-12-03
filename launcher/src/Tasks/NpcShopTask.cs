@@ -18,6 +18,7 @@ namespace CF7Launcher.Tasks
             public string OwnerPanel;
             public string OwnerPanelInstanceId;
             public bool IsWrite;
+            public bool AcceptsCompactPreview;
             public bool IsReconcileProbe;
             public int ReconcileEpoch;
             public JObject NormalizedPayload;
@@ -29,9 +30,8 @@ namespace CF7Launcher.Tasks
         private sealed class CatalogAuthority
         {
             public string ShopId;
-            public long Balance;
-            public long BuyRatePermille;
-            public JArray Catalog;
+            public JObject Snapshot;
+            public bool AcceptsCompactPreviewRequest;
         }
 
         private sealed class ResponseValidationFailure
@@ -58,6 +58,7 @@ namespace CF7Launcher.Tasks
         private string _capsuleInstance;
         private string _capsuleOpenId;
         private readonly object _lock = new object();
+        private readonly Dictionary<string, string> _latestSnapshotOffers = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<string, CatalogAuthority> _catalogAuthorities =
             new Dictionary<string, CatalogAuthority>(StringComparer.Ordinal);
         private readonly Dictionary<string, Dictionary<string, JObject>> _batchAuthorities =
@@ -162,6 +163,7 @@ namespace CF7Launcher.Tasks
                 _navigationLeaseTransferred = false;
                 _navigationOwnerPanel = null;
                 _navigationOwnerPanelInstanceId = null;
+                _latestSnapshotOffers.Clear();
                 _catalogAuthorities.Clear();
                 _batchAuthorities.Clear();
                 _tradeAuthorities.Clear();
@@ -450,6 +452,9 @@ namespace CF7Launcher.Tasks
                 return;
             }
 
+            bool acceptsCompactPreview = cmd == "tradePreview"
+                && ((JArray)normalized["purchases"]).Count + ((JArray)normalized["sales"]).Count >= 10;
+            bool canSendCompactRequest = false;
             int fid;
             string capsuleOpenId = null;
             string capsuleInstance = null;
@@ -485,7 +490,7 @@ namespace CF7Launcher.Tasks
                     && !TryFreezeCatalogAuthorityLocked(
                         ownerPanelInstanceId,
                         normalized.Value<string>("shopId"),
-                        out catalogAuthority))
+                        out catalogAuthority, out canSendCompactRequest))
                 {
                     if (!_pendingCalls.TryRememberRejected(callId)) return;
                     RespondError(callId, cmd, ownerPanel, ownerPanelInstanceId, "stale_state");
@@ -523,15 +528,22 @@ namespace CF7Launcher.Tasks
                         OwnerPanel = ownerPanel,
                         OwnerPanelInstanceId = ownerPanelInstanceId,
                         IsWrite = isWrite,
+                        AcceptsCompactPreview = acceptsCompactPreview,
                         IsReconcileProbe = cmd == "snapshot"
                             && _writeState == "needs_reconcile",
                         ReconcileEpoch = _reconcileEpoch,
-                        NormalizedPayload = (JObject)normalized.DeepClone(),
+                        NormalizedPayload = normalized,
                         CatalogAuthority = catalogAuthority,
                         BatchAuthority = batchAuthority,
                         TradeAuthority = tradeAuthority
                     },
                     out fid)) return;
+                if (cmd == "snapshot")
+                {
+                    _latestSnapshotOffers[ownerPanelInstanceId] = callId;
+                    if (_catalogAuthorities.TryGetValue(ownerPanelInstanceId, out var current))
+                        current.AcceptsCompactPreviewRequest = false;
+                }
                 _navigationGeneration++;
                 if (batchAuthority != null)
                     ConsumePreviewAuthorityLocked(
@@ -546,7 +558,11 @@ namespace CF7Launcher.Tasks
                 if (isWrite) _writeState = "write_pending";
             }
 
-            JObject flash = PanelBridge.BuildFlashCommand(action, fid, normalized);
+            bool sendCompactRequest = acceptsCompactPreview && canSendCompactRequest;
+            JObject flash = PanelBridge.BuildFlashCommand(action, fid, sendCompactRequest ? null : normalized);
+            if (cmd == "snapshot") flash["npcPreviewRequestWire"] = 1;
+            if (sendCompactRequest) PackCompactPreviewRequest(flash, normalized);
+            if (acceptsCompactPreview) flash["npcPreviewWire"] = 1;
             if (capsuleOpenId != null)
             {
                 flash["capsuleOpenId"] = capsuleOpenId;
@@ -584,6 +600,7 @@ namespace CF7Launcher.Tasks
             bool malformed = false;
             bool definitiveWrite = false;
             JObject sanitized = null;
+            JObject web;
             lock (_lock)
             {
                 if (!_pendingCalls.TryComplete(fid, out pendingCall))
@@ -593,11 +610,24 @@ namespace CF7Launcher.Tasks
                 }
                 _navigationGeneration++;
                 entry = pendingCall.Context;
+                bool latestSnapshotOffer = TakeSnapshotOfferLocked(entry, pendingCall.WebCallId);
                 malformed = !TrySanitizeResponse(msg, entry, out sanitized);
                 definitiveWrite = entry.IsWrite && !malformed && IsDefinitiveWriteResponse(msg, entry.WebCmd);
+                // Finish the private response before a pending commit can read it as frozen authority.
+                web = malformed
+                    ? new JObject { ["success"] = false, ["error"] = "malformed_response" }
+                    : sanitized;
+                web["type"] = "panel_resp";
+                web["domain"] = "npcshop";
+                web["panel"] = entry.OwnerPanel;
+                web["panelInstanceId"] = entry.OwnerPanelInstanceId;
+                web["cmd"] = entry.WebCmd;
+                web["callId"] = pendingCall.WebCallId;
+                if (entry.IsWrite && !definitiveWrite) web["requiresReconcile"] = true;
                 if (!malformed && msg != null && msg.Value<bool?>("success") == true
                     && IsStateResponseCommand(entry.WebCmd))
-                    RememberCatalogAuthorityLocked(entry, sanitized);
+                    RememberCatalogAuthorityLocked(entry, sanitized,
+                        latestSnapshotOffer && JToken.DeepEquals(msg["npcPreviewRequestWire"], new JValue(1)));
                 if (!malformed && msg != null && msg.Value<bool?>("success") == true
                     && entry.WebCmd == "batchPreview")
                     RememberPreviewAuthorityLocked(
@@ -632,16 +662,6 @@ namespace CF7Launcher.Tasks
             }
             TryLogResponseValidation(
                 msg, entry, pendingCall.WebCallId, fid, malformed);
-            JObject web = malformed
-                ? new JObject { ["success"] = false, ["error"] = "malformed_response" }
-                : sanitized;
-            web["type"] = "panel_resp";
-            web["domain"] = "npcshop";
-            web["panel"] = entry.OwnerPanel;
-            web["panelInstanceId"] = entry.OwnerPanelInstanceId;
-            web["cmd"] = entry.WebCmd;
-            web["callId"] = pendingCall.WebCallId;
-            if (entry.IsWrite && !definitiveWrite) web["requiresReconcile"] = true;
             PostToWeb(web.ToString(Formatting.None));
             if (respond != null) respond(null);
         }
@@ -723,6 +743,7 @@ namespace CF7Launcher.Tasks
                 _navigationLeaseTransferred = false;
                 _navigationOwnerPanel = null;
                 _navigationOwnerPanelInstanceId = null;
+                _latestSnapshotOffers.Clear();
                 _catalogAuthorities.Clear();
                 _batchAuthorities.Clear();
                 _tradeAuthorities.Clear();
@@ -946,7 +967,7 @@ namespace CF7Launcher.Tasks
                 case "insufficient_money": case "inventory_full": case "stale_state": case "sell_forbidden":
                 case "insufficient_quantity": case "nothing_to_sell": case "busy": return true;
                 case "duplicate_line": case "invalid_price": case "destination_full":
-                case "domain_cap": case "quantity_overflow": return true;
+                case "domain_cap": case "quantity_overflow": case "domain_rejected": return true;
                 default: return false;
             }
         }
@@ -959,6 +980,13 @@ namespace CF7Launcher.Tasks
             sanitized = null;
             if (msg == null || entry == null || msg["success"] == null
                 || msg["success"].Type != JTokenType.Boolean) return false;
+            if (msg.Property("npcPreviewWire") != null || msg.Property("purchaseRows") != null
+                || msg.Property("saleRows") != null)
+            {
+                if (!entry.AcceptsCompactPreview || entry.WebCmd != "tradePreview" || !msg.Value<bool>("success"))
+                    return false;
+                return TryExpandCompactTradePreview(msg, entry, out sanitized);
+            }
             if (!msg.Value<bool>("success"))
             {
                 if (!HasErrorCode(msg)) return false;
@@ -1413,27 +1441,31 @@ namespace CF7Launcher.Tasks
         private bool TryFreezeCatalogAuthorityLocked(
             string ownerPanelInstanceId,
             string shopId,
-            out JObject frozen)
+            out JObject frozen, out bool acceptsCompactPreviewRequest)
         {
             frozen = null;
+            acceptsCompactPreviewRequest = false;
             CatalogAuthority current;
             if (string.IsNullOrEmpty(ownerPanelInstanceId)
                 || string.IsNullOrEmpty(shopId)
                 || !_catalogAuthorities.TryGetValue(ownerPanelInstanceId, out current)
                 || current == null
                 || current.ShopId != shopId
-                || current.Catalog == null) return false;
-            frozen = new JObject
-            {
-                ["shopId"] = current.ShopId,
-                ["balance"] = current.Balance,
-                ["buyRatePermille"] = current.BuyRatePermille,
-                ["catalog"] = current.Catalog.DeepClone()
-            };
+                || current.Snapshot == null) return false;
+            frozen = current.Snapshot;
+            acceptsCompactPreviewRequest = current.AcceptsCompactPreviewRequest;
             return true;
         }
 
-        private void RememberCatalogAuthorityLocked(PendingRequest entry, JObject state)
+        private bool TakeSnapshotOfferLocked(PendingRequest entry, string callId)
+        {
+            if (entry.WebCmd != "snapshot" || !_latestSnapshotOffers.TryGetValue(entry.OwnerPanelInstanceId, out var current)
+                || current != callId) return false;
+            _latestSnapshotOffers.Remove(entry.OwnerPanelInstanceId);
+            return true;
+        }
+
+        private void RememberCatalogAuthorityLocked(PendingRequest entry, JObject state, bool echoedOffer)
         {
             JArray catalog = state != null ? state["catalog"] as JArray : null;
             string shopId = state != null ? state.Value<string>("shopId") : null;
@@ -1445,9 +1477,11 @@ namespace CF7Launcher.Tasks
             _catalogAuthorities[entry.OwnerPanelInstanceId] = new CatalogAuthority
             {
                 ShopId = shopId,
-                Balance = state.Value<long>("balance"),
-                BuyRatePermille = state.Value<long>("buyRatePermille"),
-                Catalog = (JArray)catalog.DeepClone()
+                AcceptsCompactPreviewRequest = entry.WebCmd == "snapshot" ? echoedOffer
+                    : _catalogAuthorities.TryGetValue(entry.OwnerPanelInstanceId, out var previous)
+                        && previous.ShopId == shopId && previous.AcceptsCompactPreviewRequest,
+                // New snapshots replace this private object. Pending requests retain their own generation.
+                Snapshot = CopyResponseKeys(state, "shopId", "balance", "buyRatePermille", "catalog")
             };
         }
 
@@ -1521,7 +1555,7 @@ namespace CF7Launcher.Tasks
                 || current == null
                 || (expectedShopId != null
                     && current.Value<string>("shopId") != expectedShopId)) return false;
-            frozen = (JObject)current.DeepClone();
+            frozen = current;
             return true;
         }
 
@@ -1543,7 +1577,7 @@ namespace CF7Launcher.Tasks
             // latest-preview contract locally so an older but once-valid token fails
             // before dispatch after a newer authoritative preview has replaced it.
             ownerAuthorities.Clear();
-            ownerAuthorities[token] = (JObject)preview.DeepClone();
+            ownerAuthorities[token] = preview;
         }
 
         private static void ConsumePreviewAuthorityLocked(
@@ -1654,6 +1688,121 @@ namespace CF7Launcher.Tasks
             return true;
         }
 
+        private static bool IsScalarAsset(string itemName)
+        {
+            return itemName == "金币" || itemName == "K点"
+                || itemName == "经验值" || itemName == "技能点";
+        }
+
+        private static bool IsPurchaseDestination(JToken token, string authoritativeName)
+        {
+            // Gold would credit the payment wallet itself; XP can trigger level-up side effects outside the shop transaction.
+            if (IsScalarAsset(authoritativeName))
+                return (authoritativeName == "K点" || authoritativeName == "技能点")
+                    && IsOneOf(token, "scalar", "bag");
+            return IsOneOf(token, "bag", "material", "intelligence", "quickslot", "equipment");
+        }
+
+        private static void PackCompactPreviewRequest(JObject flash, JObject normalized)
+        {
+            var buyRows = new JArray();
+            foreach (JObject purchase in (JArray)normalized["purchases"])
+                buyRows.Add(new JArray(purchase.Value<int>("catalogIndex"), purchase.Value<int>("quantity")));
+            var sellRows = new JArray();
+            foreach (JObject sale in (JArray)normalized["sales"])
+            {
+                var source = (JObject)sale["source"];
+                var row = new JObject();
+                if (sale.Value<string>("scope") == "same_name") row["g"] = source.Value<int>("slot");
+                else
+                {
+                    if (source.Value<string>("containerId") == "背包") row["b"] = source.Value<int>("slot");
+                    else row["m"] = source.Value<string>("key");
+                    int quantity = sale.Value<int>("quantity");
+                    if (quantity != 1) row["q"] = quantity;
+                }
+                row["expectedLease"] = source.Value<string>("expectedLease");
+                sellRows.Add(row);
+            }
+            flash["v"] = normalized.Value<int>("v");
+            flash["shopId"] = normalized.Value<string>("shopId");
+            flash["npcPreviewRequestWire"] = 1;
+            flash["buyRows"] = buyRows;
+            flash["sellRows"] = sellRows;
+        }
+
+        private static readonly string[] CompactPurchaseFields = {
+            "catalogIndex", "itemName", "displayName", "icon", "itemKind", "quantity",
+            "unitPrice", "total", "maxQuantity", "purchaseLimit", "maxAffordable",
+            "maxByCapacity", "maxPurchasable", "destinationView", "limitingReason"
+        };
+        private static readonly string[] CompactSaleFields = {
+            "sourceIdentity", "itemName", "displayName", "icon", "itemKind", "quantity",
+            "total", "scope", "matchedCount", "eligibleCount", "protectedCount"
+        };
+        private static readonly string[] CompactPublicFields = {
+            "success", "v", "shopId", "tradeToken", "buyTotal", "sellTotal", "netDelta",
+            "projectedBalance", "requiredSlots", "availableSlots", "missingSlots", "canCommit", "blockingError"
+        };
+
+        private static bool TryExpandCompactTradePreview(JObject msg, PendingRequest entry, out JObject sanitized)
+        {
+            sanitized = null;
+            if (msg["task"]?.Type != JTokenType.String || msg.Value<string>("task") != "npcshop_response"
+                || !JToken.DeepEquals(msg["npcPreviewWire"], new JValue(1))
+                || !JToken.DeepEquals(msg["v"], new JValue(1))
+                || !HasOnlyKeys(msg, "task", "callId", "npcPreviewWire", "purchaseRows", "saleRows",
+                    "success", "v", "shopId", "tradeToken", "buyTotal", "sellTotal", "netDelta",
+                    "projectedBalance", "requiredSlots", "availableSlots", "missingSlots", "canCommit", "blockingError")
+                || msg["purchaseRows"] is not JArray purchaseRows || msg["saleRows"] is not JArray saleRows
+                || entry.NormalizedPayload["purchases"] is not JArray purchases || purchases.Count != purchaseRows.Count
+                || entry.NormalizedPayload["sales"] is not JArray sales || sales.Count != saleRows.Count) return false;
+
+            foreach (string name in CompactPublicFields)
+            {
+                if (msg[name] is not JValue field || field.Value is System.Numerics.BigInteger) return false;
+            }
+            var purchaseIds = new HashSet<int>();
+            foreach (JObject intent in purchases) purchaseIds.Add(intent.Value<int>("catalogIndex"));
+            var saleIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (JObject intent in sales) saleIds.Add(TradeSaleIdentity(intent));
+            var purchaseLines = new JArray();
+            foreach (JToken token in purchaseRows)
+            {
+                if (token is not JArray row || row.Count != CompactPurchaseFields.Length
+                    || row[0] is not JValue index || index.Value is System.Numerics.BigInteger
+                    || !TryReadInteger(index, 0, 10000, out int id) || !purchaseIds.Remove(id)
+                    || !TryAddCompactLine(row, CompactPurchaseFields, purchaseLines)) return false;
+            }
+            var saleLines = new JArray();
+            foreach (JToken token in saleRows)
+            {
+                if (token is not JArray row || row.Count != CompactSaleFields.Length
+                    || row[0].Type != JTokenType.String || !saleIds.Remove(row[0].Value<string>())
+                    || !TryAddCompactLine(row, CompactSaleFields, saleLines)) return false;
+            }
+            var expanded = CopyResponseKeys(msg, CompactPublicFields);
+            expanded["purchaseLines"] = purchaseLines;
+            expanded["saleLines"] = saleLines;
+            if (!IsAuthoritativeTradePreview(expanded, entry.NormalizedPayload, entry.CatalogAuthority)) return false;
+            sanitized = expanded;
+            return true;
+        }
+
+        private static bool TryAddCompactLine(JArray row, string[] fields, JArray output)
+        {
+            var line = new JObject();
+            for (int i = 0; i < fields.Length; i++)
+            {
+                if (row[i] is not JValue cell || cell.Value is System.Numerics.BigInteger
+                    || (cell.Type != JTokenType.String && cell.Type != JTokenType.Integer
+                        && cell.Type != JTokenType.Float)) return false;
+                line.Add(fields[i], cell.DeepClone());
+            }
+            output.Add(line);
+            return true;
+        }
+
         private static bool IsAuthoritativeTradePreview(
             JObject msg,
             JObject request,
@@ -1715,6 +1864,12 @@ namespace CF7Launcher.Tasks
 
             long purchaseTotal = 0;
             bool hasPotentialCollectionAcquisition = false;
+            bool hasStack = false;
+            bool hasReturnedEquipment = false;
+            bool hasScalarDestination = false;
+            bool hasNonScalarDestination = false;
+            bool hasPhysicalLimit = false;
+            bool hasExceededCapacityBound = false;
             var seenPurchases = new HashSet<int>();
             foreach (JToken responseToken in purchaseLines)
             {
@@ -1750,9 +1905,12 @@ namespace CF7Launcher.Tasks
                     || !IsIdentityString(line["displayName"], 256)
                     || !IsIdentityString(line["icon"], 256)
                     || !IsOneOf(line["itemKind"], "equipment", "stack")
-                    || !IsOneOf(line["destinationView"], "bag", "material", "intelligence", "quickslot", "equipment")
-                    || (destinationView == "intelligence" && itemKind != "stack")
-                    || !IsOneOf(line["limitingReason"], "", "insufficient_money", "inventory_full", "destination_full", "domain_cap", "quantity_overflow")
+                    || !IsPurchaseDestination(line["destinationView"], authoritativeLine.Value<string>("itemName"))
+                    || ((destinationView != "bag" || IsScalarAsset(authoritativeLine.Value<string>("itemName")))
+                        && itemKind != "stack")
+                    || maxAffordable > purchaseLimit || maxByCapacity > purchaseLimit
+                    || !IsOneOf(line["limitingReason"], "", "insufficient_money", "inventory_full", "destination_full",
+                        "domain_cap", "quantity_overflow")
                     || !PermilleMath.TryReadSafeNonNegativeInteger(
                         line["unitPrice"], out lineUnitPrice)
                     || !PermilleMath.TryReadSafeNonNegativeInteger(
@@ -1769,17 +1927,18 @@ namespace CF7Launcher.Tasks
                     || lineTotal != expectedTotal
                     || maxQuantity != authoritativeLine.Value<int>("maxQuantity")) return false;
                 int expectedMaximum = Math.Min(purchaseLimit, Math.Min(maxAffordable, maxByCapacity));
-                string actualLimitingReason = line.Value<string>("limitingReason");
-                bool validLimitingReason = expectedMaximum >= purchaseLimit
-                    ? string.IsNullOrEmpty(actualLimitingReason)
-                    : maxAffordable < maxByCapacity
-                        ? actualLimitingReason == "insufficient_money"
-                        : actualLimitingReason == "domain_cap"
-                            || actualLimitingReason == "quantity_overflow"
-                            || (destinationView == "intelligence"
-                                ? actualLimitingReason == "destination_full"
-                                : actualLimitingReason == "inventory_full");
-                if (maxPurchasable != expectedMaximum || !validLimitingReason) return false;
+                // A capacity bound holds the other rows fixed. Its cause can belong to another row.
+                string limitingReason = line.Value<string>("limitingReason");
+                bool consistentLimit = expectedMaximum == purchaseLimit ? limitingReason == ""
+                    : maxAffordable < maxByCapacity ? limitingReason == "insufficient_money"
+                    : IsOneOf(line["limitingReason"], "inventory_full", "destination_full", "domain_cap", "quantity_overflow");
+                if (maxPurchasable != expectedMaximum || !consistentLimit) return false;
+                hasScalarDestination |= destinationView == "scalar";
+                hasNonScalarDestination |= destinationView != "scalar";
+                hasPhysicalLimit |= limitingReason != "" && limitingReason != "domain_cap"
+                    && limitingReason != "insufficient_money";
+                hasStack |= itemKind == "stack";
+                hasExceededCapacityBound |= quantity > maxByCapacity;
                 if (destinationView == "intelligence") hasPotentialCollectionAcquisition = true;
                 if (!PermilleMath.TryAdd(purchaseTotal, lineTotal, out purchaseTotal)) return false;
             }
@@ -1826,7 +1985,11 @@ namespace CF7Launcher.Tasks
                     || !IsOneOf(line["scope"], "slot", "same_name")
                     || !PermilleMath.TryReadSafeNonNegativeInteger(
                         line["total"], out lineTotal)) return false;
-                if (line.Value<string>("itemKind") == "equipment") hasPotentialCollectionAcquisition = true;
+                if (line.Value<string>("itemKind") == "equipment")
+                {
+                    hasPotentialCollectionAcquisition = true;
+                    hasReturnedEquipment = true;
+                }
                 if (!PermilleMath.TryAdd(saleTotal, lineTotal, out saleTotal)) return false;
             }
 
@@ -1835,6 +1998,11 @@ namespace CF7Launcher.Tasks
             int requiredSlots = msg.Value<int>("requiredSlots");
             int availableSlots = msg.Value<int>("availableSlots");
             int missingSlots = msg.Value<int>("missingSlots");
+            // Scalar grants use no bag slots. Returned equipment may introduce physical mod grants.
+            if (hasScalarDestination && !hasNonScalarDestination && !hasReturnedEquipment
+                && (hasPhysicalLimit || requiredSlots != 0 || missingSlots != 0
+                    || (blockingError != "" && blockingError != "domain_cap" && blockingError != "insufficient_money")))
+                return false;
             long expectedNetDelta;
             long expectedProjectedBalance;
             if (!PermilleMath.TryAdd(
@@ -1845,17 +2013,19 @@ namespace CF7Launcher.Tasks
             bool consistentCommitState = responseProjectedBalance < 0
                 ? !canCommit && blockingError == "insufficient_money"
                 : blockingError == "domain_cap" || blockingError == "quantity_overflow"
-                    ? !canCommit && missingSlots == 0
-                    : blockingError == "destination_full"
-                        ? !canCommit && hasPotentialCollectionAcquisition
-                        : missingSlots > 0
-                            ? !canCommit && blockingError == "inventory_full"
-                            : canCommit && string.IsNullOrEmpty(blockingError);
+                    ? !canCommit && (hasExceededCapacityBound || hasReturnedEquipment)
+                        && (hasStack || (hasReturnedEquipment && blockingError == "domain_cap"))
+                : blockingError == "destination_full"
+                    ? !canCommit && hasPotentialCollectionAcquisition
+                    : missingSlots > 0
+                        ? !canCommit && blockingError == "inventory_full"
+                        : canCommit && !hasExceededCapacityBound && string.IsNullOrEmpty(blockingError);
             return buyTotal == purchaseTotal && responseSellTotal == saleTotal
                 && responseNetDelta == expectedNetDelta
                 && responseProjectedBalance == expectedProjectedBalance
                 && missingSlots == Math.Max(0, requiredSlots - availableSlots)
-                && IsOneOf(msg["blockingError"], "", "insufficient_money", "inventory_full", "destination_full", "domain_cap", "quantity_overflow")
+                && IsOneOf(msg["blockingError"], "", "insufficient_money", "inventory_full", "destination_full",
+                    "domain_cap", "quantity_overflow")
                 && consistentCommitState;
         }
 
@@ -1989,7 +2159,7 @@ namespace CF7Launcher.Tasks
                     && resultQuantity == requestedQuantity
                     && IsIdentityString(msg["itemName"], 128)
                     && msg.Value<string>("itemName") == authoritativeLine.Value<string>("itemName")
-                    && IsOneOf(msg["destinationView"], "bag", "material", "intelligence", "quickslot")
+                    && IsPurchaseDestination(msg["destinationView"], authoritativeLine.Value<string>("itemName"))
                     && PermilleMath.TryReadSafeNonNegativeInteger(
                         msg["total"], out resultTotal)
                     && TryComputePurchaseTotal(
@@ -2249,6 +2419,7 @@ namespace CF7Launcher.Tasks
             PendingRequest entry = pendingCall.Context;
             lock (_lock)
             {
+                TakeSnapshotOfferLocked(entry, pendingCall.WebCallId);
                 _navigationGeneration++;
                 if (entry.IsWrite)
                 {

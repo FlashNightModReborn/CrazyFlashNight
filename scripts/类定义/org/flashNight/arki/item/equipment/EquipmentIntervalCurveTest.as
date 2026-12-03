@@ -18,7 +18,8 @@ class org.flashNight.arki.item.equipment.EquipmentIntervalCurveTest {
     public static function runAllTests():Void {
         index=0;passed=0;failed=0;items={};mods=[];
         paths=["武器_手枪_手枪.xml","武器_手枪_冲锋枪.xml","武器_长枪_冲锋枪.xml","武器_长枪_机枪.xml",
-            "武器_长枪_压制机枪.xml","武器_长枪_霰弹枪.xml","equipment_mods/高等材料_枪械专用.xml"];
+            "武器_长枪_压制机枪.xml","武器_长枪_霰弹枪.xml","equipment_mods/高等材料_枪械专用.xml",
+            "equipment_mods/中等材料_枪械专用.xml"];
         loadNext();
     }
     private static function loadNext():Void {
@@ -47,7 +48,7 @@ class org.flashNight.arki.item.equipment.EquipmentIntervalCurveTest {
             mods.push({name:"测试间隔固定值",use:"手枪",stats:{flat:{interval:7}}});
             mods.push({name:"测试间隔曲线",use:"手枪",stats:{curve:{interval:{type:"saturatingAdd",amount:16,pivot:48}}}});
             ModRegistry.loadModData(mods);ItemUtil.itemDataDict=items;EquipmentUtil.modDict=ModRegistry.getModDict();
-            testOperators();testData();testComposition();testPresentation();testBounds();
+            testOperators();testData();testSlugData();testComposition();testPresentation();testBounds();
             trace("EquipmentIntervalCurveTest Phases: operator,data,composition,presentation,bounds");
         }catch(error){check(false,"exception "+error);}
         ItemUtil.itemDataDict=oldItems;EquipmentUtil.modDict=oldDict;
@@ -110,6 +111,26 @@ class org.flashNight.arki.item.equipment.EquipmentIntervalCurveTest {
         same(180,calc(name,[ammo,"测试间隔曲线"]).interval,"later same-property curve wins by existing contract");
         same(193,calc(name,["测试间隔曲线",ammo]).interval,"reverse curve order explicitly changes the winner");
     }
+    private static function testSlugData():Void {
+        var fixtures:Array=[["TTI Gen 12",140,228],["AA12",160,252],["AA12丧尸",150,240],
+            ["ZUX197",400,520],["双管白火铳",550,677],["雷明登870急速型",550,677],["雷明登870警用型",1500,1641]];
+        for (var i:Number=0;i<fixtures.length;i++) {
+            var name:String=fixtures[i][0];
+            var before:Object=items[name].data;
+            var converted:Object=calc(name,["独头弹"]);
+            same(fixtures[i][2],converted.interval,name+" slug interval");
+            same(Math.round(before.power*before.split/4),converted.power,name+" slug first-hit power");
+            check(converted.bullet=="巴雷特子弹" && converted.split==1 && converted.slugHitPowerRetention===0.75,
+                name+" plugin slug projectile");
+            check(converted.impact==before.impact && converted.diffusion==before.diffusion &&
+                converted.clipname==before.clipname && converted.capacity==before.capacity &&
+                converted.reloadType==before.reloadType && converted.velocity==Math.max(80,before.velocity),
+                name+" impact, spread, ammo, reload and velocity policy");
+            var restored:Object=calc(name,[]);
+            check(restored.interval==fixtures[i][1] && restored.slugHitPowerRetention===undefined,
+                name+" uninstall restores interval and projectile provenance");
+        }
+    }
     private static function stat(name:String, installed:Array):Number {
         var rows:Array=EquipmentStatProjector.project(name,{level:1,mods:installed});
         for(var i:Number=0;i<rows.length;i++)if(rows[i].key=="fireRate")return rows[i].value;
@@ -120,6 +141,8 @@ class org.flashNight.arki.item.equipment.EquipmentIntervalCurveTest {
         same(7.1,stat("TTI 2011 Combat Master",[]),"TTI before preview");
         same(5.1,stat("TTI 2011 Combat Master",["磁稳贯穿弹"]),"TTI after preview uses the real calculator");
         same(16.5,stat("M134",["磁稳贯穿弹"]),"vertical preview retains split-based shot density");
+        same(7.1,stat("TTI Gen 12",[]),"slug host before preview");
+        same(4.3,stat("TTI Gen 12",["独头弹"]),"slug after preview is projected from 228 ms");
         testRejectedHitBehaviorPreview();
     }
     private static function testRejectedHitBehaviorPreview():Void {

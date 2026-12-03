@@ -8190,6 +8190,7 @@ namespace CF7Launcher.Guardian
                 case "dispatchBoardDetail":
                 case "dispatchBoardBriefing":
                 case "dispatchBoardEnter":
+                case "wastelandRecruitStart":
                 case "navigate":
                 case "refresh":
                 case "open_stage_select":
@@ -8328,7 +8329,12 @@ namespace CF7Launcher.Guardian
                         else if (panel == "tasks")
                         {
                             LogManager.Log("[Panel] Routing cmd=" + cmd + " to TaskTask, _taskTask=" + (_taskTask != null ? "ok" : "NULL"));
-                            if (_taskTask != null) _taskTask.HandleWebRequest(cmd, parsed);
+                            if (cmd == "wastelandRecruitStart")
+                            {
+                                if (_bookshelfTask != null) _bookshelfTask.HandleWastelandRequest(parsed);
+                                else RespondPanelDomainError(parsed, "bookshelf_unavailable");
+                            }
+                            else if (_taskTask != null) _taskTask.HandleWebRequest(cmd, parsed);
                         }
                         else if (cmd == "enter" || cmd == "jump_frame" || cmd == "return_frame" || cmd == "open_stage_select")
                         {

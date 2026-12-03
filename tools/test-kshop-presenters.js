@@ -260,6 +260,94 @@ test('KShop protocol preserves an all-distinct identity triple', () => {
         ['rule.alpha','展示 Beta','icon.gamma']);
 });
 
+test('historical carts keep every row in order; saves and checkout still require at most 40', () => {
+    const catalog = Array.from({length:257}, (_, idx) => ({...protocolCatalog[0], idx}));
+    const rows = catalog.map(({idx}) => ({idx, qty:1})).reverse();
+    const snapshot = cart => Runtime.KShopProtocol.sanitizeBulkSnapshot({...protocolBulk, catalog, cart});
+    for (const count of [40, 41, 233, 255, 256, 257]) {
+        const cart = rows.slice(0, count);
+        const original = JSON.stringify(cart);
+        const read = snapshot(cart);
+        if (count <= 256) assert.deepStrictEqual(read && read.cart, cart);
+        else assert.strictEqual(read, null);
+        assert.strictEqual(!!Runtime.KShopProtocol.normalizeRequest('saveCart', {cart}), count <= 40);
+        assert.strictEqual(!!Runtime.KShopProtocol.normalizeRequest('checkoutPreview', {v:1, cart}), count <= 40);
+        assert.strictEqual(JSON.stringify(cart), original);
+    }
+    for (const invalid of [[rows[0],rows[0]], [{idx:258,qty:1}], [{idx:0,qty:0}]]) {
+        assert.strictEqual(snapshot(invalid), null);
+    }
+    const forty = rows.slice(0, 40);
+    assert.deepStrictEqual(Cart.addItem(forty, rows[40].idx, 1, true, 999),
+        {changed:false, error:'cart_line_limit', cart:forty});
+    assert.strictEqual(Cart.addItem(forty, forty[0].idx, 1, true, 999).cart[0].qty, 2);
+});
+
+test('save failures preserve editable drafts, bound reads and never replay the same write', () => {
+    for (const failure of ['not_sent', 'busy', 'synthetic_busy', 'busy_with_cause',
+        'uncertain_busy', 'invalid_response', 'timeout', 'stale_state']) {
+        const requests = [], timers = new Map(), failures = [];
+        let cart = protocolCart.slice(), timerId = 0;
+        const coordinator = new Runtime.KShopWriteCoordinator({
+            getCart:() => cart,
+            request:(cmd, payload, reply) => { requests.push({cmd, payload, reply}); },
+            setTimer:fn => { timers.set(++timerId, fn); return timerId; },
+            clearTimer:id => timers.delete(id), onSaveFailure:result => failures.push(result)
+        });
+        coordinator.open();
+        coordinator.markCartChanged();
+        const timer = timers.get(timerId);
+        timers.delete(timerId);
+        timer();
+        assert.deepStrictEqual(requests.map(r => r.cmd), ['saveCart']);
+        const local = failure === 'not_sent', busy = failure === 'busy';
+        const response = {success:false, error:failure};
+        if (local) Object.assign(response, {error:'invalid_payload', clientSynthetic:true});
+        if (failure === 'synthetic_busy') Object.assign(response, {error:'busy', clientSynthetic:true});
+        if (failure === 'busy_with_cause') Object.assign(response, {error:'busy', cause:'timeout'});
+        if (failure === 'uncertain_busy') Object.assign(response, {error:'reconcile_required', cause:'busy'});
+        requests[0].reply(response, local ? 'not_sent' : undefined);
+        if (!local && !busy) {
+            assert.deepStrictEqual(requests.map(r => r.cmd), ['saveCart', 'bulkQuery']);
+            requests[1].reply(protocolBulk);
+            assert.strictEqual(failures[0].cause, response.error);
+            assert.deepStrictEqual(failures[0].originalResponse, response);
+        }
+        assert.strictEqual(failures.length, 1);
+        assert.strictEqual(timers.size, 0);
+        assert.strictEqual(requests.filter(r => r.cmd === 'saveCart').length, 1);
+        assert.strictEqual(requests.filter(r => r.cmd === 'bulkQuery').length, local || busy ? 0 : 1);
+        assert.ok(coordinator.canEditCart() && coordinator.debugState().dirty);
+        cart = [];
+        coordinator.markCartChanged();
+        let closed;
+        coordinator.close(r => { closed = r; });
+        assert.strictEqual(requests.at(-1).cmd, 'saveCart');
+        requests.at(-1).reply({success:true, cart:[], adjusted:false});
+        assert.ok(closed.success);
+        coordinator.forceClose();
+    }
+});
+
+test('closing during an outstanding recovery read returns the editable draft without a second write', () => {
+    const requests = [];
+    let fire, closed;
+    const coordinator = new Runtime.KShopWriteCoordinator({
+        getCart:() => protocolCart, request:(cmd, payload, reply) => requests.push({cmd, reply}),
+        setTimer:fn => { fire = fn; return 1; }, clearTimer:() => {}
+    });
+    coordinator.open();
+    coordinator.markCartChanged();
+    fire();
+    requests[0].reply({success:false, error:'timeout'});
+    coordinator.close(r => { closed = r; });
+    requests[1].reply(protocolBulk);
+    assert.deepStrictEqual(requests.map(r => r.cmd), ['saveCart','bulkQuery']);
+    assert.strictEqual(closed.error, 'cart_not_saved');
+    assert.strictEqual(closed.cause, 'timeout');
+    assert.ok(coordinator.canEditCart());
+});
+
 test('KShop tooltip accepts optional Host document without loosening catalog identity', () => {
     const payload = {idx:0};
     const business = {success:true,descHTML:'完整说明',introHTML:'完整属性',
@@ -319,6 +407,47 @@ test('KShop protocol rejects missing, blank and undefined identity fields', () =
     blankInternal.catalog[0].item = '   ';
     assert.strictEqual(Runtime.KShopProtocol.sanitizeBulkSnapshot(blankInternal),null);
 });
+
+test('checkoutPreview keeps the authority cause when fixing another row would still block delivery', () => {
+    const exercise = (kind, room, balance, blocking, canCommit, accepted) => {
+        const duplicate = kind === 'duplicate', clipped = kind === 'clipped';
+        const quantities = clipped ? [1,600000,600000] : [1,1];
+        const names = duplicate ? ['A兵团制式套装改造图纸','A兵团制式套装改造图纸'] :
+            clipped ? ['爱心勋章','A兵团制式套装改造图纸','A兵团制式套装改造图纸'] :
+            ['爱心勋章','A兵团制式套装改造图纸'];
+        const prices = clipped ? [1,1,1] : duplicate ? [1100,1100] : [2500,1100];
+        const total = quantities.reduce((sum,q,i) => sum + q * prices[i], 0);
+        const picks = quantities.map((q,i) => ({idx:i,qty:q}));
+        const saved = JSON.stringify(picks);
+        const catalog = names.map((n,i) => ({...protocolCatalog[0], idx:i, id:'reason.'+i, item:n,
+            displayname:n, icon:n, price:prices[i], maxQuantity:clipped && i > 0 ? 999999 : 1}));
+        const purchaseLines = names.map((n,i) => {
+            const quantity = quantities[i], unitPrice = prices[i], maximum = catalog[i].maxQuantity;
+            const affordable = Math.max(0, Math.min(maximum,Math.floor((balance-total+quantity*unitPrice)/unitPrice)));
+            return {catalogIndex:i,itemName:n,displayName:n,icon:n,quantity,unitPrice,total:quantity*unitPrice,
+                maxQuantity:maximum,maxAffordable:affordable,maxByCapacity:room?maximum:0,
+                maxPurchasable:room?affordable:0,itemKind:!duplicate && i===0?'equipment':'information'};
+        });
+        const quote = {...protocolPreview,total,balance,projectedBalance:balance-total,canCommit,blockingError:blocking,purchaseLines};
+        const result = Runtime.KShopProtocol.sanitizeResponse('checkoutPreview',{v:1,cart:picks},quote,
+            {...protocolAuthority,catalog,balance,cart:picks});
+        assert.strictEqual(!!result,accepted,JSON.stringify({kind,room,balance,blocking,canCommit}));
+        assert.strictEqual(JSON.stringify(picks),saved);
+    };
+    exercise('mixed',false,100000,'inventory_full',false,true);
+    exercise('mixed',false,100000,'destination_full',false,false);
+    exercise('mixed',false,0,'insufficient_kpoints',false,true);
+    exercise('mixed',false,0,'inventory_full',false,false);
+    exercise('mixed',true,100000,'',true,true);
+    exercise('mixed',true,100000,'inventory_full',false,false);
+    exercise('duplicate',false,100000,'destination_full',false,true);
+    exercise('duplicate',false,100000,'inventory_full',false,false);
+    exercise('duplicate',true,100000,'',true,false);
+    exercise('clipped',false,2000000,'destination_full',false,true);
+    exercise('clipped',false,2000000,'inventory_full',false,true);
+    exercise('clipped',false,2000000,'arbitrary_failure',false,false);
+});
+
 
 test('KShop protocol rejects near-match identity and wrong selector echo', () => {
     const near = JSON.parse(JSON.stringify(protocolPreview));

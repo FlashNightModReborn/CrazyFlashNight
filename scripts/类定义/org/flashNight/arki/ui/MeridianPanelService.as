@@ -15,8 +15,8 @@
  *       当前配置不给值，命中时报 node_info_missing，日后按穴分情报只改数据文件。
  * 技能强化：本期只提供接口（node.skillMod 聚合 + getSkillModifier 查询），无现役消费方。
  * 任务判定：isNodeLit/getLitCount 只读当前角色与现役配置，不补建存档容器，孤立节点不计数。
- * 持久写：点亮为内存原子事务（扣 K 点与写点亮集之间无中断窗口），随后单次 flush；
- *         未确认落盘时按 save_pending 语义上报，不盲目重放，重试由幂等结果缓存兜底。
+ * 持久写：材料/药剂先经 ItemUtil 预检与资产事务扣除，再写点亮集并单次 flush；
+ *         首写失败恢复完整资产快照；未确认落盘只重试保存，不重复扣物资。
  */
 class org.flashNight.arki.ui.MeridianPanelService {
     /** 四类收益的判定顺序；同时用作配置缺字段时的兜底预算键表。 */
@@ -26,6 +26,7 @@ class org.flashNight.arki.ui.MeridianPanelService {
     private static var _json:LiteJSON;
     private static var _config:Array = null;
     private static var _nodeIndex:Object = null;
+    private static var _costModel:Object = {valuePerCost:10, markup:1.2};
     // 静态字段初始化只写字面量：AVM1 里在初始化表达式中调用静态方法的时序不可靠。
     private static var _caps:Object = {innerPower:50, hp:1000, mp:1000, defense:500};
     private static var _loading:Boolean = false;
@@ -119,6 +120,7 @@ class org.flashNight.arki.ui.MeridianPanelService {
     private static function onConfigLoaded(raw:Object):Void {
         _loading = false;
         _caps = readCaps(raw == null ? null : raw.bonusCaps);
+        _costModel = readCostModel(raw == null ? null : raw.costModel);
         _config = sanitizeConfig(raw == null ? null : raw.meridians);
         _dirty = true;
         // 配置是共享只读数据；只有已在等待的当前角色可声明自己的活体失效。
@@ -144,6 +146,32 @@ class org.flashNight.arki.ui.MeridianPanelService {
             innerPower:source.innerPower, hp:source.hp,
             mp:source.mp, defense:source.defense
         };
+    }
+
+    private static function readCostModel(value:Object):Object {
+        var result:Object = {valuePerCost:10, markup:1.2};
+        if (value == null || typeof value != "object") return result;
+        var scale:Number = Number(value.valuePerCost), markup:Number = Number(value.markup);
+        if (isFinite(scale) && scale > 0 && scale <= 1000) result.valuePerCost = scale;
+        if (isFinite(markup) && markup >= 1 && markup <= 2) result.markup = markup;
+        return result;
+    }
+
+    private static function cleanIngredients(value:Object):Array {
+        var result:Array = [];
+        if (!(value instanceof Array)) return result;
+        var total:Number = 0, seen:Object = {};
+        for (var i:Number = 0; i < value.length; i++) {
+            var entry:Object = value[i], share:Number = Number(entry.share);
+            if (entry == null || typeof entry.name != "string" || entry.name == ""
+                    || seen["$" + entry.name] === true || !isFinite(share) || share <= 0) return [];
+            seen["$" + entry.name] = true;
+            total += share;
+            result.push({name:entry.name, share:share});
+        }
+        if (!(total > 0)) return [];
+        for (i = 0; i < result.length; i++) result[i].share /= total;
+        return result;
     }
 
     private static function isBonusType(value:Object):Boolean {
@@ -212,6 +240,7 @@ class org.flashNight.arki.ui.MeridianPanelService {
                 name:typeof meridian.name == "string" ? meridian.name : meridian.id,
                 desc:typeof meridian.desc == "string" ? meridian.desc : "",
                 requiredInfo:cleanInfo,
+                ingredients:cleanIngredients(meridian.ingredients),
                 nodes:cleanNodes
             });
         }
@@ -401,10 +430,11 @@ class org.flashNight.arki.ui.MeridianPanelService {
         }
         var result:Object = {
             success:true, v:1,
-            meridians:_config,
+            meridians:publicConfig(),
             lit:getLitNodes(),
             kpoint:Number(_root.虚拟币),
-            infoValues:readInfoValues()
+            infoValues:readInfoValues(),
+            itemValues:readItemValues()
         };
         return attachBonuses(result);
     }
@@ -445,6 +475,88 @@ class org.flashNight.arki.ui.MeridianPanelService {
         result.callId = callId;
         result.operation = "light";
         send(result);
+    }
+
+    private static function itemPrice(name:String):Number {
+        var data:Object = org.flashNight.arki.item.ItemUtil.getRawItemData(name);
+        var price:Number = data == null ? NaN : Number(data.price);
+        return isFinite(price) && price > 0 ? price : NaN;
+    }
+
+    private static function ownedItem(name:String):Number {
+        var total:Number = 0;
+        if (org.flashNight.arki.item.ItemUtil.isMaterial(name)) {
+            return _root.收集品栏 == null || _root.收集品栏.材料 == null
+                ? 0 : Number(_root.收集品栏.材料.getValue(name));
+        }
+        if (_root.物品栏 == null) return 0;
+        var containers:Array = [_root.物品栏.背包, _root.物品栏.药剂栏];
+        for (var c:Number = 0; c < containers.length; c++) {
+            var inventory:Object = containers[c];
+            if (inventory == null || typeof inventory.getIndexes != "function") continue;
+            var indexes:Array = inventory.getIndexes();
+            for (var i:Number = 0; i < indexes.length; i++) {
+                var item:Object = inventory.getItem(indexes[i]);
+                if (item == null || item.name != name) continue;
+                var value:Number = Number(item.value);
+                if (isFinite(value) && value > 0) total += value;
+            }
+        }
+        return total;
+    }
+
+    private static function requirementsFor(node:Object, meridianId:String):Array {
+        var meridian:Object = findMeridian(meridianId);
+        if (meridian == null || !(meridian.ingredients instanceof Array) || meridian.ingredients.length == 0) return null;
+        var baseValue:Number = Number(node.cost) * Number(_costModel.valuePerCost) * Number(_costModel.markup);
+        if (!isFinite(baseValue) || baseValue < 0) return null;
+        var result:Array = [];
+        for (var i:Number = 0; i < meridian.ingredients.length; i++) {
+            var ingredient:Object = meridian.ingredients[i];
+            var price:Number = itemPrice(ingredient.name);
+            var count:Number = baseValue > 0 ? Math.max(1, Math.round(baseValue * Number(ingredient.share) / price)) : 0;
+            if (!isFinite(count) || count < 0 || count > 9007199254740991) return null;
+            result.push({name:ingredient.name, count:count, unitPrice:price, owned:ownedItem(ingredient.name)});
+        }
+        return result;
+    }
+
+    private static function publicConfig():Array {
+        var projected:Array = org.flashNight.gesh.object.PersistedSnapshot.cloneData(_config);
+        for (var m:Number = 0; m < projected.length; m++) {
+            for (var n:Number = 0; n < projected[m].nodes.length; n++) {
+                var node:Object = projected[m].nodes[n];
+                var required:Array = requirementsFor(node, projected[m].id);
+                node.costItems = required == null ? [] : required;
+                node.costValid = required != null;
+            }
+        }
+        return projected;
+    }
+
+    private static function readItemValues():Object {
+        var values:Object = {}, seen:Object = {};
+        if (_config == null) return values;
+        for (var m:Number = 0; m < _config.length; m++) {
+            var ingredients:Array = _config[m].ingredients;
+            if (!(ingredients instanceof Array)) continue;
+            for (var i:Number = 0; i < ingredients.length; i++) {
+                var name:String = ingredients[i].name;
+                if (seen["$" + name] === true) continue;
+                seen["$" + name] = true;
+                values[name] = ownedItem(name);
+            }
+        }
+        return values;
+    }
+
+    private static function missingItems(required:Array):Array {
+        var result:Array = [];
+        for (var i:Number = 0; i < required.length; i++) {
+            var owned:Number = ownedItem(required[i].name);
+            if (owned < required[i].count) result.push({name:required[i].name, required:required[i].count, owned:owned});
+        }
+        return result;
     }
 
     private static function executeLight(nodeId:String):Object {
@@ -497,34 +609,54 @@ class org.flashNight.arki.ui.MeridianPanelService {
             return capped;
         }
 
-        var balance:Number = Number(_root.虚拟币);
-        if (!isFinite(balance)) return failLight("state_unavailable");
-        if (balance < node.cost) return failLight("insufficient_funds");
+        var required:Array = requirementsFor(node, entry.meridianId);
+        if (required == null) return failLight("config_unavailable");
+        var missing:Array = missingItems(required);
+        if (missing.length > 0) {
+            var insufficient:Object = failLight("insufficient_items");
+            insufficient.missingItems = missing;
+            return insufficient;
+        }
 
         var saveOwner:Object = _root.存档系统;
-        if (saveOwner == undefined || typeof saveOwner.markDirty != "function"
-                || typeof saveOwner.flushDurableNow != "function") {
+        if (saveOwner == undefined || typeof saveOwner.flushDurableNow != "function") {
             return failLight("save_unavailable");
         }
-        try { saveOwner.markDirty(); }
-        catch (dirtyError) { return failLight("save_unavailable"); }
+        var assetSnapshot:Object;
+        var assetTransaction:Object;
+        var assetContext:Object = {source:"meridian_light", reason:"node_lit",
+            mergeScope:"operation", operationId:"meridian." + nodeId};
+        var submitItems:Array = [];
+        for (var requirementIndex:Number = 0; requirementIndex < required.length; requirementIndex++) {
+            submitItems.push({name:required[requirementIndex].name, value:required[requirementIndex].count, isQuantity:true});
+        }
+        try {
+            assetSnapshot = org.flashNight.arki.item.ItemUtil.capturePlayerAssetSnapshot();
+            assetTransaction = org.flashNight.arki.item.PlayerAssetTransaction.begin(assetContext);
+            if (!org.flashNight.arki.item.ItemUtil.submit(submitItems, assetContext)) throw new Error("material_submit_inexact");
+        } catch (assetError) {
+            var restored:Boolean = false;
+            try { restored = org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(assetSnapshot); }
+            catch (restoreError) { restored = false; }
+            if (assetTransaction != null) {
+                if (restored) org.flashNight.arki.item.PlayerAssetTransaction.rollback(assetTransaction);
+                else org.flashNight.arki.item.PlayerAssetTransaction.commit(assetTransaction);
+            }
+            return failLight(restored ? "material_submit_failed" : "commit_failed");
+        }
         ensureContext();
-        if (_contextToken !== context) return failLight("context_changed");
+        if (_contextToken !== context) {
+            var restoredAfterSwap:Boolean = false;
+            try { restoredAfterSwap = org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(assetSnapshot); }
+            catch (restoreSwapError) { restoredAfterSwap = false; }
+            if (restoredAfterSwap) org.flashNight.arki.item.PlayerAssetTransaction.rollback(assetTransaction);
+            else org.flashNight.arki.item.PlayerAssetTransaction.commit(assetTransaction);
+            return failLight("context_changed");
+        }
 
-        // 内存原子事务：扣费与写点亮集之间没有可中断窗口。
-        _root.虚拟币 = balance - node.cost;
         getLitNodes()[nodeId] = true;
         _dirty = true;
-
-        try {
-            _root.记录玩家货币变化(0, -node.cost, {
-                source:"meridian_light", reason:"node_lit",
-                mergeScope:"operation", operationId:"meridian." + nodeId
-            });
-        } catch (feedError) { trace("[Meridian] currency feed failed after authority write"); }
-        try {
-            if (typeof _root.获取虚拟币值 == "function") _root.获取虚拟币值();
-        } catch (balanceUiError) { trace("[Meridian] K-point display refresh failed"); }
+        org.flashNight.arki.item.PlayerAssetTransaction.commit(assetTransaction);
 
         ensureContext();
         if (_contextToken !== context) return failLight("context_changed");
@@ -548,14 +680,14 @@ class org.flashNight.arki.ui.MeridianPanelService {
         var result:Object = attachBonuses({
             success:saved, v:1, applied:true, nodeId:nodeId,
             bonusType:node.bonusType, bonusAmount:node.bonusAmount,
-            kpoint:Number(_root.虚拟币), savePending:!saved
+            kpoint:Number(_root.虚拟币), costItems:required, itemValues:readItemValues(), savePending:!saved
         });
         if (!saved) result.error = "save_pending";
         _lightResults[nodeId] = result;
         return copyPending(result, node);
     }
 
-    /** 同一操作的恢复仅重试保存；不重跑扣费、节点写入或数值投影。 */
+    /** 同一操作的恢复仅重试保存；不重跑物资扣减、节点写入或数值投影。 */
     private static function retryPendingSave(result:Object):Void {
         if (result.savePending !== true) return;
         var context:Object = _contextToken;
@@ -579,8 +711,8 @@ class org.flashNight.arki.ui.MeridianPanelService {
         return attachBonuses({
             success:result.success, v:1, applied:result.applied === true, nodeId:node.id,
             bonusType:node.bonusType, bonusAmount:node.bonusAmount,
-            kpoint:Number(_root.虚拟币),
-            savePending:result.savePending === true,
+            kpoint:Number(_root.虚拟币), costItems:requirementsFor(node, _nodeIndex[node.id].meridianId),
+            itemValues:readItemValues(), savePending:result.savePending === true,
             error:result.savePending === true ? "save_pending" : null
         });
     }

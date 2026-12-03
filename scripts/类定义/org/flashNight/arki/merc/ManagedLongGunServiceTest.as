@@ -5,6 +5,7 @@ import org.flashNight.arki.item.BaseItem;
 import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.item.InventoryPanelService;
 import org.flashNight.arki.item.itemCollection.ArrayInventory;
+import org.flashNight.arki.item.itemCollection.EquipmentInventory;
 import org.flashNight.arki.item.itemCollection.DictCollection;
 import org.flashNight.arki.component.Effect.EffectSystem;
 import org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
@@ -1666,7 +1667,7 @@ class org.flashNight.arki.merc.ManagedLongGunServiceTest {
             var listenerBag:ArrayInventory = new ArrayInventory(null, 2);
             var listenerDrugs:ArrayInventory = new ArrayInventory(null, 2);
             _root.物品栏 = {
-                装备栏:{getItem:function():Object { return null; }},
+                装备栏:new EquipmentInventory(null),
                 背包:listenerBag, 药剂栏:listenerDrugs
             };
             _root.收集品栏 = {
@@ -1760,6 +1761,22 @@ class org.flashNight.arki.merc.ManagedLongGunServiceTest {
                     && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
                 "解散返还 listener fault exact 恢复灵石/宠物/dirty 并丢弃 partial receipt");
             deleteStoneCollection.setDispatcher(null);
+            // 退款失败且扩展 owner 已由外部替换：通用回滚失败必须进入既有 Web 对账分支。
+            var beforeDeleteExt:Object = _root._saveExt;
+            var realSingleAcquire:Function = _root.singleAcquire;
+            _root.singleAcquire = function():Boolean {
+                _root._saveExt = {unexpectedOwner:true};
+                return false;
+            };
+            var unknownDelete:Object = PetPanelService.deletePetSlot(0);
+            check(unknownDelete.error == "delivery_unknown" && unknownDelete.requiresReconcile === true
+                    && _root._saveExt.unexpectedOwner === true && _root.存档系统.dirtyMark === true
+                    && _root.宠物信息[0].length > 0 && deleteStoneCollection.getValue("战宠灵石") == 0
+                    && org.flashNight.arki.item.PlayerAssetTransaction.current() == null,
+                "解散退款的快照恢复失败须保留未知状态、所有权与 dirty");
+            _root.singleAcquire = realSingleAcquire;
+            _root._saveExt = beforeDeleteExt;
+            _root.存档系统.dirtyMark = false;
             var deleteRecovered:Object = PetPanelService.deletePetSlot(0);
             check(deleteRecovered.success === true && deleteRecovered.stoneRefund == 4
                     && deleteStoneCollection.getValue("战宠灵石") == 4

@@ -81,6 +81,61 @@ namespace Launcher.Tests.Tasks
             task.HandleFlashResponse(receipt, _ => { });
             Assert.Equal("malformed_response", posted[0].Value<string>("error")); Assert.True(task.IsReturning);
         }
+        [Fact]
+        public void WastelandStartUsesCanonicalPlayAndReturnsToTaskPanel()
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+            CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
+            try
+            {
+                using var task = Create(sent, posted);
+                task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks",
+                    ["cmd"] = "wastelandRecruitStart", ["callId"] = "recruit.1", ["panelInstanceId"] = "tasks.panel.1",
+                    ["token"] = "bookshelf.recruit.1", ["route"] = new JArray("m0", "m1", "m2", "m3", "m4", "m5") });
+                Assert.Single(sent);
+                Assert.Equal("bookshelfCommit", sent[0].Value<string>("action"));
+                Assert.Equal("play", sent[0].Value<string>("kind"));
+                Assert.Equal("wasteland-recruit", sent[0].Value<string>("target"));
+                Assert.StartsWith("bookrun_", sent[0].Value<string>("runSlot"));
+                Assert.Equal(6, ((JArray)sent[0]["route"]).Count);
+                var response = Response(sent[0], "switching", sent[0].Value<string>("runSlot"), "play", "wasteland-recruit");
+                response["bookId"] = "wasteland-recruit";
+                task.HandleFlashResponse(response, _ => { });
+                Assert.Equal("tasks", posted[0].Value<string>("panel"));
+                Assert.True(posted[0].Value<bool>("success"));
+            }
+            finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
+        }
+
+        [Fact]
+        public void WastelandResumeResolvesExactRunAndRejectsForgedRoute()
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+            CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
+            var active = new JObject { ["slot"] = "bookrun_recruit_existing", ["originSlot"] = "slot_a", ["bookId"] = "wasteland-recruit" };
+            try
+            {
+                using var task = Create(sent, posted, slot => SolResolveResult.NewSnapshot(new JObject { ["version"] = "3.0",
+                    ["ext"] = slot == "slot_a" ? new JObject { ["bookshelf"] = new JObject { ["active"] = active } }
+                        : new JObject { ["bookRun"] = active } }, "sol"));
+                task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
+                    ["callId"] = "recruit.resume", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.1",
+                    ["resume"] = true, ["runSlot"] = "bookrun_recruit_existing" });
+                Assert.True(sent.Count == 1, "resume rejected: " + string.Join(";", posted.ConvertAll(p => p.Value<string>("error"))));
+                Assert.Equal("checkpoint", sent[0].Value<string>("kind"));
+                Assert.Equal("bookrun_recruit_existing", sent[0].Value<string>("runSlot"));
+                Assert.Equal("bookrun_recruit_existing", sent[0]["snapshot"]?["ext"]?["bookRun"]?.Value<string>("slot"));
+                int count = sent.Count;
+                task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
+                    ["callId"] = "recruit.bad", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.bad",
+                    ["route"] = new JArray("m0", "m1") });
+                Assert.Equal(count, sent.Count);
+                Assert.Equal("invalid_route", posted[posted.Count - 1].Value<string>("error"));
+            }
+            finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
+        }
         private static JObject Read(string text) => JObject.Parse(text.TrimEnd('\0'));
         private static JObject Request(string cmd, string call = "call.1", string token = "bookshelf.test.1", string kind = "switch", string target = "slot_b")
         {

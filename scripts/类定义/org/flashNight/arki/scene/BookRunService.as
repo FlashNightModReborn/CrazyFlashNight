@@ -287,11 +287,12 @@ class org.flashNight.arki.scene.BookRunService {
     private static function prepareStage(coveredEntry:Boolean):String {
         var run:Object = _root._saveExt.bookRun;
         var trial:Boolean = run.bookId === "lee-trial";
-        _startError = trial ? "挑战关卡未能准备，请返回原角色。" : "书中关卡未能准备，请返回书架。";
+        var recruit:Boolean = org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId);
+        _startError = recruit ? "招募关卡未能准备，请返回任务板。" : trial ? "挑战关卡未能准备，请返回原角色。" : "书中关卡未能准备，请返回书架。";
         if (run == null || run.outcome != "active" || run.slot !== String(_root.savePath)
                 || (!trial && (!BookDefinition.supports(run.bookId) || !BookDefinition.ready(run.bookId)))
                 || (run.bookId === "cf6-sting" && !BookDefinition.isCf6Route(run.routeId))) return "";
-        var startMap:Number = 0;
+        var startMap:Number = recruit ? Number(run.nextMapIndex || 0) : 0;
         var planSeed:Number = run.seed;
         var checkpoint:Number = org.flashNight.arki.scene.Cf6CheckpointService.startIndex(run);
         if (checkpoint<0 && org.flashNight.arki.scene.Cf6CheckpointService.isEntering()) return "";
@@ -306,7 +307,8 @@ class org.flashNight.arki.scene.BookRunService {
             _debug=null;
         }
         // 原档的进入凭据中的 seed 保持不变；调试随机种子单独存放。
-        var stages:Array = trial ? org.flashNight.arki.scene.LeeTrialDefinition.stages() : BookRunRules.stages(planSeed, startMap, run.bookId,run.routeId);
+        var stages:Array = recruit ? org.flashNight.arki.scene.WastelandRecruitRules.stages(run, startMap)
+            : trial ? org.flashNight.arki.scene.LeeTrialDefinition.stages() : BookRunRules.stages(planSeed, startMap, run.bookId,run.routeId);
         if (stages.length == 0) return "";
         _bossPlan = stages[stages.length - 1].BasicInformation.BookBoss;
         for (var i:Number = 0; i < stages.length; i++) {
@@ -341,17 +343,18 @@ class org.flashNight.arki.scene.BookRunService {
             manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token);
             _startError = "本章复活币未能准备，请返回原角色。"; return "";
         }
-        if (run.bookId !== "cf6-sting") run.startedAt = new Date().getTime();
+        if (run.bookId !== "cf6-sting" && (!recruit || run.started !== true)) run.startedAt = new Date().getTime();
         if (run.bookId === "cf6-sting") {
             _cf6PlanOwner=org.flashNight.gesh.object.PersistedSnapshot.clone(run);
             org.flashNight.gesh.string.Cf6NameRandomizer.resetPools();
         }
         run.started = true;
-        if (checkpoint>=0) {
+        if (checkpoint>=0 || recruit && run.reloaded === true) {
             if (!BookRunClock.resume(run)) {
                 manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token); return "";
             }
         } else {run.playTimeMs = 0; run.clockVersion = 1;}
+        if (recruit) BookRunClock.ensureStarted(run);
         if (!SaveManager.getInstance().flushBeforeTransition("bookshelf.switch")) {
             manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token);
             run.started = false;
@@ -444,6 +447,9 @@ class org.flashNight.arki.scene.BookRunService {
         if (run == null || !sameRun || run.slot !== ending.slot || run.outcome !== "active") { _ending = null; return; }
         run.outcome = ending.outcome;
         run.elapsedMs = ending.elapsedMs;
+        if (org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId)) {
+            org.flashNight.arki.scene.WastelandRecruitService.captureOutcome(run);
+        }
         _root.存档系统.markDirty();
         _ending = null;
     }
@@ -518,10 +524,14 @@ class org.flashNight.arki.scene.BookRunService {
     }
     private static function stageName(run:Object):String {
         return run.bookId === "lee-trial" ? String(org.flashNight.arki.scene.LeeTrialDefinition.get().stageName)
-            : run.bookId === "cf6-sting" ? "书中历险-毒刺行动" : String(BookDefinition.get("repair-campus").stageName);
+            : run.bookId === "cf6-sting" ? "书中历险-毒刺行动"
+            : org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId) ? "废城独行招募"
+            : String(BookDefinition.get("repair-campus").stageName);
     }
     public static function playerLevelCapReached():Boolean {
         var run:Object=_root._saveExt.bookRun;
+        if (org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId) && run.slot === String(_root.savePath))
+            return !isNaN(Number(_root.等级)) && Number(_root.等级) >= 20;
         return run.bookId === "cf6-sting" && BookDefinition.isCf6Route(run.routeId)
             && run.slot === String(_root.savePath) && !isNaN(Number(_root.等级)) && Number(_root.等级) >= 60;
     }

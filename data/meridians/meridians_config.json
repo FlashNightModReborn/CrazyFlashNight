@@ -1,11 +1,16 @@
 {
     "bonusCaps": { "innerPower": 50, "hp": 1000, "mp": 1000, "defense": 500 },
+    "costModel": { "valuePerCost": 10, "markup": 1.2 },
     "meridians": [
         {
             "id": "ren",
             "name": "任脉",
             "desc": "阴脉之海。θ-域耦合通道自会阴沿前正中线上行，主一身之阴。",
             "requiredInfo": ["《玄元归阴诀》"],
+            "ingredients": [
+                { "name": "蓝晶", "share": 60 },
+                { "name": "普通mp药剂", "share": 40 }
+            ],
             "nodes": [
                 { "id": "ren-1", "name": "会阴", "cost": 600, "bonusType": "innerPower", "bonusAmount": 1 },
                 { "id": "ren-101", "name": "曲骨", "cost": 600, "bonusType": "innerPower", "bonusAmount": 1 },
@@ -37,6 +42,10 @@
             "name": "督脉",
             "desc": "阳脉之海。沿脊背上行至巅，主一身之阳。",
             "requiredInfo": ["《黑铁纯阳真经》"],
+            "ingredients": [
+                { "name": "硫磺", "share": 45 },
+                { "name": "普通mp药剂", "share": 55 }
+            ],
             "nodes": [
                 { "id": "du-1", "name": "长强", "cost": 600, "bonusType": "innerPower", "bonusAmount": 1 },
                 { "id": "du-101", "name": "腰俞", "cost": 600, "bonusType": "innerPower", "bonusAmount": 1 },
@@ -72,6 +81,10 @@
             "name": "冲脉",
             "desc": "十二经之海，又称血海。并足少阴挟脐上行。",
             "requiredInfo": ["《黑龙锻血功》"],
+            "ingredients": [
+                { "name": "僵尸血液样本", "share": 60 },
+                { "name": "普通hp药剂", "share": 40 }
+            ],
             "nodes": [
                 { "id": "chong-1", "name": "横骨", "cost": 5000, "bonusType": "hp", "bonusAmount": 50 },
                 { "id": "chong-101", "name": "大赫", "cost": 5300, "bonusType": "hp", "bonusAmount": 50 },
@@ -97,6 +110,10 @@
             "name": "带脉",
             "desc": "束腰而圆，如一，总约诸脉。",
             "requiredInfo": ["《玄铁固元束腰诀》"],
+            "ingredients": [
+                { "name": "军用帆布", "share": 60 },
+                { "name": "抗生素", "share": 40 }
+            ],
             "nodes": [
                 { "id": "dai-4", "name": "章门", "cost": 2500, "bonusType": "hp", "bonusAmount": 25 },
                 { "id": "dai-5", "name": "京门", "cost": 2900, "bonusType": "hp", "bonusAmount": 25 },
@@ -111,6 +128,10 @@
             "name": "阴维脉",
             "desc": "维络诸阴，起于足少阴，循下肢内侧上行。",
             "requiredInfo": ["《司暗敛息心经》"],
+            "ingredients": [
+                { "name": "冰魄矿石", "share": 60 },
+                { "name": "大MP药剂", "share": 40 }
+            ],
             "nodes": [
                 { "id": "yinwei-1", "name": "筑宾", "cost": 6000, "bonusType": "mp", "bonusAmount": 60 },
                 { "id": "yinwei-101", "name": "蠡沟", "cost": 6500, "bonusType": "mp", "bonusAmount": 60 },
@@ -129,6 +150,10 @@
             "name": "阳维脉",
             "desc": "维络诸阳，起于足太阳，循下肢外侧上行。",
             "requiredInfo": ["《赤旌焚阳诀》"],
+            "ingredients": [
+                { "name": "辛火草", "share": 60 },
+                { "name": "大MP药剂", "share": 40 }
+            ],
             "nodes": [
                 { "id": "yangwei-1", "name": "金门", "cost": 4000, "bonusType": "mp", "bonusAmount": 40 },
                 { "id": "yangwei-2", "name": "阳交", "cost": 4400, "bonusType": "mp", "bonusAmount": 40 },
@@ -147,6 +172,10 @@
             "name": "阴跷脉",
             "desc": "司目之瞑与下肢之机动，起于然谷之后。",
             "requiredInfo": ["《玄影踏跷步气法》"],
+            "ingredients": [
+                { "name": "弹簧", "share": 60 },
+                { "name": "普通mp药剂", "share": 40 }
+            ],
             "nodes": [
                 { "id": "yinqiao-1", "name": "照海", "cost": 3500, "bonusType": "defense", "bonusAmount": 10 },
                 { "id": "yinqiao-2", "name": "水泉", "cost": 3700, "bonusType": "defense", "bonusAmount": 10 },
@@ -163,6 +192,11 @@
             "name": "阳跷脉",
             "desc": "司目之瞑与轻身善走，起于跟中，循外踝上行。",
             "requiredInfo": ["《九鼎玄铁金身诀》"],
+            "ingredients": [
+                { "name": "可塑式钢板", "share": 35 },
+                { "name": "砒霜", "share": 35 },
+                { "name": "普通hp药剂", "share": 30 }
+            ],
             "nodes": [
                 { "id": "yangqiao-1", "name": "申脉", "cost": 10500, "bonusType": "defense", "bonusAmount": 30 },
                 { "id": "yangqiao-2", "name": "仆参", "cost": 10800, "bonusType": "defense", "bonusAmount": 30 },

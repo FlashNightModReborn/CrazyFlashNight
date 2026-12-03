@@ -242,6 +242,8 @@
             // Web 端只消费此布尔，不自行从 stageReq/itemReqs 推断完成——本表用于验证该契约。
             _satisfiedOverride: {},
             _dispatchReplay: false,
+            _dispatchRecruitResume: false,
+            _lastRecruitStart: null,
             // 成就 mock 状态（镜像 AS2 AchievementService）：unlocked/claimed/progress/hiddenReveals
             _achUnlocked: [],
             _achClaimed: [],
@@ -431,10 +433,24 @@
                         break;
                     case 'dispatchBoardSnapshot':
                         resp({ success: true, boardId: m.boardId || 'first_defense', entries: [
+                            { taskId: 'wasteland-recruit', title: '废城独行招募', stageName: '自选合法路线 · 1级新手 → 20级毕业', order: -100, kind: 'wasteland-recruit', active: true, replay: false, finished: false, available: true },
                             { taskId: 70002, title: '新人救援', stageName: '新人救援', order: 10, kind: 'story', active: !self._dispatchReplay, replay: self._dispatchReplay, finished: self._dispatchReplay, available: false }
                         ] });
                         break;
                     case 'dispatchBoardDetail':
+                        if (String(m.taskId) === 'wasteland-recruit') {
+                            var maps = [];
+                            for (var mi = 0; mi < 6; mi++) maps.push({ id: 'm' + mi, title: '废城节点 ' + (mi + 1), source: '基地门口/商业区.xml', next: mi < 5 ? ['m' + (mi + 1)] : [] });
+                            resp({ success: true, detail: { taskId: 'wasteland-recruit', kind: 'wasteland-recruit', title: '废城独行招募',
+                                stageName: '废城合法路线', stageDifficulty: '动态1—20级', stageFound: true, canEnter: false,
+                                wasteland: { success: true, token: 'bookshelf.recruit.fixture', ready: true, canSwitch: true,
+                                    resume: self._dispatchRecruitResume, runSlot: self._dispatchRecruitResume ? 'bookrun_recruit_existing' : '',
+                                    route: self._dispatchRecruitResume ? ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'] : [],
+                                    nextMapIndex: self._dispatchRecruitResume ? 2 : 0,
+                                    actor: { name: '测试幸存者', gender: '女', height: 168, level: 1, experience: 0 },
+                                    starts: ['m0'], maps: maps, routeLength: 6, levelCap: 20 } } });
+                            break;
+                        }
                         resp({ success: true, detail: {
                             taskId: 70002, stageName: '新人救援', stageDifficulty: '简单', stageFound: true,
                             title: '新人救援', description: '公社外勤新人被困在废城临时封锁线。杀入尸群，把还活着的人带回第一防线。',
@@ -452,13 +468,25 @@
                     case 'dispatchBoardEnter':
                         resp({ success: true, entered: true, taskId: m.taskId, stageName: '新人救援', replay: self._dispatchReplay });
                         break;
+                    case 'wastelandRecruitStart': {
+                        self._lastRecruitStart = clone(m);
+                        var expected = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'];
+                        var valid = m.resume === true ? m.runSlot === 'bookrun_recruit_existing' :
+                            Array.isArray(m.route) && m.route.length === 6 && m.route.every(function(id, index) { return id === expected[index]; });
+                        if (!valid) { resp({ success: false, error: 'invalid_route' }); break; }
+                        resp({ success: true, phase: 'switching', kind: m.resume === true ? 'checkpoint' : 'play',
+                            target: m.resume === true ? m.runSlot : 'wasteland-recruit', bookId: 'wasteland-recruit' });
+                        break;
+                    }
                     case 'close': break;
                     default: resp({ success: false, error: 'unknown cmd ' + m.cmd });
                 }
             },
             open: function(initData) {
                 this.reset();
-                chrome.webview.__dispatch({ type: 'panel_cmd', cmd: 'open', panel: 'tasks', initData: initData || {} });
+                var ownedData = clone(initData || {});
+                if (!ownedData.panelInstanceId) ownedData.panelInstanceId = 'tasks.harness.1';
+                chrome.webview.__dispatch({ type: 'panel_cmd', cmd: 'open', panel: 'tasks', initData: ownedData });
             },
             close: function() { chrome.webview.__dispatch({ type: 'panel_cmd', cmd: 'close' }); }
         };
@@ -1405,13 +1433,14 @@
                 await reopenDispatchBoard();
                 var state = window.TaskPanel.getState();
                 var normalHeader = document.querySelector('.task-panel-header');
-                return state.context === 'dispatch-board' && state.dispatch.entryCount === 1 &&
+                return state.context === 'dispatch-board' && state.dispatch.entryCount === 2 &&
                     !!document.querySelector('.dispatch-title') &&
                     !!document.querySelector('.dispatch-entry[data-task-id="70002"]') &&
                     normalHeader && getComputedStyle(normalHeader).display === 'none';
             });
 
             await check('task-ui47', '调度板详情：复用任务简报组件并加载独立战前简报', async function() {
+                document.querySelector('.dispatch-entry[data-task-id="70002"]').click();
                 await waitFor(function() { return document.querySelector('.dispatch-detail .mission-brief-info'); }, 4000);
                 await waitFor(function() { return document.querySelectorAll('.dispatch-detail .dgn-dialogue .tlv-dia-line').length === 2; }, 3000);
                 var briefingText = document.querySelector('.dispatch-detail .dgn-dialogue').textContent;
@@ -1432,6 +1461,7 @@
             await check('task-ui49', '调度板复盘：结案任务保留入口，不重复展示任务奖励语义', async function() {
                 host._dispatchReplay = true;
                 await reopenDispatchBoard();
+                document.querySelector('.dispatch-entry[data-task-id="70002"]').click();
                 await waitFor(function() { return document.querySelector('.dispatch-detail .mission-brief-info'); }, 4000);
                 var entry = document.querySelector('.dispatch-entry.is-replay');
                 var button = document.querySelector('.dispatch-enter');
@@ -1440,6 +1470,53 @@
                 return !!entry && entry.textContent.indexOf('复盘案例') >= 0 &&
                     !!button && button.textContent.indexOf('进入战例复盘') >= 0 &&
                     pageText.indexOf('首次结案奖励') >= 0 && pageText.indexOf('不会重复结算任务奖励') >= 0;
+            });
+
+            await check('task-ui50', '肉鸽入口：随机身份摘要 + 六段合法路线逐点组装', async function() {
+                await reopenDispatchBoard();
+                await waitFor(function() { return document.querySelector('.recruit-route-option'); }, 4000);
+                var actorText = document.querySelector('.recruit-actor').textContent;
+                for (var i = 0; i < 6; i++) {
+                    var option = document.querySelector('.recruit-route-option');
+                    if (!option) return false;
+                    option.click();
+                }
+                var state = window.TaskPanel.getState();
+                var start = document.querySelector('.recruit-start');
+                return actorText.indexOf('测试幸存者') >= 0 && actorText.indexOf('168') >= 0 &&
+                    state.dispatch.recruitRouteLength === 6 && start && !start.disabled &&
+                    document.querySelectorAll('.recruit-route li:not(.is-empty)').length === 6;
+            });
+
+            await check('task-ui51', '肉鸽出发：固定令牌和完整路线提交成功后关闭任务板', async function() {
+                document.querySelector('.recruit-start').click();
+                await waitFor(function() { return !Panels.isOpen(); }, 3000);
+                return !Panels.isOpen() && host._lastRecruitStart && host._lastRecruitStart.token === 'bookshelf.recruit.fixture' &&
+                    host._lastRecruitStart.route.length === 6 && host._lastRecruitStart.resume === false &&
+                    host._lastRecruitStart.panelInstanceId === 'tasks.harness.1';
+            });
+
+            await check('task-ui52', '肉鸽路线负例：绕过按钮发送跳段路线，mock 权威拒绝且面板保持', async function() {
+                await reopenDispatchBoard();
+                await waitFor(function() { return document.querySelector('.recruit-scroll'); }, 4000);
+                var response = await new Promise(function(resolve) {
+                    window.TaskPanel._debugSend('wastelandRecruitStart', { token: 'bookshelf.recruit.fixture',
+                        route: ['m0', 'm2', 'm1', 'm3', 'm4', 'm5'], resume: false }, resolve);
+                });
+                return response.success === false && response.error === 'invalid_route' && Panels.isOpen();
+            });
+
+            await check('task-ui53', '肉鸽续局：读取已有路线和节点，按 runSlot 走检查点命令', async function() {
+                host._dispatchRecruitResume = true;
+                await reopenDispatchBoard();
+                await waitFor(function() { return document.querySelector('.recruit-scroll'); }, 4000);
+                var state = window.TaskPanel.getState();
+                var start = document.querySelector('.recruit-start');
+                if (!state.dispatch.recruitResume || state.dispatch.recruitRouteLength !== 6 || !start || start.disabled) return false;
+                start.click();
+                await waitFor(function() { return !Panels.isOpen(); }, 3000);
+                host._dispatchRecruitResume = false;
+                return host._lastRecruitStart.resume === true && host._lastRecruitStart.runSlot === 'bookrun_recruit_existing';
             });
 
             var passed = results.filter(function(r) { return r.pass; }).length;

@@ -41,6 +41,8 @@ class org.flashNight.arki.item.RemoteProcurementService {
         if (normalizedDomain != "crafting" && normalizedDomain != "tablet") {
             return {success:false, error:"invalid_domain"};
         }
+        // A fresh preview supersedes even a quote for the same scope when a later check fails.
+        if (issueToken === true) delete _activeQuotes[normalizedDomain];
         var buyRateResult:Object = resolveBuyRatePermille();
         if (!buyRateResult.ok) return {success:false, error:String(buyRateResult.error)};
         var buyRatePermille:Number = Number(buyRateResult.rate);
@@ -191,14 +193,13 @@ class org.flashNight.arki.item.RemoteProcurementService {
 
         var canPurchaseAny:Boolean = purchasableItems.length > 0;
         var canAfford:Boolean = balance >= totalCost;
-        if(canPurchaseAny && canAfford) {
+        var canCommit:Boolean = canPurchaseAny && canAfford;
+        if (canCommit) {
             var rejection:Object = {};
-            if(ItemUtil.require(buildAcquireArray(purchasableItems), rejection) == null) {
-                delete _activeQuotes[normalizedDomain];
-                return {success:false,error:String(rejection.error || "inventory_full")};
+            if (ItemUtil.require(buildAcquireArray(purchasableItems), rejection) == null) {
+                return {success:false, error:String(rejection.error || "inventory_full")};
             }
         }
-        var canCommit:Boolean = canPurchaseAny && canAfford;
         var stateSignature:String = sigParts.join("|");
         var quoteToken:String = "";
 
@@ -215,8 +216,6 @@ class org.flashNight.arki.item.RemoteProcurementService {
                 errandFee:errandFee,
                 totalCost:totalCost
             };
-        } else if (issueToken === true) {
-            delete _activeQuotes[normalizedDomain];
         }
 
         return {
@@ -303,11 +302,9 @@ class org.flashNight.arki.item.RemoteProcurementService {
         try {
             PlayerAssetTransaction.markDirtyRequired(_root.存档系统);
             if (!ItemUtil.acquire(acquireList, ctx)) {
-                if (!ItemUtil.restorePlayerAssetSnapshot(snapshot)) {
-                    throw "remote_acquire_rollback_incomplete";
-                }
-                PlayerAssetTransaction.rollback(tx);
-                return {success:false, error:"inventory_full"};
+                var rejectedRestored:Boolean = ItemUtil.restorePlayerAssetSnapshot(snapshot);
+                PlayerAssetTransaction.settleAfterException(tx, !rejectedRestored);
+                return {success:false, error:rejectedRestored ? "inventory_full" : "commit_failed"};
             }
             var beforeDeduct:Number = Number(_root.金钱);
             try {

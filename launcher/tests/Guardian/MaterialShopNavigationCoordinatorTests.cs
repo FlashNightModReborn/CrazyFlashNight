@@ -430,6 +430,14 @@ namespace CF7Launcher.Tests.Guardian
             harness.Coordinator.OnPanelChanged("kshop", kshopInstance);
             harness.BindOwners("kshop", kshopInstance);
             harness.Coordinator.HandleReverse(KShopRecipeReverse(kshopInstance));
+            var lateReplies = new List<JObject>();
+            harness.Shop.SetPostToWeb(json => lateReplies.Add(JObject.Parse(json)));
+            harness.Shop.HandleWebRequest("bulkQuery", new JObject
+            {
+                ["panel"] = "kshop", ["panelInstanceId"] = kshopInstance,
+                ["callId"] = "shop.return.late.read"
+            });
+            Assert.Equal("busy", (string)Assert.Single(lateReplies)["error"]);
             harness.Pump();
 
             Assert.Equal("crafting", harness.Host.ActivePanelName);

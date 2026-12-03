@@ -140,6 +140,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
         check(host.getData().data.power == expected, "installation order independent");
         rifle.value = {level:3,mods:["fixturePower"],slugMode:true};
         check(rifle.getData().data.power == expected, "native and attachment share final stat");
+        check(rifle.getData().data.interval == 1500 && rifle.getData().data.slugHitPowerRetention === undefined,
+            "native slug retains original interval and has no attachment decay");
         rifle.value.mods = ["强化金属管","fixturePower"];
         var barrelPower:Number = Math.round(1120 * (EquipmentConfigManager.getLevelMultiplier(3) + 0.07)) + 10;
         check(rifle.getData().data.power == barrelPower && rifle.getData().data.split == 1, "normal barrel percentage and flat apply to the slug base");

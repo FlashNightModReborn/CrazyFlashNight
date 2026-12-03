@@ -1371,16 +1371,18 @@ class org.flashNight.arki.merc.PetPanelService {
             if (weaponPreflight.required === true) {
                 var weaponReturn:Object = ManagedLongGunService.withdraw(petInfo);
                 if (weaponReturn.success !== true) {
-                    restorePetTransactionState(deleteSnapshot);
-                    org.flashNight.arki.item.PlayerAssetTransaction.rollback(deleteTransaction);
+                    var weaponRestored:Boolean = restorePetTransactionState(deleteSnapshot);
+                    org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(deleteTransaction, !weaponRestored);
+                    if (!weaponRestored) return {success:false, error:"delivery_unknown", requiresReconcile:true};
                     return {success:false, error:String(weaponReturn.error)};
                 }
                 weaponReturned = true;
             }
             if (stoneRefund > 0) {
                 if (!_root.singleAcquire("战宠灵石", stoneRefund, deleteContext)) {
-                    restorePetTransactionState(deleteSnapshot);
-                    org.flashNight.arki.item.PlayerAssetTransaction.rollback(deleteTransaction);
+                    var refundRestored:Boolean = restorePetTransactionState(deleteSnapshot);
+                    org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(deleteTransaction, !refundRestored);
+                    if (!refundRestored) return {success:false, error:"delivery_unknown", requiresReconcile:true};
                     return {success:false, error:"inventory_full", refund:stoneRefund,
                         weaponReturned:weaponReturned};
                 }
