@@ -6,10 +6,12 @@
  * remain outside this module.
  */
 (function(root, factory) {
-    var api = factory();
+    var protocol = typeof module !== 'undefined' && module.exports
+        ? require('./kshop-runtime.js').KShopProtocol : root.KShopProtocol;
+    var api = factory(protocol);
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (root) root.KShopCartController = api;
-})(typeof window !== 'undefined' ? window : this, function() {
+})(typeof window !== 'undefined' ? window : this, function(protocol) {
     'use strict';
 
     function copyCart(cart) {
@@ -20,8 +22,6 @@
         }
         return result;
     }
-
-    var MAX_CART_LINES = 40;
 
     function quantityLimit(item, stackable) {
         if (!stackable) return 1;
@@ -90,9 +90,7 @@
             next[i].qty = combined;
             return {changed:true, error:combined < requested ? 'limit_reached' : '', cart:next};
         }
-        if (next.length >= MAX_CART_LINES) {
-            return {changed:false, error:'cart_line_limit', cart:next};
-        }
+        if (next.length >= protocol.MAX_CART_LINES) return {changed:false, error:'cart_line_limit', cart:next};
         var inserted = stackable ? Math.min(maximum, qty) : 1;
         next.push({idx:idx, qty:inserted});
         return {changed:true, error:inserted < qty ? 'limit_reached' : '', cart:next};
@@ -255,8 +253,8 @@
         var result = addItem(this._cart(), idx, qty, stackable, maximum);
         if (!result.changed) {
             if (result.error === 'duplicate_single') this._intent.toast('该装备已在购物车中');
+            else if (result.error === 'cart_line_limit') this._intent.toast('单次最多' + protocol.MAX_CART_LINES + '种商品，请先移除一项。');
             else if (result.error === 'sold_out') this._intent.toast('该商品当前已达持有上限。');
-            else if (result.error === 'cart_line_limit') this._intent.toast('单次最多40种商品，请先移除一项。');
             else if (result.error === 'limit_reached') this._intent.toast('已达到当前可购买上限 ' + maximum + '。');
             var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
             if (A && typeof A.cue === 'function') A.cue('illegal');
@@ -475,7 +473,7 @@
             if (!validPreview(resp)) {
                 if (self._settlement) {
                     self._settlement.show();
-                    self._settlement.setError(self._intent.errorMessage('checkout', resp && resp.error, resp));
+                    self._settlement.setError(self._intent.errorMessage('checkout', resp && resp.error));
                 }
                 return;
             }
@@ -531,7 +529,7 @@
                 self._preview = resp;
                 self._settlement.setPreview(resp);
             } else {
-                self._settlement.setError(self._intent.errorMessage('checkout', resp && resp.error, resp));
+                self._settlement.setError(self._intent.errorMessage('checkout', resp && resp.error));
             }
             if (self._previewQueued) self.requestPreview();
         });
@@ -564,6 +562,8 @@
 
     return {
         CartController:CartController,
+        limitMessage:function(count) { return '购物车有' + count + '种商品，最多可保存' + protocol.MAX_CART_LINES
+                + '种。请先移除' + (count - protocol.MAX_CART_LINES) + '种，再保存或结账。'; },
         copyCart:copyCart,
         quantityLimit:quantityLimit,
         parseQuantityInput:parseQuantityInput,

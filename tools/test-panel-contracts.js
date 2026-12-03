@@ -161,53 +161,6 @@ function run() {
     });
   });
 
-  test("shop array count contracts bind request, response and exact read/write limits", function () {
-    const npc = contract.domains.find(function(domain) { return domain.id === "npcshop"; });
-    const kshop = contract.domains.find(function(domain) { return domain.id === "kshop"; });
-    assert(npc.arrayFields.length === 2 && kshop.arrayFields.length === 2,
-      "NPC and KShop must declare explicit array count fields");
-    assert(npc.arrayFields.every(function(field) {
-      return field.responsePaths[0].matchesRequest === true;
-    }), "NPC preview response rows must stay equal to the frozen request rows");
-    const cartWrite = kshop.arrayFields.find(function(field) { return field.id === "cartWrite"; });
-    const cartRead = kshop.arrayFields.find(function(field) { return field.id === "cartRead"; });
-    assert(cartWrite.maximum === 40 && cartRead.maximum === 256,
-      "KShop legacy cart recovery must not expand save or checkout authority");
-
-    let mutated = clone(contract);
-    mutated.domains.find(function(domain) { return domain.id === "npcshop"; })
-      .arrayFields[0].maximum = 41;
-    assertError(validator.validateRepository({root:ROOT, contract:mutated}),
-      "contract.array_vector_invalid_inside");
-    mutated = clone(contract);
-    mutated.domains.find(function(domain) { return domain.id === "kshop"; })
-      .arrayFields.find(function(field) { return field.id === "cartRead"; }).maximum = 40;
-    assertError(validator.validateRepository({root:ROOT, contract:mutated}),
-      "contract.array_vector_valid_outside");
-    mutated = clone(contract);
-    mutated.domains.find(function(domain) { return domain.id === "npcshop"; })
-      .arrayFields[0].unexpected = true;
-    assertError(validator.validateRepository({root:ROOT, contract:mutated}), "schema.unknown_key");
-  });
-
-  test("shop array source anchors reject independent Web or Host cap drift", function () {
-    const npcPath = "launcher/web/modules/npcshop-runtime.js";
-    let source = replaceOnce(read(npcPath), /var MAX_PURCHASE_LINES = 40;/,
-      "var MAX_PURCHASE_LINES = 41;", "NPC purchase lines");
-    assertError(validator.validateRepository({root:ROOT, contract:clone(contract),
-      sourceOverrides:{[npcPath]:source}}), "source.javascript_assignment_drift");
-    const kPath = "launcher/web/modules/kshop-runtime.js";
-    source = replaceOnce(read(kPath), /var MAX_CART_READ_LINES = 256;/,
-      "var MAX_CART_READ_LINES = 40;", "KShop read lines");
-    assertError(validator.validateRepository({root:ROOT, contract:clone(contract),
-      sourceOverrides:{[kPath]:source}}), "source.javascript_assignment_drift");
-    const hostPath = "launcher/src/Tasks/ShopTask.cs";
-    source = replaceOnce(read(hostPath), /private const int MAX_CART_READ_LINES = 256;/,
-      "private const int MAX_CART_READ_LINES = 40;", "KShop Host read lines");
-    assertError(validator.validateRepository({root:ROOT, contract:clone(contract),
-      sourceOverrides:{[hostPath]:source}}), "source.csharp_const_drift");
-  });
-
   test("pet committed writes surface deferred scene projection without inviting replay", function () {
     const web = read("launcher/web/modules/pet-panel.js");
     const level = sectionBetween(web,
@@ -292,6 +245,55 @@ function run() {
       return command.cmd === "tradeCommit" && command.action === "npcShopTradeCommit";
     }) && /_root\.gameCommands\["npcShopTradeCommit"\]\s*=/.test(as2),
     "tradePreview/tradeCommit must remain the governed production sale write");
+  });
+
+  test("NPC and KShop array vectors reach their production Web request guards", function () {
+    const npc = require("../launcher/web/modules/npcshop-runtime");
+    const shop = require("../launcher/web/modules/kshop-runtime").KShopProtocol;
+    for (const [id, rule] of Object.entries(contract.arrayCounts)) {
+      if (id === "kshop.bulkQuery.response.cart") continue;
+      for (const length of rule.valid.concat(rule.invalid)) {
+        if (length < 0) continue;
+        const rows = Array.from({length}, (_, idx) => ({idx, qty:1}));
+        const cmd = id.split(".")[1];
+        let allowed;
+        if (id.startsWith("npcshop.")) {
+          allowed = id.endsWith("purchases") ? !npc.tradeSizeError(rows.length, 1) : !npc.tradeSizeError(1, rows.length);
+        } else if (cmd === "claimBatch") {
+          const payload = {v:1, batchOperationId:"kcb.unit.1", expectedPurchasedToken:"shop.unit.1",
+            rows:rows.map(row => "kpr1.0123456789abcdef." + row.idx)};
+          allowed = !!shop.normalizeRequest(cmd, payload);
+        } else {
+          const payload = cmd === "checkoutPreview" ? {v:1, cart:rows} : {cart:rows};
+          allowed = !!shop.normalizeRequest(cmd, payload);
+          // Legacy transports preserve empty checkout; AS2 owns its nonempty transaction floor.
+          if ((cmd === "checkout" || cmd === "checkoutPreview") && length === 0) {
+            assert(allowed, "empty transport compatibility changed for " + cmd);
+            continue;
+          }
+        }
+        assert(allowed === rule.valid.includes(length), id + " count=" + length);
+      }
+    }
+  });
+
+  test("array contract rejects independently drifting write/repair, responses and maxima", function () {
+    const host = "launcher/src/Tasks/ShopTask.cs";
+    const source = fs.readFileSync(path.join(ROOT, host), "utf8");
+    const npc = "scripts/逻辑系统分区/商店系统_兼容.as";
+    const npcSource = fs.readFileSync(path.join(ROOT, npc), "utf8");
+    for (const [edge, pattern] of [["purchases", /buys\.length > 40/], ["sales", /sells\.length > 50/]]) {
+      const widened = replaceOnce(npcSource, pattern, edge === "purchases" ? "buys.length > 41" : "sells.length > 51", "private " + edge + " maximum");
+      assertError(validator.validateRepository({root:ROOT, contract, sourceOverrides:{[npc]:widened}}), "source.array_count");
+    }
+    const wrongReader = replaceOnce(source, /input\.Count > MAX_RECOVERED_CART_LINES/, "input.Count > MAX_CART_LINES", "read/write maximum");
+    assertError(validator.validateRepository({root:ROOT, contract, sourceOverrides:{[host]:wrongReader}}), "source.array_count");
+    const changed = clone(contract);
+    changed.arrayCounts["npcshop.tradePreview.request.sales"].responseCount.relation = "at-most";
+    assertError(validator.validateRepository({root:ROOT, contract:changed}), "contract.array_relationship");
+    const missingEdge = clone(contract);
+    missingEdge.arrayCounts["kshop.claimBatch.request.rows"].invalid = [0, 51];
+    assertError(validator.validateRepository({root:ROOT, contract:missingEdge}), "contract.array_vector");
   });
 
   test("hairdresser AS2 opener is Web-only and retired renderer cannot return", function () {
@@ -906,14 +908,29 @@ function run() {
     assertError(report, "source.csharp_action_drift");
 
     const dispatchDrift = replaceOnce(read(file),
-      "PanelBridge.BuildFlashCommand(action, fid, normalized)",
-      'PanelBridge.BuildFlashCommand("wrongAction", fid, normalized)',
+      "PanelBridge.BuildFlashCommand(action, fid, sendCompactRequest ? null : normalized)",
+      'PanelBridge.BuildFlashCommand("wrongAction", fid, sendCompactRequest ? null : normalized)',
       "NpcShop actual Flash dispatch action");
     assertError(validator.validateRepository({
       root: ROOT,
       contract: clone(contract),
       sourceOverrides: { [file]: dispatchDrift }
     }), "source.csharp_flash_dispatch_drift");
+  });
+
+  test("NPC private preview accepts only the negotiated normalized request", function () {
+    const file = "launcher/src/Tasks/NpcShopTask.cs";
+    const source = read(file);
+    [
+      ["sendCompactRequest ? null : normalized", "sendCompactRequest ? null : parsed"],
+      ["acceptsCompactPreview && canSendCompactRequest", "acceptsCompactPreview || canSendCompactRequest"],
+      ["if (sendCompactRequest) PackCompactPreviewRequest(flash, normalized);", "PackCompactPreviewRequest(flash, normalized);"],
+      ["PackCompactPreviewRequest(flash, normalized);", "PackCompactPreviewRequest(flash, parsed);"]
+    ].forEach(function (pair) {
+      const mutated = replaceOnce(source, pair[0], pair[1], "NPC private preview dispatch");
+      assertError(validator.validateRepository({root: ROOT, contract: clone(contract), sourceOverrides: { [file]: mutated }}),
+        "source.csharp_flash_dispatch_drift");
+    });
   });
 
   test("C# command cases reject overwrite and ambiguous return shapes", function () {

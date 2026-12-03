@@ -70,25 +70,6 @@
           }
         }
       ],
-      "arrayFields": [
-        {
-          "id": "purchaseLines",
-          "minimum": 0,
-          "maximum": 40,
-          "requestPaths": [{ "cmd": "tradePreview", "path": "purchases" }],
-          "responsePaths": [{ "cmd": "tradePreview", "path": "purchaseLines", "matchesRequest": true }]
-        },
-        {
-          "id": "saleIntents",
-          "minimum": 0,
-          "maximum": 50,
-          "requestPaths": [{ "cmd": "tradePreview", "path": "sales" }],
-          "responsePaths": [{ "cmd": "tradePreview", "path": "saleLines", "matchesRequest": true }]
-        }
-      ],
-      "arrayConstraints": [
-        { "cmd": "tradePreview", "fields": ["purchaseLines", "saleIntents"], "minTotal": 1 }
-      ],
       "sourceChecks": [
         {
           "kind": "csharp-const-int",
@@ -123,18 +104,6 @@
           "condition": "equipment",
           "fieldId": "purchaseQuantity",
           "boundary": "technical-ceiling"
-        },
-        {
-          "kind": "javascript-number-assignment",
-          "file": "launcher/web/modules/npcshop-runtime.js",
-          "symbol": "MAX_PURCHASE_LINES",
-          "value": 40
-        },
-        {
-          "kind": "javascript-number-assignment",
-          "file": "launcher/web/modules/npcshop-runtime.js",
-          "symbol": "MAX_SALE_INTENTS",
-          "value": 50
         }
       ]
     },
@@ -463,29 +432,6 @@
           ]
         }
       ],
-      "arrayFields": [
-        {
-          "id": "cartWrite",
-          "minimum": 0,
-          "maximum": 40,
-          "requestPaths": [
-            { "cmd": "saveCart", "path": "cart" },
-            { "cmd": "checkout", "path": "cart" },
-            { "cmd": "checkoutPreview", "path": "cart" }
-          ],
-          "responsePaths": [
-            { "cmd": "saveCart", "path": "cart" },
-            { "cmd": "checkoutPreview", "path": "purchaseLines", "matchesRequest": true }
-          ]
-        },
-        {
-          "id": "cartRead",
-          "minimum": 0,
-          "maximum": 256,
-          "requestPaths": [],
-          "responsePaths": [{ "cmd": "bulkQuery", "path": "cart" }]
-        }
-      ],
       "sourceChecks": [
         {
           "kind": "as2-number-assignment",
@@ -493,24 +439,6 @@
           "symbol": "_root.UI系统.商城WebView.maxStackPurchaseQuantity",
           "fieldId": "purchaseQuantity",
           "boundary": "technical-ceiling"
-        },
-        {
-          "kind": "javascript-number-assignment",
-          "file": "launcher/web/modules/kshop-runtime.js",
-          "symbol": "MAX_CART_WRITE_LINES",
-          "value": 40
-        },
-        {
-          "kind": "javascript-number-assignment",
-          "file": "launcher/web/modules/kshop-runtime.js",
-          "symbol": "MAX_CART_READ_LINES",
-          "value": 256
-        },
-        {
-          "kind": "csharp-const-value",
-          "file": "launcher/src/Tasks/ShopTask.cs",
-          "symbol": "MAX_CART_READ_LINES",
-          "value": 256
         }
       ]
     },
@@ -649,14 +577,61 @@
       "sourceChecks": []
     }
   ],
-  "arrayVectors": {
-    "npcshop": {
-      "purchaseLines": { "fieldId": "purchaseLines", "valid": [0, 1, 39, 40], "invalid": [41] },
-      "saleIntents": { "fieldId": "saleIntents", "valid": [0, 1, 49, 50], "invalid": [51] }
+  "arrayCounts": {
+    "npcshop.tradePreview.request.purchases": {
+      "type": "array-count",
+      "minimum": 0,
+      "maximum": 40,
+      "valid": [0, 1, 39, 40],
+      "invalid": [-1, 41, 49, 50, 51, 52, 53, 144, 233, 255, 256, 257, 512, 513],
+      "responseCount": {"field": "purchaseLines", "relation": "equal"},
+      "combinedMinimum": {"with": "sales", "value": 1}
     },
-    "kshop": {
-      "cartWrite": { "fieldId": "cartWrite", "valid": [0, 1, 39, 40], "invalid": [41] },
-      "cartRead": { "fieldId": "cartRead", "valid": [0, 40, 41, 255, 256], "invalid": [257] }
+    "npcshop.tradePreview.request.sales": {
+      "type": "array-count",
+      "minimum": 0,
+      "maximum": 50,
+      "valid": [0, 1, 39, 40, 41, 49, 50],
+      "invalid": [-1, 51, 52, 144, 233, 255, 256, 257, 512, 513],
+      "responseCount": {"field": "saleLines", "relation": "equal"}
+    },
+    "kshop.saveCart.request.cart": {
+      "type": "array-count",
+      "minimum": 0,
+      "maximum": 40,
+      "valid": [0, 1, 39, 40],
+      "invalid": [-1, 41, 49, 50, 51, 52, 144, 233, 255, 256, 257, 512, 513],
+      "responseCount": {"field": "cart", "relation": "at-most"}
+    },
+    "kshop.checkoutPreview.request.cart": {
+      "type": "array-count",
+      "minimum": 1,
+      "maximum": 40,
+      "valid": [1, 39, 40],
+      "invalid": [-1, 0, 41, 49, 50, 51, 52, 144, 233, 255, 256, 257, 512, 513],
+      "responseCount": {"field": "purchaseLines", "relation": "equal"}
+    },
+    "kshop.checkout.request.cart": {
+      "type": "array-count",
+      "minimum": 1,
+      "maximum": 40,
+      "valid": [1, 39, 40],
+      "invalid": [-1, 0, 41, 49, 50, 51, 52, 144, 233, 255, 256, 257, 512, 513]
+    },
+    "kshop.bulkQuery.response.cart": {
+      "type": "array-count",
+      "minimum": 0,
+      "maximum": 256,
+      "valid": [0, 1, 39, 40, 41, 49, 50, 51, 52, 144, 233, 255, 256],
+      "invalid": [-1, 257, 512, 513]
+    },
+    "kshop.claimBatch.request.rows": {
+      "type": "array-count",
+      "minimum": 1,
+      "maximum": 40,
+      "valid": [1, 39, 40],
+      "invalid": [-1, 0, 41, 49, 50, 51, 52, 144, 233, 255, 256, 257, 512, 513],
+      "responseCount": {"field": "resultRows", "relation": "equal"}
     }
   },
   "vectors": {

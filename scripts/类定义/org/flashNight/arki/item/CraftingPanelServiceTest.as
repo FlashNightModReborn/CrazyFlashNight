@@ -60,9 +60,61 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
         testResponseWireEscaping();
         testHandleDirectDispatch();
         testRemoteProcurementAuthority();
+        testTrackedCookingRecipe();
         org.flashNight.arki.item.NpcShopAccessFixture.restore();
         trace("CraftingPanelServiceTest Tests Passed: " + passed);
         trace("CraftingPanelServiceTest Tests Failed: " + failed);
+    }
+
+    private static function testTrackedCookingRecipe():Void {
+        resetOwned();
+        var fixture:Object = _root.__cfnRealCookingExample;
+        var recipe:Object = fixture.recipe;
+        if (recipe == null || recipe.recipeId != "craft.cooking.001") {
+            check(false,"tracked cooking fixture is present from the manifest");
+            check(false,"tracked cooking transaction cannot run without its source recipe");
+            return;
+        }
+        var oldLookup:Function = _root.getItemData;
+        _root.getItemData = function(name:String):Object { return ItemUtil.getRawItemData(name); };
+        for (var key:String in fixture.definitions) {
+            var data:Object = fixture.definitions[key];
+            ItemUtil.itemDataDict[key] = data;
+            if (data.use == "材料") ItemUtil.materialDict[key] = true;
+            if (data.use == "情报") ItemUtil.informationMaxValueDict[key] = Number(data.maxvalue);
+        }
+        _root.改装清单["烹饪"] = [recipe];
+        _root.改装清单对象[recipe.name] = recipe;
+        var obtainIndex:ItemObtainIndex = ItemObtainIndex.getInstance();
+        obtainIndex.reset(true);
+        obtainIndex.buildIndex(_root.改装清单,_root.shops,_root.kshop_list);
+        SynthesisIndex.reset();
+        _root.物品栏.背包.setItems({});
+        var inputs:Array = ItemUtil.getRequirementFromTask(recipe.materials);
+        var bag:Object = _root.物品栏.背包;
+        var bagSlot:Number = 0;
+        for (var i:Number=0; i<inputs.length; i++) {
+            var ingredient:Object = inputs[i];
+            if (ItemUtil.isInformation(ingredient.name)) _root.收集品栏.情报.add(ingredient.name,ingredient.value);
+            else if (ItemUtil.isMaterial(ingredient.name)) _root.收集品栏.材料.add(ingredient.name,ingredient.value);
+            else bag.add(bagSlot++,BaseItem.create(ingredient.name,ingredient.value));
+        }
+        for (i=bagSlot; i<bag.capacity; i++) bag.add(i,BaseItem.create("旧测试枪",1));
+        var quote:Object = CraftingPanelService.execute("preview",{v:1,category:"烹饪",recipeIndex:0,craftCount:1});
+        check(quote.success && quote.canCommit && quote.outputDelivery.storageKind == "bag"
+                && quote.outputDelivery.physicalSlot == 0,
+            "native public cooking preview places the tracked recipe output in the slot its ingredient frees");
+        var result:Object = CraftingPanelService.execute("commit",{v:1,category:"烹饪",expectedCraftToken:quote.craftToken});
+        check(result.success && bag.getItem(0).name == recipe.name && bag.getItem(0).value == 1
+                && result.outputReceipt.item.name == recipe.name && _root.金钱 == 1000-quote.cost.money
+                && _root.收集品栏.情报.getValue("基础家常菜配方") == 1
+                && _root.收集品栏.材料.getValue("鸡蛋") == 0 && _root.收集品栏.材料.getValue("食用油") == 0
+                && _root.收集品栏.材料.getValue("食盐") == 0,
+            "tracked 番茄炒蛋 recipe commits once, keeping the cookbook and consuming the configured ingredients");
+        trace("[CF7_TRACKED_RECIPE] " + recipe.recipeId + " preview=" + quote.success + " commit=" + result.success);
+        _root.getItemData = oldLookup;
+        delete _root.__cfnRealCookingExample;
+        setup();
     }
 
     private static function setup():Void {
@@ -2583,6 +2635,29 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             && unavailable.materials[0].storageKind == "unavailable"
             && unavailable.acceptedPlan == undefined && unavailable.craftToken == undefined,
             "unprovable physical route stays visible but cannot mint an accepted plan or token");
+
+        var savedExt:Object = _root._saveExt;
+        _root._saveExt = {drugLoadout:{version:99, futureValue:true}};
+        var future:Object = CraftingPanelService.execute("preview", {
+            category:"武器合成", recipeIndex:1, craftCount:1
+        });
+        check(future.success && !future.canCommit && !future.outputDelivery.available
+            && future.craftToken == undefined && _root._saveExt.drugLoadout.futureValue === true,
+            "future affinity schema blocks physical output without mutating the feature");
+        _root._saveExt = savedExt;
+        var max:Number = 9007199254740991;
+        var materials:Object = _root.收集品栏.材料;
+        materials.addValue("测试矿石", max - materials.getValue("测试矿石"));
+        var recipes:Array = _root.改装清单["武器合成"];
+        var selfIndex:Number = recipes.length;
+        recipes.push({title:"原料等量返回", name:"测试矿石", value:1, price:0, kprice:0,
+            materials:["测试矿石#1"]});
+        var sameMaterial:Object = CraftingPanelService.execute("preview", {
+            category:"武器合成", recipeIndex:selfIndex, craftCount:1
+        });
+        check(sameMaterial.canCommit === true && sameMaterial.outputDelivery.storageKind == "material_collection"
+            && materials.getValue("测试矿石") == max,
+            "a consumed unit frees room for the same material output, and preview leaves the live count intact");
     }
 
     private static function testOutputValueAndPrototypeAuthority():Void {
@@ -3891,6 +3966,17 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             && Number(_root.金钱) === 1000
             && _root.物品栏.背包.getItem(1).name == "旧测试枪",
             "remote buy commit rolls back money and preserves inventory on inventory_full");
+        var preFull:Object = CraftingPanelService.execute("remoteBuyPreview", {
+            v:1, category:"武器合成", recipeIndex:3, craftCount:1
+        });
+        check(exactFailure(preFull, "inventory_full") && preFull.quoteToken == undefined
+            && Number(_root.金钱) == 1000, "remote quote refuses delivery before issuing any token");
+        _root.物品栏.背包.remove(1);
+        var oldQuote:Object = CraftingPanelService.execute("remoteBuyCommit", {
+            v:1, category:"武器合成", recipeIndex:3, craftCount:1, expectedQuoteToken:fullBagPreview.quoteToken
+        });
+        check(exactFailure(oldQuote, "stale_state") && _root.物品栏.背包.isEmpty(1),
+            "freeing space does not revive a quote invalidated at commit");
 
         org.flashNight.arki.item.NpcShopAccessFixture.deny("封锁商人", false);
         delete ItemUtil.equipmentDict["测试短剑"];

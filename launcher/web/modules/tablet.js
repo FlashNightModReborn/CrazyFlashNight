@@ -168,9 +168,11 @@
       transaction_error: '事务异常（已回滚）', shop_unavailable: '商店不可用',
       busy: '请求在途', disconnected: '游戏未连接', timeout: '响应超时',
       delivery_unknown: '送达未知', unsupported_cmd: '不支持', panel_instance_expired: '面板实例已过期',
-      tablet_unavailable: '平板服务不可用', inventory_full: '背包空间不足',
-      destination_full: '对应收集项已达持有上限', domain_cap: '对应物品或资源已达持有上限',
-      quantity_overflow: '单格堆叠无法容纳该数量'
+        tablet_unavailable: '平板服务不可用', inventory_full: '物品空间不足',
+        domain_cap: '该物品已达持有上限', quantity_overflow: '该物品的堆叠数量已达上限',
+        domain_rejected: '该物品无法远程交付', invalid_plan: '无法核对交付位置，请刷新后重试',
+        future_drug_loadout_version: '当前版本无法读取药剂栏配置', authority_unavailable: '物品容器尚未就绪',
+        stale_state: '报价已失效，请重新核算'
     })[err] || err || '失败';
   }
 

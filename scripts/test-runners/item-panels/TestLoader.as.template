@@ -8,6 +8,7 @@ _root.loaders = _root.loaders || [];
 org.flashNight.arki.item.itemCollection.EquipmentInventoryTest.runAllTests();
 org.flashNight.arki.item.NpcShopPanelServiceTest.runAllTests();
 org.flashNight.arki.item.InventoryPanelServiceTest.runAllTests();
+_root.__cfnRealCookingExample = new LiteJSON().parse(__CF7_COOKING_EXAMPLE__);
 org.flashNight.arki.item.CraftingPanelServiceTest.runAllTests();
 org.flashNight.arki.item.synthesis.SynthesisIndexTest.runAllTests();
 org.flashNight.arki.item.itemCollection.ArrayInventoryIndexTest.runAllTests();

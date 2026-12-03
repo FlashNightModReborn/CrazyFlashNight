@@ -18,16 +18,18 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         testCatalogProjection();
         testLegacyPurchasedNumericStringProjection();
         testLegacyPurchasedCorruptionFailsClosed();
+        testHistoricalCartReadAndWriteLimits();
+        testCheckoutBoundsAgainstAcquisition();
         testLegacyPurchasedProjectionDoesNotMutateSave();
         testIdentityTripleProjection();
         testLegacyIdentityFallbackBoundary();
         testDirectDelivery();
         testExactBalance();
         testLargeStackQuantity();
-        testCapacityBoundOracle();
         testMaterialRouting();
         testInformationCommitRefreshesCatalog();
         testInformationCapacityIsZeroWrite();
+        testMixedInformationCheckoutReason();
         testLegacyCheckoutUsesAuthority();
         testLegacyCheckoutDirectDelivery();
         testLegacyInformationClaimIgnoresBagVacancy();
@@ -148,7 +150,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         _root.收集品栏.材料 = new DictCollection(null);
         _root.收集品栏.情报 = new DictCollection(null);
         _root.虚拟币 = 1000;
-        _root.商城购物车 = [["legacy-cart"]];
+        _root.商城购物车 = [["potion", "药剂", "医疗专柜", 40, 1]];
         _root.商城已购买物品 = [["legacy", "药剂", "消耗品", 40, 1]];
         _root.testKShopSaveCount = 0;
         _root._saveExt = {};
@@ -227,6 +229,54 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         }
         check(allRejected,
             "corrupt legacy purchased values fail closed without save mutation");
+    }
+
+    private static function testHistoricalCartReadAndWriteLimits():Void {
+        resetState();
+        var originalCatalog:Array = _root.kshop_list;
+        var catalog:Array = [];
+        var legacy:Array = [];
+        var cart:Array = [];
+        for (var i:Number = 0; i < 257; i++) {
+            var id:String = "legacy." + i;
+            catalog.push({id:id, item:"强化石", type:"材料", price:1});
+            legacy.push([id, "强化石", "材料", 1, 1]);
+            cart.push({idx:i, qty:1});
+        }
+        _root.kshop_list = catalog;
+        var counts:Array = [40, 41, 233, 255, 256, 257];
+        var boundaries:Boolean = true;
+        for (var j:Number = 0; j < counts.length; j++) {
+            var count:Number = counts[j];
+            var stored:Array = legacy.slice(0, count);
+            _root.商城购物车 = stored;
+            _root.server.sent = null;
+            _root.gameCommands["shopBulkQuery"]({callId:++callSeq});
+            var response:Object = new LiteJSON().parse(String(_root.server.sent));
+            boundaries = boundaries && _root.商城购物车 === stored && (count > 256
+                ? response.success == false && response.error == "invalid_legacy_cart"
+                : response.success && response.cart.length == count
+                    && response.cart[count - 1].idx == count - 1 && response.cartAdjusted == false);
+        }
+        check(boundaries, "historical cart reads all legal rows up to 256 and preserves oversize data");
+        var invalid:Array = [[legacy[0],legacy[0]], [["missing","强化石","材料",1,1]],
+            [["legacy.0","强化石","材料",1,0]]];
+        var intact:Boolean = true;
+        for (var q:Number = 0; q < invalid.length; q++) {
+            _root.商城购物车 = invalid[q];
+            _root.gameCommands["shopBulkQuery"]({callId:++callSeq});
+            var bad:Object = new LiteJSON().parse(String(_root.server.sent));
+            intact = intact && bad.success == false && bad.error == "invalid_legacy_cart"
+                && _root.商城购物车 === invalid[q];
+        }
+        check(intact, "duplicate, unknown and invalid raw cart rows cannot be silently rewritten");
+        _root.商城购物车 = legacy;
+        _root.gameCommands["shopSaveCart"]({callId:++callSeq, cart:cart.slice(0,41)});
+        var rejected:Object = new LiteJSON().parse(String(_root.server.sent));
+        check(!rejected.success && rejected.error == "invalid_payload" && _root.商城购物车 === legacy,
+            "oversize cart writes reject before replacing the stored cart");
+        _root.kshop_list = originalCatalog;
+        resetState();
     }
 
     private static function testLegacyPurchasedProjectionDoesNotMutateSave():Void {
@@ -331,6 +381,36 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         data.icon = previousIcon;
     }
 
+    private static function testCheckoutBoundsAgainstAcquisition():Void {
+        resetState();
+        _root.物品栏.背包 = new ArrayInventory(null, 1);
+        var max:Number = org.flashNight.gesh.number.NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER;
+        _root.物品栏.背包.add(0, BaseItem.create("药剂", max - 3));
+        var service:Object = _root.UI系统.商城WebView;
+        var quote:Object = requestPreview([{idx:0, qty:1}]);
+        var exact:Number = 0;
+        var q:Number;
+        for (q = 1; q <= 10; q++) {
+            if (ItemUtil.require(service.buildCheckoutAcquireItems([{itemName:"药剂", quantity:q, itemKind:"stack"}])) != null) exact = q;
+        }
+        check(quote.success && quote.purchaseLines[0].maxByCapacity === 3,
+            "a stack with room for three may quote all three including the requested first unit");
+        check(exact === 3 && exact === quote.purchaseLines[0].maxByCapacity,
+            "quoted stack capacity matches exhaustive actual acquisition at the safe-integer boundary");
+        resetState();
+        _root.物品栏.背包 = new ArrayInventory(null, 2);
+        _root.物品栏.背包.add(0, BaseItem.create("药剂", 1));
+        quote = requestPreview([{idx:2, qty:1}]);
+        exact = 0;
+        for (q = 1; q <= 3; q++) {
+            if (ItemUtil.require(service.buildCheckoutAcquireItems([{itemName:"测试手枪", quantity:q, itemKind:"equipment"}])) != null) exact = q;
+        }
+        check(quote.success && quote.purchaseLines[0].maxByCapacity === 1,
+            "equipment capacity is the number of remaining physical slots");
+        check(exact === 1 && exact === quote.purchaseLines[0].maxByCapacity,
+            "quoted equipment capacity matches exhaustive instance placement");
+    }
+
     private static function testDirectDelivery():Void {
         resetState();
         _root.物品栏.药剂栏.add(7, BaseItem.create("药剂", 3));
@@ -370,35 +450,6 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             "large stack checkout charges and delivers the exact same quantity");
     }
 
-    private static function testCapacityBoundOracle():Void {
-        resetState();
-        _root.物品栏.背包 = new ArrayInventory(null, 1);
-        _root.物品栏.背包.add(0, BaseItem.create("药剂", 9007199254740988));
-        var service:Object = _root.UI系统.商城WebView;
-        var lines:Array = [{itemName:"药剂",quantity:1,itemKind:"stack",maxQuantity:10}];
-        var current:Object = ItemUtil.require(service.buildCheckoutAcquireItems(lines));
-        var direct:Number = service.checkoutCapacityBound(lines, 0, current);
-        var oracle:Number = 0;
-        for(var q:Number = 1; q <= 10; q++) {
-            if(service.canAcquireCheckoutLines([{itemName:"药剂",quantity:q,itemKind:"stack"}])) oracle = q;
-        }
-        check(direct == 2, "stack marginal bound includes the existing near-cap stack");
-        check(oracle == 2 && direct == oracle, "stack direct bound matches exhaustive small-domain oracle");
-
-        resetState();
-        _root.物品栏.背包 = new ArrayInventory(null, 2);
-        _root.物品栏.背包.add(0, BaseItem.create("药剂", 1));
-        lines = [{itemName:"测试手枪",quantity:1,itemKind:"equipment",maxQuantity:3}];
-        current = ItemUtil.require(service.buildCheckoutAcquireItems(lines));
-        direct = service.checkoutCapacityBound(lines, 0, current);
-        oracle = 0;
-        for(q = 1; q <= 3; q++) {
-            if(service.canAcquireCheckoutLines([{itemName:"测试手枪",quantity:q,itemKind:"equipment"}])) oracle = q;
-        }
-        check(direct == 1, "equipment marginal bound uses remaining physical vacancies");
-        check(oracle == 1 && direct == oracle, "equipment direct bound matches exhaustive vacancy oracle");
-    }
-
     private static function testMaterialRouting():Void {
         resetState();
         var preview:Object = requestPreview([{idx:1, qty:3}]);
@@ -416,6 +467,62 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             && commit.catalog[3].maxQuantity == 0,
             "successful checkout returns catalog limits from the post-delivery state");
     }
+
+    private static function testMixedInformationCheckoutReason():Void {
+        resetState();
+        var gear:String="爱心勋章", info:String="A兵团制式套装改造图纸";
+        var savedCatalog:Array=_root.kshop_list;
+        ItemUtil.itemDataDict[gear]=itemData(gear,"防具","饰品",2500);
+        ItemUtil.itemDataDict[info]=itemData(info,"收集品","情报",1100);
+        ItemUtil.equipmentDict[gear]=true; ItemUtil.informationMaxValueDict[info]=1;
+        _root.kshop_list=[{id:"gear",item:gear,type:"装备",price:"2500"},
+            {id:"info",item:info,type:"图纸",price:"1100"},
+            {id:"info-alias",item:info,type:"图纸",price:"1100"}];
+        var cart:Array=[{idx:0,qty:1},{idx:1,qty:1}];
+        var cartBefore:String=new LiteJSON().stringify(cart);
+        var savedDraft:Object=_root.商城购物车;
+        var bag:Object=_root.物品栏.背包;
+        for(var i:Number=0;i<50;i++) bag.add(i,BaseItem.create("药剂",2));
+        _root.虚拟币=100000; _root.存档系统.dirtyMark=false;
+        var blocked:Object=requestPreview(cart);
+        check(blocked.success && blocked.canCommit===false && blocked.blockingError=="inventory_full"
+                && blocked.purchaseLines[1].maxByCapacity===0 && ItemUtil.getInformationRemaining(info)===1,
+            "a full bag for the gear does not imply the independently deliverable blueprint is full");
+        var deniedWrite:Object=requestCommit(blocked.checkoutToken);
+        check(!deniedWrite.success && deniedWrite.error=="inventory_full" && _root.虚拟币===100000
+                && ItemUtil.getInformationRemaining(info)===1 && bag.getIndexes().length===50,
+            "a submitted blocked quote is rechecked before any item or payment mutation");
+        _root.虚拟币=0;
+        var poor:Object=requestPreview(cart);
+        check(poor.success && !poor.canCommit && poor.blockingError=="insufficient_kpoints",
+            "K-point shortage takes precedence over a physical capacity failure");
+        _root.虚拟币=100000;
+        bag.remove("0");
+        var valid:Object=requestPreview(cart);
+        check(valid.success && valid.canCommit && valid.blockingError=="" && valid.total===3600,
+            "freeing one genuine slot clears the mixed-order blocker");
+        var ownCap:Object=requestPreview([{idx:1,qty:1},{idx:2,qty:1}]);
+        check(ownCap.success && !ownCap.canCommit && ownCap.blockingError=="destination_full",
+            "two distinct catalog rows can exhaust the same information entitlement");
+        bag.add(0,BaseItem.create("药剂",2));
+        var high:Array=[{idx:0,qty:1},{idx:1,qty:600000},{idx:2,qty:600000}];
+        _root.虚拟币=2000000000; ItemUtil.informationMaxValueDict[info]=1500000;
+        var soft:Object=requestPreview(high);
+        check(soft.success && soft.blockingError=="inventory_full" && soft.purchaseLines[1].maxQuantity===999999,
+            "a per-line technical maximum does not prove an information shortage");
+        ItemUtil.informationMaxValueDict[info]=1000000;
+        var hard:Object=requestPreview(high);
+        check(hard.success && hard.blockingError=="destination_full" && hard.purchaseLines[1].maxQuantity===999999,
+            "the same clipped line limits can conceal a real information shortfall");
+        check(new LiteJSON().stringify(cart)==cartBefore && _root.商城购物车===savedDraft
+                && bag.getIndexes().length===50 && _root.虚拟币===2000000000
+                && _root.存档系统.dirtyMark===false && _root.testKShopSaveCount===0,
+            "all capacity previews preserve draft, assets and save finality");
+        _root.kshop_list=savedCatalog; delete ItemUtil.itemDataDict[gear]; delete ItemUtil.itemDataDict[info];
+        delete ItemUtil.equipmentDict[gear]; delete ItemUtil.informationMaxValueDict[info];
+        resetState();
+    }
+
 
     private static function testInformationCapacityIsZeroWrite():Void {
         resetState();
@@ -692,17 +799,31 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         PlayerAssetTransaction.setTestSink(function(receipt:Object):Void {
             receipts.push(receipt);
         });
+        var slots:Array = [];
+        for (var slot:Number = 0; slot < 8; slot++) slots.push({itemKey:"", lastDepletedSequence:0});
+        slots[6] = {itemKey:"药剂", lastDepletedSequence:9};
+        _root._saveExt.drugLoadout = {version:3, slots:slots, nextDepletedSequence:10};
         var preview:Object = requestPreview([{idx:0, qty:2}]);
         var oldFlush:Function = _root.存档系统.flushDurableNow;
+        var provisionallyDelivered:Boolean = false;
         _root.存档系统.flushDurableNow = function(reason):Boolean {
             _root.testKShopSaveCount++;
+            var target:Object = _root.物品栏.药剂栏.getItem(6);
+            provisionallyDelivered = target != null && target.name == "药剂" && target.value === 2
+                && _root.物品栏.背包.getIndexes().length == 0
+                && _root.虚拟币 == 920 && _root.商城购物车.length == 0;
             return false;
         };
         var commit:Object = requestCommit(preview.checkoutToken);
         _root.存档系统.flushDurableNow = oldFlush;
-        check(!commit.success && commit.error == "commit_pending"
+        trace("[CFN403_K_FENCE] provisionalDrug6=" + provisionallyDelivered
+            + " disposition=" + commit.error + " restoredK=" + _root.虚拟币
+            + " restoredSequence=" + _root._saveExt.drugLoadout.slots[6].lastDepletedSequence);
+        check(provisionallyDelivered && !commit.success && commit.error == "commit_pending"
                 && _root.虚拟币 == 1000 && _root.商城购物车.length == 1
-                && _root.物品栏.背包.getIndexes().length == 0
+                && _root.物品栏.背包.getIndexes().length == 0 && _root.物品栏.药剂栏.getItem(6) == null
+                && _root._saveExt.drugLoadout.slots[6].lastDepletedSequence === 9
+                && _root._saveExt.drugLoadout.nextDepletedSequence === 10
                 && _root.存档系统.dirtyMark === false
                 && receipts.length == 0 && _root.testKShopSaveCount == 1
                 && PlayerAssetTransaction.current() == null,
@@ -710,8 +831,12 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
 
         var retryPreview:Object = requestPreview([{idx:0, qty:2}]);
         var retry:Object = requestCommit(retryPreview.checkoutToken);
+        trace("[CFN403_K_RETRY] success=" + retry.success + " walletK=" + _root.虚拟币
+            + " bagSlots=" + _root.物品栏.背包.getIndexes().length
+            + " drug6=" + _root.物品栏.药剂栏.getItem(6).value
+            + " receipts=" + receipts.length + " saveAttempts=" + _root.testKShopSaveCount);
         check(retry.success === true && _root.虚拟币 == 920
-                && _root.物品栏.背包.getItem(0).value == 2
+                && _root.物品栏.背包.getIndexes().length == 0 && _root.物品栏.药剂栏.getItem(6).value === 2
                 && receipts.length == 1 && _root.testKShopSaveCount == 2,
             "checkout commit_pending leaves the cart submittable for one exact retry");
         PlayerAssetTransaction.resetForTests();

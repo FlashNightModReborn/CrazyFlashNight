@@ -61,7 +61,7 @@ function audit(){
   if(/type\s*=\s*['"]number['"]|type=['"]number['"]/.test(panel))throw new Error('NPC shop must not use native number inputs');
   if(!panel.includes("'tradePreview'")||!panel.includes("'tradeCommit'"))throw new Error('atomic settlement flow missing');
   if(!panelUi.includes('npcshop-settlement-page'))throw new Error('secondary settlement route missing');
-  if(!panelUi.includes('npcshop-help-page')||!panel.includes('cf7.npcshop.guide.v1.'))throw new Error('intent-preserving help and one-time guide flow missing');
+  if(!panelUi.includes('npcshop-help-page')||!secondary.includes('cf7.npcshop.guide.v1.'))throw new Error('intent-preserving help and one-time guide flow missing');
   const itemFilter=fs.readFileSync(ITEM_FILTER_SOURCE,'utf8');
   if(!panel.includes('ItemFilter.build(')||!panel.includes('ItemFilter.manualSections(')||!panel.includes('ItemFilter.branchTree(')
       ||!itemFilter.includes('function FilterNavigator(')||!itemFilter.includes('item.weaponType || item.actionType'))throw new Error('shared hierarchical grouping or manual override missing');

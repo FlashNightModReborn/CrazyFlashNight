@@ -156,6 +156,7 @@ function fakeMaterials(owned) {
 
 /* ── 装载模块 ── */
 const sandbox = {
+    CraftingRuntime: require('../launcher/web/modules/crafting-runtime.js'),
     console: console,
     document: {createElement: makeEl},
     fetch: function() {

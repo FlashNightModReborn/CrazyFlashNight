@@ -169,6 +169,7 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         'settings-authority-model' = 'org.flashNight.neur.Server.test.SettingsAuthorityModelTest'
         'settings-components' = 'org.flashNight.arki.ui.GameSettingsPanelServiceTest,org.flashNight.arki.ui.GaragePurchasePanelServiceTest,org.flashNight.arki.ui.GymTrainingPanelServiceTest,org.flashNight.neur.Server.test.SettingsAuthorityComponentTest'
         'swf-authority-debt' = 'org.flashNight.dev.SWFAuthorityDebtTest'
+        'npc-native-perf' = 'org.flashNight.arki.item.NpcNativePerformanceFixture'
         'student-load-probe' = 'org.flashNight.dev.StudentLoadProbeTest'
         'student-repair' = 'org.flashNight.arki.unit.Action.Melee.StudentRepairAssetTest'
         'lee-action-asset' = 'org.flashNight.arki.unit.Action.Input.EnemyActionAssetTest'
@@ -178,10 +179,12 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
     if ($OwnedReadOnlyHost -and @(Get-Process -Name Flash -ErrorAction SilentlyContinue).Count -gt 0) {
         throw 'OwnedReadOnlyHost requires a fresh host; an existing editor is preserved.'
     }
+    # R5 的受审阅只读 fixture 只调用这个 NPC 预览入口；保留其他域的空附加清单。
+    $approvedAdditional = if ($DomainId -ceq 'npc-native-perf') { 'scripts/逻辑系统分区/商店系统_兼容.as' } else { '' }
     if (-not $readOnlySuites.ContainsKey($DomainId) -or
         ($SuiteFqns -join ',') -cne $readOnlySuites[$DomainId] -or
         $TemplateRelativePath -cne "scripts/test-runners/$DomainId/TestLoader.as.template" -or
-        $CompileTargetRelativePath -or $AdditionalAsRelativePaths.Count -gt 0) {
+        $CompileTargetRelativePath -or ($AdditionalAsRelativePaths -join ',') -cne $approvedAdditional) {
         throw 'Automatic player cleanup is restricted to the reviewed read-only debt fixtures.'
     }
 }
@@ -232,6 +235,30 @@ try {
     Copy-Item -LiteralPath $templatePath -Destination $runnerPath -Force
     $runnerText = [System.IO.File]::ReadAllText(
         $runnerPath, [System.Text.Encoding]::UTF8)
+    if ($runnerText.Contains('__CF7_COOKING_EXAMPLE__')) {
+        if ($DomainId -notin @('item-panels','item-panels-crafting')) { throw 'Unexpected real recipe fixture owner.' }
+        $recipes = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $projectDir 'data/crafting/烹饪.json') | ConvertFrom-Json
+        $example = @($recipes | Where-Object { $_.recipeId -ceq 'craft.cooking.001' })
+        if ($example.Count -ne 1) { throw 'Missing or duplicate craft.cooking.001.' }
+        $wanted = @($example[0].name) + @($example[0].materials | ForEach-Object { ($_ -split '#')[0] })
+        $definitions = @{}
+        foreach ($file in @('收集品_情报.xml','消耗品_材料_食材.xml','消耗品_药剂_食品.xml')) {
+            [xml]$xml = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $projectDir ('data/items/'+$file))
+            foreach ($item in $xml.SelectNodes('/root/item')) {
+                $itemName = $item.SelectSingleNode('name').InnerText
+                if ($wanted -notcontains $itemName) { continue }
+                $entry = [ordered]@{name=$itemName}
+                foreach ($field in @('displayname','icon','type','use','price','maxvalue')) {
+                    $node = $item.SelectSingleNode($field)
+                    if ($null -ne $node) { $entry[$field]=$node.InnerText }
+                }
+                $definitions[$itemName]=$entry
+            }
+        }
+        if (@($wanted | Where-Object { !$definitions.ContainsKey($_) }).Count) { throw 'Recipe has an unresolved item.' }
+        $fixtureJson = ConvertTo-Json -InputObject @{recipe=$example[0];definitions=$definitions} -Depth 8 -Compress
+        $runnerText = $runnerText.Replace('__CF7_COOKING_EXAMPLE__', (ConvertTo-Json -InputObject $fixtureJson -Compress))
+    }
     if($OwnedDisposableSolHost) { $runnerText=$runnerText.Replace('__SETTINGS_SOL_CONFIG__',(ConvertTo-Json -InputObject $solFixtureJson -Compress)) }
     [System.IO.File]::WriteAllText(
         $runnerPath,

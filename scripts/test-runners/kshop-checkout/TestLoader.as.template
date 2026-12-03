@@ -1,6 +1,8 @@
 ﻿trace("FocusedTestRunId kshop-checkout Start: __FOCUSED_RUN_ID__");
 _root.UI系统 = _root.UI系统 || {};
 _root.gameCommands = _root.gameCommands || {};
+// 与生产根的物品查询门面一致，供空药槽亲和绑定校验。
+_root.getItemData = function(index):Object { return org.flashNight.arki.item.ItemUtil.getItemData(index); };
 _root.server = _root.server || {};
 if (_root.server.sendServerMessage == undefined) {
     _root.server.sendServerMessage = function(message:String):Void {};

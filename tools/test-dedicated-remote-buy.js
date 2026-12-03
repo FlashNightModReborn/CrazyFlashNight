@@ -622,6 +622,7 @@ async function runTests() {
     {
         const h = createHarness();
         let ownedMat = 0;
+        let deliveryError = 'domain_cap';
         let balance = 5000;
         const dispatched = [];
         h.setResponder(function(msg) {
@@ -646,6 +647,7 @@ async function runTests() {
                 });
             }
             if (msg.cmd === 'remoteBuyPreview') {
+                if (deliveryError) return {success:false, error:deliveryError};
                 return makeQuote({
                     category: '烹饪', recipeIndex: 0, craftCount: msg.payload.craftCount,
                     balance: balance, purchasableItems: [makeBuyItem('酱油', 2, 50)]
@@ -675,6 +677,14 @@ async function runTests() {
         check('cooking renders 补齐材料 button & tooltip when missing materials',
             !!remoteBtn && remoteBtn.textContent === '补齐材料'
             && remoteBtn.title.indexOf('30% 免跑腿费') !== -1);
+
+        remoteBtn.click();
+        await flush();
+        check('dedicated workshop shows delivery rejection, keeps the draft and never sends a purchase',
+            !h.shellEl.querySelector('.crafting-dedicated-modal-layer')
+            && !dispatched.some(m => m.cmd === 'remoteBuyCommit')
+            && h.toasts.some(t => t.msg.includes('已达持有上限')));
+        deliveryError = '';
 
         remoteBtn.click();
         await flush();
