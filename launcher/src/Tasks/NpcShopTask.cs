@@ -1647,6 +1647,21 @@ namespace CF7Launcher.Tasks
             return true;
         }
 
+        private static bool IsScalarAsset(string itemName)
+        {
+            return itemName == "金币" || itemName == "K点"
+                || itemName == "经验值" || itemName == "技能点";
+        }
+
+        private static bool IsPurchaseDestination(JToken token, string authoritativeName)
+        {
+            // An NPC purchase settles the same gold wallet used to pay. Its credit cannot be sold as a SKU.
+            if (authoritativeName == "金币") return false;
+            if (IsScalarAsset(authoritativeName))
+                return IsOneOf(token, "scalar", "bag");
+            return IsOneOf(token, "bag", "material", "intelligence", "quickslot", "equipment");
+        }
+
         private static bool IsAuthoritativeTradePreview(
             JObject msg,
             JObject request,
@@ -1710,6 +1725,9 @@ namespace CF7Launcher.Tasks
             bool hasPotentialCollectionAcquisition = false;
             bool hasStack = false;
             bool hasReturnedEquipment = false;
+            bool hasScalarDestination = false;
+            bool hasNonScalarDestination = false;
+            bool hasPhysicalLimit = false;
             bool hasExceededCapacityBound = false;
             var seenPurchases = new HashSet<int>();
             foreach (JToken responseToken in purchaseLines)
@@ -1746,8 +1764,9 @@ namespace CF7Launcher.Tasks
                     || !IsIdentityString(line["displayName"], 256)
                     || !IsIdentityString(line["icon"], 256)
                     || !IsOneOf(line["itemKind"], "equipment", "stack")
-                    || !IsOneOf(line["destinationView"], "bag", "material", "intelligence", "quickslot", "equipment")
-                    || (destinationView != "bag" && itemKind != "stack")
+                    || !IsPurchaseDestination(line["destinationView"], authoritativeLine.Value<string>("itemName"))
+                    || ((destinationView != "bag" || IsScalarAsset(authoritativeLine.Value<string>("itemName")))
+                        && itemKind != "stack")
                     || maxAffordable > purchaseLimit || maxByCapacity > purchaseLimit
                     || !IsOneOf(line["limitingReason"], "", "insufficient_money", "inventory_full", "destination_full",
                         "domain_cap", "quantity_overflow")
@@ -1773,6 +1792,10 @@ namespace CF7Launcher.Tasks
                     : maxAffordable < maxByCapacity ? limitingReason == "insufficient_money"
                     : IsOneOf(line["limitingReason"], "inventory_full", "destination_full", "domain_cap", "quantity_overflow");
                 if (maxPurchasable != expectedMaximum || !consistentLimit) return false;
+                hasScalarDestination |= destinationView == "scalar";
+                hasNonScalarDestination |= destinationView != "scalar";
+                hasPhysicalLimit |= limitingReason != "" && limitingReason != "domain_cap"
+                    && limitingReason != "insufficient_money";
                 hasStack |= itemKind == "stack";
                 hasExceededCapacityBound |= quantity > maxByCapacity;
                 if (destinationView == "intelligence") hasPotentialCollectionAcquisition = true;
@@ -1834,6 +1857,11 @@ namespace CF7Launcher.Tasks
             int requiredSlots = msg.Value<int>("requiredSlots");
             int availableSlots = msg.Value<int>("availableSlots");
             int missingSlots = msg.Value<int>("missingSlots");
+            // Scalar grants use no bag slots. Returned equipment may introduce physical mod grants.
+            if (hasScalarDestination && !hasNonScalarDestination && !hasReturnedEquipment
+                && (hasPhysicalLimit || requiredSlots != 0 || missingSlots != 0
+                    || (blockingError != "" && blockingError != "domain_cap" && blockingError != "insufficient_money")))
+                return false;
             long expectedNetDelta;
             long expectedProjectedBalance;
             if (!PermilleMath.TryAdd(
@@ -1990,7 +2018,7 @@ namespace CF7Launcher.Tasks
                     && resultQuantity == requestedQuantity
                     && IsIdentityString(msg["itemName"], 128)
                     && msg.Value<string>("itemName") == authoritativeLine.Value<string>("itemName")
-                    && IsOneOf(msg["destinationView"], "bag", "material", "intelligence", "quickslot", "equipment")
+                    && IsPurchaseDestination(msg["destinationView"], authoritativeLine.Value<string>("itemName"))
                     && PermilleMath.TryReadSafeNonNegativeInteger(
                         msg["total"], out resultTotal)
                     && TryComputePurchaseTotal(

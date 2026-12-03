@@ -479,20 +479,23 @@
         var total = Number(line.total || 0), quantity = Number(line.quantity);
         var unquoted = !!ui.unquoted;
         if (record.totalValue !== total || record.lineQuantity !== quantity || record.unitPrice !== line.unitPrice
-                || record.destination !== line.destinationView || record.unquoted !== unquoted || record.scope !== line.scope) {
+                || record.destination !== line.destinationView || record.itemName !== line.itemName
+                || record.unquoted !== unquoted || record.scope !== line.scope) {
             var priceText = (kind === 'purchase' ? '-$' : '+$') + total.toLocaleString();
             if (unquoted) priceText = '待核算';
             else if (kind === 'purchase' && line.unitPrice != null) {
                 priceText += ' · $' + Number(line.unitPrice).toLocaleString() + ' / 件';
                 if (line.destinationView === 'equipment') priceText += ' · 已装备手雷';
                 if (line.destinationView === 'quickslot') priceText += ' · 药剂栏';
+                if (line.destinationView === 'scalar') priceText += ' · 直接计入' + line.itemName;
             } else if (kind === 'sale' && line.scope === 'slot' && quantity > 0) {
                 priceText += ' · 折合 $' + (total / quantity).toLocaleString(
                     undefined, {maximumFractionDigits:2}) + ' / 件';
             }
             record.total.textContent = priceText;
             record.totalValue = total; record.lineQuantity = quantity; record.unitPrice = line.unitPrice;
-            record.destination = line.destinationView; record.unquoted = unquoted; record.scope = line.scope;
+            record.destination = line.destinationView; record.itemName = line.itemName;
+            record.unquoted = unquoted; record.scope = line.scope;
         }
         if (kind === 'purchase') {
             var purchaseLimit = Math.max(1, Math.floor(Number(

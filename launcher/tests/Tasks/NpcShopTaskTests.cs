@@ -970,6 +970,161 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Equal("idle", task.WriteState);
         }
 
+        [Theory]
+        [InlineData("书中-CF6六一-A16", "valid")]
+        [InlineData("书中-CF6六一-A19", "valid")]
+        [InlineData("书中-CF6六一-A16", "legacy_bag")]
+        [InlineData("书中-CF6六一-A16", "domain_full")]
+        [InlineData("书中-CF6六一-A16", "money_and_domain_full")]
+        [InlineData("书中-CF6六一-A16", "false_domain_full")]
+        [InlineData("书中-CF6六一-A16", "ordinary_scalar")]
+        [InlineData("书中-CF6六一-A16", "forged_name")]
+        [InlineData("书中-CF6六一-A16", "forged_price")]
+        [InlineData("书中-CF6六一-A16", "equipment")]
+        [InlineData("书中-CF6六一-A16", "material_destination")]
+        [InlineData("书中-CF6六一-A16", "wrong_capacity")]
+        [InlineData("书中-CF6六一-A16", "overflow_disposition")]
+        [InlineData("书中-CF6六一-A16", "wrong_limit_reason")]
+        [InlineData("书中-CF6六一-A16", "coin")]
+        [InlineData("书中-CF6六一-A16", "coin_legacy_bag")]
+        public void BookScalarPreview_BindsRealCatalogAndFullDisposition(string shop, string mode)
+        {
+            // Both 61-plan catalogs start with skill points and K points; their raw prices are 1500 and 50.
+            string sent = null, posted = null;
+            using var task = new NpcShopTask(() => true, wire => { sent = wire; return true; });
+            task.SetPostToWeb(wire => posted = wire);
+            var open = Request("snapshot", "book.open");
+            open["payload"]["shopId"] = shop;
+            task.HandleWebRequest("snapshot", open);
+            var snapshot = StateResponse((int)ParseSent(sent)["callId"]);
+            snapshot["shopId"] = shop;
+            snapshot["balance"] = mode == "money_and_domain_full" ? 0 : 5000;
+            var catalog = new JArray();
+            var purchaseLines = new JArray();
+            var intent = new JArray();
+            for (int i = 0; i < 2; i++)
+            {
+                bool gold = i == 0 && (mode == "coin" || mode == "coin_legacy_bag");
+                string name = gold ? "金币" : i == 0 ? "技能点" : mode == "ordinary_scalar" ? "强化石" : "K点";
+                int price = gold ? 1 : i == 0 ? 1500 : 50;
+                var cat = (JObject)snapshot["catalog"][0].DeepClone();
+                cat["catalogIndex"] = i;
+                cat["itemName"] = cat["icon"] = cat["displayName"] = name;
+                cat["majorType"] = "消耗品";
+                cat["use"] = "货币";
+                cat["weaponType"] = "";
+                cat["basePrice"] = cat["unitPrice"] = price;
+                catalog.Add(cat);
+                intent.Add(new JObject { ["catalogIndex"] = i, ["quantity"] = 1 });
+                bool full = mode == "domain_full" || mode == "money_and_domain_full"
+                    || mode == "overflow_disposition" || mode == "wrong_limit_reason";
+                int affordable = mode == "money_and_domain_full" ? 0 : (i == 0 ? 3 : 50);
+                int capacity = full ? 0 : 50;
+                int maximum = Math.Min(affordable, capacity);
+                purchaseLines.Add(new JObject {
+                    ["catalogIndex"] = i, ["itemName"] = name, ["displayName"] = name, ["icon"] = name,
+                    ["itemKind"] = "stack", ["destinationView"] = mode == "legacy_bag" || mode == "coin_legacy_bag" ? "bag" : "scalar",
+                    ["quantity"] = 1, ["unitPrice"] = price, ["total"] = price,
+                    ["maxQuantity"] = 50, ["purchaseLimit"] = 50, ["maxAffordable"] = affordable,
+                    ["maxByCapacity"] = capacity, ["maxPurchasable"] = maximum,
+                    ["limitingReason"] = maximum == 50 ? "" : (capacity <= affordable ? "domain_cap" : "insufficient_money")
+                });
+            }
+            snapshot["catalog"] = catalog;
+            task.HandleFlashResponse(snapshot, null);
+            Assert.True((bool)JObject.Parse(posted)["success"]);
+            var request = Request("tradePreview", "book.preview");
+            request["payload"]["shopId"] = shop;
+            request["payload"]["purchases"] = intent;
+            request["payload"]["sales"] = new JArray();
+            task.HandleWebRequest("tradePreview", request);
+            var quote = TradePreviewResponse((int)ParseSent(sent)["callId"]);
+            quote["shopId"] = shop;
+            quote["purchaseLines"] = purchaseLines;
+            quote["saleLines"] = new JArray();
+            int cost = mode == "coin" || mode == "coin_legacy_bag" ? 51 : 1550;
+            quote["buyTotal"] = cost;
+            quote["sellTotal"] = 0;
+            quote["netDelta"] = -cost;
+            quote["projectedBalance"] = (int)snapshot["balance"] - cost;
+            quote["requiredSlots"] = quote["availableSlots"] = quote["missingSlots"] = 0;
+            switch (mode)
+            {
+                case "domain_full": case "false_domain_full":
+                    quote["canCommit"] = false; quote["blockingError"] = "domain_cap"; break;
+                case "money_and_domain_full":
+                    quote["canCommit"] = false; quote["blockingError"] = "insufficient_money"; break;
+                case "forged_name": purchaseLines[0]["itemName"] = "经验值"; break;
+                case "forged_price": purchaseLines[1]["unitPrice"] = 1; break;
+                case "equipment": purchaseLines[0]["itemKind"] = "equipment"; break;
+                case "material_destination": purchaseLines[0]["destinationView"] = "material"; break;
+                case "wrong_capacity": quote["availableSlots"] = quote["requiredSlots"] = 1; break;
+                case "overflow_disposition": quote["canCommit"] = false; quote["blockingError"] = "quantity_overflow"; break;
+                case "wrong_limit_reason": quote["canCommit"] = false; quote["blockingError"] = "domain_cap";
+                    purchaseLines[0]["limitingReason"] = "inventory_full"; break;
+            }
+            task.HandleFlashResponse(quote, null);
+            var result = JObject.Parse(posted);
+            Assert.Equal("idle", task.WriteState);
+            Assert.Null(result["requiresReconcile"]);
+            if (mode == "valid" || mode == "legacy_bag" || mode == "domain_full" || mode == "money_and_domain_full")
+            {
+                Assert.True((bool)result["success"]);
+                Assert.True(JToken.DeepEquals(quote["purchaseLines"], result["purchaseLines"]));
+                Assert.Equal((bool)quote["canCommit"], (bool)result["canCommit"]);
+                Assert.Equal((string)quote["blockingError"], (string)result["blockingError"]);
+            }
+            else Assert.Equal("malformed_response", (string)result["error"]);
+        }
+
+        [Theory]
+        [InlineData("K点", "scalar", true)]
+        [InlineData("经验值", "scalar", true)]
+        [InlineData("技能点", "bag", true)]
+        [InlineData("强化石", "scalar", false)]
+        [InlineData("金币", "scalar", false)]
+        [InlineData("金币", "bag", false)]
+        public void LegacyBuy_ScalarDestinationRequiresExactGrantedCatalogIdentity(string name, string destination, bool accepted)
+        {
+            string sent = null, posted = null;
+            using var task = new NpcShopTask(() => true, wire => { sent = wire; return true; });
+            task.SetPostToWeb(wire => posted = wire);
+            task.HandleWebRequest("snapshot", Request("snapshot", "scalar.buy.open"));
+            var snapshot = StateResponse((int)ParseSent(sent)["callId"]);
+            snapshot["catalog"][0]["itemName"] = name;
+            task.HandleFlashResponse(snapshot, null);
+            task.HandleWebRequest("buy", Request("buy", "scalar.buy"));
+            var result = BuyResponse((int)ParseSent(sent)["callId"]);
+            result["catalog"][0]["itemName"] = name;
+            result["itemName"] = name;
+            result["destinationView"] = destination;
+            task.HandleFlashResponse(result, null);
+            Assert.Equal(accepted, (bool)JObject.Parse(posted)["success"]);
+            Assert.Equal(accepted ? "idle" : "needs_reconcile", task.WriteState);
+        }
+
+        [Theory]
+        [InlineData("buy")]
+        [InlineData("tradePreview")]
+        public void RejectedGoldSku_ForwardsDefinitiveNoWriteFromFlash(string cmd)
+        {
+            string sent = null, posted = null;
+            using var task = new NpcShopTask(() => true, wire => { sent = wire; return true; });
+            task.SetPostToWeb(wire => posted = wire);
+            task.HandleWebRequest("snapshot", Request("snapshot", "gold.open"));
+            var state = StateResponse((int)ParseSent(sent)["callId"]);
+            state["catalog"][0]["itemName"] = "金币";
+            task.HandleFlashResponse(state, null);
+            task.HandleWebRequest(cmd, Request(cmd, "gold.reject"));
+            task.HandleFlashResponse(new JObject { ["task"] = "npcshop_response",
+                ["callId"] = ParseSent(sent)["callId"], ["success"] = false, ["error"] = "domain_rejected" }, null);
+            var result = JObject.Parse(posted);
+            Assert.Equal("domain_rejected", (string)result["error"]);
+            Assert.Null(result["requiresReconcile"]);
+            Assert.Null(result["tradeToken"]);
+            Assert.Equal("idle", task.WriteState);
+        }
+
         [Fact]
         public void TradePreview_TotalUsesAuthoritativePermilleFormula()
         {

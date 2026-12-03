@@ -398,4 +398,18 @@ test('unchanged settlement rows refresh their quotes without reading layout; a r
     assert.deepStrictEqual([a.total,b.total,a.position,b.position,scrollReads,top,list.scrollLeft],[11,21,1,0,1,42,7]);
 });
 
+test('a quoted account credit displays its exact destination; an unquoted draft carries no promised credit', () => {
+    const p=Pages.SettlementPresenter.prototype;
+    const view={_ports:{iconHtml:()=>'',onPurchaseBounds(){}},_setLineQuantity(){},_lockLine(){},_bindLineInspection(){}};
+    const record={row:{setAttribute(){}},name:{},icon:{},total:{},bound:{}};
+    const intent={quantity:1,maxQuantity:10};
+    const line={itemName:'K点',displayName:'K点',quantity:1,total:50,unitPrice:50,purchaseLimit:10,maxPurchasable:10,destinationView:'scalar'};
+    p._updateLineRecord.call(view,record,'purchase',line,intent,{});
+    assert(record.total.textContent.includes('直接计入K点'));
+    p._updateLineRecord.call(view,record,'purchase',{...line,itemName:'技能点'},intent,{});
+    assert(record.total.textContent.includes('直接计入技能点'));
+    p._updateLineRecord.call(view,record,'purchase',line,intent,{unquoted:true});
+    assert.strictEqual(record.total.textContent,'待核算');
+});
+
 process.stdout.write('NPC secondary pages: ' + passed + '/' + passed + ' passed\n');
