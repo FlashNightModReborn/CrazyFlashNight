@@ -1438,4 +1438,9 @@
     --egg-ease-in: ease-in;
     --egg-ease-out: ease-out;
     --egg-linear: linear;
+    /* 注释框与锁箱既有保真角色 token（收口 foundation-rest 触碰行债务） */
+    --wb-tt-panel-bg: rgba(32, 32, 32, 0.76);
+    --wb-tt-rail-text: rgba(0, 0, 0, 0.85);
+    --wb-tt-fade-ease: ease-out;
+    --wb-lockbox-scan-duration: 12s;
 }
