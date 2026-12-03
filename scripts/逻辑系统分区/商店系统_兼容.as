@@ -236,14 +236,15 @@ _root.UI系统.NPC商店WebView.log = function(message:String):Void {
     }
 };
 
-_root.UI系统.NPC商店WebView.sendResponse = function(response:Object):Boolean {
+_root.UI系统.NPC商店WebView.sendResponse = function(response:Object, bulkPreview:Boolean):Boolean {
     if (_root.server == undefined || _root.server.sendSocketMessage == undefined) return false;
     // 商城 WebView 的 LiteJSON 出口已在生产链长期使用；NPC 商店复用它，避免维护第二个
     // 运行时序列化实例。初始化顺序异常时才回退本服务自有实例。
     var serializer:Object = _root.UI系统.商城WebView == undefined
         ? this.json : _root.UI系统.商城WebView.json;
     if (serializer == undefined || serializer.stringifySafe == undefined) return false;
-    var payload:String = serializer.stringifySafe(response);
+    var payload:String = bulkPreview === true && typeof serializer.stringifySafePreview == "function"
+        ? serializer.stringifySafePreview(response) : serializer.stringifySafe(response);
     if (payload == undefined || payload == "") {
         if (_root.server.sendServerMessage != undefined) {
             _root.server.sendServerMessage("[NpcShopWV] response stringify failed");
@@ -1706,7 +1707,9 @@ _root.UI系统.NPC商店WebView.handle = function(commandName:String, params:Obj
     }
     response.task = "npcshop_response";
     response.callId = params == undefined ? undefined : params.callId;
-    if (!this.sendResponse(response)) {
+    var bulkPreview:Boolean = commandName == "tradePreview" && response.success === true
+        && response.purchaseLines.length + response.saleLines.length >= 10;
+    if (!this.sendResponse(response, bulkPreview)) {
         this.log("response send failed cmd=" + commandName);
     }
 };

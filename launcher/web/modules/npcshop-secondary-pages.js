@@ -293,6 +293,31 @@
         this._organizeButton.hidden = true;
         this.commitBar.update({label:'核算中…', status:'', busy:true, canCommit:false, state:'busy'});
     };
+    SettlementPresenter.prototype._lockLine = function(record, blocked) {
+        if (record.control) record.control.setDisabled(blocked || record.quantityLocked);
+        record.remove.disabled = blocked;
+        if (record.single) record.single.disabled = blocked;
+        if (record.bulk) record.bulk.disabled = blocked;
+    };
+
+    SettlementPresenter.prototype.lockExistingDraft = function(draft) {
+        var purchases = Object.keys(draft.purchases), sales = Object.keys(draft.sales);
+        var records = this._lineRecords;
+        if (purchases.length !== Object.keys(records.purchase).length
+                || sales.length !== Object.keys(records.sale).length) return false;
+        for (var i = 0; i < purchases.length; i++) {
+            if (!records.purchase[purchases[i]]) return false;
+        }
+        for (var j = 0; j < sales.length; j++) {
+            var identity = sales[j], record = records.sale[identity];
+            if (!record || (record.variant === 'same_name') !== (draft.sales[identity].scope === 'same_name')) return false;
+        }
+        for (i = 0; i < purchases.length; i++) this._lockLine(records.purchase[purchases[i]], true);
+        for (j = 0; j < sales.length; j++) this._lockLine(records.sale[sales[j]], true);
+        this._organizeButton.disabled = true;
+        return true;
+    };
+
     SettlementPresenter.prototype.renderLoading = function() {
         this.commitBar.update({label:'核算中…', busy:true, canCommit:false, state:'busy'});
     };
@@ -387,6 +412,9 @@
         record.remove.classList.add('remove');
         record.remove.setAttribute('aria-label', '从结算清单移除');
         if (variant === 'purchase' || variant === 'sale' || variant === 'equipment') {
+            var labels = kind === 'purchase'
+                ? {maxLabel:'可用', maxAriaLabel:'设为当前可直接结算上限'}
+                : {maxLabel:'全部', maxAriaLabel:'设为全部可出售数量'};
             record.control = new this._components.QuantityControl({
                 document:this._document,
                 min:1,
@@ -395,6 +423,8 @@
                 showPlusFive:true,
                 showMax:true,
                 showRange:true,
+                maxLabel:labels.maxLabel,
+                maxAriaLabel:labels.maxAriaLabel,
                 onChange:function(value, reason) {
                     self._ports.onSetQuantity(kind, identity, value, reason);
                 }
@@ -435,21 +465,33 @@
             record.iconKey = iconKey;
             record.icon.innerHTML = this._ports.iconHtml(iconKey, 'kshop-icon');
         }
-        record.name.textContent = displayName;
-        var total = Number(line.total || 0), quantity = Number(line.quantity);
-        record.total.textContent = (kind === 'purchase' ? '-$' : '+$') + total.toLocaleString();
-        if (ui.unquoted) record.total.textContent = '待核算';
-        else if (kind === 'purchase' && line.unitPrice != null) {
-            record.total.textContent += ' · $' + Number(line.unitPrice).toLocaleString() + ' / 件';
-            if (line.destinationView === 'equipment') record.total.textContent += ' · 已装备手雷';
-            if (line.destinationView === 'quickslot') record.total.textContent += ' · 药剂栏';
-        } else if (kind === 'sale' && line.scope === 'slot' && quantity > 0) {
-            record.total.textContent += ' · 折合 $' + (total / quantity).toLocaleString(
-                undefined, {maximumFractionDigits:2}) + ' / 件';
-        }
         var blocked = !!(ui.busy || ui.previewBusy);
-        record.row.setAttribute('aria-label', displayName + '，'
-            + (kind === 'purchase' ? '待购物品' : '待售物品') + '，可查看物品说明');
+        if (record.displayName !== displayName) {
+            record.displayName = displayName;
+            record.name.textContent = displayName;
+            record.row.setAttribute('aria-label', displayName + '，'
+                + (kind === 'purchase' ? '待购物品' : '待售物品') + '，可查看物品说明');
+            if (record.control) record.control.root.setAttribute('aria-label',
+                displayName + (kind === 'purchase' ? '购买数量' : '出售数量'));
+        }
+        var total = Number(line.total || 0), quantity = Number(line.quantity);
+        var unquoted = !!ui.unquoted;
+        if (record.totalValue !== total || record.lineQuantity !== quantity || record.unitPrice !== line.unitPrice
+                || record.destination !== line.destinationView || record.unquoted !== unquoted || record.scope !== line.scope) {
+            var priceText = (kind === 'purchase' ? '-$' : '+$') + total.toLocaleString();
+            if (unquoted) priceText = '待核算';
+            else if (kind === 'purchase' && line.unitPrice != null) {
+                priceText += ' · $' + Number(line.unitPrice).toLocaleString() + ' / 件';
+                if (line.destinationView === 'equipment') priceText += ' · 已装备手雷';
+                if (line.destinationView === 'quickslot') priceText += ' · 药剂栏';
+            } else if (kind === 'sale' && line.scope === 'slot' && quantity > 0) {
+                priceText += ' · 折合 $' + (total / quantity).toLocaleString(
+                    undefined, {maximumFractionDigits:2}) + ' / 件';
+            }
+            record.total.textContent = priceText;
+            record.totalValue = total; record.lineQuantity = quantity; record.unitPrice = line.unitPrice;
+            record.destination = line.destinationView; record.unquoted = unquoted; record.scope = line.scope;
+        }
         if (kind === 'purchase') {
             var purchaseLimit = Math.max(1, Math.floor(Number(
                 line.purchaseLimit || intent.purchaseLimit || intent.maxQuantity || 1)));
@@ -462,49 +504,33 @@
                 purchaseLimit:purchaseLimit,
                 maxPurchasable:effective
             });
-            record.bound.hidden = false;
-            record.bound.textContent = ui.unquoted ? '' : '当前可直接结算 ' + effective + ' / 单笔上限 ' + purchaseLimit;
-            record.bound.hidden = !!ui.unquoted;
-            record.control.root.setAttribute('aria-label', displayName + '购买数量');
-            record.control.update({
-                min:1,
-                max:authorityMaximum,
-                presetMax:effective,
-                sliderMax:authorityMaximum,
-                value:current,
-                disabled:blocked || authorityMaximum <= 1,
-                maxLabel:'可用',
-                maxAriaLabel:'设为当前可直接结算上限'
-            });
+            var boundText = unquoted ? '' : '当前可直接结算 ' + effective + ' / 单笔上限 ' + purchaseLimit;
+            if (record.bound.textContent !== boundText) record.bound.textContent = boundText;
+            record.bound.hidden = unquoted;
+            this._setLineQuantity(record, authorityMaximum, effective, current, blocked);
         } else if (record.variant === 'same_name') {
             record.bound.hidden = false;
-            record.bound.textContent = '同名匹配 ' + Number(line.matchedCount || 0) + ' 格，售出 '
-                + Number(line.eligibleCount || 0) + ' 格，保护 ' + Number(line.protectedCount || 0) + ' 格';
-            if (ui.unquoted) record.bound.textContent = '同名普通装备，数量待核算';
+            var summary = unquoted ? '同名普通装备，数量待核算' : '同名匹配 ' + Number(line.matchedCount || 0)
+                + ' 格，售出 ' + Number(line.eligibleCount || 0) + ' 格，保护 ' + Number(line.protectedCount || 0) + ' 格';
+            if (record.bound.textContent !== summary) record.bound.textContent = summary;
         } else {
             var saleMaximum = runtime.tradeQuantityLimit('sale', intent);
             record.bound.hidden = true;
-            record.bound.textContent = '';
-            record.control.root.setAttribute('aria-label', displayName + '出售数量');
-            record.control.update({
-                min:1,
-                max:Math.max(1, saleMaximum),
-                presetMax:saleMaximum,
-                sliderMax:saleMaximum,
-                value:intent.quantity,
-                disabled:blocked || saleMaximum <= 1,
-                maxLabel:'全部',
-                maxAriaLabel:'设为全部可出售数量'
-            });
+            this._setLineQuantity(record, Math.max(1, saleMaximum), saleMaximum, intent.quantity, blocked);
         }
-        var rowButtons = record.stepper.querySelectorAll('button');
-        for (var buttonIndex = 0; buttonIndex < rowButtons.length; buttonIndex++) {
-            if (!record.control || !record.control.root.contains(rowButtons[buttonIndex])) {
-                rowButtons[buttonIndex].disabled = blocked;
-            }
-        }
+        this._lockLine(record, blocked);
         this._bindLineInspection(record, kind, line, intent);
     };
+    SettlementPresenter.prototype._setLineQuantity = function(record, authorityMaximum, effective, value, blocked) {
+        record.quantityLocked = authorityMaximum <= 1;
+        if (record.quantityMax === authorityMaximum && record.quantityPreset === effective
+                && record.control.getValue() === Number(value)) return;
+        record.control.update({min:1, max:authorityMaximum, presetMax:effective, sliderMax:authorityMaximum, value:value,
+            disabled:blocked || record.quantityLocked});
+        record.quantityMax = authorityMaximum;
+        record.quantityPreset = effective;
+    };
+
     SettlementPresenter.prototype._bindLineInspection = function(record, kind, line, intent) {
         var inspection = settlementInspection(kind, line, intent);
         var slot = inspection.slot;

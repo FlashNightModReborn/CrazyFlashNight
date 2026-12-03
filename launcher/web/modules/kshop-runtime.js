@@ -516,16 +516,36 @@
     }
 
     function consistentCommitState(lines, balance, total, canCommit, blocking) {
-        var capacity = true, information = false;
+        if (balance < total) return !canCommit && blocking === 'insufficient_kpoints';
+        var deficient = false, otherDeficient = false;
+        var possibleInfoShortage = false, definiteInfoShortage = false, info;
         for (var i = 0; i < lines.length; i++) {
-            if (lines[i].maxByCapacity < lines[i].quantity) {
-                capacity = false;
-                if (lines[i].itemKind === 'information') information = true;
+            var line = lines[i], shortRow = line.maxByCapacity < line.quantity;
+            if (shortRow) deficient = true;
+            if (line.itemKind !== 'information') {
+                if (shortRow) otherDeficient = true;
+                continue;
+            }
+            if (!info) info = Object.create(null);
+            var group = info[line.itemName];
+            if (!group) group = info[line.itemName] = {quantity:0, maximum:line.maxQuantity, allShort:true};
+            if (group.maximum !== line.maxQuantity) return false;
+            group.quantity += line.quantity;
+            group.allShort = group.allShort && shortRow;
+        }
+        for (var name in info) {
+            var grouped = info[name];
+            if (grouped.quantity <= grouped.maximum) continue;
+            if (grouped.allShort) possibleInfoShortage = true;
+            if (grouped.maximum < 999999) {
+                if (!grouped.allShort) return false;
+                definiteInfoShortage = true;
             }
         }
-        var expected = balance < total ? 'insufficient_kpoints'
-            : capacity ? '' : information ? 'destination_full' : 'inventory_full';
-        return blocking === expected && canCommit === (expected === '');
+        if (!deficient) return !definiteInfoShortage && canCommit && blocking === '';
+        if (canCommit) return false;
+        if (blocking === 'destination_full') return possibleInfoShortage;
+        return blocking === 'inventory_full' && otherDeficient && !definiteInfoShortage;
     }
 
     var ROUTE_KEYS = {type:true,panel:true,panelInstanceId:true,cmd:true,callId:true};

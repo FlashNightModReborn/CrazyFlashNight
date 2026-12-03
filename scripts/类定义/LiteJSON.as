@@ -94,9 +94,21 @@
      * FastJSON），不要用 LiteJSON.parse 做本地回读。
      */
     public function stringifySafe(arg):String {
+        return writeSafe(arg, null);
+    }
+
+    /** Large NPC previews reuse escaped property names for this message only.
+     * Never cache a mutable object, an array, or a previous response. */
+    public function stringifySafePreview(arg):String {
+        var keys:Object = {};
+        keys.__proto__ = null;
+        return writeSafe(arg, keys);
+    }
+
+    private function writeSafe(arg, keys:Object):String {
         var tv:String = typeof arg;
         if (tv === "string") {
-            return "\"" + escapeJsonString(String(arg)) + "\"";
+            return "\"" + (keys === null ? escapeJsonString(String(arg)) : escapeSafeRuns(String(arg))) + "\"";
         }
         if (tv === "number") {
             return isFinite(Number(arg)) ? String(arg) : "null";
@@ -112,10 +124,10 @@
         if (arg instanceof Array) {
             i = arg.length;
             if (i === 0) return "[]";
-            r = "[" + this.stringifySafe(arg[0]);
+            r = "[" + writeSafe(arg[0], keys);
             i = 1;
             while (i < arg.length) {
-                r += "," + this.stringifySafe(arg[i]);
+                r += "," + writeSafe(arg[i], keys);
                 i++;
             }
             return r + "]";
@@ -131,7 +143,18 @@
                 } else {
                     r += ",";
                 }
-                r += "\"" + escapeJsonString(key) + "\":" + this.stringifySafe(arg[key]);
+                var quoted:String;
+                if (keys === null) {
+                    quoted = "\"" + escapeJsonString(key) + "\":";
+                } else {
+                    var code:String = "$" + key;
+                    quoted = keys[code];
+                    if (quoted === undefined) {
+                        quoted = "\"" + escapeSafeRuns(key) + "\":";
+                        keys[code] = quoted;
+                    }
+                }
+                r += quoted + writeSafe(arg[key], keys);
             }
         }
         return r + "}";
@@ -142,31 +165,47 @@
         var len:Number = value.length;
         for (var i:Number = 0; i < len; i++) {
             var code:Number = value.charCodeAt(i);
-            if (code == 34) {
-                out += "\\\"";
-            } else if (code == 92) {
-                out += "\\\\";
-            } else if (code >= 32) {
-                out += value.charAt(i);
-            } else if (code == 9) {
-                out += "\\t";
-            } else if (code == 10) {
-                out += "\\n";
-            } else if (code == 13) {
-                out += "\\r";
-            } else if (code == 8) {
-                out += "\\b";
-            } else if (code == 12) {
-                out += "\\f";
-            } else {
-                var hex:String = code.toString(16);
-                while (hex.length < 4) {
-                    hex = "0" + hex;
-                }
-                out += "\\u" + hex;
-            }
+            out += (code >= 32 && code != 34 && code != 92) ? value.charAt(i) : escapeControlCode(code);
         }
         return out;
+    }
+
+    private function escapeSafeRuns(value:String):String {
+        var out:String = "";
+        var start:Number = 0;
+        var length:Number = value.length;
+        for (var i:Number = 0; i < length; i++) {
+            var code:Number = value.charCodeAt(i);
+            if (code >= 32 && code != 34 && code != 92) continue;
+            if (start < i) out += value.substring(start, i);
+            out += escapeControlCode(code);
+            start = i + 1;
+        }
+        return start == 0 ? value : out + value.substring(start);
+    }
+
+    private function escapeControlCode(code:Number):String {
+        if (code == 34) {
+            return "\\\"";
+        } else if (code == 92) {
+            return "\\\\";
+        } else if (code == 9) {
+            return "\\t";
+        } else if (code == 10) {
+            return "\\n";
+        } else if (code == 13) {
+            return "\\r";
+        } else if (code == 8) {
+            return "\\b";
+        } else if (code == 12) {
+            return "\\f";
+        } else {
+            var hex:String = code.toString(16);
+            while (hex.length < 4) {
+                hex = "0" + hex;
+            }
+            return "\\u" + hex;
+        }
     }
 
     /**

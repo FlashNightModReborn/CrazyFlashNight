@@ -383,7 +383,9 @@ _root.UI系统.商城WebView.buildCheckoutPreview = function(cart:Array, issueTo
     var capacity:Object = org.flashNight.arki.item.ItemUtil.summarizeShopAcquire(
         this.buildCheckoutAcquireItems(lines, true), null);
     var enoughSpace:Boolean = capacity.enough;
-    var capacityError:String = "inventory_full";
+    // Per-row limits assume the other rows stay fixed. A full bag can therefore
+    // give an otherwise deliverable information row a zero marginal capacity.
+    var capacityError:String = capacity.missingCollection > 0 ? "destination_full" : "inventory_full";
     for (var boundIndex:Number = 0; boundIndex < lines.length; boundIndex++) {
         var bounded:Object = lines[boundIndex];
         var otherTotal:Number = total - Number(bounded.total);
@@ -396,9 +398,6 @@ _root.UI系统.商城WebView.buildCheckoutPreview = function(cart:Array, issueTo
             capacity, bounded.itemName, bounded.quantity, bounded.maxQuantity);
         bounded.maxByCapacity = bound.maximum;
         bounded.maxPurchasable = Math.min(maxAffordable, Number(bounded.maxByCapacity));
-        if (bounded.itemKind == "information" && Number(bounded.maxByCapacity) < Number(bounded.quantity)) {
-            capacityError = "destination_full";
-        }
     }
     var token:String = "";
     if (issueToken) {

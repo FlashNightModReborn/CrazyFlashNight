@@ -30,6 +30,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         testPanelRequestEnvelopeEscaping();
         testSnapshotResponseWire();
         testTradePreviewResponseWire();
+        testPreviewWireEscapingAndScope();
         testBuyRoutesCollections();
         testLargeStackPurchase();
         testOrdinarySellRetired();
@@ -41,6 +42,8 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         testReturnedModsAreAggregated();
         testDuplicateInformationCapacityClassification();
         testAcquirePlanningParity();
+        testSupplementalAcquisitionRoutes();
+        testTradeStrongSaveFailureFinality();
         testMultipleEquipmentPurchaseAndBounds();
         testPurchaseBoundsAtConfiguredLimit();
         testPriceBoundaryCertificate();
@@ -625,6 +628,102 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         resetOwned();
     }
 
+    private static function testSupplementalAcquisitionRoutes():Void {
+        resetOwned();
+        var previousFeature:Object = _root._saveExt;
+        var oldLookup:Function = _root.getItemData;
+        var oldEquipment:Object = _root.物品栏.装备栏;
+        _root._saveExt = {};
+        _root.getItemData = function(key:String):Object { return ItemUtil.getRawItemData(key); };
+        var bag:Object = _root.物品栏.背包, drugs:Object = _root.物品栏.药剂栏;
+        var ordinary:Array = [{name:"药剂",value:1}];
+        var empty:Object = ItemUtil.summarizeShopAcquire(ordinary,null);
+        check(empty.availableSlots == 50 && empty.requiredSlots == 1,
+            "an initially empty fifty-slot bag accounts for its first unmatched drug");
+        for (var i:Number=0; i<25; i++) bag.add(i,BaseItem.create("测试手枪",1));
+        var half:Object = ItemUtil.summarizeShopAcquire(ordinary,null);
+        check(half.availableSlots == 25 && half.requiredSlots == 1 && ItemUtil.require(ordinary).背包["25"] != null,
+            "an initially half-filled bag gives an unmatched drug the lowest empty bag slot");
+        bag.add(25,BaseItem.create("药剂",3));
+        var view:Object = {bagRemaining:{}};
+        view.bagRemaining["25"] = 2;
+        var surviving:Object = ItemUtil.previewAcquire(ordinary,view,{});
+        check(surviving.背包["25"].__drugAffinityPlan.mode == "backpack_merge"
+                && surviving.背包["25"].__drugAffinityPlan.expectedValue == 2,
+            "post-sale planning merges into the exact surviving stack");
+        view.bagRemaining["25"] = 0;
+        var removed:Object = ItemUtil.previewAcquire(ordinary,view,{});
+        check(removed.背包["25"].__drugAffinityPlan.mode == "backpack_empty"
+                && bag.getItem(25).value == 3 && drugs.getItem(0) == null,
+            "selling the complete stack changes its destination into a fresh bag insertion");
+
+        resetOwned();
+        ItemUtil.itemDataDict["测试手雷甲"] = itemData("测试手雷甲","消耗品","手雷",10);
+        ItemUtil.itemDataDict["测试手雷乙"] = itemData("测试手雷乙","消耗品","手雷",10);
+        _root.物品栏.装备栏 = new org.flashNight.arki.item.itemCollection.EquipmentInventory(null);
+        var grenade:Array = [{name:"测试手雷甲",value:2}];
+        var noEquip:Object = ItemUtil.summarizeShopAcquire(grenade,null);
+        check(noEquip.names["$测试手雷甲"].destination == "bag" && ItemUtil.acquire(grenade)
+                && bag.getItem(0).name == "测试手雷甲" && bag.getItem(0).value == 2
+                && _root.物品栏.装备栏.getItem("手雷") == null,
+            "a purchased grenade with no equipped grenade stack lands in the bag");
+        var other:Object = BaseItem.create("测试手雷乙",5);
+        _root.物品栏.装备栏.add("手雷",other);
+        var different:Object = ItemUtil.summarizeShopAcquire(grenade,null);
+        check(different.names["$测试手雷甲"].destination == "bag" && ItemUtil.acquire(grenade)
+                && bag.getItem(0).value == 4 && _root.物品栏.装备栏.getItem("手雷") === other && other.value == 5,
+            "a different equipped grenade is preserved while the correct bag stack grows");
+        delete ItemUtil.itemDataDict["测试手雷甲"];
+        delete ItemUtil.itemDataDict["测试手雷乙"];
+        _root.物品栏.装备栏 = oldEquipment;
+
+        var slots:Array = [];
+        slots[2] = {itemKey:"药剂",lastDepletedSequence:9};
+        slots[6] = {itemKey:"药剂",lastDepletedSequence:9};
+        _root._saveExt.drugLoadout={version:3,slots:slots,nextDepletedSequence:10};
+        var dupe:Object = ItemUtil.require(ordinary);
+        check(dupe.药剂栏["6"].__drugAffinityPlan.mode == "affinity_restore"
+                && slots[2].lastDepletedSequence == 9 && slots[6].lastDepletedSequence == 9,
+            "duplicate depleted sequence numbers normalize deterministically without writing the save");
+        slots = [];
+        slots[2] = {itemKey:"药剂",lastDepletedSequence:NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER-1};
+        _root._saveExt.drugLoadout={version:3,slots:slots,nextDepletedSequence:NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER};
+        var shadow:Object = org.flashNight.arki.item.DrugSlotAffinityService.createAcquirePlanningState(_root,drugs,bag);
+        var predicted:Number = org.flashNight.arki.item.DrugSlotAffinityService.assignDepletedSequence(shadow.feature,6,"药剂");
+        var live:Object = org.flashNight.arki.item.DrugSlotAffinityService.recordDepleted(_root,drugs,6,"药剂");
+        check(live.success && predicted == 2 && live.sequence == predicted
+                && _root._saveExt.drugLoadout.nextDepletedSequence == 3
+                && _root._saveExt.drugLoadout.slots[2].lastDepletedSequence == 1,
+            "a near-MAX depletion compacts in the preview shadow and live save in the same order");
+        _root._saveExt = previousFeature;
+        _root.getItemData = oldLookup;
+        resetOwned();
+    }
+
+    private static function testTradeStrongSaveFailureFinality():Void {
+        var previousFlush:Function = _root.存档系统.flushDurableNow;
+        for (var mode:Number=0; mode<2; mode++) {
+            resetOwned();
+            _root.存档系统.flushDurableNow = function():Boolean {
+                _root.testNpcShopSaveCount++;
+                if (mode == 1) throw "test_trade_save_fault";
+                return false;
+            };
+            var quoted:Object = service().execute("tradePreview", {shopId:"测试商店",
+                purchases:[{catalogIndex:1,quantity:1}], sales:[]});
+            var command:Object = {shopId:"测试商店",expectedTradeToken:quoted.tradeToken};
+            var committed:Object = service().execute("tradeCommit",command);
+            var replay:Object = service().execute("tradeCommit",command);
+            check(quoted.canCommit && committed.success && replay.error == "stale_state"
+                    && _root.金钱 == 5000-quoted.buyTotal && _root.收集品栏.材料.getValue("强化石") == 1
+                    && _root.存档系统.dirtyMark === true && _root.testNpcShopSaveCount == 1,
+                mode == 0 ? "NPC strong-save false keeps committed money, item, dirty and consumed token"
+                    : "NPC strong-save throw keeps committed money, item, dirty and consumed token");
+        }
+        _root.存档系统.flushDurableNow = previousFlush;
+        resetOwned();
+    }
+
     private static function testDuplicateInformationCapacityClassification():Void {
         resetOwned();
         var capacity:Object = service().analyzeTradeCapacity({
@@ -675,6 +774,44 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             && response.catalog.length == 5 && response.views.bag == undefined
             && response.views.material.containerId == "材料","snapshot handler sends parseable domain-scoped response wire");
     }
+
+    private static function testPreviewWireEscapingAndScope():Void {
+        var json:LiteJSON = new LiteJSON();
+        var key:String = "键\"\\\t";
+        var chars:String = String.fromCharCode(1,8,9,10,12,13,31,34,92,0xD83D,0xDE00,0xD800);
+        var inner:Object = {}; inner[key] = "中文" + chars;
+        var outer:Object = {}; outer[key] = [inner,inner,null,true,false,NaN,Infinity];
+        outer.nul = String.fromCharCode(0); outer.ignored = function():Void {}; outer.absent = undefined;
+        var first:String = json.stringifySafePreview(outer);
+        check(first === json.stringifySafe(outer) && first.indexOf("\\t") >= 0 && first.indexOf("\\u001f") >= 0,
+            "bulk wire preserves original code-unit/control escaping in keys, spans and nested arrays");
+        inner[key] = "新\"值"; outer.next = {};
+        check(json.stringifySafePreview(outer) === json.stringifySafe(outer) && json.stringifySafePreview(outer) !== first,
+            "a later preview observes mutable values without reusing a prior response image");
+        var owner:Object = service(), oldExecute:Function = owner.execute;
+        var oldK:Object = _root.UI系统.商城WebView, oldServer:Object = _root.server;
+        var calls:Array = [];
+        try {
+            _root.server = {sendSocketMessage:function(payload:String):Boolean { return true; }};
+            var codec:Object = {};
+            codec.stringifySafe = function(value:Object):String { calls.push("default"); return "{}"; };
+            codec.stringifySafePreview = function(value:Object):String { calls.push("bulk"); return "{}"; };
+            _root.UI系统.商城WebView = {json:codec};
+            owner.execute = function(command:String, params:Object):Object { return params.reply; };
+            var big:Array = new Array(52), small:Array = [{}];
+            owner.handle("tradePreview",{callId:1,reply:{success:true,purchaseLines:big,saleLines:[]}});
+            owner.handle("tradePreview",{callId:2,reply:{success:true,purchaseLines:small,saleLines:[]}});
+            owner.handle("snapshot",{callId:3,reply:{success:true,purchaseLines:big,saleLines:[]}});
+            owner.handle("tradePreview",{callId:4,reply:{success:false,error:"invalid_payload"}});
+            delete codec.stringifySafePreview;
+            owner.handle("tradePreview",{callId:5,reply:{success:true,purchaseLines:big,saleLines:[]}});
+            check(calls.join(",") == "bulk,default,default,default,default",
+                "only a sizeable valid trade preview opts in, with the standard serializer for older codecs");
+        } finally {
+            owner.execute = oldExecute; _root.UI系统.商城WebView = oldK; _root.server = oldServer;
+        }
+    }
+
 
     private static function testTradePreviewResponseWire():Void {
         resetOwned();
@@ -838,6 +975,31 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         check(commit.success && _root.收集品栏.材料.getValue("测试插件") == 2
                 && !falsePluginGain,
             "trade commit aggregates returned mods without inventing an ownership gain");
+
+        resetOwned();
+        receipts.length = 0;
+        var bundle:Object = BaseItem.create("测试手枪",1);
+        bundle.value.mods = ["测试插件"];
+        _root.物品栏.背包.add(0,bundle);
+        _root.shops["测试商店"][75] = "测试插件";
+        _root.shopLayouts["测试商店"].sections[0].entries.push(75);
+        service().execute("snapshot",{shopId:"测试商店"});
+        bag = bagView();
+        preview = service().execute("tradePreview",{shopId:"测试商店",purchases:[{catalogIndex:75,quantity:3}],
+            sales:[{scope:"slot",quantity:1,source:{containerId:"背包",slot:0,expectedLease:bag.slots[0].slotLease}}]});
+        commit = service().execute("tradeCommit",{shopId:"测试商店",expectedTradeToken:preview.tradeToken});
+        var purchasedGain:Number = 0;
+        for (receiptIndex=0; receiptIndex<receipts.length; receiptIndex++) {
+            effects = receipts[receiptIndex].effects;
+            for (effectIndex=0; effectIndex<effects.length; effectIndex++) {
+                effect=effects[effectIndex];
+                if (effect.direction == "gain" && effect.name == "测试插件") purchasedGain += Number(effect.count);
+            }
+        }
+        check(preview.canCommit && commit.success && _root.收集品栏.材料.getValue("测试插件") == 4 && purchasedGain == 3,
+            "three purchased mods and one returned installed mod give four physical units and exactly three gains");
+        _root.shopLayouts["测试商店"].sections[0].entries.pop();
+        delete _root.shops["测试商店"][75];
         PlayerAssetTransaction.resetForTests();
     }
 

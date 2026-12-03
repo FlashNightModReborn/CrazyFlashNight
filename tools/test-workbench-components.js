@@ -482,6 +482,29 @@ test('QuantityControl rejects malformed drafts without preview callbacks', () =>
     assert.deepStrictEqual(changes, [[5, 'number']]);
 });
 
+test('a temporary busy lock preserves the input draft, bounds and original action availability', () => {
+    const document = new FakeDocument();
+    const changes = [];
+    const control = new Components.QuantityControl({document, min:1, max:12, presetMax:8, value:1,
+        onChange:(value, reason) => changes.push([value, reason])});
+    control.numberInput.focus();
+    control.numberInput.value = '7';
+    control.numberInput.dispatch('input');
+    control.setDisabled(true);
+    assert.strictEqual(control.numberInput.disabled, true);
+    assert.strictEqual(control.root.getAttribute('aria-disabled'), 'true');
+    assert.strictEqual(control.numberInput.value, '7');
+    assert.strictEqual(control.getValue(), 1);
+    control.setDisabled(false);
+    assert.strictEqual(control.root.getAttribute('aria-disabled'), 'false');
+    assert.strictEqual(control.minusButton.disabled, true);
+    assert.strictEqual(control.plusButton.disabled, false);
+    assert.strictEqual(control.maxButton.disabled, false);
+    assert.strictEqual(control.numberInput.value, '7');
+    assert.strictEqual(document.activeElement, control.numberInput);
+    assert.deepStrictEqual(changes, []);
+});
+
 test('QuantityControl range keyboard changes actual quantities rather than logarithmic positions', () => {
     const document = new FakeDocument();
     const changes = [];

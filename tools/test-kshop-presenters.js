@@ -405,6 +405,47 @@ test('KShop protocol rejects missing, blank and undefined identity fields', () =
     assert.strictEqual(Runtime.KShopProtocol.sanitizeBulkSnapshot(blankInternal),null);
 });
 
+test('checkoutPreview keeps the authority cause when fixing another row would still block delivery', () => {
+    const exercise = (kind, room, balance, blocking, canCommit, accepted) => {
+        const duplicate = kind === 'duplicate', clipped = kind === 'clipped';
+        const quantities = clipped ? [1,600000,600000] : [1,1];
+        const names = duplicate ? ['A兵团制式套装改造图纸','A兵团制式套装改造图纸'] :
+            clipped ? ['爱心勋章','A兵团制式套装改造图纸','A兵团制式套装改造图纸'] :
+            ['爱心勋章','A兵团制式套装改造图纸'];
+        const prices = clipped ? [1,1,1] : duplicate ? [1100,1100] : [2500,1100];
+        const total = quantities.reduce((sum,q,i) => sum + q * prices[i], 0);
+        const picks = quantities.map((q,i) => ({idx:i,qty:q}));
+        const saved = JSON.stringify(picks);
+        const catalog = names.map((n,i) => ({...protocolCatalog[0], idx:i, id:'reason.'+i, item:n,
+            displayname:n, icon:n, price:prices[i], maxQuantity:clipped && i > 0 ? 999999 : 1}));
+        const purchaseLines = names.map((n,i) => {
+            const quantity = quantities[i], unitPrice = prices[i], maximum = catalog[i].maxQuantity;
+            const affordable = Math.max(0, Math.min(maximum,Math.floor((balance-total+quantity*unitPrice)/unitPrice)));
+            return {catalogIndex:i,itemName:n,displayName:n,icon:n,quantity,unitPrice,total:quantity*unitPrice,
+                maxQuantity:maximum,maxAffordable:affordable,maxByCapacity:room?maximum:0,
+                maxPurchasable:room?affordable:0,itemKind:!duplicate && i===0?'equipment':'information'};
+        });
+        const quote = {...protocolPreview,total,balance,projectedBalance:balance-total,canCommit,blockingError:blocking,purchaseLines};
+        const result = Runtime.KShopProtocol.sanitizeResponse('checkoutPreview',{v:1,cart:picks},quote,
+            {...protocolAuthority,catalog,balance,cart:picks});
+        assert.strictEqual(!!result,accepted,JSON.stringify({kind,room,balance,blocking,canCommit}));
+        assert.strictEqual(JSON.stringify(picks),saved);
+    };
+    exercise('mixed',false,100000,'inventory_full',false,true);
+    exercise('mixed',false,100000,'destination_full',false,false);
+    exercise('mixed',false,0,'insufficient_kpoints',false,true);
+    exercise('mixed',false,0,'inventory_full',false,false);
+    exercise('mixed',true,100000,'',true,true);
+    exercise('mixed',true,100000,'inventory_full',false,false);
+    exercise('duplicate',false,100000,'destination_full',false,true);
+    exercise('duplicate',false,100000,'inventory_full',false,false);
+    exercise('duplicate',true,100000,'',true,false);
+    exercise('clipped',false,2000000,'destination_full',false,true);
+    exercise('clipped',false,2000000,'inventory_full',false,true);
+    exercise('clipped',false,2000000,'arbitrary_failure',false,false);
+});
+
+
 test('KShop protocol rejects near-match identity and wrong selector echo', () => {
     const near = JSON.parse(JSON.stringify(protocolPreview));
     near.purchaseLines[0].displayName = 'rule.alpha';

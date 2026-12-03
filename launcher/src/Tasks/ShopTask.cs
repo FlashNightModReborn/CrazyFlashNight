@@ -1945,22 +1945,45 @@ namespace CF7Launcher.Tasks
             bool canCommit,
             string blocking)
         {
-            bool enoughCapacity = true;
-            bool destinationFull = false;
-            foreach (JToken token in lines)
+            if (balance < total) return !canCommit && blocking == "insufficient_kpoints";
+            bool deficient = false, otherDeficient = false;
+            bool possibleInfoShortage = false, definiteInfoShortage = false;
+            Dictionary<string, (int Quantity, int Maximum, bool AllShort)> info = null;
+            foreach (JObject line in lines)
             {
-                JObject line = token as JObject;
-                if (line.Value<int>("maxByCapacity") < line.Value<int>("quantity"))
+                int quantity = line.Value<int>("quantity");
+                bool shortRow = line.Value<int>("maxByCapacity") < quantity;
+                deficient |= shortRow;
+                if (line.Value<string>("itemKind") != "information")
                 {
-                    enoughCapacity = false;
-                    if (line.Value<string>("itemKind") == "information")
-                        destinationFull = true;
+                    otherDeficient |= shortRow;
+                    continue;
+                }
+                string item = line.Value<string>("itemName");
+                int maximum = line.Value<int>("maxQuantity");
+                info ??= new Dictionary<string, (int, int, bool)>(StringComparer.Ordinal);
+                if (!info.TryGetValue(item, out var group)) group = (0, maximum, true);
+                if (maximum != group.Maximum) return false;
+                info[item] = (group.Quantity + quantity, maximum, group.AllShort && shortRow);
+            }
+            if (info != null)
+            {
+                foreach (var group in info.Values)
+                {
+                    if (group.Quantity <= group.Maximum) continue;
+                    // All rows of a group that exceeds its own headroom have a short marginal bound.
+                    if (group.AllShort) possibleInfoShortage = true;
+                    if (group.Maximum < MAX_PURCHASE_QUANTITY)
+                    {
+                        if (!group.AllShort) return false;
+                        definiteInfoShortage = true;
+                    }
                 }
             }
-            string expected = balance < total
-                ? "insufficient_kpoints"
-                : enoughCapacity ? "" : (destinationFull ? "destination_full" : "inventory_full");
-            return blocking == expected && canCommit == (expected.Length == 0);
+            if (!deficient) return !definiteInfoShortage && canCommit && blocking == "";
+            if (canCommit) return false;
+            if (blocking == "destination_full") return possibleInfoShortage;
+            return blocking == "inventory_full" && otherDeficient && !definiteInfoShortage;
         }
 
         private static double SumLineTotals(JArray lines)

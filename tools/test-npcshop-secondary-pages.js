@@ -305,6 +305,30 @@ test('settlement quantities use the shared number and slider control', () => {
     assert(!presenterSource.includes('onAdjust'));
 });
 
+test('pending quotes reuse interactive rows and an authoritative rollback restores an edited control', () => {
+    const presenter = Pages.SettlementPresenter.prototype;
+    let painted = 0, value = 6;
+    const record = {remove:{}, control:{
+        setDisabled(disabled) { this.disabled = disabled; },
+        getValue() { return value; },
+        update(state) { painted++; value = state.value; this.disabled = state.disabled; }
+    }};
+    const view = {_lineRecords:{purchase:{0:record}, sale:{}}, _organizeButton:{}, _lockLine:presenter._lockLine};
+    presenter._setLineQuantity(record, 30, 24, 6, false);
+    assert(presenter.lockExistingDraft.call(view, {purchases:{0:{}}, sales:{}}));
+    assert(record.control.disabled && record.remove.disabled && view._organizeButton.disabled);
+    presenter._setLineQuantity(record, 30, 24, 6, false);
+    presenter._lockLine(record, false);
+    assert.strictEqual(painted, 1);
+    assert.strictEqual(record.control.disabled, false);
+    assert(!presenter.lockExistingDraft.call(view, {purchases:{1:{}},sales:{}}));
+    value = 5;
+    presenter._setLineQuantity(record, 30, 24, 6, false);
+    presenter._setLineQuantity(record, 30, 23, 6, false);
+    assert.strictEqual(painted, 3);
+    assert.strictEqual(value, 6);
+});
+
 test('NPC secondary inspection survives write locks and releases every removed binding', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop.js'), 'utf8');
     const presenterSource = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop-secondary-pages.js'), 'utf8');

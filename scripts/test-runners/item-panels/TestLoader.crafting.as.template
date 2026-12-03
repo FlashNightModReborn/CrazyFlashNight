@@ -5,6 +5,7 @@ _root.preloaders = _root.preloaders || [];
 _root.loaders = _root.loaders || [];
 #include "逻辑系统分区/商店系统_兼容.as"
 
+_root.__cfnRealCookingExample = new LiteJSON().parse(__CF7_COOKING_EXAMPLE__);
 org.flashNight.arki.item.CraftingPanelServiceTest.runAllTests();
 org.flashNight.arki.item.synthesis.SynthesisIndexTest.runAllTests();
 trace("FocusedTestRunId item-panels-crafting Complete: __FOCUSED_RUN_ID__");

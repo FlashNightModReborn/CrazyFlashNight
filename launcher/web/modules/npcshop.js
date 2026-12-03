@@ -471,7 +471,7 @@ var NpcShop = (function() {
         if (sizeError) { renderSettlementFailure('invalid_payload', sizeError); return; }
         _previewBusy = true; _previewQueued = false; _previewRevision++; _driftNotice = '';
         var revision = _previewRevision, epoch = _previewEpoch;
-        _activePreview = revision; renderSettlementLoading();
+        _activePreview = revision;
         var previewDraftRev = settlementRevision();
         var issued = request('tradePreview', payload, function(response) {
             if (epoch !== _previewEpoch || revision !== _activePreview || !_settlementPresenter || !_settlementPresenter.isActive()) return;
@@ -485,14 +485,19 @@ var NpcShop = (function() {
             _settlementCheckpoint = JSON.stringify(draft);
             if (_previewQueued) requestTradePreview();
         });
-        if (!issued && epoch === _previewEpoch && revision === _activePreview) {
-            _activePreview = 0; _previewBusy = false; renderSettlementFailure('disconnected', false);
+        // A synchronous reply may already have retired this pending revision.
+        if (epoch === _previewEpoch && revision === _activePreview) {
+            if (issued) renderSettlementLoading();
+            else { _activePreview = 0; _previewBusy = false; renderSettlementFailure('disconnected', false); }
         }
     }
     function renderSettlementLoading() {
         if (!_settlementPresenter) return;
-        if (_settlement) renderSettlement();
-        else _settlementPresenter.renderDraft(settlementDraft(), {previewBusy:true});
+        var draft = settlementDraft();
+        if (!_settlementPresenter.lockExistingDraft(draft)) {
+            if (_settlement) renderSettlement();
+            else _settlementPresenter.renderDraft(draft, {previewBusy:true});
+        }
         _settlementPresenter.renderLoading();
     }
     function renderSettlementFailure(errorCode, message) {

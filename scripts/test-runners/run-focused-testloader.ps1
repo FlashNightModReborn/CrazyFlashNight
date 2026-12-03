@@ -235,6 +235,30 @@ try {
     Copy-Item -LiteralPath $templatePath -Destination $runnerPath -Force
     $runnerText = [System.IO.File]::ReadAllText(
         $runnerPath, [System.Text.Encoding]::UTF8)
+    if ($runnerText.Contains('__CF7_COOKING_EXAMPLE__')) {
+        if ($DomainId -notin @('item-panels','item-panels-crafting')) { throw 'Unexpected real recipe fixture owner.' }
+        $recipes = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $projectDir 'data/crafting/烹饪.json') | ConvertFrom-Json
+        $example = @($recipes | Where-Object { $_.recipeId -ceq 'craft.cooking.001' })
+        if ($example.Count -ne 1) { throw 'Missing or duplicate craft.cooking.001.' }
+        $wanted = @($example[0].name) + @($example[0].materials | ForEach-Object { ($_ -split '#')[0] })
+        $definitions = @{}
+        foreach ($file in @('收集品_情报.xml','消耗品_材料_食材.xml','消耗品_药剂_食品.xml')) {
+            [xml]$xml = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $projectDir ('data/items/'+$file))
+            foreach ($item in $xml.SelectNodes('/root/item')) {
+                $itemName = $item.SelectSingleNode('name').InnerText
+                if ($wanted -notcontains $itemName) { continue }
+                $entry = [ordered]@{name=$itemName}
+                foreach ($field in @('displayname','icon','type','use','price','maxvalue')) {
+                    $node = $item.SelectSingleNode($field)
+                    if ($null -ne $node) { $entry[$field]=$node.InnerText }
+                }
+                $definitions[$itemName]=$entry
+            }
+        }
+        if (@($wanted | Where-Object { !$definitions.ContainsKey($_) }).Count) { throw 'Recipe has an unresolved item.' }
+        $fixtureJson = ConvertTo-Json -InputObject @{recipe=$example[0];definitions=$definitions} -Depth 8 -Compress
+        $runnerText = $runnerText.Replace('__CF7_COOKING_EXAMPLE__', (ConvertTo-Json -InputObject $fixtureJson -Compress))
+    }
     if($OwnedDisposableSolHost) { $runnerText=$runnerText.Replace('__SETTINGS_SOL_CONFIG__',(ConvertTo-Json -InputObject $solFixtureJson -Compress)) }
     [System.IO.File]::WriteAllText(
         $runnerPath,

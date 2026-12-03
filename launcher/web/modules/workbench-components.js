@@ -1539,6 +1539,16 @@
     QuantityControl.prototype._formatSliderLabel = function(value) {
         return Math.max(0, Math.floor(Number(value) || 0)).toLocaleString('zh-CN');
     };
+    QuantityControl.prototype._renderDisabled = function(sliderUpper) {
+        var disabled = this._disabled || this._max <= 0;
+        this.numberInput.disabled = disabled;
+        this.rangeInput.disabled = disabled || sliderUpper <= this._min;
+        this.minusButton.disabled = disabled || this._value <= this._min;
+        this.plusButton.disabled = disabled || this._value >= this._max;
+        this.plusFiveButton.disabled = disabled || this._value >= this._max;
+        this.maxButton.disabled = disabled || this._presetMax < this._min || this._value === this._presetMax;
+        this.root.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+    };
     QuantityControl.prototype._render = function() {
         this.numberInput.min = String(this._min);
         this.numberInput.max = String(this._max);
@@ -1587,18 +1597,11 @@
                 Math.round(this._physicalProgress(this._presetMax) * 10000) / 100 + '%');
         }
         this._syncSliderAria(sliderQuantity);
-        var disabled = this._disabled || this._max <= 0;
-        this.numberInput.disabled = disabled;
-        this.rangeInput.disabled = disabled || sliderUpper <= this._min;
-        this.minusButton.disabled = disabled || this._value <= this._min;
-        this.plusButton.disabled = disabled || this._value >= this._max;
-        this.plusFiveButton.disabled = disabled || this._value >= this._max;
-        this.maxButton.disabled = disabled || this._presetMax < this._min || this._value === this._presetMax;
+        this._renderDisabled(sliderUpper);
         this.plusFiveButton.hidden = this._options.showPlusFive === false;
         this.maxButton.hidden = this._options.showMax === false;
         this.rangeInput.hidden = this._options.showRange === false || sliderUpper <= this._min;
         this.rangeShell.hidden = this.rangeInput.hidden;
-        this.root.setAttribute('aria-disabled', disabled ? 'true' : 'false');
         this.root.setAttribute('data-value', String(this._value));
         this.root.setAttribute('data-max', String(this._max));
         this.root.setAttribute('data-preset-max', String(this._presetMax));
@@ -1630,6 +1633,49 @@
         }
         return changed;
     };
+    QuantityControl.prototype._prepareDisabledChange = function(nextDisabled) {
+        var activeElement = this._document.activeElement;
+        var restoreOrigin = activeElement && this.root.contains(activeElement)
+            ? activeElement : this._changeFocusOrigin && this.root.contains(this._changeFocusOrigin)
+                ? this._changeFocusOrigin : null;
+        if (!this._disabled && nextDisabled && restoreOrigin) {
+            this._pendingFocusRestore = restoreOrigin;
+            this._pendingFocusFallback = null;
+            this._changeFocusOrigin = null;
+        }
+        this._disabled = nextDisabled;
+    };
+    QuantityControl.prototype._finishDisabledChange = function() {
+        if (this._disabled && this._pendingFocusRestore) {
+            this._pendingFocusFallback = this._document.activeElement;
+        }
+        if (!this._disabled && this._pendingFocusRestore) {
+            var restoreTarget = this._pendingFocusRestore;
+            var fallbackFocus = this._pendingFocusFallback;
+            this._pendingFocusRestore = null;
+            this._pendingFocusFallback = null;
+            var currentFocus = this._document.activeElement;
+            var secondary = enclosingSecondaryOwner(this.root);
+            var neutralFocus = !currentFocus
+                || currentFocus === restoreTarget
+                || currentFocus === this._document.body
+                || currentFocus === this._document.documentElement
+                || currentFocus === fallbackFocus
+                || secondary && currentFocus === secondary._initialFocus;
+            if (neutralFocus && restoreTarget.parentNode && !restoreTarget.disabled
+                    && typeof restoreTarget.focus === 'function') {
+                restoreTarget.focus();
+            }
+        }
+    };
+    // Preview locks change interaction only. Keep the typed value, bounds and slider projection.
+    QuantityControl.prototype.setDisabled = function(disabled) {
+        disabled = !!disabled;
+        if (this._destroyed || this._disabled === disabled) return;
+        this._prepareDisabledChange(disabled);
+        this._renderDisabled(this._sliderUpper());
+        this._finishDisabledChange();
+    };
     QuantityControl.prototype.update = function(state) {
         if (this._destroyed) return false;
         state = state || {};
@@ -1652,44 +1698,14 @@
             ? Math.floor(Number(state.sliderMax)) : this._max;
         this._sliderMax = isFinite(sliderMax) ? Math.max(0, Math.min(this._max, sliderMax)) : this._max;
         this._value = this._clamp(state.value == null ? this._value : state.value);
-        var nextDisabled = !!state.disabled;
-        var activeElement = this._document.activeElement;
-        var restoreOrigin = activeElement && this.root.contains(activeElement)
-            ? activeElement : this._changeFocusOrigin && this.root.contains(this._changeFocusOrigin)
-                ? this._changeFocusOrigin : null;
-        if (!this._disabled && nextDisabled && restoreOrigin) {
-            this._pendingFocusRestore = restoreOrigin;
-            this._pendingFocusFallback = null;
-            this._changeFocusOrigin = null;
-        }
-        this._disabled = nextDisabled;
+        this._prepareDisabledChange(!!state.disabled);
         if (this._numberDraft != null && !this._syncingDraft
                 && this._document.activeElement !== this.numberInput) {
             this._numberDraft = null;
             this._setValidation(null);
         }
         this._render();
-        if (this._disabled && this._pendingFocusRestore) {
-            this._pendingFocusFallback = this._document.activeElement;
-        }
-        if (!this._disabled && this._pendingFocusRestore) {
-            var restoreTarget = this._pendingFocusRestore;
-            var fallbackFocus = this._pendingFocusFallback;
-            this._pendingFocusRestore = null;
-            this._pendingFocusFallback = null;
-            var currentFocus = this._document.activeElement;
-            var secondary = enclosingSecondaryOwner(this.root);
-            var neutralFocus = !currentFocus
-                || currentFocus === restoreTarget
-                || currentFocus === this._document.body
-                || currentFocus === this._document.documentElement
-                || currentFocus === fallbackFocus
-                || secondary && currentFocus === secondary._initialFocus;
-            if (neutralFocus && restoreTarget.parentNode && !restoreTarget.disabled
-                    && typeof restoreTarget.focus === 'function') {
-                restoreTarget.focus();
-            }
-        }
+        this._finishDisabledChange();
         return true;
     };
     QuantityControl.prototype.commitDraft = function(event) {

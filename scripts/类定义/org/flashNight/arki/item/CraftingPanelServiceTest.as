@@ -60,9 +60,61 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
         testResponseWireEscaping();
         testHandleDirectDispatch();
         testRemoteProcurementAuthority();
+        testTrackedCookingRecipe();
         org.flashNight.arki.item.NpcShopAccessFixture.restore();
         trace("CraftingPanelServiceTest Tests Passed: " + passed);
         trace("CraftingPanelServiceTest Tests Failed: " + failed);
+    }
+
+    private static function testTrackedCookingRecipe():Void {
+        resetOwned();
+        var fixture:Object = _root.__cfnRealCookingExample;
+        var recipe:Object = fixture.recipe;
+        if (recipe == null || recipe.recipeId != "craft.cooking.001") {
+            check(false,"tracked cooking fixture is present from the manifest");
+            check(false,"tracked cooking transaction cannot run without its source recipe");
+            return;
+        }
+        var oldLookup:Function = _root.getItemData;
+        _root.getItemData = function(name:String):Object { return ItemUtil.getRawItemData(name); };
+        for (var key:String in fixture.definitions) {
+            var data:Object = fixture.definitions[key];
+            ItemUtil.itemDataDict[key] = data;
+            if (data.use == "材料") ItemUtil.materialDict[key] = true;
+            if (data.use == "情报") ItemUtil.informationMaxValueDict[key] = Number(data.maxvalue);
+        }
+        _root.改装清单["烹饪"] = [recipe];
+        _root.改装清单对象[recipe.name] = recipe;
+        var obtainIndex:ItemObtainIndex = ItemObtainIndex.getInstance();
+        obtainIndex.reset(true);
+        obtainIndex.buildIndex(_root.改装清单,_root.shops,_root.kshop_list);
+        SynthesisIndex.reset();
+        _root.物品栏.背包.setItems({});
+        var inputs:Array = ItemUtil.getRequirementFromTask(recipe.materials);
+        var bag:Object = _root.物品栏.背包;
+        var bagSlot:Number = 0;
+        for (var i:Number=0; i<inputs.length; i++) {
+            var ingredient:Object = inputs[i];
+            if (ItemUtil.isInformation(ingredient.name)) _root.收集品栏.情报.add(ingredient.name,ingredient.value);
+            else if (ItemUtil.isMaterial(ingredient.name)) _root.收集品栏.材料.add(ingredient.name,ingredient.value);
+            else bag.add(bagSlot++,BaseItem.create(ingredient.name,ingredient.value));
+        }
+        for (i=bagSlot; i<bag.capacity; i++) bag.add(i,BaseItem.create("旧测试枪",1));
+        var quote:Object = CraftingPanelService.execute("preview",{v:1,category:"烹饪",recipeIndex:0,craftCount:1});
+        check(quote.success && quote.canCommit && quote.outputDelivery.storageKind == "bag"
+                && quote.outputDelivery.physicalSlot == 0,
+            "native public cooking preview places the tracked recipe output in the slot its ingredient frees");
+        var result:Object = CraftingPanelService.execute("commit",{v:1,category:"烹饪",expectedCraftToken:quote.craftToken});
+        check(result.success && bag.getItem(0).name == recipe.name && bag.getItem(0).value == 1
+                && result.outputReceipt.item.name == recipe.name && _root.金钱 == 1000-quote.cost.money
+                && _root.收集品栏.情报.getValue("基础家常菜配方") == 1
+                && _root.收集品栏.材料.getValue("鸡蛋") == 0 && _root.收集品栏.材料.getValue("食用油") == 0
+                && _root.收集品栏.材料.getValue("食盐") == 0,
+            "tracked 番茄炒蛋 recipe commits once, keeping the cookbook and consuming the configured ingredients");
+        trace("[CF7_TRACKED_RECIPE] " + recipe.recipeId + " preview=" + quote.success + " commit=" + result.success);
+        _root.getItemData = oldLookup;
+        delete _root.__cfnRealCookingExample;
+        setup();
     }
 
     private static function setup():Void {

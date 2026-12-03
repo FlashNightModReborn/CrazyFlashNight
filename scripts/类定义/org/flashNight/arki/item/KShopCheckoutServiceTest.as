@@ -28,6 +28,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         testMaterialRouting();
         testInformationCommitRefreshesCatalog();
         testInformationCapacityIsZeroWrite();
+        testMixedInformationCheckoutReason();
         testLegacyCheckoutUsesAuthority();
         testLegacyCheckoutDirectDelivery();
         testLegacyInformationClaimIgnoresBagVacancy();
@@ -435,6 +436,62 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             && commit.catalog[3].maxQuantity == 0,
             "successful checkout returns catalog limits from the post-delivery state");
     }
+
+    private static function testMixedInformationCheckoutReason():Void {
+        resetState();
+        var gear:String="爱心勋章", info:String="A兵团制式套装改造图纸";
+        var savedCatalog:Array=_root.kshop_list;
+        ItemUtil.itemDataDict[gear]=itemData(gear,"防具","饰品",2500);
+        ItemUtil.itemDataDict[info]=itemData(info,"收集品","情报",1100);
+        ItemUtil.equipmentDict[gear]=true; ItemUtil.informationMaxValueDict[info]=1;
+        _root.kshop_list=[{id:"gear",item:gear,type:"装备",price:"2500"},
+            {id:"info",item:info,type:"图纸",price:"1100"},
+            {id:"info-alias",item:info,type:"图纸",price:"1100"}];
+        var cart:Array=[{idx:0,qty:1},{idx:1,qty:1}];
+        var cartBefore:String=new LiteJSON().stringify(cart);
+        var savedDraft:Object=_root.商城购物车;
+        var bag:Object=_root.物品栏.背包;
+        for(var i:Number=0;i<50;i++) bag.add(i,BaseItem.create("药剂",2));
+        _root.虚拟币=100000; _root.存档系统.dirtyMark=false;
+        var blocked:Object=requestPreview(cart);
+        check(blocked.success && blocked.canCommit===false && blocked.blockingError=="inventory_full"
+                && blocked.purchaseLines[1].maxByCapacity===0 && ItemUtil.getInformationRemaining(info)===1,
+            "a full bag for the gear does not imply the independently deliverable blueprint is full");
+        var deniedWrite:Object=requestCommit(blocked.checkoutToken);
+        check(!deniedWrite.success && deniedWrite.error=="inventory_full" && _root.虚拟币===100000
+                && ItemUtil.getInformationRemaining(info)===1 && bag.getIndexes().length===50,
+            "a submitted blocked quote is rechecked before any item or payment mutation");
+        _root.虚拟币=0;
+        var poor:Object=requestPreview(cart);
+        check(poor.success && !poor.canCommit && poor.blockingError=="insufficient_kpoints",
+            "K-point shortage takes precedence over a physical capacity failure");
+        _root.虚拟币=100000;
+        bag.remove("0");
+        var valid:Object=requestPreview(cart);
+        check(valid.success && valid.canCommit && valid.blockingError=="" && valid.total===3600,
+            "freeing one genuine slot clears the mixed-order blocker");
+        var ownCap:Object=requestPreview([{idx:1,qty:1},{idx:2,qty:1}]);
+        check(ownCap.success && !ownCap.canCommit && ownCap.blockingError=="destination_full",
+            "two distinct catalog rows can exhaust the same information entitlement");
+        bag.add(0,BaseItem.create("药剂",2));
+        var high:Array=[{idx:0,qty:1},{idx:1,qty:600000},{idx:2,qty:600000}];
+        _root.虚拟币=2000000000; ItemUtil.informationMaxValueDict[info]=1500000;
+        var soft:Object=requestPreview(high);
+        check(soft.success && soft.blockingError=="inventory_full" && soft.purchaseLines[1].maxQuantity===999999,
+            "a per-line technical maximum does not prove an information shortage");
+        ItemUtil.informationMaxValueDict[info]=1000000;
+        var hard:Object=requestPreview(high);
+        check(hard.success && hard.blockingError=="destination_full" && hard.purchaseLines[1].maxQuantity===999999,
+            "the same clipped line limits can conceal a real information shortfall");
+        check(new LiteJSON().stringify(cart)==cartBefore && _root.商城购物车===savedDraft
+                && bag.getIndexes().length===50 && _root.虚拟币===2000000000
+                && _root.存档系统.dirtyMark===false && _root.testKShopSaveCount===0,
+            "all capacity previews preserve draft, assets and save finality");
+        _root.kshop_list=savedCatalog; delete ItemUtil.itemDataDict[gear]; delete ItemUtil.itemDataDict[info];
+        delete ItemUtil.equipmentDict[gear]; delete ItemUtil.informationMaxValueDict[info];
+        resetState();
+    }
+
 
     private static function testInformationCapacityIsZeroWrite():Void {
         resetState();

@@ -1095,6 +1095,79 @@ namespace CF7Launcher.Tests.Tasks
                 Assert.Equal("stale_state", (string)response["error"]));
         }
 
+        [Theory]
+        [InlineData("mixed", false, 100000, "inventory_full", false, true)]
+        [InlineData("mixed", false, 100000, "destination_full", false, false)]
+        [InlineData("mixed", false, 0, "insufficient_kpoints", false, true)]
+        [InlineData("mixed", false, 0, "inventory_full", false, false)]
+        [InlineData("mixed", true, 100000, "", true, true)]
+        [InlineData("mixed", true, 100000, "inventory_full", false, false)]
+        [InlineData("duplicate", false, 100000, "destination_full", false, true)]
+        [InlineData("duplicate", false, 100000, "inventory_full", false, false)]
+        [InlineData("duplicate", true, 100000, "", true, false)]
+        [InlineData("clipped", false, 2000000, "destination_full", false, true)]
+        [InlineData("clipped", false, 2000000, "inventory_full", false, true)]
+        [InlineData("clipped", false, 2000000, "arbitrary_failure", false, false)]
+        public void CheckoutCapacityCauseUsesWholeOrder(string mode, bool room, int balance,
+            string blocking, bool canCommit, bool accepted)
+        {
+            bool duplicate = mode == "duplicate", clipped = mode == "clipped";
+            int[] quantities = clipped ? new[]{1,600000,600000} : new[]{1,1};
+            int[] prices = clipped ? new[]{1,1,1} : duplicate ? new[]{1100,1100} : new[]{2500,1100};
+            var catalog = new JArray();
+            var picks = new JArray();
+            int total = 0;
+            for (int i = 0; i < quantities.Length; i++)
+            {
+                string name = !duplicate && i == 0 ? "爱心勋章" : "A兵团制式套装改造图纸";
+                var item = CatalogItem();
+                item["idx"] = i; item["id"] = "reason." + i;
+                item["item"] = name; item["displayname"] = name; item["icon"] = name;
+                item["price"] = prices[i]; item["maxQuantity"] = clipped && i > 0 ? 999999 : 1;
+                catalog.Add(item);
+                picks.Add(new JObject {["idx"]=i, ["qty"]=quantities[i]});
+                total += quantities[i] * prices[i];
+            }
+            var sent = new List<string>(); var posted = new List<JObject>();
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; });
+            task.SetPostToWeb(wire => posted.Add(JObject.Parse(wire)));
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"shop.cause.bulk\"}"));
+            var snapshot = ResponseFor(sent[0], true);
+            snapshot["catalog"] = catalog; snapshot["kpoints"] = balance;
+            task.HandleFlashResponse(snapshot,_=>{});
+            Assert.True(posted[0].Value<bool>("success"));
+            var saved = picks.DeepClone(); sent.Clear(); posted.Clear();
+            task.HandleWebRequest("checkoutPreview", Own(new JObject {["callId"]="shop.cause.preview", ["v"]=1, ["cart"]=picks}));
+            Assert.Single(sent);
+            var response = ResponseFor(sent[0], true);
+            var lines = new JArray();
+            for (int i = 0; i < quantities.Length; i++)
+            {
+                var item=(JObject)catalog[i]; int quantity=quantities[i], price=prices[i], maximum=item.Value<int>("maxQuantity");
+                int affordable=Math.Max(0, Math.Min(maximum, (int)Math.Floor((balance-total+quantity*price)/(double)price)));
+                var line=CheckoutLine(quantity);
+                line["catalogIndex"]=i; line["itemName"]=item.Value<string>("item");
+                line["displayName"]=item.Value<string>("displayname"); line["icon"]=item.Value<string>("icon");
+                line["unitPrice"]=price; line["total"]=quantity*price; line["maxQuantity"]=maximum;
+                line["maxAffordable"]=affordable; line["maxByCapacity"]=room?maximum:0;
+                line["maxPurchasable"]=room?affordable:0; line["itemKind"]=!duplicate&&i==0?"equipment":"information";
+                lines.Add(line);
+            }
+            response["purchaseLines"]=lines; response["total"]=total; response["balance"]=balance;
+            response["projectedBalance"]=balance-total; response["canCommit"]=canCommit; response["blockingError"]=blocking;
+            task.HandleFlashResponse(response,_=>{});
+            Assert.Equal(accepted,posted[0].Value<bool>("success"));
+            if (!accepted) Assert.Equal("invalid_response",posted[0].Value<string>("error"));
+            Assert.True(JToken.DeepEquals(saved,picks));
+            Assert.Single(sent); // A preview never dispatches a write.
+            if (!accepted)
+            {
+                task.HandleWebRequest("checkoutCommit", Request("{\"callId\":\"shop.cause.commit\",\"v\":1,\"expectedCheckoutToken\":\"kcheckout.test.1\"}"));
+                Assert.Single(sent);
+            }
+        }
+
+
         [Fact]
         public void PreviewAuthority_RejectsNearMatchIdentityAndWrongSelectorEcho()
         {
