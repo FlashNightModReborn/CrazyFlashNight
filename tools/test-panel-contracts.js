@@ -247,6 +247,49 @@ function run() {
     "tradePreview/tradeCommit must remain the governed production sale write");
   });
 
+  test("NPC and KShop array vectors reach their production Web request guards", function () {
+    const npc = require("../launcher/web/modules/npcshop-runtime");
+    const shop = require("../launcher/web/modules/kshop-runtime").KShopProtocol;
+    for (const [id, rule] of Object.entries(contract.arrayCounts)) {
+      if (id === "kshop.bulkQuery.response.cart") continue;
+      for (const length of rule.valid.concat(rule.invalid)) {
+        if (length < 0) continue;
+        const rows = Array.from({length}, (_, idx) => ({idx, qty:1}));
+        const cmd = id.split(".")[1];
+        let allowed;
+        if (id.startsWith("npcshop.")) {
+          allowed = id.endsWith("purchases") ? !npc.tradeSizeError(rows.length, 1) : !npc.tradeSizeError(1, rows.length);
+        } else if (cmd === "claimBatch") {
+          const payload = {v:1, batchOperationId:"kcb.unit.1", expectedPurchasedToken:"shop.unit.1",
+            rows:rows.map(row => "kpr1.0123456789abcdef." + row.idx)};
+          allowed = !!shop.normalizeRequest(cmd, payload);
+        } else {
+          const payload = cmd === "checkoutPreview" ? {v:1, cart:rows} : {cart:rows};
+          allowed = !!shop.normalizeRequest(cmd, payload);
+          // Legacy transports preserve empty checkout; AS2 owns its nonempty transaction floor.
+          if ((cmd === "checkout" || cmd === "checkoutPreview") && length === 0) {
+            assert(allowed, "empty transport compatibility changed for " + cmd);
+            continue;
+          }
+        }
+        assert(allowed === rule.valid.includes(length), id + " count=" + length);
+      }
+    }
+  });
+
+  test("array contract rejects independently drifting write/repair, responses and maxima", function () {
+    const host = "launcher/src/Tasks/ShopTask.cs";
+    const source = fs.readFileSync(path.join(ROOT, host), "utf8");
+    const wrongReader = replaceOnce(source, /input\.Count > MAX_RECOVERED_CART_LINES/, "input.Count > MAX_CART_LINES", "read/write maximum");
+    assertError(validator.validateRepository({root:ROOT, contract, sourceOverrides:{[host]:wrongReader}}), "source.array_count");
+    const changed = clone(contract);
+    changed.arrayCounts["npcshop.tradePreview.request.sales"].responseCount.relation = "at-most";
+    assertError(validator.validateRepository({root:ROOT, contract:changed}), "contract.array_relationship");
+    const missingEdge = clone(contract);
+    missingEdge.arrayCounts["kshop.claimBatch.request.rows"].invalid = [0, 51];
+    assertError(validator.validateRepository({root:ROOT, contract:missingEdge}), "contract.array_vector");
+  });
+
   test("hairdresser AS2 opener is Web-only and retired renderer cannot return", function () {
     const service = read("scripts/类定义/org/flashNight/arki/ui/HairdresserPanelService.as");
     const install = read("scripts/展现/UI交互/UI交互_lsy_UI管理.as");

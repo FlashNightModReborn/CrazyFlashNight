@@ -169,6 +169,7 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         'settings-authority-model' = 'org.flashNight.neur.Server.test.SettingsAuthorityModelTest'
         'settings-components' = 'org.flashNight.arki.ui.GameSettingsPanelServiceTest,org.flashNight.arki.ui.GaragePurchasePanelServiceTest,org.flashNight.arki.ui.GymTrainingPanelServiceTest,org.flashNight.neur.Server.test.SettingsAuthorityComponentTest'
         'swf-authority-debt' = 'org.flashNight.dev.SWFAuthorityDebtTest'
+        'npc-native-perf' = 'org.flashNight.arki.item.NpcNativePerformanceFixture'
         'student-load-probe' = 'org.flashNight.dev.StudentLoadProbeTest'
         'student-repair' = 'org.flashNight.arki.unit.Action.Melee.StudentRepairAssetTest'
         'lee-action-asset' = 'org.flashNight.arki.unit.Action.Input.EnemyActionAssetTest'
@@ -178,10 +179,12 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
     if ($OwnedReadOnlyHost -and @(Get-Process -Name Flash -ErrorAction SilentlyContinue).Count -gt 0) {
         throw 'OwnedReadOnlyHost requires a fresh host; an existing editor is preserved.'
     }
+    # R5 的受审阅只读 fixture 只调用这个 NPC 预览入口；保留其他域的空附加清单。
+    $approvedAdditional = if ($DomainId -ceq 'npc-native-perf') { 'scripts/逻辑系统分区/商店系统_兼容.as' } else { '' }
     if (-not $readOnlySuites.ContainsKey($DomainId) -or
         ($SuiteFqns -join ',') -cne $readOnlySuites[$DomainId] -or
         $TemplateRelativePath -cne "scripts/test-runners/$DomainId/TestLoader.as.template" -or
-        $CompileTargetRelativePath -or $AdditionalAsRelativePaths.Count -gt 0) {
+        $CompileTargetRelativePath -or ($AdditionalAsRelativePaths -join ',') -cne $approvedAdditional) {
         throw 'Automatic player cleanup is restricted to the reviewed read-only debt fixtures.'
     }
 }

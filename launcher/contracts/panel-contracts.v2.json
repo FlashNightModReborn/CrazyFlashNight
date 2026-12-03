@@ -577,6 +577,63 @@
       "sourceChecks": []
     }
   ],
+  "arrayCounts": {
+    "npcshop.tradePreview.request.purchases": {
+      "type": "array-count",
+      "minimum": 0,
+      "maximum": 40,
+      "valid": [0, 1, 39, 40],
+      "invalid": [-1, 41, 49, 50, 51, 52, 144, 233, 255, 256, 257, 512, 513],
+      "responseCount": {"field": "purchaseLines", "relation": "equal"},
+      "combinedMinimum": {"with": "sales", "value": 1}
+    },
+    "npcshop.tradePreview.request.sales": {
+      "type": "array-count",
+      "minimum": 0,
+      "maximum": 50,
+      "valid": [0, 1, 39, 40, 41, 49, 50],
+      "invalid": [-1, 51, 52, 144, 233, 255, 256, 257, 512, 513],
+      "responseCount": {"field": "saleLines", "relation": "equal"}
+    },
+    "kshop.saveCart.request.cart": {
+      "type": "array-count",
+      "minimum": 0,
+      "maximum": 40,
+      "valid": [0, 1, 39, 40],
+      "invalid": [-1, 41, 49, 50, 51, 52, 144, 233, 255, 256, 257, 512, 513],
+      "responseCount": {"field": "cart", "relation": "at-most"}
+    },
+    "kshop.checkoutPreview.request.cart": {
+      "type": "array-count",
+      "minimum": 1,
+      "maximum": 40,
+      "valid": [1, 39, 40],
+      "invalid": [-1, 0, 41, 49, 50, 51, 52, 144, 233, 255, 256, 257, 512, 513],
+      "responseCount": {"field": "purchaseLines", "relation": "equal"}
+    },
+    "kshop.checkout.request.cart": {
+      "type": "array-count",
+      "minimum": 1,
+      "maximum": 40,
+      "valid": [1, 39, 40],
+      "invalid": [-1, 0, 41, 49, 50, 51, 52, 144, 233, 255, 256, 257, 512, 513]
+    },
+    "kshop.bulkQuery.response.cart": {
+      "type": "array-count",
+      "minimum": 0,
+      "maximum": 256,
+      "valid": [0, 1, 39, 40, 41, 49, 50, 51, 52, 144, 233, 255, 256],
+      "invalid": [-1, 257, 512, 513]
+    },
+    "kshop.claimBatch.request.rows": {
+      "type": "array-count",
+      "minimum": 1,
+      "maximum": 40,
+      "valid": [1, 39, 40],
+      "invalid": [-1, 0, 41, 49, 50, 51, 52, 144, 233, 255, 256, 257, 512, 513],
+      "responseCount": {"field": "resultRows", "relation": "equal"}
+    }
+  },
   "vectors": {
     "npcshop": {
       "purchaseQuantity": {

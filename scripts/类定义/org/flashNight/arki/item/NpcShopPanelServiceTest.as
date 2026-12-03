@@ -40,9 +40,12 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         testOverlappingBulkAndExactSaleRejected();
         testReturnedModsAreAggregated();
         testDuplicateInformationCapacityClassification();
+        testAcquirePlanningParity();
         testMultipleEquipmentPurchaseAndBounds();
         testPurchaseBoundsAtConfiguredLimit();
+        testPriceBoundaryCertificate();
         testTradeRejectsStaleAndReplay();
+        testSingleSaleLeaseValidation();
         testBuyListenerFaultRestoresExactSnapshot();
         testBatchSellListenerFaultRecovery();
         testSaleMutationProofs();
@@ -536,6 +539,92 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             "large NPC purchase charges and delivers the exact same quantity atomically");
     }
 
+    private static function testAcquirePlanningParity():Void {
+        resetOwned();
+        var oldExt:Object = _root._saveExt;
+        var oldLookup:Function = _root.getItemData;
+        var oldEquipment:Object = _root.物品栏.装备栏;
+        _root.getItemData = function(name:String):Object { return ItemUtil.getRawItemData(name); };
+        _root._saveExt = {};
+        var bag:Object = _root.物品栏.背包;
+        for (var i:Number = 0; i < bag.capacity; i++) bag.add(i, BaseItem.create("测试手枪", 1));
+        var bound:Object;
+        var summary:Object;
+        var quote:Object;
+        var allExact:Boolean = true;
+        for (i = 0; i < 8; i++) {
+            var slots:Array = [];
+            slots[i] = {itemKey:"药剂", lastDepletedSequence:9};
+            _root._saveExt.drugLoadout = {version:3, slots:slots, nextDepletedSequence:10};
+            quote = service().execute("tradePreview", {shopId:"测试商店", purchases:[{catalogIndex:0,quantity:1}], sales:[]});
+            var real:Object = ItemUtil.require([{name:"药剂",value:1}]);
+            if (!quote.canCommit || quote.purchaseLines[0].destinationView != "quickslot"
+                    || real.药剂栏[String(i)] == null || slots[i].lastDepletedSequence != 9) allExact = false;
+        }
+        check(allExact, "all eight empty affinity slots admit an exact full-bag trade without changing save metadata");
+        _root._saveExt = {};
+        _root.物品栏.装备栏 = {getItem:function(slot:String):Object {
+            return slot == "手雷" ? {name:"门槛商品", value:1} : null;
+        }};
+        summary = ItemUtil.summarizeShopAcquire([{name:"门槛商品",value:3}], null);
+        check(summary.enough && summary.requiredSlots == 0 && summary.names["$门槛商品"].destination == "equipment"
+                && ItemUtil.require([{name:"门槛商品",value:3}]).装备栏.手雷.value == 3,
+            "equipped grenade accepts a full bag, and the preview reports the equipped destination");
+        _root.物品栏.装备栏 = oldEquipment;
+        var max:Number = NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER;
+        _root.收集品栏.材料.add("强化石", max - 3);
+        var items:Array = [{name:"强化石",value:2},{name:"强化石",value:2},{name:"测试手枪",value:1}];
+        var view:Object = {bagRemaining:{}, materialDebits:{}};
+        view.bagRemaining["0"] = 0;
+        summary = ItemUtil.summarizeShopAcquire(items, view);
+        bound = ItemUtil.shopCapacityBound(summary, "强化石", 2, 8);
+        check(summary.error == "domain_cap" && summary.missingSlots == 0 && bound.maximum == 1
+                && ItemUtil.shopCapacityBound(summary, "测试手枪", 1, 8).maximum == 0,
+            "post-sale vacancy cannot repair an unrelated material cap, and duplicate product rows share headroom");
+        view.materialDebits["强化石"] = 2;
+        summary = ItemUtil.summarizeShopAcquire(items, view);
+        var oracleMatches:Boolean = summary.enough && ItemUtil.previewAcquire(items, view, {}) != null;
+        var qty:Number;
+        for (qty = 1; qty <= 8; qty++) {
+            var testItems:Array = [{name:"强化石",value:qty},{name:"强化石",value:2},{name:"测试手枪",value:1}];
+            var accepted:Boolean = ItemUtil.previewAcquire(testItems, view, {}) != null;
+            bound = ItemUtil.shopCapacityBound(summary, "强化石", 2, 8);
+            if (accepted != (qty <= bound.maximum)) oracleMatches = false;
+        }
+        check(oracleMatches && bag.getItem("0") != null && _root.收集品栏.材料.getValue("强化石") == max - 3,
+            "all positive marginal quantities match the full readonly planner after a material sale");
+        bag.remove(0);
+        bag.add(0,BaseItem.create("药剂",max));
+        summary = ItemUtil.summarizeShopAcquire([{name:"药剂",value:1}], null);
+        check(summary.error == "quantity_overflow" && summary.requiredSlots == 0
+                && ItemUtil.require([{name:"药剂",value:1}]) == null,
+            "a full first stack blocks the preview without spilling into another slot");
+        _root._saveExt.drugLoadout = {version:999};
+        check(ItemUtil.summarizeShopAcquire([{name:"强化石",value:1}], null).enough
+                && ItemUtil.summarizeShopAcquire([{name:"药剂",value:1}], null).invalid,
+            "future drug metadata closes physical routing without blocking material-only purchases");
+        _root.金钱 = max;
+        _root.收集品栏.情报.add("解锁情报", 2);
+        var readView:Object = {scalarDebits:{金币:3}, informationDebits:{解锁情报:1}};
+        var scalarOk:Boolean = ItemUtil.previewAcquire([{name:"金币",value:2}], readView, {}) != null;
+        var overCap:Boolean = ItemUtil.previewAcquire([{name:"解锁情报",value:1}], readView, {}) == null;
+        readView.informationDebits["解锁情报"] = 2;
+        check(scalarOk && overCap && ItemUtil.previewAcquire([{name:"解锁情报",value:1}], readView, {}) != null
+                && _root.收集品栏.情报.getValue("解锁情报") == 2 && _root.金钱 == max,
+            "currency and over-cap intelligence apply actual debits before checking room without mutating live values");
+        var savedUse:String = ItemUtil.itemDataDict["门槛商品"].use;
+        ItemUtil.itemDataDict["门槛商品"].use = "战场补给";
+        var reject:Object = {};
+        check(ItemUtil.require([{name:"门槛商品",value:1}]) == null
+                && ItemUtil.previewAcquire([{name:"门槛商品",value:1}], null, reject) == null
+                && reject.error == "domain_rejected",
+            "battle supply cannot enter any normal inventory plan even without a rejection object");
+        ItemUtil.itemDataDict["门槛商品"].use = savedUse;
+        _root.getItemData = oldLookup;
+        _root._saveExt = oldExt;
+        resetOwned();
+    }
+
     private static function testDuplicateInformationCapacityClassification():Void {
         resetOwned();
         var capacity:Object = service().analyzeTradeCapacity({
@@ -777,6 +866,24 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             "equipment quantity expands into independent acquired instances");
     }
 
+    private static function testPriceBoundaryCertificate():Void {
+        var safe:Number = NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER;
+        var rows:Array = [[0,1000,0], [1001,850,850], [101,850,171], [100,0,0],
+            [safe,0,0], [Math.floor(safe/1000),1000,safe], [safe,1000,safe], [300,850,-1]];
+        var correct:Boolean = true;
+        for (var i:Number = 0; i < rows.length; i++) {
+            var row:Array = rows[i];
+            var target:Object = {basePrice:row[0], buyRatePermille:row[1], maxQuantity:20};
+            var last:Number = 0;
+            for (var q:Number = 1; q <= target.maxQuantity; q++) {
+                var base:Number = NumberUtil.multiplySafeNonNegativeIntegers(target.basePrice, q);
+                if (NumberUtil.floorPermille(base, target.buyRatePermille) <= row[2]) last = q;
+            }
+            if (service().pricedQuantityBound(target, row[2]) != last) correct = false;
+        }
+        check(correct, "affordable bound equals exhaustive forward prices, including free prices and safe product overflow");
+    }
+
     private static function testPurchaseBoundsAtConfiguredLimit():Void {
         resetOwned();
         _root.金钱 = 100000;
@@ -798,6 +905,27 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         }
         check(!leaksInternalKeys,
             "tradePreview purchase lines project only contract keys for the bridge whitelist");
+    }
+
+    private static function testSingleSaleLeaseValidation():Void {
+        resetOwned();
+        var bag:Object = _root.物品栏.背包;
+        bag.add(0,BaseItem.create("药剂",4));
+        bag.add(1,BaseItem.create("测试手枪",1));
+        var snapshot:Object = bagView();
+        var stack:Object = {containerId:"背包",slot:0,expectedLease:snapshot.slots[0].slotLease};
+        var equipment:Object = {containerId:"背包",slot:1,expectedLease:snapshot.slots[1].slotLease};
+        var stackRequest:Object = {quantity:2,source:stack};
+        var equipRequest:Object = {quantity:1,source:equipment};
+        var accepts:Boolean = service().resolveExactTradeSale(stackRequest).success
+            && service().resolveExactTradeSale(equipRequest).success;
+        bag.getItem(0).value++;
+        var staleCount:Object = service().resolveExactTradeSale(stackRequest);
+        bag.getItem(1).value.level++;
+        var staleProjection:Object = service().resolveExactTradeSale(equipRequest);
+        check(accepts && staleCount.error == "stale_state" && staleProjection.error == "stale_state"
+                && _root.金钱 == 5000 && bag.getItem(0).value == 5,
+            "one exact-sale check keeps stack count and equipment projection lease validation without any asset writes");
     }
 
     private static function testTradeRejectsStaleAndReplay():Void {

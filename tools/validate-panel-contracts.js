@@ -281,7 +281,7 @@ function validateSourceCheckSchema(check, at, errors) {
 }
 
 function validateContractSchema(contract, errors) {
-  if (!exactKeys(contract, ["contractVersion", "authorityKinds", "domains", "vectors"], [], "$", errors)) return;
+  if (!exactKeys(contract, ["contractVersion", "authorityKinds", "domains", "vectors", "arrayCounts"], [], "$", errors)) return;
   integerValue(contract.contractVersion, "$.contractVersion", errors);
   if (!Array.isArray(contract.authorityKinds)) {
     addError(errors, "schema.array", "$.authorityKinds", "expected array");
@@ -985,8 +985,89 @@ function sourceReader(root, overrides, errors) {
   };
 }
 
+// Each binding either reads the literal maximum or verifies a relationship inside the owning implementation.
+// KShop accepts an empty transport envelope for checkout; the public AS2 transaction rejects the empty cart.
+function validateArrayCounts(contract, read, errors) {
+  const npc = "scripts/逻辑系统分区/商店系统_兼容.as", shop = "scripts/逻辑系统分区/商城系统_WebView.as";
+  const npcHost = "launcher/src/Tasks/NpcShopTask.cs", shopHost = "launcher/src/Tasks/ShopTask.cs";
+  const npcWeb = "launcher/web/modules/npcshop-runtime.js", shopWeb = "launcher/web/modules/kshop-runtime.js";
+  const cartWrite = [[shopHost, /const int MAX_CART_LINES\s*=\s*(\d+)/], [shopWeb, /var MAX_CART_LINES\s*=\s*(\d+)/],
+    [shopHost, /input\.Count\s*>\s*MAX_CART_LINES/]];
+  const checkout = cartWrite.concat([[shop, /cart\.length\s*<\s*1\s*\|\|\s*cart\.length\s*>\s*(\d+)/]]);
+  const rules = {
+    "npcshop.tradePreview.request.purchases": {min:0, response:["purchaseLines", "equal"], combined:true,
+      sources:[[npc, /if\s*\(purchases\.length\s*>\s*(\d+)/], [npcHost, /purchases\.Count\s*>\s*(\d+)/],
+        [npcWeb, /var MAX_PURCHASE_LINES\s*=\s*(\d+)/], [npcWeb, /purchases\s*>\s*MAX_PURCHASE_LINES/],
+        [npc, /purchases\.length\s*\+\s*sales\.length\s*<\s*1/], [npcHost, /purchases\.Count\s*\+\s*sales\.Count\s*<\s*1/],
+        [npcHost, /purchaseLines\.Count\s*!=\s*requestedPurchases\.Count/]]},
+    "npcshop.tradePreview.request.sales": {min:0, response:["saleLines", "equal"],
+      sources:[[npc, /\|\|\s*sales\.length\s*>\s*(\d+)/], [npcHost, /sales\.Count\s*>\s*(\d+)/],
+        [npcWeb, /var MAX_SALE_INTENTS\s*=\s*(\d+)/], [npcWeb, /sales\s*>\s*MAX_SALE_INTENTS/], [npcHost, /saleLines\.Count\s*!=\s*requestedSales\.Count/]]},
+    "kshop.saveCart.request.cart": {min:0, response:["cart", "at-most"],
+      sources:cartWrite.concat([[shopWeb, /normalizeCartPayload\(payload\.cart,\s*0,\s*MAX_CART_LINES\)/],
+        [shopHost, /input\.Count\s*>\s*authority\.Count/]])},
+    "kshop.checkoutPreview.request.cart": {min:1, response:["purchaseLines", "equal"],
+      sources:checkout.concat([[shopHost, /input\.Count\s*!=\s*expected\.Count/]])},
+    "kshop.checkout.request.cart": {min:1, sources:checkout},
+    "kshop.bulkQuery.response.cart": {min:0, sources:[[shopWeb, /var MAX_RECOVERED_CART_LINES\s*=\s*(\d+)/],
+      [shopHost, /const int MAX_RECOVERED_CART_LINES\s*=\s*(\d+)/],
+      [shopHost, /input\.Count\s*>\s*MAX_RECOVERED_CART_LINES/],
+      [shopWeb, /sanitizeCartSnapshot\(business\.cart,\s*catalog,\s*MAX_RECOVERED_CART_LINES\)/]]},
+    "kshop.claimBatch.request.rows": {min:1, response:["resultRows", "equal"], sources:[
+      [shopWeb, /var MAX_BATCH_ROWS\s*=\s*(\d+)/], [shopHost, /const int MAX_BATCH_ROWS\s*=\s*(\d+)/],
+      ["scripts/类定义/org/flashNight/arki/item/KShopLegacyClaimSupport.as", /var MAX_BATCH_ROWS:Number\s*=\s*(\d+)/],
+      [shopHost, /resultRows\.Count\s*!=\s*requestedRows\.Count/]]}
+  };
+  if (!exactKeys(contract.arrayCounts, Object.keys(rules), [], "$.arrayCounts", errors)) return;
+  const sourceCache = new Map();
+  for (const [id, binding] of Object.entries(rules)) {
+    const at = "$.arrayCounts." + id, field = contract.arrayCounts[id];
+    const keys = ["type", "minimum", "maximum", "valid", "invalid"];
+    if (binding.response) keys.push("responseCount");
+    if (binding.combined) keys.push("combinedMinimum");
+    if (!exactKeys(field, keys, [], at, errors)) continue;
+    if (field.type !== "array-count" || field.minimum !== binding.min
+        || !Number.isSafeInteger(field.maximum) || field.maximum <= field.minimum) {
+      addError(errors, "contract.array_count", at, "invalid bounded array count");
+      continue;
+    }
+    if (binding.response && (!exactKeys(field.responseCount, ["field", "relation"], [], at + ".responseCount", errors)
+        || field.responseCount.field !== binding.response[0] || field.responseCount.relation !== binding.response[1])) {
+      addError(errors, "contract.array_relationship", at, "response count must retain its request relationship");
+    }
+    if (binding.combined && (!exactKeys(field.combinedMinimum, ["with", "value"], [], at + ".combinedMinimum", errors)
+        || field.combinedMinimum.with !== "sales" || field.combinedMinimum.value !== 1)) {
+      addError(errors, "contract.array_relationship", at, "the two trade intent arrays cannot both be empty");
+    }
+    const inRange = n => n >= field.minimum && n <= field.maximum;
+    for (const side of ["valid", "invalid"]) {
+      const samples = field[side], accepted = side === "valid";
+      const edges = accepted ? [field.minimum, field.maximum - 1, field.maximum] : [field.minimum - 1, field.maximum + 1];
+      if (!Array.isArray(samples) || new Set(samples).size !== samples.length
+          || samples.some(n => !Number.isSafeInteger(n) || inRange(n) !== accepted)
+          || edges.some(n => !samples.includes(n))) {
+        addError(errors, "contract.array_vector", at + "." + side, "missing or contradictory count boundary vector");
+      }
+    }
+    for (const [file, pattern] of binding.sources) {
+      if (!sourceCache.has(file)) {
+        const source = read(file, at);
+        sourceCache.set(file, source === null ? null : {source, mask:codePositionMask(source)});
+      }
+      const entry = sourceCache.get(file);
+      if (entry === null) continue;
+      const matches = Array.from(entry.source.matchAll(new RegExp(pattern.source, "g")))
+        .filter(match => entry.mask[match.index]);
+      if (matches.length === 0 || matches.some(m => m[1] !== undefined && Number(m[1]) !== field.maximum)) {
+        addError(errors, "source.array_count", at, "count enforcement or response relationship drifted in " + file);
+      }
+    }
+  }
+}
+
 function validateSources(contract, root, overrides, errors) {
   const read = sourceReader(root, overrides, errors);
+  validateArrayCounts(contract, read, errors);
   const taskRegistryPath = "launcher/src/Bus/TaskRegistry.cs";
   const taskRegistrySource = read(taskRegistryPath, "$.taskRegistry");
   const taskRegistryCalls = taskRegistrySource === null
@@ -1614,6 +1695,7 @@ function countsFor(contract) {
   }
   return {
     domains: contract.domains.length,
+    arrayCounts: isObject(contract.arrayCounts) ? Object.keys(contract.arrayCounts).length : 0,
     commands: contract.domains.reduce(function (sum, domain) { return sum + (Array.isArray(domain.commands) ? domain.commands.length : 0); }, 0),
     numericFields: contract.domains.reduce(function (sum, domain) { return sum + (Array.isArray(domain.numericFields) ? domain.numericFields.length : 0); }, 0),
     vectors: isObject(contract.vectors) ? Object.keys(contract.vectors).reduce(function (sum, key) {

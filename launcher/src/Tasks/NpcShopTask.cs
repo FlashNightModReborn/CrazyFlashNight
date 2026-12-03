@@ -945,7 +945,8 @@ namespace CF7Launcher.Tasks
                 case "invalid_payload": case "shop_not_found": case "item_not_found": case "invalid_quantity": case "locked":
                 case "insufficient_money": case "inventory_full": case "stale_state": case "sell_forbidden":
                 case "insufficient_quantity": case "nothing_to_sell": case "busy": return true;
-                case "duplicate_line": case "invalid_price": case "destination_full": return true;
+                case "duplicate_line": case "invalid_price": case "destination_full":
+                case "domain_cap": case "quantity_overflow": case "domain_rejected": return true;
                 default: return false;
             }
         }
@@ -1714,6 +1715,9 @@ namespace CF7Launcher.Tasks
 
             long purchaseTotal = 0;
             bool hasPotentialCollectionAcquisition = false;
+            bool hasStack = false;
+            bool hasReturnedEquipment = false;
+            bool hasExceededCapacityBound = false;
             var seenPurchases = new HashSet<int>();
             foreach (JToken responseToken in purchaseLines)
             {
@@ -1749,9 +1753,11 @@ namespace CF7Launcher.Tasks
                     || !IsIdentityString(line["displayName"], 256)
                     || !IsIdentityString(line["icon"], 256)
                     || !IsOneOf(line["itemKind"], "equipment", "stack")
-                    || !IsOneOf(line["destinationView"], "bag", "material", "intelligence", "quickslot")
-                    || (destinationView == "intelligence" && itemKind != "stack")
-                    || !IsOneOf(line["limitingReason"], "", "insufficient_money", "inventory_full", "destination_full")
+                    || !IsOneOf(line["destinationView"], "bag", "material", "intelligence", "quickslot", "equipment")
+                    || (destinationView != "bag" && itemKind != "stack")
+                    || maxAffordable > purchaseLimit || maxByCapacity > purchaseLimit
+                    || !IsOneOf(line["limitingReason"], "", "insufficient_money", "inventory_full", "destination_full",
+                        "domain_cap", "quantity_overflow")
                     || !PermilleMath.TryReadSafeNonNegativeInteger(
                         line["unitPrice"], out lineUnitPrice)
                     || !PermilleMath.TryReadSafeNonNegativeInteger(
@@ -1768,13 +1774,14 @@ namespace CF7Launcher.Tasks
                     || lineTotal != expectedTotal
                     || maxQuantity != authoritativeLine.Value<int>("maxQuantity")) return false;
                 int expectedMaximum = Math.Min(purchaseLimit, Math.Min(maxAffordable, maxByCapacity));
-                string expectedLimitingReason = expectedMaximum < purchaseLimit
-                    ? (maxByCapacity <= maxAffordable
-                        ? (line.Value<string>("destinationView") == "intelligence" ? "destination_full" : "inventory_full")
-                        : "insufficient_money")
-                    : "";
-                if (maxPurchasable != expectedMaximum
-                    || line.Value<string>("limitingReason") != expectedLimitingReason) return false;
+                // A capacity bound holds the other rows fixed. Its cause can belong to another row.
+                string limitingReason = line.Value<string>("limitingReason");
+                bool consistentLimit = expectedMaximum == purchaseLimit ? limitingReason == ""
+                    : maxAffordable < maxByCapacity ? limitingReason == "insufficient_money"
+                    : IsOneOf(line["limitingReason"], "inventory_full", "destination_full", "domain_cap", "quantity_overflow");
+                if (maxPurchasable != expectedMaximum || !consistentLimit) return false;
+                hasStack |= itemKind == "stack";
+                hasExceededCapacityBound |= quantity > maxByCapacity;
                 if (destinationView == "intelligence") hasPotentialCollectionAcquisition = true;
                 if (!PermilleMath.TryAdd(purchaseTotal, lineTotal, out purchaseTotal)) return false;
             }
@@ -1821,7 +1828,11 @@ namespace CF7Launcher.Tasks
                     || !IsOneOf(line["scope"], "slot", "same_name")
                     || !PermilleMath.TryReadSafeNonNegativeInteger(
                         line["total"], out lineTotal)) return false;
-                if (line.Value<string>("itemKind") == "equipment") hasPotentialCollectionAcquisition = true;
+                if (line.Value<string>("itemKind") == "equipment")
+                {
+                    hasPotentialCollectionAcquisition = true;
+                    hasReturnedEquipment = true;
+                }
                 if (!PermilleMath.TryAdd(saleTotal, lineTotal, out saleTotal)) return false;
             }
 
@@ -1839,16 +1850,20 @@ namespace CF7Launcher.Tasks
                     authoritativeBalance, expectedNetDelta, out expectedProjectedBalance)) return false;
             bool consistentCommitState = responseProjectedBalance < 0
                 ? !canCommit && blockingError == "insufficient_money"
+                : blockingError == "domain_cap" || blockingError == "quantity_overflow"
+                    ? !canCommit && (hasExceededCapacityBound || hasReturnedEquipment)
+                        && (hasStack || (hasReturnedEquipment && blockingError == "domain_cap"))
                 : blockingError == "destination_full"
                     ? !canCommit && hasPotentialCollectionAcquisition
                     : missingSlots > 0
                         ? !canCommit && blockingError == "inventory_full"
-                        : canCommit && string.IsNullOrEmpty(blockingError);
+                        : canCommit && !hasExceededCapacityBound && string.IsNullOrEmpty(blockingError);
             return buyTotal == purchaseTotal && responseSellTotal == saleTotal
                 && responseNetDelta == expectedNetDelta
                 && responseProjectedBalance == expectedProjectedBalance
                 && missingSlots == Math.Max(0, requiredSlots - availableSlots)
-                && IsOneOf(msg["blockingError"], "", "insufficient_money", "inventory_full", "destination_full")
+                && IsOneOf(msg["blockingError"], "", "insufficient_money", "inventory_full", "destination_full",
+                    "domain_cap", "quantity_overflow")
                 && consistentCommitState;
         }
 
@@ -1982,7 +1997,7 @@ namespace CF7Launcher.Tasks
                     && resultQuantity == requestedQuantity
                     && IsIdentityString(msg["itemName"], 128)
                     && msg.Value<string>("itemName") == authoritativeLine.Value<string>("itemName")
-                    && IsOneOf(msg["destinationView"], "bag", "material", "intelligence", "quickslot")
+                    && IsOneOf(msg["destinationView"], "bag", "material", "intelligence", "quickslot", "equipment")
                     && PermilleMath.TryReadSafeNonNegativeInteger(
                         msg["total"], out resultTotal)
                     && TryComputePurchaseTotal(

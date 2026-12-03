@@ -939,7 +939,7 @@ class org.flashNight.arki.item.CraftingPanelService {
             ? projectOutputDelivery(String(recipe.name), outputValue,
                 ItemUtil.singleRequire(String(recipe.name), outputValue))
             : projectOutputDeliveryAfterSubmit(
-                String(recipe.name), outputValue, containmentPlan);
+                String(recipe.name), outputValue, containmentPlan, returnedMods);
         var outputPrototype:Object = requiresPhysicalOutputReceipt(outputDelivery)
             ? InventoryPanelService.buildOutputPrototype(String(recipe.name), outputValue) : null;
         var projectionReady:Boolean = !requiresPhysicalOutputReceipt(outputDelivery)
@@ -1075,7 +1075,7 @@ class org.flashNight.arki.item.CraftingPanelService {
         if (isNaN(outputValue) || outputValue <= 0) outputValue = 1;
         outputValue *= craftCount;
         var delivery:Object = projectOutputDeliveryAfterSubmit(
-            String(recipe.name), outputValue, containmentPlan);
+            String(recipe.name), outputValue, containmentPlan, null);
         if (!delivery.available) return false;
         return !requiresPhysicalOutputReceipt(delivery)
             || InventoryPanelService.buildOutputPrototype(String(recipe.name), outputValue) != null;
@@ -1611,7 +1611,7 @@ class org.flashNight.arki.item.CraftingPanelService {
             var drugReq:Object = requirePlan.药剂栏[drugKey];
             if (drugReq != null && String(drugReq.name) == name) {
                 var drugIndex:Number = Number(drugKey);
-                var drugMode:String = _root.物品栏.药剂栏.isEmpty(drugIndex) ? "insert" : "merge";
+                var drugMode:String = drugReq.__drugAffinityPlan.mode == "affinity_restore" ? "insert" : "merge";
                 return {available:true, storageKind:"drug", mode:drugMode,
                     physicalSlot:drugIndex, quantity:quantity};
             }
@@ -1620,7 +1620,7 @@ class org.flashNight.arki.item.CraftingPanelService {
             var bagReq:Object = requirePlan.背包[bagKey];
             if (bagReq != null && String(bagReq.name) == name) {
                 var bagIndex:Number = Number(bagKey);
-                var mode:String = _root.物品栏.背包.isEmpty(bagIndex) ? "insert" : "merge";
+                var mode:String = bagReq.__drugAffinityPlan.mode == "backpack_merge" ? "merge" : "insert";
                 return {available:true, storageKind:"bag", mode:mode,
                     physicalSlot:bagIndex, quantity:quantity};
             }
@@ -1635,103 +1635,63 @@ class org.flashNight.arki.item.CraftingPanelService {
      * 核对一次，任何路由漂移都回滚。
      */
     private static function projectOutputDeliveryAfterSubmit(name:String, value:Number,
-            containmentPlan:Object):Object {
+            containmentPlan:Object, returnedMods:Array):Object {
         var quantity:Number = ItemUtil.isEquipment(name) ? 1 : value;
         if (containmentPlan == null) return {available:false, storageKind:"unavailable",
             mode:"none", physicalSlot:-1, quantity:quantity};
+        var entry:Array = [{name:name, value:value}];
+        var view:Object = {};
         if (ItemUtil.isMaterial(name) || ItemUtil.isInformation(name)) {
-            return projectOutputDelivery(name, value, ItemUtil.singleRequire(name, value));
+            // Commit consumes the inputs and returns installed mods before receiving the output.
+            var debit:Number = Number(containmentPlan.材料[name] || 0);
+            for (var m:Number = 0; returnedMods != null && m < returnedMods.length; m++) {
+                if (String(returnedMods[m].name) == name) debit -= Number(returnedMods[m].count);
+            }
+            view.materialDebits = {};
+            view.materialDebits[name] = debit;
+            return projectOutputDelivery(name, value, ItemUtil.previewAcquire(entry, view, {}));
         }
 
         var drugs:Object = _root.物品栏.药剂栏;
         var bag:Object = _root.物品栏.背包;
         var acquireState:Object = org.flashNight.arki.item.DrugSlotAffinityService
             .createAcquirePlanningState(_root, drugs, bag);
-        if (acquireState != null && acquireState.ok === true) {
-            if (containmentPlan.药剂栏 != null) {
-                for (var dKey:String in containmentPlan.药剂栏) {
-                    if (ObjectUtil.isInternalKey(dKey)) continue;
-                    var dSlot:Number = Number(dKey);
-                    var dItem:Object = drugs.getItem(dSlot);
-                    if (dItem == null || dSlot < 0
-                            || dSlot >= org.flashNight.arki.item.DrugSlotAffinityService.SLOT_COUNT) continue;
-                    var dRem:Number = remainingStackAfterSubmit(
-                        dItem, containmentPlan.药剂栏, dSlot, String(dItem.name));
-                    if (dRem <= 0) {
-                        acquireState.drugs[dSlot] = null;
-                        var dSeq:Number = Number(acquireState.feature.nextDepletedSequence || 1);
-                        acquireState.feature.slots[dSlot] = {
-                            itemKey:String(dItem.name),
-                            lastDepletedSequence:dSeq
-                        };
-                        acquireState.feature.nextDepletedSequence = dSeq + 1;
-                    } else if (acquireState.drugs[dSlot] != null) {
-                        acquireState.drugs[dSlot].value = dRem;
-                    }
-                }
-            }
-            if (containmentPlan.背包 != null) {
-                for (var bKey:String in containmentPlan.背包) {
-                    if (ObjectUtil.isInternalKey(bKey)) continue;
-                    var bSlot:Number = Number(bKey);
-                    var bItem:Object = bag.getItem(bSlot);
-                    if (bItem == null || bSlot < 0 || bSlot >= acquireState.backpackCapacity) continue;
-                    var bRem:Number = remainingStackAfterSubmit(
-                        bItem, containmentPlan.背包, bSlot, String(bItem.name));
-                    if (bRem <= 0) {
-                        acquireState.backpack[bSlot] = null;
-                    } else if (acquireState.backpack[bSlot] != null) {
-                        acquireState.backpack[bSlot].value = bRem;
-                    }
-                }
-            }
-            var rawOut:Object = ItemUtil.getRawItemData(name);
-            var isDrugOut:Boolean = rawOut != null && typeof rawOut.use == "string"
-                && String(rawOut.use) == "药剂";
-            var outPlan:Object = org.flashNight.arki.item.DrugSlotAffinityService.planAcquireTarget(
-                acquireState, name, quantity, isDrugOut, !ItemUtil.isEquipment(name));
-            if (!outPlan.success) {
-                return {available:false, storageKind:"unavailable",
-                    mode:"none", physicalSlot:-1, quantity:quantity};
-            }
-            if (String(outPlan.storageKind) == "drug") {
-                return {available:true, storageKind:"drug",
-                    mode:(String(outPlan.mode) == "affinity_restore" ? "insert" : "merge"),
-                    physicalSlot:Number(outPlan.slot), quantity:quantity};
-            }
-            return {available:true, storageKind:"bag",
-                mode:(String(outPlan.mode) == "backpack_merge" ? "merge" : "insert"),
-                physicalSlot:Number(outPlan.slot), quantity:quantity};
-        }
-
-        if (!ItemUtil.isEquipment(name)) {
-            var drugIndexes:Array = drugs.getIndexes();
-            for (var d:Number = 0; d < drugIndexes.length; d++) {
-                var drugSlot:Number = Number(drugIndexes[d]);
-                var drugItem:Object = drugs.getItem(drugSlot);
-                if (remainingStackAfterSubmit(drugItem, containmentPlan.药剂栏, drugSlot, name) > 0) {
-                    return {available:true, storageKind:"drug", mode:"merge",
-                        physicalSlot:drugSlot, quantity:quantity};
-                }
-            }
-
-            var bagIndexes:Array = bag.getIndexes();
-            for (var b:Number = 0; b < bagIndexes.length; b++) {
-                var bagSlot:Number = Number(bagIndexes[b]);
-                var bagItem:Object = bag.getItem(bagSlot);
-                if (remainingStackAfterSubmit(bagItem, containmentPlan.背包, bagSlot, name) > 0) {
-                    return {available:true, storageKind:"bag", mode:"merge",
-                        physicalSlot:bagSlot, quantity:quantity};
+        if (acquireState == null || acquireState.ok !== true) return projectOutputDelivery(name, value, null);
+        if (containmentPlan.药剂栏 != null) {
+            for (var dKey:String in containmentPlan.药剂栏) {
+                if (ObjectUtil.isInternalKey(dKey)) continue;
+                var dSlot:Number = Number(dKey);
+                var dItem:Object = drugs.getItem(dSlot);
+                if (dItem == null || dSlot < 0
+                        || dSlot >= org.flashNight.arki.item.DrugSlotAffinityService.SLOT_COUNT) continue;
+                var dRem:Number = remainingStackAfterSubmit(
+                    dItem, containmentPlan.药剂栏, dSlot, String(dItem.name));
+                if (dRem <= 0) {
+                    acquireState.drugs[dSlot] = null;
+                    org.flashNight.arki.item.DrugSlotAffinityService.assignDepletedSequence(
+                        acquireState.feature, dSlot, String(dItem.name));
+                } else if (acquireState.drugs[dSlot] != null) {
+                    acquireState.drugs[dSlot].value = dRem;
                 }
             }
         }
-
-        var vacancy:Number = firstBagVacancyAfterSubmit(containmentPlan.背包);
-        return vacancy < 0
-            ? {available:false, storageKind:"unavailable", mode:"none",
-                physicalSlot:-1, quantity:quantity}
-            : {available:true, storageKind:"bag", mode:"insert",
-                physicalSlot:vacancy, quantity:quantity};
+        if (containmentPlan.背包 != null) {
+            for (var bKey:String in containmentPlan.背包) {
+                if (ObjectUtil.isInternalKey(bKey)) continue;
+                var bSlot:Number = Number(bKey);
+                var bItem:Object = bag.getItem(bSlot);
+                if (bItem == null || bSlot < 0 || bSlot >= acquireState.backpackCapacity) continue;
+                var bRem:Number = remainingStackAfterSubmit(
+                    bItem, containmentPlan.背包, bSlot, String(bItem.name));
+                if (bRem <= 0) {
+                    acquireState.backpack[bSlot] = null;
+                } else if (acquireState.backpack[bSlot] != null) {
+                    acquireState.backpack[bSlot].value = bRem;
+                }
+            }
+        }
+        view.acquireState = acquireState;
+        return projectOutputDelivery(name, value, ItemUtil.previewAcquire(entry, view, {}));
     }
 
     private static function remainingStackAfterSubmit(item:Object, plan:Object,
@@ -1741,19 +1701,6 @@ class org.flashNight.arki.item.CraftingPanelService {
             ? 0 : Number(plan[String(slot)]);
         if (isNaN(consumed) || consumed < 0) return 0;
         return Math.max(0, Number(item.value) - consumed);
-    }
-
-    private static function firstBagVacancyAfterSubmit(plan:Object):Number {
-        var bag:Object = _root.物品栏.背包;
-        for (var slot:Number = 0; slot < Number(bag.capacity); slot++) {
-            var item:Object = bag.getItem(slot);
-            if (item == null) return slot;
-            if (plan == null || plan[String(slot)] == undefined) continue;
-            if (typeof item.value != "number") return slot;
-            var consumed:Number = Number(plan[String(slot)]);
-            if (!isNaN(consumed) && consumed >= Number(item.value)) return slot;
-        }
-        return -1;
     }
 
     private static function requiresPhysicalOutputReceipt(delivery:Object):Boolean {

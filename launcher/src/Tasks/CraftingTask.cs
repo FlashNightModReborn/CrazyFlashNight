@@ -608,7 +608,7 @@ namespace CF7Launcher.Tasks
                     UpdateRecipeNavigationAuthorityLocked(msg, entry, valid);
                     UpdatePreviewAuthorityLocked(msg, entry, valid);
                 }
-                definitiveWrite = entry.IsWrite && valid && IsDefinitiveWriteResponse(msg);
+                definitiveWrite = entry.IsWrite && valid && IsDefinitiveWriteResponse(msg, entry.WebCmd);
                 if (entry.IsWrite)
                 {
                     if (definitiveWrite)
@@ -2950,7 +2950,7 @@ namespace CF7Launcher.Tasks
             return !double.IsNaN(candidate) && !double.IsInfinity(candidate);
         }
 
-        private static bool IsDefinitiveWriteResponse(JObject msg)
+        private static bool IsDefinitiveWriteResponse(JObject msg, string command)
         {
             if (msg == null || msg["success"] == null || msg["success"].Type != JTokenType.Boolean) return false;
             // Caller invokes this only after TrySanitizeResponse accepted the
@@ -2964,6 +2964,14 @@ namespace CF7Launcher.Tasks
                 case "mod_return_failed":
                 case "insufficient_kpoint": case "inventory_full": case "level_locked":
                 case "nothing_purchasable": case "busy": return true;
+                // Remote's live quote can refuse delivery before spending or opening its asset transaction.
+                // A failed or inexact restore still reports commit_failed and must reconcile.
+                case "domain_cap": case "quantity_overflow": case "domain_rejected":
+                case "invalid_item": case "invalid_plan": case "invalid_price":
+                case "future_drug_loadout_version": case "invalid_drug_loadout_version":
+                case "drug_inventory_unavailable": case "backpack_unavailable":
+                case "invalid_backpack_capacity": case "authority_unavailable":
+                case "invalid_planning_state": return command == "remoteBuyCommit";
                 default: return false;
             }
         }

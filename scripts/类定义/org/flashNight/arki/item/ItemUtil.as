@@ -294,6 +294,10 @@ class org.flashNight.arki.item.ItemUtil{
      * InformationCollection 的末端 clamp，否则会出现按请求量扣款、按剩余量入账。
      */
     public static function getInformationRemaining(name:String):Number{
+        return informationRoomAfterDebit(name, 0);
+    }
+
+    private static function informationRoomAfterDebit(name:String, debit:Number):Number {
         var maximum:Number = Number(informationMaxValueDict[name]);
         if(isNaN(maximum) || maximum <= 0) return 0;
         var current:Number = 0;
@@ -303,6 +307,8 @@ class org.flashNight.arki.item.ItemUtil{
             if(isNaN(current) || current < 0) current = 0;
         }
         var stash:Object = _root._saveExt == undefined ? null : _root._saveExt.rewardInbox;
+        // 先应用实际持有量的差值再取下界；旧档若已超过新上限，不能把每份消耗误当空余量。
+        current -= debit;
         current += org.flashNight.arki.item.RewardStashStore.ownedQuantity(stash, name);
         return Math.max(0, Math.floor(maximum - current));
     }
@@ -723,6 +729,70 @@ class org.flashNight.arki.item.ItemUtil{
      * 规划拒绝返回 null。自动奖励可传调用局部结果，区分容量不足和其他拒绝。
      */
     public static function require(itemArray:Array, rejection:Object):Object {
+        return planAcquireCore(itemArray, null, rejection, null);
+    }
+
+    // view 由调用方拥有。可选的消耗后 shadow 只供本次预览使用。
+    public static function previewAcquire(itemArray:Array, view:Object, rejection:Object):Object {
+        return planAcquireCore(itemArray, view, rejection, null);
+    }
+
+    private static function recordShopCapacity(summary:Object, name:String, quantity:Number,
+            headroom:Number, destination:String, reason:String):Void {
+        if (summary.names["$" + name] == undefined) summary.order.push("$" + name);
+        summary.names["$" + name] = {quantity:quantity, headroom:headroom,
+            destination:destination, reason:reason};
+    }
+
+    // 使用同一获取路径测量整单。保留被阻断行的真实数量余量与格数，供 UI 调量。
+    // 商店按 instanceCount 紧凑传递相同装备；实际发放仍逐实例提交。
+    public static function summarizeShopAcquire(items:Array, view:Object):Object {
+        var bag:Object = _root.物品栏.背包;
+        var available:Number = typeof bag.size == "function" ? Number(bag.capacity) - bag.size()
+            : bag.getVacancies(Number(bag.capacity)).length;
+        if (view != null && view.bagRemaining != null) {
+            for (var key:String in view.bagRemaining) {
+                if (!ObjectUtil.isInternalKey(key) && view.bagRemaining[key] === 0
+                        && bag.getItem(Number(key)) != null) available++;
+            }
+        }
+        var summary:Object = {names:{}, order:[], requiredSlots:0, availableSlots:available,
+            missingSlots:0, missingCollection:0, failedGroups:0, enough:false, error:""};
+        var rejection:Object = {};
+        if (planAcquireCore(items, view, rejection, summary) == null) {
+            summary.error = String(rejection.error || "invalid_plan");
+            summary.invalid = true;
+            return summary;
+        }
+        for (var groupIndex:Number = 0; groupIndex < summary.order.length; groupIndex++) {
+            var group:Object = summary.names[summary.order[groupIndex]];
+            if (group.quantity > group.headroom) {
+                summary.failedGroups++;
+                if (summary.error == "" || group.reason == "destination_full") summary.error = group.reason;
+                if (group.reason == "destination_full") summary.missingCollection += group.quantity - group.headroom;
+            }
+        }
+        summary.missingSlots = Math.max(0, summary.requiredSlots - available);
+        if (summary.error == "" && summary.missingSlots > 0) summary.error = "inventory_full";
+        summary.enough = summary.error == "";
+        return summary;
+    }
+
+    public static function shopCapacityBound(summary:Object, itemName:String,
+            quantity:Number, limit:Number):Object {
+        var group:Object = summary.names["$" + itemName];
+        if (summary.invalid || group == null) return {maximum:0, reason:summary.error};
+        var ownFailure:Boolean = group.quantity > group.headroom;
+        if (summary.failedGroups > (ownFailure ? 1 : 0)) return {maximum:0, reason:summary.error};
+        var slotLimit:Number = group.equipment === true
+            ? quantity + summary.availableSlots - summary.requiredSlots
+            : (summary.missingSlots > 0 ? 0 : limit);
+        var domainLimit:Number = group.headroom - (group.quantity - quantity);
+        return {maximum:Math.max(0, Math.min(limit, slotLimit, domainLimit)),
+            reason:domainLimit < slotLimit ? group.reason : "inventory_full"};
+    }
+
+    private static function planAcquireCore(itemArray:Array, view:Object, rejection:Object, summary:Object):Object {
         if (rejection != null) delete rejection.error;
         if (!(itemArray instanceof Array)) return rejectRequirement(rejection, "invalid_plan");
         var list = {金币:0, K点:0, 经验值:0, 技能点:0, 背包:{}, 装备栏:{}, 药剂栏:{}, 材料:{}, 情报:{}};
@@ -743,6 +813,7 @@ class org.flashNight.arki.item.ItemUtil{
                 else if(name == "K点") scalarCurrent = Number(_root.虚拟币);
                 else if(name == "经验值") scalarCurrent = Number(_root.经验值);
                 else scalarCurrent = Number(_root.技能点数);
+                if (view != null && view.scalarDebits != null) scalarCurrent -= Number(view.scalarDebits[name] || 0);
                 if(isNaN(value) || !isFinite(value) || value <= 0
                         || Math.floor(value) != value
                         || isNaN(scalarTotal) || !isFinite(scalarTotal)
@@ -758,7 +829,7 @@ class org.flashNight.arki.item.ItemUtil{
             // 未知物品必须在任何写入前失败，不能由 BaseItem.create(null) 演化成
             // “实际未入包、调用方却收到成功与获得回执”。
             if(!isItem(name)) return rejectRequirement(rejection, "invalid_item");
-            if (rejection != null && getRawItemData(name).use === "战场补给")
+            if (getRawItemData(name).use === "战场补给")
                 return rejectRequirement(rejection, "domain_rejected");
             if(isMaterial(name)){
                 if(isNaN(value) || !isFinite(value) || value <= 0
@@ -766,20 +837,30 @@ class org.flashNight.arki.item.ItemUtil{
                         || value > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "invalid_item");
                 var materialTotal:Number = Number(list.材料[name] || 0) + value;
                 var materialCurrent:Number = Number(_root.收集品栏.材料.getValue(name));
+                if (view != null && view.materialDebits != null) {
+                    materialCurrent -= Number(view.materialDebits[name] || 0);
+                }
                 if(isNaN(materialTotal) || !isFinite(materialTotal)
                         || Math.floor(materialTotal) != materialTotal
                         || materialTotal > MAX_SAFE_COLLECTION_QUANTITY
                         || isNaN(materialCurrent) || !isFinite(materialCurrent)
                         || materialCurrent < 0
                         || Math.floor(materialCurrent) != materialCurrent
-                        || materialCurrent + materialTotal > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "domain_cap");
+                        || materialCurrent > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "domain_cap");
+                var materialRoom:Number = MAX_SAFE_COLLECTION_QUANTITY - materialCurrent;
+                if (summary != null) recordShopCapacity(summary, name, materialTotal, materialRoom, "material", "domain_cap");
+                else if (materialTotal > materialRoom) return rejectRequirement(rejection, "domain_cap");
                 list.材料[name] = materialTotal;
             } else if(isInformation(name)){
                 var informationTotal:Number = Number(list.情报[name] || 0) + value;
+                var infoDebit:Number = view != null && view.informationDebits != null
+                    ? Number(view.informationDebits[name] || 0) : 0;
+                var informationRoom:Number = informationRoomAfterDebit(name, infoDebit)
+                    + (entry.ownershipDelta === 0 ? value : 0);
                 if(isNaN(informationTotal) || informationTotal <= 0
-                        || informationTotal != Math.floor(informationTotal)
-                        || informationTotal > getInformationRemaining(name)
-                            + (entry.ownershipDelta === 0 ? value : 0)) return rejectRequirement(rejection, "domain_cap");
+                        || informationTotal != Math.floor(informationTotal)) return rejectRequirement(rejection, "domain_cap");
+                if (summary != null) recordShopCapacity(summary, name, informationTotal, informationRoom, "intelligence", "destination_full");
+                else if (informationTotal > informationRoom) return rejectRequirement(rejection, "domain_cap");
                 list.情报[name] = informationTotal;
             } else if(!isEquipment(name)){
                 // 可合并物品
@@ -824,9 +905,13 @@ class org.flashNight.arki.item.ItemUtil{
                     || Math.floor(grenadeCurrent) != grenadeCurrent
                     || isNaN(grenadeTotal) || !isFinite(grenadeTotal)
                     || Math.floor(grenadeTotal) != grenadeTotal
-                    || grenadeTotal > MAX_SAFE_COLLECTION_QUANTITY){
+                    || grenadeCurrent > MAX_SAFE_COLLECTION_QUANTITY){
                 return rejectRequirement(rejection, "domain_cap");
             }
+            var grenadeRoom:Number = MAX_SAFE_COLLECTION_QUANTITY - grenadeCurrent;
+            if (summary != null) recordShopCapacity(summary, String(equippedGrenade.name),
+                grenadeIncrement, grenadeRoom, "equipment", "domain_cap");
+            else if (grenadeIncrement > grenadeRoom) return rejectRequirement(rejection, "domain_cap");
             list.装备栏.手雷 = {
                 name:String(equippedGrenade.name),
                 value:grenadeIncrement
@@ -845,11 +930,20 @@ class org.flashNight.arki.item.ItemUtil{
             }
         }
         if(hasPendingMergable || nonMergeableList.length > 0){
-            var acquireState:Object = DrugSlotAffinityService
-                .createAcquirePlanningState(_root, 药剂栏, 背包);
+            var acquireState:Object = view != null && view.acquireState != null ? view.acquireState
+                : DrugSlotAffinityService.createAcquirePlanningState(_root, 药剂栏, 背包);
             if(!acquireState.ok)
                 return rejectRequirement(rejection, String(acquireState.error || "authority_unavailable"));
 
+            if (view != null && view.bagRemaining != null) {
+                for (var soldSlot:String in view.bagRemaining) {
+                    if (ObjectUtil.isInternalKey(soldSlot)) continue;
+                    var remainder:Number = Number(view.bagRemaining[soldSlot]);
+                    if (remainder == 0) acquireState.backpack[Number(soldSlot)] = null;
+                    else acquireState.backpack[Number(soldSlot)].value = remainder;
+                }
+            }
+            if (summary != null) acquireState.measureCapacity = true;
             // 所有可堆叠物品按首次出现顺序使用同一 shadow。
             // 空 exact affinity 优先于已有药剂堆，有意保留“原槽恢复”的双堆语义。
             for(var orderIndex:Number = 0;
@@ -869,6 +963,13 @@ class org.flashNight.arki.item.ItemUtil{
                     return rejectRequirement(rejection, String(mergePlan.error || "invalid_plan"));
                 if(mergePlan.storageKind != "drug" && mergePlan.storageKind != "backpack")
                     return rejectRequirement(rejection, "invalid_plan");
+                if (summary != null) {
+                    recordShopCapacity(summary, mergeName, mergeValue,
+                        MAX_SAFE_COLLECTION_QUANTITY - Number(mergePlan.expectedValue),
+                        mergePlan.storageKind == "drug" ? "quickslot" : "bag", "quantity_overflow");
+                    if (mergePlan.mode == "backpack_empty") summary.requiredSlots++;
+                    continue;
+                }
                 var mergeRequest:Object = {
                     name:mergeName,
                     value:mergeValue,
@@ -887,6 +988,20 @@ class org.flashNight.arki.item.ItemUtil{
             for(var pendingIndex:Number = 0;
                     pendingIndex < nonMergeableList.length; pendingIndex++){
                 var pendingItem:Object = nonMergeableList[pendingIndex];
+                if (summary != null) {
+                    var equipCount:Number = pendingItem.instanceCount == undefined ? 1 : Number(pendingItem.instanceCount);
+                    if (!(equipCount >= 1) || equipCount != Math.floor(equipCount) || equipCount > MAX_SAFE_COLLECTION_QUANTITY) {
+                        return rejectRequirement(rejection, "invalid_item");
+                    }
+                    var equipKey:String = "$" + String(pendingItem.name);
+                    if (summary.names[equipKey] == undefined) {
+                        recordShopCapacity(summary, String(pendingItem.name), 0, MAX_SAFE_COLLECTION_QUANTITY, "bag", "inventory_full");
+                        summary.names[equipKey].equipment = true;
+                    }
+                    summary.names[equipKey].quantity += equipCount;
+                    summary.requiredSlots += equipCount;
+                    continue;
+                }
                 var vacancyPlan:Object = DrugSlotAffinityService
                     .planAcquireTarget(
                         acquireState, String(pendingItem.name),
@@ -914,16 +1029,6 @@ class org.flashNight.arki.item.ItemUtil{
      * 若背包空间不足，返回false
      */
     public static function acquire(itemArray:Array, context:Object, placement:Object):Boolean {
-        // 战场即时补给(use=战场补给)只经 PickupEffectService 现场消耗，拒绝一切入包
-        // （商店/任务奖励/礼包/Web 资源箱天然堵死）。singleAcquire 经本漏斗，无需另拦。
-        if(itemArray instanceof Array){
-            for(var supplyCheck:Number = 0; supplyCheck < itemArray.length; supplyCheck++){
-                var supplyEntry:Object = itemArray[supplyCheck];
-                if(supplyEntry == null || supplyEntry.name == undefined) continue;
-                var supplyRaw:Object = getRawItemData(String(supplyEntry.name));
-                if(supplyRaw != null && String(supplyRaw.use) == "战场补给") return false;
-            }
-        }
         var list = ItemUtil.require(itemArray);
         if(list == null) return false;
         // 物理写入量与所有权变化量不是同一概念。复合交易会把已出售装备中的

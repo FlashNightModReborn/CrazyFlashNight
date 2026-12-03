@@ -11,6 +11,7 @@ const APPLICABILITY_SCHEMA = "workbench-live-e2e.material-shop.current-data-appl
 const FIXTURE_AUTHORITY_BINDING_SCHEMA =
   "workbench-live-e2e.material-shop.fixture-authority-binding.v1";
 const MATERIAL_CATALOG = "data/dictionaries/material_catalog.xml";
+const ACQUISITION_AUTHORITY = "scripts/类定义/org/flashNight/arki/item/ItemUtil.as";
 const PURCHASE_AUTHORITY = "scripts/逻辑系统分区/商店系统_兼容.as";
 const HOST_AUTHORITY = "launcher/src/Tasks/NpcShopTask.cs";
 const SEED_AUDIT_SLOTS = Object.freeze([
@@ -200,7 +201,7 @@ function captureSeedAudit(root, appData, slot, occurrences, target) {
   };
 }
 
-function assertAuthority(as2File, hostFile) {
+function assertAuthority(as2File, hostFile, acquisitionFile) {
   const as2 = as2File.bytes.toString("utf8").replace(/^\uFEFF/, "");
   const host = hostFile.bytes.toString("utf8").replace(/^\uFEFF/, "");
   const anchors = [
@@ -208,7 +209,8 @@ function assertAuthority(as2File, hostFile) {
       pattern: /var technicalLimit:Number = equipment \? Math\.floor\(bagCapacity\) : 999999;/ },
     { id: "configured_purchase_limit",
       pattern: /raw\.purchaseLimit != undefined[\s\S]{0,400}technicalLimit = Math\.min\(technicalLimit, configured\);/ },
-    { id: "material_capacity_skip",
+    acquisitionFile ? { id: "post_sale_acquisition_authority",
+      pattern: /buildAcquireItems\(plan\.purchases, plan\.sales, true\)[\s\S]{0,160}ItemUtil\.summarizeShopAcquire\(items, view\)/ } : { id: "material_capacity_skip",
       pattern: /ItemUtil\.isMaterial\(name\)[\s\S]{0,160}resolvePurchaseDestination\(name\) == "quickslot"\) continue;/ },
   ];
   anchors.forEach((anchor) => {
@@ -221,12 +223,21 @@ function assertAuthority(as2File, hostFile) {
     Common.fail("material_shop_host_limit_authority_drift", "applicability",
       "Host ShopCatalogIndex/purchase limit authority anchor drifted");
   }
-  return [
+  const owners = [
     { relativePath: as2File.relativePath, sha256: as2File.sha256,
       anchorIds: anchors.map((entry) => entry.id) },
     { relativePath: hostFile.relativePath, sha256: hostFile.sha256,
       anchorIds: ["host_max_purchase_quantity_999999"] },
   ];
+  if (acquisitionFile) {
+    const planner = acquisitionFile.bytes.toString("utf8");
+    if (!/recordShopCapacity\(summary, name, materialTotal, materialRoom, "material", "domain_cap"\)/.test(planner)) {
+      Common.fail("material_shop_purchase_authority_drift", "applicability",
+        "shared material planning must preserve domain headroom", {anchorId:"material_headroom"});
+    }
+    owners.push({relativePath:acquisitionFile.relativePath, sha256:acquisitionFile.sha256, anchorIds:["material_headroom"]});
+  }
+  return owners;
 }
 
 function stableApplicability(value) {
@@ -500,6 +511,9 @@ function captureCurrentDataApplicability(rootValue, options) {
   const as2File = exactFile(dataRoot, PURCHASE_AUTHORITY);
   const hostFile = exactFile(dataRoot, HOST_AUTHORITY);
   inputFiles.push(as2File, hostFile);
+  const acquisitionFile = as2File.bytes.toString("utf8").includes("ItemUtil.summarizeShopAcquire(")
+    ? exactFile(dataRoot, ACQUISITION_AUTHORITY) : null;
+  if (acquisitionFile) inputFiles.push(acquisitionFile);
   const requiredInfo = occurrences.filter((entry) => entry.requiredInfo !== "");
   const purchaseLimit = occurrences.filter((entry) => Number.isInteger(entry.purchaseLimit)
     && entry.purchaseLimit >= 1);
@@ -552,8 +566,8 @@ function captureCurrentDataApplicability(rootValue, options) {
       catalogIndex: selectedOccurrence.catalogIndex, itemName: selectedOccurrence.itemName,
       basePrice: selectedOccurrence.basePrice, owned: sourceFixture.targetOwned,
       quantity: 1, saleCount: 0 },
-    authority: { defaultMaterialPurchaseLimit: 999999, materialCapacitySkipped: true,
-      anchors: assertAuthority(as2File, hostFile) },
+    authority: { defaultMaterialPurchaseLimit: 999999, materialCapacitySkipped: !acquisitionFile,
+      anchors: assertAuthority(as2File, hostFile, acquisitionFile) },
     inputsSha256: Evidence.sha256Text(Evidence.canonicalJson(inputs)),
   };
   value.applicabilitySha256 = Evidence.sha256Text(
@@ -577,7 +591,7 @@ module.exports = {
   FIXTURE_AUTHORITY_BINDING_SCHEMA,
   HOST_AUTHORITY,
   MATERIAL_CATALOG,
-  PURCHASE_AUTHORITY,
+  PURCHASE_AUTHORITY, ACQUISITION_AUTHORITY,
   SEED_AUDIT_SLOTS,
   captureSeedAudit,
   captureCurrentDataApplicability,

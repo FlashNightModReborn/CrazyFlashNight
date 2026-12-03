@@ -284,7 +284,7 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         }
 
         if (slot < 0 && isDrug && mergeable) {
-            slot = firstMergeSlot(state.drugs, itemKey, quantity);
+            slot = firstMergeSlot(state.drugs, itemKey, state.measureCapacity === true ? 0 : quantity);
             if (slot == -2) {
                 return {success:false, error:"quantity_overflow"};
             }
@@ -293,7 +293,7 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         var storageKind:String = "drug";
         var targetShadow:Object;
         if (slot < 0 && mergeable) {
-            slot = firstMergeSlot(state.backpack, itemKey, quantity);
+            slot = firstMergeSlot(state.backpack, itemKey, state.measureCapacity === true ? 0 : quantity);
             if (slot == -2) {
                 return {success:false, error:"quantity_overflow"};
             }
@@ -304,6 +304,11 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         }
         if (slot < 0) {
             slot = firstVacancy(state.backpack);
+            if (slot < 0 && state.measureCapacity === true) {
+                // 批内同名已聚合。空格不足时仅报告需要的目的地，不扩展背包数组。
+                return {success:true, storageKind:"backpack", mode:"backpack_empty",
+                    slot:-1, itemKey:itemKey, quantity:quantity, expectedValue:0};
+            }
             if (slot < 0) {
                 return {success:false, error:"inventory_full"};
             }
@@ -327,7 +332,7 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
                 createdByPlanId:planId
             };
         } else {
-            targetShadow.value = Number(targetShadow.value) + quantity;
+            if (state.measureCapacity !== true) targetShadow.value = Number(targetShadow.value) + quantity;
         }
         return {
             success:true,
@@ -410,7 +415,12 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         }
         var normalized:Object = reconcile(resolvedRoot, drugInventory);
         if (!normalized.ok) return normalized;
-        var feature:Object = resolvedRoot._saveExt.drugLoadout;
+        var sequence:Number = assignDepletedSequence(resolvedRoot._saveExt.drugLoadout, slot, itemKey);
+        return {success:true, changed:true, slot:slot, sequence:sequence};
+    }
+
+    /** Assign the next depletion in either the normalized live feature or its isolated planning copy. */
+    public static function assignDepletedSequence(feature:Object, slot:Number, itemKey:String):Number {
         if (!isWholeNextSequence(Number(feature.nextDepletedSequence))
                 || Number(feature.nextDepletedSequence)
                     >= MAX_SAFE_SEQUENCE) {
@@ -424,7 +434,7 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
             lastDepletedSequence:sequence
         };
         feature.nextDepletedSequence = sequence + 1;
-        return {success:true, changed:true, slot:slot, sequence:sequence};
+        return sequence;
     }
 
     /**

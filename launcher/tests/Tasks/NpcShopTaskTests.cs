@@ -986,6 +986,8 @@ namespace CF7Launcher.Tests.Tasks
         [InlineData("insufficient_money")]
         [InlineData("inventory_full")]
         [InlineData("destination_full")]
+        [InlineData("domain_cap")]
+        [InlineData("quantity_overflow")]
         public void TradePreview_ConsistentBlockedState_IsAccepted(string blockingError)
         {
             string sent = null;
@@ -1014,10 +1016,11 @@ namespace CF7Launcher.Tests.Tasks
                 else
                 {
                     response["purchaseLines"][0]["itemKind"] = "stack";
-                    response["purchaseLines"][0]["destinationView"] = "intelligence";
+                    response["purchaseLines"][0]["destinationView"] = blockingError == "domain_cap"
+                        ? "equipment" : (blockingError == "quantity_overflow" ? "quickslot" : "intelligence");
                     response["purchaseLines"][0]["maxByCapacity"] = 0;
                     response["purchaseLines"][0]["maxPurchasable"] = 0;
-                    response["purchaseLines"][0]["limitingReason"] = "destination_full";
+                    response["purchaseLines"][0]["limitingReason"] = blockingError;
                     response["requiredSlots"] = 0;
                 }
 
@@ -1031,6 +1034,8 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Theory]
+        [InlineData("unexplained_domain_cap")]
+        [InlineData("capacity_bound_green")]
         [InlineData("purchase_identity")]
         [InlineData("purchase_triple")]
         [InlineData("purchase_extra_key")]
@@ -1094,6 +1099,16 @@ namespace CF7Launcher.Tests.Tasks
                 else if (mutation == "fractional_net_delta") response["netDelta"] = -1900.0;
                 else if (mutation == "fractional_projected_balance")
                     response["projectedBalance"] = 3100.0;
+                else if (mutation == "unexplained_domain_cap")
+                {
+                    response["canCommit"] = false;
+                    response["blockingError"] = "domain_cap";
+                }
+                else if (mutation == "capacity_bound_green")
+                {
+                    response["purchaseLines"][0]["maxByCapacity"] = 1;
+                    response["purchaseLines"][0]["maxPurchasable"] = 1;
+                }
                 else if (mutation == "slot_counts")
                 {
                     response["saleLines"][0]["matchedCount"] = 2;

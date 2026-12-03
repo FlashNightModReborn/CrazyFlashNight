@@ -342,11 +342,15 @@ _root.UI系统.商城WebView.resolveCheckoutLine = function(request:Object):Obje
     };
 };
 
-_root.UI系统.商城WebView.buildCheckoutAcquireItems = function(lines:Array):Array {
+_root.UI系统.商城WebView.buildCheckoutAcquireItems = function(lines:Array, compact:Boolean):Array {
     var result:Array = [];
     for (var i:Number = 0; i < lines.length; i++) {
         var line:Object = lines[i];
         if (line.itemKind == "equipment") {
+            if (compact === true) {
+                result.push({name:line.itemName, value:1, instanceCount:Number(line.quantity)});
+                continue;
+            }
             for (var instance:Number = 0; instance < Number(line.quantity); instance++) {
                 result.push({name:line.itemName, value:1});
             }
@@ -355,36 +359,6 @@ _root.UI系统.商城WebView.buildCheckoutAcquireItems = function(lines:Array):A
         }
     }
     return result;
-};
-
-_root.UI系统.商城WebView.canAcquireCheckoutLines = function(lines:Array):Boolean {
-    return org.flashNight.arki.item.ItemUtil.require(this.buildCheckoutAcquireItems(lines)) != null;
-};
-
-_root.UI系统.商城WebView.checkoutCapacityBound = function(lines:Array, targetIndex:Number):Number {
-    var target:Object = lines[targetIndex];
-    var low:Number = 1;
-    var high:Number = Number(target.maxQuantity);
-    var maximum:Number = 0;
-    while (low <= high) {
-        var middle:Number = Math.floor((low + high) / 2);
-        var trial:Array = [];
-        for (var i:Number = 0; i < lines.length; i++) {
-            var source:Object = lines[i];
-            trial.push({
-                itemName:source.itemName,
-                quantity:i == targetIndex ? middle : source.quantity,
-                itemKind:source.itemKind
-            });
-        }
-        if (this.canAcquireCheckoutLines(trial)) {
-            maximum = middle;
-            low = middle + 1;
-        } else {
-            high = middle - 1;
-        }
-    }
-    return maximum;
 };
 
 _root.UI系统.商城WebView.buildCheckoutPreview = function(cart:Array, issueToken:Boolean):Object {
@@ -406,7 +380,9 @@ _root.UI系统.商城WebView.buildCheckoutPreview = function(cart:Array, issueTo
     }
     var balance:Number = Number(_root.虚拟币);
     if (isNaN(balance)) balance = 0;
-    var enoughSpace:Boolean = this.canAcquireCheckoutLines(lines);
+    var capacity:Object = org.flashNight.arki.item.ItemUtil.summarizeShopAcquire(
+        this.buildCheckoutAcquireItems(lines, true), null);
+    var enoughSpace:Boolean = capacity.enough;
     var capacityError:String = "inventory_full";
     for (var boundIndex:Number = 0; boundIndex < lines.length; boundIndex++) {
         var bounded:Object = lines[boundIndex];
@@ -416,7 +392,9 @@ _root.UI系统.商城WebView.buildCheckoutPreview = function(cart:Array, issueTo
             ? Number(bounded.maxQuantity)
             : Math.max(0, Math.min(Number(bounded.maxQuantity), Math.floor(remaining / Number(bounded.unitPrice))));
         bounded.maxAffordable = maxAffordable;
-        bounded.maxByCapacity = this.checkoutCapacityBound(lines, boundIndex);
+        var bound:Object = org.flashNight.arki.item.ItemUtil.shopCapacityBound(
+            capacity, bounded.itemName, bounded.quantity, bounded.maxQuantity);
+        bounded.maxByCapacity = bound.maximum;
         bounded.maxPurchasable = Math.min(maxAffordable, Number(bounded.maxByCapacity));
         if (bounded.itemKind == "information" && Number(bounded.maxByCapacity) < Number(bounded.quantity)) {
             capacityError = "destination_full";

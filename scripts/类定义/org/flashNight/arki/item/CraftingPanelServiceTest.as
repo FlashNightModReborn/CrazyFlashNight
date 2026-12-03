@@ -2583,6 +2583,29 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             && unavailable.materials[0].storageKind == "unavailable"
             && unavailable.acceptedPlan == undefined && unavailable.craftToken == undefined,
             "unprovable physical route stays visible but cannot mint an accepted plan or token");
+
+        var savedExt:Object = _root._saveExt;
+        _root._saveExt = {drugLoadout:{version:99, futureValue:true}};
+        var future:Object = CraftingPanelService.execute("preview", {
+            category:"武器合成", recipeIndex:1, craftCount:1
+        });
+        check(future.success && !future.canCommit && !future.outputDelivery.available
+            && future.craftToken == undefined && _root._saveExt.drugLoadout.futureValue === true,
+            "future affinity schema blocks physical output without mutating the feature");
+        _root._saveExt = savedExt;
+        var max:Number = 9007199254740991;
+        var materials:Object = _root.收集品栏.材料;
+        materials.addValue("测试矿石", max - materials.getValue("测试矿石"));
+        var recipes:Array = _root.改装清单["武器合成"];
+        var selfIndex:Number = recipes.length;
+        recipes.push({title:"原料等量返回", name:"测试矿石", value:1, price:0, kprice:0,
+            materials:["测试矿石#1"]});
+        var sameMaterial:Object = CraftingPanelService.execute("preview", {
+            category:"武器合成", recipeIndex:selfIndex, craftCount:1
+        });
+        check(sameMaterial.canCommit === true && sameMaterial.outputDelivery.storageKind == "material_collection"
+            && materials.getValue("测试矿石") == max,
+            "a consumed unit frees room for the same material output, and preview leaves the live count intact");
     }
 
     private static function testOutputValueAndPrototypeAuthority():Void {
@@ -3891,6 +3914,17 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             && Number(_root.金钱) === 1000
             && _root.物品栏.背包.getItem(1).name == "旧测试枪",
             "remote buy commit rolls back money and preserves inventory on inventory_full");
+        var preFull:Object = CraftingPanelService.execute("remoteBuyPreview", {
+            v:1, category:"武器合成", recipeIndex:3, craftCount:1
+        });
+        check(exactFailure(preFull, "inventory_full") && preFull.quoteToken == undefined
+            && Number(_root.金钱) == 1000, "remote quote refuses delivery before issuing any token");
+        _root.物品栏.背包.remove(1);
+        var oldQuote:Object = CraftingPanelService.execute("remoteBuyCommit", {
+            v:1, category:"武器合成", recipeIndex:3, craftCount:1, expectedQuoteToken:fullBagPreview.quoteToken
+        });
+        check(exactFailure(oldQuote, "stale_state") && _root.物品栏.背包.isEmpty(1),
+            "freeing space does not revive a quote invalidated at commit");
 
         org.flashNight.arki.item.NpcShopAccessFixture.deny("封锁商人", false);
         delete ItemUtil.equipmentDict["测试短剑"];
