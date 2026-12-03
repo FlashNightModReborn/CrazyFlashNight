@@ -31,6 +31,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         testSnapshotResponseWire();
         testTradePreviewResponseWire();
         testPrivateTradeRowTransport();
+        testPrivateTradeRequestTransport();
         testPreviewWireEscapingAndScope();
         testBuyRoutesCollections();
         testLargeStackPurchase();
@@ -883,6 +884,79 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         }
     }
 
+
+    private static function testPrivateTradeRequestTransport():Void {
+        resetOwned();
+        _root.物品栏.背包.add(0, BaseItem.create("药剂",2));
+        var owner:Object = service();
+        var oldServer:Object = _root.server, oldK:Object = _root.UI系统.商城WebView;
+        var json:LiteJSON = new LiteJSON();
+        try {
+            _root.server = {sendSocketMessage:function(payload:String):Boolean { this.sent=payload; return true; }};
+            _root.UI系统.商城WebView = {json:json};
+            var request:Function = function(command:String, params:Object):Object {
+                owner.handle(command,params);
+                return json.parse(String(_root.server.sent));
+            };
+            var plain:Object = request("snapshot",{shopId:"测试商店"});
+            var opted:Object = request("snapshot",{shopId:"测试商店",npcPreviewRequestWire:1});
+            var wrong:Object = request("snapshot",{shopId:"测试商店",npcPreviewRequestWire:"1"});
+            var denied:Object = request("snapshot",{shopId:"不存在的商店",npcPreviewRequestWire:1});
+            check(plain.success && plain.npcPreviewRequestWire===undefined && opted.success
+                && opted.npcPreviewRequestWire===1 && wrong.npcPreviewRequestWire===undefined
+                && !denied.success && denied.npcPreviewRequestWire===undefined,
+                "only successful snapshots acknowledge the numeric private request offer");
+            request("snapshot",{shopId:"测试商店"});
+            var lease:String = bagView().slots[0].slotLease;
+            var ordinary:Object = request("tradePreview",{shopId:"测试商店",purchases:[{catalogIndex:1,quantity:1}],
+                sales:[{source:{containerId:"背包",slot:0,expectedLease:lease},quantity:1,scope:"slot"}]});
+            var packed:Object = {shopId:"测试商店",callId:38,npcPreviewRequestWire:1,buyRows:[[1,1]],sellRows:[{b:0,expectedLease:lease}]};
+            var expanded:Object = request("tradePreview",packed);
+            check(ordinary.success && expanded.success && expanded.callId===38 && expanded.npcPreviewRequestWire===undefined
+                && expanded.buyTotal===ordinary.buyTotal && expanded.sellTotal===ordinary.sellTotal
+                && expanded.purchaseLines[0].catalogIndex===1 && expanded.saleLines[0].sourceIdentity===ordinary.saleLines[0].sourceIdentity
+                && expanded.saleLines[0].quantity===1 && expanded.tradeToken!=undefined
+                && packed.purchases===undefined && packed.sales===undefined,
+                "compact live buy and sale resolve exactly once through the ordinary source and price path");
+            var group:Object = owner.unpackPreviewRequest({npcPreviewRequestWire:1,buyRows:[],sellRows:[
+                {g:49,expectedLease:"group"}, {m:"甲材料",q:2147483647,expectedLease:"material"}],
+                shopId:"胶囊",capsuleOpenId:"o",capsulePanelInstanceId:"i"});
+            check(group.shopId==="胶囊" && group.capsuleOpenId==="o" && group.capsulePanelInstanceId==="i"
+                && group.sales[0].source.slot===49 && group.sales[0].scope==="same_name" && group.sales[0].policy==="plain_only"
+                && group.sales[0].quantity===undefined && group.sales[1].quantity===2147483647
+                && group.sales[1].source.viewId==="material" && group.sales[1].source.key==="甲材料",
+                "compressed source variants preserve group policy, material quantity and capsule authority");
+            var reject:Array = [
+                {npcPreviewRequestWire:"1",buyRows:[[1,1]],sellRows:[]}, {buyRows:[[1,1]],sellRows:[]},
+                {npcPreviewRequestWire:1,buyRows:[[1,1]],sellRows:[],purchases:[]},
+                {npcPreviewRequestWire:1,buyRows:[[1,1]],sellRows:[],sales:null},
+                {npcPreviewRequestWire:1,buyRows:new Array(53),sellRows:[]},
+                {npcPreviewRequestWire:1,buyRows:[],sellRows:new Array(51)},
+                {npcPreviewRequestWire:1,buyRows:[],sellRows:[]}, {npcPreviewRequestWire:1,buyRows:[[0,1]]}
+            ];
+            var badBuy:Array = [[10001,1],[-1,1],[0,"1"],[0,0],[0,1000000],[0,1,2],[1.5,1],{}];
+            var badSale:Array = [{b:"0",expectedLease:"x"},{b:50,expectedLease:"x"}, {m:"",expectedLease:"x"},
+                {b:0,g:1,expectedLease:"x"},{g:1,q:1,expectedLease:"x"}, {b:1,expectedLease:""},
+                {b:1,expectedLease:"x",extra:true},{q:1,expectedLease:"x"},{m:"m",q:2147483648,expectedLease:"x"},
+                {m:"m",q:null,expectedLease:"x"},[0,1],null];
+            for(var i:Number=0;i<badBuy.length;i++) reject.push({npcPreviewRequestWire:1,buyRows:[badBuy[i]],sellRows:[]});
+            for(i=0;i<badSale.length;i++) reject.push({npcPreviewRequestWire:1,buyRows:[],sellRows:[badSale[i]]});
+            var allClosed:Boolean = true;
+            for(i=0;i<reject.length;i++) {
+                reject[i].shopId="测试商店";
+                if (request("tradePreview",reject[i]).error!=="invalid_payload") allClosed=false;
+            }
+            check(allClosed, "malformed wire versions, mixed forms, bounds, unknown and ambiguous rows fail closed");
+            var duplicate:Object = request("tradePreview",{shopId:"测试商店",npcPreviewRequestWire:1,buyRows:[[1,1],[1,2]],sellRows:[]});
+            var stale:Object = request("tradePreview",{shopId:"测试商店",npcPreviewRequestWire:1,buyRows:[],sellRows:[{b:0,expectedLease:"stale"}]});
+            var write:Object = request("tradeCommit",{shopId:"测试商店",expectedTradeToken:expanded.tradeToken,buyRows:[]});
+            check(duplicate.error==="duplicate_line" && !stale.success && write.error==="invalid_payload"
+                && _root.金钱===5000 && _root.testNpcShopSaveCount===0,
+                "the private preview path retains lease and duplicate validation and never dispatches a write");
+        } finally {
+            _root.server=oldServer; _root.UI系统.商城WebView=oldK;
+        }
+    }
 
     private static function testPrivateTradeRowTransport():Void {
         resetOwned();

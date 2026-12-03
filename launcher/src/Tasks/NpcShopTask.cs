@@ -31,6 +31,7 @@ namespace CF7Launcher.Tasks
         {
             public string ShopId;
             public JObject Snapshot;
+            public bool AcceptsCompactPreviewRequest;
         }
 
         private sealed class ResponseValidationFailure
@@ -57,6 +58,7 @@ namespace CF7Launcher.Tasks
         private string _capsuleInstance;
         private string _capsuleOpenId;
         private readonly object _lock = new object();
+        private readonly Dictionary<string, string> _latestSnapshotOffers = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<string, CatalogAuthority> _catalogAuthorities =
             new Dictionary<string, CatalogAuthority>(StringComparer.Ordinal);
         private readonly Dictionary<string, Dictionary<string, JObject>> _batchAuthorities =
@@ -161,6 +163,7 @@ namespace CF7Launcher.Tasks
                 _navigationLeaseTransferred = false;
                 _navigationOwnerPanel = null;
                 _navigationOwnerPanelInstanceId = null;
+                _latestSnapshotOffers.Clear();
                 _catalogAuthorities.Clear();
                 _batchAuthorities.Clear();
                 _tradeAuthorities.Clear();
@@ -451,6 +454,7 @@ namespace CF7Launcher.Tasks
 
             bool acceptsCompactPreview = cmd == "tradePreview"
                 && ((JArray)normalized["purchases"]).Count + ((JArray)normalized["sales"]).Count >= 10;
+            bool canSendCompactRequest = false;
             int fid;
             string capsuleOpenId = null;
             string capsuleInstance = null;
@@ -486,7 +490,7 @@ namespace CF7Launcher.Tasks
                     && !TryFreezeCatalogAuthorityLocked(
                         ownerPanelInstanceId,
                         normalized.Value<string>("shopId"),
-                        out catalogAuthority))
+                        out catalogAuthority, out canSendCompactRequest))
                 {
                     if (!_pendingCalls.TryRememberRejected(callId)) return;
                     RespondError(callId, cmd, ownerPanel, ownerPanelInstanceId, "stale_state");
@@ -534,6 +538,12 @@ namespace CF7Launcher.Tasks
                         TradeAuthority = tradeAuthority
                     },
                     out fid)) return;
+                if (cmd == "snapshot")
+                {
+                    _latestSnapshotOffers[ownerPanelInstanceId] = callId;
+                    if (_catalogAuthorities.TryGetValue(ownerPanelInstanceId, out var current))
+                        current.AcceptsCompactPreviewRequest = false;
+                }
                 _navigationGeneration++;
                 if (batchAuthority != null)
                     ConsumePreviewAuthorityLocked(
@@ -548,7 +558,10 @@ namespace CF7Launcher.Tasks
                 if (isWrite) _writeState = "write_pending";
             }
 
-            JObject flash = PanelBridge.BuildFlashCommand(action, fid, normalized);
+            bool sendCompactRequest = acceptsCompactPreview && canSendCompactRequest;
+            JObject flash = PanelBridge.BuildFlashCommand(action, fid, sendCompactRequest ? null : normalized);
+            if (cmd == "snapshot") flash["npcPreviewRequestWire"] = 1;
+            if (sendCompactRequest) PackCompactPreviewRequest(flash, normalized);
             if (acceptsCompactPreview) flash["npcPreviewWire"] = 1;
             if (capsuleOpenId != null)
             {
@@ -597,6 +610,7 @@ namespace CF7Launcher.Tasks
                 }
                 _navigationGeneration++;
                 entry = pendingCall.Context;
+                bool latestSnapshotOffer = TakeSnapshotOfferLocked(entry, pendingCall.WebCallId);
                 malformed = !TrySanitizeResponse(msg, entry, out sanitized);
                 definitiveWrite = entry.IsWrite && !malformed && IsDefinitiveWriteResponse(msg, entry.WebCmd);
                 // Finish the private response before a pending commit can read it as frozen authority.
@@ -612,7 +626,8 @@ namespace CF7Launcher.Tasks
                 if (entry.IsWrite && !definitiveWrite) web["requiresReconcile"] = true;
                 if (!malformed && msg != null && msg.Value<bool?>("success") == true
                     && IsStateResponseCommand(entry.WebCmd))
-                    RememberCatalogAuthorityLocked(entry, sanitized);
+                    RememberCatalogAuthorityLocked(entry, sanitized,
+                        latestSnapshotOffer && JToken.DeepEquals(msg["npcPreviewRequestWire"], new JValue(1)));
                 if (!malformed && msg != null && msg.Value<bool?>("success") == true
                     && entry.WebCmd == "batchPreview")
                     RememberPreviewAuthorityLocked(
@@ -728,6 +743,7 @@ namespace CF7Launcher.Tasks
                 _navigationLeaseTransferred = false;
                 _navigationOwnerPanel = null;
                 _navigationOwnerPanelInstanceId = null;
+                _latestSnapshotOffers.Clear();
                 _catalogAuthorities.Clear();
                 _batchAuthorities.Clear();
                 _tradeAuthorities.Clear();
@@ -1425,9 +1441,10 @@ namespace CF7Launcher.Tasks
         private bool TryFreezeCatalogAuthorityLocked(
             string ownerPanelInstanceId,
             string shopId,
-            out JObject frozen)
+            out JObject frozen, out bool acceptsCompactPreviewRequest)
         {
             frozen = null;
+            acceptsCompactPreviewRequest = false;
             CatalogAuthority current;
             if (string.IsNullOrEmpty(ownerPanelInstanceId)
                 || string.IsNullOrEmpty(shopId)
@@ -1436,10 +1453,19 @@ namespace CF7Launcher.Tasks
                 || current.ShopId != shopId
                 || current.Snapshot == null) return false;
             frozen = current.Snapshot;
+            acceptsCompactPreviewRequest = current.AcceptsCompactPreviewRequest;
             return true;
         }
 
-        private void RememberCatalogAuthorityLocked(PendingRequest entry, JObject state)
+        private bool TakeSnapshotOfferLocked(PendingRequest entry, string callId)
+        {
+            if (entry.WebCmd != "snapshot" || !_latestSnapshotOffers.TryGetValue(entry.OwnerPanelInstanceId, out var current)
+                || current != callId) return false;
+            _latestSnapshotOffers.Remove(entry.OwnerPanelInstanceId);
+            return true;
+        }
+
+        private void RememberCatalogAuthorityLocked(PendingRequest entry, JObject state, bool echoedOffer)
         {
             JArray catalog = state != null ? state["catalog"] as JArray : null;
             string shopId = state != null ? state.Value<string>("shopId") : null;
@@ -1451,6 +1477,9 @@ namespace CF7Launcher.Tasks
             _catalogAuthorities[entry.OwnerPanelInstanceId] = new CatalogAuthority
             {
                 ShopId = shopId,
+                AcceptsCompactPreviewRequest = entry.WebCmd == "snapshot" ? echoedOffer
+                    : _catalogAuthorities.TryGetValue(entry.OwnerPanelInstanceId, out var previous)
+                        && previous.ShopId == shopId && previous.AcceptsCompactPreviewRequest,
                 // New snapshots replace this private object. Pending requests retain their own generation.
                 Snapshot = CopyResponseKeys(state, "shopId", "balance", "buyRatePermille", "catalog")
             };
@@ -1672,6 +1701,34 @@ namespace CF7Launcher.Tasks
             if (IsScalarAsset(authoritativeName))
                 return IsOneOf(token, "scalar", "bag");
             return IsOneOf(token, "bag", "material", "intelligence", "quickslot", "equipment");
+        }
+
+        private static void PackCompactPreviewRequest(JObject flash, JObject normalized)
+        {
+            var buyRows = new JArray();
+            foreach (JObject purchase in (JArray)normalized["purchases"])
+                buyRows.Add(new JArray(purchase.Value<int>("catalogIndex"), purchase.Value<int>("quantity")));
+            var sellRows = new JArray();
+            foreach (JObject sale in (JArray)normalized["sales"])
+            {
+                var source = (JObject)sale["source"];
+                var row = new JObject();
+                if (sale.Value<string>("scope") == "same_name") row["g"] = source.Value<int>("slot");
+                else
+                {
+                    if (source.Value<string>("containerId") == "背包") row["b"] = source.Value<int>("slot");
+                    else row["m"] = source.Value<string>("key");
+                    int quantity = sale.Value<int>("quantity");
+                    if (quantity != 1) row["q"] = quantity;
+                }
+                row["expectedLease"] = source.Value<string>("expectedLease");
+                sellRows.Add(row);
+            }
+            flash["v"] = normalized.Value<int>("v");
+            flash["shopId"] = normalized.Value<string>("shopId");
+            flash["npcPreviewRequestWire"] = 1;
+            flash["buyRows"] = buyRows;
+            flash["sellRows"] = sellRows;
         }
 
         private static readonly string[] CompactPurchaseFields = {
@@ -2362,6 +2419,7 @@ namespace CF7Launcher.Tasks
             PendingRequest entry = pendingCall.Context;
             lock (_lock)
             {
+                TakeSnapshotOfferLocked(entry, pendingCall.WebCallId);
                 _navigationGeneration++;
                 if (entry.IsWrite)
                 {

@@ -1747,10 +1747,74 @@ _root.UI系统.NPC商店WebView.packPreviewRows = function(response:Object):Void
     response.saleRows = saleRows;
 };
 
+// The Host can omit repeated names on read-only previews after a successful
+// capability exchange. Expand into the same request consumed by execute().
+// The normal shop, source, lease, overlap and affordability checks still run.
+_root.UI系统.NPC商店WebView.unpackPreviewRequest = function(params:Object):Object {
+    if (params.npcPreviewRequestWire !== 1 || params.purchases !== undefined || params.sales !== undefined) return null;
+    var buys:Array = params.buyRows;
+    var sells:Array = params.sellRows;
+    if (!(buys instanceof Array) || !(sells instanceof Array) || buys.length > 52 || sells.length > 50
+            || buys.length + sells.length < 1) return null;
+    var purchases:Array = [];
+    var sales:Array = [];
+    for (var i:Number = 0; i < buys.length; i++) {
+        var pair:Array = buys[i];
+        if (!(pair instanceof Array) || pair.length !== 2) return null;
+        var index = pair[0], quantity = pair[1];
+        if (typeof index != "number" || index !== Math.floor(index) || index < 0 || index > 10000
+                || typeof quantity != "number" || quantity !== Math.floor(quantity) || quantity < 1 || quantity > 999999) return null;
+        purchases.push({catalogIndex:index, quantity:quantity});
+    }
+    for (var j:Number = 0; j < sells.length; j++) {
+        var row:Object = sells[j];
+        if (row == null || typeof row != "object" || row instanceof Array) return null;
+        var lease = row.expectedLease;
+        if (typeof lease != "string" || lease.length < 1 || lease.length > 160) return null;
+        var kinds:Number = 0;
+        var hasQuantity:Boolean = false;
+        for (var field:String in row) {
+            if (field == "b" || field == "m" || field == "g") kinds++;
+            else if (field == "q") hasQuantity = true;
+            else if (field != "expectedLease") return null;
+        }
+        if (kinds !== 1) return null;
+        var grouped:Boolean = row.g !== undefined;
+        quantity = hasQuantity ? row.q : 1;
+        if ((grouped && hasQuantity) || typeof quantity != "number" || quantity !== Math.floor(quantity)
+                || quantity < 1 || quantity > 2147483647) return null;
+        var source:Object;
+        if (row.m !== undefined) {
+            if (typeof row.m != "string" || row.m.length < 1 || row.m.length > 128) return null;
+            source = {viewId:"material", key:row.m, expectedLease:lease};
+        } else {
+            var slot = grouped ? row.g : row.b;
+            if (typeof slot != "number" || slot !== Math.floor(slot) || slot < 0 || slot > 49) return null;
+            source = {containerId:"背包", slot:slot, expectedLease:lease};
+        }
+        sales.push(grouped ? {source:source, scope:"same_name", policy:"plain_only"}
+            : {source:source, scope:"slot", quantity:quantity});
+    }
+    return {v:params.v, shopId:params.shopId, capsuleOpenId:params.capsuleOpenId,
+        capsulePanelInstanceId:params.capsulePanelInstanceId, purchases:purchases, sales:sales};
+};
+
 _root.UI系统.NPC商店WebView.handle = function(commandName:String, params:Object):Void {
     var response:Object;
     try {
-        response = this.execute(commandName, params || {});
+        var hasRows:Boolean = params.buyRows !== undefined || params.sellRows !== undefined;
+        var offered:Boolean = params.npcPreviewRequestWire !== undefined;
+        if (commandName == "tradePreview" && (hasRows || offered)) {
+            var canonical:Object = this.unpackPreviewRequest(params);
+            response = canonical == null ? this.fail("invalid_payload") : this.execute(commandName, canonical);
+        } else if (hasRows || (offered && commandName != "snapshot")) {
+            response = this.fail("invalid_payload");
+        } else {
+            response = this.execute(commandName, params || {});
+            if (commandName == "snapshot" && response.success === true && params.npcPreviewRequestWire === 1) {
+                response.npcPreviewRequestWire = 1;
+            }
+        }
     } catch (error) {
         this.busy = false;
         this.log("handle exception cmd=" + commandName + " error=" + String(error));

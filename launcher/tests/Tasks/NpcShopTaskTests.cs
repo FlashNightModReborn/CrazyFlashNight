@@ -1320,6 +1320,151 @@ namespace CF7Launcher.Tests.Tasks
             else Assert.Equal("malformed_response",(string)result["error"]);
         }
 
+        private static JObject RequestWireCart(string id, string owner, int purchaseCount)
+        {
+            var request = Request("tradePreview", id, owner);
+            var purchases = new JArray();
+            for (int i = 0; i < purchaseCount; i++)
+                purchases.Add(new JObject { ["catalogIndex"] = i, ["quantity"] = i + 1 });
+            request["payload"]["purchases"] = purchases;
+            request["payload"]["sales"] = new JArray(
+                new JObject { ["scope"] = "slot", ["quantity"] = 1, ["source"] = new JObject {
+                    ["containerId"] = "背包", ["slot"] = 4, ["expectedLease"] = "lease-bag-4" } },
+                new JObject { ["scope"] = "slot", ["quantity"] = 7, ["source"] = new JObject {
+                    ["viewId"] = "material", ["key"] = "材料\"甲", ["expectedLease"] = "lease-material-7" } },
+                new JObject { ["scope"] = "same_name", ["policy"] = "plain_only", ["source"] = new JObject {
+                    ["containerId"] = "背包", ["slot"] = 5, ["expectedLease"] = "lease-group-5" } });
+            request["npcPreviewRequestWire"] = 1;
+            request["payload"]["npcPreviewRequestWire"] = 1;
+            request["payload"]["buyRows"] = new JArray("untrusted");
+            request["payload"]["sellRows"] = new JArray("untrusted");
+            return request;
+        }
+
+        [Theory]
+        [InlineData("current", true)]
+        [InlineData("old_flash", false)]
+        [InlineData("string_echo", false)]
+        [InlineData("other_version", false)]
+        [InlineData("bool_echo", false)]
+        [InlineData("small", false)]
+        [InlineData("other_owner", false)]
+        [InlineData("cleared_owner", false)]
+        [InlineData("inflight_refresh", false)]
+        [InlineData("malformed_refresh", false)]
+        [InlineData("out_of_order_echo", false)]
+        [InlineData("current_after_purchase", true)]
+        public void RequestWire_OnlyLatestAuthenticCatalogEchoEnablesPrivateRows(string kind, bool packed)
+        {
+            string sent = null, posted = null;
+            using var task = new NpcShopTask(() => true, wire => { sent = wire; return true; });
+            task.SetPostToWeb(wire => posted = wire);
+            int BeginSnapshot(string id, string owner)
+            {
+                task.HandleWebRequest("snapshot", Request("snapshot", id, owner));
+                JObject command = ParseSent(sent);
+                Assert.Equal(1, (int)command["npcPreviewRequestWire"]);
+                Assert.Null(command["npcPreviewWire"]);
+                return (int)command["callId"];
+            }
+            void EndSnapshot(int fid, JToken ack)
+            {
+                var state = StateResponse(fid);
+                if (ack != null) state["npcPreviewRequestWire"] = ack;
+                task.HandleFlashResponse(state, null);
+                Assert.True((bool)JObject.Parse(posted)["success"]);
+                Assert.Null(JObject.Parse(posted)["npcPreviewRequestWire"]);
+            }
+            int first = BeginSnapshot("wire.offer.first", OwnerA);
+            JToken tag = new JValue(1);
+            if (kind == "old_flash") tag = null;
+            if (kind == "string_echo") tag = new JValue("1");
+            if (kind == "other_version") tag = new JValue(2);
+            if (kind == "bool_echo") tag = new JValue(true);
+            if (kind == "out_of_order_echo") EndSnapshot(BeginSnapshot("wire.offer.second", OwnerA), null);
+            EndSnapshot(first, tag);
+            string owner = OwnerA;
+            if (kind == "other_owner" || kind == "cleared_owner")
+            {
+                if (kind == "cleared_owner") task.ClearPending();
+                owner = kind == "other_owner" ? OwnerB : OwnerA;
+                EndSnapshot(BeginSnapshot("wire.offer.other", owner), null);
+            }
+            if (kind == "inflight_refresh" || kind == "malformed_refresh")
+            {
+                int refresh = BeginSnapshot("wire.refresh", owner);
+                if (kind == "malformed_refresh")
+                {
+                    var invalid = StateResponse(refresh);
+                    invalid["balance"] = "invalid";
+                    invalid["npcPreviewRequestWire"] = 1;
+                    task.HandleFlashResponse(invalid, null);
+                    Assert.Equal("malformed_response", (string)JObject.Parse(posted)["error"]);
+                }
+            }
+            if (kind == "current_after_purchase")
+            {
+                task.HandleWebRequest("buy", Request("buy", "wire.ordinary.buy", owner));
+                var write = ParseSent(sent);
+                Assert.Null(write["npcPreviewRequestWire"]);
+                Assert.Null(write["buyRows"]);
+                task.HandleFlashResponse(BuyResponse((int)write["callId"]), null);
+                Assert.True((bool)JObject.Parse(posted)["success"]);
+            }
+            var cart = RequestWireCart("wire.buy-sell.quote", owner, kind == "small" ? 6 : 7);
+            task.HandleWebRequest("tradePreview", cart);
+            JObject quote = ParseSent(sent);
+            if (kind == "small") Assert.Null(quote["npcPreviewWire"]);
+            else Assert.Equal(1, (int)quote["npcPreviewWire"]);
+            if (!packed)
+            {
+                Assert.Null(quote["npcPreviewRequestWire"]);
+                Assert.Null(quote["buyRows"]); Assert.Null(quote["sellRows"]);
+                Assert.Equal(kind == "small" ? 6 : 7, ((JArray)quote["purchases"]).Count);
+                Assert.Equal(3, ((JArray)quote["sales"]).Count);
+                return;
+            }
+            Assert.Equal(1, (int)quote["npcPreviewRequestWire"]);
+            Assert.Null(quote["purchases"]); Assert.Null(quote["sales"]);
+            Assert.True(JToken.DeepEquals(new JArray(6, 7), quote["buyRows"][6]));
+            Assert.True(JToken.DeepEquals(new JObject { ["b"] = 4, ["expectedLease"] = "lease-bag-4" }, quote["sellRows"][0]));
+            Assert.True(JToken.DeepEquals(new JObject { ["m"] = "材料\"甲", ["q"] = 7, ["expectedLease"] = "lease-material-7" }, quote["sellRows"][1]));
+            Assert.True(JToken.DeepEquals(new JObject { ["g"] = 5, ["expectedLease"] = "lease-group-5" }, quote["sellRows"][2]));
+        }
+
+        [Fact]
+        public void RequestWire_FiftySourcesRetainAllRedactedLeaseReferencesAndInvalidSourceNeverDispatches()
+        {
+            string sent = null, posted = null;
+            using var task = new NpcShopTask(() => true, wire => { sent = wire; return true; });
+            task.SetPostToWeb(wire => posted = wire);
+            task.HandleWebRequest("snapshot", Request("snapshot", "wire50.open"));
+            var state = StateResponse((int)ParseSent(sent)["callId"]);
+            state["npcPreviewRequestWire"] = 1;
+            task.HandleFlashResponse(state, null);
+            var request = RequestWireCart("wire50.good", OwnerA, 0);
+            var sales = new JArray();
+            for (int i = 0; i < 50; i++)
+                sales.Add(new JObject { ["scope"]="slot", ["quantity"]=1, ["source"]=new JObject {
+                    ["containerId"]="背包", ["slot"]=i, ["expectedLease"]="local.private-"+i } });
+            request["payload"]["sales"] = sales;
+            task.HandleWebRequest("tradePreview", request);
+            var flash = ParseSent(sent);
+            Assert.Equal(50, ((JArray)flash["sellRows"]).Count);
+            string line = AuthorityLogFormatter.FormatFlashCommand("NpcShopTask", flash);
+            Assert.Contains("expectedLeaseRefCount=50", line);
+            Assert.Contains("authorityFieldCount=50", line);
+            Assert.Contains("len=" + sent.TrimEnd('\0').Length, line);
+            Assert.DoesNotContain("local.private-", line);
+            request["callId"]="wire50.invalid";
+            sales[0]["source"]["slot"]=50;
+            sent=null;
+            task.HandleWebRequest("tradePreview", request);
+            Assert.Null(sent);
+            Assert.Equal("invalid_payload",(string)JObject.Parse(posted)["error"]);
+            Assert.Equal("idle",task.WriteState);
+        }
+
         [Fact]
         public void TradePreview_TotalUsesAuthoritativePermilleFormula()
         {
