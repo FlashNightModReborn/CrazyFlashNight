@@ -39,4 +39,14 @@ for (let code = 0; code < 160; code++) {
 }
 assert.equal(runtime.stringifySafePreview('\0\t"\\\u001f'), '"\\u0000\\t\\"\\\\\\u001f"');
 assert.equal(runtime.stringifySafePreview('\ud800'), '"\ud800"');
+const prefixed = Object.create(null);
+for (const key of ['__proto__', '$x', '=x', 'x']) prefixed[key] = [key,key,'x','=x','$x',0,false,null];
+equivalent(prefixed);
+function changingProperty() {
+    let reads=0;
+    return Object.defineProperty({other:'value'}, 'changing', {
+        enumerable:true, get() { return ++reads===1 ? 'first' : 123; }
+    });
+}
+assert.equal(runtime.stringifySafePreview(changingProperty()),runtime.stringifySafe(changingProperty()));
 console.log(count + ' type-erased AS2 safe JSON equivalence checks passed');

@@ -108,7 +108,17 @@
     private function writeSafe(arg, keys:Object):String {
         var tv:String = typeof arg;
         if (tv === "string") {
-            return "\"" + (keys === null ? escapeJsonString(String(arg)) : escapeSafeRuns(String(arg))) + "\"";
+            if (keys === null) return "\"" + escapeJsonString(String(arg)) + "\"";
+            // The public trade DTO repeats identities, icons, destinations and limiting reasons.
+            // Cache only immutable text in this individual call, apart from its property-name entries.
+            var raw:String = String(arg);
+            var valueKey:String = "=" + raw;
+            var escaped:String = keys[valueKey];
+            if (escaped === undefined) {
+                escaped = "\"" + escapeSafeRuns(raw) + "\"";
+                keys[valueKey] = escaped;
+            }
+            return escaped;
         }
         if (tv === "number") {
             return isFinite(Number(arg)) ? String(arg) : "null";
@@ -154,7 +164,15 @@
                         keys[code] = quoted;
                     }
                 }
-                r += quoted + writeSafe(arg[key], keys);
+                if (keys === null) {
+                    r += quoted + writeSafe(arg[key], keys);
+                } else {
+                    var value = arg[key];
+                    var valueType:String = typeof value;
+                    if (valueType === "number") r += quoted + (isFinite(value) ? String(value) : "null");
+                    else if (valueType === "boolean") r += quoted + (value ? "true" : "false");
+                    else r += quoted + writeSafe(value, keys);
+                }
             }
         }
         return r + "}";
