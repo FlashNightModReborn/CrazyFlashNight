@@ -792,7 +792,7 @@ class org.flashNight.arki.item.ItemUtil{
             ? quantity + summary.availableSlots - summary.requiredSlots
             : (summary.missingSlots > 0 ? 0 : limit);
         var domainLimit:Number = group.headroom - (group.quantity - quantity);
-        return {maximum:Math.max(0, Math.min(limit, slotLimit, domainLimit)),
+        return {maximum:Math.max(0, Math.min(limit, Math.min(slotLimit, domainLimit))),
             reason:domainLimit < slotLimit ? group.reason : "inventory_full"};
     }
 

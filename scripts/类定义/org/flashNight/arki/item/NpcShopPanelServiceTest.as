@@ -581,6 +581,11 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         view.bagRemaining["0"] = 0;
         summary = ItemUtil.summarizeShopAcquire(items, view);
         bound = ItemUtil.shopCapacityBound(summary, "强化石", 2, 8);
+        var legacyMin:Function = Math.min;
+        trace("[CFN403_MATERIAL_BOUND] beforeSaleDebit qty=2 other=2 headroom="
+            + summary.names["$强化石"].headroom + " availableSlots=" + summary.availableSlots
+            + " requiredSlots=" + summary.requiredSlots + " legacy=" + legacyMin.apply(Math,[8,8,1])
+            + " actual=" + bound.maximum + " expected=1");
         check(summary.error == "domain_cap" && summary.missingSlots == 0 && bound.maximum == 1
                 && ItemUtil.shopCapacityBound(summary, "测试手枪", 1, 8).maximum == 0,
             "post-sale vacancy cannot repair an unrelated material cap, and duplicate product rows share headroom");
@@ -594,6 +599,10 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             bound = ItemUtil.shopCapacityBound(summary, "强化石", 2, 8);
             if (accepted != (qty <= bound.maximum)) oracleMatches = false;
         }
+        trace("[CFN403_MATERIAL_BOUND] afterSaleDebit qty=2 other=2 headroom="
+            + summary.names["$强化石"].headroom + " availableSlots=" + summary.availableSlots
+            + " requiredSlots=" + summary.requiredSlots + " legacy=" + legacyMin.apply(Math,[8,8,3])
+            + " actual=" + bound.maximum + " expected=3");
         check(oracleMatches && bag.getItem("0") != null && _root.收集品栏.材料.getValue("强化石") == max - 3,
             "all positive marginal quantities match the full readonly planner after a material sale");
         bag.remove(0);
