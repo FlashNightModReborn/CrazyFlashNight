@@ -763,11 +763,12 @@ var CraftingPanel = (function() {
                     var modInfo = CraftingWorkshopSession.formatReturnedMods(preview.returnedMods);
                     return modInfo && typeof modInfo.summaryText === 'string' ? modInfo.summaryText : '';
                 })() : '',
-            commitLabel:_busy ? '提交中…' : queuedCommit ? '核算后合成…' : '确认合成',
+            commitLabel:_busy ? '提交中…' : queuedCommit ? '核算后合成…'
+                : (recipe && recipe.batchEligible ? ('确认合成 ' + _craftCount + ' 份') : '确认合成'),
             commitStatus:commitStatus,
             commitState:commitState,
             commitAriaLabel:'确认合成 ' + _craftCount + ' 份',
-            commitTitle:'确认合成'
+            commitTitle:recipe && recipe.batchEligible ? ('确认合成 ' + _craftCount + ' 份') : '确认合成'
         });
         restorePlanButtonFocus(recipe);
     }

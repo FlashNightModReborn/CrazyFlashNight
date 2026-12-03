@@ -306,11 +306,11 @@ window.Icons={
     (__handlers.panel_esc||[]).forEach(function(fn){fn({type:'panel_esc'})});await wait(5);
     ok('panel ESC consumes the help modal before panel close',Panels.getActive()==='skills'
       &&!document.querySelector('.workbench-modal')&&sent('close').length===layeredCloseCount);
-    document.querySelector('.skills-search-toggle').click();
-    var layeredSearch=document.querySelector('.skills-library-controls input');layeredSearch.value='铁壁';
+    var layeredSearch=document.querySelector('.skills-library-controls input');
+    layeredSearch.focus();layeredSearch.value='铁壁';
     layeredSearch.dispatchEvent(new Event('input',{bubbles:true}));
     (__handlers.panel_esc||[]).forEach(function(fn){fn({type:'panel_esc'})});await wait(5);
-    ok('panel ESC consumes expanded search and clears its local query before panel close',
+    ok('panel ESC consumes active search and clears its local query before panel close',
       Panels.getActive()==='skills'&&SkillsPanel.debugState().searchExpanded===false
       &&SkillsPanel.debugState().searchQuery===''&&sent('close').length===layeredCloseCount);
     var formFilterButton=document.querySelector('[data-skill-filter="form"] [data-filter-path="equippable"]');
@@ -416,15 +416,15 @@ window.Icons={
       &&document.querySelector('.skills-loadout-grid').offsetWidth===801);
     document.querySelector('.item-grid-mode-option[data-layout-mode="full"]').click();
     ok('full density restores the complete skill layout',SkillsPanel.debugState().densityMode==='full'&&!document.querySelector('.skills-panel').classList.contains('skills-density-compact'));
-    ok('search stays collapsed without consuming a normal content row',document.querySelector('.skills-library-controls').hidden
-      &&SkillsPanel.debugState().searchExpanded===false);
+    ok('search stays persistently visible inline in the library title row',!document.querySelector('.skills-library-controls').hidden
+      &&document.querySelector('.skills-library-controls').classList.contains('skills-search-inline'));
     var searchOrigin=row('闪现');searchOrigin.focus();searchOrigin.dispatchEvent(new KeyboardEvent('keydown',{key:'/',bubbles:true}));await wait(5);
-    ok('slash opens and focuses the on-demand search',!document.querySelector('.skills-library-controls').hidden
-      &&document.activeElement===document.querySelector('.skills-library-controls input')&&SkillsPanel.debugState().searchExpanded===true);
+    ok('slash focuses the persistent skill search input',!document.querySelector('.skills-library-controls').hidden
+      &&document.activeElement===document.querySelector('.skills-library-controls input'));
     var beforeFilter=sent('snapshot').length;document.querySelector('.skills-library-controls input').value='铁壁';document.querySelector('.skills-library-controls input').dispatchEvent(new Event('input',{bubbles:true}));
     ok('search is local and does not request authority',document.querySelectorAll('.skills-library-row').length===1&&sent('snapshot').length===beforeFilter);
     document.querySelector('.skills-library-controls input').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-    ok('closing search clears its invisible filter',document.querySelector('.skills-library-controls').hidden
+    ok('pressing Escape in search clears its query and restores all rows',!document.querySelector('.skills-library-controls').hidden
       &&SkillsPanel.debugState().searchQuery===''&&document.querySelectorAll('.skills-library-row').length===5);
     var originalCatalog=learnedRows.slice();
     for(var i=0;i<36;i++)learnedRows.push(learned('导航样本'+i,100+i));
@@ -469,9 +469,9 @@ window.Icons={
     document.querySelector('[data-skill-filter="status"] [data-filter-path="equipped"]').click();
     ok('filtering out the source disarms it without sending a write',!SkillsPanel.debugState().armedSkillKey&&sent('equip').length===0);
     document.querySelector('.skills-filter-reset').click();
-    openEquip('旋风斩');document.querySelector('.skills-search-toggle').click();await wait(5);
+    openEquip('旋风斩');await wait(5);
     var armedSearch=document.querySelector('.skills-library-controls input');
-    armedSearch.value='铁壁';armedSearch.dispatchEvent(new Event('input',{bubbles:true}));
+    armedSearch.focus();armedSearch.value='铁壁';armedSearch.dispatchEvent(new Event('input',{bubbles:true}));
     ok('search disarms a hidden source and disables rearming the hidden inspection',!SkillsPanel.debugState().armedSkillKey
       &&document.querySelector('[data-focus-key="action:equip"]').disabled&&sent('equip').length===0);
     panelEscape();openEquip('旋风斩');
@@ -731,6 +731,17 @@ window.Icons={
     var rapidTargetPreview=sent('learnPreview').slice(-1)[0];
     ok('rapid fine adjustments stay interactive and debounce to the latest preview',sent('learnPreview').length===previewCountBeforeRapidTarget+1
       &&rapidTargetPreview.payload.desiredLevel===9&&SkillsPanel.debugState().desiredLevel===9);
+    var previewCountBeforeReselect=sent('learnPreview').length;
+    row('闪现').click();await wait(30);
+    ok('V3 P1a: reselecting the same trainer skill preserves desired level and valid preview without resetting',
+      SkillsPanel.debugState().selectedKey==='闪现'&&SkillsPanel.debugState().desiredLevel===9
+      &&SkillsPanel.debugState().hasPreview===true&&sent('learnPreview').length===previewCountBeforeReselect);
+    var trainerSearch=document.querySelector('.skills-library-controls input');
+    trainerSearch.value='预算训练';trainerSearch.dispatchEvent(new Event('input',{bubbles:true}));
+    ok('V3 P1a: filtering out the active trainer skill clears execution target instead of keeping an invisible commit button',
+      SkillsPanel.debugState().selectedKey===''&&!document.querySelector('.skills-trainer-commit')
+      &&document.querySelector('.skills-empty')&&document.querySelector('.skills-empty').textContent.indexOf('重新选择')>=0);
+    trainerSearch.value='';trainerSearch.dispatchEvent(new Event('input',{bubbles:true}));
     var previewCountBeforeBudget=sent('learnPreview').length;row('预算训练').click();
     await until(function(){return sent('learnPreview').length>previewCountBeforeBudget&&!SkillsPanel.debugState().previewLoading},300);
     var budgetRange=document.querySelector('.skills-level-range'),budgetPreset=document.querySelector('.skills-target-preset');
@@ -1024,13 +1035,12 @@ window.Icons={
 
     __host.snapshotDelay=100;document.querySelector('.skills-refresh-btn').click();var activeInstance=SkillsPanel.debugState().coordinator.panelInstanceId;
     document.querySelector('[data-skill-filter="form"] [data-filter-path="equippable"]').click();
-    document.querySelector('.skills-search-toggle').click();
     var closeFailureSearch=document.querySelector('.skills-library-controls input');
-    closeFailureSearch.value='闪现';closeFailureSearch.dispatchEvent(new Event('input',{bubbles:true}));
+    closeFailureSearch.focus();closeFailureSearch.value='闪现';closeFailureSearch.dispatchEvent(new Event('input',{bubbles:true}));
     var closeFailureToastCount=__toasts.length,closeFailureCount=sent('close').length;
     __host.failNextCloseTransport=true;document.querySelector('.workbench-close-btn').click();await wait(5);
     ok('header close bypasses search/filter layers and transport failure keeps the same page retryable',
-      Panels.getActive()==='skills'&&SkillsPanel.debugState().searchExpanded===true
+      Panels.getActive()==='skills'&&SkillsPanel.debugState().searchQuery==='闪现'
       &&SkillsPanel.debugState().filterPaths.form[0]==='equippable'
       &&sent('close').length===closeFailureCount&&__toasts.length===closeFailureToastCount+1);
     document.querySelector('.workbench-close-btn').click();
@@ -1044,7 +1054,8 @@ window.Icons={
     var container=document.getElementById('panel-container').getBoundingClientRect(),content=document.getElementById('panel-content').getBoundingClientRect(),scale=document.querySelector('.skills-scale-shell').getBoundingClientRect();
     ok('production anchor and PanelScale fill current viewport',content.width/container.width>.999&&content.height/container.height>.999&&scale.width/content.width>.995&&scale.height/content.height>.995,JSON.stringify({container:[container.width,container.height],content:[content.width,content.height],scale:[scale.width,scale.height]}));
     document.querySelector('[data-skill-filter="school"] [data-filter-path="武术"]').click();
-    document.querySelector('.skills-search-toggle').click();
+    var backdropSearch=document.querySelector('.skills-library-controls input');
+    backdropSearch.value='闪现';backdropSearch.dispatchEvent(new Event('input',{bubbles:true}));
     document.getElementById('panel-backdrop').click();await wait(15);
     var backdropClose=sent('close').slice(-1)[0];
     ok('backdrop bypasses active search/filter layers and sends the ordinary strict four-key cleanup envelope',Panels.getActive()===null

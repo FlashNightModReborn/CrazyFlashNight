@@ -189,7 +189,9 @@
             }
             var entry = ports.selectedEntry();
             if (current.view === 'trainer') {
-                if (!entry) root.appendChild(ports.empty(current.snapshot ? '从左侧选择研习目标' : '正在读取技能…'));
+                if (!entry) root.appendChild(ports.empty(current.snapshot
+                    ? (current.filtered ? '当前筛选已隐藏原选择，请从左侧重新选择研习目标' : '从左侧选择研习目标')
+                    : '正在读取技能…'));
                 else {
                     root.appendChild(renderTrainerSummary(entry));
                     root.appendChild(renderTrainerActions(entry));
@@ -746,17 +748,29 @@
                 var section = document.createElement('section'); section.className = 'skills-feature-row';
                 var copy = document.createElement('div'); var title = document.createElement('h3'); title.textContent = row.label;
                 var description = document.createElement('p'); description.textContent = row.description;
-                var state = document.createElement('small'); state.className = 'skills-feature-state';
-                state.textContent = !row.unlocked ? '父技能 Lv.' + row.minLevel + ' 解锁'
-                    : row.writeBlocked ? '配置异常，暂时无法修改' : !row.enabled ? '已关闭'
-                    : row.effectiveEnabled ? '已开启' : '随父技能停用';
-                copy.appendChild(title);copy.appendChild(description);copy.appendChild(state);section.appendChild(copy);
-                var toggle = ports.button(row.enabled ? '已开启' : '已关闭', 'skills-action-btn skills-feature-toggle', function() {
+                var stateText = !row.unlocked ? '父技能 Lv.' + row.minLevel + ' 解锁'
+                    : row.writeBlocked ? '配置异常，暂时无法修改'
+                    : (row.enabled && !row.effectiveEnabled) ? '随父技能停用' : '';
+                copy.appendChild(title);copy.appendChild(description);
+                if (stateText) {
+                    var stateEl = document.createElement('small'); stateEl.className = 'skills-feature-state';
+                    stateEl.textContent = stateText;
+                    copy.appendChild(stateEl);
+                }
+                section.appendChild(copy);
+                var toggle = ports.button('', 'skills-feature-toggle', function() {
                     _featureFocusId = row.id;
                     ports.writeCommand('setFeature', {featureId:row.id,enabled:!row.enabled,expectedRevision:Number(_snapshot.revision)});
                 });
+                var track = document.createElement('span'); track.className = 'skills-switch-track'; track.setAttribute('aria-hidden', 'true');
+                var thumb = document.createElement('span'); thumb.className = 'skills-switch-thumb'; track.appendChild(thumb);
+                var toggleLabel = document.createElement('span'); toggleLabel.className = 'skills-switch-label';
+                toggleLabel.textContent = row.enabled ? '开' : '关';
+                toggle.appendChild(track); toggle.appendChild(toggleLabel);
                 toggle.setAttribute('role','switch');toggle.setAttribute('aria-checked',String(row.enabled));
-                toggle.setAttribute('aria-label','切换' + row.label);toggle.setAttribute('data-feature-id',row.id);
+                toggle.setAttribute('aria-label', (row.enabled ? '关闭' : '开启') + row.label);
+                toggle.title = row.enabled ? '点击关闭“' + row.label + '”' : '点击开启“' + row.label + '”';
+                toggle.setAttribute('data-feature-id',row.id);
                 toggle.setAttribute('data-audio-cue','toggle');
                 toggle.disabled = !row.unlocked || row.writeBlocked || ports.isWriteBlocked();
                 section.appendChild(toggle);_featureList.appendChild(section);

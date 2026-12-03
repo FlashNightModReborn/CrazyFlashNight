@@ -133,6 +133,7 @@
 .arm-veil.on {
     display:flex; position:absolute; inset:0; z-index:5; align-items:center; justify-content:center;
     background:var(--wb-armory-veil);
+    animation:wb-pending-reveal var(--wb-motion-micro) var(--wb-ease-standard) var(--wb-motion-pending-delay) both;
 }
 .arm-veil-note {
     padding:10px 22px; border:1px solid var(--wb-armory-arm-line);
@@ -294,10 +295,14 @@
 .arm-confirm:hover:not(:disabled) {
     box-shadow:0 0 16px var(--wb-armory-confirm-glow), 0 4px 10px var(--wb-armory-raised-shadow);
 }
+.arm-confirm:not(:disabled):active {
+    transform:translateY(1px);
+}
 .arm-confirm:disabled {
     background:var(--wb-armory-arm-panel-2); color:var(--wb-armory-hover-line); border-color:var(--wb-armory-arm-line); cursor:default;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .arm-close, .arm-item, .arm-confirm { transition: none; }
+    .arm-close, .arm-item, .arm-confirm { transition: none; transform: none; }
+    .arm-veil.on { animation: none; }
 }

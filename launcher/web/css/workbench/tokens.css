@@ -63,6 +63,7 @@
     --wb-role-focus: var(--dls-crystal-bright);
     --wb-role-selected: var(--dls-crystal);
     --wb-role-accept: var(--wb-semantic-success);
+    --wb-role-success: var(--wb-semantic-success);
     --wb-role-reject: var(--wb-semantic-danger);
     --wb-role-pending: var(--wb-semantic-warning);
     --wb-role-disabled: var(--wb-semantic-disabled);
@@ -132,6 +133,7 @@
 
     /* 动效语言：微交互、状态、结构、拒绝、等待、环境核心。 */
     --wb-motion-micro: 100ms;
+    --wb-motion-pending-delay: 150ms;
     --wb-motion-standard: 160ms;
     --wb-motion-structural: 210ms;
     --wb-motion-reject: 250ms;

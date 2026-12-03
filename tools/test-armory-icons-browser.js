@@ -163,6 +163,46 @@ async function main() {
         assert.equal(geoOverflow.footBelowList, true, '#366 overflow: .arm-doc-foot must not overlap .arm-doc-list');
         assert.equal(geoOverflow.footPinnedWhileScrolling, true, '#366 overflow: .arm-doc-foot must stay fixed while .arm-doc-list scrolls');
 
+        // V3 P1a: in-place right-pane updates preserve stepper DOM node & input focus,
+        // CTA shows action + count, and search filtering clears an invisible selected recipe.
+        await page.click('.arm-item:nth-child(1)');
+        await page.waitForSelector('.arm-count-input');
+        await page.waitForFunction(() => {
+            const btn = document.querySelector('.arm-confirm');
+            return btn && !btn.disabled && btn.textContent.includes('投产 1 件');
+        });
+        const continuity = await page.evaluate(async () => {
+            const inputBefore = document.querySelector('.arm-count-input');
+            const confirmBefore = document.querySelector('.arm-confirm');
+            inputBefore.focus();
+            inputBefore.value = '3';
+            inputBefore.dispatchEvent(new Event('change', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 220));
+            const inputAfter = document.querySelector('.arm-count-input');
+            const confirmAfter = document.querySelector('.arm-confirm');
+            const sameInputNode = inputBefore === inputAfter;
+            const sameConfirmNode = confirmBefore === confirmAfter;
+            const keptFocus = document.activeElement === inputAfter;
+            const ctaText = confirmAfter ? confirmAfter.textContent.trim() : '';
+
+            // Filtering out the currently selected recipe must clear execution target.
+            const search = document.querySelector('.arm-search-input');
+            search.value = '輪舞';
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 40));
+            const clearedCta = !document.querySelector('.arm-confirm');
+            const idleMsg = document.querySelector('.arm-doc-idle') ? document.querySelector('.arm-doc-idle').textContent : '';
+            search.value = '';
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+            return { sameInputNode, sameConfirmNode, keptFocus, ctaText, clearedCta, idleMsg };
+        });
+        assert.equal(continuity.sameInputNode, true, 'V3 P1a: armory count input DOM node must stay stable across preview updates');
+        assert.equal(continuity.sameConfirmNode, true, 'V3 P1a: armory confirm CTA node must stay stable across preview updates');
+        assert.equal(continuity.keptFocus, true, 'V3 P1a: editing armory count must not lose input focus');
+        assert.ok(continuity.ctaText.includes('投产 3 件'), 'V3 P1a: armory CTA must show count, got ' + continuity.ctaText);
+        assert.equal(continuity.clearedCta, true, 'V3 P1a: filtering out selected recipe must clear commit target');
+        assert.ok(continuity.idleMsg.includes('重新选择'), 'V3 P1a: idle state should explain filtered target reset, got ' + continuity.idleMsg);
+
         assert.deepEqual(errors, []);
         console.log('Armory icons + #366 geometry passed: 36/64/20 px, 5 cols, list=' + geoBase.listWidth + 'px, body=' + geoBase.bodyHeight + 'px, ' + phases.seen + ' animation frames.');
     } finally {
