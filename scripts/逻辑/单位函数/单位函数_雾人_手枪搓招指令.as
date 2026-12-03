@@ -182,6 +182,44 @@ _root.技能函数.手枪搓招发数上限 = function(枪:Object, 是否后射:
 };
 
 // ============================================================================
+// 武器特效继承（2026-12-04 灰蛊蚀刻霰弹/灰蛊裂隙弹修复配套）
+// ============================================================================
+
+/**
+ * 搓招弹继承当前枪槽的插件特效与表现字段（与普通射击同口径）。
+ *
+ * 背景：插件通过装备计算把特效合并进 unit.手枪属性 / unit.手枪2属性：
+ *   · <override><hitBehavior> —— 声明式命中特效（灰蛊蚀刻霰弹=延迟引爆 grayGooEtch、
+ *     灰蛊裂隙弹=蚀刻叠层 grayGooPrimer；BulletQueueProcessor 命中后按 type 分发）；
+ *   · <sound>/<muzzle> —— KM型消声器、脉冲式惯性阻尼器等发射表现覆盖；
+ *   · <bullethit>/<targethit> —— 击中地图/击中目标特效。
+ * 普通射击（ShootInitCore.generateBulletProps）直接透传这些字段，搓招容器此前
+ * 只读自己的参数 → 特效从不激活。本函数在容器发射前统一补透传。
+ *
+ * ⚠ 有意不继承的字段：
+ *   · 子弹种类 —— 容器弹种承载联弹结构（横向/纵向联弹前缀）与技能弹道设计，
+ *     射线/穿刺类换弹种插件会改写运动分支，强行继承会破坏锁定弹道与联弹；
+ *   · 数值通道（伤害类型/魔法属性/毒/吸血/击溃/斩杀/暴击/命中率）—— 走槽位投影
+ *     （手枪伤害类型/手枪毒/手枪暴击…），容器已自行读取，此处不重复覆盖。
+ *
+ * @param 子弹属性 容器开火块组装完毕、发射前的子弹属性对象
+ * @param 自机     单位（容器开火块的 _parent._parent）
+ * @param 武器数据 自机.手枪属性 或 自机.手枪2属性（含插件合并结果）
+ */
+_root.技能函数.手枪搓招武器特效 = function(子弹属性:Object, 自机:MovieClip, 武器数据:Object):Void {
+	if (子弹属性 == undefined || 子弹属性 == null || 自机 == undefined || 自机 == null
+		|| 武器数据 == undefined || 武器数据 == null) return;
+	// 声明式命中特效：对象仅透传，结算阶段按 type 分发（与 generateBulletProps 同口径）
+	if (武器数据.hitBehavior != undefined) 子弹属性.hitBehavior = 武器数据.hitBehavior;
+	// 发射/命中表现：与普通射击同源（sound→声音、muzzle→发射效果、
+	// bullethit→击中地图效果、targethit→击中后子弹的效果）
+	if (武器数据.sound != undefined) 子弹属性.声音 = 武器数据.sound;
+	if (武器数据.muzzle != undefined) 子弹属性.发射效果 = 武器数据.muzzle;
+	if (武器数据.bullethit != undefined) 子弹属性.击中地图效果 = 武器数据.bullethit;
+	if (武器数据.targethit != undefined) 子弹属性.击中后子弹的效果 = 武器数据.targethit;
+};
+
+// ============================================================================
 // 索敌与瞄准（2026-12-02 多重打击 / 回射索敌配套）
 //   敌人遍历参照 按距离索敌 的缓存口径（_root.帧计时器.获取敌人缓存），
 //   弧线过滤与排序由本入口完成；瞄准点 Y 修正参照 自瞄准星 公式
@@ -189,11 +227,17 @@ _root.技能函数.手枪搓招发数上限 = function(枪:Object, 是否后射:
 // ============================================================================
 
 /**
- * 范围索敌：取自机 弧线方向 侧半场的敌人，按血量从高到低排序，取前 数量 名。
+ * 范围索敌：取自机 弧线方向 侧的敌人，按血量从高到低排序，取前 数量 名。
  * @param 弧线   "前"=面朝半场（默认朝向右为准），"后"=背向半场，
- *               "上"=屏幕上半平面（2026-12-03 后撩上射：上方 180 度，dy<0 侧）
+ *               "上"=玩家上方区域（2026-12-04 二次裁定）：敌人胸口参考点
+ *               （含浮空）在自机胸口上方（dy<0）即视为「上方」，同时其深度锚点
+ *               （Z轴坐标）须落在自机 ±索敌距离 的 Z 轴范围内（玩家上方 Z 轴范围）。
+ *               浮空/跳跃敌人按浮空后的胸口点判定，自然纳入；更近深度（屏幕更靠下）
+ *               的敌人 dy>0 天然排除 —— 向上的子弹够不到，锁定无意义。
+ *               ⚠ 旧 90 度锥（|dx|≤|dy|）同帧实测不生效：同深度站立敌人 dy≈0
+ *               全数被锥排除，仅极远/大幅浮空目标可入选 —— 已废弃。
  * @param 距离   索敌半径：前/后为 x/z 平面距离（与 按距离索敌 同口径）；
- *               上/下为屏幕平面距离（dx/dy），缺省 800
+ *               上为屏幕平面距离（自机胸口到目标胸口），缺省 800
  * @return Array 按血量降序的 {敌人, 血量, 距离}；空场返回 []
  */
 _root.技能函数.手枪搓招范围索敌 = function(自机:MovieClip, 数量:Number, 弧线:String, 距离:Number):Array {
@@ -202,16 +246,42 @@ _root.技能函数.手枪搓招范围索敌 = function(自机:MovieClip, 数量:
 	var 索敌距离:Number = (距离 != undefined && 距离 != null && !isNaN(Number(距离))) ? Number(距离) : 800;
 	var 面右:Boolean = (自机.方向 != "左");   // 以默认朝向右为基准
 	var 敌人列表:Array = _root.帧计时器.获取敌人缓存(自机, 30);
+	// 上方判定参考点（2026-12-04 后撩上射）：自机胸口高度，与瞄准口径一致
+	//（中心高度×身高系数，缺省 75）
+	var 自机高度比例:Number = Number(自机.身高) / 175;
+	if (!isFinite(自机高度比例) || 自机高度比例 <= 0) 自机高度比例 = 1;
+	var 自机胸口Y:Number = Number(自机._y)
+		- (自机.中心高度 ? Number(自机.中心高度) * 自机高度比例 : 75);
 	for (var i:Number = 0; i < 敌人列表.length; i++) {
 		var 敌人 = 敌人列表[i];
 		if (敌人 == undefined || 敌人 == null || !(敌人.hp > 0)) continue;
 		var dx:Number = Number(敌人._x) - 自机._x;
 		var 实际距离:Number;
 		if (弧线 == "上" || 弧线 == "下") {
-			// 上/下 180 度：按屏幕 Y 分割（Y 向下为正，上 = dy<0 侧；分界线 dy==0 两侧均计入）
-			var dy:Number = Number(敌人._y) - Number(自机._y);
-			if (弧线 == "上") { if (dy > 0) continue; }
-			else { if (dy < 0) continue; }
+			// 目标参考点 = 敌人胸口/浮空点（与 锁定瞄准 的瞄准点同口径：
+			// 中心高度×身高系数 + 浮空高度×身高系数；倒地 35）
+			var 敌人高度比例:Number = Number(敌人.身高) / 175;
+			if (!isFinite(敌人高度比例) || 敌人高度比例 <= 0) 敌人高度比例 = 1;
+			var 敌人默认高度:Number = 敌人.中心高度 ? Number(敌人.中心高度) * 敌人高度比例
+				: (敌人.状态 == "倒地" ? 35 : 75);
+			if (敌人.浮空高度) 敌人默认高度 += Number(敌人.浮空高度) * 敌人高度比例;
+			var 参考Y:Number = Number(敌人._y) - 敌人默认高度;
+			var dy:Number = 参考Y - 自机胸口Y;
+			if (弧线 == "上") {
+				// 玩家上方（2026-12-04 二次裁定，修复 90 度锥不生效）：
+				//   ① 胸口参考点在自机胸口上方（dy<0）——浮空/跳跃/更远深度的敌人都算；
+				//   ② 玩家上方 Z 轴范围：敌人深度锚点（Z轴坐标）落在自机 ±索敌距离 内；
+				//   ③ 屏幕平面距离 ≤ 索敌距离（下方统一判）。
+				// 更近深度（屏幕更靠下）的敌人 dy>0 天然排除 —— 向上的子弹够不到。
+				if (dy >= 0) continue;
+				var 自机Z:Number = Number(自机.Z轴坐标);
+				var 敌人Z:Number = Number(敌人.Z轴坐标);
+				if (isFinite(自机Z) && isFinite(敌人Z)
+					&& Math.abs(敌人Z - 自机Z) > 索敌距离) continue;
+			} else {
+				// 下半平面（保留旧 180 度口径，当前无调用方）
+				if (dy < 0) continue;
+			}
 			实际距离 = Math.sqrt(dx * dx + dy * dy);
 		} else {
 			// 180 度弧线：前 = 与朝向同侧，后 = 背向侧；正背分界线上（dx==0）两侧均计入
@@ -236,6 +306,102 @@ _root.技能函数.手枪搓招范围索敌 = function(自机:MovieClip, 数量:
 	return 结果;
 };
 
+// ============================================================================
+// 索敌准星特效（2026-12-04 后撩上射配套）
+//   容器索敌后每帧调用 同步：给每个存活锁定目标挂一枚动态绘制的锁定准星
+//   （压在目标瞄准点/胸口上，随目标移动并缓慢旋转）；目标死亡时同步自动摘除，
+//   容器卸载（任意结束路径）时由 销毁 统一回收 —— 不留游离元件。
+//   纯 drawing API 动态绘制，不依赖库元件；准星建在 _root.gameworld 世界
+//   坐标层（与单位 _x/_y 同坐标系），按实例存挂在宿主（攻击代码元件）上，
+//   同一宿主多次调用幂等，不同容器互不干扰。
+// ============================================================================
+
+/** 绘制一枚锁定准星：四角括号 + 中心十字（红色，外径 32px），供 同步 复用 */
+_root.技能函数._手枪搓招准星绘制 = function(准星:MovieClip):Void {
+	if (准星 == undefined || 准星 == null) return;
+	var r:Number = 16;   // 括号外半径
+	var l:Number = 7;    // 括号臂长
+	准星.lineStyle(2, 0xFF4433, 90);
+	// 四角括号
+	准星.moveTo(-r, -r + l); 准星.lineTo(-r, -r); 准星.lineTo(-r + l, -r);
+	准星.moveTo(r - l, -r);  准星.lineTo(r, -r);  准星.lineTo(r, -r + l);
+	准星.moveTo(r, r - l);   准星.lineTo(r, r);   准星.lineTo(r - l, r);
+	准星.moveTo(-r + l, r);  准星.lineTo(-r, r);  准星.lineTo(-r, r - l);
+	// 中心十字
+	准星.moveTo(-5, 0); 准星.lineTo(5, 0);
+	准星.moveTo(0, -5); 准星.lineTo(0, 5);
+};
+
+/**
+ * 索敌准星同步（每帧调用）：
+ *   · 新目标 → 建准星；死亡/离列目标 → 摘准星；存量目标 → 复用并跟随。
+ *   · 准星位置 = 目标瞄准点（胸口：中心高度×身高系数 + 浮空高度×身高系数），
+ *     与 锁定瞄准/范围索敌 的参考点同口径；每帧缓慢自转增强锁定感。
+ * @param 宿主     攻击代码元件（准星列表挂它身上，卸载时随 销毁 回收）
+ * @param 目标列表 手枪搓招范围索敌 的返回值（{敌人,...} 数组，可为空）
+ */
+_root.技能函数.手枪搓招索敌准星同步 = function(宿主:MovieClip, 目标列表:Array):Void {
+	if (宿主 == undefined || 宿主 == null) return;
+	var 世界:MovieClip = _root.gameworld;
+	if (世界 == undefined || 世界 == null) return;
+	var 旧列表:Array = 宿主.__搓招准星列表;
+	if (旧列表 == undefined || 旧列表 == null) 旧列表 = [];
+	var 未复用:Array = 旧列表.slice();
+	var 新列表:Array = [];
+	for (var i:Number = 0; i < 目标列表.length; i++) {
+		var 条目:Object = 目标列表[i];
+		var 敌人:MovieClip = (条目 != undefined && 条目 != null) ? 条目.敌人 : undefined;
+		if (敌人 == undefined || 敌人 == null || !(敌人.hp > 0)) continue;
+		// 按目标引用复用旧准星
+		var 准星:MovieClip = null;
+		for (var j:Number = 0; j < 未复用.length; j++) {
+			if (未复用[j] != undefined && 未复用[j].目标 === 敌人) {
+				准星 = 未复用[j].准星;
+				未复用.splice(j, 1);
+				break;
+			}
+		}
+		if (准星 == null) {
+			var 深度:Number = 世界.getNextHighestDepth();
+			准星 = 世界.createEmptyMovieClip("__搓招准星" + 深度, 深度);
+			_root.技能函数._手枪搓招准星绘制(准星);
+		}
+		新列表.push({目标:敌人, 准星:准星});
+	}
+	// 未被本帧目标集复用的旧准星（目标死亡/换目标）一律摘除
+	for (var k:Number = 0; k < 未复用.length; k++) {
+		if (未复用[k] != undefined && 未复用[k].准星 != undefined) {
+			未复用[k].准星.removeMovieClip();
+		}
+	}
+	// 跟随 + 自转
+	for (var m:Number = 0; m < 新列表.length; m++) {
+		var 项:Object = 新列表[m];
+		var 比例:Number = Number(项.目标.身高) / 175;
+		if (!isFinite(比例) || 比例 <= 0) 比例 = 1;
+		var 默认高度:Number = 项.目标.中心高度 ? Number(项.目标.中心高度) * 比例 : 75;
+		var 浮空:Number = 项.目标.浮空高度 ? Number(项.目标.浮空高度) * 比例 : 0;
+		项.准星._x = Number(项.目标._x);
+		项.准星._y = Number(项.目标._y) - 默认高度 - 浮空;
+		项.准星._rotation = (项.准星._rotation + 3) % 360;
+	}
+	宿主.__搓招准星列表 = 新列表;
+};
+
+/** 索敌准星销毁：摘掉该宿主名下全部准星（容器卸载路径统一调用） */
+_root.技能函数.手枪搓招索敌准星销毁 = function(宿主:MovieClip):Void {
+	if (宿主 == undefined || 宿主 == null) return;
+	var 列表:Array = 宿主.__搓招准星列表;
+	if (列表 != undefined && 列表 != null) {
+		for (var i:Number = 0; i < 列表.length; i++) {
+			if (列表[i] != undefined && 列表[i].准星 != undefined) {
+				列表[i].准星.removeMovieClip();
+			}
+		}
+	}
+	delete 宿主.__搓招准星列表;
+};
+
 /**
  * 瞄准角（世界角度，度）：从射击点指向目标瞄准点的 atan2 角。
  * 调用方写入 子弹属性.fixedRotation（ShootingAngleCalculator 显式世界角通道，
@@ -258,7 +424,8 @@ _root.技能函数.手枪搓招瞄准角 = function(射击点:MovieClip, 目标:
 };
 
 /**
- * 锁定瞄准的完整参数包（2026-12-03 修复：锁定射击 Z 轴深度不跟随目标）。
+ * 锁定瞄准的完整参数包（2026-12-03 修复：锁定射击 Z 轴深度不跟随目标；
+ * 2026-12-04 修复：Z 深度过冲吞子弹 + 霰弹枪保持散射）。
  *
  * 背景：命中判定在 BulletQueueProcessor 先做 Z 门控——
  *   zOffset = 子弹.Z轴坐标 - 目标.Z轴坐标；|zOffset| >= Z轴攻击范围 → continue（不判碰撞）。
@@ -266,17 +433,34 @@ _root.技能函数.手枪搓招瞄准角 = function(射击点:MovieClip, 目标:
  * 走 LinearBulletMovement.updateWithDefaultMovement（xmov/ymov），Z 冻结在发射者 Y——
  * 锁定不同深度的敌人时必被 Z 门控过滤，表现为「准星贴住目标却打不中」。
  *
- * 修复：同时写入 速度X/速度Y/ZY比例，使运动走 updateWithFullMovement：
- *   每帧 Z轴坐标 = _y × ZY比例；ZY比例 = 目标瞄准点的 Z / Y，
- *   故子弹 Y 飞到目标瞄准点时 Z 恰好收敛到目标 Z（与 WeaponFireCore.applyAimingLogic
- *   的公式同口径）。角度/高度修正复用 手枪搓招瞄准角，保证 XY 瞄准与准星一致。
+ * 修复（2026-12-03）：写入 速度X/速度Y/ZY比例，运动走 updateWithFullMovement。
+ *
+ * 吞子弹修复（2026-12-04）：旧 ZY比例 = 目标瞄准点Z / 目标瞄准点Y 是纯比例式（锚在
+ * 目标端、过原点），而子弹出生在枪口（_y = shootY ≠ 0）——出生帧 Z 跳到
+ * shootY × 比例 ≠ shootZ，深度向镜头侧过冲几十到上百像素；NormalBulletLifecycle
+ * 的地图碰撞按 (x, Z) 在碰撞层 hitTest，过冲深度扫进障碍足迹（如身后的墙）就被
+ * 判「撞墙」销毁 —— 表现为锁定子弹偶尔像打到墙壁一样消失（位置/地图相关，故「偶尔」）。
+ * 现改为仿射映射 Z = _y × ZY比例 + Z偏移（LinearBulletMovement 2026-12-04 新增 Z偏移）：
+ *   ZY比例 = (目标Z − shootZ) / (瞄准Y − shootY)，Z偏移 = shootZ − ZY比例 × shootY，
+ * 即 Z(shootY) = shootZ、Z(瞄准Y) = 目标Z —— 出生帧深度无缝衔接、飞行中深度在
+ * [shootZ, 目标Z] 间线性推进，收敛点不变、过冲消失。
+ * shootZ 取 射击点._parent._parent.Z轴坐标（与 子弹属性初始化 的 发射者 同一节点口径）。
+ *
+ * 霰弹枪散射豁免（2026-12-04 二次裁定）：霰弹枪搓招保持散射但方向仍锁定目标。
+ * 聚团的真实原因是锁定时容器清了 子弹散射度（联弹偏移全为 0 → 全部弹丸直线聚团）；
+ * 联弹扇面以基础弹速度方向为扇心（atan2(ymov,xmov)），散射偏移独立叠加 —— 所以
+ * 枪为霰弹枪时本函数照常算锁定弹道，只在返回包里带 保散射:true，容器据此
+ * 不清散射度：弹丸扇面中心指向目标、扇面保持原有散射宽度（索敌恢复生效）。
  *
  * @param 射击点   绑定攻击点（与 子弹属性初始化 的 shootX/shootY 同坐标口径）
  * @param 目标     本帧锁定的敌人
  * @param 子弹速度 速率（正；函数自行取符号，后射容器传的是负值也可）
- * @return Object {角度, 速度X, 速度Y, ZY比例}；无法计算时返回 null（调用方保留原弹道）
+ * @param 枪       当前开火的枪（可选；霰弹枪时返回包带 保散射:true）
+ * @return Object {角度, 速度X, 速度Y, ZY比例, Z偏移, 保散射}；无法计算时返回 null（调用方保留原弹道）
  */
-_root.技能函数.手枪搓招锁定瞄准 = function(射击点:MovieClip, 目标:MovieClip, 子弹速度:Number):Object {
+_root.技能函数.手枪搓招锁定瞄准 = function(射击点:MovieClip, 目标:MovieClip, 子弹速度:Number, 枪:Object):Object {
+	// 霰弹枪判定：弹丸免费（1 扳机 1 串联弹）即霰弹枪 —— 只保散射，方向照常锁定
+	var 保散射:Boolean = (_root.技能函数.手枪搓招弹丸免费(枪) === true);
 	if (射击点 == undefined || 射击点 == null || 目标 == undefined || 目标 == null) return null;
 	var 点:Object = {x:射击点._x, y:射击点._y};
 	射击点._parent.localToGlobal(点);
@@ -293,15 +477,32 @@ _root.技能函数.手枪搓招锁定瞄准 = function(射击点:MovieClip, 目�
 	var 角度弧度:Number = Math.atan2(dy, dx);
 	var 速率:Number = Math.abs(Number(子弹速度));
 	if (!isFinite(速率) || 速率 <= 0) 速率 = 10;
-	var 目标Z:Number = Number(目标.Z轴坐标);
-	// ZY比例 = 目标瞄准点Z / 目标瞄准点Y；瞄准Y 非有限或过小时放弃 Z 跟随（避免比例爆炸）
-	var ZY比例:Number = (isFinite(瞄准Y) && isFinite(目标Z) && Math.abs(瞄准Y) >= 1)
-		? 目标Z / 瞄准Y : NaN;
+	// 仿射 Z 映射（2026-12-04 吞子弹修复）：锚定出生点 shootZ = 发射者.Z轴坐标
+	var shootZ:Number = NaN;
+	var 发射者 = 射击点._parent._parent;
+	if (发射者 != undefined && 发射者 != null && isFinite(Number(发射者.Z轴坐标))) {
+		shootZ = Number(发射者.Z轴坐标);
+	}
+	var ZY比例:Number;
+	var Z偏移:Number;
+	if (isFinite(shootZ) && isFinite(瞄准Y) && Math.abs(dy) >= 1) {
+		// Z(shootY)=shootZ、Z(瞄准Y)=目标Z；dy = 瞄准Y − shootY（射击点世界Y即子弹出生 _y）
+		ZY比例 = (Number(目标.Z轴坐标) - shootZ) / dy;
+		Z偏移 = shootZ - ZY比例 * Number(点.y);
+		if (!isFinite(ZY比例) || !isFinite(Z偏移)) { ZY比例 = 0; Z偏移 = shootZ; }
+	} else {
+		// 退化（发射者深度缺失 / Y 向几乎不前进）：Z 冻结在发射者深度（等价无 Z 跟随），
+		// 避免旧纯比例式在此类情形下把 Z 抛到障碍/碰撞层外。
+		ZY比例 = 0;
+		Z偏移 = isFinite(shootZ) ? shootZ : 0;
+	}
 	return {
 		角度: 角度弧度 * 180 / Math.PI,
 		速度X: Math.cos(角度弧度) * 速率,
 		速度Y: Math.sin(角度弧度) * 速率,
-		ZY比例: ZY比例
+		ZY比例: ZY比例,
+		Z偏移: Z偏移,
+		保散射: 保散射
 	};
 };
 

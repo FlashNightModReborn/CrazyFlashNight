@@ -48,20 +48,22 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.MovementSystem {
      * @param zyRatio:Number - ZY比例参数
      * @param velocity:Number - 子弹速度
      * @param rotation:Number - 子弹旋转角度
+     * @param zOffset:Number - Z 仿射偏移（可选，undefined 按 0 处理；仅线性移动消费）
      * @return IMovement - 子弹移动接口实现
      */
     public static function createMovementForBullet(
-        bulletType:String, 
-        shooter:MovieClip, 
-        speedX:Number, 
-        speedY:Number, 
+        bulletType:String,
+        shooter:MovieClip,
+        speedX:Number,
+        speedY:Number,
         zyRatio:Number,
         velocity:Number,
-        rotation:Number
+        rotation:Number,
+        zOffset:Number
     ):IMovement {
         // 如果系统未初始化或无此子弹类型的移动数据，使用默认线性移动
         if (!initialized || !movementMap || !movementMap[bulletType]) {
-            return LinearBulletMovement.create(speedX, speedY, zyRatio);
+            return LinearBulletMovement.create(speedX, speedY, zyRatio, zOffset);
         }
         
         // 获取此子弹类型的移动信息
@@ -139,7 +141,7 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.MovementSystem {
             case "linear":
             default:
                 // 默认使用线性移动
-                return LinearBulletMovement.create(speedX, speedY, zyRatio);
+                return LinearBulletMovement.create(speedX, speedY, zyRatio, zOffset);
         }
     }
     

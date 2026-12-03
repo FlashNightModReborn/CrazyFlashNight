@@ -192,7 +192,27 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
                 // 设置子弹速度和Z轴比例参数
                 bulletProps.速度X = speedX;
                 bulletProps.速度Y = speedY;
-                bulletProps.ZY比例 = target.Z轴坐标 / (target._y - defaultHeight);
+
+                // 2026-12-04 吞子弹修复：Z 改为仿射映射（Z = _y × ZY比例 + Z偏移）。
+                // 旧纯比例式 ZY比例 = 目标瞄准点Z/目标瞄准点Y 锚在目标端，而子弹出生在
+                // 枪口（_y = shootY ≠ 0），出生帧 Z 跳到 shootY × 比例 ≠ shootZ ——
+                // 深度向镜头侧过冲，扫进碰撞层障碍足迹就被 NormalBulletLifecycle 判
+                // "撞墙"销毁（表现为锁定子弹偶尔像打到墙壁一样消失）。
+                // 仿射锚定出生点：Z(shootY) = shootZ、Z(瞄准Y) = 目标Z，
+                // 深度全程在 [shootZ, 目标Z] 间线性推进，收敛点不变、过冲消失。
+                var aimY:Number = target._y - defaultHeight;
+                var dz:Number = Number(target.Z轴坐标) - Number(bulletProps.shootZ);
+                var dyAim:Number = aimY - Number(bulletProps.shootY);
+                if (isFinite(dz) && isFinite(dyAim) && Math.abs(dyAim) >= 1
+                        && isFinite(bulletProps.shootZ) && isFinite(bulletProps.shootY)) {
+                    bulletProps.ZY比例 = dz / dyAim;
+                    bulletProps.Z偏移 = Number(bulletProps.shootZ) - bulletProps.ZY比例 * Number(bulletProps.shootY);
+                } else {
+                    // 退化（Y 向几乎不前进 / shootZ 缺失）：Z 冻结在出生深度（等价无 Z 跟随），
+                    // 避免比例爆炸把 Z 抛到碰撞层外或障碍里。
+                    bulletProps.ZY比例 = 0;
+                    bulletProps.Z偏移 = isFinite(bulletProps.shootZ) ? Number(bulletProps.shootZ) : 0;
+                }
             } else {
                 // 目标已死亡，重置瞄准属性
                 resetAimingProperties(bulletProps);
@@ -217,6 +237,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         bulletProps.速度X = undefined;
         bulletProps.速度Y = undefined;
         bulletProps.ZY比例 = undefined;
+        bulletProps.Z偏移 = undefined;
     }
 
     public static var position:Vector = new Vector(null)
