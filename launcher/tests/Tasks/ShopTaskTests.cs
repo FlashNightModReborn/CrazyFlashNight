@@ -116,6 +116,59 @@ namespace CF7Launcher.Tests.Tasks
             Assert.True(task.IsMaterialShopNavigationLeaseCurrent(current));
         }
 
+        [Fact]
+        public void DispatchedCartReportingBusyRequiresFreshRead()
+        {
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; });
+            task.SetPostToWeb(wire => posted.Add(JObject.Parse(wire)));
+            task.HandleWebRequest("saveCart", Request("{\"callId\":\"wb.busy.sent\",\"cart\":[]}"));
+            task.HandleFlashResponse(ResponseFor(Assert.Single(sent), false, "busy"), _ => { });
+            var result = Assert.Single(posted);
+            Assert.Equal("reconcile_required", (string)result["error"]);
+            Assert.Equal("busy", (string)result["cause"]);
+            task.HandleWebRequest("saveCart", Request("{\"callId\":\"wb.busy.next\",\"cart\":[]}"));
+            Assert.Single(sent);
+            Assert.Equal("reconcile_required", (string)posted[^1]["error"]);
+        }
+
+        [Theory]
+        [InlineData(40)]
+        [InlineData(41)]
+        [InlineData(233)]
+        [InlineData(255)]
+        [InlineData(256)]
+        [InlineData(257)]
+        public void HistoricalCartReadKeepsOrderAndPreservesWriteLimit(int count)
+        {
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; });
+            task.SetPostToWeb(wire => posted.Add(JObject.Parse(wire)));
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"wb.large.read\"}"));
+            var response = ResponseFor(Assert.Single(sent), true);
+            var catalog = new JArray();
+            var cart = new JArray();
+            for (int index = 0; index < count; index++)
+            {
+                var item = CatalogItem();
+                item["idx"] = index;
+                item["id"] = "sku." + index;
+                catalog.Add(item);
+                cart.Add(new JObject { ["idx"] = count - index - 1, ["qty"] = 1 });
+            }
+            response["catalog"] = catalog;
+            response["cart"] = cart;
+            task.HandleFlashResponse(response, _ => { });
+            var read = Assert.Single(posted);
+            Assert.Equal(count <= 256, (bool)read["success"]);
+            if (count <= 256) Assert.True(JToken.DeepEquals(cart, read["cart"]));
+            task.HandleWebRequest("saveCart", Own(new JObject { ["callId"] = "wb.large.save", ["cart"] = cart }));
+            Assert.Equal(count <= 40 ? 2 : 1, sent.Count);
+            if (count > 40) Assert.Equal("invalid_payload", (string)posted[^1]["error"]);
+        }
+
         private static JArray PurchasedLegacy()
         {
             return new JArray

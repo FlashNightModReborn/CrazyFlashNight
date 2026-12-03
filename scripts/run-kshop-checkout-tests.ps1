@@ -21,10 +21,10 @@ $focusedRun = @{
         'scripts\逻辑系统分区\商城系统_WebView.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^KShopCheckoutServiceTest Tests Passed: 77\r?$'
+        '(?m)^KShopCheckoutServiceTest Tests Passed: 80\r?$'
         '(?m)^KShopCheckoutServiceTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'KShopCheckoutServiceTest 77/77'
+    SuccessSummary = 'KShopCheckoutServiceTest 80/80'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

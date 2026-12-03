@@ -6,10 +6,12 @@
  * remain outside this module.
  */
 (function(root, factory) {
-    var api = factory();
+    var protocol = typeof module !== 'undefined' && module.exports
+        ? require('./kshop-runtime.js').KShopProtocol : root.KShopProtocol;
+    var api = factory(protocol);
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (root) root.KShopCartController = api;
-})(typeof window !== 'undefined' ? window : this, function() {
+})(typeof window !== 'undefined' ? window : this, function(protocol) {
     'use strict';
 
     function copyCart(cart) {
@@ -88,6 +90,7 @@
             next[i].qty = combined;
             return {changed:true, error:combined < requested ? 'limit_reached' : '', cart:next};
         }
+        if (next.length >= protocol.MAX_CART_LINES) return {changed:false, error:'cart_line_limit', cart:next};
         var inserted = stackable ? Math.min(maximum, qty) : 1;
         next.push({idx:idx, qty:inserted});
         return {changed:true, error:inserted < qty ? 'limit_reached' : '', cart:next};
@@ -250,6 +253,7 @@
         var result = addItem(this._cart(), idx, qty, stackable, maximum);
         if (!result.changed) {
             if (result.error === 'duplicate_single') this._intent.toast('该装备已在购物车中');
+            else if (result.error === 'cart_line_limit') this._intent.toast('单次最多' + protocol.MAX_CART_LINES + '种商品，请先移除一项。');
             else if (result.error === 'sold_out') this._intent.toast('该商品当前已达持有上限。');
             else if (result.error === 'limit_reached') this._intent.toast('已达到当前可购买上限 ' + maximum + '。');
             var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
@@ -558,6 +562,7 @@
 
     return {
         CartController:CartController,
+        limitMessage:function(count) { return '购物车有' + count + '种商品，请减至' + protocol.MAX_CART_LINES + '种以内再保存或结账。'; },
         copyCart:copyCart,
         quantityLimit:quantityLimit,
         parseQuantityInput:parseQuantityInput,

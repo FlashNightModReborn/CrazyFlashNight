@@ -83,6 +83,7 @@ var KShop = (function() {
         getPurchasedToken: function() { return _purchasedToken; },
         applyBulkSnapshot: applyBulkSnapshot,
         onStateChange: refreshWriteControls,
+        onSaveFailure: function(result) { toast(messageForError('save', result.error), 'warning'); },
         debounceMs: _runtimeConfig.cartSaveDebounceMs
     });
     var _inventoryState = { opened: false, ready: false, busyOwner: null, refreshRequired: false };
@@ -191,7 +192,7 @@ var KShop = (function() {
             isStackable:isStackable,
             isLocked:isLocked,
             canEdit:canEditCart,
-            canStartWrite:canStartShopWrite
+            canStartWrite:function() { return _cart.length <= KShopProtocol.MAX_CART_LINES && canStartShopWrite(); }
         },
         intent:{
             replaceCart:function(next) { _cart = next; },
@@ -324,12 +325,15 @@ var KShop = (function() {
             return '批量领取失败，请重试。';
         }
         if (scope === 'load') {
+            if (code === 'invalid_legacy_cart') return '历史购物车含有无法恢复的商品记录，已保留原购物车。';
             if (code === 'timeout' || code === 'client_timeout') return '连接响应超时，请稍后重试';
             if (code === 'disconnected') return '连接已断开，请重新打开商城';
             return '读取商城数据失败，请重试';
         }
         if (scope === 'save') {
-            if (code === 'busy') return '商城正在处理另一笔写入';
+            if (code === 'invalid_payload' && _cart.length > KShopProtocol.MAX_CART_LINES) return KShopCartController.limitMessage(_cart.length);
+            if (code === 'cart_unsynced') return '当前草稿尚未保存，可调整后重试。';
+            if (code === 'busy') return '商城正在处理另一笔写入，请稍后重试保存。';
             if (code === 'timeout' || code === 'client_timeout' || code === 'reconcile_required') return '购物车保存结果未知，请先确认结果';
             if (code === 'disconnected') return '商城连接已断开，购物车尚未确认保存';
             if (code !== 'unknown' && typeof console !== 'undefined' && console.warn) console.warn('[KShop save]', code);
@@ -353,7 +357,7 @@ var KShop = (function() {
     function requestShop(cmd, payload, callback) {
         var normalized = KShopProtocol.normalizeRequest(cmd, payload || {});
         if (!normalized) {
-            if (typeof callback === 'function') callback({success:false,error:'invalid_payload',clientSynthetic:true});
+            if (typeof callback === 'function') callback({success:false,error:'invalid_payload',clientSynthetic:true}, 'not_sent');
             return null;
         }
         var authority = {
@@ -393,12 +397,12 @@ var KShop = (function() {
     function applyBulkSnapshot(resp, options) {
         options = options || {};
         _catalog = resp.catalog || _catalog || [];
-        var incomingCart = options.preserveCart ? _cart : (resp.cart || []);
-        var sanitized = KShopCartController.sanitizeCart(incomingCart, findCatalogItem, isStackable);
-        _cart = sanitized.cart;
-        var cartAdjusted = !!(resp.cartAdjusted || sanitized.adjusted);
-        if (cartAdjusted && !options.preserveCart) {
-            toast('购物车中超过当前持有上限或已失效的数量已自动调整。');
+        var cartAdjusted = false;
+        if (!options.preserveCart) {
+            var sanitized = KShopCartController.sanitizeCart(resp.cart, findCatalogItem, isStackable);
+            _cart = sanitized.cart;
+            cartAdjusted = !!(resp.cartAdjusted || sanitized.adjusted);
+            if (cartAdjusted) toast('购物车中超过当前持有上限或已失效的数量已自动调整。');
         }
         _purchased = resp.purchased || [];
         _purchasedToken = String(resp.purchasedToken || '');
@@ -437,8 +441,9 @@ var KShop = (function() {
         _el.classList.toggle('kshop-write-busy', !!blockWrites || !!(state && state.saveInFlight));
         var editButtons = _el.querySelectorAll('.kshop-add-btn,.kshop-cart-remove-btn,.kshop-cart-step-btn,.kshop-cart-quantity-input');
         for (var i = 0; i < editButtons.length; i++) editButtons[i].disabled = !!blockEdits;
-        if (_checkoutBtn) _checkoutBtn.disabled = _cart.length === 0 || !!blockWrites;
-        if (_quickCheckoutBtn) _quickCheckoutBtn.disabled = _cart.length === 0 || !!blockWrites;
+        var cannotCheckout = !_cart.length || _cart.length > KShopProtocol.MAX_CART_LINES || !!blockWrites;
+        if (_checkoutBtn) _checkoutBtn.disabled = cannotCheckout;
+        if (_quickCheckoutBtn) _quickCheckoutBtn.disabled = cannotCheckout;
         if (_bagFreeEl) {
             var bp = _inventoryCoordinator.getWindow('背包');
             var bpCap = bp ? Number(bp.capacity || 0) : 0;
@@ -475,7 +480,9 @@ var KShop = (function() {
             else if (state && state.reconcileBlocked) _workbenchShell.setStatus('同步失败', 'warning');
             else if (state && state.reconciling) _workbenchShell.setStatus('正在恢复', 'busy');
             else if (state && state.exclusive) _workbenchShell.setStatus('正在提交', 'busy');
-            else if (state && (state.saveInFlight || state.dirty)) _workbenchShell.setStatus('正在保存', state.saveInFlight ? 'busy' : 'pending');
+            else if (_cart.length > KShopProtocol.MAX_CART_LINES) _workbenchShell.setStatus(KShopCartController.limitMessage(_cart.length), 'warning');
+            else if (state && state.saveInFlight) _workbenchShell.setStatus('正在保存', 'busy');
+            else if (state && state.dirty) _workbenchShell.setStatus('草稿未保存', 'pending');
             else _workbenchShell.setStatus('已同步', 'ready');
         }
         if (state && state.reconcileBlocked) {

@@ -18,6 +18,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         testCatalogProjection();
         testLegacyPurchasedNumericStringProjection();
         testLegacyPurchasedCorruptionFailsClosed();
+        testHistoricalCartReadAndWriteLimits();
         testLegacyPurchasedProjectionDoesNotMutateSave();
         testIdentityTripleProjection();
         testLegacyIdentityFallbackBoundary();
@@ -226,6 +227,54 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         }
         check(allRejected,
             "corrupt legacy purchased values fail closed without save mutation");
+    }
+
+    private static function testHistoricalCartReadAndWriteLimits():Void {
+        resetState();
+        var originalCatalog:Array = _root.kshop_list;
+        var catalog:Array = [];
+        var legacy:Array = [];
+        var cart:Array = [];
+        for (var i:Number = 0; i < 257; i++) {
+            var id:String = "legacy." + i;
+            catalog.push({id:id, item:"强化石", type:"材料", price:1});
+            legacy.push([id, "强化石", "材料", 1, 1]);
+            cart.push({idx:i, qty:1});
+        }
+        _root.kshop_list = catalog;
+        var counts:Array = [40, 41, 233, 255, 256, 257];
+        var boundaries:Boolean = true;
+        for (var j:Number = 0; j < counts.length; j++) {
+            var count:Number = counts[j];
+            var stored:Array = legacy.slice(0, count);
+            _root.商城购物车 = stored;
+            _root.server.sent = null;
+            _root.gameCommands["shopBulkQuery"]({callId:++callSeq});
+            var response:Object = new LiteJSON().parse(String(_root.server.sent));
+            boundaries = boundaries && _root.商城购物车 === stored && (count > 256
+                ? response.success == false && response.error == "invalid_legacy_cart"
+                : response.success && response.cart.length == count
+                    && response.cart[count - 1].idx == count - 1 && response.cartAdjusted == false);
+        }
+        check(boundaries, "historical cart reads all legal rows up to 256 and preserves oversize data");
+        var invalid:Array = [[legacy[0],legacy[0]], [["missing","强化石","材料",1,1]],
+            [["legacy.0","强化石","材料",1,0]]];
+        var intact:Boolean = true;
+        for (var q:Number = 0; q < invalid.length; q++) {
+            _root.商城购物车 = invalid[q];
+            _root.gameCommands["shopBulkQuery"]({callId:++callSeq});
+            var bad:Object = new LiteJSON().parse(String(_root.server.sent));
+            intact = intact && bad.success == false && bad.error == "invalid_legacy_cart"
+                && _root.商城购物车 === invalid[q];
+        }
+        check(intact, "duplicate, unknown and invalid raw cart rows cannot be silently rewritten");
+        _root.商城购物车 = legacy;
+        _root.gameCommands["shopSaveCart"]({callId:++callSeq, cart:cart.slice(0,41)});
+        var rejected:Object = new LiteJSON().parse(String(_root.server.sent));
+        check(!rejected.success && rejected.error == "invalid_payload" && _root.商城购物车 === legacy,
+            "oversize cart writes reject before replacing the stored cart");
+        _root.kshop_list = originalCatalog;
+        resetState();
     }
 
     private static function testLegacyPurchasedProjectionDoesNotMutateSave():Void {

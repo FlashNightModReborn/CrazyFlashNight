@@ -17,6 +17,8 @@ _root.UI系统.商城WebView.rotatePurchasedToken();
 _root.UI系统.商城WebView.pauseLeaseId = undefined;
 // JSON/AS2 Number 安全域内的单行技术护栏；不是设计配额。装备与情报另受动态容量约束。
 _root.UI系统.商城WebView.maxStackPurchaseQuantity = 999999;
+_root.UI系统.商城WebView.maxCartLines = 40;
+_root.UI系统.商城WebView.maxRecoveredCartLines = 256;
 
 // KShop 的旧数据兼容只发生在 AS2 权威投影入口。越过本层后，
 // Host/Web 必须把 displayname/icon 当作已经完整的独立字段，不能再猜内部名。
@@ -223,18 +225,31 @@ _root.gameCommands["shopPanelClose"] = function(params) {
 
 // ========== 批量查询 ==========
 _root.gameCommands["shopBulkQuery"] = function(params) {
+    if (_root.商城购物车 != undefined && !(_root.商城购物车 instanceof Array)) {
+        _root.UI系统.商城WebView.sendResponse({task:"shop_response", callId:params.callId, success:false, error:"invalid_legacy_cart"});
+        return;
+    }
     _root.UI系统.商城WebView.ensureState();
     _root.UI系统.商城WebView.checkoutPlan = null;
     // bulkQuery 是 purchased-list snapshot 边界：铸新 token，让旧 Web 会话的 index 失效。
     _root.UI系统.商城WebView.rotatePurchasedToken();
     var callId = params.callId;
     _root.UI系统.商城WebView.log("shopBulkQuery callId=" + callId + " kshop_list.length=" + _root.kshop_list.length);
+    if (_root.商城购物车.length > _root.UI系统.商城WebView.maxRecoveredCartLines) {
+        _root.UI系统.商城WebView.sendResponse({task:"shop_response", callId:callId, success:false, error:"invalid_legacy_cart"});
+        return;
+    }
     var catalog:Array = _root.UI系统.商城WebView.buildCatalog();
     // 将旧格式购物车转为 idx 格式（M2: 精确匹配 + first-match 回退）
     var cartMigrated = [];
     var cartAdjusted:Boolean = false;
+    var seenCartIndexes:Object = {};
     for (var c = 0; c < _root.商城购物车.length; c++) {
         var cartItem = _root.商城购物车[c];
+        if (!(cartItem instanceof Array) || cartItem.length < 2) {
+            _root.UI系统.商城WebView.sendResponse({task:"shop_response", callId:callId, success:false, error:"invalid_legacy_cart"});
+            return;
+        }
         var matched = -1;
         for (var k = 0; k < _root.kshop_list.length; k++) {
             if (_root.kshop_list[k].id == cartItem[0]) {
@@ -242,19 +257,19 @@ _root.gameCommands["shopBulkQuery"] = function(params) {
                 if (_root.kshop_list[k].type == cartItem[2]) { matched = k; break; }
             }
         }
-        if (matched >= 0) {
-            var migratedQuantity:Number = Number(cartItem[cartItem.length - 1]);
-            var migratedMaximum:Number = _root.UI系统.商城WebView.getPurchaseLimit(String(_root.kshop_list[matched].item));
-            if (isNaN(migratedQuantity) || migratedQuantity <= 0 || migratedQuantity != Math.floor(migratedQuantity)
-                    || migratedMaximum <= 0) cartAdjusted = true;
-            else {
-                if (migratedQuantity > migratedMaximum) {
-                    migratedQuantity = migratedMaximum;
-                    cartAdjusted = true;
-                }
-                cartMigrated.push({idx: matched, qty: migratedQuantity});
-            }
-        } else cartAdjusted = true;
+        var migratedQuantity:Number = Number(cartItem[cartItem.length - 1]);
+        if (matched < 0 || seenCartIndexes[matched] == true || !isFinite(migratedQuantity)
+                || migratedQuantity < 1 || migratedQuantity != Math.floor(migratedQuantity)) {
+            _root.UI系统.商城WebView.sendResponse({task:"shop_response", callId:callId, success:false, error:"invalid_legacy_cart"});
+            return;
+        }
+        seenCartIndexes[matched] = true;
+        var migratedMaximum:Number = _root.UI系统.商城WebView.getPurchaseLimit(String(_root.kshop_list[matched].item));
+        if (migratedQuantity > migratedMaximum) {
+            migratedQuantity = migratedMaximum;
+            cartAdjusted = true;
+        }
+        if (migratedQuantity > 0) cartMigrated.push({idx:matched, qty:migratedQuantity});
     }
     var purchasedSnapshot:Object = _root.UI系统.商城WebView.buildPurchasedSnapshot();
     if (!purchasedSnapshot.success) {
@@ -756,8 +771,12 @@ _root.gameCommands["shopClaim"] = function(params) {
 
 // ========== 保存购物车 ==========
 _root.gameCommands["shopSaveCart"] = function(params) {
+    if (!(params.cart instanceof Array) || params.cart.length > _root.UI系统.商城WebView.maxCartLines) {
+        _root.UI系统.商城WebView.sendResponse({task:"shop_response", callId:params.callId, success:false, error:"invalid_payload"});
+        return;
+    }
     _root.UI系统.商城WebView.ensureState();
-    var cart = (params.cart != undefined && params.cart.length != undefined) ? params.cart : [];
+    var cart:Array = params.cart;
     var callId = params.callId;
     _root.UI系统.商城WebView.log("shopSaveCart callId=" + callId + " items=" + cart.length);
     _root.商城购物车 = [];

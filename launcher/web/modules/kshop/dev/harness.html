@@ -221,20 +221,21 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
         });
     }
     function strictKShopCartSnapshot(value, catalog) {
+        if (!Array.isArray(value) || value.length > 256) return null;
         var cart=[],adjusted=false;
-        (value || []).forEach(function(row) {
+        var seen = {};
+        for (var line = 0; line < value.length; line++) {
+            var row = value[line];
             var idx=Number(row&&row.idx),quantity=Number(row&&row.qty),item=null;
             for(var i=0;i<(catalog||[]).length;i++) {
                 if(Number(catalog[i].idx)===idx){item=catalog[i];break;}
             }
-            if(!Number.isInteger(idx)||!Number.isInteger(quantity)||quantity<=0||!item
-                    ||!Number.isInteger(Number(item.maxQuantity))||Number(item.maxQuantity)<=0){
-                adjusted=true;return;
-            }
+            if(!Number.isInteger(idx)||!Number.isInteger(quantity)||quantity<=0||!item||seen[idx]) return null;
+            seen[idx]=true;
             var bounded=Math.min(quantity,Number(item.maxQuantity));
             if(bounded!==quantity)adjusted=true;
-            cart.push({idx:idx,qty:bounded});
-        });
+            if(bounded>0) cart.push({idx:idx,qty:bounded});
+        }
         return {cart:cart,adjusted:adjusted};
     }
     function strictInventoryMod(value) {
@@ -1138,6 +1139,10 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
                 }
                 this.rotatePurchasedToken();
                 var cartSnapshot=strictKShopCartSnapshot(this.state.cart,this.state.catalog);
+                if (!cartSnapshot) {
+                    this.respond(message, {success:false,error:'invalid_legacy_cart'}, delay);
+                    return;
+                }
                 this.respond(message, {
                     success:true,
                     catalog:strictKShopCatalog(this.state.catalog), cart:cartSnapshot.cart,
@@ -1793,7 +1798,7 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
 
         Panels.close();
         Host.reset();
-        Host.state.cart = [{idx:1,qty:1000000},{idx:99,qty:1}];
+        Host.state.cart = [{idx:1,qty:1000000}];
         Host.openPanel('kshop');
         await waitFor(function(){
             var recoveryState = KShop.debugState();
@@ -1802,10 +1807,40 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
                 && Host.state.cart[0].qty === 999999
                 && !recoveryState.write.dirty && !recoveryState.write.saveInFlight;
         }, 700);
-        assert('kshop-ui2-cart-reconcile','首次快照自动清理的失效/超限购物车会写回权威恢复影子',
+        assert('kshop-ui2-cart-reconcile','现有商品的超限数量按权威上限调整后写回',
             Host.state.cart.length === 1 && Host.state.cart[0].idx === 1
                 && Host.state.cart[0].qty === 999999 && !KShop.debugState().write.dirty,
             'cart=' + JSON.stringify(Host.state.cart) + ' state=' + JSON.stringify(KShop.debugState().write));
+
+        Panels.close();
+        Host.reset();
+        Host.state.cart = [{idx:1,qty:7},{idx:99,qty:1}];
+        Host.openPanel('kshop');
+        await waitFor(function(){ var el = document.querySelector('#kshop-loading');
+            return countCmd('bulkQuery') === 1 && el && el.style.display === 'none'; }, 700);
+        assert('kshop-invalid-legacy-cart','历史草稿未知商品阻止写回并保留完整记录',
+            !KShop.debugState().shopReady && countCmd('saveCart') === 0 && Host.state.cart.length === 2);
+
+        await Host.open(function(state) {
+            state.cart = [];
+            for (var i = 0; i < 41; i++) {
+                if (i >= state.catalog.length) {
+                    var added = clone(state.catalog[1]);
+                    added.idx = i;
+                    added.id = 'old.' + i;
+                    added.item = 'old-item-' + i;
+                    delete added.procurement;
+                    state.catalog.push(added);
+                }
+                state.cart.push({idx:i,qty:1});
+            }
+        });
+        var recovered = KShop.debugState().cartCount === 41 && KShop.debugState().write.canEditCart
+            && document.querySelector('#kshop-checkout').disabled && countCmd('saveCart') === 0;
+        click('.kshop-cart-remove-btn');
+        await waitFor(function(){ return countCmd('saveCart') === 1 && Host.state.cart.length === 40; }, 700);
+        assert('kshop-legacy-repair','历史41行草稿可完整编辑，删到40行只保存一次',
+            recovered && KShop.debugState().cartCount === 40 && countCmd('saveCart') === 1);
 
         var muxSent = [], muxCalls = 0, muxErrors = 0;
         var mux = new KShopRequestMux({
@@ -1846,9 +1881,13 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
         addEquipment();
         await wait(65);
         addStackable(2);
-        await waitFor(function(){ return countCmd('saveCart') === 2 && Host.state.cart.length === 2; }, 1200);
-        assert('kshop-ui5b','saveCart 结果不确定时先 bulkQuery，再只同步一次最新购物车',
-            countCmd('saveCart') === 2 && countCmd('bulkQuery') === 2 && Host.state.cart.length === 2,
+        await waitFor(function(){ return countCmd('bulkQuery') === 2 && KShop.debugState().write.canEditCart; }, 1200);
+        await wait(150);
+        assert('kshop-ui5b','保存结果未知时只读对账一次，差异草稿仍可继续编辑',
+            countCmd('saveCart') === 1 && countCmd('bulkQuery') === 2 && Host.state.cart.length === 1
+                && KShop.debugState().cartCount === 2 && KShop.debugState().write.dirty
+                && document.querySelector('#panel-container[data-panel="kshop"] .workbench-status').innerText === '草稿未保存'
+                && Toast.messages.indexOf('当前草稿尚未保存，可调整后重试。') >= 0,
             'save=' + countCmd('saveCart') + ' bulk=' + countCmd('bulkQuery') + ' cart=' + Host.state.cart.length);
 
         await Host.open();

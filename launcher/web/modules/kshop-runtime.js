@@ -23,6 +23,8 @@
     var NAVIGATION_CALL_ID_PATTERN = /^[A-Za-z0-9._-]{1,96}$/;
     var PANEL_INSTANCE_PATTERN = /^[A-Za-z0-9._~-]{1,128}$/;
     var NAVIGATION_WATCHDOG_MS = 6500;
+    var MAX_CART_LINES = 40;
+    var MAX_RECOVERED_CART_LINES = 256;
     var NAVIGATION_FAILURES = {
         invalid_payload:true, stale_source:true, navigation_unavailable:true,
         access_denied:true, source_not_settled:true, admission_failed:true,
@@ -189,8 +191,8 @@
         return JSON.parse(JSON.stringify(value));
     }
 
-    function normalizeCartPayload(value, minimum) {
-        if (!Array.isArray(value) || value.length < minimum || value.length > 40) return null;
+    function normalizeCartPayload(value, minimum, maximum) {
+        if (!Array.isArray(value) || value.length < minimum || value.length > maximum) return null;
         var result = [];
         for (var i = 0; i < value.length; i++) {
             var line = value[i];
@@ -206,12 +208,12 @@
         if (cmd === 'tooltip') return exactKeys(payload, ['idx']) && isInteger(payload.idx)
             ? {idx:payload.idx} : null;
         if (cmd === 'saveCart' || cmd === 'checkout') {
-            var saved = exactKeys(payload, ['cart']) ? normalizeCartPayload(payload.cart, 0) : null;
+            var saved = exactKeys(payload, ['cart']) ? normalizeCartPayload(payload.cart, 0, MAX_CART_LINES) : null;
             return saved ? {cart:saved} : null;
         }
         if (cmd === 'checkoutPreview') {
             var preview = exactKeys(payload, ['v','cart']) && payload.v === 1
-                ? normalizeCartPayload(payload.cart, 0) : null;
+                ? normalizeCartPayload(payload.cart, 0, MAX_CART_LINES) : null;
             return preview ? {v:1, cart:preview} : null;
         }
         if (cmd === 'checkoutCommit') return exactKeys(payload, ['v','expectedCheckoutToken'])
@@ -412,8 +414,8 @@
         return result;
     }
 
-    function sanitizeCartSnapshot(value, catalog) {
-        var clean = normalizeCartPayload(value, 0);
+    function sanitizeCartSnapshot(value, catalog, maximum) {
+        var clean = normalizeCartPayload(value, 0, maximum);
         if (!clean) return null;
         var byIndex = catalogMap(catalog), seen = {};
         for (var i = 0; i < clean.length; i++) {
@@ -551,6 +553,12 @@
         return cloneJson(business);
     }
 
+    function isAdmissionBusy(response) {
+        // Host admission rejects before dispatch. A dispatched write with an uncertain
+        // Flash reply is reported as reconcile_required with its original cause.
+        return exactKeys(response, ['success','error']) && response.success === false && response.error === 'busy';
+    }
+
     function sanitizeBulkBusiness(business) {
         if (!exactKeys(business,['success','catalog','playerLevel','reverseLevel','kpoints',
                 'cart','cartAdjusted','purchased','purchasedToken']) || business.success !== true
@@ -559,7 +567,7 @@
                 || !isFiniteNumber(business.kpoints) || business.kpoints < 0
                 || typeof business.cartAdjusted !== 'boolean' || !validToken(business.purchasedToken)) return null;
         var catalog = sanitizeCatalog(business.catalog);
-        var cart = catalog && sanitizeCartSnapshot(business.cart,catalog);
+        var cart = catalog && sanitizeCartSnapshot(business.cart,catalog,MAX_RECOVERED_CART_LINES);
         var purchased = sanitizePurchased(business.purchased);
         if (!catalog || !cart || !purchased) return null;
         return {success:true,catalog:catalog,playerLevel:business.playerLevel,
@@ -610,8 +618,8 @@
                 || business.success !== true || business.v !== 1
                 || typeof business.adjusted !== 'boolean'
                 || !authority || !Array.isArray(authority.catalog)) return null;
-        var cart = sanitizeCartSnapshot(business.cart,authority.catalog);
-        var requested = normalizeCartPayload(payload.cart,0);
+        var cart = sanitizeCartSnapshot(business.cart,authority.catalog,MAX_CART_LINES);
+        var requested = normalizeCartPayload(payload.cart,0,MAX_CART_LINES);
         if (!cart || !requested) return null;
         var catalog = catalogMap(authority.catalog), expected = {}, positions = {};
         for (var i = 0; i < requested.length; i++) {
@@ -765,6 +773,7 @@
     }
 
     var KShopProtocol = {
+        MAX_CART_LINES:MAX_CART_LINES,
         normalizeRequest:normalizeRequest,
         sanitizeResponse:sanitizeResponse,
         sanitizeCatalog:sanitizeCatalog,
@@ -790,6 +799,7 @@
         this._getPurchasedToken = options.getPurchasedToken || function() { return ''; };
         this._applyBulkSnapshot = options.applyBulkSnapshot || function() {};
         this._onStateChange = options.onStateChange || function() {};
+        this._onSaveFailure = options.onSaveFailure || function() {};
         this._setTimer = options.setTimer || function(callback, delay) { return setTimeout(callback, delay); };
         this._clearTimer = options.clearTimer || function(timer) { clearTimeout(timer); };
         this._debounceMs = Math.max(0, Number(options.debounceMs) || 700);
@@ -948,8 +958,8 @@
         this._timer = this._setTimer(function() {
             self._timer = null;
             if (!self._opened || self._closing || self._exclusive || self._reconciling || self._reconcileBlocked) return;
-            self._sendSave('autosave', function(result) {
-                if (!result.success && result.error === 'busy') self._scheduleAutoSave();
+            if (!self._saveInFlight) self._sendSave('autosave', function(result) {
+                if (!result.success && !self._closing && !self._exclusive) self._onSaveFailure(result);
             });
         }, this._debounceMs);
     };
@@ -1010,7 +1020,7 @@
         };
         this._saveInFlight = entry;
         this._emitState();
-        this._request('saveCart', { cart: entry.cart }, function(response) {
+        this._request('saveCart', { cart: entry.cart }, function(response, delivery) {
             if (self._saveInFlight !== entry) return;
             self._saveInFlight = null;
             if (response && response.success === true) {
@@ -1023,13 +1033,14 @@
                 if (self._savedRevision < self._revision && !self._exclusive && !self._closing) self._scheduleAutoSave();
                 self._emitState();
                 self._continueClose();
-            } else if (response && response.success === false && response.error === 'busy') {
+            } else if (delivery === 'not_sent' || isAdmissionBusy(response)) {
                 self._drainWaiters(entry.waiters, response);
                 self._emitState();
             } else {
                 self._startReconcile('saveCart', response, function(result) {
                     self._drainWaiters(entry.waiters, result);
-                    self._continueClose();
+                    if (result.success) self._continueClose();
+                    else self._finishClose(result);
                 });
             }
         });
@@ -1074,11 +1085,8 @@
                     continuation({ success: true, reconciled: true, snapshot: response });
                 } else {
                     self._emitState();
-                    self._ensureSaved(function(result) {
-                        result.reconciled = true;
-                        result.snapshot = response;
-                        continuation(result);
-                    });
+                    continuation({success:false, error:'cart_unsynced', cause:originalResponse,
+                        reconciled:true, snapshot:response});
                 }
             } else {
                 self._revision += 1;
@@ -1120,7 +1128,7 @@
                 && typeof response.purchasedToken === 'string' && response.purchasedToken.length > 0;
             return false;
         }
-        if (response.error === 'busy') return true;
+        if (response.error === 'busy') return isAdmissionBusy(response);
         if (cmd === 'checkoutCommit') return response.error === 'insufficient_kpoints'
             || response.error === 'inventory_full' || response.error === 'stale_state';
         // destination_full 与 inventory_full 同为容量类零写拒绝（singleAcquire 的 require
@@ -1144,16 +1152,19 @@
         var callback = this._closeCallback;
         this._ensureSaved(function(result) {
             if (!self._closing || self._closeCallback !== callback) return;
-            if (result.success) {
-                self._closeCallback = null;
-                callback({ success: true });
-            } else {
-                self._closing = false;
-                self._closeCallback = null;
-                self._emitState();
-                callback(result);
-            }
+            self._finishClose(result);
         });
+    };
+
+    KShopWriteCoordinator.prototype._finishClose = function(result) {
+        if (!this._closing || !this._closeCallback) return;
+        var callback = this._closeCallback;
+        this._closeCallback = null;
+        if (!result.success) {
+            this._closing = false;
+            this._emitState();
+        }
+        callback(result.success ? {success:true} : result);
     };
 
     KShopWriteCoordinator.prototype._drainWaiters = function(waiters, result) {
