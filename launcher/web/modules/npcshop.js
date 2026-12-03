@@ -492,6 +492,7 @@ var NpcShop = (function() {
     function renderSettlementLoading() {
         if (!_settlementPresenter) return;
         if (_settlement) renderSettlement();
+        else _settlementPresenter.renderDraft(settlementDraft(), {previewBusy:true});
         _settlementPresenter.renderLoading();
     }
     function renderSettlementFailure(errorCode, message) {

@@ -296,7 +296,7 @@
     SettlementPresenter.prototype.renderLoading = function() {
         this.commitBar.update({label:'核算中…', busy:true, canCommit:false, state:'busy'});
     };
-    SettlementPresenter.prototype.renderFailure = function(errorCode, draft, message, ui) {
+    SettlementPresenter.prototype.renderDraft = function(draft, ui) {
         var purchases = draft.purchases, sales = draft.sales;
         var purchaseLines = pendingLines(purchases, 'purchase'), saleLines = pendingLines(sales, 'sale');
         var pendingUi = Object.assign({}, ui, {unquoted:true});
@@ -307,7 +307,11 @@
         this._columns.classList.toggle('is-single-column', !purchaseLines.length || !saleLines.length);
         this._organizeButton.hidden = true;
         this.root.querySelector('[data-trade-economy]').textContent = '金额与容量待核算';
-        this.root.querySelector('[data-trade-context]').textContent = '可调整数量或移除项目，然后重新核算。';
+        this.root.querySelector('[data-trade-context]').textContent = ui.previewBusy
+            ? '正在核算当前清单。' : '可调整数量或移除项目，然后重新核算。';
+    };
+    SettlementPresenter.prototype.renderFailure = function(errorCode, draft, message, ui) {
+        this.renderDraft(draft, ui);
         this.commitBar.update({
             label:'无法结算', status:message || this._ports.errorMessage(errorCode),
             disabled:true, canCommit:false, state:'error'

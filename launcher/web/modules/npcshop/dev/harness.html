@@ -1556,7 +1556,11 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   ok('first rejected preview keeps every draft line editable with pending prices',unquoted.length===2
       &&Array.from(unquoted).every(function(row){return row.textContent.includes('待核算')&&!row.querySelector('.remove').disabled})
       &&!NpcShop.debugState().needsReconcile);
-  unquoted[0].querySelector('.remove').click();await wait();
+  window.__nextTradePreviewDelay=45;
+  unquoted[0].querySelector('.remove').click();
+  ok('repair preview visibly locks the pending draft rows',
+      document.querySelector('[data-purchase-lines] .remove').disabled);
+  await wait(75);
   ok('removing a rejected row obtains a fresh one-row preview',quantityInput('[data-purchase-lines]')
       &&document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line').length===1
       &&!document.querySelector('[data-purchase-lines]').textContent.includes('待核算'));

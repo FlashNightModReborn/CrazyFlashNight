@@ -53,6 +53,7 @@ test('over-limit settlement keeps every unsent row and exposes no quote or inven
     const presenter = {
         _purchaseSection:{}, _saleSection:{}, _organizeButton:{}, _columns:{classList:{toggle(){}}},
         _renderLines(kind, lines, intents, state) { rendered[kind] = {lines, intents, state}; },
+        renderDraft:Pages.SettlementPresenter.prototype.renderDraft,
         root:{querySelector(key){return fields[key] || (fields[key] = {});}},
         commitBar:{update(value){rendered.commit = value;}}
     };
