@@ -774,13 +774,21 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         _root._saveExt.drugLoadout = {version:3, slots:slots, nextDepletedSequence:10};
         var preview:Object = requestPreview([{idx:0, qty:2}]);
         var oldFlush:Function = _root.存档系统.flushDurableNow;
+        var provisionallyDelivered:Boolean = false;
         _root.存档系统.flushDurableNow = function(reason):Boolean {
             _root.testKShopSaveCount++;
+            var target:Object = _root.物品栏.药剂栏.getItem(6);
+            provisionallyDelivered = target != null && target.name == "药剂" && target.value === 2
+                && _root.物品栏.背包.getIndexes().length == 0
+                && _root.虚拟币 == 920 && _root.商城购物车.length == 0;
             return false;
         };
         var commit:Object = requestCommit(preview.checkoutToken);
         _root.存档系统.flushDurableNow = oldFlush;
-        check(!commit.success && commit.error == "commit_pending"
+        trace("[CFN403_K_FENCE] provisionalDrug6=" + provisionallyDelivered
+            + " disposition=" + commit.error + " restoredK=" + _root.虚拟币
+            + " restoredSequence=" + _root._saveExt.drugLoadout.slots[6].lastDepletedSequence);
+        check(provisionallyDelivered && !commit.success && commit.error == "commit_pending"
                 && _root.虚拟币 == 1000 && _root.商城购物车.length == 1
                 && _root.物品栏.背包.getIndexes().length == 0 && _root.物品栏.药剂栏.getItem(6) == null
                 && _root._saveExt.drugLoadout.slots[6].lastDepletedSequence === 9
@@ -792,6 +800,10 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
 
         var retryPreview:Object = requestPreview([{idx:0, qty:2}]);
         var retry:Object = requestCommit(retryPreview.checkoutToken);
+        trace("[CFN403_K_RETRY] success=" + retry.success + " walletK=" + _root.虚拟币
+            + " bagSlots=" + _root.物品栏.背包.getIndexes().length
+            + " drug6=" + _root.物品栏.药剂栏.getItem(6).value
+            + " receipts=" + receipts.length + " saveAttempts=" + _root.testKShopSaveCount);
         check(retry.success === true && _root.虚拟币 == 920
                 && _root.物品栏.背包.getIndexes().length == 0 && _root.物品栏.药剂栏.getItem(6).value === 2
                 && receipts.length == 1 && _root.testKShopSaveCount == 2,
