@@ -43,6 +43,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         testDuplicateInformationCapacityClassification();
         testAcquirePlanningParity();
         testSupplementalAcquisitionRoutes();
+        testShopScalarDestinations();
         testTradeStrongSaveFailureFinality();
         testMultipleEquipmentPurchaseAndBounds();
         testPurchaseBoundsAtConfiguredLimit();
@@ -637,6 +638,66 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         resetOwned();
     }
 
+    private static function testShopScalarDestinations():Void {
+        resetOwned();
+        var oldK=_root.虚拟币, oldSkill=_root.技能点数, oldXP=_root.经验值;
+        var keys:Array=["金币","K点","经验值","技能点"], previous:Array=[];
+        var catalog:Object=_root.shops["测试商店"];
+        for(var i:Number=0;i<keys.length;i++) {
+            previous.push(ItemUtil.itemDataDict[keys[i]]);
+            ItemUtil.itemDataDict[keys[i]]=itemData(keys[i],"消耗品","货币",10);
+            catalog[91+i]=keys[i];
+        }
+        var bag:Object=_root.物品栏.背包;
+        for(i=0;i<bag.capacity;i++) bag.add(i,BaseItem.create("药剂",1));
+        var max:Number=NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER;
+        _root.金钱=max;_root.虚拟币=max-2;_root.技能点数=max-1;_root.经验值=max;
+        var view:Object={scalarDebits:{金币:3,经验值:1}};
+        var balanced:Object=ItemUtil.summarizeShopAcquire([{name:"金币",value:3},{name:"K点",value:2},
+            {name:"技能点",value:1},{name:"经验值",value:1}],view);
+        var blocked:Object=ItemUtil.summarizeShopAcquire([{name:"K点",value:2},{name:"K点",value:1}],null);
+        check(balanced.enough && balanced.requiredSlots==0 && balanced.names["$金币"].headroom==3
+                && balanced.names["$经验值"].headroom==1 && balanced.names["$技能点"].destination=="scalar"
+                && !blocked.enough && !blocked.invalid && blocked.error=="domain_cap" && blocked.names["$K点"].quantity==3
+                && ItemUtil.shopCapacityBound(blocked,"K点",2,9).maximum==1 && _root.虚拟币==max-2,
+            "four scalar resources use post-debit headroom and duplicate lines expose actionable limits in a full bag");
+        _root.金钱=5000;_root.虚拟币=10;_root.技能点数=20;_root.经验值=30;
+        service().execute("snapshot",{shopId:"测试商店"});
+        var req:Object={shopId:"测试商店",purchases:[{catalogIndex:92,quantity:2},{catalogIndex:94,quantity:3}],sales:[]};
+        var preview:Object=service().execute("tradePreview",req);
+        _root.技能点数=max;
+        var stale:Object=service().execute("tradeCommit",{shopId:"测试商店",expectedTradeToken:preview.tradeToken});
+        var zeroWrite:Boolean=!stale.success && stale.error=="domain_cap" && _root.金钱==5000
+            && _root.虚拟币==10 && _root.技能点数==max && _root.testNpcShopSaveCount==0;
+        _root.技能点数=20;preview=service().execute("tradePreview",req);
+        var result:Object=service().execute("tradeCommit",{shopId:"测试商店",expectedTradeToken:preview.tradeToken});
+        check(zeroWrite && preview.canCommit && preview.purchaseLines[0].destinationView=="scalar" && preview.purchaseLines[1].destinationView=="scalar"
+                && result.success && _root.金钱==5000-preview.buyTotal && _root.虚拟币==12 && _root.技能点数==23
+                && bag.getIndexes().length==bag.capacity,
+            "book-style scalar trade deducts the quoted gold and grants the exact K points and skill points");
+        var preSingle:Number=_root.金钱;
+        var buy:Object=service().execute("buy",{shopId:"测试商店",catalogIndex:92,quantity:2});
+        var safeWallet:Number=_root.金钱;
+        var refusedSingle:Object=service().execute("buy",{shopId:"测试商店",catalogIndex:91,quantity:1});
+        var refusedTrade:Object=service().execute("tradePreview",{shopId:"测试商店",purchases:[{catalogIndex:91,quantity:1}],sales:[]});
+        check(buy.success && buy.destinationView=="scalar" && safeWallet==preSingle-buy.total && _root.虚拟币==14
+                && refusedSingle.error=="domain_rejected" && refusedTrade.error=="domain_rejected" && refusedTrade.tradeToken==undefined
+                && _root.金钱==safeWallet && _root.技能点数==23,
+            "legacy scalar buy settles correctly and neither NPC purchase entry overwrites a gold item grant");
+        var granted:Boolean=ItemUtil.acquire([{name:"金币",value:3},{name:"K点",value:2},{name:"经验值",value:1},{name:"技能点",value:1}]);
+        check(granted && _root.金钱==safeWallet+3 && _root.虚拟币==16 && _root.经验值==31 && _root.技能点数==24
+                && bag.getIndexes().length==bag.capacity,
+            "shared asset acquisition continues to grant all four scalar resources exactly without inventory slots");
+        for(i=0;i<keys.length;i++) {
+            if(previous[i]===undefined) delete ItemUtil.itemDataDict[keys[i]];
+            else ItemUtil.itemDataDict[keys[i]]=previous[i];
+            delete catalog[91+i];
+        }
+        _root.虚拟币=oldK;_root.技能点数=oldSkill;_root.经验值=oldXP;
+        resetOwned();
+    }
+
+
     private static function testSupplementalAcquisitionRoutes():Void {
         resetOwned();
         var previousFeature:Object = _root._saveExt;
@@ -1052,6 +1113,25 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             }
             if (service().pricedQuantityBound(target, row[2]) != last) correct = false;
         }
+        var cache:Object = {};
+        var names:Object = {};
+        names["$first"] = {quantity:1, headroom:1, reason:"domain_cap"};
+        names["$second"] = {quantity:1, headroom:9, reason:"domain_cap"};
+        var capacity:Object = {names:names, failedGroups:0, requiredSlots:0, availableSlots:50, error:""};
+        var line:Object = {itemName:"first", quantity:1, total:100, basePrice:100, buyRatePermille:1000, maxQuantity:9};
+        var plan:Object = {projectedBalance:400};
+        var first:Object = service().getPurchaseBounds(plan, line, capacity, cache);
+        line.itemName = "second";
+        var second:Object = service().getPurchaseBounds(plan, line, capacity, cache);
+        // A hit must retain this row's own headroom; an entry in a colliding bucket must miss.
+        var quote:Object = cache["$100"];
+        quote.base = 101; quote.maxAffordable = 9;
+        var collision:Object = service().getPurchaseBounds(plan, line, capacity, cache);
+        plan.projectedBalance = 100;
+        var updated:Object = service().getPurchaseBounds(plan, line, capacity, cache);
+        correct = correct && first.maxByCapacity == 1 && second.maxByCapacity == 9
+            && first.maxAffordable == 5 && second.maxAffordable == 5 && collision.maxAffordable == 5
+            && updated.maxAffordable == 2;
         check(correct, "affordable bound equals exhaustive forward prices, including free prices and safe product overflow");
     }
 
@@ -1098,12 +1178,13 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         var instance:Object = bag.getItem(0);
         instance.getData = function():Object { return {displayname:"实例覆盖", rarity:"测试稀有度"}; };
         var staleCustom:Object = service().resolveExactTradeSale(stackRequest);
+        var staleGroup:Object = service().resolveTradeSale({scope:"same_name", policy:"plain_only", source:stack});
         delete instance.getData;
         bag.getItem(0).value++;
         var staleCount:Object = service().resolveExactTradeSale(stackRequest);
         bag.getItem(1).value.level++;
         var staleProjection:Object = service().resolveExactTradeSale(equipRequest);
-        check(accepts && staleCatalog.error == "stale_state" && staleCustom.error == "stale_state"
+        check(accepts && staleGroup.error == "stale_state" && staleCatalog.error == "stale_state" && staleCustom.error == "stale_state"
                 && staleCount.error == "stale_state" && staleProjection.error == "stale_state"
                 && _root.金钱 == 5000 && bag.getItem(0).value == 5,
             "one exact-sale check keeps stack count and equipment projection lease validation without any asset writes");

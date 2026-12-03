@@ -620,6 +620,7 @@ _root.UI系统.NPC商店WebView.executeBuy = function(params:Object):Object {
     if (resolved == null) return this.fail("item_not_found");
     var itemName:String = resolved.itemName;
     var itemData:Object = org.flashNight.arki.item.ItemUtil.getRawItemData(itemName);
+    if (itemName === "金币") return this.fail("domain_rejected");
     var quantity:Number = Number(params.quantity);
     // legacy buy 保持原版“一次一件装备”；npc-shop.v2 purchaseLimit 只作用于
     // 新 tradePreview/tradeCommit 协议，后者会把复数装备展开为独立实例。
@@ -975,6 +976,9 @@ _root.UI系统.NPC商店WebView.resolveTradePurchase = function(shopId:String, r
     if (resolved == null) return this.fail("item_not_found");
     var itemData:Object = org.flashNight.arki.item.ItemUtil.getRawItemData(resolved.itemName);
     if (itemData == null) return this.fail("item_not_found");
+    // Gold is this shop's settlement currency. No catalog sells gold; refuse a
+    // malformed listing before a preview token can authorize paying out and overwriting it.
+    if (resolved.itemName === "金币") return this.fail("domain_rejected");
     var maxQuantity:Number = this.getPurchaseLimit(resolved);
     if (quantity > maxQuantity) return this.fail("invalid_quantity");
     var requiredInfo:String = typeof resolved.raw == "string" || resolved.raw.requiredInfo == undefined
@@ -1063,6 +1067,7 @@ _root.UI系统.NPC商店WebView.resolveExactTradeSale = function(request:Object)
             returnedMods.push({name:String(item.value.mods[modIndex]), value:1});
         }
     }
+    var display:String = this.projectLegacyIdentityField(itemData.displayname, itemName);
     return {
         success:true,
         identity:kind + ":" + key,
@@ -1074,8 +1079,8 @@ _root.UI系统.NPC商店WebView.resolveExactTradeSale = function(request:Object)
         equipmentValue:kind == "bag" && typeof item.value == "object"
             ? org.flashNight.gesh.object.PersistedSnapshot.cloneData(item.value) : null,
         itemName:itemName,
-        displayName:this.projectLegacyIdentityField(itemData.displayname, itemName),
-        icon:this.projectLegacyIdentityField(itemData.icon, itemName),
+        displayName:display,
+        icon:itemData.icon === itemData.displayname ? display : this.projectLegacyIdentityField(itemData.icon, itemName),
         oldCount:oldCount,
         quantity:quantity,
         money:money,
@@ -1109,7 +1114,7 @@ _root.UI系统.NPC商店WebView.resolveTradeSale = function(request:Object):Obje
     if (scope != "same_name" || String(request.policy || "") != "plain_only") return this.fail("invalid_payload");
     var source:Object = request.source;
     if (source == undefined || String(source.containerId) != "背包") return this.fail("sell_forbidden");
-    var seedCheck:Object = org.flashNight.arki.item.InventoryPanelService.validateExternalSlotRef(source, false);
+    var seedCheck:Object = org.flashNight.arki.item.InventoryPanelService.validateExternalSaleRef(source, true);
     if (!seedCheck.success) return seedCheck;
     var seed:Object = seedCheck.item;
     var itemName:String = String(seed.name);
@@ -1275,14 +1280,36 @@ _root.UI系统.NPC商店WebView.pricedQuantityBound = function(target:Object, bu
     return maximum;
 };
 
-_root.UI系统.NPC商店WebView.getPurchaseBounds = function(plan:Object, target:Object, capacity:Object):Object {
+_root.UI系统.NPC商店WebView.getPurchaseBounds = function(plan:Object, target:Object, capacity:Object, priceCache:Object):Object {
     // projectedBalance already includes the full validated order. Replacing this
     // row can therefore spend its projected balance plus the row's validated price.
-    var budget:Number = org.flashNight.gesh.number.NumberUtil.addSafeIntegers(plan.projectedBalance, target.total);
-    if (isNaN(budget)) return null;
     var limit:Number = target.maxQuantity;
-    var limitCost:Number = limit == target.quantity ? target.total : this.purchaseAmountAt(target, limit);
-    var maxAffordable:Number = limitCost <= budget ? limit : this.pricedQuantityBound(target, budget);
+    // Cache only this order's verified price inputs. Distinct numbers can stringify to
+    // the same AVM1 dictionary key; primitives must also agree before reusing a result.
+    var priceKey:String;
+    var quoted:Object;
+    if (priceCache != null) {
+        priceKey = "$" + target.basePrice;
+        quoted = priceCache[priceKey];
+    }
+    var limitCost:Number;
+    var maxAffordable:Number;
+    if (quoted != null && quoted.base === target.basePrice && quoted.rate === target.buyRatePermille
+            && quoted.quantity === target.quantity && quoted.total === target.total
+            && quoted.limit === limit && quoted.balance === plan.projectedBalance) {
+        limitCost = quoted.limitCost;
+        maxAffordable = quoted.maxAffordable;
+    } else {
+        var budget:Number = org.flashNight.gesh.number.NumberUtil.addSafeIntegers(plan.projectedBalance, target.total);
+        if (isNaN(budget)) return null;
+        limitCost = limit == target.quantity ? target.total : this.purchaseAmountAt(target, limit);
+        maxAffordable = limitCost <= budget ? limit : this.pricedQuantityBound(target, budget);
+        if (priceCache != null) {
+            priceCache[priceKey] = {base:target.basePrice, rate:target.buyRatePermille,
+                quantity:target.quantity, total:target.total, limit:limit, balance:plan.projectedBalance,
+                limitCost:limitCost, maxAffordable:maxAffordable};
+        }
+    }
     var bound:Object = org.flashNight.arki.item.ItemUtil.shopCapacityBound(capacity, target.itemName, target.quantity, limit);
     // Positive quantities share the same nonnegative unit price and rate. A valid
     // forward price at the limit certifies every smaller product. An affordable
@@ -1325,7 +1352,7 @@ _root.UI系统.NPC商店WebView.executeTradePreview = function(params:Object):Ob
         plan.purchases.push(purchase);
         plan.buyTotal = org.flashNight.gesh.number.NumberUtil.addSafeNonNegativeIntegers(
             Number(plan.buyTotal), Number(purchase.total));
-        if (!org.flashNight.gesh.number.NumberUtil.isSafeNonNegativeInteger(plan.buyTotal)) {
+        if (isNaN(plan.buyTotal)) {
             return this.fail("invalid_price");
         }
     }
@@ -1356,7 +1383,7 @@ _root.UI系统.NPC商店WebView.executeTradePreview = function(params:Object):Ob
         });
         plan.sellTotal = org.flashNight.gesh.number.NumberUtil.addSafeNonNegativeIntegers(
             Number(plan.sellTotal), Number(saleGroup.money));
-        if (!org.flashNight.gesh.number.NumberUtil.isSafeNonNegativeInteger(plan.sellTotal)) {
+        if (isNaN(plan.sellTotal)) {
             return this.fail("invalid_price");
         }
     }
@@ -1378,38 +1405,35 @@ _root.UI系统.NPC商店WebView.executeTradePreview = function(params:Object):Ob
         return this.fail(String(capacity.error));
     }
     var enoughSpace:Boolean = capacity.enough;
+    var publicPurchases:Array = [];
+    var priceCache:Object = plan.purchases.length >= 10 ? {} : null;
     for (var purchaseIndex:Number = 0; purchaseIndex < plan.purchases.length; purchaseIndex++) {
         var purchaseRow:Object = plan.purchases[purchaseIndex];
         purchaseRow.destinationView = capacity.names["$" + purchaseRow.itemName].destination;
-        var bounds:Object = this.getPurchaseBounds(plan, purchaseRow, capacity);
+        var bounds:Object = this.getPurchaseBounds(plan, purchaseRow, capacity, priceCache);
         if (bounds == null) return this.fail("invalid_price");
-        plan.purchases[purchaseIndex].purchaseLimit = bounds.purchaseLimit;
-        plan.purchases[purchaseIndex].maxAffordable = bounds.maxAffordable;
-        plan.purchases[purchaseIndex].maxByCapacity = bounds.maxByCapacity;
-        plan.purchases[purchaseIndex].maxPurchasable = bounds.maxPurchasable;
-        plan.purchases[purchaseIndex].limitingReason = bounds.limitingReason;
-    }
-    // 与 publicSales 同理：内部 purchase 对象残留 success 等私有键，
-    // 桥层白名单只认契约字段，出站前必须投影，否则含购买的预览会被判为回包不完整。
-    var publicPurchases:Array = [];
-    for (var publicIndex:Number = 0; publicIndex < plan.purchases.length; publicIndex++) {
-        var publicPurchase:Object = plan.purchases[publicIndex];
+        purchaseRow.purchaseLimit = bounds.purchaseLimit;
+        purchaseRow.maxAffordable = bounds.maxAffordable;
+        purchaseRow.maxByCapacity = bounds.maxByCapacity;
+        purchaseRow.maxPurchasable = bounds.maxPurchasable;
+        purchaseRow.limitingReason = bounds.limitingReason;
+        // The wire projection excludes private planning fields.
         publicPurchases.push({
-            catalogIndex:publicPurchase.catalogIndex,
-            itemName:publicPurchase.itemName,
-            displayName:publicPurchase.displayName,
-            icon:publicPurchase.icon,
-            quantity:publicPurchase.quantity,
-            unitPrice:publicPurchase.unitPrice,
-            total:publicPurchase.total,
-            maxQuantity:publicPurchase.maxQuantity,
-            itemKind:publicPurchase.itemKind,
-            destinationView:publicPurchase.destinationView,
-            purchaseLimit:publicPurchase.purchaseLimit,
-            maxAffordable:publicPurchase.maxAffordable,
-            maxByCapacity:publicPurchase.maxByCapacity,
-            maxPurchasable:publicPurchase.maxPurchasable,
-            limitingReason:publicPurchase.limitingReason
+            catalogIndex:purchaseRow.catalogIndex,
+            itemName:purchaseRow.itemName,
+            displayName:purchaseRow.displayName,
+            icon:purchaseRow.icon,
+            quantity:purchaseRow.quantity,
+            unitPrice:purchaseRow.unitPrice,
+            total:purchaseRow.total,
+            maxQuantity:purchaseRow.maxQuantity,
+            itemKind:purchaseRow.itemKind,
+            destinationView:purchaseRow.destinationView,
+            purchaseLimit:purchaseRow.purchaseLimit,
+            maxAffordable:purchaseRow.maxAffordable,
+            maxByCapacity:purchaseRow.maxByCapacity,
+            maxPurchasable:purchaseRow.maxPurchasable,
+            limitingReason:purchaseRow.limitingReason
         });
     }
     this.tradeSeq++;

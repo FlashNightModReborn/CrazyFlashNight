@@ -1138,7 +1138,7 @@ class org.flashNight.arki.item.InventoryPanelService {
     }
 
     private static function validateSlotRef(ref:Object, mustOccupy:Boolean, checkCount:Boolean,
-            checkNumericStack:Boolean):Object {
+            checkNumericStack:Boolean, saleFields:Boolean):Object {
         if (ref == undefined) return fail("invalid_payload");
         var containerId:String = String(ref.containerId);
         var inventory:ArrayInventory = resolveContainer(containerId);
@@ -1160,7 +1160,7 @@ class org.flashNight.arki.item.InventoryPanelService {
         if (item !== leaseArray(_leaseRefs, containerId)[slot]) return fail("stale_state");
         if (mustOccupy && item == null) return fail("stale_state");
         var slotCheck:Object = {success: true, containerId: containerId, inventory: inventory, slot: slot, item: item};
-        if (!confirmProjectionMatches(slotCheck, checkNumericStack === true)) return fail("stale_state");
+        if (!confirmProjectionMatches(slotCheck, checkNumericStack === true || saleFields === true)) return fail("stale_state");
         if (checkCount || (checkNumericStack === true && item != null && typeof item.value == "number")) {
             if (item == null || typeof item.value != "number") return fail("stale_state");
             if (Number(item.value) != Number(leaseArray(_leaseCounts, containerId)[slot])) return fail("stale_state");
@@ -1178,8 +1178,10 @@ class org.flashNight.arki.item.InventoryPanelService {
     }
 
     // 出售项总是验证物理身份与确认投影，只有数值堆额外绑定快照数量与合并键。
-    public static function validateExternalSaleRef(ref:Object):Object {
-        return validateSlotRef(ref, true, false, true);
+    public static function validateExternalSaleRef(ref:Object, groupSeed:Boolean):Object {
+        // An exact numeric sale checks its leased count; the same-name seed authorizes
+        // grouping, whose current quantities and protection are resolved by the caller.
+        return validateSlotRef(ref, true, false, groupSeed !== true, true);
     }
 
     /**

@@ -825,7 +825,11 @@ class org.flashNight.arki.item.ItemUtil{
                         || scalarTotal > MAX_SAFE_COLLECTION_QUANTITY
                         || isNaN(scalarCurrent) || !isFinite(scalarCurrent)
                         || Math.floor(scalarCurrent) != scalarCurrent
-                        || scalarCurrent + scalarTotal > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "domain_cap");
+                        || scalarCurrent > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "domain_cap");
+                var scalarRoom:Number = Math.min(MAX_SAFE_COLLECTION_QUANTITY,
+                    MAX_SAFE_COLLECTION_QUANTITY - scalarCurrent);
+                if (summary != null) recordShopCapacity(summary, name, scalarTotal, scalarRoom, "scalar", "domain_cap");
+                else if (scalarTotal > scalarRoom) return rejectRequirement(rejection, "domain_cap");
                 // 同名标量奖励聚合，避免资产 last-wins、回执 merge-sum 的账实分叉。
                 list[name] = scalarTotal;
                 continue;

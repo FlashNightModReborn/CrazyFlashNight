@@ -78,10 +78,10 @@ $suiteConfigs = @{
             '(?m)^CraftingPanelServiceTest Tests Passed: 235\r?$'
             '(?m)^CraftingPanelServiceTest Tests Failed: 0\r?$'
             '(?m)^--- SynthesisIndexTest: 18/18 passed, 0 failed ---\r?$'
-            '(?m)^NpcShopPanelServiceTest Tests Passed: 138\r?$'
+            '(?m)^NpcShopPanelServiceTest Tests Passed: 142\r?$'
             '(?m)^NpcShopPanelServiceTest Tests Failed: 0\r?$'
         )
-        Summary = 'ArrayInventoryIndex 31/31, EquipmentInventory 28/28, Inventory 194/194, Crafting 235/235, Synthesis 18/18, NPC 138/138'
+        Summary = 'ArrayInventoryIndex 31/31, EquipmentInventory 28/28, Inventory 194/194, Crafting 235/235, Synthesis 18/18, NPC 142/142'
     }
     Shared = @{
         DomainId = 'item-panels-shared'
@@ -133,10 +133,10 @@ $suiteConfigs = @{
         Fqns = @('org.flashNight.arki.item.NpcShopPanelServiceTest')
         Additional = @('scripts\逻辑系统分区\商店系统_兼容.as')
         Patterns = @(
-            '(?m)^NpcShopPanelServiceTest Tests Passed: 138\r?$'
+            '(?m)^NpcShopPanelServiceTest Tests Passed: 142\r?$'
             '(?m)^NpcShopPanelServiceTest Tests Failed: 0\r?$'
         )
-        Summary = 'NPC 138/138'
+        Summary = 'NPC 142/142'
     }
 }
 $selected = $suiteConfigs[$Suite]
