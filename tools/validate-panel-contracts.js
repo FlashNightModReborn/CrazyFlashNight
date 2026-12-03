@@ -232,9 +232,11 @@ function validateSourceCheckSchema(check, at, errors) {
   const common = ["kind", "file"];
   const definitions = {
     "csharp-const-int": ["symbol", "fieldId", "boundary"],
+    "csharp-const-value": ["symbol", "value"],
     "csharp-integer-guard": ["argument", "minimum", "maximum", "occurrences"],
     "as2-number-assignment": ["symbol", "fieldId", "boundary"],
-    "as2-ternary-else-int": ["variable", "condition", "fieldId", "boundary"]
+    "as2-ternary-else-int": ["variable", "condition", "fieldId", "boundary"],
+    "javascript-number-assignment": ["symbol", "value"]
   };
   if (!Object.prototype.hasOwnProperty.call(definitions, check.kind)) {
     exactKeys(check, common, [], at, errors);
@@ -247,7 +249,7 @@ function validateSourceCheckSchema(check, at, errors) {
   stringValue(check.kind, at + ".kind", errors);
   safeRelativeFile(check.file, at + ".file", errors);
   specific.forEach(function (key) {
-    if (key === "occurrences") integerValue(check[key], at + ".occurrences", errors);
+    if (key === "occurrences" || key === "value") integerValue(check[key], at + "." + key, errors);
     else stringValue(check[key], at + "." + key, errors);
   });
   if (check.occurrences !== undefined && check.occurrences < 1) {
@@ -280,8 +282,33 @@ function validateSourceCheckSchema(check, at, errors) {
   }
 }
 
+function validateArrayFieldSchema(field, at, errors) {
+  if (!exactKeys(field, ["id", "requestPaths", "responsePaths", "minimum", "maximum"], [], at, errors)) return;
+  stringValue(field.id, at + ".id", errors);
+  integerValue(field.minimum, at + ".minimum", errors);
+  integerValue(field.maximum, at + ".maximum", errors);
+  ["requestPaths", "responsePaths"].forEach(function(kind) {
+    const paths = field[kind];
+    if (!Array.isArray(paths)) { addError(errors, "schema.array", at + "." + kind, "expected array"); return; }
+    paths.forEach(function(entry, index) {
+      const pathAt = at + "." + kind + "[" + index + "]";
+      const optional = kind === "responsePaths" ? ["matchesRequest"] : [];
+      if (!exactKeys(entry, ["cmd", "path"], optional, pathAt, errors)) return;
+      stringValue(entry.cmd, pathAt + ".cmd", errors);
+      stringValue(entry.path, pathAt + ".path", errors);
+      if (entry.matchesRequest !== undefined && typeof entry.matchesRequest !== "boolean") {
+        addError(errors, "schema.boolean", pathAt + ".matchesRequest", "expected boolean");
+      }
+    });
+  });
+  if (Array.isArray(field.requestPaths) && Array.isArray(field.responsePaths)
+      && field.requestPaths.length + field.responsePaths.length === 0) {
+    addError(errors, "schema.array_paths", at, "array field needs at least one request or response path");
+  }
+}
+
 function validateContractSchema(contract, errors) {
-  if (!exactKeys(contract, ["contractVersion", "authorityKinds", "domains", "vectors"], [], "$", errors)) return;
+  if (!exactKeys(contract, ["contractVersion", "authorityKinds", "domains", "vectors"], ["arrayVectors"], "$", errors)) return;
   integerValue(contract.contractVersion, "$.contractVersion", errors);
   if (!Array.isArray(contract.authorityKinds)) {
     addError(errors, "schema.array", "$.authorityKinds", "expected array");
@@ -297,7 +324,7 @@ function validateContractSchema(contract, errors) {
       const at = "$.domains[" + domainIndex + "]";
       if (!exactKeys(domain,
         ["id", "wireDomain", "hostTask", "flashResponseTask", "hostResponseHandler", "hostPayloadMode", "flashCommandHandler", "flashSources", "commands", "numericFields", "sourceChecks"],
-        [], at, errors)) return;
+        ["arrayFields", "arrayConstraints"], at, errors)) return;
       stringValue(domain.id, at + ".id", errors);
       stringValue(domain.wireDomain, at + ".wireDomain", errors);
       safeRelativeFile(domain.hostTask, at + ".hostTask", errors);
@@ -373,6 +400,22 @@ function validateContractSchema(contract, errors) {
           }
         });
       }
+      if (domain.arrayFields !== undefined) {
+        if (!Array.isArray(domain.arrayFields)) addError(errors, "schema.array", at + ".arrayFields", "expected array");
+        else domain.arrayFields.forEach(function(field, index) {
+          validateArrayFieldSchema(field, at + ".arrayFields[" + index + "]", errors);
+        });
+      }
+      if (domain.arrayConstraints !== undefined) {
+        if (!Array.isArray(domain.arrayConstraints)) addError(errors, "schema.array", at + ".arrayConstraints", "expected array");
+        else domain.arrayConstraints.forEach(function(constraint, index) {
+          const constraintAt = at + ".arrayConstraints[" + index + "]";
+          if (!exactKeys(constraint, ["cmd", "fields", "minTotal"], [], constraintAt, errors)) return;
+          stringValue(constraint.cmd, constraintAt + ".cmd", errors);
+          stringArray(constraint.fields, constraintAt + ".fields", errors);
+          integerValue(constraint.minTotal, constraintAt + ".minTotal", errors);
+        });
+      }
       if (!Array.isArray(domain.sourceChecks)) {
         addError(errors, "schema.array", at + ".sourceChecks", "expected sourceChecks array");
       } else {
@@ -418,6 +461,24 @@ function validateContractSchema(contract, errors) {
         }
       }
     }
+  }
+  if (contract.arrayVectors !== undefined) {
+    if (!isObject(contract.arrayVectors)) addError(errors, "schema.object", "$.arrayVectors", "expected object");
+    else Object.keys(contract.arrayVectors).forEach(function(domainKey) {
+      const vectors = contract.arrayVectors[domainKey];
+      if (!isObject(vectors)) { addError(errors, "schema.object", "$.arrayVectors." + domainKey, "expected object"); return; }
+      Object.keys(vectors).forEach(function(fieldId) {
+        const vector = vectors[fieldId], at = "$.arrayVectors." + domainKey + "." + fieldId;
+        if (!exactKeys(vector, ["fieldId", "valid", "invalid"], [], at, errors)) return;
+        stringValue(vector.fieldId, at + ".fieldId", errors);
+        ["valid", "invalid"].forEach(function(kind) {
+          if (!Array.isArray(vector[kind]) || vector[kind].length === 0) {
+            addError(errors, "schema.array", at + "." + kind, "expected non-empty integer array"); return;
+          }
+          vector[kind].forEach(function(value, index) { integerValue(value, at + "." + kind + "[" + index + "]", errors); });
+        });
+      });
+    });
   }
 }
 
@@ -579,6 +640,27 @@ function validateSemantics(contract, errors) {
       }
     });
 
+    const arrayFieldIds = new Set();
+    (domain.arrayFields || []).forEach(function(field, index) {
+      const fieldAt = domainAt + ".arrayFields[" + index + "]";
+      if (arrayFieldIds.has(field.id)) addError(errors, "contract.duplicate_array_field", fieldAt + ".id", "duplicate array field");
+      arrayFieldIds.add(field.id);
+      if (!Number.isSafeInteger(field.minimum) || !Number.isSafeInteger(field.maximum)
+          || field.minimum < 0 || field.maximum < field.minimum) {
+        addError(errors, "contract.array_range", fieldAt, "invalid array count range");
+      }
+      field.requestPaths.concat(field.responsePaths).forEach(function(entry, pathIndex) {
+        if (!commandNames.has(entry.cmd)) addError(errors, "contract.array_unknown_cmd", fieldAt + ".paths[" + pathIndex + "]", "unknown command");
+      });
+    });
+    (domain.arrayConstraints || []).forEach(function(constraint, index) {
+      const constraintAt = domainAt + ".arrayConstraints[" + index + "]";
+      if (!commandNames.has(constraint.cmd)) addError(errors, "contract.array_unknown_cmd", constraintAt + ".cmd", "unknown command");
+      constraint.fields.forEach(function(id) {
+        if (!arrayFieldIds.has(id)) addError(errors, "contract.array_unknown_field", constraintAt + ".fields", "unknown array field " + id);
+      });
+    });
+
     domain.sourceChecks.forEach(function (check, checkIndex) {
       const checkAt = domainAt + ".sourceChecks[" + checkIndex + "]";
       if (check.fieldId !== undefined) {
@@ -655,6 +737,29 @@ function validateSemantics(contract, errors) {
       if (!Object.prototype.hasOwnProperty.call(domainVectors, fieldId)) {
         addError(errors, "contract.vector_missing_field", "$.vectors." + domain.id, "missing vectors for " + fieldId);
       }
+    });
+  });
+
+  const arrayVectors = contract.arrayVectors || {};
+  Object.keys(arrayVectors).forEach(function(domainKey) {
+    if (!domainIds.has(domainKey)) addError(errors, "contract.array_vector_unknown_domain", "$.arrayVectors." + domainKey, "unknown domain");
+  });
+  contract.domains.forEach(function(domain) {
+    const fields = domain.arrayFields || [], vectors = arrayVectors[domain.id] || {};
+    if (fields.length && !arrayVectors[domain.id]) addError(errors, "contract.array_vector_missing_domain", "$.arrayVectors." + domain.id, "array fields need vectors");
+    fields.forEach(function(field) {
+      const vector = vectors[field.id], at = "$.arrayVectors." + domain.id + "." + field.id;
+      if (!vector) { addError(errors, "contract.array_vector_missing", at, "missing array vector"); return; }
+      if (vector.fieldId !== field.id) addError(errors, "contract.array_vector_field_id", at + ".fieldId", "field id mismatch");
+      vector.valid.forEach(function(value) {
+        if (value < field.minimum || value > field.maximum) addError(errors, "contract.array_vector_valid_outside", at + ".valid", "valid count outside declared range");
+      });
+      vector.invalid.forEach(function(value) {
+        if (value >= field.minimum && value <= field.maximum) addError(errors, "contract.array_vector_invalid_inside", at + ".invalid", "invalid count is inside declared range");
+      });
+    });
+    Object.keys(vectors).forEach(function(id) {
+      if (!fields.some(function(field) { return field.id === id; })) addError(errors, "contract.array_vector_unknown_field", "$.arrayVectors." + domain.id + "." + id, "unknown array field");
     });
   });
 
@@ -1531,8 +1636,8 @@ function validateSources(contract, root, overrides, errors) {
       if (check.fieldId !== undefined) {
         const boundary = findBoundary(domain, check.fieldId, check.boundary);
         expectedValue = boundary ? boundary.value : null;
-      }
-      if (check.kind === "csharp-const-int") {
+      } else if (check.value !== undefined) expectedValue = check.value;
+      if (check.kind === "csharp-const-int" || check.kind === "csharp-const-value") {
         const pattern = new RegExp("\\bconst\\s+int\\s+" + escapeRegExp(check.symbol) + "\\s*=\\s*(-?\\d+)\\s*;", "g");
         const values = [];
         let match;
@@ -1576,6 +1681,17 @@ function validateSources(contract, root, overrides, errors) {
             "found " + (relevantCalls.length - recognizedCount)
               + " uncontracted integer guard(s) for " + check.argument);
         }
+      } else if (check.kind === "javascript-number-assignment") {
+        const pattern = new RegExp("\\bvar\\s+" + escapeRegExp(check.symbol) + "\\s*=\\s*(-?\\d+)\\s*;", "g");
+        const values = [];
+        let match;
+        while ((match = pattern.exec(source)) !== null) {
+          if (sourceCodePositions[match.index]) values.push(Number(match[1]));
+        }
+        if (values.length !== 1 || values[0] !== expectedValue) {
+          addError(errors, "source.javascript_assignment_drift", checkAt,
+            check.symbol + " parsed values " + JSON.stringify(values) + ", expected [" + expectedValue + "]");
+        }
       } else if (check.kind === "as2-number-assignment") {
         const pattern = new RegExp(escapeRegExp(check.symbol) + "(?:\\s*:\\s*[A-Za-z_$][\\w$]*)?\\s*=\\s*(-?\\d+)\\s*;", "g");
         const values = [];
@@ -1610,7 +1726,7 @@ function validateSources(contract, root, overrides, errors) {
 
 function countsFor(contract) {
   if (!contract || !Array.isArray(contract.domains)) {
-    return { domains: 0, commands: 0, numericFields: 0, vectors: 0, sourceChecks: 0 };
+    return { domains: 0, commands: 0, numericFields: 0, vectors: 0, sourceChecks: 0, arrayFields: 0, arrayVectors: 0 };
   }
   return {
     domains: contract.domains.length,
@@ -1619,7 +1735,11 @@ function countsFor(contract) {
     vectors: isObject(contract.vectors) ? Object.keys(contract.vectors).reduce(function (sum, key) {
       return sum + (isObject(contract.vectors[key]) ? Object.keys(contract.vectors[key]).length : 0);
     }, 0) : 0,
-    sourceChecks: contract.domains.reduce(function (sum, domain) { return sum + (Array.isArray(domain.sourceChecks) ? domain.sourceChecks.length : 0); }, 0)
+    sourceChecks: contract.domains.reduce(function (sum, domain) { return sum + (Array.isArray(domain.sourceChecks) ? domain.sourceChecks.length : 0); }, 0),
+    arrayFields: contract.domains.reduce(function (sum, domain) { return sum + (Array.isArray(domain.arrayFields) ? domain.arrayFields.length : 0); }, 0),
+    arrayVectors: isObject(contract.arrayVectors) ? Object.keys(contract.arrayVectors).reduce(function (sum, key) {
+      return sum + (isObject(contract.arrayVectors[key]) ? Object.keys(contract.arrayVectors[key]).length : 0);
+    }, 0) : 0
   };
 }
 

@@ -163,6 +163,8 @@
     var ROW_FINGERPRINT_PATTERN = /^kpr1\.([0-9a-f]{16})\.(0|[1-9][0-9]{0,3})$/;
     var BATCH_OPERATION_ID_PATTERN = /^[A-Za-z0-9._-]{1,96}$/;
     var MAX_BATCH_ROWS = 40;
+    var MAX_CART_WRITE_LINES = 40;
+    var MAX_CART_READ_LINES = 256;
 
     function parseRowFingerprint(value) {
         if (typeof value !== 'string') return null;
@@ -189,8 +191,9 @@
         return JSON.parse(JSON.stringify(value));
     }
 
-    function normalizeCartPayload(value, minimum) {
-        if (!Array.isArray(value) || value.length < minimum || value.length > 40) return null;
+    function normalizeCartPayload(value, minimum, maximum) {
+        maximum = maximum == null ? MAX_CART_WRITE_LINES : maximum;
+        if (!Array.isArray(value) || value.length < minimum || value.length > maximum) return null;
         var result = [];
         for (var i = 0; i < value.length; i++) {
             var line = value[i];
@@ -413,7 +416,7 @@
     }
 
     function sanitizeCartSnapshot(value, catalog) {
-        var clean = normalizeCartPayload(value, 0);
+        var clean = normalizeCartPayload(value, 0, MAX_CART_READ_LINES);
         if (!clean) return null;
         var byIndex = catalogMap(catalog), seen = {};
         for (var i = 0; i < clean.length; i++) {
@@ -769,6 +772,8 @@
         sanitizeResponse:sanitizeResponse,
         sanitizeCatalog:sanitizeCatalog,
         sanitizePurchased:sanitizePurchased,
+        MAX_CART_WRITE_LINES:MAX_CART_WRITE_LINES,
+        MAX_CART_READ_LINES:MAX_CART_READ_LINES,
         NAVIGATION_WATCHDOG_MS:NAVIGATION_WATCHDOG_MS,
         parseProcurementNavigationInit:parseProcurementNavigationInit,
         createReturnCraftingRecipeMessage:createReturnCraftingRecipeMessage,

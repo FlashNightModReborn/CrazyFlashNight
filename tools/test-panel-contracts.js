@@ -161,6 +161,53 @@ function run() {
     });
   });
 
+  test("shop array count contracts bind request, response and exact read/write limits", function () {
+    const npc = contract.domains.find(function(domain) { return domain.id === "npcshop"; });
+    const kshop = contract.domains.find(function(domain) { return domain.id === "kshop"; });
+    assert(npc.arrayFields.length === 2 && kshop.arrayFields.length === 2,
+      "NPC and KShop must declare explicit array count fields");
+    assert(npc.arrayFields.every(function(field) {
+      return field.responsePaths[0].matchesRequest === true;
+    }), "NPC preview response rows must stay equal to the frozen request rows");
+    const cartWrite = kshop.arrayFields.find(function(field) { return field.id === "cartWrite"; });
+    const cartRead = kshop.arrayFields.find(function(field) { return field.id === "cartRead"; });
+    assert(cartWrite.maximum === 40 && cartRead.maximum === 256,
+      "KShop legacy cart recovery must not expand save or checkout authority");
+
+    let mutated = clone(contract);
+    mutated.domains.find(function(domain) { return domain.id === "npcshop"; })
+      .arrayFields[0].maximum = 41;
+    assertError(validator.validateRepository({root:ROOT, contract:mutated}),
+      "contract.array_vector_invalid_inside");
+    mutated = clone(contract);
+    mutated.domains.find(function(domain) { return domain.id === "kshop"; })
+      .arrayFields.find(function(field) { return field.id === "cartRead"; }).maximum = 40;
+    assertError(validator.validateRepository({root:ROOT, contract:mutated}),
+      "contract.array_vector_valid_outside");
+    mutated = clone(contract);
+    mutated.domains.find(function(domain) { return domain.id === "npcshop"; })
+      .arrayFields[0].unexpected = true;
+    assertError(validator.validateRepository({root:ROOT, contract:mutated}), "schema.unknown_key");
+  });
+
+  test("shop array source anchors reject independent Web or Host cap drift", function () {
+    const npcPath = "launcher/web/modules/npcshop-runtime.js";
+    let source = replaceOnce(read(npcPath), /var MAX_PURCHASE_LINES = 40;/,
+      "var MAX_PURCHASE_LINES = 41;", "NPC purchase lines");
+    assertError(validator.validateRepository({root:ROOT, contract:clone(contract),
+      sourceOverrides:{[npcPath]:source}}), "source.javascript_assignment_drift");
+    const kPath = "launcher/web/modules/kshop-runtime.js";
+    source = replaceOnce(read(kPath), /var MAX_CART_READ_LINES = 256;/,
+      "var MAX_CART_READ_LINES = 40;", "KShop read lines");
+    assertError(validator.validateRepository({root:ROOT, contract:clone(contract),
+      sourceOverrides:{[kPath]:source}}), "source.javascript_assignment_drift");
+    const hostPath = "launcher/src/Tasks/ShopTask.cs";
+    source = replaceOnce(read(hostPath), /private const int MAX_CART_READ_LINES = 256;/,
+      "private const int MAX_CART_READ_LINES = 40;", "KShop Host read lines");
+    assertError(validator.validateRepository({root:ROOT, contract:clone(contract),
+      sourceOverrides:{[hostPath]:source}}), "source.csharp_const_drift");
+  });
+
   test("pet committed writes surface deferred scene projection without inviting replay", function () {
     const web = read("launcher/web/modules/pet-panel.js");
     const level = sectionBetween(web,

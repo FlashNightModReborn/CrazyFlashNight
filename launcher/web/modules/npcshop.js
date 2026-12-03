@@ -285,6 +285,7 @@ var NpcShop = (function() {
             if (_purchaseIntents[key].quantity >= cap) { toast('已达到单笔可购买上限 ' + cap + '。', 'warning', {silent:true}); cue('illegal'); return; }
             _purchaseIntents[key].quantity += 1;
         } else {
+            if (!NpcShopRuntime.canAddIntent(_purchaseIntents, key, NpcShopRuntime.MAX_PURCHASE_LINES)) { toast('已选择40种，本单最多40种。请先移除一种再添加。', 'warning', {silent:true}); cue('illegal'); return; }
             _purchaseIntents[key] = {catalogIndex:Number(item.catalogIndex), quantity:1, maxQuantity:cap, item:item};
         }
         _draftRevision++;
@@ -306,11 +307,10 @@ var NpcShop = (function() {
     function quickBulkSale(slot) {
         if (_materialNavigation.isReturning() || _busy || _previewBusy || _owner.needsReconcile || inventoryWriteUnavailable() || !slot || !slot.occupied) return;
         var identity = saleIdentity('bag', slot);
-        var max = Math.max(1, Math.floor(Number(slot.item && slot.item.quantity) || 1));
-        _saleIntents[identity] = {
-            identity:identity, quantity:max, maxQuantity:max, scope:'same_name', item:slot.item || {},
-            source:{containerId:'背包', slot:Number(slot.physicalSlot), expectedLease:String(slot.slotLease)}
-        };
+        var changed = NpcShopRuntime.changeSaleIntent(_saleIntents, identity, true,
+            saleBagSlots(), NpcShopRuntime.isPlainProjectedItem);
+        if (changed.error) { toast(changed.error === 'no_plain' ? '没有可全售的同名普通装备。' : '已选择50组，本单最多50组。请先减少一组再全售。', 'warning'); cue('illegal'); return; }
+        _saleIntents = changed.next;
         _draftRevision++;
         showGuideOnce('bulk_sale', '同名全售会扫描整个背包，并自动保护强化、进阶和带插件的装备。');
         syncOwnedIntentCard('bag', slot); refreshControls(); cue('activate');
@@ -331,12 +331,12 @@ var NpcShop = (function() {
             if (_ownedPanes[viewId]) _ownedPanes[viewId].setSelected(slot, false);
         } else {
             var max = Math.max(1, Math.floor(Number(slot.item && slot.item.quantity) || 1));
-            _saleIntents[identity] = {
-                identity:identity, quantity:max, maxQuantity:max, scope:'slot', item:slot.item || {},
-                source:viewId === 'bag'
-                    ? {containerId:'背包', slot:Number(slot.physicalSlot), expectedLease:String(slot.slotLease)}
-                    : {viewId:'material', key:String(slot.collectionKey), expectedLease:String(slot.slotLease)}
-            };
+            var created = {identity:identity, quantity:max, maxQuantity:max, scope:'slot', item:slot.item || {},
+                source:viewId === 'bag' ? {containerId:'背包', slot:Number(slot.physicalSlot), expectedLease:String(slot.slotLease)}
+                    : {viewId:'material', key:String(slot.collectionKey), expectedLease:String(slot.slotLease)}};
+            if (viewId === 'bag' && !NpcShopRuntime.canAddExactSale(_saleIntents, created, NpcShopRuntime.isPlainProjectedItem)) { toast('该普通装备已包含在同名全售中；请先关闭全售再逐格选择。', 'warning'); cue('illegal'); return; }
+            if (!NpcShopRuntime.canAddIntent(_saleIntents, identity, NpcShopRuntime.MAX_SALE_INTENTS)) { toast('已选择50组，本单最多50组。请先移除一组再添加。', 'warning'); cue('illegal'); return; }
+            _saleIntents[identity] = created;
             if (_ownedPanes[viewId]) _ownedPanes[viewId].setSelected(slot, true);
         }
         _draftRevision++;
@@ -408,6 +408,7 @@ var NpcShop = (function() {
         else _draftRevision++;
     }
     function selectionPayload(draft) { return NpcShopSecondaryPages.selectionPayload(_shopId, draft || cartDraft()); }
+    function saleBagSlots() { var surface = _inventoryAdapter.getReceipt(), bag = surface && NpcShopSecondaryPages.fullBag(surface.windows); return bag ? bag.slots : (getView('bag') || {}).slots; }
     function selectionCount(draft) { draft = draft || cartDraft(); return Object.keys(draft.purchases).length + Object.keys(draft.sales).length; }
     function inventoryWriteUnavailable() { return !_inventoryState.ready || !!_inventoryState.busyOwner || !!_inventoryState.refreshRequired; }
     function openSettlement() {
@@ -471,6 +472,8 @@ var NpcShop = (function() {
         var requestCheckpoint = JSON.stringify(draft);
         _activePreview = revision; renderSettlementLoading();
         var payload = selectionPayload(draft), previewDraftRev = settlementRevision();
+        var limitError = NpcShopRuntime.validateTradePayloadLimits(payload);
+        if (limitError) { _activePreview = 0; _previewBusy = false; handlePreviewError({success:false,error:limitError}); return; }
         var issued = request('tradePreview', payload, function(response) {
             if (epoch !== _previewEpoch || revision !== _activePreview || !_settlementPresenter || !_settlementPresenter.isActive()) return;
             _activePreview = 0; _previewBusy = false;
@@ -484,7 +487,7 @@ var NpcShop = (function() {
             if (_previewQueued) requestTradePreview();
         });
         if (!issued && epoch === _previewEpoch && revision === _activePreview) {
-            _activePreview = 0; _previewBusy = false; renderSettlementFailure('disconnected', false);
+            _activePreview = 0; _previewBusy = false; handlePreviewError({success:false,error:'disconnected'});
         }
     }
     function renderSettlementLoading() {
@@ -502,15 +505,6 @@ var NpcShop = (function() {
             draftStale:_settlementDraftRev !== settlementRevision()
         });
     }
-    function restoreSettlementCheckpoint() {
-        if (!_settlement || !_settlementCheckpoint) return false;
-        var checkpoint = JSON.parse(_settlementCheckpoint);
-        if (_shortcutDraft) { _shortcutDraft.purchases = checkpoint.purchases; _shortcutDraft.sales = checkpoint.sales; }
-        else { _purchaseIntents = checkpoint.purchases; _saleIntents = checkpoint.sales; }
-        _previewQueued = false;
-        markSettlementEdited(); _settlementDraftRev = settlementRevision();
-        syncAllIntentCards(); refreshControls(); return true;
-    }
     function handlePreviewError(response, shortcut) {
         var error = String(response && response.error || 'invalid_response');
         if ((response && response.requiresReconcile) || error === 'reconcile_required') {
@@ -521,10 +515,9 @@ var NpcShop = (function() {
             handleError(response); refreshSnapshot(shortcut === true); return;
         }
         handleError(response);
-        var recovered = restoreSettlementCheckpoint();
-        if (recovered) renderSettlement();
-        else { _settlement = null; _settlementDraftRev = -1; }
-        renderSettlementFailure(error, recovered);
+        _settlement = NpcShopSecondaryPages.buildDraftSettlement(settlementDraft());
+        _settlementDraftRev = -1; renderSettlement();
+        renderSettlementFailure(error, false);
     }
     function setIntentQuantity(kind, identity, quantity, reason) {
         var draft = settlementDraft();
@@ -544,7 +537,11 @@ var NpcShop = (function() {
         if (_materialNavigation.isReturning() || !line || _busy || _previewBusy
                 || _owner.needsReconcile || !line.source
                 || line.source.containerId !== '背包') return;
-        line.scope = enabled ? 'same_name' : 'slot'; markSettlementEdited();
+        var changed = NpcShopRuntime.changeSaleIntent(settlementDraft().sales, identity, enabled,
+            saleBagSlots(), NpcShopRuntime.isPlainProjectedItem);
+        if (changed.error) { toast(changed.error === 'no_plain' ? '没有可全售的同名普通装备。' : '已选择50组，本单最多50组。', 'warning'); cue('illegal'); return; }
+        if (_shortcutDraft) _shortcutDraft.sales = changed.next; else _saleIntents = changed.next;
+        markSettlementEdited();
         if (enabled) showGuideOnce('bulk_sale', '同名全售会扫描整个背包，并自动保护强化、进阶和带插件的装备。');
         syncAllIntentCards(); requestTradePreview();
     }

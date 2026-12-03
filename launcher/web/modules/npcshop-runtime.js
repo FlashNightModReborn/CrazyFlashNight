@@ -17,6 +17,8 @@
     var PANEL_INSTANCE_PATTERN = /^[A-Za-z0-9._~-]{1,128}$/;
     var NAVIGATION_CALL_ID_PATTERN = /^[A-Za-z0-9._-]{1,96}$/;
     var SHOP_CATALOG_INDEX_MAX = 10000;
+    var MAX_PURCHASE_LINES = 40;
+    var MAX_SALE_INTENTS = 50;
     var NAVIGATION_WATCHDOG_MS = 6500;
     var DIAGNOSTIC_EVENTS = {
         request_issued:true, client_timeout:true, send_failed:true,
@@ -81,6 +83,100 @@
         if (!item || item.itemKind !== 'equipment') return true;
         return Number(item.enhancementLevel || 1) <= 1
             && !item.tierSlotUsed && Number(item.modSlotUsed || 0) <= 0;
+    }
+
+    function canAddIntent(map, identity, maximum) {
+        return !!map && (Object.prototype.hasOwnProperty.call(map, identity)
+            || Object.keys(map).length < maximum);
+    }
+
+    function copySaleIntents(sales) {
+        var result = {};
+        Object.keys(sales || {}).forEach(function(identity) {
+            var line = sales[identity], source = line.source || {};
+            result[identity] = Object.assign({}, line, {source:Object.assign({}, source)});
+        });
+        return result;
+    }
+
+    function bagSlotForSale(sales, identity, bagSlots) {
+        var line = sales && sales[identity];
+        if (!line) return null;
+        for (var i = 0; i < bagSlots.length; i++) {
+            var slot = bagSlots[i];
+            if (slot && slot.occupied && Number(slot.physicalSlot) === Number(line.source && line.source.slot)
+                    && String(slot.item && slot.item.name) === String(line.item && line.item.name)) return slot;
+        }
+        return null;
+    }
+
+    function changeSaleIntent(sales, identity, enabled, bagSlots, isPlainFn) {
+        var original = copySaleIntents(sales || {}), line = original[identity];
+        var next = copySaleIntents(original);
+        bagSlots = (bagSlots || []).filter(function(slot) { return slot && slot.occupied; })
+            .sort(function(a,b) { return Number(a.physicalSlot)-Number(b.physicalSlot); });
+        if (!line && enabled) {
+            var requestedSlot = Number(String(identity).split(':')[1]);
+            for (var s = 0; s < bagSlots.length; s++) {
+                if (Number(bagSlots[s].physicalSlot) !== requestedSlot) continue;
+                var slot = bagSlots[s];
+                line = {identity:identity,quantity:1,maxQuantity:1,scope:'slot',item:slot.item,
+                    source:{containerId:'背包',slot:requestedSlot,expectedLease:String(slot.slotLease)}};
+                original[identity] = next[identity] = line;
+                break;
+            }
+        }
+        if (!line) return {next:sales || {},changed:false,error:'missing_line'};
+        if (!enabled) {
+            if (line.scope !== 'same_name') return {next:original,changed:false,error:''};
+            next[identity] = Object.assign({}, line, {scope:'slot'});
+            return {next:next,changed:true,error:''};
+        }
+        var name = String(line.item && line.item.name || ''), seed = null;
+        if (isPlainFn(line.item)) seed = bagSlotForSale(original, identity, bagSlots);
+        if (!seed || !isPlainFn(seed.item)) seed = null;
+        for (var i = 0; !seed && i < bagSlots.length; i++) {
+            if (String(bagSlots[i].item && bagSlots[i].item.name) === name
+                    && isPlainFn(bagSlots[i].item)) seed = bagSlots[i];
+        }
+        if (!seed) return {next:original,changed:false,error:'no_plain'};
+        Object.keys(next).forEach(function(key) {
+            var candidate = next[key];
+            if (!candidate.source || candidate.source.containerId !== '背包'
+                    || String(candidate.item && candidate.item.name) !== name) return;
+            if (candidate.scope === 'same_name' || isPlainFn(candidate.item)) delete next[key];
+        });
+        var seedIdentity = 'bag:' + Number(seed.physicalSlot), maximum = Math.max(1,
+            Math.floor(Number(seed.item && seed.item.quantity) || 1));
+        next[seedIdentity] = {identity:seedIdentity,quantity:maximum,maxQuantity:maximum,
+            scope:'same_name',item:seed.item || {},source:{containerId:'背包',
+                slot:Number(seed.physicalSlot),expectedLease:String(seed.slotLease)}};
+        if (Object.keys(next).length > MAX_SALE_INTENTS) {
+            return {next:original,changed:false,error:'sale_intent_limit'};
+        }
+        return {next:next,changed:true,error:''};
+    }
+
+    function canAddExactSale(sales, line, isPlainFn) {
+        if (!line || !line.item) return false;
+        var name = String(line.item.name || '');
+        var covered = Object.keys(sales || {}).some(function(identity) {
+            var existing = sales[identity];
+            return existing.scope === 'same_name' && existing.source
+                && existing.source.containerId === '背包'
+                && String(existing.item && existing.item.name) === name;
+        });
+        return !covered || !isPlainFn(line.item);
+    }
+
+    function validateTradePayloadLimits(payload) {
+        payload = payload || {};
+        var purchases = Array.isArray(payload.purchases) ? payload.purchases : [];
+        var sales = Array.isArray(payload.sales) ? payload.sales : [];
+        if (purchases.length > MAX_PURCHASE_LINES) return 'purchase_line_limit';
+        if (sales.length > MAX_SALE_INTENTS) return 'sale_intent_limit';
+        if (purchases.length + sales.length < 1) return 'empty_trade';
+        return '';
     }
 
     function tradeQuantityLimit(kind, line, reason) {
@@ -544,6 +640,12 @@
         validateInitData:function(value) { return !!parseInitData(value); },
         isShopCatalogIndex:shopCatalogIndex,
         isPlainProjectedItem:isPlainProjectedItem,
+        MAX_PURCHASE_LINES:MAX_PURCHASE_LINES,
+        MAX_SALE_INTENTS:MAX_SALE_INTENTS,
+        canAddIntent:canAddIntent,
+        changeSaleIntent:changeSaleIntent,
+        canAddExactSale:canAddExactSale,
+        validateTradePayloadLimits:validateTradePayloadLimits,
         tradeQuantityLimit:tradeQuantityLimit,
         canEditLiveQuantity:canEditLiveQuantity,
         setDraftQuantity:setDraftQuantity,

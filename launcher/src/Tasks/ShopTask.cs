@@ -65,6 +65,7 @@ namespace CF7Launcher.Tasks
         private const int DEFAULT_TIMEOUT_MS = 10000;
         private const int RECENT_CALL_ID_CAPACITY = 256;
         private const int MAX_CART_LINES = 40;
+        private const int MAX_CART_READ_LINES = 256;
         private const int MAX_PURCHASE_QUANTITY = 999999;
         private static readonly Regex ValidCallId = new Regex(
             "^[A-Za-z0-9._-]{1,96}$",
@@ -1695,7 +1696,7 @@ namespace CF7Launcher.Tasks
             out JArray output)
         {
             output = null;
-            if (input == null || input.Count > MAX_CART_LINES) return false;
+            if (input == null || input.Count > MAX_CART_READ_LINES) return false;
             var clean = new JArray();
             var seen = new HashSet<int>();
             foreach (JToken token in input)

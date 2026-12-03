@@ -1145,14 +1145,14 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var recoveredQuantity=quantityInput('[data-purchase-lines]');
   var recoveredMinus=quantityButton('[data-purchase-lines]','−');
   previews=__sent.filter(function(m){return m.cmd==='tradePreview'});
-  ok('old Host rejection of contract max rolls back to the last authoritative quantity and keeps settlement operable',__rejectedTradePreviews===1&&previews[previews.length-1].payload.purchases[0].quantity===window.__contractPurchaseProbe&&recoveredQuantity&&recoveredQuantity.value==='5'&&recoveredMinus&&!recoveredMinus.disabled&&document.querySelector('[data-trade-error]').textContent.indexOf('已恢复上一次可核算的清单')>=0,
+  ok('old Host rejection preserves the edited unpriced draft and keeps settlement operable',__rejectedTradePreviews===1&&previews[previews.length-1].payload.purchases[0].quantity===window.__contractPurchaseProbe&&recoveredQuantity&&recoveredQuantity.value===String(window.__contractPurchaseProbe)&&recoveredMinus&&!recoveredMinus.disabled&&document.querySelector('[data-purchase-lines]').textContent.indexOf('待核算')>=0&&document.querySelector('[data-trade-error]').textContent.indexOf('已恢复上一次')<0,
     JSON.stringify({rejected:__rejectedTradePreviews,payload:previews[previews.length-1].payload.purchases[0].quantity,
       probe:window.__contractPurchaseProbe,input:recoveredQuantity&&recoveredQuantity.value,
       minusDisabled:recoveredMinus&&recoveredMinus.disabled,error:document.querySelector('[data-trade-error]').textContent}));
   window.__tradePreviewQuantityCeiling=null;window.__tradePreviewMaxOverride=null;catalog[0].maxQuantity=50;
-  recoveredMinus.click();await wait();
+  setQuantity('[data-purchase-lines]',5);await wait();
   previews=__sent.filter(function(m){return m.cmd==='tradePreview'});
-  ok('quantity controls recover after a rejected preview',previews[previews.length-1].payload.purchases[0].quantity===4&&quantityValue('[data-purchase-lines]')===4);
+  ok('quantity controls recover after a rejected preview without restoring an old token',previews[previews.length-1].payload.purchases[0].quantity===5&&quantityValue('[data-purchase-lines]')===5);
   document.querySelector('[data-trade-back]').click();
   await nextFrame();
   var settlementExitMotion=secondaryMotionSnapshot(settlementPage);
@@ -1546,14 +1546,14 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var newEpochHasTwoLines=document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line').length===2;await wait(120);
   ok('late preview from a closed settlement cannot pollute a reopened settlement checkpoint',newEpochHasTwoLines&&NpcShop.debugState().purchaseCount===2&&document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line').length===2);
 
-  // Read failures restore the last accepted preview; they do not poison the write gate.
+  // Read failures preserve the latest edited draft as unpriced rows; they do not revive old tokens or enter write reconcile.
   await reopenPurchaseSettlement('.npcshop-catalog-card[data-catalog-index="0"]');
   quantityButton('[data-purchase-lines]','+5').click();await wait();
   window.__dropNextTradePreview=true;quantityButton('[data-purchase-lines]','+5').click();await wait(340);
   var timeoutQuantity=quantityInput('[data-purchase-lines]'),timeoutMinus=quantityButton('[data-purchase-lines]','−');
-  ok('read preview timeout restores the checkpoint without entering write reconcile',!NpcShop.debugState().needsReconcile&&NpcShop.debugState().settling&&timeoutQuantity&&timeoutQuantity.value==='6'&&timeoutMinus&&!timeoutMinus.disabled);
+  ok('read preview timeout preserves the latest draft without entering write reconcile',!NpcShop.debugState().needsReconcile&&NpcShop.debugState().settling&&timeoutQuantity&&timeoutQuantity.value==='11'&&timeoutMinus&&!timeoutMinus.disabled&&document.querySelector('[data-purchase-lines]').textContent.indexOf('待核算')>=0);
   window.__nextTradePreviewError='malformed_response';timeoutMinus.click();await wait();
-  ok('malformed read preview also restores the checkpoint and stays operable',!NpcShop.debugState().needsReconcile&&quantityValue('[data-purchase-lines]')===6);
+  ok('malformed read preview keeps the new draft operable without restoring a checkpoint',!NpcShop.debugState().needsReconcile&&quantityValue('[data-purchase-lines]')===10&&document.querySelector('[data-purchase-lines]').textContent.indexOf('待核算')>=0);
   var snapshotsBeforeAuthorityRefresh=__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length;
   timeoutMinus=quantityButton('[data-purchase-lines]','−');window.__nextTradePreviewError='item_not_found';timeoutMinus.click();await wait();await wait();
   ok('authority-invalid preview refreshes catalog instead of retaining divergent speculative intent',__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length===snapshotsBeforeAuthorityRefresh+1&&!NpcShop.debugState().settling&&NpcShop.debugState().purchaseCount===0);

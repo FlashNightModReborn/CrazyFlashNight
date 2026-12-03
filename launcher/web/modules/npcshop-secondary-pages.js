@@ -405,12 +405,15 @@
         }
         record.name.textContent = displayName;
         var total = Number(line.total || 0), quantity = Number(line.quantity);
-        record.total.textContent = (kind === 'purchase' ? '-$' : '+$') + total.toLocaleString();
-        if (kind === 'purchase' && line.unitPrice != null) {
-            record.total.textContent += ' · $' + Number(line.unitPrice).toLocaleString() + ' / 件';
-        } else if (kind === 'sale' && line.scope === 'slot' && quantity > 0) {
-            record.total.textContent += ' · 折合 $' + (total / quantity).toLocaleString(
-                undefined, {maximumFractionDigits:2}) + ' / 件';
+        if (line.pendingAuthority) record.total.textContent = '待核算';
+        else {
+            record.total.textContent = (kind === 'purchase' ? '-$' : '+$') + total.toLocaleString();
+            if (kind === 'purchase' && line.unitPrice != null) {
+                record.total.textContent += ' · $' + Number(line.unitPrice).toLocaleString() + ' / 件';
+            } else if (kind === 'sale' && line.scope === 'slot' && quantity > 0) {
+                record.total.textContent += ' · 折合 $' + (total / quantity).toLocaleString(
+                    undefined, {maximumFractionDigits:2}) + ' / 件';
+            }
         }
         var blocked = !!(ui.busy || ui.previewBusy);
         record.row.setAttribute('aria-label', displayName + '，'
@@ -427,7 +430,8 @@
                 maxPurchasable:effective
             });
             record.bound.hidden = false;
-            record.bound.textContent = '当前可直接结算 ' + effective + ' / 单笔上限 ' + purchaseLimit;
+            record.bound.textContent = line.pendingAuthority ? '尚未取得权威报价'
+                : '当前可直接结算 ' + effective + ' / 单笔上限 ' + purchaseLimit;
             record.control.root.setAttribute('aria-label', displayName + '购买数量');
             record.control.update({
                 min:1,
@@ -773,9 +777,10 @@
     function errorMessage(error) {
         var messages = {
             shop_not_found:'未找到该 NPC 的商店。', item_not_found:'商品或待售物品已经变化。', locked:'尚未获得所需情报。', insufficient_money:'金币不足。', inventory_full:'背包空间不足。',
-            destination_full:'对应收集项已达持有上限。',
+            destination_full:'对应收集项已达持有上限。', domain_cap:'对应物品或资源已达持有上限。', quantity_overflow:'单格堆叠无法容纳该数量，请减少数量。',
             access_denied:'当前角色暂不能使用这家商店，请确认剧情和关卡条件后重新进入。', stale_state:'物品状态已经变化。', invalid_price:'商品或售卖价格已经变化。', sell_forbidden:'该容器不允许出售。', insufficient_quantity:'物品数量不足。', duplicate_line:'交易清单包含重复物品。',
             invalid_payload:'交易清单包含无效数据。', invalid_quantity:'购买或出售数量无效。', nothing_to_sell:'没有可批量出售的普通装备。', target_full:'目标栏位已满。', slot_locked:'该战备箱槽位尚未解锁。',
+            purchase_line_limit:'已选择40种，本单最多40种。请移除后再预览。', sale_intent_limit:'已选择50组，本单最多50组。请减少后再预览。', empty_trade:'请至少选择一项购买或出售。',
             busy:'商店正在处理另一项交易。', reconcile_required:'交易结果需要重新同步。', malformed_response:'交易响应不完整，需要重新核算。', invalid_response:'交易响应无效，需要重新核算。',
             timeout:'商店响应超时。', client_timeout:'商店响应超时。', disconnected:'连接已断开。'
         };
@@ -1601,6 +1606,29 @@
         return {shopId:shopId, purchases:purchases, sales:sales};
     }
 
+    function buildDraftSettlement(draft) {
+        var purchaseLines = [], saleLines = [];
+        Object.keys(draft.purchases || {}).sort(function(a,b) { return Number(a)-Number(b); }).forEach(function(identity) {
+            var intent = draft.purchases[identity], item = intent.item || {};
+            purchaseLines.push({catalogIndex:Number(intent.catalogIndex),
+                itemName:String(item.itemName || item.name || ''),displayName:String(item.displayName || item.title || ''),
+                icon:String(item.icon || ''),quantity:Number(intent.quantity),unitPrice:null,total:null,
+                maxQuantity:Number(intent.maxQuantity || 1),purchaseLimit:Number(intent.maxQuantity || 1),
+                maxAffordable:0,maxByCapacity:0,maxPurchasable:0,
+                itemKind:String(item.itemKind || 'stack'),pendingAuthority:true});
+        });
+        Object.keys(draft.sales || {}).sort().forEach(function(identity) {
+            var intent = draft.sales[identity], item = intent.item || {};
+            saleLines.push({sourceIdentity:identity,itemName:String(item.name || item.itemName || ''),
+                displayName:String(item.displayName || item.title || ''),icon:String(item.icon || ''),
+                quantity:Number(intent.quantity),total:null,scope:String(intent.scope || 'slot'),
+                itemKind:String(item.itemKind || 'stack'),matchedCount:0,eligibleCount:0,
+                protectedCount:0,pendingAuthority:true});
+        });
+        return {success:true,draftOnly:true,purchaseLines:purchaseLines,saleLines:saleLines,
+            buyTotal:0,sellTotal:0,projectedBalance:0,canCommit:false,blockingError:''};
+    }
+
     function requiresTradeReview(payload, preview, sc, saleIntents, isPlain) {
         var sales = payload && Array.isArray(payload.sales) ? payload.sales : [], qty = 0;
         for (var i = 0; i < sales.length; i++) {
@@ -1668,6 +1696,15 @@
                         || previousMax !== intent.maxQuantity) changed = true;
             } else dropped++;
         });
+        if (bag) Object.keys(next).forEach(function(identity) {
+            if (!next[identity] || next[identity].scope !== 'same_name') return;
+            var before = Object.keys(next).length;
+            var normalized = runtime.changeSaleIntent(next, identity, true, bag.slots || [], isPlainFn);
+            if (normalized.error) { delete next[identity]; dropped++; changed = true; return; }
+            next = normalized.next;
+            var removed = before - Object.keys(next).length;
+            if (removed > 0) { dropped += removed; changed = true; }
+        });
         return {next:next, dropped:dropped, changed:changed || dropped > 0};
     }
 
@@ -1729,6 +1766,7 @@
         fullBag:fullBag,
         requiresTradeReview:requiresTradeReview,
         selectionPayload:selectionPayload,
+        buildDraftSettlement:buildDraftSettlement,
         rebindSaleIntents:rebindSaleIntents,
         buildSingleTradePayload:buildSingleTradePayload,
         buildSingleTrade:buildSingleTrade,

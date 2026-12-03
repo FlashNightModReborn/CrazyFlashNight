@@ -268,6 +268,52 @@ namespace CF7Launcher.Tests.Tasks
                 "{\"callId\":\"" + callId + "\",\"cart\":[{\"idx\":0,\"qty\":1}]}"));
         }
 
+        [Theory]
+        [InlineData(40, true)]
+        [InlineData(41, true)]
+        [InlineData(256, true)]
+        [InlineData(257, false)]
+        public void BulkCartReadLimit_IsSeparateFromFortyLineWriteLimit(int count, bool accepted)
+        {
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            using var task = new ShopTask(() => true, message => { sent.Add(message); return true; });
+            task.SetPostToWeb(json => posted.Add(JObject.Parse(json)));
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"shop.read." + count + "\"}"));
+            var response = ResponseFor(sent[0], true);
+            var catalog = new JArray();
+            var cart = new JArray();
+            for (int i = 0; i < Math.Max(1, count); i++)
+            {
+                var item = CatalogItem();
+                item["idx"] = i; item["id"] = "catalog." + i; item["item"] = "rule." + i;
+                item["displayname"] = "展示 " + i; item["icon"] = "icon." + i;
+                catalog.Add(item);
+                if (i < count) cart.Add(new JObject { ["idx"] = i, ["qty"] = 1 });
+            }
+            response["catalog"] = catalog; response["cart"] = cart;
+            task.HandleFlashResponse(response, _ => { });
+            Assert.Single(posted);
+            Assert.Equal(accepted, (bool)posted[0]["success"]);
+            if (accepted) Assert.Equal(count, ((JArray)posted[0]["cart"]).Count);
+        }
+
+        [Fact]
+        public void SaveCartWriteLimit_RemainsFortyBeforeFlashDispatch()
+        {
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            using var task = new ShopTask(() => true, message => { sent.Add(message); return true; });
+            task.SetPostToWeb(json => posted.Add(JObject.Parse(json)));
+            var cart = new JArray();
+            for (int i = 0; i < 41; i++) cart.Add(new JObject { ["idx"] = i, ["qty"] = 1 });
+            task.HandleWebRequest("saveCart", Own(new JObject { ["callId"] = "shop.write.41", ["cart"] = cart }));
+            Assert.Empty(sent);
+            Assert.Single(posted);
+            Assert.False((bool)posted[0]["success"]);
+            Assert.Equal("invalid_payload", (string)posted[0]["error"]);
+        }
+
         [Fact]
         public void HandleWebRequest_Disconnected_ReturnsExactOwnerError()
         {
