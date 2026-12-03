@@ -1,0 +1,18 @@
+﻿import org.flashNight.arki.bullet.BulletComponent.Chain.*;
+import org.flashNight.gesh.depth.*;
+import org.flashNight.neur.ScheduleTimer.*;
+#include "逻辑/战斗系统/战斗系统_fs_联弹管理.as"
+if (!_root.装备生命周期函数) _root.装备生命周期函数 = {};
+#include "逻辑/装备函数/双态870.as"
+_root.slugAmmoFlightComplete = function():Void {
+    trace("FocusedTestRunId slug-ammo-flight Complete: __FOCUSED_RUN_ID__");
+};
+_root.dual870Complete = function():Void {
+    org.flashNight.arki.unit.Action.Shoot.SlugAmmoFlightTest.runAllTests();
+};
+org.flashNight.arki.item.equipment.EquipmentIntervalCurveTest.onComplete = function():Void {
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test.runAllTests();
+};
+trace("FocusedTestRunId slug-ammo-flight Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.item.equipment.EquipmentIntervalCurveTest.runAllTests();
+stop();

@@ -719,6 +719,9 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
         if (weaponData.hitBehavior != undefined) {
             bulletProps.hitBehavior = weaponData.hitBehavior;
         }
+        if (weaponData.slugHitPowerRetention !== undefined) {
+            bulletProps.slugHitPowerRetention = weaponData.slugHitPowerRetention;
+        }
 
         // 计算子弹威力（使用统一的武器威力计算函数）
         var basePower:Number = wd.子弹威力Base;

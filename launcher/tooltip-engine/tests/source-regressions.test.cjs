@@ -25,6 +25,14 @@ test('EquipmentIntervalCurveTest: standalone curve text and legacy compression',
     assert.ok(lines.join('').includes('压缩等级 20'));
 });
 
+test('slug attachment advertises its 150 ms curve and 75% follow-up power', () => {
+    const slug = production.mods['独头弹'];
+    const html = E.ModStatBuilder.build(context(production, { registeredModName: slug.name }), slug.name).join('');
+    assert.ok(html.includes('柔性增加，最多 +150毫秒'));
+    assert.ok(!html.includes('saturatingAdd'));
+    assert.ok(slug.description.includes('下一次命中的基础威力降为当前的75%'));
+});
+
 test('WeaponAmmoDataTest: chamber, ghost and reward keep separate annotations', () => {
     // scripts/.../arki/unit/Action/Shoot/WeaponAmmoDataTest.as:75-115
     // Effective values are the explicit results asserted by that domain test;
