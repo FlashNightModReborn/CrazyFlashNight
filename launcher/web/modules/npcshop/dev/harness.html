@@ -1131,7 +1131,7 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
       &&settlementCapabilityBeforeHelp===settlementCapabilityAfterHelp);
   Array.from(document.querySelectorAll('[data-sale-lines] .npcshop-stepper button')).filter(function(b){return b.textContent==='同名全售'})[0].click();await wait();
   var previews=__sent.filter(function(m){return m.cmd==='tradePreview'});
-  ok('same-name bulk sale sends only seed lease and plain-only policy',previews[previews.length-1].payload.sales[0].scope==='same_name'&&previews[previews.length-1].payload.sales[0].policy==='plain_only'&&previews[previews.length-1].payload.sales[0].quantity===undefined);
+  ok('same-name bulk sale sends only seed lease and plain-only policy',previews[previews.length-1].payload.sales[0].scope==='same_name'&&previews[previews.length-1].payload.sales[0].policy==='plain_only'&&previews[previews.length-1].payload.sales[0].quantity===undefined,JSON.stringify({sales:previews[previews.length-1].payload.sales,toasts:__toasts.slice(-2)}));
   ok('bulk preview reports eligible and protected equipment',document.querySelector('[data-sale-lines]').textContent.indexOf('售出 2 格，保护 1 格')>=0);
   ok('first bulk sale explains protected equipment',__toasts.some(function(message){return message.indexOf('自动保护强化、进阶和带插件')>=0}));
   quantityButton('[data-purchase-lines]','+5').click();await wait();
@@ -1547,6 +1547,19 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   ok('late preview from a closed settlement cannot pollute a reopened settlement checkpoint',newEpochHasTwoLines&&NpcShop.debugState().purchaseCount===2&&document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line').length===2);
 
   // Read failures restore the last accepted preview; they do not poison the write gate.
+  await reopenNpcShopReady();
+  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
+  document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();
+  window.__nextTradePreviewError='invalid_payload';
+  document.querySelector('.npcshop-checkout-btn').click();await wait();
+  var unquoted=document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line');
+  ok('first rejected preview keeps every draft line editable with pending prices',unquoted.length===2
+      &&Array.from(unquoted).every(function(row){return row.textContent.includes('待核算')&&!row.querySelector('.remove').disabled})
+      &&!NpcShop.debugState().needsReconcile);
+  unquoted[0].querySelector('.remove').click();await wait();
+  ok('removing a rejected row obtains a fresh one-row preview',quantityInput('[data-purchase-lines]')
+      &&document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line').length===1
+      &&!document.querySelector('[data-purchase-lines]').textContent.includes('待核算'));
   await reopenPurchaseSettlement('.npcshop-catalog-card[data-catalog-index="0"]');
   quantityButton('[data-purchase-lines]','+5').click();await wait();
   window.__dropNextTradePreview=true;quantityButton('[data-purchase-lines]','+5').click();await wait(340);

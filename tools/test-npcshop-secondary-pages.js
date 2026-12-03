@@ -40,6 +40,32 @@ test('inventory-full presentation blocks commit and offers organizer', () => {
     assert(model.context.includes('重新核算'));
 });
 
+test('over-limit settlement keeps every unsent row and exposes no quote or invented total', () => {
+    const draft = {purchases:{}, sales:{}};
+    for (let i = 0; i < 52; i++) {
+        draft.purchases[i] = {catalogIndex:i, item:{itemName:'item-' + i}, quantity:1};
+    }
+    for (let i = 0; i < 51; i++) {
+        draft.sales['material:' + i] = {scope:'slot', quantity:2, item:{name:'mat-' + i}};
+    }
+    const rendered = {};
+    const fields = {};
+    const presenter = {
+        _purchaseSection:{}, _saleSection:{}, _organizeButton:{}, _columns:{classList:{toggle(){}}},
+        _renderLines(kind, lines, intents, state) { rendered[kind] = {lines, intents, state}; },
+        root:{querySelector(key){return fields[key] || (fields[key] = {});}},
+        commitBar:{update(value){rendered.commit = value;}}
+    };
+    Pages.SettlementPresenter.prototype.renderFailure.call(presenter, 'invalid_payload', draft,
+        Runtime.tradeSizeError(52, 51), {busy:false});
+    assert.strictEqual(rendered.purchase.lines.length, 52);
+    assert.strictEqual(rendered.sale.lines.length, 51);
+    assert.strictEqual(rendered.sale.intents, draft.sales);
+    assert(rendered.purchase.state.unquoted && !rendered.purchase.state.busy);
+    assert(!rendered.commit.canCommit && rendered.commit.status.includes('移除 12 种'));
+    assert(rendered.purchase.lines.every(line => line.total === undefined && line.unitPrice === undefined));
+});
+
 test('material cart keeps its key across a refreshed lease only while the same item and quantity exist', () => {
     const intent = {identity:'material:石', source:{viewId:'material',key:'石',expectedLease:'old'},
         quantity:3, maxQuantity:5, item:{name:'石'}, scope:'slot'};

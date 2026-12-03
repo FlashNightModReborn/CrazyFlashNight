@@ -8,6 +8,15 @@
 })(typeof window !== 'undefined' ? window : globalThis, function(runtime) {
     'use strict';
 
+    function showGuideOnce(topic, message, notify) {
+        var key = 'cf7.npcshop.guide.v1.' + topic;
+        try {
+            if (window.localStorage && window.localStorage.getItem(key) === '1') return false;
+            if (window.localStorage) window.localStorage.setItem(key, '1');
+        } catch (error) {}
+        notify(message); return true;
+    }
+
     function noop() {}
     function requirePort(options, name) {
         if (!options || typeof options[name] !== 'function') throw new Error('NPC secondary page requires ' + name + ' port');
@@ -287,13 +296,32 @@
     SettlementPresenter.prototype.renderLoading = function() {
         this.commitBar.update({label:'核算中…', busy:true, canCommit:false, state:'busy'});
     };
-    SettlementPresenter.prototype.renderFailure = function(errorCode, recovered) {
+    SettlementPresenter.prototype.renderFailure = function(errorCode, draft, message, ui) {
+        var purchases = draft.purchases, sales = draft.sales;
+        var purchaseLines = pendingLines(purchases, 'purchase'), saleLines = pendingLines(sales, 'sale');
+        var pendingUi = Object.assign({}, ui, {unquoted:true});
+        this._renderLines('purchase', purchaseLines, purchases, pendingUi);
+        this._renderLines('sale', saleLines, sales, pendingUi);
+        this._purchaseSection.hidden = !purchaseLines.length;
+        this._saleSection.hidden = !saleLines.length;
+        this._columns.classList.toggle('is-single-column', !purchaseLines.length || !saleLines.length);
+        this._organizeButton.hidden = true;
+        this.root.querySelector('[data-trade-economy]').textContent = '金额与容量待核算';
+        this.root.querySelector('[data-trade-context]').textContent = '可调整数量或移除项目，然后重新核算。';
         this.commitBar.update({
-            label:'无法结算', status:this._ports.errorMessage(errorCode)
-                + (recovered ? ' 已恢复上一次可核算的清单，可继续调整或返回选购。' : ''),
+            label:'无法结算', status:message || this._ports.errorMessage(errorCode),
             disabled:true, canCommit:false, state:'error'
         });
     };
+
+    function pendingLines(intents, kind) {
+        return Object.keys(intents).map(function(identity) {
+            var intent = intents[identity], item = intent.item || {};
+            return {catalogIndex:intent.catalogIndex, sourceIdentity:identity, scope:intent.scope,
+                itemName:item.name || item.itemName, displayName:item.displayName || item.name || item.itemName,
+                icon:item.icon, itemKind:item.itemKind, quantity:intent.quantity};
+        });
+    }
     SettlementPresenter.prototype.render = function(settlement, intents, ui) {
         if (!settlement) return false;
         intents = intents || {purchases:{}, sales:{}};
@@ -406,8 +434,11 @@
         record.name.textContent = displayName;
         var total = Number(line.total || 0), quantity = Number(line.quantity);
         record.total.textContent = (kind === 'purchase' ? '-$' : '+$') + total.toLocaleString();
-        if (kind === 'purchase' && line.unitPrice != null) {
+        if (ui.unquoted) record.total.textContent = '待核算';
+        else if (kind === 'purchase' && line.unitPrice != null) {
             record.total.textContent += ' · $' + Number(line.unitPrice).toLocaleString() + ' / 件';
+            if (line.destinationView === 'equipment') record.total.textContent += ' · 已装备手雷';
+            if (line.destinationView === 'quickslot') record.total.textContent += ' · 药剂栏';
         } else if (kind === 'sale' && line.scope === 'slot' && quantity > 0) {
             record.total.textContent += ' · 折合 $' + (total / quantity).toLocaleString(
                 undefined, {maximumFractionDigits:2}) + ' / 件';
@@ -421,13 +452,15 @@
             var current = Math.max(1, Math.floor(Number(intent.quantity || 1)));
             var effective = Math.max(0, Math.floor(Number(
                 line.maxPurchasable == null ? intent.maxPurchasable : line.maxPurchasable) || 0));
-            var authorityMaximum = Math.max(purchaseLimit, current);
-            this._ports.onPurchaseBounds(record.identity, {
+            var authorityMaximum = ui.unquoted ? current : Math.max(purchaseLimit, current);
+            if (ui.unquoted) effective = current;
+            if (!ui.unquoted) this._ports.onPurchaseBounds(record.identity, {
                 purchaseLimit:purchaseLimit,
                 maxPurchasable:effective
             });
             record.bound.hidden = false;
-            record.bound.textContent = '当前可直接结算 ' + effective + ' / 单笔上限 ' + purchaseLimit;
+            record.bound.textContent = ui.unquoted ? '' : '当前可直接结算 ' + effective + ' / 单笔上限 ' + purchaseLimit;
+            record.bound.hidden = !!ui.unquoted;
             record.control.root.setAttribute('aria-label', displayName + '购买数量');
             record.control.update({
                 min:1,
@@ -443,6 +476,7 @@
             record.bound.hidden = false;
             record.bound.textContent = '同名匹配 ' + Number(line.matchedCount || 0) + ' 格，售出 '
                 + Number(line.eligibleCount || 0) + ' 格，保护 ' + Number(line.protectedCount || 0) + ' 格';
+            if (ui.unquoted) record.bound.textContent = '同名普通装备，数量待核算';
         } else {
             var saleMaximum = runtime.tradeQuantityLimit('sale', intent);
             record.bound.hidden = true;
@@ -773,7 +807,8 @@
     function errorMessage(error) {
         var messages = {
             shop_not_found:'未找到该 NPC 的商店。', item_not_found:'商品或待售物品已经变化。', locked:'尚未获得所需情报。', insufficient_money:'金币不足。', inventory_full:'背包空间不足。',
-            destination_full:'对应收集项已达持有上限。',
+            destination_full:'对应收集项已达持有上限。', domain_cap:'物品数量超过可持有上限。',
+            quantity_overflow:'目标堆叠的数量已达上限。', domain_rejected:'该物品不能通过商店交付。',
             access_denied:'当前角色暂不能使用这家商店，请确认剧情和关卡条件后重新进入。', stale_state:'物品状态已经变化。', invalid_price:'商品或售卖价格已经变化。', sell_forbidden:'该容器不允许出售。', insufficient_quantity:'物品数量不足。', duplicate_line:'交易清单包含重复物品。',
             invalid_payload:'交易清单包含无效数据。', invalid_quantity:'购买或出售数量无效。', nothing_to_sell:'没有可批量出售的普通装备。', target_full:'目标栏位已满。', slot_locked:'该战备箱槽位尚未解锁。',
             busy:'商店正在处理另一项交易。', reconcile_required:'交易结果需要重新同步。', malformed_response:'交易响应不完整，需要重新核算。', invalid_response:'交易响应无效，需要重新核算。',
@@ -1332,6 +1367,7 @@
                     var identity = saleIdentity(viewId, slot);
                     var intent = intents[identity];
                     var selected = !!intent;
+                    var covered = viewId === 'bag' && !selected && runtime.includedInBulkSale(intents, slot);
                     node.classList.toggle('selected', selected);
                     node.classList.toggle('item-card-selected', selected);
                     node.setAttribute('aria-pressed', selected ? 'true' : 'false');
@@ -1339,7 +1375,8 @@
                     marker.className = 'item-card-auxiliary item-card-selection-marker npcshop-selection-marker';
                     marker.textContent = selected
                         ? (intent.scope === 'same_name' ? '同名全售' : '待售 ×' + intent.quantity) : '';
-                    marker.hidden = !selected;
+                    if (covered) marker.textContent = '已包含在全售中';
+                    marker.hidden = !selected && !covered;
                     node.appendChild(marker);
                     var removeBtn = documentRef.createElement('button');
                     removeBtn.type = 'button';
@@ -1464,7 +1501,9 @@
             if (marker) {
                 marker.textContent = selected
                     ? (intent.scope === 'same_name' ? '同名全售' : '待售 ×' + intent.quantity) : '';
-                marker.hidden = !selected;
+                var covered = viewId === 'bag' && !selected && runtime.includedInBulkSale(intents, slot);
+                if (covered) marker.textContent = '已包含在全售中';
+                marker.hidden = !selected && !covered;
             }
             var removeBtn = nodes[i].querySelector('.npcshop-intent-remove');
             if (removeBtn) removeBtn.hidden = !selected;
@@ -1619,7 +1658,7 @@
 
     function rebindSaleIntents(saleIntents, views, isPlainFn) {
         var bag = views && views.bag, material = views && views.material;
-        var next = {}, dropped = 0, changed = false;
+        var next = {}, bulkNames = Object.create(null), dropped = 0, changed = false;
         Object.keys(saleIntents || {}).forEach(function(oldIdentity) {
             var intent = saleIntents[oldIdentity], slot = null, identity = oldIdentity;
             var previousLease = intent.source && intent.source.expectedLease, previousMax = intent.maxQuantity;
@@ -1629,16 +1668,17 @@
             }
             if (intent.source && intent.source.containerId === '背包') {
                 var slots = bag && bag.slots ? bag.slots : [];
-                for (var i = 0; i < slots.length; i++) {
+                if (intent.scope === 'same_name') {
+                    var name = intent.item && intent.item.name;
+                    if (!bulkNames[name]) slot = runtime.bulkSaleSeed(slots, name, intent.source, isPlainFn);
+                    if (slot) bulkNames[name] = true;
+                } else for (var i = 0; i < slots.length; i++) {
                     if (!slots[i].occupied || String(slots[i].item && slots[i].item.name) !== String(intent.item && intent.item.name)) continue;
-                    if (intent.scope === 'same_name' && isPlainFn(slots[i].item)) {
-                        slot = slots[i]; break;
-                    }
-                    if (intent.scope !== 'same_name'
-                            && Number(slots[i].physicalSlot) === Number(intent.source.slot)
+                    if (Number(slots[i].physicalSlot) === Number(intent.source.slot)
                             && String(slots[i].slotLease) === String(intent.source.expectedLease)
                             && Number(slots[i].item.quantity) >= Number(intent.quantity)) {
-                        slot = slots[i]; break;
+                        if (!runtime.includedInBulkSale(saleIntents, slots[i], isPlainFn)) slot = slots[i];
+                        break;
                     }
                 }
                 if (slot) {
@@ -1719,6 +1759,7 @@
     return {
         SettlementPresenter:SettlementPresenter,
         HelpPresenter:HelpPresenter,
+        showGuideOnce:showGuideOnce,
         SpaceOrganizerPresenter:SpaceOrganizerPresenter,
         LiveTradeBar:LiveTradeBar,
         createCatalogSearch:createCatalogSearch,

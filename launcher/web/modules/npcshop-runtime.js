@@ -17,6 +17,9 @@
     var PANEL_INSTANCE_PATTERN = /^[A-Za-z0-9._~-]{1,128}$/;
     var NAVIGATION_CALL_ID_PATTERN = /^[A-Za-z0-9._-]{1,96}$/;
     var SHOP_CATALOG_INDEX_MAX = 10000;
+    var MAX_PURCHASE_LINES = 40;
+    var MAX_SALE_INTENTS = 50;
+    var MAX_SALE_QUANTITY = 2147483647;
     var NAVIGATION_WATCHDOG_MS = 6500;
     var DIAGNOSTIC_EVENTS = {
         request_issued:true, client_timeout:true, send_failed:true,
@@ -36,7 +39,7 @@
         npcshop_unavailable:true, stale_state:true, shop_not_found:true,
         item_not_found:true, locked:true, invalid_price:true,
         invalid_quantity:true, insufficient_quantity:true,
-        insufficient_money:true, inventory_full:true, destination_full:true,
+        insufficient_money:true, inventory_full:true, destination_full:true, domain_cap:true, quantity_overflow:true, domain_rejected:true,
         nothing_to_sell:true, sell_forbidden:true, busy:true,
         reconcile_required:true, unsupported_cmd:true
     };
@@ -83,6 +86,81 @@
             && !item.tierSlotUsed && Number(item.modSlotUsed || 0) <= 0;
     }
 
+    function tradeSizeError(purchases, sales) {
+        if (purchases > MAX_PURCHASE_LINES) {
+            return '当前待购 ' + purchases + ' 种，单笔最多 ' + MAX_PURCHASE_LINES
+                + ' 种。请先移除 ' + (purchases - MAX_PURCHASE_LINES) + ' 种。';
+        }
+        if (sales > MAX_SALE_INTENTS) {
+            return '当前待售 ' + sales + ' 组，单笔最多 ' + MAX_SALE_INTENTS
+                + ' 组。请先移除 ' + (sales - MAX_SALE_INTENTS) + ' 组。';
+        }
+        return '';
+    }
+
+    function tradeRequestError(payload) {
+        var sizeError = tradeSizeError(payload.purchases.length, payload.sales.length);
+        if (sizeError) return sizeError;
+        if (payload.purchases.some(function(line) {
+            return !shopCatalogIndex(line.catalogIndex) || !Number.isInteger(line.quantity)
+                || line.quantity < 1 || line.quantity > 999999;
+        })) return '购买行中的商品编号或数量无效，请调整或移除该行。';
+        if (payload.sales.some(function(line) {
+            return line.scope !== 'same_name' && (!Number.isInteger(line.quantity)
+                || line.quantity < 1 || line.quantity > MAX_SALE_QUANTITY);
+        })) return '单格出售数量必须是 1 到 ' + MAX_SALE_QUANTITY + ' 的整数，请调整或移除该行。';
+        return '';
+    }
+
+    function includedInBulkSale(sales, slot, isPlain) {
+        if (!slot || !slot.item || !(isPlain || isPlainProjectedItem)(slot.item)) return false;
+        return Object.keys(sales).some(function(key) {
+            var intent = sales[key];
+            return intent.scope === 'same_name' && intent.item.name === slot.item.name;
+        });
+    }
+
+    function bulkSaleSeed(slots, name, previous, isPlain) {
+        var plain = isPlain || isPlainProjectedItem;
+        var first = null;
+        for (var i = 0; slots && i < slots.length; i++) {
+            var slot = slots[i];
+            if (!slot.occupied || !slot.item || slot.item.name !== name || !plain(slot.item)) continue;
+            if (previous && Number(slot.physicalSlot) === previous.slot
+                    && String(slot.slotLease) === previous.expectedLease) return slot;
+            if (!first || Number(slot.physicalSlot) < Number(first.physicalSlot)) first = slot;
+        }
+        return first;
+    }
+
+    // Only the game can expand plain_only. Keep explicit protected slots and other containers intact.
+    function withBulkSale(sales, target, slots) {
+        var noSeed = {error:'当前背包视图中没有可作为全售起点的同名普通装备。'};
+        if (!target || !target.item || target.item.itemKind !== 'equipment') return noSeed;
+        var name = target.item.name, existingSeed = null, next = {};
+        Object.keys(sales).forEach(function(key) {
+            var intent = sales[key];
+            if (intent.source.containerId !== '背包' || intent.item.name !== name
+                    || (intent.scope !== 'same_name' && !isPlainProjectedItem(intent.item))) {
+                next[key] = intent;
+            } else if (intent.scope === 'same_name') {
+                existingSeed = intent.source;
+            }
+        });
+        var seed = bulkSaleSeed(slots, name, existingSeed);
+        if (!seed) return noSeed;
+        var identity = 'bag:' + Number(seed.physicalSlot);
+        // A protected intent can hold an expired lease for a now-plain slot.
+        if (next[identity]) return {error:'该格的物品已变化，请重新同步背包。'};
+        next[identity] = {identity:identity, quantity:1, maxQuantity:1, scope:'same_name', item:seed.item,
+            source:{containerId:'背包', slot:Number(seed.physicalSlot), expectedLease:String(seed.slotLease)}};
+        var count = Object.keys(next).length;
+        if (count > MAX_SALE_INTENTS && count >= Object.keys(sales).length) {
+            return {error:'待售组数已满，请先移除一组。'};
+        }
+        return {sales:next};
+    }
+
     function tradeQuantityLimit(kind, line, reason) {
         var rawLimit = kind === 'purchase' && reason !== 'live' && line.purchaseLimit != null
             ? line.purchaseLimit : line.maxQuantity;
@@ -92,6 +170,7 @@
         }
         if (kind === 'sale' && line.item) {
             var held = Number(line.item.quantity);
+            limit = Math.min(limit, MAX_SALE_QUANTITY);
             if (line.item.itemKind === 'equipment') limit = Math.min(limit, 1);
             if (line.item.quantity != null && isFinite(held)) limit = Math.min(limit, Math.floor(held));
         }
@@ -545,6 +624,10 @@
         isShopCatalogIndex:shopCatalogIndex,
         isPlainProjectedItem:isPlainProjectedItem,
         tradeQuantityLimit:tradeQuantityLimit,
+        MAX_PURCHASE_LINES:MAX_PURCHASE_LINES, MAX_SALE_INTENTS:MAX_SALE_INTENTS,
+        tradeSizeError:tradeSizeError, includedInBulkSale:includedInBulkSale, withBulkSale:withBulkSale,
+        tradeRequestError:tradeRequestError,
+        bulkSaleSeed:bulkSaleSeed,
         canEditLiveQuantity:canEditLiveQuantity,
         setDraftQuantity:setDraftQuantity,
         isNavigationCallId:function(value) {
