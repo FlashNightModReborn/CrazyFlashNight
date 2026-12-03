@@ -463,6 +463,8 @@ class org.flashNight.arki.item.ItemUtil{
                 _root.收集品栏 == undefined ? null : _root.收集品栏.情报),
             money:_root.金钱,
             kpoints:_root.虚拟币,
+            hasSkillPoints:Object.prototype.hasOwnProperty.call(_root, "技能点数"),
+            skillPoints:_root.技能点数,
             save:_root.存档系统,
             dirty:_root.存档系统 == undefined
                 ? undefined : _root.存档系统.dirtyMark
@@ -475,6 +477,7 @@ class org.flashNight.arki.item.ItemUtil{
         try {
             var ext:Object = _root._saveExt;
             if (_root.存档系统 !== snapshot.save) throw "asset_snapshot_save_owner";
+            if (typeof snapshot.hasSkillPoints != "boolean") throw "asset_snapshot_skill_shape";
             // 奖励域显式持有自己安装的候选。其他域只能恢复原 owner。
             if (candidateExt != null) {
                 if (ext !== candidateExt) throw "asset_snapshot_candidate_owner";
@@ -517,6 +520,13 @@ class org.flashNight.arki.item.ItemUtil{
             }
             _root.金钱 = snapshot.money;
             _root.虚拟币 = snapshot.kpoints;
+            var hasSkill:Boolean = Object.prototype.hasOwnProperty.call(_root, "技能点数");
+            if (snapshot.hasSkillPoints) {
+                if (!hasSkill || !PersistedSnapshot.sameData(_root.技能点数, snapshot.skillPoints))
+                    _root.技能点数 = snapshot.skillPoints;
+            } else if (hasSkill) {
+                delete _root.技能点数;
+            }
             var expectedExt:Object = candidateExt != null ? candidateExt : snapshot.ext;
             if (_root._saveExt !== expectedExt || (expectedExt != null
                     && (Object.prototype.hasOwnProperty.call(expectedExt, "drugLoadout") != snapshot.hasDrug
@@ -529,6 +539,8 @@ class org.flashNight.arki.item.ItemUtil{
                     || !matchesCollectionSnapshot(snapshot.intelligence, _root.收集品栏.情报)
                     || !PersistedSnapshot.sameData(_root.金钱, snapshot.money)
                     || !PersistedSnapshot.sameData(_root.虚拟币, snapshot.kpoints)
+                    || Object.prototype.hasOwnProperty.call(_root, "技能点数") != snapshot.hasSkillPoints
+                    || !PersistedSnapshot.sameData(_root.技能点数, snapshot.skillPoints)
                     || _root.存档系统 !== snapshot.save) throw "asset_snapshot_readback";
             if (snapshot.save != null) {
                 snapshot.save.dirtyMark = snapshot.dirty;

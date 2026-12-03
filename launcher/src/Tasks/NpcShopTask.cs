@@ -1696,10 +1696,10 @@ namespace CF7Launcher.Tasks
 
         private static bool IsPurchaseDestination(JToken token, string authoritativeName)
         {
-            // An NPC purchase settles the same gold wallet used to pay. Its credit cannot be sold as a SKU.
-            if (authoritativeName == "金币") return false;
+            // Gold would credit the payment wallet itself; XP can trigger level-up side effects outside the shop transaction.
             if (IsScalarAsset(authoritativeName))
-                return IsOneOf(token, "scalar", "bag");
+                return (authoritativeName == "K点" || authoritativeName == "技能点")
+                    && IsOneOf(token, "scalar", "bag");
             return IsOneOf(token, "bag", "material", "intelligence", "quickslot", "equipment");
         }
 

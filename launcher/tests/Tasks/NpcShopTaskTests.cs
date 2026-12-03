@@ -987,6 +987,8 @@ namespace CF7Launcher.Tests.Tasks
         [InlineData("书中-CF6六一-A16", "wrong_limit_reason")]
         [InlineData("书中-CF6六一-A16", "coin")]
         [InlineData("书中-CF6六一-A16", "coin_legacy_bag")]
+        [InlineData("书中-CF6六一-A16", "xp")]
+        [InlineData("书中-CF6六一-A16", "xp_legacy_bag")]
         public void BookScalarPreview_BindsRealCatalogAndFullDisposition(string shop, string mode)
         {
             // Both 61-plan catalogs start with skill points and K points; their raw prices are 1500 and 50.
@@ -1005,8 +1007,9 @@ namespace CF7Launcher.Tests.Tasks
             for (int i = 0; i < 2; i++)
             {
                 bool gold = i == 0 && (mode == "coin" || mode == "coin_legacy_bag");
-                string name = gold ? "金币" : i == 0 ? "技能点" : mode == "ordinary_scalar" ? "强化石" : "K点";
-                int price = gold ? 1 : i == 0 ? 1500 : 50;
+                bool xp = i == 0 && (mode == "xp" || mode == "xp_legacy_bag");
+                string name = gold ? "金币" : xp ? "经验值" : i == 0 ? "技能点" : mode == "ordinary_scalar" ? "强化石" : "K点";
+                int price = gold || xp ? 1 : i == 0 ? 1500 : 50;
                 var cat = (JObject)snapshot["catalog"][0].DeepClone();
                 cat["catalogIndex"] = i;
                 cat["itemName"] = cat["icon"] = cat["displayName"] = name;
@@ -1023,7 +1026,7 @@ namespace CF7Launcher.Tests.Tasks
                 int maximum = Math.Min(affordable, capacity);
                 purchaseLines.Add(new JObject {
                     ["catalogIndex"] = i, ["itemName"] = name, ["displayName"] = name, ["icon"] = name,
-                    ["itemKind"] = "stack", ["destinationView"] = mode == "legacy_bag" || mode == "coin_legacy_bag" ? "bag" : "scalar",
+                    ["itemKind"] = "stack", ["destinationView"] = mode == "legacy_bag" || mode == "coin_legacy_bag" || mode == "xp_legacy_bag" ? "bag" : "scalar",
                     ["quantity"] = 1, ["unitPrice"] = price, ["total"] = price,
                     ["maxQuantity"] = 50, ["purchaseLimit"] = 50, ["maxAffordable"] = affordable,
                     ["maxByCapacity"] = capacity, ["maxPurchasable"] = maximum,
@@ -1042,7 +1045,7 @@ namespace CF7Launcher.Tests.Tasks
             quote["shopId"] = shop;
             quote["purchaseLines"] = purchaseLines;
             quote["saleLines"] = new JArray();
-            int cost = mode == "coin" || mode == "coin_legacy_bag" ? 51 : 1550;
+            int cost = mode == "coin" || mode == "coin_legacy_bag" || mode == "xp" || mode == "xp_legacy_bag" ? 51 : 1550;
             quote["buyTotal"] = cost;
             quote["sellTotal"] = 0;
             quote["netDelta"] = -cost;
@@ -1074,12 +1077,24 @@ namespace CF7Launcher.Tests.Tasks
                 Assert.Equal((bool)quote["canCommit"], (bool)result["canCommit"]);
                 Assert.Equal((string)quote["blockingError"], (string)result["blockingError"]);
             }
-            else Assert.Equal("malformed_response", (string)result["error"]);
+            else
+            {
+                Assert.Equal("malformed_response", (string)result["error"]);
+                Assert.Null(result["tradeToken"]);
+                var commit = Request("tradeCommit", "book.reject.commit");
+                commit["payload"]["shopId"] = shop;
+                commit["payload"]["expectedTradeToken"] = (string)quote["tradeToken"];
+                sent = null;
+                task.HandleWebRequest("tradeCommit", commit);
+                Assert.Null(sent);
+                Assert.Equal("stale_state", (string)JObject.Parse(posted)["error"]);
+            }
         }
 
         [Theory]
         [InlineData("K点", "scalar", true)]
-        [InlineData("经验值", "scalar", true)]
+        [InlineData("经验值", "scalar", false)]
+        [InlineData("经验值", "bag", false)]
         [InlineData("技能点", "bag", true)]
         [InlineData("强化石", "scalar", false)]
         [InlineData("金币", "scalar", false)]
@@ -1094,26 +1109,35 @@ namespace CF7Launcher.Tests.Tasks
             snapshot["catalog"][0]["itemName"] = name;
             task.HandleFlashResponse(snapshot, null);
             task.HandleWebRequest("buy", Request("buy", "scalar.buy"));
+            Assert.Equal("npcShopBuy", (string)ParseSent(sent)["action"]);
             var result = BuyResponse((int)ParseSent(sent)["callId"]);
             result["catalog"][0]["itemName"] = name;
             result["itemName"] = name;
             result["destinationView"] = destination;
             task.HandleFlashResponse(result, null);
-            Assert.Equal(accepted, (bool)JObject.Parse(posted)["success"]);
+            var response = JObject.Parse(posted);
+            Assert.Equal(accepted, (bool)response["success"]);
+            if (!accepted)
+            {
+                Assert.Equal("malformed_response", (string)response["error"]);
+                Assert.True((bool)response["requiresReconcile"]);
+            }
             Assert.Equal(accepted ? "idle" : "needs_reconcile", task.WriteState);
         }
 
         [Theory]
-        [InlineData("buy")]
-        [InlineData("tradePreview")]
-        public void RejectedGoldSku_ForwardsDefinitiveNoWriteFromFlash(string cmd)
+        [InlineData("buy", "金币")]
+        [InlineData("tradePreview", "金币")]
+        [InlineData("buy", "经验值")]
+        [InlineData("tradePreview", "经验值")]
+        public void RejectedUnpurchasableScalar_ForwardsDefinitiveNoWriteFromFlash(string cmd, string name)
         {
             string sent = null, posted = null;
             using var task = new NpcShopTask(() => true, wire => { sent = wire; return true; });
             task.SetPostToWeb(wire => posted = wire);
             task.HandleWebRequest("snapshot", Request("snapshot", "gold.open"));
             var state = StateResponse((int)ParseSent(sent)["callId"]);
-            state["catalog"][0]["itemName"] = "金币";
+            state["catalog"][0]["itemName"] = name;
             task.HandleFlashResponse(state, null);
             task.HandleWebRequest(cmd, Request(cmd, "gold.reject"));
             task.HandleFlashResponse(new JObject { ["task"] = "npcshop_response",
@@ -1248,6 +1272,7 @@ namespace CF7Launcher.Tests.Tasks
         [InlineData("valid")]
         [InlineData("legacy_rows")]
         [InlineData("coin")]
+        [InlineData("xp")]
         [InlineData("ordinary")]
         [InlineData("wrong_price")]
         [InlineData("wrong_cap")]
@@ -1266,8 +1291,9 @@ namespace CF7Launcher.Tests.Tasks
             int total = 0;
             for (int i = 0; i < 10; i++)
             {
-                string name = i == 0 ? (variant == "coin" ? "金币" : "技能点") : i == 1 ? "K点" : "药剂" + i;
-                int price = i == 0 && variant != "coin" ? 1500 : i == 1 ? 50 : 1;
+                string first = variant == "coin" ? "金币" : variant == "xp" ? "经验值" : "技能点";
+                string name = i == 0 ? first : i == 1 ? "K点" : "药剂" + i;
+                int price = i == 0 && first == "技能点" ? 1500 : i == 1 ? 50 : 1;
                 total += price;
                 var entry = (JObject)state["catalog"][0].DeepClone();
                 entry["catalogIndex"] = i;

@@ -620,7 +620,7 @@ _root.UI系统.NPC商店WebView.executeBuy = function(params:Object):Object {
     if (resolved == null) return this.fail("item_not_found");
     var itemName:String = resolved.itemName;
     var itemData:Object = org.flashNight.arki.item.ItemUtil.getRawItemData(itemName);
-    if (itemName === "金币") return this.fail("domain_rejected");
+    if (itemName === "金币" || itemName === "经验值") return this.fail("domain_rejected");
     var quantity:Number = Number(params.quantity);
     // legacy buy 保持原版“一次一件装备”；npc-shop.v2 purchaseLimit 只作用于
     // 新 tradePreview/tradeCommit 协议，后者会把复数装备展开为独立实例。
@@ -976,9 +976,9 @@ _root.UI系统.NPC商店WebView.resolveTradePurchase = function(shopId:String, r
     if (resolved == null) return this.fail("item_not_found");
     var itemData:Object = org.flashNight.arki.item.ItemUtil.getRawItemData(resolved.itemName);
     if (itemData == null) return this.fail("item_not_found");
-    // Gold is this shop's settlement currency. No catalog sells gold; refuse a
-    // malformed listing before a preview token can authorize paying out and overwriting it.
-    if (resolved.itemName === "金币") return this.fail("domain_rejected");
+    // 金币是本店结算币。用金币购买金币会覆盖刚发放的余额。
+    // 经验发放会触发升级、活体属性与显示更新，超出本店可补偿的资产范围。
+    if (resolved.itemName === "金币" || resolved.itemName === "经验值") return this.fail("domain_rejected");
     var maxQuantity:Number = this.getPurchaseLimit(resolved);
     if (quantity > maxQuantity) return this.fail("invalid_quantity");
     var requiredInfo:String = typeof resolved.raw == "string" || resolved.raw.requiredInfo == undefined

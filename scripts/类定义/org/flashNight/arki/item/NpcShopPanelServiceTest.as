@@ -46,6 +46,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         testAcquirePlanningParity();
         testSupplementalAcquisitionRoutes();
         testShopScalarDestinations();
+        testNpcSkillPointRollback();
         testTradeStrongSaveFailureFinality();
         testMultipleEquipmentPurchaseAndBounds();
         testPurchaseBoundsAtConfiguredLimit();
@@ -640,6 +641,105 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         resetOwned();
     }
 
+    private static function testNpcSkillPointRollback():Void {
+        resetOwned();
+        PlayerAssetTransaction.resetForTests();
+        var oldSkill = _root.技能点数;
+        var hadSkill:Boolean = Object.prototype.hasOwnProperty.call(_root, "技能点数");
+        var oldWallet = _root.金钱;
+        var oldData:Object = ItemUtil.itemDataDict["技能点"];
+        var catalog:Object = _root.shops["测试商店"];
+        var oldEntry = catalog[94];
+        var bag:ArrayInventory = _root.物品栏.背包;
+        var holder:MovieClip = _root.createEmptyMovieClip("__npcSkillRollback", _root.getNextHighestDepth());
+        var receipts:Array = [];
+        var walletProperty:Boolean = false;
+        try {
+            ItemUtil.itemDataDict["技能点"] = itemData("技能点", "消耗品", "货币", 10);
+            catalog[94] = "技能点";
+            _root.技能点数 = 20;
+            PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { receipts.push(receipt); });
+            service().execute("snapshot", {shopId:"测试商店"});
+            var request:Object = {shopId:"测试商店", purchases:[{catalogIndex:94,quantity:2},{catalogIndex:0,quantity:1}], sales:[]};
+            var preview:Object = service().execute("tradePreview", request);
+            var observedSkill:Number = -1;
+            var dispatcher:LifecycleEventDispatcher = new LifecycleEventDispatcher(holder);
+            bag.setDispatcher(dispatcher);
+            dispatcher.subscribe("ItemAdded", function():Void {
+                observedSkill = _root.技能点数;
+                throw "npc_post_skill_item_fault";
+            });
+            var fault = null;
+            try { service().execute("tradeCommit", {shopId:"测试商店",expectedTradeToken:preview.tradeToken}); }
+            catch (mixedError) { fault = mixedError; }
+            bag.setDispatcher(null);
+            check(preview.success && fault == "npc_post_skill_item_fault" && observedSkill == 22
+                    && _root.技能点数 === 20 && _root.金钱 === 5000 && bag.getItem(0) == null
+                    && _root.存档系统.dirtyMark === false && _root.testNpcShopSaveCount == 0
+                    && receipts.length == 0 && PlayerAssetTransaction.current() == null,
+                "book-style mixed trade compensates skill points already granted before a later inventory listener fails");
+
+            var wallet:Number = 5000;
+            var debitSkill:Number = -1;
+            delete _root.金钱;
+            walletProperty = _root.addProperty("金钱", function():Number { return wallet; }, function(next:Number):Void {
+                var previous:Number = wallet;
+                wallet = next;
+                if (next < previous) { debitSkill = _root.技能点数; throw "npc_post_skill_debit_fault"; }
+            });
+            fault = null;
+            try { service().execute("buy", {shopId:"测试商店",catalogIndex:94,quantity:3}); }
+            catch (singleError) { fault = singleError; }
+            check(walletProperty && fault == "npc_post_skill_debit_fault" && debitSkill == 23
+                    && _root.技能点数 === 20 && _root.金钱 === 5000 && _root.存档系统.dirtyMark === false
+                    && _root.testNpcShopSaveCount == 0 && receipts.length == 0 && PlayerAssetTransaction.current() == null,
+                "legacy skill purchase restores both the applied skill grant and the already-mutated wallet on debit failure");
+            delete _root.金钱; walletProperty = false; _root.金钱 = 5000;
+            preview = service().execute("tradePreview", request);
+            var committed:Object = service().execute("tradeCommit", {shopId:"测试商店",expectedTradeToken:preview.tradeToken});
+            check(committed.success && _root.技能点数 === 22 && bag.getItem(0).value === 1
+                    && _root.金钱 === 5000 - preview.buyTotal && receipts.length == 1 && _root.testNpcShopSaveCount == 1,
+                "one new quote after the skill-point rollback charges once and grants exactly one mixed order");
+
+            delete _root.技能点数;
+            var absent:Object = ItemUtil.capturePlayerAssetSnapshot();
+            _root.技能点数 = 9;
+            var absentRestored:Boolean = ItemUtil.restorePlayerAssetSnapshot(absent);
+            var trulyAbsent:Boolean = !Object.prototype.hasOwnProperty.call(_root, "技能点数");
+            _root.技能点数 = undefined;
+            var ownUndefined:Object = ItemUtil.capturePlayerAssetSnapshot();
+            delete _root.技能点数;
+            var undefinedRestored:Boolean = ItemUtil.restorePlayerAssetSnapshot(ownUndefined);
+            check(absentRestored && trulyAbsent && undefinedRestored
+                    && Object.prototype.hasOwnProperty.call(_root, "技能点数") && _root.技能点数 === undefined,
+                "skill-point compensation distinguishes a missing legacy field from an explicitly undefined own field");
+
+            var malformed:Object = ItemUtil.capturePlayerAssetSnapshot();
+            delete malformed.hasSkillPoints;
+            _root.金钱 = 741; _root.技能点数 = 27; _root.存档系统.dirtyMark = false;
+            check(!ItemUtil.restorePlayerAssetSnapshot(malformed) && _root.金钱 === 741 && _root.技能点数 === 27
+                    && _root.存档系统.dirtyMark === true,
+                "snapshot with missing skill-point presence metadata rejects before applying any wallet compensation");
+
+            _root.技能点数 = 20; _root.存档系统.dirtyMark = false;
+            var unwriteable:Object = ItemUtil.capturePlayerAssetSnapshot();
+            delete _root.技能点数;
+            _root.addProperty("技能点数", function():Number { return 23; }, function(value:Number):Void {});
+            check(!ItemUtil.restorePlayerAssetSnapshot(unwriteable) && _root.技能点数 === 23 && _root.存档系统.dirtyMark === true,
+                "a skill-point setter rejecting compensation leaves the true value and dirty reconciliation state");
+        } finally {
+            bag.setDispatcher(null); holder.removeMovieClip();
+            if (walletProperty) delete _root.金钱;
+            _root.金钱 = oldWallet;
+            delete _root.技能点数;
+            if (hadSkill) _root.技能点数 = oldSkill;
+            if (oldEntry === undefined) delete catalog[94]; else catalog[94] = oldEntry;
+            if (oldData === undefined) delete ItemUtil.itemDataDict["技能点"]; else ItemUtil.itemDataDict["技能点"] = oldData;
+            PlayerAssetTransaction.resetForTests(); resetOwned();
+        }
+    }
+
+
     private static function testShopScalarDestinations():Void {
         resetOwned();
         var oldK=_root.虚拟币, oldSkill=_root.技能点数, oldXP=_root.经验值;
@@ -686,6 +786,13 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
                 && refusedSingle.error=="domain_rejected" && refusedTrade.error=="domain_rejected" && refusedTrade.tradeToken==undefined
                 && _root.金钱==safeWallet && _root.技能点数==23,
             "legacy scalar buy settles correctly and neither NPC purchase entry overwrites a gold item grant");
+        var xpBefore = _root.经验值, savesBefore = _root.testNpcShopSaveCount;
+        var blockedXPBuy:Object = service().execute("buy",{shopId:"测试商店",catalogIndex:93,quantity:1});
+        var blockedXPTrade:Object = service().execute("tradePreview",{shopId:"测试商店",purchases:[{catalogIndex:94,quantity:1},{catalogIndex:93,quantity:1}],sales:[]});
+        check(!blockedXPBuy.success && blockedXPBuy.error=="domain_rejected" && !blockedXPTrade.success && blockedXPTrade.error=="domain_rejected"
+                && blockedXPTrade.tradeToken==undefined && _root.经验值===xpBefore && _root.技能点数===23
+                && _root.金钱===safeWallet && _root.testNpcShopSaveCount===savesBefore,
+            "both NPC purchase entries reject hypothetical experience before granting, charging, or publishing a trade token");
         var granted:Boolean=ItemUtil.acquire([{name:"金币",value:3},{name:"K点",value:2},{name:"经验值",value:1},{name:"技能点",value:1}]);
         check(granted && _root.金钱==safeWallet+3 && _root.虚拟币==16 && _root.经验值==31 && _root.技能点数==24
                 && bag.getIndexes().length==bag.capacity,
