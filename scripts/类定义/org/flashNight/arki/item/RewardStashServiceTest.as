@@ -543,9 +543,16 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             check(!result.success && bag.getItem(49).value==2 && ObjectUtil.deepEquals(_root._saveExt.bookRun,prior) && RewardStashService.pendingOperationId()=="","unexposed failure rolls back both boxes and the star history");
         } finally {
             ItemUseService.setOpenManyFaultForTests("",0);ItemUseService.setRandomValuesForTests(null);
-            if(RewardStashService.pendingOperationId()!="") {sm._configureSaveFlowForTest({flushResult:true});RewardStashService.resume(RewardStashService.pendingOperationId());}
+            var pendingStar:String=RewardStashService.pendingOperationId();
             sm._configureSaveFlowForTest({flushResult:true});ItemUseService.setContextValidator(oldValidator);
-            ItemUtil.restorePlayerAssetSnapshot(assets);_root._saveExt=ext;
+            if (pendingStar != "" && (pendingStar != "type61.star.pending" && pendingStar != "type61.star.rollback"
+                    || !RewardStashService.resume(pendingStar).success)) throw new Error("star fixture did not settle");
+            if (RewardStashService.pendingOperationId() != "" || _root.存档系统 !== assets.save)
+                throw new Error("star fixture cannot restore another save owner");
+            // The synthetic book run replaced the extension. Retire its fixture owner before restoring initial assets.
+            _root._saveExt=assets.ext;
+            if (!ItemUtil.restorePlayerAssetSnapshot(assets)) throw new Error("star fixture asset restore failed");
+            _root._saveExt=ext;
         }
     }
     private static function testTaskTurnIn(sm:SaveManager):Void {
@@ -683,9 +690,15 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                     && RewardStashService.pendingOperationId() != "" && _root.收集品栏.材料.getValue("暂存测试材料") == materialBefore + 6,
                     "exposed pack retains frozen rolls and source consumption at "+faults[f]);
                 sm._configureSaveFlowForTest({flushResult:true,beforeLocalCommit:null});
-                RewardStashService.resume(RewardStashService.pendingOperationId());
-                // Reset synthetic fixture data after its confirmed operation, for the next independent fault vector.
-                ItemUtil.restorePlayerAssetSnapshot(assetsBefore);_root._saveExt.rewardInbox=before;
+                var confirmedOwner:Object = _root._saveExt;
+                if (RewardStashService.pendingOperationId() !== req.operationId
+                        || !RewardStashService.resume(req.operationId).success || RewardStashService.pendingOperationId() != ""
+                        || _root._saveExt !== confirmedOwner) throw new Error("pack fixture did not confirm its own candidate");
+                // Retain the verified owner while resetting the previous assets for the next independent fault vector.
+                if (!ItemUtil.restorePlayerAssetSnapshot(assetsBefore, confirmedOwner))
+                    throw new Error("pack fixture asset restore failed");
+                _root._saveExt.rewardInbox=before;
+                trace("[RewardStashFixture] restored " + req.operationId + " packCount=" + bag.getItem(20).value);
             } else {
                 check(!result.success && bag.getItem(20).value == 64 && ObjectUtil.deepEquals(RewardStashService.peek(),before)
                     && RewardStashService.pendingOperationId() == "" && _root.收集品栏.材料.getValue("暂存测试材料") == materialBefore,
