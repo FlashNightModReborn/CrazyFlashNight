@@ -601,6 +601,7 @@
             };
         }
         var msg = { type: 'panel', panel: 'tasks', cmd: cmd, callId: callId };
+        if (_closePanelInstanceId) msg.panelInstanceId = _closePanelInstanceId;
         if (_returnContext) msg.panelInstanceId = _returnContext.panelInstanceId;
         if (extra) { for (var k in extra) if (extra.hasOwnProperty(k)) msg[k] = extra[k]; }
         if (Bridge.send(msg) === false) {

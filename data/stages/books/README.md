@@ -23,3 +23,9 @@
 卡片价格、指定技能等级和完整武器套装维护在奖励目录。短枪构筑指定 `weaponCount:2`，插件按两把配齐，弹药数量为整套总额。付费卡只扣临时角色K点，原版章节没有SP奖励。
 
 修改后至少运行 `tools/test-book-definition.py`、`tools/test-choice-rewards.py` 以及相关生成器的 `--check`。这些检查不代替新局实机体验。
+
+## 废城独行招募
+
+`wasteland-recruit.json` 是第一防线任务板招募玩法的独立编辑源，不属于《修理大学》或 CF6 章节。`maps[].source + subStage` 绑定现有废城 XML 子图，`next` 只能引用已登记节点；新局由 1 级随机角色沿六段合法路线推进，20 级毕业后按局次 ID 写入原角色的可雇佣池。掉落档位的物品等级不得超过 `maxLevel`。
+
+修改后运行 `python tools/validate-wasteland-recruit.py`；该门核对真实背景、敌人、路线可达性和物品等级。运行时规则或存档合同变化还需要 `scripts/run-bookshelf-tests.ps1`、任务板 Harness 及实际隔离槽旅程，数据检查不代替实机验证。

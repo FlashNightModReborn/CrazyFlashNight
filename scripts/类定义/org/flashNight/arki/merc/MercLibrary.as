@@ -301,7 +301,7 @@ class org.flashNight.arki.merc.MercLibrary {
 
     /** 使用同一份原始定义按当前角色刷新可变池。 */
     public static function refreshPool(callback:Function, callbackArg):Void {
-        loadFromList(_definitions);
+        loadFromList(_definitions.concat(org.flashNight.arki.scene.WastelandRecruitService.savedDefinitions()));
         if (callback != undefined) {
             callback(callbackArg);
         }

@@ -467,6 +467,52 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             check(new LiteJSON().parse(_root.__bookWire).initData.view == "lee-result", "Lee return requests only the dedicated result view");
         } finally { definition.ready=ready;_root.主角被动技能=passive;_root.收集品栏=intel; }
     }
+    private static function testWastelandEntry():Void {
+        var definition:Object = org.flashNight.arki.scene.WastelandRecruitDefinition;
+        var previous:Object = definition._data;
+        var oldUnits:Object = _root.units;
+        _root.units = [{id:1, key:"僵尸.狂暴"}];
+        var maps:Array = [];
+        for (var i:Number = 0; i < 6; i++) maps.push({id:"m" + i, title:"地图" + i,
+            source:"基地门口/商业区.xml", subStage:i % 5, background:"gk7_" + (i % 5 + 1) + "_BG.swf",
+            enemies:["僵尸.狂暴"], next:i < 5 ? ["m" + (i + 1)] : []});
+        definition.accept({schema:"wasteland-recruit.v1", id:"wasteland-recruit", stageName:"废城独行招募",
+            routeLength:6, levelCap:20, targetLevels:[3, 7, 11, 15, 18, 20], starts:["m0"], maps:maps,
+            lootTiers:[{maxLevel:20, items:["PPK"]}]});
+        var route:Array = ["m0", "m1", "m2", "m3", "m4", "m5"];
+        try {
+            setup(); var ordinary:String = open();
+            check(BookshelfPanelService.execute("commit", {v:1,token:ordinary,kind:"play",target:"wasteland-recruit",
+                runSlot:"bookrun_recruit_forbidden",route:route}).error == "locked" && _root.__bookFades == 0,
+                "ordinary bookshelf capability cannot start a task-board recruit");
+            setup(); var brief:Object = BookshelfPanelService.wastelandBrief();
+            check(brief.success && brief.ready && brief.token.indexOf("bookshelf.") == 0 && brief.actor.level == 1,
+                "task board issues an exact recruit session and level-one identity");
+            var repeated:Object = BookshelfPanelService.wastelandBrief();
+            check(repeated.token == brief.token && repeated.actor.name == brief.actor.name
+                && repeated.actor.gender == brief.actor.gender && repeated.actor.height == brief.actor.height,
+                "rerendering the same board cannot reroll the newcomer");
+            check(BookshelfPanelService.execute("commit", {v:1,token:brief.token,kind:"play",target:"wasteland-recruit",
+                runSlot:"bookrun_recruit_bad",route:["m0", "m2", "m1", "m3", "m4", "m5"]}).error == "invalid_route"
+                && _root._saveExt.bookshelf == null, "illegal route is rejected before creating a persistent run");
+            var started:Object = BookshelfPanelService.execute("commit", {v:1,token:brief.token,kind:"play",target:"wasteland-recruit",
+                runSlot:"bookrun_recruit_fixture",route:route});
+            check(started.phase == "save_pending" && _root._saveExt.bookshelf.active.actor.name == brief.actor.name
+                && _root._saveExt.bookshelf.active.route.length == 6, "accepted route and actor enter the durable entry candidate");
+            started = BookshelfPanelService.execute("query", {v:1,token:brief.token});
+            check(started.phase == "switching" && started.bookId == "wasteland-recruit" && _root.__bookFades == 1,
+                "confirmed recruit starts one ordinary bookshelf transition");
+            var active:Object = PersistedSnapshot.cloneData(_root._saveExt.bookshelf.active);
+            setup(); _root._saveExt.bookshelf = {active:active};
+            brief = BookshelfPanelService.wastelandBrief();
+            check(brief.resume === true && brief.runSlot == active.slot && brief.actor.name == active.actor.name,
+                "reopened board projects the existing run instead of rolling another actor");
+            var resumed:Object = BookshelfPanelService.execute("commit", {v:1,token:brief.token,kind:"checkpoint",
+                target:active.slot,runSlot:active.slot,snapshot:{ext:{bookRun:active}}});
+            check(resumed.phase == "save_pending" && resumed.kind == "checkpoint" && resumed.target == active.slot,
+                "resume uses the exact saved run and existing checkpoint write fence");
+        } finally { definition._data = previous; _root.units = oldUnits; }
+    }
     public static function runAllTests():Void {
         passed = 0; failed = 0;
         var result:Object;
@@ -488,6 +534,7 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
         };
         rewardClass.end = function() { org.flashNight.arki.ui.BookshelfPanelServiceTest.fixtureSave().pending = true; return {}; };
         try {
+            testWastelandEntry();
             testLeeEntry();
             setup(); var token:String = open();
             check(BookshelfPanelService.execute("snapshot", {v:1,token:token}).unlocked, "metro completion unlocks playable book");

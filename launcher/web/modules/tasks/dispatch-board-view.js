@@ -9,6 +9,7 @@
     var _entries = [];
     var _selectedTaskId = null;
     var _detail = null;
+    var _recruitRoute = [];
 
     var SKINS = {
         'first-defense': {
@@ -51,6 +52,7 @@
         _entries = [];
         _selectedTaskId = null;
         _detail = null;
+        _recruitRoute = [];
         if (_pane) _pane.innerHTML = '';
     }
 
@@ -136,8 +138,10 @@
                 return;
             }
             _detail = data.detail;
+            _recruitRoute = _detail.kind === 'wasteland-recruit' && _detail.wasteland && Array.isArray(_detail.wasteland.route)
+                ? _detail.wasteland.route.slice() : [];
             renderDetail();
-            requestBriefing(requestTaskId, requestSession);
+            if (_detail.kind !== 'wasteland-recruit') requestBriefing(requestTaskId, requestSession);
         });
     }
 
@@ -150,6 +154,7 @@
     function renderDetail() {
         var detailPane = _pane && _pane.querySelector('.dispatch-detail');
         if (!detailPane || !_detail) return;
+        if (_detail.kind === 'wasteland-recruit') { renderRecruitDetail(detailPane); return; }
         var status = _detail.replay ? '已结案，可复盘' : (_detail.active ? '已登记，可出击' : '等待前治安官登记');
         var difficulty = _detail.stageDifficulty || '';
         var infoHtml = global.MissionBriefView && global.MissionBriefView.render
@@ -177,6 +182,71 @@
                 '<div class="dispatch-action-note">' + esc(actionNote) + '</div>' +
                 '<button class="dispatch-enter" type="button"' + (canEnter ? '' : ' disabled') + '>' + esc(buttonLabel) + '</button>' +
             '</footer>';
+    }
+
+    function recruitMap(id) {
+        var maps = _detail && _detail.wasteland && _detail.wasteland.maps || [];
+        for (var i = 0; i < maps.length; i++) if (String(maps[i].id) === String(id)) return maps[i];
+        return null;
+    }
+
+    function recruitOptions() {
+        var brief = _detail.wasteland || {};
+        var source = _recruitRoute.length ? (recruitMap(_recruitRoute[_recruitRoute.length - 1]) || {}).next || [] : brief.starts || [];
+        return source.filter(function(id) { return _recruitRoute.indexOf(id) < 0 && recruitMap(id); });
+    }
+
+    function renderRecruitDetail(detailPane) {
+        var brief = _detail.wasteland || {};
+        var actor = brief.actor || {};
+        var routeNames = _recruitRoute.map(function(id) { var map = recruitMap(id); return map ? map.title : String(id); });
+        var options = brief.resume ? [] : recruitOptions();
+        var optionHtml = '';
+        for (var i = 0; i < options.length; i++) {
+            var map = recruitMap(options[i]);
+            optionHtml += '<button type="button" class="recruit-route-option" data-recruit-map="' + attr(map.id) + '">' +
+                '<span>第 ' + (_recruitRoute.length + 1) + ' 段</span><strong>' + esc(map.title) + '</strong><small>' + esc(map.source.replace(/\.xml$/i, '')) + '</small></button>';
+        }
+        var complete = brief.resume === true || _recruitRoute.length === Number(brief.routeLength || 6);
+        var enabled = brief.ready === true && brief.canSwitch === true && complete;
+        var status = brief.resume ? '继续第 ' + Math.min(Number(brief.nextMapIndex || 0) + 1, 6) + ' 段 · 原路线与装备已保存' :
+            complete ? '路线已闭合。出发后由1级新手独自执行，到达20级即可毕业。' : '请选择下一段；只能前往当前出口的合法后继，不能重复走同一节点。';
+        detailPane.innerHTML = '<div class="recruit-scroll">' +
+            '<div class="recruit-heading"><span class="dispatch-eyebrow">WASTELAND RECRUITMENT</span><h2>废城独行招募</h2><p>随机新手 · 单人出战 · 20级转为可雇佣佣兵</p></div>' +
+            '<div class="recruit-actor"><div><span>姓名</span><strong>' + esc(actor.name || '生成中') + '</strong></div>' +
+            '<div><span>性别</span><strong>' + esc(actor.gender || '—') + '</strong></div>' +
+            '<div><span>身高</span><strong>' + esc(actor.height || '—') + ' cm</strong></div>' +
+            '<div><span>等级</span><strong>' + (brief.resume ? '按存档恢复' : 'Lv.1') + '</strong></div></div>' +
+            '<div class="recruit-route"><div class="recruit-route-title">路线草案 <b>' + _recruitRoute.length + ' / ' + esc(brief.routeLength || 6) + '</b></div>' +
+            '<ol>' + (routeNames.length ? routeNames.map(function(name, index) { return '<li><span>' + (index + 1) + '</span>' + esc(name) + '</li>'; }).join('') : '<li class="is-empty">尚未选择入口</li>') + '</ol></div>' +
+            '<div class="recruit-options">' + optionHtml + '</div></div>' +
+            '<footer class="dispatch-actions"><div class="dispatch-action-note">' + esc(status) + '</div>' +
+            '<button class="dispatch-enter recruit-start" type="button"' + (enabled ? '' : ' disabled') + '>' + (brief.resume ? '继续本次招募' : '按此路线出发') + '</button></footer>';
+    }
+
+    function doRecruitStart() {
+        if (isBusy() || !_detail || !_detail.wasteland) return;
+        var brief = _detail.wasteland;
+        if (!brief.ready || !brief.canSwitch || (!brief.resume && _recruitRoute.length !== 6)) return;
+        var requestSession = _session;
+        _cfg.beginOp();
+        _cfg.send('wastelandRecruitStart', { token: brief.token, route: _recruitRoute.slice(),
+            resume: brief.resume === true, runSlot: brief.runSlot || '' }, function(data) {
+            _cfg.endOp();
+            if (requestSession !== _session) return;
+            var accepted = data && (data.success === true || data.phase === 'save_pending')
+                && (data.kind === 'play' || data.kind === 'checkpoint');
+            if (accepted) {
+                if (window.BootstrapAudio) window.BootstrapAudio.cue('success');
+                _cfg.closeForEnter();
+                return;
+            }
+            var error = data && data.error || 'unknown';
+            var message = { invalid_route: '路线不合法，请重新选择', locked: '当前无法开始招募',
+                checkpoint_unavailable: '续局存档暂不可用', busy: '另一个存档操作正在进行',
+                disconnected: '连接已断开', save_unavailable: '存档服务暂不可用' }[error] || ('招募未能开始（' + error + '）');
+            _cfg.toast(message, 'error');
+        });
     }
 
     function renderDetailError(error) {
@@ -243,6 +313,17 @@
             return;
         }
 
+        var recruitOption = closest(target, '.recruit-route-option');
+        if (recruitOption && _pane.contains(recruitOption) && !isBusy() && _detail && _detail.kind === 'wasteland-recruit') {
+            var id = recruitOption.getAttribute('data-recruit-map');
+            if (recruitOptions().indexOf(id) >= 0 && _recruitRoute.length < 6) {
+                _recruitRoute.push(id);
+                renderDetail();
+            }
+            return;
+        }
+
+        if (closest(target, '.recruit-start')) { doRecruitStart(); return; }
         if (closest(target, '.dispatch-enter')) doEnter();
     }
 
@@ -279,7 +360,9 @@
                 skin: _skin,
                 entryCount: _entries.length,
                 selectedTaskId: _selectedTaskId,
-                hasDetail: !!_detail
+                hasDetail: !!_detail,
+                recruitRouteLength: _recruitRoute.length,
+                recruitResume: !!(_detail && _detail.wasteland && _detail.wasteland.resume)
             };
         }
     };

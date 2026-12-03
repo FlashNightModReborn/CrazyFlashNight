@@ -1,0 +1,36 @@
+{
+  "schema": "wasteland-recruit.v1",
+  "id": "wasteland-recruit",
+  "stageName": "废城独行招募",
+  "routeLength": 6,
+  "levelCap": 20,
+  "targetLevels": [3, 7, 11, 15, 18, 20],
+  "starts": ["commercial-0", "slum-0", "university-0"],
+  "lootTiers": [
+    { "maxLevel": 1, "items": ["PPK", "单管霰弹枪", "黑框眼镜", "黑色皮手套"] },
+    { "maxLevel": 6, "items": ["水管", "棒球棒", "军绿防弹衣", "新手裤子", "废城军装帽", "废城军装上装", "废城军装下装", "废城军装手套", "废城军装鞋"] },
+    { "maxLevel": 9, "items": ["UZI", "AK47", "雷明登870", "破旧的军刀"] },
+    { "maxLevel": 13, "items": ["HKG3", "M16A1", "M4A1", "A兵团制式战术背心", "A兵团制式战术裤", "A兵团制式战术手套", "A兵团制式战术皮鞋", "沙漠军装头盔", "沙漠军装背心", "沙漠军装裤", "沙漠军装手套", "沙漠军装皮鞋"] },
+    { "maxLevel": 20, "items": ["消防斧", "战术双刀", "战术耳机加遮阳帽", "战术套装上衣", "战术套装裤子", "黑铁游侠手套", "黑铁游侠战靴"] }
+  ],
+  "maps": [
+    { "id": "commercial-0", "title": "商业区·封锁线", "source": "基地门口/商业区.xml", "subStage": 0, "background": "gk7_1_BG.swf", "enemies": ["僵尸.佝偻", "僵尸.眼镜男", "僵尸.黄衣男"], "next": ["commercial-1"] },
+    { "id": "commercial-1", "title": "商业区·街心", "source": "基地门口/商业区.xml", "subStage": 1, "background": "gk7_2_BG.swf", "enemies": ["僵尸.狂暴", "僵尸.佝偻", "僵尸.光头军人"], "next": ["commercial-2"] },
+    { "id": "commercial-2", "title": "商业区·店铺后巷", "source": "基地门口/商业区.xml", "subStage": 2, "background": "gk7_3_BG.swf", "enemies": ["僵尸.红衣金发女", "僵尸.狂暴", "僵尸.光头军人"], "next": ["commercial-3"] },
+    { "id": "commercial-3", "title": "商业区·停车场", "source": "基地门口/商业区.xml", "subStage": 3, "background": "gk7_4_BG.swf", "enemies": ["僵尸.红衣金发女", "僵尸.狂暴"], "next": ["commercial-4"] },
+    { "id": "commercial-4", "title": "商业区·东侧出口", "source": "基地门口/商业区.xml", "subStage": 4, "background": "gk7_5_BG.swf", "enemies": ["僵尸.狂暴", "僵尸.光头军人"], "next": ["slum-0", "metro-0", "university-0"] },
+    { "id": "slum-0", "title": "贫民窟·外围", "source": "基地门口/贫民窟.xml", "subStage": 0, "background": "gk9_1_BG.swf", "enemies": ["僵尸.狂暴", "僵尸.黄衣男", "僵尸.胖子"], "next": ["slum-1"] },
+    { "id": "slum-1", "title": "贫民窟·棚屋", "source": "基地门口/贫民窟.xml", "subStage": 1, "background": "gk9_2_BG.swf", "enemies": ["僵尸.狂暴", "僵尸.佝偻", "僵尸.光头军人"], "next": ["slum-2"] },
+    { "id": "slum-2", "title": "贫民窟·调查点", "source": "基地门口/贫民窟.xml", "subStage": 2, "background": "gk9_3_BG.swf", "enemies": ["僵尸.狂躁", "僵尸.狂暴"], "next": ["slum-3"] },
+    { "id": "slum-3", "title": "贫民窟·撤离走廊", "source": "基地门口/贫民窟.xml", "subStage": 3, "background": "gk9_4_BG.swf", "enemies": ["僵尸.兽化.赤膊", "僵尸.狂躁"], "next": ["slum-4"] },
+    { "id": "slum-4", "title": "贫民窟·旧民居", "source": "基地门口/贫民窟.xml", "subStage": 4, "background": "gk9_5_BG.swf", "enemies": ["僵尸.兽化.赤膊", "僵尸.狂躁"], "next": ["slum-5"] },
+    { "id": "slum-5", "title": "贫民窟·地铁方向", "source": "基地门口/贫民窟.xml", "subStage": 5, "background": "gk9_6_BG.swf", "enemies": ["僵尸.兽化.赤膊", "僵尸.狂躁"], "next": ["metro-0", "university-0"] },
+    { "id": "metro-0", "title": "地铁站·入口", "source": "基地门口/地铁站.xml", "subStage": 0, "background": "gk11_1_BG.swf", "enemies": ["僵尸.黄衣男", "僵尸.金发女", "僵尸.防暴僵尸"], "next": ["metro-1"] },
+    { "id": "metro-1", "title": "地铁站·站台", "source": "基地门口/地铁站.xml", "subStage": 1, "background": "gk11_2_BG.swf", "enemies": ["僵尸.防暴僵尸", "僵尸.特战僵尸", "僵尸.狂暴"], "next": ["metro-2"] },
+    { "id": "metro-2", "title": "地铁站·深层出口", "source": "基地门口/地铁站.xml", "subStage": 2, "background": "gk11_3_BG.swf", "enemies": ["僵尸.防暴僵尸", "僵尸.特战僵尸", "僵尸.兽化.赤膊"], "next": ["slum-0", "university-0"] },
+    { "id": "university-0", "title": "大学城·东侧道路", "source": "基地车库/大学城周边.xml", "subStage": 0, "background": "gk12_1_BG.swf", "enemies": ["堕落城.左轮", "堕落城.跳蚤", "堕落城.铁拳"], "next": ["university-1"] },
+    { "id": "university-1", "title": "大学城·校门", "source": "基地车库/大学城周边.xml", "subStage": 1, "background": "gk13_1_BG.swf", "enemies": ["堕落城.左轮", "堕落城.跳蚤", "堕落城.杀手"], "next": ["university-2"] },
+    { "id": "university-2", "title": "大学城·外围阵地", "source": "基地车库/大学城周边.xml", "subStage": 2, "background": "gk12_2_BG.swf", "enemies": ["堕落城.左轮", "堕落城.铁拳", "堕落城.杀手"], "next": ["university-3"] },
+    { "id": "university-3", "title": "大学城·南侧出口", "source": "基地车库/大学城周边.xml", "subStage": 3, "background": "gk13_2_BG.swf", "enemies": ["堕落城.精锐掠夺少女", "堕落城.跳蚤", "堕落城.铁拳"], "next": ["commercial-0", "metro-0"] }
+  ]
+}

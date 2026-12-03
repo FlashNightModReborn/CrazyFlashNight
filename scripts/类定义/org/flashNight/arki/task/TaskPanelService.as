@@ -746,6 +746,9 @@ class org.flashNight.arki.task.TaskPanelService {
             if (orderDiff != 0) return orderDiff;
             return Number(a.taskId) - Number(b.taskId);
         });
+        if (boardId === "first_defense") entries.unshift({taskId:org.flashNight.arki.scene.WastelandRecruitDefinition.BOOK_ID,
+            title:"废城独行招募", stageName:"自选合法路线 · 1级新手 → 20级毕业", order:-100,
+            kind:"wasteland-recruit", active:true, replay:false, finished:false, available:true});
 
         sendResponse({
             task: "task_response",
@@ -759,6 +762,18 @@ class org.flashNight.arki.task.TaskPanelService {
     public static function handleDispatchBoardDetail(params:Object):Void {
         var callId = params.callId;
         var boardId:String = String(params.boardId || "");
+        if (boardId === "first_defense" && String(params.taskId) === org.flashNight.arki.scene.WastelandRecruitDefinition.BOOK_ID) {
+            var recruitBrief:Object = org.flashNight.arki.ui.BookshelfPanelService.wastelandBrief();
+            sendResponse({task:"task_response", callId:callId, success:true, detail:{
+                taskId:org.flashNight.arki.scene.WastelandRecruitDefinition.BOOK_ID,
+                kind:"wasteland-recruit", title:"废城独行招募", stageName:"废城合法路线", stageDifficulty:"动态1—20级",
+                stageFound:recruitBrief.ready, description:"操纵随机生成的1级新手，独自沿合法出口组成六段路线。怪物掉落经验、补给和不高于当前档位的装备；到达20级后毕业为可雇佣佣兵。路线、成长、装备和续局进度均进入独立存档。",
+                npcName:"第一防线任务板", rewards:[], imageurl:"", normalLimits:["DisableCompanion"],
+                restrictedLevel:1, recommendedLevel:"1-20", active:true, replay:false, finished:false, available:true,
+                canEnter:false, blockReason:"", wasteland:recruitBrief
+            }});
+            return;
+        }
         var taskData:Object = TaskUtil.tasks[params.taskId];
         if (!isDispatchTask(taskData, boardId)) {
             sendResponse({task: "task_response", callId: callId, success: false, error: "board_mismatch"});

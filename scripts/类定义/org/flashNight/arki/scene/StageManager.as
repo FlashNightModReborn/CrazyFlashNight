@@ -1219,6 +1219,10 @@ class org.flashNight.arki.scene.StageManager {
         // 快车道隐藏刘海计时器
         hideNativeStageUiBestEffort();
         publishStageEventBestEffort(gameworld.dispatcher, "Clear");
+        if (org.flashNight.arki.scene.WastelandRecruitService.shouldFinishAtCap()) {
+            finishStage();
+            return;
+        }
 
         // 加载结束动画
         var animInfo = currentStageInfo.basicInfo.Animation;
@@ -1506,6 +1510,7 @@ class org.flashNight.arki.scene.StageManager {
         }
         if(currentStage < stageInfoList.length - 1){
             if (gameworld != null) gameworld.__autoAdvanceOnClearPending = false;
+            org.flashNight.arki.scene.WastelandRecruitService.noteAdvance();
             var destination:StageInfo=stageInfoList[currentStage+1];
             if (keyboardExit != null && keyboardExit === gameworld.门1.__battleDoorExit
                     && gameworld.允许通行 === true && isCleared && stageMode == "action"

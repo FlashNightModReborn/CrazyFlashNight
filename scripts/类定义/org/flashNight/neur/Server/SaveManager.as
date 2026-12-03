@@ -2371,7 +2371,10 @@ class org.flashNight.neur.Server.SaveManager {
                 || _root.gameworld._parent != undefined
                 || !org.flashNight.arki.scene.StageRunSession.canNavigateAwayFromStage()) return false;
         if (run != null && (run.slot !== slot || typeof run.originSlot != "string" || run.originSlot == ""
-                || (!org.flashNight.arki.scene.BookDefinition.supports(run.bookId) && run.bookId !== "lee-trial"))) return false;
+                || (!org.flashNight.arki.scene.BookDefinition.supports(run.bookId) && run.bookId !== "lee-trial")
+                || org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId)
+                    && (!org.flashNight.arki.scene.WastelandRecruitDefinition.ready()
+                        || !org.flashNight.arki.scene.WastelandRecruitRules.validRun(run)))) return false;
         if (run != null && run.bookId === "lee-trial"
                 && !org.flashNight.arki.scene.LeeTrialDefinition.ready()) return false;
         var cf6Loadout:Object;
@@ -2414,7 +2417,17 @@ class org.flashNight.neur.Server.SaveManager {
         if (run == null) {
             if (!loadFromMydata(snapshot, "bookshelf_context")) return false;
         } else {
-            if (run.bookId === "lee-trial") {
+            if (org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId)) {
+                var recruitActor:Object = run.actor;
+                _root.角色名 = recruitActor.name; _root.性别 = recruitActor.gender; _root.身高 = recruitActor.height;
+                _root.脸型 = _root.脸型库[recruitActor.face]; _root.发型 = _root.发型库[recruitActor.hair];
+                _root.等级 = 1; _root.经验值 = 0; _root.技能点数 = 0;
+                _root.金钱 = 0; _root.虚拟币 = 0; _root.身价 = _root.基础身价值;
+                _root.difficultyMode = 0;
+                _root.物品栏.装备栏.add("上装装备", BaseItem.create("白色中山上装", 1));
+                _root.物品栏.装备栏.add("下装装备", BaseItem.create("Andy工装裤", 1));
+                _root.物品栏.装备栏.add("手枪", BaseItem.create("PPK", 1));
+            } else if (run.bookId === "lee-trial") {
                 var trialActor:Object = org.flashNight.arki.scene.LeeTrialDefinition.get().actor;
                 _root.角色名 = trialActor.name; _root.性别 = trialActor.gender; _root.身高 = trialActor.height;
                 _root.脸型 = ""; _root.发型 = "";

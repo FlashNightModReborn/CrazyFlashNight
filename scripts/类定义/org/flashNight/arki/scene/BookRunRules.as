@@ -299,6 +299,10 @@ class org.flashNight.arki.scene.BookRunRules {
         return result;
     }
     public static function reward(run:Object, previous:Object):Object {
+        if (org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId)) {
+            return {sp:0, firstClear:previous.firstClear === true || run.graduate === true,
+                bestTier:0, bestMs:Number(previous.bestMs || 0), reason:run.graduate === true ? "recruit_graduated" : "incomplete"};
+        }
         if (run.bookId === "cf6-sting") {
             var cleared:Boolean=org.flashNight.arki.scene.BookDefinition.isCf6Route(run.routeId) && run.outcome === "victory" && run.debug !== true;
             var historicalTime:Number=Number(run.elapsedMs);
