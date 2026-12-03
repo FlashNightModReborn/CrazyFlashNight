@@ -3496,3 +3496,20 @@
 .team-dog-form-picker { display: flex; flex-wrap: wrap; gap: 8px; }
 .team-dog-form-picker [aria-pressed="true"] { border-color: var(--wb-accent); color: var(--wb-accent); }
 .team-dog-form-note { margin: 8px 0 12px; font-size: 13px; line-height: 1.6; color: var(--wb-muted); }
+
+/* V3 P3 名册本地快搜输入框：贴齐单行控件条右侧，消费工作台既有 token。 */
+.team-roster-search {
+    width: 96px;
+    min-width: 72px;
+    height: 26px;
+    margin-left: auto;
+    padding: 0 7px;
+    box-sizing: border-box;
+    border: 1px solid var(--wb-line);
+    border-radius: var(--wb-radius-xs);
+    background: color-mix(in srgb, var(--wb-bg) 82%, transparent);
+    color: var(--wb-text);
+    font: 11px/1.2 "Microsoft YaHei", sans-serif;
+}
+.team-roster-search::placeholder { color: var(--wb-muted); }
+.team-roster-search:focus { border-color: var(--wb-focus); }

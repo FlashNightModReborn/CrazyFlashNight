@@ -50,11 +50,11 @@ function() {
         focusBrowsePrefix:'浏览：',
         focusUnnamedCandidate:'未命名候选',
         focusBlockedSuffix:' · 不可装备 · 点击查看原因',
-        focusOverviewSelected:'已选择 · 拖到高亮栏位 / Space 取消',
-        focusOverviewUnselected:'Enter 选择 · 可拖到高亮栏位',
+        focusOverviewSelected:'已选择 · 点击或拖到高亮栏位装备 / Space 取消',
+        focusOverviewUnselected:'Enter 选择 · 可点击高亮栏位或拖拽装备',
         focusPinnedSelected:'已固定预览 · Enter 装备 / Space 取消',
         focusPinnedUnselected:'Enter 固定预览 · 双击直接装备',
-        focusOverviewIdle:'背包总览 · 拖到高亮槽位，或选择栏位进入筛选',
+        focusOverviewIdle:'背包总览 · 选中物品点高亮槽位或拖拽装备，也可点槽位筛选',
         focusCompatibleIdle:'单击预览 · 双击直接装备 · 可拖到高亮槽位',
         slotReading:'正在读取当前槽位的背包候选…',
         slotDeferredPending:'正在退出当前调制；完成后将打开目标槽位。',
@@ -151,6 +151,7 @@ function() {
 
             this._selectedCandidateKey = '';
             this._activeCandidateKey = '';
+            if (this._resetCandidateSearch) this._resetCandidateSearch();
             this._candidateLoadFailed = false;
             this._candidateFailureCode = '';
             this._candidateRecoveryPending = false;
@@ -221,6 +222,7 @@ function() {
             var activeElement = this._document.activeElement;
             var restoreFocus = !!(activeElement && this._candidateList.contains(activeElement));
             this._candidateState.render(kind, candidates, requestKey);
+            if (this._candidateSearchQuery && this._applyCandidateSearch) this._applyCandidateSearch(this._candidateSearchQuery);
             this._candidateRoving.refresh({preferredKey:this._activeCandidateKey, focus:restoreFocus});
             this._syncCandidateSelection();
             this._syncCandidateScopeControl();
@@ -229,6 +231,7 @@ function() {
 
         prototype._syncCandidateSelection = function() {
             this._actionView.syncCandidateSelection(this._selectedCandidateKey);
+            if (typeof this._syncClickTargets === 'function') this._syncClickTargets();
             if (typeof this._syncCompareStrip === 'function') this._syncCompareStrip();
         };
 
@@ -352,6 +355,7 @@ function() {
             if (changed || this._candidateLoadFailed || forceRefresh === true) {
                 this.clearCandidateSelection();
                 this._activeCandidateKey = '';
+                if (this._resetCandidateSearch) this._resetCandidateSearch();
                 this._candidateLoadFailed = false;
                 this._candidateFailureCode = '';
                 this._candidateRecoveryPending = false;
@@ -458,6 +462,7 @@ function() {
             this._candidateRecoveryPending = false;
             this._selectedCandidateKey = '';
             this._activeCandidateKey = '';
+            if (this._resetCandidateSearch) this._resetCandidateSearch();
             this._setCandidateState(candidates.length ? 'ready' : 'empty',
                 candidates, requestKey);
             if (this._snapshot && this._snapshot.blocked) {

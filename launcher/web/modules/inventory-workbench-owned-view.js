@@ -177,7 +177,14 @@
             defaultOffset:0, defaultLimit:config.rightLimit, defaultCapacity:config.rightCapacity,
             getSnapshot:function() { return options.source.getWindow(id); },
             getRequest:function() { return options.source.getRequest(id); },
-            shortcutEnabled:options.shortcutEnabled, onBeforeChange:options.beforeChange,
+            shortcutEnabled:options.shortcutEnabled,
+            onBeforeChange:function() {
+                if (view) view.__pageSearchQuery = '';
+                var input = view && view.chrome && view.chrome.titleRow
+                    && view.chrome.titleRow.querySelector('.inventory-page-search');
+                if (input) input.value = '';
+                if (typeof options.beforeChange === 'function') options.beforeChange();
+            },
             onRequest:function(offset, limit, callback) { return options.source.setWindow(id, offset, limit, callback); },
             onResult:options.onResult
         });
@@ -265,13 +272,22 @@
         var containerId = String(options.containerId);
         var rowKey = options.keyOf || function(slot) { return slot.physicalSlot; };
         var interaction = authorityInteraction(options.getAuthorityState(), false);
-        var ownedShell = new UI.OwnedInventoryViewShell({
+        var ownedShell = null;
+        ownedShell = new UI.OwnedInventoryViewShell({
             containerId:containerId,
             instanceKey:'inventory:' + containerId,
             itemModel:'owned',
             getItems:function() {
                 var snapshot = options.getSnapshot(containerId);
-                return snapshot ? snapshot.slots : [];
+                var slots = snapshot ? snapshot.slots : [];
+                var query = ownedShell && ownedShell.view && ownedShell.view.__pageSearchQuery
+                    ? ownedShell.view.__pageSearchQuery : '';
+                if (!query) return slots;
+                return slots.filter(function(slot) {
+                    if (!slot || !slot.occupied || !slot.item) return false;
+                    var displayName = typeof slot.item.displayName === 'string' ? slot.item.displayName : '';
+                    return displayName.toLowerCase().indexOf(query) >= 0;
+                });
             },
             keyOf:rowKey,
             renderItem:function(slot) {
@@ -356,6 +372,7 @@
             authorityOptions:options.allowAuthority === false ? [] : UI.authoritySortOptions(), authorityLabel:'', authorityAriaLabel:containerId + '整理方式',
             commitLabel:'整理' + containerId,
             onFilterChange:function(filterKey) {
+                if (pageSearch) { pageSearch.value = ''; options.view.__pageSearchQuery = ''; }
                 options.beforeFilter();
                 if (!options.setFilter(containerId, filterKey, function(result) {
                     options.render();
@@ -370,6 +387,7 @@
                 }
             },
             onFilterSpecChange:function(filterSpec) {
+                if (pageSearch) { pageSearch.value = ''; options.view.__pageSearchQuery = ''; }
                 options.beforeFilter();
                 if (!options.setFilterSpec(containerId, filterSpec, function(result) {
                     options.render();
@@ -384,7 +402,41 @@
         if (options.pager) toolbar.appendChild(options.pager.root);
         toolbar.appendChild(controls.root);
         if (options.view.ownedInventoryShell) options.view.ownedInventoryShell.setToolbar(toolbar, controls, options.pager);
-        return {root:toolbar, controls:controls};
+        var pageSearch = null;
+        if (options.view.chrome && options.view.chrome.titleRow) {
+            pageSearch = document.createElement('input');
+            pageSearch.type = 'search';
+            pageSearch.className = 'inventory-page-search';
+            pageSearch.placeholder = '筛本页';
+            pageSearch.setAttribute('aria-label', '按名称筛选' + containerId + '当前页物品');
+            pageSearch.setAttribute('data-browser-native', '1');
+            var composing = false;
+            var applyPageSearch = function() {
+                var next = String(pageSearch.value || '').trim().toLowerCase();
+                if ((options.view.__pageSearchQuery || '') === next) return;
+                options.view.__pageSearchQuery = next;
+                options.render();
+            };
+            pageSearch.addEventListener('compositionstart', function() { composing = true; });
+            pageSearch.addEventListener('compositionend', function() { composing = false; applyPageSearch(); });
+            pageSearch.addEventListener('input', function(event) {
+                if (!composing && !(event && event.isComposing)) applyPageSearch();
+            });
+            pageSearch.addEventListener('keydown', function(event) {
+                if (event.key !== 'Escape') return;
+                event.stopPropagation();
+                if (composing || event.isComposing || event.keyCode === 229) return;
+                if (pageSearch.value) {
+                    event.preventDefault();
+                    pageSearch.value = '';
+                    applyPageSearch();
+                } else {
+                    pageSearch.blur();
+                }
+            });
+            options.view.chrome.titleRow.appendChild(pageSearch);
+        }
+        return {root:toolbar, controls:controls, pageSearch:pageSearch};
     }
 
     return {

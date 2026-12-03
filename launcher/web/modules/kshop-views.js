@@ -78,7 +78,7 @@
             meta: '0 种 / 0 件',
             className: 'kshop-cart-section',
             gridClassName: 'kshop-cart-list',
-            emptyText: '购物车为空；单击左侧商品即可加购，也可拖入这里'
+            emptyText: '购物车为空 · 单击、右键或拖入左侧商品即可加购'
         });
         cartGridView.renderer.root.id = 'kshop-cart-list';
 

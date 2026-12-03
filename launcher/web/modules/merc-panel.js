@@ -83,6 +83,8 @@
 
     var _view = 'roster';           // roster | hire
     var _selectedSlot = -1;         // -1 未选中；CANDIDATE_SLOT 候选；否则 slotIndex
+    var _searchQuery = '';
+    var _searchInput = null;
     var _ttCache = {};              // (raw|level) → {descHTML, introHTML, displayname, itemName}（协议缓存原样）
 
     // ── 佣兵装备托管（二期 2026-08-24 起 LoadoutPicker 常驻接入）：picker 视图实例 /
@@ -201,6 +203,8 @@
         _selectedSlot = -1;
         _selectedPoolIdx = -1;
         _detailSlot = -1;
+        _searchQuery = '';
+        _searchInput = null;
         teardownView(true);
         if (typeof PanelTooltip !== 'undefined' && PanelTooltip && PanelTooltip.hide) PanelTooltip.hide();
     }
@@ -328,6 +332,37 @@
         hireEntry.setAttribute('aria-label', '打开雇佣市场');
         hireEntry.setAttribute('data-audio-cue', 'activate');
         tools.appendChild(hireEntry);
+        _searchInput = document.createElement('input');
+        _searchInput.type = 'search';
+        _searchInput.className = 'team-roster-search';
+        _searchInput.placeholder = '搜佣兵名称';
+        _searchInput.setAttribute('aria-label', '按名称搜索佣兵名册');
+        _searchInput.setAttribute('data-browser-native', '1');
+        var searchComposing = false;
+        var applyMercSearch = function() {
+            var next = String(_searchInput.value || '').trim().toLowerCase();
+            if (next === _searchQuery) return;
+            _searchQuery = next;
+            renderRosterGrid();
+        };
+        _searchInput.addEventListener('compositionstart', function() { searchComposing = true; });
+        _searchInput.addEventListener('compositionend', function() { searchComposing = false; applyMercSearch(); });
+        _searchInput.addEventListener('input', function(event) {
+            if (!searchComposing && !(event && event.isComposing)) applyMercSearch();
+        });
+        _searchInput.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape') return;
+            event.stopPropagation();
+            if (searchComposing || event.isComposing || event.keyCode === 229) return;
+            if (_searchInput.value) {
+                event.preventDefault();
+                _searchInput.value = '';
+                applyMercSearch();
+            } else {
+                _searchInput.blur();
+            }
+        });
+        tools.appendChild(_searchInput);
         paneHeader.appendChild(tools);
         _rosterLeftRoot.appendChild(paneHeader);
 
@@ -682,12 +717,25 @@
         } else if (!_snapshot) {
             if (_firstSnapshot) appendSkeleton(_gridEl);
         } else {
-            if (_hireCandidate) _gridEl.appendChild(buildCandidateCard(_hireCandidate));
-            if (_hiredMercs.length === 0) {
-                if (!_hireCandidate) _gridEl.appendChild(rosterEmptyState());
+            if (_hireCandidate && (!_searchQuery || String(_hireCandidate.name || '').toLowerCase().indexOf(_searchQuery) >= 0)) {
+                _gridEl.appendChild(buildCandidateCard(_hireCandidate));
+            }
+            var visibleMercs = _searchQuery
+                ? _hiredMercs.filter(function(m) { return String(m && m.name || '').toLowerCase().indexOf(_searchQuery) >= 0; })
+                : _hiredMercs;
+            if (visibleMercs.length === 0) {
+                if (!_hireCandidate || _searchQuery) {
+                    _gridEl.appendChild(_searchQuery
+                        ? TeamShared.buildEmptyState({
+                            kind: 'filtered',
+                            statement: '没有匹配的佣兵',
+                            nextStep: '清空搜索关键词查看全部佣兵'
+                        })
+                        : rosterEmptyState());
+                }
             } else {
-                for (var i = 0; i < _hiredMercs.length; i++) {
-                    _gridEl.appendChild(buildMercCard(_hiredMercs[i]));
+                for (var i = 0; i < visibleMercs.length; i++) {
+                    _gridEl.appendChild(buildMercCard(visibleMercs[i]));
                 }
             }
         }
@@ -3031,6 +3079,12 @@
         if (_view === 'hire') {
             if (_busy) { notifyBusy(); return true; }
             backToRoster();
+            return true;
+        }
+        if (_searchQuery) {
+            _searchQuery = '';
+            if (_searchInput) _searchInput.value = '';
+            renderRosterGrid();
             return true;
         }
         return false;

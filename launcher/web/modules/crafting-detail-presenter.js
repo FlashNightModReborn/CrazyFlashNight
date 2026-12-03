@@ -35,7 +35,12 @@ var CraftingDetailPresenter = (function() {
         this.scroller = this._document.createElement('div');
         this.scroller.className = 'crafting-detail-body';
 
-        this.empty = textNode(this._document, 'div', 'crafting-detail-empty', '从左侧选择一项配方');
+        this.empty = this._document.createElement('div');
+        this.empty.className = 'crafting-detail-empty';
+        this.emptyStatement = textNode(this._document, 'strong', 'crafting-detail-empty-statement', '尚未选择配方');
+        this.emptyNext = textNode(this._document, 'p', 'crafting-detail-empty-next', '从左侧目录点选配方，或按 / 检索产物名');
+        this.empty.appendChild(this.emptyStatement);
+        this.empty.appendChild(this.emptyNext);
         this.heroHost = this._document.createElement('div');
         this.heroHost.className = 'crafting-detail-hero-host';
         this.quantityPanel = this._document.createElement('section');
@@ -325,7 +330,8 @@ var CraftingDetailPresenter = (function() {
         this.chrome.setMeta(model.meta || (selected ? '正在计算…' : '请选择配方'));
 
         this.empty.hidden = hasPreview;
-        this.empty.textContent = model.emptyText || (selected ? '正在计算合成预览…' : '从左侧选择一项配方');
+        this.emptyStatement.textContent = model.emptyText || (selected ? '正在计算合成预览…' : '尚未选择配方');
+        this.emptyNext.textContent = selected ? '请稍候，核算完成后即可确认合成。' : '从左侧目录点选配方，或按 / 检索产物名';
         this.heroHost.hidden = !hasPreview;
         this.materialHost.hidden = !hasPreview;
         this.summaryHost.hidden = !hasPreview;

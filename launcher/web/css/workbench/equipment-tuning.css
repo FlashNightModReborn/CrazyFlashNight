@@ -104,6 +104,20 @@
     grid-column:1/-1;
     color:var(--wb-warning);
 }
+.equipment-tuning-mod-search {
+    width:100%;
+    height:26px;
+    margin-top:4px;
+    padding:0 7px;
+    box-sizing:border-box;
+    border:1px solid var(--wb-line);
+    border-radius:var(--wb-radius-xs);
+    background:var(--wb-bg);
+    color:var(--wb-text);
+    font:11px/1.2 "Microsoft YaHei",sans-serif;
+}
+.equipment-tuning-mod-search::placeholder { color:var(--wb-muted); }
+.equipment-tuning-mod-search:focus { border-color:var(--wb-focus); }
 .equipment-tuning-installed-state { display:flex; align-items:center; justify-content:flex-end; gap:3px; }
 .equipment-tuning-info-open {
     min-width:66px; height:32px; padding:0 8px; border:1px solid #2a6878; background:#081216;

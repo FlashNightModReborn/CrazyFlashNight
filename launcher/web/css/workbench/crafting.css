@@ -305,8 +305,18 @@
 }
 .crafting-detail-body { padding:10px 12px 14px; }
 .crafting-detail-empty {
-    height:100%; min-height:210px; display:grid; place-items:center;
+    height:100%; min-height:210px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    padding:16px; box-sizing:border-box;
     color:var(--wb-crafting-crafting-detail-empty-color); font:12px/1.5 "Microsoft YaHei",sans-serif; text-align:center;
+}
+.crafting-detail-empty-statement {
+    color:var(--wb-text);
+    font:700 13px/1.35 "Microsoft YaHei",sans-serif;
+}
+.crafting-detail-empty-next {
+    margin:0;
+    color:var(--wb-muted);
+    font:11px/1.45 "Microsoft YaHei",sans-serif;
 }
 .crafting-material-detail-retry { align-self:center; margin-top:10px; }
 .crafting-output-card {

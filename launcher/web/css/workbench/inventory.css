@@ -1287,8 +1287,30 @@
 }
 .inventory-inline-quantity .workbench-quantity-range-shell { grid-column:5; grid-row:1; }
 .inventory-inline-quantity .workbench-quantity-feedback { grid-column:1 / -1; }
-.inventory-move-selected:not(:disabled) { color:var(--wb-accent); border-color:var(--wb-accent); }
+.inventory-move-selected:not(:disabled) {
+    color:var(--wb-bg);
+    background:var(--wb-accent);
+    border-color:var(--wb-focus);
+    font-weight:700;
+}
 
 .inventory-quick-transfer-bar .workbench-mode-btn.inventory-take-page,
 .inventory-quick-transfer-bar .workbench-mode-btn.inventory-deposit-page { min-height:40px; white-space:nowrap; }
+.inventory-take-page[hidden],
 .inventory-deposit-page[hidden] { display:none; }
+.inventory-page-search {
+    width:86px;
+    min-width:64px;
+    height:23px;
+    margin-left:auto;
+    padding:0 6px;
+    box-sizing:border-box;
+    border:1px solid var(--wb-line);
+    border-radius:var(--wb-radius-xs);
+    background:var(--wb-bg);
+    color:var(--wb-text);
+    font:11px/1.2 "Microsoft YaHei",sans-serif;
+}
+.inventory-page-search::placeholder { color:var(--wb-muted); }
+.inventory-page-search:focus { border-color:var(--wb-focus); }
+.inventory-page-search + .inventory-source-action { margin-left:6px; }

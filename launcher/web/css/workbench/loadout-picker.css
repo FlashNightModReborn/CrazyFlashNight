@@ -87,6 +87,27 @@
 .character-build-slot.character-build-drop-hint .character-build-slot-card {
     box-shadow:0 0 0 1px color-mix(in srgb,var(--wb-focus) 55%,transparent);
 }
+/* 背包总览选中候选时，高亮兼容可点槽位（点击即走同权威写门装备）。 */
+.character-build-slot.character-build-click-target .character-build-slot-card {
+    border-color:color-mix(in srgb,var(--wb-focus) 72%,var(--wb-line));
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--wb-focus) 52%,transparent),
+        0 0 7px color-mix(in srgb,var(--wb-focus) 24%,transparent);
+}
+.character-build-slot.character-build-click-target { cursor:pointer; }
+.character-build-candidate-search {
+    width:98px;
+    min-width:72px;
+    height:26px;
+    padding:0 7px;
+    box-sizing:border-box;
+    border:1px solid var(--wb-line);
+    border-radius:var(--wb-radius-xs);
+    background:var(--wb-bg);
+    color:var(--wb-text);
+    font:11px/1.2 "Microsoft YaHei",sans-serif;
+}
+.character-build-candidate-search::placeholder { color:var(--wb-muted); }
+.character-build-candidate-search:focus { border-color:var(--wb-focus); }
 .character-build-slot.workbench-drop-active .character-build-slot-card {
     outline:1px solid var(--wb-focus);
     outline-offset:1px;

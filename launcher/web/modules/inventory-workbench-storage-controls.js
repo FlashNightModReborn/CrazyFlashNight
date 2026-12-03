@@ -62,6 +62,8 @@
             if (takePageButton && batch) {
                 var snapshot = batch.getWindow(batch.rightId());
                 var count = snapshot && (snapshot.slots || []).filter(function(row) { return row.occupied; }).length || 0;
+                // V3 P3 分层：批量模式交给“选择本页 + 执行转移”；实体仓库/战备箱单选调节时暂隐整页按钮，暂存区保持一键领取本页可见
+                takePageButton.hidden = !!quick.mode || (batch.rightId() !== 'stash' && !!selection);
                 takePageButton.textContent = (batch.rightId() === 'stash' ? '领取本页' : '取出本页') + '（' + count + '）';
                 takePageButton.disabled = !writable() || !count || !!quick.committing;
                 takePageButton.title = batch.rightId() === 'stash'
@@ -70,7 +72,7 @@
             }
             if (depositPageButton && batch) {
                 var stashRight = batch.rightId() === 'stash';
-                depositPageButton.hidden = stashRight;
+                depositPageButton.hidden = stashRight || !!quick.mode || !!selection;
                 var bagSnapshot = stashRight ? null : batch.getWindow('背包');
                 var bagCount = bagSnapshot && (bagSnapshot.slots || []).filter(function(row) { return row.occupied; }).length || 0;
                 depositPageButton.textContent = '存入本页（' + bagCount + '）';
@@ -185,6 +187,7 @@
             pageButton = options.document.createElement('button');
             pageButton.type = 'button'; pageButton.className = 'workbench-mode-btn inventory-select-page';
             pageButton.textContent = '选择本页';
+            pageButton.setAttribute('data-audio-cue', 'select');
             pageButton.addEventListener('click', selectPage);
             bar.root.querySelector('.inventory-quick-transfer-actions').prepend(pageButton);
             takePageButton = options.document.createElement('button');

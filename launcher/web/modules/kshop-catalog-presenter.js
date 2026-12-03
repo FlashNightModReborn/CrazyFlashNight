@@ -345,6 +345,13 @@
                 if (self._intent.addFromButton) self._intent.addFromButton(event);
             });
         }
+        // V3 P3: 右键快捷加购（对齐 NPC 商店，R2 仅加购不结账；不注册 dblclick 避免与单击加购重叠）
+        card.addEventListener('contextmenu', function(event) {
+            if (event.target && event.target.closest && event.target.closest('button')) return;
+            event.preventDefault();
+            event.stopPropagation();
+            self._activateCard(event);
+        });
     };
 
     CatalogPresenter.prototype._explainBlockedCard = function(item) {

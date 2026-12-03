@@ -2450,6 +2450,8 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
                 && commandCount('candidates') === issue156Reads + 1);
             issue156List.style.minHeight = '';
             issue156List.style.paddingTop = '';
+            // V3 P3: clear selected overview candidate before testing worn-slot filter selection
+            document.querySelector('.character-build-workbench').dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true, cancelable:true }));
             for (var issue156SameName of [false, true]) {
                 window.__routeHarness.issue156SameName = issue156SameName;
                 document.querySelector('[data-roving-key="weapon:长枪"]').click();
@@ -6122,6 +6124,39 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
             commandCount('candidates') === sameCompatibleBase
             && candidateProjectionReady(
                 InventoryWorkbench.debugState().build, 'drug:drug3', 1));
+        // V3 P3: overview select -> highlighted compatible slot click-to-equip via same authority gate
+        document.querySelector('[data-build-candidate-scope-mount] [data-choice="backpack"]').click();
+        check('V3 P3 returns to backpack overview for click-to-equip check',
+            await until(function() {
+                return backpackOverviewReady(InventoryWorkbench.debugState().build, 7);
+            }));
+        var clickEquipPistol = Array.prototype.find.call(
+            document.querySelectorAll('.character-build-candidate'), function(node) {
+                return node.getAttribute('data-blocked') !== 'true'
+                    && (node.getAttribute('aria-label') || '').indexOf('手枪') >= 0;
+            });
+        var clickEquipBase = commandCount('equipEquipment');
+        if (clickEquipPistol) clickEquipPistol.click();
+        check('V3 P3 overview selection highlights compatible click-target slots',
+            !!clickEquipPistol
+            && document.querySelector('[data-roving-key="weapon:手枪"]').classList.contains('character-build-click-target')
+            && document.querySelector('[data-roving-key="weapon:手枪2"]').classList.contains('character-build-click-target')
+            && !document.querySelector('[data-roving-key="weapon:长枪"]').classList.contains('character-build-click-target'));
+        document.querySelector('[data-roving-key="weapon:手枪2"]').click();
+        check('V3 P3 clicking highlighted compatible slot equips and preserves overview',
+            await until(function() {
+                var state = InventoryWorkbench.debugState().build;
+                return state && state.session.state === 'idle'
+                    && commandCount('equipEquipment') === clickEquipBase + 1
+                    && state.view.selectedSlotKey === ''
+                    && state.view.candidateScope === 'backpack'
+                    && state.view.selectedCandidateKey === ''
+                    && !document.querySelector('.character-build-click-target');
+            }));
+        document.querySelector('[data-roving-key="drug:drug3"]').click();
+        await until(function() {
+            return candidateProjectionReady(InventoryWorkbench.debugState().build, 'drug:drug3', 1);
+        });
         var backpackMetric = document.querySelector('.workbench-metric[data-metric="backpack"]');
         check('topbar backpack metric reflects normal capacity before full-backpack check',
             !!backpackMetric && !backpackMetric.hidden

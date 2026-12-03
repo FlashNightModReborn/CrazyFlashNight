@@ -451,6 +451,7 @@ var EquipmentTuningRender = (function() {
         info.setAttribute('data-tuning-focus-key', 'info:open');
         info.setAttribute('aria-label', '展开当前调制说明');
         info.setAttribute('aria-expanded', this._infoPanelOpen ? 'true' : 'false');
+        info.setAttribute('data-audio-cue', 'navigate');
         info.addEventListener('click', this._openInfoPanel.bind(this));
         header.appendChild(info);
         return header;
@@ -861,6 +862,7 @@ var EquipmentTuningRender = (function() {
             button.type = 'button'; button.textContent = pair[1];
             button.disabled = !self._source || self._busy || self._readPending;
             button.setAttribute('data-tuning-focus-key', 'operation:' + pair[0]);
+            button.setAttribute('data-audio-cue', 'select');
             button.addEventListener('click', function() { self.setOperation(pair[0]); });
             setCapability(button, 'tabs', !self._source);
             tabs.appendChild(button);
@@ -871,6 +873,7 @@ var EquipmentTuningRender = (function() {
             customTab.type = 'button'; customTab.textContent = '机制';
             customTab.setAttribute('data-tuning-focus-key', 'operation:customization');
             customTab.setAttribute('data-customization-open', '');
+            customTab.setAttribute('data-audio-cue', 'select');
             customTab.addEventListener('click', function() { self.setCustomizationActive(); });
             setCapability(customTab, 'tabs', !self._source);
             tabs.appendChild(customTab);
@@ -1243,6 +1246,8 @@ var EquipmentTuningRender = (function() {
                     self._status = denialText
                         ? '当前候选不可用：' + denialText + '。'
                         : '当前候选不可用。';
+                    var audio = typeof window !== 'undefined' ? window.BootstrapAudio : null;
+                    if (audio && typeof audio.cue === 'function') audio.cue('illegal');
                     self._emit();
                     self.render({previewOnly:true});
                 }
@@ -1565,9 +1570,56 @@ var EquipmentTuningRender = (function() {
                 onChange:function(path) { self._modFilterPath = path.slice(); self.render({preserveScroll:false}); }
             });
             this._modNavigator.root.classList.add('equipment-tuning-mod-navigator');
-            filter.appendChild(this._modNavigator.root); body.appendChild(filter);
+            filter.appendChild(this._modNavigator.root);
+            // V3 P3: 配件按玩家可见 displayName 本地快搜（严格三元组）
+            var modSearch = element('input', 'equipment-tuning-mod-search');
+            modSearch.type = 'search';
+            modSearch.placeholder = '搜插件名称';
+            modSearch.value = String(this._modSearchQuery || '');
+            modSearch.setAttribute('aria-label', '按名称筛选兼容插件');
+            modSearch.setAttribute('data-tuning-focus-key', 'mod:search');
+            modSearch.setAttribute('data-browser-native', '1');
+            var modComposing = false;
+            var applyModSearch = function() {
+                var nextQ = String(modSearch.value || '');
+                if (nextQ === String(self._modSearchQuery || '')) return;
+                self._modSearchQuery = nextQ;
+                var selStart = modSearch.selectionStart;
+                var selEnd = modSearch.selectionEnd;
+                self.render({preserveScroll:false});
+                var reInput = self._root && self._root.querySelector('.equipment-tuning-mod-search');
+                if (reInput) {
+                    try { reInput.focus({preventScroll:true}); } catch (_) { reInput.focus(); }
+                    try { if (selStart != null) reInput.setSelectionRange(selStart, selEnd); } catch (_) {}
+                }
+            };
+            modSearch.addEventListener('compositionstart', function() { modComposing = true; });
+            modSearch.addEventListener('compositionend', function() { modComposing = false; applyModSearch(); });
+            modSearch.addEventListener('input', function(event) {
+                if (!modComposing && !(event && event.isComposing)) applyModSearch();
+            });
+            modSearch.addEventListener('keydown', function(event) {
+                if (event.key !== 'Escape') return;
+                event.stopPropagation();
+                if (modComposing || event.isComposing || event.keyCode === 229) return;
+                if (modSearch.value) {
+                    event.preventDefault();
+                    modSearch.value = '';
+                    applyModSearch();
+                } else {
+                    modSearch.blur();
+                }
+            });
+            filter.appendChild(modSearch);
+            body.appendChild(filter);
             availableCandidates = availableCandidates.filter(function(candidate) {
                 return modMatchesFilter(candidate, self._modFilterPath);
+            });
+        }
+        var modQuery = String(this._modSearchQuery || '').trim().toLowerCase();
+        if (modQuery) {
+            availableCandidates = availableCandidates.filter(function(candidate) {
+                return candidateDisplayName(candidate, '').toLowerCase().indexOf(modQuery) >= 0;
             });
         }
         var totalUninstalled = candidates.filter(function(candidate) { return candidate.installed !== true; }).length;
@@ -1575,10 +1627,11 @@ var EquipmentTuningRender = (function() {
         count.textContent = '显示 ' + availableCandidates.length + ' / ' + totalUninstalled;
         body.appendChild(count);
         var dropSlots = buildModDropSlots(equipment, candidates);
-        if (!availableCandidates.length && totalUninstalled > 0 && this._modFilterPath.length) {
-            body.appendChild(empty('当前筛选下暂无兼容配件。'));
+        if (!availableCandidates.length && totalUninstalled > 0 && (this._modFilterPath.length || modQuery)) {
+            body.appendChild(empty(modQuery ? '没有匹配的兼容配件。' : '当前筛选下暂无兼容配件。'));
             var resetFilter = actionButton('查看全部兼容配件（' + totalUninstalled + '）', function() {
                 self._modFilterPath = [];
+                self._modSearchQuery = '';
                 self.render({preserveScroll:false});
             });
             resetFilter.classList.add('equipment-tuning-show-all-mods');
