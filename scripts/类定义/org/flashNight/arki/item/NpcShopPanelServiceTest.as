@@ -674,7 +674,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             catch (mixedError) { fault = mixedError; }
             bag.setDispatcher(null);
             check(preview.success && fault == "npc_post_skill_item_fault" && observedSkill == 22
-                    && _root.技能点数 === 20 && _root.金钱 === 5000 && bag.getItem(0) == null
+                    && _root.技能点数 === 20 && _root.金钱 === 5000 && bag.getItem("0") == null
                     && _root.存档系统.dirtyMark === false && _root.testNpcShopSaveCount == 0
                     && receipts.length == 0 && PlayerAssetTransaction.current() == null,
                 "book-style mixed trade compensates skill points already granted before a later inventory listener fails");
@@ -697,7 +697,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             delete _root.金钱; walletProperty = false; _root.金钱 = 5000;
             preview = service().execute("tradePreview", request);
             var committed:Object = service().execute("tradeCommit", {shopId:"测试商店",expectedTradeToken:preview.tradeToken});
-            check(committed.success && _root.技能点数 === 22 && bag.getItem(0).value === 1
+            check(committed.success && _root.技能点数 === 22 && bag.getItem("0").value === 1
                     && _root.金钱 === 5000 - preview.buyTotal && receipts.length == 1 && _root.testNpcShopSaveCount == 1,
                 "one new quote after the skill-point rollback charges once and grants exactly one mixed order");
 
