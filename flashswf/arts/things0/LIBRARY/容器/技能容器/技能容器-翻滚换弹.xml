@@ -16,7 +16,7 @@
             </DOMFrame>
             <DOMFrame index="1" duration="6" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值(5000, "长枪威力","加算", 15 * _parent.技能等级, "增益",0.5,-0.5);
+                <script><![CDATA[_root.技能函数.授予翻滚威力(_parent, _parent.技能等级);
 ]]></script>
               </Actionscript>
               <elements/>

@@ -1956,7 +1956,7 @@ _parent.动画完毕();
             </DOMFrame>
             <DOMFrame index="1113" duration="6" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值(5000, "长枪威力","加算", 15 * _parent.技能等级, "增益",0.5,-0.5);
+                <script><![CDATA[_root.技能函数.授予翻滚威力(_parent, _parent.技能等级);
 ]]></script>
               </Actionscript>
               <elements/>
@@ -2504,7 +2504,7 @@ _parent.自瞄特效 = _root.gameworld.attachMovie("自瞄准星",_parent._name 
             </DOMFrame>
             <DOMFrame index="1454" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值( (循环最大次数 + 1) * 1000, "长枪威力","倍率",  1.2 + 0.03 * _parent.技能等级, "增益");]]></script>
+                <script><![CDATA[_root.技能函数.授予目镜威力(_parent, _parent.技能等级, (循环最大次数 + 1) * 30);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>

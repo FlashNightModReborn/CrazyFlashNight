@@ -4,27 +4,34 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {createSource}=require('../player-stat-refresh/source');
 const source=createSource(path.resolve(__dirname,'../..'));
 const file='scripts/类定义/org/flashNight/arki/scene/PlayerSceneLifecycle.as';
+const numbers=source.methods('scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as',
+ ['finite','positive','nonnegative'],{});
 const results=[];
 function check(name,fn){try{fn();results.push({name,passed:true});}catch(e){results.push({name,passed:false,error:e.stack});}}
 function fixture(){
  const context={},generation={},world={identity:{}},run={outcome:'active',life:'alive'};
  const state={queued:0,handoffs:0,host:0,failPage:0,depth:2,recovered:0,events:0,starts:0};
  const gate={generation,world:world.identity,context,run,stage:0,slot:'test',setup:true,publishScene:true};
- const actor={__playerStatBody:{},hp:80,mp:0};const spawn={gate,identity:{},hero:true,name:'hero',resourcesReady:true};
+ const body={};const actor={__playerStatBody:body,__playerStatFullReady:body,hp:80,hp满血值:100,mp:0,mp满血值:30};
+ const spawn={gate,identity:{},hero:true,kind:'player',name:'hero',resourcesReady:true};
  actor.__playerSceneSpawn=spawn;actor.__playerSceneActorIdentity=spawn.identity;
  world.hero=actor;world.__playerSceneGate=gate;gate.hero=spawn;gate.actorReady=false;
- gate.manager={gameworld:world,currentStage:0,isActive:true,
-   onPlayerReady(){state.starts++;},onPlayerInitializationFailed(){state.handoffs++;}};
+ gate.manager={gameworld:world,currentStage:0,isActive:true,onPlayerInitializationFailed(){state.handoffs++;}};
+ world.dispatcher={publish(event){if(event==='Start')state.starts++;}};
  const root={gameworld:world,控制目标:'hero',savePath:'test',淡出动画:{gotoAndStop(){state.failPage++;}},getNextHighestDepth:()=>1,
    createEmptyMovieClip(){state.queued++;state.tick={removeMovieClip(){state.removed=true;}};return state.tick;}};
  const bus={createDispatchRecoveryToken(){const before=state.depth;return ()=>{state.depth=before;state.recovered++;};},
    publish(){state.events++;state.depth++;if(state.event)state.event();state.depth--;}};
- const globals={_root:root,generation,context:()=>context,trace(){},
+ const globals={_root:root,generation,context:()=>context,trace(){},ResourceNumber:numbers,
    StageRunSession:{getRunAuthority:()=>run},StageReturnFlow:{worldIdentity:w=>w.identity},
-   org:{flashNight:{arki:{camera:{HorizontalScroller:{onPlayerBound(){}}}},neur:{Event:{EventBus:{getInstance:()=>bus,instance:bus}},
+   org:{flashNight:{arki:{camera:{HorizontalScroller:{onPlayerBound(){}}},scene:{
+     Cf6CheckpointService:{capture(){}},StageIntroService:{deferStart:()=>false,noteStart(){}}}},neur:{Event:{EventBus:{getInstance:()=>bus,instance:bus}},
    Server:{CharacterCreationService:{onSceneInitializationFailed(){state.host++;return state.hostAccepted===true;}}}}}}};
  const api=source.methods(file,['identityCurrent','liveRun','isCurrent','owns','isReady','actorFailed','acceptSceneResult','failInitialization','dispatchFailure','publishReady'],globals);
  globals.PlayerSceneLifecycle=api;
+ globals.org.flashNight.arki.scene.PlayerSceneLifecycle=api;
+ gate.manager.onPlayerReady=source.fn('scripts/类定义/org/flashNight/arki/scene/StageManager.as',
+   'function onPlayerReady(', {org:globals.org,gameworld:world,currentStageInfo:{}});
  return {api,state,gate,actor,spawn,world,root,globals,context};
 }
 check('sync_failed_result_schedules_one_terminal_handoff',()=>{

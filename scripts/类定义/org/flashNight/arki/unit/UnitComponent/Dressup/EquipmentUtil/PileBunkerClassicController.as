@@ -47,6 +47,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerCla
         ref.生命周期函数列表.push({动作:PileBunkerClassicController.cleanup,额外参数:ref});
     }
 
+    public function projectPersistentBlade(output:Object):Void {
+        if (!isCurrent() || !ownsBlade()) return;
+        var bonus:Number = Number(output.装备刀锋利度加成);
+        if (!isFinite(bonus)) throw new Error("stat_classic_blade_bonus_invalid");
+        output.刀属性 = {power:Math.floor(Number(tuning.bladePower)*EquipmentConfigManager.getLevelMultiplier(equipment.value.level))+bonus};
+    }
+
     private function configureAlias():Void {
         var power:Number = Number(tuning.bladePower);
         if (!(power > 0 && power < 100000) || !(ref.是否为主角 || unit.装备能力.复合枪械 === true)

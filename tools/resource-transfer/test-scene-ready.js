@@ -16,14 +16,22 @@ const resource = numberSource.methods('scripts/类定义/org/flashNight/arki/uni
 const cases = [];
 function fixture() {
     const state = { current: true, published: 0, faults: [] };
-    const gate = {};
+    const gate = {setup:true, publishScene:true};
     const actor = { hp: 80, hp满血值: 100, mp: 20, mp满血值: 30 };
     const spawn = { hero: true, kind: 'player', resourcesReady: true, gate, finalHp: 80, finalMp: 20 };
     actor.__playerSceneSpawn = actor.__resourceSpawn = spawn;
+    gate.hero = spawn;
+    const bus = {createDispatchRecoveryToken: () => () => {}, publish(event) { if (event === 'SceneReady') state.published++; }};
+    const publishReady = source.fn(file, 'function publishReady(', {
+        _root:{gameworld:{hero:actor},控制目标:'hero'}, isReady: g => state.current && g.actorReady === true,
+        owns: () => state.current, failInitialization(g) { g.failed = true; },
+        org:{flashNight:{arki:{scene:{Cf6CheckpointService:{capture(){}}},camera:{HorizontalScroller:{onPlayerBound(){}}}},
+            neur:{Event:{EventBus:{getInstance:() => bus,instance:bus}}}}}
+    });
     const notify = source.fn(file, 'function actorReady(', {
         owns: () => state.current,
         failInitialization: (g, reason) => { g.failed = true; },
-        publishReady: () => { state.published++; },
+        publishReady,
         ResourceNumber: { ...resource, reject(target, reason) { state.faults.push(reason); } }
     });
     return { state, gate, actor, spawn, notify: () => notify(actor) };

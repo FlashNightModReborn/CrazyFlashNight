@@ -90,7 +90,7 @@ _root.主角函数.初始化双枪射击函数 = function():Void {
 _root.主角函数.初始化混合手枪 = function():Void {
     var unit:MovieClip = _parent;
     WeaponAmmoRuntime.ensure(unit, "手枪");
-    this.子弹属性2 = ShootInitCore.generateBulletProps(unit, "手枪", unit.手枪属性, {});
+    this.子弹属性2 = ShootInitCore.generateBulletProps(unit, "手枪", unit.手枪属性, {}, this, "子弹属性2");
     this.副手射击速度 = unit.手枪属性.interval;
     this.副手使用弹匣名称 = unit.手枪属性.clipname;
     this.副手是否单发 = unit.手枪属性.singleshoot;
@@ -103,13 +103,13 @@ _root.主角函数.初始化混合双枪 = function():Void {
     var unit:MovieClip = _parent;
     WeaponAmmoRuntime.ensure(unit, "手枪");
     WeaponAmmoRuntime.ensure(unit, "手枪2");
-    this.子弹属性 = ShootInitCore.generateBulletProps(unit, "手枪", unit.手枪属性, {});
+    this.子弹属性 = ShootInitCore.generateBulletProps(unit, "手枪", unit.手枪属性, {}, this, "子弹属性");
     this.主手射击速度 = unit.手枪属性.interval;
     this.主手使用弹匣名称 = unit.手枪属性.clipname;
     this.主手是否单发 = unit.手枪属性.singleshoot;
     this.主手剩余弹匣数 = ShootInitCore.resolveMagazineStock(unit, this.主手使用弹匣名称);
     if (unit.eliteSidearmEnabled()) {
-        this.子弹属性2 = ShootInitCore.generateBulletProps(unit, "手枪2", unit.手枪2属性, {});
+        this.子弹属性2 = ShootInitCore.generateBulletProps(unit, "手枪2", unit.手枪2属性, {}, this, "子弹属性2");
         this.副手射击速度 = unit.手枪2属性.interval;
         this.副手使用弹匣名称 = unit.手枪2属性.clipname;
         this.副手是否单发 = unit.手枪2属性.singleshoot;

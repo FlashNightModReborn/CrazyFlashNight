@@ -192,8 +192,8 @@
          var yOffset = (Math.random() - 0.5) * 2 * range;
          var shooter = _parent._parent._parent._parent._parent;
          var myPoint = {x:shooter._x + xOffset,y:shooter._y + yOffset};
-         _parent._parent._parent._parent._parent.buff.调整("空手攻击力","倍率",0.01,2.5,0.1);
-         _parent._parent._parent._parent._parent.buff.调整("防御力","倍率",0.01,2.5,0.1);
+         _root.技能函数.演奏属性(_parent._parent._parent._parent._parent, "空手攻击力", 0.01);
+         _root.技能函数.演奏属性(_parent._parent._parent._parent._parent, "防御力", 0.01);
          if(_parent._parent._parent._parent._parent._name == "玩家0")
          {
             _root.发布消息("防御力上升1%！目前防御力为" + _parent._parent._parent._parent._parent.防御力 + "点！");

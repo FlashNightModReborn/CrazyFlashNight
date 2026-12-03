@@ -2,7 +2,6 @@
 // Current source functions plus explicit in-memory boundary ports. These probes
 // are not AVM1, a BuffManager implementation, a lifecycle or a Host journey.
 const DRESS='scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/DressupInitializer.as';
-const OLD='scripts/类定义/主角模板数值buff.as';
 const HEAL='scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/HealApplier.as';
 function fixture(source) {
     const f=require('./persistent-source-probe').fixture(source);
@@ -43,10 +42,12 @@ exports.runtime=function(source,report) {
     for(let i=0;i<3;i++)project(managed);
     report('managed-compound-write-port',t.伤害加成,32);
     report('managed-defense-zero-add-port',t.防御力,107);
-    const old=fixture(source);old.target.buff={buff倍率:{},buff加算:{魔法抗性:50},buff限时倍率:{},buff限时加算:{}};
-    const api=source.methods(OLD,['buildPersistentRebase','acceptPersistentRebase']);
-    Object.assign(old.target.buff,api);project(old);
-    report('legacy-resistance-buff',old.target.魔法抗性.热,62);
+    const resources=fixture(source);
+    const projection=project(resources);
+    report('persistent-resource-bases-and-preview',
+        [projection.unbuffed.hp满血值,projection.expected.hp满血值,projection.expected.mp满血值,
+            resources.target.hp满血值,resources.target.mp满血值,resources.target.hp,resources.target.mp],
+        [1000,1000,500,1000,500,600,200]);
     const settle=source.fn(HEAL,'function settleHpAfterMaxChange(',{OVERFLOW_CAP_RATIO:0.5});
     report('resource-ordinary',settle(900,1000,800),800);
     report('resource-existing-overflow',settle(1300,1000,800),1200);
@@ -74,7 +75,6 @@ exports.runtime=function(source,report) {
 exports.skill=function(source,report,fixtures) {
     const f=fixture(source),t=f.target;
     t.被动技能=f.root.主角被动技能={独行者:{等级:3,启用:true},枪械师:{等级:0,启用:false},移动射击:{启用:false}};
-    t.buff.buff加算={};
     project(f);let mask=0;
     const port={contextToken:()=>port,invalidate(value){mask|=value;},flush(){project(f,(mask&2)?f.root.主角被动技能:undefined);mask=0;return {status:'applied',reason:''};}};
     const globals={_testRoot:null,_testProjection:undefined,_projectionStatus:null,

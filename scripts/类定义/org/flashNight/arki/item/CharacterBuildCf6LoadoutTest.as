@@ -113,7 +113,7 @@ class org.flashNight.arki.item.CharacterBuildCf6LoadoutTest {
         hero.状态="空手站立";hero.攻击模式="空手";hero.方向="右";hero.速度_min=30;hero.速度_max=40;
         if(caseName=="loopback_subweapon") {hero.攻击模式="长枪";hero.状态="长枪站立";}
         hero.hp=600;hero.hp满血值=1000;hero.mp=200;hero.mp满血值=500;
-        hero.被动技能={};hero.label={};hero.unitAI={};hero.buff={初始:noOp,更新:noOp,赋值:noOp,删除:noOp};
+        hero.被动技能={};hero.label={};hero.unitAI={};
         hero.createEmptyMovieClip("man",1);hero.createEmptyMovieClip("新版人物文字信息",2);
         var area:MovieClip=hero.createEmptyMovieClip("area",3);
         area.beginFill(0,0);area.moveTo(-10,-50);area.lineTo(10,-50);area.lineTo(10,0);area.lineTo(-10,0);area.endFill();

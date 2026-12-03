@@ -1,6 +1,7 @@
 ﻿import flash.display.BitmapData;
 import flash.geom.Rectangle;
 import flash.geom.Matrix;
+import org.flashNight.arki.component.Buff.BuffManager;
 import org.flashNight.arki.unit.Action.Melee.BladeShootCore;
 import org.flashNight.gesh.depth.DepthManager;
 
@@ -76,7 +77,8 @@ class org.flashNight.arki.unit.Action.Melee.BlackShadowAssetTest {
             this.方向改变=function(d:String):Void {this.方向=d;this._xscale=d=="左"?-100:100;};
             this.死亡检测=function():Void {};this.击飞浮空=function():Void {};this.击飞倒地=function():Void {};
             this.中招呐喊=function():Void {};this.攻击呐喊=function():Void {};
-            this.UpdateBigSmallState=function():Void {};this.buff={限时赋值:function():Void {}};
+            this.UpdateBigSmallState=function():Void {};
+            this.buffManager=new BuffManager(this, null);
             this.area._visible=false;this.gotoAndStop(this.状态);
         };
     }

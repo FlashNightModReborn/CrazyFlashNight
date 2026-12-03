@@ -20,6 +20,21 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.BuffManagerInitializer 
             if (target.__statProjectionCommit === true) { target.__statImpactPending = true; return; }
             ImpactHandler.refreshImpactDerived(target);
         };
+        handlers["长枪属性.power"] = function(target:MovieClip, value:Number):Void {
+            org.flashNight.arki.unit.Action.Shoot.ShootInitCore.refreshWeaponPower(target, "长枪", value);
+        };
+        handlers["手枪属性.power"] = function(target:MovieClip, value:Number):Void {
+            org.flashNight.arki.unit.Action.Shoot.ShootInitCore.refreshWeaponPower(target, "手枪", value);
+        };
+        handlers["手枪2属性.power"] = function(target:MovieClip, value:Number):Void {
+            org.flashNight.arki.unit.Action.Shoot.ShootInitCore.refreshWeaponPower(target, "手枪2", value);
+        };
+        handlers["刀属性.power"] = function(target:MovieClip, value:Number):Void {
+            org.flashNight.arki.unit.Action.Shoot.ShootInitCore.refreshWeaponPower(target, "刀", value);
+        };
+        handlers["魔法抗性.基础"] = function(target:MovieClip, newValue:Number):Void {
+            if (!target.__statProjectionCommit && target.shield) target.shield.refreshStanceResistance();
+        };
         return handlers;
     }
 
@@ -32,7 +47,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.BuffManagerInitializer 
         // 构造时传入 target 作为 owner，和一组可选回调
         // 只捕获共享静态表的引用；不为每个单位重新创建处理器或分发表。
         var propertyChangeHandlers:Object = _propertyChangeHandlers;
-        return new BuffManager(
+        var manager:BuffManager = new BuffManager(
             target,
             {
                 // 注意：BuffManager 实际调用顺序是 (id, buff)
@@ -43,11 +58,13 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.BuffManagerInitializer 
                     // _root.服务器.发布服务器消息("remove buff " + id + " : " + buff);
                 },
                 onPropertyChanged: function(propertyName:String, newValue:Number):Void {
+                    if (target.buffManager !== manager) return;
                     var handler:Function = propertyChangeHandlers[propertyName];
                     if (handler != undefined) handler(target, newValue);
                 }
             }
         );
+        return manager;
     }
 
     /**
@@ -64,6 +81,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.BuffManagerInitializer 
 
         var oldManager:Object = target.buffManager;
         if (oldManager && typeof oldManager.destroy == "function") {
+            target.buffManager = null;
             oldManager.destroy();
         }
 

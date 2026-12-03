@@ -27,7 +27,7 @@ Gym 在准备入口及创建候选之前登记专用的只读消费门，协调�
 
 `STATS=1` 用于持久数值、经脉和条件被动；`SKILLS=2` 用于实际技能事实变化（含子能力偏好）；`EQUIPMENT=4` 用于计划内完整装备生命周期。纯槽位重排不重建属性。派生缓存、资源结算和 UI 是同一尾部，无额外 bit。
 
-11 槽的未受修改数据由实际装载时冻结。引用及 level/tier/mods 等语义改变会使来源过期。普通投影不调用 getData、不从 live final 反推 base。DressupInitializer.buildPersistentSnapshot 在隔离对象上算完并校验必要数值，再由 applyPersistentSnapshot 通过现有 BuffManager base API 提交。旧 Buff 保留自身倍率、加算、定时记录；套装静态贡献按已提交记录重放，不重复安装 lifecycle。
+11 槽的未受修改数据由实际装载时冻结。引用及 level/tier/mods 等语义改变会使来源过期。普通投影不调用 getData、不从 live final 反推 base。DressupInitializer.buildPersistentSnapshot 在隔离对象上算完并校验必要数值，再由 applyPersistentSnapshot 通过现有 BuffManager base API 提交。HP/MP 上限与其他持久数值共用未加成基底和 BuffManager 的效果预览、提交。套装静态贡献按已提交记录重放，不重复安装 lifecycle。
 
 人形敌人的明确模板抗性由 `敌人属性表[兵种].魔法抗性` 提供，隔离快照保留兵种输入，再与装备贡献合并。不能以“非生物”作为保留精英、首领、装甲等分类的唯一条件，也不能把人形当前含装备/Buff 的 live 抗性表缓存为基础。没有明确兵种模板的玩家继续按当前等级重建抗性。既有非生物初始化中的遭遇覆盖保持原快照入口；普通刷新不重复累积装备抗性。
 
@@ -65,7 +65,7 @@ context/body 是不可复用的普通 Object；world 复用 StageReturnFlow.worl
 
 小提交段只写已验证的数值和既定资源结算，不包含领域回调。普通资源检查点在同一身体首次写前捕获有效 current/oldMax，900/1000 降到 800 结算为 800，合法 1300/1000 溢出则为 1200。部分 max 写失败继续使用原检查点，不能重采半成品上限。已完成资源结算不重复执行；派生失败只续派生。新伤害/治疗改变窗口后，旧恢复不得覆盖它。
 
-固定尾部为：稳定基底/新旧效果/运行损伤 → 必要路径及武器/护盾/副武器缓存 → Heal → Impact → DPS/HUD → 后验。释放 PauseManager 也可能同步回调，因此释放后再次验证。普通派生更新只合并现有子弹属性的相关字段，不替换活动任务、付费弹药或护盾资源。
+固定尾部为：稳定基底/BuffManager 效果/运行损伤 → 必要路径及武器/护盾/副武器缓存 → Heal → Impact → DPS/HUD → 后验。释放 PauseManager 也可能同步回调，因此释放后再次验证。普通派生更新只合并现有子弹属性的相关字段，不替换活动任务、付费弹药或护盾资源。
 
 失败保留 dirty、具体 reason/stage 和协调器自己的暂停 lease；一般面板解除暂停不能释放它。读取与动作恢复必须检查 flush 的 applied/unchanged，pending/failed 不能伪装 clean。没有 Hero 为 pending_actor；缺身体/最终 ready 保留待做工作。
 

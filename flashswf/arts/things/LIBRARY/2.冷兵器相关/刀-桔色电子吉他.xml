@@ -63,7 +63,7 @@
             if(自机.攻击增幅次数 <= 18)
             {
                自机.攻击增幅次数 += 1;
-               自机.buff.调整("空手攻击力","倍率",0.05,2.5,0.1);
+               _root.技能函数.演奏属性(自机, "空手攻击力", 0.05);
                _root.发布消息("攻击力上升5%！目前攻击力为" + 自机.空手攻击力 + "点！");
                _root.发布消息("目前攻击增幅次数达到" + 自机.攻击增幅次数 + "次！");
             }
@@ -138,7 +138,7 @@
          if(自机.防御增幅次数 <= 24)
          {
             自机.防御增幅次数 += 1;
-            自机.buff.调整("防御力","倍率",0.03,2.5,0.1);
+            _root.技能函数.演奏属性(自机, "防御力", 0.03);
             _root.发布消息("防御力上升3%！目前防御力为" + 自机.防御力 + "点！");
             _root.发布消息("目前防御增幅次数达到" + 自机.防御增幅次数 + "次！");
          }
@@ -191,7 +191,7 @@
          var yOffset = (Math.random() - 0.5) * 2 * range;
          var shooter = _parent._parent._parent._parent._parent;
          var myPoint = {x:shooter._x + xOffset,y:shooter._y + yOffset};
-         _parent._parent._parent._parent._parent.buff.调整("空手攻击力","倍率",0.01,2.5,0.1);
+         _root.技能函数.演奏属性(_parent._parent._parent._parent._parent, "空手攻击力", 0.01);
          if(_parent._parent._parent._parent._parent._name == "玩家0")
          {
             _root.发布消息("攻击力上升1%！目前攻击力为" + _parent._parent._parent._parent._parent.空手攻击力 + "点！");

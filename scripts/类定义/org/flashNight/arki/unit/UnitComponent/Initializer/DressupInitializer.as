@@ -270,6 +270,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             var record:Object=buildPersistentSnapshot(target);applyPersistentSnapshot(target,record);
             target.hp=org.flashNight.arki.unit.Action.Regeneration.HealApplier.settleHpAfterMaxChange(hp,maxHp,Number(target.hp满血值));
             target.mp=org.flashNight.arki.unit.Action.Regeneration.HealApplier.settleMpAfterMaxChange(mp,Number(target.mp满血值));
+            org.flashNight.arki.unit.Action.Shoot.ShootInitCore.refreshActivePower(target);
             refreshKnownModeCaches(target,record);return {status:"applied",reason:""};
         }
         var coordinator = org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production();
@@ -295,7 +296,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         if (target.攻击模式 == "长枪" && target.man.子弹属性 != undefined) {
             // A previously fired template has in-place chain/ray flags. Start from the new form.
             target.man.子弹属性 = org.flashNight.arki.unit.Action.Shoot.ShootInitCore.generateBulletProps(
-                target, "长枪", live, {});
+                target, "长枪", live, {}, target.man, "子弹属性");
         }
     }
 
@@ -324,6 +325,14 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             if(balance.属性投影身体!==owner.__playerStatBody) throw new Error("stat_mode_ref_stale");
             c.__modeCaches.push({ref:balance,kind:"balance",values:{默认形态基础伤害:c.刀属性.power}});
         }
+        var baton:Object = owner.__sheriffBatonOwner;
+        if (baton && baton.自机 === owner && baton.item === owner.刀 && baton.properties === owner.刀属性) {
+            var fullBlade:Number = Number(c.刀属性.power);
+            var shortBlade:Number = Math.max(0, fullBlade-baton.bladeGap);
+            c.刀属性.power = baton.bladeTarget && baton.frame == baton.frameMax ? fullBlade : shortBlade;
+            c.__modeCaches.push({ref:baton,kind:"sheriff",values:{fullPower:fullBlade,batonPower:shortBlade,appliedPower:c.刀属性.power}});
+        }
+        if(owner.__pileBunkerClassic && typeof owner.__pileBunkerClassic.projectPersistentBlade=="function") owner.__pileBunkerClassic.projectPersistentBlade(c);
         if(typeof owner.__pileBunkerM7.projectPersistentBlade=="function") owner.__pileBunkerM7.projectPersistentBlade(c);
         if(input.slots.手枪.item.name=="dominator") {
             var mode:String=String(owner["武器类型:dominator"] || "麻醉模式");
@@ -440,6 +449,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             var entry:Object=caches[i];var ref:Object=entry.ref;
             if(ref.属性投影身体!==target.__playerStatBody) throw new Error("stat_mode_ref_stale");
             for(var key:String in entry.values) ref[key]=entry.values[key];
+            if (entry.kind=="sheriff") continue;
             var param:Object=ref.初始化参数;
             var mpMax:Number=Number(target.mp满血值);
             var ratio:Number=param.mpCostRatio || 1;
@@ -494,15 +504,13 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         if (isFinite(Number(c.hp满血值)) && c.hp满血值 < 1) c.hp满血值 = 1;
         projectKnownModeInputs(target,c,input);
         SetEffectController.projectStaticResistance(target,c);
-        var legacy:Object = null;
         var gunBonus;
         if(passiveInput!=undefined) {
             var gunsmith:Object=passiveInput.枪械师;
             gunBonus=gunsmith.启用 ? Number(gunsmith.等级)*5 : 0;
             if(!isFinite(gunBonus)) throw new Error("stat_skill_invalid:gunsmith");
         }
-        if (typeof target.buff.buildPersistentRebase == "function") legacy = target.buff.buildPersistentRebase(c,gunBonus);
-        var record:Object = {unbuffed:c,legacy:legacy,loner:loner,passiveInput:passiveInput,gunBonus:gunBonus};
+        var record:Object = {unbuffed:c,loner:loner,passiveInput:passiveInput,gunBonus:gunBonus};
         validatePersistentSnapshot(record);
         record.expected = previewPersistentSnapshot(target,record);
         return record;
@@ -533,15 +541,6 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             var power:Object = c[weaponKeys[slot]].power;
             if (power != undefined && !isFinite(Number(power))) throw new Error("stat_output_invalid:power");
         }
-        if (record.legacy != null) {
-            for (var name:String in record.legacy.values) {
-                var value = record.legacy.values[name];
-                if (name == "魔法抗性") {
-                    for (resistance in value) if (!isFinite(Number(value[resistance]))) throw new Error("stat_legacy_invalid:resistance");
-                } else if (!isFinite(Number(value))) throw new Error("stat_legacy_invalid:"+name);
-            }
-            if (!(record.legacy.values.hp满血值 > 0) || record.legacy.values.mp满血值 < 0) throw new Error("stat_legacy_invalid:resources");
-        }
     }
 
     private static function setPersistentBase(target:Object, key:String, value:Number):Void {
@@ -558,15 +557,21 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
     }
 
     /** 使用现有 PodBuff/Calculator，只预览数值，不触发 update 或属性回调。 */
-    private static function previewPersistentBase(target:Object, key:String, value:Number):Number {
-        if (typeof target.buffManager.getPropertyContainer != "function") return value;
-        var container:Object = target.buffManager.getPropertyContainer(key);
-        if (container == null) return value;
+    private static function previewPersistentBase(target:Object, key:String, value:Number, gunsmithSlot:String, gunBonus:Number):Number {
+        var manager:Object = target.buffManager;
+        var replacing:Boolean = gunsmithSlot != undefined && gunBonus != undefined;
+        var container:Object = typeof manager.getPropertyContainer == "function" ? manager.getPropertyContainer(key) : null;
+        if (!container && !replacing) return value;
         var calculator = new org.flashNight.arki.component.Buff.BuffCalculator();
-        var buffs:Array = container.getBuffs();
+        var prior:Object;
+        if (replacing) {
+            if (manager && typeof manager.getBuffById == "function") prior = manager.getBuffById("skill.gunsmith."+gunsmithSlot);
+            if (gunBonus > 0) calculator.addModification("add_positive",gunBonus);
+        }
+        var buffs:Array = container ? container.getBuffs() : [];
         for (var i:Number=buffs.length-1; i>=0; i--) {
             var buff:Object = buffs[i];
-            if (buff && buff.isActive()) calculator.addModification(buff.getCalculationType(),buff.getValue());
+            if (buff && buff !== prior && buff.isActive()) calculator.addModification(buff.getCalculationType(),buff.getValue());
         }
         return calculator.calculate(value);
     }
@@ -574,19 +579,20 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
     private static function previewPersistentSnapshot(target:Object, record:Object):Object {
         var expected:Object = {};
         var c:Object = record.unbuffed;
-        var legacy:Object = record.legacy == null ? null : record.legacy.values;
         for (var i:Number=0; i<persistentNumberKeys.length; i++) {
             var key:String = persistentNumberKeys[i];
-            var value:Number = Number(legacy != null && legacy[key] != undefined ? legacy[key] : c[key]);
+            var value:Number = Number(c[key]);
             expected[key] = previewPersistentBase(target,key,value);
         }
-        var resistances:Object = legacy != null ? legacy.魔法抗性 : c.魔法抗性;
+        var resistances:Object = c.魔法抗性;
         for (key in resistances) expected["魔法抗性."+key] = previewPersistentBase(target,"魔法抗性."+key,Number(resistances[key]));
-        var oldPowerKeys:Object = {长枪:"长枪威力",手枪:"手枪威力",手枪2:"手枪2威力",刀:"刀锋利度"};
+
         for (var slot:String in weaponKeys) {
             if (c[weaponKeys[slot]].power == undefined) continue;
-            value = Number(legacy != null && legacy[oldPowerKeys[slot]] != undefined ? legacy[oldPowerKeys[slot]] : c[weaponKeys[slot]].power);
-            key = weaponKeys[slot]+".power"; expected[key] = previewPersistentBase(target,key,value);
+            value = Number(c[weaponKeys[slot]].power);
+            key = weaponKeys[slot]+".power";
+            var gunSlot:String = slot=="手枪" || slot=="手枪2" ? slot : undefined;
+            expected[key] = previewPersistentBase(target,key,value,gunSlot,record.gunBonus);
         }
         if (target.__crumbleCeilingLoss > 0) expected.hp满血值 = Math.max(1,expected.hp满血值-target.__crumbleCeilingLoss);
         var huofengFactor:Number=Number(target.__huofengHpContract.factor);
@@ -600,23 +606,19 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
     public static function applyPersistentSnapshot(target:Object, record:Object):Void {
         validatePersistentSnapshot(record);
         var c:Object = record.unbuffed;
-        var legacy:Object = record.legacy == null ? null : record.legacy.values;
         target.__statProjectionCommit = true;
         try {
             if(record.passiveInput!=undefined) {
                 target.被动技能=record.passiveInput;
                 target.移动射击=record.passiveInput.移动射击.启用 ? true : false;
-                if(target.buff!=undefined) {
-                    if(record.gunBonus>0) {target.buff.buff加算.手枪威力=record.gunBonus;target.buff.buff加算.手枪2威力=record.gunBonus;}
-                    else {delete target.buff.buff加算.手枪威力;delete target.buff.buff加算.手枪2威力;}
-                }
+                org.flashNight.arki.unit.Action.Skill.WeaponSkillPower.setGunsmith(target,record.gunBonus);
             }
             if (!isFinite(Number(target.基础命中率)) || Number(target.基础命中率) <= 0) {
                 target.基础命中率 = c.基础命中率;
             }
             for (var i:Number=0; i<persistentNumberKeys.length; i++) {
                 var key:String = persistentNumberKeys[i];
-                setPersistentBase(target,key,Number(legacy != null && legacy[key] != undefined ? legacy[key] : c[key]));
+                setPersistentBase(target,key,Number(c[key]));
                 if(projectionFaultForTests!=undefined) projectionFaultForTests("field:"+key,target);
             }
             for (i=0; i<persistentValueKeys.length; i++) target[persistentValueKeys[i]] = c[persistentValueKeys[i]];
@@ -626,14 +628,14 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
                     key = prefix+weaponValueSuffixes[i]; target[key] = c[key];
                 }
             }
-            var resistance:Object = legacy != null ? legacy.魔法抗性 : c.魔法抗性;
+            var resistance:Object = c.魔法抗性;
             target.魔法抗性 = {};
             for (key in resistance) target.魔法抗性[key] = resistance[key];
             if (typeof target.buffManager.syncAllPathBindings == "function") target.buffManager.syncAllPathBindings();
-            var oldPowerKeys:Object = {长枪:"长枪威力",手枪:"手枪威力",手枪2:"手枪2威力",刀:"刀锋利度"};
+
             for (slot in weaponKeys) {
                 if (c[weaponKeys[slot]].power == undefined) continue;
-                var power:Number = Number(legacy != null && legacy[oldPowerKeys[slot]] != undefined ? legacy[oldPowerKeys[slot]] : c[weaponKeys[slot]].power);
+                var power:Number = Number(c[weaponKeys[slot]].power);
                 setPersistentBase(target,weaponKeys[slot]+".power",power);
             }
             for(slot in c.__modeWeaponWrites) {
@@ -644,7 +646,6 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
                 }
                 if(fields.capacity!=undefined) target[slot+"弹匣容量"]=fields.capacity;
             }
-            if (record.legacy != null) target.buff.acceptPersistentRebase(record.legacy);
             // AI 辅助量不参与玩家必需属性的校验、Buff 基底与后验。
             // 仍随每次成功投影更新；坏值由实际 AI 消费端拒绝，不保留旧装备的权重。
             target.佣兵技能概率抑制基数 = Number(c.佣兵技能概率抑制基数);
@@ -668,7 +669,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             var field:String=i==1 ? "子弹属性2" : "子弹属性";
             var current:Object=target.man[field];
             if(current==undefined || target[slot+"属性"].power==undefined) continue;
-            var fresh:Object=init.generateBulletProps(target,slot,target[slot+"属性"],{});
+            var fresh:Object=init.generateBulletProps(target,slot,target[slot+"属性"],{},target.man,field,current);
             if(!isFinite(Number(fresh.子弹威力)) || !isFinite(Number(fresh.命中率))) throw new Error("stat_weapon_cache_invalid");
             for(var k:Number=0;k<statKeys.length;k++) current[statKeys[k]]=fresh[statKeys[k]];
             current.击溃 = fresh.血量上限击溃 > 0 ? fresh.血量上限击溃 : 0;

@@ -3508,8 +3508,6 @@ class org.flashNight.arki.item.CharacterBuildService {
                 || !validBuffManager(hero.buffManager)
                 || (hero.新版人物文字信息 == null && hero.人物文字信息 == null)
                 || typeof hero.读取基础被动效果 != "function"
-                || hero.buff == null || typeof hero.buff.初始 != "function"
-                || typeof hero.buff.更新 != "function"
                 || typeof hero.gotoAndStop != "function"
                 || typeof hero.根据模式重新读取武器加成 != "function"
                 || typeof hero.装载主动战技 != "function"

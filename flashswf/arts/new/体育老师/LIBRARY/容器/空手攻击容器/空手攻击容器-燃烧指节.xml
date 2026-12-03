@@ -302,7 +302,7 @@ function 索敌转向(当前敌人)
             </DOMFrame>
             <DOMFrame index="245" duration="41" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值(1500, "韧性系数","倍率", 7, "增益");
+                <script><![CDATA[_root.技能函数.近战韧性(_parent, 7);
 ]]></script>
               </Actionscript>
               <elements/>

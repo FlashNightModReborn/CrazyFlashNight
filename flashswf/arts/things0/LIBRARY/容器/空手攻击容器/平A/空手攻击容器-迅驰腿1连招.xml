@@ -40,7 +40,7 @@
             </DOMFrame>
             <DOMFrame index="3" duration="2" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值(1500, "韧性系数","倍率", 7, "增益");
+                <script><![CDATA[_root.技能函数.近战韧性(_parent, 7);
 
 _root.技能函数.迅驰腿护盾释放(_parent, 1);]]></script>
               </Actionscript>
@@ -62,7 +62,7 @@ _root.技能函数.迅驰腿护盾释放(_parent, 1);]]></script>
             </DOMFrame>
             <DOMFrame index="22" duration="2" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值(1500, "韧性系数","倍率", 7, "增益");
+                <script><![CDATA[_root.技能函数.近战韧性(_parent, 7);
 
 _root.技能函数.迅驰腿护盾释放(_parent, 2);]]></script>
               </Actionscript>
@@ -84,7 +84,7 @@ _root.技能函数.迅驰腿护盾释放(_parent, 2);]]></script>
             </DOMFrame>
             <DOMFrame index="47" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值(1500, "韧性系数","倍率", 7, "增益");
+                <script><![CDATA[_root.技能函数.近战韧性(_parent, 7);
 
 _root.技能函数.迅驰腿护盾释放(_parent, 3);]]></script>
               </Actionscript>

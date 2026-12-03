@@ -262,6 +262,9 @@
   <asset name="org.flashNight.arki.item.PlayerAssetWireProjector"/>
   <asset name="org.flashNight.naki.RandomNumberEngine.MersenneTwister"/>
   <asset name="org.flashNight.arki.unit.Action.Skill.SkillAttributeCore"/>
+  <asset name="org.flashNight.arki.unit.Action.Skill.WeaponSkillPower"/>
+  <asset name="org.flashNight.arki.unit.Action.Skill.BladeCombo"/>
+  <asset name="org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Routing.ContainerSpec"/>
   <asset name="org.flashNight.gesh.string.EvalParser"/>
   <asset name="org.flashNight.arki.unit.Action.Skill.QuickSkillInputService"/>
@@ -352,7 +355,6 @@
   <asset name="org.flashNight.arki.spatial.animation.FragmentConfig"/>
   <asset name="org.flashNight.arki.spatial.animation.FragmentAnimationInstance"/>
   <asset name="org.flashNight.arki.spatial.animation.FragmentSize"/>
-  <asset name="主角模板数值buff"/>
   <asset name="org.flashNight.arki.merc.ArenaSkillCache"/>
   <asset name="org.flashNight.arki.unit.Action.Regeneration.RegenerationCore"/>
   <asset name="org.flashNight.arki.unit.UnitAI.Custom.WarlordDogController"/>

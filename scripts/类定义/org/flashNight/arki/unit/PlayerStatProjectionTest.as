@@ -234,18 +234,15 @@ class org.flashNight.arki.unit.PlayerStatProjectionTest {
         var manager:Object=t.buffManager;
         for(i=0;i<10;i++) api.applyPersistentSnapshot(t,api.buildPersistentSnapshot(t));
         check(t.伤害加成==32 && t.防御力==107 && t.buffManager===manager,"managed bases do not recapture final values or replace manager");
-        t.buff=new 主角模板数值buff(t);
-        t.buff.buff加算.魔法抗性=50;
-        t.buff.buff限时id.魔法抗性="keep-timer";
-        t.buff.buff加算.长枪威力=20;
+        t.buffManager.addBuff(new org.flashNight.arki.component.Buff.PodBuff("魔法抗性.热","add_positive",50),"projection.energy");
+        t.buffManager.addBuff(new org.flashNight.arki.component.Buff.PodBuff("长枪属性.power","add",20),"projection.roll");
         t.buffManager.addBuff(new org.flashNight.arki.component.Buff.PodBuff("魔法抗性.热","multiply",2),"projection.path");
         t.buffManager.addBuff(new org.flashNight.arki.component.Buff.PodBuff("长枪属性.power","percent",0.1),"projection.weapon");
         t.buffManager.update(0);
-        var oldBuff:Object=t.buff;
         for(i=0;i<10;i++) api.applyPersistentSnapshot(t,api.buildPersistentSnapshot(t));
-        check(t.魔法抗性.热==124 && t.buff.基础值.魔法抗性.热==12,"legacy plus path Buff each apply once across resistance table rebind");
-        check(Math.abs(t.长枪属性.power-137.5)<0.00001 && t.buff===oldBuff && t.buff.buff限时id.魔法抗性=="keep-timer",
-            "legacy weapon plus new percent Buff preserve object and timed records");
+        check(t.魔法抗性.热==74 && t.buffManager.getBaseValue("魔法抗性.热")==12,"resistance multiplier precedes strongest fixed bonus across table rebind");
+        check(Math.abs(t.长枪属性.power-135.5)<0.00001 && t.buffManager===manager,
+            "flat and percent managed weapon sources survive repeated refresh exactly once");
         var beforeHp:Number=t.hp满血值; var rejected:Boolean=false;
         t.__persistentEquipmentInputV1.slots.头部装备.data.hp=Number.POSITIVE_INFINITY;
         try { api.buildPersistentSnapshot(t); } catch(error) { rejected=true; }
@@ -292,13 +289,21 @@ class org.flashNight.arki.unit.PlayerStatProjectionTest {
             "black rhino rejects an invalid blade power with zero punch or transfer write");noBlade.buffManager.destroy();
         t=persistentFixture();t.损伤值=0;
         t.buffManager=new org.flashNight.arki.component.Buff.BuffManager(t);
-        t.buff=new 主角模板数值buff(t);t.buff.buff倍率.hp满血值=1.5;
-        t.buffManager.addBuff(new org.flashNight.arki.component.Buff.PodBuff("hp满血值","percent",0.2),"stat.hp.percent");t.buffManager.update(0);
-        api.applyPersistentSnapshot(t,api.buildPersistentSnapshot(t));
+        t.buffManager.addBuff(new org.flashNight.arki.component.Buff.PodBuff("hp满血值","multiply",1.5),"stat.hp.multiply");
+        t.buffManager.addBuff(new org.flashNight.arki.component.Buff.PodBuff("hp满血值","percent",0.2),"stat.hp.percent");
+        t.buffManager.addBuff(new org.flashNight.arki.component.Buff.PodBuff("mp满血值","add",75),"stat.mp.add");
+        t.buffManager.update(0);
+        var before:Object=api.buildPersistentSnapshot(t);
+        check(before.unbuffed.hp满血值==1000 && before.unbuffed.mp满血值==500
+                && before.expected.hp满血值==1800 && before.expected.mp满血值==575,
+            "HP and MP preview uses persistent bases and live manager effects");
+        api.applyPersistentSnapshot(t,before);
+        check(t.hp满血值==before.expected.hp满血值 && t.mp满血值==before.expected.mp满血值
+                && t.hp==600 && t.mp==200,"committing maxima matches preview and leaves current resources for settlement");
         var result=new org.flashNight.arki.component.Damage.DamageResult();
         var bullet:Object={击溃:10,子弹威力:100,additionalEffectDamage:0};
         org.flashNight.arki.component.Damage.CrumbleDamageHandle.getInstance().handleBulletDamage(bullet,{},t,null,result);
-        check(t.hp满血值==1620 && t.__crumbleCeilingLoss==180 && result._crumbleDamage==180,"crumble records actual final loss with old and new HP Buffs");
+        check(t.hp满血值==1620 && t.__crumbleCeilingLoss==180 && result._crumbleDamage==180,"crumble records actual final loss with two managed HP Buffs");
         t.hp基本满血值=1200;
         for(i=0;i<10;i++) api.applyPersistentSnapshot(t,api.buildPersistentSnapshot(t));
         check(t.hp满血值==1980,"permanent growth retains 180 final points without multiplying damage");

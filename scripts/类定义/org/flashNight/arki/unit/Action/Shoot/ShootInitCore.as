@@ -235,7 +235,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
             parentRef,
             config.weaponType,
             config.weaponData,
-            config.extraParams
+            config.extraParams, target, config.bulletProperty
         );
     }
     
@@ -428,12 +428,54 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
         }
 
         // 生成子弹属性
-        target.子弹属性 = generateBulletProps(parentRef, config.weaponType, weaponData, extraParams);
+        target.子弹属性 = generateBulletProps(parentRef, config.weaponType, weaponData, extraParams, target, "子弹属性");
         if (config.weaponType == "长枪") {
             LongGunSubWeaponCore.prepareManBulletProps(parentRef, target);
         }
 
         // 单武器使用标准的开始射击和换弹匣函数，已在_bindCoreFunctions中绑定
+    }
+
+    /** Recalculate only the emitted power. The incoming value is the completed
+     * property calculation; reading that accessor inside its callback can recurse. */
+    public static function refreshWeaponPower(unit:Object, slot:String, value:Number):Void {
+        if (unit.__statProjectionCommit === true) return;
+        unit.估算 = null;  // PlayerInfoProvider lazily rebuilds this cache on the next read.
+        var man:Object = unit.man;
+        if (!man || slot == "刀" || !isFinite(value)) return;
+        var mode:String = unit.攻击模式;
+        if (typeof unit.cf6UnitIdentity == "string") {
+            refreshRecordedPower(unit, slot, value, man.子弹属性, man.__cf6PrimaryPower);
+            refreshRecordedPower(unit, slot, value, man.子弹属性2, man.__cf6SecondaryPower);
+            return;
+        }
+        if (mode != slot && !(mode == "双枪" && (slot == "手枪" || slot == "手枪2"))) return;
+        var props:Object = mode == "双枪" && slot == "手枪2" ? man.子弹属性2 : man.子弹属性;
+        if (props) props.子弹威力 = calculateWeaponPower(unit, slot, value, BulletTypeUtil.isRay(props.子弹种类));
+    }
+
+    private static function refreshRecordedPower(unit:Object, slot:String, value:Number, props:Object, source:Object):Void {
+        if (!props || !source || source.slot !== slot || source.template !== props) return;
+        var ray:Boolean = BulletTypeUtil.isRay(props.子弹种类);
+        props.子弹威力 = calculateWeaponPower(unit, slot, value, ray);
+        props.毒 = source.poison;
+        if (!ray) org.flashNight.arki.scene.Cf6SoldierFirepower.applyPoison(unit, slot, props);
+    }
+
+    /** Include cold/unmanaged bases for actors without the player post-commit step. */
+    public static function refreshActivePower(unit:Object):Void {
+        var mode:String = unit.攻击模式;
+        if (typeof unit.cf6UnitIdentity == "string") {
+            var primary:Object = unit.man.__cf6PrimaryPower;
+            var secondary:Object = unit.man.__cf6SecondaryPower;
+            if (primary) refreshWeaponPower(unit, primary.slot, unit[primary.slot+"属性"].power);
+            if (secondary && (!primary || secondary.slot !== primary.slot)) refreshWeaponPower(unit, secondary.slot, unit[secondary.slot+"属性"].power);
+        } else if (mode == "双枪") {
+            refreshWeaponPower(unit, "手枪", unit.手枪属性.power);
+            refreshWeaponPower(unit, "手枪2", unit.手枪2属性.power);
+        } else {
+            refreshWeaponPower(unit, mode, unit[mode+"属性"].power);
+        }
     }
 
     /**
@@ -612,7 +654,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
      * @param extraParams 额外参数对象
      * @return 返回子弹属性对象
      */
-    public static function generateBulletProps(parentRef:Object, weaponType:String, weaponData:Object, extraParams:Object):Object {
+    public static function generateBulletProps(parentRef:Object, weaponType:String, weaponData:Object, extraParams:Object, man:Object, field:String, existing:Object):Object {
         var bulletProps:Object = {};
 
         // 缓存常用的对象属性，减少重复查找
@@ -816,8 +858,14 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
         }
         //_root.服务器.发布服务器消息(weaponType + " 子弹数据: " + ObjectUtil.stringify(wd) + " 返回子弹数据: " + ObjectUtil.stringify(bulletProps));
 
-        if(typeof parentRef.cf6UnitIdentity=="string")
-            org.flashNight.arki.scene.Cf6SoldierFirepower.applyPoison(parentRef,weaponType,bulletProps);
+        if (typeof parentRef.cf6UnitIdentity == "string") {
+            if (man) {
+                var source:Object = {slot:weaponType, template:existing || bulletProps, poison:bulletProps.毒};
+                if (field == "子弹属性2") man.__cf6SecondaryPower = source;
+                else man.__cf6PrimaryPower = source;
+            }
+            if (!bulletIsRay) org.flashNight.arki.scene.Cf6SoldierFirepower.applyPoison(parentRef,weaponType,bulletProps);
+        }
         return bulletProps;
     }
 

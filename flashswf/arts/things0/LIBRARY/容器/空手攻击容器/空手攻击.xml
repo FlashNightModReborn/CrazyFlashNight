@@ -28,7 +28,7 @@
             </DOMFrame>
             <DOMFrame index="31" duration="48" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值(1500, "韧性系数","倍率", 10, "增益");
+                <script><![CDATA[_root.技能函数.近战韧性(_parent, 10);
 ]]></script>
               </Actionscript>
               <elements/>

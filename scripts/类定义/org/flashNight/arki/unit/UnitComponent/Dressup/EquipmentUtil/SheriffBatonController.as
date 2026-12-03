@@ -19,7 +19,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.SheriffBatonC
         ref.disposed = false;
         ref.item = actor.刀;
         ref.properties = actor.刀属性;
-        ref.fullPower = Number(ref.properties.power);
+        ref.属性投影身体 = actor.__playerStatBody;
+        ref.fullPower = actor.buffManager ? actor.buffManager.getBaseValue("刀属性.power") : Number(ref.properties.power);
         ref.originalActionType = actor.兵器动作类型;
         ref.batonActionType = param.actionTypeA;
         ref.bladeActionType = param.actionTypeB;
@@ -34,7 +35,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.SheriffBatonC
         var blade:Object = EquipmentCalculator.calculatePure(raw, ref.item.value, config, mods);
         raw.data.power = Number(param.batonPower);
         var baton:Object = EquipmentCalculator.calculatePure(raw, ref.item.value, config, mods);
-        ref.batonPower = Math.max(0, ref.fullPower - (Number(blade.data.power) - Number(baton.data.power)));
+        ref.bladeGap = Number(blade.data.power) - Number(baton.data.power);
+        ref.batonPower = Math.max(0, ref.fullPower - ref.bladeGap);
         ref.defense = Math.floor(Number(param.batonDefence) * EquipmentConfigManager.getLevelMultiplier(ref.item.value.level));
         if (!isFinite(ref.batonPower + ref.defense) || ref.defense < 0) return;
         ref.buffId = "sheriff-baton:" + (++serial);
@@ -84,8 +86,12 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.SheriffBatonC
         // Intermediate frames have baton power and no defense: the two benefits
         // never overlap. Hidden weapons cannot contribute a defensive bonus.
         var blade:Boolean = ref.bladeTarget && ref.frame == ref.frameMax;
-        ref.appliedPower = blade ? ref.fullPower : ref.batonPower;
-        ref.properties.power = ref.appliedPower;
+        var desired:Number = blade ? ref.fullPower : ref.batonPower;
+        if (ref.appliedPower !== desired) {
+            ref.appliedPower = desired;
+            if (ref.自机.buffManager) ref.自机.buffManager.setBaseValue("刀属性.power",desired);
+            else ref.properties.power = desired;
+        }
         ref.appliedActionType = blade ? ref.bladeActionType : ref.batonActionType;
         ref.自机.兵器动作类型 = ref.appliedActionType;
         var active:Boolean = drawn(ref) && !ref.bladeTarget && ref.frame == 1;
@@ -123,8 +129,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.SheriffBatonC
         var actor:MovieClip = ref.自机;
         if (actor.__sheriffBatonOwner === ref) {
             _root.帧计时器.移除生命周期任务(actor, ref.标签名);
-            if (actor.刀属性 === ref.properties && ref.properties.power === ref.appliedPower)
-                ref.properties.power = ref.fullPower;
+            if (actor.刀属性 === ref.properties) {
+                var base:Number = actor.buffManager ? actor.buffManager.getBaseValue("刀属性.power") : ref.properties.power;
+                if (base === ref.appliedPower) {
+                    if (actor.buffManager) actor.buffManager.setBaseValue("刀属性.power",ref.fullPower);
+                    else ref.properties.power = ref.fullPower;
+                }
+            }
             if (actor.刀属性 === ref.properties && actor.兵器动作类型 === ref.appliedActionType)
                 actor.兵器动作类型 = ref.originalActionType;
             if (ref.placement) actor.dispatcher.unsubscribe("刀_引用", ref.placement, ref);

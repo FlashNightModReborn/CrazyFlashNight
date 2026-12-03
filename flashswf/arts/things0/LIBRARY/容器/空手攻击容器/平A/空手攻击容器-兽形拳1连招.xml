@@ -34,14 +34,14 @@
           <frames>
             <DOMFrame index="0" duration="20" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值(1500, "韧性系数","倍率", 10, "增益");
+                <script><![CDATA[_root.技能函数.近战韧性(_parent, 10);
 ]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="20" duration="32" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值(1500, "韧性系数","倍率", 10, "增益");
+                <script><![CDATA[_root.技能函数.近战韧性(_parent, 10);
 ]]></script>
               </Actionscript>
               <elements/>

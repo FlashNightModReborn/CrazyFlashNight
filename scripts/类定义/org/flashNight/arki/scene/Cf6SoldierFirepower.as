@@ -18,9 +18,15 @@ class org.flashNight.arki.scene.Cf6SoldierFirepower {
     }
     public static function calculate(unit:Object,slot:String,W:Number,M:Number,K:Number,isRay:Boolean,isLong:Boolean):Number {
         var base:Number=W*(1+M)+K,cfg:Array=selected(unit,slot);
-        if(cfg==null || isRay || !(W>0) || !isFinite(base) || !(base>0))return base;
+        if(cfg==null || isRay || !(W>0) || !isFinite(base) || !(base>0)){
+            if (unit.cf6FirepowerProfile.cache) delete unit.cf6FirepowerProfile.cache[slot];
+            return base;
+        }
         var p:Object=unit.cf6FirepowerProfile,cls:Number=p.c,q:Number=p.q,level:Number=Number(unit.等级);
-        if(!(cls>=0 && cls<3) || !(q>0 && q<=1) || !isFinite(level))return base;
+        if(!(cls>=0 && cls<3) || !(q>0 && q<=1) || !isFinite(level)){
+            if(p.cache) delete p.cache[slot];
+            return base;
+        }
         var caches:Object=p.cache;
         if(caches==null){caches={};p.cache=caches;}
         var c:Object=caches[slot];

@@ -1,5 +1,13 @@
 ﻿
 _root.技能函数 = new Object();
+_root.技能函数.演奏属性 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.perform;
+_root.技能函数.暴走速度 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.rageSpeed;
+_root.技能函数.聚气内力 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.concentrate;
+_root.技能函数.近战韧性 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.brace;
+_root.技能函数.鳄嘴兽击飞强化 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.crocStrike;
+_root.技能函数.授予暴走锋利度 = org.flashNight.arki.unit.Action.Skill.WeaponSkillPower.rage;
+_root.技能函数.授予目镜威力 = org.flashNight.arki.unit.Action.Skill.WeaponSkillPower.scope;
+_root.技能函数.授予翻滚威力 = org.flashNight.arki.unit.Action.Skill.WeaponSkillPower.roll;
 _root.技能函数.地面目标位移 = org.flashNight.arki.spatial.move.GroundTargetMotion;
 
 // Resource timelines call this bridge; the implementation remains owned by asLoader.
@@ -1348,6 +1356,7 @@ _root.技能函数.登上明星攻击 = function(){
  * @return Boolean 是否成功释放
  */
 _root.技能函数.能量盾释放 = function(target:Object, 技能等级:Number):Boolean {
+	if (!target.buffManager || !target.魔法抗性) return false;
 	var isPlayer:Boolean = (target._name == _root.控制目标);
 
 	// === 消耗扣除（玩家需要能量电池，NPC无消耗） ===
@@ -1359,16 +1368,19 @@ _root.技能函数.能量盾释放 = function(target:Object, 技能等级:Number
 
 	// === 参数计算 ===
 	var 增加值:Number = 30 + 技能等级 * 2;  // 等级1-10 → 32-50
-	var 持续毫秒:Number = (19 + 技能等级 * 2) * 1000;  // 等级1-10 → 21-39秒 → 21000-39000毫秒
-	var 持续帧数:Number = 持续毫秒 / 1000 * 30;  // 转换为帧数（30fps）
-
-	// === 应用Buff效果 ===
-	target.buff.限时赋值(持续毫秒, "魔法抗性", "加算", 增加值, "增益");
-    if (isPlayer) {
-        var timer:Object = _root.帧计时器;
-        var task:Object = timer.定位任务(target.taskLabel["主角限时倍率buff"]);
-        target.__hudEnergyEffect = task == null ? null : {owner:target.buff, task:task, action:task.action};
-    }
+	var 持续帧数:Number = (19 + 技能等级 * 2) * 30;
+	var keys:Array = org.flashNight.arki.component.Damage.MagicDamageTypes.getMagicDamageTypesArray();
+	var pods:Array = [];
+	for (var i:Number = 0; i < keys.length; i++) {
+		var key:String = keys[i];
+		if (target.魔法抗性[key] !== undefined) {
+			pods.push(new PodBuff("魔法抗性." + key, BuffCalculationType.ADD_POSITIVE, 增加值));
+		}
+	}
+	var effect:MetaBuff = new MetaBuff(pods, [new TimeLimitComponent(持续帧数)], 0);
+	effect.hudInfo = {name:"能量抗性", description:"能量盾提供的限时抗性。", polarity:"benefit",
+		stacks:0, role:"eres", source:{kind:"skill", key:"能量盾"}};
+	target.buffManager.addBuffImmediate(effect, "技能_能量盾抗性");
 
 	// === 添加衰减护盾（视觉提示+保底防御） ===
 	var 护盾容量:Number = (target.hp满血值 + 1000) * (10 + 技能等级);  // 等级1→11倍，等级10→20倍

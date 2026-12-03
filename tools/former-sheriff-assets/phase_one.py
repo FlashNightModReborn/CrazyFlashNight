@@ -147,6 +147,9 @@ def import_symbol(name):
         text=script.text or ''
         if name == '容器/技能容器/技能容器-小跳' and '小跳移动距离计算("上下跳"' in text:
             text='onClipEvent(enterFrame){ _root.前治安官上下闪避(_parent,_parent._parent); }'
+        if name == '容器/技能容器/技能容器-翻滚换弹':
+            # The NPC's per-shot wrapper computes its own power from the actor.
+            text=text.replace('_root.技能函数.授予翻滚威力(_parent, _parent.技能等级);','').lstrip('\n')
         for old,new in facade_map.items():text=text.replace(old,new)
         script.text=E.CDATA(text)
     bake_placements(root)

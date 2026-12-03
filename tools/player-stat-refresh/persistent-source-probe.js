@@ -21,7 +21,20 @@ function persistentFixture(source) {
     f.api = source.methods(DRESS,names,f.globals);
     const t = f.target;
     Object.assign(f.root,{限制系统:{},宠物信息:[],佣兵个数限制:0});
-    t.buff = {};t.buffManager = {};
+    const effects=new Map();
+    t.buffManager = {
+        getBuffById:id=>effects.get(id),
+        addBuffImmediate(pod,id){ effects.set(id,pod); },
+        setPodBuffValue(id,value){ effects.get(id).value=value; },
+        removeBuff(id){ effects.delete(id); },
+        update(){}
+    };
+    const weaponSkills='scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillPower.as';
+    if (text.includes('WeaponSkillPower.setGunsmith')) {
+        const pod=function(key,type,value){this.key=key;this.type=type;this.value=value;};
+        f.globals.org.flashNight.arki.unit.Action.Skill={WeaponSkillPower:source.methods(
+            weaponSkills,['setGunsmith','setPistolBonus'],{PodBuff:pod,BuffCalculationType:{ADD_POSITIVE:'add_positive'}})};
+    }
     // AS2 permits an absent contract's property read; the JS extraction needs an explicit empty port.
     t.__huofengHpContract = {};
     t.被动技能 = {};t.__pileBunkerM7 = {};

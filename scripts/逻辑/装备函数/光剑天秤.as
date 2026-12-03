@@ -123,7 +123,7 @@ _root.装备生命周期函数.光剑天秤初始化 = function(ref:Object, para
 
     // 初始化基础伤害数据
     if (isNaN(ref.默认形态基础伤害)) {
-        ref.默认形态基础伤害 = target.刀属性.power;
+        ref.默认形态基础伤害 = target.buffManager ? target.buffManager.getBaseValue("刀属性.power") : target.刀属性.power;
     }
 
     // ─────────────────────────────────────────────────────────────────────
@@ -424,7 +424,8 @@ _root.装备生命周期函数.光剑天秤切换到形态 = function(ref:Object
 
     // 更新形态基础状态
     ref.当前形态 = formName;
-    target.刀属性.power = ref.默认形态基础伤害;
+    if (target.buffManager) target.buffManager.setBaseValue("刀属性.power", ref.默认形态基础伤害);
+    else target.刀属性.power = ref.默认形态基础伤害;
     ref.当前动画帧 = ref.animFrames[formName] || 2;
 
     // ─────────────────────────────────────────────────────────────────────

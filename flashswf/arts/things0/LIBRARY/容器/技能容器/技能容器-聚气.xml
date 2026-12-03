@@ -51,7 +51,7 @@ if (_parent.mp > 0)
 	_parent.mp -= mp减少值;
 }
 技能内力加成 = Math.min(技能内力加成, 175);
-_parent.buff.赋值("内力","加算",技能内力加成,"增益");
+_root.技能函数.聚气内力(_parent, 技能内力加成);
 //_parent.防御力 += _parent.技能防御力加成;
 if(_parent._name == _root.控制目标){
 	_root.发布消息("将hp与mp转换为内力，获得" + 技能内力加成 + "点内力buff加成，内力总额为" + Math.floor(_parent.内力) + "点！");

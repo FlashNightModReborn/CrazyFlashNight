@@ -217,8 +217,6 @@ _root.刷新人物装扮 = function(目标,属性重建凭据:Object) {
     StaticInitializer.initializeUnit(目标人物); // 包含了整理后的刷新装扮函数
 
     目标人物.读取基础被动效果();
-    目标人物.buff.初始();
-    目标人物.buff.更新();
 
     属性协调器.prepareFullNumeric(目标人物,属性初始化范围);
     属性协调器.validateSpawnResourceSeed(目标人物);
@@ -2010,13 +2008,8 @@ _root.主角函数.读取被动效果 = function() {
     } else {
         this.移动射击 = false;
     }
-    if (this.被动技能.枪械师 && this.被动技能.枪械师.启用 && this.被动技能.枪械师.等级) {
-        this.buff.赋值("手枪威力", "加算", this.被动技能.枪械师.等级 * 5, "增益");
-        this.buff.赋值("手枪2威力", "加算", this.被动技能.枪械师.等级 * 5, "增益");
-    } else {
-        this.buff.删除("手枪威力", "加算");
-        this.buff.删除("手枪2威力", "加算");
-    }
+    var gunsmith:Object = this.被动技能.枪械师;
+    org.flashNight.arki.unit.Action.Skill.WeaponSkillPower.setGunsmith(this, gunsmith.启用 ? Number(gunsmith.等级)*5 : 0);
     if (this.手枪.name == "dominator") _root.玩家属性投影.刷新当前模式(this);
 
 
@@ -2346,8 +2339,6 @@ _root.初始化玩家模板 = function() {
     }
 
     _root.配置人形怪AI(this);
-
-    this.buff = new 主角模板数值buff(this);
 
     //初始化完毕
     this.初始化掉落物();

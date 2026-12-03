@@ -99,7 +99,7 @@
             </DOMFrame>
             <DOMFrame index="22" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值(1500, "韧性系数","倍率", 7, "增益");
+                <script><![CDATA[_root.技能函数.近战韧性(_parent, 7);
 ]]></script>
               </Actionscript>
               <elements/>
@@ -165,7 +165,7 @@
             </DOMFrame>
             <DOMFrame index="46" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.buff.限时赋值(1500, "韧性系数","倍率", 7, "增益");
+                <script><![CDATA[_root.技能函数.近战韧性(_parent, 7);
 ]]></script>
               </Actionscript>
               <elements/>

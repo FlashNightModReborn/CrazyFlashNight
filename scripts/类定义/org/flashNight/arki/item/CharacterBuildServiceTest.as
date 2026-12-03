@@ -399,7 +399,6 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
             新版人物文字信息:{},
             dispatcher:makeDispatcher(0),
             buffManager:makeBuffManager(0),
-            buff:{初始:function():Void {}, 更新:function():Void {}},
             读取基础被动效果:function():Void {},
             gotoAndStop:function():Void {},
             根据模式重新读取武器加成:function():Void {},
