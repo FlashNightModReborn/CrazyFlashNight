@@ -5,6 +5,7 @@ import org.flashNight.arki.item.BaseItem;
 import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.item.InventoryPanelService;
 import org.flashNight.arki.item.itemCollection.ArrayInventory;
+import org.flashNight.arki.item.itemCollection.EquipmentInventory;
 import org.flashNight.arki.item.itemCollection.DictCollection;
 import org.flashNight.arki.component.Effect.EffectSystem;
 import org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
@@ -1666,7 +1667,7 @@ class org.flashNight.arki.merc.ManagedLongGunServiceTest {
             var listenerBag:ArrayInventory = new ArrayInventory(null, 2);
             var listenerDrugs:ArrayInventory = new ArrayInventory(null, 2);
             _root.物品栏 = {
-                装备栏:{getItem:function():Object { return null; }},
+                装备栏:new EquipmentInventory(null),
                 背包:listenerBag, 药剂栏:listenerDrugs
             };
             _root.收集品栏 = {
