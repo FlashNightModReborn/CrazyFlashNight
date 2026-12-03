@@ -919,11 +919,21 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         var equipRequest:Object = {quantity:1,source:equipment};
         var accepts:Boolean = service().resolveExactTradeSale(stackRequest).success
             && service().resolveExactTradeSale(equipRequest).success;
+        var raw:Object = ItemUtil.getRawItemData("药剂");
+        var originalDisplay = raw.displayname;
+        raw.displayname = "测试：改名的药剂";
+        var staleCatalog:Object = service().resolveExactTradeSale(stackRequest);
+        raw.displayname = originalDisplay;
+        var instance:Object = bag.getItem(0);
+        instance.getData = function():Object { return {displayname:"实例覆盖", rarity:"测试稀有度"}; };
+        var staleCustom:Object = service().resolveExactTradeSale(stackRequest);
+        delete instance.getData;
         bag.getItem(0).value++;
         var staleCount:Object = service().resolveExactTradeSale(stackRequest);
         bag.getItem(1).value.level++;
         var staleProjection:Object = service().resolveExactTradeSale(equipRequest);
-        check(accepts && staleCount.error == "stale_state" && staleProjection.error == "stale_state"
+        check(accepts && staleCatalog.error == "stale_state" && staleCustom.error == "stale_state"
+                && staleCount.error == "stale_state" && staleProjection.error == "stale_state"
                 && _root.金钱 == 5000 && bag.getItem(0).value == 5,
             "one exact-sale check keeps stack count and equipment projection lease validation without any asset writes");
     }

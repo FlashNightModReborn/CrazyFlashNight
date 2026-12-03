@@ -965,7 +965,7 @@ _root.UI系统.NPC商店WebView.executeBatchSell = function(params:Object):Objec
     return state;
 };
 
-_root.UI系统.NPC商店WebView.resolveTradePurchase = function(shopId:String, request:Object):Object {
+_root.UI系统.NPC商店WebView.resolveTradePurchase = function(shopId:String, request:Object, batchBuyRate:Number):Object {
     if (request == undefined || !this.isWholeNumber(request.catalogIndex)
             || !this.isWholeNumber(request.quantity) || Number(request.quantity) <= 0) return this.fail("invalid_payload");
     var catalogIndex:Number = Number(request.catalogIndex);
@@ -980,15 +980,16 @@ _root.UI系统.NPC商店WebView.resolveTradePurchase = function(shopId:String, r
         ? "" : String(resolved.raw.requiredInfo);
     if (requiredInfo != "" && _root.收集品栏.情报.getValue(requiredInfo) <= 0) return this.fail("locked");
     var basePrice:Number = Number(itemData.price);
-    var buyRatePermille:Number = this.getBuyRatePermille();
-    var baseAmount:Number = org.flashNight.gesh.number.NumberUtil.multiplySafeNonNegativeIntegers(
-        basePrice, quantity);
-    var unitPrice:Number = org.flashNight.gesh.number.NumberUtil.floorPermille(
-        basePrice, buyRatePermille);
-    var total:Number = org.flashNight.gesh.number.NumberUtil.floorPermille(
-        baseAmount, buyRatePermille);
-    if (!org.flashNight.gesh.number.NumberUtil.isSafeNonNegativeInteger(unitPrice)
-            || !org.flashNight.gesh.number.NumberUtil.isSafeNonNegativeInteger(total)) {
+    // The optional rate belongs to this synchronous, authority-built quote only.
+    var buyRatePermille:Number = batchBuyRate === undefined ? this.getBuyRatePermille() : batchBuyRate;
+    var unitPrice:Number = org.flashNight.gesh.number.NumberUtil.floorPermille(basePrice, buyRatePermille);
+    var total:Number = unitPrice;
+    if (quantity != 1) {
+        var baseAmount:Number = org.flashNight.gesh.number.NumberUtil.multiplySafeNonNegativeIntegers(basePrice, quantity);
+        total = org.flashNight.gesh.number.NumberUtil.floorPermille(baseAmount, buyRatePermille);
+    }
+    // floorPermille returns an exact nonnegative integer or NaN, including unsafe intermediate products.
+    if (isNaN(unitPrice) || isNaN(total)) {
         return this.fail("invalid_price");
     }
     return {
@@ -1274,19 +1275,19 @@ _root.UI系统.NPC商店WebView.pricedQuantityBound = function(target:Object, bu
 };
 
 _root.UI系统.NPC商店WebView.getPurchaseBounds = function(plan:Object, target:Object, capacity:Object):Object {
-    var otherBuyTotal:Number = org.flashNight.gesh.number.NumberUtil.subtractSafeIntegers(
-        Number(plan.buyTotal), Number(target.total));
-    var budget:Number = org.flashNight.gesh.number.NumberUtil.subtractSafeIntegers(
-        Number(plan.grossBalance), otherBuyTotal);
-    if (!org.flashNight.gesh.number.NumberUtil.isSafeNonNegativeInteger(otherBuyTotal)
-            || !org.flashNight.gesh.number.NumberUtil.isSafeInteger(budget)) return null;
-    var limit:Number = Number(target.maxQuantity);
-    var maxAffordable:Number = this.pricedQuantityBound(target, budget);
+    // projectedBalance already includes the full validated order. Replacing this
+    // row can therefore spend its projected balance plus the row's validated price.
+    var budget:Number = org.flashNight.gesh.number.NumberUtil.addSafeIntegers(plan.projectedBalance, target.total);
+    if (isNaN(budget)) return null;
+    var limit:Number = target.maxQuantity;
+    var limitCost:Number = limit == target.quantity ? target.total : this.purchaseAmountAt(target, limit);
+    var maxAffordable:Number = limitCost <= budget ? limit : this.pricedQuantityBound(target, budget);
     var bound:Object = org.flashNight.arki.item.ItemUtil.shopCapacityBound(capacity, target.itemName, target.quantity, limit);
-    // 不可安全表示的价格从来不是合法的试探数量。只在上界越界时追加纯数值核算。
-    var boundBase:Number = org.flashNight.gesh.number.NumberUtil.multiplySafeNonNegativeIntegers(target.basePrice, bound.maximum);
-    var boundTotal:Number = org.flashNight.gesh.number.NumberUtil.floorPermille(boundBase, target.buyRatePermille);
-    if (!org.flashNight.gesh.number.NumberUtil.isSafeNonNegativeInteger(boundTotal)) {
+    // Positive quantities share the same nonnegative unit price and rate. A valid
+    // forward price at the limit certifies every smaller product. An affordable
+    // quantity likewise certifies every capacity bound up to it.
+    if (isNaN(limitCost) && bound.maximum > maxAffordable
+            && isNaN(this.purchaseAmountAt(target, bound.maximum))) {
         bound.maximum = Math.min(bound.maximum, this.pricedQuantityBound(target,
             org.flashNight.gesh.number.NumberUtil.MAX_SAFE_NON_NEGATIVE_INTEGER));
     }
@@ -1313,8 +1314,9 @@ _root.UI系统.NPC商店WebView.executeTradePreview = function(params:Object):Ob
     var purchaseIds:Object = {};
     var saleIds:Object = {};
     var expandedSaleIds:Object = {};
+    var batchBuyRate:Number = purchases.length > 0 ? this.getBuyRatePermille() : 0;
     for (var i:Number = 0; i < purchases.length; i++) {
-        var purchase:Object = this.resolveTradePurchase(shopId, purchases[i]);
+        var purchase:Object = this.resolveTradePurchase(shopId, purchases[i], batchBuyRate);
         if (!purchase.success) return purchase;
         var purchaseKey:String = String(purchase.catalogIndex);
         if (purchaseIds[purchaseKey]) return this.fail("duplicate_line");
@@ -1442,9 +1444,10 @@ _root.UI系统.NPC商店WebView.validateTradePlan = function(plan:Object):Object
     }
     if (currentBalance != Number(plan.balance)) return this.fail("stale_state");
     var buyTotal:Number = 0;
+    var currentRate:Number = plan.purchases.length > 0 ? this.getBuyRatePermille() : 0;
     for (var i:Number = 0; i < plan.purchases.length; i++) {
         var oldPurchase:Object = plan.purchases[i];
-        var purchase:Object = this.resolveTradePurchase(plan.shopId, oldPurchase);
+        var purchase:Object = this.resolveTradePurchase(plan.shopId, oldPurchase, currentRate);
         if (!purchase.success || purchase.itemName != oldPurchase.itemName
                 || Number(purchase.total) != Number(oldPurchase.total)) return this.fail("stale_state");
         buyTotal = org.flashNight.gesh.number.NumberUtil.addSafeNonNegativeIntegers(

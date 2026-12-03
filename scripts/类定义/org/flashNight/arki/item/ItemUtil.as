@@ -747,19 +747,23 @@ class org.flashNight.arki.item.ItemUtil{
     // 使用同一获取路径测量整单。保留被阻断行的真实数量余量与格数，供 UI 调量。
     // 商店按 instanceCount 紧凑传递相同装备；实际发放仍逐实例提交。
     public static function summarizeShopAcquire(items:Array, view:Object):Object {
-        var bag:Object = _root.物品栏.背包;
-        var available:Number = typeof bag.size == "function" ? Number(bag.capacity) - bag.size()
-            : bag.getVacancies(Number(bag.capacity)).length;
-        if (view != null && view.bagRemaining != null) {
-            for (var key:String in view.bagRemaining) {
-                if (!ObjectUtil.isInternalKey(key) && view.bagRemaining[key] === 0
-                        && bag.getItem(Number(key)) != null) available++;
-            }
-        }
-        var summary:Object = {names:{}, order:[], requiredSlots:0, availableSlots:available,
+        var summary:Object = {names:{}, order:[], requiredSlots:0, availableSlots:-1,
             missingSlots:0, missingCollection:0, failedGroups:0, enough:false, error:""};
         var rejection:Object = {};
-        if (planAcquireCore(items, view, rejection, summary) == null) {
+        var routes:Object = planAcquireCore(items, view, rejection, summary);
+        if (summary.availableSlots < 0) {
+            var bag:Object = _root.物品栏.背包;
+            var available:Number = typeof bag.size == "function" ? Number(bag.capacity) - bag.size()
+                : bag.getVacancies(Number(bag.capacity)).length;
+            if (view != null && view.bagRemaining != null) {
+                for (var key:String in view.bagRemaining) {
+                    if (!ObjectUtil.isInternalKey(key) && view.bagRemaining[key] === 0
+                            && bag.getItem(Number(key)) != null) available++;
+                }
+            }
+            summary.availableSlots = available;
+        }
+        if (routes == null) {
             summary.error = String(rejection.error || "invalid_plan");
             summary.invalid = true;
             return summary;
@@ -772,7 +776,7 @@ class org.flashNight.arki.item.ItemUtil{
                 if (group.reason == "destination_full") summary.missingCollection += group.quantity - group.headroom;
             }
         }
-        summary.missingSlots = Math.max(0, summary.requiredSlots - available);
+        summary.missingSlots = Math.max(0, summary.requiredSlots - summary.availableSlots);
         if (summary.error == "" && summary.missingSlots > 0) summary.error = "inventory_full";
         summary.enough = summary.error == "";
         return summary;
@@ -943,7 +947,10 @@ class org.flashNight.arki.item.ItemUtil{
                     else acquireState.backpack[Number(soldSlot)].value = remainder;
                 }
             }
-            if (summary != null) acquireState.measureCapacity = true;
+            if (summary != null) {
+                acquireState.measureCapacity = true;
+                if (mergableOrder.length > 1) summary.availableSlots = DrugSlotAffinityService.indexShopBackpack(acquireState);
+            }
             // 所有可堆叠物品按首次出现顺序使用同一 shadow。
             // 空 exact affinity 优先于已有药剂堆，有意保留“原槽恢复”的双堆语义。
             for(var orderIndex:Number = 0;
