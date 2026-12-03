@@ -1846,10 +1846,22 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
         addEquipment();
         await wait(65);
         addStackable(2);
-        await waitFor(function(){ return countCmd('saveCart') === 2 && Host.state.cart.length === 2; }, 1200);
-        assert('kshop-ui5b','saveCart 结果不确定时先 bulkQuery，再只同步一次最新购物车',
-            countCmd('saveCart') === 2 && countCmd('bulkQuery') === 2 && Host.state.cart.length === 2,
+        await waitFor(function(){
+            return countCmd('bulkQuery') === 2 && countCmd('saveCart') === 1
+                && KShop.debugState().cartCount === 2 && Host.state.cart.length === 1
+                && KShop.debugState().write.dirty && KShop.debugState().write.canEditCart;
+        }, 1200);
+        assert('kshop-ui5b','未知 saveCart 对账后保留较新草稿且不自动重放，真实新编辑才再保存一次',
+            countCmd('saveCart') === 1 && countCmd('bulkQuery') === 2 && Host.state.cart.length === 1,
             'save=' + countCmd('saveCart') + ' bulk=' + countCmd('bulkQuery') + ' cart=' + Host.state.cart.length);
+        addStackable(1);
+        await waitFor(function(){
+            return countCmd('saveCart') === 2 && Host.state.cart.length === 2
+                && !KShop.debugState().write.dirty;
+        }, 700);
+        assert('kshop-ui5c','对账后的显式新编辑保存一次并完成较新购物车同步',
+            countCmd('saveCart') === 2 && countCmd('bulkQuery') === 2
+                && Host.state.cart.length === 2 && !KShop.debugState().write.dirty);
 
         await Host.open();
         Host.delays.saveCart = 170;

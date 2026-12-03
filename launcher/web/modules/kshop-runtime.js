@@ -790,6 +790,7 @@
         this._getPurchasedToken = options.getPurchasedToken || function() { return ''; };
         this._applyBulkSnapshot = options.applyBulkSnapshot || function() {};
         this._onStateChange = options.onStateChange || function() {};
+        this._onSaveFailure = options.onSaveFailure || function() {};
         this._setTimer = options.setTimer || function(callback, delay) { return setTimeout(callback, delay); };
         this._clearTimer = options.clearTimer || function(timer) { clearTimeout(timer); };
         this._debounceMs = Math.max(0, Number(options.debounceMs) || 700);
@@ -948,9 +949,7 @@
         this._timer = this._setTimer(function() {
             self._timer = null;
             if (!self._opened || self._closing || self._exclusive || self._reconciling || self._reconcileBlocked) return;
-            self._sendSave('autosave', function(result) {
-                if (!result.success && result.error === 'busy') self._scheduleAutoSave();
-            });
+            self._sendSave('autosave');
         }, this._debounceMs);
     };
 
@@ -1010,7 +1009,7 @@
         };
         this._saveInFlight = entry;
         this._emitState();
-        this._request('saveCart', { cart: entry.cart }, function(response) {
+        this._request('saveCart', { cart: entry.cart }, function(response, deliveryMetadata) {
             if (self._saveInFlight !== entry) return;
             self._saveInFlight = null;
             if (response && response.success === true) {
@@ -1023,11 +1022,19 @@
                 if (self._savedRevision < self._revision && !self._exclusive && !self._closing) self._scheduleAutoSave();
                 self._emitState();
                 self._continueClose();
-            } else if (response && response.success === false && response.error === 'busy') {
+            } else if (deliveryMetadata === 'not_sent' && response && response.success === false) {
+                self._notifySaveFailure(entry, response);
                 self._drainWaiters(entry.waiters, response);
                 self._emitState();
+                self._continueClose();
+            } else if (response && response.success === false && response.error === 'busy') {
+                self._notifySaveFailure(entry, response);
+                self._drainWaiters(entry.waiters, response);
+                self._emitState();
+                self._continueClose();
             } else {
                 self._startReconcile('saveCart', response, function(result) {
+                    self._notifySaveFailure(entry, result);
                     self._drainWaiters(entry.waiters, result);
                     self._continueClose();
                 });
@@ -1074,10 +1081,13 @@
                     continuation({ success: true, reconciled: true, snapshot: response });
                 } else {
                     self._emitState();
-                    self._ensureSaved(function(result) {
-                        result.reconciled = true;
-                        result.snapshot = response;
-                        continuation(result);
+                    continuation({
+                        success: false,
+                        error: 'cart_not_saved',
+                        cause: originalResponse && originalResponse.error
+                            ? originalResponse.error : 'unknown',
+                        reconciled: true,
+                        snapshot: response
                     });
                 }
             } else {
@@ -1154,6 +1164,12 @@
                 callback(result);
             }
         });
+    };
+
+    KShopWriteCoordinator.prototype._notifySaveFailure = function(entry, result) {
+        if (!entry || entry.purpose !== 'autosave' || this._closing
+                || !result || result.success !== false) return;
+        this._onSaveFailure(result);
     };
 
     KShopWriteCoordinator.prototype._drainWaiters = function(waiters, result) {

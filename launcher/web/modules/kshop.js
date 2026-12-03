@@ -83,6 +83,7 @@ var KShop = (function() {
         getPurchasedToken: function() { return _purchasedToken; },
         applyBulkSnapshot: applyBulkSnapshot,
         onStateChange: refreshWriteControls,
+        onSaveFailure: function(result) { toast(messageForError('save', result && result.error, result), 'warning'); },
         debounceMs: _runtimeConfig.cartSaveDebounceMs
     });
     var _inventoryState = { opened: false, ready: false, busyOwner: null, refreshRequired: false };
@@ -279,8 +280,11 @@ var KShop = (function() {
     function buildCartPayload() {
         return _cartController.buildPayload();
     }
-    function messageForError(scope, error) {
+    function messageForError(scope, error, result) {
         var code = error || 'unknown';
+        if (code === 'invalid_payload' && result && result.cartLineCount > 40) {
+            return '购物车最多保存40种商品，当前为' + result.cartLineCount + '种；请移除至少' + (result.cartLineCount - 40) + '种后再保存。';
+        }
         if (scope === 'checkout') {
             if (code === 'insufficient_kpoints') return 'K点不足！';
             if (code === 'inventory_full') return '背包容量不足，整单未扣款。';
@@ -329,7 +333,8 @@ var KShop = (function() {
             return '读取商城数据失败，请重试';
         }
         if (scope === 'save') {
-            if (code === 'busy') return '商城正在处理另一笔写入';
+            if (code === 'cart_not_saved') return '当前草稿尚未保存，可调整后重试。';
+            if (code === 'busy') return '购物车草稿未保存，请稍后重试。';
             if (code === 'timeout' || code === 'client_timeout' || code === 'reconcile_required') return '购物车保存结果未知，请先确认结果';
             if (code === 'disconnected') return '商城连接已断开，购物车尚未确认保存';
             if (code !== 'unknown' && typeof console !== 'undefined' && console.warn) console.warn('[KShop save]', code);
@@ -353,7 +358,10 @@ var KShop = (function() {
     function requestShop(cmd, payload, callback) {
         var normalized = KShopProtocol.normalizeRequest(cmd, payload || {});
         if (!normalized) {
-            if (typeof callback === 'function') callback({success:false,error:'invalid_payload',clientSynthetic:true});
+            if (typeof callback === 'function') callback({
+                success:false, error:'invalid_payload', clientSynthetic:true,
+                cartLineCount:payload && Array.isArray(payload.cart) ? payload.cart.length : 0
+            }, 'not_sent');
             return null;
         }
         var authority = {
@@ -475,7 +483,8 @@ var KShop = (function() {
             else if (state && state.reconcileBlocked) _workbenchShell.setStatus('同步失败', 'warning');
             else if (state && state.reconciling) _workbenchShell.setStatus('正在恢复', 'busy');
             else if (state && state.exclusive) _workbenchShell.setStatus('正在提交', 'busy');
-            else if (state && (state.saveInFlight || state.dirty)) _workbenchShell.setStatus('正在保存', state.saveInFlight ? 'busy' : 'pending');
+            else if (state && state.saveInFlight) _workbenchShell.setStatus('正在保存', 'busy');
+            else if (state && state.dirty) _workbenchShell.setStatus('草稿未保存', 'pending');
             else _workbenchShell.setStatus('已同步', 'ready');
         }
         if (state && state.reconcileBlocked) {

@@ -21,6 +21,8 @@
         return result;
     }
 
+    var MAX_CART_LINES = 40;
+
     function quantityLimit(item, stackable) {
         if (!stackable) return 1;
         var authority = Number(item && item.maxQuantity);
@@ -87,6 +89,9 @@
             if (combined === next[i].qty) return {changed:false, error:'limit_reached', cart:next};
             next[i].qty = combined;
             return {changed:true, error:combined < requested ? 'limit_reached' : '', cart:next};
+        }
+        if (next.length >= MAX_CART_LINES) {
+            return {changed:false, error:'cart_line_limit', cart:next};
         }
         var inserted = stackable ? Math.min(maximum, qty) : 1;
         next.push({idx:idx, qty:inserted});
@@ -251,6 +256,7 @@
         if (!result.changed) {
             if (result.error === 'duplicate_single') this._intent.toast('该装备已在购物车中');
             else if (result.error === 'sold_out') this._intent.toast('该商品当前已达持有上限。');
+            else if (result.error === 'cart_line_limit') this._intent.toast('单次最多40种商品，请先移除一项。');
             else if (result.error === 'limit_reached') this._intent.toast('已达到当前可购买上限 ' + maximum + '。');
             var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
             if (A && typeof A.cue === 'function') A.cue('illegal');
@@ -469,7 +475,7 @@
             if (!validPreview(resp)) {
                 if (self._settlement) {
                     self._settlement.show();
-                    self._settlement.setError(self._intent.errorMessage('checkout', resp && resp.error));
+                    self._settlement.setError(self._intent.errorMessage('checkout', resp && resp.error, resp));
                 }
                 return;
             }
@@ -525,7 +531,7 @@
                 self._preview = resp;
                 self._settlement.setPreview(resp);
             } else {
-                self._settlement.setError(self._intent.errorMessage('checkout', resp && resp.error));
+                self._settlement.setError(self._intent.errorMessage('checkout', resp && resp.error, resp));
             }
             if (self._previewQueued) self.requestPreview();
         });
