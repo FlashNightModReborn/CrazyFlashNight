@@ -24,6 +24,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         testDirectDelivery();
         testExactBalance();
         testLargeStackQuantity();
+        testCapacityBoundOracle();
         testMaterialRouting();
         testInformationCommitRefreshesCatalog();
         testInformationCapacityIsZeroWrite();
@@ -367,6 +368,35 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         check(commit.success && _root.物品栏.背包.getItem(0).value == 4549
             && _root.虚拟币 == 18040,
             "large stack checkout charges and delivers the exact same quantity");
+    }
+
+    private static function testCapacityBoundOracle():Void {
+        resetState();
+        _root.物品栏.背包 = new ArrayInventory(null, 1);
+        _root.物品栏.背包.add(0, BaseItem.create("药剂", 9007199254740988));
+        var service:Object = _root.UI系统.商城WebView;
+        var lines:Array = [{itemName:"药剂",quantity:1,itemKind:"stack",maxQuantity:10}];
+        var current:Object = ItemUtil.require(service.buildCheckoutAcquireItems(lines));
+        var direct:Number = service.checkoutCapacityBound(lines, 0, current);
+        var oracle:Number = 0;
+        for(var q:Number = 1; q <= 10; q++) {
+            if(service.canAcquireCheckoutLines([{itemName:"药剂",quantity:q,itemKind:"stack"}])) oracle = q;
+        }
+        check(direct == 2, "stack marginal bound includes the existing near-cap stack");
+        check(oracle == 2 && direct == oracle, "stack direct bound matches exhaustive small-domain oracle");
+
+        resetState();
+        _root.物品栏.背包 = new ArrayInventory(null, 2);
+        _root.物品栏.背包.add(0, BaseItem.create("药剂", 1));
+        lines = [{itemName:"测试手枪",quantity:1,itemKind:"equipment",maxQuantity:3}];
+        current = ItemUtil.require(service.buildCheckoutAcquireItems(lines));
+        direct = service.checkoutCapacityBound(lines, 0, current);
+        oracle = 0;
+        for(q = 1; q <= 3; q++) {
+            if(service.canAcquireCheckoutLines([{itemName:"测试手枪",quantity:q,itemKind:"equipment"}])) oracle = q;
+        }
+        check(direct == 1, "equipment marginal bound uses remaining physical vacancies");
+        check(oracle == 1 && direct == oracle, "equipment direct bound matches exhaustive vacancy oracle");
     }
 
     private static function testMaterialRouting():Void {

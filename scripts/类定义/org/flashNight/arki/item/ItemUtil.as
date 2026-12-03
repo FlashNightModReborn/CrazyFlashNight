@@ -1,6 +1,7 @@
 ﻿// import org.flashNight.arki.item.itemCollection.DictCollection;
 import org.flashNight.neur.Server.ServerManager;
 import org.flashNight.gesh.object.ObjectUtil;
+import org.flashNight.gesh.object.PersistedSnapshot;
 import org.flashNight.arki.item.BaseItem;
 import org.flashNight.arki.item.EquipmentUtil;
 import org.flashNight.arki.item.PlayerAssetTransaction;
@@ -439,6 +440,10 @@ class org.flashNight.arki.item.ItemUtil{
      * 各调用者自己加入快照并恢复。
      */
     public static function capturePlayerAssetSnapshot():Object {
+        var saveExtExists:Boolean = Object.prototype.hasOwnProperty.call(_root, "_saveExt");
+        var saveExt:Object = _root._saveExt;
+        var drugLoadoutExists:Boolean = saveExt != null
+            && Object.prototype.hasOwnProperty.call(saveExt, "drugLoadout");
         return {
             bag:captureCollectionSnapshot(
                 _root.物品栏 == undefined ? null : _root.物品栏.背包),
@@ -454,7 +459,12 @@ class org.flashNight.arki.item.ItemUtil{
             kpoints:Number(_root.虚拟币),
             save:_root.存档系统,
             dirty:_root.存档系统 == undefined
-                ? undefined : _root.存档系统.dirtyMark
+                ? undefined : _root.存档系统.dirtyMark,
+            saveExtExists:saveExtExists,
+            saveExt:saveExt,
+            drugLoadoutExists:drugLoadoutExists,
+            drugLoadout:drugLoadoutExists
+                ? PersistedSnapshot.cloneData(saveExt.drugLoadout) : null
         };
     }
 
@@ -467,37 +477,79 @@ class org.flashNight.arki.item.ItemUtil{
     public static function restorePlayerAssetSnapshot(snapshot:Object):Boolean {
         if(snapshot == null) return false;
         try {
-            restoreCollectionSnapshot(snapshot.bag);
-            restoreCollectionSnapshot(snapshot.drugs);
-            restoreCollectionSnapshot(snapshot.equipment);
-            restoreCollectionSnapshot(snapshot.materials);
-            restoreCollectionSnapshot(snapshot.intelligence);
+            restoreCollectionSnapshot(snapshot.bag,
+                _root.物品栏 == undefined ? null : _root.物品栏.背包);
+            restoreCollectionSnapshot(snapshot.drugs,
+                _root.物品栏 == undefined ? null : _root.物品栏.药剂栏);
+            restoreCollectionSnapshot(snapshot.equipment,
+                _root.物品栏 == undefined ? null : _root.物品栏.装备栏);
+            restoreCollectionSnapshot(snapshot.materials,
+                _root.收集品栏 == undefined ? null : _root.收集品栏.材料);
+            restoreCollectionSnapshot(snapshot.intelligence,
+                _root.收集品栏 == undefined ? null : _root.收集品栏.情报);
             _root.金钱 = Number(snapshot.money);
             _root.虚拟币 = Number(snapshot.kpoints);
-            if(snapshot.save != undefined) {
-                snapshot.save.dirtyMark = snapshot.dirty;
+            if(Number(_root.金钱) !== Number(snapshot.money)
+                    || Number(_root.虚拟币) !== Number(snapshot.kpoints)) {
+                throw "asset_snapshot_scalar_restore_mismatch";
             }
+            if(!restoreDrugLoadoutSnapshot(snapshot)) {
+                throw "asset_snapshot_drug_loadout_restore_mismatch";
+            }
+            if(snapshot.save != undefined) snapshot.save.dirtyMark = snapshot.dirty;
             return true;
         } catch(snapshotRestoreError) {
+            if(snapshot.save != undefined) snapshot.save.dirtyMark = true;
+            else if(_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
             trace("[ItemUtil] exact asset snapshot restore failed: "
                 + snapshotRestoreError);
             return false;
         }
     }
 
+    private static function restoreDrugLoadoutSnapshot(snapshot:Object):Boolean {
+        var currentExists:Boolean = Object.prototype.hasOwnProperty.call(_root, "_saveExt");
+        var current:Object = _root._saveExt;
+        var ownedParent:Boolean = snapshot.saveExtExists === true && snapshot.saveExt != null;
+        if(ownedParent) {
+            if(!currentExists || current !== snapshot.saveExt) return false;
+            if(snapshot.drugLoadoutExists === true) {
+                current.drugLoadout = PersistedSnapshot.cloneData(snapshot.drugLoadout);
+                return Object.prototype.hasOwnProperty.call(current, "drugLoadout")
+                    && PersistedSnapshot.sameData(current.drugLoadout, snapshot.drugLoadout);
+            }
+            delete current.drugLoadout;
+            return !Object.prototype.hasOwnProperty.call(current, "drugLoadout");
+        }
+        if(snapshot.drugLoadoutExists === true) return false;
+        if(currentExists && current != null) {
+            delete current.drugLoadout;
+            for(var key:String in current) {
+                if(Object.prototype.hasOwnProperty.call(current, key)) return false;
+            }
+        }
+        if(snapshot.saveExtExists === true) _root._saveExt = snapshot.saveExt;
+        else if(currentExists) delete _root._saveExt;
+        return Object.prototype.hasOwnProperty.call(_root, "_saveExt") === snapshot.saveExtExists
+            && (!snapshot.saveExtExists || _root._saveExt === snapshot.saveExt);
+    }
+
     private static function captureCollectionSnapshot(collection:Object):Object {
         if(collection == null || collection == undefined
                 || collection.toObject == undefined) return null;
-        return {ref:collection, items:collection.toObject()};
+        return {ref:collection, items:PersistedSnapshot.cloneData(collection.toObject())};
     }
 
-    private static function restoreCollectionSnapshot(snapshot:Object):Void {
+    private static function restoreCollectionSnapshot(snapshot:Object, current:Object):Void {
         if(snapshot == null || snapshot == undefined) return;
         if(snapshot.ref == null || snapshot.ref == undefined
-                || snapshot.ref.setItems == undefined) {
+                || snapshot.ref.setItems == undefined || current !== snapshot.ref) {
             throw "asset_snapshot_collection_missing";
         }
-        snapshot.ref.setItems(snapshot.items);
+        snapshot.ref.setItems(PersistedSnapshot.cloneData(snapshot.items));
+        if(!PersistedSnapshot.sameData(snapshot.ref.toObject(), snapshot.items)) {
+            throw "asset_snapshot_collection_restore_mismatch";
+        }
     }
     /*
      * 辅助函数，判断装备物品是否存在进阶数据
@@ -662,8 +714,21 @@ class org.flashNight.arki.item.ItemUtil{
      * 规划拒绝返回 null。自动奖励可传调用局部结果，区分容量不足和其他拒绝。
      */
     public static function require(itemArray:Array, rejection:Object):Object {
+        return planAcquireCore(itemArray, null, rejection);
+    }
+
+    public static function previewAcquire(itemArray:Array, view:Object, rejection:Object):Object {
+        return planAcquireCore(itemArray, view, rejection);
+    }
+
+    private static function planAcquireCore(itemArray:Array, view:Object, rejection:Object):Object {
         if (rejection != null) delete rejection.error;
         if (!(itemArray instanceof Array)) return rejectRequirement(rejection, "invalid_plan");
+        var root:Object = _root;
+        if(view != null) {
+            root = createAcquireReadView(view);
+            if(root == null) return rejectRequirement(rejection, "stale_state");
+        }
         var list = {金币:0, K点:0, 经验值:0, 技能点:0, 背包:{}, 装备栏:{}, 药剂栏:{}, 材料:{}, 情报:{}};
         var mergables:Object = {}; // 用来累计可合并物品的需求：键为物品名，值为总需求数量
         var mergableOrder:Array = []; // 冻结首次出现顺序，批内规划不依赖 for..in 反插入顺序
@@ -678,10 +743,10 @@ class org.flashNight.arki.item.ItemUtil{
             if(name == "金币" || name == "K点" || name == "经验值" || name == "技能点"){
                 var scalarTotal:Number = Number(list[name]) + value;
                 var scalarCurrent:Number;
-                if(name == "金币") scalarCurrent = Number(_root.金钱);
-                else if(name == "K点") scalarCurrent = Number(_root.虚拟币);
-                else if(name == "经验值") scalarCurrent = Number(_root.经验值);
-                else scalarCurrent = Number(_root.技能点数);
+                if(name == "金币") scalarCurrent = Number(root.金钱);
+                else if(name == "K点") scalarCurrent = Number(root.虚拟币);
+                else if(name == "经验值") scalarCurrent = Number(root.经验值);
+                else scalarCurrent = Number(root.技能点数);
                 if(isNaN(value) || !isFinite(value) || value <= 0
                         || Math.floor(value) != value
                         || isNaN(scalarTotal) || !isFinite(scalarTotal)
@@ -697,14 +762,14 @@ class org.flashNight.arki.item.ItemUtil{
             // 未知物品必须在任何写入前失败，不能由 BaseItem.create(null) 演化成
             // “实际未入包、调用方却收到成功与获得回执”。
             if(!isItem(name)) return rejectRequirement(rejection, "invalid_item");
-            if (rejection != null && getRawItemData(name).use === "战场补给")
+            if (getRawItemData(name).use === "战场补给")
                 return rejectRequirement(rejection, "domain_rejected");
             if(isMaterial(name)){
                 if(isNaN(value) || !isFinite(value) || value <= 0
                         || Math.floor(value) != value
                         || value > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "invalid_item");
                 var materialTotal:Number = Number(list.材料[name] || 0) + value;
-                var materialCurrent:Number = Number(_root.收集品栏.材料.getValue(name));
+                var materialCurrent:Number = Number(root.收集品栏.材料.getValue(name));
                 if(isNaN(materialTotal) || !isFinite(materialTotal)
                         || Math.floor(materialTotal) != materialTotal
                         || materialTotal > MAX_SAFE_COLLECTION_QUANTITY
@@ -717,7 +782,7 @@ class org.flashNight.arki.item.ItemUtil{
                 var informationTotal:Number = Number(list.情报[name] || 0) + value;
                 if(isNaN(informationTotal) || informationTotal <= 0
                         || informationTotal != Math.floor(informationTotal)
-                        || informationTotal > getInformationRemaining(name)
+                        || informationTotal > informationRemainingFromRoot(root, name)
                             + (entry.ownershipDelta === 0 ? value : 0)) return rejectRequirement(rejection, "domain_cap");
                 list.情报[name] = informationTotal;
             } else if(!isEquipment(name)){
@@ -745,7 +810,7 @@ class org.flashNight.arki.item.ItemUtil{
 
         // 获取同名手雷时优先补充已装备堆；这一步先于药剂栏与背包，
         // 因而满包也不会阻断一个无需新格子的合法获取。
-        var 装备栏:Object = _root.物品栏.装备栏;
+        var 装备栏:Object = root.物品栏.装备栏;
         var equippedGrenade:Object = 装备栏 == undefined
             ? null : 装备栏.getItem("手雷");
         if(equippedGrenade != null
@@ -773,8 +838,8 @@ class org.flashNight.arki.item.ItemUtil{
             delete mergables[equippedGrenade.name];
         }
 
-        var 药剂栏:Object = _root.物品栏.药剂栏;
-        var 背包:Object = _root.物品栏.背包;
+        var 药剂栏:Object = root.物品栏.药剂栏;
+        var 背包:Object = root.物品栏.背包;
         var hasPendingMergable:Boolean = false;
         for(var pendingOrder:Number = 0;
                 pendingOrder < mergableOrder.length; pendingOrder++){
@@ -785,7 +850,7 @@ class org.flashNight.arki.item.ItemUtil{
         }
         if(hasPendingMergable || nonMergeableList.length > 0){
             var acquireState:Object = DrugSlotAffinityService
-                .createAcquirePlanningState(_root, 药剂栏, 背包);
+                .createAcquirePlanningState(root, 药剂栏, 背包);
             if(!acquireState.ok)
                 return rejectRequirement(rejection, String(acquireState.error || "authority_unavailable"));
 
@@ -839,6 +904,111 @@ class org.flashNight.arki.item.ItemUtil{
 
         // ServerManager.getInstance().sendServerMessage(ObjectUtil.stringify(list));
         return list;
+    }
+
+    private static function informationRemainingFromRoot(root:Object, name:String):Number {
+        var maximum:Number = Number(informationMaxValueDict[name]);
+        if(isNaN(maximum) || maximum <= 0) return 0;
+        var current:Number = 0;
+        var collection:Object = root.收集品栏 == undefined ? undefined : root.收集品栏.情报;
+        if(collection != undefined && typeof collection.getValue == "function") {
+            current = Number(collection.getValue(name));
+            if(isNaN(current) || current < 0) current = 0;
+        }
+        var stash:Object = root._saveExt == undefined ? null : root._saveExt.rewardInbox;
+        current += org.flashNight.arki.item.RewardStashStore.ownedQuantity(stash, name);
+        return Math.max(0, Math.floor(maximum - current));
+    }
+
+    private static function createDeltaCollection(base:Object, deltas:Object):Object {
+        if(base == null || typeof base.getValue != "function") return null;
+        deltas = deltas == null ? {} : deltas;
+        for(var name:String in deltas) {
+            if(!Object.prototype.hasOwnProperty.call(deltas, name)) continue;
+            var delta:Number = Number(deltas[name]);
+            var current:Number = Number(base.getValue(name));
+            var projected:Number = current + delta;
+            if(!isFinite(delta) || Math.floor(delta) != delta
+                    || !isFinite(current) || current < 0 || Math.floor(current) != current
+                    || !isFinite(projected) || projected < 0
+                    || Math.floor(projected) != projected
+                    || projected > MAX_SAFE_COLLECTION_QUANTITY) return null;
+        }
+        var proxy:Object = {base:base,deltas:deltas};
+        proxy.getValue = function(key:String):Number {
+            return Number(this.base.getValue(key)) + Number(this.deltas[key] || 0);
+        };
+        return proxy;
+    }
+
+    private static function createDeltaInventory(base:Object, deltas:Array,
+            feature:Object, drug:Boolean):Object {
+        if(base == null || typeof base.getItem != "function") return null;
+        var bySlot:Object = {};
+        for(var i:Number = 0; i < deltas.length; i++) {
+            var delta:Object = deltas[i], slot:Number = Number(delta.slot);
+            if(Math.floor(slot) != slot || slot < 0 || bySlot[String(slot)] != undefined) return null;
+            var current:Object = base.getItem(String(slot));
+            var expectedCount:Number = Number(delta.expectedCount), loss:Number = Number(delta.loss);
+            if(current == null || current !== delta.expectedRef
+                    || !isFinite(expectedCount) || expectedCount <= 0
+                    || Math.floor(expectedCount) != expectedCount
+                    || !isFinite(loss) || loss < 0 || Math.floor(loss) != loss
+                    || loss > expectedCount) return null;
+            if(typeof current.value == "number" && Number(current.value) !== expectedCount) return null;
+            if(typeof current.value != "number" && expectedCount != 1) return null;
+            bySlot[String(slot)] = {expectedCount:expectedCount,loss:loss,item:current};
+            if(drug && loss == expectedCount) {
+                var depleted:Object = DrugSlotAffinityService.recordShadowDepletion(
+                    feature, slot, String(current.name));
+                if(!depleted.success) return null;
+            }
+        }
+        var proxy:Object = {base:base,bySlot:bySlot,capacity:Number(base.capacity)};
+        proxy.getItem = function(key):Object {
+            var item:Object = this.base.getItem(key);
+            var change:Object = this.bySlot[String(key)];
+            if(change == undefined) return item;
+            var remaining:Number = Number(change.expectedCount) - Number(change.loss);
+            if(remaining <= 0) return null;
+            return {name:String(change.item.name),value:remaining};
+        };
+        proxy.getIndexes = function():Array { return this.base.getIndexes(); };
+        return proxy;
+    }
+
+    private static function createAcquireReadView(view:Object):Object {
+        var ext:Object = _root._saveExt, shadowExt:Object = {};
+        if(ext != null) {
+            for(var key:String in ext) {
+                if(Object.prototype.hasOwnProperty.call(ext, key)) shadowExt[key] = ext[key];
+            }
+        }
+        var drugDeltas:Array = view.drugs instanceof Array ? view.drugs : [];
+        var feature:Object = null;
+        if(drugDeltas.length > 0) {
+            var normalized:Object = DrugSlotAffinityService.previewNormalized(
+                _root, _root.物品栏 == undefined ? null : _root.物品栏.药剂栏);
+            if(!normalized.ok) return null;
+            feature = normalized.feature;
+            shadowExt.drugLoadout = feature;
+        }
+        var bag:Object = createDeltaInventory(_root.物品栏.背包,
+            view.bag instanceof Array ? view.bag : [], null, false);
+        var drugs:Object = createDeltaInventory(_root.物品栏.药剂栏,
+            drugDeltas, feature, true);
+        if(bag == null || drugs == null) return null;
+        var collections:Object = view.collections == null ? {} : view.collections;
+        var materials:Object = createDeltaCollection(_root.收集品栏.材料, collections.材料);
+        var intelligence:Object = createDeltaCollection(_root.收集品栏.情报, collections.情报);
+        if(materials == null || intelligence == null) return null;
+        var scalars:Object = view.scalars == null ? {} : view.scalars;
+        return {金钱:Number(_root.金钱) + Number(scalars.金币 || 0),
+            虚拟币:Number(_root.虚拟币) + Number(scalars.K点 || 0),
+            经验值:Number(_root.经验值) + Number(scalars.经验值 || 0),
+            技能点数:Number(_root.技能点数) + Number(scalars.技能点 || 0),
+            物品栏:{背包:bag,药剂栏:drugs,装备栏:_root.物品栏.装备栏},
+            收集品栏:{材料:materials,情报:intelligence},_saveExt:shadowExt};
     }
 
     private static function rejectRequirement(rejection:Object, error:String):Object {

@@ -986,6 +986,8 @@ namespace CF7Launcher.Tests.Tasks
         [InlineData("insufficient_money")]
         [InlineData("inventory_full")]
         [InlineData("destination_full")]
+        [InlineData("domain_cap")]
+        [InlineData("quantity_overflow")]
         public void TradePreview_ConsistentBlockedState_IsAccepted(string blockingError)
         {
             string sent = null;
@@ -1011,13 +1013,20 @@ namespace CF7Launcher.Tests.Tasks
                 {
                     response["requiredSlots"] = 4; response["availableSlots"] = 3; response["missingSlots"] = 1;
                 }
-                else
+                else if (blockingError == "destination_full")
                 {
                     response["purchaseLines"][0]["itemKind"] = "stack";
                     response["purchaseLines"][0]["destinationView"] = "intelligence";
                     response["purchaseLines"][0]["maxByCapacity"] = 0;
                     response["purchaseLines"][0]["maxPurchasable"] = 0;
                     response["purchaseLines"][0]["limitingReason"] = "destination_full";
+                    response["requiredSlots"] = 0;
+                }
+                else
+                {
+                    response["purchaseLines"][0]["maxByCapacity"] = 0;
+                    response["purchaseLines"][0]["maxPurchasable"] = 0;
+                    response["purchaseLines"][0]["limitingReason"] = blockingError;
                     response["requiredSlots"] = 0;
                 }
 
@@ -1028,6 +1037,22 @@ namespace CF7Launcher.Tests.Tasks
                 Assert.False((bool)web["canCommit"]);
                 Assert.Equal(blockingError, (string)web["blockingError"]);
             }
+        }
+
+        [Fact]
+        public void TradePreview_EquippedGrenadeDestination_IsAccepted()
+        {
+            string sent = null, posted = null;
+            using var task = new NpcShopTask(() => true, json => { sent = json; return true; });
+            PrimeCatalog(task, () => ParseSent(sent));
+            task.SetPostToWeb(json => posted = json);
+            task.HandleWebRequest("tradePreview", Request("tradePreview", "npc.preview.equipped-grenade"));
+            JObject response = TradePreviewResponse((int)ParseSent(sent)["callId"]);
+            response["purchaseLines"][0]["destinationView"] = "equipment";
+            task.HandleFlashResponse(response, null);
+            JObject web = JObject.Parse(posted);
+            Assert.True((bool)web["success"]);
+            Assert.Equal("equipment", (string)web["purchaseLines"][0]["destinationView"]);
         }
 
         [Theory]

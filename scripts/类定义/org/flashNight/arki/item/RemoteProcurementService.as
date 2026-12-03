@@ -191,6 +191,13 @@ class org.flashNight.arki.item.RemoteProcurementService {
 
         var canPurchaseAny:Boolean = purchasableItems.length > 0;
         var canAfford:Boolean = balance >= totalCost;
+        if(canPurchaseAny && canAfford) {
+            var rejection:Object = {};
+            if(ItemUtil.require(buildAcquireArray(purchasableItems), rejection) == null) {
+                delete _activeQuotes[normalizedDomain];
+                return {success:false,error:String(rejection.error || "inventory_full")};
+            }
+        }
         var canCommit:Boolean = canPurchaseAny && canAfford;
         var stateSignature:String = sigParts.join("|");
         var quoteToken:String = "";
@@ -249,6 +256,7 @@ class org.flashNight.arki.item.RemoteProcurementService {
         var live:Object = buildQuote(normalizedDomain, expectedScopeKey,
             cached.requirements, false);
         if (live == null || live.success !== true) {
+            delete _activeQuotes[normalizedDomain];
             return {success:false, error:String(live == null ? "stale_state" : live.error)};
         }
         if (String(live.stateSignature) != String(cached.stateSignature)
@@ -295,7 +303,9 @@ class org.flashNight.arki.item.RemoteProcurementService {
         try {
             PlayerAssetTransaction.markDirtyRequired(_root.存档系统);
             if (!ItemUtil.acquire(acquireList, ctx)) {
-                ItemUtil.restorePlayerAssetSnapshot(snapshot);
+                if (!ItemUtil.restorePlayerAssetSnapshot(snapshot)) {
+                    throw "remote_acquire_rollback_incomplete";
+                }
                 PlayerAssetTransaction.rollback(tx);
                 return {success:false, error:"inventory_full"};
             }

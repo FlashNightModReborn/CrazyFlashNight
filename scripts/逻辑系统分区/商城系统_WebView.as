@@ -346,10 +346,46 @@ _root.UI系统.商城WebView.canAcquireCheckoutLines = function(lines:Array):Boo
     return org.flashNight.arki.item.ItemUtil.require(this.buildCheckoutAcquireItems(lines)) != null;
 };
 
-_root.UI系统.商城WebView.checkoutCapacityBound = function(lines:Array, targetIndex:Number):Number {
-    var target:Object = lines[targetIndex];
+_root.UI系统.商城WebView.checkoutCapacityBound = function(lines:Array, targetIndex:Number,
+        currentPlan:Object):Number {
+    var target:Object = lines[targetIndex], limit:Number = Number(target.maxQuantity);
+    if(currentPlan != null) {
+        var name:String = String(target.itemName), other:Number = 0;
+        if(target.itemKind == "information" || org.flashNight.arki.item.ItemUtil.isMaterial(name)) {
+            for(var n:Number = 0; n < lines.length; n++) {
+                if(n != targetIndex && String(lines[n].itemName) == name) other += Number(lines[n].quantity);
+            }
+            var remaining:Number = target.itemKind == "information"
+                ? org.flashNight.arki.item.ItemUtil.getInformationRemaining(name) - other
+                : 9007199254740991 - Number(_root.收集品栏.材料.getValue(name)) - other;
+            return Math.max(0, Math.min(limit, Math.floor(remaining)));
+        }
+        var vacancies:Number = _root.物品栏.背包.getVacancies(_root.物品栏.背包.capacity).length;
+        var used:Number = 0;
+        for(var usedSlot:String in currentPlan.背包) {
+            if(_root.物品栏.背包.getItem(usedSlot) == null) used++;
+        }
+        var freeAfter:Number = Math.max(0, vacancies - used);
+        if(target.itemKind == "equipment") return Math.min(limit, Number(target.quantity) + freeAfter);
+        var plannedValue:Number = -1;
+        for(var drugSlot:String in currentPlan.药剂栏) {
+            if(String(currentPlan.药剂栏[drugSlot].name) == name) {
+                plannedValue = Number(currentPlan.药剂栏[drugSlot].value)
+                    + Number(currentPlan.药剂栏[drugSlot].__drugAffinityPlan.expectedValue); break;
+            }
+        }
+        if(plannedValue < 0) for(var bagSlot:String in currentPlan.背包) {
+            if(String(currentPlan.背包[bagSlot].name) == name) {
+                plannedValue = Number(currentPlan.背包[bagSlot].value)
+                    + Number(currentPlan.背包[bagSlot].__drugAffinityPlan.expectedValue); break;
+            }
+        }
+        if(plannedValue >= 0) return Math.max(0, Math.min(limit,
+            Number(target.quantity) + Math.floor(9007199254740991 - plannedValue)));
+        if(freeAfter > 0) return limit;
+    }
     var low:Number = 1;
-    var high:Number = Number(target.maxQuantity);
+    var high:Number = limit;
     var maximum:Number = 0;
     while (low <= high) {
         var middle:Number = Math.floor((low + high) / 2);
@@ -391,7 +427,9 @@ _root.UI系统.商城WebView.buildCheckoutPreview = function(cart:Array, issueTo
     }
     var balance:Number = Number(_root.虚拟币);
     if (isNaN(balance)) balance = 0;
-    var enoughSpace:Boolean = this.canAcquireCheckoutLines(lines);
+    var currentPlan:Object = org.flashNight.arki.item.ItemUtil.require(
+        this.buildCheckoutAcquireItems(lines));
+    var enoughSpace:Boolean = currentPlan != null;
     var capacityError:String = "inventory_full";
     for (var boundIndex:Number = 0; boundIndex < lines.length; boundIndex++) {
         var bounded:Object = lines[boundIndex];
@@ -401,7 +439,7 @@ _root.UI系统.商城WebView.buildCheckoutPreview = function(cart:Array, issueTo
             ? Number(bounded.maxQuantity)
             : Math.max(0, Math.min(Number(bounded.maxQuantity), Math.floor(remaining / Number(bounded.unitPrice))));
         bounded.maxAffordable = maxAffordable;
-        bounded.maxByCapacity = this.checkoutCapacityBound(lines, boundIndex);
+        bounded.maxByCapacity = this.checkoutCapacityBound(lines, boundIndex, currentPlan);
         bounded.maxPurchasable = Math.min(maxAffordable, Number(bounded.maxByCapacity));
         if (bounded.itemKind == "information" && Number(bounded.maxByCapacity) < Number(bounded.quantity)) {
             capacityError = "destination_full";
@@ -448,8 +486,8 @@ _root.UI系统.商城WebView.finalizeCheckout = function(preview:Object, resp:Ob
             _root.存档系统);
         if (!org.flashNight.arki.item.ItemUtil.acquire(
                 this.buildCheckoutAcquireItems(preview.purchaseLines), assetContext)) {
-            org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                checkoutAssetSnapshot);
+            if (!org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
+                    checkoutAssetSnapshot)) throw "checkout_acquire_rollback_incomplete";
             org.flashNight.arki.item.PlayerAssetTransaction.rollback(assetTransaction);
             resp.success = false;
             resp.error = String(preview.blockingError || "inventory_full");
@@ -703,8 +741,8 @@ _root.gameCommands["shopClaim"] = function(params) {
                     claimSucceeded = true;
                 }
             } else {
-                org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                    claimAssetSnapshot);
+                if (!org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
+                        claimAssetSnapshot)) throw "claim_acquire_rollback_incomplete";
                 org.flashNight.arki.item.PlayerAssetTransaction.rollback(claimTransaction);
                 resp.success = false;
                 resp.error = org.flashNight.arki.item.ItemUtil.isInformation(itemName)
@@ -760,6 +798,11 @@ _root.gameCommands["shopSaveCart"] = function(params) {
     var cart = (params.cart != undefined && params.cart.length != undefined) ? params.cart : [];
     var callId = params.callId;
     _root.UI系统.商城WebView.log("shopSaveCart callId=" + callId + " items=" + cart.length);
+    if (cart.length > 40) {
+        _root.UI系统.商城WebView.sendResponse({task:"shop_response", callId:callId,
+            success:false, error:"invalid_payload"});
+        return;
+    }
     _root.商城购物车 = [];
     var savedCart:Array = [];
     for (var i = 0; i < cart.length; i++) {
@@ -965,8 +1008,8 @@ _root.gameCommands["shopClaimBatch"] = function(params) {
         batchAttemptToken = _root.UI系统.商城WebView.rotatePurchasedToken();
         // 7. 一次 aggregate acquire；失败时 exact restore（含 token）。
         if (!org.flashNight.arki.item.ItemUtil.acquire(batchAcquireItems, batchContext)) {
-            org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                batchAssetSnapshot);
+            if (!org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
+                    batchAssetSnapshot)) throw "batch_acquire_rollback_incomplete";
             _root.商城已购买物品 = batchPurchasedBefore;
             _root.UI系统.商城WebView.purchasedToken = batchTokenBefore;
             batchLane.receipts = batchReceiptsBefore;

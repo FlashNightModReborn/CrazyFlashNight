@@ -583,17 +583,8 @@ _root.UI系统.NPC商店WebView.buildPostCommitState = function(
 };
 
 _root.UI系统.NPC商店WebView.resolvePurchaseDestination = function(itemName:String):String {
-    if (org.flashNight.arki.item.ItemUtil.isMaterial(itemName)) return "material";
-    if (org.flashNight.arki.item.ItemUtil.isInformation(itemName)) return "intelligence";
-    var drugs:Object = _root.物品栏 == undefined ? null : _root.物品栏.药剂栏;
-    if (drugs != null) {
-        var indexes:Array = drugs.getIndexes();
-        for (var i:Number = 0; i < indexes.length; i++) {
-            var item:Object = drugs.getItem(indexes[i]);
-            if (item != null && item.name == itemName && typeof item.value == "number") return "quickslot";
-        }
-    }
-    return "bag";
+    var plan:Object = org.flashNight.arki.item.ItemUtil.singleRequire(itemName, 1);
+    return this.destinationFromAcquirePlan(itemName, plan);
 };
 
 _root.UI系统.NPC商店WebView.executeSnapshot = function(params:Object):Object {
@@ -673,8 +664,8 @@ _root.UI系统.NPC商店WebView.executeBuy = function(params:Object):Object {
         org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(
             _root.存档系统);
         if (!org.flashNight.arki.item.ItemUtil.singleAcquire(itemName, quantity, assetContext)) {
-            org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                buyAssetSnapshot);
+            if (!org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
+                    buyAssetSnapshot)) throw "buy_acquire_rollback_incomplete";
             org.flashNight.arki.item.PlayerAssetTransaction.rollback(assetTransaction);
             return this.fail(destination == "intelligence" ? "destination_full" : "inventory_full");
         }
@@ -851,27 +842,41 @@ _root.UI系统.NPC商店WebView.executeBatchSell = function(params:Object):Objec
         for (var j:Number = 0; j < plan.entries.length; j++) {
             var sellEntry:Object = plan.entries[j];
             var soldBefore:Object = bag.getItem(String(sellEntry.slot));
+            var soldIsEquipment:Boolean =
+                org.flashNight.arki.item.ItemUtil.isEquipment(String(sellEntry.name));
+            if(soldBefore == null || soldBefore !== sellEntry.ref
+                    || String(soldBefore.name) != String(sellEntry.name)
+                    || (!soldIsEquipment && Number(soldBefore.value) !== Number(sellEntry.count))) {
+                throw "batch_sale_slot_source_changed";
+            }
             try {
                 bag.remove(String(sellEntry.slot));
             } finally {
                 var soldAfter:Object = bag.getItem(String(sellEntry.slot));
-                if (soldBefore != null && soldAfter !== soldBefore) {
-                    var soldIsEquipment:Boolean =
-                        org.flashNight.arki.item.ItemUtil.isEquipment(String(sellEntry.name));
-                    var soldContext:Object = assetContext;
-                    if (soldIsEquipment && sellEntry.ref.value != undefined
-                            && sellEntry.ref.value.tier != undefined) {
-                        soldContext = {
-                            source:assetContext.source, reason:assetContext.reason,
-                            mergeScope:assetContext.mergeScope,
-                            tier:String(sellEntry.ref.value.tier)
-                        };
-                    }
-                    org.flashNight.arki.item.PlayerAssetTransaction.recordEffect(
-                        "loss", soldIsEquipment ? "equip" : "item",
-                        String(sellEntry.name), soldIsEquipment ? 1 : Number(sellEntry.count),
-                        soldContext);
+                var actualBatchLoss:Number = soldIsEquipment
+                    ? (soldBefore != null && soldAfter == null ? 1 : 0)
+                    : Number(soldBefore.value) - (soldAfter == null ? 0 : Number(soldAfter.value));
+                if(soldAfter != null || actualBatchLoss !== Number(sellEntry.count)) {
+                    throw "batch_sale_raw_loss_mismatch";
                 }
+                var soldContext:Object = assetContext;
+                if (soldIsEquipment && sellEntry.ref.value != undefined
+                        && sellEntry.ref.value.tier != undefined) {
+                    soldContext = {
+                        source:assetContext.source, reason:assetContext.reason,
+                        mergeScope:assetContext.mergeScope,
+                        tier:String(sellEntry.ref.value.tier)
+                    };
+                }
+                org.flashNight.arki.item.PlayerAssetTransaction.recordEffect(
+                    "loss", soldIsEquipment ? "equip" : "item",
+                    String(sellEntry.name), soldIsEquipment ? 1 : Number(sellEntry.count),
+                    soldContext);
+            }
+        }
+        for(var saleStageIndex:Number = 0; saleStageIndex < plan.entries.length; saleStageIndex++) {
+            if(bag.getItem(String(plan.entries[saleStageIndex].slot)) != null) {
+                throw "batch_sale_stage_mismatch";
             }
         }
         var moneyBeforeBatchSale:Number = balance;
@@ -1199,71 +1204,127 @@ _root.UI系统.NPC商店WebView.buildAcquireItems = function(purchases:Array, sa
     return result;
 };
 
-_root.UI系统.NPC商店WebView.analyzeTradeCapacity = function(plan:Object):Object {
-    var bag:Object = _root.物品栏.背包;
-    var vacancies:Array = bag.getVacancies(bag.capacity);
-    var available:Number = vacancies.length;
-    var saleBySlot:Object = {};
-    for (var i:Number = 0; i < plan.sales.length; i++) {
+_root.UI系统.NPC商店WebView.buildTradeAcquireView = function(plan:Object):Object {
+    var bag:Array = [], materialDeltas:Object = {};
+    for(var i:Number = 0; i < plan.sales.length; i++) {
         var sale:Object = plan.sales[i];
-        if (sale.kind == "bag") {
-            saleBySlot[String(sale.slot)] = sale;
-            if (sale.full) available++;
+        if(sale.kind == "bag") {
+            bag.push({slot:Number(sale.slot),expectedRef:sale.ref,
+                expectedCount:Number(sale.oldCount),loss:Number(sale.quantity)});
+        } else {
+            var name:String = String(sale.key);
+            materialDeltas[name] = Number(materialDeltas[name] || 0) - Number(sale.quantity);
         }
+    }
+    return {bag:bag,drugs:[],collections:{材料:materialDeltas,情报:{}},scalars:{}};
+};
+
+_root.UI系统.NPC商店WebView.destinationFromAcquirePlan = function(
+        itemName:String, acquirePlan:Object):String {
+    if(org.flashNight.arki.item.ItemUtil.isMaterial(itemName)) return "material";
+    if(org.flashNight.arki.item.ItemUtil.isInformation(itemName)) return "intelligence";
+    if(acquirePlan == null) return "bag";
+    if(acquirePlan.装备栏.手雷 != undefined
+            && String(acquirePlan.装备栏.手雷.name) == itemName) return "equipment";
+    for(var drugSlot:String in acquirePlan.药剂栏) {
+        if(String(acquirePlan.药剂栏[drugSlot].name) == itemName) return "quickslot";
+    }
+    return "bag";
+};
+
+_root.UI系统.NPC商店WebView.analyzeTradeCapacity = function(plan:Object):Object {
+    var rejection:Object = {};
+    var view:Object = this.buildTradeAcquireView(plan);
+    var acquirePlan:Object = org.flashNight.arki.item.ItemUtil.previewAcquire(
+        plan.acquireItems, view, rejection);
+    var bag:Object = _root.物品栏.背包;
+    var available:Number = 0;
+    var bySlot:Object = {};
+    for(var saleIndex:Number = 0; saleIndex < view.bag.length; saleIndex++) {
+        bySlot[String(view.bag[saleIndex].slot)] = view.bag[saleIndex];
+    }
+    for(var slot:Number = 0; slot < Number(bag.capacity); slot++) {
+        var item:Object = bag.getItem(String(slot)), change:Object = bySlot[String(slot)];
+        if(change != undefined) {
+            if(Number(change.loss) == Number(change.expectedCount)) available++;
+        } else if(item == null) available++;
     }
     var required:Number = 0;
-    var missingCollection:Number = 0;
-    var mergeable:Object = {};
-    var informationTotals:Object = {};
-    for (var j:Number = 0; j < plan.acquireItems.length; j++) {
-        var requested:Object = plan.acquireItems[j];
-        var name:String = String(requested.name);
-        var quantity:Number = Number(requested.value);
-        if (org.flashNight.arki.item.ItemUtil.isInformation(name)) {
-            informationTotals[name] = Number(informationTotals[name] || 0) + quantity;
-            continue;
-        }
-        if (org.flashNight.arki.item.ItemUtil.isMaterial(name)
-                || this.resolvePurchaseDestination(name) == "quickslot") continue;
-        if (org.flashNight.arki.item.ItemUtil.isEquipment(name)) {
-            required += quantity;
-        } else {
-            mergeable[name] = true;
+    if(acquirePlan != null) {
+        for(var targetSlot:String in acquirePlan.背包) {
+            var current:Object = bag.getItem(targetSlot), sale:Object = bySlot[String(targetSlot)];
+            if((sale != undefined && Number(sale.loss) == Number(sale.expectedCount))
+                    || (sale == undefined && current == null)) required++;
         }
     }
-    // buildAcquireItems 已聚合同名 collection；这里仍按函数自身契约防御任意内部调用方，
-    // 避免同一情报拆成多行时逐行低于剩余、合计却超限而误报 inventory_full。
-    for (var informationName:String in informationTotals) {
-        missingCollection += Math.max(0, Number(informationTotals[informationName])
-            - org.flashNight.arki.item.ItemUtil.getInformationRemaining(informationName));
+    var error:String = acquirePlan == null ? String(rejection.error || "invalid_plan") : "";
+    if(error != "" && error != "inventory_full" && error != "domain_cap"
+            && error != "quantity_overflow") {
+        return {requiredSlots:0,availableSlots:available,missingSlots:0,
+            missingCollection:0,enough:false,error:error,authorityError:true};
     }
-    for (var mergeName:String in mergeable) {
-        var remains:Boolean = false;
-        var indexes:Array = bag.getIndexes();
-        for (var k:Number = 0; k < indexes.length; k++) {
-            var slot:Number = Number(indexes[k]);
-            var current:Object = bag.getItem(slot);
-            if (current == null || String(current.name) != mergeName || typeof current.value != "number") continue;
-            var selected:Object = saleBySlot[String(slot)];
-            if (selected == undefined || Number(current.value) > Number(selected.quantity)) {
-                remains = true;
-                break;
-            }
-        }
-        if (!remains) required++;
+    if(error == "inventory_full" && required <= available) required = available + 1;
+    for(var purchaseIndex:Number = 0; purchaseIndex < plan.purchases.length; purchaseIndex++) {
+        plan.purchases[purchaseIndex].destinationView = this.destinationFromAcquirePlan(
+            String(plan.purchases[purchaseIndex].itemName), acquirePlan);
     }
-    return {
-        requiredSlots:required,
-        availableSlots:available,
-        missingSlots:Math.max(0, required - available),
-        missingCollection:missingCollection,
-        enough:required <= available && missingCollection <= 0,
-        error:missingCollection > 0 ? "destination_full" : (required <= available ? "" : "inventory_full")
-    };
+    plan.acquirePlan = acquirePlan;
+    plan.freeAfterPlanning = Math.max(0, available - required);
+    plan.capacityError = error;
+    return {requiredSlots:required,availableSlots:available,
+        missingSlots:Math.max(0,required-available),
+        missingCollection:error == "domain_cap" ? 1 : 0,
+        enough:acquirePlan != null,error:error,authorityError:false};
 };
 
 _root.UI系统.NPC商店WebView.checkTradeCapacity = function(plan:Object):Boolean {
     return this.analyzeTradeCapacity(plan).enough;
+};
+
+_root.UI系统.NPC商店WebView.directCapacityBound = function(plan:Object, target:Object):Number {
+    if(plan.acquirePlan == null) return -1;
+    var limit:Number = Number(target.maxQuantity), name:String = String(target.itemName);
+    var other:Number = 0;
+    if(org.flashNight.arki.item.ItemUtil.isMaterial(name)
+            || org.flashNight.arki.item.ItemUtil.isInformation(name)) {
+        for(var i:Number = 0; i < plan.acquireItems.length; i++) {
+            if(String(plan.acquireItems[i].name) == name) other += Number(plan.acquireItems[i].value);
+        }
+        other -= Number(target.quantity);
+        var remaining:Number = org.flashNight.arki.item.ItemUtil.isMaterial(name)
+            ? 9007199254740991 - Number(_root.收集品栏.材料.getValue(name)) - other
+            : org.flashNight.arki.item.ItemUtil.getInformationRemaining(name) - other;
+        return Math.max(0, Math.min(limit, Math.floor(remaining)));
+    }
+    if(org.flashNight.arki.item.ItemUtil.isEquipment(name)) {
+        return Math.min(limit, Number(target.quantity) + Number(plan.freeAfterPlanning || 0));
+    }
+    var plannedValue:Number = -1;
+    for(var drugSlot:String in plan.acquirePlan.药剂栏) {
+        if(String(plan.acquirePlan.药剂栏[drugSlot].name) == name) {
+            plannedValue = Number(plan.acquirePlan.药剂栏[drugSlot].value)
+                + Number(plan.acquirePlan.药剂栏[drugSlot].__drugAffinityPlan.expectedValue); break;
+        }
+    }
+    if(plannedValue < 0) for(var bagSlot:String in plan.acquirePlan.背包) {
+        if(String(plan.acquirePlan.背包[bagSlot].name) == name) {
+            plannedValue = Number(plan.acquirePlan.背包[bagSlot].value)
+                + Number(plan.acquirePlan.背包[bagSlot].__drugAffinityPlan.expectedValue); break;
+        }
+    }
+    if(plannedValue >= 0) {
+        return Math.max(0, Math.min(limit,
+            Number(target.quantity) + Math.floor(9007199254740991 - plannedValue)));
+    }
+    if(plan.acquirePlan.装备栏.手雷 != undefined
+            && String(plan.acquirePlan.装备栏.手雷.name) == name) {
+        var equipped:Object = _root.物品栏.装备栏.getItem("手雷");
+        other = Number(plan.acquirePlan.装备栏.手雷.value) - Number(target.quantity);
+        return Math.max(0, Math.min(limit,
+            Math.floor(9007199254740991 - Number(equipped.value) - other)));
+    }
+    if(Number(plan.freeAfterPlanning || 0) > 0) return limit;
+    return -1;
 };
 
 _root.UI系统.NPC商店WebView.getPurchaseBounds = function(plan:Object, target:Object):Object {
@@ -1293,8 +1354,10 @@ _root.UI系统.NPC商店WebView.getPurchaseBounds = function(plan:Object, target
 
     low = 1;
     high = limit;
-    var maxByCapacity:Number = 0;
-    while (low <= high) {
+    var maxByCapacity:Number = this.directCapacityBound(plan, target);
+    if(maxByCapacity < 0) {
+        maxByCapacity = 0;
+        while (low <= high) {
         var capacityMid:Number = Math.floor((low + high) / 2);
         var candidate:Object = this.resolveTradePurchase(plan.shopId, {
             catalogIndex:target.catalogIndex,
@@ -1316,6 +1379,7 @@ _root.UI系统.NPC商店WebView.getPurchaseBounds = function(plan:Object, target
         } else {
             high = capacityMid - 1;
         }
+        }
     }
     return {
         purchaseLimit:limit,
@@ -1324,7 +1388,9 @@ _root.UI系统.NPC商店WebView.getPurchaseBounds = function(plan:Object, target
         maxPurchasable:Math.min(limit, Math.min(maxAffordable, maxByCapacity)),
         limitingReason:Math.min(maxAffordable, maxByCapacity) < limit
             ? (maxByCapacity <= maxAffordable
-                ? (target.destinationView == "intelligence" ? "destination_full" : "inventory_full")
+                ? (plan.capacityError == "domain_cap" || plan.capacityError == "quantity_overflow"
+                    ? plan.capacityError
+                    : (target.destinationView == "intelligence" ? "destination_full" : "inventory_full"))
                 : "insufficient_money")
             : ""
     };
@@ -1404,6 +1470,7 @@ _root.UI系统.NPC商店WebView.executeTradePreview = function(params:Object):Ob
     plan.acquireItems = this.buildAcquireItems(plan.purchases, plan.sales);
     var enoughMoney:Boolean = plan.projectedBalance >= 0;
     var capacity:Object = this.analyzeTradeCapacity(plan);
+    if(capacity.authorityError === true) return this.fail(capacity.error);
     var enoughSpace:Boolean = capacity.enough;
     for (var purchaseIndex:Number = 0; purchaseIndex < plan.purchases.length; purchaseIndex++) {
         var bounds:Object = this.getPurchaseBounds(plan, plan.purchases[purchaseIndex]);
@@ -1522,6 +1589,7 @@ _root.UI系统.NPC商店WebView.validateTradePlan = function(plan:Object):Object
             || projectedBalance != Number(plan.projectedBalance)) return this.fail("stale_state");
     if (projectedBalance < 0) return this.fail("insufficient_money");
     var capacity:Object = this.analyzeTradeCapacity(plan);
+    if(capacity.authorityError === true) return this.fail(capacity.error);
     if (!capacity.enough) return this.fail(capacity.error);
     return {success:true};
 };
@@ -1574,6 +1642,58 @@ _root.UI系统.NPC商店WebView.rollbackTradeSales = function(plan:Object):Boole
     return true;
 };
 
+_root.UI系统.NPC商店WebView.assertTradeSaleSourceCurrent = function(sale:Object):Void {
+    if(sale.kind == "material") {
+        if(Number(sale.collection.getValue(sale.key)) !== Number(sale.oldCount)) {
+            throw "trade_sale_material_source_changed";
+        }
+        return;
+    }
+    var current:Object = sale.collection.getItem(sale.key);
+    var equipment:Boolean = org.flashNight.arki.item.ItemUtil.isEquipment(String(sale.itemName));
+    if(current == null || current !== sale.ref
+            || String(current.name) != String(sale.itemName)
+            || (!equipment && Number(current.value) !== Number(sale.oldCount))) {
+        throw "trade_sale_slot_source_changed";
+    }
+};
+
+_root.UI系统.NPC商店WebView.rawTradeSaleLoss = function(sale:Object,
+        beforeItem:Object, beforeCount:Number, afterItem:Object):Number {
+    var actual:Number;
+    if(sale.kind == "material") {
+        actual = beforeCount - Number(sale.collection.getValue(sale.key));
+    } else if(org.flashNight.arki.item.ItemUtil.isEquipment(String(sale.itemName))) {
+        actual = beforeItem != null && afterItem == null ? 1 : 0;
+    } else {
+        actual = beforeCount - (afterItem == null ? 0 : Number(afterItem.value));
+    }
+    if(actual !== Number(sale.quantity) || (sale.full && sale.kind != "material" && afterItem != null)) {
+        throw "trade_sale_raw_loss_mismatch";
+    }
+    return actual;
+};
+
+_root.UI系统.NPC商店WebView.assertTradeSaleStage = function(sales:Array):Void {
+    for(var i:Number = 0; i < sales.length; i++) {
+        var sale:Object = sales[i];
+        if(sale.kind == "material") {
+            if(Number(sale.collection.getValue(sale.key))
+                    !== Number(sale.oldCount) - Number(sale.quantity)) {
+                throw "trade_sale_material_stage_mismatch";
+            }
+            continue;
+        }
+        var current:Object = sale.collection.getItem(sale.key);
+        if(sale.full) {
+            if(current != null) throw "trade_sale_full_slot_stage_mismatch";
+        } else if(current !== sale.ref
+                || Number(current.value) !== Number(sale.oldCount) - Number(sale.quantity)) {
+            throw "trade_sale_partial_slot_stage_mismatch";
+        }
+    }
+};
+
 _root.UI系统.NPC商店WebView.executeTradeCommit = function(params:Object):Object {
     var shopId:String = params == undefined ? "" : String(params.shopId);
     var plan:Object = this.tradePlan;
@@ -1603,29 +1723,15 @@ _root.UI系统.NPC商店WebView.executeTradeCommit = function(params:Object):Obj
             var saleBeforeCount:Number = sale.kind == "material"
                 ? Number(sale.collection.getValue(sale.key))
                 : (saleBeforeItem == null ? 0 : Number(saleBeforeItem.value));
+            this.assertTradeSaleSourceCurrent(sale);
             try {
                 if (sale.full) sale.collection.remove(sale.key);
                 else sale.collection.addValue(sale.key, -sale.quantity);
             } finally {
                 var saleAfterItem:Object = sale.kind == "bag"
                     ? sale.collection.getItem(sale.key) : null;
-                var committedSaleLoss:Number = 0;
-                if (sale.kind == "material") {
-                    committedSaleLoss = saleBeforeCount
-                        - Number(sale.collection.getValue(sale.key));
-                } else if (org.flashNight.arki.item.ItemUtil.isEquipment(
-                        String(sale.itemName))) {
-                    if (saleBeforeItem != null && saleAfterItem !== saleBeforeItem) {
-                        committedSaleLoss = 1;
-                    }
-                } else if (saleBeforeItem != null) {
-                    var saleAfterCount:Number = saleAfterItem == null
-                        ? 0 : Number(saleAfterItem.value);
-                    committedSaleLoss = saleBeforeCount - saleAfterCount;
-                }
-                if (committedSaleLoss > Number(sale.quantity)) {
-                    committedSaleLoss = Number(sale.quantity);
-                }
+                var committedSaleLoss:Number = this.rawTradeSaleLoss(
+                    sale, saleBeforeItem, saleBeforeCount, saleAfterItem);
                 if (committedSaleLoss > 0 && !isNaN(committedSaleLoss)) {
                     var saleIsEquipment:Boolean = sale.kind != "material"
                         && org.flashNight.arki.item.ItemUtil.isEquipment(String(sale.itemName));
@@ -1646,6 +1752,7 @@ _root.UI系统.NPC商店WebView.executeTradeCommit = function(params:Object):Obj
                 }
             }
         }
+        this.assertTradeSaleStage(plan.sales);
         if (!org.flashNight.arki.item.ItemUtil.acquire(plan.acquireItems, purchaseContext)) {
             if (!org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
                     tradeAssetSnapshot)) throw "trade_sale_rollback_incomplete";

@@ -34,6 +34,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         testLargeStackPurchase();
         testOrdinarySellRetired();
         testBatchSell();
+        testRawSaleProofs();
         testAtomicTrade();
         testTradeUsesSaleProceeds();
         testSameNamePlainEquipmentSale();
@@ -945,6 +946,42 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
                 && Number(item.value) == 4
                 && bag.getMutationRevision() > revisionBefore,
             "retrying trade compensation restores the exact object/count and advances revision");
+    }
+
+    private static function testRawSaleProofs():Void {
+        var material:Object = {value:10};
+        var materialCollection:Object = {};
+        materialCollection.getValue = function(key):Number { return Number(material.value); };
+        var sale:Object = {kind:"material",collection:materialCollection,key:"强化石",
+            itemName:"强化石",quantity:2,oldCount:10};
+        material.value = 8;
+        check(service().rawTradeSaleLoss(sale, null, 10, null) == 2,
+            "material raw loss equals the actual two-unit deduction");
+        sale.quantity = 3;
+        var fault = null;
+        try { service().rawTradeSaleLoss(sale, null, 10, null); } catch(error) { fault = error; }
+        check(fault == "trade_sale_raw_loss_mismatch",
+            "material under-deduction cannot be capped into a successful receipt");
+        sale.quantity = 2; material.value = 10; fault = null;
+        try { service().assertTradeSaleSourceCurrent(sale); } catch(sourceError) { fault = sourceError; }
+        check(fault == null, "material source is rechecked immediately before mutation");
+        material.value = 9; fault = null;
+        try { service().assertTradeSaleSourceCurrent(sale); } catch(changedError) { fault = changedError; }
+        check(fault == "trade_sale_material_source_changed",
+            "synchronous material source drift fails before the next write");
+
+        var item:Object = {name:"药剂",value:5};
+        var bag:Object = {current:item};
+        bag.getItem = function(key):Object { return this.current; };
+        sale = {kind:"bag",collection:bag,key:0,ref:item,itemName:"药剂",
+            full:false,oldCount:5,quantity:2};
+        item.value = 3;
+        check(service().rawTradeSaleLoss(sale, item, 5, item) == 2,
+            "stack raw loss uses actual before and after quantities");
+        sale.full = true; sale.quantity = 5; item.value = 3; fault = null;
+        try { service().rawTradeSaleLoss(sale, item, 5, item); } catch(fullError) { fault = fullError; }
+        check(fault == "trade_sale_raw_loss_mismatch",
+            "full-slot sale with a surviving slot fails instead of recording planned income");
     }
 
     private static function service():Object { return _root.UI系统.NPC商店WebView; }

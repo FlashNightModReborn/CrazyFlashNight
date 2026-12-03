@@ -3915,7 +3915,7 @@ var CraftingPanel = (function() {
         var messages = {category_not_found:'未找到该合成分类。', invalid_category:'未找到该合成分类。', recipe_not_found:'配方已变化。', item_not_found:'未找到该材料或配方物品。',
             level_locked:'角色等级与逆向等级不足。', material_missing:'所需材料不足。',
             infrastructure_locked:'基建等级不足。', insufficient_money:'金币不足。',
-            insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。', stale_state:'物品状态已变化，请重新核对。',
+            insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。', domain_cap:'对应物品或资源已达持有上限。', quantity_overflow:'单格堆叠无法容纳该数量。', stale_state:'物品状态已变化，请重新核对。',
             nothing_purchasable:'当前没有可从商店购买的缺失材料。', invalid_price:'商品定价异常，请稍后重试。',
             commit_failed:'补齐材料未完成，已恢复原有资产。',
             batch_not_supported:'该配方包含装备产物或装备素材，只能逐份合成。',

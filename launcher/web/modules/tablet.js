@@ -168,7 +168,9 @@
       transaction_error: '事务异常（已回滚）', shop_unavailable: '商店不可用',
       busy: '请求在途', disconnected: '游戏未连接', timeout: '响应超时',
       delivery_unknown: '送达未知', unsupported_cmd: '不支持', panel_instance_expired: '面板实例已过期',
-      tablet_unavailable: '平板服务不可用'
+      tablet_unavailable: '平板服务不可用', inventory_full: '背包空间不足',
+      destination_full: '对应收集项已达持有上限', domain_cap: '对应物品或资源已达持有上限',
+      quantity_overflow: '单格堆叠无法容纳该数量'
     })[err] || err || '失败';
   }
 

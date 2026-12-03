@@ -389,6 +389,23 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         return recordManualSlots(root, drugInventory, [slot], true);
     }
 
+    public static function recordShadowDepletion(feature:Object, slot:Number,
+            itemKey:String):Object {
+        if(feature == null || !(feature.slots instanceof Array) || !validSlot(slot)
+                || typeof itemKey != "string" || itemKey == "" || itemKey == "undefined") {
+            return {success:false,changed:false,error:"invalid_depletion"};
+        }
+        if (!isWholeNextSequence(Number(feature.nextDepletedSequence))
+                || Number(feature.nextDepletedSequence) >= MAX_SAFE_SEQUENCE) {
+            compactSequences(feature.slots);
+            feature.nextDepletedSequence = maximumSlotSequence(feature.slots) + 1;
+        }
+        var sequence:Number = Number(feature.nextDepletedSequence);
+        feature.slots[slot] = {itemKey:itemKey,lastDepletedSequence:sequence};
+        feature.nextDepletedSequence = sequence + 1;
+        return {success:true,changed:true,slot:slot,sequence:sequence};
+    }
+
     /** 最后一剂 exact 删除后记录原槽及耗尽顺序。 */
     public static function recordDepleted(
         root:Object,
@@ -411,20 +428,7 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         var normalized:Object = reconcile(resolvedRoot, drugInventory);
         if (!normalized.ok) return normalized;
         var feature:Object = resolvedRoot._saveExt.drugLoadout;
-        if (!isWholeNextSequence(Number(feature.nextDepletedSequence))
-                || Number(feature.nextDepletedSequence)
-                    >= MAX_SAFE_SEQUENCE) {
-            compactSequences(feature.slots);
-            feature.nextDepletedSequence =
-                maximumSlotSequence(feature.slots) + 1;
-        }
-        var sequence:Number = Number(feature.nextDepletedSequence);
-        feature.slots[slot] = {
-            itemKey:itemKey,
-            lastDepletedSequence:sequence
-        };
-        feature.nextDepletedSequence = sequence + 1;
-        return {success:true, changed:true, slot:slot, sequence:sequence};
+        return recordShadowDepletion(feature, slot, itemKey);
     }
 
     /**

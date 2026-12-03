@@ -471,6 +471,10 @@ collection lease / tradeToken 不能跨角色继承。预览后资格变化必�
 胶囊便携商店的旧 owner 拒绝、迟到和未知结果继续由专项自动门覆盖；源链、编译产物、Host 拒绝与真实游戏的历史证据范围见[联合复验记录](../docs/reports/胶囊便携商店资格与联合复验-2026-10-23.md)及
 [历史归档](../docs/archive/as2-web-panel-migration-history-2026-11.md)。
 
+NPC `tradePreview` 先冻结 exact 出售项，再以 `ItemUtil.previewAcquire` 的 post-sale 只读视图复用现役 `require` 共核规划购买与插件返还；预览不得改写真实容器、dirty 或事务。
+`destinationView` 来自实际计划，已装备同名手雷为 `equipment`、药剂原槽为 `quickslot`，材料/情报不占背包格。真实提交仍用 live `require/acquire` 重验。
+Remote/Crafting 代购在资金与目录合格时也先做同一共核容量预检；预检失败走现有确定失败 envelope 且不发 token，提交后容量漂移仍按原 stale/zero-write 合同处理。
+
 ### 武器平衡展示摘要（只读附加字段）
 
 库存行、K 点商城目录行和 NPC 商店目录行可带可选 `balanceSummary`：`{state:"confirmed",weightLayers:Number,formula:1,level:Number}`。该字段由 AS2 从 ItemUtil 独立 balance 缓存和原始武器数据生成；
@@ -498,7 +502,7 @@ K 点商城保留独立 `ShopTask` 和既有无 `domain` 的 `shop_response` 形
 
 `checkoutPreview` 只接受 `{v:1,cart:[{idx,qty}]}`；AS2 按当前 `_root.kshop_list` 重解 item/价格/等级。目录逐行下发权威 `maxQuantity`：装备为 1，普通堆叠物品只受 `999999` 技术护栏，情报再与
 `ItemUtil.getInformationRemaining` 的实时剩余容量取最小值；旧 Host 未下发该字段时 Web 才兼容回退 999。`purchaseLimit`/`maxQuantity` 是显式设计配额或动态容量，不得再用统一 100/999 常量冒充策划规则。购物车恢复与
-`saveCart` 同样按权威上限清理；首次 `bulkQuery` 清理出的变化必须继续写回恢复影子，不能只停留在本次 Web 内存。整单由 `ItemUtil.require` 做无副作用容量预检，情报重复项先聚合且超过剩余量必须整体拒绝，不能依赖 `InformationCollection` 的末端
+`saveCart` 同样按权威上限清理；首次 `bulkQuery` 清理出的变化必须继续写回恢复影子，不能只停留在本次 Web 内存。`bulkQuery` 的旧购物车只读恢复可接纳 0–256 个合法唯一行供玩家删减；`saveCart/checkoutPreview/checkout` 仍严格最多 40 行。超过 256、重复或当前目录未知 idx 必须保持原档并明确失败，不得静默截断、去重后保存或把读上限扩大成写上限。整单由 `ItemUtil.require` 做无副作用容量预检，情报重复项先聚合且超过剩余量必须整体拒绝，不能依赖 `InformationCollection` 的末端
 clamp。预览逐行返回 `maxAffordable/maxByCapacity/maxPurchasable`，整单返回余额、总价、预计余额、`canCommit/blockingError` 与单次 token；情报容量不足使用 `destination_full`。`checkoutCommit`
 不再信任 Web cart，只消费缓存 plan 并重新解析当前目录、余额与容量；复核成功后先由 `ItemUtil.acquire` 全量计划并交付，再扣 K 点、清空恢复影子并强制存盘。余额或容量不足零写，`balance == total` 合法。收到完整 `catalog` 后 Web
 按最新持有上限清理购物车，动态上限为 0 时呈现 `sold_out/已达持有上限`。未知/畸形/超时 commit 仍进入 `needs_reconcile`，只允许 `bulkQuery + inventory snapshot` 对账，绝不重放 token。`_root.商城已购买物品`

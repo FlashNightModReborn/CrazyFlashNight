@@ -1629,131 +1629,68 @@ class org.flashNight.arki.item.CraftingPanelService {
             mode:"none", physicalSlot:-1, quantity:quantity};
     }
 
-    /**
-     * 以 submit(requirements) 完成后的虚拟容器状态规划产物去向。
-     * 不写入、不制造 BaseItem；commit 会在真实 submit 后再用 singleRequire
-     * 核对一次，任何路由漂移都回滚。
-     */
+    /** 构造 submit(requirements) 完成后的只读差量视图，不写真实容器或存档。 */
+    private static function buildCraftingSubmitView(containmentPlan:Object):Object {
+        var bag:Array = [], drugs:Array = [], materialDeltas:Object = {};
+        var containers:Array = [{key:"背包",target:bag},{key:"药剂栏",target:drugs}];
+        for(var c:Number = 0; c < containers.length; c++) {
+            var kind:String = containers[c].key, planned:Object = containmentPlan[kind];
+            var inputs:Object = containmentPlan.slotInputs[kind];
+            var owner:Object = containmentPlan.owners[kind];
+            for(var slotKey:String in planned) {
+                if(ObjectUtil.isInternalKey(slotKey)) continue;
+                var input:Object = inputs[slotKey], item:Object = owner.getItem(slotKey);
+                if(input == null || item == null || input.ref !== item) return null;
+                var expected:Number = input.equipment === true ? 1 : Number(item.value);
+                var loss:Number = input.equipment === true ? 1 : Number(planned[slotKey]);
+                containers[c].target.push({slot:Number(slotKey),expectedRef:item,
+                    expectedCount:expected,loss:loss});
+            }
+        }
+        for(var material:String in containmentPlan.材料) {
+            if(ObjectUtil.isInternalKey(material)) continue;
+            materialDeltas[material] = -Number(containmentPlan.材料[material]);
+        }
+        var returned:Array = projectReturnedMods(containmentPlan);
+        if(returned == null) return null;
+        for(var i:Number = 0; i < returned.length; i++) {
+            var name:String = String(returned[i].name);
+            materialDeltas[name] = Number(materialDeltas[name] || 0) + Number(returned[i].count);
+        }
+        return {bag:bag,drugs:drugs,collections:{材料:materialDeltas,情报:{}},scalars:{}};
+    }
+
     private static function projectOutputDeliveryAfterSubmit(name:String, value:Number,
             containmentPlan:Object):Object {
         var quantity:Number = ItemUtil.isEquipment(name) ? 1 : value;
-        if (containmentPlan == null) return {available:false, storageKind:"unavailable",
-            mode:"none", physicalSlot:-1, quantity:quantity};
-        if (ItemUtil.isMaterial(name) || ItemUtil.isInformation(name)) {
-            return projectOutputDelivery(name, value, ItemUtil.singleRequire(name, value));
+        if(containmentPlan == null) return {available:false,storageKind:"unavailable",
+            mode:"none",physicalSlot:-1,quantity:quantity};
+        var view:Object = buildCraftingSubmitView(containmentPlan);
+        if(view == null) return {available:false,storageKind:"unavailable",
+            mode:"none",physicalSlot:-1,quantity:quantity};
+        var rejection:Object = {};
+        var plan:Object = ItemUtil.previewAcquire([{name:name,value:value}], view, rejection);
+        if(plan == null) return {available:false,storageKind:"unavailable",
+            mode:"none",physicalSlot:-1,quantity:quantity};
+        if(ItemUtil.isMaterial(name) || ItemUtil.isInformation(name)) {
+            return projectOutputDelivery(name, value, plan);
         }
-
-        var drugs:Object = _root.物品栏.药剂栏;
-        var bag:Object = _root.物品栏.背包;
-        var acquireState:Object = org.flashNight.arki.item.DrugSlotAffinityService
-            .createAcquirePlanningState(_root, drugs, bag);
-        if (acquireState != null && acquireState.ok === true) {
-            if (containmentPlan.药剂栏 != null) {
-                for (var dKey:String in containmentPlan.药剂栏) {
-                    if (ObjectUtil.isInternalKey(dKey)) continue;
-                    var dSlot:Number = Number(dKey);
-                    var dItem:Object = drugs.getItem(dSlot);
-                    if (dItem == null || dSlot < 0
-                            || dSlot >= org.flashNight.arki.item.DrugSlotAffinityService.SLOT_COUNT) continue;
-                    var dRem:Number = remainingStackAfterSubmit(
-                        dItem, containmentPlan.药剂栏, dSlot, String(dItem.name));
-                    if (dRem <= 0) {
-                        acquireState.drugs[dSlot] = null;
-                        var dSeq:Number = Number(acquireState.feature.nextDepletedSequence || 1);
-                        acquireState.feature.slots[dSlot] = {
-                            itemKey:String(dItem.name),
-                            lastDepletedSequence:dSeq
-                        };
-                        acquireState.feature.nextDepletedSequence = dSeq + 1;
-                    } else if (acquireState.drugs[dSlot] != null) {
-                        acquireState.drugs[dSlot].value = dRem;
-                    }
-                }
-            }
-            if (containmentPlan.背包 != null) {
-                for (var bKey:String in containmentPlan.背包) {
-                    if (ObjectUtil.isInternalKey(bKey)) continue;
-                    var bSlot:Number = Number(bKey);
-                    var bItem:Object = bag.getItem(bSlot);
-                    if (bItem == null || bSlot < 0 || bSlot >= acquireState.backpackCapacity) continue;
-                    var bRem:Number = remainingStackAfterSubmit(
-                        bItem, containmentPlan.背包, bSlot, String(bItem.name));
-                    if (bRem <= 0) {
-                        acquireState.backpack[bSlot] = null;
-                    } else if (acquireState.backpack[bSlot] != null) {
-                        acquireState.backpack[bSlot].value = bRem;
-                    }
-                }
-            }
-            var rawOut:Object = ItemUtil.getRawItemData(name);
-            var isDrugOut:Boolean = rawOut != null && typeof rawOut.use == "string"
-                && String(rawOut.use) == "药剂";
-            var outPlan:Object = org.flashNight.arki.item.DrugSlotAffinityService.planAcquireTarget(
-                acquireState, name, quantity, isDrugOut, !ItemUtil.isEquipment(name));
-            if (!outPlan.success) {
-                return {available:false, storageKind:"unavailable",
-                    mode:"none", physicalSlot:-1, quantity:quantity};
-            }
-            if (String(outPlan.storageKind) == "drug") {
-                return {available:true, storageKind:"drug",
-                    mode:(String(outPlan.mode) == "affinity_restore" ? "insert" : "merge"),
-                    physicalSlot:Number(outPlan.slot), quantity:quantity};
-            }
-            return {available:true, storageKind:"bag",
-                mode:(String(outPlan.mode) == "backpack_merge" ? "merge" : "insert"),
-                physicalSlot:Number(outPlan.slot), quantity:quantity};
+        for(var drugSlot:String in plan.药剂栏) {
+            if(String(plan.药剂栏[drugSlot].name) != name) continue;
+            var drugPlan:Object = plan.药剂栏[drugSlot].__drugAffinityPlan;
+            return {available:true,storageKind:"drug",physicalSlot:Number(drugSlot),
+                mode:drugPlan != null && String(drugPlan.mode) == "affinity_restore" ? "insert" : "merge",
+                quantity:quantity};
         }
-
-        if (!ItemUtil.isEquipment(name)) {
-            var drugIndexes:Array = drugs.getIndexes();
-            for (var d:Number = 0; d < drugIndexes.length; d++) {
-                var drugSlot:Number = Number(drugIndexes[d]);
-                var drugItem:Object = drugs.getItem(drugSlot);
-                if (remainingStackAfterSubmit(drugItem, containmentPlan.药剂栏, drugSlot, name) > 0) {
-                    return {available:true, storageKind:"drug", mode:"merge",
-                        physicalSlot:drugSlot, quantity:quantity};
-                }
-            }
-
-            var bagIndexes:Array = bag.getIndexes();
-            for (var b:Number = 0; b < bagIndexes.length; b++) {
-                var bagSlot:Number = Number(bagIndexes[b]);
-                var bagItem:Object = bag.getItem(bagSlot);
-                if (remainingStackAfterSubmit(bagItem, containmentPlan.背包, bagSlot, name) > 0) {
-                    return {available:true, storageKind:"bag", mode:"merge",
-                        physicalSlot:bagSlot, quantity:quantity};
-                }
-            }
+        for(var bagSlot:String in plan.背包) {
+            if(String(plan.背包[bagSlot].name) != name) continue;
+            var bagPlan:Object = plan.背包[bagSlot].__drugAffinityPlan;
+            return {available:true,storageKind:"bag",physicalSlot:Number(bagSlot),
+                mode:bagPlan != null && String(bagPlan.mode) == "backpack_merge" ? "merge" : "insert",
+                quantity:quantity};
         }
-
-        var vacancy:Number = firstBagVacancyAfterSubmit(containmentPlan.背包);
-        return vacancy < 0
-            ? {available:false, storageKind:"unavailable", mode:"none",
-                physicalSlot:-1, quantity:quantity}
-            : {available:true, storageKind:"bag", mode:"insert",
-                physicalSlot:vacancy, quantity:quantity};
-    }
-
-    private static function remainingStackAfterSubmit(item:Object, plan:Object,
-            slot:Number, expectedName:String):Number {
-        if (item == null || String(item.name) != expectedName || typeof item.value != "number") return 0;
-        var consumed:Number = plan == null || plan[String(slot)] == undefined
-            ? 0 : Number(plan[String(slot)]);
-        if (isNaN(consumed) || consumed < 0) return 0;
-        return Math.max(0, Number(item.value) - consumed);
-    }
-
-    private static function firstBagVacancyAfterSubmit(plan:Object):Number {
-        var bag:Object = _root.物品栏.背包;
-        for (var slot:Number = 0; slot < Number(bag.capacity); slot++) {
-            var item:Object = bag.getItem(slot);
-            if (item == null) return slot;
-            if (plan == null || plan[String(slot)] == undefined) continue;
-            if (typeof item.value != "number") return slot;
-            var consumed:Number = Number(plan[String(slot)]);
-            if (!isNaN(consumed) && consumed >= Number(item.value)) return slot;
-        }
-        return -1;
+        return {available:false,storageKind:"unavailable",mode:"none",
+            physicalSlot:-1,quantity:quantity};
     }
 
     private static function requiresPhysicalOutputReceipt(delivery:Object):Boolean {

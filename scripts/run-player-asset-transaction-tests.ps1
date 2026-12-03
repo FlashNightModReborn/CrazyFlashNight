@@ -691,9 +691,11 @@ $focusedRun = @{
     TemplateRelativePath = 'scripts\test-runners\player-asset-transaction\TestLoader.as.template'
     SuiteRelativePaths = @(
         'scripts\类定义\org\flashNight\arki\item\PlayerAssetTransactionTest.as'
+        'scripts\类定义\org\flashNight\arki\item\ItemUtilSnapshotTest.as'
     )
     SuiteFqns = @(
         'org.flashNight.arki.item.PlayerAssetTransactionTest'
+        'org.flashNight.arki.item.ItemUtilSnapshotTest'
     )
     AdditionalAsRelativePaths = @(
         'scripts\类定义\org\flashNight\arki\item\ItemUtil.as'
@@ -703,8 +705,10 @@ $focusedRun = @{
     ExpectedTracePatterns = @(
         '(?m)^PlayerAssetTransactionTest Tests Passed: 108\r?$'
         '(?m)^PlayerAssetTransactionTest Tests Failed: 0\r?$'
+        '(?m)^ItemUtilSnapshotTest Tests Passed: 12\r?$'
+        '(?m)^ItemUtilSnapshotTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'PlayerAssetTransaction core 108/108; Quest durable finality follows in RewardStash 188/188'
+    SuccessSummary = 'PlayerAssetTransaction core 108/108; ItemUtil exact snapshot 12/12; Quest durable finality follows in RewardStash 188/188'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

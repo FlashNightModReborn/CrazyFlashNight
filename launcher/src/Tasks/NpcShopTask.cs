@@ -945,7 +945,8 @@ namespace CF7Launcher.Tasks
                 case "invalid_payload": case "shop_not_found": case "item_not_found": case "invalid_quantity": case "locked":
                 case "insufficient_money": case "inventory_full": case "stale_state": case "sell_forbidden":
                 case "insufficient_quantity": case "nothing_to_sell": case "busy": return true;
-                case "duplicate_line": case "invalid_price": case "destination_full": return true;
+                case "duplicate_line": case "invalid_price": case "destination_full":
+                case "domain_cap": case "quantity_overflow": return true;
                 default: return false;
             }
         }
@@ -1749,9 +1750,9 @@ namespace CF7Launcher.Tasks
                     || !IsIdentityString(line["displayName"], 256)
                     || !IsIdentityString(line["icon"], 256)
                     || !IsOneOf(line["itemKind"], "equipment", "stack")
-                    || !IsOneOf(line["destinationView"], "bag", "material", "intelligence", "quickslot")
+                    || !IsOneOf(line["destinationView"], "bag", "material", "intelligence", "quickslot", "equipment")
                     || (destinationView == "intelligence" && itemKind != "stack")
-                    || !IsOneOf(line["limitingReason"], "", "insufficient_money", "inventory_full", "destination_full")
+                    || !IsOneOf(line["limitingReason"], "", "insufficient_money", "inventory_full", "destination_full", "domain_cap", "quantity_overflow")
                     || !PermilleMath.TryReadSafeNonNegativeInteger(
                         line["unitPrice"], out lineUnitPrice)
                     || !PermilleMath.TryReadSafeNonNegativeInteger(
@@ -1768,13 +1769,17 @@ namespace CF7Launcher.Tasks
                     || lineTotal != expectedTotal
                     || maxQuantity != authoritativeLine.Value<int>("maxQuantity")) return false;
                 int expectedMaximum = Math.Min(purchaseLimit, Math.Min(maxAffordable, maxByCapacity));
-                string expectedLimitingReason = expectedMaximum < purchaseLimit
-                    ? (maxByCapacity <= maxAffordable
-                        ? (line.Value<string>("destinationView") == "intelligence" ? "destination_full" : "inventory_full")
-                        : "insufficient_money")
-                    : "";
-                if (maxPurchasable != expectedMaximum
-                    || line.Value<string>("limitingReason") != expectedLimitingReason) return false;
+                string actualLimitingReason = line.Value<string>("limitingReason");
+                bool validLimitingReason = expectedMaximum >= purchaseLimit
+                    ? string.IsNullOrEmpty(actualLimitingReason)
+                    : maxAffordable < maxByCapacity
+                        ? actualLimitingReason == "insufficient_money"
+                        : actualLimitingReason == "domain_cap"
+                            || actualLimitingReason == "quantity_overflow"
+                            || (destinationView == "intelligence"
+                                ? actualLimitingReason == "destination_full"
+                                : actualLimitingReason == "inventory_full");
+                if (maxPurchasable != expectedMaximum || !validLimitingReason) return false;
                 if (destinationView == "intelligence") hasPotentialCollectionAcquisition = true;
                 if (!PermilleMath.TryAdd(purchaseTotal, lineTotal, out purchaseTotal)) return false;
             }
@@ -1839,16 +1844,18 @@ namespace CF7Launcher.Tasks
                     authoritativeBalance, expectedNetDelta, out expectedProjectedBalance)) return false;
             bool consistentCommitState = responseProjectedBalance < 0
                 ? !canCommit && blockingError == "insufficient_money"
-                : blockingError == "destination_full"
-                    ? !canCommit && hasPotentialCollectionAcquisition
-                    : missingSlots > 0
-                        ? !canCommit && blockingError == "inventory_full"
-                        : canCommit && string.IsNullOrEmpty(blockingError);
+                : blockingError == "domain_cap" || blockingError == "quantity_overflow"
+                    ? !canCommit && missingSlots == 0
+                    : blockingError == "destination_full"
+                        ? !canCommit && hasPotentialCollectionAcquisition
+                        : missingSlots > 0
+                            ? !canCommit && blockingError == "inventory_full"
+                            : canCommit && string.IsNullOrEmpty(blockingError);
             return buyTotal == purchaseTotal && responseSellTotal == saleTotal
                 && responseNetDelta == expectedNetDelta
                 && responseProjectedBalance == expectedProjectedBalance
                 && missingSlots == Math.Max(0, requiredSlots - availableSlots)
-                && IsOneOf(msg["blockingError"], "", "insufficient_money", "inventory_full", "destination_full")
+                && IsOneOf(msg["blockingError"], "", "insufficient_money", "inventory_full", "destination_full", "domain_cap", "quantity_overflow")
                 && consistentCommitState;
         }
 
