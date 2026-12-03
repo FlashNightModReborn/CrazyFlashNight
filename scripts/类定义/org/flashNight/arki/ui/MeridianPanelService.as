@@ -26,7 +26,7 @@ class org.flashNight.arki.ui.MeridianPanelService {
     private static var _json:LiteJSON;
     private static var _config:Array = null;
     private static var _nodeIndex:Object = null;
-    private static var _costModel:Object = {valuePerCost:10, markup:1.2};
+    private static var _costModel:Object = {valuePerCost:10, markup:1.2, finalMultiplier:2, progressExponent:1.5};
     // 静态字段初始化只写字面量：AVM1 里在初始化表达式中调用静态方法的时序不可靠。
     private static var _caps:Object = {innerPower:50, hp:1000, mp:1000, defense:500};
     private static var _loading:Boolean = false;
@@ -149,11 +149,14 @@ class org.flashNight.arki.ui.MeridianPanelService {
     }
 
     private static function readCostModel(value:Object):Object {
-        var result:Object = {valuePerCost:10, markup:1.2};
+        var result:Object = {valuePerCost:10, markup:1.2, finalMultiplier:2, progressExponent:1.5};
         if (value == null || typeof value != "object") return result;
         var scale:Number = Number(value.valuePerCost), markup:Number = Number(value.markup);
+        var finalMultiplier:Number = Number(value.finalMultiplier), exponent:Number = Number(value.progressExponent);
         if (isFinite(scale) && scale > 0 && scale <= 1000) result.valuePerCost = scale;
         if (isFinite(markup) && markup >= 1 && markup <= 2) result.markup = markup;
+        if (isFinite(finalMultiplier) && finalMultiplier >= 1 && finalMultiplier <= 4) result.finalMultiplier = finalMultiplier;
+        if (isFinite(exponent) && exponent >= 1 && exponent <= 4) result.progressExponent = exponent;
         return result;
     }
 
@@ -508,7 +511,13 @@ class org.flashNight.arki.ui.MeridianPanelService {
     private static function requirementsFor(node:Object, meridianId:String):Array {
         var meridian:Object = findMeridian(meridianId);
         if (meridian == null || !(meridian.ingredients instanceof Array) || meridian.ingredients.length == 0) return null;
-        var baseValue:Number = Number(node.cost) * Number(_costModel.valuePerCost) * Number(_costModel.markup);
+        var nodeEntry:Object = _nodeIndex == null ? null : _nodeIndex[node.id];
+        if (nodeEntry == null) return null;
+        var progress:Number = meridian.nodes.length > 1 ? Number(nodeEntry.order) / (meridian.nodes.length - 1) : 0;
+        var multiplier:Number = 1 + (Number(_costModel.finalMultiplier) - 1)
+            * Math.pow(progress, Number(_costModel.progressExponent));
+        var baseValue:Number = Number(node.cost) * Number(_costModel.valuePerCost)
+            * Number(_costModel.markup) * multiplier;
         if (!isFinite(baseValue) || baseValue < 0) return null;
         var result:Array = [];
         for (var i:Number = 0; i < meridian.ingredients.length; i++) {

@@ -1,6 +1,6 @@
 {
     "bonusCaps": { "innerPower": 50, "hp": 1000, "mp": 1000, "defense": 500 },
-    "costModel": { "valuePerCost": 10, "markup": 1.2 },
+    "costModel": { "valuePerCost": 10, "markup": 1.2, "finalMultiplier": 2, "progressExponent": 1.5 },
     "meridians": [
         {
             "id": "ren",
@@ -8,7 +8,7 @@
             "desc": "阴脉之海。θ-域耦合通道自会阴沿前正中线上行，主一身之阴。",
             "requiredInfo": ["《玄元归阴诀》"],
             "ingredients": [
-                { "name": "蓝晶", "share": 60 },
+                { "name": "普通hp药剂", "share": 60 },
                 { "name": "普通mp药剂", "share": 40 }
             ],
             "nodes": [
@@ -43,7 +43,7 @@
             "desc": "阳脉之海。沿脊背上行至巅，主一身之阳。",
             "requiredInfo": ["《黑铁纯阳真经》"],
             "ingredients": [
-                { "name": "硫磺", "share": 45 },
+                { "name": "肾上腺素", "share": 45 },
                 { "name": "普通mp药剂", "share": 55 }
             ],
             "nodes": [
@@ -82,7 +82,7 @@
             "desc": "十二经之海，又称血海。并足少阴挟脐上行。",
             "requiredInfo": ["《黑龙锻血功》"],
             "ingredients": [
-                { "name": "僵尸血液样本", "share": 60 },
+                { "name": "大HP药剂", "share": 60 },
                 { "name": "普通hp药剂", "share": 40 }
             ],
             "nodes": [
@@ -111,7 +111,7 @@
             "desc": "束腰而圆，如一，总约诸脉。",
             "requiredInfo": ["《玄铁固元束腰诀》"],
             "ingredients": [
-                { "name": "军用帆布", "share": 60 },
+                { "name": "普通hp药剂", "share": 60 },
                 { "name": "抗生素", "share": 40 }
             ],
             "nodes": [
@@ -129,7 +129,7 @@
             "desc": "维络诸阴，起于足少阴，循下肢内侧上行。",
             "requiredInfo": ["《司暗敛息心经》"],
             "ingredients": [
-                { "name": "冰魄矿石", "share": 60 },
+                { "name": "净化药剂", "share": 60 },
                 { "name": "大MP药剂", "share": 40 }
             ],
             "nodes": [
@@ -151,7 +151,7 @@
             "desc": "维络诸阳，起于足太阳，循下肢外侧上行。",
             "requiredInfo": ["《赤旌焚阳诀》"],
             "ingredients": [
-                { "name": "辛火草", "share": 60 },
+                { "name": "热抗性药剂", "share": 60 },
                 { "name": "大MP药剂", "share": 40 }
             ],
             "nodes": [
@@ -173,7 +173,7 @@
             "desc": "司目之瞑与下肢之机动，起于然谷之后。",
             "requiredInfo": ["《玄影踏跷步气法》"],
             "ingredients": [
-                { "name": "弹簧", "share": 60 },
+                { "name": "冲抗性药剂", "share": 60 },
                 { "name": "普通mp药剂", "share": 40 }
             ],
             "nodes": [
@@ -193,7 +193,7 @@
             "desc": "司目之瞑与轻身善走，起于跟中，循外踝上行。",
             "requiredInfo": ["《九鼎玄铁金身诀》"],
             "ingredients": [
-                { "name": "可塑式钢板", "share": 35 },
+                { "name": "全属性抗性药剂", "share": 35 },
                 { "name": "砒霜", "share": 35 },
                 { "name": "普通hp药剂", "share": 30 }
             ],

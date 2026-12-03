@@ -16,10 +16,10 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
         for (i=0;i<rootKeys.length;i++) rootBefore[rootKeys[i]] = _root[rootKeys[i]];
         for (i=0;i<apiKeys.length;i++) apiBefore[apiKeys[i]] = api[apiKeys[i]];
         itemApi.getRawItemData = function(name:String):Object {
-            var prices:Object = {蓝晶:1000,普通mp药剂:50,普通hp药剂:100};
+            var prices:Object = {砒霜:5000,普通mp药剂:50,普通hp药剂:100};
             return prices[name] == undefined ? undefined : {name:name,price:prices[name]};
         };
-        itemApi.isMaterial = function(name:String):Boolean { return name === "蓝晶"; };
+        itemApi.isMaterial = function(name:String):Boolean { return name === "砒霜"; };
         itemApi.isEquipment = function(name:String):Boolean { return false; };
         saveClass.getInstance = function():Object { return {
             settingsWriteAllowed:function():Boolean { return true; },
@@ -31,13 +31,13 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
             var node:Object = {id:"hp1",name:"HP",cost:100,bonusType:"hp",bonusAmount:50,requiredInfo:[]};
             var node2:Object = {id:"hp2",name:"HP2",cost:100,bonusType:"hp",bonusAmount:50,requiredInfo:[]};
             var innerNode:Object = {id:"inner1",name:"Inner",cost:100,bonusType:"innerPower",bonusAmount:1,requiredInfo:[]};
-            var config:Array = [{id:"m",requiredInfo:[],nodes:[node,node2],ingredients:[{name:"蓝晶",share:0.6},{name:"普通mp药剂",share:0.4}]},
+            var config:Array = [{id:"m",requiredInfo:[],nodes:[node,node2],ingredients:[{name:"砒霜",share:0.6},{name:"普通mp药剂",share:0.4}]},
                 {id:"n",requiredInfo:[],nodes:[innerNode],ingredients:[{name:"普通hp药剂",share:1}]}];
             api._config = config;
             api._nodeIndex = {hp1:{node:node,meridianId:"m",order:0},
                 hp2:{node:node2,meridianId:"m",order:1},inner1:{node:innerNode,meridianId:"n",order:0}};
             api._caps = {innerPower:50,hp:1000,mp:1000,defense:500};
-            api._costModel = {valuePerCost:10,markup:1.2};
+            api._costModel = {valuePerCost:10,markup:1.2,finalMultiplier:2,progressExponent:1.5};
             _root.gameworld = {}; _root.控制目标 = "no-actor";
             _root.记录玩家货币变化 = function():Void {};
             _root.获取虚拟币值 = function():Void {};
@@ -61,15 +61,18 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
                 "task condition starts incomplete on an unlit node");
             var result:Object = api.executeLight("hp1");
             check(result.applied && result.success && _root.虚拟币==1000
-                    && _root.收集品栏.材料.getValue("蓝晶")==19 && _root.物品栏.背包.getItem(0).value==90
+                    && _root.收集品栏.材料.getValue("砒霜")==19 && _root.物品栏.背包.getItem(0).value==90
                     && result.costItems.length==2 && result.costItems[0].count==1 && result.costItems[1].count==10,
-                "A lights once, consumes one blue crystal and ten MP potions without spending K points");
+                "A lights once, consumes one arsenic and ten MP potions without spending K points");
             check(_root.__meridianTaskChecks==1,"a new lit node refreshes task completion projection once");
             var publicState:Object = api.buildStateResult();
             check(publicState.meridians[0].nodes[0].costValid===true
-                    && publicState.meridians[0].nodes[0].costItems[0].name=="蓝晶"
-                    && publicState.itemValues["蓝晶"]==19 && publicState.itemValues["普通mp药剂"]==90,
+                    && publicState.meridians[0].nodes[0].costItems[0].name=="砒霜"
+                    && publicState.itemValues["砒霜"]==19 && publicState.itemValues["普通mp药剂"]==90,
                 "state projects valid recipes and live material/potion ownership");
+            check(publicState.meridians[0].nodes[1].costItems[0].count==3
+                    && publicState.meridians[0].nodes[1].costItems[1].count==192,
+                "later nodes apply the progressive curve and final multiplier");
             check(api.getBonus("hp")==50,"A bonus follows lit set");
             check(org.flashNight.arki.achievement.ObjectiveEvaluator.rawOf("meridianNode",{nodeId:"hp1"})==1
                     && org.flashNight.arki.achievement.ObjectiveEvaluator.rawOf("meridianLitCount",{meridianId:"m"})==1,
@@ -79,7 +82,7 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
                 "already lit state satisfies task completion and detail progress without a new event");
             result = api.executeLight("hp1");
             check(result.success && _root.虚拟币==1000 && _root.__meridianSaves==1
-                    && _root.收集品栏.材料.getValue("蓝晶")==19 && _root.物品栏.背包.getItem(0).value==90
+                    && _root.收集品栏.材料.getValue("砒霜")==19 && _root.物品栏.背包.getItem(0).value==90
                     && _root.__meridianTaskChecks==1,"duplicate has no material fee, save replay, or extra task projection");
             var context:Object=org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().contextToken();
             _root._saveExt={meridians:{v:1,nodes:{hp1:true}},rewardInbox:{v:2}};
@@ -95,7 +98,7 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
                 "objective reads cannot leak A progress into B");
             var missingResult:Object = api.executeLight("hp1");
             check(missingResult.error=="insufficient_items" && missingResult.missingItems.length==2
-                    && missingResult.missingItems[0].name=="蓝晶" && missingResult.missingItems[0].owned==0
+                    && missingResult.missingItems[0].name=="砒霜" && missingResult.missingItems[0].owned==0
                     && !api.isNodeLit("hp1"),"B cannot reuse A receipt and reports exact missing materials");
             _root.savePath = "isolated-meridian-A"; _root._saveExt = extA;
             check(api.getBonus("hp")==50 && api.executeLight("hp1").error=="already_lit","A return recomputes without old operation cache");
@@ -106,7 +109,7 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
             result = api.executeLight("hp1");
             var saves:Number = _root.__meridianSaves;
             check(result.applied && result.savePending && _root.虚拟币==1000
-                    && _root.收集品栏.材料.getValue("蓝晶")==19 && _root.物品栏.背包.getItem(0).value==90,
+                    && _root.收集品栏.材料.getValue("砒霜")==19 && _root.物品栏.背包.getItem(0).value==90,
                 "pending save retains committed memory and the exact material debit");
             _root._saveExt={meridians:{v:1,nodes:{hp1:true}},rewardInbox:{v:2}};
             _root.__meridianSaveOk = true;
@@ -145,7 +148,7 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
         trace("MeridianPanelServiceTest Tests Passed: "+passed);
         trace("MeridianPanelServiceTest Tests Failed: "+failed);
     }
-    private static function installAssets(blue:Number, mp:Number, hp:Number):Void {
+    private static function installAssets(arsenic:Number, mp:Number, hp:Number):Void {
         var bag:Object = new org.flashNight.arki.item.itemCollection.ArrayInventory(null,20);
         if (mp > 0) bag.add(-1,new org.flashNight.arki.item.BaseItem("普通mp药剂",mp,1),null);
         if (hp > 0) bag.add(-1,new org.flashNight.arki.item.BaseItem("普通hp药剂",hp,1),null);
@@ -153,7 +156,7 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
             装备栏:new org.flashNight.arki.item.itemCollection.EquipmentInventory(null),
             战备箱:new org.flashNight.arki.item.itemCollection.ArrayInventory(null,8)};
         var materials:Object = new org.flashNight.arki.item.itemCollection.DictCollection(null);
-        if (blue > 0) materials.addValue("蓝晶",blue);
+        if (arsenic > 0) materials.addValue("砒霜",arsenic);
         _root.收集品栏 = {材料:materials,情报:new org.flashNight.arki.item.itemCollection.DictCollection(null)};
     }
     private static function replaceContext(ext:Object):Void {
