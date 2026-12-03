@@ -44,7 +44,7 @@ this.removeMovieClip();
           <frames>
             <DOMFrame index="0" duration="11" keyMode="9728">
               <elements>
-                <DOMDynamicText name="hitPointText" selected="true" fontRenderingMode="standard" left="1.4" width="30.1" height="12.75" isSelectable="false" variableName="this.hitPoint">
+                <DOMDynamicText name="hitPointText" selected="true" fontRenderingMode="standard" left="1.4" width="30.1" height="13.35" isSelectable="false" variableName="this.hitPoint">
                   <matrix>
                     <Matrix tx="-17.25" ty="-21.65"/>
                   </matrix>
@@ -52,7 +52,7 @@ this.removeMovieClip();
                     <DOMTextRun>
                       <characters>999</characters>
                       <textAttrs>
-                        <DOMTextAttrs alignment="center" aliasText="false" alpha="0.717647058823529" bitmapSize="240" face="LcdStd" fillColor="#79EFFF" target="_self"/>
+                        <DOMTextAttrs alignment="center" aliasText="false" alpha="0.713725490196078" bitmapSize="240" face="LcdStd" fillColor="#79EFFF" target="_self"/>
                       </textAttrs>
                     </DOMTextRun>
                   </textRuns>

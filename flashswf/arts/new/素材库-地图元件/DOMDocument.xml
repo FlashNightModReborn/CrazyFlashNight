@@ -1,4 +1,4 @@
-<DOMDocument xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" backgroundColor="#999999" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" majorVersion="12" buildNumber="481" timelineLabelWidth="208" previewMode="anti alias" nextSceneIdentifier="2" playOptionsPlayLoop="false" playOptionsPlayPages="false" playOptionsPlayFrameActions="false" autoSaveHasPrompted="true">
+<DOMDocument xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" backgroundColor="#999999" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" majorVersion="12" buildNumber="481" timelineLabelWidth="208" nextSceneIdentifier="2" playOptionsPlayLoop="false" playOptionsPlayPages="false" playOptionsPlayFrameActions="false" autoSaveHasPrompted="true">
      <folders>
           <DOMFolderItem name="03.摆件" itemID="67321af0-00000c8d"/>
           <DOMFolderItem name="03.摆件/铁丝栏" itemID="6720aa4a-00001286" isExpanded="true"/>
@@ -123,6 +123,8 @@
           <Include href="出生点-钻头/出生点-钻头.xml" itemID="65c25869-00002480" lastModified="1750604155"/>
           <Include href="地图箭头.xml" itemID="674eec7a-000002c6" lastModified="1733225704"/>
           <Include href="地图箭头-单体.xml" itemIcon="1" loadImmediate="false" itemID="674eec7b-000002c7" lastModified="1733225595"/>
+          <Include href="电话亭.xml" loadImmediate="false" itemID="6af4889e-0000020e" lastModified="1796313697"/>
+          <Include href="电话亭门1.xml" loadImmediate="false" itemID="6af488a9-00000213" lastModified="1794410665"/>
           <Include href="歌留多/歌留多胯.xml" itemIcon="1" loadImmediate="false" itemID="67096725-00000045" lastModified="1728926122"/>
           <Include href="歌留多/歌留多身体.xml" itemIcon="1" loadImmediate="false" itemID="67095275-0000000f" lastModified="1728926122"/>
           <Include href="歌留多/歌留多手-侧面张开.xml" itemIcon="1" loadImmediate="false" itemID="6709f7c6-000002b6" lastModified="1728926122"/>
@@ -176,7 +178,7 @@
           <Include href="汽车炸弹/敌人-汽车炸弹.xml" itemID="683affa3-00000226" lastModified="1750183556"/>
           <Include href="汽车炸弹/空中小火焰爆炸.xml" itemIcon="1" loadImmediate="false" itemID="65742c41-000007ce" lastModified="1748698817"/>
           <Include href="汽车炸弹/汽车炸弹闪光提示.xml" loadImmediate="false" itemID="6851b42a-0000151f" lastModified="1750185002"/>
-          <Include href="生存战-迷之盔甲君.xml" itemID="65c24b22-00000ce9" lastModified="1740850734"/>
+          <Include href="生存战-迷之盔甲君.xml" itemID="65c24b22-00000ce9" lastModified="1796313890"/>
           <Include href="生存战素材/Symbol 2.xml" itemIcon="1" loadImmediate="false" itemID="65c24a9a-00000cbd" lastModified="1699960314"/>
           <Include href="生存战素材/Symbol 7.xml" itemIcon="1" loadImmediate="false" itemID="65c24a9a-00000cc1" lastModified="1699960314"/>
           <Include href="生存战素材/Symbol 9.xml" itemIcon="1" loadImmediate="false" itemID="65c24a9a-00000cc3" lastModified="1699960314"/>
@@ -202,7 +204,7 @@
           <Include href="生存战素材/Symbol 29.xml" itemIcon="1" loadImmediate="false" itemID="65c24a9a-00000cd7" lastModified="1699960314"/>
           <Include href="生存战素材/Symbol 30.xml" itemIcon="1" loadImmediate="false" itemID="65c24a9a-00000cd8" lastModified="1699960314"/>
           <Include href="生存战素材/Symbol 31.xml" itemIcon="1" loadImmediate="false" itemID="65c24a9a-00000cd9" lastModified="1699960314"/>
-          <Include href="生存战素材/Symbol 32.xml" loadImmediate="false" itemID="65c24a9a-00000cda" lastModified="1740850674"/>
+          <Include href="生存战素材/Symbol 32.xml" loadImmediate="false" itemID="65c24a9a-00000cda" lastModified="1796313577"/>
           <Include href="生存战素材/Symbol 33.xml" itemIcon="0" loadImmediate="false" itemID="65c24a9a-00000cdb" lastModified="1699960314"/>
           <Include href="生存战素材/Symbol 36.xml" loadImmediate="false" itemID="65c24a9a-00000cdc" lastModified="1699960314"/>
           <Include href="生存战素材/Symbol 37.xml" itemIcon="1" loadImmediate="false" itemID="65c24a9a-00000cdd" lastModified="1699960314"/>
@@ -1142,6 +1144,7 @@
                     <SolidSwatchItem color="#626262" brightness="92"/>
                     <SolidSwatchItem color="#3B3B3B" brightness="56"/>
                     <SolidSwatchItem color="#45C9EE" hue="129" saturation="200" brightness="145"/>
+                    <SolidSwatchItem color="#2F2020" saturation="45" brightness="37"/>
                </swatches>
           </swatchList>
      </swatchLists>
@@ -1203,6 +1206,7 @@
      </persistentData>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="430062" publishTime="1796313683"/>
           <PublishItem publishSize="431991" publishTime="1788685874"/>
           <PublishItem publishSize="432004" publishTime="1788685853"/>
           <PublishItem publishSize="431923" publishTime="1788685105"/>
@@ -1222,6 +1226,5 @@
           <PublishItem publishSize="418530" publishTime="1769708942"/>
           <PublishItem publishSize="418531" publishTime="1769708933"/>
           <PublishItem publishSize="418879" publishTime="1754996298"/>
-          <PublishItem publishSize="418939" publishTime="1754995616"/>
      </publishHistory>
 </DOMDocument>

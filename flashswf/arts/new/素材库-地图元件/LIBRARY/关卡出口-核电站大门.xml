@@ -54,7 +54,7 @@ _root.gameworld.dispatcher.subscribeOnce("Clear", function() {
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle1="1" strokeStyle="1" edges="!1884 3|-2040 3!-2040 3|-2040 -5141!-2040 -5141|1884 -5141!1884 -5141|1884 3"/>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="!1884 -5141|1884 3!1884 3|-2040 3!-2040 3|-2040 -5141!-2040 -5141|1884 -5141"/>
                   </edges>
                 </DOMShape>
               </elements>
