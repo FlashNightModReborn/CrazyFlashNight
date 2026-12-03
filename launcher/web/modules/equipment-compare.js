@@ -120,6 +120,20 @@
         return p.tierSlotUsed === true;
     }
 
+    var CORE_STAT_KEYS = {
+        power: 1, defence: 1, damage: 1, hp: 1, mp: 1, bullet: 1,
+        interval: 1, capacity: 1, gunpower: 1, knifepower: 1, punch: 1, force: 1
+    };
+
+    function deltaPriority(entry) {
+        if (!entry) return 9;
+        if (entry.key === 'reqLevel') return 0;
+        if (entry.key === 'weight' && entry.tone === 'down') return 0;
+        if (CORE_STAT_KEYS[entry.key]) return entry.tone === 'down' ? 1 : 2;
+        if (entry.tone === 'down') return 3;
+        return 4;
+    }
+
     /**
      * Compare currently equipped item vs candidate item.
      * Returns null when candidate is absent or has neither compareStats nor structural diffs.
@@ -134,10 +148,10 @@
         var curName = hasCurrent ? (itemName(currentObj) || '当前装备') : '空槽';
         var candName = itemName(candidateObj) || '候选装备';
 
-        var deltas = [];
+        var allDeltas = [];
         var comparedStatCount = 0;
         if (candStats && (!hasCurrent || curStats)) {
-            for (var i = 0; i < STAT_SPECS.length && deltas.length < maxDeltas; i++) {
+            for (var i = 0; i < STAT_SPECS.length; i++) {
                 var spec = STAT_SPECS[i];
                 var hasCur = !!(curStats && own(curStats, spec.key));
                 var hasCand = !!(candStats && own(candStats, spec.key));
@@ -150,11 +164,12 @@
                 if (!hasCurrent) {
                     comparedStatCount++;
                     if (Math.abs(candVal) < 1e-9) continue;
-                    deltas.push({
+                    allDeltas.push({
                         key: spec.key,
                         label: spec.label,
                         text: fmtNum(candVal) + spec.suffix,
-                        tone: spec.better === 'neutral' ? 'neutral' : 'up'
+                        tone: spec.better === 'neutral' ? 'neutral' : 'up',
+                        _order: i
                     });
                     continue;
                 }
@@ -170,20 +185,36 @@
                 else if (spec.better === 'low') tone = diff < 0 ? 'up' : 'down';
 
                 var sign = diff > 0 ? '+' : '';
+                var rangeText = fmtNum(curVal) + '→' + fmtNum(candVal) + spec.suffix;
                 var detailText = spec.better === 'neutral'
-                    ? (fmtNum(curVal) + '→' + fmtNum(candVal) + spec.suffix)
+                    ? rangeText
                     : (sign + fmtNum(diff) + spec.suffix);
-                deltas.push({
+                allDeltas.push({
                     key: spec.key,
                     label: spec.label,
                     diff: diff,
                     from: curVal,
                     to: candVal,
+                    suffix: spec.suffix,
+                    rangeText: spec.better === 'neutral' ? '' : rangeText,
                     text: detailText,
-                    tone: tone
+                    tone: tone,
+                    _order: i
                 });
             }
         }
+
+        if (allDeltas.length > 1) {
+            allDeltas.sort(function(a, b) {
+                var pa = deltaPriority(a);
+                var pb = deltaPriority(b);
+                if (pa !== pb) return pa - pb;
+                return a._order - b._order;
+            });
+        }
+        for (var k = 0; k < allDeltas.length; k++) delete allDeltas[k]._order;
+        var deltas = allDeltas.slice(0, maxDeltas);
+        var hiddenDeltas = allDeltas.slice(maxDeltas);
 
         var notes = [];
         var curEnh = hasCurrent ? enhancementOf(currentObj) : 0;
@@ -282,6 +313,9 @@
                 currentName: curName,
                 candidateName: candName,
                 deltas: [],
+                hiddenDeltas: [],
+                hiddenCount: 0,
+                allDeltas: [],
                 notes: [{ kind: 'equal', text: '基础面板数值持平', tone: 'neutral' }]
             };
         }
@@ -291,8 +325,24 @@
             currentName: curName,
             candidateName: candName,
             deltas: deltas,
+            hiddenDeltas: hiddenDeltas,
+            hiddenCount: hiddenDeltas.length,
+            allDeltas: allDeltas,
             notes: notes
         };
+    }
+
+    function createDeltaChip(doc, d) {
+        var chip = doc.createElement('span');
+        chip.className = 'equipment-compare-chip';
+        chip.setAttribute('data-tone', d.tone || 'neutral');
+        chip.setAttribute('data-stat-key', d.key);
+        if (d.rangeText) {
+            chip.setAttribute('data-range', d.rangeText);
+            chip.setAttribute('title', d.label + '：' + d.rangeText + ' (' + d.text + ')');
+        }
+        chip.textContent = d.label + ' ' + d.text;
+        return chip;
     }
 
     function renderStrip(hostEl, comparison) {
@@ -314,13 +364,7 @@
         row.className = 'equipment-compare-deltas';
         var i, chip;
         for (i = 0; i < comparison.deltas.length; i++) {
-            var d = comparison.deltas[i];
-            chip = doc.createElement('span');
-            chip.className = 'equipment-compare-chip';
-            chip.setAttribute('data-tone', d.tone || 'neutral');
-            chip.setAttribute('data-stat-key', d.key);
-            chip.textContent = d.label + ' ' + d.text;
-            row.appendChild(chip);
+            row.appendChild(createDeltaChip(doc, comparison.deltas[i]));
         }
         for (i = 0; i < comparison.notes.length; i++) {
             var n = comparison.notes[i];
@@ -331,7 +375,31 @@
             chip.textContent = n.text;
             row.appendChild(chip);
         }
+        var hiddenList = Array.isArray(comparison.hiddenDeltas) ? comparison.hiddenDeltas : [];
+        var extraRow = null;
+        if (hiddenList.length > 0) {
+            var moreBtn = doc.createElement('button');
+            moreBtn.type = 'button';
+            moreBtn.className = 'equipment-compare-more';
+            moreBtn.setAttribute('aria-expanded', 'false');
+            moreBtn.setAttribute('data-hidden-count', String(hiddenList.length));
+            moreBtn.textContent = '另有 ' + hiddenList.length + ' 项 ▾';
+            extraRow = doc.createElement('div');
+            extraRow.className = 'equipment-compare-deltas equipment-compare-extra';
+            extraRow.hidden = true;
+            for (i = 0; i < hiddenList.length; i++) {
+                extraRow.appendChild(createDeltaChip(doc, hiddenList[i]));
+            }
+            moreBtn.addEventListener('click', function() {
+                var expanded = extraRow.hidden;
+                extraRow.hidden = !expanded;
+                moreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                moreBtn.textContent = expanded ? '收起 ▴' : ('另有 ' + hiddenList.length + ' 项 ▾');
+            });
+            row.appendChild(moreBtn);
+        }
         hostEl.appendChild(row);
+        if (extraRow) hostEl.appendChild(extraRow);
         hostEl.hidden = false;
         return true;
     }

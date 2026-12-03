@@ -81,7 +81,6 @@ var CraftingDetailPresenter = (function() {
         this.scroller.appendChild(this.heroHost);
         this.scroller.appendChild(this.quantityPanel);
         this.scroller.appendChild(this.materialHost);
-        this.scroller.appendChild(this.summaryHost);
 
         this.commitBar = new WorkbenchComponents.CommitBar({
             document:this._document,
@@ -103,6 +102,7 @@ var CraftingDetailPresenter = (function() {
 
         this.root.appendChild(this.chrome.root);
         this.root.appendChild(this.scroller);
+        this.root.appendChild(this.summaryHost);
         this.commitBar.mount(this.root);
         this.render({});
     }
@@ -290,15 +290,21 @@ var CraftingDetailPresenter = (function() {
         }
         var summary = this._document.createElement('section');
         summary.className = 'crafting-cost-summary';
-        var money = textNode(this._document, 'span', '', '金币 ');
-        money.appendChild(textNode(this._document, 'b', '', model.moneyText || '0'));
-        var kpoints = textNode(this._document, 'span', '', 'K 点 ');
-        kpoints.appendChild(textNode(this._document, 'b', '', model.kpointsText || '0'));
+        var doc = this._document;
+        var appendCurrency = function(label, valueText, deltaText, isShort) {
+            var wrap = textNode(doc, 'span', 'crafting-cost-item', label + ' ');
+            wrap.appendChild(textNode(doc, 'b', isShort ? 'is-short' : '', valueText || '0'));
+            if (deltaText) {
+                wrap.appendChild(textNode(doc, 'small',
+                    'crafting-cost-after' + (isShort ? ' is-short' : ''), ' ' + deltaText));
+            }
+            summary.appendChild(wrap);
+        };
+        appendCurrency('金币', model.moneyText, model.moneyAfterText, model.moneyShort === true);
+        appendCurrency('K 点', model.kpointsText, model.kpointsAfterText, model.kpointsShort === true);
         var capacity = textNode(this._document, 'span',
             'crafting-capacity ' + (model.enoughSpace ? 'ok' : 'bad'),
             model.enoughSpace ? '容量可用' : '背包空间不足');
-        summary.appendChild(money);
-        summary.appendChild(kpoints);
         summary.appendChild(capacity);
         this.summaryHost.appendChild(summary);
     };

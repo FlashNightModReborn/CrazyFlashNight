@@ -688,6 +688,17 @@ var CraftingPanel = (function() {
         var output = displayPreview && displayPreview.output;
         var previewCurrent = previewMatchesCurrent();
         var cost = displayPreview && displayPreview.cost || {};
+        var balance = (displayPreview && displayPreview.balance) || (_snapshot && _snapshot.balance) || {};
+        var moneyCost = Number(cost.money || 0);
+        var kpointsCost = Number(cost.kpoints || 0);
+        var moneyBal = balance.money != null && isFinite(Number(balance.money)) ? Number(balance.money) : null;
+        var kpointsBal = balance.kpoints != null && isFinite(Number(balance.kpoints)) ? Number(balance.kpoints) : null;
+        var moneyShort = moneyCost > 0 && moneyBal !== null && moneyBal < moneyCost;
+        var kpointsShort = kpointsCost > 0 && kpointsBal !== null && kpointsBal < kpointsCost;
+        var moneyAfterText = moneyCost > 0 && moneyBal !== null
+            ? (moneyShort ? ('缺 ' + formatNumber(moneyCost - moneyBal)) : ('→ 余 ' + formatNumber(moneyBal - moneyCost))) : '';
+        var kpointsAfterText = kpointsCost > 0 && kpointsBal !== null
+            ? (kpointsShort ? ('缺 ' + formatNumber(kpointsCost - kpointsBal)) : ('→ 余 ' + formatNumber(kpointsBal - kpointsCost))) : '';
         var canCommit = !_busy && !_previewBusy && !_planBusy && !_organizerBusy && !_remoteBuyBusy
             && !_procurementNavigation && !_nestedRecipeNavigation
             && !_needsReconcile && !_needsRefresh && !hasPendingQuantityDraft()
@@ -747,7 +758,11 @@ var CraftingPanel = (function() {
                 || !!_procurementNavigation || !!_nestedRecipeNavigation
                 || _needsReconcile || _needsRefresh || hasPendingQuantityDraft() || !previewCurrent,
             moneyText:formatNumber(cost.money),
+            moneyAfterText:moneyAfterText,
+            moneyShort:moneyShort,
             kpointsText:formatNumber(cost.kpoints),
+            kpointsAfterText:kpointsAfterText,
+            kpointsShort:kpointsShort,
             enoughSpace:!!(displayPreview && displayPreview.enoughSpace),
             batchEligible:!!(recipe && recipe.batchEligible === true),
             craftCount:_craftCount,

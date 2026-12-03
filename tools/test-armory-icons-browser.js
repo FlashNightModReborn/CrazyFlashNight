@@ -203,6 +203,63 @@ async function main() {
         assert.equal(continuity.clearedCta, true, 'V3 P1a: filtering out selected recipe must clear commit target');
         assert.ok(continuity.idleMsg.includes('重新选择'), 'V3 P1a: idle state should explain filtered target reset, got ' + continuity.idleMsg);
 
+        // #410: multi-procurement material rows must wrap actions cleanly onto a sub-row
+        // without squeezing material names or causing horizontal overflow.
+        await page.click('.arm-item:nth-child(1)');
+        await page.waitForSelector('.arm-doc-list');
+        const multiProc = await page.evaluate(() => {
+            const list = document.querySelector('.arm-doc-list');
+            const row = document.createElement('div');
+            row.className = 'arm-req unmet';
+            const icon = document.createElement('span');
+            icon.className = 'arm-req-icon';
+            const wrap = document.createElement('span');
+            wrap.className = 'arm-iconwrap empty';
+            icon.appendChild(wrap);
+            const name = document.createElement('span');
+            name.className = 'arm-req-name';
+            name.textContent = 'M4A1 战术版（精铸枪机组件） · 0 / 2';
+            const actions = document.createElement('span');
+            actions.className = 'arm-req-actions';
+            const shops = ['军火商安娜', '后勤补给官', '黑市商人', '铁枪会工坊', 'K点商城', '公社军需处'];
+            for (const s of shops) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'arm-proc-btn';
+                btn.textContent = '前往·' + s;
+                actions.appendChild(btn);
+            }
+            const mark = document.createElement('span');
+            mark.className = 'arm-req-mark';
+            mark.textContent = '缺口';
+            row.appendChild(icon);
+            row.appendChild(name);
+            row.appendChild(actions);
+            row.appendChild(mark);
+            list.appendChild(row);
+            const rowRect = row.getBoundingClientRect();
+            const nameRect = name.getBoundingClientRect();
+            const actionsRect = actions.getBoundingClientRect();
+            const btns = Array.from(actions.querySelectorAll('.arm-proc-btn'));
+            const maxBtnRight = Math.max(...btns.map(b => b.getBoundingClientRect().right));
+            return {
+                listScrollWidth: list.scrollWidth,
+                listClientWidth: list.clientWidth,
+                nameWidth: Math.round(nameRect.width),
+                actionsBelowName: actionsRect.top >= nameRect.bottom - 1,
+                allButtonsInsideRow: maxBtnRight <= rowRect.right + 1,
+                buttonCount: btns.length
+            };
+        });
+        assert.ok(multiProc.listScrollWidth <= multiProc.listClientWidth + 1,
+            '#410: .arm-doc-list must have zero horizontal overflow with 6 shop buttons, got ' + multiProc.listScrollWidth + '/' + multiProc.listClientWidth);
+        assert.ok(multiProc.nameWidth >= 140,
+            '#410: .arm-req-name must not be squeezed, got width=' + multiProc.nameWidth);
+        assert.equal(multiProc.actionsBelowName, true,
+            '#410: .arm-req-actions must wrap cleanly below .arm-req-name');
+        assert.equal(multiProc.allButtonsInsideRow, true,
+            '#410: all procurement buttons must stay inside row right edge');
+
         assert.deepEqual(errors, []);
         console.log('Armory icons + #366 geometry passed: 36/64/20 px, 5 cols, list=' + geoBase.listWidth + 'px, body=' + geoBase.bodyHeight + 'px, ' + phases.seen + ' animation frames.');
     } finally {

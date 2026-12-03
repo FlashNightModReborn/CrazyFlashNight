@@ -317,14 +317,14 @@
     padding:14px 0 6px; display:flex; flex-direction:column;
 }
 .cooking-req {
-    display:flex; align-items:center; gap:8px;
-    height:32px; padding:0 4px;
+    display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px;
+    min-height:32px; padding:4px; box-sizing:border-box;
     font-size:11px; color:var(--ck-ink);
 }
 .cooking-req.infra { color:var(--wb-cooking-cooking-req-infra-color); }
 .cooking-req.unmet .cooking-req-name { color:var(--ck-blocked); }
 .cooking-req-icon {
-    flex:0 0 auto; width:20px; height:20px;
+    flex:0 0 auto; order:1; width:20px; height:20px;
     display:inline-flex; align-items:center; justify-content:center;
     overflow:hidden;
     background:var(--wb-cooking-cooking-req-icon-background);
@@ -333,16 +333,16 @@
 }
 .cooking-req-icon:empty { background:transparent; border-color:transparent; outline-color:transparent; }
 .cooking-req-name {
-    flex:1 1 auto; min-width:0;
+    flex:1 1 140px; min-width:0; order:1;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 .cooking-req-value {
-    flex:0 0 auto; font-family:Consolas,"Microsoft YaHei",monospace;
+    flex:0 0 auto; order:2; font-family:Consolas,"Microsoft YaHei",monospace;
     font-size:10px; color:var(--ck-ink-soft);
 }
 .cooking-req.unmet .cooking-req-value { color:var(--ck-blocked); }
 .cooking-req-mark {
-    flex:0 0 auto; width:18px; text-align:center;
+    flex:0 0 auto; order:2; width:18px; text-align:center;
     font:700 13px/1 "KaiTi","Microsoft YaHei",serif;
 }
 .cooking-req-mark.ok { color:var(--wb-cooking-cooking-req-mark-ok-color); }
@@ -447,7 +447,10 @@
     color:var(--ck-muted); font-size:12px; line-height:1; cursor:pointer;
 }
 .cooking-search-clear:hover { color:var(--wb-cooking-cooking-close-hover-color); }
-.cooking-req-actions { display:flex; align-items:center; gap:4px; flex:0 0 auto; }
+.cooking-req-actions {
+    display:flex; flex-wrap:wrap; align-items:center; gap:4px;
+    flex:1 0 100%; order:3; padding-left:28px;
+}
 .cooking-proc-btn {
     padding:1px 6px; font-size:10px; line-height:1.3; white-space:nowrap;
     border:1px solid var(--ck-rule-red); border-radius:2px;

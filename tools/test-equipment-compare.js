@@ -171,6 +171,88 @@ test('compare degrades gracefully when compareStats absent', () => {
         { presentation: { displayName: 'B', compareStats: { power: 50 } } }
     );
     assert(sameStats && sameStats.notes[0].kind === 'equal');
+    assert.strictEqual(sameStats.hiddenCount, 0);
+});
+
+test('compare scans all 19 stats, prioritizes reqLevel/weight/down regressions, and exposes hiddenDeltas', () => {
+    const cur = {
+        presentation: {
+            displayName: '轻型步枪',
+            compareStats: {
+                power: 100, defence: 10, damage: 5, hp: 100, mp: 50,
+                gunpower: 10, accuracy: 20, weight: 6, reqLevel: 20
+            }
+        }
+    };
+    const cand = {
+        presentation: {
+            displayName: '重型步枪',
+            compareStats: {
+                power: 140, defence: 20, damage: 15, hp: 160, mp: 80,
+                gunpower: 25, accuracy: 12, weight: 11.5, reqLevel: 35
+            }
+        }
+    };
+    const res = EquipmentCompare.compare(cur, cand, { maxDeltas: 5 });
+    assert(res, 'comparison produced');
+    assert.strictEqual(res.allDeltas.length, 9, 'all 9 changed stats captured');
+    assert.strictEqual(res.deltas.length, 5, 'top 5 shown in primary strip');
+    assert.strictEqual(res.hiddenCount, 4, 'remaining 4 preserved in hiddenDeltas');
+    assert.strictEqual(res.hiddenDeltas.length, 4);
+    const shownKeys = res.deltas.map(d => d.key);
+    assert(shownKeys.includes('reqLevel'), 'reqLevel qualification gate must never be silently truncated');
+    assert(shownKeys.includes('weight'), 'weight increase regression must never be silently truncated');
+    assert(shownKeys.includes('power'), 'core stat power kept in primary strip');
+    const weightDelta = res.deltas.find(d => d.key === 'weight');
+    assert.strictEqual(weightDelta.tone, 'down');
+    assert.strictEqual(weightDelta.text, '+5.5kg');
+    assert.strictEqual(weightDelta.rangeText, '6→11.5kg');
+    const powerDelta = res.deltas.find(d => d.key === 'power');
+    assert.strictEqual(powerDelta.rangeText, '100→140');
+});
+
+test('renderStrip populates data-range without altering chip textContent and supports expand toggle', () => {
+    function makeEl(tag) {
+        const el = {
+            tagName: tag.toUpperCase(),
+            className: '',
+            textContent: '',
+            hidden: false,
+            attrs: {},
+            children: [],
+            listeners: {},
+            get firstChild() { return this.children[0] || null; },
+            appendChild(c) { this.children.push(c); return c; },
+            removeChild(c) { const i = this.children.indexOf(c); if (i >= 0) this.children.splice(i, 1); },
+            setAttribute(k, v) { this.attrs[k] = String(v); },
+            getAttribute(k) { return this.attrs[k]; },
+            addEventListener(type, fn) { this.listeners[type] = fn; }
+        };
+        return el;
+    }
+    const fakeDoc = { createElement: makeEl };
+    const host = makeEl('div');
+    host.ownerDocument = fakeDoc;
+    const res = EquipmentCompare.compare(
+        { presentation: { displayName: 'A', compareStats: { power: 100, defence: 10, hp: 50, mp: 20, gunpower: 5, weight: 5, reqLevel: 10 } } },
+        { presentation: { displayName: 'B', compareStats: { power: 125, defence: 20, hp: 80, mp: 30, gunpower: 15, weight: 9, reqLevel: 20 } } },
+        { maxDeltas: 5 }
+    );
+    assert.strictEqual(EquipmentCompare.renderStrip(host, res), true);
+    const primaryRow = host.children[1];
+    const extraRow = host.children[2];
+    const powerChip = primaryRow.children.find(c => c.attrs['data-stat-key'] === 'power');
+    assert.strictEqual(powerChip.textContent, '威力 +25', 'textContent contract preserved');
+    assert.strictEqual(powerChip.attrs['data-range'], '100→125', 'range exposed via data-range');
+    const moreBtn = primaryRow.children.find(c => c.className === 'equipment-compare-more');
+    assert(moreBtn, 'expand button rendered for hidden deltas');
+    assert.strictEqual(moreBtn.textContent, '另有 2 项 ▾');
+    assert.strictEqual(extraRow.hidden, true);
+    moreBtn.listeners.click();
+    assert.strictEqual(extraRow.hidden, false);
+    assert.strictEqual(moreBtn.attrs['aria-expanded'], 'true');
+    assert.strictEqual(moreBtn.textContent, '收起 ▴');
+    assert.strictEqual(extraRow.children.length, 2);
 });
 
 let passed = 0;
