@@ -163,13 +163,20 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         // 只有长枪且处于自瞄模式时才应用自动瞄准逻辑
         if (weaponType == "长枪" && owner.自瞄中) {
             var target = _root.gameworld[owner.攻击目标];
-            
-            if (target.hp > 0) {
+
+            // 2026-12-03 修复：显式判空。目标名失效/被覆盖时此前靠 undefined.hp>0 隐式降级，
+            // 现显式走重置分支，语义一致且防御明确。
+            if (target != null && target.hp > 0) {
                 // 计算到目标的轨迹
                 var distX:Number = target._x - bulletProps.shootX;
+                // 瞄准点高度：身体中心 + 浮空抬升（2026-12-03 修复：此前不含浮空高度，
+                // 与准星端 自瞄准星/手枪搓招瞄准角 的口径不一致，打浮空目标时子弹
+                // 从准星上方掠过）。浮空抬升同样乘身高系数，与准星端一致。
                 var defaultHeight:Number = UnitUtil.calculateCenterOffset(target);
+                var airCoef:Number = (target.身高 != undefined && isFinite(Number(target.身高)) && Number(target.身高) > 0)
+                    ? Number(target.身高) / 175 : 1;
+                if (target.浮空高度) defaultHeight += Number(target.浮空高度) * airCoef;
                 var distY:Number = target._y - defaultHeight - bulletProps.shootY;
-                var distZ:Number = target.Z轴坐标 - bulletProps.shootZ;
                 
                 // 计算水平速度，保持子弹速度恒定
                 var speedX:Number = distX >= 0 ? bulletProps.子弹速度 : -bulletProps.子弹速度;

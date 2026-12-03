@@ -190,8 +190,10 @@ _root.技能函数.手枪搓招发数上限 = function(枪:Object, 是否后射:
 
 /**
  * 范围索敌：取自机 弧线方向 侧半场的敌人，按血量从高到低排序，取前 数量 名。
- * @param 弧线   "前"=面朝半场（默认朝向右为准），"后"=背向半场
- * @param 距离   索敌半径（x/z 平面距离，与 按距离索敌 同口径），缺省 800
+ * @param 弧线   "前"=面朝半场（默认朝向右为准），"后"=背向半场，
+ *               "上"=屏幕上半平面（2026-12-03 后撩上射：上方 180 度，dy<0 侧）
+ * @param 距离   索敌半径：前/后为 x/z 平面距离（与 按距离索敌 同口径）；
+ *               上/下为屏幕平面距离（dx/dy），缺省 800
  * @return Array 按血量降序的 {敌人, 血量, 距离}；空场返回 []
  */
 _root.技能函数.手枪搓招范围索敌 = function(自机:MovieClip, 数量:Number, 弧线:String, 距离:Number):Array {
@@ -204,11 +206,20 @@ _root.技能函数.手枪搓招范围索敌 = function(自机:MovieClip, 数量:
 		var 敌人 = 敌人列表[i];
 		if (敌人 == undefined || 敌人 == null || !(敌人.hp > 0)) continue;
 		var dx:Number = Number(敌人._x) - 自机._x;
-		// 180 度弧线：前 = 与朝向同侧，后 = 背向侧；正背分界线上（dx==0）两侧均计入
-		if (弧线 == "后") { if (面右 ? dx > 0 : dx < 0) continue; }
-		else { if (面右 ? dx < 0 : dx > 0) continue; }
-		var dz:Number = Number(敌人.Z轴坐标) - Number(自机.Z轴坐标);
-		var 实际距离:Number = Math.sqrt(dx * dx + dz * dz);
+		var 实际距离:Number;
+		if (弧线 == "上" || 弧线 == "下") {
+			// 上/下 180 度：按屏幕 Y 分割（Y 向下为正，上 = dy<0 侧；分界线 dy==0 两侧均计入）
+			var dy:Number = Number(敌人._y) - Number(自机._y);
+			if (弧线 == "上") { if (dy > 0) continue; }
+			else { if (dy < 0) continue; }
+			实际距离 = Math.sqrt(dx * dx + dy * dy);
+		} else {
+			// 180 度弧线：前 = 与朝向同侧，后 = 背向侧；正背分界线上（dx==0）两侧均计入
+			if (弧线 == "后") { if (面右 ? dx > 0 : dx < 0) continue; }
+			else { if (面右 ? dx < 0 : dx > 0) continue; }
+			var dz:Number = Number(敌人.Z轴坐标) - Number(自机.Z轴坐标);
+			实际距离 = Math.sqrt(dx * dx + dz * dz);
+		}
 		if (实际距离 > 索敌距离) continue;
 		结果.push({敌人:敌人, 血量:Number(敌人.hp), 距离:实际距离});
 	}
