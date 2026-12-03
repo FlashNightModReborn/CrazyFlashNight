@@ -68,6 +68,54 @@ namespace CF7Launcher.Tests.Tasks
             };
         }
 
+        [Theory]
+        [InlineData("bulkQuery", "{}")]
+        [InlineData("saveCart", "{\"cart\":[]}")]
+        public void NavigationLeaseRejectsBusinessUntilRelease(string command, string json)
+        {
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; });
+            task.SetPostToWeb(wire => posted.Add(JObject.Parse(wire)));
+            task.BindMaterialShopNavigationOwner("kshop", OwnerA);
+            Assert.True(task.TryAcquireMaterialShopNavigationLease("kshop", OwnerA, "lease.shop.1", out var witness));
+            var request = Request(json);
+            request["callId"] = "wb.lease.1";
+            task.HandleWebRequest(command, request);
+            task.HandleWebRequest(command, request);
+            Assert.Empty(sent);
+            Assert.Equal("busy", (string)Assert.Single(posted)["error"]);
+            Assert.True(task.IsMaterialShopNavigationLeaseCurrent(witness));
+            Assert.True(task.ReleaseMaterialShopNavigationLease(witness));
+            task.HandleWebRequest(command, request);
+            Assert.Empty(sent);
+            request["callId"] = "wb.lease.2";
+            task.HandleWebRequest(command, request);
+            Assert.Single(sent);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void NavigationWitnessCannotReleaseAReplacementLease(bool clearPending)
+        {
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; });
+            task.SetPostToWeb(wire => posted.Add(JObject.Parse(wire)));
+            task.BindMaterialShopNavigationOwner("kshop", OwnerA);
+            Assert.True(task.TryAcquireMaterialShopNavigationLease("kshop", OwnerA, "lease.a", out var old));
+            if (clearPending) task.ClearPending();
+            task.BindMaterialShopNavigationOwner("kshop", OwnerB);
+            Assert.True(task.TryAcquireMaterialShopNavigationLease("kshop", OwnerB, "lease.b", out var current));
+            Assert.False(task.IsMaterialShopNavigationLeaseCurrent(old));
+            Assert.False(task.ReleaseMaterialShopNavigationLease(old));
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"wb.lease.rebound\"}", OwnerB));
+            Assert.Empty(sent);
+            Assert.Equal("busy", (string)Assert.Single(posted)["error"]);
+            Assert.True(task.IsMaterialShopNavigationLeaseCurrent(current));
+        }
+
         private static JArray PurchasedLegacy()
         {
             return new JArray

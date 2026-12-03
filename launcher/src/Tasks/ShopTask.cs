@@ -318,18 +318,13 @@ namespace CF7Launcher.Tasks
             PendingRequest boundEntry = null;
             lock (_lock)
             {
-                if (_navigationLeaseToken != null)
-                {
-                    RememberRecentLocked(webCallId);
-                    localError = "busy";
-                }
-                else if (_activeWebCallIds.Contains(webCallId) || _recentWebCallIds.Contains(webCallId))
+                if (_activeWebCallIds.Contains(webCallId) || _recentWebCallIds.Contains(webCallId))
                 {
                     LogManager.Log("[ShopTask] duplicate/replayed callId ignored: " + webCallId);
                     return;
                 }
 
-                if (isWrite && _writeGate == WriteGateState.WritePending)
+                if (_navigationLeaseToken != null || (isWrite && _writeGate == WriteGateState.WritePending))
                 {
                     RememberRecentLocked(webCallId);
                     localError = "busy";
