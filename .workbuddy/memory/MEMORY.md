@@ -23,6 +23,19 @@
 本项目 Git 操作语境中的“暂存”指 Git 暂存区，不指 stash。
 这条提示只消除词义歧义，不授予暂存、提交或其他 Git 操作权限。
 
+## 联网操作顺序（2026-12-02 用户明确约定）
+
+所有联网操作（git fetch/pull/push/ls-remote 等）按以下顺序执行：
+
+1. **先恢复宿主存根**：`git checkout -- flashswf/gk-1-s.swf`（Steam 授权存根，运行时写入，不纳入提交）。
+2. **清除沙箱代理变量，走 Watt Toolkit 本地反代**：命令前加前缀
+   `env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY`
+   并加 `-c http.version=HTTP/1.1`。沙箱代理 `127.0.0.1:58238` 会绕过反代、导致 schannel 中断。
+   反代识别：`Steam++.Accelerator` 监听 `0.0.0.0:443`，hosts 中 github.com 指向 127.0.0.1（前提：用户已开启 Watt Toolkit + DoH）。
+3. **反代不通再走其他方法**（如直连、手动推送等），并在回复中说明。
+
+此约定只规定网络通道选择顺序，不改变各操作的授权边界；工程权威仍见 AGENTS.md。
+
 ## 历史调查索引
 
 日期日志与 topics 已退出 Git 索引；本机副本只作调查线索，不作为活跃导航依赖。

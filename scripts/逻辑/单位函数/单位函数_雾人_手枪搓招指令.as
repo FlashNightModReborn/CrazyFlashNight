@@ -246,6 +246,54 @@ _root.技能函数.手枪搓招瞄准角 = function(射击点:MovieClip, 目标:
 	return Math.atan2(dy, dx) * 180 / Math.PI;
 };
 
+/**
+ * 锁定瞄准的完整参数包（2026-12-03 修复：锁定射击 Z 轴深度不跟随目标）。
+ *
+ * 背景：命中判定在 BulletQueueProcessor 先做 Z 门控——
+ *   zOffset = 子弹.Z轴坐标 - 目标.Z轴坐标；|zOffset| >= Z轴攻击范围 → continue（不判碰撞）。
+ * 子弹出生 Z = shootZ = 发射者.Z轴坐标（BulletInitializer）。旧实现只设 fixedRotation，
+ * 走 LinearBulletMovement.updateWithDefaultMovement（xmov/ymov），Z 冻结在发射者 Y——
+ * 锁定不同深度的敌人时必被 Z 门控过滤，表现为「准星贴住目标却打不中」。
+ *
+ * 修复：同时写入 速度X/速度Y/ZY比例，使运动走 updateWithFullMovement：
+ *   每帧 Z轴坐标 = _y × ZY比例；ZY比例 = 目标瞄准点的 Z / Y，
+ *   故子弹 Y 飞到目标瞄准点时 Z 恰好收敛到目标 Z（与 WeaponFireCore.applyAimingLogic
+ *   的公式同口径）。角度/高度修正复用 手枪搓招瞄准角，保证 XY 瞄准与准星一致。
+ *
+ * @param 射击点   绑定攻击点（与 子弹属性初始化 的 shootX/shootY 同坐标口径）
+ * @param 目标     本帧锁定的敌人
+ * @param 子弹速度 速率（正；函数自行取符号，后射容器传的是负值也可）
+ * @return Object {角度, 速度X, 速度Y, ZY比例}；无法计算时返回 null（调用方保留原弹道）
+ */
+_root.技能函数.手枪搓招锁定瞄准 = function(射击点:MovieClip, 目标:MovieClip, 子弹速度:Number):Object {
+	if (射击点 == undefined || 射击点 == null || 目标 == undefined || 目标 == null) return null;
+	var 点:Object = {x:射击点._x, y:射击点._y};
+	射击点._parent.localToGlobal(点);
+	_root.gameworld.globalToLocal(点);
+	var 高度比例:Number = Number(目标.身高) / 175;
+	if (!isFinite(高度比例) || 高度比例 <= 0) 高度比例 = 1;
+	var 默认高度:Number = 目标.中心高度 ? Number(目标.中心高度) * 高度比例
+		: (目标.状态 == "倒地" ? 35 : 75);
+	var 瞄准Y:Number = Number(目标._y) - 默认高度;
+	if (目标.浮空高度) 瞄准Y -= Number(目标.浮空高度) * 高度比例;
+	var dx:Number = Number(目标._x) - Number(点.x);
+	var dy:Number = 瞄准Y - Number(点.y);
+	if (!isFinite(dx) || !isFinite(dy) || (dx == 0 && dy == 0)) return null;
+	var 角度弧度:Number = Math.atan2(dy, dx);
+	var 速率:Number = Math.abs(Number(子弹速度));
+	if (!isFinite(速率) || 速率 <= 0) 速率 = 10;
+	var 目标Z:Number = Number(目标.Z轴坐标);
+	// ZY比例 = 目标瞄准点Z / 目标瞄准点Y；瞄准Y 非有限或过小时放弃 Z 跟随（避免比例爆炸）
+	var ZY比例:Number = (isFinite(瞄准Y) && isFinite(目标Z) && Math.abs(瞄准Y) >= 1)
+		? 目标Z / 瞄准Y : NaN;
+	return {
+		角度: 角度弧度 * 180 / Math.PI,
+		速度X: Math.cos(角度弧度) * 速率,
+		速度Y: Math.sin(角度弧度) * 速率,
+		ZY比例: ZY比例
+	};
+};
+
 // ============================================================================
 // 方向判定
 // ============================================================================
