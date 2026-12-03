@@ -309,7 +309,9 @@ $productionBeginContracts = @(
         'ItemUtil.restorePlayerAssetSnapshot(assetSnapshot)',
         'PlayerAssetTransaction.rollback(assetTransaction)',
         'PlayerAssetTransaction.commit(assetTransaction)',
-        'operationId:"meridian." + nodeId', 'return failLight("context_changed")') }
+        'operationId:"meridian." + nodeId', 'return failLight("context_changed")',
+        'Math.pow(progress, Number(_costModel.progressExponent))',
+        'Number(nodeEntry.order) / (meridian.nodes.length - 1)') }
 )
 
 $auditedProductionBeginCount = 0
