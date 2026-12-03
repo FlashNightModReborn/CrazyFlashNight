@@ -40,7 +40,9 @@ class org.flashNight.arki.item.ItemUtilSnapshotTest {
         var old:Object = {inventory:_root.物品栏, collections:_root.收集品栏,
             save:_root.存档系统, money:_root.金钱, kpoints:_root.虚拟币,
             extExists:Object.prototype.hasOwnProperty.call(_root, "_saveExt"), ext:_root._saveExt};
-        _root.物品栏 = {背包:collection({0:{name:"急救包",value:2}}),
+        var initialBag:Object = {};
+        initialBag["0"] = {name:"急救包",value:2};
+        _root.物品栏 = {背包:collection(initialBag),
             药剂栏:collection({}), 装备栏:collection({})};
         _root.收集品栏 = {材料:collection({}), 情报:collection({})};
         _root.存档系统 = {dirtyMark:false};
