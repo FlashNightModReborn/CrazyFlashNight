@@ -452,6 +452,11 @@
             this._candidateSearchQuery = '';
             if (this._candidateSearch) this._candidateSearch.value = '';
         };
+        prototype._restoreCandidateSearch = function(raw) {
+            var str = String(raw || '');
+            this._candidateSearchQuery = str.trim().toLowerCase();
+            if (this._candidateSearch) this._candidateSearch.value = str;
+        };
         prototype._clearCandidateSearch = function() {
             this._resetCandidateSearch();
             this._applyCandidateSearch('');
@@ -486,6 +491,9 @@
                 nxt.className = 'character-build-candidate-next-step'; nxt.textContent = '清空搜索关键词或切换范围查看全部候选。';
                 card.appendChild(st); card.appendChild(nxt);
                 this._candidateList.appendChild(card);
+            }
+            if (this._candidateRoving && typeof this._candidateRoving.refresh === 'function') {
+                this._candidateRoving.refresh({preferredKey:this._activeCandidateKey});
             }
         };
         prototype._syncClickTargets = function() {

@@ -14,7 +14,7 @@ var SkillsPanel = (function() {
 
     var _scaleEl = null, _scaleHandle = null, _shell = null, _tooltipScope = null, _helpAction = null;
     var _leftRoot = null, _rightRoot = null, _list = null, _search = null;
-    var _searchToggle = null, _searchControls = null, _searchExpanded = false;
+    var _searchToggle = null, _searchControls = null, _searchExpanded = false, _searchComposing = false, _committedSearchQuery = '', _selectionClearedByFilter = false;
     var _filterNavigators = {}, _filterBoard = null, _filterResetButton = null;
     var _filterPaths = {manage:emptyFilterPaths(), trainer:emptyFilterPaths()};
     var _refreshButton = null, _diagnosticButton = null, _switchButton = null, _returnFocus = null;
@@ -123,7 +123,7 @@ var SkillsPanel = (function() {
         _view = _initData.view === 'trainer' ? 'trainer' : 'manage';
         _snapshot = null;
         _selectedKey = typeof _initData.focusSkillKey === 'string' ? _initData.focusSkillKey : '';
-        _desiredLevel = 1; _preview = null; _schemaError = ''; _lastDiagnostic = null; _searchExpanded = false;
+        _desiredLevel = 1; _preview = null; _schemaError = ''; _lastDiagnostic = null; _searchExpanded = false; _searchComposing = false; _committedSearchQuery = ''; _selectionClearedByFilter = false;
         _previewLoading = false; _previewError = ''; _previewReceivedAt = 0; _trainerExpired = false; _pendingFocusKey = '';
         var opened = _coordinator.open(_initData);
         buildDOM();
@@ -224,7 +224,13 @@ var SkillsPanel = (function() {
         _search.placeholder = '搜索技能 (/)'; _search.setAttribute('aria-label', '搜索技能'); _search.setAttribute('data-browser-native', '1');
         var searchClear = button('×', 'skills-search-clear', function() { setSearchExpanded(false); if (_search) _search.focus(); });
         searchClear.setAttribute('aria-label', '清空搜索'); searchClear.hidden = true; _searchToggle = searchClear;
-        _search.addEventListener('input', function() { _searchExpanded = !!_search.value; searchClear.hidden = !_search.value; renderList({preserveScroll:false}); });
+        var applySkillSearch = function() {
+            _committedSearchQuery = _search ? String(_search.value || '') : '';
+            _searchExpanded = !!_committedSearchQuery; searchClear.hidden = !_committedSearchQuery; renderList({preserveScroll:false});
+        };
+        _search.addEventListener('compositionstart', function() { _searchComposing = true; });
+        _search.addEventListener('compositionend', function() { _searchComposing = false; applySkillSearch(); });
+        _search.addEventListener('input', function(event) { if (!_searchComposing && !(event && event.isComposing)) applySkillSearch(); });
         _search.addEventListener('keydown', function(event) {
             if (event.isComposing || event.keyCode === 229 || event.key !== 'Escape') return;
             event.preventDefault(); event.stopPropagation();
@@ -317,14 +323,15 @@ var SkillsPanel = (function() {
         _shell.setMetric('sp', '技能点', safeNumber(player.skillPoints));
     }
 
+    function activeSearchQuery() { return _searchComposing ? _committedSearchQuery : (_search ? String(_search.value || '') : ''); }
     function hasActiveSearchOrFilter() {
         var p = filterPathsForView();
-        return !!((_search && String(_search.value || '').trim()) || (p && (p.form.length || p.status.length || p.school.length)));
+        return !!(activeSearchQuery().trim() || (p && (p.form.length || p.status.length || p.school.length)));
     }
     function renderList(renderOptions, renderingAll) {
         var entries = visibleEntries(), selectionHidden = false;
         if (_view === 'trainer' && _selectedKey && _snapshot && !entries.some(function(entry) { return entry.skillKey === _selectedKey; })) {
-            _selectedKey = ''; cancelPreviewWork(); clearPreviewState(); selectionHidden = true;
+            _selectedKey = ''; _selectionClearedByFilter = true; cancelPreviewWork(); clearPreviewState(); selectionHidden = true;
         }
         if (_armedSkillKey && !entries.some(function(entry) { return entry.skillKey === _armedSkillKey; })) {
             _armedSkillKey = ''; selectionHidden = true;
@@ -335,12 +342,13 @@ var SkillsPanel = (function() {
         if (equipButton) equipButton.disabled = !canArmSkill(selectedEntry(), entries);
     }
     function visibleEntries() {
-        return Library.visibleEntries(_snapshot, _view, _search ? _search.value : '', filterPathsForView(), trainerPlayer());
+        return Library.visibleEntries(_snapshot, _view, activeSearchQuery(), filterPathsForView(), trainerPlayer());
     }
     function setSearchExpanded(expanded) {
         _searchExpanded = !!expanded;
         if (_searchExpanded) { if (_search) { _search.focus(); if (_search.select) _search.select(); } return; }
-        var hadValue = !!(_search && _search.value);
+        var hadValue = !!((_search && _search.value) || _committedSearchQuery);
+        _searchComposing = false; _committedSearchQuery = '';
         if (_search) { _search.value = ''; if (document.activeElement === _search) _search.blur(); }
         if (_searchToggle) _searchToggle.hidden = true;
         if (hadValue) renderList({preserveScroll:false});
@@ -436,6 +444,7 @@ var SkillsPanel = (function() {
     }
     function selectSkill(skillKey) {
         var nextKey = String(skillKey || '');
+        if (nextKey) _selectionClearedByFilter = false;
         if (nextKey && nextKey === _selectedKey) {
             var sameEntry = selectedEntry();
             syncSelectedSkillRows();
@@ -744,7 +753,9 @@ var SkillsPanel = (function() {
         }
         cancelPreviewWork(); _snapshot = snapshot; _schemaError = ''; _trainerExpired = false; clearPreviewState(); _lastDiagnostic = null;
         var entries = sourceEntries();
-        if (!entries.some(function(entry) { return entry.skillKey === _selectedKey; })) {
+        if (_view === 'trainer' && _selectionClearedByFilter && !_selectedKey) {
+            // 当前执行目标由筛选/检索显式清空，刷新后不得自动改选另一付费目标。
+        } else if (!entries.some(function(entry) { return entry.skillKey === _selectedKey; })) {
             _selectedKey = entries.length ? entries[0].skillKey : '';
             if (_view === 'trainer' && entries.length) {
                 _desiredLevel = Trainer.initialDesiredLevel(entries[0], trainerSkillPoints());
@@ -1105,7 +1116,7 @@ var SkillsPanel = (function() {
         if (_shell && detachScale === false) Presenter.releaseShellView(_shell);
         else if (_shell) { _shell.destroy(); _shell.getRoot().remove(); _shell = null; }
         _leftRoot = null; _rightRoot = null; _list = null; _search = null;
-        _searchToggle = null; _searchControls = null; _searchExpanded = false;
+        _searchToggle = null; _searchControls = null; _searchExpanded = false; _searchComposing = false; _committedSearchQuery = ''; _selectionClearedByFilter = false;
         _refreshButton = null; _diagnosticButton = null; _switchButton = null;
         _pendingFocusKey = ''; _armedSkillKey = '';
         if (detachScale !== false && _scaleHandle) { _scaleHandle.detach(); _scaleHandle = null; }
@@ -1217,7 +1228,7 @@ var SkillsPanel = (function() {
                     form:filterPathsForView().form.slice(), status:filterPathsForView().status.slice(),
                     school:filterPathsForView().school.slice()
                 },
-                searchExpanded:_searchExpanded, searchQuery:_search ? String(_search.value || '') : '',
+                searchExpanded:_searchExpanded, searchQuery:activeSearchQuery(),
                 drag:_drag && _drag.debugState(), coordinator:_coordinator.debugState()};
         },
         validateSnapshot: function(snapshot) { return validateSnapshot(snapshot, _view); }

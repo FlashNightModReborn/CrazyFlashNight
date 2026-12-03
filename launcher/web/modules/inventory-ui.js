@@ -755,6 +755,7 @@
         this.view = this.grid.view;
         this.view.containerId = this.containerId;
         this.view.ownedInventoryShell = this;
+        this._getItems = typeof options.getItems === 'function' ? options.getItems : null;
         this.controls = null;
         this.pager = null;
         this._windowSignature = null;
@@ -772,10 +773,13 @@
     OwnedInventoryViewShell.prototype.syncSnapshot = function(snapshot, options) {
         options = options || {};
         if (this.controls && typeof this.controls.setSnapshot === 'function') this.controls.setSnapshot(snapshot);
-        var slots = snapshot && snapshot.slots ? snapshot.slots : [];
+        var query = this.view && this.view.__pageSearchQuery ? String(this.view.__pageSearchQuery) : '';
+        var slots = query && this._getItems
+            ? (this._getItems(snapshot) || [])
+            : (snapshot && snapshot.slots ? snapshot.slots : []);
         var windowSignature = snapshot ? [String(snapshot.containerId || this.containerId),
             Number(snapshot.offset || 0), Number(snapshot.limit || 0), String(snapshot.filterKey || 'all'),
-            JSON.stringify(snapshot.filterSpec || null), String(snapshot.scope || 'all')].join('|') : 'snapshot:none';
+            JSON.stringify(snapshot.filterSpec || null), String(snapshot.scope || 'all'), query].join('|') : 'snapshot:none';
         var preserveScroll = options.preserveScroll !== false && this._windowSignature === windowSignature;
         this._windowSignature = windowSignature;
         if (options.emptyText != null) this.view.renderer.options.emptyText = String(options.emptyText);

@@ -3513,6 +3513,10 @@ var CraftingPanel = (function() {
                     }, opts || {}));
                 }
             }, extraDeps || {});
+            if (typeof Workbench !== 'undefined' && Workbench && Workbench.KeyHints
+                    && typeof Workbench.KeyHints.sync === 'function') {
+                Workbench.KeyHints.sync();
+            }
             panelApi.mount(_shellEl, deps);
             return true;
         }

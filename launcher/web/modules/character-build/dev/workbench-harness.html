@@ -6136,6 +6136,7 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
                     && (node.getAttribute('aria-label') || '').indexOf('手枪') >= 0;
             });
         var clickEquipBase = commandCount('equipEquipment');
+        await wait(90);
         if (clickEquipPistol) clickEquipPistol.click();
         check('V3 P3 overview selection highlights compatible click-target slots',
             !!clickEquipPistol

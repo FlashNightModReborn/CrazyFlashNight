@@ -74,10 +74,13 @@ var ArmoryPanel = (function() {
             } else if (event.key === 'Enter' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
                 if (typeof Panels !== 'undefined' && Panels && typeof Panels.getActive === 'function'
                         && Panels.getActive() !== 'crafting') return;
+                var enterTarget = event.target;
                 var act = document.activeElement;
                 var actTag = act && act.tagName ? act.tagName.toLowerCase() : '';
                 if (actTag === 'input' || actTag === 'textarea' || actTag === 'select' || actTag === 'button'
-                        || (act && act.isContentEditable)) return;
+                        || (act && act.isContentEditable)
+                        || (enterTarget && enterTarget.closest && enterTarget.closest(
+                            'input,textarea,select,button,[contenteditable]:not([contenteditable="false"]),[data-browser-native]'))) return;
                 if (_docNodes && _docNodes.confirm && !_docNodes.confirm.disabled) {
                     event.preventDefault();
                     commit();
@@ -384,6 +387,9 @@ var ArmoryPanel = (function() {
         _busy = true; _commitFeedback = null; renderDoc();
         var generation = _generation;
         var craftedName = _selectedRecipe.title;
+        var submittedIndex = _selectedIndex;
+        var submittedCount = _craftCount;
+        var submittedUseBattleBox = !!(_preview && _preview.useBattleBox === true);
         _host.request('commit', {category:_category,
             expectedCraftToken:_preview.craftToken}, function(response) {
             if (generation !== _generation || !_el) return;
@@ -404,7 +410,13 @@ var ArmoryPanel = (function() {
             _commitFeedback = errMsg;
             _preview = null;
             renderDoc();
-            requestPreview();
+            if (_selectedRecipe && _selectedIndex === submittedIndex) {
+                requestPreview();
+            } else if (submittedIndex >= 0 && _host && typeof _host.request === 'function') {
+                var recPayload = {category:_category, recipeIndex:submittedIndex, craftCount:submittedCount};
+                if (submittedUseBattleBox) recPayload.useBattleBox = true;
+                _host.request('preview', recPayload, function() {});
+            }
         });
     }
 
@@ -494,13 +506,20 @@ var ArmoryPanel = (function() {
             clearBtn.textContent = '×';
             clearBtn.setAttribute('aria-label', '清空搜索');
             clearBtn.hidden = !_searchQuery;
-            input.addEventListener('input', function() {
+            var searchComposing = false;
+            var applyArmorySearch = function() {
                 _searchQuery = input.value || '';
                 clearBtn.hidden = !_searchQuery;
                 renderItems();
+            };
+            input.addEventListener('compositionstart', function() { searchComposing = true; });
+            input.addEventListener('compositionend', function() { searchComposing = false; applyArmorySearch(); });
+            input.addEventListener('input', function(event) {
+                if (searchComposing || (event && event.isComposing)) return;
+                applyArmorySearch();
             });
             input.addEventListener('keydown', function(event) {
-                if (event.isComposing || event.keyCode === 229) return;
+                if (searchComposing || event.isComposing || event.keyCode === 229) return;
                 if (event.key === 'Escape') {
                     event.stopPropagation();
                     if (_searchQuery) {
@@ -543,10 +562,12 @@ var ArmoryPanel = (function() {
         releaseTooltipTree(_itemsEl);
         _itemsEl.innerHTML = '';
         var visible = visibleRecipes();
-        if (_searchQuery.trim() && _selectedRecipe
+        if (!_busy && _searchQuery.trim() && _selectedRecipe
                 && !visible.some(function(r) { return r.recipeIndex === _selectedRecipe.recipeIndex; })) {
             _previewSeq++; _previewBusy = false;
             _selectedIndex = -1; _selectedRecipe = null; _preview = null; _commitFeedback = null;
+            renderDoc();
+        } else if (!_selectedRecipe) {
             renderDoc();
         }
         if (_countBadgeEl) {
@@ -887,7 +908,11 @@ var ArmoryPanel = (function() {
         });
         input.addEventListener('keydown', function(event) {
             if (event.isComposing || event.keyCode === 229) return;
-            if (event.key === 'Enter') { input.blur(); }
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                event.stopPropagation();
+                input.blur();
+            }
             else if (event.key === 'Escape') {
                 event.stopPropagation();
                 input.value = String(_craftCount); input.blur();

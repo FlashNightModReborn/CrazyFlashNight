@@ -328,6 +328,7 @@
             return on;
         }
     };
+    KeyHints.sync();
 
     return {
         DisposableStack: DisposableStack,

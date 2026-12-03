@@ -717,14 +717,15 @@
         } else if (!_snapshot) {
             if (_firstSnapshot) appendSkeleton(_gridEl);
         } else {
-            if (_hireCandidate && (!_searchQuery || String(_hireCandidate.name || '').toLowerCase().indexOf(_searchQuery) >= 0)) {
+            var candidateShown = !!(_hireCandidate && (!_searchQuery || String(_hireCandidate.name || '').toLowerCase().indexOf(_searchQuery) >= 0));
+            if (candidateShown) {
                 _gridEl.appendChild(buildCandidateCard(_hireCandidate));
             }
             var visibleMercs = _searchQuery
                 ? _hiredMercs.filter(function(m) { return String(m && m.name || '').toLowerCase().indexOf(_searchQuery) >= 0; })
                 : _hiredMercs;
             if (visibleMercs.length === 0) {
-                if (!_hireCandidate || _searchQuery) {
+                if (!candidateShown) {
                     _gridEl.appendChild(_searchQuery
                         ? TeamShared.buildEmptyState({
                             kind: 'filtered',

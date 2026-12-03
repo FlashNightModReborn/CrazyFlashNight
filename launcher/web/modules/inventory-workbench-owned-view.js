@@ -277,9 +277,9 @@
             containerId:containerId,
             instanceKey:'inventory:' + containerId,
             itemModel:'owned',
-            getItems:function() {
-                var snapshot = options.getSnapshot(containerId);
-                var slots = snapshot ? snapshot.slots : [];
+            getItems:function(overrideSnapshot) {
+                var snapshot = overrideSnapshot !== undefined ? overrideSnapshot : options.getSnapshot(containerId);
+                var slots = snapshot && snapshot.slots ? snapshot.slots : [];
                 var query = ownedShell && ownedShell.view && ownedShell.view.__pageSearchQuery
                     ? ownedShell.view.__pageSearchQuery : '';
                 if (!query) return slots;

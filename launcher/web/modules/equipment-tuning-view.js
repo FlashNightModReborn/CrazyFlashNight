@@ -423,7 +423,7 @@ var EquipmentTuningView = (function() {
         this._refreshRetryRequired = false; this._refreshRetryPending = false;
         this._refreshReconcileCallId = ''; this._refreshChanged = false; this._loadoutBarrier = null;
         this._conversionCandidates = []; this._conversionLoading = false; this._conversionError = '';
-        this._modFilterPath = defaultModFilterPath(); this._replaceCandidateKey = ''; this._replaceCandidateName = '';
+        this._modFilterPath = defaultModFilterPath(); this._modSearchQuery = ''; this._replaceCandidateKey = ''; this._replaceCandidateName = '';
         this._resetInfoPanel(); this._quickCommitIntent = this._modIntent = this._previewFocusIntent = this._detailScrollAnchor = null;
         this._interactionAnnouncement = ''; this._clearCustomizationMode();
         this._status = '调制会话已关闭'; this._emit(); this.render({preserveScroll:false});

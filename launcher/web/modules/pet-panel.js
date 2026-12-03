@@ -3306,6 +3306,7 @@
         _awaitingPostWriteSnapshot = false;
         _hireCandidate = hireCandidate || null;
         var noun = meta().noun;
+        if (_searchInput) _searchInput.setAttribute('aria-label', '按名称搜索' + noun + '名册');
         if (_shell && _shell.getRoot) {
             var root = _shell.getRoot();
             root.setAttribute('data-team-roster', _rosterType);

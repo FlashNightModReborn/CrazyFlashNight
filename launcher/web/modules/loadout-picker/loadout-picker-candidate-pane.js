@@ -138,7 +138,7 @@ function() {
                 candidateRecoveryPending:this._candidateRecoveryPending,
                 kind:previousCandidateState.kind,
                 candidates:this._candidateState.getCandidates(),
-                scrollTop:scroll ? scroll.scrollTop : 0
+                scrollTop:scroll ? scroll.scrollTop : 0, search:this._candidateSearch ? this._candidateSearch.value : (this._candidateSearchQuery || '')
             };
             var previousCandidate = this._candidateByKey(previous.selectedCandidateKey);
             this._stickyNotice = null;
@@ -192,10 +192,8 @@ function() {
                 this._candidateLoadFailed = previous.candidateLoadFailed;
                 this._candidateFailureCode = previous.candidateFailureCode;
                 this._candidateRecoveryPending = previous.candidateRecoveryPending;
-                this._setCandidateState(
-                    previous.kind,
-                    previous.candidates,
-                    previous.requestKey);
+                if (this._restoreCandidateSearch) this._restoreCandidateSearch(previous.search);
+                this._setCandidateState(previous.kind, previous.candidates, previous.requestKey);
                 if (scroll) scroll.scrollTop = previous.scrollTop;
                 this._syncSlotSelection();
                 if (previousCandidate) {
@@ -345,7 +343,7 @@ function() {
                 candidateFailureCode:this._candidateFailureCode,
                 candidateRecoveryPending:this._candidateRecoveryPending,
                 candidateState:previousCandidateState.kind,
-                candidates:this._candidateState.getCandidates()
+                candidates:this._candidateState.getCandidates(), search:this._candidateSearch ? this._candidateSearch.value : (this._candidateSearchQuery || '')
             };
             var previousCandidate = this._candidateByKey(previous.selectedCandidateKey);
             if (changed) this._stickyNotice = null;
@@ -385,8 +383,8 @@ function() {
                     this._candidateLoadFailed = previous.candidateLoadFailed;
                     this._candidateFailureCode = previous.candidateFailureCode;
                     this._candidateRecoveryPending = previous.candidateRecoveryPending;
-                    this._setCandidateState(previous.candidateState, previous.candidates,
-                        previous.candidateRequestKey);
+                    if (this._restoreCandidateSearch) this._restoreCandidateSearch(previous.search);
+                    this._setCandidateState(previous.candidateState, previous.candidates, previous.candidateRequestKey);
                     this._syncSlotSelection();
                     if (previousCandidate) {
                         this._onCandidateSelect(previousCandidate, {
@@ -462,7 +460,6 @@ function() {
             this._candidateRecoveryPending = false;
             this._selectedCandidateKey = '';
             this._activeCandidateKey = '';
-            if (this._resetCandidateSearch) this._resetCandidateSearch();
             this._setCandidateState(candidates.length ? 'ready' : 'empty',
                 candidates, requestKey);
             if (this._snapshot && this._snapshot.blocked) {

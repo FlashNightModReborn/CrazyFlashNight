@@ -11,7 +11,7 @@ var InventoryStorageWorkbench = (function() {
     var _tooltipCache = {}, _tooltipScope = null, _tooltipSuppressed = false, _lastBackpackFocus = null;
     var _layoutMode = 'full', _densityController = null, _openGeneration = 0, _profile = 'battlebox';
     var _viewMode = 'storage', _ownerPanel = '', _panelInstanceId = '', _tuningOrigin = false, _rightContainerId = '战备箱';
-    var _rightLimit = 40, _renderedWindows = {};
+    var _rightLimit = 40, _renderedWindows = {}, _renderedQueries = {};
     var _ports = {}, _sources = null, _storageControls = null, _inventoryState = _state;
     var _runtimeConfig = (typeof window !== 'undefined' && window.__INVENTORY_WORKBENCH_CONFIG__) || {};
     var _mux = new PanelRuntime.PanelRequestMux({
@@ -146,7 +146,7 @@ var InventoryStorageWorkbench = (function() {
         if (_tuningView) { _tuningView.destroy(); _tuningView = null; }
         if (_tuningScope) { _tuningScope.destroy(); _tuningScope = null; }
         _shell = context.shell; _el = context.root; _ports = context;
-        _backpackView = null; _rightView = null; _pager = null; _renderedWindows = {}; _lastBackpackFocus = null;
+        _backpackView = null; _rightView = null; _pager = null; _renderedWindows = {}; _renderedQueries = {}; _lastBackpackFocus = null;
         _backpackSortControls = null; _rightSortControls = null; _quickBarView = null; _broker = null; _dragControllers = [];
         _quickDepositButton = null; _quickWithdrawButton = null; _quickCommitButton = null; _quickCancelButton = null; _quickStatusNode = null;
         _quickTransfer.reset();
@@ -234,7 +234,7 @@ var InventoryStorageWorkbench = (function() {
                 pageColumns:base.pageColumns, rightCapacity:next === 'stash' ? 0 : base.rightCapacity}, false);
             _shell.unregisterView(oldView); if (_tooltipScope) _tooltipScope.releaseTree(oldView.root);
             if (oldPane) oldPane.destroy(); delete _ownedPanes[oldId];
-            _renderedWindows = {}; _tooltipCache = {};
+            _renderedWindows = {}; _renderedQueries = {}; _tooltipCache = {};
             _quickTransfer.configure({rightContainerId:_rightContainerId, sourceKind:next, limit:next === 'stash' ? 32 : 50});
             installInteractions(); _pager.attach();
             _el.setAttribute('data-storage-source', next);
@@ -670,10 +670,18 @@ var InventoryStorageWorkbench = (function() {
     }
     function renderView(view) {
         var snapshot = sourceWindow(view.containerId);
+        var query = String(view.__pageSearchQuery || '');
+        if ((_renderedQueries[view.containerId] || '') !== query) {
+            _renderedWindows[view.containerId] = null;
+            _renderedQueries[view.containerId] = query;
+        }
         if (_renderedWindows[view.containerId] === snapshot) return false;
         _renderedWindows[view.containerId] = snapshot; // GridRenderer 只清理被替换的格子，保留复用格子的注释绑定。
-        if (view.ownedInventoryPane) view.ownedInventoryPane.update(
-            snapshot, InventoryWorkbenchOwnedView.presentationFor(view.containerId, snapshot));
+        if (view.ownedInventoryPane) {
+            var pres = InventoryWorkbenchOwnedView.presentationFor(view.containerId, snapshot);
+            if (query) pres = Object.assign({}, pres, {emptyText:'本页没有匹配“' + query + '”的物品'});
+            view.ownedInventoryPane.update(snapshot, pres);
+        }
         return true;
     }
     function refreshControls() {
@@ -807,7 +815,7 @@ var InventoryStorageWorkbench = (function() {
         if (_tuningScope) { _tuningScope.destroy(); _tuningScope = null; }
         disposeInventoryControls();
         disposeOwnedPanes();
-        _densityController = null; _renderedWindows = {}; _ownerPanel = ''; _panelInstanceId = ''; _ports = {};
+        _densityController = null; _renderedWindows = {}; _renderedQueries = {}; _ownerPanel = ''; _panelInstanceId = ''; _ports = {};
         _quickBarView = null; _quickDepositButton = null; _quickWithdrawButton = null; _quickCommitButton = null; _quickCancelButton = null; _quickStatusNode = null;
         _el = null; _shell = null;
     }
