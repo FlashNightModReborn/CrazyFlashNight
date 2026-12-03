@@ -29,9 +29,7 @@ namespace CF7Launcher.Tasks
         private sealed class CatalogAuthority
         {
             public string ShopId;
-            public long Balance;
-            public long BuyRatePermille;
-            public JArray Catalog;
+            public JObject Snapshot;
         }
 
         private sealed class ResponseValidationFailure
@@ -526,7 +524,7 @@ namespace CF7Launcher.Tasks
                         IsReconcileProbe = cmd == "snapshot"
                             && _writeState == "needs_reconcile",
                         ReconcileEpoch = _reconcileEpoch,
-                        NormalizedPayload = (JObject)normalized.DeepClone(),
+                        NormalizedPayload = normalized,
                         CatalogAuthority = catalogAuthority,
                         BatchAuthority = batchAuthority,
                         TradeAuthority = tradeAuthority
@@ -584,6 +582,7 @@ namespace CF7Launcher.Tasks
             bool malformed = false;
             bool definitiveWrite = false;
             JObject sanitized = null;
+            JObject web;
             lock (_lock)
             {
                 if (!_pendingCalls.TryComplete(fid, out pendingCall))
@@ -595,6 +594,17 @@ namespace CF7Launcher.Tasks
                 entry = pendingCall.Context;
                 malformed = !TrySanitizeResponse(msg, entry, out sanitized);
                 definitiveWrite = entry.IsWrite && !malformed && IsDefinitiveWriteResponse(msg, entry.WebCmd);
+                // Finish the private response before a pending commit can read it as frozen authority.
+                web = malformed
+                    ? new JObject { ["success"] = false, ["error"] = "malformed_response" }
+                    : sanitized;
+                web["type"] = "panel_resp";
+                web["domain"] = "npcshop";
+                web["panel"] = entry.OwnerPanel;
+                web["panelInstanceId"] = entry.OwnerPanelInstanceId;
+                web["cmd"] = entry.WebCmd;
+                web["callId"] = pendingCall.WebCallId;
+                if (entry.IsWrite && !definitiveWrite) web["requiresReconcile"] = true;
                 if (!malformed && msg != null && msg.Value<bool?>("success") == true
                     && IsStateResponseCommand(entry.WebCmd))
                     RememberCatalogAuthorityLocked(entry, sanitized);
@@ -632,16 +642,6 @@ namespace CF7Launcher.Tasks
             }
             TryLogResponseValidation(
                 msg, entry, pendingCall.WebCallId, fid, malformed);
-            JObject web = malformed
-                ? new JObject { ["success"] = false, ["error"] = "malformed_response" }
-                : sanitized;
-            web["type"] = "panel_resp";
-            web["domain"] = "npcshop";
-            web["panel"] = entry.OwnerPanel;
-            web["panelInstanceId"] = entry.OwnerPanelInstanceId;
-            web["cmd"] = entry.WebCmd;
-            web["callId"] = pendingCall.WebCallId;
-            if (entry.IsWrite && !definitiveWrite) web["requiresReconcile"] = true;
             PostToWeb(web.ToString(Formatting.None));
             if (respond != null) respond(null);
         }
@@ -1422,14 +1422,8 @@ namespace CF7Launcher.Tasks
                 || !_catalogAuthorities.TryGetValue(ownerPanelInstanceId, out current)
                 || current == null
                 || current.ShopId != shopId
-                || current.Catalog == null) return false;
-            frozen = new JObject
-            {
-                ["shopId"] = current.ShopId,
-                ["balance"] = current.Balance,
-                ["buyRatePermille"] = current.BuyRatePermille,
-                ["catalog"] = current.Catalog.DeepClone()
-            };
+                || current.Snapshot == null) return false;
+            frozen = current.Snapshot;
             return true;
         }
 
@@ -1445,9 +1439,8 @@ namespace CF7Launcher.Tasks
             _catalogAuthorities[entry.OwnerPanelInstanceId] = new CatalogAuthority
             {
                 ShopId = shopId,
-                Balance = state.Value<long>("balance"),
-                BuyRatePermille = state.Value<long>("buyRatePermille"),
-                Catalog = (JArray)catalog.DeepClone()
+                // New snapshots replace this private object. Pending requests retain their own generation.
+                Snapshot = CopyResponseKeys(state, "shopId", "balance", "buyRatePermille", "catalog")
             };
         }
 
@@ -1521,7 +1514,7 @@ namespace CF7Launcher.Tasks
                 || current == null
                 || (expectedShopId != null
                     && current.Value<string>("shopId") != expectedShopId)) return false;
-            frozen = (JObject)current.DeepClone();
+            frozen = current;
             return true;
         }
 
@@ -1543,7 +1536,7 @@ namespace CF7Launcher.Tasks
             // latest-preview contract locally so an older but once-valid token fails
             // before dispatch after a newer authoritative preview has replaced it.
             ownerAuthorities.Clear();
-            ownerAuthorities[token] = (JObject)preview.DeepClone();
+            ownerAuthorities[token] = preview;
         }
 
         private static void ConsumePreviewAuthorityLocked(

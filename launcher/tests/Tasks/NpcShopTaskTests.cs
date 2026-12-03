@@ -927,6 +927,50 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Fact]
+        public void InFlightPreviewAndCommitKeepPrivateAuthorityAfterCallerMutationAndCatalogReplacement()
+        {
+            string sent = null;
+            string posted = null;
+            using var task = new NpcShopTask(() => true, json => { sent = json; return true; });
+            task.SetPostToWeb(json => posted = json);
+            task.HandleWebRequest("snapshot", Request("snapshot", "npc.freeze.first"));
+            JObject initial = StateResponse((int)ParseSent(sent)["callId"]);
+            task.HandleFlashResponse(initial, null);
+            initial["catalog"][0]["itemName"] = "external mutation";
+
+            JObject request = Request("tradePreview", "npc.freeze.quote");
+            task.HandleWebRequest("tradePreview", request);
+            int quoteId = (int)ParseSent(sent)["callId"];
+            request["payload"]["purchases"][0]["quantity"] = 99;
+            request["payload"]["sales"][0]["source"]["key"] = "external mutation";
+
+            task.HandleWebRequest("snapshot", Request("snapshot", "npc.freeze.replacement"));
+            JObject replacement = StateResponse((int)ParseSent(sent)["callId"]);
+            replacement["balance"] = 9000;
+            task.HandleFlashResponse(replacement, null);
+            Assert.True((bool)JObject.Parse(posted)["success"]);
+
+            Action queued = null;
+            task.SetInvoker(action => queued = action);
+            JObject quote = TradePreviewResponse(quoteId);
+            task.HandleFlashResponse(quote, null);
+            quote["purchaseLines"][0]["itemName"] = "external mutation";
+            quote["projectedBalance"] = 1;
+            Assert.NotNull(queued);
+            queued();
+            JObject displayed = JObject.Parse(posted);
+            Assert.True((bool)displayed["success"]);
+            Assert.Equal("光棱射线弹-强化", (string)displayed["purchaseLines"][0]["itemName"]);
+            Assert.Equal(3100, (int)displayed["projectedBalance"]);
+            task.SetInvoker(null);
+            task.HandleWebRequest("tradeCommit", Request("tradeCommit", "npc.freeze.commit"));
+            Assert.Equal("npcShopTradeCommit", (string)ParseSent(sent)["action"]);
+            task.HandleFlashResponse(StateResponse((int)ParseSent(sent)["callId"], "tradeCommit"), null);
+            Assert.True((bool)JObject.Parse(posted)["success"]);
+            Assert.Equal("idle", task.WriteState);
+        }
+
+        [Fact]
         public void TradePreview_TotalUsesAuthoritativePermilleFormula()
         {
             string sent = null;
