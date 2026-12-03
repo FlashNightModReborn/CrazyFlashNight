@@ -546,3 +546,31 @@
 }
 .kshop-cart-quantity-input:focus-visible { border-color:var(--wb-accent); }
 .kshop-cart-quantity-input:disabled { opacity:.55; cursor:not-allowed; }
+
+/* 轻量按钮键帽提示：通过 data-keyhint 伪元素呈现，不污染按钮 textContent 与 ARIA 读屏。 */
+@layer workbench.components {
+    .workbench-shell [data-keyhint]::after,
+    .arm-panel [data-keyhint]::after {
+        content:attr(data-keyhint) / "";
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        margin-left:6px;
+        padding:1px 4px;
+        border:1px solid color-mix(in srgb,currentColor 34%,transparent);
+        border-radius:var(--wb-radius-xs);
+        background:color-mix(in srgb,var(--wb-bg) 52%,transparent);
+        font:700 10px/1.15 Consolas,monospace;
+        letter-spacing:0;
+        opacity:.78;
+        vertical-align:middle;
+        pointer-events:none;
+    }
+    .workbench-shell [data-keyhint]:disabled::after,
+    .arm-panel [data-keyhint]:disabled::after {
+        opacity:.4;
+    }
+    :root[data-wb-keyhints="off"] [data-keyhint]::after {
+        display:none;
+    }
+}

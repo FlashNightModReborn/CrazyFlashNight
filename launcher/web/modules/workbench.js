@@ -21,10 +21,11 @@
     if (!shellProfile || typeof shellProfile.requireProfile !== 'function') {
         throw new Error('workbench.js requires workbench-profile.js to load first');
     }
-    var api = factory(primitives, focus, shellProfile);
+    var lifecycle = root && root.WorkbenchLifecycle || (typeof module !== 'undefined' && module.exports ? require('./workbench-lifecycle.js') : null);
+    var api = factory(primitives, focus, shellProfile, lifecycle);
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (root) root.Workbench = api;
-})(typeof window !== 'undefined' ? window : globalThis, function(WorkbenchPrimitives, WorkbenchFocus, WorkbenchShellProfile) {
+})(typeof window !== 'undefined' ? window : globalThis, function(WorkbenchPrimitives, WorkbenchFocus, WorkbenchShellProfile, WorkbenchLifecycleRef) {
     'use strict';
     var primitiveNames = ['EntityTile', 'ItemCard', 'InteractionBroker', 'PointerDragController'];
     for (var primitiveIndex = 0; primitiveIndex < primitiveNames.length; primitiveIndex++) {
@@ -241,6 +242,7 @@
             var listener = this._slotListeners[listenerIndex];
             listener[0].addEventListener(listener[1], listener[2]);
         }
+        if (WorkbenchLifecycleRef && WorkbenchLifecycleRef.KeyHints) WorkbenchLifecycleRef.KeyHints.sync();
         this.focusSlot('L');
     }
 
@@ -987,10 +989,8 @@
         EntityTile: EntityTile,
         ItemCard: ItemCard,
         ItemGrid: ItemGrid,
-        GridDensityController: GridDensityController,
-        releaseElementBindings: releaseElementBindings,
-        clearElement: clearElement,
-        triggerMotionClass: typeof WorkbenchLifecycle !== 'undefined' && WorkbenchLifecycle ? WorkbenchLifecycle.triggerMotionClass : null,
-        WorkbenchState: WorkbenchState
+        GridDensityController: GridDensityController, PanelPrefs: WorkbenchLifecycleRef ? WorkbenchLifecycleRef.PanelPrefs : null, KeyHints: WorkbenchLifecycleRef ? WorkbenchLifecycleRef.KeyHints : null,
+        releaseElementBindings: releaseElementBindings, clearElement: clearElement,
+        triggerMotionClass: WorkbenchLifecycleRef ? WorkbenchLifecycleRef.triggerMotionClass : null, WorkbenchState: WorkbenchState
     };
 });

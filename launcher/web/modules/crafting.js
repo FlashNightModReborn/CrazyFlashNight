@@ -435,6 +435,9 @@ var CraftingPanel = (function() {
         if (_busy || _previewBusy || _planBusy || _organizerBusy || _remoteBuyBusy
                 || _procurementNavigation || _nestedRecipeNavigation) return;
         _craftableOnly = !_craftableOnly;
+        if (Workbench && Workbench.PanelPrefs && _category) {
+            Workbench.PanelPrefs.write('crafting', 'craftableOnly:' + _category, _craftableOnly);
+        }
         cue('toggle');
         applyCatalogFilter();
     }
@@ -1595,6 +1598,7 @@ var CraftingPanel = (function() {
                 } else if (!_needsReconcile) _needsRefresh = true;
                 toast(errorMessage(response.error)); renderDetail(); refreshControls(); return;
             }
+            var wasInitial = !_snapshot;
             _snapshot = response; _needsRefresh = false; applyBalance(response.balance);
             var shopReturn = _pendingShopReturn;
             _pendingShopReturn = null;
@@ -1617,6 +1621,11 @@ var CraftingPanel = (function() {
                 }
                 if (_searchInputEl) _searchInputEl.value = _searchQuery;
                 if (_searchClearEl) _searchClearEl.hidden = !_searchQuery;
+            } else if (wasInitial && Workbench && Workbench.PanelPrefs && _category) {
+                var savedCraftableOnly = Workbench.PanelPrefs.read('crafting', 'craftableOnly:' + _category, false) === true;
+                if (savedCraftableOnly && (response.recipes || []).some(function(r) { return r && r.canCraftOne === true; })) {
+                    _craftableOnly = true;
+                }
             }
             rebuildFilterTree();
             if (!battleBoxAccessible()) _useBattleBox = false;

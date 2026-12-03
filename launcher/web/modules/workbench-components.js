@@ -365,6 +365,9 @@
         return true;
     };
     SecondaryPage.prototype.bindBack = function(target, callback) {
+        if (target && target.setAttribute && !target.hasAttribute('data-keyhint')) {
+            target.setAttribute('data-keyhint', 'Esc');
+        }
         return this._bindAction(target, 'back', callback);
     };
     SecondaryPage.prototype.bindHelp = function(target, callback) {

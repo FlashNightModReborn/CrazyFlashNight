@@ -71,6 +71,17 @@ var ArmoryPanel = (function() {
                     _searchInputEl.focus();
                     if (typeof _searchInputEl.select === 'function') _searchInputEl.select();
                 }
+            } else if (event.key === 'Enter' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                if (typeof Panels !== 'undefined' && Panels && typeof Panels.getActive === 'function'
+                        && Panels.getActive() !== 'crafting') return;
+                var act = document.activeElement;
+                var actTag = act && act.tagName ? act.tagName.toLowerCase() : '';
+                if (actTag === 'input' || actTag === 'textarea' || actTag === 'select' || actTag === 'button'
+                        || (act && act.isContentEditable)) return;
+                if (_docNodes && _docNodes.confirm && !_docNodes.confirm.disabled) {
+                    event.preventDefault();
+                    commit();
+                }
             }
         };
         if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
@@ -741,6 +752,7 @@ var ArmoryPanel = (function() {
         var confirm = document.createElement('button');
         confirm.type = 'button';
         confirm.className = 'arm-confirm';
+        confirm.setAttribute('data-keyhint', 'Enter');
         confirm.setAttribute('data-audio-cue', 'activate');
         confirm.addEventListener('click', commit);
         actions.appendChild(confirm);

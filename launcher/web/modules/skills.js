@@ -237,7 +237,9 @@ var SkillsPanel = (function() {
         skillFilterDefinitions().forEach(function(definition) {
             var group = document.createElement('div');
             group.className = 'skills-filter-group';
-            if (definition.collapsed) group.classList.add('collapsible', 'collapsed');
+            var startCollapsed = definition.collapsed && !(Workbench.PanelPrefs && Workbench.PanelPrefs.read('skills', 'filterExpanded:' + definition.id, false) === true);
+            if (definition.collapsed) group.classList.add('collapsible');
+            if (startCollapsed) group.classList.add('collapsed');
             group.setAttribute('data-skill-filter', definition.id);
             group.setAttribute('role', 'group');
             group.setAttribute('aria-label', definition.label + '筛选');
@@ -247,8 +249,8 @@ var SkillsPanel = (function() {
             if (definition.collapsed) {
                 label.setAttribute('tabindex', '0');
                 label.setAttribute('role', 'button');
-                label.setAttribute('aria-expanded', 'false');
-                label.title = '点击展开“' + definition.label + '”筛选';
+                label.setAttribute('aria-expanded', startCollapsed ? 'false' : 'true');
+                label.title = (startCollapsed ? '点击展开' : '点击收起') + '“' + definition.label + '”筛选';
             }
             group.appendChild(label);
             var value = document.createElement('span');
@@ -392,6 +394,7 @@ var SkillsPanel = (function() {
         var group = _filterBoard && _filterBoard.querySelector('.skills-filter-group[data-skill-filter="' + id + '"]');
         if (!group || !group.classList.contains('collapsible')) return;
         var collapsed = group.classList.toggle('collapsed');
+        if (Workbench.PanelPrefs) Workbench.PanelPrefs.write('skills', 'filterExpanded:' + id, !collapsed);
         var label = group.querySelector('.skills-filter-label');
         if (label) {
             label.setAttribute('aria-expanded', collapsed ? 'false' : 'true');

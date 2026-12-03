@@ -253,9 +253,87 @@
         return true;
     }
 
+    // 纯呈现面板偏好记忆（仅 localStorage，不写存档；显式排除选关等会话内约束面板）。
+    var PREF_PREFIX = 'cf7.wb.pref.';
+    var PREF_EXCLUDED_PANELS = { 'stage-select': true, 'stage_select': true };
+    var PanelPrefs = {
+        read: function(panelId, key, fallback, storage) {
+            panelId = String(panelId || '').trim();
+            key = String(key || '').trim();
+            if (!panelId || !key || PREF_EXCLUDED_PANELS[panelId]) return fallback;
+            try {
+                var store = storage || (typeof window !== 'undefined' ? window.localStorage : null);
+                if (!store) return fallback;
+                var raw = store.getItem(PREF_PREFIX + panelId + '.' + key);
+                if (raw === null || raw === undefined) return fallback;
+                return JSON.parse(raw);
+            } catch (_) {
+                return fallback;
+            }
+        },
+        write: function(panelId, key, value, storage) {
+            panelId = String(panelId || '').trim();
+            key = String(key || '').trim();
+            if (!panelId || !key || PREF_EXCLUDED_PANELS[panelId]) return false;
+            try {
+                var store = storage || (typeof window !== 'undefined' ? window.localStorage : null);
+                if (!store) return false;
+                store.setItem(PREF_PREFIX + panelId + '.' + key, JSON.stringify(value));
+                return true;
+            } catch (_) {
+                return false;
+            }
+        },
+        remove: function(panelId, key, storage) {
+            panelId = String(panelId || '').trim();
+            key = String(key || '').trim();
+            if (!panelId || !key) return false;
+            try {
+                var store = storage || (typeof window !== 'undefined' ? window.localStorage : null);
+                if (!store) return false;
+                store.removeItem(PREF_PREFIX + panelId + '.' + key);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+    };
+
+    var KEY_HINTS_STORAGE_KEY = 'cf7.workbench.keyHints';
+    var KeyHints = {
+        STORAGE_KEY: KEY_HINTS_STORAGE_KEY,
+        isEnabled: function(storage) {
+            try {
+                var store = storage || (typeof window !== 'undefined' ? window.localStorage : null);
+                if (!store) return true;
+                return store.getItem(KEY_HINTS_STORAGE_KEY) !== 'off';
+            } catch (_) {
+                return true;
+            }
+        },
+        setEnabled: function(enabled, storage) {
+            var val = enabled === false ? 'off' : 'on';
+            try {
+                var store = storage || (typeof window !== 'undefined' ? window.localStorage : null);
+                if (store) store.setItem(KEY_HINTS_STORAGE_KEY, val);
+            } catch (_) {}
+            this.sync(storage);
+            return val === 'on';
+        },
+        sync: function(storage) {
+            var on = this.isEnabled(storage);
+            if (typeof document !== 'undefined' && document.documentElement) {
+                document.documentElement.setAttribute('data-wb-keyhints', on ? 'on' : 'off');
+            }
+            return on;
+        }
+    };
+
     return {
         DisposableStack: DisposableStack,
         PanelLifecycle: PanelLifecycle,
-        triggerMotionClass: triggerMotionClass
+        triggerMotionClass: triggerMotionClass,
+        PanelPrefs: PanelPrefs,
+        KeyHints: KeyHints
     };
 });
