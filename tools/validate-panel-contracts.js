@@ -1288,18 +1288,34 @@ function validateSources(contract, root, overrides, errors) {
             ? "normalized"
             : "parsed";
         const expectedFlashCallId = exactIdentityMode ? "entry.FlashCallId" : "fid";
+        // The NPC bridge can encode a negotiated read-only preview directly
+        // from its normalized payload. Both branches must use the same gate.
+        const npcPreviewWire = domain.id === "npcshop" && expectedPayload === "normalized";
+        const dispatchPayload = npcPreviewWire ? "sendCompactRequest?null:normalized" : expectedPayload;
+        if (npcPreviewWire) {
+          const body = stripCodeComments(handleWebRequest.body);
+          const positions = codePositionMask(body);
+          const gate = /\bbool\s+sendCompactRequest\s*=\s*acceptsCompactPreview\s*&&\s*canSendCompactRequest\s*;/g;
+          const pack = /\bif\s*\(\s*sendCompactRequest\s*\)\s*PackCompactPreviewRequest\s*\(\s*flash\s*,\s*normalized\s*\)\s*;/g;
+          const calls = parseBareCalls(body, "PackCompactPreviewRequest");
+          const unique = pattern => Array.from(body.matchAll(pattern)).filter(match => positions[match.index]).length === 1;
+          if (!unique(gate) || !unique(pack) || calls.error || calls.calls.length !== 1) {
+            addError(errors, "source.csharp_flash_dispatch_drift", domainAt + ".hostTask",
+              "NPC preview encoding must use the negotiated gate and the validated request exactly once");
+          }
+        }
         const exactBuildCalls = buildCalls.calls.filter(function (call) {
           return call.receiver === "PanelBridge"
             && call.arguments.length >= 3
             && canonicalExpression(call.arguments[0]) === "action"
             && canonicalExpression(call.arguments[1]) === expectedFlashCallId
-            && canonicalExpression(call.arguments[2]) === expectedPayload;
+            && canonicalExpression(call.arguments[2]) === dispatchPayload;
         });
         if (buildCalls.error || buildCalls.calls.length !== 1 || exactBuildCalls.length !== 1) {
           addError(errors, "source.csharp_flash_dispatch_drift", domainAt + ".hostTask",
             buildCalls.error
               || "HandleWebRequest must contain exactly one PanelBridge.BuildFlashCommand(action, "
-                + expectedFlashCallId + ", " + expectedPayload + ") dispatch");
+                + expectedFlashCallId + ", " + dispatchPayload + ") dispatch");
         }
       }
       if (domain.hostPayloadMode === "passthrough-owner-sanitized"

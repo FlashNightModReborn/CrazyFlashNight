@@ -902,14 +902,29 @@ function run() {
     assertError(report, "source.csharp_action_drift");
 
     const dispatchDrift = replaceOnce(read(file),
-      "PanelBridge.BuildFlashCommand(action, fid, normalized)",
-      'PanelBridge.BuildFlashCommand("wrongAction", fid, normalized)',
+      "PanelBridge.BuildFlashCommand(action, fid, sendCompactRequest ? null : normalized)",
+      'PanelBridge.BuildFlashCommand("wrongAction", fid, sendCompactRequest ? null : normalized)',
       "NpcShop actual Flash dispatch action");
     assertError(validator.validateRepository({
       root: ROOT,
       contract: clone(contract),
       sourceOverrides: { [file]: dispatchDrift }
     }), "source.csharp_flash_dispatch_drift");
+  });
+
+  test("NPC private preview accepts only the negotiated normalized request", function () {
+    const file = "launcher/src/Tasks/NpcShopTask.cs";
+    const source = read(file);
+    [
+      ["sendCompactRequest ? null : normalized", "sendCompactRequest ? null : parsed"],
+      ["acceptsCompactPreview && canSendCompactRequest", "acceptsCompactPreview || canSendCompactRequest"],
+      ["if (sendCompactRequest) PackCompactPreviewRequest(flash, normalized);", "PackCompactPreviewRequest(flash, normalized);"],
+      ["PackCompactPreviewRequest(flash, normalized);", "PackCompactPreviewRequest(flash, parsed);"]
+    ].forEach(function (pair) {
+      const mutated = replaceOnce(source, pair[0], pair[1], "NPC private preview dispatch");
+      assertError(validator.validateRepository({root: ROOT, contract: clone(contract), sourceOverrides: { [file]: mutated }}),
+        "source.csharp_flash_dispatch_drift");
+    });
   });
 
   test("C# command cases reject overwrite and ambiguous return shapes", function () {
