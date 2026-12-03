@@ -804,7 +804,7 @@ namespace CF7Launcher.Tasks
                 if (!CopyShopId(payload, normalized)) return false;
                 JArray purchases = payload["purchases"] as JArray;
                 JArray sales = payload["sales"] as JArray;
-                if (purchases == null || sales == null || purchases.Count > 40 || sales.Count > 50
+                if (purchases == null || sales == null || purchases.Count > 52 || sales.Count > 50
                     || purchases.Count + sales.Count < 1) return false;
                 var cleanPurchases = new JArray();
                 var purchaseIds = new HashSet<int>();

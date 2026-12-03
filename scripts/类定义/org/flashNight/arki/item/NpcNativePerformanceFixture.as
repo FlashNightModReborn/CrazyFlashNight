@@ -18,6 +18,7 @@ class org.flashNight.arki.item.NpcNativePerformanceFixture {
     private static var remoteRun:Boolean;
     private static var buffered:Array;
     private static var uploadPending:Boolean;
+    private static var stages:Object;
 
     public static function runAllTests():Void {
         remoteRun = String(_root._url).indexOf("http://127.0.0.1:") == 0;
@@ -193,7 +194,10 @@ class org.flashNight.arki.item.NpcNativePerformanceFixture {
         }
         plan.grossBalance = plan.balance + plan.sellTotal;
         plan.projectedBalance = plan.grossBalance - plan.buyTotal;
-        plan.acquireItems = service.buildAcquireItems(plan.purchases,plan.sales);
+        // Old production needs the expanded list. New production builds its compact
+        // list inside analyzeTradeCapacity; performing both skews internal timing.
+        if (typeof service.pricedQuantityBound != "function")
+            plan.acquireItems = service.buildAcquireItems(plan.purchases,plan.sales);
         var capacity:Object = service.analyzeTradeCapacity(plan);
         var last:Object;
         for (i=0;i<plan.purchases.length;i++) {
@@ -245,6 +249,21 @@ class org.flashNight.arki.item.NpcNativePerformanceFixture {
         if (done) fscommand("quit");
     }
 
+    private static function observe(target:Object, name:String):Void {
+        var original:Function=target[name];
+        if (typeof original != "function") return;
+        target[name]=function() {
+            var t:Number=getTimer();
+            try { return original.apply(this,arguments); }
+            finally { org.flashNight.arki.item.NpcNativePerformanceFixture.count(name,getTimer()-t); }
+        };
+    }
+
+    public static function count(name:String, ms:Number):Void {
+        if (stages[name] == undefined) stages[name]={calls:0,ms:0};
+        stages[name].calls++; stages[name].ms+=ms;
+    }
+
     public static function step():Void {
         if (uploadPending) return;
         if (position >= config.cases.length) { finish(); return; }
@@ -256,6 +275,13 @@ class org.flashNight.arki.item.NpcNativePerformanceFixture {
                     position++; return;
                 }
                 fixture=setupCase(c);
+                if (config.profile === true) {
+                    var actions:Array=["resolveTradePurchase","resolveTradeSale","buildAcquireItems",
+                        "analyzeTradeCapacity","pricedQuantityBound","getPurchaseBounds"];
+                    for (var a:Number=0;a<actions.length;a++) observe(fixture.service,actions[a]);
+                    observe(InventoryPanelService,"validateExternalSlotRef");
+                    observe(ItemUtil,"summarizeShopAcquire");
+                }
                 mark("PERF403_INPUT " + c.id + " " + fixture.drugs + " " + fixture.grenades);
                 sample=0;
             }
@@ -269,6 +295,7 @@ class org.flashNight.arki.item.NpcNativePerformanceFixture {
                 target.quantity = stepIndex%2 == 1 ? 1 : Math.min(2,bound);
                 fixture.oracle=postSaleOracle(fixture);
             }
+            if (config.profile === true) stages={};
             var t0:Number=getTimer();
             var result:Object=fixture.internal ? internalPreview(fixture) : fixture.service.execute("tradePreview",fixture.request);
             var elapsed:Number=getTimer()-t0;
@@ -277,6 +304,10 @@ class org.flashNight.arki.item.NpcNativePerformanceFixture {
             var stage:String=adjust ? "adjust50" : (first && sample==0 ? "first" : (sample < first ? "warmup":"steady"));
             mark("PERF403_SAMPLE "+[c.id,config.round,sample,stage,elapsed,fixture.internal?"internal":"as2_public",
                 result.canCommit===true?1:0,fixture.oracle?1:0].join(" "));
+            if (config.profile === true) {
+                for (var name:String in stages)
+                    mark("PERF403_STAGE "+[c.id,sample,name,stages[name].calls,stages[name].ms].join(" "));
+            }
             if (config.arm=="B" && (result.canCommit===true)!=fixture.oracle) throw "candidate_oracle_mismatch";
             if (elapsed>100 && c.p < stopAbove) stopAbove=c.p;
             sample++;

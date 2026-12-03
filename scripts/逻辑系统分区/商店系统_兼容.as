@@ -1304,7 +1304,7 @@ _root.UI系统.NPC商店WebView.executeTradePreview = function(params:Object):Ob
     if (shopId != this.activeShopId) return this.fail("stale_state");
     var purchases:Array = params.purchases instanceof Array ? params.purchases : [];
     var sales:Array = params.sales instanceof Array ? params.sales : [];
-    if (purchases.length > 40 || sales.length > 50 || purchases.length + sales.length < 1) return this.fail("invalid_payload");
+    if (purchases.length > 52 || sales.length > 50 || purchases.length + sales.length < 1) return this.fail("invalid_payload");
     var balance:Number = Number(_root.金钱);
     if (!org.flashNight.gesh.number.NumberUtil.isSafeNonNegativeInteger(balance)) {
         return this.fail("invalid_price");

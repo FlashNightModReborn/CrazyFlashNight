@@ -42,7 +42,7 @@ test('inventory-full presentation blocks commit and offers organizer', () => {
 
 test('over-limit settlement keeps every unsent row and exposes no quote or invented total', () => {
     const draft = {purchases:{}, sales:{}};
-    for (let i = 0; i < 52; i++) {
+    for (let i = 0; i < 53; i++) {
         draft.purchases[i] = {catalogIndex:i, item:{itemName:'item-' + i}, quantity:1};
     }
     for (let i = 0; i < 51; i++) {
@@ -58,12 +58,12 @@ test('over-limit settlement keeps every unsent row and exposes no quote or inven
         commitBar:{update(value){rendered.commit = value;}}
     };
     Pages.SettlementPresenter.prototype.renderFailure.call(presenter, 'invalid_payload', draft,
-        Runtime.tradeSizeError(52, 51), {busy:false});
-    assert.strictEqual(rendered.purchase.lines.length, 52);
+        Runtime.tradeSizeError(53, 51), {busy:false});
+    assert.strictEqual(rendered.purchase.lines.length, 53);
     assert.strictEqual(rendered.sale.lines.length, 51);
     assert.strictEqual(rendered.sale.intents, draft.sales);
     assert(rendered.purchase.state.unquoted && !rendered.purchase.state.busy);
-    assert(!rendered.commit.canCommit && rendered.commit.status.includes('移除 12 种'));
+    assert(!rendered.commit.canCommit && rendered.commit.status.includes('移除 1 种'));
     assert(rendered.purchase.lines.every(line => line.total === undefined && line.unitPrice === undefined));
 });
 
