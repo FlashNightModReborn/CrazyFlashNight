@@ -63,8 +63,8 @@ $staminaHandlerSection = $petPanelSource.Substring(
     $staminaHandlerStart, $staminaCoreStart - $staminaHandlerStart)
 $staminaCoreSection = $petPanelSource.Substring(
     $staminaCoreStart, $levelHandlerStart - $staminaCoreStart)
-$levelHandlerSection = $petPanelSource.Substring(
-    $levelHandlerStart, $levelCoreStart - $levelHandlerStart)
+# 只约束公开适配器；升级前的只读 lease/helper 已位于它与写核心之间。
+$levelHandlerSection = [regex]::Match($petPanelSource.Substring($levelHandlerStart), '(?ms)^public static function handleLevelUp\(.*?^    \}').Value
 $levelCoreSection = $petPanelSource.Substring(
     $levelCoreStart, $deleteHandlerStart - $levelCoreStart)
 $deleteHandlerSection = $petPanelSource.Substring(
@@ -303,14 +303,14 @@ if ([regex]::Matches($removeSlotSection, '安全移除装备单位\s*\(').Count 
     throw 'Pet slot-projection removal must touch exactly one paired runtime entry without full-scene reload.'
 }
 
-# 本 suite 现有循环会把 118 个静态 check 调用展开为 126 次运行时断言；把调用点
+# 本 suite 现有循环会把 119 个静态 check 调用展开为 127 次运行时断言；把调用点
 # 与下方 trace 期望同时锁住，避免 focused 施工只改测试却遗忘 runner 计数。
 $managedTestPath = Join-Path $repoRoot 'scripts\类定义\org\flashNight\arki\merc\ManagedLongGunServiceTest.as'
 $managedTestSource = Get-Content -LiteralPath $managedTestPath -Raw -Encoding UTF8
 $managedCheckCallSites = [regex]::Matches(
     $managedTestSource, '(?m)^\s*check\s*\(').Count
-if ($managedCheckCallSites -ne 118) {
-    throw "ManagedLongGunServiceTest check call-site count drifted: expected 118, actual $managedCheckCallSites. Recalculate the 126 runtime assertion contract."
+if ($managedCheckCallSites -ne 119) {
+    throw "ManagedLongGunServiceTest check call-site count drifted: expected 119, actual $managedCheckCallSites. Recalculate the 127 runtime assertion contract."
 }
 if ($managedTestSource -notmatch 'softAliasUnit\._parent\s*===\s*softAliasParent' -or
     $managedTestSource -notmatch 'softAliasParent\.softAliasPet\s*===\s*softAliasUnit' -or
@@ -347,12 +347,12 @@ $focusedRun = @{
         'scripts\逻辑\单位函数\单位函数_aka_战宠进阶_扩展.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^ManagedLongGunServiceTest Tests Passed: 126\r?$'
+        '(?m)^ManagedLongGunServiceTest Tests Passed: 127\r?$'
         '(?m)^ManagedLongGunServiceTest Tests Failed: 0\r?$'
         '(?m)^Result: (?<dressup>[1-9][0-9]*)/\k<dressup> passed, 0 failed  \([0-9]+ ms\)\r?$'
         '(?m)^All tests completed\.\r?$'
     )
-    SuccessSummary = 'ManagedLongGunServiceTest 126/126 + DressupReferenceManagerTest + EventBusTest all passed'
+    SuccessSummary = 'ManagedLongGunServiceTest 127/127 + DressupReferenceManagerTest + EventBusTest all passed'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

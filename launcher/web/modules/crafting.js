@@ -20,7 +20,7 @@ var CraftingPanel = (function() {
     var _searchQuery = '', _searchInputEl = null, _searchClearEl = null, _boundSearchKeyDown = null;
     var _densityController = null, _helpAction = null, _densityToggle = null;
     var _returnCharacterBuildButton = null, _returnNavigationTimer = null;
-    var _returnMaterialsButton = null, _materialRecipeReturn = null;
+    var _returnMaterialsButton = null, _materialRecipeReturn = null, _manualBarReturnMaterial = null;
     var _nestedReturnStack = [], _nestedReturnButton = null, _switchModeButton = null, _recipeReturnContext = null, _pendingShopReturn = null;
     var _panelInstanceId = '', _canReturnCharacterBuild = false;
     var _cookingActive = false, _chemistryActive = false, _communeActive = false,
@@ -464,6 +464,7 @@ var CraftingPanel = (function() {
     }
 
     function canQueueCommitNow(selected) {
+        if (_category === '调酒') return false;
         return !_busy && _previewBusy && !_planBusy && !_organizerBusy
             && !_procurementNavigation && !_nestedRecipeNavigation
             && !_needsReconcile && !_needsRefresh && !!selected
@@ -548,6 +549,7 @@ var CraftingPanel = (function() {
             category:_category,
             recipeIndex:_selectedIndex,
             craftCount:_craftCount,
+            technique:CraftingRuntime.standardRecipeTechnique(findRecipe(_selectedIndex)),
             useBattleBox:_useBattleBox && battleBoxAccessible(),
             revision:authorityRevision(_snapshot),
             reconcileEpoch:_reconcileEpoch,
@@ -580,6 +582,7 @@ var CraftingPanel = (function() {
             recipeIndex:intent.recipeIndex,
             craftCount:intent.craftCount
         };
+        if (intent.technique) previewPayload.technique = intent.technique;
         if (intent.useBattleBox) previewPayload.useBattleBox = true;
         request('preview', previewPayload, function(response) {
             completePreviewIntent(intent, response);
@@ -594,6 +597,7 @@ var CraftingPanel = (function() {
             && intent.category === _category
             && intent.recipeIndex === _selectedIndex
             && intent.craftCount === _craftCount
+            && sameJson(intent.technique || null, CraftingRuntime.standardRecipeTechnique(findRecipe(_selectedIndex)))
             && !!intent.useBattleBox === (_useBattleBox && battleBoxAccessible())
             && intent.reconcileEpoch === _reconcileEpoch
             && (!_needsReconcile || intent.isReconcileProbe)
@@ -689,9 +693,13 @@ var CraftingPanel = (function() {
             && !_procurementNavigation && !_nestedRecipeNavigation
             && !_needsReconcile && !_needsRefresh && !hasPendingQuantityDraft()
             && previewCurrent && preview.canCommit === true && !!preview.craftToken;
+        var manualBar = _category === '调酒';
+        if (manualBar) canCommit = canOpenManualBar(recipe);
         var queuedCommit = _previewBusy && queuedCommitMatchesCurrent();
         var canQueueCommit = canQueueCommitNow(selected);
-        var commitStatus = detailCommitStatus(selected, preview, previewCurrent);
+        var commitStatus = manualBar && canCommit && preview.canCommit
+            ? (_craftCount > 1 ? '已核算 ' + _craftCount + ' 份，吧台每次手动调制 1 份。' : '材料已核对，请到吧台手动调制。')
+            : detailCommitStatus(selected, preview, previewCurrent);
         var commitState = _commitError ? 'error'
             : canCommit ? 'ready'
             : _needsReconcile || _needsRefresh || preview && preview.blockingError ? 'error'
@@ -763,11 +771,11 @@ var CraftingPanel = (function() {
                     var modInfo = CraftingWorkshopSession.formatReturnedMods(preview.returnedMods);
                     return modInfo && typeof modInfo.summaryText === 'string' ? modInfo.summaryText : '';
                 })() : '',
-            commitLabel:_busy ? '提交中…' : queuedCommit ? '核算后合成…' : '确认合成',
+            commitLabel:manualBar ? '去吧台调制' : _busy ? '提交中…' : queuedCommit ? '核算后合成…' : '确认合成',
             commitStatus:commitStatus,
             commitState:commitState,
-            commitAriaLabel:'确认合成 ' + _craftCount + ' 份',
-            commitTitle:'确认合成'
+            commitAriaLabel:manualBar ? '去吧台手动调制' : '确认合成 ' + _craftCount + ' 份',
+            commitTitle:manualBar ? '去吧台手动调制' : '确认合成'
         });
         restorePlanButtonFocus(recipe);
     }
@@ -984,6 +992,7 @@ var CraftingPanel = (function() {
             && left.category === right.category
             && left.recipeIndex === right.recipeIndex
             && left.craftCount === right.craftCount
+            && sameJson(left.technique || null, right.technique || null)
             && !!left.useBattleBox === !!right.useBattleBox
             && left.reconcileEpoch === right.reconcileEpoch
             && left.isReconcileProbe === right.isReconcileProbe
@@ -1015,6 +1024,7 @@ var CraftingPanel = (function() {
             && String(response.category || '') === intent.category
             && Number(response.recipeIndex) === intent.recipeIndex
             && Number(response.craftCount) === intent.craftCount
+            && sameJson(response.technique || null, intent.technique || null)
             && (response.useBattleBox === true) === !!intent.useBattleBox
             && matchesExpectedRevision(intent.revision, authorityRevision(response));
     }
@@ -1025,6 +1035,7 @@ var CraftingPanel = (function() {
             category:_category,
             recipeIndex:_selectedIndex,
             craftCount:_craftCount,
+            technique:CraftingRuntime.standardRecipeTechnique(findRecipe(_selectedIndex)),
             useBattleBox:_useBattleBox && battleBoxAccessible(),
             revision:authorityRevision(_snapshot)
         });
@@ -1347,9 +1358,36 @@ var CraftingPanel = (function() {
         bindTooltip(row, material); return row;
     }
 
+    function canOpenManualBar(recipe) {
+        return !!recipe && _mode === 'recipes' && _category === '调酒'
+            && typeof BartendingPanel !== 'undefined' && !(_busy || _previewBusy || _planBusy
+                || _organizerBusy || _remoteBuyBusy || _procurementNavigation || _nestedRecipeNavigation
+                || _needsReconcile || _needsRefresh || hasPendingQuantityDraft()) && previewMatchesCurrent();
+    }
+
+    // Keep the same Host panel owner. A view transition retires the generic read token;
+    // only the bar's manually matched mix can acquire a token for serving a drink.
+    function openManualBar(recipe) {
+        var el = _shellEl, instance = _panelInstanceId;
+        var ref = {category:_category, recipeIndex:_selectedIndex, recipeId:recipe.recipeId,
+            craftCount:_craftCount, useBattleBox:_useBattleBox && battleBoxAccessible(),
+            mixState:{inspectedIndex:_selectedIndex}};
+        var material = _materialRecipeReturn && {materialName:_materialRecipeReturn.materialName,
+            canReturnCharacterBuild:_canReturnCharacterBuild};
+        cleanup();
+        if (_shell) { _shell.destroy(); _shell = null; }
+        return onOpen(el, {category:ref.category, panelInstanceId:instance, preferredRecipeIndex:ref.recipeIndex,
+            preferredCraftCount:ref.craftCount}, {barReference:ref, materialReturn:material});
+    }
+
     function commitCraft(event) {
         if (event && event.detail > 1) return;
         if (hasPendingQuantityDraft()) return;
+        if (_category === '调酒') {
+            var recipe = findRecipe(_selectedIndex);
+            if (canOpenManualBar(recipe)) openManualBar(recipe);
+            return;
+        }
         if (_previewBusy) {
             if (canQueueCommitNow(findRecipe(_selectedIndex))) {
                 _queuedCommitIntent = {
@@ -3022,7 +3060,7 @@ var CraftingPanel = (function() {
         }
     }
 
-    function onOpen(el, initData) {
+    function onOpen(el, initData, localRoute) {
         _generation++;
         retireMaterialShopNavigation(false);
         retireProcurementNavigation();
@@ -3057,7 +3095,8 @@ var CraftingPanel = (function() {
             && Math.floor(rawPreferredIndex) === rawPreferredIndex && rawPreferredIndex >= 0;
         var preferredIndex = hasValidPreferredIndex ? rawPreferredIndex : NaN;
         var preferredCount = initData && Number(initData.preferredCraftCount);
-        var restoredReturn = null;
+        var restoredReturn = localRoute && localRoute.barReference || null;
+        _manualBarReturnMaterial = restoredReturn && localRoute.materialReturn || null;
         if (isShopReturn && _mode === 'recipes' && hasValidPreferredIndex
                 && typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
                 && typeof CraftingWorkshopSession.consumeReturnContext === 'function') {
@@ -3544,7 +3583,7 @@ var CraftingPanel = (function() {
             };
             document.addEventListener('keydown', _boundSearchKeyDown);
         }
-        if (_mode === 'materials') refreshMaterialsSnapshot();
+        if (_mode === 'materials') refreshMaterialsSnapshot(localRoute && localRoute.materialName);
         else refreshSnapshot(preferredIndex, preferredCount);
     }
 
@@ -3640,6 +3679,7 @@ var CraftingPanel = (function() {
         _returnCharacterBuildButton = null;
         _returnMaterialsButton = null;
         _materialRecipeReturn = null;
+        _manualBarReturnMaterial = null;
         _densityToggle = null;
         _panelInstanceId = '';
         _canReturnCharacterBuild = false;
@@ -3735,6 +3775,13 @@ var CraftingPanel = (function() {
         if (_busy || _planBusy || _organizerBusy || _procurementNavigation
                 || _nestedRecipeNavigation) {
             toast('工作台状态正在确认，请稍候。'); return;
+        }
+        if (_bartendingActive && _manualBarReturnMaterial) {
+            var back = _manualBarReturnMaterial, el = _shellEl, instance = _panelInstanceId;
+            cleanup();
+            return onOpen(el, {view:'materials', panelInstanceId:instance,
+                canReturnCharacterBuild:back.canReturnCharacterBuild, navigationOrigin:back.canReturnCharacterBuild ? 'character_build' : ''},
+                {materialName:back.materialName});
         }
         if (Bridge.send({type:'panel', cmd:'close', panel:'crafting',
                 panelInstanceId:_panelInstanceId}) === false) {
@@ -3915,9 +3962,12 @@ var CraftingPanel = (function() {
         var messages = {category_not_found:'未找到该合成分类。', invalid_category:'未找到该合成分类。', recipe_not_found:'配方已变化。', item_not_found:'未找到该材料或配方物品。',
             level_locked:'角色等级与逆向等级不足。', material_missing:'所需材料不足。',
             infrastructure_locked:'基建等级不足。', insufficient_money:'金币不足。',
-            insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。', domain_cap:'对应物品或资源已达持有上限。', quantity_overflow:'单格堆叠无法容纳该数量。', stale_state:'物品状态已变化，请重新核对。',
+            insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。', stale_state:'物品状态已变化，请重新核对。',
             nothing_purchasable:'当前没有可从商店购买的缺失材料。', invalid_price:'商品定价异常，请稍后重试。',
-            commit_failed:'补齐材料未完成，已恢复原有资产。',
+            domain_cap:'该物品已达持有上限。', quantity_overflow:'该物品的堆叠数量已达上限。',
+            domain_rejected:'该物品无法通过远程采购交付。', invalid_plan:'无法核对交付位置，请刷新后重试。',
+            future_drug_loadout_version:'当前版本无法读取药剂栏配置。', authority_unavailable:'物品容器尚未就绪。',
+            commit_failed:'补齐材料未完成，请重新核对资产。',
             batch_not_supported:'该配方包含装备产物或装备素材，只能逐份合成。',
             mod_return_failed:'已装插件无法安全返还。请换用未装插件的装备，或在战备箱备好后启用直扣。',
             busy:'正在处理另一项合成，请稍候。', reconcile_required:'上次提交结果需要重新核对。',

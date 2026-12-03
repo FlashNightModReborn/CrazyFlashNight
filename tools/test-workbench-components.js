@@ -459,6 +459,30 @@ test('QuantityControl gives low values usable travel while authority and feasibl
     assert.strictEqual(control.maxButton.disabled, true);
 });
 
+test('an affordability update preserves the physical slider, the draft and the quoted quantity', () => {
+    const document = new FakeDocument();
+    const options = {document,min:1,max:999999,sliderMax:999999,presetMax:100,value:20};
+    const fast = new Components.QuantityControl(options);
+    const full = new Components.QuantityControl(options);
+    const bounds = c => [
+        c.numberInput.max,c.numberInput.value,c.rangeInput.value,c.rangeMinLabel.textContent,c.rangeMaxLabel.textContent,
+        c.rangeMidLabel.textContent,c.rangeMidLabel.title,c.rangeMarker.hidden,c.rangeMarker.title,
+        c.maxButton.disabled,c.maxButton.getAttribute('aria-label'),c.rangeInput.getAttribute('aria-valuetext'),
+        c.root.getAttribute('data-value-outside-preset'),c.root.getAttribute('data-preset-max')
+    ];
+    for (const limit of [12345,20,0,19,999999]) {
+        full.update(Object.assign({},options,{presetMax:limit}));
+        assert(fast.setPresetMax(limit));
+        assert.deepStrictEqual(bounds(fast),bounds(full));
+    }
+    fast.numberInput.focus();
+    fast.numberInput.value='42';
+    fast.numberInput.dispatch('input');
+    assert.strictEqual(fast.setPresetMax(333),false);
+    assert.strictEqual(fast.numberInput.value,'42');
+    assert.strictEqual(fast.root.getAttribute('data-preset-max'),'999999');
+});
+
 test('QuantityControl rejects malformed drafts without preview callbacks', () => {
     const document = new FakeDocument();
     const changes = [];
@@ -480,6 +504,29 @@ test('QuantityControl rejects malformed drafts without preview callbacks', () =>
     control.numberInput.dispatch('change');
     assert.strictEqual(control.getValue(), 5);
     assert.deepStrictEqual(changes, [[5, 'number']]);
+});
+
+test('a temporary busy lock preserves the input draft, bounds and original action availability', () => {
+    const document = new FakeDocument();
+    const changes = [];
+    const control = new Components.QuantityControl({document, min:1, max:12, presetMax:8, value:1,
+        onChange:(value, reason) => changes.push([value, reason])});
+    control.numberInput.focus();
+    control.numberInput.value = '7';
+    control.numberInput.dispatch('input');
+    control.setDisabled(true);
+    assert.strictEqual(control.numberInput.disabled, true);
+    assert.strictEqual(control.root.getAttribute('aria-disabled'), 'true');
+    assert.strictEqual(control.numberInput.value, '7');
+    assert.strictEqual(control.getValue(), 1);
+    control.setDisabled(false);
+    assert.strictEqual(control.root.getAttribute('aria-disabled'), 'false');
+    assert.strictEqual(control.minusButton.disabled, true);
+    assert.strictEqual(control.plusButton.disabled, false);
+    assert.strictEqual(control.maxButton.disabled, false);
+    assert.strictEqual(control.numberInput.value, '7');
+    assert.strictEqual(document.activeElement, control.numberInput);
+    assert.deepStrictEqual(changes, []);
 });
 
 test('QuantityControl range keyboard changes actual quantities rather than logarithmic positions', () => {

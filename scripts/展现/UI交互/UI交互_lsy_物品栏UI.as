@@ -73,7 +73,7 @@ _root.物品UI函数.计算售卖总价 = function(item, 数量) {
  */
 _root.物品UI函数.是否普通物品 = function(item:Object):Boolean {
 	if (!item || !item.name) return false;
-	var itemData = ItemUtil.getItemData(item.name);
+	var itemData = ItemUtil.getRawItemData(item.name);
 	if (!itemData) return false;
 	if (itemData.type != "武器" && itemData.type != "防具") return true;
 

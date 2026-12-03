@@ -28,6 +28,7 @@ class org.flashNight.arki.item.PlayerAssetTransactionTest {
         trace("=== PlayerAssetTransactionTest start ===");
         suite.testImplicitCommit();
         suite.testExplicitRollback();
+        suite.testAssetSnapshotReadback();
         suite.testAggregateAndDirection();
         suite.testNestedCommit();
         suite.testEquipmentQuantitySemantics();
@@ -60,6 +61,66 @@ class org.flashNight.arki.item.PlayerAssetTransactionTest {
         return function(receipt:Object):Void {
             target.push(receipt);
         };
+    }
+
+    private function testAssetSnapshotReadback():Void {
+        var oldBag:Object = _root.物品栏;
+        var oldCollections:Object = _root.收集品栏;
+        var oldSave:Object = _root.存档系统;
+        var oldExt:Object = _root._saveExt;
+        var hadExt:Boolean = Object.prototype.hasOwnProperty.call(_root, "_saveExt");
+        try {
+            var bag:Object = {count:1};
+            bag.toObject = function():Object { return {count:this.count}; };
+            bag.setItems = function(value:Object):Void { this.count = value.count; };
+            _root.物品栏 = {背包:bag};
+            _root.收集品栏 = {};
+            _root.存档系统 = {dirtyMark:false};
+            delete _root._saveExt;
+            var snapshot:Object = ItemUtil.capturePlayerAssetSnapshot();
+            _root._saveExt = {drugLoadout:{version:3}};
+            assert(ItemUtil.restorePlayerAssetSnapshot(snapshot)
+                && !Object.prototype.hasOwnProperty.call(_root, "_saveExt"),
+                "restore removes a drug-only parent created by acquisition");
+            var ext:Object = {other:17};
+            _root._saveExt = ext;
+            snapshot = ItemUtil.capturePlayerAssetSnapshot();
+            ext.drugLoadout = {version:3}; ext.other = 21;
+            assert(ItemUtil.restorePlayerAssetSnapshot(snapshot) && ext.other == 21
+                && !Object.prototype.hasOwnProperty.call(ext, "drugLoadout"),
+                "previously absent drug feature stays absent and unrelated fields survive");
+            ext.drugLoadout = {version:99, future:[{key:3}], __unknown:"untouched"};
+            snapshot = ItemUtil.capturePlayerAssetSnapshot();
+            ext.drugLoadout.future[0].key = 9; delete ext.drugLoadout.__unknown;
+            assert(ItemUtil.restorePlayerAssetSnapshot(snapshot) && ext.drugLoadout.version === 99
+                && ext.drugLoadout.future[0].key === 3 && ext.drugLoadout.__unknown === "untouched",
+                "raw future drug feature restores unknown fields and nested values");
+            var other:Object = {drugLoadout:{version:100}};
+            _root._saveExt = other;
+            assert(!ItemUtil.restorePlayerAssetSnapshot(snapshot) && _root._saveExt === other
+                && other.drugLoadout.version === 100 && _root.存档系统.dirtyMark === true,
+                "foreign save extension is preserved and rollback retains dirty");
+            _root._saveExt = ext;
+            _root.物品栏.背包 = {count:4};
+            assert(!ItemUtil.restorePlayerAssetSnapshot(snapshot) && _root.物品栏.背包.count === 4,
+                "foreign collection cannot be reported as an exact rollback");
+            _root.物品栏.背包 = bag;
+            bag.setItems = function(value:Object):Void {};
+            bag.count = 2;
+            assert(!ItemUtil.restorePlayerAssetSnapshot(snapshot) && bag.count === 2
+                && _root.存档系统.dirtyMark === true,
+                "silent setItems rejection fails readback and keeps recovery dirty");
+            bag.count = 1;
+            delete _root._saveExt;
+            snapshot = ItemUtil.capturePlayerAssetSnapshot();
+            _root._saveExt = {drugLoadout:{version:3}, other:7};
+            assert(!ItemUtil.restorePlayerAssetSnapshot(snapshot) && _root._saveExt.other === 7,
+                "restoring an absent parent never deletes another feature");
+        } finally {
+            _root.物品栏 = oldBag; _root.收集品栏 = oldCollections;
+            _root.存档系统 = oldSave;
+            if (hadExt) _root._saveExt = oldExt; else delete _root._saveExt;
+        }
     }
 
     private function testImplicitCommit():Void {

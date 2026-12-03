@@ -220,4 +220,66 @@ test('NPCShop Host close requests admit only the four frozen outer reasons', () 
     assert.strictEqual(lifecycle.closeMessage('button'),null);
 });
 
+test('trade bounds count distinct purchases and sale intents independently', () => {
+    assert.strictEqual(Runtime.MAX_PURCHASE_LINES, 40);
+    assert.strictEqual(Runtime.MAX_SALE_INTENTS, 50);
+    for (const count of [39,40]) assert.strictEqual(Runtime.tradeSizeError(count, 50), '');
+    assert(Runtime.tradeSizeError(41, 0).includes('移除 1 种'));
+    assert(Runtime.tradeSizeError(52, 0).includes('移除 12 种'));
+    assert(Runtime.tradeSizeError(0, 51).includes('移除 1 组'));
+    const purchase = quantity => Runtime.tradeRequestError({purchases:[{catalogIndex:3,quantity}],sales:[]});
+    const sale = quantity => Runtime.tradeRequestError({purchases:[],sales:[{scope:'slot',quantity}]});
+    assert.strictEqual(purchase(999999), '');
+    assert.strictEqual(sale(2147483647), '');
+    for (const value of [0,-1,1.5,NaN,Infinity,2**53]) assert(purchase(value) && sale(value));
+    assert(purchase(1000000));
+    assert(sale(2147483648));
+});
+
+test('a 41-row draft is rejected locally and an earlier in-flight rejection preserves all rows', () => {
+    const panelInstanceId = 'npcshop.test~legacy-host';
+    const sent = [];
+    const mux = new Runtime.RequestMux({domain:'npcshop',panel:'npcshop',
+        sessionNonce:'legacy', send(message) { sent.push(message); return true; }});
+    assert(mux.openSession({ownerPanel:'npcshop',panelInstanceId}));
+    const rows = Array.from({length:41}, (_, catalogIndex) => ({catalogIndex, quantity:1}));
+    const draft = {shopId:'厨师', v:1, purchases:rows, sales:[]};
+    assert(Runtime.tradeRequestError(draft).includes('移除 1 种'));
+    assert.strictEqual(sent.length,0);
+    // Replay a larger client's already-issued read through the existing response owner.
+    let response;
+    const callId = mux.request('tradePreview', draft, value => { response = value; });
+    assert(mux.handleResponse({type:'panel_resp',domain:'npcshop',panel:'npcshop',panelInstanceId,
+        cmd:'tradePreview',callId,success:false,error:'invalid_payload'}));
+    assert.strictEqual(response.error,'invalid_payload');
+    assert.strictEqual(response.tradeToken,undefined);
+    assert.strictEqual(draft.purchases.length,41);
+    assert.strictEqual(sent.length,1);
+    assert.strictEqual(sent[0].cmd,'tradePreview');
+    mux.closeSession();
+});
+
+test('bulk sale keeps explicit protected equipment and never adopts a stale exact lease', () => {
+    function slot(i, extra) {
+        return {occupied:true, physicalSlot:i, slotLease:'lease.' + i,
+            item:Object.assign({name:'测试枪', itemKind:'equipment', quantity:1}, extra)};
+    }
+    const slots = [slot(0), slot(1), slot(2,{enhancementLevel:3}),
+        slot(3,{tierSlotUsed:true}), slot(4,{modSlotUsed:1})];
+    const sales = {};
+    for (const s of slots) sales['bag:' + s.physicalSlot] = {
+        scope:'slot', item:s.item, source:{containerId:'背包', slot:s.physicalSlot, expectedLease:s.slotLease}
+    };
+    sales.spare = {scope:'slot', item:{name:'测试枪'}, source:{viewId:'material'}};
+    const updated = Runtime.withBulkSale(sales, slots[2], slots.slice().reverse()).sales;
+    assert.deepStrictEqual(Object.keys(updated).sort(), ['bag:0','bag:2','bag:3','bag:4','spare']);
+    assert.strictEqual(updated['bag:0'].scope, 'same_name');
+    assert.strictEqual(updated['bag:2'], sales['bag:2']);
+    assert(Runtime.includedInBulkSale(updated, slots[1]));
+    assert(!Runtime.includedInBulkSale(updated, slots[3]));
+    assert.deepStrictEqual(Runtime.withBulkSale(updated, slots[1], slots).sales, updated);
+    assert(Runtime.withBulkSale(sales, slots[2], slots.slice(2)).error);
+    assert.strictEqual(sales['bag:0'].scope, 'slot');
+});
+
 console.log('NPCShop navigation runtime boundary ' + passed + '/' + passed + ' passed');

@@ -294,6 +294,10 @@ class org.flashNight.arki.item.ItemUtil{
      * InformationCollection 的末端 clamp，否则会出现按请求量扣款、按剩余量入账。
      */
     public static function getInformationRemaining(name:String):Number{
+        return informationRoomAfterDebit(name, 0);
+    }
+
+    private static function informationRoomAfterDebit(name:String, debit:Number):Number {
         var maximum:Number = Number(informationMaxValueDict[name]);
         if(isNaN(maximum) || maximum <= 0) return 0;
         var current:Number = 0;
@@ -303,6 +307,8 @@ class org.flashNight.arki.item.ItemUtil{
             if(isNaN(current) || current < 0) current = 0;
         }
         var stash:Object = _root._saveExt == undefined ? null : _root._saveExt.rewardInbox;
+        // 先应用实际持有量的差值再取下界；旧档若已超过新上限，不能把每份消耗误当空余量。
+        current -= debit;
         current += org.flashNight.arki.item.RewardStashStore.ownedQuantity(stash, name);
         return Math.max(0, Math.floor(maximum - current));
     }
@@ -440,11 +446,11 @@ class org.flashNight.arki.item.ItemUtil{
      * 各调用者自己加入快照并恢复。
      */
     public static function capturePlayerAssetSnapshot():Object {
-        var saveExtExists:Boolean = Object.prototype.hasOwnProperty.call(_root, "_saveExt");
-        var saveExt:Object = _root._saveExt;
-        var drugLoadoutExists:Boolean = saveExt != null
-            && Object.prototype.hasOwnProperty.call(saveExt, "drugLoadout");
+        var ext:Object = _root._saveExt;
+        var hasDrug:Boolean = ext != null && Object.prototype.hasOwnProperty.call(ext, "drugLoadout");
         return {
+            ext:ext, saveExt:ext, hasExt:Object.prototype.hasOwnProperty.call(_root, "_saveExt"),
+            hasDrug:hasDrug, drug:hasDrug ? PersistedSnapshot.cloneData(ext.drugLoadout) : undefined,
             bag:captureCollectionSnapshot(
                 _root.物品栏 == undefined ? null : _root.物品栏.背包),
             drugs:captureCollectionSnapshot(
@@ -455,101 +461,120 @@ class org.flashNight.arki.item.ItemUtil{
                 _root.收集品栏 == undefined ? null : _root.收集品栏.材料),
             intelligence:captureCollectionSnapshot(
                 _root.收集品栏 == undefined ? null : _root.收集品栏.情报),
-            money:Number(_root.金钱),
-            kpoints:Number(_root.虚拟币),
+            money:_root.金钱,
+            kpoints:_root.虚拟币,
+            hasSkillPoints:Object.prototype.hasOwnProperty.call(_root, "技能点数"),
+            skillPoints:_root.技能点数,
             save:_root.存档系统,
             dirty:_root.存档系统 == undefined
-                ? undefined : _root.存档系统.dirtyMark,
-            saveExtExists:saveExtExists,
-            saveExt:saveExt,
-            drugLoadoutExists:drugLoadoutExists,
-            drugLoadout:drugLoadoutExists
-                ? PersistedSnapshot.cloneData(saveExt.drugLoadout) : null
+                ? undefined : _root.存档系统.dirtyMark
         };
     }
 
-    /**
-     * 恢复 capturePlayerAssetSnapshot() 的通用权威内容。setItems 不派发容器事件，
-     * 因而可在原 listener 的 dispatch depth 尚待 PAT settle 时安全执行。只有全部
-     * 容器和标量都恢复后才还原 dirty；失败保持 dirty=true 并让调用者 preserve
-     * 当前事实，绝不声称虚假的 exact rollback。
-     */
-    public static function restorePlayerAssetSnapshot(snapshot:Object):Boolean {
-        if(snapshot == null) return false;
+    /** 只有受管 owner、持久化内容和药槽亲和均读回成功，才能复原旧 dirty。 */
+    public static function restorePlayerAssetSnapshot(snapshot:Object, candidateExt:Object):Boolean {
+        if (snapshot == null) return false;
         try {
-            restoreCollectionSnapshot(snapshot.bag,
-                _root.物品栏 == undefined ? null : _root.物品栏.背包);
-            restoreCollectionSnapshot(snapshot.drugs,
-                _root.物品栏 == undefined ? null : _root.物品栏.药剂栏);
-            restoreCollectionSnapshot(snapshot.equipment,
-                _root.物品栏 == undefined ? null : _root.物品栏.装备栏);
-            restoreCollectionSnapshot(snapshot.materials,
-                _root.收集品栏 == undefined ? null : _root.收集品栏.材料);
-            restoreCollectionSnapshot(snapshot.intelligence,
-                _root.收集品栏 == undefined ? null : _root.收集品栏.情报);
-            _root.金钱 = Number(snapshot.money);
-            _root.虚拟币 = Number(snapshot.kpoints);
-            if(Number(_root.金钱) !== Number(snapshot.money)
-                    || Number(_root.虚拟币) !== Number(snapshot.kpoints)) {
-                throw "asset_snapshot_scalar_restore_mismatch";
+            var ext:Object = _root._saveExt;
+            if (_root.存档系统 !== snapshot.save) throw "asset_snapshot_save_owner";
+            if (typeof snapshot.hasSkillPoints != "boolean") throw "asset_snapshot_skill_shape";
+            // 奖励域显式持有自己安装的候选。其他域只能恢复原 owner。
+            if (candidateExt != null) {
+                if (ext !== candidateExt) throw "asset_snapshot_candidate_owner";
+            } else if (ext !== snapshot.ext) {
+                if (snapshot.ext != null || ext == null || typeof ext != "object") throw "asset_snapshot_ext_owner";
+                // 从无父对象到首次获取药剂，只可撤销本字段。
+                for (var key:String in ext) {
+                    if (Object.prototype.hasOwnProperty.call(ext, key) && key != "drugLoadout")
+                        throw "asset_snapshot_ext_has_other_fields";
+                }
             }
-            if(!restoreDrugLoadoutSnapshot(snapshot)) {
-                throw "asset_snapshot_drug_loadout_restore_mismatch";
+            var bag:Object = _root.物品栏.背包;
+            var drugs:Object = _root.物品栏.药剂栏;
+            var equipment:Object = _root.物品栏.装备栏;
+            var materials:Object = _root.收集品栏.材料;
+            var intelligence:Object = _root.收集品栏.情报;
+            restoreCollectionSnapshot(snapshot.bag, bag);
+            restoreCollectionSnapshot(snapshot.drugs, drugs);
+            restoreCollectionSnapshot(snapshot.equipment, equipment);
+            restoreCollectionSnapshot(snapshot.materials, materials);
+            restoreCollectionSnapshot(snapshot.intelligence, intelligence);
+            // setItems 可通知装备槽观察者；不能覆盖其间安装的新 owner。
+            if (_root._saveExt !== ext || _root.存档系统 !== snapshot.save) throw "asset_snapshot_owner_changed";
+            if (candidateExt != null || snapshot.ext != null) {
+                if (snapshot.hasDrug) {
+                    if (!Object.prototype.hasOwnProperty.call(ext, "drugLoadout")
+                            || !PersistedSnapshot.sameData(ext.drugLoadout, snapshot.drug))
+                        ext.drugLoadout = PersistedSnapshot.cloneData(snapshot.drug);
+                } else delete ext.drugLoadout;
+            } else {
+                if (ext != null) {
+                    for (key in ext) if (Object.prototype.hasOwnProperty.call(ext, key) && key != "drugLoadout")
+                        throw "asset_snapshot_ext_has_other_fields";
+                }
+                if (snapshot.hasExt) _root._saveExt = snapshot.ext;
+                else delete _root._saveExt;
+                if (_root._saveExt !== snapshot.ext
+                        || Object.prototype.hasOwnProperty.call(_root, "_saveExt") != snapshot.hasExt)
+                    throw "asset_snapshot_ext_readback";
             }
-            if(snapshot.save != undefined) snapshot.save.dirtyMark = snapshot.dirty;
+            _root.金钱 = snapshot.money;
+            _root.虚拟币 = snapshot.kpoints;
+            var hasSkill:Boolean = Object.prototype.hasOwnProperty.call(_root, "技能点数");
+            if (snapshot.hasSkillPoints) {
+                if (!hasSkill || !PersistedSnapshot.sameData(_root.技能点数, snapshot.skillPoints))
+                    _root.技能点数 = snapshot.skillPoints;
+            } else if (hasSkill) {
+                delete _root.技能点数;
+            }
+            var expectedExt:Object = candidateExt != null ? candidateExt : snapshot.ext;
+            if (_root._saveExt !== expectedExt || (expectedExt != null
+                    && (Object.prototype.hasOwnProperty.call(expectedExt, "drugLoadout") != snapshot.hasDrug
+                        || (snapshot.hasDrug && !PersistedSnapshot.sameData(expectedExt.drugLoadout, snapshot.drug)))))
+                throw "asset_snapshot_drug_readback";
+            if (!matchesCollectionSnapshot(snapshot.bag, _root.物品栏.背包)
+                    || !matchesCollectionSnapshot(snapshot.drugs, _root.物品栏.药剂栏)
+                    || !matchesCollectionSnapshot(snapshot.equipment, _root.物品栏.装备栏)
+                    || !matchesCollectionSnapshot(snapshot.materials, _root.收集品栏.材料)
+                    || !matchesCollectionSnapshot(snapshot.intelligence, _root.收集品栏.情报)
+                    || !PersistedSnapshot.sameData(_root.金钱, snapshot.money)
+                    || !PersistedSnapshot.sameData(_root.虚拟币, snapshot.kpoints)
+                    || Object.prototype.hasOwnProperty.call(_root, "技能点数") != snapshot.hasSkillPoints
+                    || !PersistedSnapshot.sameData(_root.技能点数, snapshot.skillPoints)
+                    || _root.存档系统 !== snapshot.save) throw "asset_snapshot_readback";
+            if (snapshot.save != null) {
+                snapshot.save.dirtyMark = snapshot.dirty;
+                if (snapshot.save.dirtyMark !== snapshot.dirty) throw "asset_snapshot_dirty_readback";
+            }
             return true;
         } catch(snapshotRestoreError) {
-            if(snapshot.save != undefined) snapshot.save.dirtyMark = true;
-            else if(_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
-            trace("[ItemUtil] exact asset snapshot restore failed: "
-                + snapshotRestoreError);
+            try {
+                if (snapshot.save != null && _root.存档系统 === snapshot.save) snapshot.save.dirtyMark = true;
+            } catch (dirtyError) { trace("[ItemUtil] restore dirty flag: " + dirtyError); }
+            trace("[ItemUtil] exact asset snapshot restore failed: " + snapshotRestoreError);
             return false;
         }
     }
 
-    private static function restoreDrugLoadoutSnapshot(snapshot:Object):Boolean {
-        var currentExists:Boolean = Object.prototype.hasOwnProperty.call(_root, "_saveExt");
-        var current:Object = _root._saveExt;
-        var ownedParent:Boolean = snapshot.saveExtExists === true && snapshot.saveExt != null;
-        if(ownedParent) {
-            if(!currentExists || current !== snapshot.saveExt) return false;
-            if(snapshot.drugLoadoutExists === true) {
-                current.drugLoadout = PersistedSnapshot.cloneData(snapshot.drugLoadout);
-                return Object.prototype.hasOwnProperty.call(current, "drugLoadout")
-                    && PersistedSnapshot.sameData(current.drugLoadout, snapshot.drugLoadout);
-            }
-            delete current.drugLoadout;
-            return !Object.prototype.hasOwnProperty.call(current, "drugLoadout");
-        }
-        if(snapshot.drugLoadoutExists === true) return false;
-        if(currentExists && current != null) {
-            delete current.drugLoadout;
-            for(var key:String in current) {
-                if(Object.prototype.hasOwnProperty.call(current, key)) return false;
-            }
-        }
-        if(snapshot.saveExtExists === true) _root._saveExt = snapshot.saveExt;
-        else if(currentExists) delete _root._saveExt;
-        return Object.prototype.hasOwnProperty.call(_root, "_saveExt") === snapshot.saveExtExists
-            && (!snapshot.saveExtExists || _root._saveExt === snapshot.saveExt);
-    }
-
     private static function captureCollectionSnapshot(collection:Object):Object {
-        if(collection == null || collection == undefined
-                || collection.toObject == undefined) return null;
+        if (collection == null) return null;
+        if (typeof collection.toObject != "function") return {ref:collection, unreadable:true};
+        // A valid collection can expose its own mutable item graph through toObject().
         return {ref:collection, items:PersistedSnapshot.cloneData(collection.toObject())};
     }
 
+    private static function matchesCollectionSnapshot(snapshot:Object, current:Object):Boolean {
+        if (snapshot == null || current == null) return snapshot == null && current == null;
+        return current === snapshot.ref && !snapshot.unreadable
+            && PersistedSnapshot.sameData(current.toObject(), snapshot.items);
+    }
+
     private static function restoreCollectionSnapshot(snapshot:Object, current:Object):Void {
-        if(snapshot == null || snapshot == undefined) return;
-        if(snapshot.ref == null || snapshot.ref == undefined
-                || snapshot.ref.setItems == undefined || current !== snapshot.ref) {
-            throw "asset_snapshot_collection_missing";
-        }
-        snapshot.ref.setItems(PersistedSnapshot.cloneData(snapshot.items));
-        if(!PersistedSnapshot.sameData(snapshot.ref.toObject(), snapshot.items)) {
-            throw "asset_snapshot_collection_restore_mismatch";
-        }
+        if (matchesCollectionSnapshot(snapshot, current)) return;
+        if (snapshot == null || current == null || current !== snapshot.ref || snapshot.unreadable || typeof current.setItems != "function")
+            throw "asset_snapshot_collection_owner";
+        // BaseItem 的旧装备读入会规范 mods；不要让 setItems 改写比较基准。
+        current.setItems(PersistedSnapshot.cloneData(snapshot.items));
     }
     /*
      * 辅助函数，判断装备物品是否存在进阶数据
@@ -714,211 +739,62 @@ class org.flashNight.arki.item.ItemUtil{
      * 规划拒绝返回 null。自动奖励可传调用局部结果，区分容量不足和其他拒绝。
      */
     public static function require(itemArray:Array, rejection:Object):Object {
-        return planAcquireCore(itemArray, null, rejection);
+        return planAcquireCore(itemArray, null, rejection, null);
     }
 
+    // view 由调用方拥有。可选的消耗后 shadow 只供本次预览使用。
     public static function previewAcquire(itemArray:Array, view:Object, rejection:Object):Object {
-        return planAcquireCore(itemArray, view, rejection);
+        if (itemArray instanceof Array && view != null && (view.bag != undefined || view.drugs != undefined
+                || view.collections != undefined || view.scalars != undefined)) {
+            view = adaptExpectedAcquireView(view);
+            if (view == null) return rejectRequirement(rejection, "stale_state");
+        }
+        return planAcquireCore(itemArray, view, rejection, null);
     }
 
-    private static function planAcquireCore(itemArray:Array, view:Object, rejection:Object):Object {
-        if (rejection != null) delete rejection.error;
-        if (!(itemArray instanceof Array)) return rejectRequirement(rejection, "invalid_plan");
-        var root:Object = _root;
-        if(view != null) {
-            root = createAcquireReadView(view);
-            if(root == null) return rejectRequirement(rejection, "stale_state");
+    // The published post-consumption view carries exact slot references and signed deltas.
+    // Preserve its validation/identity contract before translating to the shared planner.
+    private static function adaptExpectedAcquireView(view:Object):Object {
+        var projected:Object = createAcquireReadView(view);
+        if (projected == null) return null;
+        // DrugSlotAffinityService validates every empty-slot binding with the owning catalogue.
+        if (typeof _root.getItemData == "function") {
+            projected.getItemData = function(key:String):Object { return _root.getItemData(key); };
         }
-        var list = {金币:0, K点:0, 经验值:0, 技能点:0, 背包:{}, 装备栏:{}, 药剂栏:{}, 材料:{}, 情报:{}};
-        var mergables:Object = {}; // 用来累计可合并物品的需求：键为物品名，值为总需求数量
-        var mergableOrder:Array = []; // 冻结首次出现顺序，批内规划不依赖 for..in 反插入顺序
-        var nonMergeableList:Array = []; // 不可合并物品（如武器、防具）—必须占用新格子
-
-        // 遍历要求数组，区分材料、情报、可合并与不可合并物品
-        for(var i = 0; i < itemArray.length; i++){
-            var entry:Object = itemArray[i];
-            if (entry == null) return rejectRequirement(rejection, "invalid_item");
-            var name:String = entry.name;
-            var value:Number = Number(entry.value);
-            if(name == "金币" || name == "K点" || name == "经验值" || name == "技能点"){
-                var scalarTotal:Number = Number(list[name]) + value;
-                var scalarCurrent:Number;
-                if(name == "金币") scalarCurrent = Number(root.金钱);
-                else if(name == "K点") scalarCurrent = Number(root.虚拟币);
-                else if(name == "经验值") scalarCurrent = Number(root.经验值);
-                else scalarCurrent = Number(root.技能点数);
-                if(isNaN(value) || !isFinite(value) || value <= 0
-                        || Math.floor(value) != value
-                        || isNaN(scalarTotal) || !isFinite(scalarTotal)
-                        || Math.floor(scalarTotal) != scalarTotal
-                        || scalarTotal > MAX_SAFE_COLLECTION_QUANTITY
-                        || isNaN(scalarCurrent) || !isFinite(scalarCurrent)
-                        || Math.floor(scalarCurrent) != scalarCurrent
-                        || scalarCurrent + scalarTotal > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "domain_cap");
-                // 同名标量奖励聚合，避免资产 last-wins、回执 merge-sum 的账实分叉。
-                list[name] = scalarTotal;
-                continue;
-            }
-            // 未知物品必须在任何写入前失败，不能由 BaseItem.create(null) 演化成
-            // “实际未入包、调用方却收到成功与获得回执”。
-            if(!isItem(name)) return rejectRequirement(rejection, "invalid_item");
-            if (getRawItemData(name).use === "战场补给")
-                return rejectRequirement(rejection, "domain_rejected");
-            if(isMaterial(name)){
-                if(isNaN(value) || !isFinite(value) || value <= 0
-                        || Math.floor(value) != value
-                        || value > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "invalid_item");
-                var materialTotal:Number = Number(list.材料[name] || 0) + value;
-                var materialCurrent:Number = Number(root.收集品栏.材料.getValue(name));
-                if(isNaN(materialTotal) || !isFinite(materialTotal)
-                        || Math.floor(materialTotal) != materialTotal
-                        || materialTotal > MAX_SAFE_COLLECTION_QUANTITY
-                        || isNaN(materialCurrent) || !isFinite(materialCurrent)
-                        || materialCurrent < 0
-                        || Math.floor(materialCurrent) != materialCurrent
-                        || materialCurrent + materialTotal > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "domain_cap");
-                list.材料[name] = materialTotal;
-            } else if(isInformation(name)){
-                var informationTotal:Number = Number(list.情报[name] || 0) + value;
-                if(isNaN(informationTotal) || informationTotal <= 0
-                        || informationTotal != Math.floor(informationTotal)
-                        || informationTotal > informationRemainingFromRoot(root, name)
-                            + (entry.ownershipDelta === 0 ? value : 0)) return rejectRequirement(rejection, "domain_cap");
-                list.情报[name] = informationTotal;
-            } else if(!isEquipment(name)){
-                // 可合并物品
-                var stackIncrement:Number = Number(value);
-                if(mergables[name] == undefined) mergableOrder.push(name);
-                var stackTotal:Number = Number(
-                    mergables[name] == undefined ? 0 : mergables[name])
-                    + stackIncrement;
-                if(isNaN(stackIncrement) || !isFinite(stackIncrement)
-                        || stackIncrement <= 0
-                        || Math.floor(stackIncrement) != stackIncrement
-                        || isNaN(stackTotal) || !isFinite(stackTotal)
-                        || Math.floor(stackTotal) != stackTotal
-                        || stackTotal > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "domain_cap");
-                mergables[name] = stackTotal;
-            } else {
-                // 不可合并物品直接加入列表
-                if(isNaN(value) || !isFinite(value) || value <= 0
-                        || Math.floor(value) != value
-                        || value > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "invalid_item");
-                nonMergeableList.push(entry);
-            }
-        }
-
-        // 获取同名手雷时优先补充已装备堆；这一步先于药剂栏与背包，
-        // 因而满包也不会阻断一个无需新格子的合法获取。
-        var 装备栏:Object = root.物品栏.装备栏;
-        var equippedGrenade:Object = 装备栏 == undefined
-            ? null : 装备栏.getItem("手雷");
-        if(equippedGrenade != null
-                && typeof equippedGrenade.name == "string"
-                && mergables[equippedGrenade.name] != undefined){
-            var grenadeIncrement:Number =
-                Number(mergables[equippedGrenade.name]);
-            var grenadeCurrent:Number = Number(equippedGrenade.value);
-            var grenadeTotal:Number = grenadeCurrent + grenadeIncrement;
-            if(isNaN(grenadeIncrement) || !isFinite(grenadeIncrement)
-                    || grenadeIncrement <= 0
-                    || Math.floor(grenadeIncrement) != grenadeIncrement
-                    || isNaN(grenadeCurrent) || !isFinite(grenadeCurrent)
-                    || grenadeCurrent <= 0
-                    || Math.floor(grenadeCurrent) != grenadeCurrent
-                    || isNaN(grenadeTotal) || !isFinite(grenadeTotal)
-                    || Math.floor(grenadeTotal) != grenadeTotal
-                    || grenadeTotal > MAX_SAFE_COLLECTION_QUANTITY){
-                return rejectRequirement(rejection, "domain_cap");
-            }
-            list.装备栏.手雷 = {
-                name:String(equippedGrenade.name),
-                value:grenadeIncrement
-            };
-            delete mergables[equippedGrenade.name];
-        }
-
-        var 药剂栏:Object = root.物品栏.药剂栏;
-        var 背包:Object = root.物品栏.背包;
-        var hasPendingMergable:Boolean = false;
-        for(var pendingOrder:Number = 0;
-                pendingOrder < mergableOrder.length; pendingOrder++){
-            if(mergables[String(mergableOrder[pendingOrder])] != undefined){
-                hasPendingMergable = true;
-                break;
-            }
-        }
-        if(hasPendingMergable || nonMergeableList.length > 0){
-            var acquireState:Object = DrugSlotAffinityService
-                .createAcquirePlanningState(root, 药剂栏, 背包);
-            if(!acquireState.ok)
-                return rejectRequirement(rejection, String(acquireState.error || "authority_unavailable"));
-
-            // 所有可堆叠物品按首次出现顺序使用同一 shadow。
-            // 空 exact affinity 优先于已有药剂堆，有意保留“原槽恢复”的双堆语义。
-            for(var orderIndex:Number = 0;
-                    orderIndex < mergableOrder.length; orderIndex++){
-                var mergeName:String = String(mergableOrder[orderIndex]);
-                if(mergables[mergeName] == undefined) continue;
-                var mergeValue:Number = Number(mergables[mergeName]);
-                var rawItemData:Object = getRawItemData(mergeName);
-                var isDrugItem:Boolean = rawItemData != null
-                    && typeof rawItemData.use == "string"
-                    && String(rawItemData.use) == "药剂";
-                var mergePlan:Object = DrugSlotAffinityService
-                    .planAcquireTarget(
-                        acquireState, mergeName, mergeValue,
-                        isDrugItem, true);
-                if(!mergePlan.success)
-                    return rejectRequirement(rejection, String(mergePlan.error || "invalid_plan"));
-                if(mergePlan.storageKind != "drug" && mergePlan.storageKind != "backpack")
-                    return rejectRequirement(rejection, "invalid_plan");
-                var mergeRequest:Object = {
-                    name:mergeName,
-                    value:mergeValue,
-                    __drugAffinityPlan:mergePlan
-                };
-                if(mergePlan.storageKind == "drug") {
-                    list.药剂栏[String(mergePlan.slot)] = mergeRequest;
-                } else {
-                    list.背包[String(mergePlan.slot)] = mergeRequest;
+        var collections:Object = view.collections;
+        var adapted:Object = {
+            scalarDebits:debitsFromSignedDeltas(view.scalars),
+            materialDebits:debitsFromSignedDeltas(collections == null ? null : collections.材料),
+            informationDebits:debitsFromSignedDeltas(collections == null ? null : collections.情报)
+        };
+        // An order containing only a scalar, collection or equipped grenade may never inspect a bag.
+        // Build a private shadow on first physical placement, exactly as the ordinary planner does.
+        if ((view.bag instanceof Array && view.bag.length > 0)
+                || (view.drugs instanceof Array && view.drugs.length > 0)) {
+            var placementState:Object = null;
+            adapted.addProperty("acquireState", function():Object {
+                if (placementState == null) {
+                    placementState = org.flashNight.arki.item.DrugSlotAffinityService.createAcquirePlanningState(
+                        projected, projected.物品栏.药剂栏, projected.物品栏.背包);
                 }
-                delete mergables[mergeName];
-            }
-
-            // 装备等不可堆叠项也复用同一 shadow，避免与前面新建的
-            // affinity/背包堆争用同一物理空位。
-            for(var pendingIndex:Number = 0;
-                    pendingIndex < nonMergeableList.length; pendingIndex++){
-                var pendingItem:Object = nonMergeableList[pendingIndex];
-                var vacancyPlan:Object = DrugSlotAffinityService
-                    .planAcquireTarget(
-                        acquireState, String(pendingItem.name),
-                        Number(pendingItem.value), false, false);
-                if(!vacancyPlan.success)
-                    return rejectRequirement(rejection, String(vacancyPlan.error || "invalid_plan"));
-                if(vacancyPlan.storageKind != "backpack") return rejectRequirement(rejection, "invalid_plan");
-                list.背包[String(vacancyPlan.slot)] = pendingItem;
-            }
+                return placementState;
+            }, null);
         }
-
-        // ServerManager.getInstance().sendServerMessage(ObjectUtil.stringify(list));
-        return list;
+        return adapted;
     }
 
-    private static function informationRemainingFromRoot(root:Object, name:String):Number {
-        var maximum:Number = Number(informationMaxValueDict[name]);
-        if(isNaN(maximum) || maximum <= 0) return 0;
-        var current:Number = 0;
-        var collection:Object = root.收集品栏 == undefined ? undefined : root.收集品栏.情报;
-        if(collection != undefined && typeof collection.getValue == "function") {
-            current = Number(collection.getValue(name));
-            if(isNaN(current) || current < 0) current = 0;
+    private static function debitsFromSignedDeltas(deltas:Object):Object {
+        var result:Object = {};
+        if (deltas == null) return result;
+        for (var name:String in deltas) {
+            if (!Object.prototype.hasOwnProperty.call(deltas, name)) continue;
+            var amount:Number = Number(deltas[name] || 0);
+            // Preserve a malformed nonempty scalar as an invalid quantity through the planner's || 0 default.
+            result[name] = isNaN(amount) ? deltas[name] : -amount;
         }
-        var stash:Object = root._saveExt == undefined ? null : root._saveExt.rewardInbox;
-        current += org.flashNight.arki.item.RewardStashStore.ownedQuantity(stash, name);
-        return Math.max(0, Math.floor(maximum - current));
+        return result;
     }
+
 
     private static function createDeltaCollection(base:Object, deltas:Object):Object {
         if(base == null || typeof base.getValue != "function") return null;
@@ -1011,6 +887,297 @@ class org.flashNight.arki.item.ItemUtil{
             收集品栏:{材料:materials,情报:intelligence},_saveExt:shadowExt};
     }
 
+    private static function recordShopCapacity(summary:Object, name:String, quantity:Number,
+            headroom:Number, destination:String, reason:String):Void {
+        if (summary.names["$" + name] == undefined) summary.order.push("$" + name);
+        summary.names["$" + name] = {quantity:quantity, headroom:headroom,
+            destination:destination, reason:reason};
+    }
+
+    // 使用同一获取路径测量整单。保留被阻断行的真实数量余量与格数，供 UI 调量。
+    // 商店按 instanceCount 紧凑传递相同装备；实际发放仍逐实例提交。
+    public static function summarizeShopAcquire(items:Array, view:Object):Object {
+        var summary:Object = {names:{}, order:[], requiredSlots:0, availableSlots:-1,
+            missingSlots:0, missingCollection:0, failedGroups:0, enough:false, error:""};
+        var rejection:Object = {};
+        var routes:Object = planAcquireCore(items, view, rejection, summary);
+        if (summary.availableSlots < 0) {
+            var bag:Object = _root.物品栏.背包;
+            var available:Number = typeof bag.size == "function" ? Number(bag.capacity) - bag.size()
+                : bag.getVacancies(Number(bag.capacity)).length;
+            if (view != null && view.bagRemaining != null) {
+                for (var key:String in view.bagRemaining) {
+                    if (!ObjectUtil.isInternalKey(key) && view.bagRemaining[key] === 0
+                            && bag.getItem(Number(key)) != null) available++;
+                }
+            }
+            summary.availableSlots = available;
+        }
+        if (routes == null) {
+            summary.error = String(rejection.error || "invalid_plan");
+            summary.invalid = true;
+            return summary;
+        }
+        for (var groupIndex:Number = 0; groupIndex < summary.order.length; groupIndex++) {
+            var group:Object = summary.names[summary.order[groupIndex]];
+            if (group.quantity > group.headroom) {
+                summary.failedGroups++;
+                if (summary.error == "" || group.reason == "destination_full") summary.error = group.reason;
+                if (group.reason == "destination_full") summary.missingCollection += group.quantity - group.headroom;
+            }
+        }
+        summary.missingSlots = Math.max(0, summary.requiredSlots - summary.availableSlots);
+        if (summary.error == "" && summary.missingSlots > 0) summary.error = "inventory_full";
+        summary.enough = summary.error == "";
+        return summary;
+    }
+
+    public static function shopCapacityBound(summary:Object, itemName:String,
+            quantity:Number, limit:Number):Object {
+        var group:Object = summary.names["$" + itemName];
+        if (summary.invalid || group == null) return {maximum:0, reason:summary.error};
+        var ownFailure:Boolean = group.quantity > group.headroom;
+        if (summary.failedGroups > (ownFailure ? 1 : 0)) return {maximum:0, reason:summary.error};
+        var slotLimit:Number = group.equipment === true
+            ? quantity + summary.availableSlots - summary.requiredSlots
+            : (summary.missingSlots > 0 ? 0 : limit);
+        var domainLimit:Number = group.headroom - (group.quantity - quantity);
+        return {maximum:Math.max(0, Math.min(limit, Math.min(slotLimit, domainLimit))),
+            reason:domainLimit < slotLimit ? group.reason : "inventory_full"};
+    }
+
+    private static function planAcquireCore(itemArray:Array, view:Object, rejection:Object, summary:Object):Object {
+        if (rejection != null) delete rejection.error;
+        if (!(itemArray instanceof Array)) return rejectRequirement(rejection, "invalid_plan");
+        var list = {金币:0, K点:0, 经验值:0, 技能点:0, 背包:{}, 装备栏:{}, 药剂栏:{}, 材料:{}, 情报:{}};
+        var mergables:Object = {}; // 用来累计可合并物品的需求：键为物品名，值为总需求数量
+        var mergableOrder:Array = []; // 冻结首次出现顺序，批内规划不依赖 for..in 反插入顺序
+        var nonMergeableList:Array = []; // 不可合并物品（如武器、防具）—必须占用新格子
+
+        // 遍历要求数组，区分材料、情报、可合并与不可合并物品
+        for(var i = 0; i < itemArray.length; i++){
+            var entry:Object = itemArray[i];
+            if (entry == null) return rejectRequirement(rejection, "invalid_item");
+            var name:String = entry.name;
+            var value:Number = Number(entry.value);
+            if(name == "金币" || name == "K点" || name == "经验值" || name == "技能点"){
+                var scalarTotal:Number = Number(list[name]) + value;
+                var scalarCurrent:Number;
+                if(name == "金币") scalarCurrent = Number(_root.金钱);
+                else if(name == "K点") scalarCurrent = Number(_root.虚拟币);
+                else if(name == "经验值") scalarCurrent = Number(_root.经验值);
+                else scalarCurrent = Number(_root.技能点数);
+                if (view != null && view.scalarDebits != null) scalarCurrent -= Number(view.scalarDebits[name] || 0);
+                if(isNaN(value) || !isFinite(value) || value <= 0
+                        || Math.floor(value) != value
+                        || isNaN(scalarTotal) || !isFinite(scalarTotal)
+                        || Math.floor(scalarTotal) != scalarTotal
+                        || scalarTotal > MAX_SAFE_COLLECTION_QUANTITY
+                        || isNaN(scalarCurrent) || !isFinite(scalarCurrent)
+                        || Math.floor(scalarCurrent) != scalarCurrent
+                        || scalarCurrent > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "domain_cap");
+                var scalarRoom:Number = Math.min(MAX_SAFE_COLLECTION_QUANTITY,
+                    MAX_SAFE_COLLECTION_QUANTITY - scalarCurrent);
+                if (summary != null) recordShopCapacity(summary, name, scalarTotal, scalarRoom, "scalar", "domain_cap");
+                else if (scalarTotal > scalarRoom) return rejectRequirement(rejection, "domain_cap");
+                // 同名标量奖励聚合，避免资产 last-wins、回执 merge-sum 的账实分叉。
+                list[name] = scalarTotal;
+                continue;
+            }
+            // 未知物品必须在任何写入前失败，不能由 BaseItem.create(null) 演化成
+            // “实际未入包、调用方却收到成功与获得回执”。
+            if(!isItem(name)) return rejectRequirement(rejection, "invalid_item");
+            if (getRawItemData(name).use === "战场补给")
+                return rejectRequirement(rejection, "domain_rejected");
+            if(isMaterial(name)){
+                if(isNaN(value) || !isFinite(value) || value <= 0
+                        || Math.floor(value) != value
+                        || value > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "invalid_item");
+                var materialTotal:Number = Number(list.材料[name] || 0) + value;
+                var materialCurrent:Number = Number(_root.收集品栏.材料.getValue(name));
+                if (view != null && view.materialDebits != null) {
+                    materialCurrent -= Number(view.materialDebits[name] || 0);
+                }
+                if(isNaN(materialTotal) || !isFinite(materialTotal)
+                        || Math.floor(materialTotal) != materialTotal
+                        || materialTotal > MAX_SAFE_COLLECTION_QUANTITY
+                        || isNaN(materialCurrent) || !isFinite(materialCurrent)
+                        || materialCurrent < 0
+                        || Math.floor(materialCurrent) != materialCurrent
+                        || materialCurrent > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "domain_cap");
+                var materialRoom:Number = MAX_SAFE_COLLECTION_QUANTITY - materialCurrent;
+                if (summary != null) recordShopCapacity(summary, name, materialTotal, materialRoom, "material", "domain_cap");
+                else if (materialTotal > materialRoom) return rejectRequirement(rejection, "domain_cap");
+                list.材料[name] = materialTotal;
+            } else if(isInformation(name)){
+                var informationTotal:Number = Number(list.情报[name] || 0) + value;
+                var infoDebit:Number = view != null && view.informationDebits != null
+                    ? Number(view.informationDebits[name] || 0) : 0;
+                var informationRoom:Number = informationRoomAfterDebit(name, infoDebit)
+                    + (entry.ownershipDelta === 0 ? value : 0);
+                if(isNaN(informationTotal) || informationTotal <= 0
+                        || informationTotal != Math.floor(informationTotal)) return rejectRequirement(rejection, "domain_cap");
+                if (summary != null) recordShopCapacity(summary, name, informationTotal, informationRoom, "intelligence", "destination_full");
+                else if (informationTotal > informationRoom) return rejectRequirement(rejection, "domain_cap");
+                list.情报[name] = informationTotal;
+            } else if(!isEquipment(name)){
+                // 可合并物品
+                var stackIncrement:Number = Number(value);
+                if(mergables[name] == undefined) mergableOrder.push(name);
+                var stackTotal:Number = Number(
+                    mergables[name] == undefined ? 0 : mergables[name])
+                    + stackIncrement;
+                if(isNaN(stackIncrement) || !isFinite(stackIncrement)
+                        || stackIncrement <= 0
+                        || Math.floor(stackIncrement) != stackIncrement
+                        || isNaN(stackTotal) || !isFinite(stackTotal)
+                        || Math.floor(stackTotal) != stackTotal
+                        || stackTotal > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "domain_cap");
+                mergables[name] = stackTotal;
+            } else {
+                // 不可合并物品直接加入列表
+                if(isNaN(value) || !isFinite(value) || value <= 0
+                        || Math.floor(value) != value
+                        || value > MAX_SAFE_COLLECTION_QUANTITY) return rejectRequirement(rejection, "invalid_item");
+                nonMergeableList.push(entry);
+            }
+        }
+
+        // 获取同名手雷时优先补充已装备堆；这一步先于药剂栏与背包，
+        // 因而满包也不会阻断一个无需新格子的合法获取。
+        var 装备栏:Object = _root.物品栏.装备栏;
+        var equippedGrenade:Object = 装备栏 == undefined
+            ? null : 装备栏.getItem("手雷");
+        if(equippedGrenade != null
+                && typeof equippedGrenade.name == "string"
+                && mergables[equippedGrenade.name] != undefined){
+            var grenadeIncrement:Number =
+                Number(mergables[equippedGrenade.name]);
+            var grenadeCurrent:Number = Number(equippedGrenade.value);
+            var grenadeTotal:Number = grenadeCurrent + grenadeIncrement;
+            if(isNaN(grenadeIncrement) || !isFinite(grenadeIncrement)
+                    || grenadeIncrement <= 0
+                    || Math.floor(grenadeIncrement) != grenadeIncrement
+                    || isNaN(grenadeCurrent) || !isFinite(grenadeCurrent)
+                    || grenadeCurrent <= 0
+                    || Math.floor(grenadeCurrent) != grenadeCurrent
+                    || isNaN(grenadeTotal) || !isFinite(grenadeTotal)
+                    || Math.floor(grenadeTotal) != grenadeTotal
+                    || grenadeCurrent > MAX_SAFE_COLLECTION_QUANTITY){
+                return rejectRequirement(rejection, "domain_cap");
+            }
+            var grenadeRoom:Number = MAX_SAFE_COLLECTION_QUANTITY - grenadeCurrent;
+            if (summary != null) recordShopCapacity(summary, String(equippedGrenade.name),
+                grenadeIncrement, grenadeRoom, "equipment", "domain_cap");
+            else if (grenadeIncrement > grenadeRoom) return rejectRequirement(rejection, "domain_cap");
+            list.装备栏.手雷 = {
+                name:String(equippedGrenade.name),
+                value:grenadeIncrement
+            };
+            delete mergables[equippedGrenade.name];
+        }
+
+        var 药剂栏:Object = _root.物品栏.药剂栏;
+        var 背包:Object = _root.物品栏.背包;
+        var hasPendingMergable:Boolean = false;
+        for(var pendingOrder:Number = 0;
+                pendingOrder < mergableOrder.length; pendingOrder++){
+            if(mergables[String(mergableOrder[pendingOrder])] != undefined){
+                hasPendingMergable = true;
+                break;
+            }
+        }
+        if(hasPendingMergable || nonMergeableList.length > 0){
+            var acquireState:Object = view != null && view.acquireState != null ? view.acquireState
+                : DrugSlotAffinityService.createAcquirePlanningState(_root, 药剂栏, 背包);
+            if(!acquireState.ok)
+                return rejectRequirement(rejection, String(acquireState.error || "authority_unavailable"));
+
+            if (view != null && view.bagRemaining != null) {
+                for (var soldSlot:String in view.bagRemaining) {
+                    if (ObjectUtil.isInternalKey(soldSlot)) continue;
+                    var remainder:Number = Number(view.bagRemaining[soldSlot]);
+                    if (remainder == 0) acquireState.backpack[Number(soldSlot)] = null;
+                    else acquireState.backpack[Number(soldSlot)].value = remainder;
+                }
+            }
+            if (summary != null) {
+                acquireState.measureCapacity = true;
+                if (mergableOrder.length > 1) summary.availableSlots = DrugSlotAffinityService.indexShopBackpack(acquireState);
+            }
+            // 所有可堆叠物品按首次出现顺序使用同一 shadow。
+            // 空 exact affinity 优先于已有药剂堆，有意保留“原槽恢复”的双堆语义。
+            for(var orderIndex:Number = 0;
+                    orderIndex < mergableOrder.length; orderIndex++){
+                var mergeName:String = String(mergableOrder[orderIndex]);
+                if(mergables[mergeName] == undefined) continue;
+                var mergeValue:Number = Number(mergables[mergeName]);
+                var rawItemData:Object = getRawItemData(mergeName);
+                var isDrugItem:Boolean = rawItemData != null
+                    && typeof rawItemData.use == "string"
+                    && String(rawItemData.use) == "药剂";
+                var mergePlan:Object = DrugSlotAffinityService
+                    .planAcquireTarget(
+                        acquireState, mergeName, mergeValue,
+                        isDrugItem, true);
+                if(!mergePlan.success)
+                    return rejectRequirement(rejection, String(mergePlan.error || "invalid_plan"));
+                if(mergePlan.storageKind != "drug" && mergePlan.storageKind != "backpack")
+                    return rejectRequirement(rejection, "invalid_plan");
+                if (summary != null) {
+                    recordShopCapacity(summary, mergeName, mergeValue,
+                        MAX_SAFE_COLLECTION_QUANTITY - Number(mergePlan.expectedValue),
+                        mergePlan.storageKind == "drug" ? "quickslot" : "bag", "quantity_overflow");
+                    if (mergePlan.mode == "backpack_empty") summary.requiredSlots++;
+                    continue;
+                }
+                var mergeRequest:Object = {
+                    name:mergeName,
+                    value:mergeValue,
+                    __drugAffinityPlan:mergePlan
+                };
+                if(mergePlan.storageKind == "drug") {
+                    list.药剂栏[String(mergePlan.slot)] = mergeRequest;
+                } else {
+                    list.背包[String(mergePlan.slot)] = mergeRequest;
+                }
+                delete mergables[mergeName];
+            }
+
+            // 装备等不可堆叠项也复用同一 shadow，避免与前面新建的
+            // affinity/背包堆争用同一物理空位。
+            for(var pendingIndex:Number = 0;
+                    pendingIndex < nonMergeableList.length; pendingIndex++){
+                var pendingItem:Object = nonMergeableList[pendingIndex];
+                if (summary != null) {
+                    var equipCount:Number = pendingItem.instanceCount == undefined ? 1 : Number(pendingItem.instanceCount);
+                    if (!(equipCount >= 1) || equipCount != Math.floor(equipCount) || equipCount > MAX_SAFE_COLLECTION_QUANTITY) {
+                        return rejectRequirement(rejection, "invalid_item");
+                    }
+                    var equipKey:String = "$" + String(pendingItem.name);
+                    if (summary.names[equipKey] == undefined) {
+                        recordShopCapacity(summary, String(pendingItem.name), 0, MAX_SAFE_COLLECTION_QUANTITY, "bag", "inventory_full");
+                        summary.names[equipKey].equipment = true;
+                    }
+                    summary.names[equipKey].quantity += equipCount;
+                    summary.requiredSlots += equipCount;
+                    continue;
+                }
+                var vacancyPlan:Object = DrugSlotAffinityService
+                    .planAcquireTarget(
+                        acquireState, String(pendingItem.name),
+                        Number(pendingItem.value), false, false);
+                if(!vacancyPlan.success)
+                    return rejectRequirement(rejection, String(vacancyPlan.error || "invalid_plan"));
+                if(vacancyPlan.storageKind != "backpack") return rejectRequirement(rejection, "invalid_plan");
+                list.背包[String(vacancyPlan.slot)] = pendingItem;
+            }
+        }
+
+        // ServerManager.getInstance().sendServerMessage(ObjectUtil.stringify(list));
+        return list;
+    }
+
     private static function rejectRequirement(rejection:Object, error:String):Object {
         if (rejection != null) rejection.error = error;
         return null;
@@ -1023,16 +1190,6 @@ class org.flashNight.arki.item.ItemUtil{
      * 若背包空间不足，返回false
      */
     public static function acquire(itemArray:Array, context:Object, placement:Object):Boolean {
-        // 战场即时补给(use=战场补给)只经 PickupEffectService 现场消耗，拒绝一切入包
-        // （商店/任务奖励/礼包/Web 资源箱天然堵死）。singleAcquire 经本漏斗，无需另拦。
-        if(itemArray instanceof Array){
-            for(var supplyCheck:Number = 0; supplyCheck < itemArray.length; supplyCheck++){
-                var supplyEntry:Object = itemArray[supplyCheck];
-                if(supplyEntry == null || supplyEntry.name == undefined) continue;
-                var supplyRaw:Object = getRawItemData(String(supplyEntry.name));
-                if(supplyRaw != null && String(supplyRaw.use) == "战场补给") return false;
-            }
-        }
         var list = ItemUtil.require(itemArray);
         if(list == null) return false;
         // 物理写入量与所有权变化量不是同一概念。复合交易会把已出售装备中的

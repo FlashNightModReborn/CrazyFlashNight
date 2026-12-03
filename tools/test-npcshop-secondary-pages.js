@@ -40,6 +40,33 @@ test('inventory-full presentation blocks commit and offers organizer', () => {
     assert(model.context.includes('重新核算'));
 });
 
+test('over-limit settlement keeps every unsent row and exposes no quote or invented total', () => {
+    const draft = {purchases:{}, sales:{}};
+    for (let i = 0; i < 41; i++) {
+        draft.purchases[i] = {catalogIndex:i, item:{itemName:'item-' + i}, quantity:1};
+    }
+    for (let i = 0; i < 51; i++) {
+        draft.sales['material:' + i] = {scope:'slot', quantity:2, item:{name:'mat-' + i}};
+    }
+    const rendered = {};
+    const fields = {};
+    const presenter = {
+        _purchaseSection:{}, _saleSection:{}, _organizeButton:{}, _columns:{classList:{toggle(){}}},
+        _renderLines(kind, lines, intents, state) { rendered[kind] = {lines, intents, state}; },
+        renderDraft:Pages.SettlementPresenter.prototype.renderDraft,
+        root:{querySelector(key){return fields[key] || (fields[key] = {});}},
+        commitBar:{update(value){rendered.commit = value;}}
+    };
+    Pages.SettlementPresenter.prototype.renderFailure.call(presenter, 'invalid_payload', draft,
+        Runtime.tradeSizeError(41, 51), {busy:false});
+    assert.strictEqual(rendered.purchase.lines.length, 41);
+    assert.strictEqual(rendered.sale.lines.length, 51);
+    assert.strictEqual(rendered.sale.intents, draft.sales);
+    assert(rendered.purchase.state.unquoted && !rendered.purchase.state.busy);
+    assert(!rendered.commit.canCommit && rendered.commit.status.includes('移除 1 种'));
+    assert(rendered.purchase.lines.every(line => line.total === undefined && line.unitPrice === undefined));
+});
+
 test('material cart keeps its key across a refreshed lease only while the same item and quantity exist', () => {
     const intent = {identity:'material:石', source:{viewId:'material',key:'石',expectedLease:'old'},
         quantity:3, maxQuantity:5, item:{name:'石'}, scope:'slot'};
@@ -278,6 +305,32 @@ test('settlement quantities use the shared number and slider control', () => {
     assert(!presenterSource.includes('onAdjust'));
 });
 
+test('pending quotes reuse interactive rows and an authoritative rollback restores an edited control', () => {
+    const presenter = Pages.SettlementPresenter.prototype;
+    let painted = 0, value = 6;
+    const record = {remove:{}, control:{
+        setDisabled(disabled) { this.disabled = disabled; },
+        setPresetMax(maximum) { this.preset = maximum; return true; },
+        getValue() { return value; },
+        update(state) { painted++; value = state.value; this.disabled = state.disabled; }
+    }};
+    const view = {_lineRecords:{purchase:{0:record}, sale:{}}, _organizeButton:{}, _lockLine:presenter._lockLine};
+    presenter._setLineQuantity(record, 30, 24, 6, false);
+    assert(presenter.lockExistingDraft.call(view, {purchases:{0:{}}, sales:{}}));
+    assert(record.control.disabled && record.remove.disabled && view._organizeButton.disabled);
+    presenter._setLineQuantity(record, 30, 24, 6, false);
+    presenter._lockLine(record, false);
+    assert.strictEqual(painted, 1);
+    assert.strictEqual(record.control.disabled, false);
+    assert(!presenter.lockExistingDraft.call(view, {purchases:{1:{}},sales:{}}));
+    value = 5;
+    presenter._setLineQuantity(record, 30, 24, 6, false);
+    presenter._setLineQuantity(record, 30, 23, 6, false);
+    assert.strictEqual(painted, 2);
+    assert.strictEqual(record.control.preset, 23);
+    assert.strictEqual(value, 6);
+});
+
 test('NPC secondary inspection survives write locks and releases every removed binding', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop.js'), 'utf8');
     const presenterSource = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop-secondary-pages.js'), 'utf8');
@@ -325,6 +378,40 @@ test('purchase line total matches AS2 permille rounding and drift guard detects 
 test('live trade bar empty hint mentions both double-click and right-click quick trade (#377)', () => {
     const presenterSource = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop-secondary-pages.js'), 'utf8');
     assert(presenterSource.includes('<span class="npcshop-live-hint">单击商品加购 · 单击背包待售 · 双击/右键快捷交易</span>'));
+});
+
+test('unchanged settlement rows refresh their quotes without reading layout; a reorder preserves scroll', () => {
+    const a = {row:{}, position:0, variant:'purchase'}, b = {row:{}, position:1, variant:'purchase'};
+    const list = {children:[a.row,b.row], querySelector:() => null, scrollLeft:7,
+        insertBefore(row, next) {
+            this.children.splice(this.children.indexOf(row),1);
+            this.children.splice(next ? this.children.indexOf(next) : this.children.length,0,row);
+        }};
+    let top = 42, scrollReads = 0;
+    Object.defineProperty(list,'scrollTop',{get() { scrollReads++; return top; }, set(value) { top=value; }});
+    const presenter = Pages.SettlementPresenter.prototype;
+    const view = {_lineRecords:{purchase:{1:a,2:b}}, root:{querySelector:() => list},
+        _lineVariant:presenter._lineVariant, _updateLineRecord(record, kind, line) { record.total=line.total; }};
+    const intents = {1:{}, 2:{}};
+    presenter._renderLines.call(view,'purchase',[{catalogIndex:1,total:10},{catalogIndex:2,total:20}],intents,{});
+    assert.deepStrictEqual([a.total,b.total,scrollReads],[10,20,0]);
+    presenter._renderLines.call(view,'purchase',[{catalogIndex:2,total:21},{catalogIndex:1,total:11}],intents,{});
+    assert.deepStrictEqual(list.children,[b.row,a.row]);
+    assert.deepStrictEqual([a.total,b.total,a.position,b.position,scrollReads,top,list.scrollLeft],[11,21,1,0,1,42,7]);
+});
+
+test('a quoted account credit displays its exact destination; an unquoted draft carries no promised credit', () => {
+    const p=Pages.SettlementPresenter.prototype;
+    const view={_ports:{iconHtml:()=>'',onPurchaseBounds(){}},_setLineQuantity(){},_lockLine(){},_bindLineInspection(){}};
+    const record={row:{setAttribute(){}},name:{},icon:{},total:{},bound:{}};
+    const intent={quantity:1,maxQuantity:10};
+    const line={itemName:'K点',displayName:'K点',quantity:1,total:50,unitPrice:50,purchaseLimit:10,maxPurchasable:10,destinationView:'scalar'};
+    p._updateLineRecord.call(view,record,'purchase',line,intent,{});
+    assert(record.total.textContent.includes('直接计入K点'));
+    p._updateLineRecord.call(view,record,'purchase',{...line,itemName:'技能点'},intent,{});
+    assert(record.total.textContent.includes('直接计入技能点'));
+    p._updateLineRecord.call(view,record,'purchase',line,intent,{unquoted:true});
+    assert.strictEqual(record.total.textContent,'待核算');
 });
 
 process.stdout.write('NPC secondary pages: ' + passed + '/' + passed + ' passed\n');

@@ -8,6 +8,15 @@
 })(typeof window !== 'undefined' ? window : globalThis, function(runtime) {
     'use strict';
 
+    function showGuideOnce(topic, message, notify) {
+        var key = 'cf7.npcshop.guide.v1.' + topic;
+        try {
+            if (window.localStorage && window.localStorage.getItem(key) === '1') return false;
+            if (window.localStorage) window.localStorage.setItem(key, '1');
+        } catch (error) {}
+        notify(message); return true;
+    }
+
     function noop() {}
     function requirePort(options, name) {
         if (!options || typeof options[name] !== 'function') throw new Error('NPC secondary page requires ' + name + ' port');
@@ -275,7 +284,7 @@
     };
     SettlementPresenter.prototype.setOrganizing = function(active) { this.root.classList.toggle('organizing-space', !!active); };
     SettlementPresenter.prototype.reset = function() {
-        this._renderLines('purchase', [], {}); this._renderLines('sale', [], {});
+        // Quoted values are invalidated on open. Reuse keyed controls for the new draft.
         if (this._purchaseSection) this._purchaseSection.hidden = false;
         if (this._saleSection) this._saleSection.hidden = false;
         if (this._columns) this._columns.classList.remove('is-single-column');
@@ -284,16 +293,66 @@
         this._organizeButton.hidden = true;
         this.commitBar.update({label:'核算中…', status:'', busy:true, canCommit:false, state:'busy'});
     };
+    SettlementPresenter.prototype._lockLine = function(record, blocked) {
+        if (record.control) record.control.setDisabled(blocked || record.quantityLocked);
+        if (record.actionBlocked === blocked) return;
+        record.actionBlocked = blocked;
+        record.remove.disabled = blocked;
+        if (record.single) record.single.disabled = blocked;
+        if (record.bulk) record.bulk.disabled = blocked;
+    };
+
+    SettlementPresenter.prototype.lockExistingDraft = function(draft) {
+        var purchases = Object.keys(draft.purchases), sales = Object.keys(draft.sales);
+        var records = this._lineRecords;
+        if (purchases.length !== Object.keys(records.purchase).length
+                || sales.length !== Object.keys(records.sale).length) return false;
+        for (var i = 0; i < purchases.length; i++) {
+            if (!records.purchase[purchases[i]]) return false;
+        }
+        for (var j = 0; j < sales.length; j++) {
+            var identity = sales[j], record = records.sale[identity];
+            if (!record || (record.variant === 'same_name') !== (draft.sales[identity].scope === 'same_name')) return false;
+        }
+        for (i = 0; i < purchases.length; i++) this._lockLine(records.purchase[purchases[i]], true);
+        for (j = 0; j < sales.length; j++) this._lockLine(records.sale[sales[j]], true);
+        this._organizeButton.disabled = true;
+        return true;
+    };
+
     SettlementPresenter.prototype.renderLoading = function() {
         this.commitBar.update({label:'核算中…', busy:true, canCommit:false, state:'busy'});
     };
-    SettlementPresenter.prototype.renderFailure = function(errorCode, recovered) {
+    SettlementPresenter.prototype.renderDraft = function(draft, ui) {
+        var purchases = draft.purchases, sales = draft.sales;
+        var purchaseLines = pendingLines(purchases, 'purchase'), saleLines = pendingLines(sales, 'sale');
+        var pendingUi = Object.assign({}, ui, {unquoted:true});
+        this._renderLines('purchase', purchaseLines, purchases, pendingUi);
+        this._renderLines('sale', saleLines, sales, pendingUi);
+        this._purchaseSection.hidden = !purchaseLines.length;
+        this._saleSection.hidden = !saleLines.length;
+        this._columns.classList.toggle('is-single-column', !purchaseLines.length || !saleLines.length);
+        this._organizeButton.hidden = true;
+        this.root.querySelector('[data-trade-economy]').textContent = '金额与容量待核算';
+        this.root.querySelector('[data-trade-context]').textContent = ui.previewBusy
+            ? '正在核算当前清单。' : '可调整数量或移除项目，然后重新核算。';
+    };
+    SettlementPresenter.prototype.renderFailure = function(errorCode, draft, message, ui) {
+        this.renderDraft(draft, ui);
         this.commitBar.update({
-            label:'无法结算', status:this._ports.errorMessage(errorCode)
-                + (recovered ? ' 已恢复上一次可核算的清单，可继续调整或返回选购。' : ''),
+            label:'无法结算', status:message || this._ports.errorMessage(errorCode),
             disabled:true, canCommit:false, state:'error'
         });
     };
+
+    function pendingLines(intents, kind) {
+        return Object.keys(intents).map(function(identity) {
+            var intent = intents[identity], item = intent.item || {};
+            return {catalogIndex:intent.catalogIndex, sourceIdentity:identity, scope:intent.scope,
+                itemName:item.name || item.itemName, displayName:item.displayName || item.name || item.itemName,
+                icon:item.icon, itemKind:item.itemKind, quantity:intent.quantity};
+        });
+    }
     SettlementPresenter.prototype.render = function(settlement, intents, ui) {
         if (!settlement) return false;
         intents = intents || {purchases:{}, sales:{}};
@@ -355,6 +414,9 @@
         record.remove.classList.add('remove');
         record.remove.setAttribute('aria-label', '从结算清单移除');
         if (variant === 'purchase' || variant === 'sale' || variant === 'equipment') {
+            var labels = kind === 'purchase'
+                ? {maxLabel:'可用', maxAriaLabel:'设为当前可直接结算上限'}
+                : {maxLabel:'全部', maxAriaLabel:'设为全部可出售数量'};
             record.control = new this._components.QuantityControl({
                 document:this._document,
                 min:1,
@@ -363,6 +425,8 @@
                 showPlusFive:true,
                 showMax:true,
                 showRange:true,
+                maxLabel:labels.maxLabel,
+                maxAriaLabel:labels.maxAriaLabel,
                 onChange:function(value, reason) {
                     self._ports.onSetQuantity(kind, identity, value, reason);
                 }
@@ -403,74 +467,80 @@
             record.iconKey = iconKey;
             record.icon.innerHTML = this._ports.iconHtml(iconKey, 'kshop-icon');
         }
-        record.name.textContent = displayName;
+        var blocked = !!(ui.busy || ui.previewBusy);
+        if (record.displayName !== displayName) {
+            record.displayName = displayName;
+            record.name.textContent = displayName;
+            record.row.setAttribute('aria-label', displayName + '，'
+                + (kind === 'purchase' ? '待购物品' : '待售物品') + '，可查看物品说明');
+            if (record.control) record.control.root.setAttribute('aria-label',
+                displayName + (kind === 'purchase' ? '购买数量' : '出售数量'));
+        }
         var total = Number(line.total || 0), quantity = Number(line.quantity);
-        if (line.pendingAuthority) record.total.textContent = '待核算';
-        else {
-            record.total.textContent = (kind === 'purchase' ? '-$' : '+$') + total.toLocaleString();
-            if (kind === 'purchase' && line.unitPrice != null) {
-                record.total.textContent += ' · $' + Number(line.unitPrice).toLocaleString() + ' / 件';
+        var unquoted = !!ui.unquoted;
+        if (record.totalValue !== total || record.lineQuantity !== quantity || record.unitPrice !== line.unitPrice
+                || record.destination !== line.destinationView || record.itemName !== line.itemName
+                || record.unquoted !== unquoted || record.scope !== line.scope) {
+            var priceText = (kind === 'purchase' ? '-$' : '+$') + total.toLocaleString();
+            if (unquoted) priceText = '待核算';
+            else if (kind === 'purchase' && line.unitPrice != null) {
+                priceText += ' · $' + Number(line.unitPrice).toLocaleString() + ' / 件';
+                if (line.destinationView === 'equipment') priceText += ' · 已装备手雷';
+                if (line.destinationView === 'quickslot') priceText += ' · 药剂栏';
+                if (line.destinationView === 'scalar') priceText += ' · 直接计入' + line.itemName;
             } else if (kind === 'sale' && line.scope === 'slot' && quantity > 0) {
-                record.total.textContent += ' · 折合 $' + (total / quantity).toLocaleString(
+                priceText += ' · 折合 $' + (total / quantity).toLocaleString(
                     undefined, {maximumFractionDigits:2}) + ' / 件';
             }
+            record.total.textContent = priceText;
+            record.totalValue = total; record.lineQuantity = quantity; record.unitPrice = line.unitPrice;
+            record.destination = line.destinationView; record.itemName = line.itemName;
+            record.unquoted = unquoted; record.scope = line.scope;
         }
-        var blocked = !!(ui.busy || ui.previewBusy);
-        record.row.setAttribute('aria-label', displayName + '，'
-            + (kind === 'purchase' ? '待购物品' : '待售物品') + '，可查看物品说明');
         if (kind === 'purchase') {
             var purchaseLimit = Math.max(1, Math.floor(Number(
                 line.purchaseLimit || intent.purchaseLimit || intent.maxQuantity || 1)));
             var current = Math.max(1, Math.floor(Number(intent.quantity || 1)));
             var effective = Math.max(0, Math.floor(Number(
                 line.maxPurchasable == null ? intent.maxPurchasable : line.maxPurchasable) || 0));
-            var authorityMaximum = Math.max(purchaseLimit, current);
-            this._ports.onPurchaseBounds(record.identity, {
+            var authorityMaximum = ui.unquoted ? current : Math.max(purchaseLimit, current);
+            if (ui.unquoted) effective = current;
+            if (!ui.unquoted) this._ports.onPurchaseBounds(record.identity, {
                 purchaseLimit:purchaseLimit,
                 maxPurchasable:effective
             });
-            record.bound.hidden = false;
-            record.bound.textContent = line.pendingAuthority ? '尚未取得权威报价'
-                : '当前可直接结算 ' + effective + ' / 单笔上限 ' + purchaseLimit;
-            record.control.root.setAttribute('aria-label', displayName + '购买数量');
-            record.control.update({
-                min:1,
-                max:authorityMaximum,
-                presetMax:effective,
-                sliderMax:authorityMaximum,
-                value:current,
-                disabled:blocked || authorityMaximum <= 1,
-                maxLabel:'可用',
-                maxAriaLabel:'设为当前可直接结算上限'
-            });
+            var boundText = unquoted ? '' : '当前可直接结算 ' + effective + ' / 单笔上限 ' + purchaseLimit;
+            if (record.bound.textContent !== boundText) record.bound.textContent = boundText;
+            record.bound.hidden = unquoted;
+            this._setLineQuantity(record, authorityMaximum, effective, current, blocked);
         } else if (record.variant === 'same_name') {
             record.bound.hidden = false;
-            record.bound.textContent = '同名匹配 ' + Number(line.matchedCount || 0) + ' 格，售出 '
-                + Number(line.eligibleCount || 0) + ' 格，保护 ' + Number(line.protectedCount || 0) + ' 格';
+            var summary = unquoted ? '同名普通装备，数量待核算' : '同名匹配 ' + Number(line.matchedCount || 0)
+                + ' 格，售出 ' + Number(line.eligibleCount || 0) + ' 格，保护 ' + Number(line.protectedCount || 0) + ' 格';
+            if (record.bound.textContent !== summary) record.bound.textContent = summary;
         } else {
             var saleMaximum = runtime.tradeQuantityLimit('sale', intent);
             record.bound.hidden = true;
-            record.bound.textContent = '';
-            record.control.root.setAttribute('aria-label', displayName + '出售数量');
-            record.control.update({
-                min:1,
-                max:Math.max(1, saleMaximum),
-                presetMax:saleMaximum,
-                sliderMax:saleMaximum,
-                value:intent.quantity,
-                disabled:blocked || saleMaximum <= 1,
-                maxLabel:'全部',
-                maxAriaLabel:'设为全部可出售数量'
-            });
+            this._setLineQuantity(record, Math.max(1, saleMaximum), saleMaximum, intent.quantity, blocked);
         }
-        var rowButtons = record.stepper.querySelectorAll('button');
-        for (var buttonIndex = 0; buttonIndex < rowButtons.length; buttonIndex++) {
-            if (!record.control || !record.control.root.contains(rowButtons[buttonIndex])) {
-                rowButtons[buttonIndex].disabled = blocked;
-            }
-        }
+        this._lockLine(record, blocked);
         this._bindLineInspection(record, kind, line, intent);
     };
+    SettlementPresenter.prototype._setLineQuantity = function(record, authorityMaximum, effective, value, blocked) {
+        record.quantityLocked = authorityMaximum <= 1;
+        if (record.quantityMax === authorityMaximum && record.control.getValue() === Number(value)) {
+            if (record.quantityPreset === effective) return;
+            if (record.control.setPresetMax(effective)) {
+                record.quantityPreset = effective;
+                return;
+            }
+        }
+        record.control.update({min:1, max:authorityMaximum, presetMax:effective, sliderMax:authorityMaximum, value:value,
+            disabled:blocked || record.quantityLocked});
+        record.quantityMax = authorityMaximum;
+        record.quantityPreset = effective;
+    };
+
     SettlementPresenter.prototype._bindLineInspection = function(record, kind, line, intent) {
         var inspection = settlementInspection(kind, line, intent);
         var slot = inspection.slot;
@@ -508,24 +578,47 @@
     SettlementPresenter.prototype._renderLines = function(kind, lines, intents, ui) {
         ui = ui || {};
         var list = this.root.querySelector(kind === 'purchase' ? '[data-purchase-lines]' : '[data-sale-lines]');
+        var existing = this._lineRecords[kind], i, line, identity, record;
+        // Reading scroll offsets here forces layout of every control after a pending-state change.
+        // Keep the browser's scroll position when the exact bound rows already occupy the right order.
+        if (lines.length && lines.length === Object.keys(existing).length) {
+            var sameOrder = true;
+            for (i = 0; i < lines.length; i++) {
+                line = lines[i];
+                identity = kind === 'purchase' ? String(line.catalogIndex) : String(line.sourceIdentity);
+                record = existing[identity];
+                if (!record || !intents[identity] || record.position !== i || record.variant !== this._lineVariant(kind, line)) {
+                    sameOrder = false;
+                    break;
+                }
+            }
+            if (sameOrder) {
+                for (i = 0; i < lines.length; i++) {
+                    line = lines[i];
+                    identity = kind === 'purchase' ? String(line.catalogIndex) : String(line.sourceIdentity);
+                    this._updateLineRecord(existing[identity], kind, line, intents[identity], ui);
+                }
+                return;
+            }
+        }
         var previousScrollTop = list.scrollTop;
         var previousScrollLeft = list.scrollLeft;
-        var existing = this._lineRecords[kind];
         var next = {};
         var desiredRows = [];
-        for (var i = 0; i < lines.length; i++) {
-            var line = lines[i];
-            var identity = kind === 'purchase' ? String(line.catalogIndex) : String(line.sourceIdentity);
+        for (i = 0; i < lines.length; i++) {
+            line = lines[i];
+            identity = kind === 'purchase' ? String(line.catalogIndex) : String(line.sourceIdentity);
             var intent = intents[identity];
             if (!intent || next[identity]) continue;
             var variant = this._lineVariant(kind, line);
-            var record = existing[identity];
+            record = existing[identity];
             if (record && record.variant !== variant) {
                 this._destroyLineRecord(record);
                 record = null;
             }
             if (!record) record = this._createLineRecord(kind, line, identity);
             this._updateLineRecord(record, kind, line, intent, ui);
+            record.position = desiredRows.length;
             next[identity] = record;
             desiredRows.push(record.row);
         }
@@ -777,10 +870,10 @@
     function errorMessage(error) {
         var messages = {
             shop_not_found:'未找到该 NPC 的商店。', item_not_found:'商品或待售物品已经变化。', locked:'尚未获得所需情报。', insufficient_money:'金币不足。', inventory_full:'背包空间不足。',
-            destination_full:'对应收集项已达持有上限。', domain_cap:'对应物品或资源已达持有上限。', quantity_overflow:'单格堆叠无法容纳该数量，请减少数量。',
+            destination_full:'对应收集项已达持有上限。', domain_cap:'物品数量超过可持有上限。',
+            quantity_overflow:'目标堆叠的数量已达上限。', domain_rejected:'该物品不能通过商店交付。',
             access_denied:'当前角色暂不能使用这家商店，请确认剧情和关卡条件后重新进入。', stale_state:'物品状态已经变化。', invalid_price:'商品或售卖价格已经变化。', sell_forbidden:'该容器不允许出售。', insufficient_quantity:'物品数量不足。', duplicate_line:'交易清单包含重复物品。',
             invalid_payload:'交易清单包含无效数据。', invalid_quantity:'购买或出售数量无效。', nothing_to_sell:'没有可批量出售的普通装备。', target_full:'目标栏位已满。', slot_locked:'该战备箱槽位尚未解锁。',
-            purchase_line_limit:'已选择40种，本单最多40种。请移除后再预览。', sale_intent_limit:'已选择50组，本单最多50组。请减少后再预览。', empty_trade:'请至少选择一项购买或出售。',
             busy:'商店正在处理另一项交易。', reconcile_required:'交易结果需要重新同步。', malformed_response:'交易响应不完整，需要重新核算。', invalid_response:'交易响应无效，需要重新核算。',
             timeout:'商店响应超时。', client_timeout:'商店响应超时。', disconnected:'连接已断开。'
         };
@@ -1337,6 +1430,7 @@
                     var identity = saleIdentity(viewId, slot);
                     var intent = intents[identity];
                     var selected = !!intent;
+                    var covered = viewId === 'bag' && !selected && runtime.includedInBulkSale(intents, slot);
                     node.classList.toggle('selected', selected);
                     node.classList.toggle('item-card-selected', selected);
                     node.setAttribute('aria-pressed', selected ? 'true' : 'false');
@@ -1344,7 +1438,8 @@
                     marker.className = 'item-card-auxiliary item-card-selection-marker npcshop-selection-marker';
                     marker.textContent = selected
                         ? (intent.scope === 'same_name' ? '同名全售' : '待售 ×' + intent.quantity) : '';
-                    marker.hidden = !selected;
+                    if (covered) marker.textContent = '已包含在全售中';
+                    marker.hidden = !selected && !covered;
                     node.appendChild(marker);
                     var removeBtn = documentRef.createElement('button');
                     removeBtn.type = 'button';
@@ -1469,7 +1564,9 @@
             if (marker) {
                 marker.textContent = selected
                     ? (intent.scope === 'same_name' ? '同名全售' : '待售 ×' + intent.quantity) : '';
-                marker.hidden = !selected;
+                var covered = viewId === 'bag' && !selected && runtime.includedInBulkSale(intents, slot);
+                if (covered) marker.textContent = '已包含在全售中';
+                marker.hidden = !selected && !covered;
             }
             var removeBtn = nodes[i].querySelector('.npcshop-intent-remove');
             if (removeBtn) removeBtn.hidden = !selected;
@@ -1606,29 +1703,6 @@
         return {shopId:shopId, purchases:purchases, sales:sales};
     }
 
-    function buildDraftSettlement(draft) {
-        var purchaseLines = [], saleLines = [];
-        Object.keys(draft.purchases || {}).sort(function(a,b) { return Number(a)-Number(b); }).forEach(function(identity) {
-            var intent = draft.purchases[identity], item = intent.item || {};
-            purchaseLines.push({catalogIndex:Number(intent.catalogIndex),
-                itemName:String(item.itemName || item.name || ''),displayName:String(item.displayName || item.title || ''),
-                icon:String(item.icon || ''),quantity:Number(intent.quantity),unitPrice:null,total:null,
-                maxQuantity:Number(intent.maxQuantity || 1),purchaseLimit:Number(intent.maxQuantity || 1),
-                maxAffordable:0,maxByCapacity:0,maxPurchasable:0,
-                itemKind:String(item.itemKind || 'stack'),pendingAuthority:true});
-        });
-        Object.keys(draft.sales || {}).sort().forEach(function(identity) {
-            var intent = draft.sales[identity], item = intent.item || {};
-            saleLines.push({sourceIdentity:identity,itemName:String(item.name || item.itemName || ''),
-                displayName:String(item.displayName || item.title || ''),icon:String(item.icon || ''),
-                quantity:Number(intent.quantity),total:null,scope:String(intent.scope || 'slot'),
-                itemKind:String(item.itemKind || 'stack'),matchedCount:0,eligibleCount:0,
-                protectedCount:0,pendingAuthority:true});
-        });
-        return {success:true,draftOnly:true,purchaseLines:purchaseLines,saleLines:saleLines,
-            buyTotal:0,sellTotal:0,projectedBalance:0,canCommit:false,blockingError:''};
-    }
-
     function requiresTradeReview(payload, preview, sc, saleIntents, isPlain) {
         var sales = payload && Array.isArray(payload.sales) ? payload.sales : [], qty = 0;
         for (var i = 0; i < sales.length; i++) {
@@ -1647,7 +1721,7 @@
 
     function rebindSaleIntents(saleIntents, views, isPlainFn) {
         var bag = views && views.bag, material = views && views.material;
-        var next = {}, dropped = 0, changed = false;
+        var next = {}, bulkNames = Object.create(null), dropped = 0, changed = false;
         Object.keys(saleIntents || {}).forEach(function(oldIdentity) {
             var intent = saleIntents[oldIdentity], slot = null, identity = oldIdentity;
             var previousLease = intent.source && intent.source.expectedLease, previousMax = intent.maxQuantity;
@@ -1657,16 +1731,17 @@
             }
             if (intent.source && intent.source.containerId === '背包') {
                 var slots = bag && bag.slots ? bag.slots : [];
-                for (var i = 0; i < slots.length; i++) {
+                if (intent.scope === 'same_name') {
+                    var name = intent.item && intent.item.name;
+                    if (!bulkNames[name]) slot = runtime.bulkSaleSeed(slots, name, intent.source, isPlainFn);
+                    if (slot) bulkNames[name] = true;
+                } else for (var i = 0; i < slots.length; i++) {
                     if (!slots[i].occupied || String(slots[i].item && slots[i].item.name) !== String(intent.item && intent.item.name)) continue;
-                    if (intent.scope === 'same_name' && isPlainFn(slots[i].item)) {
-                        slot = slots[i]; break;
-                    }
-                    if (intent.scope !== 'same_name'
-                            && Number(slots[i].physicalSlot) === Number(intent.source.slot)
+                    if (Number(slots[i].physicalSlot) === Number(intent.source.slot)
                             && String(slots[i].slotLease) === String(intent.source.expectedLease)
                             && Number(slots[i].item.quantity) >= Number(intent.quantity)) {
-                        slot = slots[i]; break;
+                        if (!runtime.includedInBulkSale(saleIntents, slots[i], isPlainFn)) slot = slots[i];
+                        break;
                     }
                 }
                 if (slot) {
@@ -1695,15 +1770,6 @@
                 if (oldIdentity !== identity || previousLease !== intent.source.expectedLease
                         || previousMax !== intent.maxQuantity) changed = true;
             } else dropped++;
-        });
-        if (bag) Object.keys(next).forEach(function(identity) {
-            if (!next[identity] || next[identity].scope !== 'same_name') return;
-            var before = Object.keys(next).length;
-            var normalized = runtime.changeSaleIntent(next, identity, true, bag.slots || [], isPlainFn);
-            if (normalized.error) { delete next[identity]; dropped++; changed = true; return; }
-            next = normalized.next;
-            var removed = before - Object.keys(next).length;
-            if (removed > 0) { dropped += removed; changed = true; }
         });
         return {next:next, dropped:dropped, changed:changed || dropped > 0};
     }
@@ -1756,6 +1822,7 @@
     return {
         SettlementPresenter:SettlementPresenter,
         HelpPresenter:HelpPresenter,
+        showGuideOnce:showGuideOnce,
         SpaceOrganizerPresenter:SpaceOrganizerPresenter,
         LiveTradeBar:LiveTradeBar,
         createCatalogSearch:createCatalogSearch,
@@ -1766,7 +1833,6 @@
         fullBag:fullBag,
         requiresTradeReview:requiresTradeReview,
         selectionPayload:selectionPayload,
-        buildDraftSettlement:buildDraftSettlement,
         rebindSaleIntents:rebindSaleIntents,
         buildSingleTradePayload:buildSingleTradePayload,
         buildSingleTrade:buildSingleTrade,

@@ -1611,12 +1611,7 @@ var BartendingPanel = (function() {
         }
         formulaSec.appendChild(rows);
         if (detailHasMissing && canRemoteBuy()) {
-            var declaredTech = recipe.technique ? {
-                shake: recipe.technique.shake,
-                ice: recipe.technique.ice === true,
-                aged: recipe.technique.aged === true,
-                karmotrine: false
-            } : null;
+            var declaredTech = CraftingRuntime.standardRecipeTechnique(recipe);
             fTitle.appendChild(buildRemoteBuyButton('bart-proc-btn bart-remote-buy-btn', function(ev) {
                 ev.stopPropagation();
                 openRemoteBuyForRecipe(recipe, declaredTech, ev.currentTarget);
