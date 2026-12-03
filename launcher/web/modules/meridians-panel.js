@@ -1,12 +1,12 @@
 /**
  * MeridiansPanel — 经脉系统 Web 面板。
  *
- * 数据权威在 AS2（MeridianPanelService）：配置、点亮集、K点余额、情报持有、四类收益预算
+ * 数据权威在 AS2（MeridianPanelService）：配置、点亮集、材料/药剂持有、情报持有、四类收益预算
  * 全部经 meridiansState 回包；点亮经 meridianLight 提交，Web 只做呈现与意图收集，
  * 不本地判定价格/门槛/结果（见 workbench-ui-system §1）。
  * 预算分四类（内力 / HP上限 / MP上限 / 防御），每穴按 bonusType 计入对应预算，逐类独立封顶。
  * 右侧只放脉络介绍与情报提示（作者要求不再出穴位栏位）；贯注入口在图上：
- * 点击穴位 → 图下方动作条，按序/预算/K点不足都在那里给原因。
+ * 点击穴位 → 图下方动作条，按序/预算/物资不足都在那里给原因。
  */
 var MeridiansPanel = (function() {
     'use strict';
@@ -176,6 +176,7 @@ var MeridiansPanel = (function() {
     var _lit = {};
     var _kpoint = 0;
     var _infoValues = {};
+    var _itemValues = {};
     // 四类收益预算（AS2 权威回包的 bonusCaps / bonusUsed / bonusApplied），按收益类型分别记账。
     // 健身房把 HP/MP 上限与防御的练级空间让出一半给穴位，内力则只搬来原上限的一半，故预算分四类互不挪用。
     var BONUS_SPECS = [
@@ -221,11 +222,11 @@ var MeridiansPanel = (function() {
                 '<header class="mer-header">' +
                     '<div class="mer-heading">' +
                         '<div class="mer-title">经脉</div>' +
-                        '<div class="mer-subtitle">体内 θ-域耦合通道 · 以情报为引，K 点贯注</div>' +
+                        '<div class="mer-subtitle">体内 θ-域耦合通道 · 以情报为引，材料与药剂贯注</div>' +
                     '</div>' +
                     '<div class="mer-budgets"></div>' +
                     '<div class="mer-kpoint-box">' +
-                        '<div class="mer-kpoint-label">K点</div>' +
+                        '<div class="mer-kpoint-label">贯注消耗</div>' +
                         '<div class="mer-kpoint-value">0</div>' +
                     '</div>' +
                     '<button class="mer-close-btn" type="button" title="关闭" aria-label="关闭"></button>' +
@@ -474,6 +475,7 @@ var MeridiansPanel = (function() {
     function onOpen(el, initData) {
         _meridians = [];
         _lit = {};
+        _itemValues = {};
         _selectedIndex = 0;
         _selectedNode = null;
         _requireKey = null;
@@ -542,6 +544,7 @@ var MeridiansPanel = (function() {
         _lit = resp.lit || {};
         _kpoint = Number(resp.kpoint) || 0;
         _infoValues = resp.infoValues || {};
+        _itemValues = resp.itemValues || {};
         applyBonusSnapshot(resp);
         if (_selectedIndex >= _meridians.length) _selectedIndex = 0;
         if (!_selectedNode && _meridians.length) {
@@ -561,6 +564,7 @@ var MeridiansPanel = (function() {
                 _lit[nodeId] = true;
                 applyBonusSnapshot(resp);
                 _kpoint = Number(resp.kpoint);
+                _itemValues = resp.itemValues || _itemValues;
                 var current = _meridians[_selectedIndex];
                 if (current && _selectedNode === nodeId) {
                     // 贯完自动跟随到下一穴：栏位已取消，靠动作条连续贯注
@@ -569,7 +573,7 @@ var MeridiansPanel = (function() {
                 if (resp.savePending === true) {
                     showError('已贯通，存档写入结果未确认；请勿重复点亮，稍后重开面板核对。');
                 } else if (needsProjectionRecovery()) {
-                    showError('已贯通，角色属性尚未更新；请重试属性更新。不会再次扣除 K 点。');
+                    showError('已贯通，角色属性尚未更新；请重试属性更新。不会再次扣除材料或药剂。');
                 } else {
                     showError('');
                 }
@@ -584,7 +588,13 @@ var MeridiansPanel = (function() {
     function lightFailureText(resp) {
         if (!resp) return '经脉贯注没有回音，请重试。';
         var code = String(resp.error || '');
-        if (code === 'insufficient_funds') return 'K点不足，无法贯注此节点。';
+        if (code === 'insufficient_items') {
+            var missing = resp.missingItems || [];
+            return missing.length ? '物资不足：' + missing.map(function(row) {
+                return row.name + ' 缺 ' + Math.max(0, Number(row.required) - Number(row.owned));
+            }).join('、') : '材料或药剂不足，无法贯注此节点。';
+        }
+        if (code === 'material_submit_failed' || code === 'commit_failed') return '物资扣除未完成，本次贯注未生效。';
         if (code === 'info_missing') {
             var names = resp.missingInfo || [];
             return names.length ? '仍缺情报：' + names.join('、') : '情报尚未集齐，此脉未解锁。';
@@ -602,7 +612,8 @@ var MeridiansPanel = (function() {
             return bonusLabelOf(stat) + '预算已满（' + formatNumber(_used[stat] || 0)
                 + ' / ' + formatNumber(_caps[stat] || 0) + '），无需再贯注。';
         }
-        if (code === 'save_unavailable' || code === 'save_pending') return '存档系统暂不可用，本次贯注未生效。';
+        if (code === 'save_pending') return '已贯通并扣除物资，落盘结果待确认；请勿重复点击。';
+        if (code === 'save_unavailable') return '存档系统暂不可用，本次贯注未生效。';
         if (code === 'config_unavailable' || code === 'node_unknown') return '经脉数据暂不可用。';
         return '贯注失败，请稍后重试。';
     }
@@ -627,7 +638,7 @@ var MeridiansPanel = (function() {
             valueEl.textContent = '+' + formatNumber(_applied[key] || 0)
                 + ' / ' + formatNumber(_caps[key] || 0);
         }
-        _refs.kpointValue.textContent = formatNumber(_kpoint);
+        _refs.kpointValue.textContent = '材料 / 药剂';
     }
 
     function renderCatalog() {
@@ -754,7 +765,7 @@ var MeridiansPanel = (function() {
         return index >= 0 ? meridian.nodes[index] : null;
     }
 
-    // ── 图下动作条：只交代选中穴是谁、给什么、多少钱；贯注按钮在右栏底部 ──
+    // ── 图下动作条：只交代选中穴是谁、给什么、需要哪些材料或药剂；贯注按钮在右栏底部 ──
     // 门槛判定全在 AS2（MeridianPanelService.executeLight），这里只按权威回包呈现原因。
 
     function nodeIndexOf(meridian, nodeId) {
@@ -824,7 +835,7 @@ var MeridiansPanel = (function() {
             bar.appendChild(tip);
             return;
         }
-        var cost = Number(node.cost) || 0;
+        var costItems = Array.isArray(node.costItems) ? node.costItems : [];
 
         var name = document.createElement('div');
         name.className = 'mer-bar-name';
@@ -834,11 +845,21 @@ var MeridiansPanel = (function() {
         gain.textContent = bonusLabelOf(bonusTypeOf(node)) + ' +' + formatNumber(bonusAmountOf(node));
         var costText = document.createElement('div');
         costText.className = 'mer-bar-cost';
-        costText.textContent = formatNumber(cost) + ' K';
+        costText.textContent = node.costValid === true ? costItems.map(function(item) {
+            return item.name + ' ×' + formatNumber(item.count) + '（持 ' + formatNumber(_itemValues[item.name] || 0) + '）';
+        }).join('、') : '配方数据不可用';
 
         bar.appendChild(name);
         bar.appendChild(gain);
         bar.appendChild(costText);
+    }
+
+    function costAffordable(node) {
+        if (!node || node.costValid !== true || !Array.isArray(node.costItems)) return false;
+        for (var i = 0; i < node.costItems.length; i++) {
+            if (Number(_itemValues[node.costItems[i].name] || 0) < Number(node.costItems[i].count)) return false;
+        }
+        return true;
     }
 
     // ── 右栏底部贯注区：状态原因 + 唯一贯注按钮 ──
@@ -863,12 +884,12 @@ var MeridiansPanel = (function() {
         if (!node) return;
         var state = nodeState(meridian, index);
         var busy = !!_busyNodes[node.id];
-        var affordable = _kpoint >= (Number(node.cost) || 0);
+        var affordable = costAffordable(node);
 
         var hint = document.createElement('div');
         hint.className = 'mer-action-state';
         hint.textContent = busy ? '贯注中…'
-            : (state === 'next' ? (affordable ? '可贯注' : 'K点不足') : nodeStateText(meridian, index, state));
+            : (state === 'next' ? (affordable ? '可贯注' : '材料或药剂不足') : nodeStateText(meridian, index, state));
 
         var btn = document.createElement('button');
         btn.type = 'button';

@@ -22,12 +22,16 @@ namespace CF7Launcher.Tests.Tasks
             task.HandleFlashResponse(new JObject{
                 ["callId"]=call,["task"]="meridians_response",["success"]=false,["v"]=1,
                 ["applied"]=true,["savePending"]=true,["error"]="save_pending",
-                ["projection"]=new JObject{["status"]=status,["reason"]="injected"}
+                ["projection"]=new JObject{["status"]=status,["reason"]="injected"},
+                ["costItems"]=new JArray{new JObject{["name"]="蓝晶",["count"]=2}},
+                ["itemValues"]=new JObject{["蓝晶"]=2}
             },null);
             var response=JObject.Parse(posted);
             Assert.True(response.Value<bool>("applied"));Assert.True(response.Value<bool>("savePending"));
             Assert.False(response.Value<bool>("success"));Assert.Equal("save_pending",response.Value<string>("error"));
             Assert.Equal(status,response["projection"].Value<string>("status"));
+            Assert.Equal(2,response["costItems"][0].Value<int>("count"));
+            Assert.Equal(2,response["itemValues"].Value<int>("蓝晶"));
             Assert.Equal("meridian.test.1",response.Value<string>("callId"));
         }
         public static IEnumerable<object[]> InvalidProjection()

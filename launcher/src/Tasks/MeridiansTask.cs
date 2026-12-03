@@ -10,7 +10,7 @@ namespace CF7Launcher.Tasks
 {
     /// <summary>
     /// 经脉 Web 面板的 AS2 权威桥。
-    /// 配置、点亮集、K点余额与情报门槛全部由 Flash（MeridianPanelService）裁决；
+    /// 配置、点亮集、材料/药剂需求与情报门槛全部由 Flash（MeridianPanelService）裁决；
     /// C# 只做 cmd→action 映射、fid↔webCallId 转发与超时，不本地判定任何业务结果。
     /// </summary>
     public sealed class MeridiansTask : IDisposable

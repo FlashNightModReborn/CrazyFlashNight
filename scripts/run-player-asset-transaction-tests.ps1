@@ -39,6 +39,8 @@ $petPath = Join-Path $projectRoot `
     'scripts\类定义\org\flashNight\arki\merc\PetPanelService.as'
 $mercPath = Join-Path $projectRoot `
     'scripts\类定义\org\flashNight\arki\merc\MercPanelService.as'
+$meridianPath = Join-Path $projectRoot `
+    'scripts\类定义\org\flashNight\arki\ui\MeridianPanelService.as'
 $persistentPoisonPath = Join-Path $projectRoot `
     'scripts\逻辑\单位函数\单位函数_aka_战宠进阶.as'
 $rewardXflScriptPath = Join-Path $projectRoot `
@@ -301,7 +303,13 @@ $productionBeginContracts = @(
         'recoverCommittedDispatch(recoverBagValueDispatch);',
         'recoverCommittedDispatch(recoverWornConversionDispatch);',
         'recoverCommittedDispatch(recoverWornMaterialDispatch);',
-        'recoverCommittedDispatch(recoverWornEquipmentDispatch);') }
+        'recoverCommittedDispatch(recoverWornEquipmentDispatch);') },
+    @{ Name = 'meridian'; Path = $meridianPath; ExpectedBeginCount = 1; RequiredTokens = @(
+        'ItemUtil.capturePlayerAssetSnapshot()', 'ItemUtil.submit(submitItems, assetContext)',
+        'ItemUtil.restorePlayerAssetSnapshot(assetSnapshot)',
+        'PlayerAssetTransaction.rollback(assetTransaction)',
+        'PlayerAssetTransaction.commit(assetTransaction)',
+        'operationId:"meridian." + nodeId', 'return failLight("context_changed")') }
 )
 
 $auditedProductionBeginCount = 0
@@ -321,8 +329,8 @@ foreach ($contract in $productionBeginContracts) {
         }
     }
 }
-if ($auditedProductionBeginCount -ne 31) {
-    throw "生产 PlayerAssetTransaction.begin 审计总数漂移: $auditedProductionBeginCount/31"
+if ($auditedProductionBeginCount -ne 32) {
+    throw "生产 PlayerAssetTransaction.begin 审计总数漂移: $auditedProductionBeginCount/32"
 }
 $expectedProductionBeginPaths = @($productionBeginContracts | ForEach-Object {
     [System.IO.Path]::GetFullPath($_.Path).Substring($projectRoot.Length + 1).Replace('\', '/')
