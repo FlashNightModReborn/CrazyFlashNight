@@ -148,7 +148,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         _root.收集品栏.材料 = new DictCollection(null);
         _root.收集品栏.情报 = new DictCollection(null);
         _root.虚拟币 = 1000;
-        _root.商城购物车 = [["legacy-cart"]];
+        _root.商城购物车 = [["potion", "药剂", "医疗专柜", 40, 1]];
         _root.商城已购买物品 = [["legacy", "药剂", "消耗品", 40, 1]];
         _root.testKShopSaveCount = 0;
         _root._saveExt = {};
@@ -711,6 +711,10 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         PlayerAssetTransaction.setTestSink(function(receipt:Object):Void {
             receipts.push(receipt);
         });
+        var slots:Array = [];
+        for (var slot:Number = 0; slot < 8; slot++) slots.push({itemKey:"", lastDepletedSequence:0});
+        slots[6] = {itemKey:"药剂", lastDepletedSequence:9};
+        _root._saveExt.drugLoadout = {version:3, slots:slots, nextDepletedSequence:10};
         var preview:Object = requestPreview([{idx:0, qty:2}]);
         var oldFlush:Function = _root.存档系统.flushDurableNow;
         _root.存档系统.flushDurableNow = function(reason):Boolean {
@@ -721,7 +725,9 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         _root.存档系统.flushDurableNow = oldFlush;
         check(!commit.success && commit.error == "commit_pending"
                 && _root.虚拟币 == 1000 && _root.商城购物车.length == 1
-                && _root.物品栏.背包.getIndexes().length == 0
+                && _root.物品栏.背包.getIndexes().length == 0 && _root.物品栏.药剂栏.getItem(6) == null
+                && _root._saveExt.drugLoadout.slots[6].lastDepletedSequence === 9
+                && _root._saveExt.drugLoadout.nextDepletedSequence === 10
                 && _root.存档系统.dirtyMark === false
                 && receipts.length == 0 && _root.testKShopSaveCount == 1
                 && PlayerAssetTransaction.current() == null,
@@ -730,7 +736,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         var retryPreview:Object = requestPreview([{idx:0, qty:2}]);
         var retry:Object = requestCommit(retryPreview.checkoutToken);
         check(retry.success === true && _root.虚拟币 == 920
-                && _root.物品栏.背包.getItem(0).value == 2
+                && _root.物品栏.背包.getIndexes().length == 0 && _root.物品栏.药剂栏.getItem(6).value === 2
                 && receipts.length == 1 && _root.testKShopSaveCount == 2,
             "checkout commit_pending leaves the cart submittable for one exact retry");
         PlayerAssetTransaction.resetForTests();

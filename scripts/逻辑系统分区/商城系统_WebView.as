@@ -463,11 +463,11 @@ _root.UI系统.商城WebView.finalizeCheckout = function(preview:Object, resp:Ob
             _root.存档系统);
         if (!org.flashNight.arki.item.ItemUtil.acquire(
                 this.buildCheckoutAcquireItems(preview.purchaseLines), assetContext)) {
-            org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
+            var rejectedCheckoutRestored:Boolean = org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
                 checkoutAssetSnapshot);
-            org.flashNight.arki.item.PlayerAssetTransaction.rollback(assetTransaction);
+            org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(assetTransaction, !rejectedCheckoutRestored);
             resp.success = false;
-            resp.error = String(preview.blockingError || "inventory_full");
+            resp.error = rejectedCheckoutRestored ? String(preview.blockingError || "inventory_full") : "commit_pending";
             return resp;
         }
         var kpointBeforeCheckout:Number = Number(_root.虚拟币);
@@ -718,12 +718,12 @@ _root.gameCommands["shopClaim"] = function(params) {
                     claimSucceeded = true;
                 }
             } else {
-                org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
+                var rejectedClaimRestored:Boolean = org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
                     claimAssetSnapshot);
-                org.flashNight.arki.item.PlayerAssetTransaction.rollback(claimTransaction);
+                org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(claimTransaction, !rejectedClaimRestored);
                 resp.success = false;
-                resp.error = org.flashNight.arki.item.ItemUtil.isInformation(itemName)
-                    ? "destination_full" : "inventory_full";
+                resp.error = !rejectedClaimRestored ? "commit_pending"
+                    : (org.flashNight.arki.item.ItemUtil.isInformation(itemName) ? "destination_full" : "inventory_full");
                 resp.purchasedToken = claimAttemptToken;
             }
         } catch (claimAssetError) {
@@ -984,15 +984,17 @@ _root.gameCommands["shopClaimBatch"] = function(params) {
         batchAttemptToken = _root.UI系统.商城WebView.rotatePurchasedToken();
         // 7. 一次 aggregate acquire；失败时 exact restore（含 token）。
         if (!org.flashNight.arki.item.ItemUtil.acquire(batchAcquireItems, batchContext)) {
-            org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
+            var rejectedBatchRestored:Boolean = org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
                 batchAssetSnapshot);
-            _root.商城已购买物品 = batchPurchasedBefore;
-            _root.UI系统.商城WebView.purchasedToken = batchTokenBefore;
-            batchLane.receipts = batchReceiptsBefore;
-            org.flashNight.arki.item.PlayerAssetTransaction.rollback(batchTransaction);
+            if (rejectedBatchRestored) {
+                _root.商城已购买物品 = batchPurchasedBefore;
+                _root.UI系统.商城WebView.purchasedToken = batchTokenBefore;
+                batchLane.receipts = batchReceiptsBefore;
+            }
+            org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(batchTransaction, !rejectedBatchRestored);
             resp.success = false;
-            resp.error = "acquire_failed";
-            resp.purchasedToken = batchTokenBefore;
+            resp.error = rejectedBatchRestored ? "acquire_failed" : "commit_pending";
+            resp.purchasedToken = String(_root.UI系统.商城WebView.purchasedToken);
             _root.UI系统.商城WebView.sendResponse(resp);
             return;
         }

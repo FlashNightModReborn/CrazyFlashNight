@@ -295,9 +295,9 @@ class org.flashNight.arki.item.RemoteProcurementService {
         try {
             PlayerAssetTransaction.markDirtyRequired(_root.存档系统);
             if (!ItemUtil.acquire(acquireList, ctx)) {
-                ItemUtil.restorePlayerAssetSnapshot(snapshot);
-                PlayerAssetTransaction.rollback(tx);
-                return {success:false, error:"inventory_full"};
+                var rejectedRestored:Boolean = ItemUtil.restorePlayerAssetSnapshot(snapshot);
+                PlayerAssetTransaction.settleAfterException(tx, !rejectedRestored);
+                return {success:false, error:rejectedRestored ? "inventory_full" : "commit_failed"};
             }
             var beforeDeduct:Number = Number(_root.金钱);
             try {

@@ -405,9 +405,15 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         var delivery:Object = {hasDirect:true, hasStash:true};
         var context:Object = {source:"stage_settlement", reason:"stage_reward_stashed",
             inventoryReason:"stage_reward_acquired", operationId:"pref.reject"};
+        var originalExt:Object = _root._saveExt;
+        var beforeExt:Object = PersistedSnapshot.cloneData(originalExt);
         var didBegin:Boolean = RewardStashService.begin("pref.reject", context, null, null);
+        var ownsCandidate:Boolean = _root._saveExt !== originalExt;
         var admitted:Boolean = didBegin && RewardStashService.admit([materialReward], true, true, context, delivery);
         if (didBegin) RewardStashService.cancel("test_rejection");
+        check(ownsCandidate && RewardStashService.pendingOperationId() == ""
+                && PersistedSnapshot.sameData(_root._saveExt, beforeExt),
+            "normal cancellation of an owned replacement restores the original extension and releases its operation");
         check(didBegin && !admitted && delivery.hasStash === undefined && delivery.hasDirect === undefined
                 && material.getValue(materialReward.name) == maxQuantity
                 && RewardStashService.peek().entries.length == storeSize,

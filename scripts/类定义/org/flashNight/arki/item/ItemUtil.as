@@ -1,6 +1,7 @@
 ﻿// import org.flashNight.arki.item.itemCollection.DictCollection;
 import org.flashNight.neur.Server.ServerManager;
 import org.flashNight.gesh.object.ObjectUtil;
+import org.flashNight.gesh.object.PersistedSnapshot;
 import org.flashNight.arki.item.BaseItem;
 import org.flashNight.arki.item.EquipmentUtil;
 import org.flashNight.arki.item.PlayerAssetTransaction;
@@ -439,7 +440,11 @@ class org.flashNight.arki.item.ItemUtil{
      * 各调用者自己加入快照并恢复。
      */
     public static function capturePlayerAssetSnapshot():Object {
+        var ext:Object = _root._saveExt;
+        var hasDrug:Boolean = ext != null && Object.prototype.hasOwnProperty.call(ext, "drugLoadout");
         return {
+            ext:ext, hasExt:Object.prototype.hasOwnProperty.call(_root, "_saveExt"),
+            hasDrug:hasDrug, drug:hasDrug ? PersistedSnapshot.cloneData(ext.drugLoadout) : undefined,
             bag:captureCollectionSnapshot(
                 _root.物品栏 == undefined ? null : _root.物品栏.背包),
             drugs:captureCollectionSnapshot(
@@ -450,54 +455,110 @@ class org.flashNight.arki.item.ItemUtil{
                 _root.收集品栏 == undefined ? null : _root.收集品栏.材料),
             intelligence:captureCollectionSnapshot(
                 _root.收集品栏 == undefined ? null : _root.收集品栏.情报),
-            money:Number(_root.金钱),
-            kpoints:Number(_root.虚拟币),
+            money:_root.金钱,
+            kpoints:_root.虚拟币,
             save:_root.存档系统,
             dirty:_root.存档系统 == undefined
                 ? undefined : _root.存档系统.dirtyMark
         };
     }
 
-    /**
-     * 恢复 capturePlayerAssetSnapshot() 的通用权威内容。setItems 不派发容器事件，
-     * 因而可在原 listener 的 dispatch depth 尚待 PAT settle 时安全执行。只有全部
-     * 容器和标量都恢复后才还原 dirty；失败保持 dirty=true 并让调用者 preserve
-     * 当前事实，绝不声称虚假的 exact rollback。
-     */
-    public static function restorePlayerAssetSnapshot(snapshot:Object):Boolean {
-        if(snapshot == null) return false;
+    /** 只有受管 owner、持久化内容和药槽亲和均读回成功，才能复原旧 dirty。 */
+    public static function restorePlayerAssetSnapshot(snapshot:Object, candidateExt:Object):Boolean {
+        if (snapshot == null) return false;
         try {
-            restoreCollectionSnapshot(snapshot.bag);
-            restoreCollectionSnapshot(snapshot.drugs);
-            restoreCollectionSnapshot(snapshot.equipment);
-            restoreCollectionSnapshot(snapshot.materials);
-            restoreCollectionSnapshot(snapshot.intelligence);
-            _root.金钱 = Number(snapshot.money);
-            _root.虚拟币 = Number(snapshot.kpoints);
-            if(snapshot.save != undefined) {
+            var ext:Object = _root._saveExt;
+            if (_root.存档系统 !== snapshot.save) throw "asset_snapshot_save_owner";
+            // 奖励域显式持有自己安装的候选。其他域只能恢复原 owner。
+            if (candidateExt != null) {
+                if (ext !== candidateExt) throw "asset_snapshot_candidate_owner";
+            } else if (ext !== snapshot.ext) {
+                if (snapshot.ext != null || ext == null || typeof ext != "object") throw "asset_snapshot_ext_owner";
+                // 从无父对象到首次获取药剂，只可撤销本字段。
+                for (var key:String in ext) {
+                    if (Object.prototype.hasOwnProperty.call(ext, key) && key != "drugLoadout")
+                        throw "asset_snapshot_ext_has_other_fields";
+                }
+            }
+            var bag:Object = _root.物品栏.背包;
+            var drugs:Object = _root.物品栏.药剂栏;
+            var equipment:Object = _root.物品栏.装备栏;
+            var materials:Object = _root.收集品栏.材料;
+            var intelligence:Object = _root.收集品栏.情报;
+            restoreCollectionSnapshot(snapshot.bag, bag);
+            restoreCollectionSnapshot(snapshot.drugs, drugs);
+            restoreCollectionSnapshot(snapshot.equipment, equipment);
+            restoreCollectionSnapshot(snapshot.materials, materials);
+            restoreCollectionSnapshot(snapshot.intelligence, intelligence);
+            // setItems 可通知装备槽观察者；不能覆盖其间安装的新 owner。
+            if (_root._saveExt !== ext || _root.存档系统 !== snapshot.save) throw "asset_snapshot_owner_changed";
+            if (candidateExt != null || snapshot.ext != null) {
+                if (snapshot.hasDrug) {
+                    if (!Object.prototype.hasOwnProperty.call(ext, "drugLoadout")
+                            || !PersistedSnapshot.sameData(ext.drugLoadout, snapshot.drug))
+                        ext.drugLoadout = PersistedSnapshot.cloneData(snapshot.drug);
+                } else delete ext.drugLoadout;
+            } else {
+                if (ext != null) {
+                    for (key in ext) if (Object.prototype.hasOwnProperty.call(ext, key) && key != "drugLoadout")
+                        throw "asset_snapshot_ext_has_other_fields";
+                }
+                if (snapshot.hasExt) _root._saveExt = snapshot.ext;
+                else delete _root._saveExt;
+                if (_root._saveExt !== snapshot.ext
+                        || Object.prototype.hasOwnProperty.call(_root, "_saveExt") != snapshot.hasExt)
+                    throw "asset_snapshot_ext_readback";
+            }
+            _root.金钱 = snapshot.money;
+            _root.虚拟币 = snapshot.kpoints;
+            var expectedExt:Object = candidateExt != null ? candidateExt : snapshot.ext;
+            if (_root._saveExt !== expectedExt || (expectedExt != null
+                    && (Object.prototype.hasOwnProperty.call(expectedExt, "drugLoadout") != snapshot.hasDrug
+                        || (snapshot.hasDrug && !PersistedSnapshot.sameData(expectedExt.drugLoadout, snapshot.drug)))))
+                throw "asset_snapshot_drug_readback";
+            if (!matchesCollectionSnapshot(snapshot.bag, _root.物品栏.背包)
+                    || !matchesCollectionSnapshot(snapshot.drugs, _root.物品栏.药剂栏)
+                    || !matchesCollectionSnapshot(snapshot.equipment, _root.物品栏.装备栏)
+                    || !matchesCollectionSnapshot(snapshot.materials, _root.收集品栏.材料)
+                    || !matchesCollectionSnapshot(snapshot.intelligence, _root.收集品栏.情报)
+                    || !PersistedSnapshot.sameData(_root.金钱, snapshot.money)
+                    || !PersistedSnapshot.sameData(_root.虚拟币, snapshot.kpoints)
+                    || _root.存档系统 !== snapshot.save) throw "asset_snapshot_readback";
+            if (snapshot.save != null) {
                 snapshot.save.dirtyMark = snapshot.dirty;
+                if (snapshot.save.dirtyMark !== snapshot.dirty) throw "asset_snapshot_dirty_readback";
             }
             return true;
         } catch(snapshotRestoreError) {
-            trace("[ItemUtil] exact asset snapshot restore failed: "
-                + snapshotRestoreError);
+            try {
+                if (snapshot.save != null && _root.存档系统 === snapshot.save) snapshot.save.dirtyMark = true;
+            } catch (dirtyError) { trace("[ItemUtil] restore dirty flag: " + dirtyError); }
+            trace("[ItemUtil] exact asset snapshot restore failed: " + snapshotRestoreError);
             return false;
         }
     }
 
     private static function captureCollectionSnapshot(collection:Object):Object {
-        if(collection == null || collection == undefined
-                || collection.toObject == undefined) return null;
-        return {ref:collection, items:collection.toObject()};
+        if (collection == null) return null;
+        if (typeof collection.toObject != "function") return {ref:collection, unreadable:true};
+        var contents:Object = collection.toObject();
+        if (collection.getQuarantinedEntryCount != undefined && collection.getQuarantinedEntryCount() > 0)
+            contents = PersistedSnapshot.cloneData(contents);
+        return {ref:collection, items:contents};
     }
 
-    private static function restoreCollectionSnapshot(snapshot:Object):Void {
-        if(snapshot == null || snapshot == undefined) return;
-        if(snapshot.ref == null || snapshot.ref == undefined
-                || snapshot.ref.setItems == undefined) {
-            throw "asset_snapshot_collection_missing";
-        }
-        snapshot.ref.setItems(snapshot.items);
+    private static function matchesCollectionSnapshot(snapshot:Object, current:Object):Boolean {
+        if (snapshot == null || current == null) return snapshot == null && current == null;
+        return current === snapshot.ref && !snapshot.unreadable
+            && PersistedSnapshot.sameData(current.toObject(), snapshot.items);
+    }
+
+    private static function restoreCollectionSnapshot(snapshot:Object, current:Object):Void {
+        if (matchesCollectionSnapshot(snapshot, current)) return;
+        if (snapshot == null || current == null || current !== snapshot.ref || snapshot.unreadable || typeof current.setItems != "function")
+            throw "asset_snapshot_collection_owner";
+        // BaseItem 的旧装备读入会规范 mods；不要让 setItems 改写比较基准。
+        current.setItems(PersistedSnapshot.cloneData(snapshot.items));
     }
     /*
      * 辅助函数，判断装备物品是否存在进阶数据

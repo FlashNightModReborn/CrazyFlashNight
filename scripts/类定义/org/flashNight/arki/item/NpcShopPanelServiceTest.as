@@ -45,6 +45,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         testTradeRejectsStaleAndReplay();
         testBuyListenerFaultRestoresExactSnapshot();
         testBatchSellListenerFaultRecovery();
+        testSaleMutationProofs();
         testRollbackTradeSalesFailureKeepsPostSaleFact();
         testBookShopIsolation();
         testRemoteAccessAndContext();
@@ -918,6 +919,67 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         bag.setDispatcher(null);
         holder.removeMovieClip();
         PlayerAssetTransaction.resetForTests();
+    }
+
+    private static function testSaleMutationProofs():Void {
+        // Both production entry points call the same sale stage. Exercise their real
+        // plans/receipts and inject one failing collection operation at a time.
+        for (var scenario:Number = 0; scenario < 6; scenario++) {
+            resetOwned();
+            var bag:Object = _root.物品栏.背包;
+            var materials:Object = _root.收集品栏.材料;
+            bag.add(0, BaseItem.create("药剂", 4));
+            bag.add(1, BaseItem.create("药剂", 3));
+            materials.add("强化石", 5);
+            _root.存档系统.dirtyMark = false;
+            var snapshot:Object = service().execute("snapshot", {shopId:"测试商店"});
+            var slots:Object = bagView();
+            var sales:Array = scenario == 4 ? [{quantity:2,source:{viewId:"material",key:"强化石",
+                expectedLease:snapshot.views.material.slots[0].slotLease}}] : [
+                {quantity:scenario < 2 || scenario == 5 ? 4 : 2,
+                    source:{containerId:"背包",slot:0,expectedLease:slots.slots[0].slotLease}},
+                {quantity:3,source:{containerId:"背包",slot:1,expectedLease:slots.slots[1].slotLease}}];
+            var legacy:Boolean = scenario == 0;
+            var preview:Object = legacy ? service().execute("batchPreview", {itemNames:["药剂"]})
+                : service().execute("tradePreview", {shopId:"测试商店", purchases:[], sales:sales});
+            var oldRemove:Function = bag.remove, oldAddValue:Function = bag.addValue;
+            var oldMaterialAdd:Function = materials.addValue;
+            var removed:Number = 0;
+            if (scenario < 2 || scenario == 5) {
+                bag.remove = function(key):Void {
+                    removed++;
+                    if (scenario == 0 && removed == 2) return;
+                    oldRemove.call(this, key);
+                    if (scenario == 1 && removed == 1) {
+                        oldRemove.call(this, "1");
+                        this.add(1, BaseItem.create("药剂", 3));
+                    }
+                    if (scenario == 5 && removed == 2) this.add(0, BaseItem.create("药剂", 1));
+                };
+            } else if (scenario == 4) {
+                materials.addValue = function(key, delta):Void {};
+            } else {
+                bag.addValue = function(key, delta):Void {
+                    oldAddValue.call(this, key, scenario == 2 ? -1 : -3);
+                };
+            }
+            var receipts:Array = [];
+            PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { receipts.push(receipt); });
+            var rejected:Boolean = false;
+            try {
+                var result:Object = legacy ? service().execute("batchSell",
+                    {shopId:"测试商店", expectedBatchToken:preview.batchToken})
+                    : service().execute("tradeCommit", {shopId:"测试商店",expectedTradeToken:preview.tradeToken});
+                rejected = result.success === false;
+            } catch (error) { rejected = true; }
+            bag.remove = oldRemove; bag.addValue = oldAddValue; materials.addValue = oldMaterialAdd;
+            check(preview.success && rejected && bag.getItem("0").value === 4 && bag.getItem("1").value === 3
+                    && materials.getValue("强化石") === 5 && _root.金钱 === 5000
+                    && _root.存档系统.dirtyMark === false && !service().busy
+                    && receipts.length == 0 && PlayerAssetTransaction.current() == null,
+                "exact sale rejects and restores controlled mutation " + scenario);
+            PlayerAssetTransaction.resetForTests();
+        }
     }
 
     private static function testRollbackTradeSalesFailureKeepsPostSaleFact():Void {
