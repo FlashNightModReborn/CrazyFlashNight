@@ -91,6 +91,14 @@
             && TECHNIQUE_KARMOTRINE[value.karmotrine] === true;
     }
 
+    // Reference views show the declared recipe. Only the manual bar may opt into extra karmotrine.
+    function standardRecipeTechnique(recipe) {
+        var declared = recipe && recipe.technique;
+        return validDeclaredTechnique(declared) ? {
+            shake:declared.shake, ice:declared.ice, aged:declared.aged, karmotrine:false
+        } : null;
+    }
+
     function validTechnique(value) {
         return exactKeys(value, ['shake', 'ice', 'aged', 'karmotrine'])
             && TECHNIQUE_SHAKES[value.shake] === true
@@ -1403,7 +1411,7 @@
                 || data.panelInstanceId === expected.panelInstanceId);
     }
 
-    return {RequestMux:RequestMux, validateBusinessResponse:validateBusinessResponse,
+    return {RequestMux:RequestMux, standardRecipeTechnique:standardRecipeTechnique, validateBusinessResponse:validateBusinessResponse,
         identityTriple:identityTriple,
         validDemand:validDemand,
         SHOP_CATALOG_INDEX_MAX:SHOP_CATALOG_INDEX_MAX,
