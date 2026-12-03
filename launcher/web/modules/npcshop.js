@@ -494,10 +494,8 @@ var NpcShop = (function() {
     function renderSettlementLoading() {
         if (!_settlementPresenter) return;
         var draft = settlementDraft();
-        if (!_settlementPresenter.lockExistingDraft(draft)) {
-            if (_settlement) renderSettlement();
-            else _settlementPresenter.renderDraft(draft, {previewBusy:true});
-        }
+        if (!_settlement) _settlementPresenter.renderDraft(draft, {previewBusy:true});
+        else if (!_settlementPresenter.lockExistingDraft(draft)) renderSettlement();
         _settlementPresenter.renderLoading();
     }
     function renderSettlementFailure(errorCode, message) {

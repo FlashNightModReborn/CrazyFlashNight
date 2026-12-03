@@ -378,4 +378,24 @@ test('live trade bar empty hint mentions both double-click and right-click quick
     assert(presenterSource.includes('<span class="npcshop-live-hint">单击商品加购 · 单击背包待售 · 双击/右键快捷交易</span>'));
 });
 
+test('unchanged settlement rows refresh their quotes without reading layout; a reorder preserves scroll', () => {
+    const a = {row:{}, position:0, variant:'purchase'}, b = {row:{}, position:1, variant:'purchase'};
+    const list = {children:[a.row,b.row], querySelector:() => null, scrollLeft:7,
+        insertBefore(row, next) {
+            this.children.splice(this.children.indexOf(row),1);
+            this.children.splice(next ? this.children.indexOf(next) : this.children.length,0,row);
+        }};
+    let top = 42, scrollReads = 0;
+    Object.defineProperty(list,'scrollTop',{get() { scrollReads++; return top; }, set(value) { top=value; }});
+    const presenter = Pages.SettlementPresenter.prototype;
+    const view = {_lineRecords:{purchase:{1:a,2:b}}, root:{querySelector:() => list},
+        _lineVariant:presenter._lineVariant, _updateLineRecord(record, kind, line) { record.total=line.total; }};
+    const intents = {1:{}, 2:{}};
+    presenter._renderLines.call(view,'purchase',[{catalogIndex:1,total:10},{catalogIndex:2,total:20}],intents,{});
+    assert.deepStrictEqual([a.total,b.total,scrollReads],[10,20,0]);
+    presenter._renderLines.call(view,'purchase',[{catalogIndex:2,total:21},{catalogIndex:1,total:11}],intents,{});
+    assert.deepStrictEqual(list.children,[b.row,a.row]);
+    assert.deepStrictEqual([a.total,b.total,a.position,b.position,scrollReads,top,list.scrollLeft],[11,21,1,0,1,42,7]);
+});
+
 process.stdout.write('NPC secondary pages: ' + passed + '/' + passed + ' passed\n');

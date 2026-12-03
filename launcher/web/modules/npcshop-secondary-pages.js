@@ -284,7 +284,7 @@
     };
     SettlementPresenter.prototype.setOrganizing = function(active) { this.root.classList.toggle('organizing-space', !!active); };
     SettlementPresenter.prototype.reset = function() {
-        this._renderLines('purchase', [], {}); this._renderLines('sale', [], {});
+        // Quoted values are invalidated on open. Reuse keyed controls for the new draft.
         if (this._purchaseSection) this._purchaseSection.hidden = false;
         if (this._saleSection) this._saleSection.hidden = false;
         if (this._columns) this._columns.classList.remove('is-single-column');
@@ -295,6 +295,8 @@
     };
     SettlementPresenter.prototype._lockLine = function(record, blocked) {
         if (record.control) record.control.setDisabled(blocked || record.quantityLocked);
+        if (record.actionBlocked === blocked) return;
+        record.actionBlocked = blocked;
         record.remove.disabled = blocked;
         if (record.single) record.single.disabled = blocked;
         if (record.bulk) record.bulk.disabled = blocked;
@@ -568,24 +570,47 @@
     SettlementPresenter.prototype._renderLines = function(kind, lines, intents, ui) {
         ui = ui || {};
         var list = this.root.querySelector(kind === 'purchase' ? '[data-purchase-lines]' : '[data-sale-lines]');
+        var existing = this._lineRecords[kind], i, line, identity, record;
+        // Reading scroll offsets here forces layout of every control after a pending-state change.
+        // Keep the browser's scroll position when the exact bound rows already occupy the right order.
+        if (lines.length && lines.length === Object.keys(existing).length) {
+            var sameOrder = true;
+            for (i = 0; i < lines.length; i++) {
+                line = lines[i];
+                identity = kind === 'purchase' ? String(line.catalogIndex) : String(line.sourceIdentity);
+                record = existing[identity];
+                if (!record || !intents[identity] || record.position !== i || record.variant !== this._lineVariant(kind, line)) {
+                    sameOrder = false;
+                    break;
+                }
+            }
+            if (sameOrder) {
+                for (i = 0; i < lines.length; i++) {
+                    line = lines[i];
+                    identity = kind === 'purchase' ? String(line.catalogIndex) : String(line.sourceIdentity);
+                    this._updateLineRecord(existing[identity], kind, line, intents[identity], ui);
+                }
+                return;
+            }
+        }
         var previousScrollTop = list.scrollTop;
         var previousScrollLeft = list.scrollLeft;
-        var existing = this._lineRecords[kind];
         var next = {};
         var desiredRows = [];
-        for (var i = 0; i < lines.length; i++) {
-            var line = lines[i];
-            var identity = kind === 'purchase' ? String(line.catalogIndex) : String(line.sourceIdentity);
+        for (i = 0; i < lines.length; i++) {
+            line = lines[i];
+            identity = kind === 'purchase' ? String(line.catalogIndex) : String(line.sourceIdentity);
             var intent = intents[identity];
             if (!intent || next[identity]) continue;
             var variant = this._lineVariant(kind, line);
-            var record = existing[identity];
+            record = existing[identity];
             if (record && record.variant !== variant) {
                 this._destroyLineRecord(record);
                 record = null;
             }
             if (!record) record = this._createLineRecord(kind, line, identity);
             this._updateLineRecord(record, kind, line, intent, ui);
+            record.position = desiredRows.length;
             next[identity] = record;
             desiredRows.push(record.row);
         }

@@ -292,7 +292,7 @@
 .npcshop-settlement-columns > section { display:grid; grid-template-rows:auto minmax(0,1fr); min-height:0; border:1px solid var(--wb-line); background:var(--wb-bg); }
 .npcshop-settlement-columns h3 { margin:0; padding:6px 9px; color:var(--wb-muted); border-bottom:1px solid var(--wb-line); font-size:11px; }
 .npcshop-settlement-list { min-height:0; padding:6px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--wb-scrollbar-thumb) var(--wb-scrollbar-track); }
-.npcshop-settlement-line { display:grid; grid-template-columns:48px minmax(0,1fr) auto; align-items:center; gap:7px; min-height:58px; margin-bottom:5px; padding:5px; border:1px solid var(--wb-line); background:color-mix(in srgb,var(--wb-surface) 72%,var(--wb-bg)); }
+.npcshop-settlement-line { content-visibility:auto; contain-intrinsic-block-size:auto 58px; display:grid; grid-template-columns:48px minmax(0,1fr) auto; align-items:center; gap:7px; min-height:58px; margin-bottom:5px; padding:5px; border:1px solid var(--wb-line); background:color-mix(in srgb,var(--wb-surface) 72%,var(--wb-bg)); }
 .npcshop-settlement-copy { min-width:0; display:flex; flex-direction:column; gap:3px; }
 .npcshop-settlement-copy b { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .npcshop-settlement-copy small { color:var(--npcshop-accent,var(--wb-semantic-warning)); font:10px Consolas,monospace; }
