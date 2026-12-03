@@ -1125,6 +1125,201 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Equal("idle", task.WriteState);
         }
 
+        private static JArray WireRow(JObject line, string keys)
+        {
+            var result = new JArray();
+            foreach (string name in keys.Split(' ')) result.Add(line[name].DeepClone());
+            return result;
+        }
+
+        [Theory]
+        [InlineData("valid")]
+        [InlineData("older_flash_fallback")]
+        [InlineData("small_forged_web_optin")]
+        [InlineData("mixed_purchase_formats")]
+        [InlineData("mixed_sale_formats")]
+        [InlineData("row_count")]
+        [InlineData("row_width")]
+        [InlineData("wrong_version")]
+        [InlineData("string_version")]
+        [InlineData("missing_version")]
+        [InlineData("bad_nested_cell")]
+        [InlineData("bad_type")]
+        [InlineData("duplicate_purchase")]
+        [InlineData("foreign_sale")]
+        [InlineData("bad_bound")]
+        [InlineData("wrong_price")]
+        [InlineData("wrong_total")]
+        [InlineData("private_in_failure")]
+        [InlineData("cross_command")]
+        public void CompactPreview_IsOptInAndReusesThePublicAuthorityChecks(string variant)
+        {
+            string sent = null, posted = null;
+            using var task = new NpcShopTask(() => true, text => { sent = text; return true; });
+            task.SetPostToWeb(text => posted = text);
+            task.HandleWebRequest("snapshot", Request("snapshot", "wire.prime"));
+            var snapshot = StateResponse((int)ParseSent(sent)["callId"]);
+            var request = Request("tradePreview", "wire.quote");
+            var genuine = TradePreviewResponse(0);
+            var catalog = new JArray();
+            var purchases = new JArray();
+            var publicLines = new JArray();
+            int size = variant == "small_forged_web_optin" ? 1 : 10;
+            for (int n = 0; n < size; n++)
+            {
+                var entry = (JObject)snapshot["catalog"][0].DeepClone();
+                entry["catalogIndex"] = n;
+                entry["unitPrice"] = entry["basePrice"] = 1;
+                catalog.Add(entry);
+                purchases.Add(new JObject { ["catalogIndex"] = n, ["quantity"] = 1 });
+                var item = (JObject)genuine["purchaseLines"][0].DeepClone();
+                item["quantity"] = item["total"] = item["unitPrice"] = 1;
+                item["catalogIndex"] = n;
+                publicLines.Add(item);
+            }
+            request["payload"]["purchases"] = purchases;
+            request["payload"]["npcPreviewWire"] = 9;
+            request["npcPreviewWire"] = 9;
+            snapshot["catalog"] = catalog;
+            task.HandleFlashResponse(snapshot, null);
+            Assert.True((bool)JObject.Parse(posted)["success"]);
+            genuine["purchaseLines"] = publicLines;
+            genuine["buyTotal"] = size;
+            genuine["netDelta"] = 100 - size;
+            genuine["projectedBalance"] = 5100 - size;
+            if (variant == "cross_command") task.HandleWebRequest("snapshot", Request("snapshot", "wire.other"));
+            else task.HandleWebRequest("tradePreview", request);
+            JObject command = ParseSent(sent);
+            if (size < 9 || variant == "cross_command") Assert.Null(command["npcPreviewWire"]);
+            else Assert.Equal(1, (int)command["npcPreviewWire"]);
+            genuine["callId"] = command["callId"];
+            var response = (JObject)genuine.DeepClone();
+            if (variant != "older_flash_fallback")
+            {
+                var p = new JArray();
+                foreach (JObject line in publicLines)
+                    p.Add(WireRow(line, "catalogIndex itemName displayName icon itemKind quantity unitPrice total maxQuantity purchaseLimit maxAffordable maxByCapacity maxPurchasable destinationView limitingReason"));
+                response.Remove("purchaseLines");
+                response.Remove("saleLines");
+                response["npcPreviewWire"] = 1;
+                response["purchaseRows"] = p;
+                response["saleRows"] = new JArray(new object[] { WireRow((JObject)genuine["saleLines"][0],
+                    "sourceIdentity itemName displayName icon itemKind quantity total scope matchedCount eligibleCount protectedCount") });
+            }
+            switch (variant)
+            {
+                case "mixed_purchase_formats": response["purchaseLines"] = new JArray(); break;
+                case "mixed_sale_formats": response["saleLines"] = new JArray(); break;
+                case "row_count": ((JArray)response["saleRows"]).Clear(); break;
+                case "row_width": ((JArray)response["purchaseRows"][0]).RemoveAt(1); break;
+                case "wrong_version": response["npcPreviewWire"] = 2; break;
+                case "string_version": response["npcPreviewWire"] = "1"; break;
+                case "missing_version": response.Remove("npcPreviewWire"); break;
+                case "bad_nested_cell": response["purchaseRows"][0][1] = new JObject(); break;
+                case "bad_type": response["purchaseRows"][0][5] = "1"; break;
+                case "duplicate_purchase": response["purchaseRows"][1][0] = 0; break;
+                case "foreign_sale": response["saleRows"][0][0] = "material:未申请"; break;
+                case "bad_bound": response["purchaseRows"][0][12] = 9999; break;
+                case "wrong_price": response["purchaseRows"][0][6] = 2; break;
+                case "wrong_total": response["sellTotal"] = 101; break;
+                case "private_in_failure": response["success"] = false; response["error"] = "invalid_payload"; break;
+            }
+            task.HandleFlashResponse(response, null);
+            var result = JObject.Parse(posted);
+            Assert.Equal("idle", task.WriteState);
+            Assert.Null(result["npcPreviewWire"]);
+            Assert.Null(result["purchaseRows"]);
+            Assert.Null(result["saleRows"]);
+            if (variant == "valid" || variant == "older_flash_fallback")
+            {
+                Assert.True((bool)result["success"]);
+                Assert.True(JToken.DeepEquals(genuine["purchaseLines"], result["purchaseLines"]));
+                Assert.True(JToken.DeepEquals(genuine["saleLines"], result["saleLines"]));
+                Assert.Equal((string)genuine["tradeToken"], (string)result["tradeToken"]);
+                Assert.True(AuthorityLogFormatter.TryFormatTransportEnvelope(response.ToString(), out var redacted));
+                Assert.Contains("tradeTokenRef=", redacted);
+                Assert.DoesNotContain((string)genuine["tradeToken"], redacted);
+                Assert.DoesNotContain("强化石", redacted);
+            }
+            else Assert.Equal("malformed_response", (string)result["error"]);
+        }
+
+        [Theory]
+        [InlineData("valid")]
+        [InlineData("legacy_rows")]
+        [InlineData("coin")]
+        [InlineData("ordinary")]
+        [InlineData("wrong_price")]
+        [InlineData("wrong_cap")]
+        public void CompactAndLegacyPreview_EnforceTheSameBookScalarContract(string variant)
+        {
+            string sent = null, posted = null;
+            using var task = new NpcShopTask(() => true, wire => { sent = wire; return true; });
+            task.SetPostToWeb(wire => posted = wire);
+            var snapReq = Request("snapshot", "wire.book.open");
+            snapReq["payload"]["shopId"] = "书中-CF6六一-A16";
+            task.HandleWebRequest("snapshot", snapReq);
+            var state = StateResponse((int)ParseSent(sent)["callId"]);
+            state["shopId"] = "书中-CF6六一-A16";
+            var catalog = new JArray(); var intents = new JArray();
+            var lines = new JArray(); var rows = new JArray();
+            int total = 0;
+            for (int i = 0; i < 10; i++)
+            {
+                string name = i == 0 ? (variant == "coin" ? "金币" : "技能点") : i == 1 ? "K点" : "药剂" + i;
+                int price = i == 0 && variant != "coin" ? 1500 : i == 1 ? 50 : 1;
+                total += price;
+                var entry = (JObject)state["catalog"][0].DeepClone();
+                entry["catalogIndex"] = i;
+                entry["itemName"] = entry["displayName"] = entry["icon"] = name;
+                entry["unitPrice"] = entry["basePrice"] = price;
+                catalog.Add(entry);
+                intents.Add(new JObject { ["catalogIndex"] = i, ["quantity"] = 1 });
+                var line = new JObject {
+                    ["catalogIndex"]=i, ["itemName"]=name, ["displayName"]=name, ["icon"]=name,
+                    ["itemKind"]="stack", ["quantity"]=1, ["unitPrice"]=price, ["total"]=price,
+                    ["maxQuantity"]=50, ["purchaseLimit"]=50, ["maxAffordable"]=50, ["maxByCapacity"]=50,
+                    ["maxPurchasable"]=50, ["destinationView"]=i < 2 || (variant == "ordinary" && i == 2) ? "scalar" : "bag",
+                    ["limitingReason"]=""
+                };
+                lines.Add(line);
+                rows.Add(WireRow(line,"catalogIndex itemName displayName icon itemKind quantity unitPrice total maxQuantity purchaseLimit maxAffordable maxByCapacity maxPurchasable destinationView limitingReason"));
+            }
+            state["catalog"] = catalog;
+            task.HandleFlashResponse(state, null);
+            var request = Request("tradePreview", "wire.book.preview");
+            request["payload"]["shopId"] = state["shopId"];
+            request["payload"]["purchases"] = intents;
+            request["payload"]["sales"] = new JArray();
+            task.HandleWebRequest("tradePreview", request);
+            var command = ParseSent(sent);
+            Assert.Equal(1, (int)command["npcPreviewWire"]);
+            var quote = TradePreviewResponse((int)command["callId"]);
+            quote["shopId"]=state["shopId"]; quote["buyTotal"]=total; quote["sellTotal"]=0;
+            quote["netDelta"]=-total; quote["projectedBalance"]=5000-total;
+            if (variant == "legacy_rows")
+            {
+                quote["purchaseLines"]=lines; quote["saleLines"]=new JArray();
+            }
+            else
+            {
+                quote.Remove("purchaseLines"); quote.Remove("saleLines");
+                quote["npcPreviewWire"]=1; quote["purchaseRows"]=rows; quote["saleRows"]=new JArray();
+                if (variant == "wrong_price") rows[0][6]=1501;
+                if (variant == "wrong_cap") rows[0][11]=0;
+            }
+            task.HandleFlashResponse(quote,null);
+            var result=JObject.Parse(posted);
+            Assert.Equal("idle",task.WriteState);
+            if (variant == "valid" || variant == "legacy_rows")
+            {
+                Assert.True((bool)result["success"]);
+                Assert.True(JToken.DeepEquals(lines,result["purchaseLines"]));
+                Assert.Null(result["npcPreviewWire"]);
+            }
+            else Assert.Equal("malformed_response",(string)result["error"]);
+        }
+
         [Fact]
         public void TradePreview_TotalUsesAuthoritativePermilleFormula()
         {

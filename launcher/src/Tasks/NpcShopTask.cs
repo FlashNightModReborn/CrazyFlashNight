@@ -18,6 +18,7 @@ namespace CF7Launcher.Tasks
             public string OwnerPanel;
             public string OwnerPanelInstanceId;
             public bool IsWrite;
+            public bool AcceptsCompactPreview;
             public bool IsReconcileProbe;
             public int ReconcileEpoch;
             public JObject NormalizedPayload;
@@ -448,6 +449,8 @@ namespace CF7Launcher.Tasks
                 return;
             }
 
+            bool acceptsCompactPreview = cmd == "tradePreview"
+                && ((JArray)normalized["purchases"]).Count + ((JArray)normalized["sales"]).Count >= 10;
             int fid;
             string capsuleOpenId = null;
             string capsuleInstance = null;
@@ -521,6 +524,7 @@ namespace CF7Launcher.Tasks
                         OwnerPanel = ownerPanel,
                         OwnerPanelInstanceId = ownerPanelInstanceId,
                         IsWrite = isWrite,
+                        AcceptsCompactPreview = acceptsCompactPreview,
                         IsReconcileProbe = cmd == "snapshot"
                             && _writeState == "needs_reconcile",
                         ReconcileEpoch = _reconcileEpoch,
@@ -545,6 +549,7 @@ namespace CF7Launcher.Tasks
             }
 
             JObject flash = PanelBridge.BuildFlashCommand(action, fid, normalized);
+            if (acceptsCompactPreview) flash["npcPreviewWire"] = 1;
             if (capsuleOpenId != null)
             {
                 flash["capsuleOpenId"] = capsuleOpenId;
@@ -959,6 +964,13 @@ namespace CF7Launcher.Tasks
             sanitized = null;
             if (msg == null || entry == null || msg["success"] == null
                 || msg["success"].Type != JTokenType.Boolean) return false;
+            if (msg.Property("npcPreviewWire") != null || msg.Property("purchaseRows") != null
+                || msg.Property("saleRows") != null)
+            {
+                if (!entry.AcceptsCompactPreview || entry.WebCmd != "tradePreview" || !msg.Value<bool>("success"))
+                    return false;
+                return TryExpandCompactTradePreview(msg, entry, out sanitized);
+            }
             if (!msg.Value<bool>("success"))
             {
                 if (!HasErrorCode(msg)) return false;
@@ -1660,6 +1672,78 @@ namespace CF7Launcher.Tasks
             if (IsScalarAsset(authoritativeName))
                 return IsOneOf(token, "scalar", "bag");
             return IsOneOf(token, "bag", "material", "intelligence", "quickslot", "equipment");
+        }
+
+        private static readonly string[] CompactPurchaseFields = {
+            "catalogIndex", "itemName", "displayName", "icon", "itemKind", "quantity",
+            "unitPrice", "total", "maxQuantity", "purchaseLimit", "maxAffordable",
+            "maxByCapacity", "maxPurchasable", "destinationView", "limitingReason"
+        };
+        private static readonly string[] CompactSaleFields = {
+            "sourceIdentity", "itemName", "displayName", "icon", "itemKind", "quantity",
+            "total", "scope", "matchedCount", "eligibleCount", "protectedCount"
+        };
+        private static readonly string[] CompactPublicFields = {
+            "success", "v", "shopId", "tradeToken", "buyTotal", "sellTotal", "netDelta",
+            "projectedBalance", "requiredSlots", "availableSlots", "missingSlots", "canCommit", "blockingError"
+        };
+
+        private static bool TryExpandCompactTradePreview(JObject msg, PendingRequest entry, out JObject sanitized)
+        {
+            sanitized = null;
+            if (msg["task"]?.Type != JTokenType.String || msg.Value<string>("task") != "npcshop_response"
+                || !JToken.DeepEquals(msg["npcPreviewWire"], new JValue(1))
+                || !JToken.DeepEquals(msg["v"], new JValue(1))
+                || !HasOnlyKeys(msg, "task", "callId", "npcPreviewWire", "purchaseRows", "saleRows",
+                    "success", "v", "shopId", "tradeToken", "buyTotal", "sellTotal", "netDelta",
+                    "projectedBalance", "requiredSlots", "availableSlots", "missingSlots", "canCommit", "blockingError")
+                || msg["purchaseRows"] is not JArray purchaseRows || msg["saleRows"] is not JArray saleRows
+                || entry.NormalizedPayload["purchases"] is not JArray purchases || purchases.Count != purchaseRows.Count
+                || entry.NormalizedPayload["sales"] is not JArray sales || sales.Count != saleRows.Count) return false;
+
+            foreach (string name in CompactPublicFields)
+            {
+                if (msg[name] is not JValue field || field.Value is System.Numerics.BigInteger) return false;
+            }
+            var purchaseIds = new HashSet<int>();
+            foreach (JObject intent in purchases) purchaseIds.Add(intent.Value<int>("catalogIndex"));
+            var saleIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (JObject intent in sales) saleIds.Add(TradeSaleIdentity(intent));
+            var purchaseLines = new JArray();
+            foreach (JToken token in purchaseRows)
+            {
+                if (token is not JArray row || row.Count != CompactPurchaseFields.Length
+                    || row[0] is not JValue index || index.Value is System.Numerics.BigInteger
+                    || !TryReadInteger(index, 0, 10000, out int id) || !purchaseIds.Remove(id)
+                    || !TryAddCompactLine(row, CompactPurchaseFields, purchaseLines)) return false;
+            }
+            var saleLines = new JArray();
+            foreach (JToken token in saleRows)
+            {
+                if (token is not JArray row || row.Count != CompactSaleFields.Length
+                    || row[0].Type != JTokenType.String || !saleIds.Remove(row[0].Value<string>())
+                    || !TryAddCompactLine(row, CompactSaleFields, saleLines)) return false;
+            }
+            var expanded = CopyResponseKeys(msg, CompactPublicFields);
+            expanded["purchaseLines"] = purchaseLines;
+            expanded["saleLines"] = saleLines;
+            if (!IsAuthoritativeTradePreview(expanded, entry.NormalizedPayload, entry.CatalogAuthority)) return false;
+            sanitized = expanded;
+            return true;
+        }
+
+        private static bool TryAddCompactLine(JArray row, string[] fields, JArray output)
+        {
+            var line = new JObject();
+            for (int i = 0; i < fields.Length; i++)
+            {
+                if (row[i] is not JValue cell || cell.Value is System.Numerics.BigInteger
+                    || (cell.Type != JTokenType.String && cell.Type != JTokenType.Integer
+                        && cell.Type != JTokenType.Float)) return false;
+                line.Add(fields[i], cell.DeepClone());
+            }
+            output.Add(line);
+            return true;
         }
 
         private static bool IsAuthoritativeTradePreview(

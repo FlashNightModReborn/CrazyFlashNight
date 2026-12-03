@@ -30,6 +30,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         testPanelRequestEnvelopeEscaping();
         testSnapshotResponseWire();
         testTradePreviewResponseWire();
+        testPrivateTradeRowTransport();
         testPreviewWireEscapingAndScope();
         testBuyRoutesCollections();
         testLargeStackPurchase();
@@ -882,6 +883,58 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         }
     }
 
+
+    private static function testPrivateTradeRowTransport():Void {
+        resetOwned();
+        _root.物品栏.背包.add(0,BaseItem.create("药剂",2));
+        var owner:Object = service();
+        owner.execute("snapshot",{shopId:"测试商店"});
+        var bag:Object = bagView();
+        var quote:Object = owner.execute("tradePreview",{shopId:"测试商店",
+            purchases:[{catalogIndex:1,quantity:1}],sales:[{source:{containerId:"背包",slot:0,
+                expectedLease:bag.slots[0].slotLease},quantity:1,scope:"slot"}]});
+        var p:Object = quote.purchaseLines[0], sale:Object = quote.saleLines[0];
+        var original:Function = owner.execute;
+        var oldServer:Object = _root.server, oldK:Object = _root.UI系统.商城WebView;
+        var codec:LiteJSON = new LiteJSON();
+        try {
+            _root.server = {sendSocketMessage:function(text:String):Boolean { this.sent=text; return true; }};
+            _root.UI系统.商城WebView = {json:codec};
+            owner.execute = function(command:String,params:Object):Object {
+                var dto:Object = {success:true,v:1,tradeToken:quote.tradeToken,purchaseLines:[],saleLines:[sale]};
+                for (var i:Number=0; i<params.n; i++) dto.purchaseLines.push(p);
+                return dto;
+            };
+            owner.handle("tradePreview",{callId:21,n:9});
+            var legacy:Object = codec.parse(String(_root.server.sent));
+            check(quote.success && legacy.purchaseLines.length===9 && legacy.saleLines.length===1
+                && legacy.npcPreviewWire===undefined && legacy.purchaseRows===undefined,
+                "a large preview from a legacy Host keeps its named public rows");
+            owner.handle("tradePreview",{callId:22,n:9,npcPreviewWire:1});
+            var packed:Object = codec.parse(String(_root.server.sent));
+            var pkeys:Array = ["catalogIndex","itemName","displayName","icon","itemKind","quantity","unitPrice","total",
+                "maxQuantity","purchaseLimit","maxAffordable","maxByCapacity","maxPurchasable","destinationView","limitingReason"];
+            var skeys:Array = ["sourceIdentity","itemName","displayName","icon","itemKind","quantity","total",
+                "scope","matchedCount","eligibleCount","protectedCount"];
+            var exact:Boolean = packed.purchaseRows[0].length===pkeys.length && packed.saleRows[0].length===skeys.length;
+            for(var j:Number=0;j<pkeys.length;j++) if(packed.purchaseRows[0][j]!==p[pkeys[j]])exact=false;
+            for(j=0;j<skeys.length;j++) if(packed.saleRows[0][j]!==sale[skeys[j]])exact=false;
+            check(exact && packed.callId===22 && packed.tradeToken===quote.tradeToken && packed.npcPreviewWire===1
+                && packed.purchaseRows.length===9 && packed.saleRows.length===1
+                && packed.purchaseLines===undefined && packed.saleLines===undefined
+                && quote.purchaseLines[0]===p && quote.saleLines[0]===sale,
+                "a negotiated compact quote carries all published values and preserves the source quote");
+            owner.handle("tradePreview",{callId:23,n:1,npcPreviewWire:1});
+            var small:Object = codec.parse(String(_root.server.sent));
+            owner.handle("tradePreview",{callId:24,n:9,npcPreviewWire:"1"});
+            var unexpected:Object = codec.parse(String(_root.server.sent));
+            check(small.purchaseLines.length===1 && small.npcPreviewWire===undefined
+                && unexpected.purchaseLines.length===9 && unexpected.npcPreviewWire===undefined,
+                "small and unnegotiated previews retain the ordinary Host response");
+        } finally {
+            owner.execute=original; _root.server=oldServer; _root.UI系统.商城WebView=oldK;
+        }
+    }
 
     private static function testTradePreviewResponseWire():Void {
         resetOwned();

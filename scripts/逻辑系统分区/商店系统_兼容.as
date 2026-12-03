@@ -1720,6 +1720,33 @@ _root.UI系统.NPC商店WebView.execute = function(commandName:String, params:Ob
     return result;
 };
 
+// The private transport omits repeated property names, only when the requesting
+// Host explicitly accepts V1 rows. The domain quote and the stored trade plan
+// retain their existing named fields. Each value is still sent by AS2.
+_root.UI系统.NPC商店WebView.packPreviewRows = function(response:Object):Void {
+    var purchases:Array = response.purchaseLines;
+    var sales:Array = response.saleLines;
+    var purchaseRows:Array = [];
+    var saleRows:Array = [];
+    var row:Object;
+    for (var i:Number = 0; i < purchases.length; i++) {
+        row = purchases[i];
+        purchaseRows.push([row.catalogIndex, row.itemName, row.displayName, row.icon, row.itemKind,
+            row.quantity, row.unitPrice, row.total, row.maxQuantity, row.purchaseLimit, row.maxAffordable,
+            row.maxByCapacity, row.maxPurchasable, row.destinationView, row.limitingReason]);
+    }
+    for (var j:Number = 0; j < sales.length; j++) {
+        row = sales[j];
+        saleRows.push([row.sourceIdentity, row.itemName, row.displayName, row.icon, row.itemKind,
+            row.quantity, row.total, row.scope, row.matchedCount, row.eligibleCount, row.protectedCount]);
+    }
+    delete response.purchaseLines;
+    delete response.saleLines;
+    response.npcPreviewWire = 1;
+    response.purchaseRows = purchaseRows;
+    response.saleRows = saleRows;
+};
+
 _root.UI系统.NPC商店WebView.handle = function(commandName:String, params:Object):Void {
     var response:Object;
     try {
@@ -1733,6 +1760,7 @@ _root.UI系统.NPC商店WebView.handle = function(commandName:String, params:Obj
     response.callId = params == undefined ? undefined : params.callId;
     var bulkPreview:Boolean = commandName == "tradePreview" && response.success === true
         && response.purchaseLines.length + response.saleLines.length >= 10;
+    if (bulkPreview && params.npcPreviewWire === 1) this.packPreviewRows(response);
     if (!this.sendResponse(response, bulkPreview)) {
         this.log("response send failed cmd=" + commandName);
     }
