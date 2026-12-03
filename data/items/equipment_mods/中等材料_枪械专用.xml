@@ -186,7 +186,14 @@
         </installCondition>
         <stats>
             <lockOverride><ammoConversion>slug</ammoConversion></lockOverride>
+            <curve>
+                <interval>
+                    <type>saturatingAdd</type>
+                    <amount>150</amount>
+                    <pivot>100</pivot>
+                </interval>
+            </curve>
         </stats>
-        <description>将横向多丸霰弹改为一枚独头弹。独头基础威力为原枪单丸基础威力乘以原弹丸数的四分之一，再结算强化和配件。独头弹基础弹速至少为80，再计入弹速配件。沿用原枪弹药与装填方式。</description>
+        <description>将横向多丸霰弹改为一枚可穿刺的独头弹。独头基础威力为原枪单丸基础威力乘以原弹丸数的四分之一，再结算强化和配件。每次有效命中后，这枚弹下一次命中的基础威力降为当前的75%。射击间隔柔性增加，原射速越快，间隔相对增幅越大。基础弹速至少为80，再计入弹速配件。沿用原枪弹药与装填方式。</description>
     </mod>
 </root>

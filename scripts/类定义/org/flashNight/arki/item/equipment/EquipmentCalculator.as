@@ -149,6 +149,8 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         if (nativeForm) {
             data.dressup = item.slugForm.dressup;
             item.icon = item.slugForm.icon;
+        } else {
+            data.slugHitPowerRetention = 0.75;
         }
     }
 

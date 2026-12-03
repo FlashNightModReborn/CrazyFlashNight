@@ -840,6 +840,10 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
         // 伤害数字显示
         damageResult.triggerDisplay(hitTarget._x, hitTarget._y, hitTarget._name);
 
+        // 插件独头弹在本次结算与事件全部完成后，只更新当前弹体的后续基础威力。
+        if (actualHit && bullet.slugHitPowerRetention !== undefined) {
+            bullet.子弹威力 *= bullet.slugHitPowerRetention;
+        }
         return damageResult;
     }
 
