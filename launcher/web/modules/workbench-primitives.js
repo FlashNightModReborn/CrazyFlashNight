@@ -599,6 +599,27 @@
         return html + '</div></div>';
     };
 
+    function compactCatalogPriceText(skin, options) {
+        if (options.nosale) return '';
+        var raw = options.price != null ? Number(options.price) : NaN;
+        if (!isFinite(raw) && options.priceText != null) {
+            var digits = String(options.priceText).replace(/[^0-9.]/g, '');
+            if (digits) raw = Number(digits);
+        }
+        if (isFinite(raw) && raw > 0) {
+            if (skin === 'kshop') {
+                var unit = options.priceLabel || 'K';
+                if (raw >= 100000) return Math.round(raw / 10000) + '万' + unit;
+                if (raw >= 10000) return (Math.round(raw / 1000) / 10) + '万' + unit;
+                return Math.round(raw) + unit;
+            }
+            if (raw >= 100000) return '$' + Math.round(raw / 10000) + '万';
+            if (raw >= 10000) return '$' + (Math.round(raw / 1000) / 10) + '万';
+            return '$' + Math.round(raw);
+        }
+        return '';
+    }
+
     ItemCard.renderCatalog = function(options) {
         options = options || {};
         var skin = options.skin || 'kshop';
@@ -677,6 +698,13 @@
         node.appendChild(body);
 
         var overlays = makeElement('span', 'item-card-overlays');
+        var compactPrice = compactCatalogPriceText(skin, options);
+        if (compactPrice) {
+            var compactPriceEl = makeElement('span', 'item-card-compact-price');
+            compactPriceEl.setAttribute('aria-hidden', 'true');
+            compactPriceEl.textContent = compactPrice;
+            overlays.appendChild(compactPriceEl);
+        }
         if (skin === 'npcshop') {
             var marker = makeElement('span', 'item-card-auxiliary item-card-selection-marker npcshop-selection-marker');
             marker.textContent = options.markerText || '';

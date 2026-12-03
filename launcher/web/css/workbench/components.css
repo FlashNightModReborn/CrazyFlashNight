@@ -62,6 +62,10 @@
         border-color:var(--wb-focus);
         box-shadow:var(--wb-inner-highlight),0 0 9px color-mix(in srgb,var(--wb-accent) 26%,transparent);
     }
+    .workbench-choice-option:disabled {
+        opacity:.72;
+        cursor:default;
+    }
 
     .workbench-dropdown {
         position:relative;
@@ -159,7 +163,7 @@
         background:var(--wb-surface);
         border-top:1px solid var(--wb-line-soft);
     }
-    .workbench-commit-status { min-width:0; color:var(--wb-muted); font-size:11px; line-height:1.45; }
+    .workbench-commit-status { min-width:0; color:var(--wb-muted); font-size:11.5px; line-height:1.45; }
     .workbench-commit-primary {
         min-height:40px;
         padding:0 16px;
@@ -167,7 +171,7 @@
         background:linear-gradient(180deg,color-mix(in srgb,var(--wb-accent) 62%,var(--wb-surface)),var(--wb-accent));
         border:1px solid var(--wb-focus);
         box-shadow:var(--wb-inner-highlight);
-        font:700 12px/1.2 "Microsoft YaHei",sans-serif;
+        font:700 13px/1.2 "Microsoft YaHei",sans-serif;
         transition:box-shadow var(--wb-motion-micro) var(--wb-ease-standard),filter var(--wb-motion-micro) var(--wb-ease-standard);
     }
     .workbench-commit-primary:hover:not(:disabled),
@@ -572,5 +576,62 @@
     }
     :root[data-wb-keyhints="off"] [data-keyhint]::after {
         display:none;
+    }
+
+    /* 四级按钮视觉语义：primary / secondary / ghost / danger，结构消费共享语义 token，保留领域皮肤调色主权。 */
+    .wb-btn-primary,
+    [data-wb-btn-role="primary"] {
+        color:var(--wb-bg);
+        background:var(--wb-accent);
+        border:1px solid var(--wb-focus);
+        box-shadow:var(--wb-inner-highlight);
+        font-weight:700;
+    }
+    .wb-btn-primary:hover:not(:disabled),
+    [data-wb-btn-role="primary"]:hover:not(:disabled),
+    .wb-btn-primary:focus-visible:not(:disabled),
+    [data-wb-btn-role="primary"]:focus-visible:not(:disabled) {
+        box-shadow:var(--wb-inner-highlight),0 0 10px color-mix(in srgb,var(--wb-accent) 30%,transparent);
+    }
+    .wb-btn-secondary,
+    [data-wb-btn-role="secondary"] {
+        color:var(--wb-text);
+        background:var(--wb-surface);
+        border:1px solid var(--wb-line);
+    }
+    .wb-btn-secondary:hover:not(:disabled),
+    [data-wb-btn-role="secondary"]:hover:not(:disabled),
+    .wb-btn-secondary:focus-visible:not(:disabled),
+    [data-wb-btn-role="secondary"]:focus-visible:not(:disabled) {
+        border-color:var(--wb-focus);
+        background:var(--wb-surface-2);
+    }
+    .wb-btn-ghost,
+    [data-wb-btn-role="ghost"] {
+        color:var(--wb-muted);
+        background:transparent;
+        border:1px solid var(--wb-line-soft);
+    }
+    .wb-btn-ghost:hover:not(:disabled),
+    [data-wb-btn-role="ghost"]:hover:not(:disabled),
+    .wb-btn-ghost:focus-visible:not(:disabled),
+    [data-wb-btn-role="ghost"]:focus-visible:not(:disabled) {
+        color:var(--wb-text);
+        border-color:var(--wb-line);
+        background:color-mix(in srgb,var(--wb-surface) 70%,transparent);
+    }
+    .wb-btn-danger,
+    [data-wb-btn-role="danger"] {
+        color:color-mix(in srgb,var(--wb-semantic-danger) 76%,var(--wb-text));
+        background:color-mix(in srgb,var(--wb-semantic-danger) 12%,var(--wb-surface));
+        border:1px solid color-mix(in srgb,var(--wb-semantic-danger) 56%,var(--wb-line));
+    }
+    .wb-btn-danger:hover:not(:disabled),
+    [data-wb-btn-role="danger"]:hover:not(:disabled),
+    .wb-btn-danger:focus-visible:not(:disabled),
+    [data-wb-btn-role="danger"]:focus-visible:not(:disabled) {
+        color:var(--wb-text);
+        background:color-mix(in srgb,var(--wb-semantic-danger) 24%,var(--wb-surface));
+        border-color:var(--wb-semantic-danger);
     }
 }

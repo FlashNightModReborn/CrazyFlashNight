@@ -54,7 +54,7 @@
 .equipment-tuning-main-copy { min-width:0; display:flex; flex-direction:column; gap:3px; }
 .equipment-tuning-main-copy b { overflow:hidden; color:#dff9ff; font:700 13px/1.2 "Microsoft YaHei",sans-serif; text-overflow:ellipsis; white-space:nowrap; }
 .equipment-tuning-main-copy span { color:#b4bdc2; font:10px/1.2 Consolas,"Microsoft YaHei",sans-serif; }
-.equipment-tuning-main-copy small { overflow:hidden; color:var(--wb-muted); font:10px/1.25 "Microsoft YaHei",sans-serif; text-overflow:ellipsis; white-space:nowrap; }
+.equipment-tuning-main-copy small { overflow:hidden; color:var(--wb-muted); font:11px/1.25 "Microsoft YaHei",sans-serif; text-overflow:ellipsis; white-space:nowrap; }
 .equipment-tuning-main-copy small:empty { display:none; }
 .equipment-tuning-empty-mark {
     width:44px; height:44px; display:grid; place-items:center; border:1px dashed #2c6878;
@@ -62,7 +62,7 @@
 }
 .equipment-tuning-summary-copy { min-width:0; display:flex; flex-direction:column; gap:4px; }
 .equipment-tuning-summary-copy b { color:#d9dee2; font:700 12px/1.2 "Microsoft YaHei",sans-serif; }
-.equipment-tuning-summary-copy small { color:var(--wb-muted); font:10px/1.35 "Microsoft YaHei",sans-serif; }
+.equipment-tuning-summary-copy small { color:var(--wb-muted); font:11px/1.35 "Microsoft YaHei",sans-serif; }
 .equipment-tuning-confirmation {
     grid-column:1/-1;
     min-width:0;
@@ -98,7 +98,7 @@
     min-width:0;
     margin:0;
     color:var(--wb-muted);
-    font:600 10px/1.35 "Microsoft YaHei",sans-serif;
+    font:600 11px/1.35 "Microsoft YaHei",sans-serif;
 }
 .equipment-tuning-confirmation-reason {
     grid-column:1/-1;

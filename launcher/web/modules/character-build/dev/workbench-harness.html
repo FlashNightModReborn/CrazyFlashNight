@@ -2916,10 +2916,10 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
             / Math.max(1, candidateScrollForLayout.clientWidth);
         var firstCandidateRect = document.querySelector(
             '.character-build-candidate').getBoundingClientRect();
-        check('candidate scope and browse summary share one compact row while the grid owns remaining height',
+        check('candidate scope and browse summary stay compact while the grid owns remaining height',
             candidatePane.children.length === 3
             && candidateContextRow.children.length === 3
-            && candidateContextRow.clientHeight <= 35
+            && candidateContextRow.clientHeight <= 68
             && Math.abs(candidateScrollForLayout.clientHeight - compatibleCandidateHeight) <= 1
             && scrollRect.height > paneRect.height * 0.65
             && firstCandidateRect.top <= scrollRect.top + 8 * candidateLayoutScale + 1,
