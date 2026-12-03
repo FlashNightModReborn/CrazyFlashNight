@@ -1332,7 +1332,7 @@ _root.UI系统.NPC商店WebView.executeTradePreview = function(params:Object):Ob
     if (shopId != this.activeShopId) return this.fail("stale_state");
     var purchases:Array = params.purchases instanceof Array ? params.purchases : [];
     var sales:Array = params.sales instanceof Array ? params.sales : [];
-    if (purchases.length > 52 || sales.length > 50 || purchases.length + sales.length < 1) return this.fail("invalid_payload");
+    if (purchases.length > 40 || sales.length > 50 || purchases.length + sales.length < 1) return this.fail("invalid_payload");
     var balance:Number = Number(_root.金钱);
     if (!org.flashNight.gesh.number.NumberUtil.isSafeNonNegativeInteger(balance)) {
         return this.fail("invalid_price");
@@ -1754,7 +1754,7 @@ _root.UI系统.NPC商店WebView.unpackPreviewRequest = function(params:Object):O
     if (params.npcPreviewRequestWire !== 1 || params.purchases !== undefined || params.sales !== undefined) return null;
     var buys:Array = params.buyRows;
     var sells:Array = params.sellRows;
-    if (!(buys instanceof Array) || !(sells instanceof Array) || buys.length > 52 || sells.length > 50
+    if (!(buys instanceof Array) || !(sells instanceof Array) || buys.length > 40 || sells.length > 50
             || buys.length + sells.length < 1) return null;
     var purchases:Array = [];
     var sales:Array = [];

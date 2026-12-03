@@ -581,9 +581,9 @@
     "npcshop.tradePreview.request.purchases": {
       "type": "array-count",
       "minimum": 0,
-      "maximum": 52,
-      "valid": [0, 1, 39, 40, 41, 49, 50, 51, 52],
-      "invalid": [-1, 53, 144, 233, 255, 256, 257, 512, 513],
+      "maximum": 40,
+      "valid": [0, 1, 39, 40],
+      "invalid": [-1, 41, 49, 50, 51, 52, 53, 144, 233, 255, 256, 257, 512, 513],
       "responseCount": {"field": "purchaseLines", "relation": "equal"},
       "combinedMinimum": {"with": "sales", "value": 1}
     },

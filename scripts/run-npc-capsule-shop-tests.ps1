@@ -19,12 +19,12 @@ $focusedRun = @{
         'scripts\类定义\org\flashNight\arki\item\NpcCapsuleShopService.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^NpcShopPanelServiceTest Tests Passed: 150\r?$',
+        '(?m)^NpcShopPanelServiceTest Tests Passed: 151\r?$',
         '(?m)^NpcShopPanelServiceTest Tests Failed: 0\r?$',
         '(?m)^NpcCapsuleShopServiceTest Tests Passed: 66\r?$',
         '(?m)^NpcCapsuleShopServiceTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'NPC 150/150; capsule service 66/66 including production BaseItem binding, delayed binding and real MC retargeting'
+    SuccessSummary = 'NPC 151/151; capsule service 66/66 including production BaseItem binding, delayed binding and real MC retargeting'
     TimeoutSeconds = $TimeoutSeconds
     AsyncBehaviorTimeoutSeconds = 90
     SkipCompile = $SkipCompile

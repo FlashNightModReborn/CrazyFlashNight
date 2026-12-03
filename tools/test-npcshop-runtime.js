@@ -221,10 +221,11 @@ test('NPCShop Host close requests admit only the four frozen outer reasons', () 
 });
 
 test('trade bounds count distinct purchases and sale intents independently', () => {
-    assert.strictEqual(Runtime.MAX_PURCHASE_LINES, 52);
+    assert.strictEqual(Runtime.MAX_PURCHASE_LINES, 40);
     assert.strictEqual(Runtime.MAX_SALE_INTENTS, 50);
-    for (const count of [40,41,51,52]) assert.strictEqual(Runtime.tradeSizeError(count, 50), '');
-    assert(Runtime.tradeSizeError(53, 0).includes('移除 1 种'));
+    for (const count of [39,40]) assert.strictEqual(Runtime.tradeSizeError(count, 50), '');
+    assert(Runtime.tradeSizeError(41, 0).includes('移除 1 种'));
+    assert(Runtime.tradeSizeError(52, 0).includes('移除 12 种'));
     assert(Runtime.tradeSizeError(0, 51).includes('移除 1 组'));
     const purchase = quantity => Runtime.tradeRequestError({purchases:[{catalogIndex:3,quantity}],sales:[]});
     const sale = quantity => Runtime.tradeRequestError({purchases:[],sales:[{scope:'slot',quantity}]});
@@ -235,7 +236,7 @@ test('trade bounds count distinct purchases and sale intents independently', () 
     assert(sale(2147483648));
 });
 
-test('an older 40-row Host can reject a 41-row preview without losing the draft or issuing a write', () => {
+test('a 41-row draft is rejected locally and an earlier in-flight rejection preserves all rows', () => {
     const panelInstanceId = 'npcshop.test~legacy-host';
     const sent = [];
     const mux = new Runtime.RequestMux({domain:'npcshop',panel:'npcshop',
@@ -243,7 +244,9 @@ test('an older 40-row Host can reject a 41-row preview without losing the draft 
     assert(mux.openSession({ownerPanel:'npcshop',panelInstanceId}));
     const rows = Array.from({length:41}, (_, catalogIndex) => ({catalogIndex, quantity:1}));
     const draft = {shopId:'厨师', v:1, purchases:rows, sales:[]};
-    assert.strictEqual(Runtime.tradeRequestError(draft), '');
+    assert(Runtime.tradeRequestError(draft).includes('移除 1 种'));
+    assert.strictEqual(sent.length,0);
+    // Replay a larger client's already-issued read through the existing response owner.
     let response;
     const callId = mux.request('tradePreview', draft, value => { response = value; });
     assert(mux.handleResponse({type:'panel_resp',domain:'npcshop',panel:'npcshop',panelInstanceId,

@@ -870,7 +870,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             codec.stringifySafePreview = function(value:Object):String { calls.push("bulk"); return "{}"; };
             _root.UI系统.商城WebView = {json:codec};
             owner.execute = function(command:String, params:Object):Object { return params.reply; };
-            var big:Array = new Array(52), small:Array = [{}];
+            var big:Array = new Array(40), small:Array = [{}];
             owner.handle("tradePreview",{callId:1,reply:{success:true,purchaseLines:big,saleLines:[]}});
             owner.handle("tradePreview",{callId:2,reply:{success:true,purchaseLines:small,saleLines:[]}});
             owner.handle("snapshot",{callId:3,reply:{success:true,purchaseLines:big,saleLines:[]}});
@@ -930,7 +930,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
                 {npcPreviewRequestWire:"1",buyRows:[[1,1]],sellRows:[]}, {buyRows:[[1,1]],sellRows:[]},
                 {npcPreviewRequestWire:1,buyRows:[[1,1]],sellRows:[],purchases:[]},
                 {npcPreviewRequestWire:1,buyRows:[[1,1]],sellRows:[],sales:null},
-                {npcPreviewRequestWire:1,buyRows:new Array(53),sellRows:[]},
+                {npcPreviewRequestWire:1,buyRows:new Array(41),sellRows:[]},
                 {npcPreviewRequestWire:1,buyRows:[],sellRows:new Array(51)},
                 {npcPreviewRequestWire:1,buyRows:[],sellRows:[]}, {npcPreviewRequestWire:1,buyRows:[[0,1]]}
             ];
@@ -947,6 +947,31 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
                 if (request("tradePreview",reject[i]).error!=="invalid_payload") allClosed=false;
             }
             check(allClosed, "malformed wire versions, mixed forms, bounds, unknown and ambiguous rows fail closed");
+            var oldCatalog:Object = _root.shops["测试商店"], oldMoney:Number = _root.金钱;
+            try {
+                var catalog:Object = {}, full:Array = [], tight:Array = [];
+                for (var boundary:Number = 0; boundary <= 40; boundary++) {
+                    catalog[boundary] = "强化石";
+                    if (boundary < 40) {
+                        full.push({catalogIndex:boundary, quantity:1});
+                        tight.push([boundary,1]);
+                    }
+                }
+                _root.shops["测试商店"] = catalog; _root.金钱 = 10000000;
+                var boundedState:Object = request("snapshot", {shopId:"测试商店",npcPreviewRequestWire:1});
+                var named40:Object = request("tradePreview", {shopId:"测试商店",purchases:full,sales:[]});
+                var compact40:Object = request("tradePreview", {shopId:"测试商店",npcPreviewRequestWire:1,buyRows:tight,sellRows:[]});
+                full.push({catalogIndex:40,quantity:1}); tight.push([40,1]);
+                var named41:Object = request("tradePreview", {shopId:"测试商店",purchases:full,sales:[]});
+                var compact41:Object = request("tradePreview", {shopId:"测试商店",npcPreviewRequestWire:1,buyRows:tight,sellRows:[]});
+                check(boundedState.success && named40.canCommit && compact40.canCommit
+                    && named40.purchaseLines.length == 40 && compact40.purchaseLines.length == 40
+                    && named41.error == "invalid_payload" && compact41.error == "invalid_payload" && _root.金钱 == 10000000,
+                    "public named and negotiated requests accept exactly forty purchases and reject the forty-first without payment");
+            } finally {
+                _root.shops["测试商店"] = oldCatalog; _root.金钱 = oldMoney;
+                request("snapshot", {shopId:"测试商店"});
+            }
             var duplicate:Object = request("tradePreview",{shopId:"测试商店",npcPreviewRequestWire:1,buyRows:[[1,1],[1,2]],sellRows:[]});
             var stale:Object = request("tradePreview",{shopId:"测试商店",npcPreviewRequestWire:1,buyRows:[],sellRows:[{b:0,expectedLease:"stale"}]});
             var write:Object = request("tradeCommit",{shopId:"测试商店",expectedTradeToken:expanded.tradeToken,buyRows:[]});

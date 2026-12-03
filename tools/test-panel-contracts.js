@@ -280,6 +280,12 @@ function run() {
   test("array contract rejects independently drifting write/repair, responses and maxima", function () {
     const host = "launcher/src/Tasks/ShopTask.cs";
     const source = fs.readFileSync(path.join(ROOT, host), "utf8");
+    const npc = "scripts/逻辑系统分区/商店系统_兼容.as";
+    const npcSource = fs.readFileSync(path.join(ROOT, npc), "utf8");
+    for (const [edge, pattern] of [["purchases", /buys\.length > 40/], ["sales", /sells\.length > 50/]]) {
+      const widened = replaceOnce(npcSource, pattern, edge === "purchases" ? "buys.length > 41" : "sells.length > 51", "private " + edge + " maximum");
+      assertError(validator.validateRepository({root:ROOT, contract, sourceOverrides:{[npc]:widened}}), "source.array_count");
+    }
     const wrongReader = replaceOnce(source, /input\.Count > MAX_RECOVERED_CART_LINES/, "input.Count > MAX_CART_LINES", "read/write maximum");
     assertError(validator.validateRepository({root:ROOT, contract, sourceOverrides:{[host]:wrongReader}}), "source.array_count");
     const changed = clone(contract);

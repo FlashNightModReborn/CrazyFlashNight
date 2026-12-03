@@ -996,12 +996,12 @@ function validateArrayCounts(contract, read, errors) {
   const checkout = cartWrite.concat([[shop, /cart\.length\s*<\s*1\s*\|\|\s*cart\.length\s*>\s*(\d+)/]]);
   const rules = {
     "npcshop.tradePreview.request.purchases": {min:0, response:["purchaseLines", "equal"], combined:true,
-      sources:[[npc, /if\s*\(purchases\.length\s*>\s*(\d+)/], [npcHost, /purchases\.Count\s*>\s*(\d+)/],
+      sources:[[npc, /if\s*\(purchases\.length\s*>\s*(\d+)/], [npc, /buys\.length\s*>\s*(\d+)/], [npcHost, /purchases\.Count\s*>\s*(\d+)/],
         [npcWeb, /var MAX_PURCHASE_LINES\s*=\s*(\d+)/], [npcWeb, /purchases\s*>\s*MAX_PURCHASE_LINES/],
         [npc, /purchases\.length\s*\+\s*sales\.length\s*<\s*1/], [npcHost, /purchases\.Count\s*\+\s*sales\.Count\s*<\s*1/],
         [npcHost, /purchaseLines\.Count\s*!=\s*requestedPurchases\.Count/]]},
     "npcshop.tradePreview.request.sales": {min:0, response:["saleLines", "equal"],
-      sources:[[npc, /\|\|\s*sales\.length\s*>\s*(\d+)/], [npcHost, /sales\.Count\s*>\s*(\d+)/],
+      sources:[[npc, /\|\|\s*sales\.length\s*>\s*(\d+)/], [npc, /sells\.length\s*>\s*(\d+)/], [npcHost, /sales\.Count\s*>\s*(\d+)/],
         [npcWeb, /var MAX_SALE_INTENTS\s*=\s*(\d+)/], [npcWeb, /sales\s*>\s*MAX_SALE_INTENTS/], [npcHost, /saleLines\.Count\s*!=\s*requestedSales\.Count/]]},
     "kshop.saveCart.request.cart": {min:0, response:["cart", "at-most"],
       sources:cartWrite.concat([[shopWeb, /normalizeCartPayload\(payload\.cart,\s*0,\s*MAX_CART_LINES\)/],

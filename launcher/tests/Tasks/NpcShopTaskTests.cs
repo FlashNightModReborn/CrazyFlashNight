@@ -1522,7 +1522,7 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Fact]
-        public void PublicPreviewAccepts52BoundRowsAndRejects53BeforeFlashDispatch()
+        public void PublicPreviewAccepts40BoundRowsAndRejects41BeforeFlashDispatch()
         {
             var sent = new List<JObject>();
             var posted = new List<JObject>();
@@ -1534,14 +1534,14 @@ namespace CF7Launcher.Tests.Tasks
             var entries = new JArray();
             var purchases = new JArray();
             var resultLines = new JArray();
-            for (int i = 0; i < 53; i++)
+            for (int i = 0; i < 41; i++)
             {
                 var entry = (JObject)catalogExample.DeepClone();
                 entry["catalogIndex"] = i;
                 entry["itemName"] = entry["displayName"] = entry["icon"] = "材料" + i;
                 entry["majorType"] = "收集品"; entry["use"] = "材料"; entry["weaponType"] = "";
                 entry["basePrice"] = 1; entry["unitPrice"] = 1; entries.Add(entry);
-                if (i == 52) continue;
+                if (i == 40) continue;
                 purchases.Add(new JObject { ["catalogIndex"]=i, ["quantity"]=1 });
                 resultLines.Add(new JObject { ["catalogIndex"]=i, ["itemName"]="材料"+i, ["displayName"]="材料"+i,
                     ["icon"]="材料"+i, ["itemKind"]="stack", ["quantity"]=1, ["unitPrice"]=1, ["total"]=1,
@@ -1551,22 +1551,22 @@ namespace CF7Launcher.Tests.Tasks
             catalog["catalog"] = entries;
             task.HandleFlashResponse(catalog, null);
             Assert.True(posted[posted.Count-1].Value<bool>("success"));
-            var request = Request("tradePreview", "npc.cap.52");
+            var request = Request("tradePreview", "npc.cap.40");
             request["payload"]["purchases"] = purchases; request["payload"]["sales"] = new JArray();
             task.HandleWebRequest("tradePreview", request);
             Assert.Equal(2, sent.Count);
             Assert.Equal("npcShopTradePreview", (string)sent[1]["action"]);
             var quote = TradePreviewResponse((int)sent[1]["callId"]);
             quote["purchaseLines"]=resultLines; quote["saleLines"]=new JArray();
-            quote["sellTotal"]=0; quote["buyTotal"]=52; quote["netDelta"]=-52; quote["projectedBalance"]=4948;
+            quote["sellTotal"]=0; quote["buyTotal"]=40; quote["netDelta"]=-40; quote["projectedBalance"]=4960;
             quote["requiredSlots"]=0; quote["availableSlots"]=0; quote["missingSlots"]=0;
             task.HandleFlashResponse(quote,null);
             JObject web = posted[posted.Count-1];
             Assert.True(web.Value<bool>("success"));
             Assert.True(web.Value<bool>("canCommit"));
-            Assert.Equal(52, ((JArray)web["purchaseLines"]).Count);
-            request["callId"]="npc.cap.53";
-            ((JArray)request["payload"]["purchases"]).Add(new JObject { ["catalogIndex"]=52, ["quantity"]=1 });
+            Assert.Equal(40, ((JArray)web["purchaseLines"]).Count);
+            request["callId"]="npc.cap.41";
+            ((JArray)request["payload"]["purchases"]).Add(new JObject { ["catalogIndex"]=40, ["quantity"]=1 });
             task.HandleWebRequest("tradePreview",request);
             Assert.Equal(2,sent.Count);
             Assert.Equal("invalid_payload",(string)posted[posted.Count-1]["error"]);
