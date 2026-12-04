@@ -8,7 +8,6 @@
     'use strict';
 
     var DEFINITIONS = [
-        {key:'cf7.skills.loadoutConfirmationMode', group:'交互确认', label:'技能装配确认', values:['safe','fast'], fallback:'safe'},
         {key:'cf7.equipmentTuning.modConfirmationMode', group:'交互确认', label:'配件调制确认', values:['safe','fast'], fallback:'safe'},
         {key:'cf7.dialogueMode', group:'呈现', label:'任务对话呈现', values:['rich','brief'], fallback:'rich'},
         {key:'cf7.workbench.keyHints', group:'呈现', label:'按钮键位提示', values:['on','off'], fallback:'on'},
