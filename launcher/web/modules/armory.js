@@ -562,7 +562,7 @@ var ArmoryPanel = (function() {
         releaseTooltipTree(_itemsEl);
         _itemsEl.innerHTML = '';
         var visible = visibleRecipes();
-        if (!_busy && _searchQuery.trim() && _selectedRecipe
+        if (_searchQuery.trim() && _selectedRecipe
                 && !visible.some(function(r) { return r.recipeIndex === _selectedRecipe.recipeIndex; })) {
             _previewSeq++; _previewBusy = false;
             _selectedIndex = -1; _selectedRecipe = null; _preview = null; _commitFeedback = null;

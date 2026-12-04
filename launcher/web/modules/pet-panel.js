@@ -104,6 +104,7 @@
     var _sortMode = 'default';
     var _filterMode = 'all';
     var _searchQuery = '';
+    var _selectionClearedByFilter = false;
     var _searchInput = null;
     var _firstSnapshot = true;
     var _loadError = '';
@@ -165,6 +166,7 @@
         _snapshot = null;
         _pets = [];
         _selectedSlot = _hireCandidate ? CANDIDATE_SLOT : -1;
+        _selectionClearedByFilter = false;
         _adoptPetId = null;
         _commitError = null;
         _storeCategoryIdx = 0;
@@ -665,7 +667,7 @@
     function renderAfterDataReady() {
         _firstSnapshot = false;
         _loadError = '';
-        if (_selectedSlot !== CANDIDATE_SLOT) {
+        if (!_selectionClearedByFilter && _selectedSlot !== CANDIDATE_SLOT) {
             var sel = findPetBySlot(_selectedSlot);
             if (!sel || rosterTypeForPet(sel.petId) !== _rosterType) {
                 _selectedSlot = _hireCandidate ? CANDIDATE_SLOT : defaultSelectSlot();
@@ -714,6 +716,8 @@
     // ═══════════════════════════════════════════════════════════
     function renderRosterGrid() {
         if (!_gridEl) return;
+        var candidateShown = _hireCandidate && String(_hireCandidate.name || '').toLowerCase().indexOf(_searchQuery) >= 0;
+        var selectionHidden = _selectedSlot === CANDIDATE_SLOT && _searchQuery && !candidateShown;
         var prevScroll = _rosterScrollEl ? _rosterScrollEl.scrollTop : 0;
         var focusSlot = null;
         if (typeof document !== 'undefined' && document.activeElement && _gridEl.contains(document.activeElement)) {
@@ -733,9 +737,11 @@
         } else if (!_snapshot || !_petLib) {
             if (_firstSnapshot) appendSkeleton(_gridEl);
         } else {
-            if (_hireCandidate) _gridEl.appendChild(buildCandidateCard(_hireCandidate));
+            if (candidateShown) _gridEl.appendChild(buildCandidateCard(_hireCandidate));
             var order = visibleOrder();
-            if (order.length === 0 && !_hireCandidate) {
+            if ((_searchQuery || _filterMode !== 'all') && _selectedSlot >= 0)
+                selectionHidden = !order.some(function(i) { return _pets[i].slotIndex === _selectedSlot; });
+            if (order.length === 0 && !candidateShown) {
                 _gridEl.appendChild(rosterEmptyState());
             } else {
                 for (var k = 0; k < order.length; k++) {
@@ -743,6 +749,11 @@
                 }
                 appendSlotEmptyTiles();
             }
+        }
+        if (selectionHidden) {
+            _selectedSlot = -1;
+            _selectionClearedByFilter = true;
+            renderDetail();
         }
         if (_rosterScrollEl) _rosterScrollEl.scrollTop = prevScroll;
         if (focusSlot != null) {
@@ -1032,6 +1043,7 @@
 
     function selectPet(slot) {
         if (guardBusy()) return;
+        _selectionClearedByFilter = false;
         _selectedSlot = slot;
         var cards = _gridEl.querySelectorAll('.team-pet-card');
         for (var i = 0; i < cards.length; i++) {
@@ -1125,7 +1137,8 @@
             _detailEl.appendChild(TeamShared.buildEmptyState({
                 kind: 'empty',
                 statement: '选择左侧一只' + noun + '查看详情',
-                nextStep: _hireCandidate ? '或选择置顶「候选」卡确认招募' : '出战 · 恢复 · 培养都在这里完成'
+                nextStep: _selectionClearedByFilter ? '调整筛选后重新选择' + noun
+                    : _hireCandidate ? '或选择置顶「候选」卡确认招募' : '出战 · 恢复 · 培养都在这里完成'
             }));
             return;
         }
@@ -2706,7 +2719,7 @@
     // 世界内招募（NPC 处，旧 Symbol 2035 宠物分支的 web 等价）：world_adopt 走 pets 通道，
     // AS2 用 _pendingHireNpc 读权威、扣费、写 宠物信息、加载宠物 + 删 NPC。回 hired:true → 关面板。
     function onWorldAdopt(btn) {
-        if (guardMutation()) return;
+        if (_selectedSlot !== CANDIDATE_SLOT || !_hireCandidate || guardMutation()) return;
         beginOp(btn);
         sendPanelMsg('world_adopt', {}, function(data) {
             if (finishMutationOp(btn, data)) return;
@@ -3323,6 +3336,7 @@
         if (_storeGridEl) _storeGridEl.setAttribute('aria-label', '领养' + noun + '目录');
         if (_helpAction) _helpAction.update(helpSpec());
         _selectedSlot = _hireCandidate ? CANDIDATE_SLOT : defaultSelectSlot();
+        _selectionClearedByFilter = false;
         updateHeaderMetrics();
         renderRosterGrid();
         renderDetail();

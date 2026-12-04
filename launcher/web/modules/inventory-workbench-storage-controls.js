@@ -35,7 +35,7 @@
             if (!moveButton) return;
             var quick = batch.controller.debugState(), id = selection && selection.view.containerId;
             moveButton.hidden = !selection || !!quick.mode;
-            moveButton.disabled = !writable() || !!quick.committing || selectedQuantity() === 0
+            moveButton.disabled = !selection || !writable() || !!quick.committing || selectedQuantity() === 0
                 || batch.rightId() === 'stash' && id === '背包';
             var clearable = id === 'stash' && selection.item.clearableOverflow;
             if (clearable) {
@@ -52,16 +52,33 @@
             moveButton.title = id === 'stash' ? '按所选数量领取，自动放入适用位置'
                 : '按所选数量移动，优先合并堆叠，再寻找空格';
         }
+        function visibleRows(id) {
+            var view = options.getView(id);
+            return view ? view.adapter.items() : [];
+        }
+        function occupiedRows(id) {
+            return visibleRows(id).filter(function(row) { return row.occupied; });
+        }
+        function selectionHidden(id) {
+            return selection && selection.view.containerId === id && visibleRows(id).indexOf(selection.item) < 0;
+        }
+        function onPageSearch(id) {
+            options.cancelPendingActivate();
+            if (batch.controller.getMode() === (id === '背包' ? 'deposit' : 'withdraw')) batch.controller.exit();
+            if (selectionHidden(id)) options.clearSelection();
+            options.hideTooltip();
+            update();
+        }
         function update() {
             if (!quantity) return;
             var quick = batch && batch.controller.debugState();
             if (pageButton) {
                 pageButton.hidden = !quick || !quick.mode;
-                pageButton.disabled = !writable() || !!quick.committing;
+                pageButton.disabled = !writable() || !!quick.committing
+                    || !occupiedRows(quick.mode === 'deposit' ? '背包' : batch.rightId()).length;
             }
             if (takePageButton && batch) {
-                var snapshot = batch.getWindow(batch.rightId());
-                var count = snapshot && (snapshot.slots || []).filter(function(row) { return row.occupied; }).length || 0;
+                var count = occupiedRows(batch.rightId()).length;
                 // V3 P3 分层：批量模式交给“选择本页 + 执行转移”；实体仓库/战备箱单选调节时暂隐整页按钮，暂存区保持一键领取本页可见
                 takePageButton.hidden = !!quick.mode || (batch.rightId() !== 'stash' && !!selection);
                 takePageButton.textContent = (batch.rightId() === 'stash' ? '领取本页' : '取出本页') + '（' + count + '）';
@@ -73,8 +90,7 @@
             if (depositPageButton && batch) {
                 var stashRight = batch.rightId() === 'stash';
                 depositPageButton.hidden = stashRight || !!quick.mode || !!selection;
-                var bagSnapshot = stashRight ? null : batch.getWindow('背包');
-                var bagCount = bagSnapshot && (bagSnapshot.slots || []).filter(function(row) { return row.occupied; }).length || 0;
+                var bagCount = stashRight ? 0 : occupiedRows('背包').length;
                 depositPageButton.textContent = '存入本页（' + bagCount + '）';
                 depositPageButton.disabled = stashRight || !writable() || !bagCount || !!quick.committing;
                 depositPageButton.title = '一次将当前背包页所有物品存入' + batch.rightId() + '；装不下时停止';
@@ -87,7 +103,7 @@
             updateMove();
         }
         function moveSelected() {
-            if (!selection || !writable() || batch.controller.getMode()) return false;
+            if (!selection || !writable() || batch.controller.getMode() || selectionHidden(selection.view.containerId)) return false;
             var value = selectedQuantity();
             if (value === 0) return false;
             var row = selection.item;
@@ -110,9 +126,7 @@
             var quick = batch.controller.debugState(), mode = quick.mode;
             if (!mode || quick.committing) return;
             var id = mode === 'deposit' ? '背包' : batch.rightId();
-            var snapshot = batch.getWindow(id), rows = snapshot && snapshot.slots || [];
-            rows.forEach(function(row) {
-                if (!row.occupied) return;
+            occupiedRows(id).forEach(function(row) {
                 var key = String(row.entryId || row.physicalSlot);
                 var selected = Object.keys(quick.entries).some(function(k) {
                     var entry = quick.entries[k];
@@ -122,7 +136,7 @@
             });
         }
         function takePage() {
-            if (!batch || !writable() || batch.controller.isBusy()) return false;
+            if (!batch || !writable() || batch.controller.isBusy() || !occupiedRows(batch.rightId()).length) return false;
             if (batch.controller.getMode() !== 'withdraw') {
                 if (!batch.controller.setMode('withdraw')) return false;
             }
@@ -130,7 +144,7 @@
             return batch.controller.commit({exitAfter:true});
         }
         function depositPage() {
-            if (!batch || !writable() || batch.controller.isBusy() || batch.rightId() === 'stash') return false;
+            if (!batch || !writable() || batch.controller.isBusy() || batch.rightId() === 'stash' || !occupiedRows('背包').length) return false;
             if (batch.controller.getMode() !== 'deposit') {
                 if (!batch.controller.setMode('deposit')) return false;
             }
@@ -148,8 +162,7 @@
             if (!card) return;
             var containerId = card.getAttribute('data-container-id');
             if (!containerId || (batch.rightId() === 'stash' && containerId === '背包')) return;
-            var snapshot = batch.getWindow(containerId);
-            var rows = snapshot && snapshot.slots || [];
+            var rows = visibleRows(containerId);
             var entryId = card.getAttribute('data-entry-id');
             var phys = card.getAttribute('data-physical-slot');
             var row = null;
@@ -241,7 +254,7 @@
                     : containerId + '整理失败，请重试。');
             })) options.toast('库存正在处理另一项操作。');
         }
-        return {attach:attach, update:update, setSelection:setSelection,
+        return {attach:attach, update:update, setSelection:setSelection, onPageSearch:onPageSearch,
             quantityFor:function(id,row) { return same(row,id) ? selectedQuantity() : undefined; },
             discard:discard, sort:sort, destroy:function() {
                 if (dblClickRoot && dblClickHandler) {

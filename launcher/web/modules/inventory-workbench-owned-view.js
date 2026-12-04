@@ -415,6 +415,7 @@
                 var next = String(pageSearch.value || '').trim().toLowerCase();
                 if ((options.view.__pageSearchQuery || '') === next) return;
                 options.view.__pageSearchQuery = next;
+                if (options.onPageSearch) options.onPageSearch(containerId);
                 options.render();
             };
             pageSearch.addEventListener('compositionstart', function() { composing = true; });

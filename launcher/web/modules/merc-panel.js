@@ -84,6 +84,7 @@
     var _view = 'roster';           // roster | hire
     var _selectedSlot = -1;         // -1 未选中；CANDIDATE_SLOT 候选；否则 slotIndex
     var _searchQuery = '';
+    var _selectionClearedByFilter = false;
     var _searchInput = null;
     var _ttCache = {};              // (raw|level) → {descHTML, introHTML, displayname, itemName}（协议缓存原样）
 
@@ -165,6 +166,7 @@
         _hireLoaded = false;
         _hireError = '';
         _selectedSlot = _hireCandidate ? CANDIDATE_SLOT : -1;
+        _selectionClearedByFilter = false;
         _selectedPoolIdx = -1;
         _detailSlot = -1;
         _ttCache = {};
@@ -569,7 +571,7 @@
                 releaseReconcile(reconcileTicket);
             }
             // 默认选中：保留旧选中（若仍在），否则候选优先、再次首个佣兵
-            if (_selectedSlot !== CANDIDATE_SLOT && !findMercBySlot(_selectedSlot)) {
+            if (!_selectionClearedByFilter && _selectedSlot !== CANDIDATE_SLOT && !findMercBySlot(_selectedSlot)) {
                 _selectedSlot = _hireCandidate ? CANDIDATE_SLOT : defaultSelectSlot();
             }
             updateHeaderMetrics();
@@ -698,6 +700,8 @@
     // ═══════════════════════════════════════════════════════════
     function renderRosterGrid() {
         if (!_gridEl) return;
+        var candidateShown = !!(_hireCandidate && String(_hireCandidate.name || '').toLowerCase().indexOf(_searchQuery) >= 0);
+        var selectionHidden = _selectedSlot === CANDIDATE_SLOT && _searchQuery && !candidateShown;
         var prevScroll = _rosterScrollEl ? _rosterScrollEl.scrollTop : 0;
         var focusSlot = null;
         if (typeof document !== 'undefined' && document.activeElement && _gridEl.contains(document.activeElement)) {
@@ -717,13 +721,13 @@
         } else if (!_snapshot) {
             if (_firstSnapshot) appendSkeleton(_gridEl);
         } else {
-            var candidateShown = !!(_hireCandidate && (!_searchQuery || String(_hireCandidate.name || '').toLowerCase().indexOf(_searchQuery) >= 0));
             if (candidateShown) {
                 _gridEl.appendChild(buildCandidateCard(_hireCandidate));
             }
             var visibleMercs = _searchQuery
                 ? _hiredMercs.filter(function(m) { return String(m && m.name || '').toLowerCase().indexOf(_searchQuery) >= 0; })
                 : _hiredMercs;
+            if (_searchQuery && _selectedSlot >= 0) selectionHidden = !visibleMercs.some(function(m) { return m.slotIndex === _selectedSlot; });
             if (visibleMercs.length === 0) {
                 if (!candidateShown) {
                     _gridEl.appendChild(_searchQuery
@@ -739,6 +743,11 @@
                     _gridEl.appendChild(buildMercCard(visibleMercs[i]));
                 }
             }
+        }
+        if (selectionHidden) {
+            _selectedSlot = -1;
+            _selectionClearedByFilter = true;
+            renderDetail();
         }
         if (_rosterScrollEl) _rosterScrollEl.scrollTop = prevScroll;
         if (focusSlot != null) {
@@ -1060,6 +1069,7 @@
 
     function selectMerc(slot) {
         if (_busy) { notifyBusy(); return; }
+        _selectionClearedByFilter = false;
         _selectedSlot = slot;
         var cards = _gridEl.querySelectorAll('.team-merc-card');
         for (var i = 0; i < cards.length; i++) {
@@ -1105,7 +1115,8 @@
             _detailEl.appendChild(TeamShared.buildEmptyState({
                 kind: 'empty',
                 statement: '选择左侧一名佣兵查看详情',
-                nextStep: _hireCandidate ? '或选择置顶「候选」卡确认雇佣' : '出战 · 复活 · 培养都在这里完成'
+                nextStep: _selectionClearedByFilter ? '调整筛选后重新选择佣兵'
+                    : _hireCandidate ? '或选择置顶「候选」卡确认雇佣' : '出战 · 复活 · 培养都在这里完成'
             }));
             return;
         }
@@ -2548,7 +2559,7 @@
     // 世界内雇佣（NPC 处确认）：旧 Symbol 2035 的 web 等价。world_hire 走 mercs 通道，
     // AS2 用 _pendingHireNpc 读权威、扣费、写入、spawn 于 NPC 位 + 删 NPC。回 hired:true → 关面板。
     function onWorldHire(btn) {
-        if (guardMutation()) return;
+        if (_selectedSlot !== CANDIDATE_SLOT || !_hireCandidate || guardMutation()) return;
         beginOp(btn);
         sendPanelMsg('world_hire', {}, function(data) {
             endOp(btn);

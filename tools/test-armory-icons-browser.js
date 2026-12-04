@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { startServer } = require('./lib/stage-select-dev-server');
+const { loadItemMeta } = require('./lib/item-icons');
 const perfRoot = path.resolve(__dirname, '../launcher/perf');
 const { chromium } = require(require.resolve('playwright', { paths: [perfRoot, __dirname] }));
 
@@ -203,46 +204,56 @@ async function main() {
         assert.equal(continuity.clearedCta, true, 'V3 P1a: filtering out selected recipe must clear commit target');
         assert.ok(continuity.idleMsg.includes('重新选择'), 'V3 P1a: idle state should explain filtered target reset, got ' + continuity.idleMsg);
 
-        // #410: multi-procurement material rows must wrap actions cleanly onto a sub-row
-        // without squeezing material names or causing horizontal overflow.
-        await page.click('.arm-item:nth-child(1)');
-        await page.waitForSelector('.arm-doc-list');
+        // #410: render the reported recipe and a frozen quote for its seven M4A1 vendors.
+        const catalog = require('../data/crafting/武器合成.json');
+        const recipeIndex = catalog.findIndex(recipe => recipe.name === 'M4A1战术版');
+        assert.ok(recipeIndex >= 0);
+        const recipe = catalog[recipeIndex];
+        const items = loadItemMeta(path.resolve(__dirname, '..'), assert.fail);
+        const vendors = [['Shop Girl',18], ['书中-CF6毒刺-35级',10], ['书中-CF6毒刺-40级',10], ['书中-CF6毒刺-45级',10],
+            ['书中-CF6毒刺-55级',10], ['书中-CF6毒刺-60级',10], ['书中-迷之盔甲君',24]];
+        const materials = recipe.materials.map(entry => {
+            const [name, amount] = entry.split('#');
+            const required = Number(amount);
+            const sources = name === 'M4A1' ? vendors.map(([shopId, catalogIndex]) => ({kind:'npcshop', shopId, label:shopId, catalogIndex})) : [];
+            return {name, displayName:items[name].displayname || name, icon:items[name].icon, required,
+                owned:0, enough:false, consumed:true, procurement:{obtainMissing:required, relocateMissing:0, sources}};
+        });
+        await page.setViewportSize({width:1024, height:576});
+        await page.addScriptTag({url:origin + '/modules/crafting-workshop-session.js'});
+        await page.evaluate(({entry, materials}) => {
+            ArmoryPanel.unmount();
+            const shell = document.querySelector('#stage');
+            Object.assign(shell.style, {margin:'0',border:'0',width:'1024px',height:'576px'});
+            document.querySelector('#toolbar').hidden = true;
+            ArmoryPanel.mount(shell, Object.assign({}, host, {
+                hasDirectShopNavigation:() => true,
+                openProcurementShop:() => false,
+                request(cmd, payload, reply) {
+                    if (cmd === 'snapshot') reply({success:true, recipes:[entry], balance:{money:100000,kpoints:4000}});
+                    if (cmd === 'preview') reply({success:true, canCommit:false, craftCount:1, infrastructure:[],
+                        materials, blockingError:'material_missing', cost:{money:60000,kpoints:3000}});
+                    return 1;
+                }
+            }));
+        }, {entry:{recipeIndex, title:recipe.title, output:{name:recipe.name, displayName:items[recipe.name].displayname || recipe.name,
+            icon:items[recipe.name].icon}, availability:'material_missing', canCraftOne:false, batchEligible:false}, materials});
+        await page.locator('.arm-item').click();
+        await page.waitForSelector('.arm-req-actions button');
+        await page.evaluate(() => document.fonts.ready);
         const multiProc = await page.evaluate(() => {
             const list = document.querySelector('.arm-doc-list');
-            const row = document.createElement('div');
-            row.className = 'arm-req unmet';
-            const icon = document.createElement('span');
-            icon.className = 'arm-req-icon';
-            const wrap = document.createElement('span');
-            wrap.className = 'arm-iconwrap empty';
-            icon.appendChild(wrap);
-            const name = document.createElement('span');
-            name.className = 'arm-req-name';
-            name.textContent = 'M4A1 战术版（精铸枪机组件） · 0 / 2';
-            const actions = document.createElement('span');
-            actions.className = 'arm-req-actions';
-            const shops = ['军火商安娜', '后勤补给官', '黑市商人', '铁枪会工坊', 'K点商城', '公社军需处'];
-            for (const s of shops) {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'arm-proc-btn';
-                btn.textContent = '前往·' + s;
-                actions.appendChild(btn);
-            }
-            const mark = document.createElement('span');
-            mark.className = 'arm-req-mark';
-            mark.textContent = '缺口';
-            row.appendChild(icon);
-            row.appendChild(name);
-            row.appendChild(actions);
-            row.appendChild(mark);
-            list.appendChild(row);
+            const rows = Array.from(list.querySelectorAll('.arm-req.unmet'));
+            const row = rows.find(node => node.querySelector('.arm-req-name').textContent.startsWith('M4A1 ×'));
+            const name = row.querySelector('.arm-req-name');
+            const actions = row.querySelector('.arm-req-actions');
             const rowRect = row.getBoundingClientRect();
             const nameRect = name.getBoundingClientRect();
             const actionsRect = actions.getBoundingClientRect();
-            const btns = Array.from(actions.querySelectorAll('.arm-proc-btn'));
+            const btns = Array.from(actions.querySelectorAll('button'));
             const maxBtnRight = Math.max(...btns.map(b => b.getBoundingClientRect().right));
             return {
+                materialCount: rows.length,
                 listScrollWidth: list.scrollWidth,
                 listClientWidth: list.clientWidth,
                 nameWidth: Math.round(nameRect.width),
@@ -251,8 +262,10 @@ async function main() {
                 buttonCount: btns.length
             };
         });
+        assert.equal(multiProc.materialCount, materials.length);
+        assert.equal(multiProc.buttonCount, vendors.length);
         assert.ok(multiProc.listScrollWidth <= multiProc.listClientWidth + 1,
-            '#410: .arm-doc-list must have zero horizontal overflow with 6 shop buttons, got ' + multiProc.listScrollWidth + '/' + multiProc.listClientWidth);
+            '#410: the M4A1 vendor quote must fit the list, got ' + multiProc.listScrollWidth + '/' + multiProc.listClientWidth);
         assert.ok(multiProc.nameWidth >= 140,
             '#410: .arm-req-name must not be squeezed, got width=' + multiProc.nameWidth);
         assert.equal(multiProc.actionsBelowName, true,

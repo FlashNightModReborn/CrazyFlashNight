@@ -1359,6 +1359,7 @@ var EquipmentTuningRender = (function() {
     };
 
     TuningView.prototype._renderMods = function(body) {
+        var self = this;
         var equipment = this._snapshot.equipment || {};
         var installed = equipment.mods instanceof Array ? equipment.mods : [];
         var candidates = this._snapshot.modCandidates || [];
@@ -1402,7 +1403,6 @@ var EquipmentTuningRender = (function() {
             } else if (capacityProjection.state === 'malformed') {
                 installedList.setAttribute('data-mod-slot-capacity-state', 'unknown');
             }
-            var self = this;
             installed.forEach(function(name, slotIndex) {
                 var candidate = candidateForItem(candidates, name);
                 var displayName = candidateDisplayName(candidate, '已安装配件');
@@ -1548,7 +1548,7 @@ var EquipmentTuningRender = (function() {
         var title = element('h3', 'equipment-tuning-section-title');
         title.textContent = replacementMode ? '选择替换配件' : '配件候选';
         body.appendChild(title);
-        var availableCandidates = candidates.filter(function(candidate) { return candidate.installed !== true; }).map(function(candidate) {
+        var projectedCandidates = candidates.filter(function(candidate) { return candidate.installed !== true; }).map(function(candidate) {
             if (!replacementMode) return candidate;
             var projected = {};
             for (var key in candidate) projected[key] = candidate[key];
@@ -1558,16 +1558,28 @@ var EquipmentTuningRender = (function() {
                 : (Number(candidate.owned || 0) <= 0 ? 'material_missing' : '不能替换所选配件');
             return projected;
         });
+        function matchesCurrentFilter(candidate) {
+            var query = String(self._modSearchQuery || '').trim().toLowerCase();
+            return modMatchesFilter(candidate, self._modFilterPath)
+                && candidateDisplayName(candidate, '').toLowerCase().indexOf(query) >= 0;
+        }
+        function renderFilterChange() {
+            var intent = self._modIntent;
+            if (intent && (intent.operation === 'install_mod' || intent.operation === 'replace_mod')) {
+                var target = findRawModCandidate(projectedCandidates, intent.candidateKey);
+                if (!target || !matchesCurrentFilter(target)) self._clearFilteredModPreview();
+            }
+            self.render({preserveScroll:false});
+        }
         if (typeof ItemFilter !== 'undefined' && ItemFilter.FilterNavigator) {
             var filter = element('section', 'equipment-tuning-mod-filter');
             var breadcrumb = element('div', 'equipment-tuning-mod-breadcrumb');
             filter.appendChild(breadcrumb);
-            var self = this;
             this._modNavigator = new ItemFilter.FilterNavigator({
-                tree:buildModFilterTree(availableCandidates), path:this._modFilterPath,
+                tree:buildModFilterTree(projectedCandidates), path:this._modFilterPath,
                 presentation:'drilldown', allLabel:'全部配件', ariaLabel:'配件分类筛选',
                 visualStyle:'catalog', autoDescendSingle:false, breadcrumbHost:breadcrumb,
-                onChange:function(path) { self._modFilterPath = path.slice(); self.render({preserveScroll:false}); }
+                onChange:function(path) { self._modFilterPath = path.slice(); renderFilterChange(); }
             });
             this._modNavigator.root.classList.add('equipment-tuning-mod-navigator');
             filter.appendChild(this._modNavigator.root);
@@ -1586,7 +1598,7 @@ var EquipmentTuningRender = (function() {
                 self._modSearchQuery = nextQ;
                 var selStart = modSearch.selectionStart;
                 var selEnd = modSearch.selectionEnd;
-                self.render({preserveScroll:false});
+                renderFilterChange();
                 var reInput = self._root && self._root.querySelector('.equipment-tuning-mod-search');
                 if (reInput) {
                     try { reInput.focus({preventScroll:true}); } catch (_) { reInput.focus(); }
@@ -1612,17 +1624,10 @@ var EquipmentTuningRender = (function() {
             });
             filter.appendChild(modSearch);
             body.appendChild(filter);
-            availableCandidates = availableCandidates.filter(function(candidate) {
-                return modMatchesFilter(candidate, self._modFilterPath);
-            });
         }
         var modQuery = String(this._modSearchQuery || '').trim().toLowerCase();
-        if (modQuery) {
-            availableCandidates = availableCandidates.filter(function(candidate) {
-                return candidateDisplayName(candidate, '').toLowerCase().indexOf(modQuery) >= 0;
-            });
-        }
-        var totalUninstalled = candidates.filter(function(candidate) { return candidate.installed !== true; }).length;
+        var availableCandidates = projectedCandidates.filter(matchesCurrentFilter);
+        var totalUninstalled = projectedCandidates.length;
         var count = element('p', 'equipment-tuning-filter-count');
         count.textContent = '显示 ' + availableCandidates.length + ' / ' + totalUninstalled;
         body.appendChild(count);
