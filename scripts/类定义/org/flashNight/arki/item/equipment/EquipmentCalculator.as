@@ -69,7 +69,8 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         // Capture the host's pellet count after tier replacement, before any accessory operators.
         var originalPellets:Number = data.split;
         var nativeSlug:Boolean = itemData.slugForm != undefined && value.slugMode === true;
-        var activeMods:Array = ModRegistry.activeMods(itemData.name, value.mods, modRegistry);
+        var activeMods:Array = itemData.name == "G1111"
+            ? ModRegistry.activeMods(itemData.name, value.mods, modRegistry) : value.mods;
 
         // An optional single-hand profile uses the same upgrade/mod operators.
         // Snapshot after tier selection; never persist derived values to item saves.
@@ -264,15 +265,16 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         var grantedUses:Object = null;
         var asksForConversion:Boolean = false;
         var hasRayAttachment:Boolean = false;
-        var complete:Boolean = mods.length <= 3;
+        var complete:Boolean = rifleAdmitted && mods.length <= 3;
         var quartzInstalled:Boolean = false;
         for (var pre:Number = 0; pre < mods.length; pre++) {
             var modName = mods[pre];
             var preModInfo:Object = modRegistry[modName];
-            if (typeof modName != "string" || preModInfo.name !== modName) complete = false;
-            if (preModInfo.damageConversion !== undefined) asksForConversion = true;
-            if (rifleAdmitted && !hasRayAttachment && ModRegistry.isMainRayTakeover(preModInfo)) hasRayAttachment = true;
-            if (mods[pre] == "石英磨刀石") quartzInstalled = true;
+            if (complete && (typeof modName != "string" || preModInfo.name !== modName)) complete = false;
+            if (!asksForConversion && preModInfo.damageConversion !== undefined) asksForConversion = true;
+            if (rifleAdmitted && !hasRayAttachment && preModInfo.stats.override.bullet !== undefined
+                    && ModRegistry.isMainRayTakeover(preModInfo)) hasRayAttachment = true;
+            if (modName == "石英磨刀石") quartzInstalled = true;
             if (preModInfo && preModInfo.grantsUseDict) {
                 if (!grantedUses) grantedUses = {};
                 for (var gu:String in preModInfo.grantsUseDict) {
@@ -282,9 +284,13 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         }
         if (complete && ((mods.length > 1 && mods[0] === mods[1])
                 || (mods.length == 3 && (mods[0] === mods[2] || mods[1] === mods[2])))) complete = false;
-        var conversion:Object = asksForConversion && itemUse == "长枪"
-            ? RifleDamageConversion.begin(itemData, rifleAdmitted, authoredCritical, complete, hasRayAttachment, config)
-            : null;
+        var conversion:Object = null;
+        var conversionDisabled:String;
+        if (asksForConversion && itemUse == "长枪") {
+            if (!rifleAdmitted) conversionDisabled = "profile";
+            else if (!complete) conversionDisabled = "mods";
+            else conversion = RifleDamageConversion.begin(itemData, authoredCritical, hasRayAttachment, config);
+        }
 
         // 【方案A实施】使用ModRegistry.buildItemUseLookup（单一真源）
         var useLookup:Object = ModRegistry.buildItemUseLookup(itemUse, itemWeaponType, grantedUses);
@@ -403,6 +409,7 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
             subweapon: subweapon
         };
         if (conversion) result.rifleDamageConversion = RifleDamageConversion.settle(conversion, result);
+        else if (conversionDisabled) result.rifleDamageConversion = {status:conversionDisabled, refund:0};
         result.quartzPhysicalLock = quartzInstalled && lockOverrider.damagetype == "物理"
             && (itemUse == "刀" || (itemUse == "长枪"
                 && (itemWeaponType == "近战" || itemWeaponType == "压制近战")));

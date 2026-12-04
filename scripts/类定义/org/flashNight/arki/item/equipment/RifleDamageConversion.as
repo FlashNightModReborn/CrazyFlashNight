@@ -1,5 +1,4 @@
 ﻿import org.flashNight.arki.bullet.BulletComponent.Type.BulletTypeUtil;
-import org.flashNight.arki.item.equipment.ModRegistry;
 
 /** 已审计步枪的冷结算策略。只追踪伤害对、写入来源和主弹体。 */
 class org.flashNight.arki.item.equipment.RifleDamageConversion {
@@ -17,11 +16,9 @@ class org.flashNight.arki.item.equipment.RifleDamageConversion {
             && budget(item.data.damagetype || "物理") >= 0;
     }
 
-    public static function begin(item:Object, admitted:Boolean, criticalhit:Object,
-            complete:Boolean, hasRayAttachment:Boolean, config:Object):Object {
+    public static function begin(item:Object, criticalhit:Object, hasRayAttachment:Boolean, config:Object):Object {
         return {
-            reason:!admitted ? "profile" : (!complete ? "mods" : ""),
-            facts:{weapontype:item.weapontype, data:{criticalhit:criticalhit}},
+            nativeFullHealthCritical:criticalhit === "满血暴击",
             sourceType:item.data.damagetype || "物理",
             sourceBullet:item.data.bullet,
             projectileProof:config.rifleConversionProjectiles,
@@ -35,31 +32,37 @@ class org.flashNight.arki.item.equipment.RifleDamageConversion {
 
     public static function observe(state:Object, mod:Object, stats:Object, rayWriter:Boolean):Void {
         if (!state || state.reason || !stats) return;
-        if (stats.override.hitBehavior !== undefined || stats.merge.hitBehavior !== undefined
-                || stats.softOverride.hitBehavior !== undefined || stats.lockOverride.hitBehavior !== undefined
-                || !reviewedBullet(state, mod.name, stats.override, "override")
-                || !reviewedBullet(state, mod.name, stats.merge, "merge")
-                || stats.softOverride.bullet !== undefined || stats.lockOverride.bullet !== undefined) {
+        var pair:Object = stats.override;
+        var merge:Object = stats.merge;
+        var soft:Object = stats.softOverride;
+        var lock:Object = stats.lockOverride;
+        if (pair.hitBehavior !== undefined || merge.hitBehavior !== undefined
+                || soft.hitBehavior !== undefined || lock.hitBehavior !== undefined
+                || (pair.bullet !== undefined && !reviewedBullet(state, mod.name, pair.bullet, "override"))
+                || (merge.bullet !== undefined && !reviewedBullet(state, mod.name, merge.bullet, "merge"))
+                || soft.bullet !== undefined || lock.bullet !== undefined) {
             state.reason = "writer";
             return;
         }
 
-        var pair:Object = stats.override;
-        if (writesDamagePair(pair)) {
+        if (pair.damagetype !== undefined || pair.magictype !== undefined) {
             if (!completePair(pair)) {
                 state.reason = "writer";
                 return;
             }
             rememberPair(state, pair, mod.name, false, rayWriter);
         }
-        if ((writesDamagePair(stats.softOverride) && !completePair(stats.softOverride))
-                || (writesDamagePair(stats.merge) && !completePair(stats.merge))
-                || writesDamagePair(stats.cap) || writesDamagePair(stats.flat)
-                || writesDamagePair(stats.percentage) || writesDamagePair(stats.multiplier)
-                || writesDamagePair(stats.curve)) {
+        var mergeWrites:Boolean = merge.damagetype !== undefined || merge.magictype !== undefined;
+        if (((soft.damagetype !== undefined || soft.magictype !== undefined) && !completePair(soft))
+                || (mergeWrites && !completePair(merge))
+                || stats.cap.damagetype !== undefined || stats.cap.magictype !== undefined
+                || stats.flat.damagetype !== undefined || stats.flat.magictype !== undefined
+                || stats.percentage.damagetype !== undefined || stats.percentage.magictype !== undefined
+                || stats.multiplier.damagetype !== undefined || stats.multiplier.magictype !== undefined
+                || stats.curve.damagetype !== undefined || stats.curve.magictype !== undefined) {
             state.reason = "writer";
         }
-        if (writesDamagePair(stats.merge) || writesDamagePair(stats.lockOverride)) state.legacyPriority = true;
+        if (mergeWrites || lock.damagetype !== undefined || lock.magictype !== undefined) state.legacyPriority = true;
     }
 
     public static function applyIntent(state:Object, mod:Object):Void {
@@ -69,8 +72,9 @@ class org.flashNight.arki.item.equipment.RifleDamageConversion {
             return;
         }
         var intent:Object = mod.rifleDamageIntent;
-        if (!intent || !ModRegistry.evaluateConditionGroup(intent.when, state.facts)) return;
+        if (!intent) return;
         var physical:Boolean = intent.damagetype == "物理";
+        if (!physical && !state.nativeFullHealthCritical) return;
         if (physical && (state.hasRayAttachment || BulletTypeUtil.isRay(state.sourceBullet))) {
             state.blockedBarrel = true;
             return;
@@ -121,15 +125,10 @@ class org.flashNight.arki.item.equipment.RifleDamageConversion {
         return result;
     }
 
-    private static function reviewedBullet(state:Object, modName:String, fields:Object, operatorName:String):Boolean {
-        if (fields.bullet === undefined) return true;
+    private static function reviewedBullet(state:Object, modName:String, bullet:String, operatorName:String):Boolean {
         var proof:Object = state.projectileProof[modName];
-        return proof != undefined && proof.operator == operatorName && proof.bullet == fields.bullet
-            && (proof.ray === true) == BulletTypeUtil.isRay(fields.bullet);
-    }
-
-    private static function writesDamagePair(fields:Object):Boolean {
-        return fields.damagetype !== undefined || fields.magictype !== undefined;
+        return proof != undefined && proof.operator == operatorName && proof.bullet == bullet
+            && (proof.ray === true) == BulletTypeUtil.isRay(bullet);
     }
 
     private static function completePair(fields:Object):Boolean {

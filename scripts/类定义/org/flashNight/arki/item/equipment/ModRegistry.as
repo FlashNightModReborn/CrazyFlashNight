@@ -1178,8 +1178,8 @@ class org.flashNight.arki.item.equipment.ModRegistry {
             if (!hasOnlyFields(crit, {op:true, path:true, value:true}) || crit.op != "is"
                     || crit.path != "data.criticalhit" || crit.value != "满血暴击") return null;
         }
-        return {damagetype:physical ? "物理" : "破击", magictype:target,
-            when:processInstallCondition(when)};
+        // 类别已由已审计配置准入。唯一剩余条件是瞄具读取原生满血暴击。
+        return {damagetype:physical ? "物理" : "破击", magictype:target};
     }
 
     private static function hasOnlyFields(node:Object, fields:Object):Boolean {
