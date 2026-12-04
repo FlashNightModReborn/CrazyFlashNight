@@ -11,7 +11,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime {
         普通子弹:true, 加强普通子弹:true, 精制普通子弹:true,
         普通无壳子弹:true, 无壳子弹:true, 穿刺子弹:true,
         次级穿刺子弹:true, 无壳穿刺子弹:true, 蓝紫穿刺子弹:true,
-        反器材普通子弹:true, 山猫反器材普通子弹:true, 巴雷特子弹:true,
+        反器材普通子弹:true, 山猫反器材普通子弹:true, 巴雷特子弹:true, 自锻独头弹:true,
         能量普通子弹:true, 绿色能量普通子弹:true, 巨型穿刺能量子弹:true,
         铁枪能量子弹:true, 铁枪磁轨弹:true, 红色针弹:true,
         普通麻醉子弹:true, 等离子穿刺子弹:true, 高温自锐针弹:true,

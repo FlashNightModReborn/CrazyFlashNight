@@ -30,8 +30,8 @@ class org.flashNight.arki.unit.Action.Shoot.SlugAmmoFlightTest {
     private static var passed:Number, failed:Number, inputIndex:Number, phase:Number;
     private static var weapons:Object, mods:Array, actions:Array, calculations:Array, hits:Array, kills:Array;
     private static var controlCases:Array, controlIndex:Number, controlTries:Number, controlProps:Object;
-    private static var world:MovieClip, library:MovieClip, driver:MovieClip, shooter:MovieClip, muzzle:MovieClip;
-    private static var loader:MovieClipLoader, cache:Object, fired:Object, precheck:Function;
+    private static var world:MovieClip, library:MovieClip, codexLibrary:MovieClip, driver:MovieClip, shooter:MovieClip, muzzle:MovieClip;
+    private static var loader:MovieClipLoader, codexLoader:MovieClipLoader, loadedSwfs:Number, cache:Object, fired:Object, precheck:Function;
     private static var calculateDamage:Function, template:Object, targetA:MovieClip;
     private static var firstPower:Number;
     private static var host:String = "雷明登870警用型";
@@ -116,7 +116,8 @@ class org.flashNight.arki.unit.Action.Shoot.SlugAmmoFlightTest {
         world._visible = false;
         _root.gameworld = world;
         library = world.createEmptyMovieClip("bulletLibrary", 1);
-        world.子弹区域 = library;
+        codexLibrary = world.createEmptyMovieClip("codexBulletLibrary", 3);
+        world.子弹区域 = codexLibrary;
         shooter = world.createEmptyMovieClip("shooter", 2);
         shooter.等级 = 33;
         shooter.hp = shooter.hp满血值 = 10000;
@@ -137,23 +138,32 @@ class org.flashNight.arki.unit.Action.Shoot.SlugAmmoFlightTest {
         _root.子弹区域shoot传递 = spawn;
 
         driver = _root.createEmptyMovieClip("__slugDriver", _root.getNextHighestDepth());
+        loadedSwfs = 0;
+        var onSwfReady:Function = function(mc:MovieClip):Void {
+            mc.stop();
+            SlugAmmoFlightTest.onLibraryReady();
+        };
+        var onSwfError:Function = function(mc:MovieClip, code:String):Void {
+            SlugAmmoFlightTest.check(false, "load owner SWF " + code);
+            SlugAmmoFlightTest.finish();
+        };
         loader = new MovieClipLoader();
-        loader.addListener({
-            onLoadInit:function(mc:MovieClip):Void {
-                mc.stop();
-                SlugAmmoFlightTest.begin();
-            },
-            onLoadError:function(mc:MovieClip, code:String):Void {
-                SlugAmmoFlightTest.check(false, "load owner SWF " + code);
-                SlugAmmoFlightTest.finish();
-            }
-        });
-        check(loader.loadClip("../flashswf/arts/原版素材库-子弹.swf", library), "request the live bullet library");
+        loader.addListener({onLoadInit:onSwfReady, onLoadError:onSwfError});
+        codexLoader = new MovieClipLoader();
+        codexLoader.addListener({onLoadInit:onSwfReady, onLoadError:onSwfError});
+        check(loader.loadClip("../flashswf/arts/原版素材库-子弹.swf", library), "request the live stock bullet library");
+        check(codexLoader.loadClip("../flashswf/arts/new/Codex专用素材.swf", codexLibrary), "request the live Codex bullet library");
+    }
+
+    private static function onLibraryReady():Void {
+        if (++loadedSwfs >= 2) begin();
     }
 
     private static function begin():Void {
         ChainUnitManager.getLayer().onEnterFrame = null;
-        actions = [startSlug, sameFrame, nextFrame, fireNextShot, nextShot];
+        actions = [startSlug, sameFrame, nextFrame, fireNextShot, nextShot,
+            wallPinHotStart, wallPinHotCheck, wallPinColdStart, wallPinColdCheck,
+            wallOobStart, wallOobCheck];
         controlIndex = 0;
         controlCases = [
             {name:"雷明登870双态型", mods:[], nativeSlug:true, bullet:"巴雷特子弹", label:"native870"},
@@ -285,11 +295,14 @@ class org.flashNight.arki.unit.Action.Shoot.SlugAmmoFlightTest {
     }
 
     private static function startSlug():Void {
+        world.子弹区域 = codexLibrary;
         template = equip(host, ["独头弹"], false);
         firstPower = template.子弹威力;
         fire(template);
-        check(fired._parent === library && fired.子弹种类 == "巴雷特子弹", "actual Barrett export from installed slug");
+        check(fired._parent === codexLibrary && fired.子弹种类 == "自锻独头弹", "actual self-forged slug export from installed mod");
         check(fired.slugHitPowerRetention === 0.75 && firstPower == 1120, "power and plugin provenance from XML");
+        check(fired.visual != null && fired.visual._currentframe == 1 && fired.__slugHeatStage === undefined,
+            "fresh slug visual starts at T0 frame 1");
     }
 
     private static function sameFrame():Void {
@@ -312,9 +325,13 @@ class org.flashNight.arki.unit.Action.Shoot.SlugAmmoFlightTest {
         see(calculations[3], targetB, 0.75, "second valid settlement despite rejected contacts");
         see(hits[2], targetB, 0.75, "second hit event observes second-hit power");
         check(targetA.hp < 100000 && targetB.hp < 100000, "real damage applied to both valid targets");
+        check(fired.__slugHeatStage == 3 && fired.visual._currentframe == 3,
+            "two valid hits advance visual to T2 frame 3 while MISS and invulnerable skip cooling");
     }
 
     private static function nextFrame():Void {
+        check(fired.visual != null && fired.visual._currentframe == 3,
+            "entering vanish timeline preserves heat stage without resetting visual child");
         var center:Object = centerOfShot();
         targetA._x = center.x;
         targetA._y = center.y+75;
@@ -328,6 +345,8 @@ class org.flashNight.arki.unit.Action.Shoot.SlugAmmoFlightTest {
         see(kills[0], targetC, 0.421875, "kill consumer sees fourth-hit power");
         check(fired.子弹威力 == firstPower * 0.31640625 && template.子弹威力 == firstPower,
             "only the live projectile lost power");
+        check(fired.__slugHeatStage == 5 && fired.visual._currentframe == 5,
+            "four valid hits advance and clamp visual to quenched T4 frame 5");
         fired.removeMovieClip();
     }
 
@@ -340,10 +359,63 @@ class org.flashNight.arki.unit.Action.Shoot.SlugAmmoFlightTest {
         var receiver:MovieClip = target("fresh", center.x, center.y, 100000);
         resolve([receiver]);
         see(calculations[0], receiver, 1, "new shot reusing the same firing template starts at full power");
+        check(fired.__slugHeatStage == 2 && fired.visual._currentframe == 2,
+            "new shot starts fresh at T0 and steps to T1 after one valid hit");
         fired.removeMovieClip();
     }
 
+    private static function wallPinHotStart():Void {
+        fire(template);
+        fired._x = 120;
+        fired.Z轴坐标 = 0;
+        fired._rotation = 180;
+        fired.onEnterFrame = function():Void {};
+        fired.stateFlags |= 32;
+        fired.gotoAndPlay("消失");
+    }
+
+    private static function wallPinHotCheck():Void {
+        var worldSmokeRot:Number = (fired._rotation + fired.hotSmoke._rotation) % 360;
+        check(fired._parent === codexLibrary && fired._currentframe >= 18,
+            "in-bounds map hit enters wall-pinning tail");
+        check(fired.xmov == 0 && fired.ymov == 0 && fired.onEnterFrame == undefined && fired.area == undefined,
+            "wall-pinning halts motion, removes precheck, and drops hitbox");
+        check(fired.hotSmoke != null && fired.hotSmoke._visible === true && Math.abs(worldSmokeRot) < 0.01,
+            "hot wall-pin keeps smoke visible and counter-rotated upward for left-facing shots");
+        fired.removeMovieClip();
+    }
+
+    private static function wallPinColdStart():Void {
+        fire(template);
+        fired._x = 120;
+        fired.Z轴坐标 = 0;
+        fired.__slugHeatStage = 4;
+        fired.stateFlags |= 32;
+        fired.gotoAndPlay("消失");
+    }
+
+    private static function wallPinColdCheck():Void {
+        check(fired._parent === codexLibrary && fired._currentframe >= 18,
+            "cooled in-bounds map hit still enters wall-pinning tail");
+        check(fired.hotSmoke != null && fired.hotSmoke._visible === false,
+            "cooled slug hides hot smoke on wall impact");
+        fired.removeMovieClip();
+    }
+
+    private static function wallOobStart():Void {
+        fire(template);
+        fired._x = _root.Xmax + 80;
+        fired.Z轴坐标 = 0;
+        fired.stateFlags |= 32;
+        fired.gotoAndPlay("消失");
+    }
+
+    private static function wallOobCheck():Void {
+        check(fired._parent == undefined, "out-of-bounds map hit removes projectile immediately");
+    }
+
     private static function startControl():Void {
+        world.子弹区域 = library;
         var control:Object = controlCases[controlIndex];
         controlTries = 0;
         controlProps = equip(control.name, control.mods, control.nativeSlug);

@@ -840,9 +840,13 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
         // 伤害数字显示
         damageResult.triggerDisplay(hitTarget._x, hitTarget._y, hitTarget._name);
 
-        // 插件独头弹在本次结算与事件全部完成后，只更新当前弹体的后续基础威力。
+        // 插件独头弹在本次结算与事件全部完成后，更新后续基础威力并同步推进热阶视觉帧。
         if (actualHit && bullet.slugHitPowerRetention !== undefined) {
             bullet.子弹威力 *= bullet.slugHitPowerRetention;
+            var nextHeatStage:Number = (bullet.__slugHeatStage || 1) + 1;
+            if (nextHeatStage > 5) nextHeatStage = 5;
+            bullet.__slugHeatStage = nextHeatStage;
+            if (bullet.visual) bullet.visual.gotoAndStop(nextHeatStage);
         }
         return damageResult;
     }

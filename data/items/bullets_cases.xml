@@ -26,6 +26,18 @@
         </attribute>
     </bullet>
     <bullet>
+        <name>自锻独头弹</name>
+        <shell>
+            <casing>霰弹弹壳</casing>
+            <xOffset>60</xOffset>
+            <simulationMethod>标准</simulationMethod>
+            <yOffset>0</yOffset>
+        </shell>
+        <attribute>
+            <hitMark>灼烧弹坑</hitMark>
+        </attribute>
+    </bullet>
+    <bullet>
         <name>新电球</name>
         <shell>
             <casing>能量弹壳</casing>
