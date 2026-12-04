@@ -2,10 +2,11 @@
  * 技能存档与 12 槽快捷栏的唯一领域 facade。
  *
  * 读取永不修档；所有写先同步 legacy 漂移并校验 revision，再原地提交。
- * 重复技能行、非法等级和 80 行后的非空数据都按契约 fail-closed。
+ * 重复技能行、非法等级和超出容量的技能表都按契约 fail-closed。
  */
 class org.flashNight.arki.skill.SkillLoadoutService {
-    public static var SKILL_ROW_COUNT:Number = 80;
+    // 与 Launcher SkillTask 的已学行数/物理索引校验一致。
+    public static var MAX_LEARNED_SKILL_ROWS:Number = 256;
     public static var QUICK_SLOT_COUNT:Number = 12;
 
     private static var _rewardState:Object = null;
@@ -67,11 +68,10 @@ class org.flashNight.arki.skill.SkillLoadoutService {
         var sync:Object = synchronize();
         if (!sync.success || sync.scan.tailData) return -1;
         var table:Array = root().主角技能表;
-        for (var i:Number = 0; i < SKILL_ROW_COUNT; i++) {
-            if (i >= table.length || !table.hasOwnProperty(String(i))) return i;
-            if (isEmptyRow(table[i])) return i;
+        for (var i:Number = 0; i < table.length; i++) {
+            if (!table.hasOwnProperty(String(i)) || isEmptyRow(table[i])) return i;
         }
-        return -1;
+        return table.length < MAX_LEARNED_SKILL_ROWS ? table.length : -1;
     }
 
     public static function buildSnapshot(view:String, trainer:Object):Object {
@@ -81,7 +81,7 @@ class org.flashNight.arki.skill.SkillLoadoutService {
         var r:Object = root();
         var scan:Object = sync.scan;
         var learned:Array = [];
-        for (var i:Number = 0; i < SKILL_ROW_COUNT; i++) {
+        for (var i:Number = 0; i < scan.rows.length; i++) {
             var info:Object = scan.rows[i];
             if (info == null || info.skillKey == null || scan.firstIndex[skillMapKey(info.skillKey)] != i) continue;
             learned.push(projectLearned(info, scan));
@@ -117,7 +117,7 @@ class org.flashNight.arki.skill.SkillLoadoutService {
     public static function getHudDescriptors():Object {
         // Display-only memoization. Writes and release gates still synchronize()
         // independently; legacy in-place edits are observed by copied scalar inputs.
-        if (hudInputsMatch(0, SKILL_ROW_COUNT, true)) return _hudDescriptors;
+        if (hudInputsMatch(0, MAX_LEARNED_SKILL_ROWS, true)) return _hudDescriptors;
         var inputs:Array = hudInputs();
         var sync:Object = synchronize();
         var slots:Array = [];
@@ -139,8 +139,10 @@ class org.flashNight.arki.skill.SkillLoadoutService {
     // loadout cadence. A detected edit immediately runs the complete existing
     // descriptor scan. Synchronous readers and full resync still check every row.
     public static function getHudDescriptorsForFrame(phase:Number):Object {
-        var first:Number = Math.floor(phase * SKILL_ROW_COUNT / 3);
-        var limit:Number = Math.floor((phase + 1) * SKILL_ROW_COUNT / 3);
+        if (_hudInputs == null) return getHudDescriptors();
+        var rowCount:Number = _hudInputs[3];
+        var first:Number = Math.floor(phase * rowCount / 3);
+        var limit:Number = Math.floor((phase + 1) * rowCount / 3);
         return hudInputsMatch(first, limit, phase == 0) ? _hudDescriptors : getHudDescriptors();
     }
     private static function hudInputsMatch(first:Number, limit:Number, slots:Boolean):Boolean {
@@ -148,14 +150,13 @@ class org.flashNight.arki.skill.SkillLoadoutService {
         if (inputs == null || !isReady()) return false;
         var r:Object = root();
         var table:Array = r.主角技能表;
-        if (table.length > SKILL_ROW_COUNT || inputs[0] !== r || inputs[1] !== _revision
-                || inputs[2] !== table || inputs[3] !== table.length || inputs[4] !== r.技能表对象
+        var rowCount:Number = table.length;
+        if (inputs[0] !== r || inputs[1] !== _revision
+                || inputs[2] !== table || inputs[3] !== rowCount || inputs[4] !== r.技能表对象
                 || inputs[5] !== r.等级 || inputs[6] !== r.技能点数) return false;
         var cursor:Number = _hudRowOffsets[first];
         var catalog:Object = r.技能表对象;
-        // Length is in the header. Holes above the length cannot gain a row
-        // until that header changes; keep the original three-frame coverage.
-        limit = Math.min(limit, table.length);
+        limit = Math.min(limit, rowCount);
         for (var i:Number = first; i < limit; i++) {
             var exists:Boolean = table.hasOwnProperty(_hudRowKeys[i]);
             var row = table[i];
@@ -177,7 +178,7 @@ class org.flashNight.arki.skill.SkillLoadoutService {
             }
         }
         if (!slots) return true;
-        cursor = _hudRowOffsets[SKILL_ROW_COUNT];
+        cursor = _hudRowOffsets[rowCount];
         for (i = 1; i <= QUICK_SLOT_COUNT; i++) {
             if (r["快捷技能栏" + i] !== inputs[cursor++] || keyLabel(i) !== inputs[cursor++]) return false;
         }
@@ -189,11 +190,11 @@ class org.flashNight.arki.skill.SkillLoadoutService {
         if (!isReady()) return null;
         var r:Object = root();
         var table:Array = r.主角技能表;
-        // Corrupt/tail data keeps the existing full scan and fail-closed diagnostics.
-        if (table.length > SKILL_ROW_COUNT) return null;
-        var inputs:Array = [r, _revision, table, table.length, r.技能表对象, r.等级, r.技能点数];
+        var rowCount:Number = table.length;
+        if (rowCount > MAX_LEARNED_SKILL_ROWS) return null;
+        var inputs:Array = [r, _revision, table, rowCount, r.技能表对象, r.等级, r.技能点数];
         _hudRowOffsets = [];
-        for (var i:Number = 0; i < SKILL_ROW_COUNT; i++) {
+        for (var i:Number = 0; i < rowCount; i++) {
             _hudRowOffsets[i] = inputs.length;
             if (_hudRowKeys[i] == undefined) _hudRowKeys[i] = String(i);
             var exists:Boolean = table.hasOwnProperty(_hudRowKeys[i]);
@@ -217,7 +218,7 @@ class org.flashNight.arki.skill.SkillLoadoutService {
                 }
             }
         }
-        _hudRowOffsets[SKILL_ROW_COUNT] = inputs.length;
+        _hudRowOffsets[rowCount] = inputs.length;
         for (i = 1; i <= QUICK_SLOT_COUNT; i++) {
             var slotValue = r["快捷技能栏" + i];
             if ((typeof slotValue == "object" && slotValue != null) || typeof slotValue == "function") return null;
@@ -409,7 +410,7 @@ class org.flashNight.arki.skill.SkillLoadoutService {
     public static function reorder(skillKey:String, targetIndex:Number, expectedRevision:Number):Object {
         var gate:Object = writeGate(expectedRevision);
         if (!gate.success) return gate;
-        if (!safeSkillKey(skillKey) || !wholeInRange(targetIndex, 0, SKILL_ROW_COUNT - 1)) return fail("invalid_payload");
+        if (!safeSkillKey(skillKey) || !wholeInRange(targetIndex, 0, MAX_LEARNED_SKILL_ROWS - 1)) return fail("invalid_payload");
         if (gate.scan.tailData) return fail("corrupt_skill_state");
         var state:Object = inspectFromScan(gate.scan, skillKey);
         if (!state.success || !state.learned || state.stateHealth != "ok") return fail("corrupt_skill_state");
@@ -570,7 +571,8 @@ class org.flashNight.arki.skill.SkillLoadoutService {
             var row:Object=before.rows[i].values;
             if(row instanceof Array && typeof row[0]=="string" && row[0]!="") old["$"+row[0]]=row;
         }
-        for(i=0;i<Math.min(SKILL_ROW_COUNT,table.length);i++) {
+        var rowCount:Number=Math.min(MAX_LEARNED_SKILL_ROWS,table.length);
+        for(i=0;i<rowCount;i++) {
             row=table[i];if(!(row instanceof Array) || typeof row[0]!="string" || row[0]=="") continue;
             var previous:Object=old["$"+row[0]];
             if(previous==undefined || Number(previous[1])!=Number(row[1])) return 2;
@@ -619,8 +621,9 @@ class org.flashNight.arki.skill.SkillLoadoutService {
         var diagnostics:Array = [];
         var parts:Array = ["len", table.length, "features", org.flashNight.arki.skill.SkillFeaturePolicy.signature(r)];
         var i:Number;
-        for (i = 0; i < SKILL_ROW_COUNT; i++) {
-            if (i >= table.length || !table.hasOwnProperty(String(i))) {
+        var rowCount:Number = Math.min(table.length, MAX_LEARNED_SKILL_ROWS);
+        for (i = 0; i < rowCount; i++) {
+            if (!table.hasOwnProperty(String(i))) {
                 rows[i] = null;
                 parts.push("h", i);
                 continue;
@@ -685,13 +688,7 @@ class org.flashNight.arki.skill.SkillLoadoutService {
                 addDiagnostic(diagnostics, {code:"duplicate_skill_rows", skillKey:wireKey(duplicateSkillKey, "无效重复技能-" + firstIndex[k], 64), rowCount:physicalRows[k].length});
             }
         }
-        var tailData:Boolean = false;
-        for (i = SKILL_ROW_COUNT; i < table.length; i++) {
-            if (table.hasOwnProperty(String(i)) && !isEmptyRow(table[i])) {
-                tailData = true;
-                parts.push("tail", i, valueToken(table[i]));
-            }
-        }
+        var tailData:Boolean = table.length > MAX_LEARNED_SKILL_ROWS;
         if (tailData) addDiagnostic(diagnostics, {code:"tail_data"});
         for (i = 1; i <= QUICK_SLOT_COUNT; i++) parts.push("s", i, valueToken(r["快捷技能栏" + i]));
         return {rows:rows, physicalRows:physicalRows, firstIndex:firstIndex, duplicateKeys:duplicateKeys,
@@ -710,7 +707,7 @@ class org.flashNight.arki.skill.SkillLoadoutService {
     }
 
     private static function inspectSlotOccupant(scan:Object, skillKey:String):Object {
-        for (var i:Number = 0; i < SKILL_ROW_COUNT; i++) {
+        for (var i:Number = 0; i < scan.rows.length; i++) {
             var info:Object = scan.rows[i];
             if (info != null && info.skillKey == skillKey) {
                 return {success:true, learned:true, skillKey:skillKey, index:info.index, row:info.row,
@@ -804,8 +801,9 @@ class org.flashNight.arki.skill.SkillLoadoutService {
         var r:Object = root();
         var table:Array = r.主角技能表;
         var rows:Array = [];
-        for (var i:Number = 0; i < SKILL_ROW_COUNT; i++) {
-            if (i >= table.length || !table.hasOwnProperty(String(i))) { rows[i] = {exists:false}; continue; }
+        var rowCount:Number = Math.min(table.length, MAX_LEARNED_SKILL_ROWS);
+        for (var i:Number = 0; i < rowCount; i++) {
+            if (!table.hasOwnProperty(String(i))) { rows[i] = {exists:false}; continue; }
             var ref = table[i];
             var rowState:Object = {exists:true, ref:ref};
             if (ref instanceof Array) {
@@ -860,11 +858,13 @@ class org.flashNight.arki.skill.SkillLoadoutService {
     private static function restoreTransactionState(before:Object, preserveRestoredSaveExt:Boolean):Void {
         var r:Object = root();
         var table:Array = before.table;
-        for (var i:Number = 0; i < SKILL_ROW_COUNT; i++) delete table[i];
         table.length = before.tableLength;
-        for (i = 0; i < SKILL_ROW_COUNT; i++) {
+        for (var i:Number = 0; i < before.rows.length; i++) {
             var rowState:Object = before.rows[i];
-            if (rowState == null || !rowState.exists) continue;
+            if (!rowState.exists) {
+                delete table[i];
+                continue;
+            }
             var ref = rowState.ref;
             if (ref instanceof Array && rowState.values != undefined) {
                 ref.length = 0;
@@ -979,7 +979,8 @@ class org.flashNight.arki.skill.SkillLoadoutService {
         var computed:Object = {};
         var seen:Object = {};
         var table:Array = r.主角技能表;
-        for (var i:Number = 0; i < Math.min(SKILL_ROW_COUNT, table.length); i++) {
+        var rowCount:Number = Math.min(table.length, MAX_LEARNED_SKILL_ROWS);
+        for (var i:Number = 0; i < rowCount; i++) {
             if (!table.hasOwnProperty(String(i)) || !(table[i] instanceof Array)) continue;
             var key:String = normalizeRowName(table[i][0]);
             if (key == null || seen[skillMapKey(key)] === true) continue;
@@ -1359,6 +1360,7 @@ class org.flashNight.arki.skill.SkillLoadoutService {
             slot9:r["快捷技能栏9"],
             firstSkill:firstRow instanceof Array ? firstRow[0] : null,
             firstEquipped:firstRow instanceof Array ? firstRow[2] : null,
+            rowCount:r.主角技能表.length,
             skillPoints:r.技能点数,
             flashCD:flash == null ? null : flash.CD,
             flashMP:flash == null ? null : flash.MP
