@@ -169,6 +169,8 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         'scheduler-boundary' = 'org.flashNight.dev.SchedulerBoundaryTest'
         'settings-authority-model' = 'org.flashNight.neur.Server.test.SettingsAuthorityModelTest'
         'settings-components' = 'org.flashNight.arki.ui.GameSettingsPanelServiceTest,org.flashNight.arki.ui.GaragePurchasePanelServiceTest,org.flashNight.arki.ui.GymTrainingPanelServiceTest,org.flashNight.neur.Server.test.SettingsAuthorityComponentTest'
+        'skill-migration' = 'org.flashNight.arki.skill.SkillMigrationTestSuite'
+        'skill-hud-input' = 'org.flashNight.arki.skill.SkillHudInputTest'
         'swf-authority-debt' = 'org.flashNight.dev.SWFAuthorityDebtTest'
         'npc-native-perf' = 'org.flashNight.arki.item.NpcNativePerformanceFixture'
         'student-load-probe' = 'org.flashNight.dev.StudentLoadProbeTest'
@@ -180,10 +182,20 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
     if ($OwnedReadOnlyHost -and @(Get-Process -Name Flash -ErrorAction SilentlyContinue).Count -gt 0) {
         throw 'OwnedReadOnlyHost requires a fresh host; an existing editor is preserved.'
     }
-    # R5 的受审阅只读 fixture 只调用这个 NPC 预览入口；保留其他域的空附加清单。
-    $approvedAdditional = switch ($DomainId) {
+    # 这些 fixture 的附加源码也需要匹配已审阅的清单。
+    $approvedAdditional = switch -CaseSensitive ($DomainId) {
         'npc-native-perf' { 'scripts/逻辑系统分区/商店系统_兼容.as' }
         'world-lighting' { 'scripts/类定义/org/flashNight/arki/weather/WorldLightingBridge.as,scripts/类定义/org/flashNight/arki/weather/NightVisionUnitTint.as' }
+        'skill-migration' {
+            @(
+                'scripts\类定义\org\flashNight\arki\skill\SkillLoadoutServiceTest.as'
+                'scripts\类定义\org\flashNight\arki\skill\SkillPanelServiceTest.as'
+                'scripts\类定义\org\flashNight\arki\skill\SkillFeaturePolicyTest.as'
+                'scripts\类定义\org\flashNight\arki\skill\SwordFeatureTest.as'
+                'scripts\逻辑\单位函数\单位函数_雾人_兵器搓招指令.as'
+            ) -join ','
+        }
+        'skill-hud-input' { 'scripts\类定义\org\flashNight\arki\skill\SkillLoadoutService.as' }
         default { '' }
     }
     if (-not $readOnlySuites.ContainsKey($DomainId) -or

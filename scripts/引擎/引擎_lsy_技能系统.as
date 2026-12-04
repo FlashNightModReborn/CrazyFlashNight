@@ -14,7 +14,8 @@ _root.重建主角被动技能领域 = function(){
 	if(!_root.技能表对象 || !(_root.主角技能表 instanceof Array)) return false;
 	var computed = {};
 	var seen = {};
-	for(var i = 0; i < Math.min(80, _root.主角技能表.length); i++){
+	var rowCount:Number = Math.min(SkillLoadoutService.MAX_LEARNED_SKILL_ROWS, _root.主角技能表.length);
+	for(var i = 0; i < rowCount; i++){
 		var 技能 = _root.主角技能表[i];
 		if(!(技能 instanceof Array) || typeof 技能[0] != "string" || 技能[0] == "" || seen["$" + 技能[0]]) continue;
 		seen["$" + 技能[0]] = true;

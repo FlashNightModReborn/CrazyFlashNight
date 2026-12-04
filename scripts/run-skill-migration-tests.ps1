@@ -2,14 +2,15 @@
 param(
     [ValidateRange(1, 3600)]
     [int]$TimeoutSeconds = 240,
-    [switch]$SkipCompile
+    [switch]$SkipCompile,
+    [switch]$OwnedReadOnlyHost
 )
 
 $ErrorActionPreference = 'Stop'
 $commonRunner = Join-Path $PSScriptRoot 'test-runners\run-focused-testloader.ps1'
 $focusedRun = @{
     DomainId = 'skill-migration'
-    TemplateRelativePath = 'scripts\test-runners\skill-migration\TestLoader.as.template'
+    TemplateRelativePath = 'scripts/test-runners/skill-migration/TestLoader.as.template'
     SuiteRelativePaths = @(
         'scripts\类定义\org\flashNight\arki\skill\SkillMigrationTestSuite.as'
     )
@@ -38,5 +39,6 @@ $focusedRun = @{
     SuccessSummary = 'Skill loadout and panel assertions completed; counts in fresh trace'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
+    OwnedReadOnlyHost = $OwnedReadOnlyHost
 }
 & $commonRunner @focusedRun
