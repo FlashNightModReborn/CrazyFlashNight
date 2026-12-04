@@ -49,7 +49,21 @@
         ['modules/panel-runtime.js',
          'modules/shop-portrait-resolver.js', 'modules/tablet.js'], noop);
 
-    Panels.registerLazy('bookshelf', ['modules/panel-runtime.js', 'modules/bookshelf-runtime.js', 'modules/bookshelf-media.js', 'modules/bookshelf-reader.js', 'modules/bookshelf-original.js', 'modules/bookshelf-panel.js'], noop);
+    Panels.registerLazy('bookshelf',
+        ['modules/panel-runtime.js',
+         'modules/asset-timeline.js',
+         'modules/dressup-doll-renderer.js',
+         'modules/merc-portrait-renderer.js',
+         'modules/bootstrap-save-portraits.js',
+         'modules/bootstrap-save-equipment.js',
+         'modules/bookshelf-signature.js',
+         'modules/bookshelf-runtime.js',
+         'modules/bookshelf-viewmodel.js',
+         'modules/bookshelf-media.js',
+         'modules/bookshelf-reader.js',
+         'modules/bookshelf-original.js',
+         'modules/bookshelf-panel.js'],
+        noop);
 
     // ── kshop ──
     Panels.registerLazy('kshop',

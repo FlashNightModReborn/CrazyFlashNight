@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -18,7 +18,7 @@ namespace CF7Launcher.Tasks
     {
         private sealed class Request {
             public string Cmd, Token, Instance, Kind, Target, Destination;
-            public bool IsWrite, IsContextObservation;
+            public bool IsWrite, IsContextObservation, IsViewSnapshot;
             internal SettingsRecoveryAdmission SettingsDestination,SettingsRollback;
         }
         private static readonly Regex Id = new Regex("^[A-Za-z0-9._~-]{1,128}$");
@@ -91,6 +91,7 @@ namespace CF7Launcher.Tasks
         }
         private Action<Action> _invoke;
         private Action<string> _permanentSlotApplied;
+        private Func<string, string> _lastPlayedLookup;
         private Action<string, JObject> _returnPresentation;
         private string _lastAppliedToken;
         private string _activeSlot;
@@ -106,6 +107,7 @@ namespace CF7Launcher.Tasks
         }
         private Action<SettingsRecoveryAdmission> _settingsSourceApplied;
         private string _originalInstance, _originalToken;
+        private Request _latestViewSnapshot;
         private Action _originalRevoked;
         private SaveResolutionContext _saves;
         private Cf6CheckpointStore _checkpoints;
@@ -182,6 +184,7 @@ namespace CF7Launcher.Tasks
             }, timeoutMs, Ended);
         }
         public void SetPermanentSlotApplied(Action<string> callback) { _permanentSlotApplied = callback; }
+        public void SetLastPlayedLookup(Func<string, string> lookup) { _lastPlayedLookup = lookup; }
         public void SetSaveContext(SaveResolutionContext saves)
         {
             _saves = saves;
@@ -194,13 +197,15 @@ namespace CF7Launcher.Tasks
         internal bool IsReturning { get { lock (_gate) return _unresolvedKind == "return"; } }
         internal void SetOriginalRevoked(Action callback) { _originalRevoked = callback; }
         private void RevokeOriginal() { _originalInstance = _originalToken = null; _originalRevoked?.Invoke(); }
+        private bool IsSupersededViewSnapshot(Request request)
+            => request.IsViewSnapshot && !ReferenceEquals(request, _latestViewSnapshot);
         internal bool CanOpenOriginal(string instance, string token)
         {
             lock (_gate) return !_disposed && !_writePending && _unresolved == null && _pending.IsReady()
                 && _originalInstance == instance && _originalToken == token && instance != null && token != null;
         }
-        public void ClearPending() { lock (_gate) { RevokeOriginal(); _pending.Clear(); _leeReplies.Clear(); _recruitReplies.Clear(); } }
-        public void Dispose() { lock (_gate) { _disposed = true; RevokeOriginal(); _pending.Dispose(); _leeReplies.Clear(); _recruitReplies.Clear(); } }
+        public void ClearPending() { lock (_gate) { _latestViewSnapshot = null; RevokeOriginal(); _pending.Clear(); _leeReplies.Clear(); _recruitReplies.Clear(); } }
+        public void Dispose() { lock (_gate) { _disposed = true; _latestViewSnapshot = null; RevokeOriginal(); _pending.Dispose(); _leeReplies.Clear(); _recruitReplies.Clear(); } }
         internal static JObject BuildOpenData(string source, string extras)
         {
             if (source != "world_bookshelf") return null;
@@ -234,6 +239,25 @@ namespace CF7Launcher.Tasks
                 result.Add(new JObject { ["slot"] = slot, ["name"] = string.IsNullOrEmpty(label) ? slot : label });
             }
             return result;
+        }
+        private JObject BuildSlotProfiles(JArray slots, ArchiveTask archive)
+        {
+            var profiles = new JObject();
+            foreach (var row in slots.OfType<JObject>())
+            {
+                string slot = Text(row["slot"]);
+                if (!IsPermanentSlot(slot) || _automationSlotAdmission != null && !_automationSlotAdmission(slot)
+                    || archive.IsTombstoned(slot)) continue;
+
+                string displayName = Text(row["name"]);
+                string lastPlayedIso = null;
+                try { lastPlayedIso = _lastPlayedLookup?.Invoke(slot); }
+                catch (Exception) { /* Preference metadata is optional. */ }
+
+                profiles[slot] = SlotProfileReader.ReadProfile(archive.SavesDir, slot,
+                    string.IsNullOrEmpty(displayName) ? slot : displayName, lastPlayedIso, archive);
+            }
+            return profiles;
         }
         public void HandleWebRequest(string cmd, JObject parsed)
         {
@@ -335,6 +359,7 @@ namespace CF7Launcher.Tasks
                     RejectAndRemember(callId, cmd, instance, "save_unavailable"); return;
                 }
                 var context = new Request { Cmd = cmd, Token = Text(payload["token"]), Instance = instance, IsWrite = isWrite,
+                    IsViewSnapshot = cmd == "snapshot" && !_leeReplies.ContainsKey(callId) && !_recruitReplies.Contains(callId),
                     Kind = isWrite ? Text(payload["kind"]) : _unresolvedKind,
                     Target = isWrite ? Text(payload["target"]) : _unresolvedTarget,
                     Destination = isWrite ? Text(normalized["runSlot"]) ?? Text(payload["target"]) : _unresolvedDestination };
@@ -348,6 +373,7 @@ namespace CF7Launcher.Tasks
                     } catch { RejectAndRemember(callId,cmd,instance,"settings_recovery_required");return; }
                 }
                 if (!_pending.TryBegin(callId, context, out int fid)) return;
+                if (context.IsViewSnapshot) _latestViewSnapshot = context;
                 if (isWrite) { RevokeOriginal(); _writePending = true; _unresolved = context.Token; _unresolvedKind = context.Kind;
                     _unresolvedTarget = context.Target; _unresolvedDestination = context.Destination;
                     _unresolvedSettingsDestination=context.SettingsDestination;_unresolvedSettingsRollback=context.SettingsRollback; }
@@ -372,6 +398,8 @@ namespace CF7Launcher.Tasks
                 int fid = message?["callId"]?.Type == JTokenType.Integer ? message.Value<int>("callId") : 0;
                 if (!_pending.TryComplete(fid, out PanelPendingCall<Request> call)) { respond?.Invoke(null); return; }
                 var request = call.Context;
+                // Retired reads cannot adopt the active slot or change the original-player lease.
+                if (IsSupersededViewSnapshot(request)) { respond?.Invoke(null); return; }
                 if (request.IsContextObservation) _contextReadPending = false;
                 if (request.IsWrite) _writePending = false;
                 bool envelope = message?["v"]?.Type == JTokenType.Integer && message.Value<int>("v") == 1
@@ -479,6 +507,11 @@ namespace CF7Launcher.Tasks
                     }
                     catch (Exception ex) { LogManager.Log("[CF6] checkpoint list failed: " + ex.Message); }
                 }
+                result.Remove("slotProfiles");
+                if (state && message.Value<bool>("success") && result["slots"] is JArray slotList
+                    && _saves?.Archive is ArchiveTask archive && call.WebCallId is string webCallId
+                    && !_leeReplies.ContainsKey(webCallId) && !_recruitReplies.Contains(webCallId))
+                    result["slotProfiles"] = BuildSlotProfiles(slotList, archive);
                 result.Remove("task"); Send(result, call.WebCallId, request.Cmd, request.Instance);
             }
             respond?.Invoke(null);
@@ -487,6 +520,7 @@ namespace CF7Launcher.Tasks
         {
             lock (_gate)
             {
+                if (IsSupersededViewSnapshot(call.Context)) return;
                 if (call.Context.IsContextObservation) _contextReadPending = false;
                 if (call.Context.IsWrite) _writePending = false;
                 RevokeOriginal();

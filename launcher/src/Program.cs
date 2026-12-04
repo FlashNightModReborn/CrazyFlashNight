@@ -2635,6 +2635,17 @@ class Program
         else
             try { form.BeginInvoke(new Action(modifierOverlay.Prewarm)); } catch { modifierOverlay.Prewarm(); }
         BookshelfTask bookshelfTask = new BookshelfTask(socketServer);
+        bookshelfTask.SetLastPlayedLookup(slot =>
+        {
+            var stamp = userPrefs?.LastPlayedBySlot?.GetValue(slot, StringComparison.OrdinalIgnoreCase) as JValue;
+            return stamp?.Value switch
+            {
+                string iso => iso,
+                DateTime time => time.ToUniversalTime().ToString("o"),
+                DateTimeOffset time => time.UtcDateTime.ToString("o"),
+                _ => null
+            };
+        });
         bookshelfTask.SetPermanentSlotApplied(delegate(string slotKey)
         {
             if (userPrefs == null || harnessPolicy != null || userPrefs.LastPlayedSlot == slotKey) return;

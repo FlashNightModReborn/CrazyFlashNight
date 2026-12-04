@@ -1,7 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using CF7Launcher.Tasks;
 using CF7Launcher.Save;
+using CF7Launcher.Tests.Save;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
@@ -9,6 +12,266 @@ namespace Launcher.Tests.Tasks
 {
     public sealed class BookshelfTaskTests
     {
+        [Fact]
+        public void SnapshotAttachesReadOnlySlotProfilesWithoutBloatingFlashPayload()
+        {
+            using var fixture = new SlotProfileFixture();
+            const string slot = "slot_a";
+            fixture.SetDisplayName(slot, "夜巡档");
+            fixture.Task.SetLastPlayedLookup(key => key == slot ? SlotProfileFixture.LastPlayed : null);
+            var snapshot = RebuildBackupStoreTests.BuildSnapshot("巡逻员", 17);
+            snapshot["0"][11] = 2;
+            snapshot["1"][0] = "男变装-基本脸型";
+            snapshot["1"][1] = "发型-男式-Andy发型";
+            snapshot["3"] = 54;
+            snapshot["tasks"]["tasks_finished"] = new JArray(1);
+            Assert.False(SaveMigrator.ValidateResolvedSnapshot(snapshot));
+
+            var expectedEquipment = new JObject();
+            var equipped = (JObject)snapshot["inventory"]["装备栏"];
+            foreach (var (field, key, item) in new[]
+            {
+                ("head", "头部装备", "钢盔"), ("body", "上装装备", "胸甲"), ("hand", "手部装备", "手甲"),
+                ("leg", "下装装备", "工装裤"), ("foot", "脚部装备", "皮鞋"), ("neck", "颈部装备", "围巾"),
+                ("primary", "长枪", "配枪"), ("secondary1", "手枪", "主手"), ("secondary2", "手枪2", "副手"),
+                ("melee", "刀", "短刀"), ("grenade", "手雷", "烟雾弹")
+            })
+            {
+                equipped[key] = new JObject { ["name"] = item, ["value"] = new JObject { ["level"] = 4 } };
+                expectedEquipment[field] = item;
+            }
+            equipped["其他"] = new JObject { ["name"] = "不在画像内" };
+            string shadow = snapshot.ToString(Formatting.None);
+            string shadowPath = fixture.WriteShadow(slot, shadow);
+            var file = new FileInfo(shadowPath);
+            string lastModified = file.LastWriteTimeUtc.ToString("o");
+
+            var response = fixture.RequestSnapshot();
+            var sent = Assert.Single(fixture.Sent);
+            var slots = Assert.IsType<JArray>(sent["slots"]);
+            var row = Assert.IsType<JObject>(Assert.Single(slots));
+            Assert.Equal(2, row.Count);
+            Assert.Equal(slot, row.Value<string>("slot"));
+            Assert.Equal("夜巡档", row.Value<string>("name"));
+            Assert.Null(sent["slotProfiles"]);
+
+            fixture.Task.HandleFlashResponse(response, reply => Assert.Null(reply));
+            var reply = Assert.Single(fixture.Posted);
+            Assert.True(reply.Value<bool>("success"));
+            Assert.True(JToken.DeepEquals(slots, reply["slots"]));
+            var profiles = Assert.IsType<JObject>(reply["slotProfiles"]);
+            Assert.Single(profiles.Properties());
+            var profile = Assert.IsType<JObject>(profiles[slot]);
+            Assert.Equal(13, profile.Count);
+            Assert.Equal(slot, profile.Value<string>("slot"));
+            Assert.Equal("巡逻员", profile.Value<string>("characterName"));
+            Assert.Equal("夜巡档", profile.Value<string>("displayName"));
+            Assert.Equal("巡逻员 Lv.17", profile.Value<string>("mainProgress"));
+            Assert.Equal(54, profile.Value<int>("storyProgress"));
+            Assert.Equal("挑战模式（自限）", profile.Value<string>("difficulty"));
+            Assert.Equal("男", profile.Value<string>("gender"));
+            Assert.False(profile.Value<bool>("corrupt"));
+            Assert.True(profile.Value<bool>("hasShadow"));
+            Assert.Equal(file.Length, profile.Value<long>("size"));
+            Assert.Equal(lastModified, profile.Value<string>("lastModified"));
+            Assert.Equal(SlotProfileFixture.LastPlayed, profile.Value<string>("lastPlayed"));
+            var appearance = Assert.IsType<JObject>(profile["appearance"]);
+            Assert.Equal("男变装-基本脸型", appearance.Value<string>("face"));
+            Assert.Equal("发型-男式-Andy发型", appearance.Value<string>("hair"));
+            Assert.True(JToken.DeepEquals(expectedEquipment, appearance["equipment"]));
+            Assert.Equal("胸甲", appearance.Value<string>("upper"));
+            Assert.Equal("工装裤", appearance.Value<string>("lower"));
+            Assert.Equal("皮鞋", appearance.Value<string>("footwear"));
+            Assert.Equal(shadow, File.ReadAllText(shadowPath));
+            Assert.Equal(lastModified, File.GetLastWriteTimeUtc(shadowPath).ToString("o"));
+        }
+
+        [Fact]
+        public void SlotProfilesHandlesCorruptAndMissingShadowGracefully()
+        {
+            using var fixture = new SlotProfileFixture();
+            var snapshot = RebuildBackupStoreTests.BuildSnapshot("正常角色", 9);
+            fixture.WriteShadow("valid", snapshot.ToString(Formatting.None));
+            string lockedPath = fixture.WriteShadow("locked", snapshot.ToString(Formatting.None));
+            fixture.WriteShadow("broken_json", "{ invalid");
+            snapshot.Remove("shop");
+            fixture.WriteShadow("invalid_snapshot", snapshot.ToString(Formatting.None));
+            fixture.SetDisplayName("catalog_only", "旧档案");
+            fixture.Task.SetLastPlayedLookup(slot => slot == "catalog_only" ? SlotProfileFixture.LastPlayed : null);
+            using var fileLock = File.Open(lockedPath, FileMode.Open, FileAccess.Read, FileShare.None);
+
+            var response = fixture.RequestSnapshot();
+            fixture.Task.HandleFlashResponse(response, null);
+            var reply = Assert.Single(fixture.Posted);
+            Assert.True(reply.Value<bool>("success"));
+            var profiles = Assert.IsType<JObject>(reply["slotProfiles"]);
+            Assert.Equal(5, profiles.Count);
+            foreach (string slot in new[] { "broken_json", "invalid_snapshot", "locked" })
+            {
+                var damaged = Assert.IsType<JObject>(profiles[slot]);
+                Assert.True(damaged.Value<bool>("corrupt"));
+                Assert.True(damaged.Value<bool>("hasShadow"));
+                Assert.Equal(JTokenType.Null, damaged["appearance"].Type);
+            }
+
+            var missing = Assert.IsType<JObject>(profiles["catalog_only"]);
+            Assert.False(missing.Value<bool>("corrupt"));
+            Assert.False(missing.Value<bool>("hasShadow"));
+            Assert.Equal("catalog_only", missing.Value<string>("slot"));
+            Assert.Equal("旧档案", missing.Value<string>("displayName"));
+            Assert.Equal(SlotProfileFixture.LastPlayed, missing.Value<string>("lastPlayed"));
+            Assert.Equal(0L, missing.Value<long>("size"));
+            foreach (string field in new[] { "characterName", "mainProgress", "storyProgress", "difficulty", "gender", "appearance", "lastModified" })
+                Assert.Equal(JTokenType.Null, missing[field].Type);
+            Assert.False(File.Exists(Path.Combine(fixture.Archive.SavesDir, "catalog_only.json")));
+
+            var valid = Assert.IsType<JObject>(profiles["valid"]);
+            Assert.False(valid.Value<bool>("corrupt"));
+            Assert.True(valid.Value<bool>("hasShadow"));
+            Assert.Equal("正常角色 Lv.9", valid.Value<string>("mainProgress"));
+            Assert.IsType<JObject>(valid["appearance"]);
+        }
+
+        [Fact]
+        public void SlotProfilesExcludesTombstonedBookrunAndUnauthorizedSlots()
+        {
+            using var fixture = new SlotProfileFixture();
+            string shadow = RebuildBackupStoreTests.BuildSnapshot("测试角色", 5).ToString(Formatting.None);
+            foreach (string slot in new[] { "admitted", "deleted", "bookrun_internal", "unauthorized" })
+                fixture.WriteShadow(slot, shadow);
+            File.WriteAllText(Path.Combine(fixture.Archive.SavesDir, "deleted.tombstone"), "{}");
+            fixture.Task.SetAutomationSlotAdmission(slot => slot != "unauthorized");
+            var preferenceReads = new List<string>();
+            fixture.Task.SetLastPlayedLookup(slot => { preferenceReads.Add(slot); return null; });
+
+            var response = fixture.RequestSnapshot();
+            var slots = Assert.IsType<JArray>(response["slots"]);
+            Assert.Equal("admitted", Assert.Single(slots).Value<string>("slot"));
+            foreach (string slot in new[] { "deleted", "bookrun_internal", "unauthorized", "../invalid" })
+                slots.Add(new JObject { ["slot"] = slot, ["name"] = slot });
+            slots.Add("malformed_row");
+
+            fixture.Task.HandleFlashResponse(response, null);
+            var reply = Assert.Single(fixture.Posted);
+            Assert.True(JToken.DeepEquals(slots, reply["slots"]));
+            var profiles = Assert.IsType<JObject>(reply["slotProfiles"]);
+            Assert.Equal("admitted", Assert.Single(profiles.Properties()).Name);
+            Assert.Equal("admitted", Assert.Single(preferenceReads));
+            Assert.True(fixture.Archive.IsTombstoned("deleted"));
+            Assert.True(File.Exists(Path.Combine(fixture.Archive.SavesDir, "deleted.json")));
+        }
+
+        [Theory]
+        [InlineData("malformed_response")]
+        [InlineData("invalid_payload")]
+        [InlineData("expired")]
+        [InlineData("non_array_slots")]
+        public void MalformedOrRejectedResponseDoesNotAttachSlotProfiles(string fault)
+        {
+            using var fixture = new SlotProfileFixture();
+            fixture.SetDisplayName("slot_a", "旧档案");
+            var preferenceReads = new List<string>();
+            fixture.Task.SetLastPlayedLookup(slot => { preferenceReads.Add(slot); return null; });
+            var response = fixture.RequestSnapshot();
+            response["slotProfiles"] = new JObject { ["untrusted"] = new JObject() };
+            switch (fault)
+            {
+                case "malformed_response":
+                    response["token"] = "bookshelf.other";
+                    break;
+                case "invalid_payload":
+                    response["success"] = false;
+                    response["error"] = fault;
+                    break;
+                case "expired":
+                    response["success"] = false;
+                    response["phase"] = "expired";
+                    break;
+                case "non_array_slots":
+                    response["slots"] = new JObject();
+                    break;
+            }
+
+            fixture.Task.HandleFlashResponse(response, null);
+            var reply = Assert.Single(fixture.Posted);
+            Assert.Equal(fault == "non_array_slots", reply.Value<bool>("success"));
+            if (fault == "malformed_response" || fault == "invalid_payload")
+                Assert.Equal(fault, reply.Value<string>("error"));
+            Assert.Null(reply["slotProfiles"]);
+            Assert.Empty(preferenceReads);
+        }
+
+        [Fact]
+        public void LeeSnapshotDoesNotAttachSlotProfiles()
+        {
+            using var fixture = new SlotProfileFixture();
+            fixture.SetDisplayName("slot_a", "旧档案");
+            var request = Request("snapshot");
+            request["panel"] = "intelligence";
+            JObject leeReply = null;
+            fixture.Task.HandleLeeWebRequest("snapshot", request, text => leeReply = Read(text));
+            var response = SlotProfileFixture.SnapshotResponse(Assert.Single(fixture.Sent));
+
+            fixture.Task.HandleFlashResponse(response, null);
+            Assert.Empty(fixture.Posted);
+            Assert.Equal("intelligence", leeReply.Value<string>("panel"));
+            Assert.True(leeReply.Value<bool>("success"));
+            Assert.Null(leeReply["slotProfiles"]);
+        }
+
+        private sealed class SlotProfileFixture : IDisposable
+        {
+            internal const string LastPlayed = "2026-12-04T07:05:06.0000000Z";
+            private readonly string _root = Path.Combine(Path.GetTempPath(), "cf7-bookshelf-profiles-" + Guid.NewGuid().ToString("N"));
+            internal readonly ArchiveTask Archive;
+            internal readonly BookshelfTask Task;
+            internal readonly List<JObject> Sent = new();
+            internal readonly List<JObject> Posted = new();
+
+            internal SlotProfileFixture()
+            {
+                Archive = new ArchiveTask(_root);
+                Task = new BookshelfTask(() => true, text => { Sent.Add(Read(text)); return true; });
+                Task.SetSaveContext(new SaveResolutionContext(null, null, Archive, null));
+                Task.SetPostToWeb(text =>
+                {
+                    using var reader = new JsonTextReader(new StringReader(text)) { DateParseHandling = DateParseHandling.None };
+                    Posted.Add(JObject.Load(reader));
+                });
+            }
+
+            internal void SetDisplayName(string slot, string name)
+                => Assert.True(Archive.SlotCatalog.TrySetDisplayName(slot, name, out _, out string error), error);
+
+            internal string WriteShadow(string slot, string json)
+            {
+                string path = Path.Combine(Archive.SavesDir, slot + ".json");
+                File.WriteAllText(path, json);
+                return path;
+            }
+
+            internal JObject RequestSnapshot()
+            {
+                Task.HandleWebRequest("snapshot", Request("snapshot"));
+                return SnapshotResponse(Assert.Single(Sent));
+            }
+
+            internal static JObject SnapshotResponse(JObject wire)
+            {
+                var response = Response(wire, "editing", kind: null, target: null);
+                response["operation"] = "snapshot";
+                response["canSwitch"] = true;
+                response["slots"] = wire["slots"];
+                return response;
+            }
+
+            public void Dispose()
+            {
+                Task.Dispose();
+                Directory.Delete(_root, recursive: true);
+            }
+        }
+
         [Theory]
         [InlineData("switch")]
         [InlineData("return")]
@@ -523,6 +786,29 @@ namespace Launcher.Tests.Tasks
             Assert.False(task.CanOpenOriginal("bookshelf.panel.1", "bookshelf.test.1"));
             task.ClearPending(); Assert.False(task.CanOpenOriginal("bookshelf.panel.1", "bookshelf.test.1"));
             Assert.True(posted.Count == 1); // no original request reached the AS2 write protocol
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void OriginalAccessSurvivesLateSnapshotFromPreviousPanel(bool malformed)
+        {
+            using var fixture = new SlotProfileFixture();
+            var old = fixture.RequestSnapshot();
+            var reopen = Request("snapshot", "call.2", "bookshelf.test.2");
+            reopen["panelInstanceId"] = "bookshelf.panel.2";
+            fixture.Task.HandleWebRequest("snapshot", reopen);
+            var current = SlotProfileFixture.SnapshotResponse(fixture.Sent[1]);
+            current["outcomePending"] = false;
+            fixture.Task.HandleFlashResponse(current, null);
+
+            old["outcomePending"] = false;
+            if (malformed) old.Remove("phase");
+            fixture.Task.HandleFlashResponse(old, null);
+
+            Assert.True(fixture.Task.CanOpenOriginal("bookshelf.panel.2", "bookshelf.test.2"));
+            Assert.False(fixture.Task.CanOpenOriginal("bookshelf.panel.1", "bookshelf.test.1"));
+            Assert.Equal("bookshelf.panel.2", Assert.Single(fixture.Posted).Value<string>("panelInstanceId"));
         }
 
         [Theory]
