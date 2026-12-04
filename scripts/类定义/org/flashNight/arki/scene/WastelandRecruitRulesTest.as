@@ -66,6 +66,9 @@ class org.flashNight.arki.scene.WastelandRecruitRulesTest {
                 "new recruit enrollment rejects a changed timestamp even after entering the stage");
             check(WastelandRecruitRules.checkpointRun(run, run).startedAt == run.startedAt,
                 "exact enrollment resumes with its original timestamp");
+            child.startedAt = run.startedAt; child.outcome = "victory";
+            check(WastelandRecruitRules.checkpointRun(run, child) == null,
+                "an exact finished child is reserved for settlement and cannot resume");
             var allStages:Array = WastelandRecruitRules.stages(run, 0);
             check(allStages.length === 6, "six selected maps produce six real stages");
             var totalExperience:Number = 0;

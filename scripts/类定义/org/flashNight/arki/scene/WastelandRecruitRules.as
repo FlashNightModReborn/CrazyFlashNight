@@ -56,10 +56,11 @@ class org.flashNight.arki.scene.WastelandRecruitRules {
     /** Host 分别从原槽和独立子槽读档。旧版首次进场会改写子槽时刻，恢复时只修正读出的副本。 */
     public static function checkpointRun(enrolled:Object, saved:Object):Object {
         if (!validRun(enrolled) || !validRun(saved) || enrolled.v !== saved.v
+                || enrolled.outcome !== "active" || saved.outcome !== "active"
                 || !PersistedSnapshot.sameData(enrolled.route, saved.route)
                 || !PersistedSnapshot.sameData(enrolled.actor, saved.actor)) return null;
         if (sameRun(enrolled, saved)) return PersistedSnapshot.cloneData(saved);
-        if (enrolled.v !== 1 || enrolled.outcome !== "active" || saved.outcome !== "active"
+        if (enrolled.v !== 1
                 || enrolled.debug !== false || saved.debug !== false
                 || enrolled.graduate !== false || saved.graduate !== false
                 || saved.started !== true || saved.clockVersion !== 1
