@@ -105,6 +105,7 @@ class org.flashNight.arki.pause.PauseManager {
 
     // 重入保护：subscriber 内若再调 set/lease 触发新一轮 watch，跳过递归分发
     private static var _dispatching:Boolean = false;
+    private static var _dispatchTarget:Boolean = false;
 
     //----------------------------------
     // 生命周期
@@ -163,17 +164,26 @@ class org.flashNight.arki.pause.PauseManager {
         }
         if (PauseManager._dispatching) return newVal;
         PauseManager._dispatching = true;
-
-        // 写时快照 subscribers 数组：subscriber 内可安全调 unsubscribe（自己或他人），
-        // 当前轮分发仍以 snapshot 为准；新 subscribe 进来的回调本轮不触发。
-        var subs:Array = PauseManager._subscribers.concat();
-        var len:Number = subs.length;
-        for (var i:Number = 0; i < len; i++) {
-            var sub:Object = subs[i];
-            sub.fn.call(sub.scope, newVal, oldVal, tag);
+        PauseManager._dispatchTarget = newVal === true;
+        try {
+            // 写时快照 subscribers 数组：subscriber 内可安全调 unsubscribe（自己或他人），
+            // 当前轮分发仍以 snapshot 为准；新 subscribe 进来的回调本轮不触发。
+            var subs:Array = PauseManager._subscribers.concat();
+            var len:Number = subs.length;
+            for (var i:Number = 0; i < len; i++) {
+                var sub:Object = subs[i];
+                try {
+                    sub.fn.call(sub.scope, newVal, oldVal, tag);
+                } catch (err) {
+                    trace("[PauseManager] subscriber error: " + err);
+                }
+            }
+        } finally {
+            PauseManager._dispatching = false;
         }
-
-        PauseManager._dispatching = false;
+        // 重入保护：若订阅者在释放暂停期间同步取得新 claim 或进入 reward pending，
+        // 返回前以当前权威状态折回 true，避免外层 return false 覆盖新 claim 导致有效态分裂。
+        if (PauseManager._rewardCommitPending || PauseManager._claimCount > 0) return true;
         return newVal;
     }
 
@@ -252,9 +262,13 @@ class org.flashNight.arki.pause.PauseManager {
     // 带 owner tag 的写入。owner 例：'shop' / 'dialog' / 'stage' / 'merc'；
     // 业务侧裸写 _root.暂停 = ... 不调本方法，subscribers 收到 tag === null。
     public static function set(value:Boolean, owner:String):Void {
+        var prevTag:String = PauseManager._writerTag;
         PauseManager._writerTag = owner;
-        _root.暂停 = value;
-        PauseManager._writerTag = null;
+        try {
+            _root.暂停 = value;
+        } finally {
+            PauseManager._writerTag = prevTag;
+        }
     }
 
     //----------------------------------
@@ -299,13 +313,18 @@ class org.flashNight.arki.pause.PauseManager {
         if (value === true) {
             if (PauseManager._claimCount == 0) {
                 PauseManager._unownedPause = PauseManager._rewardCommitPending
-                    ? PauseManager._rewardResumeValue : PauseManager.isPaused();
+                    ? PauseManager._rewardResumeValue
+                    : (PauseManager._dispatching ? PauseManager._dispatchTarget : PauseManager.isPaused());
             }
             PauseManager._claims[leaseId] = {owner: owner};
             PauseManager._claimCount++;
+            var prevWriting:Boolean = PauseManager._claimWriting;
             PauseManager._claimWriting = true;
-            PauseManager.set(true, owner);
-            PauseManager._claimWriting = false;
+            try {
+                PauseManager.set(true, owner);
+            } finally {
+                PauseManager._claimWriting = prevWriting;
+            }
             return leaseId;
         }
         PauseManager._leases[leaseId] = {
@@ -334,9 +353,13 @@ class org.flashNight.arki.pause.PauseManager {
             PauseManager._claimCount--;
             if (PauseManager._claimCount <= 0) {
                 PauseManager._claimCount = 0;
+                var prevWriting:Boolean = PauseManager._claimWriting;
                 PauseManager._claimWriting = true;
-                PauseManager.set(PauseManager._unownedPause, claim.owner + ":release");
-                PauseManager._claimWriting = false;
+                try {
+                    PauseManager.set(PauseManager._unownedPause, claim.owner + ":release");
+                } finally {
+                    PauseManager._claimWriting = prevWriting;
+                }
             }
             return;
         }

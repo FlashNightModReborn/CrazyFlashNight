@@ -1282,6 +1282,10 @@ namespace CF7Launcher.Tasks
             int remaining = sanitized.Value<int>("remainingCount");
             if (_unknownCloseRemainingBefore == 0)
                 return state == "CONSUMED" && remaining == 0;
+            if (IsMapChestStashedClose(entry.Binding, _unknownCloseAbandon,
+                    _unknownCloseRemainingBefore, state, remaining,
+                    sanitized["terminal"] as JObject))
+                return true;
             return _unknownCloseAbandon && state == "ABANDONED"
                 && remaining == _unknownCloseRemainingBefore;
         }
@@ -2212,7 +2216,7 @@ namespace CF7Launcher.Tasks
             }
             else if (!TryValidateResponseShape(entry, success, authorityTerminal,
                     authoritySuspended, state, revision, closeLease, snapshots, tooltip,
-                    materials, entry.Binding.LootContainerId, remaining)) return false;
+                    materials, terminal, entry.Binding.LootContainerId, remaining)) return false;
 
             // Mixed-cut fence (ADR 2026-09-03): a pending / commit_pending reward root
             // response must not carry an applicable asset projection. The durable prefix
@@ -2516,10 +2520,26 @@ namespace CF7Launcher.Tasks
             return true;
         }
 
+        private static bool IsMapChestStashedClose(LootPanelCoordinator.Binding binding,
+            bool abandon, int remainingBefore, string state, int remainingAfter, JObject terminal)
+        {
+            return binding != null
+                && binding.SourceKind == LootPanelCoordinator.MapChestSource
+                && !abandon
+                && remainingBefore > 0
+                && state == "CONSUMED"
+                && remainingAfter == 0
+                && terminal != null
+                && string.Equals(terminal.Value<string>("kind"), "CONSUMED",
+                    StringComparison.Ordinal)
+                && string.Equals(terminal.Value<string>("reason"), "user_stashed",
+                    StringComparison.Ordinal);
+        }
+
         private static bool TryValidateResponseShape(PendingRequest entry, bool success,
             bool authorityTerminal, bool authoritySuspended, string state,
             int authorityRevision, string closeLease, JArray snapshots, JObject tooltip,
-            JArray materials, string lootContainerId, int remainingCount)
+            JArray materials, JObject terminal, string lootContainerId, int remainingCount)
         {
             string cmd = entry.WebCmd;
             if (authoritySuspended && !success) return false;
@@ -2552,6 +2572,13 @@ namespace CF7Launcher.Tasks
                     return authorityTerminal && state == "ABANDONED"
                         && remainingCount == entry.CloseRemainingBefore
                         && string.IsNullOrEmpty(closeLease)
+                        && snapshots.Count == 0 && tooltip == null && materials == null;
+                }
+                if (authorityTerminal
+                    && IsMapChestStashedClose(entry.Binding, entry.CloseAbandon,
+                        entry.CloseRemainingBefore, state, remainingCount, terminal))
+                {
+                    return string.IsNullOrEmpty(closeLease)
                         && snapshots.Count == 0 && tooltip == null && materials == null;
                 }
                 return authoritySuspended

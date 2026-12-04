@@ -4222,5 +4222,115 @@ namespace CF7Launcher.Tests.Tasks
                 claim.Value<string>("operationId")), null);
             Assert.Equal(1, harness.PostedCount);
         }
+
+        [Fact]
+        public void MapChestNonEmptyClose_UserStashedConsumed_ClosesExactTrackedVisual()
+        {
+            using var harness = new Harness();
+            PrimeActiveAuthority(harness, true);
+            JObject request = Request("close", "close.mapchest.stash");
+            request["expectedAuthorityRevision"] = 1;
+            harness.Task.HandleWebRequest(request);
+            JObject flash = harness.Sent[1];
+
+            JObject stashed = TerminalResponse(flash,
+                request.Value<string>("operationId"), "CONSUMED", 2, 0);
+            ((JObject)stashed["terminal"])["reason"] = "user_stashed";
+            harness.Task.HandleFlashResponse(stashed, null);
+
+            JObject posted = harness.PostedAt(1);
+            AssertExactResponseWrapper(posted);
+            Assert.True(posted.Value<bool>("success"));
+            Assert.Equal("CONSUMED", posted.Value<string>("state"));
+            Assert.Equal(0, posted.Value<int>("remainingCount"));
+            Assert.Equal("user_stashed", posted["terminal"].Value<string>("reason"));
+            Assert.Equal(1, harness.Panel.CloseCalls);
+            Assert.Equal(LootPanelCoordinator.BindingState.TerminalCloseQueued,
+                harness.Coordinator.State);
+            Assert.True(harness.Coordinator.IsAuthorityTerminalCloseKnownExact(
+                PanelInstanceId));
+        }
+
+        [Fact]
+        public void MapChestNonEmptyClose_AckLossAndDetach_UserStashedQueryProvesAndSettles()
+        {
+            using (var harness = new Harness(timeoutMs: 40))
+            {
+                PrimeActiveAuthority(harness, true);
+                JObject request = Request("close", "close.mapchest.timeout");
+                request["expectedAuthorityRevision"] = 1;
+                harness.Task.HandleWebRequest(request);
+                Assert.True(SpinWait.SpinUntil(delegate { return harness.PostedCount == 2; },
+                    2000));
+                Assert.Equal("reconcile_required", harness.Task.WriteState);
+
+                harness.Task.HandleWebRequest(Request("query", "query.mapchest.stash"));
+                JObject query = harness.Sent[2];
+                JObject stashed = TerminalResponse(query,
+                    request.Value<string>("operationId"), "CONSUMED", 2, 0);
+                ((JObject)stashed["terminal"])["reason"] = "user_stashed";
+                harness.Task.HandleFlashResponse(stashed, null);
+
+                Assert.Equal("idle", harness.Task.WriteState);
+                Assert.Equal("CONSUMED", harness.PostedAt(2).Value<string>("state"));
+                Assert.Equal(1, harness.Panel.CloseCalls);
+                Assert.Equal(LootPanelCoordinator.BindingState.TerminalCloseQueued,
+                    harness.Coordinator.State);
+            }
+
+            using (var detachHarness = new Harness())
+            {
+                PrimeActiveAuthority(detachHarness, true);
+                JObject request = Request("close", "close.mapchest.detach");
+                request["expectedAuthorityRevision"] = 1;
+                detachHarness.Task.HandleWebRequest(request);
+                DetachSocketLoot(detachHarness);
+                JObject query = detachHarness.SentAt(2);
+                JObject stashed = TerminalResponse(query,
+                    request.Value<string>("operationId"), "CONSUMED", 2, 0);
+                ((JObject)stashed["terminal"])["reason"] = "user_stashed";
+                detachHarness.Task.HandleFlashResponse(stashed, null);
+
+                Assert.Equal("idle", detachHarness.Task.WriteState);
+                Assert.Equal(1, detachHarness.DetachedReconcileSettled);
+            }
+        }
+
+        [Fact]
+        public void NonEmptyClose_RejectsUserStashedForStageSettlementAndWrongReason()
+        {
+            using (var wrongReason = new Harness())
+            {
+                PrimeActiveAuthority(wrongReason, true);
+                JObject request = Request("close", "close.mapchest.badreason");
+                request["expectedAuthorityRevision"] = 1;
+                wrongReason.Task.HandleWebRequest(request);
+                JObject flash = wrongReason.Sent[1];
+
+                // Default TerminalResponse has reason="player_closed", not "user_stashed".
+                wrongReason.Task.HandleFlashResponse(TerminalResponse(flash,
+                    request.Value<string>("operationId"), "CONSUMED", 2, 0), null);
+
+                Assert.Equal("reconcile_required", wrongReason.Task.WriteState);
+                Assert.Equal(0, wrongReason.Panel.CloseCalls);
+            }
+
+            using (var stage = new Harness(stageSettlement: true))
+            {
+                PrimeActiveAuthority(stage, true);
+                JObject request = Request("close", "close.stage.userstashed");
+                request["expectedAuthorityRevision"] = 1;
+                stage.Task.HandleWebRequest(request);
+                JObject flash = stage.Sent[1];
+
+                JObject stashed = TerminalResponse(flash,
+                    request.Value<string>("operationId"), "CONSUMED", 2, 0);
+                ((JObject)stashed["terminal"])["reason"] = "user_stashed";
+                stage.Task.HandleFlashResponse(stashed, null);
+
+                Assert.Equal("reconcile_required", stage.Task.WriteState);
+                Assert.Equal(0, stage.Panel.CloseCalls);
+            }
+        }
     }
 }
