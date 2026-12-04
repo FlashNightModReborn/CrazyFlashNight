@@ -92,8 +92,14 @@ def power(item, slot, mods, enhance):
     Native tests compare every final slot with EquipmentCalculator.calculatePure.
     """
     percentage = flat = Decimal(0)
+    independent = Decimal(1)
+    barrel = mods.get('强化金属管')
+    barrel_branch = None if barrel is None else barrel.find("stats/useSwitch/use[@name='战斗步枪,狙击步枪']")
     for stats in stats_for(item, slot['mods'], mods):
         for op in stats:
+            if stats is barrel_branch and op.tag == 'multiplier' and op.find('power') is not None:
+                independent *= 1 + Decimal(op.findtext('power')) / 100
+                continue
             if op.tag not in ('percentage', 'flat') and op.find('power') is not None:
                 raise ValueError('Unsupported fixed power operator: ' + op.tag)
         percentage += Decimal(stats.findtext('percentage/power', '0')) / 100
@@ -102,7 +108,8 @@ def power(item, slot, mods, enhance):
     # through Python's different addition order. All final anchors are then
     # checked against AVM1's actual PropertyOperators, not assumed equivalent.
     raw = Decimal(item.findtext('data/power')) * (Decimal(str(enhance[slot['enhancement']])) + percentage)
-    return float(raw.quantize(Decimal(1), rounding=ROUND_HALF_UP) + flat)
+    ordinary = raw.quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    return float((ordinary * independent).quantize(Decimal(1), rounding=ROUND_HALF_UP) + flat)
 
 
 def compensated(raw, row, profile, stage, is_long):

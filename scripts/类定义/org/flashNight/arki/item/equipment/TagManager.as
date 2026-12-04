@@ -56,7 +56,8 @@ class org.flashNight.arki.item.equipment.TagManager {
         if (!mods) mods = [];
 
         // 【重构】复用 buildPresentTagsDict 构建 presentTags（单一真源）
-        context.presentTags = buildPresentTagsDict(mods, itemData, ModRegistry.getModDict());
+        var dict:Object = ModRegistry.getModDict();
+        context.presentTags = buildPresentTagsDict(ModRegistry.activeMods(item.name, mods, dict), itemData, dict);
 
         if (_debugMode) {
             var presentList:Array = [];
@@ -151,6 +152,7 @@ class org.flashNight.arki.item.equipment.TagManager {
         for (var i:Number = 0; i < mods.length; i++) if (mods[i] === modName) return -2;
         if (!state || state.item !== item) state = createModState(item, itemData);
         if (!matchesModType(modData, state) || !matchesAllowedModTags(modData, state.allowedTags)) return -64;
+        if (ModRegistry.isDormantForHost(item.name, modData)) return -128;
         if (!matchesRequiredTags(modData, state)) return -16;
         if (modData.tagValue) {
             for (var j:Number = 0; j < mods.length; j++) {
@@ -177,8 +179,8 @@ class org.flashNight.arki.item.equipment.TagManager {
                     return -4; // <skill> 非战技定义（说明文本），不能被覆盖
                 }
             }
-            for (var specialIndex:Number = 0; specialIndex < mods.length; specialIndex++) {
-                var installedSpecialMod:Object = ModRegistry.getModData(mods[specialIndex]);
+            for (var specialIndex:Number = 0; specialIndex < state.activeMods.length; specialIndex++) {
+                var installedSpecialMod:Object = state.dict[state.activeMods[specialIndex]];
                 if (!installedSpecialMod) continue;
                 if (installedSpecialMod.subweapon || ModRegistry.resolveSkillForUse(installedSpecialMod, itemUseLookup)) {
                     return -4;
@@ -206,7 +208,8 @@ class org.flashNight.arki.item.equipment.TagManager {
 
         var itemData:Object = ItemUtil.getRawItemData(item.name) || {};
         var mods:Array = item.value.mods || [];
-        var useLookup:Object = buildUseLookupForMods(mods, itemData, ModRegistry.getModDict());
+        var dict:Object = ModRegistry.getModDict();
+        var useLookup:Object = buildUseLookupForMods(ModRegistry.activeMods(item.name, mods, dict), itemData, dict);
         var requiredTagDict:Object = ModRegistry.resolveRequiredTagsForUse(modData, useLookup);
         var tagContext:Object = buildTagContext(item, itemData);
         var missingTags:Array = [];
@@ -236,9 +239,10 @@ class org.flashNight.arki.item.equipment.TagManager {
         var dict:Object = ModRegistry.getModDict();
         var before:Object = createStructureState(raw, mods, dict);
         var after:Object = createStructureState(raw, remaining, dict);
-        for (i = 0; i < remaining.length; i++) {
-            var mod:Object = dict[remaining[i]];
-            if (mod && losesDependency(mod, before, after)) result.push(remaining[i]);
+        for (i = 0; i < after.activeMods.length; i++) {
+            var name:String = after.activeMods[i];
+            var mod:Object = dict[name];
+            if (mod && losesDependency(mod, before, after)) result.push(name);
         }
         return result;
     }
@@ -273,6 +277,7 @@ class org.flashNight.arki.item.equipment.TagManager {
             var mod:Object = state.dict[name];
             // 展示保留满槽、同名、同 tag 与特殊槽占用项，安装策略单独编排。
             if (!mod || !matchesModType(mod, state) || !matchesAllowedModTags(mod, state.allowedTags)
+                    || ModRegistry.isDormantForHost(item.name, mod)
                     || !matchesRequiredTags(mod, state) || !matchesBlockedTags(mod, state)
                     || checkBulletConstraints(mod, state) != 1 || !matchesInstallCondition(mod, state)
                     || !matchesHitBehavior(mod, name, state)) continue;
@@ -456,12 +461,13 @@ class org.flashNight.arki.item.equipment.TagManager {
 
     private static function createStructureState(raw:Object, mods:Array, dict:Object):Object {
         if (!raw) raw = {};
+        var activeMods:Array = ModRegistry.activeMods(raw.name, mods, dict);
         var uses:Object = buildTagDict(raw.use || "");
         var weapons:Object = {};
         if (raw.weapontype) weapons[raw.weapontype] = true;
         var grantedUses:Object = {};
-        for (var i:Number = 0; i < mods.length; i++) {
-            var mod:Object = dict[mods[i]];
+        for (var i:Number = 0; i < activeMods.length; i++) {
+            var mod:Object = dict[activeMods[i]];
             for (var useKey:String in mod.grantsUseDict) {
                 uses[useKey] = true;
                 grantedUses[useKey] = true;
@@ -469,8 +475,8 @@ class org.flashNight.arki.item.equipment.TagManager {
             for (var weaponKey:String in mod.grantsWeapontypeDict) weapons[weaponKey] = true;
         }
         var lookup:Object = ModRegistry.buildItemUseLookup(raw.use || "", raw.weapontype || "", grantedUses);
-        return {raw:raw, mods:mods, dict:dict, uses:uses, weapons:weapons, useLookup:lookup,
-            presentTags:buildPresentTagsDict(mods, raw, dict, lookup),
+        return {raw:raw, mods:mods, activeMods:activeMods, dict:dict, uses:uses, weapons:weapons, useLookup:lookup,
+            presentTags:buildPresentTagsDict(activeMods, raw, dict, lookup),
             allowedTags:allowedModTagDict(raw), blockedTags:buildTagDict(raw.blockedTags || "")};
     }
 
@@ -532,7 +538,7 @@ class org.flashNight.arki.item.equipment.TagManager {
         if (!mod._hasHitBehavior && !mod.grantsUseDict && state.mods.length == 0) return true;
         var base:Object = baseData(state);
         if (!base || !base.data) return false;
-        var candidates:Array = state.mods.concat([modName]);
+        var candidates:Array = state.activeMods.concat([modName]);
         var lookup:Object = mod.grantsUseDict
             ? buildUseLookupForMods(candidates, state.raw, state.dict) : state.useLookup;
         return ModRegistry.validateHitBehaviorProvision(candidates,
@@ -558,8 +564,12 @@ class org.flashNight.arki.item.equipment.TagManager {
         var oldNames:Object = {};
         for (var i:Number = 0; i < item.value.mods.length; i++) oldNames[item.value.mods[i]] = true;
         for (i = 0; i < afterMods.length; i++) {
-            var mod:Object = dict[afterMods[i]];
-            if (oldNames[afterMods[i]] && mod && losesDependency(mod, before, after)) return true;
+            var name:String = afterMods[i];
+            var mod:Object = dict[name];
+            if (!mod) continue;
+            if (ModRegistry.isDormantForHost(item.name, mod)) {
+                if (!oldNames[name]) return true;
+            } else if (oldNames[name] && losesDependency(mod, before, after)) return true;
         }
         return false;
     }

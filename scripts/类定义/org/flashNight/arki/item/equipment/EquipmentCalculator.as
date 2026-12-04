@@ -62,6 +62,7 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         // Capture the host's pellet count after tier replacement, before any accessory operators.
         var originalPellets:Number = data.split;
         var nativeSlug:Boolean = itemData.slugForm != undefined && value.slugMode === true;
+        var activeMods:Array = ModRegistry.activeMods(itemData.name, value.mods, modRegistry);
 
         // An optional single-hand profile uses the same upgrade/mod operators.
         // Snapshot after tier selection; never persist derived values to item saves.
@@ -78,13 +79,13 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
 
         // Compose after tier replacement and before the no-mod fast path, so removal
         // also retires old projected attrs. Skill/slot rules remain separate.
-        var lifecycle:Object = EquipmentLifecyclePolicy.merge(itemData.lifecycle, value.mods, modRegistry);
+        var lifecycle:Object = EquipmentLifecyclePolicy.merge(itemData.lifecycle, activeMods, modRegistry);
         if (lifecycle != undefined) itemData.lifecycle = lifecycle;
         else delete itemData.lifecycle;
 
         // 若装备自带副武器，先规范化根层数据，供 tooltip / 初始化读取。
         SubweaponDataUtil.normalizeItemSubweapon(itemData);
-        if (!nativeSlug && value.level < 2 && (!value.mods || value.mods.length <= 0)) {
+        if (!nativeSlug && value.level < 2 && (!activeMods || activeMods.length <= 0)) {
             projectSingleHand(itemData, singleSource, singleValue, config, modRegistry);
             return itemData;
         }
@@ -99,7 +100,7 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
 
         // Step 3: 累积配件修改器
         // 【扩展】传入完整 itemData 以支持 tagSwitch（基于结构的条件加成）
-        var modifiers:Object = accumulateModifiers(value.mods, itemData, modRegistry);
+        var modifiers:Object = accumulateModifiers(activeMods, itemData, modRegistry);
         if (itemData._hitBehaviorInvalid === true) {
             if (data) delete data.hitBehavior;
             return null;

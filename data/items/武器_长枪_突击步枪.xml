@@ -104,7 +104,7 @@
       </profiles>
     </balance>
   </item>
-  <item weapontype="突击步枪">
+  <item weapontype="战斗步枪">
     <name>HKG3</name>
     <displayname>G3A3</displayname>
     <icon>HKG3</icon>
@@ -134,7 +134,7 @@
       <bulletsize>30</bulletsize>
       <power>260</power>
       <impact>25</impact>
-      <reloadPenalty>0</reloadPenalty>
+      <reloadPenalty>17</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>

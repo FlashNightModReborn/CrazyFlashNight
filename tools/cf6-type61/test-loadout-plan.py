@@ -110,6 +110,20 @@ class LoadoutPlanTests(unittest.TestCase):
         self.assertEqual(rules.power(item, dict(enhancement=12, mods=['强化金属管']), self.mods, enhance), 1840)
         self.assertEqual(rules.power(item, dict(enhancement=12, mods=['弹簧']), self.mods, enhance), 1827)
 
+    def test_rifle_barrel_independent_zone_rounds_after_the_ordinary_zone(self):
+        item = self.gun('HKG3')
+        item.find('data/power').text = '120'
+        self.assertEqual(rules.power(item, dict(enhancement=1, mods=['强化金属管']), self.mods, {1: 1}), 134)
+        item.set('weapontype', '突击步枪')
+        self.assertEqual(rules.power(item, dict(enhancement=1, mods=['强化金属管']), self.mods, {1: 1}), 128)
+
+    def test_other_independent_power_operators_remain_outside_the_closed_oracle(self):
+        mods = dict(self.mods)
+        mods['弹簧'] = copy.deepcopy(mods['弹簧'])
+        ET.SubElement(ET.SubElement(mods['弹簧'].find('stats'), 'multiplier'), 'power').text = '5'
+        with self.assertRaisesRegex(ValueError, 'Unsupported fixed power operator'):
+            rules.power(self.gun('HKG3'), dict(enhancement=1, mods=['弹簧']), mods, {1: 1})
+
 
 if __name__ == '__main__':
     unittest.main()

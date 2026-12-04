@@ -1,6 +1,8 @@
 ﻿import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.item.EquipmentUtil;
 import org.flashNight.arki.item.equipment.*;
+import org.flashNight.arki.merc.ManagedLongGunService;
+import org.flashNight.arki.bullet.BulletComponent.Loader.AttributeLoader;
 import org.flashNight.gesh.xml.XMLParser;
 import org.flashNight.gesh.object.ObjectUtil;
 
@@ -100,8 +102,93 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
             }
             basic.allowedModTags="等级校正";basic.blockedTags="等级校正";
             check(TagManager.checkModAvailability(item,basic,"电脑芯片")==-64,"deny rules still override an allowed tag");
+            testRifles(input, mods);
         } catch(error:Error) {check(false,"exception "+error.message);}
         finish();
+    }
+
+    private static function testRifles(input:Object, mods:Array):Void {
+        var rifles:Array = XMLParser.configureDataAsArray(input.rifles.item);
+        for (var i:Number = 0; i < rifles.length; i++) ItemUtil.itemDataDict[rifles[i].name] = rifles[i];
+        var bulletInit:Object = org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer;
+        var previousAttributeMap:Object = bulletInit.attributeMap;
+        var attributeMap:Object = {};
+        var loader:AttributeLoader = new AttributeLoader();
+        var rays:Array = XMLParser.configureDataAsArray(input.rays.bullet);
+        for (i = 0; i < rays.length; i++) attributeMap[rays[i].name] = loader.load(rays[i]);
+        bulletInit.attributeMap = attributeMap;
+        try {
+            testRifleClassification(ItemUtil.itemDataDict.HKG3, ItemUtil.itemDataDict.HKSL8);
+            testG1111RayAdmission(ItemUtil.itemDataDict.G1111, mods);
+            var sniper = itemFor(ItemUtil.itemDataDict.Sniper);
+            sniper.value.mods = ["非栓式机构"];
+            var automatic:Object = sniper.getData();
+            check(automatic.data.interval == 300 && automatic.data.singleshoot == false
+                && automatic.data.reloadType == "tube", "生产狙击非栓的 400→300 与旧装填合同");
+        } finally {
+            bulletInit.attributeMap = previousAttributeMap;
+        }
+    }
+
+    private static function testRifleClassification(raw:Object, otherBattleRifle:Object):Void {
+        var item = itemFor(raw);
+        var locked:Object = ManagedLongGunService.evaluateItemForPet([66,8,200,0,0,{}], item);
+        var eligible:Object = ManagedLongGunService.evaluateItemForPet([66,9,200,0,0,{}], item);
+        check(!locked.success && locked.error == "weapon_level_locked", "HKG3 初阶仍受等级门约束");
+        check(eligible.success && eligible.weaponType == "战斗步枪" && eligible.requirementLevel == 9
+            && raw.data.reloadPenalty == 17, "真实 HKG3 分类、RP 和 T800 初阶资格");
+        check(ManagedLongGunService.evaluateItemForPet([66,15,200,0,0,{}], item).success,
+            "HKG3 初阶在等级上限内仍可交付");
+        check(ManagedLongGunService.evaluateDataForPet([66,15,200,0,0,{}], otherBattleRifle).error
+            == "weapon_type_locked", "HKG3 名称例外不扩大其他战斗步枪的资格");
+
+        var lowerRail:Array = ["下挂霰弹枪", "下挂冲锋枪", "M203榴弹发射器", "下挂镇暴装置",
+            "下挂微型导弹发射器", "下挂转轮霰弹枪", "下挂金属风暴榴弹发射器", "下挂喷火器"];
+        for (var i:Number = 0; i < lowerRail.length; i++) {
+            var name:String = lowerRail[i];
+            item.value.mods = [name];
+            check(item.getData().subweapon != undefined && TagManager.canRemoveMod(item, name) == 1,
+                "旧 HKG3 已装下挂生效且可拆 " + name);
+            item.value.mods = [];
+            check(TagManager.checkModAvailability(item, item.getData(), name) == -64, "HKG3 裸重装受门限 " + name);
+            item.value.mods = ["战术鱼骨零件"];
+            check(TagManager.checkModAvailability(item, item.getData(), name) == 1, "HKG3 鱼骨后可装 " + name);
+        }
+        var tags:Object = TagManager.buildTagContext(item, raw).presentTags;
+        check(tags.NOAH === true && tags.电力 === true, "战斗类鱼骨提供 NOAH 与电力");
+        check(TagManager.checkModAvailability(item, item.getData(), "电脑芯片") == 1
+            && TagManager.checkModAvailability(item, item.getData(), "下挂铁血肩炮") == 1,
+            "HKG3 鱼骨恢复芯片及肩炮结构门");
+    }
+
+    private static function testG1111RayAdmission(raw:Object, mods:Array):Void {
+        var item = itemFor(raw);
+        var rail:String = "战术鱼骨零件";
+        var mainRayCount:Number = 0;
+        item.value.mods = [rail];
+        var original:Object = item.getData();
+        var menu:Array = EquipmentUtil.getAvailableModMaterials(item);
+        for (var i:Number = 0; i < mods.length; i++) {
+            var name:String = mods[i].name;
+            if (!ModRegistry.isMainRayTakeover(mods[i])) continue;
+            mainRayCount++;
+            check(TagManager.checkModAvailability(item, original, name) != 1 && !has(menu, name),
+                "G1111 主射线不进入新装路径 " + name);
+            check(TagManager.hasNewInvalidModDependencies(item, [rail, name]), "G1111 完整候选拒绝 " + name);
+            item.value.mods = [rail, name];
+            var retained:Object = item.getData();
+            check(retained.data.bullet == original.data.bullet && retained.data.power == original.data.power
+                && retained.data.split == original.data.split && retained.data.impact == original.data.impact
+                && retained.data.damagetype == original.data.damagetype && retained.data.magictype == original.data.magictype
+                && item.value.mods.length == 2 && item.value.mods[1] == name && TagManager.canRemoveMod(item, name) == 1,
+                "G1111 历史射线保留记录且整件休眠 " + name);
+            item.value.mods = [rail];
+        }
+        check(mainRayCount == 19, "生产清册识别全部主枪射线弹");
+        check(!ModRegistry.isMainRayTakeover(ModRegistry.getModData("下挂镇暴装置"))
+            && !ModRegistry.isMainRayTakeover(ModRegistry.getModData("下挂喷火器")), "独立下挂射线不属于主弹体接管");
+        item.value.mods = ["热能射线弹-强化"];
+        check(TagManager.buildTagContext(item, raw).presentTags.电力 !== true, "休眠射线不授予电力");
     }
     private static function finish():Void {
         if(completed)return;completed=true;

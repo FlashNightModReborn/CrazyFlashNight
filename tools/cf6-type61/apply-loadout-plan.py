@@ -62,7 +62,7 @@ def main():
             if path.read_text('utf-8') != data:
                 raise ValueError('Stale reviewed loadout stage: ' + path.name)
         else:
-            path.write_text(data, encoding='utf-8')
+            path.write_text(data, encoding='utf-8', newline='\n')
     print(json.dumps(dict(slots=count, expandedLongguns=expanded, admittedMods=len(used), check=args.check)))
 
 

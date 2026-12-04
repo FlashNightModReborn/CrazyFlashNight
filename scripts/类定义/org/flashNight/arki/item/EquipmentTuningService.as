@@ -14,6 +14,7 @@ import org.flashNight.arki.item.EquipmentUtil;
 import org.flashNight.arki.item.InventoryPanelService;
 import org.flashNight.arki.item.PlayerAssetTransaction;
 import org.flashNight.arki.item.equipment.EquipmentStatProjector;
+import org.flashNight.arki.item.equipment.ModRegistry;
 import org.flashNight.arki.item.equipment.TagManager;
 import org.flashNight.neur.Event.EventBus;
 
@@ -1425,9 +1426,10 @@ class org.flashNight.arki.item.EquipmentTuningService {
             materialNames[modName] = true;
             if (modSeen[modName] != true) {
                 modSeen[modName] = true;
+                var dormant:Boolean = ModRegistry.isDormantForHost(item.name, modState.dict[modName]);
                 modCandidates.push(buildModCandidateProjection(
                     modKey, modName, materials.getValue(modName), true,
-                    false, modAvailabilityReason(-2)
+                    false, dormant ? "G1111 的专用发射使此主枪射线配件休眠，仍可拆卸" : modAvailabilityReason(-2)
                 ));
             }
         }

@@ -9,12 +9,14 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'tmp/unified61-review'
 EXCLUDED = ('极品UZI的KING版',)
 TACTICAL_SHOTGUNS = {'Origin12战术版', 'Vepr12紧凑改装型', 'KHAOS 12战术版', 'AA12战术版', 'Vepr12战术版'}
+RIFLE_SAMPLES = {'HKG3', 'G1111', 'HKSL8', 'Sniper'}
 
 
 def main():
     paths = set()
     items = []
     excluded = []
+    rifles = []
     for path in sorted((ROOT / 'data/items').glob('*.xml')):
         if path.name != '防具_40+级.xml' and not path.name.startswith('武器'):
             continue
@@ -29,10 +31,13 @@ def main():
             elif name in EXCLUDED:
                 assert item.find('allowedModTags') is None, name
                 excluded.append(copy.deepcopy(item))
+            if name in RIFLE_SAMPLES:
+                rifles.append(copy.deepcopy(item))
     # a71b44aa23 已将五把战术连喷纳入同一封闭策略，不能再当作开放例外。
     assert len(items) >= 31 and len(excluded) == len(EXCLUDED)
     assert TACTICAL_SHOTGUNS <= {item.findtext("name") for item in items}
     assert sum(item.findtext('setId') == 'unified_type_61_armor' for item in items) == 5
+    assert {item.findtext('name') for item in rifles} == RIFLE_SAMPLES
     mods = []
     mod_list = ROOT / 'data/items/equipment_mods/list.xml'
     paths.add(mod_list)
@@ -48,12 +53,16 @@ def main():
         assert len(stats[0]) == 1 and stats[0][0].tag == 'level'
         assert int(stats[0][0].text) < 0
         assert all(mod.find(field) is None for field in ('lifecycle', 'skill', 'subweapon'))
+    bullet_path = ROOT / 'data/items/bullets_cases.xml'
+    paths.add(bullet_path)
+    rays = [bullet for bullet in E.parse(str(bullet_path)).getroot().findall('bullet')
+            if bullet.find('attribute/rayConfig') is not None]
     identities = [{'path': path.relative_to(ROOT).as_posix(), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
                   for path in sorted(paths)]
     closure = hashlib.sha256(json.dumps(identities, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8')).hexdigest()
     fixture = E.Element('fixture')
     E.SubElement(fixture, 'sourceClosure').text = closure
-    for name, rows in (('items', items), ('mods', mods), ('excluded', excluded)):
+    for name, rows in (('items', items), ('mods', mods), ('excluded', excluded), ('rifles', rifles), ('rays', rays)):
         parent = E.SubElement(fixture, name)
         for row in rows:
             parent.append(row)

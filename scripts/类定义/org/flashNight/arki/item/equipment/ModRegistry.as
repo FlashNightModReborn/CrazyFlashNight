@@ -1,6 +1,7 @@
 ﻿import org.flashNight.gesh.string.StringUtils;
 import org.flashNight.gesh.object.ObjectUtil;
 import org.flashNight.arki.item.equipment.TagManager;
+import org.flashNight.arki.bullet.BulletComponent.Type.BulletTypeUtil;
 
 /**
  * ModRegistry - 配件注册表管理器
@@ -514,11 +515,31 @@ class org.flashNight.arki.item.equipment.ModRegistry {
 
     // ==================== 公共查询接口 ====================
 
-    /**
-     * 获取配件数据
-     * @param modName 配件名称
-     * @return 配件数据对象
-     */
+    /** 主枪射线弹插件的替换弹体在根 stats 中声明；副武器 bullet 另有权威。 */
+    public static function isMainRayTakeover(mod:Object):Boolean {
+        var bullet:String = mod.stats.override.bullet;
+        return bullet != undefined && BulletTypeUtil.isRay(bullet);
+    }
+
+    public static function isDormantForHost(itemName:String, mod:Object):Boolean {
+        return itemName == "G1111" && isMainRayTakeover(mod);
+    }
+
+    /** 计算和依赖读同一有效集合；存档数组仍负责占槽、顺序和拆卸。 */
+    public static function activeMods(itemName:String, mods:Array, registry:Object):Array {
+        if (itemName != "G1111") return mods;
+        var active:Array;
+        for (var i:Number = 0; i < mods.length; i++) {
+            if (isMainRayTakeover(registry[mods[i]])) {
+                if (!active) active = mods.slice(0, i);
+            } else if (active) {
+                active.push(mods[i]);
+            }
+        }
+        return active || mods;
+    }
+
+    /** 按内部名获取配件数据。 */
     public static function getModData(modName:String):Object {
         return _modDict[modName];
     }

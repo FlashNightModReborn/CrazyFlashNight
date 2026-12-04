@@ -2,7 +2,7 @@
 <!--
 物品ID已自动生成，无需手动维护-->
 <root>
-  <item weapontype="狙击步枪">
+  <item weapontype="战斗步枪">
     <name>单管步枪</name>
     <displayname>单管步枪</displayname>
     <icon>单管步枪</icon>
@@ -29,7 +29,7 @@
       <power>723</power>
       <impact>20</impact>
       <reloadType>tube</reloadType>
-      <reloadPenalty>33</reloadPenalty>
+      <reloadPenalty>17</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
@@ -53,7 +53,7 @@
       </profiles>
     </balance>
   </item>
-  <item weapontype="狙击步枪">
+  <item weapontype="战斗步枪">
     <name>53式步骑枪</name>
     <displayname>53式步骑枪</displayname>
     <icon>53式步骑枪</icon>
@@ -82,7 +82,7 @@
       <impact>10</impact>
       <criticalhit>满血暴击</criticalhit>
       <reloadType>tube</reloadType>
-      <reloadPenalty>33</reloadPenalty>
+      <reloadPenalty>17</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
@@ -314,7 +314,7 @@
       </profiles>
     </balance>
   </item>
-  <item weapontype="狙击步枪">
+  <item weapontype="战斗步枪">
     <name>Marlin1895</name>
     <displayname>马林1895杠杆步枪</displayname>
     <icon>Marlin1895</icon>
@@ -345,7 +345,7 @@
       <accuracy>5</accuracy>
       <criticalhit>20</criticalhit>
       <reloadType>tube</reloadType>
-      <reloadPenalty>33</reloadPenalty>
+      <reloadPenalty>17</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
@@ -533,7 +533,7 @@
       </profiles>
     </balance>
   </item>
-  <item weapontype="狙击步枪">
+  <item weapontype="反器材武器">
     <name>HSR10S</name>
     <displayname>HSR10S</displayname>
     <icon>HSR10S</icon>
@@ -565,7 +565,7 @@
       <magictype>装甲</magictype>
       <impact>10</impact>
       <criticalhit>20</criticalhit>
-      <reloadPenalty>33</reloadPenalty>
+      <reloadPenalty>50</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
@@ -589,7 +589,7 @@
       </profiles>
     </balance>
   </item>
-  <item weapontype="狙击步枪">
+  <item weapontype="战斗步枪">
     <name>WA2000</name>
     <displayname>WA2000</displayname>
     <icon>WA2000</icon>
@@ -619,7 +619,7 @@
       <impact>5</impact>
       <accuracy>25</accuracy>
       <criticalhit>满血暴击</criticalhit>
-      <reloadPenalty>33</reloadPenalty>
+      <reloadPenalty>17</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
