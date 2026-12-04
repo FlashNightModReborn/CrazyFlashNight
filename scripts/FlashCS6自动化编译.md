@@ -150,6 +150,8 @@ bash scripts/compile_test.sh -Target test -TimeoutSeconds 120
 
 `-QuitOwnedTestHost` 对照该进程实际登记的文档和受支持的测试宿主。仅路径同名无法证明所有权。
 
+`run-skill-migration-tests.ps1` 和 `run-skill-hud-input-tests.ps1` 可加 `-OwnedReadOnlyHost`。这两套测试使用内存夹具，独占模式会在验证本轮播放器和编辑器归属后正常退出，供下一个工作树接手。共享编辑器中的常规调用沿用默认模式。
+
 协议回归使用 `tools/test-flash-compile-target.ps1`、`tools/test-flash-compile-dispatch.ps1`、`tools/test-flash-host-binding.ps1`、`tools/test-flash-asset-authoring.ps1`、`tools/test-flash-compile-jsfl.js` 以及既有的播放器控制和 trace 夹具。实机验收另行记录。
 
 `run-student-repair-asset-tests.ps1` 默认使用独占宿主，验证全部70例时间轴及必要的位图断言。完整图像导出按需传 `-ExportBitmaps`，其成本与日常行为门分开；用例范围、无损行输出和入口见 [专项 README](test-runners/student-repair/README.md)。完整图像模式使用持同一mutex的 `clear_owned_test_output` 控制定期清空本轮已绑定、无taint的 Output Panel；仅清屏幕缓冲，原始 Flash Player 日志、Compiler 和既有输出文件保持。CLI `-ClearOwnedTestOutput` 还要求本轮 active scratch lease；独立nonce回执必须包含 `owned=true/output_cleared=true`，不关闭播放器、不改变宿主ownership nonce。迟到回执不放行，下次编译仍防御未消费控制cfg。focused 的 `TimeoutSeconds` 约束编译，`AsyncBehaviorTimeoutSeconds` 独立约束异步行为，不以编译预算截短行为等待。

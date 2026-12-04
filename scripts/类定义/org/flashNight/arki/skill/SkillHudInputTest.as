@@ -93,7 +93,8 @@ class org.flashNight.arki.skill.SkillHudInputTest {
         r.技能表对象.tailSkill = r.技能表对象.skill_0;
         r.主角技能表[80] = ["tailSkill",1,true,"武术",true];
         r.快捷技能栏1 = "tailSkill";
-        var extended:Object = parity("81-row table");
+        parity("81-row table");
+        var extended:Object = parity("81-row table after revision synchronization");
         check(extended.slots[0].skillKey == "tailSkill" && extended === SkillLoadoutService.getHudDescriptorsForFrame(0)
             && extended === SkillLoadoutService.getHudDescriptorsForFrame(1)
             && extended === SkillLoadoutService.getHudDescriptorsForFrame(2), "81-row table reuses the HUD cache on every phase");
