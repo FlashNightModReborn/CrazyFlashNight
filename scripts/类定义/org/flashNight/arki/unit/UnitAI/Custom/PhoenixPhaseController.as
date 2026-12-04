@@ -281,7 +281,11 @@ class org.flashNight.arki.unit.UnitAI.Custom.PhoenixPhaseController {
             secondPhase(u);c.hp=u.hp满血值;
             _root.发布消息("燎原烈火……");
         } else {
-            c.phase=2;u.变身阶段=2;u.hp满血值=1500;c.hp=1500;
+            c.phase=2;u.变身阶段=2;
+            // 第三条命使用独立血池，旧血池的击溃到此结束，其余生命上限修正继续生效。
+            u.__crumbleCeilingLoss=0;
+            u.hp满血值=1500;
+            c.hp=u.hp满血值;
             c.aura=u.attachMovie("火凤余烬","火凤余烬",u.getNextHighestDepth(),{_xscale:100,_yscale:150});
             c.aura.onEnterFrame=function():Void {
                 if(_root.暂停) {this.stop();return;}

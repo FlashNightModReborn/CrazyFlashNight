@@ -75,10 +75,12 @@ def main():
         'controller': 'compiled into the focused host; production provider compiled separately',
         'asLoader': 'compiled and provider markers checked; not executed by the focused host',
         'standardEntryVerified': False, 'continuousStageRasterization': False}
-    for relative in ['flashswf/arts/new/Codex专用素材.swf', 'flashswf/arts/things5.swf', 'scripts/asLoader.swf']:
+    modules = json.loads((build.ROOT/'tools/asloader-modules.json').read_text(encoding='utf-8'))
+    logic_swf = modules['boot']['swf']
+    for relative in ['flashswf/arts/new/Codex专用素材.swf', 'flashswf/arts/things5.swf', logic_swf]:
         path = build.ROOT/relative
         data, exports, sprites = swf(path)
-        if relative == 'scripts/asLoader.swf':
+        if relative == logic_swf:
             assert b'PhoenixPhaseController' in data, 'Production asLoader lacks the controller'
             assert b'visualHeight' in data, 'Production asLoader lacks the restored vertical presentation'
             assert b'Missing Phoenix charge layer' in data, 'Production asLoader lacks the flame-led gentle lift'
