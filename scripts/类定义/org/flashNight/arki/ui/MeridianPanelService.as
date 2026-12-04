@@ -531,7 +531,7 @@ class org.flashNight.arki.ui.MeridianPanelService {
     }
 
     private static function publicConfig():Array {
-        var projected:Array = org.flashNight.gesh.object.PersistedSnapshot.cloneData(_config);
+        var projected:Array = Array(org.flashNight.gesh.object.PersistedSnapshot.cloneData(_config));
         for (var m:Number = 0; m < projected.length; m++) {
             for (var n:Number = 0; n < projected[m].nodes.length; n++) {
                 var node:Object = projected[m].nodes[n];

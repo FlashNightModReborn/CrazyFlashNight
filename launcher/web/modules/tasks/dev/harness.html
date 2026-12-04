@@ -244,6 +244,7 @@
             _dispatchReplay: false,
             _dispatchRecruitResume: false,
             _lastRecruitStart: null,
+            _lastRecruitDelete: null,
             // 成就 mock 状态（镜像 AS2 AchievementService）：unlocked/claimed/progress/hiddenReveals
             _achUnlocked: [],
             _achClaimed: [],
@@ -448,7 +449,16 @@
                                     route: self._dispatchRecruitResume ? ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'] : [],
                                     nextMapIndex: self._dispatchRecruitResume ? 2 : 0,
                                     actor: { name: '测试幸存者', gender: '女', height: 168, level: 1, experience: 0 },
-                                    starts: ['m0'], maps: maps, routeLength: 6, levelCap: 20 } } });
+                                    skills: [{name:'小跳',level:0,maxLevel:10,unlockLevel:1,learnCost:1000,upgradeCost:500,nextCost:1000,unlocked:true},
+                                        {name:'兴奋剂',level:0,maxLevel:10,unlockLevel:1,learnCost:2000,upgradeCost:2000,nextCost:2000,unlocked:true},
+                                        {name:'铁布衫',level:0,maxLevel:10,unlockLevel:10,learnCost:2000,upgradeCost:2000,nextCost:2000,unlocked:false}],
+                                    quickSkills: ['','','','','','','','','','','',''],
+                                    quickKeys: [{slot:1,label:'1'},{slot:2,label:'2'},{slot:3,label:'3'},{slot:4,label:'4'},
+                                        {slot:5,label:'5'},{slot:6,label:'6'},{slot:7,label:'7'},{slot:8,label:'8'},
+                                        {slot:9,label:'9'},{slot:10,label:'0'},{slot:11,label:'-'},{slot:12,label:'='}],
+                                    starts: ['m0'], maps: maps, routeLength: 6, levelCap: 20,
+                                    recruitFee: 1000, money: 10000,
+                                    prices: [{name:'普通hp药剂',price:100},{name:'普通mp药剂',price:50},{name:'砒霜',price:5000}] } } });
                             break;
                         }
                         resp({ success: true, detail: {
@@ -478,6 +488,10 @@
                             target: m.resume === true ? m.runSlot : 'wasteland-recruit', bookId: 'wasteland-recruit' });
                         break;
                     }
+                    case 'wastelandRecruitDelete':
+                        self._lastRecruitDelete = clone(m);
+                        resp({ success: true, phase: 'applied', kind: 'settle', target: m.runSlot });
+                        break;
                     case 'close': break;
                     default: resp({ success: false, error: 'unknown cmd ' + m.cmd });
                 }
@@ -1488,6 +1502,23 @@
                     document.querySelectorAll('.recruit-route li:not(.is-empty)').length === 6;
             });
 
+            await check('task-ui54', '肉鸽路线重选：移除所选路段及后续，从原出口重新组完六段', async function() {
+                var items = document.querySelectorAll('.recruit-route-item');
+                if (items.length !== 6) return false;
+                items[2].click();
+                var shortened = window.TaskPanel.getState().dispatch.recruitRouteLength === 2 &&
+                    document.querySelector('.recruit-route-option[data-recruit-map="m2"]');
+                if (!shortened) return false;
+                for (var i = 2; i < 6; i++) {
+                    var option = document.querySelector('.recruit-route-option[data-recruit-map="m' + i + '"]');
+                    if (!option) return false;
+                    option.click();
+                }
+                return window.TaskPanel.getState().dispatch.recruitRouteLength === 6 &&
+                    document.querySelectorAll('.recruit-route-item').length === 6 &&
+                    document.querySelectorAll('.recruit-route-option').length === 0;
+            });
+
             await check('task-ui51', '肉鸽出发：固定令牌和完整路线提交成功后关闭任务板', async function() {
                 document.querySelector('.recruit-start').click();
                 await waitFor(function() { return !Panels.isOpen(); }, 3000);
@@ -1517,6 +1548,61 @@
                 await waitFor(function() { return !Panels.isOpen(); }, 3000);
                 host._dispatchRecruitResume = false;
                 return host._lastRecruitStart.resume === true && host._lastRecruitStart.runSlot === 'bookrun_recruit_existing';
+            });
+
+            await check('task-ui57', '技能成长：学习和升级提交目标等级，键位唯一且调整本身不计费', async function() {
+                await reopenDispatchBoard();
+                await waitFor(function() { return document.querySelector('[data-recruit-skill="小跳"]'); }, 4000);
+                document.querySelector('[data-recruit-skill="小跳"][data-recruit-delta="1"]').click();
+                document.querySelector('[data-recruit-skill="小跳"][data-recruit-delta="1"]').click();
+                var jumpKey = document.querySelector('[data-recruit-skill-key="小跳"]');
+                jumpKey.value = '3'; jumpKey.dispatchEvent(new Event('change', { bubbles: true }));
+                document.querySelector('[data-recruit-skill="兴奋剂"][data-recruit-delta="1"]').click();
+                var stimKey = document.querySelector('[data-recruit-skill-key="兴奋剂"]');
+                stimKey.value = '3'; stimKey.dispatchEvent(new Event('change', { bubbles: true }));
+                var ironPlus = document.querySelector('[data-recruit-skill="铁布衫"][data-recruit-delta="1"]');
+                for (var i = 0; i < 6; i++) document.querySelector('.recruit-route-option').click();
+                var note = document.querySelector('.dispatch-action-note').textContent;
+                if (!ironPlus.disabled || note.indexOf('4500') < 0) throw new Error('unexpected skill cost or lock: ' + note);
+                document.querySelector('.recruit-start').click();
+                await waitFor(function() { return !Panels.isOpen(); }, 3000);
+                var sent = host._lastRecruitStart;
+                return sent && sent.skills[0].name === '小跳' && sent.skills[0].level === 2 &&
+                    sent.skills[1].name === '兴奋剂' && sent.skills[1].level === 1 && sent.skills[2].level === 0 &&
+                    sent.quickSkills.length === 12 && sent.quickSkills[2] === '兴奋剂' &&
+                    sent.quickSkills.filter(function(name) { return name === '小跳'; }).length === 0;
+            });
+
+            await check('task-ui56', '局前药品：付费数量配置随出发请求提交，不提供局外换装', async function() {
+                await reopenDispatchBoard();
+                await waitFor(function() { return document.querySelector('[data-recruit-drug="普通hp药剂"]'); }, 4000);
+                document.querySelector('[data-recruit-drug="普通hp药剂"][data-recruit-delta="1"]').click();
+                document.querySelector('[data-recruit-drug="普通hp药剂"][data-recruit-delta="1"]').click();
+                document.querySelector('[data-recruit-drug="砒霜"][data-recruit-delta="1"]').click();
+                for (var i = 0; i < 6; i++) document.querySelector('.recruit-route-option').click();
+                if (document.querySelector('.dispatch-action-note').textContent.indexOf('6200') < 0)
+                    throw new Error('unexpected cost: ' + document.querySelector('.dispatch-action-note').textContent);
+                document.querySelector('.recruit-start').click();
+                await waitFor(function() { return !Panels.isOpen(); }, 3000);
+                var loadout = host._lastRecruitStart.loadout;
+                if (!loadout || loadout.length !== 2 || loadout[0].name !== '普通hp药剂' || loadout[0].count !== 2 ||
+                    loadout[1].name !== '砒霜' || loadout[1].count !== 1) throw new Error('task-ui56-debug ' + JSON.stringify({open:Panels.isOpen(), loadout:loadout}));
+                return true;
+            });
+
+            await check('task-ui55', '招募删档：确认后仅提交 exact runSlot，刷新任务板且不直接删文件', async function() {
+                host._dispatchRecruitResume = true;
+                await reopenDispatchBoard();
+                await waitFor(function() { return document.querySelector('.recruit-delete'); }, 4000);
+                var first = document.querySelector('.recruit-delete');
+                if (!first || first.textContent.indexOf('删除本次招募') < 0) return false;
+                first.click();
+                var armed = document.querySelector('.recruit-delete');
+                if (!armed || armed.textContent.indexOf('确认删除本局') < 0) return false;
+                armed.click();
+                await waitFor(function() { return host._lastRecruitDelete && host._lastRecruitDelete.runSlot === 'bookrun_recruit_existing'; }, 3000);
+                host._dispatchRecruitResume = false;
+                return host._lastRecruitDelete.token === 'bookshelf.recruit.fixture' && Panels.isOpen();
             });
 
             var passed = results.filter(function(r) { return r.pass; }).length;

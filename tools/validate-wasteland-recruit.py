@@ -33,6 +33,32 @@ def main():
             raise ValueError('background mismatch ' + identity)
         if not (ROOT / actual).is_file():
             raise ValueError('missing background ' + actual)
+        expected_refs = []
+        for enemy in stages[index].findall('Wave/SubWave/EnemyGroup/Enemy'):
+            ref = {}
+            spawn = enemy.findtext('SpawnIndex')
+            if spawn is not None:
+                ref['spawnIndex'] = spawn if spawn in ('left', 'right') else int(spawn)
+            for coordinate in ('x', 'y'):
+                value = enemy.findtext(coordinate)
+                if value is not None:
+                    ref[coordinate] = int(value)
+            expected_refs.append(ref)
+        if row.get('spawnRefs') != expected_refs:
+            raise ValueError('spawn reference mismatch ' + identity)
+        expected_points = []
+        for point in stages[index].findall('SpawnPoint/Point'):
+            entry = {'id': int(point.get('id')), 'x': int(point.findtext('x')), 'y': int(point.findtext('y'))}
+            for tag in ('Identifier', 'QuantityMax', 'BiasX', 'BiasY', 'Delay'):
+                value = point.findtext(tag)
+                if value is not None:
+                    entry[tag] = value if tag == 'Identifier' else int(value)
+            no_count = point.findtext('NoCount')
+            if no_count is not None:
+                entry['NoCount'] = no_count == 'true'
+            expected_points.append(entry)
+        if row.get('spawnPoints') != expected_points:
+            raise ValueError('spawn point mismatch ' + identity)
         for enemy in row['enemies']:
             registry.resolve_id(enemy, identity + '.enemies')
         for target in row['next']:
@@ -64,6 +90,21 @@ def main():
                 raise ValueError('%s level %d exceeds drop tier %d' % (name, level, ceiling))
     if previous != 20:
         raise ValueError('last loot tier must end at level 20')
+    previous = 0
+    for tier in data['utilityLootTiers']:
+        ceiling = tier['maxLevel']
+        if ceiling <= previous or ceiling > 20:
+            raise ValueError('unordered utility loot tier')
+        previous = ceiling
+        for name in tier['items']:
+            item = items.get(name)
+            if item is None or item.findtext('use') not in ('材料', '药剂', '战场补给', '弹夹'):
+                raise ValueError('unknown or unsupported utility drop ' + name)
+            level = int(item.findtext('data/level', ceiling))
+            if not 1 <= level <= ceiling:
+                raise ValueError('%s level %d exceeds utility drop tier %d' % (name, level, ceiling))
+    if previous != 20:
+        raise ValueError('last utility loot tier must end at level 20')
     if data['targetLevels'] != [3, 7, 11, 15, 18, 20]:
         raise ValueError('unexpected level budget')
     print('wasteland recruit: %d maps, %d starts, %d loot tiers verified' % (

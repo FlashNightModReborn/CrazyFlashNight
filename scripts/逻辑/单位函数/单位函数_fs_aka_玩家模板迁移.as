@@ -344,6 +344,10 @@ _root.主角函数.初始化可用技能 = function() {
     if (this.佣兵参数 && this.佣兵参数.被动技能) {
         this.被动技能 = this.佣兵参数.被动技能;
     }
+    if (this.佣兵参数 && this.佣兵参数.招募技能 != undefined) {
+        this.已学技能表 = org.flashNight.arki.scene.WastelandRecruitService.buildRuntimeSkills(this.佣兵参数.招募技能);
+        return;
+    }
 
     // 兼容分支：装备生命周期（如九命猫妖初始化）在本函数之前已提前注册 已学技能表 → 跳过随机生成，
     // 防止提前注册的技能表被随机覆盖。原随机业务对未提前注册的单位完全不变。

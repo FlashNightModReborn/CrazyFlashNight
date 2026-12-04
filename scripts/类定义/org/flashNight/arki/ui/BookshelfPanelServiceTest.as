@@ -469,7 +469,20 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
     }
     private static function testWastelandEntry():Void {
         var definition:Object = org.flashNight.arki.scene.WastelandRecruitDefinition;
-        var previous:Object = definition._data;
+        var previous:Object = definition._data, previousHpData:Object = org.flashNight.arki.item.ItemUtil.itemDataDict["普通hp药剂"];
+        var previousSkills:Object = _root.技能表对象, oldRawItemData:Function = org.flashNight.arki.item.ItemUtil.getRawItemData;
+        var previousSaveOwner:Object = _root.存档系统;
+        _root.存档系统 = {dirtyMark:false, markDirty:function():Void { this.dirtyMark = true; }};
+        org.flashNight.arki.item.ItemUtil.getRawItemData = function(index):Object {
+            if (index === "普通hp药剂") return {name:"普通hp药剂",use:"药剂",price:100,data:{}};
+            return oldRawItemData.call(null, index);
+        };
+        _root.技能表对象 = {
+            小跳:{MaxLevel:10,UnlockLevel:1,UnlockSP:10,UpgradeSP:5,Type:"武术",Equippable:true},
+            兴奋剂:{MaxLevel:10,UnlockLevel:1,UnlockSP:20,UpgradeSP:20,Type:"内功",Equippable:true},
+            铁布衫:{MaxLevel:10,UnlockLevel:10,UnlockSP:20,UpgradeSP:20,Type:"内功-内力",Equippable:true}
+        };
+        org.flashNight.arki.item.ItemUtil.itemDataDict["普通hp药剂"] = {name:"普通hp药剂",use:"药剂",price:100,data:{}};
         var oldUnits:Object = _root.units;
         _root.units = [{id:1, key:"僵尸.狂暴"}];
         var maps:Array = [];
@@ -478,16 +491,19 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             enemies:["僵尸.狂暴"], next:i < 5 ? ["m" + (i + 1)] : []});
         definition.accept({schema:"wasteland-recruit.v1", id:"wasteland-recruit", stageName:"废城独行招募",
             routeLength:6, levelCap:20, targetLevels:[3, 7, 11, 15, 18, 20], starts:["m0"], maps:maps,
-            lootTiers:[{maxLevel:20, items:["PPK"]}]});
+            lootTiers:[{maxLevel:20, items:["PPK"]}], utilityLootTiers:[{maxLevel:20, items:["普通hp药剂"]}]});
         var route:Array = ["m0", "m1", "m2", "m3", "m4", "m5"];
+        var noSkills:Array = [{name:"小跳",level:0},{name:"兴奋剂",level:0},{name:"铁布衫",level:0}];
+        var noQuick:Array = ["","","","","","","","","","","",""];
         try {
             setup(); var ordinary:String = open();
             check(BookshelfPanelService.execute("commit", {v:1,token:ordinary,kind:"play",target:"wasteland-recruit",
                 runSlot:"bookrun_recruit_forbidden",route:route}).error == "locked" && _root.__bookFades == 0,
                 "ordinary bookshelf capability cannot start a task-board recruit");
             setup(); var brief:Object = BookshelfPanelService.wastelandBrief();
-            check(brief.success && brief.ready && brief.token.indexOf("bookshelf.") == 0 && brief.actor.level == 1,
-                "task board issues an exact recruit session and level-one identity");
+            check(brief.success && brief.ready && brief.token.indexOf("bookshelf.") == 0 && brief.actor.level == 1
+                    && brief.skills.length == 3 && brief.quickSkills.length == 12 && brief.quickKeys.length == 12,
+                "task board issues an exact recruit session, level-one identity and persistent skill configuration");
             var repeated:Object = BookshelfPanelService.wastelandBrief();
             check(repeated.token == brief.token && repeated.actor.name == brief.actor.name
                 && repeated.actor.gender == brief.actor.gender && repeated.actor.height == brief.actor.height,
@@ -495,23 +511,60 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             check(BookshelfPanelService.execute("commit", {v:1,token:brief.token,kind:"play",target:"wasteland-recruit",
                 runSlot:"bookrun_recruit_bad",route:["m0", "m2", "m1", "m3", "m4", "m5"]}).error == "invalid_route"
                 && _root._saveExt.bookshelf == null, "illegal route is rejected before creating a persistent run");
+            _root.金钱 = 0;
+            var poorResult:Object = BookshelfPanelService.execute("commit", {v:1,token:brief.token,kind:"play",target:"wasteland-recruit",
+                runSlot:"bookrun_recruit_poor",route:route,skills:noSkills,quickSkills:noQuick});
+            check(poorResult.error == "insufficient_gold" && _root._saveExt.wastelandRecruit == null,
+                "recruit entry rejects insufficient funds before creating a run");
+            var university:Object = {slot:"bookrun_university_fixture",originSlot:"book_fixture_a",bookId:"repair-campus",outcome:"active"};
+            _root._saveExt.bookshelf = {active:university};
+            _root.金钱 = 10000;
             var started:Object = BookshelfPanelService.execute("commit", {v:1,token:brief.token,kind:"play",target:"wasteland-recruit",
-                runSlot:"bookrun_recruit_fixture",route:route});
-            check(started.phase == "save_pending" && _root._saveExt.bookshelf.active.actor.name == brief.actor.name
-                && _root._saveExt.bookshelf.active.route.length == 6, "accepted route and actor enter the durable entry candidate");
+                runSlot:"bookrun_recruit_fixture",route:route,loadout:[{name:"普通hp药剂",count:2}],skills:noSkills,quickSkills:noQuick});
+            check(started.phase == "save_pending" && _root._saveExt.wastelandRecruit.active.actor.name == brief.actor.name
+                && _root._saveExt.wastelandRecruit.active.route.length == 6 && _root.金钱 == 8800, "accepted route and actor enter the durable entry candidate");
+            check(_root._saveExt.bookshelf.active === university && _root._saveExt.wastelandRecruit.active.slot == "bookrun_recruit_fixture",
+                "an active university run does not block or get overwritten by recruit entry");
             started = BookshelfPanelService.execute("query", {v:1,token:brief.token});
-            check(started.phase == "switching" && started.bookId == "wasteland-recruit" && _root.__bookFades == 1,
+            check(started.phase == "switching" && started.target == "wasteland-recruit" && _root.__bookFades == 1,
                 "confirmed recruit starts one ordinary bookshelf transition");
-            var active:Object = PersistedSnapshot.cloneData(_root._saveExt.bookshelf.active);
-            setup(); _root._saveExt.bookshelf = {active:active};
+            var active:Object = PersistedSnapshot.cloneData(_root._saveExt.wastelandRecruit.active);
+            setup(); _root._saveExt.bookshelf = {active:university};
+            _root._saveExt.wastelandRecruit = {v:1,graduates:[],active:active};
             brief = BookshelfPanelService.wastelandBrief();
-            check(brief.resume === true && brief.runSlot == active.slot && brief.actor.name == active.actor.name,
+            check(brief.resume === true && brief.runSlot == active.slot && brief.actor.name == active.actor.name
+                && _root._saveExt.bookshelf.active === university,
                 "reopened board projects the existing run instead of rolling another actor");
+            var savedRun:Object = PersistedSnapshot.cloneData(active);
+            savedRun.startedAt += 400; savedRun.nextMapIndex = 2; savedRun.started = true;
             var resumed:Object = BookshelfPanelService.execute("commit", {v:1,token:brief.token,kind:"checkpoint",
-                target:active.slot,runSlot:active.slot,snapshot:{ext:{bookRun:active}}});
-            check(resumed.phase == "save_pending" && resumed.kind == "checkpoint" && resumed.target == active.slot,
+                target:active.slot,runSlot:active.slot,snapshot:{ext:{bookRun:savedRun}}});
+            check(resumed.phase == "save_pending" && resumed.kind == "checkpoint" && resumed.target == active.slot
+                && _root._saveExt.wastelandRecruit.active.nextMapIndex === 2
+                && _root._saveExt.wastelandRecruit.active.startedAt === savedRun.startedAt,
                 "resume uses the exact saved run and existing checkpoint write fence");
-        } finally { definition._data = previous; _root.units = oldUnits; }
+            setup(); _root.savePath = active.slot; _root._saveExt.bookRun = PersistedSnapshot.cloneData(active);
+            var returnToken:String = open();
+            var returned:Object = BookshelfPanelService.execute("commit", {v:1,token:returnToken,kind:"return",target:"book_fixture_a",
+                snapshot:{ext:{bookshelf:{active:university},wastelandRecruit:{v:1,graduates:[],active:active}}}});
+            check(returned.phase == "switching" && _root.__bookFades == 1,
+                "recruit return validates its own active marker while preserving the university marker");
+            setup(); _root._saveExt.wastelandRecruit = {v:1,graduates:[],active:active};
+            var universityToken:String = open();
+            var universityStarted:Object = BookshelfPanelService.execute("commit", {v:1,token:universityToken,
+                kind:"play",target:"repair-campus",runSlot:"bookrun_university_independent"});
+            check(universityStarted.phase == "save_pending" && _root._saveExt.bookshelf.active.bookId == "repair-campus"
+                && _root._saveExt.wastelandRecruit.active === active,
+                "an active recruit run does not block or get overwritten by university entry");
+            setup(); _root._saveExt.bookshelf = {active:university};
+            _root._saveExt.wastelandRecruit = {v:1,graduates:[{id:"keep-graduate"}],active:savedRun};
+            brief = BookshelfPanelService.wastelandBrief();
+            var deleted:Object = BookshelfPanelService.execute("commit", {v:1,token:brief.token,kind:"settle",
+                target:savedRun.slot,snapshot:{ext:{bookRun:savedRun}}});
+            check(deleted.phase == "save_pending" && _root._saveExt.wastelandRecruit.active == null
+                && _root._saveExt.wastelandRecruit.graduates.length == 1 && _root._saveExt.bookshelf.active === university,
+                "deleting a recruit settles only its own active marker and preserves graduates and university state");
+        } finally { definition._data = previous; _root.units = oldUnits; org.flashNight.arki.item.ItemUtil.itemDataDict["普通hp药剂"] = previousHpData; _root.技能表对象 = previousSkills; org.flashNight.arki.item.ItemUtil.getRawItemData = oldRawItemData; _root.存档系统 = previousSaveOwner; }
     }
     public static function runAllTests():Void {
         passed = 0; failed = 0;

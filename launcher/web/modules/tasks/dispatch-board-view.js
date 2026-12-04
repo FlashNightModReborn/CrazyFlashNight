@@ -10,6 +10,10 @@
     var _selectedTaskId = null;
     var _detail = null;
     var _recruitRoute = [];
+    var _recruitDeleteArmed = false;
+    var _recruitLoadout = {};
+    var _recruitSkills = {};
+    var _recruitQuickSkills = [];
 
     var SKINS = {
         'first-defense': {
@@ -22,7 +26,10 @@
     function install(config) {
         _cfg = config || {};
         _pane = _cfg.paneEl;
-        if (_pane) _pane.addEventListener('click', onClick);
+        if (_pane) {
+            _pane.addEventListener('click', onClick);
+            _pane.addEventListener('change', onChange);
+        }
     }
 
     function open(initData) {
@@ -53,6 +60,10 @@
         _selectedTaskId = null;
         _detail = null;
         _recruitRoute = [];
+        _recruitDeleteArmed = false;
+        _recruitLoadout = {};
+        _recruitSkills = {};
+        _recruitQuickSkills = [];
         if (_pane) _pane.innerHTML = '';
     }
 
@@ -123,6 +134,7 @@
 
     function selectTask(taskId) {
         if (taskId == null || isBusy()) return;
+        _recruitDeleteArmed = false;
         _selectedTaskId = taskId;
         _detail = null;
         refreshEntrySelection();
@@ -140,6 +152,17 @@
             _detail = data.detail;
             _recruitRoute = _detail.kind === 'wasteland-recruit' && _detail.wasteland && Array.isArray(_detail.wasteland.route)
                 ? _detail.wasteland.route.slice() : [];
+            _recruitLoadout = _detail.kind === 'wasteland-recruit' ? {} : _recruitLoadout;
+            _recruitSkills = {};
+            _recruitQuickSkills = [];
+            if (_detail.kind === 'wasteland-recruit') {
+                var recruitBrief = _detail.wasteland || {}, recruitSkills = recruitBrief.skills || [];
+                for (var skillIndex = 0; skillIndex < recruitSkills.length; skillIndex++)
+                    _recruitSkills[recruitSkills[skillIndex].name] = Number(recruitSkills[skillIndex].level || 0);
+                for (var quickIndex = 0; quickIndex < 12; quickIndex++)
+                    _recruitQuickSkills.push(Array.isArray(recruitBrief.quickSkills) && typeof recruitBrief.quickSkills[quickIndex] === 'string'
+                        ? recruitBrief.quickSkills[quickIndex] : '');
+            }
             renderDetail();
             if (_detail.kind !== 'wasteland-recruit') requestBriefing(requestTaskId, requestSession);
         });
@@ -196,42 +219,126 @@
         return source.filter(function(id) { return _recruitRoute.indexOf(id) < 0 && recruitMap(id); });
     }
 
+    function recruitCost() {
+        var brief = _detail.wasteland || {}, prices = brief.prices || [], cost = Number(brief.recruitFee || 0);
+        for (var i = 0; i < prices.length; i++) cost += Number(prices[i].price || 0) * Number(_recruitLoadout[prices[i].name] || 0);
+        var skills = brief.skills || [];
+        for (i = 0; i < skills.length; i++) {
+            var skill = skills[i], base = Number(skill.level || 0), target = Number(_recruitSkills[skill.name] || 0);
+            if (target <= base) continue;
+            cost += base === 0 ? Number(skill.learnCost || 0) + (target - 1) * Number(skill.upgradeCost || 0)
+                : (target - base) * Number(skill.upgradeCost || 0);
+        }
+        return cost;
+    }
+
+    function recruitLoadoutHtml(brief) {
+        if (brief.resume || !(brief.prices instanceof Array) || !brief.prices.length) return '';
+        var html = '<div class="recruit-loadout"><div class="recruit-loadout-title">局前药品配置 <b>仅药品，不可换装</b></div>';
+        for (var i = 0; i < brief.prices.length; i++) {
+            var item = brief.prices[i], count = Number(_recruitLoadout[item.name] || 0);
+            html += '<div class="recruit-loadout-row"><span>' + esc(item.name) + '<small>' + esc(item.price) + ' 金币/个</small></span>' +
+                '<button type="button" data-recruit-drug="' + attr(item.name) + '" data-recruit-delta="-1">−</button>' +
+                '<strong>' + count + '</strong>' +
+                '<button type="button" data-recruit-drug="' + attr(item.name) + '" data-recruit-delta="1">+</button></div>';
+        }
+        return html + '</div>';
+    }
+
+    function recruitSkillsHtml(brief) {
+        if (brief.resume || !(brief.skills instanceof Array) || !brief.skills.length) return '';
+        var html = '<div class="recruit-skills"><div class="recruit-loadout-title">技能成长与键位 <b>学习/升级永久保留 · 调键免费</b></div>';
+        for (var i = 0; i < brief.skills.length; i++) {
+            var skill = brief.skills[i], base = Number(skill.level || 0), target = Number(_recruitSkills[skill.name] || 0);
+            var locked = Number((brief.actor || {}).level || 1) < Number(skill.unlockLevel || 1);
+            var selectedSlot = 0;
+            for (var q = 0; q < 12; q++) if (_recruitQuickSkills[q] === skill.name) selectedSlot = q + 1;
+            html += '<div class="recruit-skill-row"><div class="recruit-skill-name"><strong>' + esc(skill.name) + '</strong>' +
+                '<small>' + (locked && base === 0 ? esc(skill.unlockLevel) + ' 级解锁' : '学习 ' + esc(skill.learnCost) + ' · 升级 ' + esc(skill.upgradeCost) + '/级') + '</small></div>' +
+                '<div class="recruit-skill-level"><button type="button" data-recruit-skill="' + attr(skill.name) + '" data-recruit-delta="-1"' + (target <= base ? ' disabled' : '') + '>−</button>' +
+                '<span>Lv.' + base + (target > base ? ' → ' + target : '') + '</span>' +
+                '<button type="button" data-recruit-skill="' + attr(skill.name) + '" data-recruit-delta="1"' + (locked || target >= Number(skill.maxLevel || 10) ? ' disabled' : '') + '>+</button></div>' +
+                '<select data-recruit-skill-key="' + attr(skill.name) + '" aria-label="' + attr(skill.name) + '键位"' + (target > 0 ? '' : ' disabled') + '><option value="0">未配置键位</option>';
+            for (var slot = 1; slot <= 12; slot++) {
+                var key = (brief.quickKeys || [])[slot - 1] || {slot:slot, label:String(slot)};
+                html += '<option value="' + slot + '"' + (selectedSlot === slot ? ' selected' : '') + '>' + esc(key.label || key.slot) + '</option>';
+            }
+            html += '</select></div>';
+        }
+        return html + '</div>';
+    }
+
     function renderRecruitDetail(detailPane) {
         var brief = _detail.wasteland || {};
         var actor = brief.actor || {};
         var routeNames = _recruitRoute.map(function(id) { var map = recruitMap(id); return map ? map.title : String(id); });
-        var options = brief.resume ? [] : recruitOptions();
+        var complete = brief.resume === true || _recruitRoute.length === Number(brief.routeLength || 6);
+        var options = brief.resume || complete ? [] : recruitOptions();
         var optionHtml = '';
         for (var i = 0; i < options.length; i++) {
             var map = recruitMap(options[i]);
             optionHtml += '<button type="button" class="recruit-route-option" data-recruit-map="' + attr(map.id) + '">' +
                 '<span>第 ' + (_recruitRoute.length + 1) + ' 段</span><strong>' + esc(map.title) + '</strong><small>' + esc(map.source.replace(/\.xml$/i, '')) + '</small></button>';
         }
-        var complete = brief.resume === true || _recruitRoute.length === Number(brief.routeLength || 6);
-        var enabled = brief.ready === true && brief.canSwitch === true && complete;
-        var status = brief.resume ? '继续第 ' + Math.min(Number(brief.nextMapIndex || 0) + 1, 6) + ' 段 · 原路线与装备已保存' :
-            complete ? '路线已闭合。出发后由1级新手独自执行，到达20级即可毕业。' : '请选择下一段；只能前往当前出口的合法后继，不能重复走同一节点。';
+        var cost = recruitCost(), money = Number(brief.money || 0);
+        var enabled = brief.ready === true && brief.canSwitch === true && complete && money >= cost;
+        var status = brief.resume ? '继续上次招募 · 原路线、装备、技能与键位已保存' :
+            complete ? '路线已闭合。本次费用 ' + cost + ' 金币，当前 ' + money + '；完成约三次出征后毕业。' : '请选择下一段；只能前往当前出口的合法后继。点击已选路段可从那里移除重选。';
+        if (complete && money < cost) status = '金币不足：本次需要 ' + cost + '，当前 ' + money + '。';
         detailPane.innerHTML = '<div class="recruit-scroll">' +
             '<div class="recruit-heading"><span class="dispatch-eyebrow">WASTELAND RECRUITMENT</span><h2>废城独行招募</h2><p>随机新手 · 单人出战 · 20级转为可雇佣佣兵</p></div>' +
             '<div class="recruit-actor"><div><span>姓名</span><strong>' + esc(actor.name || '生成中') + '</strong></div>' +
             '<div><span>性别</span><strong>' + esc(actor.gender || '—') + '</strong></div>' +
             '<div><span>身高</span><strong>' + esc(actor.height || '—') + ' cm</strong></div>' +
-            '<div><span>等级</span><strong>' + (brief.resume ? '按存档恢复' : 'Lv.1') + '</strong></div></div>' +
+            '<div><span>等级</span><strong>' + (brief.resume ? '按存档恢复' : 'Lv.' + Number(actor.level || 1)) + '</strong></div></div>' +
             '<div class="recruit-route"><div class="recruit-route-title">路线草案 <b>' + _recruitRoute.length + ' / ' + esc(brief.routeLength || 6) + '</b></div>' +
-            '<ol>' + (routeNames.length ? routeNames.map(function(name, index) { return '<li><span>' + (index + 1) + '</span>' + esc(name) + '</li>'; }).join('') : '<li class="is-empty">尚未选择入口</li>') + '</ol></div>' +
-            '<div class="recruit-options">' + optionHtml + '</div></div>' +
+            '<ol>' + (routeNames.length ? routeNames.map(function(name, index) {
+                var label = '<span>' + (index + 1) + '</span><strong>' + esc(name) + '</strong>';
+                return '<li>' + (brief.resume ? label : '<button type="button" class="recruit-route-item" data-recruit-backtrack="' + index + '" title="移除此段及后续路线，从这里重选">' + label + '<small>从此重选</small></button>') + '</li>';
+            }).join('') : '<li class="is-empty">尚未选择入口</li>') + '</ol></div>' +
+            '<div class="recruit-options">' + optionHtml + '</div>' + recruitSkillsHtml(brief) + recruitLoadoutHtml(brief) + '</div>' +
             '<footer class="dispatch-actions"><div class="dispatch-action-note">' + esc(status) + '</div>' +
+            (brief.resume ? '<button class="recruit-delete" type="button">' + (_recruitDeleteArmed ? '确认删除本局' : '删除本次招募') + '</button>' : '') +
             '<button class="dispatch-enter recruit-start" type="button"' + (enabled ? '' : ' disabled') + '>' + (brief.resume ? '继续本次招募' : '按此路线出发') + '</button></footer>';
+    }
+
+    function doRecruitDelete() {
+        if (isBusy() || !_detail || !_detail.wasteland || !_detail.wasteland.resume) return;
+        if (!_recruitDeleteArmed) { _recruitDeleteArmed = true; renderDetail(); return; }
+        var brief = _detail.wasteland, requestSession = _session;
+        _cfg.beginOp();
+        _cfg.send('wastelandRecruitDelete', { token: brief.token, runSlot: brief.runSlot }, function(data) {
+            _cfg.endOp();
+            if (requestSession !== _session) return;
+            if (data && data.success === true && data.phase === 'applied' && data.kind === 'settle') {
+                _recruitDeleteArmed = false;
+                _cfg.toast('本次招募存档已删除');
+                selectTask(_selectedTaskId);
+                return;
+            }
+            var error = data && data.error || 'unknown';
+            _cfg.toast(({ invalid_target: '招募存档状态已变化，请重新读取', busy: '另一个存档操作正在进行',
+                disconnected: '连接已断开', save_unavailable: '存档服务暂不可用' })[error] || ('删除失败（' + error + '）'), 'error');
+        });
     }
 
     function doRecruitStart() {
         if (isBusy() || !_detail || !_detail.wasteland) return;
+        _recruitDeleteArmed = false;
         var brief = _detail.wasteland;
         if (!brief.ready || !brief.canSwitch || (!brief.resume && _recruitRoute.length !== 6)) return;
         var requestSession = _session;
         _cfg.beginOp();
-        _cfg.send('wastelandRecruitStart', { token: brief.token, route: _recruitRoute.slice(),
-            resume: brief.resume === true, runSlot: brief.runSlot || '' }, function(data) {
+        var loadout = [], prices = brief.prices || [];
+        for (var i = 0; i < prices.length; i++) {
+            var count = Number(_recruitLoadout[prices[i].name] || 0);
+            if (count > 0) loadout.push({ name: prices[i].name, count: count });
+        }
+        var skills = [], skillCatalog = brief.skills || [];
+        for (i = 0; i < skillCatalog.length; i++)
+            skills.push({ name: skillCatalog[i].name, level: Number(_recruitSkills[skillCatalog[i].name] || 0) });
+        _cfg.send('wastelandRecruitStart', { token: brief.token, route: _recruitRoute.slice(), loadout: loadout,
+            skills: skills, quickSkills: _recruitQuickSkills.slice(), resume: brief.resume === true, runSlot: brief.runSlot || '' }, function(data) {
             _cfg.endOp();
             if (requestSession !== _session) return;
             var accepted = data && (data.success === true || data.phase === 'save_pending')
@@ -243,7 +350,10 @@
             }
             var error = data && data.error || 'unknown';
             var message = { invalid_route: '路线不合法，请重新选择', locked: '当前无法开始招募',
-                checkpoint_unavailable: '续局存档暂不可用', busy: '另一个存档操作正在进行',
+                invalid_loadout: '药品配置不合法，请重新选择', invalid_skills: '技能等级不合法，不能降级或学习其他技能',
+                invalid_quick_skills: '技能键位不合法，每个技能最多配置一个键位', level_locked: '该技能尚未到解锁等级',
+                insufficient_gold: '金币不足，无法支付招募、药品和技能升级费用',
+                checkpoint_unavailable: '续局存档暂不可用', entry_charge_failed: '费用提交失败，本次配置未保存', busy: '另一个存档操作正在进行',
                 disconnected: '连接已断开', save_unavailable: '存档服务暂不可用' }[error] || ('招募未能开始（' + error + '）');
             _cfg.toast(message, 'error');
         });
@@ -313,6 +423,44 @@
             return;
         }
 
+        var skillButton = closest(target, '[data-recruit-skill]');
+        if (skillButton && _pane.contains(skillButton) && !isBusy() && _detail && _detail.kind === 'wasteland-recruit'
+                && !_detail.wasteland.resume) {
+            var skillName = skillButton.getAttribute('data-recruit-skill'), skillDelta = Number(skillButton.getAttribute('data-recruit-delta'));
+            var catalog = _detail.wasteland.skills || [];
+            for (var skillIndex = 0; skillIndex < catalog.length; skillIndex++) if (catalog[skillIndex].name === skillName && (skillDelta === 1 || skillDelta === -1)) {
+                var baseLevel = Number(catalog[skillIndex].level || 0), currentLevel = Number(_recruitSkills[skillName] || 0);
+                var locked = Number((_detail.wasteland.actor || {}).level || 1) < Number(catalog[skillIndex].unlockLevel || 1);
+                var nextLevel = locked ? currentLevel : Math.max(baseLevel, Math.min(Number(catalog[skillIndex].maxLevel || 10), currentLevel + skillDelta));
+                if (nextLevel !== currentLevel) { _recruitSkills[skillName] = nextLevel; renderDetail(); }
+            }
+            return;
+        }
+
+        var drugButton = closest(target, '[data-recruit-drug]');
+        if (drugButton && _pane.contains(drugButton) && !isBusy() && _detail && _detail.kind === 'wasteland-recruit'
+                && !_detail.wasteland.resume) {
+            var drug = drugButton.getAttribute('data-recruit-drug'), delta = Number(drugButton.getAttribute('data-recruit-delta'));
+            var validDrug = false, prices = _detail.wasteland.prices || [];
+            for (var i = 0; i < prices.length; i++) if (prices[i].name === drug) validDrug = true;
+            if (validDrug && (delta === 1 || delta === -1)) {
+                var current = Number(_recruitLoadout[drug] || 0), next = Math.max(0, Math.min(5, current + delta));
+                if (next !== current) { _recruitLoadout[drug] = next; renderDetail(); }
+            }
+            return;
+        }
+
+        var backtrack = closest(target, '.recruit-route-item');
+        if (backtrack && _pane.contains(backtrack) && !isBusy() && _detail && _detail.kind === 'wasteland-recruit'
+                && !_detail.wasteland.resume) {
+            var routeIndex = Number(backtrack.getAttribute('data-recruit-backtrack'));
+            if (isFinite(routeIndex) && Math.floor(routeIndex) === routeIndex && routeIndex >= 0 && routeIndex < _recruitRoute.length) {
+                _recruitRoute.splice(routeIndex, _recruitRoute.length - routeIndex);
+                renderDetail();
+            }
+            return;
+        }
+
         var recruitOption = closest(target, '.recruit-route-option');
         if (recruitOption && _pane.contains(recruitOption) && !isBusy() && _detail && _detail.kind === 'wasteland-recruit') {
             var id = recruitOption.getAttribute('data-recruit-map');
@@ -323,8 +471,21 @@
             return;
         }
 
+        if (closest(target, '.recruit-delete')) { doRecruitDelete(); return; }
         if (closest(target, '.recruit-start')) { doRecruitStart(); return; }
         if (closest(target, '.dispatch-enter')) doEnter();
+    }
+
+    function onChange(event) {
+        var select = closest(event.target, '[data-recruit-skill-key]');
+        if (!select || !_pane.contains(select) || isBusy() || !_detail || _detail.kind !== 'wasteland-recruit' || _detail.wasteland.resume) return;
+        var name = select.getAttribute('data-recruit-skill-key'), slot = Number(select.value), known = false;
+        var catalog = _detail.wasteland.skills || [];
+        for (var i = 0; i < catalog.length; i++) if (catalog[i].name === name && Number(_recruitSkills[name] || 0) > 0) known = true;
+        if (!known || Math.floor(slot) !== slot || slot < 0 || slot > 12) { renderDetail(); return; }
+        for (i = 0; i < 12; i++) if (_recruitQuickSkills[i] === name) _recruitQuickSkills[i] = '';
+        if (slot > 0) _recruitQuickSkills[slot - 1] = name;
+        renderDetail();
     }
 
     function isBusy() {

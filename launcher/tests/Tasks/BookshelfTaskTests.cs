@@ -89,16 +89,21 @@ namespace Launcher.Tests.Tasks
             CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
             try
             {
-                using var task = Create(sent, posted);
+                var university = new JObject { ["slot"] = "bookrun_university_existing", ["originSlot"] = "slot_a", ["bookId"] = "repair-campus", ["outcome"] = "active" };
+                using var task = Create(sent, posted, slot => SolResolveResult.NewSnapshot(new JObject { ["version"] = "3.0",
+                    ["ext"] = new JObject { ["bookshelf"] = new JObject { ["active"] = university } } }, "sol"));
                 task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks",
                     ["cmd"] = "wastelandRecruitStart", ["callId"] = "recruit.1", ["panelInstanceId"] = "tasks.panel.1",
-                    ["token"] = "bookshelf.recruit.1", ["route"] = new JArray("m0", "m1", "m2", "m3", "m4", "m5") });
+                    ["token"] = "bookshelf.recruit.1", ["route"] = new JArray("m0", "m1", "m2", "m3", "m4", "m5"),
+                    ["skills"] = RecruitSkills(2), ["quickSkills"] = new JArray("小跳", "", "", "", "", "", "", "", "", "", "", "") });
                 Assert.Single(sent);
                 Assert.Equal("bookshelfCommit", sent[0].Value<string>("action"));
                 Assert.Equal("play", sent[0].Value<string>("kind"));
                 Assert.Equal("wasteland-recruit", sent[0].Value<string>("target"));
                 Assert.StartsWith("bookrun_", sent[0].Value<string>("runSlot"));
                 Assert.Equal(6, ((JArray)sent[0]["route"]).Count);
+                Assert.Equal(2, ((JArray)sent[0]["skills"])[0].Value<int>("level"));
+                Assert.Equal("小跳", ((JArray)sent[0]["quickSkills"])[0].Value<string>());
                 var response = Response(sent[0], "switching", sent[0].Value<string>("runSlot"), "play", "wasteland-recruit");
                 response["bookId"] = "wasteland-recruit";
                 task.HandleFlashResponse(response, _ => { });
@@ -114,12 +119,13 @@ namespace Launcher.Tests.Tasks
             var sent = new List<JObject>(); var posted = new List<JObject>();
             string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
             CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
-            var active = new JObject { ["slot"] = "bookrun_recruit_existing", ["originSlot"] = "slot_a", ["bookId"] = "wasteland-recruit" };
+            var active = new JObject { ["slot"] = "bookrun_recruit_existing", ["originSlot"] = "slot_a", ["bookId"] = "wasteland-recruit", ["startedAt"] = 1000, ["nextMapIndex"] = 0 };
+            var savedRun = (JObject)active.DeepClone(); savedRun["startedAt"] = 1400; savedRun["nextMapIndex"] = 2;
             try
             {
                 using var task = Create(sent, posted, slot => SolResolveResult.NewSnapshot(new JObject { ["version"] = "3.0",
-                    ["ext"] = slot == "slot_a" ? new JObject { ["bookshelf"] = new JObject { ["active"] = active } }
-                        : new JObject { ["bookRun"] = active } }, "sol"));
+                    ["ext"] = slot == "slot_a" ? new JObject { ["wastelandRecruit"] = new JObject { ["active"] = active } }
+                        : new JObject { ["bookRun"] = savedRun } }, "sol"));
                 task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
                     ["callId"] = "recruit.resume", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.1",
                     ["resume"] = true, ["runSlot"] = "bookrun_recruit_existing" });
@@ -127,6 +133,7 @@ namespace Launcher.Tests.Tasks
                 Assert.Equal("checkpoint", sent[0].Value<string>("kind"));
                 Assert.Equal("bookrun_recruit_existing", sent[0].Value<string>("runSlot"));
                 Assert.Equal("bookrun_recruit_existing", sent[0]["snapshot"]?["ext"]?["bookRun"]?.Value<string>("slot"));
+                Assert.Equal(2, sent[0]["snapshot"]?["ext"]?["bookRun"]?.Value<int>("nextMapIndex"));
                 int count = sent.Count;
                 task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
                     ["callId"] = "recruit.bad", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.bad",
@@ -136,6 +143,99 @@ namespace Launcher.Tests.Tasks
             }
             finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
         }
+        [Fact]
+        public void WastelandDeleteUsesExactActiveRunAndRejectsForgedSlot()
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+            CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
+            var active = new JObject { ["slot"] = "bookrun_recruit_existing", ["originSlot"] = "slot_a", ["bookId"] = "wasteland-recruit", ["outcome"] = "active" };
+            var savedRun = (JObject)active.DeepClone();
+            try
+            {
+                using var task = Create(sent, posted, slot => SolResolveResult.NewSnapshot(new JObject { ["version"] = "3.0",
+                    ["ext"] = slot == "slot_a" ? new JObject { ["wastelandRecruit"] = new JObject { ["active"] = active } }
+                        : new JObject { ["bookRun"] = savedRun } }, "sol"));
+                task.HandleWastelandDelete(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitDelete",
+                    ["callId"] = "recruit.delete", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.1",
+                    ["runSlot"] = "bookrun_recruit_existing" });
+                Assert.Single(sent);
+                Assert.Equal("settle", sent[0].Value<string>("kind"));
+                Assert.Equal("bookrun_recruit_existing", sent[0].Value<string>("target"));
+                task.HandleFlashResponse(Response(sent[0], "applied", "slot_a", "settle", "bookrun_recruit_existing"), _ => { });
+                Assert.Equal("tasks", posted[0].Value<string>("panel"));
+                Assert.True(posted[0].Value<bool>("success"));
+                int count = sent.Count;
+                task.HandleWastelandDelete(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitDelete",
+                    ["callId"] = "recruit.delete.bad", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.bad",
+                    ["runSlot"] = "bookrun_forged" });
+                Assert.Equal(count, sent.Count);
+                Assert.Equal("invalid_target", posted[posted.Count - 1].Value<string>("error"));
+            }
+            finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
+        }
+
+        [Fact]
+        public void WastelandStartValidatesLoadoutBeforeForwarding()
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+            CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
+            try
+            {
+                using var task = Create(sent, posted);
+                task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
+                    ["callId"] = "recruit.loadout", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.1",
+                    ["route"] = new JArray("m0", "m1", "m2", "m3", "m4", "m5"),
+                    ["loadout"] = new JArray(new JObject { ["name"] = "普通hp药剂", ["count"] = 2 }),
+                    ["skills"] = RecruitSkills(), ["quickSkills"] = EmptyQuickSkills() });
+                Assert.Single(sent);
+                Assert.Equal(2, ((JArray)sent[0]["loadout"])[0].Value<int>("count"));
+                int count = sent.Count;
+                task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
+                    ["callId"] = "recruit.loadout.bad", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.bad",
+                    ["route"] = new JArray("m0", "m1", "m2", "m3", "m4", "m5"),
+                    ["loadout"] = new JArray(new JObject { ["name"] = "弹簧", ["count"] = 1 }) });
+                Assert.Equal(count, sent.Count);
+                Assert.Equal("invalid_loadout", posted[posted.Count - 1].Value<string>("error"));
+            }
+            finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
+        }
+
+        [Fact]
+        public void WastelandStartRejectsUnknownSkillsAndDuplicateQuickSlots()
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+            CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
+            try
+            {
+                using var task = Create(sent, posted);
+                task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
+                    ["callId"] = "recruit.skill.ok", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.skill.ok",
+                    ["route"] = new JArray("m0", "m1", "m2", "m3", "m4", "m5"),
+                    ["skills"] = RecruitSkills(1), ["quickSkills"] = new JArray("小跳", "", "", "", "", "", "", "", "", "", "", "") });
+                Assert.Single(sent);
+                var invalidSkills = RecruitSkills(1); invalidSkills[0]["name"] = "闪现";
+                task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
+                    ["callId"] = "recruit.skill.bad", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.skill.bad",
+                    ["route"] = new JArray("m0", "m1", "m2", "m3", "m4", "m5"),
+                    ["skills"] = invalidSkills, ["quickSkills"] = EmptyQuickSkills() });
+                Assert.Single(sent); Assert.Equal("invalid_skills", posted[posted.Count - 1].Value<string>("error"));
+                task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
+                    ["callId"] = "recruit.quick.bad", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.quick.bad",
+                    ["route"] = new JArray("m0", "m1", "m2", "m3", "m4", "m5"),
+                    ["skills"] = RecruitSkills(1), ["quickSkills"] = new JArray("小跳", "小跳", "", "", "", "", "", "", "", "", "", "") });
+                Assert.Single(sent); Assert.Equal("invalid_quick_skills", posted[posted.Count - 1].Value<string>("error"));
+            }
+            finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
+        }
+
+        private static JArray RecruitSkills(int jumpLevel = 0) => new JArray(
+            new JObject { ["name"] = "小跳", ["level"] = jumpLevel },
+            new JObject { ["name"] = "兴奋剂", ["level"] = 0 },
+            new JObject { ["name"] = "铁布衫", ["level"] = 0 });
+        private static JArray EmptyQuickSkills() => new JArray("", "", "", "", "", "", "", "", "", "", "", "");
         private static JObject Read(string text) => JObject.Parse(text.TrimEnd('\0'));
         private static JObject Request(string cmd, string call = "call.1", string token = "bookshelf.test.1", string kind = "switch", string target = "slot_b")
         {

@@ -343,12 +343,13 @@ class org.flashNight.arki.scene.BookRunService {
             manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token);
             _startError = "本章复活币未能准备，请返回原角色。"; return "";
         }
-        if (run.bookId !== "cf6-sting" && (!recruit || run.started !== true)) run.startedAt = new Date().getTime();
+        if (run.bookId !== "cf6-sting" && !recruit) run.startedAt = new Date().getTime();
         if (run.bookId === "cf6-sting") {
             _cf6PlanOwner=org.flashNight.gesh.object.PersistedSnapshot.clone(run);
             org.flashNight.gesh.string.Cf6NameRandomizer.resetPools();
         }
         run.started = true;
+        if (recruit) org.flashNight.arki.scene.WastelandRecruitService.noteStartingItems(run);
         if (checkpoint>=0 || recruit && run.reloaded === true) {
             if (!BookRunClock.resume(run)) {
                 manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token); return "";

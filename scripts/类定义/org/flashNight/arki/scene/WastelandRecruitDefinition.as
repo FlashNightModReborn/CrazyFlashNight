@@ -110,6 +110,15 @@ class org.flashNight.arki.scene.WastelandRecruitDefinition {
                     || !stringList(tier.items, 1, 32)) return false;
             previousLoot = tier.maxLevel;
         }
+        if (previousLoot != data.levelCap) return false;
+        previousLoot = 0;
+        if (!(data.utilityLootTiers instanceof Array) || data.utilityLootTiers.length < 1 || data.utilityLootTiers.length > 20) return false;
+        for (i = 0; i < data.utilityLootTiers.length; i++) {
+            var utilityTier:Object = data.utilityLootTiers[i];
+            if (utilityTier == null || !whole(utilityTier.maxLevel, previousLoot + 1, data.levelCap)
+                    || !stringList(utilityTier.items, 1, 32)) return false;
+            previousLoot = utilityTier.maxLevel;
+        }
         return previousLoot == data.levelCap;
     }
 }

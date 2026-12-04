@@ -850,7 +850,8 @@ class org.flashNight.arki.merc.MercPanelService {
 
     // ═══════════════════════════════════════════════════════════
     // buildSkills — 重算佣兵已学技能（仅展示用）
-    // 算法与 单位函数_fs_aka_玩家模板迁移.as 主角函数.初始化可用技能 严格同构
+    // 招募生涯的显式技能直接复用同一运行时构建；普通佣兵算法与
+    // 单位函数_fs_aka_玩家模板迁移.as 主角函数.初始化可用技能 严格同构
     // （等级桶 + 装备组合预过滤 → LCG 抽技能 → 剩余点数随机强化）。
     // 命中 _root.技能缓存（实体已初始化过）时直接采用游戏内结果；
     // 未命中时本地重算且【不回写缓存】——若两边实现意外漂移，
@@ -860,7 +861,8 @@ class org.flashNight.arki.merc.MercPanelService {
     public static function buildSkills(mercName:String, mercLevel:Number, merc:Array, personality:Object):Array {
         var 技术档位:Number = (personality && personality.技术) ? Math.round(personality.技术 * 4) : 0;
         var 缓存键:String = mercName + "_" + mercLevel + "_t" + 技术档位;
-        var learned:Array = _root.技能缓存[缓存键];
+        var learned:Array = merc[19] != null && merc[19].招募技能 != undefined
+            ? org.flashNight.arki.scene.WastelandRecruitService.buildRuntimeSkills(merc[19].招募技能) : _root.技能缓存[缓存键];
         if (learned == undefined) {
             learned = computeSkillList(mercName, mercLevel, merc, personality);
         }

@@ -181,6 +181,9 @@ class org.flashNight.arki.merc.MercLibrary {
         if (raw.passive) {
             merc[19].被动技能 = ObjectUtil.clone(raw.passive);
         }
+        if (raw.skills != undefined) {
+            merc[19].招募技能 = ObjectUtil.clone(raw.skills);
+        }
         if (raw.equiplocked) {
             merc[19].装备锁定 = true;
         }

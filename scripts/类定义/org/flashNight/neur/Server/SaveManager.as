@@ -2418,15 +2418,7 @@ class org.flashNight.neur.Server.SaveManager {
             if (!loadFromMydata(snapshot, "bookshelf_context")) return false;
         } else {
             if (org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId)) {
-                var recruitActor:Object = run.actor;
-                _root.角色名 = recruitActor.name; _root.性别 = recruitActor.gender; _root.身高 = recruitActor.height;
-                _root.脸型 = _root.脸型库[recruitActor.face]; _root.发型 = _root.发型库[recruitActor.hair];
-                _root.等级 = 1; _root.经验值 = 0; _root.技能点数 = 0;
-                _root.金钱 = 0; _root.虚拟币 = 0; _root.身价 = _root.基础身价值;
-                _root.difficultyMode = 0;
-                _root.物品栏.装备栏.add("上装装备", BaseItem.create("白色中山上装", 1));
-                _root.物品栏.装备栏.add("下装装备", BaseItem.create("Andy工装裤", 1));
-                _root.物品栏.装备栏.add("手枪", BaseItem.create("PPK", 1));
+                if (!org.flashNight.arki.scene.WastelandRecruitService.initializeActor(run)) return false;
             } else if (run.bookId === "lee-trial") {
                 var trialActor:Object = org.flashNight.arki.scene.LeeTrialDefinition.get().actor;
                 _root.角色名 = trialActor.name; _root.性别 = trialActor.gender; _root.身高 = trialActor.height;

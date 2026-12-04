@@ -47,11 +47,37 @@ namespace CF7Launcher.Tasks
                 var route = parsed["route"] as JArray;
                 if (!resume && (route == null || route.Count != 6 || route.Any(v => Text(v) == null || Text(v).Length > 64)))
                 { RejectAndRemember(call, "wastelandRecruitStart", instance, "invalid_route"); return; }
+                var loadout = parsed["loadout"] as JArray ?? new JArray();
+                var allowed = new HashSet<string>(new[] { "普通hp药剂", "普通mp药剂", "抗生素", "肾上腺素", "净化药剂", "砒霜" }, StringComparer.Ordinal);
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                if (!resume && (loadout.Count > 6 || loadout.Any(entry => entry is not JObject row
+                    || row.Properties().Count() != 2 || Text(row["name"]) == null || !allowed.Contains(Text(row["name"]))
+                    || row["count"]?.Type != JTokenType.Integer || row.Value<int>("count") < 0 || row.Value<int>("count") > 5
+                    || !seen.Add(Text(row["name"])))))
+                { RejectAndRemember(call, "wastelandRecruitStart", instance, "invalid_loadout"); return; }
+                var skills = parsed["skills"] as JArray ?? new JArray();
+                var allowedSkills = new HashSet<string>(new[] { "小跳", "兴奋剂", "铁布衫" }, StringComparer.Ordinal);
+                var desiredLevels = new Dictionary<string, int>(StringComparer.Ordinal);
+                if (!resume && (skills.Count != 3 || skills.Any(entry => entry is not JObject row
+                    || row.Properties().Count() != 2 || Text(row["name"]) == null || !allowedSkills.Contains(Text(row["name"]))
+                    || row["level"]?.Type != JTokenType.Integer || row.Value<int>("level") < 0 || row.Value<int>("level") > 10
+                    || desiredLevels.ContainsKey(Text(row["name"])))))
+                { RejectAndRemember(call, "wastelandRecruitStart", instance, "invalid_skills"); return; }
+                if (!resume) foreach (JObject row in skills.Cast<JObject>()) desiredLevels.Add(Text(row["name"]), row.Value<int>("level"));
+                var quickSkills = parsed["quickSkills"] as JArray ?? new JArray();
+                var seenQuick = new HashSet<string>(StringComparer.Ordinal);
+                if (!resume && (quickSkills.Count != 12 || quickSkills.Any(value => Text(value) == null
+                    || Text(value).Length > 0 && (!desiredLevels.TryGetValue(Text(value), out int level) || level <= 0))
+                    || quickSkills.Where(value => Text(value)?.Length > 0).Any(value => !seenQuick.Add(Text(value)))))
+                { RejectAndRemember(call, "wastelandRecruitStart", instance, "invalid_quick_skills"); return; }
                 string target = resume ? Text(parsed["runSlot"]) : "wasteland-recruit";
                 if (resume && (!SaveSlotKey.IsValidExisting(target) || !target.StartsWith("bookrun_", StringComparison.Ordinal)))
                 { RejectAndRemember(call, "wastelandRecruitStart", instance, "invalid_target"); return; }
                 var payload = new JObject { ["v"] = 1, ["token"] = parsed["token"], ["kind"] = resume ? "checkpoint" : "play", ["target"] = target };
                 if (!resume) payload["route"] = route.DeepClone();
+                if (!resume) payload["loadout"] = loadout.DeepClone();
+                if (!resume) payload["skills"] = skills.DeepClone();
+                if (!resume) payload["quickSkills"] = quickSkills.DeepClone();
                 var canonical = new JObject { ["type"] = "panel", ["panel"] = "bookshelf", ["domain"] = "bookshelf",
                     ["cmd"] = "commit", ["callId"] = call, ["panelInstanceId"] = instance, ["payload"] = payload };
                 _recruitReplies.Add(call);
@@ -59,6 +85,45 @@ namespace CF7Launcher.Tasks
                 if (!_pending.IsKnownWebCallId(call)) _recruitReplies.Remove(call);
             }
         }
+        internal void HandleWastelandDelete(JObject parsed)
+        {
+            lock (_gate)
+            {
+                string call = Text(parsed?["callId"]), instance = Text(parsed?["panelInstanceId"]);
+                if (call == null || instance == null || !Id.IsMatch(call) || !Id.IsMatch(instance)
+                    || _pending.IsKnownWebCallId(call)) return;
+                if (Text(parsed?["type"]) != "panel" || Text(parsed?["panel"]) != "tasks"
+                    || Text(parsed?["cmd"]) != "wastelandRecruitDelete" || !Token(parsed?["token"]))
+                { RejectAndRemember(call, "wastelandRecruitDelete", instance, "invalid_payload"); return; }
+                string origin = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+                if (!IsPermanentSlot(origin)) { RejectAndRemember(call, "wastelandRecruitDelete", instance, "invalid_owner"); return; }
+                _activeSlot = origin;
+                string target = Text(parsed?["runSlot"]);
+                if (!SaveSlotKey.IsValidExisting(target) || !target.StartsWith("bookrun_", StringComparison.Ordinal))
+                { RejectAndRemember(call, "wastelandRecruitDelete", instance, "invalid_target"); return; }
+                try
+                {
+                    var enrollment = _resolveSource != null ? _resolveSource(origin) : _saves.Resolver.Resolve(origin, _saves.SwfPath);
+                    var active = enrollment.Snapshot?["ext"]?["wastelandRecruit"]?["active"] as JObject;
+                    if (enrollment.Kind != DecisionKind.Snapshot || active == null
+                        || Text(active["originSlot"]) != origin || Text(active["slot"]) != target
+                        || Text(active["bookId"]) != "wasteland-recruit" || Text(active["outcome"]) != "active")
+                    { RejectAndRemember(call, "wastelandRecruitDelete", instance, "invalid_target"); return; }
+                    var canonical = new JObject { ["type"] = "panel", ["panel"] = "bookshelf", ["domain"] = "bookshelf",
+                        ["cmd"] = "commit", ["callId"] = call, ["panelInstanceId"] = instance,
+                        ["payload"] = new JObject { ["v"] = 1, ["token"] = parsed["token"], ["kind"] = "settle", ["target"] = target } };
+                    _recruitReplies.Add(call);
+                    HandleWebRequest("commit", canonical);
+                    if (!_pending.IsKnownWebCallId(call)) _recruitReplies.Remove(call);
+                }
+                catch (Exception error)
+                {
+                    LogManager.Log("[Bookshelf] recruit delete resolution failed: " + error.GetType().Name);
+                    RejectAndRemember(call, "wastelandRecruitDelete", instance, "save_unavailable");
+                }
+            }
+        }
+
         internal void HandleLeeWebRequest(string cmd, JObject parsed, Action<string> reply)
         {
             lock (_gate)
@@ -248,7 +313,7 @@ namespace CF7Launcher.Tasks
             if (!TryResolveCommand(cmd, out action, out isWrite)) { RejectAndRemember(callId, cmd, instance, "unsupported_cmd"); return; }
             var payload = parsed["payload"] as JObject;
             var expectedFields = isWrite && Text(payload?["target"]) == "wasteland-recruit"
-                ? new[] { "v", "token", "kind", "target", "route" }
+                ? new[] { "v", "token", "kind", "target", "route", "loadout", "skills", "quickSkills" }
                 : isWrite ? new[] { "v", "token", "kind", "target" } : new[] { "v", "token" };
             if (!Exact(payload, expectedFields)
                 || payload?["v"]?.Type != JTokenType.Integer || payload.Value<int>("v") != 1 || !Token(payload["token"]))
@@ -282,7 +347,7 @@ namespace CF7Launcher.Tasks
                             && target.StartsWith("bookrun_", StringComparison.Ordinal))
                         {
                             var enrollment = _resolveSource != null ? _resolveSource(_activeSlot) : _saves.Resolver.Resolve(_activeSlot, _saves.SwfPath);
-                            var active = enrollment.Snapshot?["ext"]?["bookshelf"]?["active"] as JObject;
+                            var active = enrollment.Snapshot?["ext"]?["wastelandRecruit"]?["active"] as JObject;
                             if (enrollment.Kind != DecisionKind.Snapshot || active == null || Text(active["originSlot"]) != _activeSlot
                                 || Text(active["slot"]) != target || Text(active["bookId"]) != "wasteland-recruit"
                                 || _saves?.SettingsRecovery != null && !_saves.CanMutate(target))
@@ -451,7 +516,8 @@ namespace CF7Launcher.Tasks
                 }
                 if (state && message.Value<bool>("success") && message.Value<bool>("canSwitch")
                     && !message.Value<bool>("inRun") && (phase == "editing" || phase == "applied")
-                    && IsPermanentSlot(Text(message["activeSlot"])) && string.IsNullOrEmpty(Text(message["pendingRun"]))
+                    && IsPermanentSlot(Text(message["activeSlot"]))
+                    && (request.Kind == "settle" || string.IsNullOrEmpty(Text(message["pendingRun"])))
                     && message["outcomePending"]?.Type == JTokenType.Boolean && !message.Value<bool>("outcomePending"))
                     _saves?.Archive.QueueSettledBookRunCleanup(Text(message["activeSlot"]));
                 if (state && request.Kind == "return" && _returnPresentation != null)

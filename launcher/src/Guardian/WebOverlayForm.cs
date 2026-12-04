@@ -8191,6 +8191,7 @@ namespace CF7Launcher.Guardian
                 case "dispatchBoardBriefing":
                 case "dispatchBoardEnter":
                 case "wastelandRecruitStart":
+                case "wastelandRecruitDelete":
                 case "navigate":
                 case "refresh":
                 case "open_stage_select":
@@ -8332,6 +8333,11 @@ namespace CF7Launcher.Guardian
                             if (cmd == "wastelandRecruitStart")
                             {
                                 if (_bookshelfTask != null) _bookshelfTask.HandleWastelandRequest(parsed);
+                                else RespondPanelDomainError(parsed, "bookshelf_unavailable");
+                            }
+                            else if (cmd == "wastelandRecruitDelete")
+                            {
+                                if (_bookshelfTask != null) _bookshelfTask.HandleWastelandDelete(parsed);
                                 else RespondPanelDomainError(parsed, "bookshelf_unavailable");
                             }
                             else if (_taskTask != null) _taskTask.HandleWebRequest(cmd, parsed);

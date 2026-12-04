@@ -78,6 +78,25 @@ namespace CF7Launcher.Tests.Tasks
             Assert.False(SendShadow(run, child).Value<bool>("success"));
         }
 
+        [Fact]
+        public void RecruitRunIsRetiredIndependentlyOfUniversityActiveState()
+        {
+            string run = "bookrun_0123456789abcdef01234567";
+            JObject parent = BuildValidMydata(), child = BuildValidMydata();
+            parent["ext"] = new JObject {
+                ["bookshelf"] = new JObject { ["active"] = new JObject { ["slot"] = "bookrun_university" } },
+                ["wastelandRecruit"] = new JObject { ["lastRun"] = run, ["active"] = null }
+            };
+            child["ext"] = new JObject { ["bookRun"] = new JObject { ["slot"] = run, ["originSlot"] = "origin", ["outcome"] = "abandoned" } };
+            string dir = Path.Combine(_projectRoot, "saves");
+            File.WriteAllText(Path.Combine(dir, "origin.json"), parent.ToString());
+            File.WriteAllText(Path.Combine(dir, run + ".json"), child.ToString());
+            Assert.True(_archive.TryRetireSettledBookRun("origin"));
+            Assert.True(_archive.IsTombstoned(run));
+            Assert.False(File.Exists(Path.Combine(dir, run + ".json")));
+            Assert.NotNull(parent["ext"]["bookshelf"]["active"]);
+        }
+
         [Theory]
         [InlineData("pending")]
         [InlineData("active")]

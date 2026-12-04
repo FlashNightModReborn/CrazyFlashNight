@@ -432,7 +432,8 @@ class org.flashNight.arki.skill.SkillLoadoutService {
     }
 
     public static function commitLearn(skillKey:String, desiredLevel:Number, cost:Number, expectedRevision:Number):Object {
-        if (!org.flashNight.arki.scene.Cf6Type61Service.skillAllowed(skillKey)) return fail("trainer_skill_forbidden");
+        if (!org.flashNight.arki.scene.Cf6Type61Service.skillAllowed(skillKey)
+                || !org.flashNight.arki.scene.WastelandRecruitService.skillAllowed(skillKey)) return fail("trainer_skill_forbidden");
         var gate:Object = writeGate(expectedRevision);
         if (!gate.success) return gate;
         if (!safeSkillKey(skillKey) || !wholeInRange(desiredLevel, 1, 100) || !wholeInRange(cost, 0, 2147483647)) return fail("invalid_payload");

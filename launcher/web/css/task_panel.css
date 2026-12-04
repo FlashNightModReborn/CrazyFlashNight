@@ -2252,9 +2252,36 @@
 .recruit-route-title { display: flex; justify-content: space-between; color: #c8cbbd; font-size: 12px; }
 .recruit-route-title b { color: var(--dispatch-hazard); }
 .recruit-route ol { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin: 9px 0 0; padding: 0; }
-.recruit-route li { color: #dedfd4; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recruit-route li { min-width: 0; color: #dedfd4; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .recruit-route li span { display: inline-block; width: 20px; color: #9d9472; font-family: monospace; }
 .recruit-route li.is-empty { color: rgba(230,231,223,0.38); }
+.recruit-route-item { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; width: 100%; padding: 3px 4px; color: #dedfd4; text-align: left; background: transparent; border: 1px solid transparent; cursor: pointer; }
+.recruit-route-item strong { overflow: hidden; text-overflow: ellipsis; font-weight: 400; white-space: nowrap; }
+.recruit-route-item small { color: #9d9472; font-size: 9px; opacity: 0; }
+.recruit-route-item:hover, .recruit-route-item:focus-visible { background: rgba(224,184,62,0.10); border-color: rgba(224,184,62,0.32); outline: none; }
+.recruit-route-item:hover small, .recruit-route-item:focus-visible small { opacity: 1; }
+.recruit-loadout { margin-top: 10px; padding: 10px 12px; border: 1px solid rgba(224,184,62,0.18); background: rgba(0,0,0,0.16); }
+.recruit-loadout-title { display: flex; justify-content: space-between; margin-bottom: 7px; color: #c8cbbd; font-size: 12px; }
+.recruit-loadout-title b { color: #9d9472; font-size: 10px; font-weight: 400; }
+.recruit-loadout-row { display: grid; grid-template-columns: minmax(0,1fr) 26px 24px 26px; gap: 5px; align-items: center; padding: 3px 0; }
+.recruit-loadout-row span { color: #dedfd4; font-size: 11px; }
+.recruit-loadout-row span small { margin-left: 8px; color: #9d9472; font-size: 9px; }
+.recruit-loadout-row button { height: 24px; color: #dedfd4; background: rgba(224,184,62,0.08); border: 1px solid rgba(224,184,62,0.24); cursor: pointer; }
+.recruit-loadout-row button:hover { background: rgba(224,184,62,0.18); }
+.recruit-loadout-row strong { color: var(--dispatch-hazard); text-align: center; }
+.recruit-skills { margin-top: 10px; padding: 10px 12px; border: 1px solid rgba(224,184,62,0.24); background: rgba(224,184,62,0.035); }
+.recruit-skill-row { display: grid; grid-template-columns: minmax(130px, 1fr) auto minmax(100px, 0.55fr); gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.055); }
+.recruit-skill-row:first-of-type { border-top: 0; }
+.recruit-skill-name strong { display: block; color: #efeadb; font-size: 12px; }
+.recruit-skill-name small { display: block; margin-top: 2px; color: #9d9472; font-size: 9px; }
+.recruit-skill-level { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.recruit-skill-level span { min-width: 68px; color: var(--dispatch-hazard); font-size: 11px; text-align: center; }
+.recruit-skill-level button { width: 25px; height: 24px; color: #dedfd4; background: rgba(224,184,62,0.08); border: 1px solid rgba(224,184,62,0.24); cursor: pointer; }
+.recruit-skill-level button:disabled { cursor: not-allowed; opacity: 0.35; }
+.recruit-skill-row select { min-width: 0; height: 26px; color: #dedfd4; background: #20231d; border: 1px solid rgba(224,184,62,0.24); font: inherit; font-size: 10px; }
+.recruit-skill-row select:disabled { color: #777a70; border-style: dashed; }
+.recruit-delete { align-self: center; padding: 8px 12px; color: #d6a19a; background: rgba(126,37,31,0.16); border: 1px solid rgba(197,83,71,0.38); cursor: pointer; font: inherit; font-size: 11px; }
+.recruit-delete:hover, .recruit-delete:focus-visible { background: rgba(126,37,31,0.34); border-color: #c55347; outline: none; }
 .recruit-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .recruit-route-option { min-width: 0; min-height: 66px; padding: 8px 10px; cursor: pointer; text-align: left; color: #e5e5d9; background: rgba(224,184,62,0.055); border: 1px solid rgba(224,184,62,0.28); }
 .recruit-route-option:hover { background: rgba(224,184,62,0.13); border-color: var(--dispatch-hazard); }

@@ -767,7 +767,7 @@ class org.flashNight.arki.task.TaskPanelService {
             sendResponse({task:"task_response", callId:callId, success:true, detail:{
                 taskId:org.flashNight.arki.scene.WastelandRecruitDefinition.BOOK_ID,
                 kind:"wasteland-recruit", title:"废城独行招募", stageName:"废城合法路线", stageDifficulty:"动态1—20级",
-                stageFound:recruitBrief.ready, description:"操纵随机生成的1级新手，独自沿合法出口组成六段路线。怪物掉落经验、补给和不高于当前档位的装备；到达20级后毕业为可雇佣佣兵。路线、成长、装备和续局进度均进入独立存档。",
+                stageFound:recruitBrief.ready, description:"操纵随机生成的1级新手，独自沿合法出口组成六段路线。击杀怪物积累经验，补给和装备掉落受当前档位限制；可付费学习并升级小跳、兴奋剂、铁布衫，局前免费配置键位。到达20级后毕业为可雇佣佣兵。路线、成长、装备、技能和续局进度均进入独立存档。",
                 npcName:"第一防线任务板", rewards:[], imageurl:"", normalLimits:["DisableCompanion"],
                 restrictedLevel:1, recommendedLevel:"1-20", active:true, replay:false, finished:false, available:true,
                 canEnter:false, blockReason:"", wasteland:recruitBrief

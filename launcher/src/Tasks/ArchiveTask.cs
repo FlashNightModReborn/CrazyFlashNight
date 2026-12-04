@@ -348,31 +348,38 @@ namespace CF7Launcher.Tasks
                 lock (_lock)
                 {
                     if (IsTombstoned(origin) || !TryLoadShadowSync(origin, out JObject parent, out _)) return false;
+                    if (!SaveMigrator.ValidateResolvedSnapshot(parent)
+                        || parent["ext"]?["bookRun"] != null && parent["ext"]["bookRun"].Type != JTokenType.Null) return false;
                     var shelf = parent["ext"]?["bookshelf"] as JObject;
-                    string runSlot = shelf?.Value<string>("lastRun");
-                    if (!SaveMigrator.ValidateResolvedSnapshot(parent) || parent["ext"]?["bookRun"] != null && parent["ext"]["bookRun"].Type != JTokenType.Null
-                        || shelf?["active"] != null && shelf["active"].Type != JTokenType.Null
-                        || runSlot == null || !Regex.IsMatch(runSlot, @"^bookrun_[a-f0-9]{24}$")) return false;
-                    string runPath = Path.Combine(_savesDir, runSlot + ".json");
-                    if (!IsTombstoned(runSlot))
+                    var recruit = parent["ext"]?["wastelandRecruit"] as JObject;
+                    bool retired = false;
+                    foreach (var source in new[] { shelf, recruit })
                     {
-                        if (!TryLoadShadowSync(runSlot, out JObject saved, out _)) return false;
-                        var run = saved["ext"]?["bookRun"] as JObject;
-                        if (!SaveMigrator.ValidateResolvedSnapshot(saved) || run?.Value<string>("slot") != runSlot || run.Value<string>("originSlot") != origin
-                            || !(new[] { "victory", "failure", "defeat", "retreat", "abandoned" }.Contains(run.Value<string>("outcome"))
-                                || ExplicitCf6Settlement(shelf, run))) return false;
-                        // Same atomic deletion authority used by the normal archive delete operation.
-                        HandleDelete(new JObject { ["slot"] = runSlot });
+                        if (source == null || source["active"] != null && source["active"].Type != JTokenType.Null) continue;
+                        string runSlot = source.Value<string>("lastRun");
+                        if (runSlot == null || !Regex.IsMatch(runSlot, @"^bookrun_[a-f0-9]{24}$")) continue;
+                        string runPath = Path.Combine(_savesDir, runSlot + ".json");
+                        if (!IsTombstoned(runSlot))
+                        {
+                            if (!TryLoadShadowSync(runSlot, out JObject saved, out _)) continue;
+                            var run = saved["ext"]?["bookRun"] as JObject;
+                            if (!SaveMigrator.ValidateResolvedSnapshot(saved) || run?.Value<string>("slot") != runSlot || run.Value<string>("originSlot") != origin
+                                || !(new[] { "victory", "failure", "defeat", "retreat", "abandoned" }.Contains(run.Value<string>("outcome"))
+                                    || ExplicitCf6Settlement(shelf, run))) continue;
+                            // Same atomic deletion authority used by the normal archive delete operation.
+                            HandleDelete(new JObject { ["slot"] = runSlot });
+                        }
+                        // Reconcile leftovers only after the deletion authority has committed.
+                        File.Delete(runPath);
+                        foreach (string suffix in new[] { ".json.previous-", ".json.tmp-" })
+                            foreach (string residue in Directory.GetFiles(_savesDir, runSlot + suffix + "*"))
+                                if (Regex.IsMatch(Path.GetFileName(residue).Substring((runSlot + suffix).Length), @"^[a-fA-F0-9]{32}$"))
+                                    File.Delete(residue);
+                        Cf6CheckpointStore.Retire(_savesDir, runSlot);
+                        _prevSnapshots.Remove(runSlot);
+                        retired = true;
                     }
-                    // Reconcile leftovers only after the deletion authority has committed.
-                    File.Delete(runPath);
-                    foreach (string suffix in new[] { ".json.previous-", ".json.tmp-" })
-                        foreach (string residue in Directory.GetFiles(_savesDir, runSlot + suffix + "*"))
-                            if (Regex.IsMatch(Path.GetFileName(residue).Substring((runSlot + suffix).Length), @"^[a-fA-F0-9]{32}$"))
-                                File.Delete(residue);
-                    Cf6CheckpointStore.Retire(_savesDir, runSlot);
-                    _prevSnapshots.Remove(runSlot);
-                    return true;
+                    return retired;
                 }
             });
         }

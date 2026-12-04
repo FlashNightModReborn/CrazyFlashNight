@@ -4,33 +4,1143 @@
   "stageName": "废城独行招募",
   "routeLength": 6,
   "levelCap": 20,
-  "targetLevels": [3, 7, 11, 15, 18, 20],
-  "starts": ["commercial-0", "slum-0", "university-0"],
+  "targetLevels": [
+    3,
+    7,
+    11,
+    15,
+    18,
+    20
+  ],
+  "starts": [
+    "commercial-0",
+    "slum-0",
+    "university-0"
+  ],
   "lootTiers": [
-    { "maxLevel": 1, "items": ["PPK", "单管霰弹枪", "黑框眼镜", "黑色皮手套"] },
-    { "maxLevel": 6, "items": ["水管", "棒球棒", "军绿防弹衣", "新手裤子", "废城军装帽", "废城军装上装", "废城军装下装", "废城军装手套", "废城军装鞋"] },
-    { "maxLevel": 9, "items": ["UZI", "AK47", "雷明登870", "破旧的军刀"] },
-    { "maxLevel": 13, "items": ["HKG3", "M16A1", "M4A1", "A兵团制式战术背心", "A兵团制式战术裤", "A兵团制式战术手套", "A兵团制式战术皮鞋", "沙漠军装头盔", "沙漠军装背心", "沙漠军装裤", "沙漠军装手套", "沙漠军装皮鞋"] },
-    { "maxLevel": 20, "items": ["消防斧", "战术双刀", "战术耳机加遮阳帽", "战术套装上衣", "战术套装裤子", "黑铁游侠手套", "黑铁游侠战靴"] }
+    {
+      "maxLevel": 1,
+      "items": [
+        "PPK",
+        "单管霰弹枪",
+        "黑框眼镜",
+        "黑色皮手套"
+      ]
+    },
+    {
+      "maxLevel": 6,
+      "items": [
+        "水管",
+        "棒球棒",
+        "军绿防弹衣",
+        "新手裤子",
+        "废城军装帽",
+        "废城军装上装",
+        "废城军装下装",
+        "废城军装手套",
+        "废城军装鞋"
+      ]
+    },
+    {
+      "maxLevel": 9,
+      "items": [
+        "UZI",
+        "AK47",
+        "雷明登870",
+        "破旧的军刀"
+      ]
+    },
+    {
+      "maxLevel": 13,
+      "items": [
+        "HKG3",
+        "M16A1",
+        "M4A1",
+        "A兵团制式战术背心",
+        "A兵团制式战术裤",
+        "A兵团制式战术手套",
+        "A兵团制式战术皮鞋",
+        "沙漠军装头盔",
+        "沙漠军装背心",
+        "沙漠军装裤",
+        "沙漠军装手套",
+        "沙漠军装皮鞋"
+      ]
+    },
+    {
+      "maxLevel": 20,
+      "items": [
+        "消防斧",
+        "战术双刀",
+        "战术耳机加遮阳帽",
+        "战术套装上衣",
+        "战术套装裤子",
+        "黑铁游侠手套",
+        "黑铁游侠战靴"
+      ]
+    }
+  ],
+  "utilityLootTiers": [
+    {
+      "maxLevel": 1,
+      "items": ["弹簧", "战术导轨", "普通hp药剂", "普通mp药剂", "手枪通用弹药"]
+    },
+    {
+      "maxLevel": 6,
+      "items": ["螺丝套件", "可塑式钢板", "军用帆布", "普通hp粉尘", "普通mp粉尘", "加强mp药剂", "抗生素", "肾上腺素", "复活币"]
+    },
+    {
+      "maxLevel": 9,
+      "items": ["生物催化剂", "烈性火药", "强化金属管", "战术背带", "加强抗生素药剂"]
+    },
+    {
+      "maxLevel": 13,
+      "items": ["小型液晶屏", "复合式军用塑料", "高耐力橡胶", "碳纤维布料", "大HP药剂", "大MP药剂", "冲抗性药剂", "热抗性药剂", "冷抗性药剂", "电抗性药剂", "蚀抗性药剂", "波抗性药剂", "能量抗性药剂"]
+    },
+    {
+      "maxLevel": 20,
+      "items": ["增效剂", "二阶复合防御组件", "全属性抗性药剂", "净化药剂", "战队药箱"]
+    }
   ],
   "maps": [
-    { "id": "commercial-0", "title": "商业区·封锁线", "source": "基地门口/商业区.xml", "subStage": 0, "background": "gk7_1_BG.swf", "enemies": ["僵尸.佝偻", "僵尸.眼镜男", "僵尸.黄衣男"], "next": ["commercial-1"] },
-    { "id": "commercial-1", "title": "商业区·街心", "source": "基地门口/商业区.xml", "subStage": 1, "background": "gk7_2_BG.swf", "enemies": ["僵尸.狂暴", "僵尸.佝偻", "僵尸.光头军人"], "next": ["commercial-2"] },
-    { "id": "commercial-2", "title": "商业区·店铺后巷", "source": "基地门口/商业区.xml", "subStage": 2, "background": "gk7_3_BG.swf", "enemies": ["僵尸.红衣金发女", "僵尸.狂暴", "僵尸.光头军人"], "next": ["commercial-3"] },
-    { "id": "commercial-3", "title": "商业区·停车场", "source": "基地门口/商业区.xml", "subStage": 3, "background": "gk7_4_BG.swf", "enemies": ["僵尸.红衣金发女", "僵尸.狂暴"], "next": ["commercial-4"] },
-    { "id": "commercial-4", "title": "商业区·东侧出口", "source": "基地门口/商业区.xml", "subStage": 4, "background": "gk7_5_BG.swf", "enemies": ["僵尸.狂暴", "僵尸.光头军人"], "next": ["slum-0", "metro-0", "university-0"] },
-    { "id": "slum-0", "title": "贫民窟·外围", "source": "基地门口/贫民窟.xml", "subStage": 0, "background": "gk9_1_BG.swf", "enemies": ["僵尸.狂暴", "僵尸.黄衣男", "僵尸.胖子"], "next": ["slum-1"] },
-    { "id": "slum-1", "title": "贫民窟·棚屋", "source": "基地门口/贫民窟.xml", "subStage": 1, "background": "gk9_2_BG.swf", "enemies": ["僵尸.狂暴", "僵尸.佝偻", "僵尸.光头军人"], "next": ["slum-2"] },
-    { "id": "slum-2", "title": "贫民窟·调查点", "source": "基地门口/贫民窟.xml", "subStage": 2, "background": "gk9_3_BG.swf", "enemies": ["僵尸.狂躁", "僵尸.狂暴"], "next": ["slum-3"] },
-    { "id": "slum-3", "title": "贫民窟·撤离走廊", "source": "基地门口/贫民窟.xml", "subStage": 3, "background": "gk9_4_BG.swf", "enemies": ["僵尸.兽化.赤膊", "僵尸.狂躁"], "next": ["slum-4"] },
-    { "id": "slum-4", "title": "贫民窟·旧民居", "source": "基地门口/贫民窟.xml", "subStage": 4, "background": "gk9_5_BG.swf", "enemies": ["僵尸.兽化.赤膊", "僵尸.狂躁"], "next": ["slum-5"] },
-    { "id": "slum-5", "title": "贫民窟·地铁方向", "source": "基地门口/贫民窟.xml", "subStage": 5, "background": "gk9_6_BG.swf", "enemies": ["僵尸.兽化.赤膊", "僵尸.狂躁"], "next": ["metro-0", "university-0"] },
-    { "id": "metro-0", "title": "地铁站·入口", "source": "基地门口/地铁站.xml", "subStage": 0, "background": "gk11_1_BG.swf", "enemies": ["僵尸.黄衣男", "僵尸.金发女", "僵尸.防暴僵尸"], "next": ["metro-1"] },
-    { "id": "metro-1", "title": "地铁站·站台", "source": "基地门口/地铁站.xml", "subStage": 1, "background": "gk11_2_BG.swf", "enemies": ["僵尸.防暴僵尸", "僵尸.特战僵尸", "僵尸.狂暴"], "next": ["metro-2"] },
-    { "id": "metro-2", "title": "地铁站·深层出口", "source": "基地门口/地铁站.xml", "subStage": 2, "background": "gk11_3_BG.swf", "enemies": ["僵尸.防暴僵尸", "僵尸.特战僵尸", "僵尸.兽化.赤膊"], "next": ["slum-0", "university-0"] },
-    { "id": "university-0", "title": "大学城·东侧道路", "source": "基地车库/大学城周边.xml", "subStage": 0, "background": "gk12_1_BG.swf", "enemies": ["堕落城.左轮", "堕落城.跳蚤", "堕落城.铁拳"], "next": ["university-1"] },
-    { "id": "university-1", "title": "大学城·校门", "source": "基地车库/大学城周边.xml", "subStage": 1, "background": "gk13_1_BG.swf", "enemies": ["堕落城.左轮", "堕落城.跳蚤", "堕落城.杀手"], "next": ["university-2"] },
-    { "id": "university-2", "title": "大学城·外围阵地", "source": "基地车库/大学城周边.xml", "subStage": 2, "background": "gk12_2_BG.swf", "enemies": ["堕落城.左轮", "堕落城.铁拳", "堕落城.杀手"], "next": ["university-3"] },
-    { "id": "university-3", "title": "大学城·南侧出口", "source": "基地车库/大学城周边.xml", "subStage": 3, "background": "gk13_2_BG.swf", "enemies": ["堕落城.精锐掠夺少女", "堕落城.跳蚤", "堕落城.铁拳"], "next": ["commercial-0", "metro-0"] }
+    {
+      "id": "commercial-0",
+      "title": "商业区·封锁线",
+      "source": "基地门口/商业区.xml",
+      "subStage": 0,
+      "background": "gk7_1_BG.swf",
+      "enemies": [
+        "僵尸.佝偻",
+        "僵尸.眼镜男",
+        "僵尸.黄衣男"
+      ],
+      "next": [
+        "commercial-1"
+      ],
+      "spawnPoints": [],
+      "spawnRefs": [
+        {
+          "x": 805,
+          "y": 526
+        },
+        {
+          "x": 1619,
+          "y": 563
+        },
+        {
+          "x": 1214,
+          "y": 510
+        },
+        {
+          "x": 936,
+          "y": 358
+        },
+        {
+          "x": 1425,
+          "y": 436
+        }
+      ]
+    },
+    {
+      "id": "commercial-1",
+      "title": "商业区·街心",
+      "source": "基地门口/商业区.xml",
+      "subStage": 1,
+      "background": "gk7_2_BG.swf",
+      "enemies": [
+        "僵尸.狂暴",
+        "僵尸.佝偻",
+        "僵尸.光头军人"
+      ],
+      "next": [
+        "commercial-2"
+      ],
+      "spawnPoints": [
+        {
+          "id": 0,
+          "x": 792,
+          "y": 569,
+          "Identifier": "出生点-钻头",
+          "QuantityMax": 1
+        },
+        {
+          "id": 1,
+          "x": 1310,
+          "y": 425,
+          "Identifier": "出生点-钻头",
+          "QuantityMax": 1
+        }
+      ],
+      "spawnRefs": [
+        {
+          "spawnIndex": 0
+        },
+        {
+          "x": 1785,
+          "y": 377
+        },
+        {
+          "x": 1236,
+          "y": 654
+        },
+        {
+          "spawnIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "commercial-2",
+      "title": "商业区·店铺后巷",
+      "source": "基地门口/商业区.xml",
+      "subStage": 2,
+      "background": "gk7_3_BG.swf",
+      "enemies": [
+        "僵尸.红衣金发女",
+        "僵尸.狂暴",
+        "僵尸.光头军人"
+      ],
+      "next": [
+        "commercial-3"
+      ],
+      "spawnPoints": [
+        {
+          "id": 0,
+          "x": 1253,
+          "y": 743,
+          "Identifier": "出生点-钻头",
+          "QuantityMax": 3
+        },
+        {
+          "id": 1,
+          "x": 1324,
+          "y": 572,
+          "Identifier": "出生点-钻头",
+          "QuantityMax": 1
+        },
+        {
+          "id": 2,
+          "x": 1203,
+          "y": 476,
+          "Identifier": "出生点-钻头",
+          "QuantityMax": 3
+        }
+      ],
+      "spawnRefs": [
+        {
+          "spawnIndex": 0
+        },
+        {
+          "spawnIndex": 1
+        },
+        {
+          "spawnIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "commercial-3",
+      "title": "商业区·停车场",
+      "source": "基地门口/商业区.xml",
+      "subStage": 3,
+      "background": "gk7_4_BG.swf",
+      "enemies": [
+        "僵尸.红衣金发女",
+        "僵尸.狂暴"
+      ],
+      "next": [
+        "commercial-4"
+      ],
+      "spawnPoints": [
+        {
+          "id": 0,
+          "x": 1398,
+          "y": 637,
+          "Identifier": "出生点-钻头",
+          "QuantityMax": 2
+        },
+        {
+          "id": 1,
+          "x": 1642,
+          "y": 409,
+          "Identifier": "出生点-钻头",
+          "QuantityMax": 1
+        },
+        {
+          "id": 2,
+          "x": 1234,
+          "y": 405,
+          "Identifier": "出生点-钻头",
+          "QuantityMax": 2
+        }
+      ],
+      "spawnRefs": [
+        {
+          "spawnIndex": 0
+        },
+        {
+          "spawnIndex": 1
+        },
+        {
+          "spawnIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "commercial-4",
+      "title": "商业区·东侧出口",
+      "source": "基地门口/商业区.xml",
+      "subStage": 4,
+      "background": "gk7_5_BG.swf",
+      "enemies": [
+        "僵尸.狂暴",
+        "僵尸.光头军人"
+      ],
+      "next": [
+        "slum-0",
+        "metro-0",
+        "university-0"
+      ],
+      "spawnPoints": [
+        {
+          "id": 0,
+          "x": 1590,
+          "y": 711,
+          "QuantityMax": 3
+        },
+        {
+          "id": 1,
+          "x": 1498,
+          "y": 637,
+          "QuantityMax": 4
+        }
+      ],
+      "spawnRefs": [
+        {
+          "spawnIndex": 0
+        },
+        {
+          "spawnIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "slum-0",
+      "title": "贫民窟·外围",
+      "source": "基地门口/贫民窟.xml",
+      "subStage": 0,
+      "background": "gk9_1_BG.swf",
+      "enemies": [
+        "僵尸.狂暴",
+        "僵尸.黄衣男",
+        "僵尸.胖子"
+      ],
+      "next": [
+        "slum-1"
+      ],
+      "spawnPoints": [],
+      "spawnRefs": [
+        {
+          "x": 1593,
+          "y": 607
+        },
+        {
+          "x": 775,
+          "y": 636
+        },
+        {
+          "x": 453,
+          "y": 458
+        },
+        {
+          "x": 1454,
+          "y": 442
+        },
+        {
+          "x": 1228,
+          "y": 636
+        },
+        {
+          "x": 964,
+          "y": 474
+        }
+      ]
+    },
+    {
+      "id": "slum-1",
+      "title": "贫民窟·棚屋",
+      "source": "基地门口/贫民窟.xml",
+      "subStage": 1,
+      "background": "gk9_2_BG.swf",
+      "enemies": [
+        "僵尸.狂暴",
+        "僵尸.佝偻",
+        "僵尸.光头军人"
+      ],
+      "next": [
+        "slum-2"
+      ],
+      "spawnPoints": [],
+      "spawnRefs": [
+        {
+          "x": 1153,
+          "y": 424
+        },
+        {
+          "x": 1604,
+          "y": 441
+        },
+        {
+          "x": 894,
+          "y": 513
+        },
+        {
+          "x": 1501,
+          "y": 586
+        },
+        {
+          "x": 1153,
+          "y": 595
+        },
+        {
+          "x": 510,
+          "y": 418
+        }
+      ]
+    },
+    {
+      "id": "slum-2",
+      "title": "贫民窟·调查点",
+      "source": "基地门口/贫民窟.xml",
+      "subStage": 2,
+      "background": "gk9_3_BG.swf",
+      "enemies": [
+        "僵尸.狂躁",
+        "僵尸.狂暴"
+      ],
+      "next": [
+        "slum-3"
+      ],
+      "spawnPoints": [],
+      "spawnRefs": [
+        {
+          "x": 1477,
+          "y": 628
+        },
+        {
+          "x": 1103,
+          "y": 309
+        },
+        {
+          "x": 1767,
+          "y": 317
+        }
+      ]
+    },
+    {
+      "id": "slum-3",
+      "title": "贫民窟·撤离走廊",
+      "source": "基地门口/贫民窟.xml",
+      "subStage": 3,
+      "background": "gk9_4_BG.swf",
+      "enemies": [
+        "僵尸.兽化.赤膊",
+        "僵尸.狂躁"
+      ],
+      "next": [
+        "slum-4"
+      ],
+      "spawnPoints": [
+        {
+          "id": 0,
+          "x": 1700,
+          "y": 550,
+          "BiasX": 200,
+          "BiasY": 200,
+          "NoCount": true
+        }
+      ],
+      "spawnRefs": [
+        {
+          "spawnIndex": 0
+        },
+        {
+          "spawnIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "slum-4",
+      "title": "贫民窟·旧民居",
+      "source": "基地门口/贫民窟.xml",
+      "subStage": 4,
+      "background": "gk9_5_BG.swf",
+      "enemies": [
+        "僵尸.兽化.赤膊",
+        "僵尸.狂躁"
+      ],
+      "next": [
+        "slum-5"
+      ],
+      "spawnPoints": [
+        {
+          "id": 0,
+          "x": 1700,
+          "y": 550,
+          "BiasX": 200,
+          "BiasY": 200,
+          "NoCount": true
+        }
+      ],
+      "spawnRefs": [
+        {
+          "spawnIndex": 0
+        },
+        {
+          "spawnIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "slum-5",
+      "title": "贫民窟·地铁方向",
+      "source": "基地门口/贫民窟.xml",
+      "subStage": 5,
+      "background": "gk9_6_BG.swf",
+      "enemies": [
+        "僵尸.兽化.赤膊",
+        "僵尸.狂躁"
+      ],
+      "next": [
+        "metro-0",
+        "university-0"
+      ],
+      "spawnPoints": [
+        {
+          "id": 0,
+          "x": 1700,
+          "y": 550,
+          "BiasX": 150,
+          "BiasY": 150
+        }
+      ],
+      "spawnRefs": [
+        {
+          "spawnIndex": 0
+        },
+        {
+          "spawnIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "metro-0",
+      "title": "地铁站·入口",
+      "source": "基地门口/地铁站.xml",
+      "subStage": 0,
+      "background": "gk11_1_BG.swf",
+      "enemies": [
+        "僵尸.黄衣男",
+        "僵尸.金发女",
+        "僵尸.防暴僵尸"
+      ],
+      "next": [
+        "metro-1"
+      ],
+      "spawnPoints": [],
+      "spawnRefs": [
+        {
+          "x": 633,
+          "y": 609
+        },
+        {
+          "x": 744,
+          "y": 385
+        },
+        {
+          "x": 770,
+          "y": 520
+        },
+        {
+          "x": 910,
+          "y": 415
+        },
+        {
+          "x": 1027,
+          "y": 445
+        },
+        {
+          "x": 1085,
+          "y": 370
+        },
+        {
+          "x": 1085,
+          "y": 596
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        }
+      ]
+    },
+    {
+      "id": "metro-1",
+      "title": "地铁站·站台",
+      "source": "基地门口/地铁站.xml",
+      "subStage": 1,
+      "background": "gk11_2_BG.swf",
+      "enemies": [
+        "僵尸.防暴僵尸",
+        "僵尸.特战僵尸",
+        "僵尸.狂暴"
+      ],
+      "next": [
+        "metro-2"
+      ],
+      "spawnPoints": [
+        {
+          "id": 0,
+          "x": 1235,
+          "y": 270,
+          "Identifier": "出生点-地铁门",
+          "QuantityMax": 3
+        },
+        {
+          "id": 1,
+          "x": 1679,
+          "y": 271,
+          "Identifier": "出生点-地铁门",
+          "QuantityMax": 3
+        },
+        {
+          "id": 2,
+          "x": 1895,
+          "y": 272,
+          "Identifier": "出生点-地铁门",
+          "QuantityMax": 3
+        }
+      ],
+      "spawnRefs": [
+        {
+          "spawnIndex": 0
+        },
+        {
+          "spawnIndex": 1
+        },
+        {
+          "spawnIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "metro-2",
+      "title": "地铁站·深层出口",
+      "source": "基地门口/地铁站.xml",
+      "subStage": 2,
+      "background": "gk11_3_BG.swf",
+      "enemies": [
+        "僵尸.防暴僵尸",
+        "僵尸.特战僵尸",
+        "僵尸.兽化.赤膊"
+      ],
+      "next": [
+        "slum-0",
+        "university-0"
+      ],
+      "spawnPoints": [
+        {
+          "id": 0,
+          "x": 1420,
+          "y": 356,
+          "Identifier": "出生点-地铁门",
+          "QuantityMax": 5
+        },
+        {
+          "id": 1,
+          "x": 1910,
+          "y": 362,
+          "Identifier": "出生点-地铁门",
+          "QuantityMax": 5
+        }
+      ],
+      "spawnRefs": [
+        {
+          "spawnIndex": 0
+        },
+        {
+          "spawnIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "university-0",
+      "title": "大学城·东侧道路",
+      "source": "基地车库/大学城周边.xml",
+      "subStage": 0,
+      "background": "gk12_1_BG.swf",
+      "enemies": [
+        "堕落城.左轮",
+        "堕落城.跳蚤",
+        "堕落城.铁拳"
+      ],
+      "next": [
+        "university-1"
+      ],
+      "spawnPoints": [],
+      "spawnRefs": [
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "x": 480,
+          "y": 532
+        },
+        {
+          "x": 530,
+          "y": 582
+        },
+        {
+          "x": 610,
+          "y": 620
+        },
+        {
+          "x": 1000,
+          "y": 500
+        },
+        {
+          "x": 1400,
+          "y": 500
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        }
+      ]
+    },
+    {
+      "id": "university-1",
+      "title": "大学城·校门",
+      "source": "基地车库/大学城周边.xml",
+      "subStage": 1,
+      "background": "gk13_1_BG.swf",
+      "enemies": [
+        "堕落城.左轮",
+        "堕落城.跳蚤",
+        "堕落城.杀手"
+      ],
+      "next": [
+        "university-2"
+      ],
+      "spawnPoints": [],
+      "spawnRefs": [
+        {
+          "x": 800,
+          "y": 500
+        },
+        {
+          "x": 1200,
+          "y": 500
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "x": 800,
+          "y": 600
+        },
+        {
+          "x": 900,
+          "y": 540
+        },
+        {
+          "x": 1500,
+          "y": 620
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "x": 1300,
+          "y": 560
+        },
+        {
+          "x": 1000,
+          "y": 520
+        },
+        {
+          "x": 250,
+          "y": 580
+        },
+        {
+          "x": 275,
+          "y": 560
+        },
+        {
+          "x": 1000,
+          "y": 500
+        },
+        {
+          "x": 1400,
+          "y": 500
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "x": 900,
+          "y": 700
+        },
+        {
+          "x": 1200,
+          "y": 600
+        }
+      ]
+    },
+    {
+      "id": "university-2",
+      "title": "大学城·外围阵地",
+      "source": "基地车库/大学城周边.xml",
+      "subStage": 2,
+      "background": "gk12_2_BG.swf",
+      "enemies": [
+        "堕落城.左轮",
+        "堕落城.铁拳",
+        "堕落城.杀手"
+      ],
+      "next": [
+        "university-3"
+      ],
+      "spawnPoints": [],
+      "spawnRefs": [
+        {
+          "x": 900,
+          "y": 500
+        },
+        {
+          "x": 1000,
+          "y": 500
+        },
+        {
+          "x": 1100,
+          "y": 500
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "x": 1400,
+          "y": 650
+        },
+        {
+          "x": 200,
+          "y": 500
+        },
+        {
+          "x": 800,
+          "y": 500
+        },
+        {
+          "x": 1400,
+          "y": 500
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "x": 800,
+          "y": 670
+        }
+      ]
+    },
+    {
+      "id": "university-3",
+      "title": "大学城·南侧出口",
+      "source": "基地车库/大学城周边.xml",
+      "subStage": 3,
+      "background": "gk13_2_BG.swf",
+      "enemies": [
+        "堕落城.精锐掠夺少女",
+        "堕落城.跳蚤",
+        "堕落城.铁拳"
+      ],
+      "next": [
+        "commercial-0",
+        "metro-0"
+      ],
+      "spawnPoints": [],
+      "spawnRefs": [
+        {
+          "x": 900,
+          "y": 500
+        },
+        {
+          "x": 1200,
+          "y": 500
+        },
+        {
+          "x": 1216,
+          "y": 638
+        },
+        {
+          "x": 1500,
+          "y": 600
+        },
+        {
+          "x": 800,
+          "y": 650
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "x": 1000,
+          "y": 700
+        },
+        {
+          "x": 300,
+          "y": 500
+        },
+        {
+          "x": 1000,
+          "y": 500
+        },
+        {
+          "x": 1700,
+          "y": 500
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "x": 400,
+          "y": 650
+        },
+        {
+          "x": 1100,
+          "y": 500
+        },
+        {
+          "x": 1200,
+          "y": 500
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "x": 1500,
+          "y": 750
+        },
+        {
+          "x": 200,
+          "y": 500
+        },
+        {
+          "x": 1200,
+          "y": 500
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "x": 700,
+          "y": 590
+        },
+        {
+          "x": 900,
+          "y": 500
+        },
+        {
+          "x": 1000,
+          "y": 500
+        },
+        {
+          "x": 1200,
+          "y": 500
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "right"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        },
+        {
+          "spawnIndex": "left"
+        }
+      ]
+    }
   ]
 }
