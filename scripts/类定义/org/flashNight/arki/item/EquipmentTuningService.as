@@ -1394,7 +1394,8 @@ class org.flashNight.arki.item.EquipmentTuningService {
 
         var itemData:Object = item.getData();
         var modState:Object = TagManager.createModState(item, itemData);
-        var availableMods:Array = EquipmentUtil.getAvailableModMaterials(item, modState);
+        // 调制还需列出可替换项；单装状态使用当前结构，替换使用拆卸后的结构复证。
+        var availableMods:Array = EquipmentUtil.getAvailableModMaterials(item, modState, true);
         var modSeen:Object = {};
         var modKeys:Object = {};
         for (i = 0; i < availableMods.length; i++) {

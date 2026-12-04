@@ -267,8 +267,9 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         var complete:Boolean = mods.length <= 3;
         var quartzInstalled:Boolean = false;
         for (var pre:Number = 0; pre < mods.length; pre++) {
-            var preModInfo:Object = modRegistry[mods[pre]];
-            if (preModInfo.name !== mods[pre]) complete = false;
+            var modName = mods[pre];
+            var preModInfo:Object = modRegistry[modName];
+            if (typeof modName != "string" || preModInfo.name !== modName) complete = false;
             if (preModInfo.damageConversion !== undefined) asksForConversion = true;
             if (rifleAdmitted && !hasRayAttachment && ModRegistry.isMainRayTakeover(preModInfo)) hasRayAttachment = true;
             if (mods[pre] == "石英磨刀石") quartzInstalled = true;
@@ -300,7 +301,9 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         // 此处已选进阶、尚未应用插件；只传递无插件的原生来源事实。
         var hasNativeProvider:Boolean = itemData.data.hitBehavior != undefined;
         var hbProvision:Object = ModRegistry.validateHitBehaviorProvision(mods, hasNativeProvider, modRegistry, useLookup);
-        if (!hbProvision.valid) {
+        var unavailableHitBehavior:Boolean = !hbProvision.valid
+            && !allowsRetiredRifleRecords(hbProvision, rifleAdmitted && asksForConversion && !complete);
+        if (unavailableHitBehavior) {
             itemData._hitBehaviorDiagnostics = hbProvision.diagnostics;
             itemData._hitBehaviorInvalid = true;
         } else {
@@ -379,7 +382,7 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
             }
         }
 
-        if (!hbProvision.valid) {
+        if (unavailableHitBehavior) {
             delete softOverrider.hitBehavior;
             delete overrider.hitBehavior;
             delete merger.hitBehavior;
@@ -404,6 +407,21 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
             && (itemUse == "刀" || (itemUse == "长枪"
                 && (itemWeaponType == "近战" || itemWeaponType == "压制近战")));
         return result;
+    }
+
+    /**
+     * 已审核步枪可保留失去定义的旧配件记录并计算普通属性。
+     * 已知或失效的命中行为仍按原准入拒绝，且这类旧配装不会开启改质。
+     */
+    private static function allowsRetiredRifleRecords(provision:Object, eligible:Boolean):Boolean {
+        if (!eligible || provision.providerCount != 0) return false;
+        var diagnostics:Array = provision.diagnostics;
+        for (var i:Number = 0; i < diagnostics.length; i++) {
+            var diagnostic:Object = diagnostics[i];
+            if (diagnostic.code != "MOD_INSTALLED_DEFINITION_UNAVAILABLE"
+                    || ModRegistry.isInvalidHitBehaviorMod(diagnostic.modName)) return false;
+        }
+        return true;
     }
 
     // 【方案A实施】buildUseLookup和matchUseCase已移至ModRegistry

@@ -109,7 +109,8 @@ class org.flashNight.arki.item.equipment.RifleDamageConversion {
         result.status = "active";
         result.modName = opticRay ? state.nonRaySource : state.lastSource;
         result.authoritative = true;
-        if (!ray && !state.blockedBarrel) {
+        // 历史共装的旧射线仍计入普通词条，即便另一弹药随后改写了弹体。
+        if (!ray && !state.hasRayAttachment && !state.blockedBarrel) {
             var refund:Number = Math.max(0, budget(state.sourceType) - budget(pair.damagetype));
             if (refund > 0) {
                 var multiplier:Number = Number(modifiers.multiplier.power);

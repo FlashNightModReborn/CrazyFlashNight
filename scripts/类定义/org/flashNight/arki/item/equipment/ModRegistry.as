@@ -1,6 +1,7 @@
 ﻿import org.flashNight.gesh.string.StringUtils;
 import org.flashNight.gesh.object.ObjectUtil;
 import org.flashNight.arki.item.equipment.TagManager;
+import org.flashNight.arki.item.equipment.EquipmentConfigManager;
 import org.flashNight.arki.bullet.BulletComponent.Type.BulletTypeUtil;
 
 /**
@@ -520,7 +521,11 @@ class org.flashNight.arki.item.equipment.ModRegistry {
     /** 主枪射线弹插件的替换弹体在根 stats 中声明；副武器 bullet 另有权威。 */
     public static function isMainRayTakeover(mod:Object):Boolean {
         var bullet:String = mod.stats.override.bullet;
-        return bullet != undefined && BulletTypeUtil.isRay(bullet);
+        if (bullet == undefined) return false;
+        if (BulletTypeUtil.isRay(bullet)) return true;
+        // 异步弹体属性未就绪时，按已核验的主弹体记录保留射线互斥与旧档休眠。
+        var proof:Object = EquipmentConfigManager.getRifleProjectileProof(mod.name);
+        return proof.ray === true && proof.operator === "override" && proof.bullet === bullet;
     }
 
     public static function isDormantForHost(itemName:String, mod:Object):Boolean {

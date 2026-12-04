@@ -155,8 +155,7 @@ class org.flashNight.arki.item.equipment.TagManager {
         if (!state || state.item !== item) state = createModState(item, itemData);
         if (!matchesModType(modData, state) || !matchesAllowedModTags(modData, state.allowedTags)) return -64;
         if (ModRegistry.isDormantForHost(item.name, modData)) return -128;
-        if (((state.hasRifleBarrel && ModRegistry.isMainRayTakeover(modData))
-                || (state.hasRifleRay && isPhysicalConversion(modData))) && riflePolicyApplies(state)) return -128;
+        if (rifleRayConflict(modData, state)) return -128;
         if (!matchesRequiredTags(modData, state)) return -16;
         if (modData.tagValue) {
             for (var j:Number = 0; j < mods.length; j++) {
@@ -272,7 +271,8 @@ class org.flashNight.arki.item.equipment.TagManager {
      * @param itemData 原始物品数据
      * @return 过滤后的可用配件列表
      */
-    public static function filterAvailableMods(availableMods:Array, item:BaseItem, itemData:Object, state:Object):Array {
+    public static function filterAvailableMods(availableMods:Array, item:BaseItem, itemData:Object,
+            state:Object, includeSwapCandidates:Boolean):Array {
         if (itemData.data.modslot === 0 || !availableMods || availableMods.length == 0) return [];
         if (!state || state.item !== item) state = createModState(item, undefined);
         var filtered:Array = [];
@@ -282,6 +282,7 @@ class org.flashNight.arki.item.equipment.TagManager {
             // 展示保留满槽、同名、同 tag 与特殊槽占用项，安装策略单独编排。
             if (!mod || !matchesModType(mod, state) || !matchesAllowedModTags(mod, state.allowedTags)
                     || ModRegistry.isDormantForHost(item.name, mod)
+                    || (!includeSwapCandidates && rifleRayConflict(mod, state))
                     || !matchesRequiredTags(mod, state) || !matchesBlockedTags(mod, state)
                     || checkBulletConstraints(mod, state) != 1 || !matchesInstallCondition(mod, state)
                     || !matchesHitBehavior(mod, name, state)) continue;
@@ -532,6 +533,11 @@ class org.flashNight.arki.item.equipment.TagManager {
 
     private static function isPhysicalConversion(mod:Object):Boolean {
         return mod.rifleDamageIntent.damagetype == "物理";
+    }
+
+    private static function rifleRayConflict(mod:Object, state:Object):Boolean {
+        return ((state.hasRifleBarrel && ModRegistry.isMainRayTakeover(mod))
+            || (state.hasRifleRay && isPhysicalConversion(mod))) && riflePolicyApplies(state);
     }
 
     private static function riflePolicyApplies(state:Object):Boolean {

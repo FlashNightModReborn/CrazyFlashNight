@@ -130,6 +130,19 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
         try {
             testRifleClassification(ItemUtil.itemDataDict.HKG3, ItemUtil.itemDataDict.HKSL8);
             testG1111RayAdmission(ItemUtil.itemDataDict.G1111, mods);
+            var heatAttribute:Object = attributeMap["热能射线"];
+            delete attributeMap["热能射线"];
+            try {
+                testG1111RayAdmission(ItemUtil.itemDataDict.G1111, mods);
+                var unready = itemFor(ItemUtil.itemDataDict.Sniper);
+                unready.value.tier = "墨冰";
+                unready.value.mods = ["热能射线弹", "透镜"];
+                var unreadyData:Object = unready.getData().data;
+                check(unreadyData.damageTypeAuthoritative !== true && unreadyData.rifleDamageConversion.refund == 0,
+                    "只有准入清册时保留射线互斥并关闭新伤害权威");
+            } finally {
+                attributeMap["热能射线"] = heatAttribute;
+            }
             var sniper = itemFor(ItemUtil.itemDataDict.Sniper);
             sniper.value.mods = ["非栓式机构"];
             var automatic:Object = sniper.getData();
@@ -251,7 +264,13 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
         }
         sniper.value.mods = [coating,ray];
         check(sniper.getData().data.magictype == "热", "无合格瞄具时保持原射线顺序");
-        var historical:Array = [[barrel,"未登记旧插件"], [barrel,scope,scope], [barrel,scope,rail,"战术握把"]];
+        sniper.value.mods = [ray,"磁稳贯穿弹",scope];
+        data = sniper.getData().data;
+        check(data.bullet == "次级穿刺子弹" && data.rifleDamageConversion.refund == 0,
+            "历史射线词条与弹体覆盖共存时仍隔离新退款");
+        var sparse:Array = [barrel];
+        sparse.length = 2;
+        var historical:Array = [[barrel,"未登记旧插件"], [barrel,scope,scope], [barrel,scope,rail,"战术握把"], sparse];
         for (i = 0; i < historical.length; i++) {
             sniper.value.mods = historical[i];
             data = sniper.getData().data;
@@ -275,6 +294,18 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
         check(TagManager.checkModAvailability(g3,g3.getData(),barrel) == -128
                 && TagManager.hasNewInvalidModDependencies(g3,[rail,ray,barrel]), "先装射线也拒绝混入管");
         check(!TagManager.hasNewInvalidModDependencies(g3,[rail,barrel]), "替换使用先拆后装的最终集合");
+
+        sniper.value.tier = null;
+        sniper.value.mods = [];
+        check(has(EquipmentUtil.getAvailableModMaterials(sniper), ray), "裸狙击能发现合格射线");
+        sniper.value.mods = [barrel];
+        check(!has(EquipmentUtil.getAvailableModMaterials(sniper),ray)
+                && has(EquipmentUtil.getAvailableModMaterials(sniper,null,true),ray),
+            "已装管只将射线呈现为替换候选");
+        sniper.value.mods = [ray];
+        check(!has(EquipmentUtil.getAvailableModMaterials(sniper),barrel)
+                && has(EquipmentUtil.getAvailableModMaterials(sniper,null,true),barrel),
+            "已装射线只将管呈现为替换候选");
 
         var unaffected:Array = ["G1111","NA45","M4A1"];
         for (i = 0; i < unaffected.length; i++) {

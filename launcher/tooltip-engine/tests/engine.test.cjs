@@ -177,6 +177,14 @@ test('rifle conversion displays the calculated refund and skips dormant mod effe
         .runs.map(run => run.text).join('');
     assert.match(text, /射线模式下物理改质停用/);
     assert.doesNotMatch(text, /返还/);
+    for (const [status, pattern] of [['legacy', /既有配件接管/], ['mods', /配件记录暂不参与/],
+        ['writer', /发射配置未开放/]]) {
+        calculated.data.rifleDamageConversion = { status, refund: 0 };
+        const line = E.buildProjection(i, c).document.sections.find(s => s.kind === 'attachments').rows[0]
+            .runs.map(run => run.text).join('');
+        assert.match(line, pattern);
+        assert.doesNotMatch(line, /返还/);
+    }
 });
 
 test('current grayGooEtch content meets the pre-existing AS2 source assertions', () => {

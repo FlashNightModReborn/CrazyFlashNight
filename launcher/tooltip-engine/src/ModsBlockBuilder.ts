@@ -86,6 +86,12 @@ namespace TooltipEngine {
                     } else if (outcome.status === "condition" || outcome.status === "profile") {
                         row.overrideParts.push(outcome.status === "condition"
                             ? " · 原生条件未满足" : " · 当前武器配置未开放改质");
+                    } else if (outcome.status === "legacy") {
+                        row.overrideParts.push(" · 最终类型由既有配件接管");
+                    } else if (outcome.status === "mods") {
+                        row.overrideParts.push(" · 现有配件记录暂不参与改质");
+                    } else if (outcome.status === "writer") {
+                        row.overrideParts.push(" · 当前发射配置未开放改质");
                     }
                 }
                 if (modInfo && modInfo.tagValue) {

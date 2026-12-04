@@ -337,6 +337,10 @@ class org.flashNight.arki.item.equipment.EquipmentConfigManager {
         return _defaultTierDataDict[tierName];
     }
 
+    public static function getRifleProjectileProof(modName:String):Object {
+        return _rifleConversionProjectiles[modName];
+    }
+
     /**
      * 获取完整配置对象（供Calculator使用）
      */
