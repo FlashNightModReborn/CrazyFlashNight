@@ -340,6 +340,15 @@
         return result;
     }
 
+    function isMapChestStashedClose(identity, abandon, beforeRemaining, projection) {
+        return !!(identity && identity.source === 'map_chest'
+            && !abandon && Number(beforeRemaining) > 0
+            && projection && projection.state === 'CONSUMED'
+            && projection.remainingCount === 0
+            && projection.terminal && projection.terminal.kind === 'CONSUMED'
+            && projection.terminal.reason === 'user_stashed');
+    }
+
     function defaultNotice() {}
     function operationNonce(value) {
         value = String(value || '').replace(/[^A-Za-z0-9._~-]/g,'').slice(0,48);
@@ -1032,11 +1041,14 @@
         }, function(response, entry) {
             if (generation !== self._generation || self._detached) return;
             var projection = self._normalizeProjection(response);
-            if (response && response.success === true && projection
-                    && projection.state === expectedState
-                    && projection.authorityRevision === beforeRevision + 1
+            var matchesClose = projection && (
+                (projection.state === expectedState
                     && (expectedState === 'CONSUMED' ? projection.remainingCount === 0
-                        : projection.remainingCount === beforeRemaining)
+                        : projection.remainingCount === beforeRemaining))
+                || isMapChestStashedClose(self.identity, abandon, beforeRemaining, projection)
+            );
+            if (response && response.success === true && matchesClose
+                    && projection.authorityRevision === beforeRevision + 1
                     && projection.lastAppliedOperationId === opId && self._apply(projection)) {
                 if (typeof callback === 'function') callback(true, response);
                 return;
@@ -1147,9 +1159,12 @@
                     provesUnknown = projection.authorityRevision
                         >= Number(unknown.freshnessWatermark)
                         && (projection.state === 'EXPIRED'
-                        || projection.state === unknown.expectedState
-                            && projection.lastAppliedOperationId === unknown.operationId
-                            && projection.remainingCount === Number(unknown.beforeRemaining));
+                        || projection.lastAppliedOperationId === unknown.operationId
+                            && (projection.state === unknown.expectedState
+                                    && projection.remainingCount === Number(unknown.beforeRemaining)
+                                || unknown.expectedState === 'SUSPENDED'
+                                    && isMapChestStashedClose(self.identity, false,
+                                        unknown.beforeRemaining, projection)));
                 }
             } else if (projection && unknown.kind === 'claim') {
                 provesUnknown = self._unknownClaimProjectionProves(projection,unknown);

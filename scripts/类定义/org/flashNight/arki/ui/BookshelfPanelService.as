@@ -218,10 +218,12 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                 if (run != null || r.wastelandResume == null
                         || recruitFeature.active.originSlot !== r.slot || p.runSlot !== recruitFeature.active.slot
                         || p.target !== recruitFeature.active.slot || savedRun == null
-                        || !org.flashNight.arki.scene.WastelandRecruitRules.sameRun(recruitFeature.active, savedRun)
-                        || !org.flashNight.arki.scene.WastelandRecruitRules.validRun(savedRun)) return fail(cmd, token, "invalid_target");
-                r.run = PersistedSnapshot.cloneData(savedRun);
+                        || !org.flashNight.arki.scene.WastelandRecruitRules.sameRun(r.wastelandResume, recruitFeature.active)) return fail(cmd, token, "invalid_target");
+                var checkpointRun:Object = org.flashNight.arki.scene.WastelandRecruitRules.checkpointRun(recruitFeature.active, savedRun);
+                if (checkpointRun == null) return fail(cmd, token, "invalid_target");
                 r.snapshot = PersistedSnapshot.cloneData(p.snapshot);
+                r.snapshot.ext.bookRun.startedAt = checkpointRun.startedAt;
+                r.run = checkpointRun;
                 r.destination = p.runSlot;
                 r.wastelandResume = null;
             } else {

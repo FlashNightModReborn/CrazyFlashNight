@@ -526,7 +526,9 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             check(_root._saveExt.bookshelf.active === university && _root._saveExt.wastelandRecruit.active.slot == "bookrun_recruit_fixture",
                 "an active university run does not block or get overwritten by recruit entry");
             started = BookshelfPanelService.execute("query", {v:1,token:brief.token});
-            check(started.phase == "switching" && started.target == "wasteland-recruit" && _root.__bookFades == 1,
+            check(started.phase == "switching" && started.bookId == "" && started.inRun === false
+                && started.pendingBookId == "repair-campus" && started.target == "wasteland-recruit"
+                && _root.__bookFades == 1,
                 "confirmed recruit starts one ordinary bookshelf transition");
             var active:Object = PersistedSnapshot.cloneData(_root._saveExt.wastelandRecruit.active);
             setup(); _root._saveExt.bookshelf = {active:university};
@@ -536,7 +538,7 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
                 && _root._saveExt.bookshelf.active === university,
                 "reopened board projects the existing run instead of rolling another actor");
             var savedRun:Object = PersistedSnapshot.cloneData(active);
-            savedRun.startedAt += 400; savedRun.nextMapIndex = 2; savedRun.started = true;
+            savedRun.nextMapIndex = 2; savedRun.started = true;
             var resumed:Object = BookshelfPanelService.execute("commit", {v:1,token:brief.token,kind:"checkpoint",
                 target:active.slot,runSlot:active.slot,snapshot:{ext:{bookRun:savedRun}}});
             check(resumed.phase == "save_pending" && resumed.kind == "checkpoint" && resumed.target == active.slot

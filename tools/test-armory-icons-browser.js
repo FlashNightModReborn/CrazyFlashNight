@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { startServer } = require('./lib/stage-select-dev-server');
+const { loadItemMeta } = require('./lib/item-icons');
 const perfRoot = path.resolve(__dirname, '../launcher/perf');
 const { chromium } = require(require.resolve('playwright', { paths: [perfRoot, __dirname] }));
 
@@ -162,6 +163,115 @@ async function main() {
         assert.equal(geoOverflow.footInsideDoc, true, '#366 overflow: .arm-doc-foot must remain visible at bottom of .arm-doc');
         assert.equal(geoOverflow.footBelowList, true, '#366 overflow: .arm-doc-foot must not overlap .arm-doc-list');
         assert.equal(geoOverflow.footPinnedWhileScrolling, true, '#366 overflow: .arm-doc-foot must stay fixed while .arm-doc-list scrolls');
+
+        // V3 P1a: in-place right-pane updates preserve stepper DOM node & input focus,
+        // CTA shows action + count, and search filtering clears an invisible selected recipe.
+        await page.click('.arm-item:nth-child(1)');
+        await page.waitForSelector('.arm-count-input');
+        await page.waitForFunction(() => {
+            const btn = document.querySelector('.arm-confirm');
+            return btn && !btn.disabled && btn.textContent.includes('投产 1 件');
+        });
+        const continuity = await page.evaluate(async () => {
+            const inputBefore = document.querySelector('.arm-count-input');
+            const confirmBefore = document.querySelector('.arm-confirm');
+            inputBefore.focus();
+            inputBefore.value = '3';
+            inputBefore.dispatchEvent(new Event('change', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 220));
+            const inputAfter = document.querySelector('.arm-count-input');
+            const confirmAfter = document.querySelector('.arm-confirm');
+            const sameInputNode = inputBefore === inputAfter;
+            const sameConfirmNode = confirmBefore === confirmAfter;
+            const keptFocus = document.activeElement === inputAfter;
+            const ctaText = confirmAfter ? confirmAfter.textContent.trim() : '';
+
+            // Filtering out the currently selected recipe must clear execution target.
+            const search = document.querySelector('.arm-search-input');
+            search.value = '輪舞';
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 40));
+            const clearedCta = !document.querySelector('.arm-confirm');
+            const idleMsg = document.querySelector('.arm-doc-idle') ? document.querySelector('.arm-doc-idle').textContent : '';
+            search.value = '';
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+            return { sameInputNode, sameConfirmNode, keptFocus, ctaText, clearedCta, idleMsg };
+        });
+        assert.equal(continuity.sameInputNode, true, 'V3 P1a: armory count input DOM node must stay stable across preview updates');
+        assert.equal(continuity.sameConfirmNode, true, 'V3 P1a: armory confirm CTA node must stay stable across preview updates');
+        assert.equal(continuity.keptFocus, true, 'V3 P1a: editing armory count must not lose input focus');
+        assert.ok(continuity.ctaText.includes('投产 3 件'), 'V3 P1a: armory CTA must show count, got ' + continuity.ctaText);
+        assert.equal(continuity.clearedCta, true, 'V3 P1a: filtering out selected recipe must clear commit target');
+        assert.ok(continuity.idleMsg.includes('重新选择'), 'V3 P1a: idle state should explain filtered target reset, got ' + continuity.idleMsg);
+
+        // #410: render the reported recipe and a frozen quote for its seven M4A1 vendors.
+        const catalog = require('../data/crafting/武器合成.json');
+        const recipeIndex = catalog.findIndex(recipe => recipe.name === 'M4A1战术版');
+        assert.ok(recipeIndex >= 0);
+        const recipe = catalog[recipeIndex];
+        const items = loadItemMeta(path.resolve(__dirname, '..'), assert.fail);
+        const vendors = [['Shop Girl',18], ['书中-CF6毒刺-35级',10], ['书中-CF6毒刺-40级',10], ['书中-CF6毒刺-45级',10],
+            ['书中-CF6毒刺-55级',10], ['书中-CF6毒刺-60级',10], ['书中-迷之盔甲君',24]];
+        const materials = recipe.materials.map(entry => {
+            const [name, amount] = entry.split('#');
+            const required = Number(amount);
+            const sources = name === 'M4A1' ? vendors.map(([shopId, catalogIndex]) => ({kind:'npcshop', shopId, label:shopId, catalogIndex})) : [];
+            return {name, displayName:items[name].displayname || name, icon:items[name].icon, required,
+                owned:0, enough:false, consumed:true, procurement:{obtainMissing:required, relocateMissing:0, sources}};
+        });
+        await page.setViewportSize({width:1024, height:576});
+        await page.addScriptTag({url:origin + '/modules/crafting-workshop-session.js'});
+        await page.evaluate(({entry, materials}) => {
+            ArmoryPanel.unmount();
+            const shell = document.querySelector('#stage');
+            Object.assign(shell.style, {margin:'0',border:'0',width:'1024px',height:'576px'});
+            document.querySelector('#toolbar').hidden = true;
+            ArmoryPanel.mount(shell, Object.assign({}, host, {
+                hasDirectShopNavigation:() => true,
+                openProcurementShop:() => false,
+                request(cmd, payload, reply) {
+                    if (cmd === 'snapshot') reply({success:true, recipes:[entry], balance:{money:100000,kpoints:4000}});
+                    if (cmd === 'preview') reply({success:true, canCommit:false, craftCount:1, infrastructure:[],
+                        materials, blockingError:'material_missing', cost:{money:60000,kpoints:3000}});
+                    return 1;
+                }
+            }));
+        }, {entry:{recipeIndex, title:recipe.title, output:{name:recipe.name, displayName:items[recipe.name].displayname || recipe.name,
+            icon:items[recipe.name].icon}, availability:'material_missing', canCraftOne:false, batchEligible:false}, materials});
+        await page.locator('.arm-item').click();
+        await page.waitForSelector('.arm-req-actions button');
+        await page.evaluate(() => document.fonts.ready);
+        const multiProc = await page.evaluate(() => {
+            const list = document.querySelector('.arm-doc-list');
+            const rows = Array.from(list.querySelectorAll('.arm-req.unmet'));
+            const row = rows.find(node => node.querySelector('.arm-req-name').textContent.startsWith('M4A1 ×'));
+            const name = row.querySelector('.arm-req-name');
+            const actions = row.querySelector('.arm-req-actions');
+            const rowRect = row.getBoundingClientRect();
+            const nameRect = name.getBoundingClientRect();
+            const actionsRect = actions.getBoundingClientRect();
+            const btns = Array.from(actions.querySelectorAll('button'));
+            const maxBtnRight = Math.max(...btns.map(b => b.getBoundingClientRect().right));
+            return {
+                materialCount: rows.length,
+                listScrollWidth: list.scrollWidth,
+                listClientWidth: list.clientWidth,
+                nameWidth: Math.round(nameRect.width),
+                actionsBelowName: actionsRect.top >= nameRect.bottom - 1,
+                allButtonsInsideRow: maxBtnRight <= rowRect.right + 1,
+                buttonCount: btns.length
+            };
+        });
+        assert.equal(multiProc.materialCount, materials.length);
+        assert.equal(multiProc.buttonCount, vendors.length);
+        assert.ok(multiProc.listScrollWidth <= multiProc.listClientWidth + 1,
+            '#410: the M4A1 vendor quote must fit the list, got ' + multiProc.listScrollWidth + '/' + multiProc.listClientWidth);
+        assert.ok(multiProc.nameWidth >= 140,
+            '#410: .arm-req-name must not be squeezed, got width=' + multiProc.nameWidth);
+        assert.equal(multiProc.actionsBelowName, true,
+            '#410: .arm-req-actions must wrap cleanly below .arm-req-name');
+        assert.equal(multiProc.allButtonsInsideRow, true,
+            '#410: all procurement buttons must stay inside row right edge');
 
         assert.deepEqual(errors, []);
         console.log('Armory icons + #366 geometry passed: 36/64/20 px, 5 cols, list=' + geoBase.listWidth + 'px, body=' + geoBase.bodyHeight + 'px, ' + phases.seen + ' animation frames.');

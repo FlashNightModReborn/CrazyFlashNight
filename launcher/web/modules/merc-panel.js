@@ -83,6 +83,9 @@
 
     var _view = 'roster';           // roster | hire
     var _selectedSlot = -1;         // -1 未选中；CANDIDATE_SLOT 候选；否则 slotIndex
+    var _searchQuery = '';
+    var _selectionClearedByFilter = false;
+    var _searchInput = null;
     var _ttCache = {};              // (raw|level) → {descHTML, introHTML, displayname, itemName}（协议缓存原样）
 
     // ── 佣兵装备托管（二期 2026-08-24 起 LoadoutPicker 常驻接入）：picker 视图实例 /
@@ -163,6 +166,7 @@
         _hireLoaded = false;
         _hireError = '';
         _selectedSlot = _hireCandidate ? CANDIDATE_SLOT : -1;
+        _selectionClearedByFilter = false;
         _selectedPoolIdx = -1;
         _detailSlot = -1;
         _ttCache = {};
@@ -201,6 +205,8 @@
         _selectedSlot = -1;
         _selectedPoolIdx = -1;
         _detailSlot = -1;
+        _searchQuery = '';
+        _searchInput = null;
         teardownView(true);
         if (typeof PanelTooltip !== 'undefined' && PanelTooltip && PanelTooltip.hide) PanelTooltip.hide();
     }
@@ -328,6 +334,37 @@
         hireEntry.setAttribute('aria-label', '打开雇佣市场');
         hireEntry.setAttribute('data-audio-cue', 'activate');
         tools.appendChild(hireEntry);
+        _searchInput = document.createElement('input');
+        _searchInput.type = 'search';
+        _searchInput.className = 'team-roster-search';
+        _searchInput.placeholder = '搜佣兵名称';
+        _searchInput.setAttribute('aria-label', '按名称搜索佣兵名册');
+        _searchInput.setAttribute('data-browser-native', '1');
+        var searchComposing = false;
+        var applyMercSearch = function() {
+            var next = String(_searchInput.value || '').trim().toLowerCase();
+            if (next === _searchQuery) return;
+            _searchQuery = next;
+            renderRosterGrid();
+        };
+        _searchInput.addEventListener('compositionstart', function() { searchComposing = true; });
+        _searchInput.addEventListener('compositionend', function() { searchComposing = false; applyMercSearch(); });
+        _searchInput.addEventListener('input', function(event) {
+            if (!searchComposing && !(event && event.isComposing)) applyMercSearch();
+        });
+        _searchInput.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape') return;
+            event.stopPropagation();
+            if (searchComposing || event.isComposing || event.keyCode === 229) return;
+            if (_searchInput.value) {
+                event.preventDefault();
+                _searchInput.value = '';
+                applyMercSearch();
+            } else {
+                _searchInput.blur();
+            }
+        });
+        tools.appendChild(_searchInput);
         paneHeader.appendChild(tools);
         _rosterLeftRoot.appendChild(paneHeader);
 
@@ -534,7 +571,7 @@
                 releaseReconcile(reconcileTicket);
             }
             // 默认选中：保留旧选中（若仍在），否则候选优先、再次首个佣兵
-            if (_selectedSlot !== CANDIDATE_SLOT && !findMercBySlot(_selectedSlot)) {
+            if (!_selectionClearedByFilter && _selectedSlot !== CANDIDATE_SLOT && !findMercBySlot(_selectedSlot)) {
                 _selectedSlot = _hireCandidate ? CANDIDATE_SLOT : defaultSelectSlot();
             }
             updateHeaderMetrics();
@@ -663,6 +700,8 @@
     // ═══════════════════════════════════════════════════════════
     function renderRosterGrid() {
         if (!_gridEl) return;
+        var candidateShown = !!(_hireCandidate && String(_hireCandidate.name || '').toLowerCase().indexOf(_searchQuery) >= 0);
+        var selectionHidden = _selectedSlot === CANDIDATE_SLOT && _searchQuery && !candidateShown;
         var prevScroll = _rosterScrollEl ? _rosterScrollEl.scrollTop : 0;
         var focusSlot = null;
         if (typeof document !== 'undefined' && document.activeElement && _gridEl.contains(document.activeElement)) {
@@ -682,14 +721,33 @@
         } else if (!_snapshot) {
             if (_firstSnapshot) appendSkeleton(_gridEl);
         } else {
-            if (_hireCandidate) _gridEl.appendChild(buildCandidateCard(_hireCandidate));
-            if (_hiredMercs.length === 0) {
-                if (!_hireCandidate) _gridEl.appendChild(rosterEmptyState());
+            if (candidateShown) {
+                _gridEl.appendChild(buildCandidateCard(_hireCandidate));
+            }
+            var visibleMercs = _searchQuery
+                ? _hiredMercs.filter(function(m) { return String(m && m.name || '').toLowerCase().indexOf(_searchQuery) >= 0; })
+                : _hiredMercs;
+            if (_searchQuery && _selectedSlot >= 0) selectionHidden = !visibleMercs.some(function(m) { return m.slotIndex === _selectedSlot; });
+            if (visibleMercs.length === 0) {
+                if (!candidateShown) {
+                    _gridEl.appendChild(_searchQuery
+                        ? TeamShared.buildEmptyState({
+                            kind: 'filtered',
+                            statement: '没有匹配的佣兵',
+                            nextStep: '清空搜索关键词查看全部佣兵'
+                        })
+                        : rosterEmptyState());
+                }
             } else {
-                for (var i = 0; i < _hiredMercs.length; i++) {
-                    _gridEl.appendChild(buildMercCard(_hiredMercs[i]));
+                for (var i = 0; i < visibleMercs.length; i++) {
+                    _gridEl.appendChild(buildMercCard(visibleMercs[i]));
                 }
             }
+        }
+        if (selectionHidden) {
+            _selectedSlot = -1;
+            _selectionClearedByFilter = true;
+            renderDetail();
         }
         if (_rosterScrollEl) _rosterScrollEl.scrollTop = prevScroll;
         if (focusSlot != null) {
@@ -1011,6 +1069,7 @@
 
     function selectMerc(slot) {
         if (_busy) { notifyBusy(); return; }
+        _selectionClearedByFilter = false;
         _selectedSlot = slot;
         var cards = _gridEl.querySelectorAll('.team-merc-card');
         for (var i = 0; i < cards.length; i++) {
@@ -1056,7 +1115,8 @@
             _detailEl.appendChild(TeamShared.buildEmptyState({
                 kind: 'empty',
                 statement: '选择左侧一名佣兵查看详情',
-                nextStep: _hireCandidate ? '或选择置顶「候选」卡确认雇佣' : '出战 · 复活 · 培养都在这里完成'
+                nextStep: _selectionClearedByFilter ? '调整筛选后重新选择佣兵'
+                    : _hireCandidate ? '或选择置顶「候选」卡确认雇佣' : '出战 · 复活 · 培养都在这里完成'
             }));
             return;
         }
@@ -2499,7 +2559,7 @@
     // 世界内雇佣（NPC 处确认）：旧 Symbol 2035 的 web 等价。world_hire 走 mercs 通道，
     // AS2 用 _pendingHireNpc 读权威、扣费、写入、spawn 于 NPC 位 + 删 NPC。回 hired:true → 关面板。
     function onWorldHire(btn) {
-        if (guardMutation()) return;
+        if (_selectedSlot !== CANDIDATE_SLOT || !_hireCandidate || guardMutation()) return;
         beginOp(btn);
         sendPanelMsg('world_hire', {}, function(data) {
             endOp(btn);
@@ -3031,6 +3091,12 @@
         if (_view === 'hire') {
             if (_busy) { notifyBusy(); return true; }
             backToRoster();
+            return true;
+        }
+        if (_searchQuery) {
+            _searchQuery = '';
+            if (_searchInput) _searchInput.value = '';
+            renderRosterGrid();
             return true;
         }
         return false;

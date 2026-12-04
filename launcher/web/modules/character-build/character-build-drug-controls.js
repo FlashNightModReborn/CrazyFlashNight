@@ -339,10 +339,21 @@
                         bar.appendChild(tuneBtn);
                     }
                 }
+                // Rects include PanelScale. The CSS offsets and size limits use layout pixels.
                 var colRect = column.getBoundingClientRect(), slotRect = slot.getBoundingClientRect();
-                bar.style.top = Math.max(0, Math.round(slotRect.bottom - colRect.top - 22)) + 'px';
-                bar.style.left = Math.max(0, Math.round(slotRect.left - colRect.left)) + 'px';
+                var scale = colRect.width / column.offsetWidth || 1;
+                var left = Math.round((slotRect.left - colRect.left) / scale);
+                var top = Math.round((slotRect.bottom - colRect.top) / scale - 22);
                 bar.hidden = false;
+                var maxLeft = column.clientWidth - bar.offsetWidth;
+                var barHeight = bar.offsetHeight;
+                var maxTop = column.clientHeight - barHeight;
+                if (top > maxTop) {
+                    // Keep the slot center accessible when the bar has to open upward.
+                    top = Math.round((slotRect.top - colRect.top) / scale) + 10 - barHeight;
+                }
+                bar.style.left = Math.max(0, Math.min(left, maxLeft)) + 'px';
+                bar.style.top = Math.max(0, Math.min(top, maxTop)) + 'px';
             }
             function onOver(event) {
                 var target = event && event.target;
@@ -386,12 +397,144 @@
                 if (self._selectCandidate(candidate.key)) self._actionView.commitCandidate(candidate);
             }
             if (candidateList) candidateList.addEventListener('contextmenu', onCandidateContext);
+            var toolsHost = self.root.querySelector('[data-build-pane="candidates"] .character-build-pane-heading .character-build-pane-tools');
+            var searchInput = self.root.querySelector('[data-build-candidate-search]');
+            if (!searchInput && toolsHost) {
+                searchInput = self._document.createElement('input');
+                searchInput.type = 'search';
+                searchInput.className = 'character-build-candidate-search';
+                searchInput.setAttribute('data-build-candidate-search', '');
+                searchInput.setAttribute('tabindex', '-1');
+                searchInput.setAttribute('aria-keyshortcuts', '/');
+                searchInput.placeholder = '搜候选 (/)';
+                searchInput.setAttribute('aria-label', '按名称筛选候选装备');
+                searchInput.setAttribute('data-browser-native', '1');
+                toolsHost.insertBefore(searchInput, toolsHost.firstChild);
+            }
+            self._candidateSearch = searchInput;
+            self._candidateSearchQuery = '';
+            var searchComposing = false;
+            function onCompStart() { searchComposing = true; }
+            function onCompEnd() { searchComposing = false; self._applyCandidateSearch(searchInput.value); }
+            function onSearchInput(event) {
+                if (!searchComposing && !(event && event.isComposing)) self._applyCandidateSearch(searchInput.value);
+            }
+            function onSearchKey(event) {
+                if (event.key !== 'Escape') return;
+                event.stopPropagation();
+                if (searchComposing || event.isComposing || event.keyCode === 229) return;
+                if (searchInput.value) { event.preventDefault(); self._clearCandidateSearch(); }
+                else searchInput.blur();
+            }
+            function onSlashKey(event) {
+                if (!searchInput || event.key !== '/' || event.defaultPrevented
+                        || event.ctrlKey || event.altKey || event.metaKey
+                        || searchComposing || event.isComposing || event.keyCode === 229) return;
+                if (self.root.getAttribute('data-build-subview') === 'tuning'
+                        || self.root.getAttribute('data-view') === 'stats'
+                        || searchInput.closest('[hidden],[inert],[aria-hidden="true"]')) return;
+                if (event.target && event.target.closest && event.target.closest(
+                        'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-browser-native]')) return;
+                event.preventDefault();
+                try { searchInput.focus({preventScroll:true}); } catch (_) { searchInput.focus(); }
+            }
+            if (searchInput) {
+                searchInput.addEventListener('compositionstart', onCompStart);
+                searchInput.addEventListener('compositionend', onCompEnd);
+                searchInput.addEventListener('input', onSearchInput);
+                searchInput.addEventListener('keydown', onSearchKey);
+                self.root.addEventListener('keydown', onSlashKey);
+            }
             this._listeners.push(function() {
                 column.removeEventListener('mouseover', onOver); column.removeEventListener('contextmenu', onContext);
                 column.removeEventListener('mouseleave', onLeave); bar.removeEventListener('click', onBarClick);
                 if (candidateList) candidateList.removeEventListener('contextmenu', onCandidateContext);
+                if (searchInput) {
+                    searchInput.removeEventListener('compositionstart', onCompStart);
+                    searchInput.removeEventListener('compositionend', onCompEnd);
+                    searchInput.removeEventListener('input', onSearchInput);
+                    searchInput.removeEventListener('keydown', onSearchKey);
+                    self.root.removeEventListener('keydown', onSlashKey);
+                }
             });
             return true;
+        };
+        prototype._resetCandidateSearch = function() {
+            this._candidateSearchQuery = '';
+            if (this._candidateSearch) this._candidateSearch.value = '';
+        };
+        prototype._restoreCandidateSearch = function(raw) {
+            var str = String(raw || '');
+            this._candidateSearchQuery = str.trim().toLowerCase();
+            if (this._candidateSearch) this._candidateSearch.value = str;
+        };
+        prototype._clearCandidateSearch = function() {
+            this._resetCandidateSearch();
+            this._applyCandidateSearch('');
+        };
+        prototype._applyCandidateSearch = function(rawValue) {
+            var query = String(rawValue || '').trim().toLowerCase();
+            this._candidateSearchQuery = query;
+            if (!this._candidateList) return;
+            var nodes = this._candidateList.querySelectorAll('[data-candidate-key]');
+            var prev = this._candidateList.querySelector('.character-build-candidate-search-empty');
+            if (prev) prev.parentNode.removeChild(prev);
+            var visible = 0, total = nodes.length;
+            for (var i = 0; i < total; i++) {
+                var node = nodes[i], key = node.getAttribute('data-candidate-key');
+                var cand = this._candidateByKey(key);
+                var label = cand && cand.presentation && typeof cand.presentation.displayName === 'string'
+                    ? cand.presentation.displayName : '';
+                var match = !query || label.toLowerCase().indexOf(query) >= 0;
+                node.hidden = !match;
+                if (match) visible++;
+                else if (key === this._selectedCandidateKey) this.clearCandidateSelection();
+            }
+            if (this._candidateCount && this._candidateState && this._candidateState.debugState().kind === 'ready') {
+                this._candidateCount.textContent = query ? (visible + ' / ' + total + ' 项') : (total + ' 项');
+            }
+            if (query && total > 0 && visible === 0) {
+                var card = this._document.createElement('div');
+                card.className = 'character-build-candidate-state character-build-candidate-search-empty';
+                var st = this._document.createElement('strong');
+                st.className = 'character-build-candidate-statement'; st.textContent = '没有匹配的候选装备';
+                var nxt = this._document.createElement('p');
+                nxt.className = 'character-build-candidate-next-step'; nxt.textContent = '清空搜索关键词或切换范围查看全部候选。';
+                card.appendChild(st); card.appendChild(nxt);
+                this._candidateList.appendChild(card);
+            }
+            if (this._candidateRoving && typeof this._candidateRoving.refresh === 'function') {
+                this._candidateRoving.refresh({preferredKey:this._activeCandidateKey});
+            }
+        };
+        prototype._syncClickTargets = function() {
+            var prev = this.root.querySelectorAll('.character-build-click-target');
+            for (var i = 0; i < prev.length; i++) prev[i].classList.remove('character-build-click-target');
+            if (this._candidateScope !== 'backpack' || this._selectedSlotKey
+                    || !this._selectedCandidateKey || typeof this._candidateDropTargets !== 'function') return;
+            var cand = this._candidateByKey(this._selectedCandidateKey);
+            if (!cand || cand.blocked === true) return;
+            var slots = (this._candidateDropTargets(cand) || {}).slots || [];
+            for (var j = 0; j < slots.length; j++) {
+                var node = this.root.querySelector('[data-roving-key="' + String(slots[j]).replace(/"/g, '\\"') + '"]');
+                if (node && !node.disabled && node.getAttribute('data-blocked') !== 'true') {
+                    node.classList.add('character-build-click-target');
+                }
+            }
+        };
+        prototype._tryOverviewSlotClickEquip = function(key) {
+            if (this._candidateScope !== 'backpack' || this._selectedSlotKey
+                    || !this._selectedCandidateKey
+                    || this.root.getAttribute('data-build-subview') === 'tuning'
+                    || !this._candidateState || this._candidateState.debugState().kind !== 'ready'
+                    || typeof this._candidateDropDecision !== 'function') return false;
+            var selected = this._candidateByKey(this._selectedCandidateKey);
+            var targetNode = this.root.querySelector('[data-roving-key="' + String(key || '').replace(/"/g, '\\"') + '"]');
+            if (!selected || !targetNode || !this._candidateDropDecision(
+                    {slotKey:String(key || ''), node:targetNode}, selected).accepted) return false;
+            var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
+            if (A && typeof A.cue === 'function') A.cue('activate');
+            return this._onSlotDropEquip(String(key || ''), selected) !== false;
         };
     }
 

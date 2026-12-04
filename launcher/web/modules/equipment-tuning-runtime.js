@@ -498,6 +498,7 @@
         });
     };
     RequestMux.prototype.closeSession = function() { this._mux.closeSession(); };
+    RequestMux.prototype.cancelPreview = function() { this._mux.cancelKind('preview'); };
     RequestMux.prototype.request = function(cmd, payload, callback, hooks) {
         cmd = String(cmd || '');
         if (!COMMAND.test(cmd)) return null;

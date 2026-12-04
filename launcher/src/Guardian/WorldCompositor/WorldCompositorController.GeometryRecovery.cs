@@ -19,6 +19,13 @@ internal sealed partial class WorldCompositorController
     internal bool OwnsFlashLayout => RecoveryHost!=null && _native!=null && !_disposed && !_faulted;
     internal void ConfigureCaptureRecoveryPause(CaptureRecoveryPause pause) => _capturePause=pause;
 
+    internal object PauseDiagnostics() => new {
+        monotonicMs=NowMs(), scene=_frame?.Scene, waitReason=_waitReason.ToString(),
+        passiveKeyboardReady=PassiveKeyboardReady, transitionHeld=_transitionInputHeld,
+        presentedScene=_presentedView?.Scene, presentedGeneration=_presentedView?.Generation,
+        presentedExtent=_presentedView?.Extent, capture=_capturePause?.Diagnostics()
+    };
+
     private bool DeadlineElapsed(double now) => !double.IsNaN(_geometryWaitStartedMs)
         && now-_geometryWaitStartedMs>=CaptureRecoveryTimeoutMs;
 

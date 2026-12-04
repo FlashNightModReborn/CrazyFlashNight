@@ -1756,8 +1756,8 @@
         hgrid.appendChild(hostBoolean('introEnabled', '下次启动播放片头动画', '控制下次冷启动时是否播放开场片头'));
         hgrid.appendChild(webPrefSegmented('cf7.dialogueMode', '任务对话呈现',
             [{value: 'rich', label: '完整'}, {value: 'brief', label: '缩略'}]));
-        hgrid.appendChild(webPrefSegmented('cf7.skills.loadoutConfirmationMode', '技能装配确认',
-            [{value: 'safe', label: '逐步确认'}, {value: 'fast', label: '快捷确认'}]));
+        hgrid.appendChild(webPrefSegmented('cf7.workbench.keyHints', '按钮键位提示',
+            [{value: 'on', label: '显示'}, {value: 'off', label: '隐藏'}]));
         hgrid.appendChild(webPrefSegmented('cf7.equipmentTuning.modConfirmationMode', '配件调制确认',
             [{value: 'safe', label: '逐步确认'}, {value: 'fast', label: '快捷确认'}]));
         habits.appendChild(hgrid);
@@ -1811,6 +1811,9 @@
         var seg = segmentedGroup(options, current, function(nextVal, btn, group) {
             if (SettingsPreferences.write(key, nextVal)) {
                 syncSegmentedGroup(group, nextVal);
+                if (key === 'cf7.workbench.keyHints' && typeof document !== 'undefined' && document.documentElement) {
+                    document.documentElement.setAttribute('data-wb-keyhints', nextVal);
+                }
                 setStatus('已保存偏好：“' + label + '”。', 'ready');
                 notifyToast(label + '：' + optionLabel(nextVal), 'success', true);
                 cue('success');

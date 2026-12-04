@@ -406,7 +406,7 @@ async function run(){
       const procurement=[];
       for(const viewport of viewports){
         const result=await runViewport(browser,serverInstance,viewport,'?scenario=pg-crafting-procurement');
-        if(result.total!==29)throw new Error('PG-CRAFTING-PROCUREMENT must contain exactly 29 checks, got '+result.total);
+        if(result.total!==31)throw new Error('PG-CRAFTING-PROCUREMENT must contain exactly 31 checks, got '+result.total);
         procurement.push(result);
       }
       output={mode:'procurement-only',executablePath,viewports,procurement,
@@ -462,7 +462,7 @@ async function run(){
         if(coverageResult.total!==15)throw new Error('PG-CRAFT-CURRENT-COVERAGE must contain exactly 15 checks, got '+coverageResult.total);
         coverage.push(coverageResult);
         const faultResult=await runViewport(browser,serverInstance,viewport,'?scenario=pg-inventory-owner-fault');
-        if(faultResult.total!==8)throw new Error('PG-INVENTORY-FAULT owner journey must contain exactly 8 checks, got '+faultResult.total);
+        if(faultResult.total!==13)throw new Error('PG-INVENTORY-FAULT owner journey must contain exactly 13 checks, got '+faultResult.total);
         fault.push(faultResult);
         const identityResult=await runViewport(browser,serverInstance,viewport,'?scenario=pg-crafting-identity');
         if(identityResult.total!==10)throw new Error('PG-CRAFTING-IDENTITY must contain exactly 10 checks, got '+identityResult.total);
@@ -483,7 +483,7 @@ async function run(){
         if(infrastructureResult.total!==9)throw new Error('PG-MATERIAL-INFRASTRUCTURE must contain exactly 9 checks, got '+infrastructureResult.total);
         infrastructure.push(infrastructureResult);
         const procurementResult=await runViewport(browser,serverInstance,viewport,'?scenario=pg-crafting-procurement');
-        if(procurementResult.total!==29)throw new Error('PG-CRAFTING-PROCUREMENT must contain exactly 29 checks, got '+procurementResult.total);
+        if(procurementResult.total!==31)throw new Error('PG-CRAFTING-PROCUREMENT must contain exactly 31 checks, got '+procurementResult.total);
         procurement.push(procurementResult);
       }
       output={mode:'full',executablePath,viewports,baseline,coverage,fault,identity,legacy,sessionLock,recipeJump,materialShop,infrastructure,procurement,

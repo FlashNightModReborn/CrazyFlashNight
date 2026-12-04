@@ -54,7 +54,7 @@
 .equipment-tuning-main-copy { min-width:0; display:flex; flex-direction:column; gap:3px; }
 .equipment-tuning-main-copy b { overflow:hidden; color:#dff9ff; font:700 13px/1.2 "Microsoft YaHei",sans-serif; text-overflow:ellipsis; white-space:nowrap; }
 .equipment-tuning-main-copy span { color:#b4bdc2; font:10px/1.2 Consolas,"Microsoft YaHei",sans-serif; }
-.equipment-tuning-main-copy small { overflow:hidden; color:var(--wb-muted); font:10px/1.25 "Microsoft YaHei",sans-serif; text-overflow:ellipsis; white-space:nowrap; }
+.equipment-tuning-main-copy small { overflow:hidden; color:var(--wb-muted); font:11px/1.25 "Microsoft YaHei",sans-serif; text-overflow:ellipsis; white-space:nowrap; }
 .equipment-tuning-main-copy small:empty { display:none; }
 .equipment-tuning-empty-mark {
     width:44px; height:44px; display:grid; place-items:center; border:1px dashed #2c6878;
@@ -62,7 +62,7 @@
 }
 .equipment-tuning-summary-copy { min-width:0; display:flex; flex-direction:column; gap:4px; }
 .equipment-tuning-summary-copy b { color:#d9dee2; font:700 12px/1.2 "Microsoft YaHei",sans-serif; }
-.equipment-tuning-summary-copy small { color:var(--wb-muted); font:10px/1.35 "Microsoft YaHei",sans-serif; }
+.equipment-tuning-summary-copy small { color:var(--wb-muted); font:11px/1.35 "Microsoft YaHei",sans-serif; }
 .equipment-tuning-confirmation {
     grid-column:1/-1;
     min-width:0;
@@ -98,12 +98,26 @@
     min-width:0;
     margin:0;
     color:var(--wb-muted);
-    font:600 10px/1.35 "Microsoft YaHei",sans-serif;
+    font:600 11px/1.35 "Microsoft YaHei",sans-serif;
 }
 .equipment-tuning-confirmation-reason {
     grid-column:1/-1;
     color:var(--wb-warning);
 }
+.equipment-tuning-mod-search {
+    width:100%;
+    height:26px;
+    margin-top:4px;
+    padding:0 7px;
+    box-sizing:border-box;
+    border:1px solid var(--wb-line);
+    border-radius:var(--wb-radius-xs);
+    background:var(--wb-bg);
+    color:var(--wb-text);
+    font:11px/1.2 "Microsoft YaHei",sans-serif;
+}
+.equipment-tuning-mod-search::placeholder { color:var(--wb-muted); }
+.equipment-tuning-mod-search:focus { border-color:var(--wb-focus); }
 .equipment-tuning-installed-state { display:flex; align-items:center; justify-content:flex-end; gap:3px; }
 .equipment-tuning-info-open {
     min-width:66px; height:32px; padding:0 8px; border:1px solid #2a6878; background:#081216;

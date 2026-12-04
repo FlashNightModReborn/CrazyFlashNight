@@ -7,7 +7,7 @@ const path = require('path');
 
 const projectRoot = path.resolve(__dirname, '..');
 const webRoot = path.join(projectRoot, 'launcher', 'web');
-const playwrightModule = path.join(projectRoot, 'launcher', 'perf', 'node_modules', 'playwright');
+const playwrightModule = process.env.CF7_PLAYWRIGHT_MODULE || path.join(projectRoot, 'launcher', 'perf', 'node_modules', 'playwright');
 
 function parseArgs(argv) {
     const args = { browser: 'edge', viewport: '1366x768', headed: false };
@@ -1431,7 +1431,7 @@ async function main() {
 
         await check('archive-equipment-art-and-inspection', async () => {
             const emit = slots => page.evaluate(list => window.__bootstrapHarnessEmit({cmd:'list_resp',slots:list}), slots);
-            const equipment = {primary:'特勤霰弹枪',grenade:'压缩胶囊之盗贼',body:'重装特勤背心',head:'重装特勤头盔',foot:'重装特勤战靴'};
+            const equipment = {primary:'特勤霰弹枪',grenade:'压缩胶囊之军阀',body:'重装特勤背心',head:'重装特勤头盔',foot:'重装特勤战靴'};
             const first = {slot:'archive-outfit-a',characterName:'巡逻员',displayName:'第一班',appearance:{equipment}};
             const legacy = {slot:'archive-outfit-b',characterName:'巡逻员',appearance:{upper:'旧装<甲>'}};
             await emit([first,legacy]);
@@ -1458,7 +1458,7 @@ async function main() {
             if (await page.evaluate(() => window.PanelTooltip.isVisible()) || !await page.locator('#cards').isVisible())
                 throw new Error('Escape should dismiss only the pinned gear');
             await page.mouse.move(1, 1);
-            const capsule = gear.getByRole('button',{name:'手雷 · 实体投影之盗贼',exact:true});
+            const capsule = gear.getByRole('button',{name:'手雷 · 实体投影之军阀',exact:true});
             await capsule.focus();
             await page.keyboard.press('Tab');
             await page.waitForFunction(() => document.activeElement?.dataset.item === '重装特勤背心' &&

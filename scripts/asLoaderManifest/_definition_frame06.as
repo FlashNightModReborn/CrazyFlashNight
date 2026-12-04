@@ -111,6 +111,9 @@ import org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService;
 // === staged 同步代码函数（仅定义，无内联调用；#include 编译期展开） ===
 if (_root.__boot == undefined) _root.__boot = {};
 // 基础运行时：作弊码 / eval / 通用工具 / 调试 / 随机 / 层级。
+_root.__boot.f36_10 = function() {
+    #include "../逻辑/单位函数/单位函数_fs_护盾函数.as"
+};
 _root.__boot.f37_1 = function() {
     #include "../逻辑/装备函数/通用装备函数.as"
     // ========== 集中管理的import语句 ==========
@@ -151,7 +154,4 @@ _root.__boot.f37_3 = function() {
     #include "../逻辑/装备函数/烈焰斩马刀.as"
 
     #include "../逻辑/装备函数/键盘镰刀.as"
-};
-_root.__boot.f37_4 = function() {
-    #include "../逻辑/装备函数/吉他喷火.as"
 };

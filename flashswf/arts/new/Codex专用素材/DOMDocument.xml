@@ -44,6 +44,7 @@
       <DOMFolderItem name="Codex/AK47火麒麟" itemID="6af80000-0000e65c"/>
     <DOMFolderItem name="Codex/AK47火麒麟/分件" itemID="6af80000-00003b31"/>
     <DOMFolderItem name="Codex/AK47火麒麟/裁剪" itemID="6af80000-00004878"/>
+  <DOMFolderItem name="Codex/自锻独头弹" itemID="6d04a100-00000100"/>
 </folders>
      <symbols>
           <Include href="图标-战术手电.xml" itemID="6bba6b00-00000101"/>
@@ -737,6 +738,11 @@
   <Include href="Codex/低等边框.xml" itemID="6bba6b00-5438cc8a"/>
   <Include href="Codex/便携头灯图稿.xml" itemID="6bba6b00-673efd98"/>
   <Include href="图标-便携头灯.xml" itemID="6bba6b00-12039a60"/>
+  <Include href="Codex/自锻独头弹/碰撞区.xml" itemID="6d04a100-00000105" lastModified="1796354960"/>
+  <Include href="Codex/自锻独头弹/自锻独头弹_热态视觉.xml" itemID="6d04a100-00000102" lastModified="1796354960"/>
+  <Include href="Codex/自锻独头弹/自锻独头弹_钉墙尾段.xml" itemID="6d04a100-00000103" lastModified="1796354960"/>
+  <Include href="Codex/自锻独头弹/自锻独头弹_钉墙热烟.xml" itemID="6d04a100-00000104" lastModified="1796354960"/>
+  <Include href="Codex/自锻独头弹/自锻独头弹.xml" itemID="6d04a100-00000101" lastModified="1796354960"/>
   </symbols>
      <timelines>
           <DOMTimeline name="Codex素材总览">

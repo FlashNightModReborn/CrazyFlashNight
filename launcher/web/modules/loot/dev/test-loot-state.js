@@ -2037,4 +2037,50 @@ test('map containers cannot request report definitions and losses tab restores w
     assert.ok(LootView.normalizeReportPresentation({scrollTop:0,density:'compact',rightTab:'losses',materialSearch:''}));
 });
 
+test('map chest nonempty normal close accepts user_stashed CONSUMED directly and via reconcile query', () => {
+    const stashedTerminal = (revision, operationId) => ({
+        success:true,error:'',authorityRevision:revision,lastAppliedOperationId:operationId,
+        state:'CONSUMED',remainingCount:0,closeLease:'',snapshots:[],tooltip:null,materials:null,
+        terminal:{kind:'CONSUMED',reason:'user_stashed',remainingCount:0}
+    });
+    let wire = fakeTransport(), model = new LootState.Coordinator({identity,capacity:1,request:wire.request});
+    model.open(); wire.respond(0,active(1,[slot(0,'急救包','lease.med')]));
+    assert(model.close(false));
+    let op = wire.calls[1].fields.operationId;
+    wire.respond(1,stashedTerminal(2,op));
+    assert.strictEqual(model.debugState().phase,'terminal');
+    assert.strictEqual(model.debugState().terminal.kind,'CONSUMED');
+    assert.strictEqual(model.debugState().terminal.reason,'user_stashed');
+
+    // Ack loss then reconcile query with user_stashed tombstone settles without replay
+    wire = fakeTransport(); model = new LootState.Coordinator({identity,capacity:1,request:wire.request});
+    model.open(); wire.respond(0,active(3,[slot(0,'急救包','lease.med')]));
+    assert(model.close(false));
+    op = wire.calls[1].fields.operationId;
+    wire.respond(1,{success:false,error:'client_timeout',clientSynthetic:true,requiresReconcile:true});
+    assert.strictEqual(model.debugState().phase,'reconcile_required');
+    model.query(); wire.respond(2,stashedTerminal(4,'other.op'));
+    assert.strictEqual(model.debugState().phase,'reconcile_required');
+    model.query(); wire.respond(3,stashedTerminal(4,op));
+    assert.strictEqual(model.debugState().phase,'terminal');
+    assert.strictEqual(model.debugState().terminal.reason,'user_stashed');
+    assert.strictEqual(wire.calls.filter(x=>x.cmd==='close').length,1);
+
+    // Negative controls: stage_settlement rejects user_stashed; abandon=true rejects user_stashed
+    const stageIdentity = Object.assign({},identity,{source:'stage_settlement'});
+    wire = fakeTransport(); model = new LootState.Coordinator({identity:stageIdentity,capacity:1,request:wire.request});
+    model.open(); wire.respond(0,active(1,[slot(0,'急救包','lease.med')]));
+    assert(model.close(false));
+    op = wire.calls[1].fields.operationId;
+    wire.respond(1,stashedTerminal(2,op));
+    assert.strictEqual(model.debugState().phase,'reconcile_required');
+
+    wire = fakeTransport(); model = new LootState.Coordinator({identity,capacity:1,request:wire.request});
+    model.open(); wire.respond(0,active(1,[slot(0,'急救包','lease.med')]));
+    assert(model.close(true));
+    op = wire.calls[1].fields.operationId;
+    wire.respond(1,stashedTerminal(2,op));
+    assert.strictEqual(model.debugState().phase,'reconcile_required');
+});
+
 console.log('loot state ' + checks.length + '/' + checks.length + ' passed');

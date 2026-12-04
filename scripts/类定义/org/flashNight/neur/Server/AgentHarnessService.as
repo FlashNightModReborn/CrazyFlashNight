@@ -204,7 +204,10 @@ class org.flashNight.neur.Server.AgentHarnessService {
             return;
         }
         if (sub == "world_snapshot") {
-            sendResponse(reqId, sub, true, "", buildWorldSnapshot(params));
+            if (params.pauseOnly === true) {
+                // This route neither enumerates actors nor calls the player information barrier.
+                sendResponse(reqId, sub, true, "", _root.server.pauseDiagnostics("snapshot","requested",true,_root.暂停 === true));
+            } else sendResponse(reqId, sub, true, "", buildWorldSnapshot(params));
             return;
         }
         if (sub == "world_act") {

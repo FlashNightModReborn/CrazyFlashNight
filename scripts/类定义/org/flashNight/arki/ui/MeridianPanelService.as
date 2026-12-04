@@ -531,6 +531,10 @@ class org.flashNight.arki.ui.MeridianPanelService {
     }
 
     private static function publicConfig():Array {
+        // 2026-12-04 编译修复：cloneData 签名返回 Object（PersistedSnapshot.as:32），
+        // 直接赋给 Array 变量在严格模式下类型不匹配（连带引用方 ObjectiveEvaluator
+        // 报"找不到 arki.ui 包"）。显式 Array() 转换，运行时行为不变（cloneData 对
+        // 数组入参返回数组拷贝）。
         var projected:Array = Array(org.flashNight.gesh.object.PersistedSnapshot.cloneData(_config));
         for (var m:Number = 0; m < projected.length; m++) {
             for (var n:Number = 0; n < projected[m].nodes.length; n++) {

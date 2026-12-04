@@ -90,7 +90,20 @@ class org.flashNight.arki.skill.SkillHudInputTest {
         check(parity("late duplicate").slots[0].writeBlocked, "row 79 still blocks duplicates");
         r.主角技能表[79] = ["", 0, false, "", true]; parity("duplicate removed");
         r.主角技能表[3].push("extra"); parity("row length grows"); r.主角技能表[3].pop(); parity("row length restored");
-        r.主角技能表[80] = ["skill_0",1,false,"武术",true]; parity("corrupt tail fallback");
+        r.技能表对象.tailSkill = r.技能表对象.skill_0;
+        r.主角技能表[80] = ["tailSkill",1,true,"武术",true];
+        r.快捷技能栏1 = "tailSkill";
+        parity("81-row table");
+        var extended:Object = parity("81-row table after revision synchronization");
+        check(extended.slots[0].skillKey == "tailSkill" && extended === SkillLoadoutService.getHudDescriptorsForFrame(0)
+            && extended === SkillLoadoutService.getHudDescriptorsForFrame(1)
+            && extended === SkillLoadoutService.getHudDescriptorsForFrame(2), "81-row table reuses the HUD cache on every phase");
+        r.主角技能表[80][1] = 2;
+        check(extended === SkillLoadoutService.getHudDescriptorsForFrame(0)
+            && extended === SkillLoadoutService.getHudDescriptorsForFrame(1)
+            && SkillLoadoutService.getHudDescriptorsForFrame(2).slots[0].level == 2, "last phase detects an in-place edit to row 81");
+        r.主角技能表[SkillLoadoutService.MAX_LEARNED_SKILL_ROWS] = ["tailSkill",1,false,"武术",true]; parity("over-capacity tail fallback");
+        r.快捷技能栏1 = "skill_0";
         r.主角技能表.length = 80; parity("tail removed");
         var table:Array = r.主角技能表; r.主角技能表 = table.slice(); parity("table replacement"); r.主角技能表 = table;
         var bad:Array = [null, undefined, Number.NaN, Number.POSITIVE_INFINITY, {}, function():Void {}, ["nested"]];

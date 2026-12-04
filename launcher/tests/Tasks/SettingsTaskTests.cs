@@ -693,6 +693,47 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Fact]
+        public void TryReviveBeforeEffectRejections_DoNotEnterReconcileRequired()
+        {
+            foreach (string code in new[] { "no_revive_coin", "actor_alive", "resurrection_restricted", "revive_unavailable" })
+            {
+                using (var h = new Harness())
+                {
+                    JObject sent = h.Send("try_revive", new JObject { ["v"] = 1 });
+                    h.Task.HandleFlashResponse(new JObject
+                    {
+                        ["task"] = "settings_response",
+                        ["callId"] = sent.Value<int>("callId"),
+                        ["success"] = false,
+                        ["v"] = 1,
+                        ["error"] = code
+                    }, delegate { });
+                    JObject response = Assert.Single(h.Web);
+                    Assert.False(response.Value<bool>("success"));
+                    Assert.Equal(code, response.Value<string>("error"));
+                    Assert.Null(response["requiresReconcile"]);
+                }
+            }
+
+            using (var ambiguous = new Harness())
+            {
+                JObject sent = ambiguous.Send("try_revive", new JObject { ["v"] = 1 });
+                ambiguous.Task.HandleFlashResponse(new JObject
+                {
+                    ["task"] = "settings_response",
+                    ["callId"] = sent.Value<int>("callId"),
+                    ["success"] = false,
+                    ["v"] = 1,
+                    ["error"] = "revive_asset_ambiguous"
+                }, delegate { });
+                JObject response = Assert.Single(ambiguous.Web);
+                Assert.False(response.Value<bool>("success"));
+                Assert.Equal("revive_asset_ambiguous", response.Value<string>("error"));
+                Assert.True(response.Value<bool>("requiresReconcile"));
+            }
+        }
+
+        [Fact]
         public void TimedOutWrite_BlocksFurtherWritesUntilAuthoritativeSnapshot()
         {
             using (var h = new Harness(100))

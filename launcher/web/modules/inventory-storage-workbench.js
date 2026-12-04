@@ -11,7 +11,7 @@ var InventoryStorageWorkbench = (function() {
     var _tooltipCache = {}, _tooltipScope = null, _tooltipSuppressed = false, _lastBackpackFocus = null;
     var _layoutMode = 'full', _densityController = null, _openGeneration = 0, _profile = 'battlebox';
     var _viewMode = 'storage', _ownerPanel = '', _panelInstanceId = '', _tuningOrigin = false, _rightContainerId = '战备箱';
-    var _rightLimit = 40, _renderedWindows = {};
+    var _rightLimit = 40, _renderedWindows = {}, _renderedQueries = {};
     var _ports = {}, _sources = null, _storageControls = null, _inventoryState = _state;
     var _runtimeConfig = (typeof window !== 'undefined' && window.__INVENTORY_WORKBENCH_CONFIG__) || {};
     var _mux = new PanelRuntime.PanelRequestMux({
@@ -146,7 +146,7 @@ var InventoryStorageWorkbench = (function() {
         if (_tuningView) { _tuningView.destroy(); _tuningView = null; }
         if (_tuningScope) { _tuningScope.destroy(); _tuningScope = null; }
         _shell = context.shell; _el = context.root; _ports = context;
-        _backpackView = null; _rightView = null; _pager = null; _renderedWindows = {}; _lastBackpackFocus = null;
+        _backpackView = null; _rightView = null; _pager = null; _renderedWindows = {}; _renderedQueries = {}; _lastBackpackFocus = null;
         _backpackSortControls = null; _rightSortControls = null; _quickBarView = null; _broker = null; _dragControllers = [];
         _quickDepositButton = null; _quickWithdrawButton = null; _quickCommitButton = null; _quickCancelButton = null; _quickStatusNode = null;
         _quickTransfer.reset();
@@ -161,7 +161,7 @@ var InventoryStorageWorkbench = (function() {
             state:function() { return _state; },view:function() { return _viewMode; },
             coordinator:_coordinator,slotRef:slotRef,render:renderInventories,toast:toast,error:errorMessage,
             beforeAction:function() { exitQuickMode(); clearSelection(); hideTooltip(); },
-            cancelPendingActivate:cancelPendingActivate
+            cancelPendingActivate:cancelPendingActivate, clearSelection:clearSelection, hideTooltip:hideTooltip, getView:inventoryView
         });
         _quickTransfer.configure({rightContainerId:_rightContainerId,sourceKind:'container',limit:50});
         _densityController = context.densityController || null;
@@ -234,7 +234,7 @@ var InventoryStorageWorkbench = (function() {
                 pageColumns:base.pageColumns, rightCapacity:next === 'stash' ? 0 : base.rightCapacity}, false);
             _shell.unregisterView(oldView); if (_tooltipScope) _tooltipScope.releaseTree(oldView.root);
             if (oldPane) oldPane.destroy(); delete _ownedPanes[oldId];
-            _renderedWindows = {}; _tooltipCache = {};
+            _renderedWindows = {}; _renderedQueries = {}; _tooltipCache = {};
             _quickTransfer.configure({rightContainerId:_rightContainerId, sourceKind:next, limit:next === 'stash' ? 32 : 50});
             installInteractions(); _pager.attach();
             _el.setAttribute('data-storage-source', next);
@@ -443,14 +443,16 @@ var InventoryStorageWorkbench = (function() {
         var body = _el && _el.querySelector('.workbench-body');
         if (!body) throw new Error('Inventory quick-transfer bar requires the workbench body');
         body.appendChild(_quickBarView.root);
-        if (_storageControls) _storageControls.attach(_quickBarView, {controller:_quickTransfer, getWindow:sourceWindow, rightId:function() { return _rightContainerId; }});
+        if (_storageControls) _storageControls.attach(_quickBarView, {controller:_quickTransfer, rightId:function() { return _rightContainerId; }});
         updateQuickTransferUI();
     }
+    function inventoryView(id) { return id === '背包' ? _backpackView : id === _rightContainerId ? _rightView : null; }
     function createInventoryToolbar(containerId, pager) {
-        var view = containerId === '背包' ? _backpackView : _rightView;
+        var view = inventoryView(containerId);
         var toolbar = InventoryWorkbenchOwnedView.createToolbar({
             document:document, inventoryUI:InventoryUI, containerId:containerId, pager:pager, view:view,
             beforeFilter:function() { exitQuickMode(); clearSelection(); hideTooltip(); },
+            onPageSearch:_storageControls.onPageSearch,
             allowAuthority:containerId !== 'stash',
             setFilter:function(id, key, callback) { return id === 'stash' ? _sources.setFilterSpec(id, {major:key}, callback) : _coordinator.setFilter(id, key, callback); },
             setFilterSpec:function(id, spec, callback) { return _sources.setFilterSpec(id, spec, callback); },
@@ -488,7 +490,7 @@ var InventoryStorageWorkbench = (function() {
         return result.view;
     }
     function reprojectOwnedView(containerId) {
-        var view = containerId === '背包' ? _backpackView : _rightView;
+        var view = inventoryView(containerId);
         var nodes = view ? view.root.querySelectorAll('.inventory-slot-card') : [];
         for (var i = 0; i < nodes.length; i++) if (nodes[i].__inventoryInteractionRefresh) nodes[i].__inventoryInteractionRefresh();
     }
@@ -518,7 +520,7 @@ var InventoryStorageWorkbench = (function() {
                 if (handleQuickTransferClick(event, containerId, slot)) return;
                 if (_state.busyOwner || _state.refreshRequired) return;
                 if (event && event.type === 'click' && event.detail >= 2) { cancelPendingActivate(); return; }
-                var view = containerId === '背包' ? _backpackView : _rightView;
+                var view = inventoryView(containerId);
                 if (_broker.isSelectedNode(node)) clearSelection();
                 else if (_broker.debugState().selectedInstanceKey) {
                     if (slot.occupied && event && event.type === 'click') {
@@ -627,7 +629,7 @@ var InventoryStorageWorkbench = (function() {
             _quickTransfer.enqueue(containerId, slot, false, quantity); return true;
         }
         return _quickTransfer.acceptClick(event, {
-            profile:_profile, viewMode:_viewMode, containerId:containerId, slot:slot, slots:(sourceWindow(containerId) || {}).slots
+            profile:_profile, viewMode:_viewMode, containerId:containerId, slot:slot, slots:inventoryView(containerId).adapter.items()
         });
     }
     function setQuickMode(mode) {
@@ -670,10 +672,18 @@ var InventoryStorageWorkbench = (function() {
     }
     function renderView(view) {
         var snapshot = sourceWindow(view.containerId);
+        var query = String(view.__pageSearchQuery || '');
+        if ((_renderedQueries[view.containerId] || '') !== query) {
+            _renderedWindows[view.containerId] = null;
+            _renderedQueries[view.containerId] = query;
+        }
         if (_renderedWindows[view.containerId] === snapshot) return false;
         _renderedWindows[view.containerId] = snapshot; // GridRenderer 只清理被替换的格子，保留复用格子的注释绑定。
-        if (view.ownedInventoryPane) view.ownedInventoryPane.update(
-            snapshot, InventoryWorkbenchOwnedView.presentationFor(view.containerId, snapshot));
+        if (view.ownedInventoryPane) {
+            var pres = InventoryWorkbenchOwnedView.presentationFor(view.containerId, snapshot);
+            if (query) pres = Object.assign({}, pres, {emptyText:'本页没有匹配“' + query + '”的物品'});
+            view.ownedInventoryPane.update(snapshot, pres);
+        }
         return true;
     }
     function refreshControls() {
@@ -807,7 +817,7 @@ var InventoryStorageWorkbench = (function() {
         if (_tuningScope) { _tuningScope.destroy(); _tuningScope = null; }
         disposeInventoryControls();
         disposeOwnedPanes();
-        _densityController = null; _renderedWindows = {}; _ownerPanel = ''; _panelInstanceId = ''; _ports = {};
+        _densityController = null; _renderedWindows = {}; _renderedQueries = {}; _ownerPanel = ''; _panelInstanceId = ''; _ports = {};
         _quickBarView = null; _quickDepositButton = null; _quickWithdrawButton = null; _quickCommitButton = null; _quickCancelButton = null; _quickStatusNode = null;
         _el = null; _shell = null;
     }

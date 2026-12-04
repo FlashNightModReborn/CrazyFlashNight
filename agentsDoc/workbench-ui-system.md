@@ -3,8 +3,8 @@
 **文档角色**：双栏工作台跨面板不变量（A）与设计基线（B）的当前合同；
 单一领域的现役实现快照（C）与领域合同（D）见 [领域现役说明](workbench-ui-domain-notes.md)，分级规则见 §0。
 
-**最后核对代码基线**：commit `4a81a997a18a50c833aa06cf6da25ddbb978d83e`（2026-12-02；
-双栏工作台 V2 R2：`.kshop-workbench` 退场为正交 `[data-workbench-skin]` / `.workbench-shell`，`dense-inspect` 320ms 驻留与边界释放）。
+**最后核对代码基线**：commit `8836f8fcebaa7b78af5ac4e9fd5f350724fd7150`（2026-12-04；
+双栏工作台 V3 精简版 P0–P3 落地与审查收口：意图连续性、按下态/等待态缓冲、键位提示与面板偏好、装备对比全量优先、合成右栏骨架与 #410 修复、四级按钮语义、舒适字阶、紧凑格价格、手势补齐与四处本地检索）。
 
 [历史批次与发布收据](../docs/archive/workbench-ui-system-history-2026-11.md)；
 [2026-12 规范分层迁出的收据](../docs/archive/workbench-ui-system-history-2026-12.md)。
@@ -36,7 +36,7 @@ Host/AS2 命令或写权限变化再进入 [跨层验证](testing-guide.md#cross
 | 生命周期与资源所有权 | [§8 生命周期与资源所有权](#8-生命周期与资源所有权) |
 | visual atlas 与验证矩阵 | [§11 Visual atlas 与验证矩阵](#11-visual-atlas-与验证矩阵) |
 | 条款分级与变更规则 | [§0 条款分级](#0-条款分级与变更规则) |
-| 意图连续性（目标态） | §5.6，隶属 [§5](#5-状态语言与权威阶段) |
+| 意图连续性 | §5.6，隶属 [§5](#5-状态语言与权威阶段) |
 | 单一领域现役实现与领域合同 | [领域现役说明](workbench-ui-domain-notes.md) |
 | 例外与变更流程 | [§12 例外与变更流程](#12-例外与变更流程) |
 
@@ -71,7 +71,7 @@ Host/AS2 命令或写权限变化再进入 [跨层验证](testing-guide.md#cross
 
 - 所有提供完整/紧凑切换的视图首次进入继续默认 `compact`（§3，B 类基线）；改进方向是为紧凑格补足关键识别信息，不改默认密度，也不新增第三档。
 - 保留战队、NPC 商店、竞技场等强主题皮肤；skin 负责材质、颜色与装饰，共享结构语法见 §4.2。
-- 下一轮打磨的范围与批次见 [V3 规划](../docs/双栏工作台-V3-排版交互手感打磨-规划-2026-12-03.md)；其中尚未实装的规则在正文中标为目标态。
+- [V3 规划](../docs/双栏工作台-V3-排版交互手感打磨-规划-2026-12-03.md) 精简版（P0–P3）已随基线 `8836f8fceb` 落地并通过浏览器 harness / 静态门验收（仍待游戏内 WebView2 真机体感验收）；对应四条规则（§4.1、§4.3、§5.2、§5.6）已转为现役合同。
 
 ## 1. 不变量与职责边界
 
@@ -262,7 +262,7 @@ selection、busy、drag 只决定当前 owner 是否 eligible，不成为新的�
 不能用 tooltip 掩盖常态正文不可读。
 Consolas/等宽字体用于数字、短状态和仪表，不承载长中文说明。
 
-**舒适字阶（B 类基线；目标态，未实装；见 [V3 规划](../docs/双栏工作台-V3-排版交互手感打磨-规划-2026-12-03.md) P2）**：对象名称、主要成本、阻断原因与主 CTA 文案优先 `11–13px`；
+**舒适字阶（B 类基线；V3 P2 已落地）**：对象名称、主要成本、阻断原因与主 CTA 文案优先 `11–13px`；
 `9–10px` 只留给短编号、角标和次要计数。不得整体等比放大而破坏既有容量与几何护栏（例如军械一屏 25 项）。
 
 ### 4.2 颜色与 skin
@@ -302,7 +302,7 @@ feature 只消费角色。
 hover/focus 反馈只走 paint（阴影、边框、背景、光晕），不用 `transform` 位移，避免干扰命中测试与 tooltip 锚定；
 需要注意力提示时使用 `motion.css` 的共享 keyframes（如采购需求行的 `wb-glow-attention` 光晕呼吸），周期消费 motion token，reduced-motion 下自动关闭且持久状态仍由边框/图标/文案表达。
 
-**按下态例外（B 类；目标态，未实装；见 [V3 规划](../docs/双栏工作台-V3-排版交互手感打磨-规划-2026-12-03.md) P1）**：仅 `:active` 可使用不超过 `1px` 的 `translateY` 按压位移；
+**按下态例外（B 类；V3 P1 已落地）**：仅 `:active` 可使用不超过 `1px` 的 `translateY` 按压位移；
 hover/focus 仍只走 paint，reduced-motion 与 reduced-presentation 下关闭该位移。
 
 ## 5. 状态语言与权威阶段
@@ -365,7 +365,7 @@ Web 的 disabled 只是 UX，领域服务仍须复核全部安全条件。
 草稿存在时第一次 Esc 只撤销字段编辑，第二次 Esc 才交给二级页；
 preview 临时锁定后必须复用行和控件节点，恢复原字段焦点与列表滚动。
 
-**等待态呈现缓冲（B 类基线；目标态，未实装；见 [V3 规划](../docs/双栏工作台-V3-排版交互手感打磨-规划-2026-12-03.md) P1）**：短事务的“处理中”视觉可延后至多 `150ms` 再显现；
+**等待态呈现缓冲（B 类基线；V3 P1 已落地）**：短事务的“处理中”视觉可延后至多 `150ms`（`--wb-motion-pending-delay`）再显现；
 单飞写锁、重复输入拦截与控件不可提交状态必须在输入当刻生效，成功呈现仍只在权威确认后发生；超过缓冲仍未回包时按现役 pending 呈现。
 
 ### 5.3 交互真实性与对象身份
@@ -442,11 +442,12 @@ Esc 域内顺序仍以 §6 焦点合同为准。
 
 ### 5.6 意图连续性
 
-> **目标态（未完整实装；见 [V3 规划](../docs/双栏工作台-V3-排版交互手感打磨-规划-2026-12-03.md) P1）**：把 §2.3 的窗口身份与原位更新原则扩展到决策草稿和决策区节点。
+> **现役合同（V3 P1 已落地）**：把 §2.3 的窗口身份与原位更新原则扩展到决策草稿和决策区节点。
 
 - 同一对象重选不得重置玩家已编辑的数量、目标等级、有效预览与滚动；只有对象身份或权威条件实际变化时才重新初始化。
 - 当前执行对象退出筛选或搜索结果时，必须清除执行目标并提示重新选择；带消耗的培养、制作与交易不得自动改选另一对象作为提交目标。
   焦点移到首项与形成新的提交目标是两回事。
+- 背包、仓库与暂存区的“本页”计数及转移取当前可见的已占用格，提交时保留原槽位和租约。筛掉候选会撤销待确认的预览，迟到的预览也随之失效。已经提交的操作继续按原目标核对结果，重新提交须由玩家选择可见目标。
 - 购物车、批量待办等独立清单保留各自语义，不受上述筛选规则影响。
 - 数量编辑器、成本栏与主 CTA 在 preview 和回包期间保持节点稳定，只更新内容与状态并恢复字段焦点；不得以清空重建决策区实现刷新。
 - 主 CTA 的可见文案表达动作与目标数量（例如“合成 5 份”“学习至 Lv.10”），代价留在相邻账本。
@@ -556,7 +557,7 @@ storage/tuning/build 等同壳模式切换只更新同一入口内容和可用�
 
 - `panel-runtime.js`：全局唯一 `PanelResponseRouter` Bridge response listener，`PanelRequestMux` 负责 generation、latest-wins、timeout 与 send failure；
   领域模块不得再安装直接 response listener；
-- `workbench-lifecycle.js`：`DisposableStack` 与 `PanelLifecycle`，失败挂载/激活必须回滚；
+- `workbench-lifecycle.js`：`DisposableStack`、`PanelLifecycle`（失败挂载/激活必须回滚）、纯呈现 `PanelPrefs`（显式排除 `stage-select`/`stage_select`）与 `KeyHints`（`cf7.workbench.keyHints` 同步根属性 `data-wb-keyhints`，提示徽章走 CSS `content: attr(data-keyhint) / ""` 不污染无障碍名）；
 - `workbench-focus.js`：栈式 `FocusScope`，统一初始焦点、Tab 环、Esc、opener restore 与祖先 `hidden/inert/aria-hidden` 排除；
   多层 scope 对底层 suppression 采用引用计数，乱序关闭也必须精确还原；
 - `workbench-primitives.js`：EntityTile、ItemCard、InteractionBroker、PointerDragController 等中性 UI/交互 primitive；

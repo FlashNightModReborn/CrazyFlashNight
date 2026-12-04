@@ -49,9 +49,11 @@ class org.flashNight.arki.skill.SkillLoadoutServiceTest {
         testInitialLearnUsesCanonicalPurePassive();
         testInitialLearnMustBeLevelOne();
         testUpgradeKeepsRowIdentity();
-        testFullTableRejectsLearn();
+        testFullLegacyTableAppendsLearn();
+        testFullCapacityRejectsLearn();
         testDomainFailureRollsBack();
         testLearnDomainFailureRollsBackSkillPoints();
+        testAppendedLearnFailureRollsBack();
         testCooldownEffectsAreIndependent();
         testMoveShotZeroAndTenBoundary();
         testQuickHudRendererRebuildsReplaceAndClear();
@@ -156,9 +158,15 @@ class org.flashNight.arki.skill.SkillLoadoutServiceTest {
     }
 
     private static function testTailDataBlocksWrites():Void {
-        var r:Object = fixture(81); learn(r, 0, "闪现", 1); r.主角技能表[80] = ["尾部技能", 1, false, "武术", false];
+        var cap:Number = SkillLoadoutService.MAX_LEARNED_SKILL_ROWS;
+        var r:Object = fixture(80);
+        learn(r, 0, "闪现", 1);
+        r.主角技能表[cap] = ["尾部技能", 1, false, "武术", false];
+        var snapshot:Object = SkillLoadoutService.buildSnapshot("manage", null);
         var result:Object = SkillLoadoutService.equip("闪现", 1, SkillLoadoutService.getRevision());
-        check(!result.success && result.error == "corrupt_skill_state" && r.快捷技能栏1 == "", "nonempty tail blocks every loadout write");
+        check(!result.success && result.error == "corrupt_skill_state" && r.快捷技能栏1 == ""
+            && snapshot.diagnostics[0].code == "tail_data" && r.主角技能表[cap][0] == "尾部技能",
+            "over-capacity tail blocks writes and is preserved");
     }
 
     private static function testEquipAndDirty():Void {
@@ -423,12 +431,33 @@ class org.flashNight.arki.skill.SkillLoadoutServiceTest {
         check(result.success && r.主角技能表[0] === row && row[1] == 3 && r.技能点数 == 90, "upgrade mutates the existing physical row and deducts exact supplied cost");
     }
 
-    private static function testFullTableRejectsLearn():Void {
-        var r:Object = fixture(80); for(var i:Number = 0; i < 80; i++) r.主角技能表[i] = ["占位" + i, 1, false, "武术", false];
-        r.技能表对象 = {}; for(i = 0; i < 80; i++) r.技能表对象["占位" + i] = meta("占位" + i, "武术", false, true);
-        r.技能表对象.闪现 = meta("闪现", "武术", false, true); SkillLoadoutService.testOnlyUseRoot(r);
+    private static function testFullLegacyTableAppendsLearn():Void {
+        var r:Object = fullSkillTable(80);
+        var table:Array = r.主角技能表;
+        var firstRow:Array = table[0];
         var result:Object = SkillLoadoutService.commitLearn("闪现", 1, 20, SkillLoadoutService.getRevision());
-        check(!result.success && result.error == "skill_table_full" && r.技能点数 == 100, "full 80-row table rejects learn without SP loss");
+        var learned:Array = result.snapshot.learned;
+        check(result.success && r.主角技能表 === table && table[0] === firstRow && table.length == 81
+            && learned.length == 81 && learned[80].skillKey == "闪现" && learned[80].orderIndex == 80
+            && r.技能点数 == 80 && r.存档系统.dirtyMark, "a full legacy table appends and projects the 81st skill");
+
+        var reordered:Object = SkillLoadoutService.reorder("占位0", 80, SkillLoadoutService.getRevision());
+        var equip:Object = SkillLoadoutService.equip("闪现", 1, SkillLoadoutService.getRevision());
+        check(reordered.success && equip.success && table[80] === firstRow && r.快捷技能栏1 == "闪现",
+            "ordering and equipping work with expanded tables");
+
+        table[20] = emptyRow();
+        var passive:Object = SkillLoadoutService.commitLearn("内力爆发", 1, 20, SkillLoadoutService.getRevision());
+        check(passive.success && table.length == 81 && table[20][0] == "内力爆发" && r.主角被动技能.内力爆发.启用,
+            "learning reuses a free row in an expanded table");
+    }
+
+    private static function testFullCapacityRejectsLearn():Void {
+        var cap:Number = SkillLoadoutService.MAX_LEARNED_SKILL_ROWS;
+        var r:Object = fullSkillTable(cap);
+        var result:Object = SkillLoadoutService.commitLearn("闪现", 1, 20, SkillLoadoutService.getRevision());
+        check(!result.success && result.error == "skill_table_full" && r.主角技能表.length == cap
+            && r.技能点数 == 100 && !r.存档系统.dirtyMark, "the full safety capacity rejects learn without any write");
     }
 
     private static function testDomainFailureRollsBack():Void {
@@ -455,6 +484,29 @@ class org.flashNight.arki.skill.SkillLoadoutServiceTest {
             && r.主角技能表[0] === row && row[0] == "" && r.技能点数 == 100
             && r.主角被动技能 === cache && SkillLoadoutService.getRevision() == rev && !r.存档系统.dirtyMark,
             "post-primary learn failure restores original row identity skill points cache revision and dirty state");
+    }
+
+    private static function testAppendedLearnFailureRollsBack():Void {
+        var r:Object = fullSkillTable(80);
+        var table:Array = r.主角技能表;
+        var lastRow:Array = table[79];
+        var cache:Object = r.主角被动技能;
+        var rev:Number = SkillLoadoutService.getRevision();
+        SkillLoadoutService.testOnlyRejectNextCommit();
+        var result:Object = SkillLoadoutService.commitLearn("闪现", 1, 20, rev);
+        var observed:Object = SkillLoadoutService.testOnlyRejectedState();
+        check(!result.success && result.error == "commit_failed" && observed.rowCount == 81 && observed.skillPoints == 80
+            && r.主角技能表 === table && table.length == 80 && table[79] === lastRow && !table.hasOwnProperty("80")
+            && r.技能点数 == 100 && r.主角被动技能 === cache && SkillLoadoutService.getRevision() == rev
+            && !r.存档系统.dirtyMark, "failed append restores length, points, cache, revision and dirty state");
+
+        var retry:Object = SkillLoadoutService.commitLearn("闪现", 1, 20, rev);
+        var appendedRow:Array = table[80];
+        SkillLoadoutService.testOnlyRejectNextCommit();
+        var upgrade:Object = SkillLoadoutService.commitLearn("闪现", 2, 5, SkillLoadoutService.getRevision());
+        check(retry.success && !upgrade.success && upgrade.error == "commit_failed"
+            && table.length == 81 && table[80] === appendedRow && appendedRow[1] == 1 && r.技能点数 == 80,
+            "retry appends once and a later failing upgrade restores the 81st row");
     }
 
     private static function testCooldownEffectsAreIndependent():Void {
@@ -607,6 +659,16 @@ class org.flashNight.arki.skill.SkillLoadoutServiceTest {
         SkillLoadoutService.testOnlyUseRoot(r);
         return r;
     }
+    private static function fullSkillTable(length:Number):Object {
+        var r:Object = fixture(length);
+        for (var i:Number = 0; i < length; i++) {
+            var key:String = "占位" + i;
+            r.技能表对象[key] = meta(key, "武术", false, true);
+            r.主角技能表[i] = [key, 1, false, "武术", false];
+        }
+        return r;
+    }
+
     private static function projectionPort(state:Object):Function {
         return function(mask:Number):Object {
             if(mask!=0) {state.calls++;state.mask=mask;}

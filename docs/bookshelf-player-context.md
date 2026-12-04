@@ -41,9 +41,9 @@ Lee 使用怪物原生时间轴和逐单位动作令牌。试炼的六个固定�
 
 | 部分 | 权威与职责 |
 | --- | --- |
-| 书架目录与阅读 | `launcher/web/modules/bookshelf-panel.js`，复用正式面板注册、懒加载、1024×576 逻辑画布和请求生命周期；开门默认进入交互 3D 置物架总览（`bookshelf-shelf-scene.js`），支持抽出、旋转、合集选代、目录收起和档案抽屉。维护源归 [tools/bookshelf-v4](../tools/bookshelf-v4/README.md)，运行资产由 `tools/import-bookshelf-shelf.py` 装配；书脊/封面保留旧提取溯源，角色标签与全部档案列表使用当前权威快照，检视及详情导航零写 |
+| 书架目录与阅读 | `launcher/web/modules/bookshelf-panel.js` + 纯函数投影 `bookshelf-viewmodel.js`，复用正式面板注册、懒加载、1024×576 逻辑画布和请求生命周期；采用深钛黑铁终端 2D 主从布局（默认「藏书」/「历险」/「角色档案」三分区 + 右侧固定检查器），支持阅读进度记忆、CF6 选图续玩与独立结算弹窗、PM19 指纹与实时纸娃娃胸像预览；旧 3D 运行时已退役，离线源保留于 `tools/bookshelf-v4/` 等目录，检视及详情导航零写 |
 | 前作系列与原版播放器 | 一册六章、合集本地资源准入及独立 Ruffle 存储，见[系列接入合同](bookshelf-series-integration.md) |
-| 常驻档案读取 | `launcher/src/Tasks/BookshelfTask.cs`，经现有 SOL/shadow 裁决读取正文；Web 只提交目标身份 |
+| 常驻档案读取与只读画像 | `launcher/src/Tasks/BookshelfTask.cs` + `launcher/src/Save/SlotProfileReader.cs`，经现有 SOL/shadow 裁决读取正文并在发往 Web 的成功回包中按槽位只读附加 `slotProfiles`（复用 `ArchiveTask` 的外观/装备/进度/难度/时间投影，不膨胀 Flash XMLSocket）；Web 只提交目标身份 |
 | 角色切换 | `scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as`，在旧世界销毁后调用 `SaveManager.replacePlayerContext`；书中入场在同一次遮幕内准备首图并直接进入战斗，常驻换档及返回原角色重建房间，到达后确认 |
 | 局内关卡与结果 | `BookRunRules.as`、`BookRunService.as`，使用现有出怪、掉落、装备、技能、NPC 交易与关卡返回服务 |
 | 首本书配置 | `data/stages/books/repair-campus.json` → `tools/build-book-definition.py` → 运行时 JSON / `BookDefinition.as` 测试基线 |
@@ -234,9 +234,9 @@ chcp.com 65001
 python tools/build-book-definition.py --check
 python tools/test-book-definition.py
 python tools/build-bookshelf-pages.py --check
+node tools/test-bookshelf-viewmodel.js
 node tools/test-bookshelf-runtime.js
 node tools/test-bookshelf-shelf.js
-python tools/import-bookshelf-shelf.py --check
 node tools/run-bookshelf-flow-harness.js
 node tools/test-panel-contracts.js
 node tools/validate-npc-shops.js

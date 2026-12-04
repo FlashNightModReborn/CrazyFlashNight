@@ -45,7 +45,7 @@
        描边 = 1px 白；C# NativeTooltipWidget PanelBg/PanelBorder 同步。
        黑色 80% 底退役，下方依赖 grad 混色的 scroll/shell/status token 同步改灰。 */
     --tt-grad-top:   var(--tt-grad-bot);         /* 上下同色 = 平底 */
-    --tt-grad-bot:   rgba(32, 32, 32, 0.76);     /* 深灰 + 不透明度约 76% */
+    --tt-grad-bot:   var(--wb-tt-panel-bg);      /* 深灰 + 不透明度约 76% */
     --tt-bg:         linear-gradient(to bottom, var(--tt-grad-top), var(--tt-grad-bot));
     --tt-status-bg:  var(--tt-grad-bot);
     --tt-border:     1px solid var(--tt-text);   /* 暂定全白描边（用户 2026-10 口径） */
@@ -457,7 +457,7 @@
     /* 白线族：插条填充 + 弹夹行分隔线（用户 2026-10 口径：边框线条暂定都为白色）。
        插条文字 = 黑 85%（C# RailTextAlpha=217 ≈ 0.85×255）。 */
     --tt-rail-fill: var(--tt-text);
-    --tt-rail-text: rgba(0, 0, 0, 0.85);
+    --tt-rail-text: var(--wb-tt-rail-text);
 
     display: flex;
     gap: var(--tt-gap);
@@ -1068,7 +1068,7 @@
 .flash-tt-desc,
 .flash-tt-sub-panel,
 .ntt-sub-panel {
-    animation: tt-fade-in var(--tt-fade-ms) ease-out both;
+    animation: tt-fade-in var(--tt-fade-ms) var(--wb-tt-fade-ease) both;
 }
 /* 减弱动效偏好：注释框直接出现，收起也不做半透明过渡（内联 transition 由 !important 撤销，
    面板仍在同一时刻消失，只是不再渐变）。 */
@@ -2438,7 +2438,7 @@
     pointer-events:none;
     background:linear-gradient(180deg, transparent 0%, rgba(0,240,255,0.06) 50%, transparent 100%);
     height:18%; opacity:0.55; /* was: opacity:0.45; mix-blend-mode:screen — A档施工 2026-04-25 */
-    animation:lb-scan 12s var(--wb-ease-linear) infinite;
+    animation:lb-scan var(--wb-lockbox-scan-duration) var(--wb-ease-linear) infinite;
 }
 .lockbox-panel::after {
     content:"// HIGH-SEC CRACKER · V3.77 · CHIPPING //  // HIGH-SEC CRACKER · V3.77 · CHIPPING //  ";

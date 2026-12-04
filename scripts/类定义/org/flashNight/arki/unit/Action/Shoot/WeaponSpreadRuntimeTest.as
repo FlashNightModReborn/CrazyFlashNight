@@ -167,6 +167,11 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntimeTest {
             fire(unit, "长枪", p, 100); close(p.武器扩散倍率, 1, "特殊弹种保持原行为 " + excluded[i]);
             check(unit.__weaponSpreadStates == undefined, "特殊弹种不记窗口 " + excluded[i]);
         }
+        var slugs:Array = ["巴雷特子弹", "自锻独头弹"];
+        for (i = 0; i < slugs.length; i++) {
+            unit = actor(); p = props(10, 20, slugs[i]);
+            fire(unit, "长枪", p, 100); close(p.武器扩散倍率, 0.6, "独头与反器材弹种享受首发收束 " + slugs[i]);
+        }
         unit = actor(); p = props(10, 20, "普通子弹"); _root.控制目标 = "其他角色";
         fire(unit, "长枪", p, 100); close(p.武器扩散倍率, 1, "NPC保持原散布");
         check(unit.__weaponSpreadStates == undefined, "NPC不维护窗口");

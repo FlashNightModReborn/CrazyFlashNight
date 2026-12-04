@@ -269,6 +269,10 @@ if(window.__craftingHarnessScenario==='pg-craft-current-coverage'
 function emitType(type,data){(__handlers[type]||[]).slice().forEach(function(fn){fn(data)})}
 function emit(data){emitType('panel_resp',data)}
 function inventoryFixtureItem(containerId,physicalSlot){
+  if(window.__craftingHarnessScenario==='pg-inventory-owner-fault' && containerId==='背包' && (physicalSlot===2 || physicalSlot===4)){
+    var name=physicalSlot===4?'筛选晶石矿':'旁列材料';
+    return Object.assign({},inventoryFixtureItem(containerId,0),{name:name,displayName:name});
+  }
   if(physicalSlot!==0)return null;
   var equipment=containerId!=='背包';
   return{name:equipment?'合成测试战备刀':'合成测试矿石',displayName:equipment?'合成测试战备刀':'合成测试矿石',
@@ -1207,6 +1211,43 @@ async function runPgInventoryOwnerFault(){
       &&staleIgnored
       &&exactInventoryOwner(reboundWrite,reboundTuple),
     JSON.stringify({old:tuple,rebound:reboundTuple,stale:staleResponse,write:reboundWrite}));
+  var bag=document.querySelector('.inventory-owned-backpack');
+  await waitFor(function(){
+    var state=InventoryStorageWorkbench.debugState().coordinator;
+    return state.ready && !state.busyOwner && !state.refreshRequired;
+  });
+  var pageSearch=bag.querySelector('.inventory-page-search');
+  function filterPage(value){
+    pageSearch.value=value;
+    pageSearch.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  function writes(){return inventoryMessages('autoTransfer').length+inventoryMessages('autoTransferBatch').length}
+  var writesBeforeFilter=writes();
+  var single=document.querySelector('.inventory-move-selected');
+  var deposit=document.querySelector('.inventory-deposit-page');
+  bag.querySelector('[data-physical-slot="0"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+  filterPage('矿石');
+  ok('matching a selected stack preserves its single transfer',!single.hidden && !single.disabled);
+  filterPage('本页无此材料');
+  single.click();deposit.click();
+  ok('a zero-result bag cannot submit the selected stack or an unfiltered whole page',
+    single.hidden && deposit.disabled && deposit.textContent.includes('（0）') && writes()===writesBeforeFilter);
+  filterPage('矿');
+  document.querySelector('[data-quick-mode="deposit"]').click();
+  bag.querySelector('[data-physical-slot="0"]').click();
+  bag.querySelector('[data-physical-slot="4"]').dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:true}));
+  var staged=Object.values(InventoryStorageWorkbench.debugState().quickTransfer.entries);
+  ok('Shift selection skips a hidden occupied slot between two visible matches',
+    staged.map(function(entry){return entry.slot}).join(',')==='0,4' && writes()===writesBeforeFilter);
+  filterPage('晶石');
+  var shown=bag.querySelectorAll('.inventory-slot-card.occupied');
+  ok('filtered page count matches the visible physical slots',shown.length===1 &&
+    shown[0].getAttribute('data-physical-slot')==='4' && deposit.textContent.includes('（1）') && !deposit.disabled);
+  deposit.click();
+  var sentBatch=inventoryMessages('autoTransferBatch').pop();
+  ok('the batch carries only the visible item at its original physical slot and lease',sentBatch &&
+    sentBatch.payload.sources.length===1 && sentBatch.payload.sources[0].slot===4 &&
+    sentBatch.payload.sources[0].expectedLease && writes()===writesBeforeFilter+1);
   Panels.close();await wait();
 }
 async function runPgCraftingIdentity(){
@@ -2114,6 +2155,33 @@ async function checkDedicatedProcurementButtons() {
   }
 }
 
+async function checkFilteredArmoryCommit(){
+  if(Panels.getActive())Panels.close();
+  materials=20;money=1000;
+  Panels.open('crafting',{category:'武器合成',panelInstanceId:'crafting.pg.filtered-armory'});
+  await waitFor(function(){return document.querySelectorAll('.arm-item').length===2});
+  document.querySelectorAll('.arm-item')[1].click();
+  await waitFor(function(){var button=document.querySelector('.arm-confirm');return button && !button.disabled});
+  var submitted=__sent.filter(function(m){return m.cmd==='preview'}).pop().payload;
+  var start=__sent.length, balance=money;
+  __queueCraftingFault({cmd:'commit',mode:'error',error:'stale_state',delayMs:80});
+  document.querySelector('.arm-confirm').click();
+  var search=document.querySelector('.arm-search-input');
+  search.value='此配方不存在';
+  search.dispatchEvent(new Event('input',{bubbles:true}));
+  var reconciled=await waitFor(function(){return __sent.slice(start).some(function(m){
+    return m.cmd==='preview' && m.payload.recipeIndex===submitted.recipeIndex && m.payload.craftCount===submitted.craftCount
+  })});
+  await wait();
+  ok('a failed in-flight craft rechecks the submitted recipe without restoring a hidden write target',
+    reconciled && !document.querySelector('.arm-item,.arm-confirm') && money===balance && materials===20 &&
+    __sent.slice(start).filter(function(m){return m.cmd==='commit'}).length===1);
+  search.value='';
+  search.dispatchEvent(new Event('input',{bubbles:true}));
+  ok('clearing the armory search still requires selecting a recipe before retrying',
+    document.querySelector('.arm-item') && !document.querySelector('.arm-confirm'));
+  Panels.close();
+}
 async function runPgCraftingProcurement(){
   if(Panels.getActive())Panels.close();
   localStorage.removeItem('cf7.itemgrid.mode.crafting-recipes');
@@ -2551,6 +2619,7 @@ try{
   if(window.__craftingHarnessScenario==='pg-crafting-procurement'){
     await runPgCraftingProcurement();
     await checkDedicatedProcurementButtons();
+    await checkFilteredArmoryCommit();
     var procurementResult={passed:checks.filter(function(x){return x.ok}).length,total:checks.length,checks:checks};
     window.__qaResult=procurementResult;window.__qaDone=true;document.getElementById('qa-output').textContent=JSON.stringify(procurementResult,null,2);return
   }

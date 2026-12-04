@@ -1,4 +1,6 @@
 ﻿trace("FocusedTestRunId world-lighting Start: __FOCUSED_RUN_ID__");
 org.flashNight.arki.weather.WorldLightingBridgeTest.runAllTests();
 org.flashNight.arki.weather.NightVisionUnitTintTest.runAllTests();
+org.flashNight.neur.Server.test.CaptureRecoveryPauseTest.runAllTests();
 trace("FocusedTestRunId world-lighting Complete: __FOCUSED_RUN_ID__");
+org.flashNight.neur.Server.test.CaptureRecoveryPauseTest.startLoopback(Number(_root.cf7CapturePort));

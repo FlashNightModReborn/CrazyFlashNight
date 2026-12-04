@@ -120,7 +120,7 @@ class org.flashNight.arki.item.equipment.EquipmentIntervalCurveTest {
             var converted:Object=calc(name,["独头弹"]);
             same(fixtures[i][2],converted.interval,name+" slug interval");
             same(Math.round(before.power*before.split/4),converted.power,name+" slug first-hit power");
-            check(converted.bullet=="巴雷特子弹" && converted.split==1 && converted.slugHitPowerRetention===0.75,
+            check(converted.bullet=="自锻独头弹" && converted.split==1 && converted.slugHitPowerRetention===0.75,
                 name+" plugin slug projectile");
             check(converted.impact==before.impact && converted.diffusion==before.diffusion &&
                 converted.clipname==before.clipname && converted.capacity==before.capacity &&

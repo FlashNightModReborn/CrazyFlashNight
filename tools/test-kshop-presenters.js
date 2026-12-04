@@ -69,6 +69,7 @@ test('catalog activation is single-click add while drag remains an independent o
     const source = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'kshop-catalog-presenter.js'), 'utf8');
     assert.match(source, /dispatchAdd\(item, 'single_click'\)/);
     assert.doesNotMatch(source, /addEventListener\('dblclick'/);
+    assert.match(source, /addEventListener\('contextmenu'/);
     assert.match(source, /consumeDragClick/);
 });
 

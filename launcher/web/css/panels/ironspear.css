@@ -334,7 +334,15 @@
     cursor: pointer;
 }
 .isp-search-clear:hover { color: var(--isp-ink); }
-.isp-req-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.isp-req-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    flex: 1 0 100%;
+    order: 3;
+    padding-left: 27px;
+}
 .isp-proc-btn {
     padding: 1px 7px;
     font-size: 10px;
@@ -353,8 +361,9 @@
 .isp-remote-buy-btn { padding: 2px 8px; font-weight: 700; }
 .isp-req {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 9px;
+    gap: 4px 9px;
     padding: 5px 9px;
     font-size: 12.5px;
     border: 1px solid var(--isp-line);
@@ -362,9 +371,9 @@
     background: var(--wb-ironspear-requirement-background);
 }
 .isp-req.infra { border-style: dashed; }
-.isp-req-icon { flex: none; width: 18px; height: 18px; }
-.isp-req-name { flex: 1; min-width: 0; }
-.isp-req-mark { flex: none; font-size: 10.5px; letter-spacing: 1px; }
+.isp-req-icon { flex: none; order: 1; width: 18px; height: 18px; }
+.isp-req-name { flex: 1 1 140px; min-width: 0; order: 1; }
+.isp-req-mark { flex: none; order: 2; font-size: 10.5px; letter-spacing: 1px; }
 .isp-req.met .isp-req-mark { color: var(--isp-good); }
 .isp-req.unmet .isp-req-mark { color: var(--isp-warn); }
 .isp-req.unmet .isp-req-name { color: var(--isp-ink-dim); }

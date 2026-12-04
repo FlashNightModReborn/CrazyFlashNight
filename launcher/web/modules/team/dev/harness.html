@@ -731,6 +731,11 @@ var MockHost = {
   function keydown(node, key){
     node.dispatchEvent(new KeyboardEvent('keydown',{key:key,bubbles:true,cancelable:true}));
   }
+  function searchRoster(panel, value) {
+    var input = document.querySelector(panel + ' .team-roster-search');
+    input.value = value;
+    input.dispatchEvent(new Event('input', {bubbles:true}));
+  }
   function toastHas(text){
     return Toast.added.some(function(m){ return m.indexOf(text)>=0; });
   }
@@ -844,6 +849,13 @@ var MockHost = {
       cardName(document.querySelector('.team-pet-grid .team-pet-card[data-state="selected"]'))==='伙伴乙' &&
       document.querySelector('.team-pet-detail .team-detail-title').textContent==='伙伴乙');
     // ── deploy：协议 + pending ──
+    searchRoster('.team-pet-child', '没有这名伙伴');
+    assert('team-hidden-owned', '筛掉已选伙伴同时撤下恢复、出战和培养操作',
+      petCards().length===0 && !document.querySelector('.team-pet-detail .team-action-btn'));
+    searchRoster('.team-pet-child', '');
+    assert('team-owned-reselect', '清空搜索后等待重新选择伙伴',
+      petCards().length===2 && !document.querySelector('.team-pet-detail .team-act-deploy'));
+    keydown(petCards()[1],'Enter');
     var deployBtn=document.querySelector('.team-pet-detail .team-act-deploy');
     var deployTextBefore=deployBtn.textContent;
     deployBtn.click();
@@ -3450,6 +3462,16 @@ var MockHost = {
         !!document.querySelector('.team-merc-detail .team-merc-act-recruit');
     },2000);
     var mercWorldWriteBefore=MockHost.mercRequestCounts.world_hire||0;
+    var oldHire=document.querySelector('.team-merc-detail .team-merc-act-recruit');
+    searchRoster('.team-merc-child', '没有这位佣兵');
+    oldHire.click();
+    assert('team-filtered-merc-hire', '空搜索结果移除候选雇佣操作',
+      !document.querySelector('.team-merc-card,.team-merc-detail .team-merc-act-recruit') &&
+      (MockHost.mercRequestCounts.world_hire||0)===mercWorldWriteBefore);
+    searchRoster('.team-merc-child', '');
+    assert('team-merc-reselect', '恢复列表后仍须重新选择候选佣兵',
+      !document.querySelector('.team-merc-detail .team-merc-act-recruit'));
+    keydown(document.querySelector('.team-merc-card-candidate'),'Enter');
     MockHost.mercDropResponseCmd='world_hire';
     MockHost.holdMercSnapshotCount=1;
     document.querySelector('.team-merc-detail .team-merc-act-recruit').click();
@@ -3477,6 +3499,14 @@ var MockHost = {
         !!document.querySelector('.team-pet-detail .team-act-recruit');
     },2000);
     var petWorldWriteBefore=MockHost.petRequestCounts.world_adopt||0;
+    var oldAdopt=document.querySelector('.team-pet-detail .team-act-recruit');
+    searchRoster('.team-pet-child', '没有这只候选伙伴');
+    oldAdopt.click();
+    assert('team-filtered-pet-hire', '世界招募候选也参与搜索，空结果撤下招募操作',
+      !document.querySelector('.team-pet-card,.team-pet-detail .team-act-recruit') &&
+      (MockHost.petRequestCounts.world_adopt||0)===petWorldWriteBefore);
+    searchRoster('.team-pet-child', '');
+    keydown(document.querySelector('.team-pet-card-candidate'),'Enter');
     MockHost.petDropResponseCmd='world_adopt';
     MockHost.holdPetSnapshotCount=1;
     document.querySelector('.team-pet-detail .team-act-recruit').click();

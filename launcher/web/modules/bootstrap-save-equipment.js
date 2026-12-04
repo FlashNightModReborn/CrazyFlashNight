@@ -11,8 +11,9 @@
     ['neck','颈部','饰'], ['leg','下装','裤'], ['foot','脚部','靴']
   ];
   const statLabels = {power:'威力', defence:'防御', damage:'伤害加成', hp:'HP', mp:'MP'};
-  let catalog = null, pending = null;
-  let scope, pinned;
+  let catalog = null, pending = null, iconsReady = false;
+  let pinned = null;
+  const stageEntries = new Map();
   const bindings = new WeakSet();
 
   function pieces(appearance, compact) {
@@ -46,22 +47,38 @@
     img.src = url;
   }
 
+  function repaintStage(stage) {
+    if (!stage || !stage.isConnected) return;
+    stage.querySelectorAll('.save-equip').forEach(paint);
+    if (pinned && stage.contains(pinned) && window.PanelTooltip?.isVisible(pinned)) {
+      window.PanelTooltip.updateContent(tooltip(pinned), pinned);
+    }
+  }
+
   function prepare(stage) {
-    if (catalog || pending || !stage.querySelector('.save-equip')) return;
-    const source = window.CF7CheckoutEquipment ? Promise.resolve(window.CF7CheckoutEquipment) : fetch('generated/archive-equipment.json').then(response => {
-      if (!response.ok) throw new Error('archive equipment reference unavailable');
-      return response.json();
+    const entry = stageEntries.get(stage);
+    if (!entry || !stage.querySelector('.save-equip')) return;
+    if (catalog && iconsReady) { repaintStage(stage); return; }
+    if (!pending) {
+      const source = catalog ? Promise.resolve(null)
+        : window.CF7CheckoutEquipment ? Promise.resolve(window.CF7CheckoutEquipment) : fetch('generated/archive-equipment.json').then(response => {
+          if (!response.ok) throw new Error('archive equipment reference unavailable');
+          return response.json();
+        });
+      const index = source.then(data => {
+        if (data && data.version === 1 && data.items && typeof data.items === 'object') catalog = data.items;
+      }).catch(() => {}); // Old or incomplete installations can still inspect the exact saved name.
+      const icons = iconsReady ? Promise.resolve()
+        : new Promise(resolve => window.Icons ? window.Icons.load(() => { iconsReady = true; resolve(); }) : resolve());
+      pending = Promise.all([index, icons]).finally(() => { pending = null; });
+    }
+    if (entry.repaintAfter === pending) return;
+    entry.repaintAfter = pending;
+    pending.then(() => {
+      if (stageEntries.get(stage) !== entry) return;
+      entry.repaintAfter = null;
+      repaintStage(stage);
     });
-    const index = source.then(data => {
-      if (data.version === 1 && data.items && typeof data.items === 'object') catalog = data.items;
-    }).catch(() => {}); // Old or incomplete installations can still inspect the exact saved name.
-    pending = Promise.all([index, new Promise(resolve => window.Icons ? window.Icons.load(resolve) : resolve())])
-      .then(() => {
-        stage.querySelectorAll('.save-equip').forEach(paint);
-        if (pinned?.isConnected && window.PanelTooltip?.isVisible(pinned)) {
-          window.PanelTooltip.updateContent(tooltip(pinned), pinned);
-        }
-      }).finally(() => { pending = null; });
   }
 
   function tooltip(tile) {
@@ -94,33 +111,58 @@
     return node.innerHTML;
   }
 
-  function connect(stage) {
-    scope = window.PanelTooltip.createScope('bootstrap-archive-equipment', {profile:window.PanelTooltip.profiles.dense});
+  function connect(stage, scopeName) {
+    if (!stage || stageEntries.has(stage) || !window.PanelTooltip) return;
+    const stageScope = window.PanelTooltip.createScope(scopeName || 'bootstrap-archive-equipment', {profile:window.PanelTooltip.profiles.dense});
     function bind(event) {
       const tile = event.target.closest?.('.save-equip');
-      if (!tile || bindings.has(tile)) return;
+      if (!tile || !stage.contains(tile) || bindings.has(tile)) return;
       bindings.add(tile);
-      scope.bindAsync(tile, {
-        key:tile.dataset.item, item:tile, placement:tile.closest('#save-detail') ? 'left' : 'right',
+      stageScope.bindAsync(tile, {
+        key:tile.dataset.item, item:tile, placement:tile.closest('#save-detail, .bs-inspector') ? 'left' : 'right',
         renderBasic:tooltip, renderRich:tooltip,
         fetch:(_tile, done) => Promise.resolve(pending).then(() => done({success:true}))
       });
     }
-    stage.addEventListener('pointerover', bind, true);
-    stage.addEventListener('focusin', bind, true);
-    stage.addEventListener('click', event => {
+    function onClick(event) {
       const tile = event.target.closest('button.save-equip');
-      if (!tile) return;
+      if (!tile || !stage.contains(tile)) return;
       pinned = tile;
       window.PanelTooltip.showPinned(tooltip(tile), tile, {
-        owner:tile, placement:'left', title:record(tile.dataset.item)?.label || tile.dataset.item
+        owner:tile, placement:tile.closest('#save-detail, .bs-inspector') ? 'left' : 'right',
+        title:record(tile.dataset.item)?.label || tile.dataset.item
       });
+    }
+    stage.addEventListener('pointerover', bind, true);
+    stage.addEventListener('focusin', bind, true);
+    stage.addEventListener('click', onClick);
+    stageEntries.set(stage, {
+      scope: stageScope,
+      cleanup: () => {
+        stage.removeEventListener('pointerover', bind, true);
+        stage.removeEventListener('focusin', bind, true);
+        stage.removeEventListener('click', onClick);
+        stageScope.dispose();
+      }
     });
   }
 
+  function disconnect(stage) {
+    const entry = stageEntries.get(stage);
+    if (!entry) return;
+    release(stage);
+    stageEntries.delete(stage);
+    entry.cleanup();
+  }
+
   function release(root) {
-    if (pinned && root.contains(pinned)) { window.PanelTooltip.hide(pinned); pinned = null; }
-    if (scope) scope.releaseTree(root);
+    if (!root) return;
+    if (pinned && root.contains(pinned)) { window.PanelTooltip?.hide(pinned); pinned = null; }
+    if (root.matches?.('.save-equip')) bindings.delete(root);
+    root.querySelectorAll('.save-equip').forEach(tile => bindings.delete(tile));
+    stageEntries.forEach((entry, stage) => {
+      if (stage === root || stage.contains(root) || root.contains(stage)) entry.scope.releaseTree(root);
+    });
   }
 
   function tile(piece, detail) {
@@ -135,5 +177,5 @@
     return el;
   }
 
-  window.BootstrapSaveEquipment = {pieces, tile, connect, prepare, release};
+  window.BootstrapSaveEquipment = {pieces, tile, connect, disconnect, prepare, release};
 })();

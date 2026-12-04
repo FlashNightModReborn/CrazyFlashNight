@@ -106,7 +106,7 @@ function staticAudit() {
         throw new Error('quick-slot atomic move/swap protocol and interaction missing');
     if (!panel.includes('new ItemFilter.FilterNavigator') || !panel.includes('skillFilterDefinitions')
         || !panel.includes('filterPathsForView') || !library.includes('ItemFilter.matchesAnyPath')) throw new Error('direct composable skill facet integration missing');
-    if (!panel.includes('function setSearchExpanded') || !panel.includes("event.key !== '/'") || !panel.includes('skills-search-toggle')) throw new Error('on-demand skill search/keyboard entry missing');
+    if (!panel.includes('function setSearchExpanded') || !panel.includes("event.key !== '/'") || !panel.includes('skills-search-inline')) throw new Error('persistent skill search/keyboard entry missing');
     if (!panel.includes('new WorkbenchComponents.HelpAction')
         || !panel.includes('function skillHelpSpec')
         || !panel.includes("kind:'skills-help'")

@@ -24,6 +24,7 @@ class org.flashNight.arki.unit.PlayerStatRefreshCoordinator {
     private var contextSlot:String;
     private var productionInstalled:Boolean;
     private var failureLease:String;
+    private var pauseBlockReason:String;
     private static var sceneScopes:Array=[];
     private static var spawnSeedHook:Function;
     private static var spawnResourceHook:Function;
@@ -137,11 +138,13 @@ class org.flashNight.arki.unit.PlayerStatRefreshCoordinator {
                 return org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer.verifyPersistentSnapshot(s.actor,record);
             },
             block:function(s:Object,stage:String,reason:String):Void {
+                c.pauseBlockReason = stage == "visibility" && c.lastFailure == null ? reason : stage;
                 if(c.failureLease==undefined) c.failureLease=org.flashNight.arki.pause.PauseManager.lease(true,"player_stat_projection");
                 if(s.actor.__playerStatProjectionBlocked!==true) s.actor.__playerStatShootBeforeFault=s.actor.enableShoot;
                 s.actor.__playerStatProjectionBlocked=true;s.actor.enableShoot=false;
             },
             blockIdentityFault:function():Void {
+                c.pauseBlockReason = "identity_fault";
                 if(c.failureLease==undefined) c.failureLease=org.flashNight.arki.pause.PauseManager.lease(true,"player_stat_projection");
             },
             unblock:function(s:Object):Void {
@@ -651,6 +654,24 @@ class org.flashNight.arki.unit.PlayerStatRefreshCoordinator {
             mp:r.mode=="growth_one_shot" ? mp : r.mp,stage:"captured"};
     }
     public function equipmentTransition():Object { return transition; }
+    /** Reads existing binding tokens directly. production() and worldIdentity() can create or reset state. */
+    public static function pauseDiagnostics():Object {
+        var c:PlayerStatRefreshCoordinator = instance;
+        if (c == undefined) return {installed:false};
+        var gw:Object = _root.gameworld;
+        var liveActor:Object = gw[_root.控制目标];
+        return {installed:c.productionInstalled === true, failureLease:c.failureLease,
+            blockReason:c.failureLease == undefined ? "" : c.pauseBlockReason,
+            contextMatches:c.sameAuthority(_root.存档系统,String(_root.savePath)),
+            worldMatches:c.world != null && c.world === gw.__stageReturnWorldIdentity,
+            actorMatches:c.actor != null && c.actor === liveActor,
+            bodyMatches:c.body != null && c.body === liveActor.__playerStatBody,
+            ready:c.ready, dirtyMask:c.dirtyMask(), revision:c.revision, projectedRevision:c.projectedRevision,
+            checkpointStage:c.checkpoint.stage, ticketStage:c.transition.stage, ticketStatus:c.transition.status,
+            lastFailureStage:c.lastFailure.stage, lastFailureReason:c.lastFailure == null ? "" : String(c.lastFailure.reason).substr(0,96),
+            failed:c.lastFailure != null};
+    }
+
     public function diagnostics():Object { return result(lastFailure==null ? "pending" : "failed",lastFailure==null ? "" : lastFailure.reason); }
 
     /** 初生尾部完成后，合批/权威等待可由原 owner 稍后收口；不重做初始化或资源写入。 */

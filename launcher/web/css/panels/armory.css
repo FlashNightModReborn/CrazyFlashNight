@@ -133,6 +133,7 @@
 .arm-veil.on {
     display:flex; position:absolute; inset:0; z-index:5; align-items:center; justify-content:center;
     background:var(--wb-armory-veil);
+    animation:wb-pending-reveal var(--wb-motion-micro) var(--wb-ease-standard) var(--wb-motion-pending-delay) both;
 }
 .arm-veil-note {
     padding:10px 22px; border:1px solid var(--wb-armory-arm-line);
@@ -234,11 +235,14 @@
 }
 
 .arm-req {
-    display:flex; align-items:center; gap:8px; padding:3px 8px;
+    display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; padding:4px 8px;
     border-left:2px solid var(--wb-armory-arm-line);
     background:var(--wb-armory-requirement-background); font-size:11.5px;
 }
-.arm-req-actions { display:flex; align-items:center; gap:4px; flex:none; }
+.arm-req-actions {
+    display:flex; flex-wrap:wrap; align-items:center; gap:4px;
+    flex:1 0 100%; order:3; padding-left:28px;
+}
 .arm-proc-btn {
     padding:2px 7px; font-size:10px; line-height:1.3; white-space:nowrap;
     border:1px solid var(--wb-armory-arm-line);
@@ -253,10 +257,10 @@
 .arm-req.met { border-left-color:var(--wb-armory-arm-ready); }
 .arm-req.unmet { border-left-color:var(--wb-armory-arm-blocked); }
 .arm-req.infra { font-weight:600; }
-.arm-req-icon { flex:none; }
+.arm-req-icon { flex:none; order:1; }
 .arm-req-icon .arm-iconwrap { width:20px; height:20px; }
-.arm-req-name { flex:1; }
-.arm-req-mark { flex:none; font-size:10px; letter-spacing:.1em; color:var(--wb-armory-arm-muted); }
+.arm-req-name { flex:1 1 140px; min-width:0; order:1; }
+.arm-req-mark { flex:none; order:2; font-size:10px; letter-spacing:.1em; color:var(--wb-armory-arm-muted); }
 .arm-req.met .arm-req-mark { color:var(--wb-armory-arm-ready); }
 .arm-req.unmet .arm-req-mark { color:var(--wb-armory-arm-blocked); }
 
@@ -294,10 +298,14 @@
 .arm-confirm:hover:not(:disabled) {
     box-shadow:0 0 16px var(--wb-armory-confirm-glow), 0 4px 10px var(--wb-armory-raised-shadow);
 }
+.arm-confirm:not(:disabled):active {
+    transform:translateY(1px);
+}
 .arm-confirm:disabled {
     background:var(--wb-armory-arm-panel-2); color:var(--wb-armory-hover-line); border-color:var(--wb-armory-arm-line); cursor:default;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .arm-close, .arm-item, .arm-confirm { transition: none; }
+    .arm-close, .arm-item, .arm-confirm { transition: none; transform: none; }
+    .arm-veil.on { animation: none; }
 }

@@ -8,9 +8,9 @@
     'use strict';
 
     var DEFINITIONS = [
-        {key:'cf7.skills.loadoutConfirmationMode', group:'交互确认', label:'技能装配确认', values:['safe','fast'], fallback:'safe'},
         {key:'cf7.equipmentTuning.modConfirmationMode', group:'交互确认', label:'配件调制确认', values:['safe','fast'], fallback:'safe'},
         {key:'cf7.dialogueMode', group:'呈现', label:'任务对话呈现', values:['rich','brief'], fallback:'rich'},
+        {key:'cf7.workbench.keyHints', group:'呈现', label:'按钮键位提示', values:['on','off'], fallback:'on'},
         {key:'cf7-jukebox-theme', group:'呈现', label:'点歌器主题', values:['green','amber'], fallback:'green'},
         {key:'cf7.itemgrid.mode.workbench', group:'物品密度', label:'背包/战备箱', values:['full','compact'], fallback:'compact'},
         {key:'cf7.itemgrid.mode.crafting-materials', group:'物品密度', label:'合成材料', values:['full','compact'], fallback:'compact'},

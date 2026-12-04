@@ -480,11 +480,11 @@
 :is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-icon,
 :is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-icon.cfn-layered-icon { width:42px; height:42px; filter:none; }
 :is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-card-info { display:block; min-width:0; }
-:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-card-name { color:var(--wb-text); font-size:11px; line-height:1.35; white-space:normal; max-height:30px; }
-.kshop-card-type { margin-top:3px; color:var(--wb-muted); font-size:10px; text-transform:uppercase; }
-:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-card-price { align-self:end; color:var(--wb-warning); font:700 11px/1.1 "Consolas",monospace; text-shadow:none; }
+:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-card-name { color:var(--wb-text); font-size:12px; line-height:1.35; white-space:normal; max-height:32px; }
+.kshop-card-type { margin-top:3px; color:var(--wb-muted); font-size:11px; text-transform:uppercase; }
+:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-card-price { align-self:end; color:var(--wb-warning); font:700 12px/1.1 "Consolas",monospace; text-shadow:none; }
 :is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-card-price span { color:var(--wb-muted); font-size:10px; }
-:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-lock { color:color-mix(in srgb,var(--wb-danger) 74%,var(--wb-muted)); font:10px/1.2 "Consolas","Microsoft YaHei",monospace; text-shadow:none; }
+:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-lock { color:color-mix(in srgb,var(--wb-danger) 74%,var(--wb-muted)); font:11px/1.2 "Consolas","Microsoft YaHei",monospace; text-shadow:none; }
 :is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-add-btn {
     position:absolute;
     right:7px;
@@ -586,9 +586,9 @@
 .kshop-cart-copy,
 .kshop-claim-copy { flex:1 1 auto; min-width:0; }
 :is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-cart-name,
-:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-claim-name { display:block; color:var(--wb-text); font-size:11px; }
+:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-claim-name { display:block; color:var(--wb-text); font-size:12px; }
 .kshop-cart-copy small,
-.kshop-claim-copy small { display:block; color:var(--wb-muted); font-size:10px; }
+.kshop-claim-copy small { display:block; color:var(--wb-muted); font-size:11px; }
 :is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-cart-qty { display:flex; align-items:center; color:color-mix(in srgb,var(--wb-text) 78%,var(--wb-muted)); }
 :is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-cart-qty b { min-width:28px; text-align:right; font:700 11px/1 "Consolas",monospace; }
 :is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-cart-sub { min-width:38px; margin-left:7px; color:var(--wb-warning); text-align:right; font:700 11px/1 "Consolas",monospace; }

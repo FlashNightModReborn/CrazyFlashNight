@@ -305,8 +305,18 @@
 }
 .crafting-detail-body { padding:10px 12px 14px; }
 .crafting-detail-empty {
-    height:100%; min-height:210px; display:grid; place-items:center;
+    height:100%; min-height:210px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    padding:16px; box-sizing:border-box;
     color:var(--wb-crafting-crafting-detail-empty-color); font:12px/1.5 "Microsoft YaHei",sans-serif; text-align:center;
+}
+.crafting-detail-empty-statement {
+    color:var(--wb-text);
+    font:700 13px/1.35 "Microsoft YaHei",sans-serif;
+}
+.crafting-detail-empty-next {
+    margin:0;
+    color:var(--wb-muted);
+    font:11px/1.45 "Microsoft YaHei",sans-serif;
 }
 .crafting-material-detail-retry { align-self:center; margin-top:10px; }
 .crafting-output-card {
@@ -348,8 +358,8 @@
 }
 .crafting-output-card p {
     margin:0;
-    color:color-mix(in srgb,var(--wb-text) 68%,var(--wb-muted));
-    font:10px/1.4 "Microsoft YaHei",sans-serif;
+    color:color-mix(in srgb,var(--wb-text) 72%,var(--wb-muted));
+    font:11px/1.4 "Microsoft YaHei",sans-serif;
 }
 .crafting-output-meta {
     display:flex;
@@ -1080,11 +1090,11 @@
 .crafting-material-list { margin-top:8px; }
 .crafting-material-list h3 { margin:0 0 4px; color:color-mix(in srgb,var(--wb-text) 32%,var(--wb-muted)); font:700 10px/1.2 "Microsoft YaHei",sans-serif; letter-spacing:.05em; }
 .crafting-material-row {
-    box-sizing:border-box; height:48px; min-height:48px; margin-bottom:4px; padding:3px 5px;
+    box-sizing:border-box; min-height:48px; height:auto; margin-bottom:4px; padding:4px 5px;
     border:1px solid color-mix(in srgb,var(--dls-crystal) 20%,var(--wb-line));
     background:color-mix(in srgb,var(--wb-bg) 86%,var(--wb-surface));
     display:grid; grid-template-columns:28px minmax(0,1fr) fit-content(122px) auto;
-    align-items:center; gap:6px; overflow:hidden;
+    align-items:center; gap:4px 6px; overflow:hidden;
     transition:border-color var(--wb-motion-micro) var(--wb-ease-standard),box-shadow var(--wb-motion-micro) var(--wb-ease-standard);
 }
 .crafting-material-row.ok {
@@ -1115,8 +1125,8 @@
 .crafting-material-copy { min-width:0; display:flex; flex-direction:column; gap:1px; overflow:hidden; }
 .crafting-material-copy b,
 .crafting-material-copy small { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.crafting-material-copy b { color:color-mix(in srgb,var(--wb-text) 88%,var(--wb-muted)); font:600 11px/1.2 "Microsoft YaHei",sans-serif; }
-.crafting-material-copy small { color:var(--wb-muted); font:10px/1.25 "Microsoft YaHei",sans-serif; }
+.crafting-material-copy b { color:color-mix(in srgb,var(--wb-text) 92%,var(--wb-muted)); font:600 12px/1.25 "Microsoft YaHei",sans-serif; }
+.crafting-material-copy small { color:var(--wb-muted); font:11px/1.25 "Microsoft YaHei",sans-serif; }
 .crafting-material-copy .crafting-material-procurement-note {
     color:color-mix(in srgb,var(--dls-energetic) 58%,var(--wb-text));
 }
@@ -1147,6 +1157,14 @@
     scrollbar-width:none;
 }
 .crafting-material-source-actions::-webkit-scrollbar { display:none; }
+.crafting-material-source-actions:has(> :nth-child(5)) {
+    grid-column:2 / -1;
+    grid-row:2;
+    max-width:none;
+    flex-wrap:wrap;
+    overflow:visible;
+    padding-top:2px;
+}
 .crafting-material-shop-btn {
     flex:0 0 auto;
     position:relative;
@@ -1237,13 +1255,24 @@
     overflow-wrap:anywhere;
 }
 .crafting-material-empty { padding:18px; color:var(--wb-muted); text-align:center; border:1px dashed color-mix(in srgb,var(--wb-muted) 32%,transparent); }
-.crafting-cost-summary {
-    margin-top:10px; padding:8px 0; display:flex; align-items:center; justify-content:space-between; gap:14px;
-    border-top:1px solid color-mix(in srgb,var(--wb-accent) 36%,var(--wb-line)); border-bottom:1px solid color-mix(in srgb,var(--wb-accent) 26%,var(--wb-line));
-    color:var(--wb-muted); font:10px/1.2 "Microsoft YaHei",sans-serif;
+.crafting-detail-summary-host {
+    flex:0 0 auto;
+    padding:0 12px;
+    background:color-mix(in srgb,var(--wb-bg) 78%,var(--wb-surface));
+    border-top:1px solid color-mix(in srgb,var(--wb-accent) 32%,var(--wb-line));
 }
+.crafting-detail-summary-host[hidden] { display:none; }
+.crafting-cost-summary {
+    padding:7px 0; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    color:var(--wb-muted); font:11px/1.25 "Microsoft YaHei",sans-serif;
+    font-variant-numeric:tabular-nums;
+}
+.crafting-cost-item { display:inline-flex; align-items:baseline; gap:3px; white-space:nowrap; }
+.crafting-cost-after { color:var(--wb-muted); font:10.5px/1.2 Consolas,"Microsoft YaHei",monospace; }
+.crafting-cost-summary b.is-short,
+.crafting-cost-after.is-short { color:var(--wb-semantic-danger); }
 .crafting-returned-mods-note {
-    margin-top:8px; padding:5px 8px;
+    margin-top:6px; padding:5px 8px;
     border:1px solid color-mix(in srgb,var(--wb-semantic-success) 48%,var(--wb-line));
     border-left:2px solid var(--wb-semantic-success);
     border-radius:2px;

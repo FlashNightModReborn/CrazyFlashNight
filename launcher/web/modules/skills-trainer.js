@@ -92,6 +92,17 @@
             && now - Number(state.receivedAt) < previewTokenFreshMs(state.config);
     }
 
+    function reselectDecision(entry, desiredLevel, skillPoints, preview, previewLoading, hasFreshToken) {
+        if (!entry) return { desiredLevel: desiredLevel, needsPreview: false };
+        var current = Number(entry.currentLevel || 0);
+        var max = affordableMaxLevel(entry, skillPoints);
+        if (max <= current) return { desiredLevel: desiredLevel, needsPreview: false };
+        var clamped = normalizedDesiredLevel(entry, desiredLevel, skillPoints);
+        if (clamped !== desiredLevel) return { desiredLevel: clamped, needsPreview: true };
+        var valid = hasFreshToken && previewMatches(preview, entry, clamped);
+        return { desiredLevel: clamped, needsPreview: !previewLoading && !valid };
+    }
+
     return {
         affordableMaxLevel:affordableMaxLevel,
         initialDesiredLevel:initialDesiredLevel,
@@ -100,6 +111,7 @@
         previewMatches:previewMatches,
         previewDebounceMs:previewDebounceMs,
         previewTokenFreshMs:previewTokenFreshMs,
-        hasFreshPreviewToken:hasFreshPreviewToken
+        hasFreshPreviewToken:hasFreshPreviewToken,
+        reselectDecision:reselectDecision
     };
 });

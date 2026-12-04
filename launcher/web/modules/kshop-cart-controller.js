@@ -423,10 +423,22 @@
             var cartItem = row.__workbenchItem;
             var item = self._state.findCatalogItem(cartItem.idx);
             var limit = quantityLimit(item, self._state.isStackable(item));
-            var next = parseQuantityInput(input.value, limit);
+            var rawText = String(input.value).trim();
+            var next = parseQuantityInput(rawText, limit);
             input.value = String(cartItem.qty);
-            if (composing || input.disabled || !input.isConnected || !item || next == null || next === cartItem.qty
+            if (composing || input.disabled || !input.isConnected || !item
                     || self._cart().indexOf(cartItem) < 0) return;
+            if (next == null) {
+                if (rawText !== '' && rawText !== String(cartItem.qty) && self._intent.toast) {
+                    self._intent.toast('请输入 1–' + limit + ' 的整数数量。', 'warning');
+                }
+                return;
+            }
+            var rawNum = Number(rawText);
+            if (rawNum !== next && self._intent.toast) {
+                self._intent.toast(rawNum > limit ? ('已调整至上限 ' + limit + ' 件。') : '购买数量至少为 1 件。', 'warning');
+            }
+            if (next === cartItem.qty) return;
             self.setQuantity(cartItem.idx, next, row);
         });
         input.addEventListener('keydown', function(event) {

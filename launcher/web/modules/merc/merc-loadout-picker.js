@@ -71,9 +71,9 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
     var viewSequence = 0;
 
     var PANE_TEXTS = {
-        scopeBackpackReading:'正在读取背包总览；可把装备拖到高亮的兼容槽位…',
-        scopeCompatibleReading:'正在读取与当前槽位兼容的可交付候选…',
-        writePending:'正在写入托管装备；槽位、候选与操作暂时锁定。',
+        scopeBackpackReading:'正在读取背包总览…',
+        scopeCompatibleReading:'正在读取可交付装备…',
+        writePending:'正在保存托管装备，请稍候…',
         focusBlockedSuffix:' · 不可交付 · 点击查看原因',
         focusOverviewSelected:'已选择 · 拖到高亮槽位 / Space 取消',
         focusOverviewUnselected:'Enter 选择 · 可拖到高亮槽位',
@@ -83,8 +83,8 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
         focusCompatibleIdle:'单击预览 · 双击直接提交 · 可拖到高亮槽位',
         slotReading:'正在读取当前槽位的可交付候选…',
         blockedFallback:'此装备当前不可交付。',
-        readyBackpack:'背包总览已就绪；可拖到高亮槽位，选择槽位则进入兼容筛选。',
-        readyCompatible:'已读取当前槽位候选；选择候选只会更新临时预览。',
+        readyBackpack:'背包总览 · 拖到高亮槽位，或选槽位筛选',
+        readyCompatible:'单击预览 · 双击或拖拽交付',
         emptyBackpack:'当前背包没有可交付的装备。',
         emptyCompatible:'当前背包没有可用于该槽位的候选。'
     };

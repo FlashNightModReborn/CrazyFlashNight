@@ -2359,6 +2359,13 @@ class Program
             socketServer.TrySendIfGen);
         worldCompositor.ConfigureCaptureRecoveryPause(captureRecoveryPause);
         worldLightingTask.CapturePauseAck = value => captureRecoveryPause.Accept(value);
+        JObject ObservePause() => JObject.FromObject(new {
+            capture=worldCompositor.PauseDiagnostics(), input=r1?.PauseDiagnostics(),
+            panel=panelHost?.ActivePanelName, panelInstance=panelHost?.ActivePanelInstanceId
+        });
+        if (Environment.GetEnvironmentVariable("CF7_PAUSE_DIAGNOSTICS")=="1")
+            commandRouter.ObservePauseRequest = () => LogManager.Log("event=pause_request host="
+                +ObservePause().ToString(Newtonsoft.Json.Formatting.None));
         var inputLatency = CF7Launcher.Diagnostic.InputLatencyProbe.StartConfigured(form,
             !config.NativeCursorOverlayEnabled ? "system" : config.UseDesktopCursorOverlay ? "desktop" : "legacy");
         Action<bool> passiveTransitionModal=null;
@@ -2628,6 +2635,17 @@ class Program
         else
             try { form.BeginInvoke(new Action(modifierOverlay.Prewarm)); } catch { modifierOverlay.Prewarm(); }
         BookshelfTask bookshelfTask = new BookshelfTask(socketServer);
+        bookshelfTask.SetLastPlayedLookup(slot =>
+        {
+            var stamp = userPrefs?.LastPlayedBySlot?.GetValue(slot, StringComparison.OrdinalIgnoreCase) as JValue;
+            return stamp?.Value switch
+            {
+                string iso => iso,
+                DateTime time => time.ToUniversalTime().ToString("o"),
+                DateTimeOffset time => time.UtcDateTime.ToString("o"),
+                _ => null
+            };
+        });
         bookshelfTask.SetPermanentSlotApplied(delegate(string slotKey)
         {
             if (userPrefs == null || harnessPolicy != null || userPrefs.LastPlayedSlot == slotKey) return;
@@ -4497,6 +4515,8 @@ class Program
                 webBridge, panelOpener, panelHost, modifierOverlay, frameTask, () => processManager.FlashProcess,
                 nativeDialogueTask.CaptureKeyboardAction, rightContext.TryClickVictoryReturnForAgent);
 
+            harnessController.ObservePause = ObservePause;
+            harnessController.RequestPause = () => commandRouter.Dispatch("PAUSE");
             bookshelfTask.SetAutomationSlotAdmission(AgentHarnessPolicy.IsValidAgentSlot);
             commandRouter.EnableRegressionAutomation();
             panelHost.EnableHeadlessHarnessGeometryFallback();

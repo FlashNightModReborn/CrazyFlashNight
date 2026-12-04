@@ -714,4 +714,34 @@ test('shared lifecycle teardown keeps listener ownership flat across updates and
     assert.strictEqual(bar.primaryButton.listenerCount('click'), 0);
 });
 
+test('V3 P1b: SecondaryPage.bindBack sets non-intrusive Esc keyhint; PanelPrefs excludes stage-select and KeyHints toggles cleanly', () => {
+    const document = new FakeDocument();
+    const back = document.createElement('button');
+    back.textContent = '返回';
+    const page = new Components.SecondaryPage({document});
+    page.bindBack(back);
+    assert.strictEqual(back.getAttribute('data-keyhint'), 'Esc');
+    assert.strictEqual(back.textContent, '返回');
+    page.destroy();
+
+    const WorkbenchMod = require('../launcher/web/modules/workbench.js');
+    const bag = Object.create(null);
+    const mockStorage = {
+        getItem(k) { return Object.prototype.hasOwnProperty.call(bag, k) ? bag[k] : null; },
+        setItem(k, v) { bag[k] = String(v); },
+        removeItem(k) { delete bag[k]; }
+    };
+    assert.strictEqual(WorkbenchMod.PanelPrefs.read('skills', 'schoolExpanded', false, mockStorage), false);
+    assert.strictEqual(WorkbenchMod.PanelPrefs.write('skills', 'schoolExpanded', true, mockStorage), true);
+    assert.strictEqual(WorkbenchMod.PanelPrefs.read('skills', 'schoolExpanded', false, mockStorage), true);
+    assert.strictEqual(WorkbenchMod.PanelPrefs.write('stage-select', 'tab', 'arena', mockStorage), false);
+    assert.strictEqual(WorkbenchMod.PanelPrefs.read('stage-select', 'tab', 'main', mockStorage), 'main');
+
+    assert.strictEqual(WorkbenchMod.KeyHints.isEnabled(mockStorage), true);
+    assert.strictEqual(WorkbenchMod.KeyHints.setEnabled(false, mockStorage), false);
+    assert.strictEqual(WorkbenchMod.KeyHints.isEnabled(mockStorage), false);
+    assert.strictEqual(WorkbenchMod.KeyHints.setEnabled(true, mockStorage), true);
+    assert.strictEqual(WorkbenchMod.KeyHints.isEnabled(mockStorage), true);
+});
+
 process.stdout.write('workbench components: ' + passed + '/' + passed + ' passed\n');

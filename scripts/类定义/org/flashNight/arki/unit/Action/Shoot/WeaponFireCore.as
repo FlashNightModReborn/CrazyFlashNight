@@ -163,13 +163,20 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         // 只有长枪且处于自瞄模式时才应用自动瞄准逻辑
         if (weaponType == "长枪" && owner.自瞄中) {
             var target = _root.gameworld[owner.攻击目标];
-            
-            if (target.hp > 0) {
+
+            // 2026-12-03 修复：显式判空。目标名失效/被覆盖时此前靠 undefined.hp>0 隐式降级，
+            // 现显式走重置分支，语义一致且防御明确。
+            if (target != null && target.hp > 0) {
                 // 计算到目标的轨迹
                 var distX:Number = target._x - bulletProps.shootX;
+                // 瞄准点高度：身体中心 + 浮空抬升（2026-12-03 修复：此前不含浮空高度，
+                // 与准星端 自瞄准星/手枪搓招瞄准角 的口径不一致，打浮空目标时子弹
+                // 从准星上方掠过）。浮空抬升同样乘身高系数，与准星端一致。
                 var defaultHeight:Number = UnitUtil.calculateCenterOffset(target);
+                var airCoef:Number = (target.身高 != undefined && isFinite(Number(target.身高)) && Number(target.身高) > 0)
+                    ? Number(target.身高) / 175 : 1;
+                if (target.浮空高度) defaultHeight += Number(target.浮空高度) * airCoef;
                 var distY:Number = target._y - defaultHeight - bulletProps.shootY;
-                var distZ:Number = target.Z轴坐标 - bulletProps.shootZ;
                 
                 // 计算水平速度，保持子弹速度恒定
                 var speedX:Number = distX >= 0 ? bulletProps.子弹速度 : -bulletProps.子弹速度;
@@ -185,7 +192,27 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
                 // 设置子弹速度和Z轴比例参数
                 bulletProps.速度X = speedX;
                 bulletProps.速度Y = speedY;
-                bulletProps.ZY比例 = target.Z轴坐标 / (target._y - defaultHeight);
+
+                // 2026-12-04 吞子弹修复：Z 改为仿射映射（Z = _y × ZY比例 + Z偏移）。
+                // 旧纯比例式 ZY比例 = 目标瞄准点Z/目标瞄准点Y 锚在目标端，而子弹出生在
+                // 枪口（_y = shootY ≠ 0），出生帧 Z 跳到 shootY × 比例 ≠ shootZ ——
+                // 深度向镜头侧过冲，扫进碰撞层障碍足迹就被 NormalBulletLifecycle 判
+                // "撞墙"销毁（表现为锁定子弹偶尔像打到墙壁一样消失）。
+                // 仿射锚定出生点：Z(shootY) = shootZ、Z(瞄准Y) = 目标Z，
+                // 深度全程在 [shootZ, 目标Z] 间线性推进，收敛点不变、过冲消失。
+                var aimY:Number = target._y - defaultHeight;
+                var dz:Number = Number(target.Z轴坐标) - Number(bulletProps.shootZ);
+                var dyAim:Number = aimY - Number(bulletProps.shootY);
+                if (isFinite(dz) && isFinite(dyAim) && Math.abs(dyAim) >= 1
+                        && isFinite(bulletProps.shootZ) && isFinite(bulletProps.shootY)) {
+                    bulletProps.ZY比例 = dz / dyAim;
+                    bulletProps.Z偏移 = Number(bulletProps.shootZ) - bulletProps.ZY比例 * Number(bulletProps.shootY);
+                } else {
+                    // 退化（Y 向几乎不前进 / shootZ 缺失）：Z 冻结在出生深度（等价无 Z 跟随），
+                    // 避免比例爆炸把 Z 抛到碰撞层外或障碍里。
+                    bulletProps.ZY比例 = 0;
+                    bulletProps.Z偏移 = isFinite(bulletProps.shootZ) ? Number(bulletProps.shootZ) : 0;
+                }
             } else {
                 // 目标已死亡，重置瞄准属性
                 resetAimingProperties(bulletProps);
@@ -210,6 +237,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         bulletProps.速度X = undefined;
         bulletProps.速度Y = undefined;
         bulletProps.ZY比例 = undefined;
+        bulletProps.Z偏移 = undefined;
     }
 
     public static var position:Vector = new Vector(null)

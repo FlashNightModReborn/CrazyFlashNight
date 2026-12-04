@@ -281,7 +281,9 @@ test("central Web preferences reuse shipped storage keys and reject unknown valu
     removeItem(key) { delete state[key]; }
   };
   const rows = preferences.list(storage);
-  assert(rows.some(row => row.key === "cf7.skills.loadoutConfirmationMode"));
+  assert(!rows.some(row => row.key === "cf7.skills.loadoutConfirmationMode"));
+  storage.setItem("cf7.skills.loadoutConfirmationMode", "safe");
+  assert.strictEqual(preferences.read("cf7.skills.loadoutConfirmationMode", storage), null);
   assert(rows.some(row => row.key === "cf7.equipmentTuning.modConfirmationMode"));
   assert(rows.some(row => row.key === "cf7.dialogueMode"));
   assert(rows.some(row => row.key === "cf7-jukebox-theme"));
@@ -539,12 +541,10 @@ test("maintained cheat help covers every implemented command and challenge discl
 });
 
 test("aggregated preferences are re-read by long-lived panels on reopen", () => {
-  const skills = fs.readFileSync(path.join(root, "launcher/web/modules/skills.js"), "utf8");
   const tasks = fs.readFileSync(path.join(root, "launcher/web/modules/tasks/task-panel.js"), "utf8");
   const jukebox = fs.readFileSync(path.join(root, "launcher/web/modules/jukebox/jukebox-panel.js"), "utf8");
   const arena = fs.readFileSync(path.join(root, "launcher/web/modules/arena/arena-shell.js"), "utf8");
   const gobang = fs.readFileSync(path.join(root, "launcher/web/modules/minigames/gobang/gobang-panel.js"), "utf8");
-  assert(/function beginOpen\(initData\)[\s\S]*?_loadoutConfirmationMode = readLoadoutConfirmationMode\(\)/.test(skills));
   assert(/function onOpen\(el, initData\)[\s\S]*?localStorage\.getItem\('cf7\.dialogueMode'\)/.test(tasks));
   assert(/function onOpen\([^)]*\)[\s\S]*?applyTheme\(loadTheme\(\)\)/.test(jukebox));
   assert(/function onOpen\(el, initData\)[\s\S]*?ItemGrid\.getLayoutMode\('arena'/.test(arena));

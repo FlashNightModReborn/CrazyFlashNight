@@ -35,7 +35,12 @@ var CraftingDetailPresenter = (function() {
         this.scroller = this._document.createElement('div');
         this.scroller.className = 'crafting-detail-body';
 
-        this.empty = textNode(this._document, 'div', 'crafting-detail-empty', '从左侧选择一项配方');
+        this.empty = this._document.createElement('div');
+        this.empty.className = 'crafting-detail-empty';
+        this.emptyStatement = textNode(this._document, 'strong', 'crafting-detail-empty-statement', '尚未选择配方');
+        this.emptyNext = textNode(this._document, 'p', 'crafting-detail-empty-next', '从左侧目录点选配方，或按 / 检索产物名');
+        this.empty.appendChild(this.emptyStatement);
+        this.empty.appendChild(this.emptyNext);
         this.heroHost = this._document.createElement('div');
         this.heroHost.className = 'crafting-detail-hero-host';
         this.quantityPanel = this._document.createElement('section');
@@ -81,7 +86,6 @@ var CraftingDetailPresenter = (function() {
         this.scroller.appendChild(this.heroHost);
         this.scroller.appendChild(this.quantityPanel);
         this.scroller.appendChild(this.materialHost);
-        this.scroller.appendChild(this.summaryHost);
 
         this.commitBar = new WorkbenchComponents.CommitBar({
             document:this._document,
@@ -97,11 +101,13 @@ var CraftingDetailPresenter = (function() {
         this.commitBar.statusNode.classList.add('crafting-commit-status');
         this.commitBar.primaryButton.classList.add('crafting-commit-btn');
         this.commitBar.primaryButton.setAttribute('data-title', '确认合成');
+        this.commitBar.primaryButton.setAttribute('data-keyhint', 'Enter');
         // 合成提交意图音：CommitBar 的 disabled 与 commitCraft 本地拦截条件一致，抑制由绑定层兜底
         this.commitBar.primaryButton.setAttribute('data-audio-cue', 'activate');
 
         this.root.appendChild(this.chrome.root);
         this.root.appendChild(this.scroller);
+        this.root.appendChild(this.summaryHost);
         this.commitBar.mount(this.root);
         this.render({});
     }
@@ -289,15 +295,21 @@ var CraftingDetailPresenter = (function() {
         }
         var summary = this._document.createElement('section');
         summary.className = 'crafting-cost-summary';
-        var money = textNode(this._document, 'span', '', '金币 ');
-        money.appendChild(textNode(this._document, 'b', '', model.moneyText || '0'));
-        var kpoints = textNode(this._document, 'span', '', 'K 点 ');
-        kpoints.appendChild(textNode(this._document, 'b', '', model.kpointsText || '0'));
+        var doc = this._document;
+        var appendCurrency = function(label, valueText, deltaText, isShort) {
+            var wrap = textNode(doc, 'span', 'crafting-cost-item', label + ' ');
+            wrap.appendChild(textNode(doc, 'b', isShort ? 'is-short' : '', valueText || '0'));
+            if (deltaText) {
+                wrap.appendChild(textNode(doc, 'small',
+                    'crafting-cost-after' + (isShort ? ' is-short' : ''), ' ' + deltaText));
+            }
+            summary.appendChild(wrap);
+        };
+        appendCurrency('金币', model.moneyText, model.moneyAfterText, model.moneyShort === true);
+        appendCurrency('K 点', model.kpointsText, model.kpointsAfterText, model.kpointsShort === true);
         var capacity = textNode(this._document, 'span',
             'crafting-capacity ' + (model.enoughSpace ? 'ok' : 'bad'),
             model.enoughSpace ? '容量可用' : '背包空间不足');
-        summary.appendChild(money);
-        summary.appendChild(kpoints);
         summary.appendChild(capacity);
         this.summaryHost.appendChild(summary);
     };
@@ -318,7 +330,8 @@ var CraftingDetailPresenter = (function() {
         this.chrome.setMeta(model.meta || (selected ? '正在计算…' : '请选择配方'));
 
         this.empty.hidden = hasPreview;
-        this.empty.textContent = model.emptyText || (selected ? '正在计算合成预览…' : '从左侧选择一项配方');
+        this.emptyStatement.textContent = model.emptyText || (selected ? '正在计算合成预览…' : '尚未选择配方');
+        this.emptyNext.textContent = selected ? '请稍候，核算完成后即可确认合成。' : '从左侧目录点选配方，或按 / 检索产物名';
         this.heroHost.hidden = !hasPreview;
         this.materialHost.hidden = !hasPreview;
         this.summaryHost.hidden = !hasPreview;

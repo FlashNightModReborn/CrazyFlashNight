@@ -378,6 +378,7 @@ function(WorkbenchFocus, WorkbenchComponents,
             if (self._isFocusInSlotQuickBar && self._isFocusInSlotQuickBar() && self._dismissSlotQuickBar(true)) {
                 event.preventDefault(); if (event.stopPropagation) event.stopPropagation(); return;
             }
+            if ((self._candidateSearchQuery || (self._candidateSearch && self._candidateSearch.value)) && self._clearCandidateSearch) { event.preventDefault(); if (event.stopPropagation) event.stopPropagation(); self._clearCandidateSearch(); return; }
             if (self._selectedCandidateKey || (self._dismissSlotQuickBar && self._dismissSlotQuickBar(true))) {
                 event.preventDefault(); if (event.stopPropagation) event.stopPropagation();
                 if (self._selectedCandidateKey) self.clearCandidateSelection();
@@ -402,12 +403,9 @@ function(WorkbenchFocus, WorkbenchComponents,
     CharacterBuildView.prototype._selectUserSlot = function(key, reason) {
         if (this._interactionState !== 'idle') return false;
         this._stickyNotice = null;
-        // Re-selecting the same worn slot is an explicit source choice, not
-        // a request to keep the backpack candidate selected.
+        if (this._tryOverviewSlotClickEquip && this._tryOverviewSlotClickEquip(key)) return true;
         if (key === this._selectedSlotKey) {
-            if (this.root.getAttribute('data-build-subview') === 'tuning') {
-                return this._selectSlot(key, true);
-            }
+            if (this.root.getAttribute('data-build-subview') === 'tuning') return this._selectSlot(key, true);
             this.clearCandidateSelection();
         }
         return this._selectSlot(key, reason);
@@ -677,6 +675,7 @@ function(WorkbenchFocus, WorkbenchComponents,
         if (this._dollPreview.isOpen()) return this._dollPreview.close('escape');
         if (this._statsPage.isActive()) return this.closeStats('escape');
         if (this._isFocusInSlotQuickBar && this._isFocusInSlotQuickBar() && this._dismissSlotQuickBar(true)) return true;
+        if ((this._candidateSearchQuery || (this._candidateSearch && this._candidateSearch.value)) && this._clearCandidateSearch) { this._clearCandidateSearch(); return true; }
         return this.clearCandidateSelection() || !!(this._dismissSlotQuickBar && this._dismissSlotQuickBar(true));
     };
 

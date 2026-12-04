@@ -24,6 +24,11 @@
         0% { box-shadow:0 0 0 1px var(--wb-role-success),0 0 10px color-mix(in srgb,var(--wb-role-success) 32%,transparent); }
         100% { box-shadow:0 0 0 0 transparent; }
     }
+    /* 等待态呈现缓冲：写锁/不可提交当刻生效，视觉“处理中”提示延后 150ms 再显现，消除短事务闪烁。 */
+    @keyframes wb-pending-reveal {
+        from { opacity:0; }
+        to { opacity:1; }
+    }
     .workbench-shell.wb-entering {
         animation:wb-shell-enter var(--wb-motion-structural) var(--wb-ease-standard) both;
     }
@@ -33,13 +38,32 @@
     .wb-commit-settled {
         animation:wb-commit-settle var(--wb-motion-standard) var(--wb-ease-standard) both;
     }
+    .workbench-status[data-state="loading"],
+    .workbench-status[data-state="pending"],
+    .workbench-status[data-state="busy"] {
+        animation:wb-pending-reveal var(--wb-motion-micro) var(--wb-ease-standard) var(--wb-motion-pending-delay) both;
+    }
+    /* 按下态 1px 压感例外（§4.3）：仅 :active 位移，hover/focus 仍只走 paint。 */
+    .workbench-shell :where(button:not(:disabled):not([aria-disabled="true"]), .workbench-commit-primary:not(:disabled)):active {
+        transform:translateY(1px);
+    }
     :is(.perf-reduced-presentation,.reduced-presentation) .workbench-shell.wb-entering,
     :is(.perf-reduced-presentation,.reduced-presentation) .wb-subview-entering,
     :is(.perf-reduced-presentation,.reduced-presentation) .wb-commit-settled,
+    :is(.perf-reduced-presentation,.reduced-presentation) .workbench-status[data-state="loading"],
+    :is(.perf-reduced-presentation,.reduced-presentation) .workbench-status[data-state="pending"],
+    :is(.perf-reduced-presentation,.reduced-presentation) .workbench-status[data-state="busy"],
     .workbench-shell.reduced-presentation.wb-entering,
     .workbench-shell.reduced-presentation .wb-subview-entering,
-    .workbench-shell.reduced-presentation .wb-commit-settled {
+    .workbench-shell.reduced-presentation .wb-commit-settled,
+    .workbench-shell.reduced-presentation .workbench-status[data-state="loading"],
+    .workbench-shell.reduced-presentation .workbench-status[data-state="pending"],
+    .workbench-shell.reduced-presentation .workbench-status[data-state="busy"] {
         animation:none;
+    }
+    :is(.perf-reduced-presentation,.reduced-presentation) .workbench-shell :where(button, .workbench-commit-primary):active,
+    .workbench-shell.reduced-presentation :where(button, .workbench-commit-primary):active {
+        transform:none;
     }
     .workbench-commit-bar.busy .workbench-commit-primary {
         cursor:progress;
@@ -65,6 +89,7 @@
         transition:none;
     }
     .workbench-secondary-page { transform:none; }
+    .workbench-shell :where(button, .workbench-commit-primary):active { transform:none; }
     #panel-container:is([data-panel="kshop"],[data-panel="workbench"],[data-panel="npcshop"],[data-panel="crafting"],[data-panel="skills"],[data-panel="loot"])
         ~ #panel-tooltip :is(.kshop-tt-loading, .flash-tt-loading) {
         animation:none;

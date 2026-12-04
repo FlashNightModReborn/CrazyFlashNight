@@ -357,6 +357,8 @@ onClipEvent (enterFrame) {
         
         
         // 发射子弹
+        // 武器特效继承（2026-12-04）：插件 hitBehavior（灰蛊蚀刻/裂隙等）+ 发射/命中表现与普通射击同口径
+        _root.技能函数.手枪搓招武器特效(子弹属性, _parent._parent, _parent._parent.手枪属性);
         _root.子弹区域shoot传递(子弹属性);
         
         // 更新射击状态
@@ -461,6 +463,8 @@ onClipEvent (enterFrame) {
         
         
         // 发射子弹
+        // 武器特效继承（2026-12-04）：插件 hitBehavior（灰蛊蚀刻/裂隙等）+ 发射/命中表现与普通射击同口径
+        _root.技能函数.手枪搓招武器特效(子弹属性, _parent._parent, _parent._parent.手枪2属性);
         _root.子弹区域shoot传递(子弹属性);
         
         // 更新射击状态

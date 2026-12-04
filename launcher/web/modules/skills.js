@@ -14,7 +14,7 @@ var SkillsPanel = (function() {
 
     var _scaleEl = null, _scaleHandle = null, _shell = null, _tooltipScope = null, _helpAction = null;
     var _leftRoot = null, _rightRoot = null, _list = null, _search = null;
-    var _searchToggle = null, _searchControls = null, _searchExpanded = false;
+    var _searchToggle = null, _searchControls = null, _searchExpanded = false, _searchComposing = false, _committedSearchQuery = '', _selectionClearedByFilter = false;
     var _filterNavigators = {}, _filterBoard = null, _filterResetButton = null;
     var _filterPaths = {manage:emptyFilterPaths(), trainer:emptyFilterPaths()};
     var _refreshButton = null, _diagnosticButton = null, _switchButton = null, _returnFocus = null;
@@ -52,7 +52,8 @@ var SkillsPanel = (function() {
                 view:_view, snapshot:_snapshot, selectedKey:_selectedKey, armedSkillKey:_armedSkillKey, desiredLevel:_desiredLevel,
                 preview:_preview, previewLoading:_previewLoading, previewError:_previewError,
                 trainerExpired:_trainerExpired, schemaError:_schemaError, pendingFocusKey:_pendingFocusKey,
-                writeBlocked:_coordinator.isWriteBlocked(), coordinatorState:_coordinator.getState()
+                writeBlocked:_coordinator.isWriteBlocked(), coordinatorState:_coordinator.getState(),
+                filtered:hasActiveSearchOrFilter()
             };
         },
         focusKeyOf:focusKeyOf, restoreFocusKey:restoreFocusKey,
@@ -122,7 +123,7 @@ var SkillsPanel = (function() {
         _view = _initData.view === 'trainer' ? 'trainer' : 'manage';
         _snapshot = null;
         _selectedKey = typeof _initData.focusSkillKey === 'string' ? _initData.focusSkillKey : '';
-        _desiredLevel = 1; _preview = null; _schemaError = ''; _lastDiagnostic = null; _searchExpanded = false;
+        _desiredLevel = 1; _preview = null; _schemaError = ''; _lastDiagnostic = null; _searchExpanded = false; _searchComposing = false; _committedSearchQuery = ''; _selectionClearedByFilter = false;
         _previewLoading = false; _previewError = ''; _previewReceivedAt = 0; _trainerExpired = false; _pendingFocusKey = '';
         var opened = _coordinator.open(_initData);
         buildDOM();
@@ -217,30 +218,34 @@ var SkillsPanel = (function() {
         _filterResetButton = button('清除筛选', 'skills-filter-reset', clearSkillFilters);
         _filterResetButton.hidden = true;
         titleRow.appendChild(_filterResetButton);
-        _searchToggle = button('搜索', 'skills-search-toggle', function() { setSearchExpanded(!_searchExpanded); });
-        _searchToggle.setAttribute('aria-expanded', 'false');
-        _searchToggle.setAttribute('aria-controls', 'skills-search-controls');
-        _searchToggle.title = '展开技能名称搜索（快捷键 /）';
-        titleRow.appendChild(_searchToggle); header.appendChild(titleRow);
-        var controls = document.createElement('div'); controls.className = 'skills-library-controls'; controls.id = 'skills-search-controls';
-        controls.hidden = true; _searchControls = controls;
-        _search = document.createElement('input'); _search.type = 'search';
-        _search.placeholder = '搜索技能'; _search.setAttribute('aria-label', '搜索技能');
-        _search.setAttribute('data-browser-native', '1');
-        _search.addEventListener('input', function() { renderList({preserveScroll:false}); });
+        var controls = document.createElement('div'); controls.className = 'skills-library-controls skills-search-inline'; controls.id = 'skills-search-controls';
+        _searchControls = controls;
+        _search = document.createElement('input'); _search.type = 'search'; _search.className = 'skills-search-input';
+        _search.placeholder = '搜索技能 (/)'; _search.setAttribute('aria-label', '搜索技能'); _search.setAttribute('data-browser-native', '1');
+        var searchClear = button('×', 'skills-search-clear', function() { setSearchExpanded(false); if (_search) _search.focus(); });
+        searchClear.setAttribute('aria-label', '清空搜索'); searchClear.hidden = true; _searchToggle = searchClear;
+        var applySkillSearch = function() {
+            _committedSearchQuery = _search ? String(_search.value || '') : '';
+            _searchExpanded = !!_committedSearchQuery; searchClear.hidden = !_committedSearchQuery; renderList({preserveScroll:false});
+        };
+        _search.addEventListener('compositionstart', function() { _searchComposing = true; });
+        _search.addEventListener('compositionend', function() { _searchComposing = false; applySkillSearch(); });
+        _search.addEventListener('input', function(event) { if (!_searchComposing && !(event && event.isComposing)) applySkillSearch(); });
         _search.addEventListener('keydown', function(event) {
-            if (event.key !== 'Escape') return;
-            event.preventDefault(); event.stopPropagation(); setSearchExpanded(false);
-            if (_searchToggle) _searchToggle.focus();
+            if (event.isComposing || event.keyCode === 229 || event.key !== 'Escape') return;
+            event.preventDefault(); event.stopPropagation();
+            if (_search.value) setSearchExpanded(false); else _search.blur();
         });
-        var searchClose = button('收起', 'skills-search-close', function() { setSearchExpanded(false); });
-        controls.appendChild(_search); controls.appendChild(searchClose); header.appendChild(controls);
+        controls.appendChild(_search); controls.appendChild(searchClear);
+        titleRow.appendChild(controls); header.appendChild(titleRow);
         _filterBoard = document.createElement('div');
         _filterBoard.className = 'skills-filter-board';
         skillFilterDefinitions().forEach(function(definition) {
             var group = document.createElement('div');
             group.className = 'skills-filter-group';
-            if (definition.collapsed) group.classList.add('collapsible', 'collapsed');
+            var startCollapsed = definition.collapsed && !(Workbench.PanelPrefs && Workbench.PanelPrefs.read('skills', 'filterExpanded:' + definition.id, false) === true);
+            if (definition.collapsed) group.classList.add('collapsible');
+            if (startCollapsed) group.classList.add('collapsed');
             group.setAttribute('data-skill-filter', definition.id);
             group.setAttribute('role', 'group');
             group.setAttribute('aria-label', definition.label + '筛选');
@@ -250,8 +255,8 @@ var SkillsPanel = (function() {
             if (definition.collapsed) {
                 label.setAttribute('tabindex', '0');
                 label.setAttribute('role', 'button');
-                label.setAttribute('aria-expanded', 'false');
-                label.title = '点击展开“' + definition.label + '”筛选';
+                label.setAttribute('aria-expanded', startCollapsed ? 'false' : 'true');
+                label.title = (startCollapsed ? '点击展开' : '点击收起') + '“' + definition.label + '”筛选';
             }
             group.appendChild(label);
             var value = document.createElement('span');
@@ -318,35 +323,35 @@ var SkillsPanel = (function() {
         _shell.setMetric('sp', '技能点', safeNumber(player.skillPoints));
     }
 
+    function activeSearchQuery() { return _searchComposing ? _committedSearchQuery : (_search ? String(_search.value || '') : ''); }
+    function hasActiveSearchOrFilter() {
+        var p = filterPathsForView();
+        return !!(activeSearchQuery().trim() || (p && (p.form.length || p.status.length || p.school.length)));
+    }
     function renderList(renderOptions, renderingAll) {
-        var entries = visibleEntries();
-        _renderer.renderList(_list, entries, renderOptions);
-        if (_armedSkillKey && !entries.some(function(entry) { return entry.skillKey === _armedSkillKey; })) {
-            _armedSkillKey = '';
-            if (!renderingAll) renderDetail();
+        var entries = visibleEntries(), selectionHidden = false;
+        if (_view === 'trainer' && _selectedKey && _snapshot && !entries.some(function(entry) { return entry.skillKey === _selectedKey; })) {
+            _selectedKey = ''; _selectionClearedByFilter = true; cancelPreviewWork(); clearPreviewState(); selectionHidden = true;
         }
+        if (_armedSkillKey && !entries.some(function(entry) { return entry.skillKey === _armedSkillKey; })) {
+            _armedSkillKey = ''; selectionHidden = true;
+        }
+        _renderer.renderList(_list, entries, renderOptions);
+        if (selectionHidden && !renderingAll) { renderDetail(); refreshStateControls(); }
         var equipButton = !renderingAll && _rightRoot && _rightRoot.querySelector('[data-focus-key="action:equip"]');
         if (equipButton) equipButton.disabled = !canArmSkill(selectedEntry(), entries);
     }
     function visibleEntries() {
-        return Library.visibleEntries(_snapshot, _view, _search ? _search.value : '', filterPathsForView(), trainerPlayer());
+        return Library.visibleEntries(_snapshot, _view, activeSearchQuery(), filterPathsForView(), trainerPlayer());
     }
     function setSearchExpanded(expanded) {
         _searchExpanded = !!expanded;
-        if (_searchControls) _searchControls.hidden = !_searchExpanded;
-        if (_searchToggle) {
-            _searchToggle.setAttribute('aria-expanded', _searchExpanded ? 'true' : 'false');
-            _searchToggle.textContent = _searchExpanded ? '收起搜索' : '搜索';
-        }
-        if (_searchExpanded) {
-            var search = _search;
-            if (search) setTimeout(function() { if (_search === search && _searchExpanded) { search.focus(); search.select(); } }, 0);
-            return;
-        }
-        if (_search && _search.value) {
-            _search.value = '';
-            renderList({preserveScroll:false});
-        }
+        if (_searchExpanded) { if (_search) { _search.focus(); if (_search.select) _search.select(); } return; }
+        var hadValue = !!((_search && _search.value) || _committedSearchQuery);
+        _searchComposing = false; _committedSearchQuery = '';
+        if (_search) { _search.value = ''; if (document.activeElement === _search) _search.blur(); }
+        if (_searchToggle) _searchToggle.hidden = true;
+        if (hadValue) renderList({preserveScroll:false});
     }
 
     function onPanelKeyDown(event) {
@@ -397,6 +402,7 @@ var SkillsPanel = (function() {
         var group = _filterBoard && _filterBoard.querySelector('.skills-filter-group[data-skill-filter="' + id + '"]');
         if (!group || !group.classList.contains('collapsible')) return;
         var collapsed = group.classList.toggle('collapsed');
+        if (Workbench.PanelPrefs) Workbench.PanelPrefs.write('skills', 'filterExpanded:' + id, !collapsed);
         var label = group.querySelector('.skills-filter-label');
         if (label) {
             label.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
@@ -437,7 +443,19 @@ var SkillsPanel = (function() {
         }
     }
     function selectSkill(skillKey) {
-        _selectedKey = String(skillKey || ''); clearPreviewState();
+        var nextKey = String(skillKey || '');
+        if (nextKey) _selectionClearedByFilter = false;
+        if (nextKey && nextKey === _selectedKey) {
+            var sameEntry = selectedEntry();
+            syncSelectedSkillRows();
+            if (_view === 'trainer' && sameEntry) {
+                var decision = Trainer.reselectDecision(sameEntry, _desiredLevel, trainerSkillPoints(), _preview, _previewLoading, hasFreshPreviewToken(sameEntry));
+                _desiredLevel = decision.desiredLevel;
+                if (decision.needsPreview) scheduleLearnPreview(sameEntry, false);
+            }
+            return;
+        }
+        _selectedKey = nextKey; clearPreviewState();
         var entry = selectedEntry();
         if (_view === 'trainer' && entry) {
             _desiredLevel = Trainer.initialDesiredLevel(entry, trainerSkillPoints());
@@ -735,7 +753,9 @@ var SkillsPanel = (function() {
         }
         cancelPreviewWork(); _snapshot = snapshot; _schemaError = ''; _trainerExpired = false; clearPreviewState(); _lastDiagnostic = null;
         var entries = sourceEntries();
-        if (!entries.some(function(entry) { return entry.skillKey === _selectedKey; })) {
+        if (_view === 'trainer' && _selectionClearedByFilter && !_selectedKey) {
+            // 当前执行目标由筛选/检索显式清空，刷新后不得自动改选另一付费目标。
+        } else if (!entries.some(function(entry) { return entry.skillKey === _selectedKey; })) {
             _selectedKey = entries.length ? entries[0].skillKey : '';
             if (_view === 'trainer' && entries.length) {
                 _desiredLevel = Trainer.initialDesiredLevel(entries[0], trainerSkillPoints());
@@ -1051,9 +1071,9 @@ var SkillsPanel = (function() {
                     requestNavigation('trainer');
                     return true;
                 },
-                searchExpanded:_searchExpanded,
+                searchExpanded:Boolean((_search && _search.value) || (_search && document.activeElement === _search)),
                 collapseSearch:setSearchExpanded,
-                searchToggle:_searchToggle,
+                searchToggle:null,
                 paths:filterPathsForView(),
                 definitions:skillFilterDefinitions(),
                 navigators:_filterNavigators,
@@ -1096,7 +1116,7 @@ var SkillsPanel = (function() {
         if (_shell && detachScale === false) Presenter.releaseShellView(_shell);
         else if (_shell) { _shell.destroy(); _shell.getRoot().remove(); _shell = null; }
         _leftRoot = null; _rightRoot = null; _list = null; _search = null;
-        _searchToggle = null; _searchControls = null; _searchExpanded = false;
+        _searchToggle = null; _searchControls = null; _searchExpanded = false; _searchComposing = false; _committedSearchQuery = ''; _selectionClearedByFilter = false;
         _refreshButton = null; _diagnosticButton = null; _switchButton = null;
         _pendingFocusKey = ''; _armedSkillKey = '';
         if (detachScale !== false && _scaleHandle) { _scaleHandle.detach(); _scaleHandle = null; }
@@ -1208,7 +1228,7 @@ var SkillsPanel = (function() {
                     form:filterPathsForView().form.slice(), status:filterPathsForView().status.slice(),
                     school:filterPathsForView().school.slice()
                 },
-                searchExpanded:_searchExpanded, searchQuery:_search ? String(_search.value || '') : '',
+                searchExpanded:_searchExpanded, searchQuery:activeSearchQuery(),
                 drag:_drag && _drag.debugState(), coordinator:_coordinator.debugState()};
         },
         validateSnapshot: function(snapshot) { return validateSnapshot(snapshot, _view); }

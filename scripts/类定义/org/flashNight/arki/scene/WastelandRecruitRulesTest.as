@@ -98,10 +98,28 @@ class org.flashNight.arki.scene.WastelandRecruitRulesTest {
             check(WastelandRecruitRules.createRun(["m1", "m2", "m3", "m4", "m5", "m0"], "bookrun_bad", "origin", 1000, 7) == null,
                 "new run rejects a non-start route");
             check(WastelandRecruitRules.sameRun(run, org.flashNight.gesh.object.PersistedSnapshot.cloneData(run)), "run identity survives save cloning");
-            var legacyResume:Object = org.flashNight.gesh.object.PersistedSnapshot.cloneData(run);
-            legacyResume.startedAt += 400; legacyResume.nextMapIndex = 2; legacyResume.started = true;
-            check(WastelandRecruitRules.sameRun(run, legacyResume) && legacyResume.nextMapIndex === 2,
-                "legacy active markers with different creation time and progress can resume from the temporary run");
+            var legacy:Object = org.flashNight.gesh.object.PersistedSnapshot.cloneData(run);
+            legacy.v = 1;
+            var child:Object = org.flashNight.gesh.object.PersistedSnapshot.cloneData(legacy);
+            child.startedAt += 1557; child.started = true; child.clockVersion = 1; child.playTimeMs = 17121;
+            var recovered:Object = WastelandRecruitRules.checkpointRun(legacy, child);
+            check(!WastelandRecruitRules.sameRun(legacy, child) && recovered != null
+                && WastelandRecruitRules.sameRun(legacy, recovered) && recovered.playTimeMs == 17121
+                && child.startedAt == 2557, "legacy first-entry timestamp is repaired on a copy of the enrolled child");
+            child.seed++;
+            check(WastelandRecruitRules.checkpointRun(legacy, child) == null, "legacy repair rejects a different seed");
+            child.seed = legacy.seed; child.actor.height++;
+            check(WastelandRecruitRules.checkpointRun(legacy, child) == null, "legacy repair rejects a changed recruit");
+            child.actor.height--; child.clockVersion = 0;
+            check(WastelandRecruitRules.checkpointRun(legacy, child) == null, "legacy repair requires the initialized play clock");
+            child.clockVersion = 1; child.v = run.v;
+            check(run.v == 2 && WastelandRecruitRules.checkpointRun(run, child) == null,
+                "new recruit enrollment rejects a changed timestamp even after entering the stage");
+            check(WastelandRecruitRules.checkpointRun(run, run).startedAt == run.startedAt,
+                "exact enrollment resumes with its original timestamp");
+            child.startedAt = run.startedAt; child.outcome = "victory";
+            check(WastelandRecruitRules.checkpointRun(run, child) == null,
+                "an exact finished child is reserved for settlement and cannot resume");
             var allStages:Array = WastelandRecruitRules.stages(run, 0);
             check(allStages.length === 6, "six selected maps produce six real stages");
             var totalExperience:Number = 0, dropEnemies:Number = 0;
@@ -212,8 +230,11 @@ class org.flashNight.arki.scene.WastelandRecruitRulesTest {
             check(WastelandRecruitRules.graduate(run, "victory", equipment()) == null, "terminal victory without level proof cannot graduate");
             run.graduate = true;
 
-            _root._saveExt = {}; _root.savePath = run.slot; _root.等级 = 20;
-            _root.物品栏 = {装备栏:{getItem:function(slot:String):Object { return {name:equipment()[slot]}; }}};
+            _root._saveExt = {}; _root.savePath = run.originSlot; _root.等级 = 20;
+            var worn:Object = equipment();
+            _root.物品栏 = {装备栏:{getItem:function(slot:String):Object {
+                return worn[slot] == undefined ? null : {name:worn[slot]};
+            }}};
             _root.发布消息 = function(message:String):Void {};
             _root.佣兵个数限制 = 0; _root.同伴数据 = []; _root.可雇佣兵 = []; _root.隐藏的可雇佣兵 = [];
             _root.gameworld = {}; _root.isEasyMode = function():Boolean { return true; };
@@ -222,9 +243,13 @@ class org.flashNight.arki.scene.WastelandRecruitRulesTest {
             for (var h:Number = 0; h < 77; h++) _root.发型库.push("发型" + h);
             MercLibrary.installDefinitions([]);
             WastelandRecruitService.captureOutcome(run);
-            check(run.graduate === true && run.graduateLevel === 20 && run.mercEquipment.手枪 === "PPK",
+            var wrongSlotIgnored:Boolean = run.mercEquipment == null;
+            _root.savePath = run.slot; _root._saveExt = {bookRun:run};
+            WastelandRecruitService.captureOutcome(run);
+            check(wrongSlotIgnored && run.graduate === true && run.graduateLevel === 20
+                && run.mercEquipment.手枪 === "PPK" && run.mercEquipment.手枪2 === "",
                 "terminal capture records actual equipped item names");
-            _root.savePath = "origin_fixture";
+            _root.savePath = run.originSlot; _root._saveExt = {};
             check(WastelandRecruitService.settleGraduate(run) && _root.可雇佣兵.length === 1
                 && _root.可雇佣兵[0][19].招募技能.小跳 === 2,
                 "settlement inserts the graduate and its permanent skills into the live hire pool");

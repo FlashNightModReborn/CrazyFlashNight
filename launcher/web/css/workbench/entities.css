@@ -323,6 +323,41 @@
     text-align:center;
 }
 
+.item-card-compact-price { display:none; }
+.item-grid-compact .kshop-card .item-card-compact-price,
+.item-grid-compact .npcshop-catalog-card .item-card-compact-price {
+    position:absolute;
+    right:1px;
+    bottom:1px;
+    z-index:4;
+    display:block;
+    max-width:calc(100% - 2px);
+    padding:0 3px;
+    box-sizing:border-box;
+    overflow:hidden;
+    color:var(--wb-text);
+    background:color-mix(in srgb,var(--wb-bg) 88%,transparent);
+    border:1px solid color-mix(in srgb,var(--wb-line) 72%,transparent);
+    font:700 10px/12px Consolas,"Microsoft YaHei",monospace;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-.02em;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    pointer-events:none;
+}
+.item-grid-compact .kshop-card:has(.balance-weight-badge):not(:has(.procurement-highlight-badge)) .item-card-compact-price,
+.item-grid-compact .npcshop-catalog-card:has(.balance-weight-badge):not(:has(.procurement-highlight-badge)) .item-card-compact-price {
+    right:auto;
+    bottom:auto;
+    left:1px;
+    top:1px;
+    max-width:calc(100% - 20px);
+}
+.item-grid-compact .kshop-card-locked .item-card-compact-price,
+.item-grid-compact .npcshop-catalog-card.locked .item-card-compact-price {
+    color:var(--wb-muted);
+}
+
 /* Compact icon-first density switch. Accessible text stays in DOM while
    crisp 14×14 icons reclaim ~90px of header space. */
 .item-grid-mode-switch,

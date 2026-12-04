@@ -14,7 +14,9 @@ namespace CF7Launcher.Tasks
         }
         private static readonly HashSet<string> BeforeEffectErrors = new HashSet<string>(StringComparer.Ordinal) {
             "unsupported_version", "unsupported_cmd", "invalid_payload", "invalid_settings", "invalid_keys",
-            "reserved_key", "key_conflict", "save_unavailable", "settings_unavailable"
+            "reserved_key", "key_conflict", "save_unavailable", "settings_unavailable",
+            "revive_unavailable", "actor_alive", "resurrection_restricted", "no_revive_coin",
+            "revive_target_unavailable", "return_in_progress", "return_base_unavailable"
         };
         private static readonly string[] ResponseControlFlags = {
             "success", "requiresReconcile", "applied", "durable", "needsSaveRetry", "migrationPending",

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -11,6 +11,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using CF7Launcher.Guardian;
 using CF7Launcher.Save;
+using static CF7Launcher.Save.SlotProfileReader;
 
 namespace CF7Launcher.Tasks
 {
@@ -760,27 +761,6 @@ namespace CF7Launcher.Tasks
             }
         }
 
-        private static double SafeNum(JArray arr, int index)
-        {
-            if (arr == null || index >= arr.Count)
-                return double.NaN;
-            JToken t = arr[index];
-            if (t == null || t.Type == JTokenType.Null)
-                return double.NaN;
-            try { return t.Value<double>(); }
-            catch { return double.NaN; }
-        }
-
-        private static string SafeStr(JArray arr, int index)
-        {
-            if (arr == null || index >= arr.Count)
-                return null;
-            JToken t = arr[index];
-            if (t == null || t.Type == JTokenType.Null)
-                return null;
-            return t.ToString();
-        }
-
         // ==================== load ====================
 
         private string HandleLoad(JObject payload)
@@ -943,15 +923,6 @@ namespace CF7Launcher.Tasks
             return result.ToString(Formatting.None);
         }
 
-        // Slot names consumed by MercPortraits. Only equipped item names leave the archive list.
-        private static readonly (string Field, string Slot)[] PortraitEquipmentSlots =
-        {
-            ("head", "头部装备"), ("body", "上装装备"), ("hand", "手部装备"),
-            ("leg", "下装装备"), ("foot", "脚部装备"), ("neck", "颈部装备"),
-            ("primary", "长枪"), ("secondary1", "手枪"), ("secondary2", "手枪2"),
-            ("melee", "刀"), ("grenade", "手雷")
-        };
-
         private JObject BuildListEntry(
             string slot,
             IDictionary<string, string> displayNames, SaveResolutionContext catalog)
@@ -988,106 +959,23 @@ namespace CF7Launcher.Tasks
                 }
             }
 
-            bool corrupt = false;
-            string mainProgress = null;
-            string characterName = null;
-            long size = 0;
-            string lastModified = null;
-
-            if (hasJson)
-            {
-                try
-                {
-                    FileInfo fi = new FileInfo(jsonPath);
-                    size = fi.Length;
-                    lastModified = fi.LastWriteTimeUtc.ToString("o");
-                    string text = File.ReadAllText(jsonPath, Encoding.UTF8);
-                    JObject data = JObject.Parse(text);
-                    SaveMigrator.NormalizeResolvedSnapshot(data);
-                    if (!SaveMigrator.ValidateResolvedSnapshot(data))
-                    {
-                        corrupt = true;
-                    }
-                    characterName = DeriveCharacterName(data);
-                    mainProgress = DeriveMainProgress(data);
-                    var actor = data["0"] as JArray;
-                    var gear = data["1"] as JArray;
-                    var story = data["3"];
-                    if (story?.Type == JTokenType.Integer) entry["storyProgress"] = story.DeepClone();
-                    if (actor != null)
-                    {
-                        if (actor.Count > 1 && actor[1].Type == JTokenType.String) entry["gender"] = actor[1].DeepClone();
-                        if (actor.Count > 11 && int.TryParse(actor[11]?.ToString(), out int difficulty) && difficulty >= 0 && difficulty < 3)
-                            entry["difficulty"] = new[] { "平衡模式", "逆天模式（简单）", "挑战模式（自限）" }[difficulty];
-                    }
-                    if (gear != null && gear.Count >= 2)
-                    {
-                        var look = new JObject { ["face"] = SafeStr(gear, 0), ["hair"] = SafeStr(gear, 1) };
-                        if (data["inventory"] is JObject inventory && inventory["装备栏"] is JObject equipped)
-                        {
-                            var outfit = new JObject();
-                            foreach (var (field, key) in PortraitEquipmentSlots)
-                                if (equipped[key] is JObject item && item["name"]?.Type == JTokenType.String)
-                                    outfit[field] = item["name"].DeepClone();
-                            look["equipment"] = outfit;
-                            // Keep the original list fields for Web builds that predate the bust.
-                            if (outfit["body"] != null) look["upper"] = outfit["body"].DeepClone();
-                            if (outfit["leg"] != null) look["lower"] = outfit["leg"].DeepClone();
-                            if (outfit["foot"] != null) look["footwear"] = outfit["foot"].DeepClone();
-                        }
-                        entry["appearance"] = look;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    corrupt = true;
-                    LogManager.Log("[ArchiveTask] List: " + slot + " JSON parse failed: " + ex.Message);
-                }
-            }
+            entry.Merge(SlotProfileReader.ReadArchiveFields(jsonPath, slot, hasJson, this));
 
             if (hasJson && !hasTomb)
             {
                 try
                 {
                     string token = _editorHistory.Token(slot, jsonPath);
-                    if (token != null) entry["editUndoToken"] = token;
+                    if (token != null) entry.Property("corrupt").AddBeforeSelf(new JProperty("editUndoToken", token));
                 }
                 catch (Exception ex) when (ex is IOException || ex is JsonException || ex is UnauthorizedAccessException)
                 { LogManager.Log("[ArchiveTask] edit history unavailable: " + ex.Message); }
             }
-            entry["corrupt"] = corrupt;
-            entry["size"] = size;
-            entry["lastModified"] = lastModified != null ? (JToken)lastModified : JValue.CreateNull();
-            entry["mainProgress"] = mainProgress != null ? (JToken)mainProgress : JValue.CreateNull();
-            entry["characterName"] = characterName != null ? (JToken)characterName : JValue.CreateNull();
             entry["displayName"] = _slotCatalog.ResolveDisplayName(
                 slot,
-                characterName,
+                entry.Value<string>("characterName"),
                 displayNames);
             return entry;
-        }
-
-        private static string DeriveCharacterName(JObject data)
-        {
-            JArray player = data.Value<JArray>("0");
-            if (player == null) return null;
-            string name = SafeStr(player, 0);
-            return string.IsNullOrWhiteSpace(name) ? null : name;
-        }
-
-        /// <summary>
-        /// 从 mydata 结构中抽取主线进度展示串。
-        /// 结构参考 SaveManager.as:206："角色名=" + raw[0][0] + " 等级=" + raw[0][3]。
-        /// 解析失败返回 null。
-        /// </summary>
-        private static string DeriveMainProgress(JObject data)
-        {
-            JArray player = data.Value<JArray>("0");
-            if (player == null || player.Count < 4) return null;
-            string name = SafeStr(player, 0);
-            double level = SafeNum(player, 3);
-            if (name == null || double.IsNaN(level)) return null;
-            return name + " Lv." + ((int)level);
         }
 
         // ==================== 工具方法 ====================

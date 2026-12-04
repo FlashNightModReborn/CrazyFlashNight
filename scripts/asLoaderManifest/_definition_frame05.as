@@ -129,6 +129,3 @@ _root.__boot.f36_9 = function() {
 _root.__boot.f36_11 = function() {
     #include "../逻辑/单位函数/单位函数_aka_战宠进阶_扩展.as"
 };
-_root.__boot.f36_10 = function() {
-    #include "../逻辑/单位函数/单位函数_fs_护盾函数.as"
-};

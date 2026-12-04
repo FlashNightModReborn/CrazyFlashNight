@@ -1,4 +1,6 @@
-﻿/** 可复现的招募角色、路线、关卡和掉落规则；不读写玩家或存档。 */
+﻿import org.flashNight.gesh.object.PersistedSnapshot;
+
+/** 可复现的招募角色、路线、关卡和掉落规则；不读写玩家或存档。 */
 class org.flashNight.arki.scene.WastelandRecruitRules {
     private static var MALE_NAMES:Array = ["林岳", "陈锋", "周野", "韩川", "许沉", "陆航", "赵启", "高远", "郑铎", "罗铮", "唐骁", "魏岚"];
     private static var FEMALE_NAMES:Array = ["林溪", "陈雨", "周宁", "韩梅", "许晴", "陆遥", "赵楠", "高月", "郑秋", "罗琳", "唐薇", "魏雪"];
@@ -44,7 +46,7 @@ class org.flashNight.arki.scene.WastelandRecruitRules {
             ? org.flashNight.gesh.object.PersistedSnapshot.cloneData(career.actor) : actorForSeed(seed);
         ensureSkillState(actor);
         if (!validActor(actor)) return null;
-        var run:Object = {v:1, bookId:org.flashNight.arki.scene.WastelandRecruitDefinition.BOOK_ID,
+        var run:Object = {v:2, bookId:org.flashNight.arki.scene.WastelandRecruitDefinition.BOOK_ID,
             slot:slot, originSlot:origin, seed:seed, startedAt:startedAt, outcome:"active",
             route:route.slice(), actor:actor, nextMapIndex:0, graduate:false, debug:false, loadout:[]};
         if (career != null && career.equipment != null) run.mercEquipment = org.flashNight.gesh.object.PersistedSnapshot.cloneData(career.equipment);
@@ -81,13 +83,30 @@ class org.flashNight.arki.scene.WastelandRecruitRules {
             && b.bookId === a.bookId && typeof a.slot == "string" && a.slot.indexOf("bookrun_") == 0
             && a.slot === b.slot && a.originSlot === b.originSlot && a.originSlot !== a.slot
             && validSeed(a.seed) && a.seed === b.seed && whole(a.startedAt, 1, 9007199254740991)
-            && whole(b.startedAt, 1, 9007199254740991);
+            && a.startedAt === b.startedAt;
     }
     public static function validRun(run:Object):Boolean {
         if (!sameRun(run, run) || !org.flashNight.arki.scene.WastelandRecruitDefinition.validRoute(run.route)
                 || !validActor(run.actor) || !whole(run.nextMapIndex, 0, run.route.length) || typeof run.graduate != "boolean") return false;
         return run.outcome == "active" || run.outcome == "victory" || run.outcome == "failure"
             || run.outcome == "defeat" || run.outcome == "retreat" || run.outcome == "abandoned";
+    }
+    /** Host 分别从原槽和独立子槽读档。旧版首次进场会改写子槽时刻，恢复时只修正读出的副本。 */
+    public static function checkpointRun(enrolled:Object, saved:Object):Object {
+        if (!validRun(enrolled) || !validRun(saved) || enrolled.v !== saved.v
+                || enrolled.outcome !== "active" || saved.outcome !== "active"
+                || !PersistedSnapshot.sameData(enrolled.route, saved.route)
+                || !PersistedSnapshot.sameData(enrolled.actor, saved.actor)) return null;
+        if (sameRun(enrolled, saved)) return PersistedSnapshot.cloneData(saved);
+        if (enrolled.v !== 1
+                || enrolled.debug !== false || saved.debug !== false
+                || enrolled.graduate !== false || saved.graduate !== false
+                || saved.started !== true || saved.clockVersion !== 1
+                || !whole(saved.playTimeMs, 0, 9007199254740991)
+                || saved.startedAt <= enrolled.startedAt) return null;
+        var restored:Object = PersistedSnapshot.cloneData(saved);
+        restored.startedAt = enrolled.startedAt;
+        return sameRun(enrolled, restored) ? restored : null;
     }
     private static function experienceTo(level:Number):Number {
         var total:Number = 0;

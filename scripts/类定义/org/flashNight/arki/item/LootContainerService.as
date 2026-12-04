@@ -1441,6 +1441,14 @@ class org.flashNight.arki.item.LootContainerService {
         return record != null && record.transportDetachNeeded === true;
     }
 
+    public static function pauseDiagnostics():Object {
+        var record:Object = _active != null ? _active : _reservation;
+        return {lane:getObservationLane(), state:record.state, attempt:record.openAttemptSeq,
+            acceptedAttempt:record.acceptedOpenAttemptSeq, recoveryAttempt:record.recoveryPendingOpenAttemptSeq,
+            detach:record.transportDetachNeeded === true, releasePending:record.suspendPauseReleasePending === true,
+            commitPending:record.pendingCommit != null, terminalPending:record.pendingTerminal != null};
+    }
+
     /**
      * O1 临时只读观测面：把标准权威车道归一为固定类别名，供软锁心跳采样归因。
      * 只读取 _reservation/_active 的现存字段，不创建/收束 authority、不改任何状态。

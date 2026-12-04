@@ -114,7 +114,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
         check(TagManager.checkModAvailability(host,host.getData(),slug) < 0, "ammo slot conflict");
         host.value.mods = [slug];
         var d:Object = host.getData().data;
-        check(d.power == 1120 && d.split == 1 && d.bullet == "巴雷特子弹", "eight into one");
+        check(d.power == 1120 && d.split == 1 && d.bullet == "自锻独头弹", "eight into one");
         check(d.velocity == 80, "slug attachment has the Barrett base velocity");
         host.value.mods = [slug,"霰弹枪口收束器"];
         check(host.getData().data.velocity == 92, "existing +15% muzzle still applies to slug speed");

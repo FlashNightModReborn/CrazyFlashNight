@@ -419,12 +419,22 @@ namespace CF7Launcher.AgentHarness
             return null;
         }
 
+        internal Func<JObject> ObservePause { get; set; }
+        internal Action RequestPause { get; set; }
+
         private async Task<JObject> HandleWorldSnapshotAsync(JObject @params, CancellationToken ct)
         {
             JObject bindErr = await EnsureBoundForCurrentSlotAsync(ct).ConfigureAwait(false);
             if (bindErr != null) return bindErr;
 
             var cmd = new JObject { ["sub"] = "world_snapshot" };
+            if (@params?["pauseOnly"]?.Type == JTokenType.Boolean && (bool)@params["pauseOnly"]) {
+                cmd["pauseOnly"] = true;
+                var reply = await SendAs2CommandAsync(cmd, 6000, ct).ConfigureAwait(false);
+                if (reply != null && ObservePause != null)
+                    reply["hostPause"] = await RunOnUiAsync(ObservePause, ct).ConfigureAwait(false);
+                return reply;
+            }
             if (@params?["includePlayer"] != null)
                 cmd["includePlayer"] = @params["includePlayer"].DeepClone();
             int timeoutMs = @params?.Value<int?>("timeoutMs") ?? 6000;
@@ -438,13 +448,18 @@ namespace CF7Launcher.AgentHarness
 
             // These inputs belong to the native window. Flash owns movement and combat keys.
             string action = (string)@params?["act"];
-            if (action == "advance_dialogue" || action == "return_after_victory")
+            if (action == "advance_dialogue" || action == "return_after_victory" || action == "toggle_pause")
             {
                 return await RunOnUiAsync(() =>
                 {
                     string currentSlot = (string)ReadLaunchStatusSnapshot()["saveRuntime"]?["savePath"];
                     if (!AgentHarnessPolicy.IsValidAgentSlot(currentSlot) || currentSlot != _boundAs2Slot)
                         return new JObject { ["ok"] = false, ["error"] = "no_valid_agent_slot_loaded" };
+                    if (action == "toggle_pause") {
+                        if (RequestPause == null) return new JObject { ["ok"]=false, ["error"]="pause_unavailable" };
+                        RequestPause();
+                        return new JObject { ["ok"]=true, ["act"]=action, ["stage"]="dispatched" };
+                    }
                     if (action == "return_after_victory")
                     {
                         if (_clickVictoryReturn?.Invoke() != true)

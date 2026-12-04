@@ -896,6 +896,70 @@ namespace Launcher.Tests.Tasks
             }
         }
 
+        [Theory]
+        [InlineData(81, 80, true)]
+        [InlineData(256, 255, true)]
+        [InlineData(257, 255, false)]
+        [InlineData(81, 256, false)]
+        public void SnapshotResponse_ValidatesExpandedLearnedRows(int rowCount, int lastIndex, bool accepted)
+        {
+            var sent = new List<JObject>();
+            var web = new List<JObject>();
+            using (var task = NewTask(value => { sent.Add(ParseWire(value)); return true; }, web))
+            {
+                task.HandleWebRequest("snapshot", Request("snapshot", "skill.snapshot.expanded"));
+                JObject response = Snapshot(12, null, null);
+                var learned = (JArray)response["learned"];
+                for (int index = 1; index < rowCount; index++)
+                {
+                    var row = (JObject)learned[0].DeepClone();
+                    row["skillKey"] = "fixture-" + index;
+                    row["orderIndex"] = index == rowCount - 1 ? lastIndex : index;
+                    learned.Add(row);
+                }
+                response["task"] = "skill_response";
+                response["callId"] = (int)sent[0]["callId"];
+                task.HandleFlashResponse(response, null);
+
+                var reply = Assert.Single(web);
+                Assert.Equal(accepted, (bool)reply["success"]);
+                if (accepted)
+                    Assert.Equal(rowCount, ((JArray)reply["learned"]).Count);
+                else
+                    Assert.Equal("malformed_response", (string)reply["error"]);
+            }
+        }
+
+        [Theory]
+        [InlineData(80, true)]
+        [InlineData(255, true)]
+        [InlineData(256, false)]
+        public void ReorderRequest_ValidatesExpandedTargetIndex(int targetIndex, bool accepted)
+        {
+            var sent = new List<JObject>();
+            var web = new List<JObject>();
+            using (var task = NewTask(value => { sent.Add(ParseWire(value)); return true; }, web))
+            {
+                JObject request = Request("reorder", "skill.reorder.expanded");
+                request["payload"]["targetIndex"] = targetIndex;
+                task.HandleWebRequest("reorder", request);
+
+                if (accepted)
+                {
+                    Assert.Equal(targetIndex, (int)Assert.Single(sent)["targetIndex"]);
+                    JObject snapshot = Snapshot(13, null, null);
+                    snapshot["learned"][0]["orderIndex"] = targetIndex;
+                    task.HandleFlashResponse(WriteSuccess((int)sent[0]["callId"], true, 13, snapshot), null);
+                    Assert.True((bool)Assert.Single(web)["success"]);
+                }
+                else
+                {
+                    Assert.Empty(sent);
+                    Assert.Equal("invalid_payload", (string)Assert.Single(web)["error"]);
+                }
+            }
+        }
+
         [Fact]
         public void TrainerContext_RejectsManageOnlyLoadoutWritesBeforeFlash()
         {

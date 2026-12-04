@@ -45,7 +45,7 @@ function fixture(initialSlot) {
         slotDict:{}, counter:0, totalUnits:0, processedCount:0, getTotalUnitsCount:countUnits,
         add:addUnit, remove:removeUnit, tick:moveWheel};
     const world = {暂停:false};
-    const server = {currentFrame:0, gameFrame:0, gameFrameAdvanced:false, hasSentThisFrame:true, _root:world};
+    const server = {currentFrame:0, gameFrame:0, gameFrameAdvanced:false, _capturePauseAckPending:false, hasSentThisFrame:true, _root:world};
     const totals = {task:0, scene:0, wave:0, stage:0};
     const context = {_root:world, SceneManager:{instance:{update(){ totals.scene++; }}},
         WaveSpawner:{instance:{tick(){ totals.wave++; }}}, StageManager:{instance:{tick(){ totals.stage++; }}},

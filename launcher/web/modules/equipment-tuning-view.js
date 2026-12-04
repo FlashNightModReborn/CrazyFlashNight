@@ -403,27 +403,30 @@ var EquipmentTuningView = (function() {
         return true;
     };
 
+    TuningView.prototype._resetPreviewIntent = function() {
+        this._previewPendingOperation = '';
+        this._previewIntentKey = '';
+        this._previewPendingGeneration = 0;
+        this._quickCommitIntent = null;
+        this._modIntent = null;
+    };
     TuningView.prototype.closeSession = function() {
         this._closeInspector();
         this._setConversionProjection(false);
         if (this._enhancePreviewTimer) clearTimeout(this._enhancePreviewTimer);
         this._enhancePreviewTimer = 0;
         this._queuedEnhanceLevel = null;
-        this._previewPendingOperation = '';
-        this._previewIntentKey = '';
-        this._previewPendingGeneration = 0;
-        this._quickCommitIntent = null;
-        this._modIntent = null;
+        this._resetPreviewIntent();
         this._mux.closeSession();
         this._panelInstanceId = ''; this._viewSessionId = '';
         this._source = this._sourceItem = this._target = this._targetItem = this._snapshot = this._preview = this._previewDiagnostic = null;
-        this._previewIntentKey = ''; this._invalidateTooltipAuthority(false);
+        this._invalidateTooltipAuthority(false);
         this._busy = false; this._inventoryWriteHandle = null; this._readPending = false; this._detaching = false;
         this._needsReconcile = false; this._lastCommitCallId = '';
         this._refreshRetryRequired = false; this._refreshRetryPending = false;
         this._refreshReconcileCallId = ''; this._refreshChanged = false; this._loadoutBarrier = null;
         this._conversionCandidates = []; this._conversionLoading = false; this._conversionError = '';
-        this._modFilterPath = defaultModFilterPath(); this._replaceCandidateKey = ''; this._replaceCandidateName = '';
+        this._modFilterPath = defaultModFilterPath(); this._modSearchQuery = ''; this._replaceCandidateKey = ''; this._replaceCandidateName = '';
         this._resetInfoPanel(); this._quickCommitIntent = this._modIntent = this._previewFocusIntent = this._detailScrollAnchor = null;
         this._interactionAnnouncement = ''; this._clearCustomizationMode();
         this._status = '调制会话已关闭'; this._emit(); this.render({preserveScroll:false});
@@ -616,11 +619,7 @@ var EquipmentTuningView = (function() {
         if (reconcileAfterCallId) payload.reconcileAfterCallId = reconcileAfterCallId;
         if (!(options && options.preserveSnapshot && this._snapshot)) this._snapshot = null;
         this._preview = null;
-        this._previewPendingOperation = '';
-        this._previewIntentKey = '';
-        this._previewPendingGeneration = 0;
-        this._quickCommitIntent = null;
-        this._modIntent = null;
+        this._resetPreviewIntent();
         this._status = this._stickyErrorStatus || (reconcileAfterCallId ? '正在确认上次操作结果' : '正在同步调制状态');
         this._readPending = true;
         this.render();
@@ -695,6 +694,21 @@ var EquipmentTuningView = (function() {
         return !!callId;
     };
 
+    TuningView.prototype._clearFilteredModPreview = function() {
+        var intent = this._modIntent;
+        if (!intent || (intent.operation !== 'install_mod' && intent.operation !== 'replace_mod')
+                || (intent.phase !== 'preview_pending' && intent.phase !== 'preview_ready')) return;
+        if (intent.phase === 'preview_pending') {
+            this._mux.cancelPreview();
+            this._readPending = false;
+        }
+        this._resetPreviewIntent();
+        this._preview = null;
+        this._previewDiagnostic = null;
+        this._previewFocusIntent = null;
+        this._status = '当前筛选已隐藏这个配件，请重新选择。';
+        this._emit();
+    };
     TuningView.prototype.requestPreview = function(operation, extra) {
         operation = String(operation || this._operation);
         if (!isOperation(operation) || !tuningSourceSupports(this._source, operation)) return false;

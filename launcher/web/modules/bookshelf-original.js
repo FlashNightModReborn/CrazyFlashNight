@@ -36,7 +36,7 @@
         if (this.key === key) return;
         this.hide(); this.key = key; this.definition = definition;
         var self = this, epoch = this.epoch;
-        this.toolbar.innerHTML = '<button data-original="back">返回章节</button>'
+        this.toolbar.innerHTML = '<button class="bs-orig-back" data-original="back">‹ 返回历险</button>'
             + '<span class="bookshelf-original-label">原版 · 无奖励</span>'
             + '<span class="bookshelf-original-keys"></span>'
             + '<button data-original="pause" disabled>暂停</button><button data-original="restart" disabled>重新载入</button>';

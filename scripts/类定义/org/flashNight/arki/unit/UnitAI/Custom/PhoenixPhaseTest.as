@@ -6,6 +6,8 @@ import org.flashNight.arki.bullet.Factory.BulletFactory;
 import org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor;
 import org.flashNight.arki.bullet.BulletComponent.Collider.AABBColliderFactory;
 import org.flashNight.arki.bullet.BulletComponent.Collider.AABBCollider;
+import org.flashNight.arki.component.Buff.BuffCalculationType;
+import org.flashNight.arki.component.Buff.PodBuff;
 import org.flashNight.arki.component.Damage.ActualTerminalDamageHandle;
 import org.flashNight.arki.component.Damage.DamageResult;
 import org.flashNight.arki.component.Shield.ShieldStack;
@@ -123,6 +125,9 @@ class org.flashNight.arki.unit.UnitAI.Custom.PhoenixPhaseTest {
             check(c.shieldId===-1 && u.shield.getShieldCount()==0,"no shield on spawn: "+c.shieldId+"/"+u.shield.getShieldCount());
             checkBehavior("phase-one");capture("standing");u.hp=1000;
             check(!c.transition && c.phase==0,"1500 HP no longer starts a transition");
+            u.buffManager.recordCrumbleCeilingLoss(1283);
+            marks.reducedMax=marks.baseMax-1283;
+            check(u.hp满血值==marks.reducedMax,"opening life records a 1283-point crumble loss");
             u._y=u.Z轴坐标-50;u.浮空=true;
             ActualTerminalDamageHandle.getInstance().handleBulletDamage({},dummy,u,null,new DamageResult());
             check(c.transition && u.hp==1 && c.count==1,"real forced-terminal damage is intercepted before public zero HP");
@@ -156,13 +161,16 @@ class org.flashNight.arki.unit.UnitAI.Custom.PhoenixPhaseTest {
                 check(u.shield.absorbDamage(250,false,1)==0,"ordinary hit spends the shield");
                 marks.firstShield=c.shieldId;
                 check(marks.down && c.count==1 && c.impacts==1 && hits==1,"one full grounded phase-two transition and one real burst");
-                check(u.hp>marks.baseMax*.95 && !u.无敌 && deaths==0 && rewards==0,"phase two refills without early settlement or permanent invulnerability");
+                check(u.hp满血值==marks.reducedMax && u.hp<=marks.reducedMax && u.hp>marks.reducedMax*.95,
+                    "phase two refills from the reduced ceiling and retains opening-life crumble");
+                check(!u.无敌 && deaths==0 && rewards==0,"phase two resumes without early settlement or permanent invulnerability");
                 check(Math.abs(u.行走X速度-marks.speed*1.5)<.001,"phase-two speed is applied once through the existing derived speed");
                 u.Z轴坐标=12.013;u._y=-55;u.浮空=true;
                 var lethal:Object=BulletFactory.createSettlementBullet({子弹种类:"近战子弹",伤害类型:"真伤",
-                    子弹威力:10000000,霰弹值:1,击倒率:1,水平击退速度:4,垂直击退速度:4},dummy);
+                    子弹威力:10000000,霰弹值:1,击溃:10,击倒率:1,水平击退速度:4,垂直击退速度:4},dummy);
                 u.无敌=false;u.man.无敌标签=false;u.防止无限飞=false;
                 BulletQueueProcessor.injectHit(lethal,dummy,u,u._x,u._y-70,1);
+                check(u.__crumbleCeilingLoss>=1500,"lethal hit accumulates more crumble than the final base HP");
                 check(c.transition && u.hp==1 && !u._killed && deaths==0 && c.thinker._parent===u,
                     "real melee direct-death producer cannot settle an intermediate life");
                 check(u.shield.getShieldById(marks.firstShield)==null,"bypass into next transition retires only the old layer");
@@ -194,6 +202,7 @@ class org.flashNight.arki.unit.UnitAI.Custom.PhoenixPhaseTest {
                 check(c.count==2 && c.impacts==2 && hits==2,"third-phase landing emits one local impact");
                 check(u.man._visible && c.aura!=undefined,"final handoff restores the standing body and its existing ember aura");
                 check(u.hp==1500 && u.hp满血值==1500 && !u.无敌 && !u.浮空,"final phase preserves existing HP and restores ordinary combat");
+                check(u.__crumbleCeilingLoss==0,"the final life clears accumulated crumble");
                 check(deaths==0 && rewards==0 && !u._killed,"neither intermediate life settles a kill");
                 check(u.shield.getShieldById(c.shieldId).getMaxCapacity()==marks.baseMax && c.shieldId!=marks.firstShield,"last handoff uses first-life HP, even at 1500 HP");
                 var original:Number=u.shield.getCapacity();
@@ -225,6 +234,8 @@ class org.flashNight.arki.unit.UnitAI.Custom.PhoenixPhaseTest {
         }
         if(step==4 && age>=marks.knockAge+2) {
             check(u.状态=="被击" && !u.浮空,"living Nirvana keeps its existing anti-knockdown branch");
+            u.buffManager.addBuffImmediate(new PodBuff("hp满血值",BuffCalculationType.ADD,100),"phoenix-test-max-hp");
+            u.buffManager.recordCrumbleCeilingLoss(1283);
             u.hp-=100000;step=5;return;
         }
         if(step==5 && c.transition && c.step=="show" && c.frame<159) {
@@ -254,6 +265,14 @@ class org.flashNight.arki.unit.UnitAI.Custom.PhoenixPhaseTest {
             check(c.shieldId===-1 && u.shield.getShieldCount()==0,"unmarked alternate Phoenix receives no protection: "+c.shieldId+"/"+u.shield.getShieldCount());
             check(c.count==1 && c.impacts==1 && hits==3,"Nirvana shares the same final transition without a first-life replay");
             check(deaths==1 && rewards==1,"fused transition still has no early death settlement");
+            check(u.__crumbleCeilingLoss==0 && u.hp满血值==1600 && u.hp==1600,
+                "Nirvana refills to the live final ceiling including its existing 100 HP buff");
+            var finalHit:Object=BulletFactory.createSettlementBullet({子弹种类:"普通子弹",伤害类型:"真伤",
+                子弹威力:10,命中率:100000,霰弹值:1,击溃:1,击倒率:1,水平击退速度:0,垂直击退速度:0},dummy);
+            u.躲闪率=0;u.懒闪避=0;
+            BulletQueueProcessor.injectHit(finalHit,dummy,u,u._x,u._y-70,1);
+            check(u.__crumbleCeilingLoss==16 && u.hp满血值==1584 && u.hp>0 && u.hp<=u.hp满血值,
+                "new crumble damages the final life using its live 1600 HP ceiling");
             trace("PhoenixPhaseTest Complete Transitions: 3");finish();
         }
     }

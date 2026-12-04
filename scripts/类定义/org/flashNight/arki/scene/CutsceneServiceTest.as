@@ -27,6 +27,8 @@ class org.flashNight.arki.scene.CutsceneServiceTest {
     private static var _testedMovies:Object = {};
     private static var _testedCount:Number = 0;
     private static var _unloadCalls:Number = 0;
+    private static var _watchSeen:Number = 0;
+    private static var _reentrantLease:String = null;
     private static var _expectedDepth:Number;
     private static var _rootKeys:Array = ["暂停", "外部动画加载壳mc", "最上层发布文字提示", "获得翻译"];
 
@@ -166,6 +168,114 @@ class org.flashNight.arki.scene.CutsceneServiceTest {
         setBase(false);
     }
 
+    private static function throwPauseWatchError():Void {
+        throw new Error("synthetic_watch_error");
+    }
+
+    private static function countPauseWatchNotice():Void {
+        _watchSeen++;
+    }
+
+    private static function acquireReentrantLease(nv:Boolean):Void {
+        if (!nv && _reentrantLease == null) {
+            _reentrantLease = PauseManager.lease(true, "reentrant_owner");
+        }
+    }
+
+    private static function throwRemoveListenerError():Void {
+        throw new Error("removeListener_boom");
+    }
+
+    private static function noopLoaderMethod():Void {
+    }
+
+    private static function throwUnloadClipError():Void {
+        _unloadCalls++;
+        throw new Error("unloadClip_boom");
+    }
+
+    private static function testPauseWatchAndCleanupResilience():Void {
+        // 1. PauseManager: throwing subscriber must not poison _dispatching or block peers.
+        setBase(false);
+        _watchSeen = 0;
+        var badSub:String = PauseManager.subscribe(throwPauseWatchError, null);
+        var goodSub:String = PauseManager.subscribe(countPauseWatchNotice, null);
+        PauseManager.set(true, "manual");
+        PauseManager.set(false, "manual");
+        PauseManager.unsubscribe(badSub);
+        PauseManager.unsubscribe(goodSub);
+        check(_watchSeen == 2 && !PauseManager.isPaused(), "throwing pause subscriber isolates error and keeps notifications alive");
+
+        // 2. PauseManager: synchronous reentrant lease during release must keep effective pause true,
+        // and releasing the reentrant lease later must restore false.
+        _reentrantLease = null;
+        var reSub:String = PauseManager.subscribe(acquireReentrantLease, null);
+        var firstLease:String = PauseManager.lease(true, "initial_owner");
+        PauseManager.releaseLease(firstLease);
+        PauseManager.unsubscribe(reSub);
+        check(_reentrantLease != null && PauseManager.isPaused() && PauseManager.diagnostics().total == 1,
+            "reentrant lease during release preserves effective pause");
+        PauseManager.releaseLease(_reentrantLease);
+        _reentrantLease = null;
+        check(!PauseManager.isPaused() && PauseManager.diagnostics().total == 0,
+            "releasing reentrant lease restores unpaused state");
+
+        // 3. CutsceneService: removeListener throw must not leak retired queue or animation lease;
+        // unloadClip throw while target stays alive must hold lease without dropping queue or replaying cleanup.
+        var cls:Object = CutsceneService;
+        var hadRetired:Boolean = cls["_retired"] != null;
+        if (!hadRetired) cls["_retired"] = [];
+        var tickFn:Function = cls["tick"];
+        var remLease:String = PauseManager.leaseLegacyAnimation("animation");
+        var remClip:MovieClip = _root.createEmptyMovieClip("__csTestRemErr", _root.getNextHighestDepth());
+        var remSession:Object = {
+            name: "__csTestRemErr", leaseId: remLease, cleanupPhase: 0, terminal: true,
+            listener: {},
+            loader: { removeListener: throwRemoveListenerError, unloadClip: noopLoaderMethod }
+        };
+        cls["_retired"].push(remSession);
+        tickFn();
+        check(pending() == 1 && remSession.cleanupPhase == 1 && _root.__csTestRemErr == undefined,
+            "removeListener throw still cleans target and queues lease retirement");
+        tickFn();
+        check(pending() == 0 && !PauseManager.isPaused(),
+            "removeListener throw retires animation lease on next frame");
+
+        _unloadCalls = 0;
+        var holdLease:String = PauseManager.leaseLegacyAnimation("animation");
+        var peerLease:String = PauseManager.leaseLegacyAnimation("animation");
+        var holdClip:MovieClip = _root.createEmptyMovieClip("__csTestUnloadErr", _root.getNextHighestDepth());
+        var holdSession:Object = {
+            name: "__csTestUnloadErr", leaseId: holdLease, cleanupPhase: 0, terminal: true,
+            listener: {},
+            loader: { removeListener: noopLoaderMethod, unloadClip: throwUnloadClipError }
+        };
+        var peerSession:Object = {
+            name: "__csTestPeerMissing", leaseId: peerLease, cleanupPhase: 0, terminal: true,
+            listener: {},
+            loader: { removeListener: noopLoaderMethod, unloadClip: noopLoaderMethod }
+        };
+        cls["_retired"].push(holdSession);
+        cls["_retired"].push(peerSession);
+        tickFn();
+        check(holdSession.cleanupPhase == -1 && peerSession.cleanupPhase == 1 && pending() == 2 && PauseManager.isPaused(),
+            "unloadClip throw keeps live target session bounded without dropping peer retired session");
+        tickFn();
+        check(_unloadCalls == 1 && pending() == 1 && holdSession.cleanupPhase == -1 && PauseManager.isPaused()
+            && PauseManager.diagnostics().total == 1,
+            "bounded failed cleanup does not replay unloadClip per frame while peer lease retires");
+        holdClip.removeMovieClip();
+        tickFn();
+        check(holdSession.cleanupPhase == 1 && pending() == 1,
+            "once stuck target leaves stage, held session advances to retirement");
+        tickFn();
+        check(pending() == 0 && !PauseManager.isPaused(),
+            "held session retires animation lease cleanly after target disappears");
+        _unloadCalls = 0;
+        if (!hadRetired) cls["_retired"] = null;
+        setBase(false);
+    }
+
     public static function runAllTests():Void {
         PauseManager.install();
         _saved = {};
@@ -182,6 +292,7 @@ class org.flashNight.arki.scene.CutsceneServiceTest {
         _root.外部动画加载壳mc.swapDepths(-100);
         testPauseFlows();
         testMousePickupPause();
+        testPauseWatchAndCleanupResilience();
         _cases = [
             {asset:"movie_gk_15_5", mode:"dialogue_first", natural:true},
             {asset:"movie_gk_15_5", mode:"movie_first"},

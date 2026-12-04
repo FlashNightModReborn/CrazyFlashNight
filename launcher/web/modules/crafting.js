@@ -435,6 +435,9 @@ var CraftingPanel = (function() {
         if (_busy || _previewBusy || _planBusy || _organizerBusy || _remoteBuyBusy
                 || _procurementNavigation || _nestedRecipeNavigation) return;
         _craftableOnly = !_craftableOnly;
+        if (Workbench && Workbench.PanelPrefs && _category) {
+            Workbench.PanelPrefs.write('crafting', 'craftableOnly:' + _category, _craftableOnly);
+        }
         cue('toggle');
         applyCatalogFilter();
     }
@@ -689,6 +692,17 @@ var CraftingPanel = (function() {
         var output = displayPreview && displayPreview.output;
         var previewCurrent = previewMatchesCurrent();
         var cost = displayPreview && displayPreview.cost || {};
+        var balance = (displayPreview && displayPreview.balance) || (_snapshot && _snapshot.balance) || {};
+        var moneyCost = Number(cost.money || 0);
+        var kpointsCost = Number(cost.kpoints || 0);
+        var moneyBal = balance.money != null && isFinite(Number(balance.money)) ? Number(balance.money) : null;
+        var kpointsBal = balance.kpoints != null && isFinite(Number(balance.kpoints)) ? Number(balance.kpoints) : null;
+        var moneyShort = moneyCost > 0 && moneyBal !== null && moneyBal < moneyCost;
+        var kpointsShort = kpointsCost > 0 && kpointsBal !== null && kpointsBal < kpointsCost;
+        var moneyAfterText = moneyCost > 0 && moneyBal !== null
+            ? (moneyShort ? ('缺 ' + formatNumber(moneyCost - moneyBal)) : ('→ 余 ' + formatNumber(moneyBal - moneyCost))) : '';
+        var kpointsAfterText = kpointsCost > 0 && kpointsBal !== null
+            ? (kpointsShort ? ('缺 ' + formatNumber(kpointsCost - kpointsBal)) : ('→ 余 ' + formatNumber(kpointsBal - kpointsCost))) : '';
         var canCommit = !_busy && !_previewBusy && !_planBusy && !_organizerBusy && !_remoteBuyBusy
             && !_procurementNavigation && !_nestedRecipeNavigation
             && !_needsReconcile && !_needsRefresh && !hasPendingQuantityDraft()
@@ -752,7 +766,11 @@ var CraftingPanel = (function() {
                 || !!_procurementNavigation || !!_nestedRecipeNavigation
                 || _needsReconcile || _needsRefresh || hasPendingQuantityDraft() || !previewCurrent,
             moneyText:formatNumber(cost.money),
+            moneyAfterText:moneyAfterText,
+            moneyShort:moneyShort,
             kpointsText:formatNumber(cost.kpoints),
+            kpointsAfterText:kpointsAfterText,
+            kpointsShort:kpointsShort,
             enoughSpace:!!(displayPreview && displayPreview.enoughSpace),
             batchEligible:!!(recipe && recipe.batchEligible === true),
             craftCount:_craftCount,
@@ -771,11 +789,12 @@ var CraftingPanel = (function() {
                     var modInfo = CraftingWorkshopSession.formatReturnedMods(preview.returnedMods);
                     return modInfo && typeof modInfo.summaryText === 'string' ? modInfo.summaryText : '';
                 })() : '',
-            commitLabel:manualBar ? '去吧台调制' : _busy ? '提交中…' : queuedCommit ? '核算后合成…' : '确认合成',
+            commitLabel:manualBar ? '去吧台调制' : _busy ? '提交中…' : queuedCommit ? '核算后合成…'
+                : (recipe && recipe.batchEligible ? ('确认合成 ' + _craftCount + ' 份') : '确认合成'),
             commitStatus:commitStatus,
             commitState:commitState,
             commitAriaLabel:manualBar ? '去吧台手动调制' : '确认合成 ' + _craftCount + ' 份',
-            commitTitle:manualBar ? '去吧台手动调制' : '确认合成'
+            commitTitle:manualBar ? '去吧台手动调制' : (recipe && recipe.batchEligible ? ('确认合成 ' + _craftCount + ' 份') : '确认合成')
         });
         restorePlanButtonFocus(recipe);
     }
@@ -1632,6 +1651,7 @@ var CraftingPanel = (function() {
                 } else if (!_needsReconcile) _needsRefresh = true;
                 toast(errorMessage(response.error)); renderDetail(); refreshControls(); return;
             }
+            var wasInitial = !_snapshot;
             _snapshot = response; _needsRefresh = false; applyBalance(response.balance);
             var shopReturn = _pendingShopReturn;
             _pendingShopReturn = null;
@@ -1654,6 +1674,11 @@ var CraftingPanel = (function() {
                 }
                 if (_searchInputEl) _searchInputEl.value = _searchQuery;
                 if (_searchClearEl) _searchClearEl.hidden = !_searchQuery;
+            } else if (wasInitial && Workbench && Workbench.PanelPrefs && _category) {
+                var savedCraftableOnly = Workbench.PanelPrefs.read('crafting', 'craftableOnly:' + _category, false) === true;
+                if (savedCraftableOnly && (response.recipes || []).some(function(r) { return r && r.canCraftOne === true; })) {
+                    _craftableOnly = true;
+                }
             }
             rebuildFilterTree();
             if (!battleBoxAccessible()) _useBattleBox = false;
@@ -3527,6 +3552,10 @@ var CraftingPanel = (function() {
                     }, opts || {}));
                 }
             }, extraDeps || {});
+            if (typeof Workbench !== 'undefined' && Workbench && Workbench.KeyHints
+                    && typeof Workbench.KeyHints.sync === 'function') {
+                Workbench.KeyHints.sync();
+            }
             panelApi.mount(_shellEl, deps);
             return true;
         }

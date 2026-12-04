@@ -349,11 +349,22 @@ test('ItemCard renders the shared catalog semantics for both skins', () => withD
     assert.strictEqual(kshop.getAttribute('aria-disabled'), 'false');
     assert.strictEqual(kshop.getAttribute('aria-label'), '青锋剑，120');
     assert.strictEqual(kshop.classList.contains('kshop-card'), true);
+    const kshopCompactPrice = kshop.children[2].children.find(n => n.classList.contains('item-card-compact-price'));
+    assert(kshopCompactPrice, 'kshop catalog card emits compact price badge in overlays');
+    assert.strictEqual(kshopCompactPrice.textContent, '120K');
+    assert.strictEqual(kshopCompactPrice.getAttribute('aria-hidden'), 'true');
 
     const npcshop = Primitives.ItemCard.renderCatalog({
         skin:'npcshop', id:3, name:'秘银甲', price:800, locked:true,
         lockTitle:'声望不足', lockReason:'需要声望 10'
     });
+    const npcCompactPrice = npcshop.children[2].children.find(n => n.classList.contains('item-card-compact-price'));
+    assert(npcCompactPrice && npcCompactPrice.textContent === '$800');
+    const nosaleCard = Primitives.ItemCard.renderCatalog({
+        skin:'kshop', id:4, name:'展示品', price:999, nosale:true
+    });
+    assert(!nosaleCard.children[2].children.some(n => n.classList.contains('item-card-compact-price')),
+        'nosale catalog item must omit compact price badge');
     assert.strictEqual(npcshop.getAttribute('data-catalog-index'), '3');
     assert.strictEqual(npcshop.getAttribute('role'), 'option');
     assert.strictEqual(npcshop.getAttribute('tabindex'), '0');

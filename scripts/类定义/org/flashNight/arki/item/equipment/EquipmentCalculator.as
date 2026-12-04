@@ -144,7 +144,7 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
     private static function applySlugProjectile(item:Object, nativeForm:Boolean):Void {
         var data:Object = item.data;
         data.split = 1;
-        data.bullet = "巴雷特子弹";
+        data.bullet = nativeForm ? "巴雷特子弹" : "自锻独头弹";
         data.bulletrename = "独头弹";
         if (nativeForm) {
             data.dressup = item.slugForm.dressup;

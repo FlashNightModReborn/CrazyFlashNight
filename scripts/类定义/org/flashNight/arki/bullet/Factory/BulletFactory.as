@@ -161,6 +161,8 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             isUnitBullet:Boolean = (Obj.flags & FLAG_UNIT_BULLET) != 0,    // 可拦截单位子弹标志检测
             isChain:Boolean = (Obj.flags & FLAG_CHAIN) != 0,                // 联弹子弹标志检测  
             zyRatio:Number = Obj.ZY比例,
+            // Z 仿射偏移（2026-12-04 吞子弹修复）：锁定弹道锚定出生深度用，undefined 按 0 处理
+            zOffset:Number = Obj.Z偏移,
             speedX:Number = Obj.速度X,
             speedY:Number = Obj.速度Y,
             velocity:Number = Obj.子弹速度,
@@ -270,7 +272,7 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             bulletInstance.ymov = velocity * Math.sin(angleRadians);
 
             var ubMovement:IMovement = MovementSystem.createMovementForBullet(
-                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation
+                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset
             );
             bulletInstance.updateMovement = Delegate.create1(ubMovement, ubMovement.updateMovement);
             bulletInstance.shouldDestroy = Delegate.create1(lifecycle, lifecycle.shouldDestroy);
@@ -289,7 +291,7 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             bulletInstance.ymov = velocity * Math.sin(angleRadians);
 
             var coMovement:IMovement = MovementSystem.createMovementForBullet(
-                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation
+                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset
             );
             bulletInstance.updateMovement = Delegate.create1(coMovement, coMovement.updateMovement);
             bulletInstance.shouldDestroy = Delegate.create1(lifecycle, lifecycle.shouldDestroy);
@@ -302,7 +304,7 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             bulletInstance.ymov = velocity * Math.sin(angleRadians);
 
             var movement:IMovement = MovementSystem.createMovementForBullet(
-                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation
+                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset
             );
             bulletInstance.updateMovement = Delegate.create1(movement, movement.updateMovement);
             bulletInstance.shouldDestroy = Delegate.create1(lifecycle, lifecycle.shouldDestroy);

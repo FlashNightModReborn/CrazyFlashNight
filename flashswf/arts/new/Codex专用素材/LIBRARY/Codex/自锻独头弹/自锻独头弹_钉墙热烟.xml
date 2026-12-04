@@ -1,0 +1,430 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/自锻独头弹/自锻独头弹_钉墙热烟" itemID="6d04a100-00000104" lastModified="1796355184">
+  <timeline>
+    <DOMTimeline name="自锻独头弹_钉墙热烟">
+      <layers>
+        <DOMLayer name="Script" color="#B0E676">
+          <frames>
+              <DOMFrame index="0" duration="7" keyMode="9728">
+                <elements/>
+              </DOMFrame>
+              <DOMFrame index="7" keyMode="9728">
+                <Actionscript>
+                  <script><![CDATA[stop();
+]]></script>
+                </Actionscript>
+                <elements/>
+              </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="轻烟前缕" color="#94A3B8">
+          <frames>
+              <DOMFrame index="0" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.008545" d="0.006714" tx="-5" ty="-6"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.129787" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.054511" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!40 -120[40 -84 13 -55!13 -55[-13 -26 -57 -15!-57 -15[-100 -4 -143 -15!-143 -15[-187 -26 -213 -55!-213 -55[-240 -84 -240 -120!-240 -120[-240 -156 -213 -185!-213 -185[-187 -214 -143 -225!-143 -225[-100 -236 -57 -225!-57 -225[-13 -214 13 -185!13 -185[40 -156 40 -120"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="1" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.010638" d="0.008371" tx="-7.25857" ty="-12.285714"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.256596" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.10777" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!29 -246[29 -201 -4 -165!-4 -165[-37 -129 -91 -115!-91 -115[-145 -102 -199 -115!-199 -115[-253 -129 -286 -165!-286 -165[-319 -201 -319 -246!-319 -246[-319 -290 -286 -326!-286 -326[-253 -362 -199 -376!-199 -376[-145 -390 -91 -376!-91 -376[-37 -362 -4 -326!-4 -326[29 -290 29 -246"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="2" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.01273" d="0.010027" tx="-8.728156" ty="-18.571429"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.324349" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.136226" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!34 -371[34 -318 -6 -275!-6 -275[-46 -232 -110 -215!-110 -215[-175 -199 -239 -215!-239 -215[-303 -232 -343 -275!-343 -275[-383 -318 -383 -371!-383 -371[-383 -425 -343 -468!-343 -468[-303 -511 -239 -528!-239 -528[-175 -544 -110 -528!-110 -528[-46 -511 -6 -468!-6 -468[34 -425 34 -371"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="3" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.014823" d="0.011684" tx="-8.895391" ty="-24.857143"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.329668" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.13846" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!65 -497[65 -435 19 -385!19 -385[-28 -334 -103 -315!-103 -315[-178 -296 -253 -315!-253 -315[-328 -334 -374 -385!-374 -385[-421 -435 -421 -497!-421 -497[-421 -559 -374 -610!-374 -610[-328 -660 -253 -679!-253 -679[-178 -698 -103 -679!-103 -679[-28 -660 19 -610!19 -610[65 -559 65 -497"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="4" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.016915" d="0.013341" tx="-7.701853" ty="-31.142857"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.28087" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.117966" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!123 -623[123 -552 70 -494!70 -494[17 -437 -68 -415!-68 -415[-154 -393 -240 -415!-240 -415[-325 -437 -378 -494!-378 -494[-431 -552 -431 -623!-431 -623[-431 -694 -378 -751!-378 -751[-325 -809 -240 -831!-240 -831[-154 -853 -68 -831!-68 -831[17 -809 70 -751!70 -751[123 -694 123 -623"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="5" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.019008" d="0.014997" tx="-5.56448" ty="-37.428571"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.195155" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.081965" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!200 -749[200 -669 141 -604!141 -604[81 -540 -15 -515!-15 -515[-111 -490 -208 -515!-208 -515[-304 -540 -363 -604!-363 -604[-423 -669 -423 -749!-423 -749[-423 -828 -363 -893!-363 -893[-304 -958 -208 -982!-208 -982[-111 -1007 -15 -982!-15 -982[81 -958 141 -893!141 -893[200 -828 200 -749"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="6" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.021101" d="0.016654" tx="-3.229918" ty="-43.714286"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.094326" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.039617" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!281 -874[281 -786 215 -714!215 -714[149 -642 42 -615!42 -615[-65 -587 -171 -615!-171 -615[-278 -642 -344 -714!-344 -714[-410 -786 -410 -874!-410 -874[-410 -963 -344 -1035!-344 -1035[-278 -1106 -171 -1134!-171 -1134[-65 -1161 42 -1134!42 -1134[149 -1106 215 -1035!215 -1035[281 -963 281 -874"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="7" keyMode="9728">
+                <elements/>
+              </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="轻烟后缕" color="#CBD5E1">
+          <frames>
+              <DOMFrame index="0" keyMode="9728">
+                <elements/>
+              </DOMFrame>
+              <DOMFrame index="1" keyMode="9728">
+                <elements/>
+              </DOMFrame>
+              <DOMFrame index="2" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.010737" d="0.008449" tx="6.492492" ty="-12.585034"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.261237" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.10972" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!306 -252[306 -207 272 -170!272 -170[239 -134 184 -120!184 -120[130 -106 75 -120!75 -120[21 -134 -12 -170!-12 -170[-46 -207 -46 -252!-46 -252[-46 -297 -12 -333!-12 -333[21 -369 75 -383!75 -383[130 -397 184 -383!184 -383[239 -369 272 -333!272 -333[306 -297 306 -252"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="3" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.013228" d="0.010422" tx="5.224135" ty="-20.068027"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.331145" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.139081" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!321 -401[321 -346 280 -301!280 -301[238 -256 171 -239!171 -239[104 -222 38 -239!38 -239[-29 -256 -71 -301!-71 -301[-112 -346 -112 -401!-112 -401[-112 -457 -71 -502!-71 -502[-29 -547 38 -564!38 -564[104 -581 171 -564!171 -564[238 -547 280 -502!280 -502[321 -457 321 -401"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="4" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.01572" d="0.012394" tx="2.379573" ty="-27.55102"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.314539" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.132106" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!305 -551[305 -485 256 -432!256 -432[207 -378 127 -358!127 -358[48 -338 -32 -358!-32 -358[-112 -378 -161 -432!-161 -432[-210 -485 -210 -551!-210 -551[-210 -617 -161 -670!-161 -670[-112 -724 -32 -744!-32 -744[48 -765 127 -744!127 -744[207 -724 256 -670!256 -670[305 -617 305 -551"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="5" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.018211" d="0.014366" tx="-0.650555" ty="-35.034014"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.23082" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.096944" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!285 -701[285 -624 228 -562!228 -562[171 -500 79 -477!79 -477[-13 -453 -105 -477!-105 -477[-197 -500 -254 -562!-254 -562[-311 -624 -311 -701!-311 -701[-311 -777 -254 -839!-254 -839[-197 -901 -105 -925!-105 -925[-13 -948 79 -925!79 -925[171 -901 228 -839!228 -839[285 -777 285 -701"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="6" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.020702" d="0.016338" tx="-2.384886" ty="-42.517007"/>
+                          </matrix>
+                        <GradientEntry color="#DCE4EE" alpha="0.113652" ratio="0"/>
+                        <GradientEntry color="#B0BCCB" alpha="0.047734" ratio="0.55"/>
+                        <GradientEntry color="#94A3B8" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!291 -850[291 -763 227 -693!227 -693[162 -623 57 -596!57 -596[-48 -569 -153 -596!-153 -596[-257 -623 -322 -693!-322 -693[-387 -763 -387 -850!-387 -850[-387 -937 -322 -1008!-322 -1008[-257 -1078 -153 -1105!-153 -1105[-48 -1132 57 -1105!57 -1105[162 -1078 227 -1008!227 -1008[291 -937 291 -850"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="7" keyMode="9728">
+                <elements/>
+              </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="余温焦光" color="#F97316" current="true" isSelected="true">
+          <frames>
+              <DOMFrame index="0" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.013428" d="0.01709" tx="0" ty="0"/>
+                          </matrix>
+                        <GradientEntry color="#FFD884" alpha="0.82" ratio="0"/>
+                        <GradientEntry color="#FF5A14" alpha="0.369" ratio="0.48"/>
+                        <GradientEntry color="#8A1808" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!220 0[220 91 178 165!178 165[136 238 68 266!68 266[0 294 -68 266!-68 266[-136 238 -178 165!-178 165[-220 91 -220 0!-220 0[-220 -91 -178 -165!-178 -165[-136 -238 -68 -266!-68 -266[0 -294 68 -266!68 -266[136 -238 178 -165!178 -165[220 -91 220 0"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="1" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.012905" d="0.016392" tx="0" ty="0"/>
+                          </matrix>
+                        <GradientEntry color="#FF8C24" alpha="0.670057" ratio="0"/>
+                        <GradientEntry color="#FF5A14" alpha="0.301526" ratio="0.48"/>
+                        <GradientEntry color="#8A1808" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!211 0[211 87 171 158!171 158[131 228 65 255!65 255[0 282 -65 255!-65 255[-131 228 -171 158!-171 158[-211 87 -211 0!-211 0[-211 -87 -171 -158!-171 -158[-131 -228 -65 -255!-65 -255[0 -282 65 -255!65 -255[131 -228 171 -158!171 -158[211 -87 211 0"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="2" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.012381" d="0.015695" tx="0" ty="0"/>
+                          </matrix>
+                        <GradientEntry color="#FF8C24" alpha="0.520114" ratio="0"/>
+                        <GradientEntry color="#FF5A14" alpha="0.234051" ratio="0.48"/>
+                        <GradientEntry color="#8A1808" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!203 0[203 84 164 151!164 151[125 219 63 245!63 245[0 270 -63 245!-63 245[-125 219 -164 151!-164 151[-203 84 -203 0!-203 0[-203 -84 -164 -151!-164 -151[-125 -219 -63 -245!-63 -245[0 -270 63 -245!63 -245[125 -219 164 -151!164 -151[203 -84 203 0"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="3" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.011858" d="0.014997" tx="0" ty="0"/>
+                          </matrix>
+                        <GradientEntry color="#D93A12" alpha="0.370171" ratio="0"/>
+                        <GradientEntry color="#A8240C" alpha="0.166577" ratio="0.48"/>
+                        <GradientEntry color="#8A1808" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!194 0[194 80 157 144!157 144[120 209 60 234!60 234[0 258 -60 234!-60 234[-120 209 -157 144!-157 144[-194 80 -194 0!-194 0[-194 -80 -157 -144!-157 -144[-120 -209 -60 -234!-60 -234[0 -258 60 -234!60 -234[120 -209 157 -144!157 -144[194 -80 194 0"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="4" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.011335" d="0.0143" tx="0" ty="0"/>
+                          </matrix>
+                        <GradientEntry color="#D93A12" alpha="0.220229" ratio="0"/>
+                        <GradientEntry color="#A8240C" alpha="0.099103" ratio="0.48"/>
+                        <GradientEntry color="#8A1808" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!186 0[186 76 150 138!150 138[115 199 57 223!57 223[0 246 -57 223!-57 223[-115 199 -150 138!-150 138[-186 76 -186 0!-186 0[-186 -76 -150 -138!-150 -138[-115 -199 -57 -223!-57 -223[0 -246 57 -223!57 -223[115 -199 150 -138!150 -138[186 -76 186 0"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="5" keyMode="9728">
+                <elements>
+                  <DOMShape isFloating="true">
+                    <fills>
+                      <FillStyle index="1">
+                        <RadialGradient>
+                          <matrix>
+                            <Matrix a="0.010812" d="0.013602" tx="0" ty="0"/>
+                          </matrix>
+                        <GradientEntry color="#D93A12" alpha="0.070286" ratio="0"/>
+                        <GradientEntry color="#A8240C" alpha="0.031629" ratio="0.48"/>
+                        <GradientEntry color="#8A1808" alpha="0" ratio="1"/>
+                        </RadialGradient>
+                      </FillStyle>
+                    </fills>
+                    <edges>
+                      <Edge fillStyle1="1" edges="!177 0[177 72 143 131!143 131[109 190 55 212!55 212[0 234 -55 212!-55 212[-109 190 -143 131!-143 131[-177 72 -177 0!-177 0[-177 -72 -143 -131!-143 -131[-109 -190 -55 -212!-55 -212[0 -234 55 -212!55 -212[109 -190 143 -131!143 -131[177 -72 177 0"/>
+                    </edges>
+                  </DOMShape>
+                </elements>
+              </DOMFrame>
+              <DOMFrame index="6" keyMode="9728">
+                <elements/>
+              </DOMFrame>
+              <DOMFrame index="7" keyMode="9728">
+                <elements/>
+              </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

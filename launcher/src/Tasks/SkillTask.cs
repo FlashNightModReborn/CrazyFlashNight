@@ -72,6 +72,7 @@ namespace CF7Launcher.Tasks
         private const int ReconcileStuckMs = 30000;
         private const int MaxPending = 4;
         private const int MaxTrackedCallIds = 256;
+        private const int MaxLearnedSkillRows = 256; // Matches SkillLoadoutService.MAX_LEARNED_SKILL_ROWS.
         private static readonly TimeSpan RecentLifetime = TimeSpan.FromSeconds(120);
         private static readonly Regex ValidCallId = new Regex("^[A-Za-z0-9._-]{1,96}$", RegexOptions.Compiled);
         private static readonly Regex ValidOpaque = new Regex("^[A-Za-z0-9._~-]{1,160}$", RegexOptions.Compiled);
@@ -1541,7 +1542,7 @@ namespace CF7Launcher.Tasks
                 skillKey = ReadString(payload["skillKey"]);
                 if (!IsSkillKey(skillKey)) return false;
                 result["skillKey"] = skillKey;
-                if (!CopyInteger(payload, result, "targetIndex", 0, 79)
+                if (!CopyInteger(payload, result, "targetIndex", 0, MaxLearnedSkillRows - 1)
                     || !CopyInteger(payload, result, "expectedRevision", 0, int.MaxValue)) return false;
             }
             else return false;
@@ -1671,7 +1672,7 @@ namespace CF7Launcher.Tasks
             JArray learned = value["learned"] as JArray;
             JArray loadout = value["loadout"] as JArray;
             JArray diagnostics = value["diagnostics"] as JArray;
-            if (learned == null || learned.Count > 80 || loadout == null || loadout.Count != 12
+            if (learned == null || learned.Count > MaxLearnedSkillRows || loadout == null || loadout.Count != 12
                 || diagnostics == null || diagnostics.Count > 32) return false;
             if (learned.Any(x => !IsLearnedEntry(x as JObject)) || loadout.Any(x => !IsLoadoutEntry(x as JObject))) return false;
             var learnedKeys = new HashSet<string>(StringComparer.Ordinal);
@@ -1733,7 +1734,7 @@ namespace CF7Launcher.Tasks
             if (slots == null || slots.Count > 12 || slots.Any(x => !IsInteger(x, 1, 12))) return false;
             var uniqueSlots = new HashSet<int>();
             foreach (JToken slot in slots) if (!uniqueSlots.Add(slot.Value<int>())) return false;
-            return IsSkillKey(ReadString(row["skillKey"])) && IsInteger(row["orderIndex"], 0, 79)
+            return IsSkillKey(ReadString(row["skillKey"])) && IsInteger(row["orderIndex"], 0, MaxLearnedSkillRows - 1)
                 && IsInteger(row["level"], 0, 9999) && IsInteger(row["maxLevel"], 1, 100)
                 && IsSafeText(ReadString(row["type"]), 1, 64, false)
                 && IsBoolean(row["passive"]) && IsBoolean(row["equippable"]) && IsBoolean(row["enabled"])

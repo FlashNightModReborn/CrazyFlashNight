@@ -46,6 +46,13 @@ class org.flashNight.arki.scene.CutsceneService {
         movie_gk_22_5: true, movie_gk_24_1: true
     };
 
+    public static function pauseDiagnostics():Object {
+        var first:Object = _retired[0];
+        return {activeLease:_active.leaseId, preparing:_active.preparing === true,
+            retired:_retired == null ? 0 : _retired.length, firstRetiredLease:first.leaseId,
+            firstCleanupPhase:first.cleanupPhase};
+    }
+
     private static function install():Void {
         if (_installed) return;
         _installed = true;
@@ -302,12 +309,31 @@ class org.flashNight.arki.scene.CutsceneService {
         for (var i:Number = 0; i < retired.length; i++) {
             session = retired[i];
             if (session.cleanupPhase == 0) {
-                session.cleanupPhase = 1;
-                cleanupTarget(session);
-                remaining.push(session);
-            } else {
+                var cleaned:Boolean = false;
+                try {
+                    cleanupTarget(session);
+                    cleaned = true;
+                } catch (cleanupErr) {
+                    session.cleanupError = String(cleanupErr);
+                    if (!session.cleanupErrorLogged) {
+                        session.cleanupErrorLogged = true;
+                        trace("[CutsceneService] cleanup error: " + cleanupErr);
+                    }
+                }
+                if (cleaned || targetFor(session) == null) {
+                    session.cleanupPhase = 1;
+                    remaining.push(session);
+                } else {
+                    // 目标仍在舞台且清理异常：保留原 session 与动画租约，避免静默放行后方战斗或每帧重放清理。
+                    session.cleanupPhase = -1;
+                    remaining.push(session);
+                }
+            } else if (session.cleanupPhase == 1) {
                 PauseManager.releaseLease(session.leaseId);
                 session.leaseId = null;
+            } else {
+                if (targetFor(session) == null) session.cleanupPhase = 1;
+                remaining.push(session);
             }
         }
         _retired = remaining.concat(_retired);
@@ -428,7 +454,11 @@ class org.flashNight.arki.scene.CutsceneService {
     }
 
     private static function cleanupTarget(session:Object):Void {
-        session.loader.removeListener(session.listener);
+        try {
+            session.loader.removeListener(session.listener);
+        } catch (listenerErr) {
+            trace("[CutsceneService] removeListener error: " + listenerErr);
+        }
         var target:MovieClip = targetFor(session);
         if (target == null) return;
         restoreMethod(session, target, "unloadMovie");

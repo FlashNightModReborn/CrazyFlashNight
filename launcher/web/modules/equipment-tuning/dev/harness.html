@@ -706,6 +706,44 @@ function respond(message){var result=base(message);
     ok('direct single-mod mode stops at preview and states the exact collateral count',__sent.filter(function(x){return x.cmd==='commit'}).length===collateralCommitBefore&&__toasts.some(function(message){return message.indexOf('额外卸下 1 个依赖插件')>=0}));
     var collateralRemoved=document.querySelector('.equipment-tuning-removed');
     ok('unmapped removed mod uses a neutral placeholder without leaking its internal rule',collateralRemoved.textContent.indexOf('未知配件')>=0&&collateralRemoved.textContent.indexOf('依赖配件')<0&&collateralRemoved.querySelector('.equipment-tuning-removed-item.is-unknown .kshop-icon-placeholder'));
+    function filterMods(value) {
+      var input=document.querySelector('.equipment-tuning-mod-search');
+      input.value=value;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    var retainedToken=view._preview.tuningToken;
+    filterMods(view._modIntent.candidateName);
+    ok('matching a replacement keeps the reviewed collateral token',view._preview && view._preview.tuningToken===retainedToken);
+    filterMods('没有这种配件');
+    var commitControl=document.querySelector('.equipment-tuning-commit');
+    if(commitControl)commitControl.click();
+    ok('filtering out a collateral replacement revokes confirmation and issues no write',
+      !document.querySelector('.equipment-tuning-candidate') && !view.debugState().hasPreview && !view.commit()
+      && __sent.filter(function(x){return x.cmd==='commit'}).length===collateralCommitBefore);
+    filterMods('');
+    __holdModPreviewOnce=true;
+    document.querySelector('.equipment-tuning-candidate.available').click();
+    await until(function(){return __heldModPreview && view.debugState().quickCommitPending});
+    var heldFilteredPreview=__heldModPreview;
+    __heldModPreview=null;
+    filterMods('没有这种配件');
+    filterMods('');
+    respond(heldFilteredPreview);
+    await wait();
+    var afterFilteredPreview=view.debugState();
+    ok('a late direct preview cannot install or replace after filtering, even if the filter was cleared',
+      !afterFilteredPreview.hasPreview && !afterFilteredPreview.readPending && !afterFilteredPreview.quickCommitPending
+      && !afterFilteredPreview.modIntent && __sent.filter(function(x){return x.cmd==='commit'}).length===collateralCommitBefore);
+    __collateralPreview=true;
+    document.querySelector('.equipment-tuning-candidate.available').click();
+    await until(function(){return view.debugState().hasPreview && !view.debugState().readPending});
+    document.querySelector('.equipment-tuning-commit').click();
+    filterMods('没有这种配件');
+    var stillWriting=view.debugState().inventoryWritePending;
+    await until(function(){var state=view.debugState();return !state.busy && !state.inventoryWritePending && !state.readPending});
+    ok('filtering after confirmation preserves the submitted write until the authority settles it',
+      stillWriting && !view.debugState().needsReconcile && __sent.filter(function(x){return x.cmd==='commit'}).length===collateralCommitBefore+1);
+    filterMods('');
     view._clearReplacementCandidate();var detachAllCommitBefore=__sent.filter(function(x){return x.cmd==='commit'}).length;document.querySelector('.equipment-tuning-detach-all').click();await until(function(){return view.debugState().hasPreview&&!view.debugState().readPending});
     ok('detach all never auto-commits',__sent.filter(function(x){return x.cmd==='commit'}).length===detachAllCommitBefore&&view.debugState().operation==='detach_all_mods');
     tabs=document.querySelectorAll('.equipment-tuning-tab');tabs[0].click();await until(function(){return view.debugState().hasPreview});

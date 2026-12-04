@@ -13,6 +13,9 @@ internal sealed class CaptureRecoveryPause(Func<int> connection,Func<string,int,
     private Request _request;
     private bool _acknowledged;
     private double _retryAt;
+    private int _loggedConnection;
+
+    internal object Diagnostics() => new { run=_run, request=_request, acknowledged=_acknowledged };
     internal bool AwaitsHoldAck => _request?.Hold==true && !_acknowledged;
 
     private sealed record Request(int Connection,long Scene,string Source,long Embed,long Operation,int Revision,bool Hold);
@@ -43,6 +46,7 @@ internal sealed class CaptureRecoveryPause(Func<int> connection,Func<string,int,
         _request=request;
         _acknowledged=false;
         _retryAt=0;
+        _loggedConnection=0;
     }
 
     internal void Pump(double now)
@@ -61,8 +65,11 @@ internal sealed class CaptureRecoveryPause(Func<int> connection,Func<string,int,
             ["connection"]=request.Connection, ["scene"]=request.Scene, ["source"]=request.Source,
             ["embed"]=request.Embed, ["operation"]=request.Operation, ["revision"]=request.Revision, ["hold"]=request.Hold
         };
-        if(send(command.ToString(Formatting.None)+"\0",request.Connection))
-            LogManager.Log($"event=world_capture_pause_requested conn={request.Connection} scene={request.Scene} op={request.Operation} rev={request.Revision} hold={request.Hold}");
+        if(send(command.ToString(Formatting.None)+"\0",request.Connection) && _loggedConnection!=request.Connection) {
+            _loggedConnection=request.Connection;
+            LogManager.Log($"event=world_capture_pause_requested run={_run} conn={request.Connection} scene={request.Scene}"
+                +$" source={request.Source} embed={request.Embed} op={request.Operation} rev={request.Revision} hold={request.Hold}");
+        }
     }
 
     internal bool Accept(JObject value)
@@ -79,7 +86,7 @@ internal sealed class CaptureRecoveryPause(Func<int> connection,Func<string,int,
         string claim=(string)value["claim"];
         if(request.Hold ? (claim.Length==0 || !(bool)value["paused"]) : claim.Length!=0) return false;
         _acknowledged=true;
-        LogManager.Log($"event=world_capture_pause_ack conn={request.Connection} scene={request.Scene} op={request.Operation}"
+        LogManager.Log($"event=world_capture_pause_ack run={_run} conn={request.Connection} scene={request.Scene} source={request.Source} embed={request.Embed} op={request.Operation}"
             +$" rev={request.Revision} hold={request.Hold} claim={claim} gameFrame={(long)value["effectiveGameFrame"]} paused={(bool)value["paused"]}");
         return true;
     }

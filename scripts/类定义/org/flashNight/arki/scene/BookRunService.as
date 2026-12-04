@@ -343,6 +343,7 @@ class org.flashNight.arki.scene.BookRunService {
             manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token);
             _startError = "本章复活币未能准备，请返回原角色。"; return "";
         }
+        // 招募和 CF6 的原角色已保存报名时刻，进场只启动独立的游戏计时器。
         if (run.bookId !== "cf6-sting" && !recruit) run.startedAt = new Date().getTime();
         if (run.bookId === "cf6-sting") {
             _cf6PlanOwner=org.flashNight.gesh.object.PersistedSnapshot.clone(run);

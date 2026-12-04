@@ -103,6 +103,9 @@
     var _hireCandidate = null;      // 世界内招募候选（NPC 处，置顶在 roster 顶部的卡；null=普通管理）
     var _sortMode = 'default';
     var _filterMode = 'all';
+    var _searchQuery = '';
+    var _selectionClearedByFilter = false;
+    var _searchInput = null;
     var _firstSnapshot = true;
     var _loadError = '';
 
@@ -163,6 +166,7 @@
         _snapshot = null;
         _pets = [];
         _selectedSlot = _hireCandidate ? CANDIDATE_SLOT : -1;
+        _selectionClearedByFilter = false;
         _adoptPetId = null;
         _commitError = null;
         _storeCategoryIdx = 0;
@@ -198,6 +202,8 @@
         _pets = [];
         _selectedSlot = -1;
         _panelInstanceId = '';
+        _searchQuery = '';
+        _searchInput = null;
         teardownView(true);
     }
 
@@ -356,6 +362,37 @@
         _expandSlotBtn.title = '花费 50,000 金币扩充 1 个共用栏位（伙伴 / 战宠 / 机械共享）';
         _expandSlotBtn.setAttribute('aria-label', '花费 50,000 金币扩充 1 个共用栏位（伙伴 / 战宠 / 机械共享）');
         tools.appendChild(_expandSlotBtn);
+        _searchInput = document.createElement('input');
+        _searchInput.type = 'search';
+        _searchInput.className = 'team-roster-search';
+        _searchInput.placeholder = '搜名称';
+        _searchInput.setAttribute('aria-label', '按名称搜索' + noun + '名册');
+        _searchInput.setAttribute('data-browser-native', '1');
+        var searchComposing = false;
+        var applySearch = function() {
+            var next = String(_searchInput.value || '').trim().toLowerCase();
+            if (next === _searchQuery) return;
+            _searchQuery = next;
+            renderRosterGrid();
+        };
+        _searchInput.addEventListener('compositionstart', function() { searchComposing = true; });
+        _searchInput.addEventListener('compositionend', function() { searchComposing = false; applySearch(); });
+        _searchInput.addEventListener('input', function(event) {
+            if (!searchComposing && !(event && event.isComposing)) applySearch();
+        });
+        _searchInput.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape') return;
+            event.stopPropagation();
+            if (searchComposing || event.isComposing || event.keyCode === 229) return;
+            if (_searchInput.value) {
+                event.preventDefault();
+                _searchInput.value = '';
+                applySearch();
+            } else {
+                _searchInput.blur();
+            }
+        });
+        tools.appendChild(_searchInput);
         paneHeader.appendChild(tools);
         _rosterLeftRoot.appendChild(paneHeader);
 
@@ -630,7 +667,7 @@
     function renderAfterDataReady() {
         _firstSnapshot = false;
         _loadError = '';
-        if (_selectedSlot !== CANDIDATE_SLOT) {
+        if (!_selectionClearedByFilter && _selectedSlot !== CANDIDATE_SLOT) {
             var sel = findPetBySlot(_selectedSlot);
             if (!sel || rosterTypeForPet(sel.petId) !== _rosterType) {
                 _selectedSlot = _hireCandidate ? CANDIDATE_SLOT : defaultSelectSlot();
@@ -679,6 +716,8 @@
     // ═══════════════════════════════════════════════════════════
     function renderRosterGrid() {
         if (!_gridEl) return;
+        var candidateShown = _hireCandidate && String(_hireCandidate.name || '').toLowerCase().indexOf(_searchQuery) >= 0;
+        var selectionHidden = _selectedSlot === CANDIDATE_SLOT && _searchQuery && !candidateShown;
         var prevScroll = _rosterScrollEl ? _rosterScrollEl.scrollTop : 0;
         var focusSlot = null;
         if (typeof document !== 'undefined' && document.activeElement && _gridEl.contains(document.activeElement)) {
@@ -698,9 +737,11 @@
         } else if (!_snapshot || !_petLib) {
             if (_firstSnapshot) appendSkeleton(_gridEl);
         } else {
-            if (_hireCandidate) _gridEl.appendChild(buildCandidateCard(_hireCandidate));
+            if (candidateShown) _gridEl.appendChild(buildCandidateCard(_hireCandidate));
             var order = visibleOrder();
-            if (order.length === 0 && !_hireCandidate) {
+            if ((_searchQuery || _filterMode !== 'all') && _selectedSlot >= 0)
+                selectionHidden = !order.some(function(i) { return _pets[i].slotIndex === _selectedSlot; });
+            if (order.length === 0 && !candidateShown) {
                 _gridEl.appendChild(rosterEmptyState());
             } else {
                 for (var k = 0; k < order.length; k++) {
@@ -708,6 +749,11 @@
                 }
                 appendSlotEmptyTiles();
             }
+        }
+        if (selectionHidden) {
+            _selectedSlot = -1;
+            _selectionClearedByFilter = true;
+            renderDetail();
         }
         if (_rosterScrollEl) _rosterScrollEl.scrollTop = prevScroll;
         if (focusSlot != null) {
@@ -726,11 +772,11 @@
 
     function rosterEmptyState() {
         var noun = meta().noun;
-        if (_filterMode !== 'all') {
+        if (_filterMode !== 'all' || _searchQuery) {
             return TeamShared.buildEmptyState({
                 kind: 'filtered',
-                statement: '没有符合当前筛选条件的' + noun,
-                nextStep: '调整筛选条件或改回「全部」'
+                statement: _searchQuery ? ('没有匹配的' + noun) : ('没有符合当前筛选条件的' + noun),
+                nextStep: _searchQuery ? '清空搜索关键词或改回「全部」' : '调整筛选条件或改回「全部」'
             });
         }
         // H2-5 人文向文案：statement 按 tab 名词变化，nextStep 指回领养入口
@@ -745,7 +791,7 @@
     // maxSlots - 当前实体数 渲染剩余空位 tile，点击 → 领养目录（复用 enterStore）。
     // snapshot 无 maxSlots 字段时不渲染；筛选态不渲染（避免与筛选结果/筛选空态混淆）。
     function appendSlotEmptyTiles() {
-        if (_filterMode !== 'all') return;
+        if (_filterMode !== 'all' || _searchQuery) return;
         var maxSlots = _snapshot && typeof _snapshot.maxSlots === 'number' ? _snapshot.maxSlots : 0;
         if (maxSlots <= 0) return;
         var entityCount = (_pets ? _pets.length : 0) + (_hireCandidate ? 1 : 0);
@@ -793,6 +839,7 @@
             if (_filterMode === 'deployed' && !p.deployed) continue;
             if (_filterMode === 'resting' && p.deployed) continue;
             if (_filterMode === 'low_stamina' && p.stamina > 5) continue;
+            if (_searchQuery && String(p.name || '').toLowerCase().indexOf(_searchQuery) < 0) continue;
             order.push(oi);
         }
         order.sort(function(a, b) {
@@ -996,6 +1043,7 @@
 
     function selectPet(slot) {
         if (guardBusy()) return;
+        _selectionClearedByFilter = false;
         _selectedSlot = slot;
         var cards = _gridEl.querySelectorAll('.team-pet-card');
         for (var i = 0; i < cards.length; i++) {
@@ -1089,7 +1137,8 @@
             _detailEl.appendChild(TeamShared.buildEmptyState({
                 kind: 'empty',
                 statement: '选择左侧一只' + noun + '查看详情',
-                nextStep: _hireCandidate ? '或选择置顶「候选」卡确认招募' : '出战 · 恢复 · 培养都在这里完成'
+                nextStep: _selectionClearedByFilter ? '调整筛选后重新选择' + noun
+                    : _hireCandidate ? '或选择置顶「候选」卡确认招募' : '出战 · 恢复 · 培养都在这里完成'
             }));
             return;
         }
@@ -2670,7 +2719,7 @@
     // 世界内招募（NPC 处，旧 Symbol 2035 宠物分支的 web 等价）：world_adopt 走 pets 通道，
     // AS2 用 _pendingHireNpc 读权威、扣费、写 宠物信息、加载宠物 + 删 NPC。回 hired:true → 关面板。
     function onWorldAdopt(btn) {
-        if (guardMutation()) return;
+        if (_selectedSlot !== CANDIDATE_SLOT || !_hireCandidate || guardMutation()) return;
         beginOp(btn);
         sendPanelMsg('world_adopt', {}, function(data) {
             if (finishMutationOp(btn, data)) return;
@@ -3264,10 +3313,13 @@
             _commitError = null;
         }
         _rosterType = rosterType;
+        _searchQuery = '';
+        if (_searchInput) _searchInput.value = '';
         _adoptListSeq++;
         _awaitingPostWriteSnapshot = false;
         _hireCandidate = hireCandidate || null;
         var noun = meta().noun;
+        if (_searchInput) _searchInput.setAttribute('aria-label', '按名称搜索' + noun + '名册');
         if (_shell && _shell.getRoot) {
             var root = _shell.getRoot();
             root.setAttribute('data-team-roster', _rosterType);
@@ -3284,6 +3336,7 @@
         if (_storeGridEl) _storeGridEl.setAttribute('aria-label', '领养' + noun + '目录');
         if (_helpAction) _helpAction.update(helpSpec());
         _selectedSlot = _hireCandidate ? CANDIDATE_SLOT : defaultSelectSlot();
+        _selectionClearedByFilter = false;
         updateHeaderMetrics();
         renderRosterGrid();
         renderDetail();
@@ -3322,6 +3375,12 @@
         }
         if (_sortDropdown && typeof _sortDropdown.consumeEscape === 'function' && _sortDropdown.consumeEscape()) return true;
         if (_filterDropdown && typeof _filterDropdown.consumeEscape === 'function' && _filterDropdown.consumeEscape()) return true;
+        if (_searchQuery) {
+            _searchQuery = '';
+            if (_searchInput) _searchInput.value = '';
+            renderRosterGrid();
+            return true;
+        }
         if (_helpAction && typeof _helpAction.isOpen === 'function' && _helpAction.isOpen()
                 && typeof _helpAction.close === 'function') {
             _helpAction.close();

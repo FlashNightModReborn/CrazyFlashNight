@@ -41,20 +41,20 @@ function() {
     }
 
     var DEFAULT_TEXTS = {
-        scopeBackpackReading:'正在读取背包总览；可把物品拖到高亮的兼容槽位…',
-        scopeCompatibleReading:'正在读取与当前槽位兼容的背包候选…',
-        scopeChangeFailed:'候选范围切换未完成；当前候选保持不变。',
-        writePending:'正在写入构筑；槽位、候选与页面切换暂时锁定。',
-        mutationReconcile:'写入结果未知；仅可重新确认结果，不会重复提交。',
-        interactionRestored:'交互已恢复；可继续选择槽位或候选。',
+        scopeBackpackReading:'正在读取背包总览…',
+        scopeCompatibleReading:'正在读取可用候选…',
+        scopeChangeFailed:'候选范围切换未完成。',
+        writePending:'正在写入构筑，请稍候…',
+        mutationReconcile:'操作结果未确认，请重新核对。',
+        interactionRestored:'交互已恢复。',
         focusBrowsePrefix:'浏览：',
         focusUnnamedCandidate:'未命名候选',
         focusBlockedSuffix:' · 不可装备 · 点击查看原因',
-        focusOverviewSelected:'已选择 · 拖到高亮栏位 / Space 取消',
-        focusOverviewUnselected:'Enter 选择 · 可拖到高亮栏位',
+        focusOverviewSelected:'已选择 · 点击或拖到高亮栏位装备 / Space 取消',
+        focusOverviewUnselected:'Enter 选择 · 可点击高亮栏位或拖拽装备',
         focusPinnedSelected:'已固定预览 · Enter 装备 / Space 取消',
         focusPinnedUnselected:'Enter 固定预览 · 双击直接装备',
-        focusOverviewIdle:'背包总览 · 拖到高亮槽位，或选择栏位进入筛选',
+        focusOverviewIdle:'背包总览 · 选中物品点高亮槽位或拖拽装备，也可点槽位筛选',
         focusCompatibleIdle:'单击预览 · 双击直接装备 · 可拖到高亮槽位',
         slotReading:'正在读取当前槽位的背包候选…',
         slotDeferredPending:'正在退出当前调制；完成后将打开目标槽位。',
@@ -64,8 +64,8 @@ function() {
         blockedSuffix:' 当前装备保持不变。',
         selectionCleared:'候选预览已清除，当前装备保持不变。',
         snapshotBlockedFallback:'部分角色数据不可用；请检查候选阻断原因。',
-        readyBackpack:'背包总览已就绪；可拖到高亮槽位，选择栏位则进入兼容筛选。',
-        readyCompatible:'已读取当前槽位候选；选择候选只会更新临时预览。',
+        readyBackpack:'背包总览 · 拖到高亮槽位，或选槽位筛选',
+        readyCompatible:'单击预览 · 双击或拖拽装备',
         emptyBackpack:'当前背包没有可显示的物品。',
         emptyCompatible:'当前背包没有可用于该槽位的候选。',
         recoveryPending:'装备状态已更新；正在刷新当前槽位与可用候选…',
@@ -138,7 +138,7 @@ function() {
                 candidateRecoveryPending:this._candidateRecoveryPending,
                 kind:previousCandidateState.kind,
                 candidates:this._candidateState.getCandidates(),
-                scrollTop:scroll ? scroll.scrollTop : 0
+                scrollTop:scroll ? scroll.scrollTop : 0, search:this._candidateSearch ? this._candidateSearch.value : (this._candidateSearchQuery || '')
             };
             var previousCandidate = this._candidateByKey(previous.selectedCandidateKey);
             this._stickyNotice = null;
@@ -151,6 +151,7 @@ function() {
 
             this._selectedCandidateKey = '';
             this._activeCandidateKey = '';
+            if (this._resetCandidateSearch) this._resetCandidateSearch();
             this._candidateLoadFailed = false;
             this._candidateFailureCode = '';
             this._candidateRecoveryPending = false;
@@ -191,10 +192,8 @@ function() {
                 this._candidateLoadFailed = previous.candidateLoadFailed;
                 this._candidateFailureCode = previous.candidateFailureCode;
                 this._candidateRecoveryPending = previous.candidateRecoveryPending;
-                this._setCandidateState(
-                    previous.kind,
-                    previous.candidates,
-                    previous.requestKey);
+                if (this._restoreCandidateSearch) this._restoreCandidateSearch(previous.search);
+                this._setCandidateState(previous.kind, previous.candidates, previous.requestKey);
                 if (scroll) scroll.scrollTop = previous.scrollTop;
                 this._syncSlotSelection();
                 if (previousCandidate) {
@@ -221,6 +220,7 @@ function() {
             var activeElement = this._document.activeElement;
             var restoreFocus = !!(activeElement && this._candidateList.contains(activeElement));
             this._candidateState.render(kind, candidates, requestKey);
+            if (this._candidateSearchQuery && this._applyCandidateSearch) this._applyCandidateSearch(this._candidateSearchQuery);
             this._candidateRoving.refresh({preferredKey:this._activeCandidateKey, focus:restoreFocus});
             this._syncCandidateSelection();
             this._syncCandidateScopeControl();
@@ -229,6 +229,7 @@ function() {
 
         prototype._syncCandidateSelection = function() {
             this._actionView.syncCandidateSelection(this._selectedCandidateKey);
+            if (typeof this._syncClickTargets === 'function') this._syncClickTargets();
             if (typeof this._syncCompareStrip === 'function') this._syncCompareStrip();
         };
 
@@ -342,7 +343,7 @@ function() {
                 candidateFailureCode:this._candidateFailureCode,
                 candidateRecoveryPending:this._candidateRecoveryPending,
                 candidateState:previousCandidateState.kind,
-                candidates:this._candidateState.getCandidates()
+                candidates:this._candidateState.getCandidates(), search:this._candidateSearch ? this._candidateSearch.value : (this._candidateSearchQuery || '')
             };
             var previousCandidate = this._candidateByKey(previous.selectedCandidateKey);
             if (changed) this._stickyNotice = null;
@@ -352,6 +353,7 @@ function() {
             if (changed || this._candidateLoadFailed || forceRefresh === true) {
                 this.clearCandidateSelection();
                 this._activeCandidateKey = '';
+                if (this._resetCandidateSearch) this._resetCandidateSearch();
                 this._candidateLoadFailed = false;
                 this._candidateFailureCode = '';
                 this._candidateRecoveryPending = false;
@@ -381,8 +383,8 @@ function() {
                     this._candidateLoadFailed = previous.candidateLoadFailed;
                     this._candidateFailureCode = previous.candidateFailureCode;
                     this._candidateRecoveryPending = previous.candidateRecoveryPending;
-                    this._setCandidateState(previous.candidateState, previous.candidates,
-                        previous.candidateRequestKey);
+                    if (this._restoreCandidateSearch) this._restoreCandidateSearch(previous.search);
+                    this._setCandidateState(previous.candidateState, previous.candidates, previous.candidateRequestKey);
                     this._syncSlotSelection();
                     if (previousCandidate) {
                         this._onCandidateSelect(previousCandidate, {
