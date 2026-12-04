@@ -650,6 +650,108 @@ async function runStorageToBuildVisibilityProbe(browser, server, shotDirectory) 
     }
 }
 
+async function hoverSlotQuickBar(page, key) {
+    const card = page.locator('[data-roving-key="' + key + '"] .character-build-slot-card');
+    await card.hover();
+    const geometry = await card.evaluate(card => {
+        const column = card.closest('.character-build-loadout-column');
+        const bar = column.querySelector('[data-slot-quickbar]');
+        const bounds = column.getBoundingClientRect();
+        const rect = bar.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
+        const slot = card.closest('[data-roving-key]');
+        const center = document.elementFromPoint(cardRect.left + cardRect.width / 2,
+            cardRect.top + cardRect.height / 2);
+        const buttons = Array.from(bar.querySelectorAll('button'), button => {
+            const buttonRect = button.getBoundingClientRect();
+            const y = buttonRect.top + buttonRect.height / 2;
+            return {
+                action:button.getAttribute('data-quick-slot-action'),
+                hittable:[buttonRect.left + 1, buttonRect.right - 1].every(
+                    x => button.contains(document.elementFromPoint(x, y)))
+            };
+        });
+        return {
+            key:bar.getAttribute('data-slot-key'),
+            shown:!bar.hidden,
+            slotHittable:center?.closest('[data-roving-key]') === slot,
+            inColumn:rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1
+                && rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1,
+            anchored:Math.abs(rect.left - cardRect.left) <= 1
+                && rect.top >= cardRect.top && rect.top < cardRect.bottom && rect.bottom > cardRect.bottom,
+            buttons
+        };
+    });
+    const actions = key.startsWith('drug:') ? 'unequip' : 'unequip,tune';
+    if (!geometry.shown || geometry.key !== key || !geometry.inColumn || !geometry.slotHittable
+            || (key === 'armor:头部装备' && !geometry.anchored)
+            || geometry.buttons.map(button => button.action).join(',') !== actions
+            || geometry.buttons.some(button => !button.hittable)) {
+        throw new Error('slot quick bar geometry for ' + key + ': ' + JSON.stringify(geometry));
+    }
+}
+
+async function clickSlotQuickBarAction(page, key, action) {
+    const selector = '[data-slot-quickbar][data-slot-key="' + key + '"]'
+        + ' [data-quick-slot-action="' + action + '"]';
+    const bounds = await page.locator(selector).boundingBox();
+    if (!bounds) throw new Error('missing quick action ' + action + ' for ' + key);
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    await page.mouse.move(x, y, {steps:8});
+    const hit = await page.evaluate(({selector, x, y}) => {
+        const button = document.querySelector(selector);
+        return button && button.contains(document.elementFromPoint(x, y));
+    }, {selector, x, y});
+    if (!hit) throw new Error('pointer lost quick action ' + action + ' for ' + key);
+    await page.mouse.click(x, y);
+}
+
+async function runSlotQuickBarViewportMatrix(browser, server, viewports) {
+    const sizes = viewports.map(viewport => ({viewport})).concat([
+        {viewport:{width:800, height:450}},
+        {viewport:{width:1920, height:1080}, deviceScaleFactor:1.25}
+    ]);
+    const rightColumn = ['armor:下装装备', 'armor:颈部装备', 'weapon:手枪2'];
+    for (const size of sizes) {
+        const page = await browser.newPage(size);
+        const label = size.viewport.width + 'x' + size.viewport.height + ' DPR ' + (size.deviceScaleFactor || 1);
+        try {
+            await routeCatalogFonts(page);
+            await page.goto('http://127.0.0.1:' + server.address().port + '/' + HARNESS + '?slot-quickbar-probe=1');
+            await page.waitForFunction(() => InventoryWorkbench.debugState().build?.session.state === 'idle');
+            await hoverSlotQuickBar(page, 'armor:头部装备');
+            for (const key of rightColumn) {
+                const slotId = key.split(':')[1];
+                await hoverSlotQuickBar(page, key);
+                await clickSlotQuickBarAction(page, key, 'tune');
+                await page.waitForFunction(slotId => {
+                    const tuning = InventoryWorkbench.debugState().build.tuning;
+                    return tuning.active && tuning.tuning.source?.slotKey === slotId
+                        && !tuning.tuning.readPending;
+                }, slotId);
+                await page.locator('[data-build-tuning-return]').click();
+                await page.waitForFunction(() => {
+                    const build = InventoryWorkbench.debugState().build;
+                    return !build.tuning.active && !build.view.candidateScopePending
+                        && build.view.candidateState.kind === 'ready';
+                });
+                await hoverSlotQuickBar(page, key);
+                await clickSlotQuickBarAction(page, key, 'unequip');
+                await page.locator('[data-roving-key="' + key + '"][data-empty="true"]').waitFor();
+            }
+            await hoverSlotQuickBar(page, 'drug:drug8');
+            await clickSlotQuickBarAction(page, 'drug:drug8', 'unequip');
+            await page.locator('[data-roving-key="drug:drug8"][data-empty="true"]').waitFor();
+            console.log('Slot quick bar ' + label + ': head anchor, all right-column actions and bottom drug passed');
+        } catch (error) {
+            throw new Error('Slot quick bar ' + label + ': ' + error.message, {cause:error});
+        } finally {
+            await page.close();
+        }
+    }
+}
+
 async function runPreparationMenuViewportMatrix(browser, server, viewports) {
     let passed = 0;
     for (const viewport of viewports) {
@@ -790,6 +892,10 @@ async function runPreparationMenuViewportMatrix(browser, server, viewports) {
             {width:1366, height:768},
             {width:1920, height:1080}
         ];
+        if (!process.argv.includes('--customization-only')) {
+            await runSlotQuickBarViewportMatrix(browser, server, viewports);
+            if (process.argv.includes('--slot-quickbar-only')) return;
+        }
         const shotDirectory = shotArg
             ? path.resolve(shotArg.slice('--shot-dir='.length)) : '';
         if (shotDirectory) fs.mkdirSync(shotDirectory, {recursive:true});

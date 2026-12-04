@@ -390,6 +390,7 @@
     position:absolute;
     z-index:18;
     display:flex;
+    width:max-content;
     align-items:center;
     gap:2px;
     padding:2px;

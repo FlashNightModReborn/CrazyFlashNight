@@ -2120,6 +2120,10 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
                 panelInstanceId:'panel.workbench.route-harness'
             }
         });
+        if (new URLSearchParams(location.search).get('slot-quickbar-probe') === '1') {
+            document.getElementById('qa-output').hidden = true;
+            return;
+        }
         check('initial production snapshot settles', await until(function() {
             var state = InventoryWorkbench.debugState();
             return state.build && state.build.session.state === 'idle'

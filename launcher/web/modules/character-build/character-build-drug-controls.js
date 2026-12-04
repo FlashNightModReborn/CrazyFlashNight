@@ -339,10 +339,21 @@
                         bar.appendChild(tuneBtn);
                     }
                 }
+                // Rects include PanelScale. The CSS offsets and size limits use layout pixels.
                 var colRect = column.getBoundingClientRect(), slotRect = slot.getBoundingClientRect();
-                bar.style.top = Math.max(0, Math.round(slotRect.bottom - colRect.top - 22)) + 'px';
-                bar.style.left = Math.max(0, Math.round(slotRect.left - colRect.left)) + 'px';
+                var scale = colRect.width / column.offsetWidth || 1;
+                var left = Math.round((slotRect.left - colRect.left) / scale);
+                var top = Math.round((slotRect.bottom - colRect.top) / scale - 22);
                 bar.hidden = false;
+                var maxLeft = column.clientWidth - bar.offsetWidth;
+                var barHeight = bar.offsetHeight;
+                var maxTop = column.clientHeight - barHeight;
+                if (top > maxTop) {
+                    // Keep the slot center accessible when the bar has to open upward.
+                    top = Math.round((slotRect.top - colRect.top) / scale) + 10 - barHeight;
+                }
+                bar.style.left = Math.max(0, Math.min(left, maxLeft)) + 'px';
+                bar.style.top = Math.max(0, Math.min(top, maxTop)) + 'px';
             }
             function onOver(event) {
                 var target = event && event.target;
