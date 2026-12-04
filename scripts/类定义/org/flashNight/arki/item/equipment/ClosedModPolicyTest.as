@@ -1,8 +1,12 @@
 ﻿import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.item.EquipmentUtil;
+import org.flashNight.arki.item.BaseItem;
 import org.flashNight.arki.item.equipment.*;
 import org.flashNight.arki.merc.ManagedLongGunService;
 import org.flashNight.arki.bullet.BulletComponent.Loader.AttributeLoader;
+import org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer;
+import org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
+import org.flashNight.gesh.xml.LoadXml.EquipmentConfigLoader;
 import org.flashNight.gesh.xml.XMLParser;
 import org.flashNight.gesh.object.ObjectUtil;
 
@@ -22,7 +26,10 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
     }
     private static function itemFor(raw:Object) {
         var item={name:raw.name,value:{level:1,mods:[]},raw:raw};
-        item.getData=function():Object {return EquipmentCalculator.calculatePure(this.raw,this.value,{},ModRegistry.getModDict());};
+        item.getData=function():Object {
+            return EquipmentCalculator.calculatePure(this.raw, this.value,
+                EquipmentConfigManager.getFullConfig(), ModRegistry.getModDict());
+        };
         return item;
     }
     public static function runAllTests():Void {
@@ -112,6 +119,9 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
         for (var i:Number = 0; i < rifles.length; i++) ItemUtil.itemDataDict[rifles[i].name] = rifles[i];
         var bulletInit:Object = org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer;
         var previousAttributeMap:Object = bulletInit.attributeMap;
+        var previousConfig:Object = EquipmentConfigManager.getFullConfig();
+        var configLoader:Object = EquipmentConfigLoader.getInstance();
+        EquipmentConfigManager.loadConfig(configLoader.parseEquipmentConfig({EquipmentConfig:input.EquipmentConfig}));
         var attributeMap:Object = {};
         var loader:AttributeLoader = new AttributeLoader();
         var rays:Array = XMLParser.configureDataAsArray(input.rays.bullet);
@@ -125,8 +135,12 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
             var automatic:Object = sniper.getData();
             check(automatic.data.interval == 300 && automatic.data.singleshoot == false
                 && automatic.data.reloadType == "tube", "生产狙击非栓的 400→300 与旧装填合同");
+            testOrderedConversion();
+            testConversionProfiles();
+            testShotDamagePair();
         } finally {
             bulletInit.attributeMap = previousAttributeMap;
+            EquipmentConfigManager.loadConfig(previousConfig);
         }
     }
 
@@ -190,6 +204,122 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
         item.value.mods = ["热能射线弹-强化"];
         check(TagManager.buildTagContext(item, raw).presentTags.电力 !== true, "休眠射线不授予电力");
     }
+    private static function testConversionProfiles():Void {
+        var config:Object = EquipmentConfigManager.getFullConfig();
+        var count:Number = 0;
+        for (var key:String in config.rifleConversionProfiles) {
+            var parts:Array = key.split(":");
+            var item = itemFor(ItemUtil.itemDataDict[parts[0]]);
+            item.value.tier = config.tierKeyToNameDict[parts[1]];
+            item.value.mods = ["强化金属管"];
+            var data:Object = item.getData().data;
+            check(data.damageTypeAuthoritative === true && data.damagetype == "物理"
+                    && data.magictype === undefined, "审核过的原生配置 " + key);
+            count++;
+        }
+        check(count == 42, "成功装载 42 项准入键");
+    }
+
+    private static function testOrderedConversion():Void {
+        var barrel:String = "强化金属管";
+        var scope:String = "透镜";
+        var ray:String = "热能射线弹";
+        var coating:String = "毒素样本";
+        var rail:String = "战术鱼骨零件";
+        var sniper = itemFor(ItemUtil.itemDataDict.Sniper);
+        sniper.value.tier = "墨冰";
+        var scenarios:Array = [
+            {mods:[barrel,scope], damage:"破击", element:"精英", refund:15, power:2434},
+            {mods:[scope,barrel], damage:"物理", refund:25, power:2633},
+            {mods:[barrel,coating], damage:"破击", element:"毒", refund:0},
+            {mods:[coating,barrel], damage:"物理", refund:25},
+            {mods:[scope,ray,coating], damage:"破击", element:"毒", refund:0, bullet:"热能射线"},
+            {mods:[coating,ray,scope], damage:"破击", element:"精英", refund:0, bullet:"热能射线"},
+            {mods:[barrel,ray], damage:"破击", element:"热", refund:0, bullet:"热能射线", blocked:true}
+        ];
+        for (var i:Number = 0; i < scenarios.length; i++) {
+            var scenario:Object = scenarios[i];
+            sniper.value.mods = scenario.mods;
+            var data:Object = sniper.getData().data;
+            var outcome:Object = data.rifleDamageConversion;
+            check(data.damagetype == scenario.damage && data.magictype === scenario.element
+                    && outcome.refund == scenario.refund
+                    && (scenario.power === undefined || data.power == scenario.power)
+                    && (scenario.bullet === undefined || data.bullet == scenario.bullet)
+                    && (!scenario.blocked || outcome.blockedBarrel === true)
+                    && sniper.value.mods === scenario.mods, "类型对与净预算 " + scenario.mods.join("→"));
+        }
+        sniper.value.mods = [coating,ray];
+        check(sniper.getData().data.magictype == "热", "无合格瞄具时保持原射线顺序");
+        var historical:Array = [[barrel,"未登记旧插件"], [barrel,scope,scope], [barrel,scope,rail,"战术握把"]];
+        for (i = 0; i < historical.length; i++) {
+            sniper.value.mods = historical[i];
+            data = sniper.getData().data;
+            check(data.rifleDamageConversion.refund == 0 && data.damageTypeAuthoritative !== true
+                    && sniper.value.mods === historical[i], "异常旧记录保留资产且关闭改质 " + i
+                    + " status=" + data.rifleDamageConversion.status + " refund=" + data.rifleDamageConversion.refund
+                    + " authority=" + data.damageTypeAuthoritative + " order=" + sniper.value.mods.join(","));
+        }
+        sniper.value.tier = "未审核配置";
+        sniper.value.mods = [barrel];
+        check(sniper.getData().data.rifleDamageConversion.refund == 0, "未知进阶不借回退配置兑换");
+
+        var g3 = itemFor(ItemUtil.itemDataDict.HKG3);
+        g3.value.mods = ["突击型光学瞄具"];
+        data = g3.getData().data;
+        check(data.criticalhit == "满血暴击" && data.damageTypeAuthoritative !== true, "光瞄不能自行解锁专精");
+        g3.value.mods = [rail,barrel];
+        check(TagManager.checkModAvailability(g3,g3.getData(),ray) == -128
+                && TagManager.hasNewInvalidModDependencies(g3,[rail,barrel,ray]), "先装管也拒绝混入射线");
+        g3.value.mods = [rail,ray];
+        check(TagManager.checkModAvailability(g3,g3.getData(),barrel) == -128
+                && TagManager.hasNewInvalidModDependencies(g3,[rail,ray,barrel]), "先装射线也拒绝混入管");
+        check(!TagManager.hasNewInvalidModDependencies(g3,[rail,barrel]), "替换使用先拆后装的最终集合");
+
+        var unaffected:Array = ["G1111","NA45","M4A1"];
+        for (i = 0; i < unaffected.length; i++) {
+            var item = itemFor(ItemUtil.itemDataDict[unaffected[i]]);
+            item.value.mods = [barrel];
+            data = item.getData().data;
+            check(data.damageTypeAuthoritative !== true && data.rifleDamageConversion.refund == 0,
+                "既有专用或非目标宿主 " + unaffected[i]);
+        }
+
+        var old:Object = {};
+        old["12"] = scope;
+        old["2"] = barrel;
+        old["8"] = scope;
+        old.__version = "元数据";
+        var restored:String = BaseItem.readInstalledMods(old,true).join(",");
+        check(restored == barrel + "," + scope + "," + scope, "恢复数值槽与重复记录 " + restored);
+        old = {scope:scope,barrel:barrel};
+        check(BaseItem.readInstalledMods(old,true).join(",") == barrel + "," + scope, "恢复按 UTF-16 排键");
+        var ordered:Array = [scope,barrel];
+        check(BaseItem.readInstalledMods(ordered,true) === ordered, "数组沿用安装顺序");
+    }
+
+    private static function testShotDamagePair():Void {
+        var weapon:Object = {damageTypeAuthoritative:true,damagetype:"物理",bullet:"普通子弹",
+            power:100,split:1,diffusion:2,interval:200,velocity:50,bulletsize:30,impact:30};
+        var shooter:Object = {hasDressup:true,基础伤害类型:"魔法",基础魔法伤害属性:"冷",
+            基础毒:3,长枪毒:2,被动技能:{}};
+        var shot:Object = ShootInitCore.generateBulletProps(shooter,"长枪",weapon,{伤害类型:"真伤",魔法伤害属性:"电"});
+        check(shot.slotWeaponProjected === true && shot.damageTypeAuthoritative === undefined
+                && shot.伤害类型 == "物理" && shot.魔法伤害属性 === undefined && shot.毒 == 5,
+            "现代槽权威压过角色及模板覆盖，标量继承照常");
+        shooter = {伤害类型:"魔法",魔法伤害属性:"冷",吸血:4,击溃:2,斩杀:8,被动技能:{}};
+        shot = ShootInitCore.generateBulletProps(shooter,"长枪",weapon,{});
+        BulletInitializer.inheritShooterAttributes(shot,shooter);
+        check(shot.slotWeaponProjected !== true && shot.damageTypeAuthoritative === true
+                && shot.伤害类型 == "物理" && shot.魔法伤害属性 === undefined
+                && shot.吸血 == 4 && shot.击溃 == 2 && shot.斩杀 == 8, "旧入口只保护类型对");
+        delete weapon.damageTypeAuthoritative;
+        shot = ShootInitCore.generateBulletProps(shooter,"长枪",weapon,{});
+        BulletInitializer.inheritShooterAttributes(shot,shooter);
+        check(shot.伤害类型 == "魔法" && shot.魔法伤害属性 == "冷" && shot.damageTypeAuthoritative === undefined,
+            "移除改质后恢复普通旧入口");
+    }
+
     private static function finish():Void {
         if(completed)return;completed=true;
         if(watchdog)watchdog.removeMovieClip();

@@ -461,6 +461,49 @@ namespace Launcher.Tests.Tasks
         }
 
         [Theory]
+        [InlineData(0, true)]
+        [InlineData(25, true)]
+        [InlineData(40, false)]
+        public void RifleDamagePreview_PreservesOnlyValidAuthorizedRefund(int refund, bool valid)
+        {
+            var sent = new List<JObject>();
+            var web = new List<JObject>();
+            using (var task = NewTask(value => { sent.Add(ParseWire(value)); return true; }, web))
+            {
+                task.HandleWebRequest("snapshot", Request("snapshot", "tune.rifle.snapshot"));
+                JObject snapshotRequest = Assert.Single(sent);
+                JObject snapshot = SnapshotResponse(snapshotRequest);
+                snapshot["snapshot"] = Snapshot(snapshotRequest["source"] as JObject,
+                    mods: new JArray("强化金属管"));
+                var current = (JObject)snapshot["snapshot"]["equipment"];
+                current["use"] = "长枪";
+                task.HandleFlashResponse(snapshot, null);
+                sent.Clear();
+                web.Clear();
+                task.HandleWebRequest("preview", Request("preview", "tune.rifle.preview", "enhance"));
+                JObject preview = PreviewResponse(Assert.Single(sent), "enhance");
+                var before = (JObject)preview["before"]["source"]["equipment"];
+                before["use"] = "长枪";
+                before["mods"] = new JArray("强化金属管");
+                var equipment = (JObject)preview["after"]["source"]["equipment"];
+                equipment["use"] = "长枪";
+                equipment["mods"] = new JArray("强化金属管");
+                equipment["rifleDamage"] = new JObject
+                {
+                    ["status"] = "active", ["refund"] = refund, ["type"] = "物理",
+                    ["attribute"] = "", ["modName"] = "强化金属管", ["blockedBarrel"] = false
+                };
+                task.HandleFlashResponse(preview, null);
+                JObject response = Assert.Single(web);
+                Assert.Equal(valid, (bool)response["success"]);
+                if (valid)
+                    Assert.Equal(refund, (int)response["after"]["source"]["equipment"]["rifleDamage"]["refund"]);
+                else
+                    Assert.Equal("malformed_response", (string)response["error"]);
+            }
+        }
+
+        [Theory]
         [InlineData("extra_key")]
         [InlineData("string_value")]
         [InlineData("duplicate_key")]

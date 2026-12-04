@@ -1427,9 +1427,11 @@ class org.flashNight.arki.item.EquipmentTuningService {
             if (modSeen[modName] != true) {
                 modSeen[modName] = true;
                 var dormant:Boolean = ModRegistry.isDormantForHost(item.name, modState.dict[modName]);
+                var rayConflict:Boolean = modName == "强化金属管" && itemData.data.rifleDamageConversion.blockedBarrel === true;
                 modCandidates.push(buildModCandidateProjection(
                     modKey, modName, materials.getValue(modName), true,
-                    false, dormant ? "G1111 的专用发射使此主枪射线配件休眠，仍可拆卸" : modAvailabilityReason(-2)
+                    false, dormant ? "G1111 的专用发射使此主枪射线配件休眠，仍可拆卸"
+                        : (rayConflict ? "射线模式下物理改质停用" : modAvailabilityReason(-2))
                 ));
             }
         }
@@ -1555,6 +1557,14 @@ class org.flashNight.arki.item.EquipmentTuningService {
         };
         if (modSlotCapacityKnown) {
             projection.modSlotCapacity = modSlotCapacity;
+        }
+        var damage:Object = data.data.rifleDamageConversion;
+        if (damage) {
+            projection.rifleDamage = {
+                status:String(damage.status), refund:Number(damage.refund),
+                type:String(data.data.damagetype || "物理"), attribute:String(data.data.magictype || ""),
+                modName:String(damage.modName || ""), blockedBarrel:damage.blockedBarrel === true
+            };
         }
         if (org.flashNight.arki.unit.Action.Skill.EmergencyInjectionService
                 .supportsItemName(String(item.name))) {
@@ -1762,7 +1772,7 @@ class org.flashNight.arki.item.EquipmentTuningService {
             return fail("mod_unavailable");
         }
 
-        if (TagManager.hasNewInvalidModDependencies(item, value.mods)) return fail("mod_unavailable");
+        if (TagManager.hasNewInvalidModDependencies(item, value.mods, value)) return fail("mod_unavailable");
 
         if (slot != null && slot.sourceKind == "loadout") {
             if (!finiteNumber(_root.等级)) return fail("invalid_equipment");

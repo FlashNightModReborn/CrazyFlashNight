@@ -2154,6 +2154,21 @@ var TooltipCatalog = (() => {
         for (const word of String(value).split(",")) if (word.trim()) out[word.trim()] = true;
         return out;
       }
+      function normalizeRifleConversion(mod) {
+        const conversion = mod.damageConversion;
+        if (conversion === void 0) return;
+        const barrel = mod.name === "\u5F3A\u5316\u91D1\u5C5E\u7BA1";
+        const target = mod.name === "\u900F\u955C" ? "\u7CBE\u82F1" : mod.name === "\u7A81\u51FB\u578B\u5149\u5B66\u7784\u5177" ? "\u9996\u9886" : "";
+        const when = conversion && conversion.when;
+        const conditions = when ? asArray(when.cond) : [];
+        const keys = Object.keys(conversion || {}).sort().join(",");
+        const expected = [{ op: "oneOf", path: "weapontype", value: "\u6218\u6597\u6B65\u67AA,\u72D9\u51FB\u6B65\u67AA" }];
+        if (!barrel) expected.push({ op: "is", path: "data.criticalhit", value: "\u6EE1\u8840\u66B4\u51FB" });
+        if (!barrel && !target || !isMap(conversion) || keys !== (barrel ? "contract,kind,when" : "contract,kind,target,when") || conversion.contract !== "rifle-native-v1" || conversion.kind !== (barrel ? "physical" : "specialize") || !barrel && conversion.target !== target || !isMap(when) || Object.keys(when).sort().join(",") !== "cond,mode" || when.mode !== "all" || conditions.length !== expected.length || conditions.some((row, index) => !isMap(row) || Object.keys(row).sort().join(",") !== "op,path,value" || row.op !== expected[index].op || row.path !== expected[index].path || row.value !== expected[index].value)) {
+          throw Error("Unsupported damageConversion: " + mod.name);
+        }
+        when.cond = conditions;
+      }
       function normalizeMod(mod) {
         for (const key of [
           "weapontype",
@@ -2205,6 +2220,7 @@ var TooltipCatalog = (() => {
           if (key === "baseSwitch" && !stats[key].path) stats[key].path = "data.damagetype";
         }
         if (mod.skillSwitch) cases(mod.skillSwitch, "use", false, false);
+        normalizeRifleConversion(mod);
         return mod;
       }
       function layout(sources, tolerateRecipeList = false) {

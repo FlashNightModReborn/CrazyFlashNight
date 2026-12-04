@@ -88,6 +88,12 @@
     <mod>
         <name>突击型光学瞄具</name>
         <use>长枪,手枪</use>
+        <damageConversion kind="specialize" target="首领" contract="rifle-native-v1">
+            <when mode="all">
+                <cond op="oneOf" path="weapontype" value="战斗步枪,狙击步枪"/>
+                <cond op="is" path="data.criticalhit" value="满血暴击"/>
+            </when>
+        </damageConversion>
         <stats>
             <override>
                 <criticalhit>满血暴击</criticalhit>

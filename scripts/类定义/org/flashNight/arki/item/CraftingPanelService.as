@@ -618,7 +618,7 @@ class org.flashNight.arki.item.CraftingPanelService {
         for (var key:String in snapshot) {
             var entry:Object = snapshot[key];
             if (ItemUtil.isEquipment(String(entry.name)) && typeof entry.value == "object"
-                    && entry.value != null) entry.value.mods = BaseItem.readInstalledMods(entry.value.mods);
+                    && entry.value != null) entry.value.mods = BaseItem.readInstalledMods(entry.value.mods, true);
         }
         return snapshot;
     }

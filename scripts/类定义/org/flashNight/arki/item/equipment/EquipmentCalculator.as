@@ -6,6 +6,7 @@ import org.flashNight.arki.item.equipment.TagManager;
 import org.flashNight.arki.item.equipment.SubweaponDataUtil;
 import org.flashNight.arki.item.equipment.EquipmentConfigManager;
 import org.flashNight.arki.item.equipment.EquipmentLifecyclePolicy;
+import org.flashNight.arki.item.equipment.RifleDamageConversion;
 import org.flashNight.arki.item.ItemUtil;
 
 /** 
@@ -51,6 +52,8 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
      */
     public static function calculateInPlace(itemData:Object, value:Object, config:Object, modRegistry:Object):Object {
         var data:Object = itemData.data;
+        var rifleProfile:String = value.mods.length
+            ? RifleDamageConversion.profileKey(itemData, value.tier, config) : null;
 
         // Step 1: 应用进阶数据
         if (value.tier) {
@@ -58,6 +61,10 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
             // applyTierData 可能修改了 data 引用指向的对象，需要重新获取
             data = itemData.data;
         }
+        var authoredCritical:Object = data.criticalhit;
+        var rifleAdmitted:Boolean = rifleProfile != null && RifleDamageConversion.admits(itemData, rifleProfile, config);
+        delete data.damageTypeAuthoritative;
+        delete data.rifleDamageConversion;
 
         // Capture the host's pellet count after tier replacement, before any accessory operators.
         var originalPellets:Number = data.split;
@@ -100,7 +107,7 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
 
         // Step 3: 累积配件修改器
         // 【扩展】传入完整 itemData 以支持 tagSwitch（基于结构的条件加成）
-        var modifiers:Object = accumulateModifiers(activeMods, itemData, modRegistry);
+        var modifiers:Object = accumulateModifiers(activeMods, itemData, modRegistry, config, rifleAdmitted, authoredCritical);
         if (itemData._hitBehaviorInvalid === true) {
             if (data) delete data.hitBehavior;
             return null;
@@ -118,6 +125,12 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
             data.velocity = hostSpeed > SLUG_BASE_VELOCITY ? hostSpeed : SLUG_BASE_VELOCITY;
         }
         applyOperatorsInOrder(data, baseMultiplier, modifiers);
+        if (modifiers.rifleDamageConversion) data.rifleDamageConversion = modifiers.rifleDamageConversion;
+        if (modifiers.rifleDamageConversion.authoritative === true
+                || (modifiers.quartzPhysicalLock && data.damagetype == "物理")) {
+            data.damageTypeAuthoritative = true;
+            if (data.damagetype == "物理") delete data.magictype;
+        }
 
         if (foldSlug) applySlugProjectile(itemData, nativeSlug);
 
@@ -230,7 +243,8 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
      * 支持 useSwitch（基于装备类型）、tagSwitch（基于结构标签）和 bulletSwitch（基于子弹类型）
      * @private
      */
-    private static function accumulateModifiers(mods:Array, itemData:Object, modRegistry:Object):Object {
+    private static function accumulateModifiers(mods:Array, itemData:Object, modRegistry:Object,
+            config:Object, rifleAdmitted:Boolean, authoredCritical:Object):Object {
         var adder:Object = {};
         var multiplier:Object = {};
         var softOverrider:Object = {};
@@ -248,8 +262,16 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
 
         // 预扫描：收集已安装配件的 grantsUse
         var grantedUses:Object = null;
+        var asksForConversion:Boolean = false;
+        var hasRayAttachment:Boolean = false;
+        var complete:Boolean = mods.length <= 3;
+        var quartzInstalled:Boolean = false;
         for (var pre:Number = 0; pre < mods.length; pre++) {
             var preModInfo:Object = modRegistry[mods[pre]];
+            if (preModInfo.name !== mods[pre]) complete = false;
+            if (preModInfo.damageConversion !== undefined) asksForConversion = true;
+            if (rifleAdmitted && !hasRayAttachment && ModRegistry.isMainRayTakeover(preModInfo)) hasRayAttachment = true;
+            if (mods[pre] == "石英磨刀石") quartzInstalled = true;
             if (preModInfo && preModInfo.grantsUseDict) {
                 if (!grantedUses) grantedUses = {};
                 for (var gu:String in preModInfo.grantsUseDict) {
@@ -257,6 +279,11 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
                 }
             }
         }
+        if (complete && ((mods.length > 1 && mods[0] === mods[1])
+                || (mods.length == 3 && (mods[0] === mods[2] || mods[1] === mods[2])))) complete = false;
+        var conversion:Object = asksForConversion && itemUse == "长枪"
+            ? RifleDamageConversion.begin(itemData, rifleAdmitted, authoredCritical, complete, hasRayAttachment, config)
+            : null;
 
         // 【方案A实施】使用ModRegistry.buildItemUseLookup（单一真源）
         var useLookup:Object = ModRegistry.buildItemUseLookup(itemUse, itemWeaponType, grantedUses);
@@ -289,17 +316,18 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         for (var i:Number = 0; i < mods.length; i++) {
             var modInfo:Object = modRegistry[mods[i]];
             if (!modInfo) continue;
+            var rayWriter:Boolean = conversion != null && hasRayAttachment && ModRegistry.isMainRayTakeover(modInfo);
 
             // 1. 先应用基础stats（词条主体 - 无条件生效）
             applyStatsToAccumulators(modInfo.stats, adder, multiplier, softOverrider,
-                overrider, merger, lockOverrider, capper, multiplierZone, curver);
+                overrider, merger, lockOverrider, capper, multiplierZone, curver, conversion, modInfo, rayWriter);
 
             // 1.5 按配件应用前的基础属性选择唯一数值档位。
             // baseSwitch 读取的是同一份未应用配件的 itemData，因此与 mods 数组顺序无关。
             var matchedBaseCase:Object = ModRegistry.matchBaseSwitch(modInfo, itemData);
             if (matchedBaseCase) {
                 applyStatsToAccumulators(matchedBaseCase, adder, multiplier, softOverrider,
-                    overrider, merger, lockOverrider, capper, multiplierZone, curver);
+                    overrider, merger, lockOverrider, capper, multiplierZone, curver, conversion, modInfo, rayWriter);
             }
 
             // 2. 应用所有匹配的useSwitch分支（基于装备类型的条件词条）
@@ -309,7 +337,7 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
                     applyStatsToAccumulators(
                         matchedUseCases[mc],
                         adder, multiplier, softOverrider, overrider, merger,
-                        lockOverrider, capper, multiplierZone, curver
+                        lockOverrider, capper, multiplierZone, curver, conversion, modInfo, rayWriter
                     );
                 }
             }
@@ -321,7 +349,7 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
                     applyStatsToAccumulators(
                         matchedTagCases[tc],
                         adder, multiplier, softOverrider, overrider, merger,
-                        lockOverrider, capper, multiplierZone, curver
+                        lockOverrider, capper, multiplierZone, curver, conversion, modInfo, rayWriter
                     );
                 }
             }
@@ -333,10 +361,12 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
                     applyStatsToAccumulators(
                         matchedBulletCases[bc],
                         adder, multiplier, softOverrider, overrider, merger,
-                        lockOverrider, capper, multiplierZone, curver
+                        lockOverrider, capper, multiplierZone, curver, conversion, modInfo, rayWriter
                     );
                 }
             }
+
+            if (conversion) RifleDamageConversion.applyIntent(conversion, modInfo);
 
             // 查找战技
             if (!skill) {
@@ -356,7 +386,7 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
             delete lockOverrider.hitBehavior;
         }
 
-        return {
+        var result:Object = {
             adder: adder,
             multiplier: multiplier,
             softOverrider: softOverrider,
@@ -369,6 +399,11 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
             skill: skill,
             subweapon: subweapon
         };
+        if (conversion) result.rifleDamageConversion = RifleDamageConversion.settle(conversion, result);
+        result.quartzPhysicalLock = quartzInstalled && lockOverrider.damagetype == "物理"
+            && (itemUse == "刀" || (itemUse == "长枪"
+                && (itemWeaponType == "近战" || itemWeaponType == "压制近战")));
+        return result;
     }
 
     // 【方案A实施】buildUseLookup和matchUseCase已移至ModRegistry
@@ -385,8 +420,9 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
                                                       softOverrider:Object, overrider:Object,
                                                       merger:Object, lockOverrider:Object,
                                                       capper:Object, multiplierZone:Object,
-                                                      curver:Object):Void {
+                                                      curver:Object, conversion:Object, mod:Object, rayWriter:Boolean):Void {
         if (!stats) return;
+        if (conversion) RifleDamageConversion.observe(conversion, mod, stats, rayWriter);
 
         // 应用各种修改器
         if (stats.flat) PropertyOperators.add(adder, stats.flat, 0);

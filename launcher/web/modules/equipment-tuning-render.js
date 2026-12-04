@@ -1850,6 +1850,20 @@ var EquipmentTuningRender = (function() {
         return String(Math.round(Number(value) * 100) / 100);
     }
 
+    function rifleDamageText(value) {
+        if (!value) return '恢复既有伤害结算';
+        var text = value.type + (value.attribute ? '·' + value.attribute : '');
+        if (value.refund) text += '，返还 ' + value.refund + ' 点普通威力';
+        var reasons = {
+            condition:'原生条件未满足', profile:'当前武器配置未开放改质',
+            mods:'现有配件记录暂不参与改质', writer:'当前发射配置未开放改质',
+            legacy:'最终类型由既有配件接管'
+        };
+        if (value.blockedBarrel) text += '，射线模式下物理改质停用';
+        if (reasons[value.status]) text += '，' + reasons[value.status];
+        return text;
+    }
+
     // 属性前后对比块：source 必有，convert 时 target 一并对比；无变化行的装备不出块
     function renderStatsDelta(preview) {
         if (!hasStatsPreview(preview)) return null;
@@ -1862,7 +1876,11 @@ var EquipmentTuningRender = (function() {
                 && preview.after[keys[i]].equipment;
             if (!beforeEquipment || !afterEquipment) continue;
             var rows = statsDeltaRows(beforeEquipment.stats, afterEquipment.stats);
-            if (!rows.length) continue;
+            var beforeDamage = beforeEquipment.rifleDamage;
+            var afterDamage = afterEquipment.rifleDamage;
+            var damageChanged = (beforeDamage || afterDamage)
+                && JSON.stringify(beforeDamage) !== JSON.stringify(afterDamage);
+            if (!rows.length && !damageChanged) continue;
             if (!container) container = element('div', 'equipment-tuning-stats-deltas');
             var block = element('div', 'equipment-tuning-stats-delta');
             var heading = element('div', 'equipment-tuning-stats-delta-name');
@@ -1870,6 +1888,16 @@ var EquipmentTuningRender = (function() {
                 || (keys[i] === 'source' ? '主装备' : '目标装备');
             block.appendChild(heading);
             var table = element('div', 'equipment-tuning-stats-delta-rows');
+            if (damageChanged) {
+                var damageRow = element('div', 'equipment-tuning-stats-row');
+                var damageLabel = element('span', 'equipment-tuning-stats-label');
+                damageLabel.textContent = '伤害改质';
+                var damageChange = element('span', 'equipment-tuning-stats-change');
+                damageChange.textContent = rifleDamageText(afterDamage);
+                damageRow.appendChild(damageLabel);
+                damageRow.appendChild(damageChange);
+                table.appendChild(damageRow);
+            }
             rows.forEach(function(row) {
                 var line = element('div', 'equipment-tuning-stats-row is-' + row.direction);
                 var label = element('span', 'equipment-tuning-stats-label');

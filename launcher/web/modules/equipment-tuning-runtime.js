@@ -156,11 +156,22 @@
             && (value.status === 'disabled' || value.status === 'unsupported_config');
     }
 
+    function validRifleDamage(value, mods) {
+        if (!hasExactKeys(value, ['status', 'refund', 'type', 'attribute', 'modName', 'blockedBarrel'])
+                || ['active', 'condition', 'profile', 'mods', 'writer', 'ray', 'legacy'].indexOf(value.status) < 0
+                || [0, 10, 15, 25].indexOf(value.refund) < 0
+                || !identityText(value.type, 64) || !text(value.attribute, 64, true)
+                || !text(value.modName, 64, true) || typeof value.blockedBarrel !== 'boolean') return false;
+        if (value.blockedBarrel && (value.refund !== 0 || mods.indexOf('强化金属管') < 0)) return false;
+        return value.status === 'active' ? value.modName !== '' && mods.indexOf(value.modName) >= 0
+            : value.refund === 0 && value.modName === '';
+    }
+
     function equipment(value) {
         if (!hasExactKeys(value,
                 ['name', 'displayName', 'icon', 'type', 'use', 'level', 'tier',
                     'mods', 'lastUpdate', 'maxLevel', 'hardMaxLevel'],
-                ['modSlotCapacity', 'stats', 'emergencyInjection'])) return false;
+                ['modSlotCapacity', 'stats', 'emergencyInjection', 'rifleDamage'])) return false;
         if (!identityText(value.name, 256)
                 || !identityText(value.displayName, 256)
                 || !identityText(value.icon, 256)
@@ -177,6 +188,8 @@
         if (own.call(value, 'modSlotCapacity')
                 && !integer(value.modSlotCapacity, 0, 64)) return false;
         if (own.call(value, 'stats') && !statRows(value.stats)) return false;
+        if (own.call(value, 'rifleDamage') && (value.type !== '武器' || value.use !== '长枪'
+                || !validRifleDamage(value.rifleDamage, value.mods))) return false;
         if (own.call(value, 'emergencyInjection')) {
             if (value.type !== '防具' || value.use !== '上装装备'
                     || (value.name !== '统合61式胸甲' && value.name !== '钛合金61式胸甲')

@@ -104,8 +104,8 @@
     },
     {
       "path": "data/items/equipment_mods/中等材料_枪械专用.xml",
-      "bytes": 7808,
-      "sha256": "b01e3e395baf10a897302520d9dbf45b6da41d00daf4e3c2181290a7c8443342"
+      "bytes": 8373,
+      "sha256": "2a4a034db17c51770f0d05d729e1a020f2825450e0ba14892a351c274cd03c4d"
     },
     {
       "path": "data/items/equipment_mods/中等材料_通用.xml",
@@ -184,8 +184,8 @@
     },
     {
       "path": "data/items/equipment_mods/高等材料_枪械专用.xml",
-      "bytes": 56043,
-      "sha256": "6836b45fb782029385f0fd9b9ff7c99ff83c42624f5db60052a956abdd7b7ff1"
+      "bytes": 56373,
+      "sha256": "a96be1137dee7dd2c3706cd9ccdfeac2f3b183c594bb035a02148e77b021da39"
     },
     {
       "path": "data/items/equipment_mods/高等材料_通用.xml",
@@ -814,8 +814,8 @@
     },
     {
       "path": "tools/cf6-type61/apply-loadout-plan.py",
-      "bytes": 4001,
-      "sha256": "cb51478e8eae98165fe5c8e405fcdafedfb980950fa8068c022af3cf71726631"
+      "bytes": 4075,
+      "sha256": "2b96e989ee4d94a00953347cb96afc72b7b25a7a2cd2db4432a35f8db7096b01"
     },
     {
       "path": "tools/cf6-type61/build-fixed-actions-fixture.py",
@@ -854,8 +854,8 @@
     },
     {
       "path": "tools/cf6-type61/fixed-roster.source.json",
-      "bytes": 793430,
-      "sha256": "7a8a8db83fac1d69df1dc6b35f999e2f414cf2832ff1d7f10ff353184fa16fb4"
+      "bytes": 793344,
+      "sha256": "df7f5f8340772793f875bb2e52f01eb88eb4ed4179a7f5087090bde93516d1f3"
     },
     {
       "path": "tools/cf6-type61/fixed_roster.py",
@@ -869,8 +869,8 @@
     },
     {
       "path": "tools/cf6-type61/loadout_rules.py",
-      "bytes": 6920,
-      "sha256": "f87952be0a1d1424c6132b36eabfd842388383684df463d791dea8b6efceb0b2"
+      "bytes": 10076,
+      "sha256": "6d6ae8642d2fb554e834747e590a07467ec88d428cc7390f51d45b009f18cafd"
     },
     {
       "path": "tools/cf6-type61/route.source.json",
@@ -894,8 +894,8 @@
     },
     {
       "path": "tools/cf6-type61/soldier-firepower.source.json",
-      "bytes": 141189,
-      "sha256": "7444ec91c19064aabaca2dcba75c3d70892191373998c392987ecb18bff80a4e"
+      "bytes": 141057,
+      "sha256": "405daacd43a99513f7cc4d9aaffa65304e11ad48b69c743333e2db15c52f1c1d"
     },
     {
       "path": "tools/cf6-type61/soldier-g1111-pair.source.json",
@@ -904,8 +904,8 @@
     },
     {
       "path": "tools/cf6-type61/soldier-loadout-plan.source.json",
-      "bytes": 104913,
-      "sha256": "38f7b5d22e30a9f24abe39aed26fa5857150c4f83296fb1d6eebf3e7abfd0129"
+      "bytes": 106032,
+      "sha256": "6f0673ed34c205645312863f4ba33af6442c70cb1d2addaa6ad1eb2baebc80ce"
     },
     {
       "path": "tools/cf6-type61/soldier-loot-policy.source.json",
@@ -986,13 +986,13 @@
     },
     {
       "path": "data/stages/books/cf6-type61.json",
-      "bytes": 600051,
-      "sha256": "b83d2e3a1a25e0fb485cdeba30e1af8621eef5bda7f2bf3d20d9a3c8c9b87161"
+      "bytes": 599973,
+      "sha256": "0ac68ca92e7c733eb984bd61b724437e458d08608f4745ad031b24d3403935a9"
     },
     {
       "path": "scripts/类定义/org/flashNight/arki/scene/Cf6Type61Fixture.as",
-      "bytes": 206456,
-      "sha256": "6afea72bc79b0d30e56eb63535433b06e77d866899ad0b43c58a117a841450b7"
+      "bytes": 206378,
+      "sha256": "3e48f57f351e7d7bee72e560f6be5b5352066cb5817d97ac6daf41eec3797dc5"
     },
     {
       "path": "tools/cf6-type61/acquisition.generated.json",
@@ -1010,8 +1010,8 @@
       "sha256": "a5564665a449b2b9de69126ed4d519d46959d3be26a7ab8fe7abd8ad499932fd"
     }
   ],
-  "generatedBytes": 865090,
-  "bytesIncludingRuntimeSidecar": 1460360,
+  "generatedBytes": 864934,
+  "bytesIncludingRuntimeSidecar": 1460126,
   "maxGeneratedBytes": 2000000,
   "downstreamChecks": [
     "tools/build-choice-rewards.py --check",
@@ -1019,7 +1019,7 @@
   ],
   "runtimeSidecar": {
     "path": "data/stages/books/cf6-type61.runtime.json",
-    "bytes": 595270,
-    "sha256": "24dd084c7d86304b57fec893bfa467c17b534e4b7fee3aa2761b3b2db23884b4"
+    "bytes": 595192,
+    "sha256": "149f28b455a0b4953541f2a33af80cf30968496baaf676918632d93e57d09304"
   }
 }

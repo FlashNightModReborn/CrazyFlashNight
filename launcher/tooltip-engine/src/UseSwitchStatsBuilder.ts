@@ -2,6 +2,15 @@
 // This TypeScript source is the production authority; no AS2 runtime dependencies.
 namespace TooltipEngine {
     export namespace UseSwitchStatsBuilder {
+        export function buildRifleConversion(result: any[], conversion?: Data): void {
+            if (!conversion) return;
+            if (conversion.kind === "physical") {
+                result.push("已审核的原生战斗步枪、狙击步枪可以改为物理伤害。射线模式停用改质。<BR>");
+            } else {
+                result.push("已审核的原生战斗步枪、狙击步枪具有原生满血暴击时，可以特化为",
+                    conversion.target, "破击。<BR>");
+            }
+        }
         export function buildBaseSwitchDetailed(ctx: Context, result?: any[], stats?: any): void {
             if (!stats || !stats.baseSwitch || !stats.baseSwitch.valueCases)
                 return;

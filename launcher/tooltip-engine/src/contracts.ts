@@ -19,6 +19,7 @@ namespace TooltipEngine {
         useCases: Data[];
         bulletCases: Data[];
         skill?: Data;
+        dormant?: boolean;
     }
     export interface ItemProjection {
         calculated?: Data;

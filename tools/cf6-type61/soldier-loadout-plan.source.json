@@ -1,6 +1,6 @@
 {
   "schema": "cf6-fixed158-loadout-plan.v1",
-  "version": "fixed158-loadout-rail-2-m134-review",
+  "version": "fixed158-loadout-rifle-conversion-3",
   "status": "candidate_for_acceptance",
   "policy": "Every compatible longgun has mandatory rail plus two functional mods. Each sidearm has one independent slot; no carbine conversion or cross-hand synergy. Existing underbarrels and action/projectile budgets are preserved.",
   "balancing": "Keep existing actor-only compensation ceilings; recalculate complete weapon raw power and independent expected B/C. No new crit, slay, shot type, projectile count, lifecycle, skill or Nano mods.",
@@ -275,12 +275,14 @@
         "enhancement": 8
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -427,12 +429,14 @@
         "enhancement": 8
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -522,11 +526,13 @@
         "enhancement": 8
       },
       "before": [
-        "透镜"
+        "战术鱼骨零件",
+        "透镜",
+        "加长弹匣"
       ],
       "after": [
         "战术鱼骨零件",
-        "透镜",
+        "弹簧",
         "加长弹匣"
       ],
       "exception": null,
@@ -541,12 +547,14 @@
         "enhancement": 8
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -791,12 +799,14 @@
         "enhancement": 9
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -867,12 +877,14 @@
         "enhancement": 9
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -1015,12 +1027,14 @@
         "enhancement": 9
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -1034,11 +1048,13 @@
         "enhancement": 9
       },
       "before": [
-        "透镜"
+        "战术鱼骨零件",
+        "透镜",
+        "加长弹匣"
       ],
       "after": [
         "战术鱼骨零件",
-        "透镜",
+        "弹簧",
         "加长弹匣"
       ],
       "exception": null,
@@ -1144,11 +1160,13 @@
         "enhancement": 9
       },
       "before": [
-        "透镜"
+        "战术鱼骨零件",
+        "透镜",
+        "加长弹匣"
       ],
       "after": [
         "战术鱼骨零件",
-        "透镜",
+        "弹簧",
         "加长弹匣"
       ],
       "exception": null,
@@ -1220,11 +1238,13 @@
         "enhancement": 9
       },
       "before": [
-        "透镜"
+        "战术鱼骨零件",
+        "透镜",
+        "加长弹匣"
       ],
       "after": [
         "战术鱼骨零件",
-        "透镜",
+        "弹簧",
         "加长弹匣"
       ],
       "exception": null,
@@ -1364,11 +1384,13 @@
         "enhancement": 9
       },
       "before": [
-        "透镜"
+        "战术鱼骨零件",
+        "透镜",
+        "加长弹匣"
       ],
       "after": [
         "战术鱼骨零件",
-        "透镜",
+        "弹簧",
         "加长弹匣"
       ],
       "exception": null,
@@ -1459,12 +1481,14 @@
         "enhancement": 9
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -1554,11 +1578,13 @@
         "enhancement": 9
       },
       "before": [
-        "透镜"
+        "战术鱼骨零件",
+        "透镜",
+        "加长弹匣"
       ],
       "after": [
         "战术鱼骨零件",
-        "透镜",
+        "弹簧",
         "加长弹匣"
       ],
       "exception": null,
@@ -1717,12 +1743,14 @@
         "enhancement": 10
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -1947,12 +1975,14 @@
         "enhancement": 10
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -2124,12 +2154,14 @@
         "enhancement": 10
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -2431,11 +2463,13 @@
         "enhancement": 10
       },
       "before": [
-        "透镜"
+        "战术鱼骨零件",
+        "透镜",
+        "加长弹匣"
       ],
       "after": [
         "战术鱼骨零件",
-        "透镜",
+        "弹簧",
         "加长弹匣"
       ],
       "exception": null,
@@ -2788,12 +2822,14 @@
         "enhancement": 12
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -2858,12 +2894,14 @@
         "enhancement": 12
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",
@@ -2914,10 +2952,14 @@
         "tier": null,
         "enhancement": 12
       },
-      "before": [],
-      "after": [
+      "before": [
         "战术鱼骨零件",
         "透镜",
+        "加长弹匣"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
         "加长弹匣"
       ],
       "exception": null,
@@ -4221,12 +4263,14 @@
         "enhancement": 13
       },
       "before": [
-        "透镜"
-      ],
-      "after": [
         "战术鱼骨零件",
         "透镜",
         "强化金属管"
+      ],
+      "after": [
+        "战术鱼骨零件",
+        "弹簧",
+        "增效剂"
       ],
       "exception": null,
       "role": "precision",

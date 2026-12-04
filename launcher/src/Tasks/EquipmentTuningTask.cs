@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -114,6 +115,10 @@ namespace CF7Launcher.Tasks
         private static readonly HashSet<string> EquipmentProjectionKeys = Set(
             "name", "displayName", "icon", "type", "use", "level", "tier",
             "mods", "lastUpdate", "maxLevel", "hardMaxLevel");
+        private static readonly HashSet<string> RifleDamageKeys = Set(
+            "status", "refund", "type", "attribute", "modName", "blockedBarrel");
+        private static readonly HashSet<string> RifleDamageStatuses = Set(
+            "active", "condition", "profile", "mods", "writer", "ray", "legacy");
         private static readonly HashSet<string> TuningSubjectKeys = Set(
             "source", "equipment");
         private static readonly HashSet<string> MaterialPlanKeys = Set(
@@ -1883,6 +1888,8 @@ namespace CF7Launcher.Tasks
             bool hasEmergencyInjection = input != null
                 && input["emergencyInjection"] != null;
             if (hasEmergencyInjection) keys.Add("emergencyInjection");
+            bool hasRifleDamage = input != null && input["rifleDamage"] != null;
+            if (hasRifleDamage) keys.Add("rifleDamage");
             int level;
             int maxLevel;
             int hardMaxLevel;
@@ -1928,6 +1935,9 @@ namespace CF7Launcher.Tasks
                     && !TrySanitizeStatRows(
                         input["stats"] as JArray,
                         out stats))
+                || (hasRifleDamage
+                    && (type != "武器" || ReadString(input["use"]) != "长枪"
+                        || !IsRifleDamageProjection(input["rifleDamage"] as JObject, mods)))
                 || (hasEmergencyInjection
                     && (type != "防具"
                         || ReadString(input["use"]) != "上装装备"
@@ -1942,6 +1952,25 @@ namespace CF7Launcher.Tasks
             sanitized["mods"] = mods;
             if (hasStats) sanitized["stats"] = stats;
             return true;
+        }
+
+        private static bool IsRifleDamageProjection(JObject input, JArray mods)
+        {
+            if (!IsExactObject(input, RifleDamageKeys)
+                || !RifleDamageStatuses.Contains(ReadString(input["status"]))
+                || !IsTextToken(input["type"], 1, 64)
+                || !IsTextToken(input["attribute"], 0, 64)
+                || !IsTextToken(input["modName"], 0, 64)
+                || input["blockedBarrel"].Type != JTokenType.Boolean
+                || !TryReadInteger(input["refund"], 0, 25, out int refund)
+                || (refund != 0 && refund != 10 && refund != 15 && refund != 25))
+                return false;
+            string modName = ReadString(input["modName"]);
+            if (input.Value<bool>("blockedBarrel")
+                && (refund != 0 || !mods.Values<string>().Contains("强化金属管", StringComparer.Ordinal)))
+                return false;
+            if (ReadString(input["status"]) != "active") return refund == 0 && modName.Length == 0;
+            return modName.Length > 0 && mods.Values<string>().Contains(modName, StringComparer.Ordinal);
         }
 
         private static JObject StripStatRows(JObject equipment)

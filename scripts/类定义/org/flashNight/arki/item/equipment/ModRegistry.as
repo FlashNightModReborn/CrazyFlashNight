@@ -143,6 +143,8 @@ class org.flashNight.arki.item.equipment.ModRegistry {
         if (mod.installCondition) {
             mod.installCondList = processInstallCondition(mod.installCondition);
         }
+        if (mod.damageConversion !== undefined) mod.rifleDamageIntent = parseRifleDamageIntent(mod.name, mod.damageConversion);
+        else if (mod.rifleDamageIntent !== undefined) delete mod.rifleDamageIntent;
 
         // 9. 归一化percentage（百分比值）
         normalizePercentage(mod);
@@ -1150,6 +1152,35 @@ class org.flashNight.arki.item.equipment.ModRegistry {
         if (!val) return [];
         if (val instanceof Array) return val;
         return [val];
+    }
+
+    private static function parseRifleDamageIntent(name:String, spec:Object):Object {
+        if (!spec || spec.contract !== "rifle-native-v1" || !hasOnlyFields(spec,
+                {kind:true, target:true, contract:true, when:true})) return null;
+        var physical:Boolean = name == "强化金属管";
+        var target:String = name == "透镜" ? "精英" : (name == "突击型光学瞄具" ? "首领" : null);
+        if (physical ? (spec.kind != "physical" || spec.target !== undefined)
+                : (!target || spec.kind != "specialize" || spec.target != target)) return null;
+        var when:Object = spec.when;
+        if (when.mode != "all" || !hasOnlyFields(when, {mode:true, cond:true})) return null;
+        var conditions:Array = normalizeToArray(when.cond);
+        if (conditions.length != (physical ? 1 : 2)) return null;
+        var category:Object = conditions[0];
+        if (!hasOnlyFields(category, {op:true, path:true, value:true}) || category.op != "oneOf"
+                || category.path != "weapontype" || category.value != "战斗步枪,狙击步枪") return null;
+        if (!physical) {
+            var crit:Object = conditions[1];
+            if (!hasOnlyFields(crit, {op:true, path:true, value:true}) || crit.op != "is"
+                    || crit.path != "data.criticalhit" || crit.value != "满血暴击") return null;
+        }
+        return {damagetype:physical ? "物理" : "破击", magictype:target,
+            when:processInstallCondition(when)};
+    }
+
+    private static function hasOnlyFields(node:Object, fields:Object):Boolean {
+        if (!node || node instanceof Array) return false;
+        for (var k:String in node) if (fields[k] !== true) return false;
+        return true;
     }
 
     /**

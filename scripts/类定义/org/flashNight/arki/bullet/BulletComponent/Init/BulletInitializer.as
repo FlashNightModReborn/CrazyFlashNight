@@ -267,12 +267,14 @@ class org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer {
                 Obj.暴击 = Obj.__slotBaseCrit;
             }
         } else {
-            var objDmgType:Object = Obj.伤害类型;
-            var shooterDmgType:Object = shooter.伤害类型;
-            Obj.伤害类型 = (!objDmgType && shooterDmgType) ? shooterDmgType : objDmgType;
-            var objMagicDmg:Object = Obj.魔法伤害属性;
-            var shooterMagicDmg:Object = shooter.魔法伤害属性;
-            Obj.魔法伤害属性 = (!objMagicDmg && shooterMagicDmg) ? shooterMagicDmg : objMagicDmg;
+            if (Obj.damageTypeAuthoritative !== true) {
+                var objDmgType:Object = Obj.伤害类型;
+                var shooterDmgType:Object = shooter.伤害类型;
+                Obj.伤害类型 = (!objDmgType && shooterDmgType) ? shooterDmgType : objDmgType;
+                var objMagicDmg:Object = Obj.魔法伤害属性;
+                var shooterMagicDmg:Object = shooter.魔法伤害属性;
+                Obj.魔法伤害属性 = (!objMagicDmg && shooterMagicDmg) ? shooterMagicDmg : objMagicDmg;
+            }
             if (Obj.吸血 || shooter.吸血) {
                 Obj.吸血 = Math.max(Obj.吸血 > 0 ? Obj.吸血 : 0, shooter.吸血 > 0 ? shooter.吸血 : 0);
             }

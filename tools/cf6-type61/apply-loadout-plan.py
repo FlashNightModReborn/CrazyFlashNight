@@ -16,7 +16,9 @@ def main():
     plan = json.loads(PLAN.read_text('utf-8'))
     source, fire = fixed.read_source(), fixed.firepower_source()
     items, mods = fixed.item_catalog(), fixed.mod_catalog()
-    enhance = {int(x.get('index')): float(x.text) for x in ET.parse(fixed.ROOT / 'data/equipment/equipment_config.xml').findall('.//LevelStatList/Level')}
+    config = ET.parse(fixed.ROOT / 'data/equipment/equipment_config.xml')
+    enhance = {int(x.get('index')): float(x.text) for x in config.findall('.//LevelStatList/Level')}
+    profiles = rules.rifle_profiles(config)
     used = set()
     count = expanded = 0
     for row in source['roster']:
@@ -37,7 +39,7 @@ def main():
                 raise ValueError('Independent sidearm policy violated')
             if key == 'primary' and entry['exception'] is None and (len(slot['mods']) != 3 or slot['mods'][0] != '战术鱼骨零件'):
                 raise ValueError('Missing mandatory longgun rail')
-            raw = rules.power(item, slot, mods, enhance)
+            raw = rules.power(item, slot, mods, enhance, profiles)
             fp = fire['profiles'][row['unitIdentity']]['slots'][key]
             fp.update(mods=slot['mods'], weaponOnlyRaw=raw,
                       expectedB=rules.compensated(raw, row, fp, 1, key == 'primary'),

@@ -111,6 +111,7 @@ namespace TooltipEngine {
             UseSwitchStatsBuilder.buildDetailed(ctx, result, stats);
             TagSwitchStatsBuilder.buildDetailed(ctx, result, stats);
             UseSwitchStatsBuilder.buildBulletSwitchDetailed(ctx, result, stats);
+            UseSwitchStatsBuilder.buildRifleConversion(result, modData.damageConversion);
             if (modData.subweapon) {
                 result = result.concat(TooltipTextBuilder.buildSubweaponInfo(ctx, modData.subweapon));
             }

@@ -74,7 +74,7 @@ class org.flashNight.arki.scene.Cf6FixedActionsFixture {
         identities96(units);
         identities120(units);
         identities144(units);
-        return {schema:"cf6-fixed-roster.runtime.v1",version:"fixed158-v2-934dc054661ee077",profiles:p,identities:units,counts:{personnel:158,sources:100,ordinary:96,elite:40,instructor:22}};
+        return {schema:"cf6-fixed-roster.runtime.v1",version:"fixed158-v2-c5ea391084a36b1d",profiles:p,identities:units,counts:{personnel:158,sources:100,ordinary:96,elite:40,instructor:22}};
     }
     private static function identities0(units:Object):Void {
         units["CF6-C-WA-P-01"]={profileId:"pc2b7b775f58635b7",mapId:"A06",startingPhase:2,roleClass:"ordinary",sourceSeat:"A06.W01.E00.I01"};

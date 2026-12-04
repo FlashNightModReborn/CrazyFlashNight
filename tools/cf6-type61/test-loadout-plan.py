@@ -13,6 +13,7 @@ class LoadoutPlanTests(unittest.TestCase):
         cls.items, cls.mods = fixed.item_catalog(), fixed.mod_catalog()
         cls.source = fixed.read_source()
         cls.plan = json.loads((fixed.HERE / 'soldier-loadout-plan.source.json').read_text('utf-8'))
+        cls.rifle_profiles = rules.rifle_profiles(ET.parse(fixed.ROOT / 'data/equipment/equipment_config.xml'))
 
     def gun(self, name='M4A1'):
         if name == 'M4A1':
@@ -97,7 +98,8 @@ class LoadoutPlanTests(unittest.TestCase):
         enhance = {int(x.get('index')): float(x.text) for x in ET.parse(fixed.ROOT / 'data/equipment/equipment_config.xml').findall('.//LevelStatList/Level')}
         for row in self.source['roster']:
             for key, profile in fire['profiles'][row['unitIdentity']]['slots'].items():
-                raw = rules.power(fixed.effective_item(row[key], self.items), row[key], self.mods, enhance)
+                raw = rules.power(fixed.effective_item(row[key], self.items), row[key], self.mods, enhance,
+                                  self.rifle_profiles)
                 self.assertEqual(raw, profile['weaponOnlyRaw'])
                 for stage, field in [(1, 'expectedB'), (2, 'expectedC')]:
                     self.assertAlmostEqual(rules.compensated(raw, row, profile, stage, key == 'primary'), profile[field], places=7)
@@ -107,15 +109,18 @@ class LoadoutPlanTests(unittest.TestCase):
         item = self.gun('远古诛神短枪')
         # Use the actual +12 config value, not a hand-entered approximation.
         enhance[12] = float(ET.parse(fixed.ROOT / 'data/equipment/equipment_config.xml').find(".//LevelStatList/Level[@index='12']").text)
-        self.assertEqual(rules.power(item, dict(enhancement=12, mods=['强化金属管']), self.mods, enhance), 1840)
+        self.assertEqual(rules.power(item, dict(enhancement=12, mods=['强化金属管']), self.mods, enhance,
+                                     self.rifle_profiles), 1840)
         self.assertEqual(rules.power(item, dict(enhancement=12, mods=['弹簧']), self.mods, enhance), 1827)
 
     def test_rifle_barrel_independent_zone_rounds_after_the_ordinary_zone(self):
         item = self.gun('HKG3')
         item.find('data/power').text = '120'
-        self.assertEqual(rules.power(item, dict(enhancement=1, mods=['强化金属管']), self.mods, {1: 1}), 134)
+        self.assertEqual(rules.power(item, dict(enhancement=1, mods=['强化金属管']), self.mods, {1: 1},
+                                     self.rifle_profiles), 134)
         item.set('weapontype', '突击步枪')
-        self.assertEqual(rules.power(item, dict(enhancement=1, mods=['强化金属管']), self.mods, {1: 1}), 128)
+        self.assertEqual(rules.power(item, dict(enhancement=1, mods=['强化金属管']), self.mods, {1: 1},
+                                     self.rifle_profiles), 128)
 
     def test_other_independent_power_operators_remain_outside_the_closed_oracle(self):
         mods = dict(self.mods)
@@ -123,6 +128,17 @@ class LoadoutPlanTests(unittest.TestCase):
         ET.SubElement(ET.SubElement(mods['弹簧'].find('stats'), 'multiplier'), 'power').text = '5'
         with self.assertRaisesRegex(ValueError, 'Unsupported fixed power operator'):
             rules.power(self.gun('HKG3'), dict(enhancement=1, mods=['弹簧']), mods, {1: 1})
+
+    def test_closed_oracle_refunds_only_the_final_ordered_conversion(self):
+        self.assertEqual(len(self.rifle_profiles), 42)
+        slot = dict(name='Sniper', form='data_ice', tier='墨冰', enhancement=1)
+        item = fixed.effective_item(slot, self.items)
+        barrel, optic = '强化金属管', '透镜'
+        for names, expected in [([barrel, optic], 15), ([optic, barrel], 25), ([optic], 15)]:
+            slot['mods'] = names
+            self.assertEqual(rules.rifle_conversion_refund(item, slot, self.mods, self.rifle_profiles), expected)
+        slot['form'] = 'data_unreviewed'
+        self.assertEqual(rules.rifle_conversion_refund(item, slot, self.mods, self.rifle_profiles), 0)
 
 
 if __name__ == '__main__':

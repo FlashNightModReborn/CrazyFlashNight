@@ -28,6 +28,72 @@
             <Property name="vampirism" precision="1"/>
         </DecimalProperties>
 
+        <!-- 已审计的原生步枪配置和可继承发射属性的弹体替换。 -->
+        <RifleDamageConversion>
+            <Profile name="HKSL8" tier="data" bullet="普通子弹"/>
+            <Profile name="SteyrScout" tier="data" bullet="次级穿刺子弹"/>
+            <Profile name="Type56R" tier="data" bullet="普通子弹"/>
+            <Profile name="毛瑟98k" tier="data" bullet="精制普通子弹"/>
+            <Profile name="G3SG1" tier="data" bullet="次级穿刺子弹"/>
+            <Profile name="SteyrScout10" tier="data" bullet="次级穿刺子弹"/>
+            <Profile name="KaiShek" tier="data" bullet="精制普通子弹"/>
+            <Profile name="HKSL8BLACK" tier="data" bullet="穿刺子弹"/>
+            <Profile name="中国88式狙击步枪" tier="data" bullet="穿刺子弹"/>
+            <Profile name="中国88式狙击步枪" tier="data_ice" bullet="穿刺子弹"/>
+            <Profile name="中国88式狙击步枪" tier="data_fire" bullet="穿刺子弹"/>
+            <Profile name="HSR10" tier="data" bullet="加强普通子弹"/>
+            <Profile name="m14" tier="data" bullet="穿刺子弹"/>
+            <Profile name="m14" tier="data_ice" bullet="穿刺子弹"/>
+            <Profile name="m14" tier="data_fire" bullet="穿刺子弹"/>
+            <Profile name="中国88式狙击步枪改造版" tier="data" bullet="穿刺子弹"/>
+            <Profile name="QBU-191" tier="data" bullet="穿刺子弹"/>
+            <Profile name="SVD" tier="data" bullet="穿刺子弹"/>
+            <Profile name="SVD" tier="data_ice" bullet="穿刺子弹"/>
+            <Profile name="SVD" tier="data_fire" bullet="穿刺子弹"/>
+            <Profile name="HSR10tac" tier="data" bullet="加强普通子弹"/>
+            <Profile name="HKSL8EX" tier="data" bullet="穿刺子弹"/>
+            <Profile name="HKSL8GOLD" tier="data" bullet="穿刺子弹"/>
+            <Profile name="战术-QBU-191" tier="data" bullet="穿刺子弹"/>
+            <Profile name="mini14" tier="data" bullet="次级穿刺子弹"/>
+            <Profile name="单管步枪" tier="data" bullet="普通子弹"/>
+            <Profile name="53式步骑枪" tier="data" bullet="普通子弹"/>
+            <Profile name="53式步骑枪" tier="data_ice" bullet="冰冷普通子弹"/>
+            <Profile name="53式步骑枪" tier="data_fire" bullet="烈焰普通子弹"/>
+            <Profile name="Sniper" tier="data" bullet="穿刺子弹"/>
+            <Profile name="Sniper" tier="data_ice" bullet="穿刺子弹"/>
+            <Profile name="Sniper" tier="data_fire" bullet="穿刺子弹"/>
+            <Profile name="M24SWS" tier="data" bullet="穿刺子弹"/>
+            <Profile name="Marlin1895" tier="data" bullet="精制普通子弹"/>
+            <Profile name="芬兰之星" tier="data" bullet="穿刺子弹"/>
+            <Profile name="AWM狙击步枪" tier="data" bullet="穿刺子弹"/>
+            <Profile name="AWP" tier="data" bullet="穿刺子弹"/>
+            <Profile name="WA2000" tier="data" bullet="穿刺子弹"/>
+            <Profile name="DTA SRS" tier="data" bullet="穿刺子弹"/>
+            <Profile name="诺亚方舟护士狙击步枪" tier="data" bullet="穿刺子弹"/>
+            <Profile name="能量狙击枪" tier="data" bullet="巨型穿刺能量子弹"/>
+            <Profile name="HKG3" tier="data" bullet="加强普通子弹"/>
+            <Projectile mod="八门金锁镇暴弹" bullet="镇暴射线" operator="override" ray="true"/>
+            <Projectile mod="磁暴射线弹" bullet="磁暴射线" operator="override" ray="true"/>
+            <Projectile mod="磁暴射线弹-强化" bullet="磁暴射线-强化" operator="override" ray="true"/>
+            <Projectile mod="光棱射线弹" bullet="光棱射线" operator="override" ray="true"/>
+            <Projectile mod="光棱射线弹-强化" bullet="光棱射线-强化" operator="override" ray="true"/>
+            <Projectile mod="辉光射线弹" bullet="辉光射线" operator="override" ray="true"/>
+            <Projectile mod="辉光射线弹-强化" bullet="辉光射线-强化" operator="override" ray="true"/>
+            <Projectile mod="光谱射线弹" bullet="光谱射线" operator="override" ray="true"/>
+            <Projectile mod="光谱射线弹-强化" bullet="光谱射线-强化" operator="override" ray="true"/>
+            <Projectile mod="谐振波射线弹" bullet="谐振波射线" operator="override" ray="true"/>
+            <Projectile mod="谐振波射线弹-强化" bullet="谐振波射线-强化" operator="override" ray="true"/>
+            <Projectile mod="热能射线弹" bullet="热能射线" operator="override" ray="true"/>
+            <Projectile mod="热能射线弹-强化" bullet="热能射线-强化" operator="override" ray="true"/>
+            <Projectile mod="涡旋射线弹" bullet="涡旋射线" operator="override" ray="true"/>
+            <Projectile mod="涡旋射线弹-强化" bullet="涡旋射线-强化" operator="override" ray="true"/>
+            <Projectile mod="波能射线弹" bullet="波能射线" operator="override" ray="true"/>
+            <Projectile mod="波能射线弹-强化" bullet="波能射线-强化" operator="override" ray="true"/>
+            <Projectile mod="等离子射线弹" bullet="等离子射线" operator="override" ray="true"/>
+            <Projectile mod="等离子射线弹-强化" bullet="等离子射线-强化" operator="override" ray="true"/>
+            <Projectile mod="磁稳贯穿弹" bullet="次级穿刺子弹" operator="merge" ray="false"/>
+        </RifleDamageConversion>
+
         <!-- 进阶系统配置 -->
         <TierSystem>
             <!-- 进阶等级映射 -->

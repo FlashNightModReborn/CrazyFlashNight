@@ -67,6 +67,27 @@ namespace TooltipEngine {
                 if (as2NotEqual(modItemData, null) && as2NotEqual(modItemData.icon, undefined) && as2NotEqual(modItemData.icon, "")) {
                     row.icon = String(modItemData.icon);
                 }
+                if (published.dormant) {
+                    row.tagHtml = " · 专用发射使此主枪射线配件休眠，仍可拆卸";
+                    rows.push(row);
+                    continue;
+                }
+                const data = ctx.projection.calculated?.data;
+                const outcome = data?.rifleDamageConversion;
+                if (modInfo?.damageConversion && outcome) {
+                    if (outcome.modName === modName && outcome.status === "active") {
+                        const pair = data.damagetype === "物理" ? "物理"
+                            : (data.magictype === "精英" ? "破击·精英"
+                                : (data.magictype === "首领" ? "破击·首领" : ""));
+                        if (pair) row.overrideParts.push(" · " + pair
+                            + (outcome.refund ? "，返还 " + Number(outcome.refund) + " 点普通威力" : ""));
+                    } else if (modName === "强化金属管" && outcome.blockedBarrel === true) {
+                        row.overrideParts.push(" · 射线模式下物理改质停用");
+                    } else if (outcome.status === "condition" || outcome.status === "profile") {
+                        row.overrideParts.push(outcome.status === "condition"
+                            ? " · 原生条件未满足" : " · 当前武器配置未开放改质");
+                    }
+                }
                 if (modInfo && modInfo.tagValue) {
                     row.tagHtml = " <font color='" + TooltipConstants.COL_INFO + "'>["
                         + modInfo.tagValue + "]</font>";
@@ -283,7 +304,8 @@ namespace TooltipEngine {
                     var subweaponName: string = modInfo.subweapon.name ? modInfo.subweapon.name : modName;
                     overrideEffectParts.push(" <font color='" + TooltipConstants.COL_USE_SWITCH + "'>" + TooltipConstants.LBL_SUBWEAPON + subweaponName + "</font>");
                 }
-                row.overrideParts = overrideEffectParts;
+                row.overrideParts = row.overrideParts.length
+                    ? overrideEffectParts.concat(row.overrideParts) : overrideEffectParts;
                 rows.push(row);
             }
             return { titleHtml: titleHtml, rows: rows };

@@ -145,6 +145,7 @@ org.flashNight.arki.item.EquipmentUtil;
 org.flashNight.arki.item.equipment.EquipmentConfigManager;
 org.flashNight.arki.item.equipment.PropertyOperators;
 org.flashNight.arki.item.equipment.ModRegistry;
+org.flashNight.arki.item.equipment.RifleDamageConversion;
 org.flashNight.arki.item.equipment.TagManager;
 org.flashNight.arki.item.BaseItem;
 org.flashNight.gesh.object.PersistedSnapshot;

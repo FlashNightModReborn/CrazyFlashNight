@@ -91,7 +91,10 @@ namespace TooltipEngine {
         for (const name of Object.keys(p.mods)) {
             const mod = p.mods[name];
             if (!isMap(mod) || typeof mod.present !== 'boolean' || !Array.isArray(mod.useCases)
-                    || !Array.isArray(mod.bulletCases)) throw new InputError('invalid_mod_projection');
+                    || !Array.isArray(mod.bulletCases)
+                    || (mod.dormant !== undefined && typeof mod.dormant !== 'boolean')) {
+                throw new InputError('invalid_mod_projection');
+            }
         }
         if (p.isEquipment && !isMap(p.baselineData)) throw new InputError('missing_baseline_data');
         if (p.calculated != null && !isMap(p.calculated)) throw new InputError('invalid_calculated_data');

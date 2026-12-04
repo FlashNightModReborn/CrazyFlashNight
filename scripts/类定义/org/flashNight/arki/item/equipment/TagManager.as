@@ -4,6 +4,8 @@ import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.item.equipment.ModRegistry;
 import org.flashNight.arki.item.equipment.EquipmentCalculator;
 import org.flashNight.arki.item.equipment.EquipmentLifecyclePolicy;
+import org.flashNight.arki.item.equipment.EquipmentConfigManager;
+import org.flashNight.arki.item.equipment.RifleDamageConversion;
 import org.flashNight.arki.bullet.BulletComponent.Type.BulletTypeUtil;
 
 /**
@@ -153,6 +155,8 @@ class org.flashNight.arki.item.equipment.TagManager {
         if (!state || state.item !== item) state = createModState(item, itemData);
         if (!matchesModType(modData, state) || !matchesAllowedModTags(modData, state.allowedTags)) return -64;
         if (ModRegistry.isDormantForHost(item.name, modData)) return -128;
+        if (((state.hasRifleBarrel && ModRegistry.isMainRayTakeover(modData))
+                || (state.hasRifleRay && isPhysicalConversion(modData))) && riflePolicyApplies(state)) return -128;
         if (!matchesRequiredTags(modData, state)) return -16;
         if (modData.tagValue) {
             for (var j:Number = 0; j < mods.length; j++) {
@@ -466,8 +470,15 @@ class org.flashNight.arki.item.equipment.TagManager {
         var weapons:Object = {};
         if (raw.weapontype) weapons[raw.weapontype] = true;
         var grantedUses:Object = {};
+        var rifle:Boolean = raw.use == "长枪" && (raw.weapontype == "战斗步枪" || raw.weapontype == "狙击步枪");
+        var hasRifleBarrel:Boolean = false;
+        var hasRifleRay:Boolean = false;
         for (var i:Number = 0; i < activeMods.length; i++) {
             var mod:Object = dict[activeMods[i]];
+            if (rifle) {
+                if (!hasRifleBarrel && isPhysicalConversion(mod)) hasRifleBarrel = true;
+                if (!hasRifleRay && ModRegistry.isMainRayTakeover(mod)) hasRifleRay = true;
+            }
             for (var useKey:String in mod.grantsUseDict) {
                 uses[useKey] = true;
                 grantedUses[useKey] = true;
@@ -476,6 +487,7 @@ class org.flashNight.arki.item.equipment.TagManager {
         }
         var lookup:Object = ModRegistry.buildItemUseLookup(raw.use || "", raw.weapontype || "", grantedUses);
         return {raw:raw, mods:mods, activeMods:activeMods, dict:dict, uses:uses, weapons:weapons, useLookup:lookup,
+            hasRifleBarrel:hasRifleBarrel, hasRifleRay:hasRifleRay,
             presentTags:buildPresentTagsDict(activeMods, raw, dict, lookup),
             allowedTags:allowedModTagDict(raw), blockedTags:buildTagDict(raw.blockedTags || "")};
     }
@@ -514,8 +526,22 @@ class org.flashNight.arki.item.equipment.TagManager {
     }
 
     private static function baseData(state:Object):Object {
-        if (state.base === undefined) state.base = EquipmentCalculator.calculateBaseData(state.item.name, state.item.value);
+        if (state.base === undefined) state.base = EquipmentCalculator.calculateBaseData(state.item.name, state.targetValue || state.item.value);
         return state.base;
+    }
+
+    private static function isPhysicalConversion(mod:Object):Boolean {
+        return mod.rifleDamageIntent.damagetype == "物理";
+    }
+
+    private static function riflePolicyApplies(state:Object):Boolean {
+        if (state.riflePolicy === undefined) {
+            var config:Object = EquipmentConfigManager.getFullConfig();
+            var selected:Object = state.targetValue || state.item.value;
+            var key:String = RifleDamageConversion.profileKey(state.raw, selected.tier, config);
+            state.riflePolicy = key != null && RifleDamageConversion.admits(baseData(state), key, config);
+        }
+        return state.riflePolicy;
     }
 
     private static function checkBulletConstraints(mod:Object, state:Object):Number {
@@ -556,17 +582,24 @@ class org.flashNight.arki.item.equipment.TagManager {
     }
 
     /** 只拒绝本操作新造成的保留项失效，不清洗历史非法状态。 */
-    public static function hasNewInvalidModDependencies(item:BaseItem, afterMods:Array):Boolean {
+    public static function hasNewInvalidModDependencies(item:BaseItem, afterMods:Array, afterValue:Object):Boolean {
         var raw:Object = ItemUtil.getRawItemData(item.name);
         var dict:Object = ModRegistry.getModDict();
         var before:Object = createStructureState(raw, item.value.mods, dict);
         var after:Object = createStructureState(raw, afterMods, dict);
+        before.item = item;
+        after.item = item;
+        after.targetValue = afterValue;
+        var rifleConflict:Boolean = after.hasRifleBarrel && after.hasRifleRay && riflePolicyApplies(after);
+        if (rifleConflict && (!before.hasRifleBarrel || !before.hasRifleRay || !riflePolicyApplies(before))) return true;
         var oldNames:Object = {};
         for (var i:Number = 0; i < item.value.mods.length; i++) oldNames[item.value.mods[i]] = true;
         for (i = 0; i < afterMods.length; i++) {
             var name:String = afterMods[i];
             var mod:Object = dict[name];
             if (!mod) continue;
+            if (rifleConflict && !oldNames[name]
+                    && (isPhysicalConversion(mod) || ModRegistry.isMainRayTakeover(mod))) return true;
             if (ModRegistry.isDormantForHost(item.name, mod)) {
                 if (!oldNames[name]) return true;
             } else if (oldNames[name] && losesDependency(mod, before, after)) return true;

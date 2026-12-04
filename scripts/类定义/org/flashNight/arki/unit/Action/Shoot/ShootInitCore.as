@@ -777,24 +777,26 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
                 || (weaponType == "手枪" && (parentRef.手枪2 !== undefined || hasOwnWeaponSlotTraits(parentRef, "手枪2")))
                 || (weaponType == "手枪2" && (parentRef.手枪 !== undefined || hasOwnWeaponSlotTraits(parentRef, "手枪"))));
 
+        var explicitDamagePair:Boolean = weaponData.damageTypeAuthoritative === true;
         if (hasSlotProjection) {
             bulletProps.slotWeaponProjected = true;
 
-            if (extraParams.伤害类型) {
-                bulletProps.伤害类型 = extraParams.伤害类型;
-            } else {
-                var slotDmgType:Object = parentRef[weaponType + "伤害类型"];
-                bulletProps.伤害类型 = slotDmgType
-                    ? ((slotDmgType == "物理" && parentRef.基础伤害类型) ? parentRef.基础伤害类型 : slotDmgType)
-                    : (parentRef.基础伤害类型 || "物理");
-            }
-
-            if (extraParams.魔法伤害属性 !== undefined) {
-                bulletProps.魔法伤害属性 = extraParams.魔法伤害属性;
-            } else {
-                bulletProps.魔法伤害属性 = parentRef[weaponType + "魔法伤害属性"]
-                    ? parentRef[weaponType + "魔法伤害属性"]
-                    : parentRef.基础魔法伤害属性;
+            if (!explicitDamagePair) {
+                if (extraParams.伤害类型) {
+                    bulletProps.伤害类型 = extraParams.伤害类型;
+                } else {
+                    var slotDmgType:Object = parentRef[weaponType + "伤害类型"];
+                    bulletProps.伤害类型 = slotDmgType
+                        ? ((slotDmgType == "物理" && parentRef.基础伤害类型) ? parentRef.基础伤害类型 : slotDmgType)
+                        : (parentRef.基础伤害类型 || "物理");
+                }
+                if (extraParams.魔法伤害属性 !== undefined) {
+                    bulletProps.魔法伤害属性 = extraParams.魔法伤害属性;
+                } else {
+                    bulletProps.魔法伤害属性 = parentRef[weaponType + "魔法伤害属性"]
+                        ? parentRef[weaponType + "魔法伤害属性"]
+                        : parentRef.基础魔法伤害属性;
+                }
             }
 
             var scalarKeys:Array = ["毒", "吸血", "击溃", "斩杀"];
@@ -851,6 +853,12 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
             if (killValue && !isNaN(Number(killValue))) {
                 bulletProps.斩杀 = Number(killValue);
             }
+        }
+
+        if (explicitDamagePair) {
+            bulletProps.伤害类型 = weaponData.damagetype;
+            bulletProps.魔法伤害属性 = weaponData.damagetype == "物理" ? undefined : weaponData.magictype;
+            if (!hasSlotProjection) bulletProps.damageTypeAuthoritative = true;
         }
 
         // 处理消音策略：仅引用，不创建闭包

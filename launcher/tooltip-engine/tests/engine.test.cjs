@@ -156,6 +156,29 @@ test('rejected standalone and installed mod definitions cannot be re-enabled by 
     assert.throws(() => E.buildTooltip(unqualified, c), /invalid_mod_projection/);
 });
 
+test('rifle conversion displays the calculated refund and skips dormant mod effects', () => {
+    const c = catalog();
+    c.mods['强化金属管'] = { damageConversion: { kind: 'physical' }, stats: { percentage: { power: .07 } } };
+    c.mods['示例主射线'] = { stats: { percentage: { power: .48 } } };
+    const calculated = { ...c.items.gun, data: { ...c.items.gun.data, damagetype: '物理',
+        rifleDamageConversion: { status: 'active', modName: '强化金属管', refund: 25 } } };
+    const projected = { present: true, useCases: [], bulletCases: [], skill: null };
+    const i = input(c, 'gun', { value: { level: 1, mods: ['强化金属管', '示例主射线'] }, projection: {
+        calculated, mods: { '强化金属管': projected, '示例主射线': { ...projected, dormant: true } }
+    } });
+    const attachments = E.buildProjection(i, c).document.sections.find(s => s.kind === 'attachments').rows;
+    assert.match(attachments[0].runs.map(run => run.text).join(''), /物理.*返还 25 点普通威力/);
+    const dormant = attachments[1].runs.map(run => run.text).join('');
+    assert.match(dormant, /休眠/);
+    assert.doesNotMatch(dormant, /48%/);
+
+    calculated.data.rifleDamageConversion = { status: 'ray', refund: 0, blockedBarrel: true };
+    const text = E.buildProjection(i, c).document.sections.find(s => s.kind === 'attachments').rows[0]
+        .runs.map(run => run.text).join('');
+    assert.match(text, /射线模式下物理改质停用/);
+    assert.doesNotMatch(text, /返还/);
+});
+
 test('current grayGooEtch content meets the pre-existing AS2 source assertions', () => {
     const c = catalog();
     const behavior = { type: 'grayGooEtch', stackGroup: 'grayGooShotgunEtch', profileId: 'shotgunBase', delayFrames: 54, detonationCrumble: 1 };

@@ -7,6 +7,11 @@ import math
 from decimal import Decimal, ROUND_HALF_UP
 
 
+def rifle_profiles(config):
+    return {(row.get('name'), row.get('tier')): row.get('bullet')
+            for row in config.findall('.//RifleDamageConversion/Profile')}
+
+
 def words(node, path):
     return {s.strip() for s in (node.findtext(path) or '').split(',') if s.strip()}
 
@@ -77,6 +82,8 @@ def validate(item, selected, mods, items):
         for path in ['installCondition', 'lifecycle', 'skill', 'stats/baseSwitch', 'stats/bulletSwitch']:
             if mod.find(path) is not None:
                 raise ValueError('Unsupported fixed mod condition: ' + name + ' / ' + path)
+        if mod.find('damageConversion') is not None:
+            conversion_intent(name, mod.find('damageConversion'))
         if mod.find('subweapon') is not None:
             if special or item.find('skill') is not None:
                 raise ValueError('Fixed special slot collision: ' + item.findtext('name'))
@@ -85,13 +92,69 @@ def validate(item, selected, mods, items):
         installed.append(name)
 
 
-def power(item, slot, mods, enhance):
+def conversion_intent(name, declaration):
+    target = {'透镜': '精英', '突击型光学瞄具': '首领'}.get(name)
+    attrs = {'kind': 'specialize', 'contract': 'rifle-native-v1', 'target': target} if target else {
+        'kind': 'physical', 'contract': 'rifle-native-v1'}
+    when = declaration.find('when')
+    conditions = [{'op': 'oneOf', 'path': 'weapontype', 'value': '战斗步枪,狙击步枪'}]
+    if target:
+        conditions.append({'op': 'is', 'path': 'data.criticalhit', 'value': '满血暴击'})
+    if (name not in ('强化金属管', '透镜', '突击型光学瞄具') or declaration.attrib != attrs
+            or len(declaration) != 1 or when is None or when.attrib != {'mode': 'all'}
+            or any(node.tag != 'cond' or len(node) for node in when)
+            or [node.attrib for node in when] != conditions):
+        raise ValueError('Unsupported fixed damage conversion: ' + name)
+    return '破击' if target else '物理'
+
+
+def rifle_conversion_refund(item, slot, mods, profiles):
+    intents = []
+    names = slot['mods']
+    for name in names:
+        declaration = mods[name].find('damageConversion')
+        if declaration is not None:
+            intents.append(conversion_intent(name, declaration))
+    if not intents:
+        return 0
+    if profiles is None:
+        raise ValueError('Fixed damage conversion requires reviewed profiles')
+    expected_bullet = profiles.get((item.findtext('name'), slot.get('form', 'data')))
+    if expected_bullet is None or expected_bullet != item.findtext('data/bullet'):
+        return 0
+    if len(names) > 3 or len(names) != len(set(names)):
+        return 0
+    if (item.get('weapontype') not in ('战斗步枪', '狙击步枪')
+            or item.find('lifecycle') is not None or item.find('skill/skillname') is not None):
+        return 0
+    values = {'物理': 0, '破击': 10, '魔法': 25}
+    source = item.findtext('data/damagetype') or '物理'
+    if source not in values:
+        return 0
+
+    # The fixed era has no ray, custom projectile writer, or legacy type writer
+    # with these declarations. Extending that closed set requires its real AVM1 anchor.
+    for stats in stats_for(item, names, mods):
+        if any(stats.find(operator + '/' + field) is not None
+               for operator in ('override', 'merge', 'softOverride', 'lockOverride')
+               for field in ('bullet', 'damagetype', 'magictype', 'hitBehavior')):
+            raise ValueError('Unsupported fixed conversion writer: ' + item.findtext('name'))
+    has_original_crit = item.findtext('data/criticalhit') == '满血暴击'
+    final = source
+    for intent in intents:
+        if intent == '物理' or has_original_crit:
+            final = intent
+    return max(0, values[source] - values[final])
+
+
+def power(item, slot, mods, enhance, profiles=None):
     """Independent arithmetic anchor for this closed set (no power overrides).
 
     Enhancement and mod percentage increments share the same additive zone.
     Native tests compare every final slot with EquipmentCalculator.calculatePure.
     """
-    percentage = flat = Decimal(0)
+    percentage = Decimal(rifle_conversion_refund(item, slot, mods, profiles)) / 100
+    flat = Decimal(0)
     independent = Decimal(1)
     barrel = mods.get('强化金属管')
     barrel_branch = None if barrel is None else barrel.find("stats/useSwitch/use[@name='战斗步枪,狙击步枪']")

@@ -902,6 +902,7 @@ var TooltipEngine;
             TooltipEngine.UseSwitchStatsBuilder.buildDetailed(ctx, result, stats);
             TooltipEngine.TagSwitchStatsBuilder.buildDetailed(ctx, result, stats);
             TooltipEngine.UseSwitchStatsBuilder.buildBulletSwitchDetailed(ctx, result, stats);
+            TooltipEngine.UseSwitchStatsBuilder.buildRifleConversion(result, modData.damageConversion);
             if (modData.subweapon) {
                 result = result.concat(TooltipEngine.TooltipTextBuilder.buildSubweaponInfo(ctx, modData.subweapon));
             }
@@ -1197,6 +1198,30 @@ var TooltipEngine;
                 if (TooltipEngine.as2NotEqual(modItemData, null) && TooltipEngine.as2NotEqual(modItemData.icon, undefined) && TooltipEngine.as2NotEqual(modItemData.icon, "")) {
                     row.icon = String(modItemData.icon);
                 }
+                if (published.dormant) {
+                    row.tagHtml = " · 专用发射使此主枪射线配件休眠，仍可拆卸";
+                    rows.push(row);
+                    continue;
+                }
+                const data = ctx.projection.calculated?.data;
+                const outcome = data?.rifleDamageConversion;
+                if (modInfo?.damageConversion && outcome) {
+                    if (outcome.modName === modName && outcome.status === "active") {
+                        const pair = data.damagetype === "物理" ? "物理"
+                            : (data.magictype === "精英" ? "破击·精英"
+                                : (data.magictype === "首领" ? "破击·首领" : ""));
+                        if (pair)
+                            row.overrideParts.push(" · " + pair
+                                + (outcome.refund ? "，返还 " + Number(outcome.refund) + " 点普通威力" : ""));
+                    }
+                    else if (modName === "强化金属管" && outcome.blockedBarrel === true) {
+                        row.overrideParts.push(" · 射线模式下物理改质停用");
+                    }
+                    else if (outcome.status === "condition" || outcome.status === "profile") {
+                        row.overrideParts.push(outcome.status === "condition"
+                            ? " · 原生条件未满足" : " · 当前武器配置未开放改质");
+                    }
+                }
                 if (modInfo && modInfo.tagValue) {
                     row.tagHtml = " <font color='" + TooltipEngine.TooltipConstants.COL_INFO + "'>["
                         + modInfo.tagValue + "]</font>";
@@ -1413,7 +1438,8 @@ var TooltipEngine;
                     var subweaponName = modInfo.subweapon.name ? modInfo.subweapon.name : modName;
                     overrideEffectParts.push(" <font color='" + TooltipEngine.TooltipConstants.COL_USE_SWITCH + "'>" + TooltipEngine.TooltipConstants.LBL_SUBWEAPON + subweaponName + "</font>");
                 }
-                row.overrideParts = overrideEffectParts;
+                row.overrideParts = row.overrideParts.length
+                    ? overrideEffectParts.concat(row.overrideParts) : overrideEffectParts;
                 rows.push(row);
             }
             return { titleHtml: titleHtml, rows: rows };
@@ -4136,6 +4162,17 @@ var TooltipEngine;
 (function (TooltipEngine) {
     let UseSwitchStatsBuilder;
     (function (UseSwitchStatsBuilder) {
+        function buildRifleConversion(result, conversion) {
+            if (!conversion)
+                return;
+            if (conversion.kind === "physical") {
+                result.push("已审核的原生战斗步枪、狙击步枪可以改为物理伤害。射线模式停用改质。<BR>");
+            }
+            else {
+                result.push("已审核的原生战斗步枪、狙击步枪具有原生满血暴击时，可以特化为", conversion.target, "破击。<BR>");
+            }
+        }
+        UseSwitchStatsBuilder.buildRifleConversion = buildRifleConversion;
         function buildBaseSwitchDetailed(ctx, result, stats) {
             if (!stats || !stats.baseSwitch || !stats.baseSwitch.valueCases)
                 return;
@@ -5038,8 +5075,10 @@ var TooltipEngine;
         for (const name of Object.keys(p.mods)) {
             const mod = p.mods[name];
             if (!isMap(mod) || typeof mod.present !== 'boolean' || !Array.isArray(mod.useCases)
-                || !Array.isArray(mod.bulletCases))
+                || !Array.isArray(mod.bulletCases)
+                || (mod.dormant !== undefined && typeof mod.dormant !== 'boolean')) {
                 throw new TooltipEngine.InputError('invalid_mod_projection');
+            }
         }
         if (p.isEquipment && !isMap(p.baselineData))
             throw new TooltipEngine.InputError('missing_baseline_data');
