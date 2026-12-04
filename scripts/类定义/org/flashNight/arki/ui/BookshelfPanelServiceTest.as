@@ -500,7 +500,9 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             check(started.phase == "save_pending" && _root._saveExt.bookshelf.active.actor.name == brief.actor.name
                 && _root._saveExt.bookshelf.active.route.length == 6, "accepted route and actor enter the durable entry candidate");
             started = BookshelfPanelService.execute("query", {v:1,token:brief.token});
-            check(started.phase == "switching" && started.bookId == "wasteland-recruit" && _root.__bookFades == 1,
+            check(started.phase == "switching" && started.bookId == "" && started.inRun === false
+                && started.pendingBookId == "wasteland-recruit" && started.target == "wasteland-recruit"
+                && _root.__bookFades == 1,
                 "confirmed recruit starts one ordinary bookshelf transition");
             var active:Object = PersistedSnapshot.cloneData(_root._saveExt.bookshelf.active);
             setup(); _root._saveExt.bookshelf = {active:active};

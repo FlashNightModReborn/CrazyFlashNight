@@ -192,11 +192,13 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             if (org.flashNight.arki.scene.WastelandRecruitService.isBook(feature.active.bookId)) {
                 if (run != null || r.wastelandEntry !== true || r.wastelandResume == null
                         || feature.active.originSlot !== r.slot || p.runSlot !== feature.active.slot
-                        || p.target !== feature.active.slot || savedRun == null
-                        || !org.flashNight.arki.scene.WastelandRecruitRules.sameRun(feature.active, savedRun)
-                        || !org.flashNight.arki.scene.WastelandRecruitRules.validRun(savedRun)) return fail(cmd, token, "invalid_target");
-                r.run = PersistedSnapshot.cloneData(savedRun);
+                        || p.target !== feature.active.slot
+                        || !org.flashNight.arki.scene.WastelandRecruitRules.sameRun(r.wastelandResume, feature.active)) return fail(cmd, token, "invalid_target");
+                var checkpointRun:Object = org.flashNight.arki.scene.WastelandRecruitRules.checkpointRun(feature.active, savedRun);
+                if (checkpointRun == null) return fail(cmd, token, "invalid_target");
                 r.snapshot = PersistedSnapshot.cloneData(p.snapshot);
+                r.snapshot.ext.bookRun.startedAt = checkpointRun.startedAt;
+                r.run = checkpointRun;
                 r.destination = p.runSlot;
                 r.wastelandResume = null;
             } else {

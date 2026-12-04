@@ -1,4 +1,6 @@
-﻿/** 可复现的招募角色、路线、关卡和掉落规则；不读写玩家或存档。 */
+﻿import org.flashNight.gesh.object.PersistedSnapshot;
+
+/** 可复现的招募角色、路线、关卡和掉落规则；不读写玩家或存档。 */
 class org.flashNight.arki.scene.WastelandRecruitRules {
     private static var MALE_NAMES:Array = ["林岳", "陈锋", "周野", "韩川", "许沉", "陆航", "赵启", "高远", "郑铎", "罗铮", "唐骁", "魏岚"];
     private static var FEMALE_NAMES:Array = ["林溪", "陈雨", "周宁", "韩梅", "许晴", "陆遥", "赵楠", "高月", "郑秋", "罗琳", "唐薇", "魏雪"];
@@ -30,7 +32,7 @@ class org.flashNight.arki.scene.WastelandRecruitRules {
                 || typeof slot != "string" || slot.indexOf("bookrun_") != 0 || slot.length > 128
                 || typeof origin != "string" || origin == "" || origin == slot || !whole(startedAt, 1, 9007199254740991)) return null;
         if (!validSeed(seed)) seed = 1 + Math.floor(Math.random() * 2147483645);
-        return {v:1, bookId:org.flashNight.arki.scene.WastelandRecruitDefinition.BOOK_ID,
+        return {v:2, bookId:org.flashNight.arki.scene.WastelandRecruitDefinition.BOOK_ID,
             slot:slot, originSlot:origin, seed:seed, startedAt:startedAt, outcome:"active",
             route:route.slice(), actor:actorForSeed(seed), nextMapIndex:0, graduate:false, debug:false};
     }
@@ -50,6 +52,22 @@ class org.flashNight.arki.scene.WastelandRecruitRules {
                 || !whole(run.nextMapIndex, 0, run.route.length) || typeof run.graduate != "boolean") return false;
         return run.outcome == "active" || run.outcome == "victory" || run.outcome == "failure"
             || run.outcome == "defeat" || run.outcome == "retreat" || run.outcome == "abandoned";
+    }
+    /** Host 分别从原槽和独立子槽读档。旧版首次进场会改写子槽时刻，恢复时只修正读出的副本。 */
+    public static function checkpointRun(enrolled:Object, saved:Object):Object {
+        if (!validRun(enrolled) || !validRun(saved) || enrolled.v !== saved.v
+                || !PersistedSnapshot.sameData(enrolled.route, saved.route)
+                || !PersistedSnapshot.sameData(enrolled.actor, saved.actor)) return null;
+        if (sameRun(enrolled, saved)) return PersistedSnapshot.cloneData(saved);
+        if (enrolled.v !== 1 || enrolled.outcome !== "active" || saved.outcome !== "active"
+                || enrolled.debug !== false || saved.debug !== false
+                || enrolled.graduate !== false || saved.graduate !== false
+                || saved.started !== true || saved.clockVersion !== 1
+                || !whole(saved.playTimeMs, 0, 9007199254740991)
+                || saved.startedAt <= enrolled.startedAt) return null;
+        var restored:Object = PersistedSnapshot.cloneData(saved);
+        restored.startedAt = enrolled.startedAt;
+        return sameRun(enrolled, restored) ? restored : null;
     }
     private static function experienceTo(level:Number):Number {
         var total:Number = 0;
