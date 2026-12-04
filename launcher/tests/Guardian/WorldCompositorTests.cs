@@ -46,6 +46,69 @@ namespace CF7Launcher.Tests.Guardian {
             Assert.True(bridge.Accept(Ack(false))); // another owner may still hold pause
         }
 
+        [Fact]
+        public void RecoveryReleaseRetriesAfterScenePresentationWithoutTakingAnotherHold()
+        {
+            using var owner=new GuardianForm();
+            using var controller=RenderController(owner);
+            var sent=new List<JObject>();
+            var bridge=new CaptureRecoveryPause(()=>1,(wire,_)=> {
+                sent.Add(JObject.Parse(wire.TrimEnd('\0')));
+                return true;
+            });
+            controller.ConfigureCaptureRecoveryPause(bridge);
+            SetRenderField(controller,"_active",true);
+            SetRenderField(controller,"_flash",new IntPtr(21));
+            SetTransitionScene(controller,10);
+            controller.BeginCaptureWait(CaptureWaitReason.GeometryInvalid,false);
+            Assert.True((bool)Assert.Single(sent)["hold"]);
+            controller.EndCaptureWait();
+            var release=sent[1];
+            Assert.False((bool)release["hold"]);
+            Assert.Equal(10,(long)release["scene"]);
+
+            SetTransitionScene(controller,11);
+            controller.BeginCaptureWait(CaptureWaitReason.ScenePresentation,false);
+            controller.EndCaptureWait();
+            Assert.Equal(2,sent.Count);
+            var before=JObject.FromObject(controller.PauseDiagnostics());
+            bridge.Pump(double.MaxValue);
+            Assert.True(JToken.DeepEquals(release,sent[2]));
+            var after=JObject.FromObject(controller.PauseDiagnostics());
+            Assert.True(JToken.DeepEquals(before["capture"],after["capture"]));
+            Assert.Equal("None",(string)after["waitReason"]);
+
+            var ack=(JObject)release.DeepClone();
+            ack["claim"]=""; ack["paused"]=true; ack["effectiveGameFrame"]=0;
+            Assert.True(bridge.Accept(ack));
+            bridge.Pump(double.MaxValue);
+            Assert.Equal(3,sent.Count);
+            controller.BeginCaptureWait(CaptureWaitReason.SourceRebuilt,false);
+            Assert.True((bool)sent[3]["hold"]);
+            Assert.Equal(11,(long)sent[3]["scene"]);
+            Assert.True((long)sent[3]["operation"]>(long)release["operation"]);
+        }
+
+        [Fact]
+        public void EndingWaitOnAnotherSourceCanLeaveThePreviousHoldWithoutARelease()
+        {
+            using var owner=new GuardianForm();
+            using var controller=RenderController(owner);
+            var sent=new List<JObject>();
+            var bridge=new CaptureRecoveryPause(()=>1,(wire,_)=> {sent.Add(JObject.Parse(wire.TrimEnd('\0')));return true;});
+            controller.ConfigureCaptureRecoveryPause(bridge);
+            SetRenderField(controller,"_active",true);
+            SetRenderField(controller,"_flash",new IntPtr(21));
+            SetTransitionScene(controller,10);
+            controller.BeginCaptureWait(CaptureWaitReason.GeometryInvalid,false);
+            SetTransitionScene(controller,11);
+            controller.EndCaptureWait();
+            Assert.True((bool)Assert.Single(sent)["hold"]);
+            Assert.Equal("None",(string)JObject.FromObject(controller.PauseDiagnostics())["waitReason"]);
+            bridge.Pump(double.MaxValue);
+            Assert.True(JToken.DeepEquals(sent[0],sent[1]));
+        }
+
         private static object TransitionPaint(WorldCompositorController controller) =>
             typeof(WorldCompositorController).GetField("_transitionPaintRequest",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(controller);
         private static double TransitionPaintAfter(object request) =>

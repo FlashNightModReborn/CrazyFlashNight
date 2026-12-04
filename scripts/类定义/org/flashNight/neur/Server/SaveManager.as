@@ -3876,6 +3876,10 @@ class org.flashNight.neur.Server.SaveManager {
         return soData[SAVE_KEY].shop;
     }
 
+    public static function pauseDiagnostics():Object {
+        return SettingsAuthority.describePause(_instance != null, _instance._rewardCandidate != null, _instance._settingsAuthority);
+    }
+
     public function packTimestamp():String {
         var now:Date = new Date();
         var y:Number = now.getFullYear();

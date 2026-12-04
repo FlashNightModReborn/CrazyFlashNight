@@ -72,6 +72,18 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
     public long CurrentKeyboardEpoch {get {lock(_gate)return _epoch;}}
     public TextInputLease? CurrentTextLease {get {lock(_gate)return _text;}}
     public bool IsGameKeyboardAdmitted {get {lock(_gate)return _game;}}
+    internal object PauseDiagnostics()
+    {
+        lock (_gate) {
+            var carry=_activeDoor ?? _pendingDoor;
+            return new { foreground=_foreground, connected=_connected, bound=_bound, business=_business, admitted=_game,
+                text=_text.HasValue, cancelPending=_pending.HasValue || _inbound.HasValue,
+                heldSuppressed=Array.IndexOf(_suppressed,true)>=0, generation=_physical.Prefix.Generation,
+                sequence=_physical.Prefix.Sequence, epoch=_epoch, carryRequest=carry?.Request,
+                grantedMask=carry?.GrantMask, carryMask=carry?.Mask };
+        }
+    }
+
     internal bool ForegroundEligible {get {lock(_gate)return _foreground;}}
     // Queued Host actions expire across a foreground loss or any intervening text lease.
     internal (long Generation, ulong Lease, int GameEpoch)? ShortcutStamp

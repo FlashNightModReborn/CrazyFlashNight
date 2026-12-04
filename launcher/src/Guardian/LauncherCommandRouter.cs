@@ -337,6 +337,8 @@ namespace CF7Launcher.Guardian
         /// LUT 实验室入场预抓帧接线（dev）：provider 在后台线程抓帧并返回 cf7-lutlab url
         ///（失败 null）；uiMarshal 把开面板回送到 UI 线程（测试传 null = 同步直跑）。
         /// </summary>
+        internal Action ObservePauseRequest { get; set; }
+
         public void SetLutLabEntryFrameProvider(Func<string> provider, Action<Action> uiMarshal)
         {
             _lutLabEntryFrameProvider = provider;
@@ -3009,7 +3011,10 @@ namespace CF7Launcher.Guardian
                 case "O": SendKey(Keys.O); break;
                 case "LOG": ToggleLog(); break;
                 case "EXIT": ForceExit(); break;
-                case "PAUSE": SendGameCommand("togglePause"); break;
+                case "PAUSE":
+                    ObservePauseRequest?.Invoke();
+                    SendGameCommand("togglePause");
+                    break;
                 case "WAREHOUSE":
                     LogManager.Log("[Router] WAREHOUSE clicked -> web inventory workbench");
                     OpenInventoryWorkbench("nativehud", "{\"profile\":\"battlebox\",\"view\":\"storage\"}");

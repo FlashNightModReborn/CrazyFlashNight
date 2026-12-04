@@ -46,6 +46,13 @@ class org.flashNight.arki.scene.CutsceneService {
         movie_gk_22_5: true, movie_gk_24_1: true
     };
 
+    public static function pauseDiagnostics():Object {
+        var first:Object = _retired[0];
+        return {activeLease:_active.leaseId, preparing:_active.preparing === true,
+            retired:_retired == null ? 0 : _retired.length, firstRetiredLease:first.leaseId,
+            firstCleanupPhase:first.cleanupPhase};
+    }
+
     private static function install():Void {
         if (_installed) return;
         _installed = true;

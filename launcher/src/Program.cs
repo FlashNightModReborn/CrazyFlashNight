@@ -2359,6 +2359,13 @@ class Program
             socketServer.TrySendIfGen);
         worldCompositor.ConfigureCaptureRecoveryPause(captureRecoveryPause);
         worldLightingTask.CapturePauseAck = value => captureRecoveryPause.Accept(value);
+        JObject ObservePause() => JObject.FromObject(new {
+            capture=worldCompositor.PauseDiagnostics(), input=r1?.PauseDiagnostics(),
+            panel=panelHost?.ActivePanelName, panelInstance=panelHost?.ActivePanelInstanceId
+        });
+        if (Environment.GetEnvironmentVariable("CF7_PAUSE_DIAGNOSTICS")=="1")
+            commandRouter.ObservePauseRequest = () => LogManager.Log("event=pause_request host="
+                +ObservePause().ToString(Newtonsoft.Json.Formatting.None));
         var inputLatency = CF7Launcher.Diagnostic.InputLatencyProbe.StartConfigured(form,
             !config.NativeCursorOverlayEnabled ? "system" : config.UseDesktopCursorOverlay ? "desktop" : "legacy");
         Action<bool> passiveTransitionModal=null;
@@ -4497,6 +4504,8 @@ class Program
                 webBridge, panelOpener, panelHost, modifierOverlay, frameTask, () => processManager.FlashProcess,
                 nativeDialogueTask.CaptureKeyboardAction, rightContext.TryClickVictoryReturnForAgent);
 
+            harnessController.ObservePause = ObservePause;
+            harnessController.RequestPause = () => commandRouter.Dispatch("PAUSE");
             bookshelfTask.SetAutomationSlotAdmission(AgentHarnessPolicy.IsValidAgentSlot);
             commandRouter.EnableRegressionAutomation();
             panelHost.EnableHeadlessHarnessGeometryFallback();

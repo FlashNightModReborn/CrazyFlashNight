@@ -172,6 +172,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         includePlayer: { type: 'boolean' },
+        pauseOnly: { type: 'boolean', description: 'Read detached pause ownership and Host state without reading player stats.' },
         timeoutMs: { type: 'number' }
       }
     }
@@ -183,7 +184,7 @@ const TOOLS = [
       type: 'object',
       required: ['act'],
       properties: {
-        act: { type: 'string', enum: ['release_all', 'hold_mask', 'tap_mask', 'hold_keys', 'tap_key', 'tap_keys', 'move_to', 'pickup', 'interact', 'advance_dialogue', 'return_after_victory', 'open_panel'] },
+        act: { type: 'string', enum: ['release_all', 'hold_mask', 'tap_mask', 'hold_keys', 'tap_key', 'tap_keys', 'move_to', 'pickup', 'interact', 'advance_dialogue', 'return_after_victory', 'toggle_pause', 'open_panel'] },
         mask: { type: 'number' },
         key: { type: 'string' },
         keys: { type: 'array', items: { type: 'string' } },

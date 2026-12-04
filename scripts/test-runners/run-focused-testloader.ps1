@@ -164,6 +164,7 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
     # covers real save, purchase, reward, or other DeliveryUnknown recovery.
     $readOnlySuites = @{
         'infrastructure-debt' = 'org.flashNight.dev.InfrastructureDebtTest,org.flashNight.dev.InventorySortDebtTest,org.flashNight.dev.ProductionDomainDebtTest'
+        'world-lighting' = 'org.flashNight.arki.weather.WorldLightingBridgeTest,org.flashNight.arki.weather.NightVisionUnitTintTest,org.flashNight.neur.Server.test.CaptureRecoveryPauseTest'
         'scheduler-debt' = 'org.flashNight.dev.SchedulerDebtTest'
         'scheduler-boundary' = 'org.flashNight.dev.SchedulerBoundaryTest'
         'settings-authority-model' = 'org.flashNight.neur.Server.test.SettingsAuthorityModelTest'
@@ -180,7 +181,11 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         throw 'OwnedReadOnlyHost requires a fresh host; an existing editor is preserved.'
     }
     # R5 的受审阅只读 fixture 只调用这个 NPC 预览入口；保留其他域的空附加清单。
-    $approvedAdditional = if ($DomainId -ceq 'npc-native-perf') { 'scripts/逻辑系统分区/商店系统_兼容.as' } else { '' }
+    $approvedAdditional = switch ($DomainId) {
+        'npc-native-perf' { 'scripts/逻辑系统分区/商店系统_兼容.as' }
+        'world-lighting' { 'scripts/类定义/org/flashNight/arki/weather/WorldLightingBridge.as,scripts/类定义/org/flashNight/arki/weather/NightVisionUnitTint.as' }
+        default { '' }
+    }
     if (-not $readOnlySuites.ContainsKey($DomainId) -or
         ($SuiteFqns -join ',') -cne $readOnlySuites[$DomainId] -or
         $TemplateRelativePath -cne "scripts/test-runners/$DomainId/TestLoader.as.template" -or

@@ -89,6 +89,8 @@ class org.flashNight.neur.Server.ServerManager {
     private var _capturePauseIntent:Object;
     private var _capturePauseClaim:String = "";
     private var _capturePauseAckPending:Boolean = false;
+    private var _lastCaptureRejection:Object;
+    private var _pauseDiagnosticSequence:Number = 0;
 
     // ==================== JSON ====================
     private var jsonParser:FastJSON;
@@ -1399,7 +1401,10 @@ class org.flashNight.neur.Server.ServerManager {
 
     // C#→AS2 游戏命令分发器
     private function handleGameCommand(action:String, params:Object):Void {
-        if (_root.__characterExitSeal != null && action != "characterBuildPersistedExit") return;
+        if (_root.__characterExitSeal != null && action != "characterBuildPersistedExit") {
+            if (action == "togglePause") reportPauseDiagnostic(action,"exit_sealed",false,_root.暂停 === true);
+            return;
+        }
         if (action == undefined || action == "") {
             trace("[GameCmd] Missing action");
             return;
@@ -1429,6 +1434,10 @@ class org.flashNight.neur.Server.ServerManager {
                 && action != "taskRewardOverrideChanged"
                 && action != "itemUseInboxSnapshot" && action != "itemUseCooldownSnapshot"
                 && !(action == "agentHarnessCmd" && params != undefined && params.sub == "world_snapshot")) {
+            if (action == "togglePause") {
+                reportPauseDiagnostic(action,"reward_pending",false,_root.暂停 === true);
+                _root.最上层发布文字提示(_root.获得翻译("正在确认奖励保存，请稍候"));
+            }
             trace("[GameCmd] reward candidate pending: " + action);
             return;
         }
@@ -1436,8 +1445,88 @@ class org.flashNight.neur.Server.ServerManager {
         if (typeof handler == "function") {
             handler(params);
         } else {
+            if (action == "togglePause") reportPauseDiagnostic(action,"handler_missing",false,_root.暂停 === true);
             trace("[GameCmd] Unknown action: " + action);
         }
+    }
+
+    private static function captureIdentity(intent:Object):Object {
+        if (intent == null) return null;
+        return {run:intent.run, connection:intent.connection, scene:intent.scene, source:intent.source,
+            embed:intent.embed, operation:intent.operation, revision:intent.revision, hold:intent.hold};
+    }
+
+    /** Detached, read-only snapshot. Called only on exceptions or an explicit diagnostic request. */
+    public function pauseDiagnostics(action:String, reason:String, executed:Boolean, before:Boolean):Object {
+        var cell:Object = _inputCell;
+        var frame:Object = cell.snapshot;
+        var rejected:Object = _lastCaptureRejection;
+        var data:Object = {schema:"pause.v1", action:action, reason:reason, admitted:executed, handlerExecuted:executed,
+            before:before, effective:_root.暂停 === true, pause:org.flashNight.arki.pause.PauseManager.diagnostics(),
+            clocks:{flashMs:getTimer(), currentFrame:currentFrame, gameFrame:gameFrame, advanced:gameFrameAdvanced},
+            projection:org.flashNight.arki.unit.PlayerStatRefreshCoordinator.pauseDiagnostics(),
+            capture:{currentScene:org.flashNight.arki.weather.WorldLightingBridge.getScene(), prior:captureIdentity(_capturePauseIntent),
+                claim:_capturePauseClaim, ackPending:_capturePauseAckPending, rejected:captureIdentity(rejected.request),
+                rejectReason:rejected.reason, rejectScene:rejected.currentScene},
+            webLease:_root._webPanelPauseLease, loot:LootContainerService.pauseDiagnostics(),
+            build:org.flashNight.arki.item.CharacterBuildService.pauseDiagnostics(),
+            save:org.flashNight.neur.Server.SaveManager.pauseDiagnostics(),
+            animation:org.flashNight.arki.scene.CutsceneService.pauseDiagnostics(),
+            input:{bound:cell.bound, connected:isSocketConnected, admission:cell.gateOpen, epoch:frame.keyboardEpoch,
+                generation:frame.observationGeneration, sequence:frame.observedThrough, frameSequence:frame.inputFrameSeq,
+                carryRequest:cell.battleDoor.requestId, carryGrant:cell.battleDoor.firstMask, carryMask:cell.battleDoor.mask}};
+        data.id = currentFrame + "-" + data.clocks.flashMs;
+        if (action == "captureRecoveryPause") data.applied = false;
+        if (action == "togglePause") data.requested = !before;
+        var modules:Object = _root.__asLoaderModules;
+        if (action == "snapshot" && modules != null) {
+            var urls:Object = {main:_root._url, residentTimeline:modules.inputOwner._url,
+                shared:modules.shared._url, boot:modules.boot._url};
+            var clipped:Boolean = false;
+            for (var file:String in urls) {
+                if (urls[file].length > 384) { urls[file] = urls[file].substr(0,384); clipped = true; }
+            }
+            data.movies = {phase:modules.phase, urls:urls, truncated:clipped};
+        }
+        // The normal FastJSON transport caches mutable object identities. Each size check must encode the current rows.
+        var encoder:LiteJSON = new LiteJSON();
+        while (!diagnosticFits(encoder.stringifySafe(data)) && data.pause.claims.length > 0) {
+            data.pause.truncated = true;
+            data.pause.claims.length = Math.floor(data.pause.claims.length / 2);
+        }
+        return data;
+    }
+
+    // Count UTF-8 conservatively (a surrogate pair may count as six). Never truncate a JSON string mid-record.
+    private static function diagnosticFits(value:String):Boolean {
+        if (value.length * 3 <= 8000) return true;
+        var bytes:Number = 0;
+        for (var i:Number=0; i<value.length && bytes<=8000; i++) {
+            var code:Number=value.charCodeAt(i);
+            bytes += code < 128 ? 1 : (code < 2048 ? 2 : 3);
+        }
+        return bytes <= 8000;
+    }
+
+    public function reportPauseDiagnostic(action:String, reason:String, executed:Boolean, before:Boolean):Object {
+        var record:Object = pauseDiagnostics(action,reason,executed,before);
+        record.id = ++_pauseDiagnosticSequence;
+        var encoder:LiteJSON = new LiteJSON();
+        var line:String = "[PauseDiagnostic] " + encoder.stringifySafe(record);
+        trace(line);
+        sendImmediate(line);
+        return record;
+    }
+
+    private function rejectCapturePause(request:Object, scene:Number, reason:String):Void {
+        var previous:Object = _lastCaptureRejection;
+        var old:Object = previous.request;
+        if (previous.reason === reason && previous.currentScene === scene && (request == null ||
+                (old != null && old.run === request.run && old.connection === request.connection
+                && old.scene === request.scene && old.source === request.source && old.embed === request.embed
+                && old.operation === request.operation && old.revision === request.revision && old.hold === request.hold))) return;
+        _lastCaptureRejection = {reason:reason, currentScene:scene, request:captureIdentity(request)};
+        reportPauseDiagnostic("captureRecoveryPause",reason,true,_root.暂停 === true);
     }
 
     private static function capturePauseInt(value:Object, lower:Number):Boolean {
@@ -1450,14 +1539,29 @@ class org.flashNight.neur.Server.ServerManager {
                 || typeof request.source != "string" || request.source.length < 1 || request.source.length > 16
                 || !capturePauseInt(request.connection, 1) || !capturePauseInt(request.scene, 1)
                 || !capturePauseInt(request.embed, 0) || !capturePauseInt(request.operation, 1)
-                || typeof request.hold != "boolean" || request.revision !== (request.hold ? 1 : 2)
-                || request.scene !== org.flashNight.arki.weather.WorldLightingBridge.getScene()) return;
+                || typeof request.hold != "boolean" || request.revision !== (request.hold ? 1 : 2)) {
+            rejectCapturePause(null, org.flashNight.arki.weather.WorldLightingBridge.getScene(), "invalid_capture_request");
+            return;
+        }
+        var scene:Number = org.flashNight.arki.weather.WorldLightingBridge.getScene();
         var prior:Object = _capturePauseIntent;
+        // A historical release may retire only the recorded operation. The same-operation
+        // guards below prove run/scene/source/embed, revision and non-decreasing connection.
+        if (request.scene !== scene && (request.hold || prior == null || request.operation !== prior.operation
+                || (prior.revision !== 1 && prior.revision !== 2))) {
+            rejectCapturePause(request,scene,"capture_scene_mismatch");
+            return;
+        }
         if (prior != null) {
-            if (request.run !== prior.run || request.connection < prior.connection || request.operation < prior.operation)
+            if (request.run !== prior.run || request.connection < prior.connection || request.operation < prior.operation) {
+                rejectCapturePause(request,scene,"foreign_or_stale_operation");
                 return;
+            }
             if (request.operation === prior.operation && (request.scene !== prior.scene || request.source !== prior.source
-                    || request.embed !== prior.embed || request.revision < prior.revision)) return;
+                    || request.embed !== prior.embed || request.revision < prior.revision)) {
+                rejectCapturePause(request,scene,"capture_identity_or_revision");
+                return;
+            }
         }
         // The server keeps this lease across an XMLSocket detach. A new intent
         // in the same current Flash run either reuses it or explicitly retires it.
@@ -1470,6 +1574,7 @@ class org.flashNight.neur.Server.ServerManager {
         _capturePauseIntent = { run:request.run, connection:request.connection, scene:request.scene,
             source:request.source, embed:request.embed, operation:request.operation, revision:request.revision, hold:request.hold };
         _capturePauseAckPending = true;
+        _lastCaptureRejection = null;
     }
 
     private function publishCapturePauseAck():Void {

@@ -71,6 +71,13 @@ class org.flashNight.neur.Server.SettingsAuthority {
     public function stateToken():String { return _stateToken; }
     public function operation():Object { return _operation == null ? null : PersistedSnapshot.clone(_operation); }
     public function hasPreview():Boolean { return _preview != null; }
+    /** Observe the existing authority without creating it or attempting reconciliation. */
+    public static function describePause(installed:Boolean, rewardPending:Boolean, authority:SettingsAuthority):Object {
+        return {installed:installed, rewardPending:rewardPending, settingsObserved:authority != null,
+            settingsUnknown:authority != null && authority.isUnknown(),
+            settingsHostHold:authority != null && authority.hasHostHold()};
+    }
+
     public function isUnknown():Boolean { return _authorityUnknown; }
     private function mint(kind:String):String {
         if (_ordinal >= 9007199254740991) throw new Error("settings_identity_exhausted");

@@ -633,6 +633,13 @@ class org.flashNight.arki.item.CharacterBuildService {
         };
     }
 
+    public static function pauseDiagnostics():Object {
+        return {active:_active, panelInstance:String(_panelInstanceId).substr(0,64), generation:_sessionGeneration,
+            loadoutRevision:_loadoutRevision, liveRevision:_liveRevision, drugRevision:_drugRevision,
+            lease:_capturedPauseLease, releaseProven:_hostPauseReleaseProven, stale:_stale,
+            writePending:_writeInProgress, finalized:_finalizeReceipt != null, fenced:blocksGenericPauseRelease()};
+    }
+
     /**
      * generic close 只做纯查询。只要 AS2 仍保有尚未被 Host exact recovery 消费的
      * CharacterBuild authority，就必须保留全局 pause。

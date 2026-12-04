@@ -195,6 +195,23 @@ class org.flashNight.arki.pause.PauseManager {
         return false;
     }
 
+    /** Cold observation only. Never install a watch or return a live claim object. */
+    public static function diagnostics():Object {
+        var rows:Array = [];
+        var shortened:Boolean = false;
+        for (var id:String in _claims) {
+            if (rows.length == 64) break;
+            var claim:Object = _claims[id];
+            var owner:String = String(claim.owner);
+            if (owner.length > 32) shortened = true;
+            rows.push({id:id, owner:owner.substr(0,32), legacyAnimation:claim.legacyAnimation === true});
+        }
+        return {effective:isPaused(), initialized:_initialized, total:_claimCount, claims:rows, acquiredAt:"unknown",
+            truncated:shortened || rows.length < _claimCount, unownedPause:_unownedPause,
+            baseManual:_basePauseIsManual, rewardPending:_rewardCommitPending,
+            rewardResume:_rewardResumeValue, legacyAnimationCount:_legacyAnimationCount};
+    }
+
     public static function isPaused():Boolean {
         return _root.暂停 === true;
     }

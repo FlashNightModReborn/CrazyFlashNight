@@ -101,13 +101,18 @@ org.flashNight.arki.ui.GameSettingsPanelService.install();
 org.flashNight.arki.ui.SceneTransitionService.install();
 
 _root.gameCommands["togglePause"] = function() {
-    org.flashNight.arki.pause.PauseManager.set(!_root.暂停, "manual");  // watch 自动 pushUiState("p:0/1")
+    var before:Boolean = _root.暂停 === true;
+    org.flashNight.arki.pause.PauseManager.set(!before, "manual");
     System.IME.setEnabled(false);
-    if (_root.暂停) {
-        _root.最上层发布文字提示(_root.获得翻译("游戏暂停"));
-    } else {
-        _root.最上层发布文字提示(_root.获得翻译("游戏取消暂停"));
+    var message:String = _root.暂停 ? "游戏暂停" : "游戏已恢复";
+    if (before && _root.暂停 === true) {
+        var record:Object = _root.server.reportPauseDiagnostic("togglePause","system_pause_retained",true,before);
+        if (record.save.settingsUnknown || record.pause.rewardPending) message = "正在确认保存结果，请稍候";
+        else if (record.projection.failed || record.projection.blockReason == "identity_fault") message = "角色状态恢复失败，游戏仍在暂停";
+        else if (record.capture.claim.length > 0) message = "手动暂停已解除，正在等待画面恢复";
+        else message = "手动暂停已解除，正在等待当前操作完成";
     }
+    _root.最上层发布文字提示(_root.获得翻译(message));
 };
 
 _root.gameCommands["openShop"] = function() {
