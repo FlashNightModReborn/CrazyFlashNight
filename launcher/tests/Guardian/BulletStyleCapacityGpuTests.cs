@@ -267,6 +267,21 @@ public sealed partial class BulletStyleCapacityGpuTests
 
         internal void ResetScene() => consumer.ResetProjectileScene();
 
+        internal (ulong Received, ulong Presented, uint FeatureLevel) Counters()
+        {
+            var value = session.Read();
+            return (value.Received, value.Presented, value.FeatureLevel);
+        }
+
+        internal async Task ReplaceCatalog(BulletVisualCatalog next)
+        {
+            session.BulletStyles(next);
+            await Until(() => session.BulletResourcesReady, "replacement gallery resource upload", 15000);
+        }
+
+        internal void RejectOverwideAtlas() => Assert.Throws<InvalidOperationException>(() =>
+            session.BulletAtlas(new byte[2049 * 4], 2049, 1));
+
         internal async Task ReadWithoutMatches(int epoch, int frame, int x, int y)
         {
             source.DrawTag(epoch, frame);

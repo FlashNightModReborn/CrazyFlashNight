@@ -383,6 +383,7 @@ def validate_runtime_budgets():
         "launcher/src/Guardian/WorldCompositor/ChainVisualFrame.cs": (f"MaxUnits = {chain_limit};",),
         "launcher/native/world-compositor/Compositor.cpp": (
             f"BulletStyleCap = {STYLE_CAPACITY};", f"BulletItemCap = {total_limit};", "BulletStyleCap*32",
+            f"BulletAtlasSideCap = {MAX_ATLAS_SIDE};",
         ),
         "launcher/native/world-compositor/ShaderSources.h": (f"bS[{STYLE_CAPACITY * 8}]", "bI[2048]"),
         "scripts/类定义/org/flashNight/arki/render/BulletVisualProbe.as": (
