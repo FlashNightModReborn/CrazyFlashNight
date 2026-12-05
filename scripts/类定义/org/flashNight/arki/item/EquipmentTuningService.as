@@ -1527,7 +1527,7 @@ class org.flashNight.arki.item.EquipmentTuningService {
             data = projectionProbe.getData();
         }
         // 唯一 legacy metadata 适配点：Host/Web 只消费完整三元身份，绝不再猜内部名。
-        var presentation:Object = itemPresentation(String(item.name));
+        var presentation:Object = itemPresentation(String(item.name), data);
         var modSlotCapacity:Number = 0;
         var modSlotCapacityKnown:Boolean = data != null
             && data.data != undefined && data.data != null
@@ -1559,7 +1559,8 @@ class org.flashNight.arki.item.EquipmentTuningService {
         if (modSlotCapacityKnown) {
             projection.modSlotCapacity = modSlotCapacity;
         }
-        var damage:Object = data.data.rifleDamageConversion;
+        var damage:Object = data != null && data.data != null
+            ? data.data.rifleDamageConversion : null;
         if (damage) {
             projection.rifleDamage = {
                 status:String(damage.status), refund:Number(damage.refund),
@@ -2008,8 +2009,8 @@ class org.flashNight.arki.item.EquipmentTuningService {
      * 内部物品名是交易与插件规则的稳定键；displayname / icon 是独立的展示键。
      * 快照必须同时投影三者，否则 Web 会在射线类插件等“三名分离”数据上用内部名查图而显示空白。
      */
-    private static function itemPresentation(itemName:String):Object {
-        var itemData:Object = ItemUtil.getItemData(itemName);
+    private static function itemPresentation(itemName:String, itemData:Object):Object {
+        if (itemData === undefined) itemData = ItemUtil.getItemData(itemName);
         var displayName:String = itemName;
         var icon:String = itemName;
         if (itemData != null) {

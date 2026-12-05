@@ -304,7 +304,8 @@ class org.flashNight.arki.item.EquipmentTuningServiceTest {
         ItemUtil.loadItemData([
             {name:"测试手枪A",displayname:"测试手枪A",icon:"测试",type:"武器",use:"手枪",weapontype:"手枪",
                 data:{level:1,modslot:4,damage:10,interval:100,impact:100,bullet:"普通子弹",split:1},
-                data_2:{level:12,damage:30,interval:77,impact:25}},
+                data_2:{level:12,damage:30,interval:77,impact:25,
+                    displayname:"测试二阶手枪",icon:"测试手枪进阶图标"}},
             {name:"测试手枪B",displayname:"测试手枪B",icon:"测试",type:"武器",use:"手枪",weapontype:"手枪",data:{level:1,modslot:4,damage:10}},
             {name:"测试等级手枪",displayname:"测试等级手枪",icon:"测试",type:"武器",use:"手枪",weapontype:"手枪",data:{level:11,modslot:4,damage:10}},
             {name:"测试单槽手枪",displayname:"测试单槽手枪",icon:"测试",type:"武器",use:"手枪",weapontype:"手枪",data:{level:1,modslot:1,damage:10}},
@@ -1455,6 +1456,16 @@ class org.flashNight.arki.item.EquipmentTuningServiceTest {
                 && Math.abs(Number(statRow(gunBefore, "impact").value) - 5) < 0.0001
                 && Math.abs(Number(statRow(gunAfter, "impact").value) - 20) < 0.0001,
             "枪械进阶 preview 按运行时口径显示射速与实际冲击力，不泄露 interval/impact 原始参数");
+        var projectedTier:Object = gunTier.preview.after.source.equipment;
+        var committedTier:Object = gunTier.commit.after.source.equipment;
+        var inventoryTier:Object = gunTier.commit.inventorySnapshots[0].slots[0].item;
+        assertTrue(projectedTier.name == "测试手枪A"
+                && projectedTier.displayName == "测试二阶手枪"
+                && projectedTier.icon == "测试手枪进阶图标"
+                && committedTier.displayName == inventoryTier.displayName
+                && committedTier.icon == inventoryTier.icon
+                && gunTier.commit.snapshot.equipment.icon == inventoryTier.icon,
+            "已生效的进阶名称和图标在预览、提交快照和背包投影一致");
 
         resetFixture();
         var helm:BaseItem = equipment("测试头盔", 1, []);
