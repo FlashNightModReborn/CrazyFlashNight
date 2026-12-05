@@ -222,9 +222,48 @@ _root.技能函数.装填技能枪槽 = function(自机:MovieClip, 枪槽:String
 	return _root.技能函数.技能枪槽弹药足够(自机, 枪槽, 本次枪槽, 消耗);
 };
 
+/** 当前控制仍在游戏世界中并属于本轮的动作容器。暂停期连开火计时也保留。 */
+_root.技能函数.手枪搓招控制有效 = function(控制:MovieClip):Boolean {
+	if (_root.暂停) return false;
+	var 动作:MovieClip = 控制._parent;
+	var 自机:MovieClip = 动作._parent;
+	var 世界:MovieClip = _root.gameworld;
+	return 动作 != undefined && 自机 != undefined && 世界 != undefined
+		&& 控制 === 动作.攻击代码 && 动作 === 自机.man && 自机._parent === 世界
+		&& 世界[自机._name] === 自机 && 自机.hp > 0;
+};
+
+/** 只在本轮到期时取当前点并计算一次坐标，然后才允许隐式装填。 */
+_root.技能函数.准备搓招枪弹 = function(控制:MovieClip, 点:MovieClip, 枪槽:String,
+	本次枪槽:Object, 消耗:Number):Object {
+	var 动作:MovieClip = 控制._parent;
+	var 自机:MovieClip = 动作._parent;
+	if (点 == undefined || 点._parent !== 动作) return null;
+	var 子弹属性:Object = _root.子弹属性初始化(点);
+	if (子弹属性 == null || 子弹属性.发射者 !== 自机._name
+		|| !isFinite(子弹属性.shootX) || !isFinite(子弹属性.shootY) || !isFinite(子弹属性.shootZ)) return null;
+	if (!_root.技能函数.技能枪槽弹药足够(自机, 枪槽, 本次枪槽, 消耗)) {
+		var 原动作帧:Number = 动作._currentframe;
+		var 点身份:Object = {};
+		点.__搓招装填点身份 = 点身份;
+		var 副槽:Boolean = 枪槽 == "手枪2";
+		if (副槽) 动作.手枪2换弹();
+		else 动作.手枪换弹();
+		// 同一路径可复用 MovieClip 引用；只让装填前的点实例消费本轮坐标。
+		var 原点仍有效:Boolean = 点.__搓招装填点身份 === 点身份;
+		if (原点仍有效) delete 点.__搓招装填点身份;
+		if (!原点仍有效 || !_root.技能函数.手枪搓招控制有效(控制) || 动作._currentframe != 原动作帧
+			|| (副槽 ? 动作.手枪2本次枪槽 : 动作.手枪本次枪槽) !== 本次枪槽
+			|| 点._parent !== 动作
+			|| !_root.技能函数.技能枪槽弹药足够(自机, 枪槽, 本次枪槽, 消耗)) return null;
+	}
+	return 子弹属性;
+};
+
 /** 发射器拒绝或未创建弹体时不扣弹。成功后同帧逐发结算，再由容器处理自动装填。 */
 _root.技能函数.发射技能枪弹 = function(子弹属性:Object, 自机:MovieClip, 枪槽:String, 本次枪槽:Object, 消耗:Number):Boolean {
 	if (_root.暂停 || 自机.hp <= 0 || !isFinite(子弹属性.子弹威力)
+		|| !isFinite(子弹属性.shootX) || !isFinite(子弹属性.shootY) || !isFinite(子弹属性.shootZ)
 		|| !(消耗 > 0) || !isFinite(消耗) || 消耗 != Math.floor(消耗)) return false;
 	if (!_root.技能函数.技能枪槽弹药足够(自机, 枪槽, 本次枪槽, 消耗)) return false;
 	WeaponAmmoRuntime.ensure(自机, 枪槽);
