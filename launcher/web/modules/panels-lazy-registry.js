@@ -44,9 +44,11 @@
 
     // ── tablet（平板电脑：基建/联络/图鉴 Hub；素材由 tools/bake-tablet-assets.js 烘焙）──
     // panel-runtime 供 domain 信封 mux；shop-portrait-resolver 供联络视图解析 NPC 头像；
+    // workbench-focus 管理基建报价弹窗的焦点和底层禁用。
     // 图标复用 overlay boot 的 Icons；重复执行 icons.js 会清空已加载的 manifest。
     Panels.registerLazy('tablet',
         ['modules/panel-runtime.js',
+         'modules/workbench-lifecycle.js', 'modules/workbench-focus.js',
          'modules/shop-portrait-resolver.js', 'modules/tablet.js'], noop);
 
     Panels.registerLazy('bookshelf',

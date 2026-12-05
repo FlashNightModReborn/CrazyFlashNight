@@ -44,6 +44,7 @@
   var ragAvailable = false;       // AS2 终端可用性（Host 按 exe 存在判定；本地 JSON 为启动兜底）
   var upgradeBusy = false;        // 升级命令在途（防重发）
   var selectedContact = -1, selectedInfra = -1, selectedMaterial = -1;
+  var infraViewRevision = 0;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -261,7 +262,8 @@
     // 只交叉内容层：共享背景帧不参与淡化
   }
   function goTo(name) {
-    if (switching || name === currentView) return;
+    if (switching || remoteModal || name === currentView) return;
+    infraViewRevision++;
     // 原 XFL 背景时间线按钮音：进入子页 button_01，返回主屏 button_02
     sfx(name === 'hub' ? 'button_02.wav' : 'button_01.wav');
     switching = true;
@@ -297,6 +299,7 @@
     applyAmbient(currentView);
     ({ hub: renderHub, infrastructure: renderInfra, contacts: renderContacts,
        encyclopedia: renderEnc, materials: renderMaterials })[currentView]();
+    if (remoteModal && !remoteBuyFocusTarget(remoteModal.item, false)) closeRemoteModal();
   }
 
   function renderHub() {
@@ -520,30 +523,48 @@
     if (skillGate.childNodes.length) reqEl.appendChild(skillGate);
     reqEl.appendChild(list);
   }
-  var remoteBuyBusy = false, remoteModalEl = null, remoteModalEsc = null;
-  function closeRemoteModal() {
-    if (remoteModalEsc) {
-      try { window.removeEventListener('keydown', remoteModalEsc, true); } catch (e) {}
-      remoteModalEsc = null;
-    }
-    if (remoteModalEl && remoteModalEl.parentNode) {
-      remoteModalEl.parentNode.removeChild(remoteModalEl);
-    }
-    remoteModalEl = null;
+  var remoteBuyBusy = false, remoteModal = null;
+  function remoteBuyFocusTarget(it, allowProjectRow) {
+    if (currentView !== 'infrastructure' || switching || closingOnce) return null;
+    var row = overlay.querySelector('.tablet-infra-row.selected');
+    if (!row || row.textContent !== it.name) return null;
+    // 基建反馈可能重建入口；补齐后入口消失时还给同一项目行。
+    return overlay.querySelector('[data-tablet-remote-buy]:enabled') || (allowProjectRow ? row : null);
+  }
+  function restoreRemoteBuyFocus(it) {
+    var target = remoteBuyFocusTarget(it, true);
+    if (target) target.focus({ preventScroll: true });
+  }
+  function closeRemoteModal(restoreFocus) {
+    if (!remoteModal) return;
+    var modal = remoteModal;
+    remoteModal = null;
+    modal.scope.destroy();
+    modal.backdrop.remove();
+    if (restoreFocus !== false) restoreRemoteBuyFocus(modal.item);
+  }
+  function dismissRemoteModal() {
+    if (!remoteModal) return false;
+    cue('back');
+    closeRemoteModal();
+    return true;
   }
   function fmtNum(v) {
     var n = Number(v || 0);
     return isNaN(n) ? '0' : n.toLocaleString();
   }
   function showRemoteBuyModal(it, quote) {
-    closeRemoteModal();
+    closeRemoteModal(false);
     if (!stage || !stage.isConnected || !quote) return;
     var backdrop = el('div', 'tablet-remote-modal-backdrop');
     var dialog = el('div', 'tablet-remote-modal');
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
 
-    dialog.appendChild(el('h3', 'tablet-remote-modal-title', (it.name || '基建') + ' · 补齐所需材料'));
+    var title = el('h3', 'tablet-remote-modal-title', (it.name || '基建') + ' · 补齐所需材料');
+    title.id = 'tablet-remote-modal-title';
+    dialog.setAttribute('aria-labelledby', title.id);
+    dialog.appendChild(title);
     var buyList = quote.purchasableItems || [];
     var cantList = quote.unpurchasableItems || [];
     var msgText = '';
@@ -586,11 +607,11 @@
     }
 
     var actions = el('div', 'tablet-remote-modal-actions');
-    var primaryBtn = null;
+    var initialFocus;
     if (quote.canCommit === true) {
       var cancelBtn = el('button', 'tablet-remote-modal-btn', '取消');
       cancelBtn.type = 'button';
-      cancelBtn.addEventListener('click', function () { cue('back'); closeRemoteModal(); });
+      cancelBtn.addEventListener('click', dismissRemoteModal);
       actions.appendChild(cancelBtn);
 
       var confirmBtn = el('button', 'tablet-remote-modal-btn primary',
@@ -601,55 +622,58 @@
         commitRemoteBuy(it, quote);
       });
       actions.appendChild(confirmBtn);
-      primaryBtn = confirmBtn;
+      initialFocus = cancelBtn;
     } else {
       var closeBtn = el('button', 'tablet-remote-modal-btn primary', '知道了');
       closeBtn.type = 'button';
-      closeBtn.addEventListener('click', function () { cue('back'); closeRemoteModal(); });
+      closeBtn.addEventListener('click', dismissRemoteModal);
       actions.appendChild(closeBtn);
-      primaryBtn = closeBtn;
+      initialFocus = closeBtn;
     }
     dialog.appendChild(actions);
     backdrop.appendChild(dialog);
     backdrop.addEventListener('click', function (ev) {
-      if (ev && ev.target === backdrop) { cue('back'); closeRemoteModal(); }
+      if (ev.target === backdrop) dismissRemoteModal();
     });
-    remoteModalEsc = function (ev) {
-      if (ev && ev.key === 'Escape') {
-        ev.preventDefault();
-        ev.stopPropagation();
-        cue('back');
-        closeRemoteModal();
-      }
-    };
-    window.addEventListener('keydown', remoteModalEsc, true);
+    var scope = new WorkbenchFocus.FocusScope({
+      root: dialog, initialFocus: initialFocus, underlay: overlay, restoreFocus: false,
+      onEscape: dismissRemoteModal
+    });
     stage.appendChild(backdrop);
-    remoteModalEl = backdrop;
-    if (primaryBtn && typeof primaryBtn.focus === 'function') primaryBtn.focus();
+    remoteModal = { backdrop: backdrop, scope: scope, item: it, quote: quote };
+    scope.activate();
   }
   function requestRemoteBuyPreview(it) {
     if (!it || upgradeBusy || remoteBuyBusy) return;
+    var viewRevision = infraViewRevision;
     remoteBuyBusy = true;
+    render();
+    status('正在核算可补齐材料…');
     domainRequest('remote_buy_preview', { name: it.name },
       { kind: 'remote_buy_preview', singleFlight: true },
       function (resp) {
         remoteBuyBusy = false;
-        if (currentView === 'infrastructure') render();
+        if (currentView === 'infrastructure' && !switching) render();
+        if (viewRevision !== infraViewRevision || !remoteBuyFocusTarget(it, true)) return;
         if (resp && resp.success) {
           status('');
-          showRemoteBuyModal(it, resp);
+          if (remoteBuyFocusTarget(it, false)) showRemoteBuyModal(it, resp);
+          else restoreRemoteBuyFocus(it);
         } else {
           cue('illegal');
           status('补齐核算失败：' + respErrorText(resp));
+          restoreRemoteBuyFocus(it);
         }
       });
-    render();
-    status('正在核算可补齐材料…');
   }
   function commitRemoteBuy(it, quote) {
-    if (!it || upgradeBusy || remoteBuyBusy || !quote || !quote.quoteToken) return;
-    closeRemoteModal();
+    if (!remoteModal || remoteModal.quote !== quote || upgradeBusy || remoteBuyBusy
+        || !quote.quoteToken) return;
+    var viewRevision = infraViewRevision;
+    closeRemoteModal(false);
     remoteBuyBusy = true;
+    render();
+    status('正在远程采购材料…');
     domainRequest('remote_buy_commit', { name: it.name, expectedQuoteToken: quote.quoteToken },
       { kind: 'remote_buy_commit', write: true, singleFlight: true },
       function (resp) {
@@ -667,10 +691,12 @@
             ? '补齐结果未知——以基地实际资产为准'
             : '补齐失败：' + respErrorText(resp));
         }
-        if (currentView === 'infrastructure') render();
+        if (currentView === 'infrastructure') {
+          var restoreFocus = document.activeElement === document.body;
+          render();
+          if (restoreFocus && viewRevision === infraViewRevision) restoreRemoteBuyFocus(it);
+        }
       });
-    render();
-    status('正在远程采购材料…');
   }
 
   // 写权走 AS2 tabletInfraUpgrade 回环；unknown 结果不乐观显示
@@ -722,7 +748,12 @@
     entries.forEach(function (it, i) {
       var row = el('button', 'tablet-infra-row' + (i === selectedInfra ? ' selected' : ''));
       row.type = 'button'; row.textContent = it.name;
-      listen(row, 'click', function () { closeRemoteModal(); selectedInfra = i; status(''); render(); });
+      listen(row, 'click', function () {
+        if (selectedInfra !== i) infraViewRevision++;
+        selectedInfra = i;
+        status('');
+        render();
+      });
       list.appendChild(row);
     });
     overlay.appendChild(list);
@@ -940,7 +971,8 @@
   }
 
   // ── 生命周期 ──
-  function requestClose() {
+  function requestClose(reason) {
+    if (reason === 'escape' && dismissRemoteModal()) return;
     var instance = initData && initData.panelInstanceId;
     try { Panels.close(); } catch (e) {}
     try { Bridge.send({ type: 'panel', cmd: 'close', panel: 'tablet', panelInstanceId: instance }); } catch (e) {}
@@ -987,7 +1019,7 @@
     infraLevels = (initData.infrastructure && typeof initData.infrastructure === 'object')
       ? initData.infrastructure : {};
     infraSynced = !!initData.infrastructure;
-    upgradeBusy = false; remoteBuyBusy = false; closeRemoteModal();
+    upgradeBusy = false; remoteBuyBusy = false; closeRemoteModal(false);
     mux = createMux();
     status('载入平板数据…');
     loadData().then(function () {
@@ -1015,7 +1047,9 @@
     if (mux) { try { mux.destroy(); } catch (e) {} mux = null; }
     disposers.splice(0).forEach(function (f) { try { f(); } catch (e) {} });
     manifest = null; selectedContact = selectedInfra = selectedMaterial = -1; currentView = 'hub';
-    infraLevels = {}; infraSynced = false; upgradeBusy = false; remoteBuyBusy = false; closeRemoteModal();
+    infraLevels = {}; infraSynced = false; upgradeBusy = false; remoteBuyBusy = false;
+    infraViewRevision++;
+    closeRemoteModal(false);
     switching = false; closingOnce = false;
     if (ambientTimer) { clearInterval(ambientTimer); ambientTimer = null; }
     for (var key in ambientImgs) { try { ambientImgs[key].remove(); } catch (e) {} }
