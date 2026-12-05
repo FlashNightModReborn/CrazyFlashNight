@@ -6,6 +6,7 @@ import org.flashNight.arki.unit.HeroUtil;
 import org.flashNight.arki.unit.UnitUtil;
 import org.flashNight.arki.unit.UnitComponent.Initializer.SpeedDeriveInitializer;
 import org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore;
+import org.flashNight.arki.unit.UnitComponent.Aggro.SilenceStrategyFactory;
 import org.flashNight.arki.item.equipment.SubweaponDataUtil;
 import org.flashNight.arki.unit.UnitComponent.Initializer.SetEffectController;
 import org.flashNight.arki.unit.UnitComponent.Initializer.RuntimeEquipmentProjection;
@@ -1207,6 +1208,9 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             target[prefix + "斩杀"] = data.slay ? data.slay : 0;
             // 处理消音属性
             target[prefix + "消音"] = data.silence ? data.silence : null;
+            if (key == "长枪" || key == "手枪" || key == "手枪2") {
+                target[prefix + "消音策略"] = SilenceStrategyFactory.create(target[prefix + "消音"]);
+            }
         }else{
             if(data.poison) target.基础毒 += data.poison;
             if(data.vampirism) target.基础吸血 += data.vampirism;

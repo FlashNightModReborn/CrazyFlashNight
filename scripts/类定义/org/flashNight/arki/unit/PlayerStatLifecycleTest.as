@@ -418,9 +418,16 @@ class org.flashNight.arki.unit.PlayerStatLifecycleTest {
             drop.物品名="pickupStatAmmo";drop.数量=1;drop.index=1;
             var pickups:Object=manager.getPickupItemDict();
             pickups[drop.index]=drop;
-            manager.pickup(drop,t,false);manager.pickup(drop,t,false);
-            check(_root.物品栏.背包.getItem("0").name=="pickupStatAmmo" && _root.物品栏.背包.getItem("1")==null,
-                "repeated input on the same real pickup entity consumes the real backpack write only once");drop.removeMovieClip();
+            var backpack:Object = _root.物品栏.背包;
+            var firstPickup:Object = manager.pickup(drop,t,false);
+            var firstRevision:Number = backpack.getMutationRevision();
+            var repeatPickup:Object = manager.pickup(drop,t,false);
+            var ammo:Object = backpack.getItem("0");
+            check(firstPickup.success === true && repeatPickup.success === false
+                && ammo != null && ammo.name === "pickupStatAmmo" && ammo.value === 1
+                && backpack.getMutationRevision() === firstRevision && backpack.getItem("1") == null,
+                "repeated input on the same real pickup entity consumes the real backpack write only once");
+            drop.removeMovieClip();
             t=legacyFixture();state={starts:0,modeCalls:0};_root.刷新人物装扮=legacyFull(t,state);
             var candidate:Object=org.flashNight.arki.item.BaseItem.create("pickupStatGun",1);
             _root.物品栏.背包.add(0,candidate);original=_root.物品栏.装备栏.getItem("长枪");
@@ -455,6 +462,8 @@ class org.flashNight.arki.unit.PlayerStatLifecycleTest {
         var inventory:Object=new equipmentConstructor({长枪:{name:"pickupStatGun",value:{level:1,mods:[]},lastUpdate:1}});
         _root.物品栏.装备栏=inventory;
         _root.物品栏.背包=new backpackConstructor({},4);
+        // 入包规划会同时读取背包与药剂栏，即使领取的是弹药。
+        _root.物品栏.药剂栏=new backpackConstructor(null,8);
         var api:Object=org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer;
         var projection:Object=org.flashNight.arki.unit.UnitComponent.Initializer.RuntimeEquipmentProjection;
         var slots:Array=projection.getSlotKeys();t.version++;

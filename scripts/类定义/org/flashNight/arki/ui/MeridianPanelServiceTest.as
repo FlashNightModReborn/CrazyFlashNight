@@ -70,9 +70,9 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
                     && publicState.meridians[0].nodes[0].costItems[0].name=="砒霜"
                     && publicState.itemValues["砒霜"]==19 && publicState.itemValues["普通mp药剂"]==90,
                 "state projects valid recipes and live material/potion ownership");
-            check(publicState.meridians[0].nodes[1].costItems[0].count==3
-                    && publicState.meridians[0].nodes[1].costItems[1].count==192,
-                "later nodes apply the progressive curve and final multiplier");
+            check(publicState.meridians[0].nodes[1].costItems[0].count==1
+                    && publicState.meridians[0].nodes[1].costItems[1].count==19,
+                "the final multiplier doubles the same base cost and keeps the minimum material count");
             check(api.getBonus("hp")==50,"A bonus follows lit set");
             check(org.flashNight.arki.achievement.ObjectiveEvaluator.rawOf("meridianNode",{nodeId:"hp1"})==1
                     && org.flashNight.arki.achievement.ObjectiveEvaluator.rawOf("meridianLitCount",{meridianId:"m"})==1,

@@ -27,9 +27,10 @@
 手枪2射击许可 = false;
 if (_parent.手枪属性.power)
 {
-	手枪射击许可 = true;
 	射击速度 = _parent.手枪属性.interval;
-	弹夹容量 = _parent.手枪属性.capacity;
+	手枪本次枪槽 = _root.技能函数.预备技能枪槽(_parent, "手枪");
+	手枪射击许可 = 手枪本次枪槽 != null;
+	单发消耗 = 1;
 	使用弹夹名称 = _parent.手枪属性.clipname;
 	声音 = _parent.手枪属性.sound;
 	霰弹值 = _parent.手枪属性.split;
@@ -52,15 +53,13 @@ if (_parent.手枪属性.power)
 	//弹夹容量的最大射击间隔帧 = Math.floor(21 / (弹夹容量 - _parent.手枪.value.shot + 弹夹容量));
 	手枪射击间隔帧 = Math.max(手枪射击间隔帧, 1);
 	单发弹数  = 1;
-	if(手枪射击间隔帧<= 3 && 子弹种类.indexOf("横向") == -1){
-		原始霰弹值 = 霰弹值;
-		霰弹值 *= Math.ceil(5/手枪射击间隔帧);
-		if(子弹种类.indexOf("纵向") == -1){
-			子弹种类 = "纵向联弹-" + 子弹种类;
-			弹夹容量 = Math.floor(弹夹容量/霰弹值);
-		}else{
-			弹夹容量 = Math.floor(弹夹容量 * 原始霰弹值/霰弹值);
-		}
+	var 枪弹是射线:Boolean = _root.技能函数.技能枪弹是射线(子弹种类);
+	if (!枪弹是射线 && 手枪射击间隔帧 <= 3 && 子弹种类.indexOf("横向") == -1) {
+		var 联弹倍率:Number = Math.ceil(5 / 手枪射击间隔帧);
+		var 原生纵向:Boolean = 子弹种类.indexOf("纵向") != -1;
+		单发消耗 = 原生纵向 ? 联弹倍率 : 霰弹值 * 联弹倍率;
+		霰弹值 *= 联弹倍率;
+		if (!原生纵向) 子弹种类 = "纵向联弹-" + 子弹种类;
 		手枪射击间隔帧 = 5;
 	}
 }
@@ -68,9 +67,10 @@ if (_parent.手枪属性.power)
 
 if (_parent.手枪2属性.power)
 {
-	手枪2射击许可 = true;
 	射击速度_2 = _parent.手枪2属性.interval;
-	弹夹容量_2 = _parent.手枪2属性.capacity;
+	手枪2本次枪槽 = _root.技能函数.预备技能枪槽(_parent, "手枪2");
+	手枪2射击许可 = 手枪2本次枪槽 != null;
+	单发消耗_2 = 1;
 	使用弹夹名称_2 = _parent.手枪2属性.clipname;
 	声音_2 = _parent.手枪2属性.sound;
 	霰弹值_2 = _parent.手枪2属性.split;
@@ -94,15 +94,13 @@ if (_parent.手枪2属性.power)
 	手枪射击间隔帧_2 =Math.floor((射击速度_2 + 10) * 0.8 * 30 / 1000);
 	//弹夹容量的最大射击间隔帧_2 = Math.floor(21 / (弹夹容量_2 - _parent.手枪2.value.shot + 弹夹容量_2));
 	手枪射击间隔帧_2 = Math.max(手枪射击间隔帧_2, 1);
-	if(手枪射击间隔帧_2<= 3 && 子弹种类_2.indexOf("横向") == -1){
-		原始霰弹值_2 = 霰弹值_2;
-		霰弹值_2 *= Math.ceil(5/手枪射击间隔帧_2);
-		if(子弹种类_2.indexOf("纵向") == -1){
-			子弹种类_2 = "纵向联弹-" + 子弹种类_2;
-			弹夹容量_2 = Math.floor(弹夹容量_2/霰弹值_2);
-		}else{
-			弹夹容量_2 = Math.floor(弹夹容量_2 * 原始霰弹值_2/霰弹值_2);
-		}
+	var 枪弹是射线_2:Boolean = _root.技能函数.技能枪弹是射线(子弹种类_2);
+	if (!枪弹是射线_2 && 手枪射击间隔帧_2 <= 3 && 子弹种类_2.indexOf("横向") == -1) {
+		var 联弹倍率_2:Number = Math.ceil(5 / 手枪射击间隔帧_2);
+		var 原生纵向_2:Boolean = 子弹种类_2.indexOf("纵向") != -1;
+		单发消耗_2 = 原生纵向_2 ? 联弹倍率_2 : 霰弹值_2 * 联弹倍率_2;
+		霰弹值_2 *= 联弹倍率_2;
+		if (!原生纵向_2) 子弹种类_2 = "纵向联弹-" + 子弹种类_2;
 		手枪射击间隔帧_2 = 5;
 	}
 }
@@ -112,49 +110,21 @@ if (_parent.手枪2属性.power)
 
 function 手枪换弹()
 {
-	手枪射击许可 = false;
-	if (_parent._name == _root.控制目标)
-	{
-		if (_root.singleSubmit(使用弹夹名称, 1, {source:"reload", reason:"death_bloom", mergeScope:"operation"}))
-		{
-			_parent.手枪.value.shot = 0;
-			手枪射击许可 = true;
-		}
-	}
-	else
-	{
-		_parent.手枪.value.shot = 0;
-		手枪射击许可 = true;
-	}
+	手枪射击许可 = _root.技能函数.装填技能枪槽(_parent, "手枪", 手枪本次枪槽, 单发消耗);
 }
 function 手枪2换弹()
 {
-	手枪2射击许可 = false;
-	if (_parent._name == _root.控制目标)
-	{
-		if (_root.singleSubmit(使用弹夹名称_2, 1, {source:"reload", reason:"death_bloom", mergeScope:"operation"}))
-		{
-			_parent.手枪2.value.shot = 0;
-			手枪2射击许可 = true;
-		}
-	}
-	else
-	{
-		_parent.手枪2.value.shot = 0;
-		手枪2射击许可 = true;
-	}
+	手枪2射击许可 = _root.技能函数.装填技能枪槽(_parent, "手枪2", 手枪2本次枪槽, 单发消耗_2);
 }
 
-if (手枪射击许可 && _parent.手枪.value.shot >= 弹夹容量)
+if (手枪射击许可)
 {
-	手枪射击许可 = false;
-	手枪换弹();
+	if (_root.技能函数.技能枪槽余弹(_parent, "手枪", 手枪本次枪槽) < 单发消耗) 手枪换弹();
 }
 
-if (手枪2射击许可 && _parent.手枪2.value.shot >= 弹夹容量_2)
+if (手枪2射击许可)
 {
-	手枪2射击许可 = false;
-	手枪2换弹();
+	if (_root.技能函数.技能枪槽余弹(_parent, "手枪2", 手枪2本次枪槽) < 单发消耗_2) 手枪2换弹();
 }]]></script>
               </Actionscript>
               <elements/>
@@ -202,15 +172,6 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
     换向计时器 = 0;
     换向间隔 = 5;
 }
-onClipEvent (unload) {
-    if(_parent.子弹种类.indexOf("纵向")> -1 && _parent.原始霰弹值){
-		_parent._parent.手枪.value.shot *= _parent.霰弹值/_parent.原始霰弹值;
-	}
-    if(_parent.子弹种类_2.indexOf("纵向")> -1 && _parent.原始霰弹值_2){
-		_parent._parent.手枪2.value.shot *= _parent.霰弹值_2/_parent.原始霰弹值_2;
-	}
-}
-
 onClipEvent (enterFrame) {
     // 更新帧计数器
     当前已持续帧1++;
@@ -230,30 +191,13 @@ onClipEvent (enterFrame) {
         换向计时器 = 0;
     }
     
+    var 发射者:MovieClip = _parent._parent;
+
     // ========== 手枪1射击逻辑 ==========
-    if (_parent.手枪射击许可 && 
+    if (!_root.暂停 && _parent.手枪射击许可 &&
         当前已持续帧1 >= _parent.手枪射击间隔帧 && 
-        _parent._parent.手枪.value.shot < _parent.弹夹容量) {
-        
-        _parent._parent.手枪.value.shot ++;
-        
-        // 检查换弹
-        if (_parent._parent.手枪.value.shot >= _parent.弹夹容量) {
-            _parent.手枪换弹();
-        }
-        
-        // 更新UI子弹数
-        if (_parent._parent.攻击模式 == "双枪" || 
-            _parent._parent.攻击模式 == "手枪" || 
-            _parent._parent.攻击模式 == "手枪2") {
-            _root.玩家信息界面.玩家必要信息界面.子弹数 = 
-                _parent.弹夹容量 - _parent._parent.手枪.value.shot;
-			if(_parent.子弹种类.indexOf("纵向")> -1 && _parent.霰弹值 > 1){
-				_root.玩家信息界面.玩家必要信息界面.子弹数 *= _parent.霰弹值;
-			}
-		}
-        
-        当前已持续帧1 = 0;
+        _root.技能函数.技能枪槽弹药足够(发射者, "手枪", _parent.手枪本次枪槽, _parent.单发消耗)) {
+
         var 子弹属性 = _root.子弹属性初始化(绑定攻击点1);
         
         // 设置子弹属性（使用手枪1的属性）
@@ -264,48 +208,6 @@ onClipEvent (enterFrame) {
         子弹属性.发射效果 = _parent.发射效果;
         子弹属性.击中地图效果 = _parent.击中地图效果;
         
-        
-        // 伤害类型设置
-        if (_parent._parent.手枪伤害类型) {
-            子弹属性.伤害类型 = _parent._parent.手枪伤害类型;
-        }
-        if (_parent._parent.手枪魔法伤害属性) {
-            子弹属性.魔法伤害属性 = _parent._parent.手枪魔法伤害属性;
-        }
-        if (_parent._parent.手枪毒) {
-            子弹属性.毒 = _parent._parent.手枪毒;
-        }
-        if (_parent._parent.手枪吸血) {
-            子弹属性.吸血 = _parent._parent.手枪吸血;
-        }
-        if (_parent._parent.手枪击溃) {
-            子弹属性.血量上限击溃 = _parent._parent.手枪击溃;
-        }
-        
-        // 暴击逻辑
-        if (_parent._parent.手枪暴击) {
-            if (!isNaN(Number(_parent._parent.手枪暴击))) {
-				子弹属性.暴击率 = Number(_parent._parent.手枪暴击);
-                子弹属性.暴击 = function(当前子弹) {
-                    if (_root.成功率(当前子弹.暴击率)) {
-                        return 1.5;
-                    }
-                    return 1;
-                };
-            } else if (_parent._parent.手枪暴击 == "满血暴击") {
-                子弹属性.暴击 = function(当前子弹) {
-                    if (当前子弹.hitTarget.hp >= 当前子弹.hitTarget.hp满血值) {
-                        return 1.5;
-                    }
-                    return 1;
-                };
-            }
-        }
-        
-        // 斩杀逻辑
-        if (_parent._parent.手枪斩杀 && !isNaN(Number(_parent._parent.手枪斩杀))) {
-            子弹属性.斩杀 = Number(_parent._parent.手枪斩杀);
-        }
         
         // 子弹威力计算
         var 自机 = _root.获得父节点(this, 2);
@@ -324,37 +226,27 @@ onClipEvent (enterFrame) {
         
         
         // 发射子弹
-        _root.子弹区域shoot传递(子弹属性);
-        
-        // 更新射击状态
-        手枪1已射击 = true;
+        _root.技能函数.投影技能枪槽(子弹属性, 发射者, "手枪");
+        if (_root.技能函数.发射技能枪弹(子弹属性, 发射者, "手枪", _parent.手枪本次枪槽, _parent.单发消耗)) {
+            if (_root.技能函数.技能枪槽余弹(发射者, "手枪", _parent.手枪本次枪槽) < _parent.单发消耗) {
+                _parent.手枪换弹();
+            }
+            if (发射者._name == _root.控制目标 &&
+                (发射者.攻击模式 == "双枪" || 发射者.攻击模式 == "手枪" || 发射者.攻击模式 == "手枪2")) {
+                _root.玩家信息界面.玩家必要信息界面.子弹数 =
+                    _root.技能函数.技能枪槽显示余弹(发射者, "手枪", _parent.手枪本次枪槽);
+            }
+            当前已持续帧1 = 0;
+            手枪1已射击 = true;
+        }
 
     }
     
     // ========== 手枪2射击逻辑 ==========
-    if (_parent.手枪2射击许可 && 
+    if (!_root.暂停 && _parent.手枪2射击许可 &&
         当前已持续帧2 >= _parent.手枪射击间隔帧_2 && 
-        _parent._parent.手枪2.value.shot < _parent.弹夹容量_2) {
-        
-        _parent._parent.手枪2.value.shot ++;
-        
-        // 检查换弹
-        if (_parent._parent.手枪2.value.shot >= _parent.弹夹容量_2) {
-            _parent.手枪2换弹();
-        }
-        
-        // 更新UI子弹数
-        if (_parent._parent.攻击模式 == "双枪" || 
-            _parent._parent.攻击模式 == "手枪" || 
-            _parent._parent.攻击模式 == "手枪2") {
-            _root.玩家信息界面.玩家必要信息界面.子弹数_2 = 
-                _parent.弹夹容量_2 - _parent._parent.手枪2.value.shot;
-			if(_parent.子弹种类_2.indexOf("纵向")> -1 && _parent.霰弹值_2 > 1){
-				_root.玩家信息界面.玩家必要信息界面.子弹数_2 *= _parent.霰弹值_2;
-			}
-		}
-        
-        当前已持续帧2 = 0;
+        _root.技能函数.技能枪槽弹药足够(发射者, "手枪2", _parent.手枪2本次枪槽, _parent.单发消耗_2)) {
+
         var 子弹属性 = _root.子弹属性初始化(绑定攻击点2);
         
         // 设置子弹属性（使用手枪2的属性）
@@ -365,48 +257,6 @@ onClipEvent (enterFrame) {
         子弹属性.发射效果 = _parent.发射效果_2;
         子弹属性.击中地图效果 = _parent.击中地图效果_2;
         
-        
-        // 伤害类型设置
-        if (_parent._parent.手枪2伤害类型) {
-            子弹属性.伤害类型 = _parent._parent.手枪2伤害类型;
-        }
-        if (_parent._parent.手枪2魔法伤害属性) {
-            子弹属性.魔法伤害属性 = _parent._parent.手枪2魔法伤害属性;
-        }
-        if (_parent._parent.手枪2毒) {
-            子弹属性.毒 = _parent._parent.手枪2毒;
-        }
-        if (_parent._parent.手枪2吸血) {
-            子弹属性.吸血 = _parent._parent.手枪2吸血;
-        }
-        if (_parent._parent.手枪2击溃) {
-            子弹属性.血量上限击溃 = _parent._parent.手枪2击溃;
-        }
-        
-        // 暴击逻辑
-        if (_parent._parent.手枪2暴击) {
-            if (!isNaN(Number(_parent._parent.手枪2暴击))) {
-				子弹属性.暴击率 = Number(_parent._parent.手枪2暴击);
-                子弹属性.暴击 = function(当前子弹) {
-                    if (_root.成功率(当前子弹.暴击率)) {
-                        return 1.5;
-                    }
-                    return 1;
-                };
-            } else if (_parent._parent.手枪2暴击 == "满血暴击") {
-                子弹属性.暴击 = function(当前子弹) {
-                    if (当前子弹.hitTarget.hp >= 当前子弹.hitTarget.hp满血值) {
-                        return 1.5;
-                    }
-                    return 1;
-                };
-            }
-        }
-        
-        // 斩杀逻辑
-        if (_parent._parent.手枪2斩杀 && !isNaN(Number(_parent._parent.手枪2斩杀))) {
-            子弹属性.斩杀 = Number(_parent._parent.手枪2斩杀);
-        }
         
         // 子弹威力计算
         var 自机 = _root.获得父节点(this, 2);
@@ -425,10 +275,19 @@ onClipEvent (enterFrame) {
         
         
         // 发射子弹
-        _root.子弹区域shoot传递(子弹属性);
-        
-        // 更新射击状态
-        手枪2已射击 = true;
+        _root.技能函数.投影技能枪槽(子弹属性, 发射者, "手枪2");
+        if (_root.技能函数.发射技能枪弹(子弹属性, 发射者, "手枪2", _parent.手枪2本次枪槽, _parent.单发消耗_2)) {
+            if (_root.技能函数.技能枪槽余弹(发射者, "手枪2", _parent.手枪2本次枪槽) < _parent.单发消耗_2) {
+                _parent.手枪2换弹();
+            }
+            if (发射者._name == _root.控制目标 &&
+                (发射者.攻击模式 == "双枪" || 发射者.攻击模式 == "手枪" || 发射者.攻击模式 == "手枪2")) {
+                _root.玩家信息界面.玩家必要信息界面.子弹数_2 =
+                    _root.技能函数.技能枪槽显示余弹(发射者, "手枪2", _parent.手枪2本次枪槽);
+            }
+            当前已持续帧2 = 0;
+            手枪2已射击 = true;
+        }
     }
 }]]></script>
                   </Actionscript>

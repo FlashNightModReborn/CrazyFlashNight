@@ -37,11 +37,14 @@ class org.flashNight.arki.unit.Action.Skill.SkillReloadCore {
      * @param weaponAttr 武器属性对象，需包含 clipname 字段
      * @param unit 单位对象
      * @param allowPaidGhost 可选，默认 false；仅 true 允许普通仓满后付费补幽灵弹
+     * @return 本次是否成功补充普通仓
      */
-    public static function reloadWeapon(weapon:Object, weaponAttr:Object, unit:Object, allowPaidGhost:Boolean):Void {
-        if (reloadWeaponAmmo(weapon, weaponAttr, unit, allowPaidGhost) && weapon === unit.长枪) {
+    public static function reloadWeapon(weapon:Object, weaponAttr:Object, unit:Object, allowPaidGhost:Boolean):Boolean {
+        var reloaded:Boolean = reloadWeaponAmmo(weapon, weaponAttr, unit, allowPaidGhost);
+        if (reloaded && weapon === unit.长枪) {
             LongGunSubWeaponCore.reloadLinked(unit);
         }
+        return reloaded;
     }
 
     /** 返回本次普通仓是否成功补弹，供批量入口避免重复联动副武器。 */

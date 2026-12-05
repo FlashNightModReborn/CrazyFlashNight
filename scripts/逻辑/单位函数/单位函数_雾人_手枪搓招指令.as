@@ -181,42 +181,73 @@ _root.技能函数.手枪搓招发数上限 = function(枪:Object, 是否后射:
 	return 冲锋枪 ? 3 : 1;
 };
 
-// ============================================================================
-// 武器特效继承（2026-12-04 灰蛊蚀刻霰弹/灰蛊裂隙弹修复配套）
-// ============================================================================
+/** 冷初始化先辨认原弹种的射线配置，整次发射保持原生射线。 */
+_root.技能函数.技能枪弹是射线 = function(弹种:String):Boolean {
+	return BulletTypeUtil.isRay(弹种);
+};
 
-/**
- * 搓招弹继承当前枪槽的插件特效与表现字段（与普通射击同口径）。
- *
- * 背景：插件通过装备计算把特效合并进 unit.手枪属性 / unit.手枪2属性：
- *   · <override><hitBehavior> —— 声明式命中特效（灰蛊蚀刻霰弹=延迟引爆 grayGooEtch、
- *     灰蛊裂隙弹=蚀刻叠层 grayGooPrimer；BulletQueueProcessor 命中后按 type 分发）；
- *   · <sound>/<muzzle> —— KM型消声器、脉冲式惯性阻尼器等发射表现覆盖；
- *   · <bullethit>/<targethit> —— 击中地图/击中目标特效。
- * 普通射击（ShootInitCore.generateBulletProps）直接透传这些字段，搓招容器此前
- * 只读自己的参数 → 特效从不激活。本函数在容器发射前统一补透传。
- *
- * ⚠ 有意不继承的字段：
- *   · 子弹种类 —— 容器弹种承载联弹结构（横向/纵向联弹前缀）与技能弹道设计，
- *     射线/穿刺类换弹种插件会改写运动分支，强行继承会破坏锁定弹道与联弹；
- *   · 数值通道（伤害类型/魔法属性/毒/吸血/击溃/斩杀/暴击/命中率）—— 走槽位投影
- *     （手枪伤害类型/手枪毒/手枪暴击…），容器已自行读取，此处不重复覆盖。
- *
- * @param 子弹属性 容器开火块组装完毕、发射前的子弹属性对象
- * @param 自机     单位（容器开火块的 _parent._parent）
- * @param 武器数据 自机.手枪属性 或 自机.手枪2属性（含插件合并结果）
- */
-_root.技能函数.手枪搓招武器特效 = function(子弹属性:Object, 自机:MovieClip, 武器数据:Object):Void {
-	if (子弹属性 == undefined || 子弹属性 == null || 自机 == undefined || 自机 == null
-		|| 武器数据 == undefined || 武器数据 == null) return;
-	// 声明式命中特效：对象仅透传，结算阶段按 type 分发（与 generateBulletProps 同口径）
-	if (武器数据.hitBehavior != undefined) 子弹属性.hitBehavior = 武器数据.hitBehavior;
-	// 发射/命中表现：与普通射击同源（sound→声音、muzzle→发射效果、
-	// bullethit→击中地图效果、targethit→击中后子弹的效果）
-	if (武器数据.sound != undefined) 子弹属性.声音 = 武器数据.sound;
-	if (武器数据.muzzle != undefined) 子弹属性.发射效果 = 武器数据.muzzle;
-	if (武器数据.bullethit != undefined) 子弹属性.击中地图效果 = 武器数据.bullethit;
-	if (武器数据.targethit != undefined) 子弹属性.击中后子弹的效果 = 武器数据.targethit;
+/** 窗口开始时绑定实际槽和决定弹药预算的配置。枪械模式可能原地改写属性。 */
+_root.技能函数.预备技能枪槽 = function(自机:MovieClip, 枪槽:String):Object {
+	var 武器:Object = 自机[枪槽];
+	var 属性:Object = 自机[枪槽 + "属性"];
+	var 容量:Number = WeaponAmmoRuntime.capacity(自机, 枪槽);
+	if (武器.value == null || 属性 == null || !(容量 > 0)) return null;
+	WeaponAmmoRuntime.ensure(自机, 枪槽);
+	return {武器:武器, 弹药:武器.value, 属性:属性, 容量:容量, 弹种:属性.bullet,
+		霰弹值:属性.split, 间隔:属性.interval, 弹匣:属性.clipname, 装填方式:属性.reloadType};
+};
+
+_root.技能函数.技能枪槽余弹 = function(自机:MovieClip, 枪槽:String, 本次枪槽:Object):Number {
+	if (本次枪槽 == null || 自机[枪槽] !== 本次枪槽.武器 || 本次枪槽.武器.value !== 本次枪槽.弹药) return NaN;
+	var 属性:Object = 自机[枪槽 + "属性"];
+	if (属性 !== 本次枪槽.属性 || WeaponAmmoRuntime.capacity(自机, 枪槽) != 本次枪槽.容量
+		|| 属性.bullet !== 本次枪槽.弹种 || 属性.split !== 本次枪槽.霰弹值 || 属性.interval !== 本次枪槽.间隔
+		|| 属性.clipname !== 本次枪槽.弹匣 || 属性.reloadType !== 本次枪槽.装填方式) return NaN;
+	return 本次枪槽.容量 - Number(本次枪槽.弹药.shot);
+};
+
+/** AVM1 的 >= 可把 NaN 当成通过，比较前必须明确排除失效的枪槽。 */
+_root.技能函数.技能枪槽弹药足够 = function(自机:MovieClip, 枪槽:String, 本次枪槽:Object, 消耗:Number):Boolean {
+	var 余弹:Number = _root.技能函数.技能枪槽余弹(自机, 枪槽, 本次枪槽);
+	return 消耗 > 0 && !isNaN(余弹) && 余弹 >= 消耗;
+};
+
+_root.技能函数.装填技能枪槽 = function(自机:MovieClip, 枪槽:String, 本次枪槽:Object, 消耗:Number):Boolean {
+	if (_root.暂停 || 自机.hp <= 0 || isNaN(_root.技能函数.技能枪槽余弹(自机, 枪槽, 本次枪槽))) return false;
+	if (自机._name == _root.控制目标) {
+		if (!SkillReloadCore.reloadWeapon(本次枪槽.武器, 本次枪槽.属性, 自机)) return false;
+	} else {
+		WeaponAmmoRuntime.supplyValue(本次枪槽.弹药);
+	}
+	return _root.技能函数.技能枪槽弹药足够(自机, 枪槽, 本次枪槽, 消耗);
+};
+
+/** 发射器拒绝或未创建弹体时不扣弹。成功后同帧逐发结算，再由容器处理自动装填。 */
+_root.技能函数.发射技能枪弹 = function(子弹属性:Object, 自机:MovieClip, 枪槽:String, 本次枪槽:Object, 消耗:Number):Boolean {
+	if (_root.暂停 || 自机.hp <= 0 || !isFinite(子弹属性.子弹威力)
+		|| !(消耗 > 0) || !isFinite(消耗) || 消耗 != Math.floor(消耗)) return false;
+	if (!_root.技能函数.技能枪槽弹药足够(自机, 枪槽, 本次枪槽, 消耗)) return false;
+	WeaponAmmoRuntime.ensure(自机, 枪槽);
+	if (!_root.技能函数.技能枪槽弹药足够(自机, 枪槽, 本次枪槽, 消耗)) return false;
+	if (!_root.子弹区域shoot传递(子弹属性)) return false;
+	for (var i:Number = 0; i < 消耗; i++) {
+		WeaponAmmoRuntime.consume(自机, 枪槽);
+	}
+	return true;
+};
+
+/** HUD 沿用实际武器的原生纵向显示，技能人工合批不改变余弹。 */
+_root.技能函数.技能枪槽显示余弹 = function(自机:MovieClip, 枪槽:String, 本次枪槽:Object):Number {
+	var 余弹:Number = _root.技能函数.技能枪槽余弹(自机, 枪槽, 本次枪槽);
+	return 余弹 * (BulletTypeUtil.isVertical(本次枪槽.弹种) ? 本次枪槽.霰弹值 : 1);
+};
+
+/** 搓招、追猎与绽放的枪械开火点共用实际槽的投影。 */
+_root.技能函数.投影技能枪槽 = function(子弹属性:Object, 自机:MovieClip, 枪槽:String):Void {
+	var 武器属性:Object = 自机[枪槽 + "属性"];
+	if (武器属性 != null) {
+		ShootInitCore.projectWeaponTraits(子弹属性, 自机, 枪槽, 武器属性, undefined, true);
+	}
 };
 
 // ============================================================================
