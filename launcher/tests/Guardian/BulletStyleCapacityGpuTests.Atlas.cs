@@ -42,8 +42,6 @@ public sealed partial class BulletStyleCapacityGpuTests
         WriteEvidence(new { module, nativeSha256 = Hash(module), pngBytes, pngSha256 = Hash(atlasPath),
             large.AtlasWidth, large.AtlasHeight, decodedBgraBytes = large.AtlasBgraPremultiplied.Length,
             baselineBytes, decodedBytes, stoppedBytes, memory });
-        return;
-
         long PrivateBytes()
         {
             process.Refresh();

@@ -26,6 +26,10 @@ public sealed partial class BulletStyleCapacityGpuTests
         {
             using var gallery = new Gallery(module, catalog, source, target);
             await gallery.Start();
+            using var full = new WorkerProjectionTests.Fixture(none: false, bulletDigest: catalog.Sha256, generation: Generation);
+            full.Install();
+            Assert.False(full.Projection.IsNone("ordinaryBullet", Generation));
+            gallery.UseProjection(full.Projection);
             var rows = new List<object>();
             Point witness = default;
             foreach (var test in packets.RootElement.EnumerateArray())
@@ -54,8 +58,22 @@ public sealed partial class BulletStyleCapacityGpuTests
             gallery.Submit("Q2|1|8|1|622|0|0|R", "1|41|1|622");
             await gallery.ReadPixels(8, 622, 0, 0, 41, pixels => PixelError(pixels, witness.X, witness.Y, Backdrop, 0f));
             Assert.Empty(gallery.Rejections);
+            using var mixedDigest = new WorkerProjectionTests.Fixture(bulletDigest: catalog.Sha256, generation: Generation + 1);
+            var wrong = mixedDigest.Prepared();
+            wrong["catalogBindings"]["bulletStyles"] = "sha256:" + new string('0', 64);
+            Assert.Null(mixedDigest.Projection.Prepared(wrong, Generation + 1));
+            Assert.Single(mixedDigest.Faults);
+            using var none = new WorkerProjectionTests.Fixture(bulletDigest: catalog.Sha256, generation: Generation + 1);
+            none.Install();
+            Assert.True(none.Projection.IsNone("ordinaryBullet", Generation + 1));
+            gallery.UseProjection(none.Projection);
+            gallery.Submit("Q2|1|9|1|623|1|0|R;255,512,275", "1|42|1|623", Generation + 1);
+            Assert.Equal("unexpected_projection_after_none:ordinaryBullet", Assert.Single(none.Faults));
+            Assert.Equal(22, gallery.Submitted);
+            await gallery.ReadWithoutMatches(9, 623, witness.X, witness.Y);
             WriteEvidence(new { module, nativeSha256 = Hash(module), catalogSha256 = catalog.Sha256, styles,
-                pngSha256 = Hash(Path.Combine(root, BulletVisualCatalog.AtlasPath)), adapter = gallery.Adapter, rows });
+                pngSha256 = Hash(Path.Combine(root, BulletVisualCatalog.AtlasPath)), adapter = gallery.Adapter, rows,
+                full = full.Projection.IsReady, none = none.Faults[0], mixedDigest = mixedDigest.Faults[0] });
         });
     }
 

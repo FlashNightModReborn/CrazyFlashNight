@@ -10,6 +10,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using CF7Launcher.ArenaWorker;
 using CF7Launcher.Bus;
 using CF7Launcher.Guardian.WorldCompositor;
 using CF7Launcher.Tasks;
@@ -266,6 +267,7 @@ public sealed partial class BulletStyleCapacityGpuTests
             consumer.HandleRaw("0|0|1", "", null, null, ordinary, generation, chainVisualPayload: chain);
 
         internal void ResetScene() => consumer.ResetProjectileScene();
+        internal void UseProjection(WorkerProjectionNegotiator projection) => consumer.SetWorkerProjection(projection);
 
         internal (ulong Received, ulong Presented, uint FeatureLevel) Counters()
         {
