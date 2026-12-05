@@ -112,16 +112,17 @@ class org.flashNight.arki.unit.Action.Shoot.DualGunReloadTimelineTest {
         }
     }
     private static function stock(name:String):Number {return current.noOffStock&&name=="dual-off-mag"?0:1000;}
-    private static function capture(props:Object):Void {
+    private static function capture(props:Object):Object {
         if (current.hunter) {
             if (stage == "hunter") reloadProbe.skillShots++;
-            return;
+            return props;
         }
         var side:Number=props.子弹种类=="dual-off-probe"?1:0;
         if(shots[0].length+shots[1].length==0&&!current.intent&&!current.noOffStock&&!current.issue332)
             check(reloads[0]>0&&reloads[1]>0,"held triggers wait for both initial magazine commits");
         shots[side].push(frame);
         trace("[DUAL_RELOAD_SHOT] case="+current.name+" hand="+side+" frame="+frame+" reloads="+reloads.join(","));
+        return props;
     }
     public static function runAllTests():Void {
         passed=failed=frame=0;index=-1;stage="attach";reloadProbe=null;
