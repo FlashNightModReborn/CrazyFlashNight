@@ -384,10 +384,17 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainAggregateTest {
 
     /** Regrant is delivered before the next frame-end flush and may race a real budget retirement. */
     private static function regrantWithPartialDeath(disconnect:Boolean):Void {
+        ChainUnitManager.getLayer();
         var caps:Object = capabilities(15360);
         ChainVisualBridge.configure(caps);
         var group:ChainGroup = makeGroup(false, true, 2, 12, 20, 0);
         group.shotgun = new ShotgunPattern();
+        // Exercise the real tick guard and stop the positive control at collision handoff.
+        group.update = function(target:ChainGroup):Void {
+            target.nativeStep++;
+            target.bullet.__chainDead = true;
+        };
+        ChainUnitManager.registerGroup(group);
         var units:Array = group.单元体列表;
         var surviving:ChainUnitData = units[0];
         var retiredId:Number = units[1].nativeId;
@@ -427,6 +434,14 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainAggregateTest {
             && paused.split(";")[1] === first[1] && group.nativeStep === oldStep,
             "paused source ticks continue with stationary presentation and no replayed births");
         trace("[CHAIN_REGRANT_PAUSE] " + paused);
+        _root.暂停 = false;
+        _root.帧计时器.当前帧数 = 22;
+        ChainUnitManager.tick();
+        group.bullet.__chainDead = false;
+        var resumed:String = ChainVisualBridge.flush();
+        check(resumed.split(";")[0] === "1|" + head[1] + "|3|22" && group.nativeStep === oldStep + 1,
+            "registered group advances once after the pause guard opens");
+        trace("[CHAIN_REGRANT_RESUME] " + resumed);
         _root.暂停 = oldPause;
         ChainUnitManager.removeGroup(group);
         ChainVisualBridge.disconnect();
