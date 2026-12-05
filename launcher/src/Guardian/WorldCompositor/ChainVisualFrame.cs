@@ -60,7 +60,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         {
             result = null;
             error = default;
-            if (styleCount < 1 || styleCount > 16)
+            if (styleCount < 1 || styleCount > BulletVisualCatalog.StyleCapacity)
                 return ProjectileWireError.Invalid(out error, "capacity", "style_count");
             if (!TryReadHeader(payload, out int epoch, out int sequence, out int tick))
                 return ProjectileWireError.Invalid(out error, "header");

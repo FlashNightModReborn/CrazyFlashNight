@@ -5,7 +5,7 @@ class org.flashNight.arki.render.VisualWireService {
     private static var parser:FastJSON;
     private static var senderForTests:Function;
     public static function retire():Void { pending = null; committed = false; }
-    public static function f5OfferId():Number { return committed && pending.f5 == "q1" ? pending.offerId : 0; }
+    public static function f5OfferId():Number { return committed && pending.f5 == "q2" ? pending.offerId : 0; }
     public static function handle(message:Object):Void {
         if (message.task == "visual_wire_offer") {
             if (!keys(message,["task","version","token","offerId","channels","f5Quant"])
@@ -17,7 +17,7 @@ class org.flashNight.arki.render.VisualWireService {
                 if (pending.token === message.token && pending.offerId === message.offerId) sendSelection();
                 return;
             }
-            var f5:String = contains(message.channels.f5,"q1") ? "q1"
+            var f5:String = contains(message.channels.f5,"q2") ? "q2"
                 : contains(message.channels.f5,"legacy") ? "legacy" : "";
             if (f5 == "" || !contains(message.channels.scenePose,"legacy")) return;
             pending = {token:message.token,offerId:message.offerId,f5:f5};
@@ -31,7 +31,7 @@ class org.flashNight.arki.render.VisualWireService {
                 || message.channels.scenePose !== "legacy" || message.f5QuantProfile !== "none" || message.qAllowed !== false) return;
             if (committed) return;
             committed = true;
-            if (pending.f5 == "q1") org.flashNight.arki.render.BulletVisualProbe.activateQ1();
+            if (pending.f5 == "q2") org.flashNight.arki.render.BulletVisualProbe.activateQ2();
         }
     }
     private static function sendSelection():Void {

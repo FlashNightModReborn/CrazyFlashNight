@@ -46,7 +46,7 @@ class org.flashNight.arki.render.BulletVisualProbeTest {
 
         // 配对错误：缺容量字段的能力载荷必须报告一次且通道保持关闭。
         BulletVisualProbe.configure({
-            version:1, mode:"native",
+            version:2, mode:"native",
             styles:[{ordinaryLinkage:"普通子弹", gunChainUnitLinkage:"单元体-普通子弹"}],
             gunChainPrefixes:["纵向联弹"]
         });
@@ -54,7 +54,7 @@ class org.flashNight.arki.render.BulletVisualProbeTest {
             "invalid caps reports a bullet channel fault on the controlled fast lane");
 
         var caps:Object = {
-            version:1, mode:"native", maxOrdinary:1024, maxTotal:16384,
+            version:2, mode:"native", maxOrdinary:1024, maxTotal:16384,
             styles:[{ordinaryLinkage:"普通子弹", gunChainUnitLinkage:"单元体-普通子弹"}],
             gunChainPrefixes:["纵向联弹"]
         };
@@ -104,7 +104,7 @@ class org.flashNight.arki.render.BulletVisualProbeTest {
         ChainVisualBridge.resetScene();
         ChainVisualBridge.disconnect();
         ChainVisualBridge.configure({
-            version:1, mode:"native", maxUnits:15360,
+            version:2, mode:"native", maxUnits:15360,
             styles:[{gunChainUnitLinkage:"单元体-普通子弹"}],
             gunChainPrefixes:["纵向联弹"]
         });

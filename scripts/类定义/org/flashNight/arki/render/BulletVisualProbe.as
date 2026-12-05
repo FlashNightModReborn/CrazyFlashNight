@@ -7,13 +7,14 @@
 class org.flashNight.arki.render.BulletVisualProbe {
     private static var ORDINARY_LIMIT:Number = 1024;
     private static var TOTAL_LIMIT:Number = 16384;
+    private static var STYLE_LIMIT:Number = 256;
     private static var enabled:Boolean = false;
     private static var nativeEnabled:Boolean = false;
     private static var faultReported:Boolean = false;
     private static var ordinary:Object = {};
     private static var normalBullets:Array = [];
     private static var sceneEpoch:Number = 0;
-    private static var q1Sequence:Number = 0;
+    private static var q2Sequence:Number = 0;
     private static var catalogDigest:String = "";
     public static function installedCatalogDigest():String { return enabled && nativeEnabled ? catalogDigest : ""; }
     public static function trackedCount():Number { return normalBullets.length; }
@@ -25,11 +26,11 @@ class org.flashNight.arki.render.BulletVisualProbe {
 
     public static function configure(caps:Object):Void {
         // 任何能力载荷变化都推进呈现 epoch；宿主侧按新 epoch 重同步。
-        sceneEpoch++; q1Sequence = 0;
-        var valid:Boolean = caps != null && caps.version === 1
+        sceneEpoch++; q2Sequence = 0;
+        var valid:Boolean = caps != null && caps.version === 2
             && (caps.mode === "shadow" || caps.mode === "native")
             && (caps.styles instanceof Array) && (caps.gunChainPrefixes instanceof Array)
-            && caps.styles.length >= 1 && caps.styles.length <= 16
+            && caps.styles.length >= 1 && caps.styles.length <= STYLE_LIMIT
             && caps.gunChainPrefixes.length >= 1 && caps.gunChainPrefixes.length <= 16
             && caps.maxOrdinary === ORDINARY_LIMIT && caps.maxTotal === TOTAL_LIMIT;
         if (!valid) {
@@ -78,16 +79,16 @@ class org.flashNight.arki.render.BulletVisualProbe {
         // 子弹仍标记原生所有权（隐藏），绝不回交 AS2 画法。
         nativeEnabled = false;
         faultReported = false;
-        sceneEpoch++; q1Sequence = 0;
+        sceneEpoch++; q2Sequence = 0;
     }
 
     public static function resetScene():Void {
         releaseAll();
-        sceneEpoch++; q1Sequence = 0;
+        sceneEpoch++; q2Sequence = 0;
     }
 
-    public static function activateQ1():Void {
-        sceneEpoch++; q1Sequence = 0;
+    public static function activateQ2():Void {
+        sceneEpoch++; q2Sequence = 0;
         org.flashNight.arki.render.FrameBroadcaster.setBulletVisualPayload(null);
     }
 
@@ -156,7 +157,7 @@ class org.flashNight.arki.render.BulletVisualProbe {
                 var rotation:Number = bullet._rotation, sx:Number = bullet._xscale, sy:Number = bullet._yscale;
                 var mask:Number = (rotation != 0 ? 1 : 0) + (sx != 100 ? 2 : 0)
                     + (sy != 100 ? 4 : 0) + (alpha != 100 ? 8 : 0);
-                var row:String = (style + 16 * mask) + "," + bullet._x + "," + bullet._y;
+                var row:String = (style + STYLE_LIMIT * mask) + "," + bullet._x + "," + bullet._y;
                 if ((mask & 1) != 0) row += "," + rotation;
                 if ((mask & 2) != 0) row += "," + sx;
                 if ((mask & 4) != 0) row += "," + sy;
@@ -173,9 +174,9 @@ class org.flashNight.arki.render.BulletVisualProbe {
         // F5 只携带普通弹快照；六枪式联弹唯一使用 F8 组协议。
         var payload:String;
         if (offer > 0) {
-            if (q1Sequence >= 2147483647) { sceneEpoch++; q1Sequence=0; }
+            if (q2Sequence >= 2147483647) { sceneEpoch++; q2Sequence=0; }
             if (sceneEpoch > 2147483647) { reportFault("epoch_exhausted"); return; }
-            payload = "Q1|" + offer + "|" + sceneEpoch + "|" + (++q1Sequence) + "|"
+            payload = "Q2|" + offer + "|" + sceneEpoch + "|" + (++q2Sequence) + "|"
                 + _root.帧计时器.当前帧数 + "|" + normalCount + "|" + overflow + "|R";
         } else payload = sceneEpoch + "|" + _root.帧计时器.当前帧数
             + "|" + normalCount + "|0|" + overflow + "|1";

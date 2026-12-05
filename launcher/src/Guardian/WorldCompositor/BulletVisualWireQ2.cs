@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace CF7Launcher.Guardian.WorldCompositor;
 
-internal static class BulletVisualWireQ1
+internal static class BulletVisualWireQ2
 {
     internal static bool TryParse(string payload, int styleCount, out BulletVisualFrame frame) =>
         TryParse(payload, styleCount, out frame, out _);
@@ -13,11 +13,11 @@ internal static class BulletVisualWireQ1
     {
         error = default;
         frame = null;
-        if (string.IsNullOrEmpty(payload) || payload.Length > 4 * 1024 * 1024 || styleCount is < 1 or > 16)
+        if (string.IsNullOrEmpty(payload) || payload.Length > 4 * 1024 * 1024 || styleCount is < 1 or > BulletVisualCatalog.StyleCapacity)
             return ProjectileWireError.Invalid(out error, "header", "payload_or_style_count");
         int first = payload.IndexOf(';');
         ReadOnlySpan<char> header = first < 0 ? payload.AsSpan() : payload.AsSpan(0, first);
-        if (!Token(ref header, '|', out var magic) || !magic.SequenceEqual("Q1".AsSpan())
+        if (!Token(ref header, '|', out var magic) || !magic.SequenceEqual("Q2".AsSpan())
             || !Integer(ref header, '|', 1, int.MaxValue, out int offer)
             || !Integer(ref header, '|', 1, int.MaxValue, out int epoch)
             || !Integer(ref header, '|', 1, int.MaxValue, out int sequence)
@@ -29,7 +29,7 @@ internal static class BulletVisualWireQ1
         if (count == 0)
         {
             if (first >= 0) return InvalidBody(out error, "row_count", null, 0, epoch, sequence, sourceFrame);
-            frame = BulletVisualFrame.CreateQ1(offer, epoch, sequence, sourceFrame, Array.Empty<BulletVisualInstance>());
+            frame = BulletVisualFrame.CreateQ2(offer, epoch, sequence, sourceFrame, Array.Empty<BulletVisualInstance>());
             return true;
         }
         if (first < 0) return InvalidBody(out error, "row_count", null, 0, epoch, sequence, sourceFrame);
@@ -43,11 +43,11 @@ internal static class BulletVisualWireQ1
                 return InvalidBody(out error, "row_count", null, i, epoch, sequence, sourceFrame);
             ReadOnlySpan<char> row = separator < 0 ? rows : rows.Slice(0, separator);
             if (separator >= 0) rows = rows.Slice(separator + 1);
-            if (!Integer(ref row, ',', 0, 255, out int tag) || tag % 16 >= styleCount)
+            if (!Integer(ref row, ',', 0, (16 * BulletVisualCatalog.StyleCapacity) - 1, out int tag) || tag % BulletVisualCatalog.StyleCapacity >= styleCount)
                 return InvalidBody(out error, "row_field", "tag", i, epoch, sequence, sourceFrame);
             if (!Float(ref row, true, -1000000, 1000000, out float x))
                 return InvalidBody(out error, "row_field", "x", i, epoch, sequence, sourceFrame);
-            int mask = tag / 16;
+            int mask = tag / BulletVisualCatalog.StyleCapacity;
             if (!Float(ref row, mask != 0, -1000000, 1000000, out float y))
                 return InvalidBody(out error, "row_field", "y", i, epoch, sequence, sourceFrame);
             float rotation = 0, scaleX = 100, scaleY = 100, alpha = 100;
@@ -60,9 +60,9 @@ internal static class BulletVisualWireQ1
             if ((mask & 8) != 0 && !Float(ref row, false, 0, 100, out alpha))
                 return InvalidBody(out error, "row_field", "alpha", i, epoch, sequence, sourceFrame);
             if (!row.IsEmpty) return InvalidBody(out error, "row_field", "trailing", i, epoch, sequence, sourceFrame);
-            items[i] = new BulletVisualInstance(tag % 16, x, y, rotation, scaleX, scaleY, alpha);
+            items[i] = new BulletVisualInstance(tag % BulletVisualCatalog.StyleCapacity, x, y, rotation, scaleX, scaleY, alpha);
         }
-        frame = BulletVisualFrame.CreateQ1(offer, epoch, sequence, sourceFrame, items);
+        frame = BulletVisualFrame.CreateQ2(offer, epoch, sequence, sourceFrame, items);
         return true;
     }
 

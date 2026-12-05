@@ -13,7 +13,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
     {
         internal readonly int Epoch, Frame, NormalCount, ChainCount, Overflow;
         internal readonly int SnapshotSequence, OfferId, ChainEpoch, ChainFrame;
-        internal readonly bool IsQ1;
+        internal readonly bool IsQ2;
         internal readonly bool NativeOwned;
         private BulletVisualInstance[] _instances;
         private readonly BulletVisualInstance[] _ordinary, _chains;
@@ -65,27 +65,27 @@ namespace CF7Launcher.Guardian.WorldCompositor
             var items = ordinary.NativeOwned ? ordinary.Instances : Array.Empty<BulletVisualInstance>();
             if (items.Length + chains.Length > TotalLimit) throw new ArgumentOutOfRangeException(nameof(chains));
             return new BulletVisualFrame(ordinary.Epoch, ordinary.Frame, items, chains,
-                ordinary.SnapshotSequence, ordinary.OfferId, ordinary.IsQ1, chainEpoch, chainFrame);
+                ordinary.SnapshotSequence, ordinary.OfferId, ordinary.IsQ2, chainEpoch, chainFrame);
         }
         private BulletVisualFrame(int epoch, int frame, BulletVisualInstance[] ordinary, BulletVisualInstance[] chains,
-            int sequence = -1, int offerId = 0, bool q1 = false, int chainEpoch = -1, int chainFrame = -1)
+            int sequence = -1, int offerId = 0, bool q2 = false, int chainEpoch = -1, int chainFrame = -1)
         {
             Epoch = epoch; Frame = frame; NormalCount = ordinary.Length; ChainCount = chains.Length;
             Overflow = 0; NativeOwned = true; _ordinary = ordinary; _chains = chains;
-            SnapshotSequence = sequence < 0 ? frame : sequence; OfferId = offerId; IsQ1 = q1;
+            SnapshotSequence = sequence < 0 ? frame : sequence; OfferId = offerId; IsQ2 = q2;
             ChainEpoch = chainEpoch; ChainFrame = chainFrame;
         }
         private BulletVisualFrame(int epoch, int frame, int normal, int chain, int overflow, bool nativeOwned,
-            BulletVisualInstance[] instances, int sequence = -1, int offerId = 0, bool q1 = false,
+            BulletVisualInstance[] instances, int sequence = -1, int offerId = 0, bool q2 = false,
             int chainEpoch = -1, int chainFrame = -1)
         {
             Epoch = epoch; Frame = frame; NormalCount = normal; ChainCount = chain;
             Overflow = overflow; NativeOwned = nativeOwned; _instances = instances;
-            SnapshotSequence = sequence < 0 ? frame : sequence; OfferId = offerId; IsQ1 = q1;
+            SnapshotSequence = sequence < 0 ? frame : sequence; OfferId = offerId; IsQ2 = q2;
             ChainEpoch = chainEpoch; ChainFrame = chainFrame;
         }
 
-        internal static BulletVisualFrame CreateQ1(int offerId, int epoch, int sequence, int sourceFrame,
+        internal static BulletVisualFrame CreateQ2(int offerId, int epoch, int sequence, int sourceFrame,
             BulletVisualInstance[] instances) => new(epoch, sourceFrame, instances.Length, 0, 0, true, instances, sequence, offerId, true);
 
         internal static bool TryParse(string payload, int styleCount, out BulletVisualFrame result) =>
@@ -97,7 +97,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             error = default;
             result = null;
             if (string.IsNullOrEmpty(payload) || payload.Length > 4 * 1024 * 1024
-                || styleCount < 1 || styleCount > 16) return ProjectileWireError.Invalid(out error, "header", "payload_or_style_count");
+                || styleCount < 1 || styleCount > BulletVisualCatalog.StyleCapacity) return ProjectileWireError.Invalid(out error, "header", "payload_or_style_count");
             ReadOnlySpan<char> rest = payload.AsSpan();
             int firstEntry = rest.IndexOf(';');
             ReadOnlySpan<char> header = firstEntry < 0 ? rest : rest.Slice(0, firstEntry);
@@ -254,7 +254,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 if (generation > _generation) { _generation = generation; ResetCounters(); }
                 if (frame != null) {
                     Issue205Probe.Current?.Hit(Issue205Counter.F5Parsed);
-                    Issue205Probe.Current?.Ordinary(new BulletVisualFrameIdentity(generation, frame.Epoch, frame.Frame, frame.SnapshotSequence, frame.IsQ1));
+                    Issue205Probe.Current?.Ordinary(new BulletVisualFrameIdentity(generation, frame.Epoch, frame.Frame, frame.SnapshotSequence, frame.IsQ2));
                 }
                 if (frame == null || frame.Epoch < _epoch
                     || (frame.Epoch == _epoch && frame.SnapshotSequence <= _lastFrame))
@@ -267,7 +267,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 _lastFrame = frame.SnapshotSequence;
                 _packets++;
                 Issue205Probe.Current?.Hit(Issue205Counter.F5Accepted);
-                Issue205Probe.Current?.OrdinaryAccepted(new BulletVisualFrameIdentity(generation,frame.Epoch,frame.Frame,frame.SnapshotSequence,frame.IsQ1));
+                Issue205Probe.Current?.OrdinaryAccepted(new BulletVisualFrameIdentity(generation,frame.Epoch,frame.Frame,frame.SnapshotSequence,frame.IsQ2));
                 _bytes += payloadLength;
                 _maxCount = Math.Max(_maxCount, frame.Instances.Length);
                 _overflow += frame.Overflow;
@@ -310,15 +310,20 @@ namespace CF7Launcher.Guardian.WorldCompositor
 
         private string FormatCoverage()
         {
+            const int visibleLimit = 16;
             var result = new StringBuilder();
+            int visible = 0, omitted = 0;
             for (int i = 0; i < _styleCount; i++)
             {
-                if (i > 0) result.Append(',');
+                if (_normalMax[i] == 0 && _chainMax[i] == 0) continue;
+                if (visible == visibleLimit) { omitted++; continue; }
+                if (visible++ > 0) result.Append(',');
                 result.Append("normal.").Append(_styleIds[i]).Append('=')
                     .Append(_normalMax[i]).Append('/').Append(_normalFrames[i]);
                 result.Append(",chain.").Append(_styleIds[i]).Append('=')
                     .Append(_chainMax[i]).Append('/').Append(_chainFrames[i]);
             }
+            if (omitted > 0) result.Append(",omitted=").Append(omitted);
             return result.ToString();
         }
     }

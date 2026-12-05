@@ -150,28 +150,28 @@ namespace CF7Launcher.Tasks
         {
             lock(_projectileLock) {
                 if(generation<_projectileGeneration) { Issue205Probe.Current?.Hit(Issue205Counter.F5OldGeneration); return; }
-                bool q1 = payload.StartsWith("Q1|", StringComparison.Ordinal);
+                bool q2 = payload.StartsWith("Q2|", StringComparison.Ordinal);
                 BulletVisualFrame visual;
-                if (q1)
+                if (q2)
                 {
                     long started = Stopwatch.GetTimestamp();
-                    if (!BulletVisualWireQ1.TryParse(payload, _bulletVisualStyleCount, out var parsed, out var error))
+                    if (!BulletVisualWireQ2.TryParse(payload, _bulletVisualStyleCount, out var parsed, out var error))
                     {
                         Issue205Probe.Current?.Hit(Issue205Counter.F5Invalid);
-                        BulletVisualRejected?.Invoke(ProjectileFrameRejection.Capture("F5/Q1",generation,error,payload));
+                        BulletVisualRejected?.Invoke(ProjectileFrameRejection.Capture("F5/Q2",generation,error,payload));
                         return;
                     }
-                    if (_visualWire?.CanDecodeQ1(generation, parsed.OfferId) != true)
+                    if (_visualWire?.CanDecodeQ2(generation, parsed.OfferId) != true)
                     {
                         Issue205Probe.Current?.Hit(Issue205Counter.F5NegotiationRejected);
-                        BulletVisualRejected?.Invoke(ProjectileFrameRejection.Capture("F5/Q1", generation,
+                        BulletVisualRejected?.Invoke(ProjectileFrameRejection.Capture("F5/Q2", generation,
                             new("wire_not_negotiated", "offer", Epoch: parsed.Epoch,
                                 Sequence: parsed.SnapshotSequence, Tick: parsed.Frame), payload));
                         return;
                     }
                     if (parsed.Epoch < _minimumBulletEpoch) { Issue205Probe.Current?.Hit(Issue205Counter.F5OldEpoch); return; }
                     visual = _bulletVisualShadow.ObserveParsed(parsed, generation, payload.Length, started);
-                    if (visual != null && !_visualWire.ActivateQ1(generation)) return;
+                    if (visual != null && !_visualWire.ActivateQ2(generation)) return;
                 }
                 else
                 {

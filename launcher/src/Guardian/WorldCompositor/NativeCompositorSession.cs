@@ -73,7 +73,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             try
             {
                 _module = NativeLibrary.Load(Path.GetFullPath(modulePath));
-                if (Export<VersionDelegate>("ProbeGetAbiVersion")() != 12) throw new InvalidOperationException("Compositor ABI version mismatch");
+                if (Export<VersionDelegate>("ProbeGetAbiVersion")() != 13) throw new InvalidOperationException("Compositor ABI version mismatch");
                 _stop = Export<StopDelegate>("ProbeStop"); _read = Export<ReadDelegate>("ProbeGetStats");
                 _readWork=TryExport<WorkReadDelegate>("ProbeGetWorkStats");
                 _readTiming=TryExport<TimingReadDelegate>("ProbeGetTimingStats");

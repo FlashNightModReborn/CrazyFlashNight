@@ -8,19 +8,19 @@ using Newtonsoft.Json.Linq;
 namespace CF7Launcher.Bus;
 
 // Format negotiation has no authority over projectile ownership or gameplay.
-// This candidate offers Q1-R only; scene poses retain the existing wire.
+// This candidate offers Q2-R only; scene poses retain the existing wire.
 internal sealed class VisualWireNegotiator
 {
     private readonly object _gate = new();
     private readonly Func<string, int, bool> _send;
-    private readonly bool _offerQ1;
+    private readonly bool _offerQ2;
     private int _generation, _latestGeneration;
     private string _token, _selected, _commit;
-    private bool _q1Active;
+    private bool _q2Active;
     internal int Rejected { get; private set; }
 
-    internal VisualWireNegotiator(bool offerQ1, Func<string, int, bool> send)
-    { _offerQ1 = offerQ1; _send = send; }
+    internal VisualWireNegotiator(bool offerQ2, Func<string, int, bool> send)
+    { _offerQ2 = offerQ2; _send = send; }
 
     internal void Ready(int generation)
     {
@@ -30,10 +30,10 @@ internal sealed class VisualWireNegotiator
             if (generation < 1 || generation <= _latestGeneration) return;
             _generation = _latestGeneration = generation;
             _token = Guid.NewGuid().ToString("N");
-            _selected = _commit = null; _q1Active = false;
+            _selected = _commit = null; _q2Active = false;
             offer = new JObject {
                 ["task"] = "visual_wire_offer", ["version"] = 1, ["token"] = _token, ["offerId"] = 1,
-                ["channels"] = new JObject { ["f5"] = _offerQ1 ? new JArray("q1", "legacy") : new JArray("legacy"),
+                ["channels"] = new JObject { ["f5"] = _offerQ2 ? new JArray("q2", "legacy") : new JArray("legacy"),
                     ["scenePose"] = new JArray("legacy") },
                 ["f5Quant"] = new JObject { ["profile"] = "q64-safe-v1", ["allowed"] = false,
                     ["denominator"] = 64, ["absXY"] = 8192, ["maxCameraScale"] = 4,
@@ -49,7 +49,7 @@ internal sealed class VisualWireNegotiator
         lock (_gate)
         {
             if (generation != _generation) return;
-            _generation = 0; _token = _selected = _commit = null; _q1Active = false;
+            _generation = 0; _token = _selected = _commit = null; _q2Active = false;
         }
     }
 
@@ -67,7 +67,7 @@ internal sealed class VisualWireNegotiator
                 && message["channels"] is JObject channels && Exact(channels, "f5", "scenePose")
                 && channels["f5"]?.Type == JTokenType.String
                 && channels["scenePose"]?.Type == JTokenType.String && (string)channels["scenePose"] == "legacy"
-                && ((string)channels["f5"] == "legacy" || (_offerQ1 && (string)channels["f5"] == "q1"));
+                && ((string)channels["f5"] == "legacy" || (_offerQ2 && (string)channels["f5"] == "q2"));
             if (!valid) { Rejected++; return null; }
             string selected = (string)message["channels"]["f5"];
             if (_selected != null)
@@ -85,18 +85,18 @@ internal sealed class VisualWireNegotiator
         }
     }
 
-    internal bool CanDecodeQ1(int generation, int offerId)
-    { lock (_gate) return generation == _generation && generation > 0 && offerId == 1 && _selected == "q1"; }
+    internal bool CanDecodeQ2(int generation, int offerId)
+    { lock (_gate) return generation == _generation && generation > 0 && offerId == 1 && _selected == "q2"; }
 
     internal bool LegacyRetired(int generation)
-    { lock (_gate) return generation == _generation && _q1Active; }
+    { lock (_gate) return generation == _generation && _q2Active; }
 
-    internal bool ActivateQ1(int generation)
+    internal bool ActivateQ2(int generation)
     {
         lock (_gate)
         {
-            if (generation != _generation || generation < 1 || _selected != "q1") return false;
-            _q1Active = true; return true;
+            if (generation != _generation || generation < 1 || _selected != "q2") return false;
+            _q2Active = true; return true;
         }
     }
 

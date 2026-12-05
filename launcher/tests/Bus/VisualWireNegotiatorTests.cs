@@ -8,7 +8,7 @@ namespace CF7Launcher.Tests.Bus;
 
 public sealed class VisualWireNegotiatorTests
 {
-    private static JObject Selection(JObject offer, string choice = "q1") => new() {
+    private static JObject Selection(JObject offer, string choice = "q2") => new() {
         ["task"] = "visual_wire_select", ["version"] = 1, ["token"] = offer["token"], ["offerId"] = 1,
         ["channels"] = new JObject { ["f5"] = choice, ["scenePose"] = "legacy" }, ["f5QuantProfile"] = "none"
     };
@@ -19,20 +19,20 @@ public sealed class VisualWireNegotiatorTests
         var sent = new List<JObject>();
         var wire = new VisualWireNegotiator(true, (text, generation) => { sent.Add(JObject.Parse(text.TrimEnd('\0'))); return true; });
         wire.Ready(2);
-        Assert.False(wire.CanDecodeQ1(2, 1));
+        Assert.False(wire.CanDecodeQ2(2, 1));
         var select = Selection(sent[0]);
         string commit = wire.Select(select, 2);
         Assert.NotNull(commit);
-        Assert.True(wire.CanDecodeQ1(2, 1));
+        Assert.True(wire.CanDecodeQ2(2, 1));
         Assert.False(wire.LegacyRetired(2));
         Assert.Equal(commit, wire.Select(select, 2));
         Assert.Null(wire.Select(Selection(sent[0], "legacy"), 2));
-        Assert.True(wire.ActivateQ1(2));
+        Assert.True(wire.ActivateQ2(2));
         Assert.True(wire.LegacyRetired(2));
         wire.Disconnected(1);
-        Assert.True(wire.CanDecodeQ1(2, 1));
+        Assert.True(wire.CanDecodeQ2(2, 1));
         wire.Disconnected(2);
-        Assert.False(wire.CanDecodeQ1(2, 1));
+        Assert.False(wire.CanDecodeQ2(2, 1));
         wire.Ready(3);
         Assert.Null(wire.Select(select, 3));
         Assert.Null(wire.Select(Selection(sent[1]), 2));
@@ -67,7 +67,7 @@ public sealed class VisualWireNegotiatorTests
             else if (wire.Rejected == 2) bad["channels"]["scenePose"] = "l2";
             else bad["offerId"] = JToken.Parse("99999999999999999999999999999999999");
             Assert.Null(wire.Select(bad, 1));
-            Assert.False(wire.CanDecodeQ1(1, 1));
+            Assert.False(wire.CanDecodeQ2(1, 1));
         }
         Assert.NotNull(wire.Select(Selection(offer), 1));
         Assert.False((bool)JObject.Parse(wire.Select(Selection(offer), 1))["qAllowed"]);

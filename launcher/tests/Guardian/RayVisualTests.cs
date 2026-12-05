@@ -422,7 +422,7 @@ namespace CF7Launcher.Tests.Guardian
             string program=File.ReadAllText(Path.Combine(root,"launcher/src/Program.cs"));
             Assert.Matches(@"task\s*=\s*""ray_visual_caps""[\s\S]{0,600}channelVersion\s*=\s*\S*RayVisualCatalog\.ChannelVersion",program);
             string native=File.ReadAllText(Path.Combine(root,"launcher/src/Guardian/WorldCompositor/NativeCompositorSession.cs"));
-            Assert.Matches(@"ProbeGetAbiVersion""\)\(\)\s*!=\s*12",native);
+            Assert.Matches(@"ProbeGetAbiVersion""\)\(\)\s*!=\s*13",native);
             // 32-float records reserve seven packed palette colours. More colours must
             // remain in Flash instead of silently changing an authored custom palette.
             Assert.Matches(@"if\s*\(palette\.length\s*>\s*7\)\s*return 0;",bridge);

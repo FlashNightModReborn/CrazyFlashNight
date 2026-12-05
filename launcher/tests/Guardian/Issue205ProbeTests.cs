@@ -71,9 +71,9 @@ namespace CF7Launcher.Tests.Guardian
         public void VisualIdentitiesDoNotInventLegacySequenceOrNativeAcknowledgement()
         {
             var legacy=new BulletVisualFrameIdentity(3,4,88,88,false).Json();
-            var q1=new BulletVisualFrameIdentity(3,4,88,7,true).Json();
+            var q2=new BulletVisualFrameIdentity(3,4,88,7,true).Json();
             Assert.Null(legacy.Value<int?>("snapshotSequence"));
-            Assert.Equal(88,q1.Value<int>("sourceFrame"));Assert.Equal(7,q1.Value<int>("snapshotSequence"));
+            Assert.Equal(88,q2.Value<int>("sourceFrame"));Assert.Equal(7,q2.Value<int>("snapshotSequence"));
             var chain=new Issue205ChainIdentity(3,4,9,88).Json();
             Assert.DoesNotContain("acknowledgement",chain.ToString());
             var native=new Issue205NativeIdentity(4,88,5,87).Json();

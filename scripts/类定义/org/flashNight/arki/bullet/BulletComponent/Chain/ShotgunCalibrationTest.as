@@ -72,7 +72,7 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ShotgunCalibrationTest {
     }
     private static function releaseClip(clip:MovieClip):Void { clip.removeMovieClip(); }
     private static function caps():Object {
-        return {version:1,mode:"native",maxUnits:15360,
+        return {version:2,mode:"native",maxUnits:15360,
             styles:[{gunChainUnitLinkage:"单元体-普通子弹"}],
             gunChainPrefixes:["横向联弹"]};
     }
