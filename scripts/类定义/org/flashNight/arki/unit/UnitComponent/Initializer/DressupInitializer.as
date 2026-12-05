@@ -6,6 +6,7 @@ import org.flashNight.arki.unit.HeroUtil;
 import org.flashNight.arki.unit.UnitUtil;
 import org.flashNight.arki.unit.UnitComponent.Initializer.SpeedDeriveInitializer;
 import org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore;
+import org.flashNight.arki.unit.UnitComponent.Aggro.SilenceStrategyFactory;
 import org.flashNight.arki.item.equipment.SubweaponDataUtil;
 import org.flashNight.arki.unit.UnitComponent.Initializer.SetEffectController;
 import org.flashNight.arki.unit.UnitComponent.Initializer.RuntimeEquipmentProjection;
@@ -147,7 +148,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
     // 只保存本专项公式读取的值，不保存 MovieClip、函数、弹药或运行状态。
     private static var numericInputKeys:Array = ["hp","mp","defence","damage","force","knifepower","gunpower",
         "punch","toughness","evasion","lazymiss","poison","vampirism","rout","accuracy","criticalhit",
-        "slay","silence","damagetype","magictype","power","weight","speed","capacity",
+        "slay","silence","damagetype","magictype","damageTypeAuthoritative","power","weight","speed","capacity",
         "impact","velocity","interval","diffusion","split","bullethit","muzzle","sound","bullet"];
 
     public static function copyNumericInput(data:Object):Object {
@@ -661,7 +662,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         var mode:String=String(target.攻击模式);
         var slots:Array=mode=="双枪" ? ["手枪","手枪2"] : [mode];
         var init:Object=org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
-        var statKeys:Array=["子弹威力","命中率","击倒率","伤害类型","魔法伤害属性","毒","吸血","血量上限击溃","暴击","__slotBaseCrit","slotWeaponProjected","斩杀","移动子弹散射度"];
+        var statKeys:Array=["子弹威力","命中率","击倒率","伤害类型","魔法伤害属性","毒","吸血","血量上限击溃","暴击","__slotBaseCrit","slotWeaponProjected","damageTypeAuthoritative","斩杀","移动子弹散射度"];
         var modeKeys:Array=["霰弹值","子弹散射度","站立子弹散射度","声音","发射效果","子弹种类","ammoCost","子弹速度","击中地图效果","Z轴攻击范围","击中后子弹的效果"];
         for(var i:Number=0;i<slots.length;i++) {
             var slot:String=slots[i];
@@ -1207,6 +1208,9 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             target[prefix + "斩杀"] = data.slay ? data.slay : 0;
             // 处理消音属性
             target[prefix + "消音"] = data.silence ? data.silence : null;
+            if (key == "长枪" || key == "手枪" || key == "手枪2") {
+                target[prefix + "消音策略"] = SilenceStrategyFactory.create(target[prefix + "消音"]);
+            }
         }else{
             if(data.poison) target.基础毒 += data.poison;
             if(data.vampirism) target.基础吸血 += data.vampirism;

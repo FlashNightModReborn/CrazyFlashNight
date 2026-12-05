@@ -321,7 +321,7 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.HalfPierceBudgetTest {
     }
 
     private static function prepareNativeFlight():Void {
-        ChainVisualBridge.configure({version:1,mode:"native",maxUnits:15360,
+        ChainVisualBridge.configure({version:2,mode:"native",maxUnits:15360,
             styles:[{gunChainUnitLinkage:"单元体-加强普通子弹"}],
             gunChainPrefixes:["横向联弹","横向机枪联弹","横向手枪联弹","纵向联弹","纵向机枪联弹","纵向手枪联弹"]});
         nativeFlight = true;

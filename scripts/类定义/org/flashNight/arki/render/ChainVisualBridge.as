@@ -8,6 +8,7 @@
  */
 class org.flashNight.arki.render.ChainVisualBridge {
     private static var MAX_UNITS:Number = 15360;
+    private static var STYLE_LIMIT:Number = 256;
     private static var enabled:Boolean = false;
     private static var granted:Boolean = false;
     private static var faultReported:Boolean = false;
@@ -30,10 +31,10 @@ class org.flashNight.arki.render.ChainVisualBridge {
 
     public static function configure(caps:Object):Void {
         // 配对原生必需模式：maxUnits 必须与三层统一预留 15360 精确一致。
-        var valid:Boolean = caps != null && caps.version === 1
+        var valid:Boolean = caps != null && caps.version === 2
             && (caps.mode === "native" || caps.mode === "shadow")
             && (caps.styles instanceof Array) && (caps.gunChainPrefixes instanceof Array)
-            && caps.styles.length >= 1 && caps.styles.length <= 16
+            && caps.styles.length >= 1 && caps.styles.length <= STYLE_LIMIT
             && caps.maxUnits === MAX_UNITS;
         if (!valid) {
             disconnect();
@@ -133,8 +134,11 @@ class org.flashNight.arki.render.ChainVisualBridge {
             var units = group.单元体列表;
             for (var u:Number = 0; u < units.length; u++) {
                 var unit = units[u];
-                if (unit.nativeLive === true && !group.nativeProjectionNone)
+                if (unit.nativeLive === true && !group.nativeProjectionNone) {
+                    // 新生包只建立当前 epoch 的身份。旧 epoch 的发送尝试不能授权 D。
+                    unit.nativeSent = false;
                     births[births.length] = {group:group, unit:unit, id:unit.nativeId};
+                }
             }
         }
         groups.length = alive;

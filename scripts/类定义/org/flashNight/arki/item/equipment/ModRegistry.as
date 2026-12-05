@@ -1,6 +1,8 @@
 ﻿import org.flashNight.gesh.string.StringUtils;
 import org.flashNight.gesh.object.ObjectUtil;
 import org.flashNight.arki.item.equipment.TagManager;
+import org.flashNight.arki.item.equipment.EquipmentConfigManager;
+import org.flashNight.arki.bullet.BulletComponent.Type.BulletTypeUtil;
 
 /**
  * ModRegistry - 配件注册表管理器
@@ -142,6 +144,8 @@ class org.flashNight.arki.item.equipment.ModRegistry {
         if (mod.installCondition) {
             mod.installCondList = processInstallCondition(mod.installCondition);
         }
+        if (mod.damageConversion !== undefined) mod.rifleDamageIntent = parseRifleDamageIntent(mod.name, mod.damageConversion);
+        else if (mod.rifleDamageIntent !== undefined) delete mod.rifleDamageIntent;
 
         // 9. 归一化percentage（百分比值）
         normalizePercentage(mod);
@@ -514,11 +518,35 @@ class org.flashNight.arki.item.equipment.ModRegistry {
 
     // ==================== 公共查询接口 ====================
 
-    /**
-     * 获取配件数据
-     * @param modName 配件名称
-     * @return 配件数据对象
-     */
+    /** 主枪射线弹插件的替换弹体在根 stats 中声明；副武器 bullet 另有权威。 */
+    public static function isMainRayTakeover(mod:Object):Boolean {
+        var bullet:String = mod.stats.override.bullet;
+        if (bullet == undefined) return false;
+        if (BulletTypeUtil.isRay(bullet)) return true;
+        // 异步弹体属性未就绪时，按已核验的主弹体记录保留射线互斥与旧档休眠。
+        var proof:Object = EquipmentConfigManager.getRifleProjectileProof(mod.name);
+        return proof.ray === true && proof.operator === "override" && proof.bullet === bullet;
+    }
+
+    public static function isDormantForHost(itemName:String, mod:Object):Boolean {
+        return itemName == "G1111" && isMainRayTakeover(mod);
+    }
+
+    /** 计算和依赖读同一有效集合；存档数组仍负责占槽、顺序和拆卸。 */
+    public static function activeMods(itemName:String, mods:Array, registry:Object):Array {
+        if (itemName != "G1111") return mods;
+        var active:Array;
+        for (var i:Number = 0; i < mods.length; i++) {
+            if (isMainRayTakeover(registry[mods[i]])) {
+                if (!active) active = mods.slice(0, i);
+            } else if (active) {
+                active.push(mods[i]);
+            }
+        }
+        return active || mods;
+    }
+
+    /** 按内部名获取配件数据。 */
     public static function getModData(modName:String):Object {
         return _modDict[modName];
     }
@@ -1129,6 +1157,35 @@ class org.flashNight.arki.item.equipment.ModRegistry {
         if (!val) return [];
         if (val instanceof Array) return val;
         return [val];
+    }
+
+    private static function parseRifleDamageIntent(name:String, spec:Object):Object {
+        if (!spec || spec.contract !== "rifle-native-v1" || !hasOnlyFields(spec,
+                {kind:true, target:true, contract:true, when:true})) return null;
+        var physical:Boolean = name == "强化金属管";
+        var target:String = name == "透镜" ? "精英" : (name == "突击型光学瞄具" ? "首领" : null);
+        if (physical ? (spec.kind != "physical" || spec.target !== undefined)
+                : (!target || spec.kind != "specialize" || spec.target != target)) return null;
+        var when:Object = spec.when;
+        if (when.mode != "all" || !hasOnlyFields(when, {mode:true, cond:true})) return null;
+        var conditions:Array = normalizeToArray(when.cond);
+        if (conditions.length != (physical ? 1 : 2)) return null;
+        var category:Object = conditions[0];
+        if (!hasOnlyFields(category, {op:true, path:true, value:true}) || category.op != "oneOf"
+                || category.path != "weapontype" || category.value != "战斗步枪,狙击步枪") return null;
+        if (!physical) {
+            var crit:Object = conditions[1];
+            if (!hasOnlyFields(crit, {op:true, path:true, value:true}) || crit.op != "is"
+                    || crit.path != "data.criticalhit" || crit.value != "满血暴击") return null;
+        }
+        // 类别已由已审计配置准入。唯一剩余条件是瞄具读取原生满血暴击。
+        return {damagetype:physical ? "物理" : "破击", magictype:target};
+    }
+
+    private static function hasOnlyFields(node:Object, fields:Object):Boolean {
+        if (!node || node instanceof Array) return false;
+        for (var k:String in node) if (fields[k] !== true) return false;
+        return true;
     }
 
     /**

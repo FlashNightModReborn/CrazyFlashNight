@@ -62,7 +62,8 @@ struct WeatherStyleState { int type = 0, count = 0; float params[16]{}; };
 struct AtmosphereStyleState { int family = 0; float params[16]{}; };
 constexpr int RayItemCap=4096,RayBatchCap=256;
 struct RayFrameState { int count=0;float cameraX=0,cameraY=0,cameraScale=1;float params[RayItemCap*32]{}; };
-constexpr int BulletStyleCap = 16;
+constexpr int BulletStyleCap = 256;
+constexpr int BulletAtlasSideCap = 2048;
 // Bullet caps are safety ceilings; each item uses one procedural quad.
 constexpr int BulletItemCap = 16384;
 constexpr int BulletBatchCap = 1024;
@@ -1095,7 +1096,8 @@ public:
         Signal();return true;
     }
     bool BulletAtlas(const uint8_t* pixels,int width,int height,int length) {
-        if(!pixels || width<1 || height<1 || width>4096 || height>4096 || length!=width*height*4) return false;
+        if(!pixels || width<1 || height<1 || width>BulletAtlasSideCap || height>BulletAtlasSideCap
+            || length!=width*height*4) return false;
         auto bytes=std::make_shared<std::vector<uint8_t>>(pixels,pixels+length);
         { std::lock_guard guard(mutex_);bulletAtlas_=bytes;bulletAtlasW_=width;bulletAtlasH_=height;++bulletAtlasVersion_;bulletAtlasReady_=0; }
         Signal();return true;
@@ -2545,7 +2547,7 @@ private:
 };
 }
 
-uint32_t __cdecl ProbeGetAbiVersion() { return 12; }
+uint32_t __cdecl ProbeGetAbiVersion() { return 13; }
 int __cdecl ProbeSetWorldShakeProfiles(void* handle,const float* profiles,int32_t count,float maxTotalOffsetStagePx) {
     return handle && static_cast<Capture*>(handle)->SetWorldShakeProfiles(profiles,count,maxTotalOffsetStagePx)?1:0;
 }

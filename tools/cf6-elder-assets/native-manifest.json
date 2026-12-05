@@ -6,15 +6,15 @@
     "robot": "flashswf/arts/new/Codex素材源稿/CF6老头机器人-R7",
     "phase": "flashswf/arts/new/Codex素材源稿/CF6老头变形-R2"
   },
-  "nativeSymbolCount": 192,
+  "nativeSymbolCount": 204,
   "buildInputs": [
     {
       "path": "tools/cf6-elder-assets/build.py",
-      "sha256": "c1978a47cdf336503ac0821bfdff552d7607b18be1e78e085d36deeac745a78a"
+      "sha256": "2ad9befd2b9db12e17b9fc3d9c8a49c3585c840a90068e35e49151847f320582"
     },
     {
       "path": "tools/cf6-elder-assets/ElderAI.as",
-      "sha256": "f675a9bbd9e359013eb0fba8b24fd138ac233efa8e5cd8358eefa2db4699d80d"
+      "sha256": "01612cf2ab909ace6bfb8812d6987ae3811617c599dae6ae6c02b38e7173ee75"
     },
     {
       "path": "tools/cf6-elder-assets/ElderTransform.as",
@@ -58,7 +58,7 @@
     },
     {
       "path": "tools/cf6-zombie-assets/build.py",
-      "sha256": "adfe79a3bef3b74a21f75d4749d2cca08013f87e9fd47dcd1e7b51a1fedbdfe9"
+      "sha256": "86aeec8cca55b87066a7e621dc9788b8cf51201253f651c06dd8b00ed4fe9e2e"
     },
     {
       "path": "tools/gamma-echo-assets/build.py",
@@ -547,6 +547,30 @@
     {
       "path": "tools/cf6-elder-assets/r8-baked/ext__特效__雾人__靶标_元件 9.xml",
       "sha256": "0f2aa318c5adaeb83cc0a32162652b2b1011c6c9a184de01c8b3bdd5fff04aec"
+    },
+    {
+      "path": "tools/cf6-elder-assets/beam_motion.py",
+      "sha256": "a6ebdfe21aba0115d369d12f67a3c9392f1836a8fcedd917fb0a3307e61da7f0"
+    },
+    {
+      "path": "tools/cf6-elder-assets/ElderBeam.as",
+      "sha256": "e4c80c365dd190d7243c5b92dcfe2cbafeea528f314e008a865dd8f751a5f293"
+    },
+    {
+      "path": "tools/swf-audit/issue364-depth-source-gate.py",
+      "sha256": "c1d3fbe34fce909081d6511ffda4ff73ce04ba50f90d1a95b134fbc78529ea82"
+    },
+    {
+      "path": "tools/cf6-elder-assets/beam-art/burst.json",
+      "sha256": "af09aff3c4a40bd31cbd9ffd4f13b3673f4a6fee3261f7c1ec3132b07d236fe7"
+    },
+    {
+      "path": "tools/cf6-elder-assets/beam-art/poses.json",
+      "sha256": "c981cfd605ca28054aa335641368357e1f99f2869acb01c4cd33e3ef948af298"
+    },
+    {
+      "path": "tools/cf6-elder-assets/beam-art/turn-plates.svgz",
+      "sha256": "73bb8a9384a867f2e2b0e8e3bbe305f98e4bd112084d31f48169ed19359a4ec3"
     },
     {
       "path": "flashswf/arts/new/雾人整合特效/LIBRARY/1.特效文件夹/12.星座轮盘/图标/十二星座图标.xml",
@@ -1178,9 +1202,8 @@
         },
         "heavyBeam": {
           "id": 19940,
-          "sourceId": 994,
-          "windupExtra": 6,
-          "sustainExtra": 36,
+          "anchorId": 994,
+          "totalFrames": 106,
           "state": "蓄能重束",
           "hits": [
             35,
@@ -1199,8 +1222,7 @@
           "requiresAny": [
             "debuff_cf6Elder:beam",
             "ownRecentSlamHit"
-          ],
-          "beamThickness": 3
+          ]
         }
       }
     }
@@ -1391,8 +1413,8 @@
     },
     {
       "path": "LIBRARY/Codex/老头/robot/动作/19940.xml",
-      "sha256": "684c38cb349e312f8e892c74b9df3abc9a5b3c778ca1e1d17d4a7249ddca06d8",
-      "bytes": 229056
+      "sha256": "fb4ab4f3398655730fd847462659742cde6b621dbedf0bbc396476a4040386ba",
+      "bytes": 36953
     },
     {
       "path": "LIBRARY/Codex/老头/robot/动作/990.xml",
@@ -1406,8 +1428,8 @@
     },
     {
       "path": "LIBRARY/Codex/老头/robot/动作/994.xml",
-      "sha256": "8f150b2e886e8c4559458aaa1af1fff3fa2601a70ac5e42f68264ef9d7651ebb",
-      "bytes": 398248
+      "sha256": "990fa5c9d72605c8f4a9b15ae54d158a169df3d65f21f40b2d751c783f29af35",
+      "bytes": 399576
     },
     {
       "path": "LIBRARY/Codex/老头/robot/动作/997.xml",
@@ -1746,13 +1768,13 @@
     },
     {
       "path": "LIBRARY/Codex/老头/敌人-CF6老头人形.xml",
-      "sha256": "162fdf4c8d39eeb738ff6cb0b3e28a0b1c44c6c5f6818f34054d215c9faa560f",
-      "bytes": 129707
+      "sha256": "8ad71cd0e688374b84a45649e8952aa53c19825ede1da2e8eec15fa482473f96",
+      "bytes": 128117
     },
     {
       "path": "LIBRARY/Codex/老头/敌人-CF6老头机器人.xml",
-      "sha256": "ef55e9e131043f120552d09b958f7db33b12659239c33b00be1ea9ecb31ba91a",
-      "bytes": 128053
+      "sha256": "72170da08987e5c9abcf98ac7d8d7f3823519d660de47834a979890e20e264a6",
+      "bytes": 144121
     },
     {
       "path": "LIBRARY/Codex/老头/机械爆裂/5武器特效和子弹_爆炸狙击子弹_小火焰爆炸素材.xml",
@@ -1906,8 +1928,8 @@
     },
     {
       "path": "LIBRARY/Codex/老头/特效/重束光柱容器.xml",
-      "sha256": "a1f7611b9268d463c635eea40b97c54094f7f5c4125db37dec68ca4dbdc28a4f",
-      "bytes": 1200
+      "sha256": "46936f534349e15300417ab0ffb7817be2648ff019054f3e1e3b49ee64e00760",
+      "bytes": 473885
     },
     {
       "path": "LIBRARY/Codex/老头/特效/重束炮口光.xml",
@@ -2220,6 +2242,66 @@
       "bytes": 657
     },
     {
+      "path": "LIBRARY/Codex/老头/重束/core.xml",
+      "sha256": "30a8996bb5cf4f364258737f5515344d7c586fad3ba11bdf7997260949a061e0",
+      "bytes": 1431626
+    },
+    {
+      "path": "LIBRARY/Codex/老头/重束/gun.xml",
+      "sha256": "4d949117d3a6ac9c0ffe2b230ea3a5f9a23c848c799ebadb24b2e5059dc15a14",
+      "bytes": 430364
+    },
+    {
+      "path": "LIBRARY/Codex/老头/重束/hand.xml",
+      "sha256": "c0ac10643f724bbecef14d60488083caa56566a22868c3ae970c50adb7f0a87f",
+      "bytes": 198212
+    },
+    {
+      "path": "LIBRARY/Codex/老头/重束/upper.xml",
+      "sha256": "4b4f7ef7fd0e1548a17601ac538f3063d3332f17a2ed799c531ec13022ab8034",
+      "bytes": 111957
+    },
+    {
+      "path": "LIBRARY/Codex/老头/重束/原稿蓄力.xml",
+      "sha256": "f78dc323c0f82e52fa67fe84980a623e7a2feaec9652cc46dcf631cf4487677a",
+      "bytes": 38619
+    },
+    {
+      "path": "LIBRARY/Codex/老头/重束/同轴光带.xml",
+      "sha256": "c374dca2472d4df1cd8c184181ddf8b241af78231f923142ca43a35676be8b14",
+      "bytes": 1455
+    },
+    {
+      "path": "LIBRARY/Codex/老头/重束/姿势架.xml",
+      "sha256": "0bbee7f8e2d33ef6309ca35759aab3ed30b63290987f29d0111e458143a33248",
+      "bytes": 3105
+    },
+    {
+      "path": "LIBRARY/Codex/老头/重束/炮臂电流.xml",
+      "sha256": "8498bf2a675f669b84154cbf5164449f816557b3cd3388f815654114f2468f28",
+      "bytes": 4474
+    },
+    {
+      "path": "LIBRARY/Codex/老头/重束/电弧分相.xml",
+      "sha256": "db33c7da2c0a808db514c4808e8e5637af7efed6dbcbf20ff39586c8a5ed05fa",
+      "bytes": 4961
+    },
+    {
+      "path": "LIBRARY/Codex/老头/重束/电弧线稿.xml",
+      "sha256": "6d79b9ee262ff7a0461f87ac2fcc913ccd47c56ced8fac676581055e65f86dc5",
+      "bytes": 17652
+    },
+    {
+      "path": "LIBRARY/Codex/老头/重束/能量环.xml",
+      "sha256": "bb2030adcbdf4ff503a077341f16f7c7ff7a63c3866a21d3db68c1b8a3a994a3",
+      "bytes": 1873
+    },
+    {
+      "path": "LIBRARY/Codex/老头/重束/转面画稿.xml",
+      "sha256": "4ee8598771e061703e0c148985e0f3c8d32e5dc2c18651e4b9a5fa6d521af472",
+      "bytes": 3561767
+    },
+    {
       "path": "LIBRARY/Codex老头素材.xml",
       "sha256": "b66230b1ac1c17cefe829e56f12cbd3d1b665db59e4b31f12c34d24be376b08e",
       "bytes": 1143
@@ -2228,8 +2310,8 @@
   "projectFiles": [
     {
       "path": "DOMDocument.xml",
-      "sha256": "5958ea11f3208d339998c7ce68d7643cbdfca06a599298e071efc5163c10f86f",
-      "bytes": 24982
+      "sha256": "3e60f09207a3b3beb2f8e77dd0076d25b60b9c8c2c0792c0ba1f2be58db5c5de",
+      "bytes": 26315
     },
     {
       "path": "Codex老头素材.xfl",

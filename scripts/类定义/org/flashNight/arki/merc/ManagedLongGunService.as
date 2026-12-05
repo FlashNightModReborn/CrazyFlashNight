@@ -75,7 +75,8 @@ class org.flashNight.arki.merc.ManagedLongGunService {
         var subtype:String = data.weapontype == undefined
             ? String(data.weaponType == undefined ? "" : data.weaponType)
             : String(data.weapontype);
-        if (rank == 0 && subtype != "冲锋枪" && subtype != "突击步枪") {
+        // HKG3 迁入战斗步枪后，仍沿用 T800 原有的交付资格及等级门。
+        if (rank == 0 && subtype != "冲锋枪" && subtype != "突击步枪" && data.name != "HKG3") {
             return {
                 success:false,
                 error:"weapon_type_locked",

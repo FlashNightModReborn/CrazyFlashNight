@@ -39,7 +39,7 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ShotgunPatternTest {
         return ((clipId++ % 17) / 16 * 2 - 1) * span;
     }
     private static function caps():Object {
-        return {version:1, mode:"native", maxUnits:15360,
+        return {version:2, mode:"native", maxUnits:15360,
             styles:[{gunChainUnitLinkage:"单元体-普通子弹"}, {gunChainUnitLinkage:"单元体-加强普通子弹"},
                 {gunChainUnitLinkage:null}, {gunChainUnitLinkage:null}, {gunChainUnitLinkage:null},
                 {gunChainUnitLinkage:"单元体-穿刺子弹"}, {gunChainUnitLinkage:"单元体-次级穿刺子弹"},

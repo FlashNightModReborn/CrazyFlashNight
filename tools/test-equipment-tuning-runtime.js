@@ -496,4 +496,25 @@ assert.strictEqual(mux.debugState().pendingCount,0);
   }
   console.log('Candidate presentation contract: 26 inventory/loadout cases plus 13 legacy-consumer cases passed');
 }
+{
+  const testMux = new RequestMux({sessionNonce:'rifle-test',send(){return true;},
+    setTimer(){return {};},clearTimer(){}});
+  testMux.openSession('panel.1','view.1');
+  const subject = snapshot('lease.1',7,['强化金属管'],1000);
+  subject.equipment.use = '长枪';
+  subject.equipment.rifleDamage = {status:'active',refund:25,type:'物理',attribute:'',
+    modName:'强化金属管',blockedBarrel:false};
+  let accepted;
+  const id = testMux.request('snapshot',{source:subject.source},value=>{accepted=value;});
+  const reply = Object.assign(tuple('snapshot',id),{snapshot:subject});
+  for (const patch of [{refund:40},{status:'legacy'},{modName:'透镜'},{blockedBarrel:true}]) {
+    const malformed=clone(reply);
+    Object.assign(malformed.snapshot.equipment.rifleDamage,patch);
+    assert.strictEqual(testMux.handleResponse(malformed),false);
+    assert.strictEqual(accepted,undefined);
+  }
+  assert.strictEqual(testMux.handleResponse(reply),true);
+  assert.deepStrictEqual(accepted.snapshot.equipment.rifleDamage,subject.equipment.rifleDamage);
+  testMux.closeSession();
+}
 console.log('Equipment tuning runtime tests passed');

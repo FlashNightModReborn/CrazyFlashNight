@@ -140,18 +140,20 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ElderAssetTest {
                 r8Cases.push({actor:slamUnit,form:1,side:r8Side,move:sm>1?"slam_ruleA_shielded":r8SlamMoves[sm],record:slamRec});
             }
         }
-        for(var fpIndex:Number=0;fpIndex<4;fpIndex++){
+        var phaseOrder:Array=[0,1,2,3,1];
+        for(var fpIndex:Number=0;fpIndex<phaseOrder.length;fpIndex++){
+            var phaseIndex:Number=phaseOrder[fpIndex];
             var fpRec:Object=record();
             fpRec.pummelMissiles=0;fpRec.sweepPulses=0;fpRec.quakeShots=0;fpRec.maxSweepAngle=0;
-            var startHp:Number=[1000,790,590,390][fpIndex];
+            var startHp:Number=[1000,790,590,390][phaseIndex];
             var fpu:MovieClip=library.attachMovie(links[1],"elderFivePhaseCase"+fpIndex,library.getNextHighestDepth(),{fixtureRecord:fpRec,老头变身:false});
             fpu.shield=AdaptiveShield.createDormant("fp-shield-"+fpIndex);
             fpu.shield.setOwner(fpu);
             check(fpu!=null,"attach five-phase case "+fpIndex);
             var fpTarget:MovieClip=_root.cf6MakePlayerTarget(library,"fpTarget"+fpIndex,175);
-            fivePhaseCases.push({actor:fpu,target:fpTarget,record:fpRec,phaseIndex:fpIndex,startHp:startHp,
-                expectedPhase:fpIndex+1,expectedFloor:[800,600,400,200][fpIndex],
-                expectedMove:["phase_antiair","phase_sweepBeam","phase_pummel","phase_quake"][fpIndex]});
+            fivePhaseCases.push({actor:fpu,target:fpTarget,record:fpRec,phaseIndex:phaseIndex,startHp:startHp,
+                chargeCross:fpIndex==4,expectedPhase:phaseIndex+1,expectedFloor:[800,600,400,200][phaseIndex],
+                expectedMove:["phase_antiair","phase_sweepBeam","phase_pummel","phase_quake"][phaseIndex]});
         }
         var seqRec:Object=record();
         fivePhaseSeq=library.attachMovie(links[1],"elderFivePhaseSeq",library.getNextHighestDepth(),{fixtureRecord:seqRec});
@@ -323,7 +325,9 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ElderAssetTest {
                 && data.hitBehavior.type=="cf6ElderBeam"
                 && Math.abs(shellBounds.xMax-shellBounds.xMin-190)<0.3
                 && Math.abs(shellBounds.yMax-shellBounds.yMin-125)<0.3
-                && (data.shootX-u._x)*(u.方向=="右"?1:-1)>0;
+                && Math.abs(data.shootX-data.区域定位area._parent._x)<=.1
+                && Math.abs(data.shootZ-data.区域定位area._parent._y)<=.1
+                && (data.cf6PhaseBarrageShell===true || (data.shootX-u._x)*(u.方向=="右"?1:-1)>0);
             return null;
         }
         if(data.cf6ElderSweepBeam===true){
@@ -333,9 +337,9 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ElderAssetTest {
             var sweepLocal:Object=data.区域定位area.getBounds(data.区域定位area._parent);
             var sweepBounds:Object=data.区域定位area.getBounds(library);
             var rayClip:MovieClip=u.man.elderHeavyBeamRay;
-            var rayMuzzle:Object={x:-7.24234,y:0};
-            var rayTip:Object={x:773.58766,y:0};
-            var c0:Object={x:-7.24234,y:-48},c1:Object={x:773.58766,y:-48},c2:Object={x:773.58766,y:48},c3:Object={x:-7.24234,y:48};
+            var rayMuzzle:Object={x:0,y:0};
+            var rayTip:Object={x:780.83,y:0};
+            var c0:Object={x:0,y:-48},c1:Object={x:780.83,y:-48},c2:Object={x:780.83,y:48},c3:Object={x:0,y:48};
             if(rayClip!=null){
                 rayClip.localToGlobal(rayMuzzle);library.globalToLocal(rayMuzzle);
                 rayClip.localToGlobal(rayTip);library.globalToLocal(rayTip);
@@ -348,7 +352,10 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ElderAssetTest {
             var rayObbXMax:Number=Math.max(Math.max(c0.x,c1.x),Math.max(c2.x,c3.x));
             var rayObbYMin:Number=Math.min(Math.min(c0.y,c1.y),Math.min(c2.y,c3.y));
             var rayObbYMax:Number=Math.max(Math.max(c0.y,c1.y),Math.max(c2.y,c3.y));
-            var pulseAreaOk:Boolean=data.子弹种类=="近战子弹" && data.伤害类型=="魔法" && data.魔法伤害属性=="波"
+            var liveAperture:MovieClip=u.man.elderCurrentGun.muzzle;
+            var metal:Object={x:0,y:0};
+            if(liveAperture!=null){liveAperture.localToGlobal(metal);library.globalToLocal(metal);}
+            var pulseAreaOk:Boolean=liveAperture!=null && Math.abs(metal.x-rayMuzzle.x)<0.5 && Math.abs(metal.y-rayMuzzle.y)<0.5 && data.子弹种类=="近战子弹" && data.伤害类型=="魔法" && data.魔法伤害属性=="波"
                 && data.声音=="CF6_0992.mp3"
                 && Math.abs(sweepLocal.xMax-sweepLocal.xMin-780.83)<2
                 && Math.abs(sweepLocal.yMax-sweepLocal.yMin-96)<1.5
@@ -437,6 +444,14 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ElderAssetTest {
                 && bounds.xMax>bounds.xMin && bounds.yMax>bounds.yMin;
             if(action=="beam" || action=="heavyBeam")rec.areaOk=rec.areaOk && Math.abs(bounds.xMax-bounds.xMin-780.83)<0.5
                 && Math.abs(bounds.yMax-bounds.yMin-(action=="heavyBeam"?96:32))<0.3;
+            if(action=="heavyBeam"){
+                var barrel:MovieClip=u.man.elderCurrentGun.muzzle;
+                var mouth:Object={x:0,y:0};
+                if(barrel!=null){barrel.localToGlobal(mouth);library.globalToLocal(mouth);}
+                var startX:Number=u.方向=="左"?bounds.xMax:bounds.xMin;
+                check(barrel!=null && Math.abs(startX-mouth.x)<.6 && Math.abs((bounds.yMin+bounds.yMax)*.5-mouth.y)<.6,
+                      "actual heavy pulse begins at the visible cannon "+frame+" "+u.方向+" delta="+(startX-mouth.x)+","+((bounds.yMin+bounds.yMax)*.5-mouth.y));
+            }
             if(action=="kicks" && rec.reachTarget!=null){
                 var targetBounds:Object=rec.reachTarget.getBounds(library);
                 var overlap:Boolean=bounds.xMin<targetBounds.xMax && bounds.xMax>targetBounds.xMin
@@ -619,6 +634,25 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ElderAssetTest {
     }
 
 
+    private static function checkBarrageFrame(test:Object):Void {
+        var unit:MovieClip=test.actor,owner:Object=unit.elderAttackOwner;
+        var count:Number=owner.shellsFired;
+        test.target._x=unit._x+(count>=4 && count<8?-280:280);
+        if(unit.方向!="右")test.record.barrageTurned=true;
+        if(count==0 || test.record.lastShellCount==count)return;
+        test.record.lastShellCount=count;
+        for(var key:String in library){
+            var shell:MovieClip=library[key];
+            if(typeof shell!="movieclip" || shell.isPhaseBarrage!==true || shell.shooterName!=unit._name || shell.shellIndex!=count-1)continue;
+            var point:Object={x:0,y:0};
+            if(shell.age==0 && shell.fx!=null && shell.fx._visible){
+                shell.fx.localToGlobal(point);library.globalToLocal(point);
+                if(Math.abs(point.x-shell.strikeX)<=.1 && Math.abs(point.y-shell.strikeZ)<=.1)
+                    test.record.barrageBirthMask=(test.record.barrageBirthMask|0)|(1<<shell.shellIndex);
+            }
+            break;
+        }
+    }
     private static function tick():Void {
         if(finished)return;ticks++;
         if(!ready){if(ticks>300){check(false,"load timeout");finish();}return;}
@@ -714,9 +748,21 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ElderAssetTest {
         }
         for(fpi=0;fpi<fivePhaseCases.length;fpi++){
             fpc=fivePhaseCases[fpi];fpu=fpc.actor;
-            if(fpc.phaseIndex==1 && fpu.man!=null && fpu.man.elderHeavyBeamRay!=null){
-                var rot:Number=Math.abs(fpu.man.elderHeavyBeamRay._rotation);
-                if(rot>fpc.record.maxSweepAngle)fpc.record.maxSweepAngle=rot;
+            if(fpc.phaseIndex==0 && fpu.elderAttackOwner.action=="phase_antiair")checkBarrageFrame(fpc);
+            if(fpc.phaseIndex==1 && fpu.elderAttackOwner.action=="phase_sweepBeam"){
+                var sweepOwner:Object=fpu.elderAttackOwner;
+                if(fpc.chargeCross){
+                    var crossU:Number=Math.max(0,Math.min(1,(fpu.man._currentframe-5)/15));
+                    fpc.target._x=fpu._x+220-440*crossU;
+                    fpc.target._y=fpc.target.Z轴坐标=fpu.Z轴坐标+20;
+                    if(sweepOwner.sweepTick==0 && sweepOwner.turn!=undefined)fpc.record.chargeTurnSeen=true;
+                }else{
+                    var jumpU:Number=Math.max(0,Math.min(1,(sweepOwner.sweepTick-18)/76));
+                    fpc.target._x=fpu._x+240-480*jumpU;
+                    fpc.target._y=fpc.target.Z轴坐标-240*4*jumpU*(1-jumpU);
+                }
+                if(sweepOwner.pitch>fpc.record.maxElevation || fpc.record.maxElevation==undefined)
+                    fpc.record.maxElevation=sweepOwner.pitch;
             }
         }
         if(ticks==4)for(r8i=0;r8i<r8Cases.length;r8i++){
@@ -906,18 +952,23 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ElderAssetTest {
                 check(fpRec.sfxCounts["Itinerantsheild.wav"]==1 && fpRec.sfxCounts["霸体觉醒.wav"]==1 && fpActor.elderCombatStats.sfxPlayed==fpRec.sfxTotal,
                     "phase transition plays shield activation and awakening SFX "+fpCase.expectedMove);
                 if(fpk==0){
+                    check(fpRec.barrageTurned!==true && fpRec.barrageBirthMask==4095,
+                        "barrage retains its opening facing across two crossings and all twelve warnings mark their strike on the birth frame");
                     check(fpActor.elderCombatStats.phase_antiairStarts==1 && fpActor.elderCombatStats.phase_antiairShells==12
                         && fpRec.slamAntiairs==12 && fpRec.fallingShells==12 && fpRec.shellZodiacMask==4095 && fpRec.fallingShellOk
                         && fpRec.sfxCounts["G1炮开火.wav"]==12 && fpRec.sfxCounts["榴弹下落.wav"]==12 && fpRec.sfxCounts["G1炮命中.wav"]==12,
                         "phase 1->2 antiair fires 12 skyward blasts and 12 falling shells with all 12 Zodiac ground markers and full cannon/whistle/explosion SFX");
+                }else if(fpCase.chargeCross){
+                    check(fpRec.chargeTurnSeen===true && fpActor.elderCombatStats.phase_sweepBeamTurns==1 && fpRec.sweepPulses==34,
+                        "crossing behind during charge starts a planted turn before the first sweep pulse");
                 }else if(fpk==1){
                     check(fpActor.elderCombatStats.phase_sweepBeamStarts==1 && fpActor.elderCombatStats.phase_sweepBeamContacts==34
-                        && fpRec.sweepPulses==34 && fpActor.elderCombatStats.phase_sweepBeamRot>540
-                        && fpActor.elderCombatStats.phase_sweepBeamTurns>=3 && fpRec.maxSweepAngle>60 && fpRec.areaOk
+                        && fpRec.sweepPulses==34 && fpActor.elderCombatStats.phase_sweepBeamRot>120
+                        && fpActor.elderCombatStats.phase_sweepBeamTurns==1 && fpRec.maxElevation>40 && fpRec.maxElevation<=60.01 && fpRec.areaOk
                         && fpRec.sfxCounts["黑红激光.wav"]==1 && fpRec.sfxCounts["Itinerantlaser.wav"]==1
                         && fpRec.sfxCounts["机械关节转动.wav"]==fpActor.elderCombatStats.phase_sweepBeamTurns
                         && fpRec.sfxCounts["CF6_0992.mp3"]==12,
-                        "phase 2->3 sweepBeam rotates 540+ deg at 1/3 slower speed across 3+ left/right turns and emits 34 pulses + laser/pivot/sustain SFX rot="+fpActor.elderCombatStats.phase_sweepBeamRot+" turns="+fpActor.elderCombatStats.phase_sweepBeamTurns+" maxAng="+fpRec.maxSweepAngle+" diag="+fpRec.sweepFailDiag);
+                        "phase 2->3 sweepBeam follows an overhead crossing with one planted turn, limited elevation and 34 muzzle-aligned pulses rot="+fpActor.elderCombatStats.phase_sweepBeamRot+" turns="+fpActor.elderCombatStats.phase_sweepBeamTurns+" maxAng="+fpRec.maxSweepAngle+" diag="+fpRec.sweepFailDiag);
                     var steepMc:Object=fpRec.steepSweepBullet,steepRay:Object=fpRec.steepSweepRay;
                     check(steepMc!=null && steepMc.polygonCollider!=null && (steepMc.flags&2)!=0,"angled sweepBeam attaches narrow-phase polygon collider");
                     if(steepMc!=null && steepMc.polygonCollider!=null && steepRay!=null){
@@ -927,10 +978,13 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ElderAssetTest {
                         var offRayGroundBox:Object={getAABB:function(zOff:Number):Object {
                             return {left:steepRay.cx-18,right:steepRay.cx+18,top:steepRay.oy-20,bottom:steepRay.oy+20};
                         }};
-                        var onHit:Object=steepMc.polygonCollider.checkCollision(onRayBox,0);
-                        var offHit:Object=steepMc.polygonCollider.checkCollision(offRayGroundBox,0);
+                        var onHit:Object=steepMc.polygonCollider.checkCollision(onRayBox,steepRay.shootZ-(steepRay.nearZ+steepRay.farZ)*.5);
+                        var offHit:Object=steepMc.polygonCollider.checkCollision(offRayGroundBox,steepRay.shootZ-(steepRay.nearZ+steepRay.farZ)*.5);
                         check(onHit!=null && onHit.isColliding===true && onHit.overlapRatio==1,"angled sweepBeam OBB hits target on the tilted beam ray with full ratio=1");
                         check(offHit==null || offHit.isColliding===false,"angled sweepBeam OBB misses target inside world AABB but off the tilted beam ray");
+                        var otherLane:Number=Math.max(steepRay.nearZ,steepRay.farZ)+80;
+                        var depthMiss:Object=steepMc.polygonCollider.checkCollision(onRayBox,steepRay.shootZ-otherLane);
+                        check(depthMiss==null || depthMiss.isColliding===false,"screen overlap alone cannot hit a different lane beyond the finite ray");
                     }
                 }else if(fpk==2){
                     check(fpActor.elderCombatStats.phase_pummelStarts==1 && fpActor.elderCombatStats.phase_pummelContacts==8

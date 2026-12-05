@@ -95,6 +95,8 @@ class org.flashNight.arki.item.equipment.EquipmentConfigManager {
 
     // 调试模式
     private static var _debugMode:Boolean = false;
+    private static var _rifleConversionProfiles:Object;
+    private static var _rifleConversionProjectiles:Object;
 
     // ==================== 初始化方法 ====================
 
@@ -137,6 +139,8 @@ class org.flashNight.arki.item.equipment.EquipmentConfigManager {
         if (configData.defaultTierDataDict != null) {
             _defaultTierDataDict = configData.defaultTierDataDict;
         }
+        _rifleConversionProfiles = configData.rifleConversionProfiles;
+        _rifleConversionProjectiles = configData.rifleConversionProjectiles;
 
         // 6. 动态构建 tierDataList
         _tierDataList = [];
@@ -333,6 +337,10 @@ class org.flashNight.arki.item.equipment.EquipmentConfigManager {
         return _defaultTierDataDict[tierName];
     }
 
+    public static function getRifleProjectileProof(modName:String):Object {
+        return _rifleConversionProjectiles[modName];
+    }
+
     /**
      * 获取完整配置对象（供Calculator使用）
      */
@@ -347,7 +355,9 @@ class org.flashNight.arki.item.equipment.EquipmentConfigManager {
             tierNameToMaterialDict: _tierNameToMaterialDict,
             tierMaterialToNameDict: _tierMaterialToNameDict,
             tierDataList: _tierDataList,
-            defaultTierDataDict: _defaultTierDataDict
+            defaultTierDataDict: _defaultTierDataDict,
+            rifleConversionProfiles: _rifleConversionProfiles,
+            rifleConversionProjectiles: _rifleConversionProjectiles
         };
     }
 

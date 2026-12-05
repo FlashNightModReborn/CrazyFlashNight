@@ -14,6 +14,7 @@ import org.flashNight.arki.item.EquipmentUtil;
 import org.flashNight.arki.item.InventoryPanelService;
 import org.flashNight.arki.item.PlayerAssetTransaction;
 import org.flashNight.arki.item.equipment.EquipmentStatProjector;
+import org.flashNight.arki.item.equipment.ModRegistry;
 import org.flashNight.arki.item.equipment.TagManager;
 import org.flashNight.neur.Event.EventBus;
 
@@ -1393,7 +1394,8 @@ class org.flashNight.arki.item.EquipmentTuningService {
 
         var itemData:Object = item.getData();
         var modState:Object = TagManager.createModState(item, itemData);
-        var availableMods:Array = EquipmentUtil.getAvailableModMaterials(item, modState);
+        // 调制还需列出可替换项；单装状态使用当前结构，替换使用拆卸后的结构复证。
+        var availableMods:Array = EquipmentUtil.getAvailableModMaterials(item, modState, true);
         var modSeen:Object = {};
         var modKeys:Object = {};
         for (i = 0; i < availableMods.length; i++) {
@@ -1425,9 +1427,12 @@ class org.flashNight.arki.item.EquipmentTuningService {
             materialNames[modName] = true;
             if (modSeen[modName] != true) {
                 modSeen[modName] = true;
+                var dormant:Boolean = ModRegistry.isDormantForHost(item.name, modState.dict[modName]);
+                var rayConflict:Boolean = modName == "强化金属管" && itemData.data.rifleDamageConversion.blockedBarrel === true;
                 modCandidates.push(buildModCandidateProjection(
                     modKey, modName, materials.getValue(modName), true,
-                    false, modAvailabilityReason(-2)
+                    false, dormant ? "G1111 的专用发射使此主枪射线配件休眠，仍可拆卸"
+                        : (rayConflict ? "射线模式下物理改质停用" : modAvailabilityReason(-2))
                 ));
             }
         }
@@ -1522,7 +1527,7 @@ class org.flashNight.arki.item.EquipmentTuningService {
             data = projectionProbe.getData();
         }
         // 唯一 legacy metadata 适配点：Host/Web 只消费完整三元身份，绝不再猜内部名。
-        var presentation:Object = itemPresentation(String(item.name));
+        var presentation:Object = itemPresentation(String(item.name), data);
         var modSlotCapacity:Number = 0;
         var modSlotCapacityKnown:Boolean = data != null
             && data.data != undefined && data.data != null
@@ -1553,6 +1558,15 @@ class org.flashNight.arki.item.EquipmentTuningService {
         };
         if (modSlotCapacityKnown) {
             projection.modSlotCapacity = modSlotCapacity;
+        }
+        var damage:Object = data != null && data.data != null
+            ? data.data.rifleDamageConversion : null;
+        if (damage) {
+            projection.rifleDamage = {
+                status:String(damage.status), refund:Number(damage.refund),
+                type:String(data.data.damagetype || "物理"), attribute:String(data.data.magictype || ""),
+                modName:String(damage.modName || ""), blockedBarrel:damage.blockedBarrel === true
+            };
         }
         if (org.flashNight.arki.unit.Action.Skill.EmergencyInjectionService
                 .supportsItemName(String(item.name))) {
@@ -1760,7 +1774,7 @@ class org.flashNight.arki.item.EquipmentTuningService {
             return fail("mod_unavailable");
         }
 
-        if (TagManager.hasNewInvalidModDependencies(item, value.mods)) return fail("mod_unavailable");
+        if (TagManager.hasNewInvalidModDependencies(item, value.mods, value)) return fail("mod_unavailable");
 
         if (slot != null && slot.sourceKind == "loadout") {
             if (!finiteNumber(_root.等级)) return fail("invalid_equipment");
@@ -1995,8 +2009,8 @@ class org.flashNight.arki.item.EquipmentTuningService {
      * 内部物品名是交易与插件规则的稳定键；displayname / icon 是独立的展示键。
      * 快照必须同时投影三者，否则 Web 会在射线类插件等“三名分离”数据上用内部名查图而显示空白。
      */
-    private static function itemPresentation(itemName:String):Object {
-        var itemData:Object = ItemUtil.getItemData(itemName);
+    private static function itemPresentation(itemName:String, itemData:Object):Object {
+        if (itemData === undefined) itemData = ItemUtil.getItemData(itemName);
         var displayName:String = itemName;
         var icon:String = itemName;
         if (itemData != null) {

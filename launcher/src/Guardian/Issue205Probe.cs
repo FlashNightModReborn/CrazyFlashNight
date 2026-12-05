@@ -220,11 +220,11 @@ namespace CF7Launcher.Guardian
         }
     }
 
-    internal sealed record BulletVisualFrameIdentity(int Generation, int Epoch, int SourceFrame, int SnapshotSequence, bool Q1)
+    internal sealed record BulletVisualFrameIdentity(int Generation, int Epoch, int SourceFrame, int SnapshotSequence, bool Q2)
     {
         internal JObject Json() => new JObject { ["generation"] = Generation, ["epoch"] = Epoch,
-            ["sourceFrame"] = SourceFrame, ["snapshotSequence"] = Q1 ? SnapshotSequence : null,
-            ["wire"] = Q1 ? "Q1" : "legacy", ["legacySequenceMeaning"] = Q1 ? null : "NOT_RECORDED; legacy aliases its source frame" };
+            ["sourceFrame"] = SourceFrame, ["snapshotSequence"] = Q2 ? SnapshotSequence : null,
+            ["wire"] = Q2 ? "Q2" : "legacy", ["legacySequenceMeaning"] = Q2 ? null : "NOT_RECORDED; legacy aliases its source frame" };
     }
     internal sealed record Issue205ChainIdentity(int Generation, int Epoch, int Sequence, int Tick)
     {

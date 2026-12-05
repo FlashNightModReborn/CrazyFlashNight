@@ -446,3 +446,8 @@
 .tablet-remote-modal-btn.primary:hover {
   background: var(--wb-semantic-tablet-row-selected);
 }
+.tablet-remote-modal-btn:focus-visible,
+.tablet-infra-remote-buy-btn:focus-visible {
+  outline: 2px solid var(--wb-semantic-tablet-row-selected-line);
+  outline-offset: 2px;
+}

@@ -224,12 +224,6 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
         target[singleShotProp] = config.weaponData.singleshoot;
         target[remainingMagProp] = resolveMagazineStock(parentRef, target[magNameProp]);
 
-        // 处理消音策略：使用新的工厂类创建并挂到 parentRef
-        var sv:Object = (config.extraParams.消音 !== undefined) ? config.extraParams.消音 : parentRef[weaponType + "消音"];
-        if (sv !== undefined && sv !== null) {
-            SilenceStrategyFactory.bind(parentRef, weaponType + "消音策略", sv);
-        }
-
         // 生成子弹属性
         target[config.bulletProperty] = generateBulletProps(
             parentRef,
@@ -420,12 +414,6 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
 
         // 更新弹药UI显示
         target.刷新弹匣数显示();
-
-        // 处理消音策略：使用新的工厂类创建并挂到 parentRef
-        var sv:Object = (extraParams.消音 !== undefined) ? extraParams.消音 : parentRef[weaponType + "消音"];
-        if (sv !== undefined && sv !== null) {
-            SilenceStrategyFactory.bind(parentRef, weaponType + "消音策略", sv);
-        }
 
         // 生成子弹属性
         target.子弹属性 = generateBulletProps(parentRef, config.weaponType, weaponData, extraParams, target, "子弹属性");
@@ -665,21 +653,16 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
         var wd:Object = {
             霰弹值:         weaponData.split,
             子弹散射度:     weaponData.diffusion,
-            声音:           weaponData.sound,
-            发射效果:       weaponData.muzzle,
             子弹种类:       weaponData.bullet,
             子弹速度:       weaponData.velocity,
-            击中地图效果:   weaponData.bullethit,
             子弹威力Base:   weaponData.power,
             Z轴攻击范围:    weaponData.bulletsize,
             击倒率:        weaponData.impact,
-            水平击退速度:   weaponData.knockback,
-            击中后子弹效果: weaponData.targethit
+            水平击退速度:   weaponData.knockback
         };
 
         // 设置基础属性
         bulletProps.发射者 = parentRef._name;
-        bulletProps.声音   = wd.声音;
         bulletProps.霰弹值 = wd.霰弹值;
         bulletProps.子弹散射度 = wd.子弹散射度;
         bulletProps.站立子弹散射度 = wd.子弹散射度;
@@ -689,7 +672,6 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
                                 ? passiveSkills.移动射击.等级 : 0;
         bulletProps.移动子弹散射度 = wd.子弹散射度 + 10 - 移动射击等级;
 
-        bulletProps.发射效果       = wd.发射效果;
         bulletProps.子弹种类       = wd.子弹种类;
         var lightKey = extraParams.lightBinding != undefined ? extraParams.lightBinding : weaponData.lightBinding;
         if (typeof lightKey == "string") {
@@ -712,13 +694,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
             }
         }
         bulletProps.子弹速度       = wd.子弹速度;
-        bulletProps.击中地图效果   = wd.击中地图效果;
         bulletProps.Z轴攻击范围    = wd.Z轴攻击范围;
-        bulletProps.击中后子弹的效果 = wd.击中后子弹效果;
-        // 声明式命中行为与视觉 hitEffect 分离；对象仅透传，结算阶段按 type 分发。
-        if (weaponData.hitBehavior != undefined) {
-            bulletProps.hitBehavior = weaponData.hitBehavior;
-        }
         if (weaponData.slugHitPowerRetention !== undefined) {
             bulletProps.slugHitPowerRetention = weaponData.slugHitPowerRetention;
         }
@@ -747,6 +723,53 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
             : ((extraParams && extraParams.knockback !== undefined) ? Number(extraParams.knockback) : Number(wd.水平击退速度));
         bulletProps.水平击退速度 = calculateWeaponKnockback(parentRef, weaponType, baseKnockback, weaponTypeTag);
 
+        // 换装/双枪武器槽显式固化「基础属性 + 当前武器槽属性」，避免 BulletInitializer 从单位通用字段跨手回填；
+        // 无任何槽位或基础字段的旧版非换装敌人保持 legacy 回退。
+        var hasSlotProjection:Boolean = (weaponType == "长枪" || weaponType == "手枪" || weaponType == "手枪2")
+            && (parentRef.hasDressup === true
+                || parentRef.基础伤害类型 !== undefined
+                || parentRef.基础毒 !== undefined
+                || parentRef.基础吸血 !== undefined
+                || parentRef.基础击溃 !== undefined
+                || parentRef.基础斩杀 !== undefined
+                || hasOwnWeaponSlotTraits(parentRef, weaponType)
+                || (weaponType == "手枪" && (parentRef.手枪2 !== undefined || hasOwnWeaponSlotTraits(parentRef, "手枪2")))
+                || (weaponType == "手枪2" && (parentRef.手枪 !== undefined || hasOwnWeaponSlotTraits(parentRef, "手枪"))));
+
+        projectWeaponTraits(bulletProps, parentRef, weaponType, weaponData, extraParams, hasSlotProjection);
+
+        if (typeof parentRef.cf6UnitIdentity == "string") {
+            if (man) {
+                var source:Object = {slot:weaponType, template:existing || bulletProps, poison:bulletProps.毒};
+                if (field == "子弹属性2") man.__cf6SecondaryPower = source;
+                else man.__cf6PrimaryPower = source;
+            }
+            if (!bulletIsRay) org.flashNight.arki.scene.Cf6SoldierFirepower.applyPoison(parentRef,weaponType,bulletProps);
+        }
+        return bulletProps;
+    }
+
+    private static var SLOT_SCALAR_TRAITS:Array = ["毒", "吸血", "击溃", "斩杀"];
+
+    /** 原位投影实际槽的发射者属性，保留调用者组装的威力、弹种、运动及射击窗口。 */
+    public static function projectWeaponTraits(bulletProps:Object, parentRef:Object, weaponType:String,
+                                               weaponData:Object, extraParams:Object, hasSlotProjection:Boolean):Void {
+        // 未配置表现时保留技能已有的默认值；命中行为则始终以实际枪槽为准。
+        if (weaponData.sound != undefined) bulletProps.声音 = weaponData.sound;
+        if (weaponData.muzzle != undefined) bulletProps.发射效果 = weaponData.muzzle;
+        if (weaponData.bullethit != undefined) bulletProps.击中地图效果 = weaponData.bullethit;
+        if (weaponData.targethit != undefined) bulletProps.击中后子弹的效果 = weaponData.targethit;
+        bulletProps.hitBehavior = weaponData.hitBehavior;
+
+        // 纸娃娃槽的策略在装备投影时创建。旧单位或普通射击的显式参数走模板冷路径。
+        var silence:Function = parentRef[weaponType + "消音策略"];
+        if (extraParams.消音 !== undefined) {
+            silence = SilenceStrategyFactory.create(extraParams.消音);
+        } else if (silence === undefined && parentRef[weaponType + "消音"] != undefined) {
+            silence = SilenceStrategyFactory.create(parentRef[weaponType + "消音"]);
+        }
+        bulletProps.消音策略 = silence;
+
         // 子弹固化实际发射武器的命中率，避免双枪两手都回退到单位最后一次写入的
         // generic 命中率。基础加成来自非武器装备，手枪/手枪2加成分别独立投影。
         var baseAccuracy:Number = Number(parentRef.基础命中率);
@@ -764,41 +787,30 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
             bulletProps.命中率 = Number(parentRef.命中率);
         }
 
-        // 换装/双枪武器槽显式固化「基础属性 + 当前武器槽属性」，避免 BulletInitializer 从单位通用字段跨手回填；
-        // 无任何槽位或基础字段的旧版非换装敌人保持 legacy 回退。
-        var hasSlotProjection:Boolean = (weaponType == "长枪" || weaponType == "手枪" || weaponType == "手枪2")
-            && (parentRef.hasDressup === true
-                || parentRef.基础伤害类型 !== undefined
-                || parentRef.基础毒 !== undefined
-                || parentRef.基础吸血 !== undefined
-                || parentRef.基础击溃 !== undefined
-                || parentRef.基础斩杀 !== undefined
-                || hasOwnWeaponSlotTraits(parentRef, weaponType)
-                || (weaponType == "手枪" && (parentRef.手枪2 !== undefined || hasOwnWeaponSlotTraits(parentRef, "手枪2")))
-                || (weaponType == "手枪2" && (parentRef.手枪 !== undefined || hasOwnWeaponSlotTraits(parentRef, "手枪"))));
-
+        var explicitDamagePair:Boolean = weaponData.damageTypeAuthoritative === true;
         if (hasSlotProjection) {
-            bulletProps.slotWeaponProjected = true;
+            if (!explicitDamagePair) {
+                if (extraParams.伤害类型) {
+                    bulletProps.伤害类型 = extraParams.伤害类型;
+                } else {
+                    var slotDmgType:Object = parentRef[weaponType + "伤害类型"];
+                    bulletProps.伤害类型 = slotDmgType
+                        ? ((slotDmgType == "物理" && parentRef.基础伤害类型) ? parentRef.基础伤害类型 : slotDmgType)
+                        : (parentRef.基础伤害类型 || "物理");
+                }
 
-            if (extraParams.伤害类型) {
-                bulletProps.伤害类型 = extraParams.伤害类型;
-            } else {
-                var slotDmgType:Object = parentRef[weaponType + "伤害类型"];
-                bulletProps.伤害类型 = slotDmgType
-                    ? ((slotDmgType == "物理" && parentRef.基础伤害类型) ? parentRef.基础伤害类型 : slotDmgType)
-                    : (parentRef.基础伤害类型 || "物理");
+                if (extraParams.魔法伤害属性 !== undefined) {
+                    bulletProps.魔法伤害属性 = extraParams.魔法伤害属性;
+                } else {
+                    bulletProps.魔法伤害属性 = parentRef[weaponType + "魔法伤害属性"]
+                        ? parentRef[weaponType + "魔法伤害属性"]
+                        : parentRef.基础魔法伤害属性;
+                }
             }
 
-            if (extraParams.魔法伤害属性 !== undefined) {
-                bulletProps.魔法伤害属性 = extraParams.魔法伤害属性;
-            } else {
-                bulletProps.魔法伤害属性 = parentRef[weaponType + "魔法伤害属性"]
-                    ? parentRef[weaponType + "魔法伤害属性"]
-                    : parentRef.基础魔法伤害属性;
-            }
-
-            var scalarKeys:Array = ["毒", "吸血", "击溃", "斩杀"];
-            for (var si:Number = 0; si < scalarKeys.length; si++) {
+            var scalarKeys:Array = SLOT_SCALAR_TRAITS;
+            var scalarCount:Number = scalarKeys.length;
+            for (var si:Number = 0; si < scalarCount; si++) {
                 var sKey:String = scalarKeys[si];
                 var sTargetKey:String = (sKey == "击溃") ? "血量上限击溃" : sKey;
                 var sVal:Number;
@@ -818,6 +830,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
             var slotCritFn:Function = slotCritValue ? ShootInitCore.createCritLogic(slotCritValue) : null;
             bulletProps.暴击 = slotCritFn;
             bulletProps.__slotBaseCrit = slotCritFn;
+            bulletProps.slotWeaponProjected = true;
         } else {
             // 处理动态参数：伤害类型、魔法伤害属性、毒、吸血、击溃（击溃对应 bulletProps.血量上限击溃）
             var optionalKeys:Array = ["伤害类型", "魔法伤害属性", "毒", "吸血", "击溃"];
@@ -853,23 +866,13 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
             }
         }
 
-        // 处理消音策略：仅引用，不创建闭包
-        var ss:Function = parentRef[weaponType + "消音策略"];
-        if (ss) {
-            bulletProps.消音策略 = ss;
-            // _root.发布消息("为 " + weaponType + " 生成子弹属性时绑定消音策略");
+        if (explicitDamagePair) {
+            bulletProps.伤害类型 = weaponData.damagetype;
+            bulletProps.魔法伤害属性 = weaponData.damagetype == "物理" ? undefined : weaponData.magictype;
         }
-        //_root.服务器.发布服务器消息(weaponType + " 子弹数据: " + ObjectUtil.stringify(wd) + " 返回子弹数据: " + ObjectUtil.stringify(bulletProps));
-
-        if (typeof parentRef.cf6UnitIdentity == "string") {
-            if (man) {
-                var source:Object = {slot:weaponType, template:existing || bulletProps, poison:bulletProps.毒};
-                if (field == "子弹属性2") man.__cf6SecondaryPower = source;
-                else man.__cf6PrimaryPower = source;
-            }
-            if (!bulletIsRay) org.flashNight.arki.scene.Cf6SoldierFirepower.applyPoison(parentRef,weaponType,bulletProps);
-        }
-        return bulletProps;
+        // 旧无槽路径单独传递已裁定标记；重复投影时清除上一发的残留。
+        if (explicitDamagePair && !hasSlotProjection) bulletProps.damageTypeAuthoritative = true;
+        else delete bulletProps.damageTypeAuthoritative;
     }
 
     private static function hasOwnWeaponSlotTraits(parentRef:Object, slot:String):Boolean {

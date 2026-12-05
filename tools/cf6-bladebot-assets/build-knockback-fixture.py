@@ -5,8 +5,8 @@ ROOT=Path(__file__).resolve().parents[2]
 source=ROOT/"scripts/逻辑/单位函数/单位函数_lsy_敌人模板迁移.as"
 text=source.read_text(encoding="utf-8-sig")
 start=text.index("_root.敌人函数.被击移动 = function(")
-end=text.index("_root.敌人函数.强制移动",start)
-body=text[start:end].strip()
+end=text.index("\n};",start)+3
+body=text[start:end]
 assert body.endswith("};")
 folder=ROOT/"scripts/test-runners/cf6-knockback-scope";folder.mkdir(exist_ok=True)
 target=folder/"TestLoader.as.template"

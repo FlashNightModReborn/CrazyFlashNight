@@ -695,10 +695,9 @@ SamplerState bulletSampler : register(s2);
 cbuffer Grade : register(b0) { float4 rowR; float4 rowG; float4 rowB; float4 offset; };
 // bB=(viewport W,H,LUT enabled,item count); bC=(camera x,y,scale,style count)
 cbuffer BulletParams : register(b1) { float4 bB; float4 bC; };
-// 16 styles x float4[4]: (v0.xy,v1.xy), (v2.xy,fill R,G), (fill B,glow RGB),
-// (blur X,Y in style units,hasGlow 0/1,reserved)
-cbuffer BulletStyles : register(b2) { float4 bS[128]; };
-// 256 items x float4[2]: (style index,x,y,rotation deg), (scaleX %,scaleY %,alpha %,-)
+// 256 styles x float4[8]. Triangle vertices, fill, glow and optional sprite bounds and UV.
+cbuffer BulletStyles : register(b2) { float4 bS[2048]; };
+// 1024 items x float4[2]: (style index,x,y,rotation deg), (scaleX %,scaleY %,alpha %,-)
 cbuffer BulletItems : register(b3) { float4 bI[2048]; };
 Texture2D sourceFrameForSync : register(t4);
 struct BVertex {

@@ -37,7 +37,7 @@ namespace CF7Launcher.Tasks
         private Action<string> _uiDataHandler; // combo hints → WebView2
         internal Action<float,float,float> WeatherCameraObserved;
         internal Action<BulletVisualFrame,float,float,float> BulletVisualObserved;
-        internal Action BulletVisualRejected;
+        internal Action<ProjectileFrameRejection> BulletVisualRejected;
         internal Action BulletVisualCleared;
         private BulletVisualShadow _bulletVisualShadow;
         private int _bulletVisualStyleCount;

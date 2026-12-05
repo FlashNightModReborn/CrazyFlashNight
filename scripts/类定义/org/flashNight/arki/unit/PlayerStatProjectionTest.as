@@ -29,6 +29,7 @@ class org.flashNight.arki.unit.PlayerStatProjectionTest {
             testDressupEnemyHitAndDodgeGuard();
             testHumanEnemyTemplateResistance();
             testDualGunProjectionAndCacheRefresh();
+            testSkillShotProjection();
         } catch (error) {
             check(false,"suite exception: " + error);
         } finally {
@@ -563,5 +564,48 @@ class org.flashNight.arki.unit.PlayerStatProjectionTest {
         bulletApi.inheritShooterAttributes(t.man.子弹属性, t);
         check(t.手枪暴击 === null && Math.abs(t.man.子弹属性.击溃 - 0.2) < 0.0001 && t.man.子弹属性.暴击 == null,
             "unequipping main-hand rout and crit clears stale slot crit and bullet crumble cache");
+    }
+
+    private static function testSkillShotProjection():Void {
+        var weaponCrit:Function = function(bullet:Object):Number { return 1.75; };
+        var strategy:Function = function(shooter:Object, target:Object, distance:Number):Boolean { return distance <= 300; };
+        var behavior:Object = {type:"grayGooPrimer"};
+        var actor:Object = {
+            基础伤害类型:"物理", 基础命中率:100, 基础命中加成:10, 基础吸血:2,
+            手枪伤害类型:"魔法", 手枪魔法伤害属性:"毒", 手枪命中加成:20, 手枪毒:4,
+            手枪吸血:3, 手枪击溃:5, 手枪斩杀:3, 手枪暴击:weaponCrit, 手枪消音策略:strategy,
+            手枪2伤害类型:"物理", 手枪2魔法伤害属性:null, 手枪2消音策略:null
+        };
+        var bullet:Object = {子弹威力:777, 子弹种类:"纵向联弹-普通子弹", 霰弹值:3, Z轴攻击范围:37};
+        var shoot:Object = org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
+        shoot.projectWeaponTraits(bullet, actor, "手枪", {hitBehavior:behavior,sound:"a.wav"}, undefined, true);
+        check(bullet.slotWeaponProjected === true && bullet.暴击 === weaponCrit
+              && bullet.__slotBaseCrit === weaponCrit, "skill main hand preserves Function crit and its spawn baseline");
+        check(bullet.hitBehavior === behavior && bullet.消音策略 === strategy && bullet.声音 == "a.wav",
+              "skill main hand inherits hit behavior, sound and the prepared silence strategy");
+        check(bullet.伤害类型 == "魔法" && bullet.魔法伤害属性 == "毒" && bullet.毒 == 4
+              && bullet.吸血 == 5 && bullet.血量上限击溃 == 5 && bullet.斩杀 == 3
+              && Math.abs(bullet.命中率 - 130) < 0.01, "skill main hand includes only its traits and common base");
+        shoot.projectWeaponTraits(bullet, actor, "手枪2", {}, {魔法伤害属性:null,毒:0,暴击:null}, true);
+        check(bullet.slotWeaponProjected === true && bullet.暴击 === null && bullet.__slotBaseCrit === null
+              && bullet.消音策略 === null && bullet.hitBehavior === undefined,
+              "skill off hand clears the recycled payload's hit behavior, crit and silence");
+        check(bullet.伤害类型 == "物理" && bullet.魔法伤害属性 === null && bullet.毒 === 0
+              && bullet.吸血 == 2 && bullet.血量上限击溃 === 0 && bullet.斩杀 === 0
+              && Math.abs(bullet.命中率 - 110) < 0.01, "skill off hand retains base but never uses main-hand scalars");
+        check(bullet.子弹威力 == 777 && bullet.子弹种类 == "纵向联弹-普通子弹" && bullet.霰弹值 == 3
+              && bullet.Z轴攻击范围 == 37, "projection preserves the skill's power, grouping and geometry");
+
+        var converted:Object = {damageTypeAuthoritative:true,damagetype:"物理",magictype:"毒"};
+        shoot.projectWeaponTraits(bullet, actor, "手枪", converted, {伤害类型:"魔法",魔法伤害属性:"热"}, true);
+        check(bullet.伤害类型 === "物理" && bullet.魔法伤害属性 === undefined
+              && bullet.slotWeaponProjected === true, "borrowed shots respect a final physical conversion and clear magic");
+        var legacy:Object = {};
+        shoot.projectWeaponTraits(legacy, actor, "长枪", converted, {}, false);
+        check(legacy.damageTypeAuthoritative === true && legacy.伤害类型 === "物理",
+              "the ordinary legacy path fences final damage against generic inheritance");
+        shoot.projectWeaponTraits(legacy, actor, "长枪", {}, {伤害类型:"魔法",魔法伤害属性:"热"}, false);
+        check(legacy.damageTypeAuthoritative === undefined && legacy.伤害类型 === "魔法",
+              "an ordinary shot clears the previous conversion marker");
     }
 }

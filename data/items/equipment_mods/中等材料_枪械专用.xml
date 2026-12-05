@@ -45,11 +45,26 @@
     <mod>
         <name>强化金属管</name>
         <use>长枪,手枪</use>
+        <damageConversion kind="physical" contract="rifle-native-v1">
+            <when mode="all">
+                <cond op="oneOf" path="weapontype" value="战斗步枪,狙击步枪"/>
+            </when>
+        </damageConversion>
         <stats>
             <percentage>
                 <power>7</power>
                 <velocity>12</velocity>
             </percentage>
+            <useSwitch>
+                <use name="战斗步枪,狙击步枪">
+                    <multiplier>
+                        <power>5</power>
+                    </multiplier>
+                    <curve>
+                        <diffusion>1.414</diffusion>
+                    </curve>
+                </use>
+            </useSwitch>
         </stats>
         <description>经二次强化处理的高膛压枪管部件,提升威力与弹速。</description>
         <tag>枪管</tag>
@@ -96,6 +111,12 @@
     <mod>
         <name>透镜</name>
         <use>长枪,手枪</use>
+        <damageConversion kind="specialize" target="精英" contract="rifle-native-v1">
+            <when mode="all">
+                <cond op="oneOf" path="weapontype" value="战斗步枪,狙击步枪"/>
+                <cond op="is" path="data.criticalhit" value="满血暴击"/>
+            </when>
+        </damageConversion>
         <stats>
             <flat>
                 <accuracy>60</accuracy>  <!-- 命中期望伤害: +10.00% -->

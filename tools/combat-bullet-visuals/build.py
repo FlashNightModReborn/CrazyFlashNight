@@ -7,6 +7,7 @@ sprites share an index only when their cropped RGBA and registration match.
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -27,6 +28,11 @@ LIBRARIES = {
 }
 OUTPUT = ROOT / "data/combat_visuals/bullet_styles.v2.json"
 ATLAS = ROOT / "data/combat_visuals/bullets-atlas.v2.png"
+STYLE_CAPACITY = 256
+MAX_SOURCES = 1024
+MAX_CATALOG_BYTES = 2 * 1024 * 1024
+MAX_PNG_BYTES = 17 * 1024 * 1024
+MAX_ATLAS_SIDE = 2048
 ZOOM = 2
 NS = "{http://ns.adobe.com/xfl/2008/}"
 FAMILIES = (
@@ -267,13 +273,17 @@ def header(styles, used_sources):
 def rasterize_sprites(styles, source_keys=SOURCE_KEYS):
     from PIL import Image
     helper = runpy.run_path(str(FX_TOOLS / "build.py"))
+    javac = helper["java_tool"]("javac").resolve()
+    java = javac.with_name("java" + javac.suffix)
+    if not java.is_file():
+        raise ValueError("bullet rasterization requires java and javac from the same JDK")
     classpath = os.pathsep.join([str(ROOT / "tools/ffdec/lib/*"), str(ROOT / "tools/ffdec/ffdec.jar")])
     images = {}
     with tempfile.TemporaryDirectory(prefix="cf7-bullet-sprites-") as temp_name:
         temp = Path(temp_name)
         classes = temp / "classes"
         classes.mkdir()
-        subprocess.run([str(helper["java_tool"]("javac")), "-encoding", "UTF-8", "-cp", classpath,
+        subprocess.run([str(javac), "-encoding", "UTF-8", "-cp", classpath,
                         "-d", str(classes), str(ROOT / "tools/combat-bullet-visuals/BulletSpriteExporter.java")],
                        check=True, timeout=120)
         for source_key in source_keys:
@@ -299,7 +309,7 @@ def rasterize_sprites(styles, source_keys=SOURCE_KEYS):
             plan = temp / f"{source_key}.tsv"
             plan.write_text("\n".join(plan_rows), encoding="utf-8")
             raster = temp / source_key
-            subprocess.run([str(helper["java_tool"]("java")), "-Xmx1g", "-cp", str(classes) + os.pathsep + classpath,
+            subprocess.run([str(java), "-Xmx1g", "-cp", str(classes) + os.pathsep + classpath,
                             "BulletSpriteExporter", str(swf), str(plan), str(raster), str(ZOOM)],
                            check=True, timeout=180)
             for line in (raster / "frames.tsv").read_text(encoding="utf-8").splitlines():
@@ -324,6 +334,92 @@ def rasterize_sprites(styles, source_keys=SOURCE_KEYS):
     return images
 
 
+def pack_sprite_rects(sizes):
+    """Place registered source indices on deterministic shelves without reordering the catalog."""
+    if not sizes:
+        raise ValueError("missing bullet raster sizes")
+    ordered = sorted(sizes, key=lambda entry: (-entry[2], -entry[1], entry[0]))
+    candidates = []
+    for width in (512, 1024, MAX_ATLAS_SIDE):
+        if any(w + 4 > width for _, w, _ in ordered):
+            continue
+        x, y, row_height = 2, 2, 0
+        rectangles = {}
+        for index, w, h in ordered:
+            if x + w + 2 > width:
+                x, y, row_height = 2, y + row_height + 4, 0
+            rectangles[index] = [x, y, w, h]
+            x += w + 4
+            row_height = max(row_height, h)
+        height = ((y + row_height + 2 + 7) // 8) * 8
+        if height <= MAX_ATLAS_SIDE:
+            candidates.append((width * height, width, height, rectangles))
+    if not candidates:
+        raise ValueError("bullet atlas exceeds 2048px texture budget")
+    _, width, height, rectangles = min(candidates, key=lambda option: (option[0], option[1]))
+    return width, height, rectangles
+
+
+def validate_catalog_budget(style_count, source_count, catalog_bytes):
+    if not 1 <= style_count <= STYLE_CAPACITY:
+        raise ValueError("bullet style count must be between 1 and 256")
+    if not 4 <= source_count <= MAX_SOURCES:
+        raise ValueError("bullet source count must be between 4 and 1024")
+    if catalog_bytes > MAX_CATALOG_BYTES:
+        raise ValueError("bullet catalog exceeds 2 MiB")
+
+
+def validate_runtime_budgets():
+    ordinary_limit, chain_limit = 1024, 15360
+    total_limit = ordinary_limit + chain_limit
+    definitions = {
+        "launcher/src/Guardian/WorldCompositor/BulletVisualCatalog.cs": (
+            f"StyleCapacity = {STYLE_CAPACITY};", "MaxCatalogBytes = 2 * 1024 * 1024;",
+            "MaxPngBytes = 17 * 1024 * 1024;", f"MaxAtlasSide = {MAX_ATLAS_SIDE};",
+        ),
+        "launcher/src/Guardian/WorldCompositor/BulletVisualFrame.cs": (
+            f"OrdinaryLimit = {ordinary_limit}, ChainLimit = {chain_limit}, TotalLimit = {total_limit};",
+        ),
+        "launcher/src/Guardian/WorldCompositor/ChainVisualFrame.cs": (f"MaxUnits = {chain_limit};",),
+        "launcher/native/world-compositor/Compositor.cpp": (
+            f"BulletStyleCap = {STYLE_CAPACITY};", f"BulletItemCap = {total_limit};", "BulletStyleCap*32",
+            f"BulletAtlasSideCap = {MAX_ATLAS_SIDE};",
+        ),
+        "launcher/native/world-compositor/ShaderSources.h": (f"bS[{STYLE_CAPACITY * 8}]", "bI[2048]"),
+        "scripts/类定义/org/flashNight/arki/render/BulletVisualProbe.as": (
+            f"STYLE_LIMIT:Number = {STYLE_CAPACITY};", f"ORDINARY_LIMIT:Number = {ordinary_limit};",
+            f"TOTAL_LIMIT:Number = {total_limit};", "style + STYLE_LIMIT * mask",
+        ),
+        "scripts/类定义/org/flashNight/arki/render/ChainVisualBridge.as": (
+            f"STYLE_LIMIT:Number = {STYLE_CAPACITY};", f"MAX_UNITS:Number = {chain_limit};",
+        ),
+    }
+    for path, checks in definitions.items():
+        text = (ROOT / path).read_text(encoding="utf-8-sig")
+        for check in checks:
+            if check not in text:
+                raise ValueError(f"projectile capacity contract differs in {path}: {check}")
+
+
+def validate_packing_fixtures():
+    for count in (15, 16, 17, 128, STYLE_CAPACITY):
+        validate_catalog_budget(count, (count + 21), 2 * 1024)
+        inputs = [(i, 24 + i % 3, 16 + i % 2) for i in range(count)]
+        width, height, placed = pack_sprite_rects(inputs)
+        if (width, height, placed) != pack_sprite_rects(list(reversed(inputs))) or len(placed) != count:
+            raise ValueError("bullet pack is incomplete or is not deterministic")
+        for i, x in placed.items():
+            if min(x) < 1 or x[0] + x[2] + 2 > width or x[1] + x[3] + 2 > height:
+                raise ValueError(f"bullet pack generated an invalid position for style {i}")
+    for unused in ((STYLE_CAPACITY + 1, 4, 0), (1, MAX_SOURCES + 1, 0),
+                   (1, 4, MAX_CATALOG_BYTES + 1)):
+        try:
+            validate_catalog_budget(*unused)
+        except ValueError:
+            continue
+        raise ValueError("bullet catalog admitted a fixture beyond its budget")
+
+
 def build():
     from PIL import Image, __version__ as pillow_version
     styles, used_sources = recipe()
@@ -338,36 +434,37 @@ def build():
             if offset != other_offset or image.size != other.size or image.tobytes() != other.tobytes():
                 raise ValueError("ordinary and gun-chain sprite registration or pixels differ: " + style["id"])
         images.append((index, image, offset))
-    images.sort(key=lambda item: (-item[1].height, -item[1].width, item[0]))
-    placements = []
-    width, x, y, row_height = 1024, 2, 2, 0
-    for index, image, offset in images:
-        if x + image.width + 2 > width:
-            x, y, row_height = 2, y + row_height + 4, 0
-        styles[index]["visual"] = {"kind": "sprite", "atlasRectPx": [x, y, image.width, image.height],
-            "offsetPx": offset, "sizePx": [image.width / ZOOM, image.height / ZOOM],
-            "registrationPx": [0, 0], "frameIndex": 0}
-        placements.append((x, y, image))
-        x += image.width + 4
-        row_height = max(row_height, image.height)
-    height = ((y + row_height + 2 + 7) // 8) * 8
-    if height > 1024:
-        raise ValueError("bullet atlas exceeds texture budget")
+    width, height, rectangles = pack_sprite_rects(
+        [(index, image.width, image.height) for index, image, _ in images])
     atlas = Image.new("RGBA", (width, height))
-    for x, y, image in placements:
+    for index, image, offset in images:
+        x, y, w, h = rectangles[index]
+        styles[index]["visual"] = {"kind": "sprite", "atlasRectPx": [x, y, w, h],
+            "offsetPx": offset, "sizePx": [w / ZOOM, h / ZOOM],
+            "registrationPx": [0, 0], "frameIndex": 0}
         atlas.paste(image, (x, y))
     if catalog["sources"] != header(styles, used_sources)["sources"]:
         raise ValueError("bullet sources changed during export")
-    ATLAS.parent.mkdir(parents=True, exist_ok=True)
-    atlas.save(ATLAS, optimize=False, compress_level=9)
-    catalog["atlas"] = {"path": ATLAS.relative_to(ROOT).as_posix(), "sha256": digest(ATLAS),
+    with io.BytesIO() as out:
+        atlas.save(out, format="PNG", optimize=False, compress_level=9)
+        png = out.getvalue()
+    if len(png) > MAX_PNG_BYTES:
+        raise ValueError("bullet atlas exceeds 17 MiB PNG budget")
+    catalog["atlas"] = {"path": ATLAS.relative_to(ROOT).as_posix(), "sha256": hashlib.sha256(png).hexdigest(),
                         "width": width, "height": height, "scale": ZOOM,
                         "pillowVersion": pillow_version}
-    return catalog
+    rendered = (json.dumps(catalog, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    validate_catalog_budget(len(styles), len(catalog["sources"]), len(rendered))
+    return rendered, png
+
 
 
 def verify():
-    catalog = json.loads(OUTPUT.read_text(encoding="utf-8"))
+    catalog_bytes = OUTPUT.read_bytes()
+    if len(catalog_bytes) > MAX_CATALOG_BYTES:
+        raise ValueError("bullet catalog exceeds 2 MiB")
+    catalog = json.loads(catalog_bytes)
+    validate_catalog_budget(len(catalog["styles"]), len(catalog["sources"]), len(catalog_bytes))
     styles, used_sources = recipe()
     expected = header(styles, used_sources)
     for key, value in expected.items():
@@ -384,10 +481,10 @@ def verify():
     png = ATLAS.read_bytes()
     if atlas["path"] != ATLAS.relative_to(ROOT).as_posix() or atlas["sha256"] != digest(ATLAS):
         raise ValueError("bullet atlas integrity mismatch")
-    if len(png) > 1024 * 1024 or png[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" or png[24:29] != bytes((8, 6, 0, 0, 0)):
+    if len(png) > MAX_PNG_BYTES or png[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" or png[24:29] != bytes((8, 6, 0, 0, 0)):
         raise ValueError("bullet atlas must be bounded RGBA PNG")
     width, height = struct.unpack(">II", png[16:24])
-    if [width, height] != [atlas["width"], atlas["height"]] or not 1 <= min(width, height) <= max(width, height) <= 1024 or atlas["scale"] != ZOOM:
+    if [width, height] != [atlas["width"], atlas["height"]] or not 1 <= min(width, height) <= max(width, height) <= MAX_ATLAS_SIDE or atlas["scale"] != ZOOM:
         raise ValueError("invalid bullet atlas dimensions")
     for style in actual_styles[len(FAMILIES):]:
         visual = style["visual"]
@@ -398,21 +495,25 @@ def verify():
             raise ValueError("bullet sprite outside atlas")
         if visual["sizePx"] != [w / ZOOM, h / ZOOM] or len(visual["offsetPx"]) != 2:
             raise ValueError("bullet sprite registration differs from raster scale")
-    print(f"combat bullet styles: {len(FAMILIES)} triangles, {len(SPRITES)} source sprites, "
-          f"{width}x{height}, {len(png)} bytes; closure matches")
+    print(f"combat bullet styles: styles={len(actual_styles)} sources={len(catalog['sources'])} "
+          f"JSON={len(catalog_bytes)}B PNG={len(png)}B decodedRGBA={width * height * 4}B "
+          f"{width}x{height} catalogSha256={hashlib.sha256(catalog_bytes).hexdigest()}; closure matches")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare derived output with XFL sources")
     args = parser.parse_args()
+    validate_runtime_budgets()
+    validate_packing_fixtures()
     if args.check:
         verify()
         return
-    rendered = (json.dumps(build(), ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    rendered, png = build()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    ATLAS.write_bytes(png)
     OUTPUT.write_bytes(rendered)
-    print("wrote " + str(OUTPUT.relative_to(ROOT)))
+    verify()
 
 
 if __name__ == "__main__":

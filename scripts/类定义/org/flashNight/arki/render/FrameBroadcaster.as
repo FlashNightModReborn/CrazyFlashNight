@@ -306,7 +306,12 @@ class org.flashNight.arki.render.FrameBroadcaster {
             Number(_root.帧计时器.当前帧数));
 
         org.flashNight.neur.Server.Issue205SourceProbe.mark(6);
-        if (sm.sendSocketMessage(msg) && inputOrigin != null) {
+        var sendAttempted:Boolean = sm.sendSocketMessage(msg);
+        if (sendAttempted === false) {
+            // 连接已不可用。已序列化的增量随连接退休，下次授予以新 epoch 重建。
+            if (chainPayload != null) org.flashNight.arki.render.ChainVisualBridge.disconnect();
+            org.flashNight.arki.render.NativeFrameTag.hide();
+        } else if (sendAttempted && inputOrigin != null) {
             _versionedOrigins[inputOrigin.inputFrameSeq & 63] = inputOrigin;
             cell.recordPhase("comboSent", sm.currentFrame);
         }

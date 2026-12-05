@@ -63,8 +63,8 @@ namespace CF7Launcher.Tests.Bus
                 _bulletReady.Release();
             };
             _frameTask.RayVisualRejected = () => Interlocked.Increment(ref _rayRejected);
-            _frameTask.ChainVisualRejected = () => Interlocked.Increment(ref _chainRejected);
-            _frameTask.BulletVisualRejected = () => Interlocked.Increment(ref _bulletRejected);
+            _frameTask.ChainVisualRejected = _ => Interlocked.Increment(ref _chainRejected);
+            _frameTask.BulletVisualRejected = _ => Interlocked.Increment(ref _bulletRejected);
             _frameTask.BulletVisualCleared = () => Interlocked.Increment(ref _bulletCleared);
             _server = new XmlSocketServer(router, AllowLoopbackXmlSocketPeerAuthority.Instance);
             _server.SetFrameHandler(_frameTask);

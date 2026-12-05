@@ -72,7 +72,9 @@ class org.flashNight.gesh.tooltip.TooltipInputProjection {
             projection.isVerticalBullet = baseline.bullet
                 ? BulletTypeUtil.isVertical(baseline.bullet) : false;
             var lightItem:Object = calculated != null ? calculated : itemData;
-            var tags:Object = TagManager.buildPresentTagsDict(mods, lightItem, ModRegistry.getModDict());
+            var dict:Object = ModRegistry.getModDict();
+            var tags:Object = TagManager.buildPresentTagsDict(
+                ModRegistry.activeMods(name, mods, dict), lightItem, dict);
             projection.electric = !!tags["电力"];
             if (itemData.use == "刀") {
                 projection.bladeCount = baseline.bladeCount > 0
@@ -145,8 +147,9 @@ class org.flashNight.gesh.tooltip.TooltipInputProjection {
         var out:Object = {};
         if (mods == null || mods.length == 0) return out;
         var granted:Object = null;
-        for (var i:Number = 0; i < mods.length; i++) {
-            var info:Object = EquipmentUtil.modDict[mods[i]];
+        var active:Array = ModRegistry.activeMods(item.name, mods, EquipmentUtil.modDict);
+        for (var i:Number = 0; i < active.length; i++) {
+            var info:Object = EquipmentUtil.modDict[active[i]];
             if (info != null && info.grantsUseDict != null) {
                 if (granted == null) granted = {};
                 for (var useName:String in info.grantsUseDict) granted[useName] = true;
@@ -159,13 +162,15 @@ class org.flashNight.gesh.tooltip.TooltipInputProjection {
             var name:String = mods[i];
             if (!name) continue;
             info = EquipmentUtil.modDict[name];
+            var dormant:Boolean = ModRegistry.isDormantForHost(item.name, info);
             // Empty arrays/null explicitly mean no match; the TS engine never guesses.
             out[name] = {
                 present:info != null,
-                useCases:info == null ? [] : copy(ModRegistry.matchUseSwitchAll(info, lookup), 0),
-                bulletCases:info == null ? [] : copy(ModRegistry.matchBulletSwitchAll(info, bullet), 0),
-                skill:info == null ? null : copy(ModRegistry.resolveSkillForUse(info, lookup), 0)
+                useCases:info == null || dormant ? [] : copy(ModRegistry.matchUseSwitchAll(info, lookup), 0),
+                bulletCases:info == null || dormant ? [] : copy(ModRegistry.matchBulletSwitchAll(info, bullet), 0),
+                skill:info == null || dormant ? null : copy(ModRegistry.resolveSkillForUse(info, lookup), 0)
             };
+            if (dormant) out[name].dormant = true;
         }
         return out;
     }

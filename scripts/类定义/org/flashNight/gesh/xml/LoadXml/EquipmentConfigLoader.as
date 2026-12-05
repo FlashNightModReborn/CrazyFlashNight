@@ -1,5 +1,6 @@
 ﻿import org.flashNight.gesh.xml.LoadXml.BaseXMLLoader;
 import org.flashNight.gesh.object.ObjectUtil;
+import org.flashNight.gesh.xml.XMLParser;
 
 class org.flashNight.gesh.xml.LoadXml.EquipmentConfigLoader extends BaseXMLLoader {
     private static var instance:EquipmentConfigLoader = null;
@@ -183,6 +184,33 @@ class org.flashNight.gesh.xml.LoadXml.EquipmentConfigLoader extends BaseXMLLoade
             }
         }
 
+        var rifle:Object = config.RifleDamageConversion;
+        if (rifle) {
+            var profiles:Array = XMLParser.configureDataAsArray(rifle.Profile);
+            var byProfile:Object = {};
+            for (var p:Number = 0; p < profiles.length; p++) {
+                var profile:Object = profiles[p];
+                var profileKey:String = profile.name + ":" + profile.tier;
+                if (!profile.name || !profile.tier || !profile.bullet || byProfile[profileKey] !== undefined) {
+                    byProfile = null;
+                    break;
+                }
+                byProfile[profileKey] = profile.bullet;
+            }
+            var projectiles:Array = XMLParser.configureDataAsArray(rifle.Projectile);
+            var byProjectile:Object = {};
+            for (var j:Number = 0; j < projectiles.length; j++) {
+                var projectile:Object = projectiles[j];
+                if (!projectile.mod || !projectile.bullet || !projectile.operator
+                        || byProjectile[projectile.mod] !== undefined) {
+                    byProjectile = null;
+                    break;
+                }
+                byProjectile[projectile.mod] = projectile;
+            }
+            result.rifleConversionProfiles = byProfile;
+            result.rifleConversionProjectiles = byProjectile;
+        }
         return result;
     }
 

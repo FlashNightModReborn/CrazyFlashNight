@@ -742,7 +742,7 @@ namespace CF7Launcher.Bus
                     // 受控视觉故障上报：V{channel}|{reason}。消息本身已在 HandleMessage
                     // 完成当前连接代校验；有界字段校验在 FrameTask.HandleVisualFault。
                     if (_frameTask != null)
-                        _frameTask.HandleVisualFault(message.Substring(1));
+                        _frameTask.HandleVisualFault(message.Substring(1),connectionGen);
                     return;
                 }
 

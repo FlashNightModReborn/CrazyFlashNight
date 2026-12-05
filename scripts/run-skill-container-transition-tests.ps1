@@ -43,11 +43,11 @@ $hostSettings=[IO.File]::ReadAllText((Join-Path $hostSource 'PublishSettings.xml
     -CompileTargetRelativePath 'scripts/tmp-skill-container-native-host/ShootReloadNativeHost.xfl' `
     -CompileSwfRelativePath 'SkillContainerTransitionNativeHost.swf' `
     -TemplateRelativePath $relative `
-    -SuiteRelativePaths @('scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/SkillContainerTransitionTest.as') `
-    -SuiteFqns @('org.flashNight.arki.unit.UnitComponent.Routing.SkillContainerTransitionTest') `
-    -AdditionalAsRelativePaths @('scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as','scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionTest.as','scripts/逻辑/单位函数/单位函数_lsy_主角技能.as','scripts/引擎/引擎_fs_技能路由.as','scripts/引擎/引擎_fs_战技路由.as','scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as','scripts/类定义/org/flashNight/arki/unit/Action/Melee/BladeShootCore.as','scripts/类定义/org/flashNight/arki/unit/Action/Skill/IchimonjiMovement.as','scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as') `
-    -ExpectedTracePatterns @('(?m)^SkillContainerTransitionTest Tests Passed: 65\r?$','(?m)^SkillContainerTransitionTest Tests Failed: 0\r?$') `
-    -SuccessSummary 'Actual things0 skill timelines, production routing and attribute functions; disposable unit fixture, no full-game hit acceptance' `
+    -SuiteRelativePaths @('scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/SkillContainerTransitionTest.as','scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/PistolSkillAdmissionTest.as') `
+    -SuiteFqns @('org.flashNight.arki.unit.UnitComponent.Routing.SkillContainerTransitionTest','org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest') `
+    -AdditionalAsRelativePaths @('scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as','scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionTest.as','scripts/逻辑/单位函数/单位函数_lsy_主角技能.as','scripts/逻辑/单位函数/单位函数_雾人_手枪搓招指令.as','scripts/引擎/引擎_fs_技能路由.as','scripts/引擎/引擎_fs_战技路由.as','scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as','scripts/类定义/org/flashNight/arki/unit/Action/Melee/BladeShootCore.as','scripts/类定义/org/flashNight/arki/unit/Action/Skill/IchimonjiMovement.as','scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as') `
+    -ExpectedTracePatterns @('(?m)^SkillContainerTransitionTest Tests Passed: 65\r?$','(?m)^SkillContainerTransitionTest Tests Failed: 0\r?$','(?m)^PistolSkillAdmissionTest Tests Passed: [1-9][0-9]*\r?$','(?m)^PistolSkillAdmissionTest Tests Failed: 0\r?$') `
+    -SuccessSummary 'Actual things0 skill timelines, production routing, pistol-skill admission and reload; disposable unit and inventory fixture' `
     -AsyncBehaviorTimeoutSeconds 180 -TimeoutSeconds $TimeoutSeconds
 } finally {
     $prepareMutex.ReleaseMutex()

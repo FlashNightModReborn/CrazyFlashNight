@@ -19,7 +19,7 @@ import org.flashNight.naki.RandomNumberEngine.PinkNoiseEngine;
 /**
  * 爆炸中心散射测试套件：覆盖 XML 解析与校验、真实 3XD的素材 / 原版素材库-子弹 联调、
  * NA45 母弹单位/撞墙/落地散射、天然最大射程不散射、Boss Lady 爆炸狙击子弹回归、
- * 0~360 随机散射与跟随母弹飞行方向、次级穿刺子弹穿透、毫秒暂停隔离计时与幂等防嵌套。
+ * 原生扇区散射与跟随母弹飞行方向、次级穿刺子弹穿透、毫秒暂停隔离计时与幂等防嵌套。
  */
 class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest {
     private static var passed:Number, failed:Number, ticks:Number, loaded:Number, phase:Number;
@@ -411,13 +411,13 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
         check(configured.bulletType == "次级穿刺子弹"
             && configured.count == 5
             && configured.speed == 25
-            && configured.lifetimeMs == 320
+            && configured.lifetimeMs == 400
             && close(configured.powerScale, 0.2, 0.0001)
             && isNaN(configured.fixedPower)
             && configured.fallbackPower == 100
-            && configured.minAngle == 0
-            && configured.maxAngle == 360,
-            "production InfoLoader config matches issue 263 defaults");
+            && configured.minAngle == -30
+            && configured.maxAngle == 30,
+            "production InfoLoader config matches the authored NA45 fan and lifetime");
     }
 
     // 3. 真实发布素材命中敌方单位 + 属性快照/noShell/淬毒不重扣 + 爆炸移除
@@ -458,8 +458,8 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
         createShooter("右");
         mapWallActive = true;
         mapWallX = 200;
-        // 角度 0, 180, 0, 180, 0 => 3 颗向右(向墙内)，2 颗向左(向墙外)
-        ExplosionScatter.rngOverride = makeSeqRng([0, 0.5, 0, 0.5, 0]);
+        // 朝右入射，原生 ±30° 扇形全部指向墙内。
+        ExplosionScatter.rngOverride = makeSeqRng([0, 0.25, 0.5, 0.75, 1]);
         var bWall:MovieClip = fireBullet("爆炸集束子弹", 150, -200, 0, 50, 200, 0);
         stepBullet(bWall);
         stepBullet(bWall);
@@ -470,24 +470,17 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
 
         var spawnX:Number = wallChildren[0].props.shootX;
         check(spawnX < 200 && spawnX > 195, "wall explosion origin snaps cleanly outside wall: " + spawnX);
-        var outwardClips:Array = [];
         var inwardClips:Array = [];
         for (var i:Number = 0; i < wallChildren.length; i++) {
             var cc:MovieClip = MovieClip(wallChildren[i].clip);
             check(cc._parent === stockLib, "all 5 wall children survive birth frame " + i);
             if (cc.xmov > 0) inwardClips.push(cc);
-            else outwardClips.push(cc);
         }
-        check(inwardClips.length == 3 && outwardClips.length == 2, "expected 3 inward and 2 outward wall children");
-
-        var allWallKids:Array = inwardClips.concat(outwardClips);
-        stepMany(allWallKids);
-        stepMany(allWallKids);
+        check(inwardClips.length == 5, "the production fan sends all five children toward the wall");
+        stepMany(inwardClips);
+        stepMany(inwardClips);
         for (i = 0; i < inwardClips.length; i++) {
             check(inwardClips[i]._parent == undefined, "inward child vanishes on wall hit frame 1: " + i);
-        }
-        for (i = 0; i < outwardClips.length; i++) {
-            check(outwardClips[i]._parent != null && outwardClips[i]._x < spawnX, "outward child survives and moves away from wall " + i);
         }
         cleanup();
 
@@ -495,8 +488,8 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
         tag = "ground-hit";
         createShooter("右");
         mapWallActive = false;
-        // 向下 90 度射向地面：baseAngle=90, rng=[0,0.5,0,0.5,0] => 90度向下(3)与 -90度向上(2)
-        ExplosionScatter.rngOverride = makeSeqRng([0, 0.5, 0, 0.5, 0]);
+        // 向下入射，原生扇形覆盖 60° 至 120°。
+        ExplosionScatter.rngOverride = makeSeqRng([0, 0.25, 0.5, 0.75, 1]);
         var bGround:MovieClip = fireBullet("爆炸集束子弹", 0, -10, 0, 50, 200, 90);
         stepBullet(bGround);
         stepBullet(bGround);
@@ -508,21 +501,15 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
         check(spawnY <= 0 && spawnY >= -5, "ground explosion origin snaps near ground y<=0: " + spawnY);
 
         var downKids:Array = [];
-        var upKids:Array = [];
         for (i = 0; i < groundChildren.length; i++) {
             var gc:MovieClip = MovieClip(groundChildren[i].clip);
             if (gc.ymov > 0) downKids.push(gc);
-            else upKids.push(gc);
         }
-        check(downKids.length == 3 && upKids.length == 2, "expected 3 downward and 2 upward ground children");
-        var allGroundKids:Array = downKids.concat(upKids);
-        stepMany(allGroundKids);
-        stepMany(allGroundKids);
+        check(downKids.length == 5, "the production fan sends all five children toward the ground");
+        stepMany(downKids);
+        stepMany(downKids);
         for (i = 0; i < downKids.length; i++) {
             check(downKids[i]._parent == undefined, "downward child vanishes on ground impact " + i);
-        }
-        for (i = 0; i < upKids.length; i++) {
-            check(upKids[i]._parent != null && upKids[i]._y < spawnY, "upward child survives above ground " + i);
         }
         cleanup();
     }
@@ -541,13 +528,14 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
         cleanup();
     }
 
-    // 7. 真实 Math.random 0~360 全象限随机分布 + 跟随母弹飞行方向 (不受发射者后续转向或销毁影响)
+    // 7. 真实 Math.random 扇区分布与母弹飞行方向
     private static function testDistributionAndDirection():Void {
-        // 7a. 0~360 随机四象限分布
+        // 7a. 原生 ±30° 扇区随机分布
         tag = "random-dist";
         createShooter("右");
         ExplosionScatter.rngOverride = null;
-        var q1:Boolean = false, q2:Boolean = false, q3:Boolean = false, q4:Boolean = false;
+        var insideFan:Boolean = true, above:Boolean = false, below:Boolean = false;
+        var maxSlope:Number = Math.tan(30.01 * Math.PI / 180);
         var firstBurstAngles:Array = [];
         var differsFromFirst:Boolean = false;
         for (var burst:Number = 0; burst < 6; burst++) {
@@ -566,17 +554,16 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
             var kc:MovieClip = MovieClip(randKids[i].clip);
             var vx:Number = kc.xmov;
             var vy:Number = kc.ymov;
-            if (vx > 0 && vy > 0) q1 = true;
-            if (vx < 0 && vy > 0) q2 = true;
-            if (vx < 0 && vy < 0) q3 = true;
-            if (vx > 0 && vy < 0) q4 = true;
+            insideFan = insideFan && vx > 0 && Math.abs(vy / vx) <= maxSlope;
+            if (vy < 0) above = true;
+            if (vy > 0) below = true;
             if (i < 5) {
                 firstBurstAngles.push(randKids[i].props.fixedRotation);
             } else if (!close(randKids[i].props.fixedRotation, firstBurstAngles[i % 5], 0.001)) {
                 differsFromFirst = true;
             }
         }
-        check(q1 && q2 && q3 && q4, "real Math.random 0~360 scatters across all 4 quadrants");
+        check(insideFan && above && below, "random children remain inside the authored fan on both sides of the parent axis");
         check(differsFromFirst, "repeated bursts produce genuinely random angles");
         cleanup();
 
@@ -622,16 +609,16 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
         stepBullet(b);
         mapWallActive = false;
         var kids:Array = recordsFor("次级穿刺子弹");
-        check(kids.length == 5, "wall burst created 5 piercing children flying left");
+        check(kids.length == 5, "wall burst created 5 piercing children");
         var probe:MovieClip = MovieClip(kids[0].clip);
         for (var i:Number = 1; i < kids.length; i++) {
             MovieClip(kids[i].clip).removeMovieClip();
         }
-        check(probe.xmov < -24 && probe.pierceLimit == 3, "probe 次级穿刺子弹 flies left at speed 25 with pierceLimit=3");
+        check(probe.xmov > 24 && probe.pierceLimit == 3, "probe 次级穿刺子弹 follows the rightward parent at speed 25 with pierceLimit=3");
 
         // 次级穿刺子弹第 1 帧有 area；命中第 1 个敌人后播 "爆炸"(帧2)，后续第 3、6、9 帧各有 area。
         var hitDamaged:Array = [];
-        var e1:MovieClip = addEnemy(probe._x - 2, 0, 25, -100, 20);
+        var e1:MovieClip = addEnemy(probe._x + 2, 0, 25, -100, 20);
         stepBullet(probe);
         hitDamaged.push(e1.hp < e1.hp满血值);
         e1.dispatcher.destroy();
@@ -642,7 +629,7 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
         for (var f:Number = 2; f <= 9 && probe._parent != null; f++) {
             probe.gotoAndStop(f);
             if (probe.area != null) {
-                addEnemy(probe._x - 2, 0, 25, -100, 20);
+                addEnemy(probe._x + 2, 0, 25, -100, 20);
             }
             stepBullet(probe);
             for (var tIdx:Number = 0; tIdx < targets.length; tIdx++) {
@@ -696,20 +683,20 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
                 "paused ms do not advance lifetime " + i);
         }
 
-        // 解除暂停，推进到 319ms：仍存活
+        // 解除暂停，推进到 399ms：仍存活
         _root.暂停 = false;
-        mockClockMs = 6319;
+        mockClockMs = 6399;
         stepMany(kids);
         for (i = 0; i < kids.length; i++) {
-            check(MovieClip(kids[i])._parent != null && kids[i].__scatterLifetime.elapsedMs == 319,
-                "child survives at 319ms < 320ms " + i);
+            check(MovieClip(kids[i])._parent != null && kids[i].__scatterLifetime.elapsedMs == 399,
+                "child survives at 399ms < 400ms " + i);
         }
 
-        // 到达 320ms：包括无 area 的 kids[0] 在内全部销毁
-        mockClockMs = 6320;
+        // 到达 400ms：包括无 area 的 kids[0] 在内全部销毁
+        mockClockMs = 6400;
         stepMany(kids);
         for (i = 0; i < kids.length; i++) {
-            check(MovieClip(kids[i])._parent == undefined, "child expires at 320ms (" + i + ")");
+            check(MovieClip(kids[i])._parent == undefined, "child expires at 400ms (" + i + ")");
         }
         cleanup();
     }
@@ -750,7 +737,7 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
         cleanup();
     }
 
-    // 原生时间轴 async 阶段：phase 1 测天然最大射程飞完 14 帧不爆炸不散射；phase 2 测真 getTimer() 320ms 过期
+    // 原生时间轴异步阶段：原生消失、爆炸帧和真实 getTimer() 生命周期验证。
     private static function tick():Void {
         if (done) return;
         ticks++;
@@ -863,7 +850,7 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
                 check(countType("小火焰爆炸") == 1, "native Lady 爆炸狙击子弹 emits 1 小火焰爆炸");
                 check(countType("次级穿刺子弹") == 0, "native Lady 爆炸狙击子弹 emits 0 次级穿刺子弹");
 
-                // 进入 phase 5：真实墙钟 getTimer() 320ms 散射生命周期与单位命中原生爆炸
+                // 进入 phase 5：真实 getTimer() 400ms 散射生命周期与单位命中原生爆炸
                 tag = "live-clock";
                 cleanup();
                 createShooter("右");
@@ -902,7 +889,7 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterTest 
                 var liveBlasts:Array = recordsFor("小火焰爆炸");
                 check(liveBlasts.length == 1 && liveBlasts[0].clip._parent === xdLib, "live native unit-hit burst spawned 1 小火焰爆炸 from 3XD的素材");
                 check(MovieClip(live.parent)._parent == undefined, "live native unit-hit parent 爆炸集束子弹 removed itself");
-                check(elapsed >= 300 && elapsed <= 1000, "live getTimer() expired all 5 children near 320ms: " + elapsed + "ms");
+                check(elapsed >= 380 && elapsed <= 1000, "live getTimer() expired all 5 children near 400ms: " + elapsed + "ms");
                 trace("ExplosionScatterCase live-clock elapsedMs=" + elapsed + " blasts=" + liveBlasts.length + " children=" + live.children.length);
                 finish();
             } else if (elapsed > 2000) {

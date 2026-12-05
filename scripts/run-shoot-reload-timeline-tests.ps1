@@ -120,6 +120,24 @@ if ($Awp) {
         '(?m)^\[AWP_CASE\] case=awp-run-ready-R-wheel-after .*debit=1 .*result=observed\r?$')
     $focusedRun.SuccessSummary = 'Production AWP control-block inputs, reload phases and bounded failure capture'
 }
+if (!$Awp) {
+    # Load the same position and ancestry helpers as the actual Hunter timeline.
+    $bulletPath = 'scripts/逻辑/战斗系统/战斗系统_fs_lsy_aka_重写子弹生成逻辑.as'
+    $parentPath = 'scripts/引擎/引擎_fs_调试模式.as'
+    $bulletSource = [IO.File]::ReadAllText((Join-Path $projectDir $bulletPath), $utf8)
+    $parentSource = [IO.File]::ReadAllText((Join-Path $projectDir $parentPath), $utf8)
+    $initializeBullet = [regex]::Match($bulletSource, '(?ms)^_root\.子弹属性初始化 = function.*?^\}').Value
+    $getParent = [regex]::Match($parentSource, '(?ms)^_root\.获得父节点 = function.*?^\};').Value
+    if (!$initializeBullet -or !$getParent) { throw 'Hunter production helper extraction did not match.' }
+
+    $template = [IO.File]::ReadAllText((Join-Path $projectDir $focusedRun.TemplateRelativePath), $utf8)
+    $renderedTemplate = $template.Replace('__HUNTER_PRODUCTION_HELPERS__', "$initializeBullet`n$getParent")
+    if ($renderedTemplate -ceq $template) { throw 'Hunter test template is missing its production helpers marker.' }
+    $focusedRun.TemplateRelativePath = 'scripts/tmp-shoot-reload-native-host/TestLoader.as.template'
+    [IO.File]::WriteAllText((Join-Path $projectDir $focusedRun.TemplateRelativePath), $renderedTemplate, [Text.UTF8Encoding]::new($true))
+    $focusedRun.AdditionalAsRelativePaths += @($bulletPath, $parentPath,
+        'scripts/逻辑/单位函数/单位函数_雾人_手枪搓招指令.as')
+}
 & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') @focusedRun
 } finally {
     $prepareMutex.ReleaseMutex()

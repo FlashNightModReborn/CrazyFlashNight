@@ -49,23 +49,53 @@ class org.flashNight.arki.item.BaseItem{
         var __value = initObject.value;
         if(!__value || !ItemUtil.isItem(__name)) return null;
         if(ItemUtil.isEquipment(__name) && !(__value.mods instanceof Array)){
-            __value.mods = readInstalledMods(__value.mods);
+            __value.mods = readInstalledMods(__value.mods, true);
         }
         return new BaseItem(__name, __value, initObject.lastUpdate);
     }
 
     /** 旧槽位对象用字符串值或插件名键记录配件，空对象仍归一化为空数组。 */
-    public static function readInstalledMods(mods):Array {
+    public static function readInstalledMods(mods, restoreOrder:Boolean):Array {
         if (mods instanceof Array) return mods;
         var normalized:Array = [];
         if (mods === null || typeof mods != "object") return normalized;
+        var keys:Array = restoreOrder ? [] : null;
+        var numericSlots:Boolean = true;
         for (var key:String in mods) {
             if (key.substr(0, 2) == "__"
                     || (typeof mods.hasOwnProperty == "function" && !mods.hasOwnProperty(key))) continue;
-            var value:Object = mods[key];
-            normalized.push(typeof value == "string" ? String(value) : key);
+            if (keys) {
+                keys.push(key);
+                var index:Number = Number(key);
+                if (numericSlots && (!isFinite(index) || index < 0 || index != Math.floor(index) || String(index) != key)) {
+                    numericSlots = false;
+                }
+            } else {
+                normalized.push(typeof mods[key] == "string" ? String(mods[key]) : key);
+            }
+        }
+        if (keys) {
+            if (numericSlots) keys.sort(compareLegacyModSlots);
+            else keys.sort(compareLegacyModKeys);
+            for (var i:Number = 0; i < keys.length; i++) {
+                key = keys[i];
+                normalized.push(typeof mods[key] == "string" ? String(mods[key]) : key);
+            }
         }
         return normalized;
+    }
+
+    private static function compareLegacyModKeys(left:String, right:String):Number {
+        var length:Number = Math.min(left.length, right.length);
+        for (var i:Number = 0; i < length; i++) {
+            var difference:Number = left.charCodeAt(i) - right.charCodeAt(i);
+            if (difference != 0) return difference;
+        }
+        return left.length - right.length;
+    }
+
+    private static function compareLegacyModSlots(left:String, right:String):Number {
+        return Number(left) - Number(right);
     }
 
     /** 完整装备值可以在暂存、拾取与快捷装备之间使用同一构造入口。 */

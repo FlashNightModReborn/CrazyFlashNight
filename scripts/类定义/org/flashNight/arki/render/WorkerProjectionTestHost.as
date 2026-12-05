@@ -23,9 +23,9 @@ class org.flashNight.arki.render.WorkerProjectionTestHost {
         var generation:Number=1000+session;
         var styles:Array=[{ordinaryLinkage:"ordinary",gunChainUnitLinkage:"单元体-普通子弹"}];
         var prefixes:Array=["横向联弹","纵向联弹"];
-        BulletVisualProbe.resetScene();BulletVisualProbe.configure({version:1,mode:"native",digest:digest,
+        BulletVisualProbe.resetScene();BulletVisualProbe.configure({version:2,mode:"native",digest:digest,
             maxOrdinary:1024,maxTotal:16384,styles:styles,gunChainPrefixes:prefixes});
-        ChainVisualBridge.resetScene();ChainVisualBridge.configure({version:1,mode:"native",digest:digest,
+        ChainVisualBridge.resetScene();ChainVisualBridge.configure({version:2,mode:"native",digest:digest,
             maxUnits:15360,styles:styles,gunChainPrefixes:prefixes});
         RayVisualBridge.resetScene();RayVisualBridge.disconnect();
         var rayNames:Array=RayStyleRegistry.getStyleNames(),rayStyles:Array=[];

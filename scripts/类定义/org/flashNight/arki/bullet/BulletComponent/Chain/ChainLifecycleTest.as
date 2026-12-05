@@ -45,7 +45,7 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainLifecycleTest {
     private static function releaseClip(clip:MovieClip):Void { clip.removeMovieClip(); }
 
     private static function capabilities(capacity:Number):Object {
-        return {version:1, mode:"native", maxUnits:15360,
+        return {version:2, mode:"native", maxUnits:15360,
             styles:[{gunChainUnitLinkage:"单元体-普通子弹"}, {gunChainUnitLinkage:"单元体-加强普通子弹"},
                 {gunChainUnitLinkage:null}, {gunChainUnitLinkage:null}, {gunChainUnitLinkage:null},
                 {gunChainUnitLinkage:"单元体-穿刺子弹"}, {gunChainUnitLinkage:"单元体-次级穿刺子弹"},

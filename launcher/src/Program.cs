@@ -1694,7 +1694,7 @@ class Program
                 capStyles.Add(new { id = style.Id, ordinaryLinkage = style.OrdinaryLinkage,
                     gunChainUnitLinkage = style.GunChainUnitLinkage });
             string MakeBulletCaps(string mode) => JsonSerializer.Serialize(new {
-                task = "bullet_visual_caps", version = 1, mode,
+                task = "bullet_visual_caps", version = 2, mode,
                 maxOrdinary = CF7Launcher.Guardian.WorldCompositor.BulletVisualFrame.OrdinaryLimit,
                 maxTotal = CF7Launcher.Guardian.WorldCompositor.BulletVisualFrame.TotalLimit,
                 digest = bulletVisualCatalog.Sha256,
@@ -1704,7 +1704,7 @@ class Program
             string shadowCaps = MakeBulletCaps("shadow");
             string nativeCaps = MakeBulletCaps("native");
             string MakeChainCaps(string mode) => JsonSerializer.Serialize(new {
-                task="chain_visual_caps",version=1,mode,maxUnits=CF7Launcher.Guardian.WorldCompositor.ChainVisualFrame.MaxUnits,
+                task="chain_visual_caps",version=2,mode,maxUnits=CF7Launcher.Guardian.WorldCompositor.ChainVisualFrame.MaxUnits,
                 digest=bulletVisualCatalog.Sha256,gunChainPrefixes=bulletVisualCatalog.GunChainPrefixes,styles=capStyles
             })+"\0";
             string chainOffCaps=MakeChainCaps("shadow"),chainOnCaps=MakeChainCaps("native");
@@ -2421,6 +2421,7 @@ class Program
         frameTask.BulletVisualObserved=worldCompositor.ObserveBulletFrame;
         frameTask.BulletVisualRejected=worldCompositor.RejectBulletFrame;
         frameTask.ChainVisualRejected=worldCompositor.RejectBulletFrame;
+        frameTask.ProjectileSourceRejected=worldCompositor.TraceProjectileRejection;
         frameTask.BulletVisualCleared=worldCompositor.ClearBulletFrame;
         socketServer.OnClientDisconnectedForGeneration += generation => {
             if (bulletCapabilityPublisher?.Disconnected(generation) == true)

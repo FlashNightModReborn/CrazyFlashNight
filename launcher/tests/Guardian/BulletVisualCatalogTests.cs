@@ -186,14 +186,13 @@ namespace CF7Launcher.Tests.Guardian
             var shadow = new BulletVisualShadow(BulletVisualCatalog.Load(ProjectRoot()));
             Assert.NotNull(shadow.Observe("1|100|1|1|0;0,10,20,0,100,100,100;1,30,40,0,100,100,100", 7));
             string firstCoverage = shadow.CoverageForTests();
-            Assert.StartsWith("normal.plain=1/1,chain.plain=0/0,normal.enhanced=0/0,chain.enhanced=1/1,", firstCoverage);
-            Assert.Contains("normal.secondary-pierce=0/0", firstCoverage);
+              Assert.Equal("normal.plain=1/1,chain.plain=0/0,normal.enhanced=0/0,chain.enhanced=1/1", firstCoverage);
             Assert.Null(shadow.Observe("1|100|1|1|0;0,10,20,0,100,100,100;1,30,40,0,100,100,100", 7));
             Assert.Equal(firstCoverage, shadow.CoverageForTests());
             shadow.ResetIfGeneration(6);
             Assert.Contains("chain.enhanced=1/1", shadow.CoverageForTests());
             shadow.ResetIfGeneration(7);
-            Assert.Contains("chain.enhanced=0/0", shadow.CoverageForTests());
+              Assert.Empty(shadow.CoverageForTests());
         }
 
         private static string ProjectRoot()

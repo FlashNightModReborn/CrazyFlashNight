@@ -259,6 +259,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private double _lastBulletCapAttemptMs;
         private double _bulletCaptureNotReadyMs;
         private long _lastBulletFrameLogTicks;
+        private int _firstProjectileRejectGeneration = int.MinValue;
         private int _targetHeight=1080, _appliedHeight=-1, _effectLevel;
         private RenderPresentationRequest _renderCompletion;
         private sealed class RenderPresentationRequest
@@ -387,7 +388,29 @@ namespace CF7Launcher.Guardian.WorldCompositor
         {
             EnterRenderFault("projectile_" + reason, error ?? new InvalidOperationException(reason));
         }
-        internal void RejectBulletFrame() => ProjectileRenderFault("frame_rejected", null);
+        internal void RejectBulletFrame(ProjectileFrameRejection rejection)
+        {
+            TraceProjectileRejection(rejection);
+            ProjectileRenderFault("frame_rejected", null);
+        }
+
+        internal void TraceProjectileRejection(ProjectileFrameRejection rejection)
+        {
+            lock (_weatherCameraLock)
+            {
+                if (rejection.Generation <= _firstProjectileRejectGeneration)
+                {
+                    PerfTrace.Counter("projectile.frame.reject_repeated");
+                    return;
+                }
+                _firstProjectileRejectGeneration = rejection.Generation;
+            }
+            var error = rejection.Error;
+            LogManager.Log(FormattableString.Invariant(
+                $"event=projectile_frame_first_reject channel={rejection.Channel} reason={error.Reason} rejectQpc={rejection.RejectionTimestamp} handlerQpc={Stopwatch.GetTimestamp()} generation={rejection.Generation} epoch={Value(error.Epoch)} seq={Value(error.Sequence)} tick={Value(error.Tick)} group={Value(error.Group)} unit={Value(error.Unit)} step={Value(error.Step)} field={error.Field ?? "null"} row={Value(error.Row)} payloadChars={rejection.PayloadCharacters} sample=\"{rejection.Sample}\""));
+
+            static string Value(int? value) => value?.ToString(CultureInfo.InvariantCulture) ?? "null";
+        }
         /// <summary>
         /// AS2 视觉桥主动上报的源端致命故障（容量/配对协议错误）。字段已被
         /// FrameTask.HandleVisualFault 有界校验；消息天然绑定当前连接代。

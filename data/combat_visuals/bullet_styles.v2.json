@@ -1,7 +1,7 @@
 {
   "schema": "cf7-combat-bullet-styles.v2",
   "generator": "tools/combat-bullet-visuals/build.py",
-  "generatorSha256": "65caf1d07371c892082a581cea01e615f7ebd65453ba43eb942b9b032bfd51e6",
+  "generatorSha256": "82dcab10ab1a1746cf58a0203a3f73861bea3040dd3f25e0cf396a9101a95095",
   "sources": [
     {
       "path": "flashswf/arts/new/雾人整合特效.swf",
@@ -159,7 +159,7 @@
   "tools": [
     {
       "path": "tools/combat-bullet-visuals/build.py",
-      "sha256": "65caf1d07371c892082a581cea01e615f7ebd65453ba43eb942b9b032bfd51e6"
+      "sha256": "82dcab10ab1a1746cf58a0203a3f73861bea3040dd3f25e0cf396a9101a95095"
     },
     {
       "path": "tools/combat-fx-assets/build.py",
@@ -423,8 +423,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          750,
-          74,
+          64,
+          145,
           131,
           3
         ],
@@ -453,8 +453,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          396,
           2,
+          74,
           182,
           20
         ],
@@ -483,8 +483,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          2,
-          74,
+          182,
+          98,
           182,
           19
         ],
@@ -513,8 +513,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          885,
-          74,
+          199,
+          145,
           131,
           3
         ],
@@ -543,8 +543,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          188,
-          74,
+          2,
+          122,
           182,
           19
         ],
@@ -573,8 +573,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          374,
-          74,
+          188,
+          122,
           122,
           12
         ],
@@ -603,8 +603,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          763,
           2,
+          98,
           176,
           20
         ],
@@ -633,8 +633,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          582,
-          2,
+          188,
+          74,
           177,
           20
         ],
@@ -693,8 +693,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          626,
-          74,
+          440,
+          122,
           58,
           5
         ],
@@ -723,8 +723,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          688,
-          74,
+          2,
+          145,
           58,
           5
         ],
@@ -753,8 +753,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          500,
-          74,
+          314,
+          122,
           122,
           11
         ],
@@ -776,10 +776,10 @@
   ],
   "atlas": {
     "path": "data/combat_visuals/bullets-atlas.v2.png",
-    "sha256": "5e92cf9a57606a19aa6a525ddecf62e4eb9deadf8ee033cf92732d99fbe0cb4f",
-    "width": 1024,
-    "height": 96,
+    "sha256": "1976363592a07badd9beefdb3125d8a69660ba4807903d6bfe2a46f7c13d3361",
+    "width": 512,
+    "height": 152,
     "scale": 2,
-    "pillowVersion": "12.2.0"
+    "pillowVersion": "12.1.0"
   }
 }

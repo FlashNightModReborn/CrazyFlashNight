@@ -1,0 +1,103 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Codex/老头/重束/电弧分相" itemID="6af00000-5f3d9f96" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="电弧分相">
+      <layers>
+        <DOMLayer name="原稿变换与辉光" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧线稿" selected="true" centerPoint3DX="37" centerPoint3DY="53.1" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="-0.011215" b="-0.314514" c="-0.314529" d="0.01123" tx="46.2" ty="34.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="0.15"/>
+                  </transformationPoint>
+                  <filters>
+                    <GlowFilter color="#33CCFF"/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧线稿" selected="true" centerPoint3DX="36.85" centerPoint3DY="59.7" symbolType="graphic" loop="single frame" firstFrame="1">
+                  <matrix>
+                    <Matrix a="-0.011215" b="-0.314514" c="-0.314529" d="0.01123" tx="53.3" ty="38.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="0.15" y="-0.15"/>
+                  </transformationPoint>
+                  <filters>
+                    <GlowFilter color="#33CCFF"/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧线稿" selected="true" centerPoint3DX="32.95" centerPoint3DY="76.5" symbolType="graphic" loop="single frame" firstFrame="2">
+                  <matrix>
+                    <Matrix a="-0.011215" b="-0.314514" c="-0.314529" d="0.01123" tx="51.2" ty="46.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="0.15"/>
+                  </transformationPoint>
+                  <filters>
+                    <GlowFilter color="#33CCFF"/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧线稿" selected="true" centerPoint3DX="11.85" centerPoint3DY="89.3" symbolType="graphic" loop="single frame" firstFrame="3">
+                  <matrix>
+                    <Matrix a="-0.011215" b="-0.314514" c="-0.314529" d="0.01123" tx="50.3" ty="50.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <filters>
+                    <GlowFilter color="#33CCFF"/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧线稿" centerPoint3DX="20.35" centerPoint3DY="76.5" symbolType="graphic" loop="single frame" firstFrame="4">
+                  <matrix>
+                    <Matrix a="-0.011215" b="-0.314514" c="-0.314529" d="0.01123" tx="53.9" ty="51.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="0.15" y="-0.15"/>
+                  </transformationPoint>
+                  <filters>
+                    <GlowFilter color="#33CCFF"/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧线稿" centerPoint3DX="8" centerPoint3DY="70.65" symbolType="graphic" loop="single frame" firstFrame="5">
+                  <matrix>
+                    <Matrix a="-0.011215" b="-0.314514" c="-0.314529" d="0.01123" tx="51.6" ty="48.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-0.15"/>
+                  </transformationPoint>
+                  <filters>
+                    <GlowFilter color="#33CCFF"/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

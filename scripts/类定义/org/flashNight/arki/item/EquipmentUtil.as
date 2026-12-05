@@ -288,7 +288,7 @@ class org.flashNight.arki.item.EquipmentUtil {
     /**
      * 查找所有可用的配件材料
      */
-    public static function getAvailableModMaterials(item:BaseItem, state:Object):Array {
+    public static function getAvailableModMaterials(item:BaseItem, state:Object, includeSwapCandidates:Boolean):Array {
         if (!state || state.item !== item) state = TagManager.createModState(item, undefined);
         var raw:Object = state.raw;
         var useList:Array = modUseLists[raw.use] || [];
@@ -306,7 +306,7 @@ class org.flashNight.arki.item.EquipmentUtil {
             useList = [];
             for (var name:String in candidates) useList.push(name);
         }
-        return TagManager.filterAvailableMods(useList, item, raw, state);
+        return TagManager.filterAvailableMods(useList, item, raw, state, includeSwapCandidates);
     }
 
     /**

@@ -49,9 +49,9 @@
             <flat>
                 <weight>1</weight>
             </flat>
-            <!-- 对突击步枪提供额外结构支持 -->
+            <!-- 对突击步枪、冲锋枪和战斗步枪提供额外结构支持 -->
             <useSwitch>
-                <use name="突击步枪,冲锋枪">
+                <use name="突击步枪,冲锋枪,战斗步枪">
                     <provideTags>NOAH,电力</provideTags>
                 </use>
             </useSwitch>
@@ -62,7 +62,7 @@
         <description>高级模块化导轨系统,提供全面的战术配件平台并将配件槽扩展至3个。
         支持所有类型的战术配件。
         使子类不为[突击步枪]的枪械可以安装对应子类的配件。
-        对突击步枪额外提供NOAH与电力结构支持,使适配插件获得额外加成。</description>
+        对突击步枪、冲锋枪和战斗步枪额外提供NOAH与电力结构支持,使适配插件获得额外加成。</description>
         <tag>导轨基座</tag>
     </mod>
 
@@ -88,6 +88,12 @@
     <mod>
         <name>突击型光学瞄具</name>
         <use>长枪,手枪</use>
+        <damageConversion kind="specialize" target="首领" contract="rifle-native-v1">
+            <when mode="all">
+                <cond op="oneOf" path="weapontype" value="战斗步枪,狙击步枪"/>
+                <cond op="is" path="data.criticalhit" value="满血暴击"/>
+            </when>
+        </damageConversion>
         <stats>
             <override>
                 <criticalhit>满血暴击</criticalhit>
@@ -364,6 +370,11 @@
                     <multiplier>
                         <power>-10</power>
                     </multiplier>
+                </use>
+                <use name="狙击步枪">
+                    <percentage>
+                        <interval>-25</interval>
+                    </percentage>
                 </use>
             </useSwitch>
         </stats>

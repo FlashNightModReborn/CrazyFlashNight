@@ -442,7 +442,7 @@
       </profiles>
     </balance>
   </item>
-  <item weapontype="战斗步枪">
+  <item weapontype="狙击步枪">
     <name>中国88式狙击步枪</name>
     <displayname>C国88式狙击步枪</displayname>
     <icon>中国88式狙击步枪</icon>
@@ -470,7 +470,7 @@
       <power>1100</power>
       <impact>10</impact>
       <criticalhit>满血暴击</criticalhit>
-      <reloadPenalty>17</reloadPenalty>
+      <reloadPenalty>33</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
@@ -576,7 +576,7 @@
       <magictype>装甲</magictype>
       <impact>8</impact>
       <criticalhit>10</criticalhit>
-      <reloadPenalty>33</reloadPenalty>
+      <reloadPenalty>17</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
@@ -704,7 +704,7 @@
       <magictype>热</magictype>
     </data_fire>
   </item>
-  <item weapontype="战斗步枪">
+  <item weapontype="狙击步枪">
     <name>中国88式狙击步枪改造版</name>
     <displayname>C国88式狙击步枪改造版</displayname>
     <icon>中国88式狙击步枪改造版</icon>
@@ -733,7 +733,7 @@
       <power>1500</power>
       <impact>10</impact>
       <criticalhit>满血暴击</criticalhit>
-      <reloadPenalty>17</reloadPenalty>
+      <reloadPenalty>33</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
@@ -946,7 +946,7 @@
       <magictype>装甲</magictype>
       <impact>8</impact>
       <criticalhit>20</criticalhit>
-      <reloadPenalty>33</reloadPenalty>
+      <reloadPenalty>17</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>

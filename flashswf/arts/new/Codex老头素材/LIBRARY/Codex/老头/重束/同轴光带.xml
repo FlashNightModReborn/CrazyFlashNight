@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Codex/老头/重束/同轴光带" itemID="6af00000-ba005a85" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="同轴光带">
+      <layers>
+        <DOMLayer name="对称光带" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0" b="0.0100708" c="-0.2765503" d="0" tx="4.05" ty="0"/>
+                        </matrix>
+                        <GradientEntry color="#FF0066" ratio="0" alpha="0"/>
+                        <GradientEntry color="#FF0066" ratio=".5"/>
+                        <GradientEntry color="#FF0066" ratio="1" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-4451 -165[-4769 0 -4451 165|4611 165|4611 -165|-4451 -165" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

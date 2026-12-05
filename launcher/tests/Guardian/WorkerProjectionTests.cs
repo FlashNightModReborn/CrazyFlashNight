@@ -39,7 +39,7 @@ public class WorkerProjectionTests
         Assert.Throws<InvalidOperationException>(() => WorkerProjectionPolicy.BindCatalogs(null, raw, raw, raw));
         Assert.Throws<InvalidOperationException>(() => WorkerProjectionPolicy.BindCatalogs(new string('G', 64), raw, raw, raw));
     }
-    private sealed class Fixture : IDisposable
+    internal sealed class Fixture : IDisposable
     {
         internal List<string> Faults = new();
         internal List<JObject> Offers = new();
@@ -47,17 +47,22 @@ public class WorkerProjectionTests
         internal WorkerProjectionNegotiator Projection;
         internal bool Clean;
         internal bool StartupReady;
-        internal Fixture(bool none = true, bool send = true, bool clean = true, bool startupReady = true)
+        private readonly int generation;
+        internal Fixture(bool none = true, bool send = true, bool clean = true, bool startupReady = true,
+            string bulletDigest = null, int generation = 7)
         {
             Clean = clean;
             StartupReady = startupReady;
+            this.generation = generation;
             JObject config = Configuration(none);
             var policy = ArenaWorkerPolicy.FromConfiguration(config, (string)config["projectRoot"]);
-            Projection = new WorkerProjectionNegotiator(policy, Bindings(), (wire, generation) => {
+            JObject bindings = Bindings();
+            if (bulletDigest != null) bindings["bulletStyles"] = "sha256:" + bulletDigest.ToLowerInvariant();
+            Projection = new WorkerProjectionNegotiator(policy, bindings, (wire, generation) => {
                 Offers.Add(JObject.Parse(wire.TrimEnd('\0'))); return send;
             }, (reason, generation) => Faults.Add(reason), () => Now, startTimer: false, clean: () => Clean,
                 startupReady: () => StartupReady);
-            Projection.Ready(7);
+            Projection.Ready(generation);
         }
         internal JObject Prepared()
         {
@@ -66,10 +71,10 @@ public class WorkerProjectionTests
         }
         internal JObject Install()
         {
-            var commit = JObject.Parse(Projection.Prepared(Prepared(), 7));
+            var commit = JObject.Parse(Projection.Prepared(Prepared(), generation));
             commit["task"] = "worker_projection_committed"; commit["installClockKind"] = "flashRootEnterFrame";
             commit["installEpoch"] = 1; commit["installTick"] = 2;
-            Projection.Committed(commit, 7); return commit;
+            Projection.Committed(commit, generation); return commit;
         }
         public void Dispose() => Projection.Dispose();
     }

@@ -37,7 +37,7 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainAggregateTest {
     private static function releaseClip(clip:MovieClip):Void { clip.removeMovieClip(); }
 
     private static function capabilities(capacity:Number):Object {
-        return {version:1, mode:"native", maxUnits:15360,
+        return {version:2, mode:"native", maxUnits:15360,
             styles:[{gunChainUnitLinkage:"单元体-普通子弹"}, {gunChainUnitLinkage:"单元体-加强普通子弹"},
                 {gunChainUnitLinkage:null}, {gunChainUnitLinkage:null}, {gunChainUnitLinkage:null},
                 {gunChainUnitLinkage:"单元体-穿刺子弹"}, {gunChainUnitLinkage:"单元体-次级穿刺子弹"},
@@ -382,6 +382,71 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainAggregateTest {
         _root.gameworld = priorWorld;
     }
 
+    /** Regrant is delivered before the next frame-end flush and may race a real budget retirement. */
+    private static function regrantWithPartialDeath(disconnect:Boolean):Void {
+        ChainUnitManager.getLayer();
+        var caps:Object = capabilities(15360);
+        ChainVisualBridge.configure(caps);
+        var group:ChainGroup = makeGroup(false, true, 2, 12, 20, 0);
+        group.shotgun = new ShotgunPattern();
+        // Exercise the real tick guard and stop the positive control at collision handoff.
+        group.update = function(target:ChainGroup):Void {
+            target.nativeStep++;
+            target.bullet.__chainDead = true;
+        };
+        ChainUnitManager.registerGroup(group);
+        var units:Array = group.单元体列表;
+        var surviving:ChainUnitData = units[0];
+        var retiredId:Number = units[1].nativeId;
+        var initial:String = ChainVisualBridge.flush();
+        check(initial.split(";B,").length === 3, "initial epoch serializes both births");
+
+        if (disconnect) ChainVisualBridge.disconnect();
+        else {
+            var shadow:Object = capabilities(15360);
+            shadow.mode = "shadow";
+            ChainVisualBridge.configure(shadow);
+        }
+        check(ChainVisualBridge.flush() == null, "suspended transport emits no increment");
+        ChainVisualBridge.configure(caps);
+
+        group.bullet.霰弹值 = 1;
+        ChainUnitManager.commitShotgunBudget(group);
+        check(units.length === 1 && units[0] === surviving, "production budget retires the second unit");
+        _root.帧计时器.当前帧数 = 20;
+        var rebuilt:String = ChainVisualBridge.flush();
+        var first:Array = rebuilt.split(";");
+        var head:Array = first[0].split("|");
+        check(Number(head[1]) > Number(initial.split("|")[1]) && head[2] === "1",
+            "regrant starts a higher epoch at sequence one");
+        check(first.length === 3 && rebuilt.indexOf(";B," + group.nativeGroupId + "," + surviving.nativeId + ",") >= 0
+            && rebuilt.indexOf(";B," + group.nativeGroupId + "," + retiredId + ",") < 0
+            && rebuilt.indexOf(";D,") < 0, "new epoch contains only the surviving birth");
+        trace("[CHAIN_REGRANT] " + (disconnect ? "transport" : "shadow") + " " + rebuilt);
+
+        var oldPause:Boolean = _root.暂停;
+        _root.暂停 = true;
+        var oldStep:Number = group.nativeStep;
+        _root.帧计时器.当前帧数 = 21;
+        ChainUnitManager.tick();
+        var paused:String = ChainVisualBridge.flush();
+        check(paused.split(";")[0] === "1|" + head[1] + "|2|21"
+            && paused.split(";")[1] === first[1] && group.nativeStep === oldStep,
+            "paused source ticks continue with stationary presentation and no replayed births");
+        trace("[CHAIN_REGRANT_PAUSE] " + paused);
+        _root.暂停 = false;
+        _root.帧计时器.当前帧数 = 22;
+        ChainUnitManager.tick();
+        group.bullet.__chainDead = false;
+        var resumed:String = ChainVisualBridge.flush();
+        check(resumed.split(";")[0] === "1|" + head[1] + "|3|22" && group.nativeStep === oldStep + 1,
+            "registered group advances once after the pause guard opens");
+        trace("[CHAIN_REGRANT_RESUME] " + resumed);
+        _root.暂停 = oldPause;
+        ChainUnitManager.removeGroup(group);
+        ChainVisualBridge.disconnect();
+    }
+
     public static function runAllTests():Void {
         passed = 0; failed = 0; createdClips = 0; clipId = 0;
         prefixOverride = null; suffixOverride = null;
@@ -411,6 +476,8 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainAggregateTest {
         naturalDecayPressure();
         verticalFilledPressure();
         productionSceneLifecycle();
+        regrantWithPartialDeath(false);
+        regrantWithPartialDeath(true);
         ChainVisualBridge.disconnect();
         manager.acquireUnit = oldAcquire;
         manager.releaseUnit = oldRelease;

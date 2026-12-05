@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -14,6 +15,10 @@ namespace CF7Launcher.Guardian.WorldCompositor
     // transfers display ownership after the catalog and atlas are ready.
     internal sealed class BulletVisualCatalog
     {
+        internal const int StyleCapacity = 256;
+        private const int MaxCatalogBytes = 2 * 1024 * 1024;
+        private const int MaxPngBytes = 17 * 1024 * 1024;
+        private const int MaxAtlasSide = 2048;
         internal const string RelativePath = "data/combat_visuals/bullet_styles.v2.json";
         internal const string AtlasPath = "data/combat_visuals/bullets-atlas.v2.png";
         internal const string SourceSwf = "flashswf/arts/原版素材库-子弹.swf";
@@ -61,8 +66,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal static BulletVisualCatalog Load(string projectRoot)
         {
             string path = Path.Combine(projectRoot, RelativePath.Replace('/', Path.DirectorySeparatorChar));
-            byte[] bytes = File.ReadAllBytes(path);
-            if (bytes.Length > 256 * 1024) throw new InvalidDataException("Bullet catalog exceeds budget");
+            byte[] bytes = ReadBounded(path, MaxCatalogBytes, "Bullet catalog exceeds budget");
             using JsonDocument document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 12 });
             JsonElement root = document.RootElement;
             Fields(root, "schema", "generator", "generatorSha256",
@@ -74,7 +78,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
 
             JsonElement sources = root.GetProperty("sources");
             if (sources.ValueKind != JsonValueKind.Array || sources.GetArrayLength() < 4
-                || sources.GetArrayLength() > 64)
+                || sources.GetArrayLength() > 1024)
                 throw new InvalidDataException("Invalid bullet visual source list");
             var sourceNames = new HashSet<string>(StringComparer.Ordinal);
             foreach (JsonElement source in sources.EnumerateArray())
@@ -114,12 +118,18 @@ namespace CF7Launcher.Guardian.WorldCompositor
             int atlasHeight = atlas.GetProperty("height").GetInt32();
             float scale = Number(atlas.GetProperty("scale"), 1, 8);
             String(atlas.GetProperty("pillowVersion"));
-            if (atlasWidth < 1 || atlasHeight < 1 || atlasWidth > 1024 || atlasHeight > 1024)
+            if (atlasWidth < 1 || atlasHeight < 1 || atlasWidth > MaxAtlasSide || atlasHeight > MaxAtlasSide)
                 throw new InvalidDataException("Bullet atlas dimensions outside budget");
-            byte[] png = File.ReadAllBytes(Path.Combine(projectRoot, AtlasPath));
-            if (png.Length > 1024 * 1024 || !string.Equals(Hex(atlas.GetProperty("sha256")),
+            byte[] png = ReadBounded(Path.Combine(projectRoot, AtlasPath), MaxPngBytes, "Bullet atlas exceeds PNG budget");
+            if (!string.Equals(Hex(atlas.GetProperty("sha256")),
                 Convert.ToHexString(SHA256.HashData(png)), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Bullet atlas integrity mismatch");
+            if (png.Length < 24 || BinaryPrimitives.ReadUInt64BigEndian(png) != 0x89504E470D0A1A0AUL
+                || BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(8)) != 13u
+                || !png.AsSpan(12, 4).SequenceEqual("IHDR"u8)
+                || BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16)) != atlasWidth
+                || BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20)) != atlasHeight)
+                throw new InvalidDataException("Bullet atlas metadata size mismatch");
 
             JsonElement prefixItems = root.GetProperty("gunChainPrefixes");
             if (prefixItems.ValueKind != JsonValueKind.Array || prefixItems.GetArrayLength() < 1
@@ -137,7 +147,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
 
             JsonElement styleItems = root.GetProperty("styles");
             if (styleItems.ValueKind != JsonValueKind.Array || styleItems.GetArrayLength() < 1
-                || styleItems.GetArrayLength() > 16)
+                || styleItems.GetArrayLength() > StyleCapacity)
                 throw new InvalidDataException("Invalid bullet visual style list");
             var styles = new List<BulletVisualStyle>();
             var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -228,6 +238,16 @@ namespace CF7Launcher.Guardian.WorldCompositor
             Marshal.Copy(bitmap.GetPixels(), pixels, 0, pixels.Length);
             return new BulletVisualCatalog(Convert.ToHexString(SHA256.HashData(bytes)), styles, prefixes,
                 atlasWidth, atlasHeight, pixels);
+        }
+
+        private static byte[] ReadBounded(string path, int limit, string message)
+        {
+            using var file = File.OpenRead(path);
+            long length = file.Length;
+            if (length > limit) throw new InvalidDataException(message);
+            var bytes = new byte[(int)length];
+            file.ReadExactly(bytes);
+            return bytes;
         }
 
         private static bool SafeSourcePath(string path) =>

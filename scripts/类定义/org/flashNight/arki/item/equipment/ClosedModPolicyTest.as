@@ -1,6 +1,12 @@
 ﻿import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.item.EquipmentUtil;
+import org.flashNight.arki.item.BaseItem;
 import org.flashNight.arki.item.equipment.*;
+import org.flashNight.arki.merc.ManagedLongGunService;
+import org.flashNight.arki.bullet.BulletComponent.Loader.AttributeLoader;
+import org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer;
+import org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
+import org.flashNight.gesh.xml.LoadXml.EquipmentConfigLoader;
 import org.flashNight.gesh.xml.XMLParser;
 import org.flashNight.gesh.object.ObjectUtil;
 
@@ -20,7 +26,10 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
     }
     private static function itemFor(raw:Object) {
         var item={name:raw.name,value:{level:1,mods:[]},raw:raw};
-        item.getData=function():Object {return EquipmentCalculator.calculatePure(this.raw,this.value,{},ModRegistry.getModDict());};
+        item.getData=function():Object {
+            return EquipmentCalculator.calculatePure(this.raw, this.value,
+                EquipmentConfigManager.getFullConfig(), ModRegistry.getModDict());
+        };
         return item;
     }
     public static function runAllTests():Void {
@@ -100,9 +109,248 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
             }
             basic.allowedModTags="等级校正";basic.blockedTags="等级校正";
             check(TagManager.checkModAvailability(item,basic,"电脑芯片")==-64,"deny rules still override an allowed tag");
+            testRifles(input, mods);
         } catch(error:Error) {check(false,"exception "+error.message);}
         finish();
     }
+
+    private static function testRifles(input:Object, mods:Array):Void {
+        var rifles:Array = XMLParser.configureDataAsArray(input.rifles.item);
+        for (var i:Number = 0; i < rifles.length; i++) ItemUtil.itemDataDict[rifles[i].name] = rifles[i];
+        var bulletInit:Object = org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer;
+        var previousAttributeMap:Object = bulletInit.attributeMap;
+        var previousConfig:Object = EquipmentConfigManager.getFullConfig();
+        var configLoader:Object = EquipmentConfigLoader.getInstance();
+        EquipmentConfigManager.loadConfig(configLoader.parseEquipmentConfig({EquipmentConfig:input.EquipmentConfig}));
+        var attributeMap:Object = {};
+        var loader:AttributeLoader = new AttributeLoader();
+        var rays:Array = XMLParser.configureDataAsArray(input.rays.bullet);
+        for (i = 0; i < rays.length; i++) attributeMap[rays[i].name] = loader.load(rays[i]);
+        bulletInit.attributeMap = attributeMap;
+        try {
+            testRifleClassification(ItemUtil.itemDataDict.HKG3, ItemUtil.itemDataDict.HKSL8);
+            testG1111RayAdmission(ItemUtil.itemDataDict.G1111, mods);
+            var heatAttribute:Object = attributeMap["热能射线"];
+            delete attributeMap["热能射线"];
+            try {
+                testG1111RayAdmission(ItemUtil.itemDataDict.G1111, mods);
+                var unready = itemFor(ItemUtil.itemDataDict.Sniper);
+                unready.value.tier = "墨冰";
+                unready.value.mods = ["热能射线弹", "透镜"];
+                var unreadyData:Object = unready.getData().data;
+                check(unreadyData.damageTypeAuthoritative !== true && unreadyData.rifleDamageConversion.refund == 0,
+                    "只有准入清册时保留射线互斥并关闭新伤害权威");
+            } finally {
+                attributeMap["热能射线"] = heatAttribute;
+            }
+            var sniper = itemFor(ItemUtil.itemDataDict.Sniper);
+            sniper.value.mods = ["非栓式机构"];
+            var automatic:Object = sniper.getData();
+            check(automatic.data.interval == 300 && automatic.data.singleshoot == false
+                && automatic.data.reloadType == "tube", "生产狙击非栓的 400→300 与旧装填合同");
+            testOrderedConversion();
+            testConversionProfiles();
+            testShotDamagePair();
+        } finally {
+            bulletInit.attributeMap = previousAttributeMap;
+            EquipmentConfigManager.loadConfig(previousConfig);
+        }
+    }
+
+    private static function testRifleClassification(raw:Object, otherBattleRifle:Object):Void {
+        var item = itemFor(raw);
+        var locked:Object = ManagedLongGunService.evaluateItemForPet([66,8,200,0,0,{}], item);
+        var eligible:Object = ManagedLongGunService.evaluateItemForPet([66,9,200,0,0,{}], item);
+        check(!locked.success && locked.error == "weapon_level_locked", "HKG3 初阶仍受等级门约束");
+        check(eligible.success && eligible.weaponType == "战斗步枪" && eligible.requirementLevel == 9
+            && raw.data.reloadPenalty == 17, "真实 HKG3 分类、RP 和 T800 初阶资格");
+        check(ManagedLongGunService.evaluateItemForPet([66,15,200,0,0,{}], item).success,
+            "HKG3 初阶在等级上限内仍可交付");
+        check(ManagedLongGunService.evaluateDataForPet([66,15,200,0,0,{}], otherBattleRifle).error
+            == "weapon_type_locked", "HKG3 名称例外不扩大其他战斗步枪的资格");
+
+        var lowerRail:Array = ["下挂霰弹枪", "下挂冲锋枪", "M203榴弹发射器", "下挂镇暴装置",
+            "下挂微型导弹发射器", "下挂转轮霰弹枪", "下挂金属风暴榴弹发射器", "下挂喷火器"];
+        for (var i:Number = 0; i < lowerRail.length; i++) {
+            var name:String = lowerRail[i];
+            item.value.mods = [name];
+            check(item.getData().subweapon != undefined && TagManager.canRemoveMod(item, name) == 1,
+                "旧 HKG3 已装下挂生效且可拆 " + name);
+            item.value.mods = [];
+            check(TagManager.checkModAvailability(item, item.getData(), name) == -64, "HKG3 裸重装受门限 " + name);
+            item.value.mods = ["战术鱼骨零件"];
+            check(TagManager.checkModAvailability(item, item.getData(), name) == 1, "HKG3 鱼骨后可装 " + name);
+        }
+        var tags:Object = TagManager.buildTagContext(item, raw).presentTags;
+        check(tags.NOAH === true && tags.电力 === true, "战斗类鱼骨提供 NOAH 与电力");
+        check(TagManager.checkModAvailability(item, item.getData(), "电脑芯片") == 1
+            && TagManager.checkModAvailability(item, item.getData(), "下挂铁血肩炮") == 1,
+            "HKG3 鱼骨恢复芯片及肩炮结构门");
+    }
+
+    private static function testG1111RayAdmission(raw:Object, mods:Array):Void {
+        var item = itemFor(raw);
+        var rail:String = "战术鱼骨零件";
+        var mainRayCount:Number = 0;
+        item.value.mods = [rail];
+        var original:Object = item.getData();
+        var menu:Array = EquipmentUtil.getAvailableModMaterials(item);
+        for (var i:Number = 0; i < mods.length; i++) {
+            var name:String = mods[i].name;
+            if (!ModRegistry.isMainRayTakeover(mods[i])) continue;
+            mainRayCount++;
+            check(TagManager.checkModAvailability(item, original, name) != 1 && !has(menu, name),
+                "G1111 主射线不进入新装路径 " + name);
+            check(TagManager.hasNewInvalidModDependencies(item, [rail, name]), "G1111 完整候选拒绝 " + name);
+            item.value.mods = [rail, name];
+            var retained:Object = item.getData();
+            check(retained.data.bullet == original.data.bullet && retained.data.power == original.data.power
+                && retained.data.split == original.data.split && retained.data.impact == original.data.impact
+                && retained.data.damagetype == original.data.damagetype && retained.data.magictype == original.data.magictype
+                && item.value.mods.length == 2 && item.value.mods[1] == name && TagManager.canRemoveMod(item, name) == 1,
+                "G1111 历史射线保留记录且整件休眠 " + name);
+            item.value.mods = [rail];
+        }
+        check(mainRayCount == 19, "生产清册识别全部主枪射线弹");
+        check(!ModRegistry.isMainRayTakeover(ModRegistry.getModData("下挂镇暴装置"))
+            && !ModRegistry.isMainRayTakeover(ModRegistry.getModData("下挂喷火器")), "独立下挂射线不属于主弹体接管");
+        item.value.mods = ["热能射线弹-强化"];
+        check(TagManager.buildTagContext(item, raw).presentTags.电力 !== true, "休眠射线不授予电力");
+    }
+    private static function testConversionProfiles():Void {
+        var config:Object = EquipmentConfigManager.getFullConfig();
+        var count:Number = 0;
+        for (var key:String in config.rifleConversionProfiles) {
+            var parts:Array = key.split(":");
+            var item = itemFor(ItemUtil.itemDataDict[parts[0]]);
+            item.value.tier = config.tierKeyToNameDict[parts[1]];
+            item.value.mods = ["强化金属管"];
+            var data:Object = item.getData().data;
+            check(data.damageTypeAuthoritative === true && data.damagetype == "物理"
+                    && data.magictype === undefined, "审核过的原生配置 " + key);
+            count++;
+        }
+        check(count == 42, "成功装载 42 项准入键");
+    }
+
+    private static function testOrderedConversion():Void {
+        var barrel:String = "强化金属管";
+        var scope:String = "透镜";
+        var ray:String = "热能射线弹";
+        var coating:String = "毒素样本";
+        var rail:String = "战术鱼骨零件";
+        var sniper = itemFor(ItemUtil.itemDataDict.Sniper);
+        sniper.value.tier = "墨冰";
+        var scenarios:Array = [
+            {mods:[barrel,scope], damage:"破击", element:"精英", refund:15, power:2434},
+            {mods:[scope,barrel], damage:"物理", refund:25, power:2633},
+            {mods:[barrel,coating], damage:"破击", element:"毒", refund:0},
+            {mods:[coating,barrel], damage:"物理", refund:25},
+            {mods:[scope,ray,coating], damage:"破击", element:"毒", refund:0, bullet:"热能射线"},
+            {mods:[coating,ray,scope], damage:"破击", element:"精英", refund:0, bullet:"热能射线"},
+            {mods:[barrel,ray], damage:"破击", element:"热", refund:0, bullet:"热能射线", blocked:true}
+        ];
+        for (var i:Number = 0; i < scenarios.length; i++) {
+            var scenario:Object = scenarios[i];
+            sniper.value.mods = scenario.mods;
+            var data:Object = sniper.getData().data;
+            var outcome:Object = data.rifleDamageConversion;
+            check(data.damagetype == scenario.damage && data.magictype === scenario.element
+                    && outcome.refund == scenario.refund
+                    && (scenario.power === undefined || data.power == scenario.power)
+                    && (scenario.bullet === undefined || data.bullet == scenario.bullet)
+                    && (!scenario.blocked || outcome.blockedBarrel === true)
+                    && sniper.value.mods === scenario.mods, "类型对与净预算 " + scenario.mods.join("→"));
+        }
+        sniper.value.mods = [coating,ray];
+        check(sniper.getData().data.magictype == "热", "无合格瞄具时保持原射线顺序");
+        sniper.value.mods = [ray,"磁稳贯穿弹",scope];
+        data = sniper.getData().data;
+        check(data.bullet == "次级穿刺子弹" && data.rifleDamageConversion.refund == 0,
+            "历史射线词条与弹体覆盖共存时仍隔离新退款");
+        var sparse:Array = [barrel];
+        sparse.length = 2;
+        var historical:Array = [[barrel,"未登记旧插件"], [barrel,scope,scope], [barrel,scope,rail,"战术握把"], sparse];
+        for (i = 0; i < historical.length; i++) {
+            sniper.value.mods = historical[i];
+            data = sniper.getData().data;
+            check(data.rifleDamageConversion.refund == 0 && data.damageTypeAuthoritative !== true
+                    && sniper.value.mods === historical[i], "异常旧记录保留资产且关闭改质 " + i
+                    + " status=" + data.rifleDamageConversion.status + " refund=" + data.rifleDamageConversion.refund
+                    + " authority=" + data.damageTypeAuthoritative + " order=" + sniper.value.mods.join(","));
+        }
+        sniper.value.tier = "未审核配置";
+        sniper.value.mods = [barrel];
+        check(sniper.getData().data.rifleDamageConversion.refund == 0, "未知进阶不借回退配置兑换");
+
+        var g3 = itemFor(ItemUtil.itemDataDict.HKG3);
+        g3.value.mods = ["突击型光学瞄具"];
+        data = g3.getData().data;
+        check(data.criticalhit == "满血暴击" && data.damageTypeAuthoritative !== true, "光瞄不能自行解锁专精");
+        g3.value.mods = [rail,barrel];
+        check(TagManager.checkModAvailability(g3,g3.getData(),ray) == -128
+                && TagManager.hasNewInvalidModDependencies(g3,[rail,barrel,ray]), "先装管也拒绝混入射线");
+        g3.value.mods = [rail,ray];
+        check(TagManager.checkModAvailability(g3,g3.getData(),barrel) == -128
+                && TagManager.hasNewInvalidModDependencies(g3,[rail,ray,barrel]), "先装射线也拒绝混入管");
+        check(!TagManager.hasNewInvalidModDependencies(g3,[rail,barrel]), "替换使用先拆后装的最终集合");
+
+        sniper.value.tier = null;
+        sniper.value.mods = [];
+        check(has(EquipmentUtil.getAvailableModMaterials(sniper), ray), "裸狙击能发现合格射线");
+        sniper.value.mods = [barrel];
+        check(!has(EquipmentUtil.getAvailableModMaterials(sniper),ray)
+                && has(EquipmentUtil.getAvailableModMaterials(sniper,null,true),ray),
+            "已装管只将射线呈现为替换候选");
+        sniper.value.mods = [ray];
+        check(!has(EquipmentUtil.getAvailableModMaterials(sniper),barrel)
+                && has(EquipmentUtil.getAvailableModMaterials(sniper,null,true),barrel),
+            "已装射线只将管呈现为替换候选");
+
+        var unaffected:Array = ["G1111","NA45","M4A1"];
+        for (i = 0; i < unaffected.length; i++) {
+            var item = itemFor(ItemUtil.itemDataDict[unaffected[i]]);
+            item.value.mods = [barrel];
+            data = item.getData().data;
+            check(data.damageTypeAuthoritative !== true && data.rifleDamageConversion.refund == 0,
+                "既有专用或非目标宿主 " + unaffected[i]);
+        }
+
+        var old:Object = {};
+        old["12"] = scope;
+        old["2"] = barrel;
+        old["8"] = scope;
+        old.__version = "元数据";
+        var restored:String = BaseItem.readInstalledMods(old,true).join(",");
+        check(restored == barrel + "," + scope + "," + scope, "恢复数值槽与重复记录 " + restored);
+        old = {scope:scope,barrel:barrel};
+        check(BaseItem.readInstalledMods(old,true).join(",") == barrel + "," + scope, "恢复按 UTF-16 排键");
+        var ordered:Array = [scope,barrel];
+        check(BaseItem.readInstalledMods(ordered,true) === ordered, "数组沿用安装顺序");
+    }
+
+    private static function testShotDamagePair():Void {
+        var weapon:Object = {damageTypeAuthoritative:true,damagetype:"物理",bullet:"普通子弹",
+            power:100,split:1,diffusion:2,interval:200,velocity:50,bulletsize:30,impact:30};
+        var shooter:Object = {hasDressup:true,基础伤害类型:"魔法",基础魔法伤害属性:"冷",
+            基础毒:3,长枪毒:2,被动技能:{}};
+        var shot:Object = ShootInitCore.generateBulletProps(shooter,"长枪",weapon,{伤害类型:"真伤",魔法伤害属性:"电"});
+        check(shot.slotWeaponProjected === true && shot.damageTypeAuthoritative === undefined
+                && shot.伤害类型 == "物理" && shot.魔法伤害属性 === undefined && shot.毒 == 5,
+            "现代槽权威压过角色及模板覆盖，标量继承照常");
+        shooter = {伤害类型:"魔法",魔法伤害属性:"冷",吸血:4,击溃:2,斩杀:8,被动技能:{}};
+        shot = ShootInitCore.generateBulletProps(shooter,"长枪",weapon,{});
+        BulletInitializer.inheritShooterAttributes(shot,shooter);
+        check(shot.slotWeaponProjected !== true && shot.damageTypeAuthoritative === true
+                && shot.伤害类型 == "物理" && shot.魔法伤害属性 === undefined
+                && shot.吸血 == 4 && shot.击溃 == 2 && shot.斩杀 == 8, "旧入口只保护类型对");
+        delete weapon.damageTypeAuthoritative;
+        shot = ShootInitCore.generateBulletProps(shooter,"长枪",weapon,{});
+        BulletInitializer.inheritShooterAttributes(shot,shooter);
+        check(shot.伤害类型 == "魔法" && shot.魔法伤害属性 == "冷" && shot.damageTypeAuthoritative === undefined,
+            "移除改质后恢复普通旧入口");
+    }
+
     private static function finish():Void {
         if(completed)return;completed=true;
         if(watchdog)watchdog.removeMovieClip();

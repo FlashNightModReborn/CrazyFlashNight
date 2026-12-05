@@ -101,7 +101,7 @@ namespace CF7Launcher.Tests.Tasks
                 Task.RayVisualCleared = () => {
                     RayCleared++; RayCount = 0; RayData = Array.Empty<float>();
                 };
-                Task.ChainVisualRejected = () => ChainRejected++;
+                Task.ChainVisualRejected = _ => ChainRejected++;
                 Task.BulletVisualObserved = (draw, x, y, scale) => LastBullets = draw;
             }
             internal void Feed(string ray, string chain, int generation = 7) =>

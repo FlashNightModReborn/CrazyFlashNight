@@ -103,6 +103,28 @@ function words(value) {
     for (const word of String(value).split(',')) if (word.trim()) out[word.trim()] = true;
     return out;
 }
+function normalizeRifleConversion(mod) {
+    const conversion = mod.damageConversion;
+    if (conversion === undefined) return;
+    const barrel = mod.name === '强化金属管';
+    const target = mod.name === '透镜' ? '精英' : (mod.name === '突击型光学瞄具' ? '首领' : '');
+    const when = conversion && conversion.when;
+    const conditions = when ? asArray(when.cond) : [];
+    const keys = Object.keys(conversion || {}).sort().join(',');
+    const expected = [{ op: 'oneOf', path: 'weapontype', value: '战斗步枪,狙击步枪' }];
+    if (!barrel) expected.push({ op: 'is', path: 'data.criticalhit', value: '满血暴击' });
+    if ((!barrel && !target) || !isMap(conversion)
+        || keys !== (barrel ? 'contract,kind,when' : 'contract,kind,target,when')
+        || conversion.contract !== 'rifle-native-v1' || conversion.kind !== (barrel ? 'physical' : 'specialize')
+        || (!barrel && conversion.target !== target) || !isMap(when)
+        || Object.keys(when).sort().join(',') !== 'cond,mode' || when.mode !== 'all'
+        || conditions.length !== expected.length || conditions.some((row, index) =>
+            !isMap(row) || Object.keys(row).sort().join(',') !== 'op,path,value'
+            || row.op !== expected[index].op || row.path !== expected[index].path || row.value !== expected[index].value)) {
+        throw Error('Unsupported damageConversion: ' + mod.name);
+    }
+    when.cond = conditions;
+}
 function normalizeMod(mod) {
     for (const key of [
         'weapontype',
@@ -153,6 +175,7 @@ function normalizeMod(mod) {
         if (key === 'baseSwitch' && !stats[key].path) stats[key].path = 'data.damagetype';
     }
     if (mod.skillSwitch) cases(mod.skillSwitch, 'use', false, false);
+    normalizeRifleConversion(mod);
     return mod;
 }
 function layout(sources, tolerateRecipeList = false) {
