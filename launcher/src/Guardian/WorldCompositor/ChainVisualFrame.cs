@@ -52,11 +52,18 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 && LastInteger(header, 0, int.MaxValue, out tick);
         }
 
-        internal static bool TryParse(string payload, int styleCount, out ChainVisualFrame result)
+        internal static bool TryParse(string payload, int styleCount, out ChainVisualFrame result) =>
+            TryParse(payload, styleCount, out result, out _);
+
+        internal static bool TryParse(string payload, int styleCount, out ChainVisualFrame result,
+            out ProjectileWireError error)
         {
             result = null;
-            if (styleCount < 1 || styleCount > 16
-                || !TryReadHeader(payload, out int epoch, out int sequence, out int tick)) return false;
+            error = default;
+            if (styleCount < 1 || styleCount > 16)
+                return ProjectileWireError.Invalid(out error, "capacity", "style_count");
+            if (!TryReadHeader(payload, out int epoch, out int sequence, out int tick))
+                return ProjectileWireError.Invalid(out error, "header");
             var parsed = new ChainVisualFrame { Epoch = epoch, Sequence = sequence, Tick = tick };
             int first = payload.IndexOf(';');
             if (first < 0) { result = parsed; return true; }
@@ -66,45 +73,78 @@ namespace CF7Launcher.Guardian.WorldCompositor
             int rowCount = 0;
             while (true)
             {
-                if (++rowCount > MaxUnits * 3) return false;
+                int row = rowCount++;
+                if (rowCount > MaxUnits * 3)
+                    return ProjectileWireError.Invalid(out error, "capacity", "rows", row);
                 int next = rows.IndexOf(';');
                 ReadOnlySpan<char> fields = next < 0 ? rows : rows.Slice(0, next);
-                if (!Token(ref fields, ',', out var kind)
-                    || !ReadInteger(ref fields, ',', 1, int.MaxValue, out int group)) return false;
+                if (!Token(ref fields, ',', out var kind))
+                    return ProjectileWireError.Invalid(out error, "record", "kind", row);
+                if (!ReadInteger(ref fields, ',', 1, int.MaxValue, out int group))
+                    return ProjectileWireError.Invalid(out error, "record", "group", row);
                 if (kind.SequenceEqual("G".AsSpan()))
                 {
-                    if (eventsStarted || parsed.Groups.Count == MaxUnits
-                        || !groupIds.Add(group) || !ReadInteger(ref fields, ',', 0, styleCount - 1, out int style)
-                        || !ReadInteger(ref fields, ',', 0, int.MaxValue, out int step)
-                        || !ReadNumber(ref fields, -1000000, 1000000, out double x)
-                        || !ReadNumber(ref fields, -1000000, 1000000, out double y)
-                        || !ReadNumber(ref fields, -100000, 100000, out double rotation)
-                        || !ReadNumber(ref fields, -10000, 10000, out double sx)
-                        || !ReadNumber(ref fields, -10000, 10000, out double sy)
-                        || !ReadNumber(ref fields, 0, 100, out double alpha)
-                        || !ReadInteger(ref fields, ',', 0, 1, out int visible)
-                        || !ReadNumber(ref fields, -1000000, 1000000, out double advance)
-                        || !LastInteger(fields, 0, 1, out int advanceX)) return false;
+                    if (eventsStarted)
+                        return ProjectileWireError.Invalid(out error, "group_after_events", "kind", row, group);
+                    if (parsed.Groups.Count == MaxUnits)
+                        return ProjectileWireError.Invalid(out error, "capacity", "groups", row, group);
+                    if (!groupIds.Add(group))
+                        return ProjectileWireError.Invalid(out error, "group_duplicate", "group", row, group);
+                    if (!ReadInteger(ref fields, ',', 0, styleCount - 1, out int style))
+                        return ProjectileWireError.Invalid(out error, "group_field", "style", row, group);
+                    if (!ReadInteger(ref fields, ',', 0, int.MaxValue, out int step))
+                        return ProjectileWireError.Invalid(out error, "group_field", "step", row, group);
+                    if (!ReadNumber(ref fields, -1000000, 1000000, out double x))
+                        return ProjectileWireError.Invalid(out error, "group_field", "x", row, group, step: step);
+                    if (!ReadNumber(ref fields, -1000000, 1000000, out double y))
+                        return ProjectileWireError.Invalid(out error, "group_field", "y", row, group, step: step);
+                    if (!ReadNumber(ref fields, -100000, 100000, out double rotation))
+                        return ProjectileWireError.Invalid(out error, "group_field", "rotation", row, group, step: step);
+                    if (!ReadNumber(ref fields, -10000, 10000, out double sx))
+                        return ProjectileWireError.Invalid(out error, "group_field", "scale_x", row, group, step: step);
+                    if (!ReadNumber(ref fields, -10000, 10000, out double sy))
+                        return ProjectileWireError.Invalid(out error, "group_field", "scale_y", row, group, step: step);
+                    if (!ReadNumber(ref fields, 0, 100, out double alpha))
+                        return ProjectileWireError.Invalid(out error, "group_field", "alpha", row, group, step: step);
+                    if (!ReadInteger(ref fields, ',', 0, 1, out int visible))
+                        return ProjectileWireError.Invalid(out error, "group_field", "visible", row, group, step: step);
+                    if (!ReadNumber(ref fields, -1000000, 1000000, out double advance))
+                        return ProjectileWireError.Invalid(out error, "group_field", "advance", row, group, step: step);
+                    if (!LastInteger(fields, 0, 1, out int advanceX))
+                        return ProjectileWireError.Invalid(out error, "group_field", "advance_x", row, group, step: step);
                     parsed.Groups.Add(new GroupState(group, style, step, x, y, rotation,
                         sx, sy, alpha, visible == 1, advance, advanceX == 1));
                 }
                 else
                 {
                     eventsStarted = true;
-                    if (!groupIds.Contains(group) || parsed.Events.Count == MaxUnits * 2) return false;
+                    if (!groupIds.Contains(group))
+                        return ProjectileWireError.Invalid(out error, "event_group_unknown", "group", row, group);
+                    if (parsed.Events.Count == MaxUnits * 2)
+                        return ProjectileWireError.Invalid(out error, "capacity", "events", row, group);
                     if (kind.SequenceEqual("B".AsSpan()))
                     {
-                        if (!ReadInteger(ref fields, ',', 1, int.MaxValue, out int id)
-                            || !ReadNumber(ref fields, -1000000, 1000000, out double x)
-                            || !ReadNumber(ref fields, -1000000, 1000000, out double y)
-                            || !ReadNumber(ref fields, -1, 1, out double sin)
-                            || !ReadNumber(ref fields, -1, 1, out double cos)
-                            || fields.IndexOf(',') >= 0 || !Number(fields, -100000, 100000, out double rotation)) return false;
+                        if (!ReadInteger(ref fields, ',', 1, int.MaxValue, out int id))
+                            return ProjectileWireError.Invalid(out error, "birth_field", "unit", row, group);
+                        if (!ReadNumber(ref fields, -1000000, 1000000, out double x))
+                            return ProjectileWireError.Invalid(out error, "birth_field", "x", row, group, id);
+                        if (!ReadNumber(ref fields, -1000000, 1000000, out double y))
+                            return ProjectileWireError.Invalid(out error, "birth_field", "y", row, group, id);
+                        if (!ReadNumber(ref fields, -1, 1, out double sin))
+                            return ProjectileWireError.Invalid(out error, "birth_field", "sin", row, group, id);
+                        if (!ReadNumber(ref fields, -1, 1, out double cos))
+                            return ProjectileWireError.Invalid(out error, "birth_field", "cos", row, group, id);
+                        if (fields.IndexOf(',') >= 0 || !Number(fields, -100000, 100000, out double rotation))
+                            return ProjectileWireError.Invalid(out error, "birth_field", "rotation", row, group, id);
                         parsed.Events.Add(new UnitEvent(true, group, id, x, y, sin, cos, rotation));
                     }
-                    else if (kind.SequenceEqual("D".AsSpan()) && LastInteger(fields, 1, int.MaxValue, out int id))
+                    else if (kind.SequenceEqual("D".AsSpan()))
+                    {
+                        if (!LastInteger(fields, 1, int.MaxValue, out int id))
+                            return ProjectileWireError.Invalid(out error, "death_field", "unit", row, group);
                         parsed.Events.Add(new UnitEvent(false, group, id));
-                    else return false;
+                    }
+                    else return ProjectileWireError.Invalid(out error, "record", "kind", row, group);
                 }
                 if (next < 0) break;
                 // Process a trailing empty record too, matching the old Split grammar.

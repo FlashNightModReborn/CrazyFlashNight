@@ -18,7 +18,8 @@ namespace CF7Launcher.Tasks
         private int _projectileStyleCount,_projectileGeneration=-1,_minimumRayEpoch,_minimumChainEpoch;
         private int _minimumBulletEpoch,_lastBulletEpoch=-1;
         internal Action<RayVisualDrawFrame,float,float,float> RayVisualObserved;
-        internal Action RayVisualRejected,RayVisualCleared,ChainVisualRejected;
+        internal Action RayVisualRejected,RayVisualCleared;
+        internal Action<ProjectileFrameRejection> ChainVisualRejected, ProjectileSourceRejected;
         internal Action<string,string> VisualFaultReported;
         internal Action<SceneLightState> SceneLightObserved;
         internal Action<int,bool> SceneLightClockObserved;
@@ -28,7 +29,7 @@ namespace CF7Launcher.Tasks
         /// 进入本方法的消息已被 socket 层按当前连接代过滤，这里只做有界字段校验后
         /// 交给现有会话渲染失败路径；畸形报文丢弃而不是影响其他世代。
         /// </summary>
-        internal void HandleVisualFault(string payload)
+        internal void HandleVisualFault(string payload,int generation=-1)
         {
             string channel=payload??"",reason="";
             int sep=channel.IndexOf('|');
@@ -39,6 +40,9 @@ namespace CF7Launcher.Tasks
                 CF7Launcher.Guardian.PerfTrace.Counter("visual_fault.malformed");
                 return;
             }
+            if (channel is "bullet" or "chain")
+                ProjectileSourceRejected?.Invoke(ProjectileFrameRejection.Capture(
+                    channel == "bullet" ? "F5" : "F8", generation, new("source_fault"), reason));
             VisualFaultReported?.Invoke(channel,reason);
         }
 
@@ -130,9 +134,10 @@ namespace CF7Launcher.Tasks
                         Issue205Probe.Current?.Chain(generation,epoch,sequence,tick);
                         if(epoch<_minimumChainEpoch)return;
                     }
-                    var items=_chainVisualEngine.Consume(generation,chainPayload,_projectileStyleCount);
-                    if(_chainVisualEngine.NeedsResync) {
-                        _chainVisualItems=Array.Empty<BulletVisualInstance>();ChainVisualRejected?.Invoke();
+                    var items=_chainVisualEngine.Consume(generation,chainPayload,_projectileStyleCount,out var error);
+                    if(error.Rejected) {
+                        _chainVisualItems=Array.Empty<BulletVisualInstance>();
+                        ChainVisualRejected?.Invoke(ProjectileFrameRejection.Capture("F8",generation,error,chainPayload));
                     } else if(items!=null && _chainVisualEngine.Epoch>=_minimumChainEpoch)
                     { _chainVisualItems=items; Issue205Probe.Current?.ChainCache(generation,epoch,sequence,tick); }
                 }
@@ -150,10 +155,20 @@ namespace CF7Launcher.Tasks
                 if (q1)
                 {
                     long started = Stopwatch.GetTimestamp();
-                    if (!BulletVisualWireQ1.TryParse(payload, _bulletVisualStyleCount, out var parsed))
-                    { Issue205Probe.Current?.Hit(Issue205Counter.F5Invalid); BulletVisualRejected?.Invoke(); return; }
+                    if (!BulletVisualWireQ1.TryParse(payload, _bulletVisualStyleCount, out var parsed, out var error))
+                    {
+                        Issue205Probe.Current?.Hit(Issue205Counter.F5Invalid);
+                        BulletVisualRejected?.Invoke(ProjectileFrameRejection.Capture("F5/Q1",generation,error,payload));
+                        return;
+                    }
                     if (_visualWire?.CanDecodeQ1(generation, parsed.OfferId) != true)
-                    { Issue205Probe.Current?.Hit(Issue205Counter.F5NegotiationRejected); BulletVisualRejected?.Invoke(); return; }
+                    {
+                        Issue205Probe.Current?.Hit(Issue205Counter.F5NegotiationRejected);
+                        BulletVisualRejected?.Invoke(ProjectileFrameRejection.Capture("F5/Q1", generation,
+                            new("wire_not_negotiated", "offer", Epoch: parsed.Epoch,
+                                Sequence: parsed.SnapshotSequence, Tick: parsed.Frame), payload));
+                        return;
+                    }
                     if (parsed.Epoch < _minimumBulletEpoch) { Issue205Probe.Current?.Hit(Issue205Counter.F5OldEpoch); return; }
                     visual = _bulletVisualShadow.ObserveParsed(parsed, generation, payload.Length, started);
                     if (visual != null && !_visualWire.ActivateQ1(generation)) return;
@@ -161,15 +176,15 @@ namespace CF7Launcher.Tasks
                 else
                 {
                     if (_visualWire?.LegacyRetired(generation) == true) { Issue205Probe.Current?.Hit(Issue205Counter.F5LegacyRetired); return; }
-                    visual = _bulletVisualShadow.Observe(payload,generation);
+                    visual = _bulletVisualShadow.Observe(payload,generation,out var error);
+                    if (error.Rejected)
+                        BulletVisualRejected?.Invoke(ProjectileFrameRejection.Capture("F5/legacy",generation,error,payload));
                 }
                 if(visual!=null) {
                     if(visual.Epoch<_minimumBulletEpoch)return;
                     _lastBulletEpoch=visual.Epoch;
                     _lastOrdinaryCount=visual.NormalCount;
                     DispatchProjectileBullets(visual,camera);
-                } else if(!q1 && !BulletVisualFrame.TryParse(payload,_bulletVisualStyleCount,out _)) {
-                    BulletVisualRejected?.Invoke();
                 }
             }
         }

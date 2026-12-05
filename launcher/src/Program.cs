@@ -2421,6 +2421,7 @@ class Program
         frameTask.BulletVisualObserved=worldCompositor.ObserveBulletFrame;
         frameTask.BulletVisualRejected=worldCompositor.RejectBulletFrame;
         frameTask.ChainVisualRejected=worldCompositor.RejectBulletFrame;
+        frameTask.ProjectileSourceRejected=worldCompositor.TraceProjectileRejection;
         frameTask.BulletVisualCleared=worldCompositor.ClearBulletFrame;
         socketServer.OnClientDisconnectedForGeneration += generation => {
             if (bulletCapabilityPublisher?.Disconnected(generation) == true)

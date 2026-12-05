@@ -160,8 +160,8 @@ namespace CF7Launcher.Tests.Guardian
                 await Wait(() => session.BulletResourcesReady, "bullet resources", 15000);
                 consumer = new FrameTask(null, null);
                 consumer.ConfigureBulletVisualShadow(catalog); consumer.ConfigureProjectileVisuals(catalog);
-                consumer.BulletVisualRejected = () => { Interlocked.Increment(ref rejects); failures.Enqueue("F5 rejected"); };
-                consumer.ChainVisualRejected = () => { Interlocked.Increment(ref rejects); failures.Enqueue("F8 rejected"); };
+                consumer.BulletVisualRejected = _ => { Interlocked.Increment(ref rejects); failures.Enqueue("F5 rejected"); };
+                consumer.ChainVisualRejected = _ => { Interlocked.Increment(ref rejects); failures.Enqueue("F8 rejected"); };
                 consumer.BulletVisualObserved = (frame, x, y, scale) =>
                 {
                     double at = Now;

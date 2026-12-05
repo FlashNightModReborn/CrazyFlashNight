@@ -86,13 +86,13 @@ namespace CF7Launcher.Tests.Guardian
         public void OldGenerationEpochAndDuplicatePacketsCannotReplayOrClearCurrentState()
         {
             var engine = new ChainVisualEngine();
-            string initial = Packet(12, Group() + ";" + Birth, epoch: 9);
+            string initial = Packet(1, Group() + ";" + Birth, epoch: 9);
             Assert.Single(engine.Consume(7, initial, 8));
             Assert.Null(engine.Consume(6, Packet(99, "", epoch: 100), 8));
             Assert.Null(engine.Consume(7, Packet(99, "", epoch: 8), 8));
             Assert.Null(engine.Consume(7, initial, 8));
             engine.ResetIfGeneration(6);
-            Assert.Single(engine.Consume(7, Packet(13, Group(1), epoch: 9), 8));
+            Assert.Single(engine.Consume(7, Packet(2, Group(1), epoch: 9), 8));
             Assert.Equal(9, engine.Epoch);
             Assert.False(engine.NeedsResync);
         }
@@ -104,10 +104,63 @@ namespace CF7Launcher.Tests.Guardian
             engine.Consume(7, Packet(1, Group() + ";" + Birth), 8);
             Assert.Empty(engine.Consume(7, Packet(3, Group(2)), 8));
             Assert.True(engine.NeedsResync);
-            Assert.Empty(engine.Consume(7, Packet(4, Group() + ";" + Birth), 8));
+            Assert.Null(engine.Consume(7, Packet(4, Group() + ";" + Birth), 8));
             Assert.Single(engine.Consume(7, Packet(1, Group() + ";" + Birth, epoch: 2), 8));
             Assert.False(engine.NeedsResync);
             Assert.Null(engine.Consume(7, Packet(500, "", epoch: 1), 8));
+        }
+
+        [Fact]
+        public void MissingEpochStartFencesLateFullStateUntilHigherEpoch()
+        {
+            var engine = new ChainVisualEngine();
+            var full = Group() + ";" + Birth + ";B,1,2,0,0,0,1,0";
+            Assert.Equal(2, engine.Consume(7, Packet(1, full), 8).Length);
+            Assert.Empty(engine.Consume(7, Packet(2, Group(1) + ";B,1,3,1,0,0,1,0",
+                epoch: 2), 8, out var failure));
+            Assert.Equal("epoch_start_gap", failure.Reason);
+            Assert.Equal(2, failure.Epoch);
+            Assert.Equal(2, failure.Sequence);
+            Assert.Null(engine.Consume(7, Packet(1, full, epoch: 2), 8, out var late));
+            Assert.False(late.Rejected);
+            Assert.True(engine.NeedsResync);
+            Assert.Equal(-1, engine.Tick);
+            Assert.Equal(2, engine.Consume(7, Packet(1, full, epoch: 3), 8).Length);
+            Assert.False(engine.NeedsResync);
+        }
+
+        [Fact]
+        public void MalformedFirstBodyFencesEpochAndRecordsVerifiedCoordinates()
+        {
+            var engine = new ChainVisualEngine();
+            const string bad = "G,1,1,0,NaN,200,0,100,100,100,1,10,0";
+            string payload = Packet(1, bad + ";" + Birth, epoch: 3);
+            Assert.Empty(engine.Consume(7, payload, 8, out var failure));
+            Assert.Equal("group_field", failure.Reason);
+            Assert.Equal("x", failure.Field);
+            Assert.Equal(1, failure.Group);
+            Assert.Equal(0, failure.Step);
+            Assert.Equal(3, failure.Epoch);
+            Assert.Equal(1, failure.Sequence);
+            Assert.Equal(100, failure.Tick);
+            var record = ProjectileFrameRejection.Capture("F8", 7, failure, payload);
+            Assert.Equal(bad, record.Sample);
+            Assert.Null(engine.Consume(7, Packet(1, Group() + ";" + Birth, epoch: 3), 8));
+            Assert.Single(engine.Consume(7, Packet(1, Group() + ";" + Birth, epoch: 4), 8));
+        }
+
+        [Fact]
+        public void DerivedWorldPositionRejectsBeforeNativeSubmission()
+        {
+            var engine = new ChainVisualEngine();
+            string body = Group(scaleX: 10000) + ";B,1,11,1000000,0,0,1,0";
+            Assert.Empty(engine.Consume(7, Packet(1, body), 8, out var failure));
+            Assert.Equal("native_world_range", failure.Reason);
+            Assert.Equal("world_x", failure.Field);
+            Assert.Equal(1, failure.Group);
+            Assert.Equal(11, failure.Unit);
+            Assert.True(engine.NeedsResync);
+            Assert.Equal(-1, engine.Tick);
         }
 
         [Fact]

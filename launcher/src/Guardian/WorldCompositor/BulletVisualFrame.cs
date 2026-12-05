@@ -88,16 +88,21 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal static BulletVisualFrame CreateQ1(int offerId, int epoch, int sequence, int sourceFrame,
             BulletVisualInstance[] instances) => new(epoch, sourceFrame, instances.Length, 0, 0, true, instances, sequence, offerId, true);
 
-        internal static bool TryParse(string payload, int styleCount, out BulletVisualFrame result)
+        internal static bool TryParse(string payload, int styleCount, out BulletVisualFrame result) =>
+            TryParse(payload, styleCount, out result, out _);
+
+        internal static bool TryParse(string payload, int styleCount, out BulletVisualFrame result,
+            out ProjectileWireError error)
         {
+            error = default;
             result = null;
             if (string.IsNullOrEmpty(payload) || payload.Length > 4 * 1024 * 1024
-                || styleCount < 1 || styleCount > 16) return false;
+                || styleCount < 1 || styleCount > 16) return ProjectileWireError.Invalid(out error, "header", "payload_or_style_count");
             ReadOnlySpan<char> rest = payload.AsSpan();
             int firstEntry = rest.IndexOf(';');
             ReadOnlySpan<char> header = firstEntry < 0 ? rest : rest.Slice(0, firstEntry);
             if (!Int(ref header, '|', out int epoch) || !Int(ref header, '|', out int frame)
-                || !Int(ref header, '|', out int normal) || !Int(ref header, '|', out int chain)) return false;
+                || !Int(ref header, '|', out int normal) || !Int(ref header, '|', out int chain)) return ProjectileWireError.Invalid(out error, "header", "identity_or_counts");
             int owner = 0;
             int overflow;
             // Old shadow packets lack the ownership field. They can never
@@ -105,14 +110,16 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if (header.IndexOf('|') >= 0)
             {
                 if (!Int(ref header, '|', out overflow) || !FinalInt(header, out owner)
-                    || (owner != 0 && owner != 1)) return false;
+                    || (owner != 0 && owner != 1)) return ProjectileWireError.Invalid(out error, "header", "overflow_or_ownership");
             }
-            else if (!FinalInt(header, out overflow)) return false;
+            else if (!FinalInt(header, out overflow)) return ProjectileWireError.Invalid(out error, "header", "overflow");
             if (epoch < 0 || frame < 0 || normal < 0 || chain < 0
                 || normal > OrdinaryLimit || chain > ChainLimit
-                || normal + chain > TotalLimit || overflow < 0 || overflow > 65535) return false;
+                || normal + chain > TotalLimit || overflow < 0 || overflow > 65535)
+                return ProjectileWireError.Invalid(out error, "capacity", "header_counts");
             int count = normal + chain;
-            if ((firstEntry < 0) != (count == 0)) return false;
+            if ((firstEntry < 0) != (count == 0))
+                return InvalidBody(out error, "row_count", null, null, epoch, frame);
             var instances = count == 0 ? Array.Empty<BulletVisualInstance>() : new BulletVisualInstance[count];
             if (count > 0)
             {
@@ -121,21 +128,36 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 {
                     int separator = rest.IndexOf(';');
                     if ((i < count - 1 && separator < 0)
-                        || (i == count - 1 && separator >= 0)) return false;
+                        || (i == count - 1 && separator >= 0))
+                        return InvalidBody(out error, "row_count", null, i, epoch, frame);
                     ReadOnlySpan<char> entry = separator < 0 ? rest : rest.Slice(0, separator);
-                    if (!Int(ref entry, ',', out int style) || style < 0 || style >= styleCount
-                        || !Float(ref entry, ',', -1000000, 1000000, out float x)
-                        || !Float(ref entry, ',', -1000000, 1000000, out float y)
-                        || !Float(ref entry, ',', -100000, 100000, out float rotation)
-                        || !Float(ref entry, ',', -10000, 10000, out float scaleX)
-                        || !Float(ref entry, ',', -10000, 10000, out float scaleY)
-                        || !FinalFloat(entry, 0, 100, out float alpha)) return false;
+                    if (!Int(ref entry, ',', out int style) || style < 0 || style >= styleCount)
+                        return InvalidBody(out error, "row_field", "style", i, epoch, frame);
+                    if (!Float(ref entry, ',', -1000000, 1000000, out float x))
+                        return InvalidBody(out error, "row_field", "x", i, epoch, frame);
+                    if (!Float(ref entry, ',', -1000000, 1000000, out float y))
+                        return InvalidBody(out error, "row_field", "y", i, epoch, frame);
+                    if (!Float(ref entry, ',', -100000, 100000, out float rotation))
+                        return InvalidBody(out error, "row_field", "rotation", i, epoch, frame);
+                    if (!Float(ref entry, ',', -10000, 10000, out float scaleX))
+                        return InvalidBody(out error, "row_field", "scale_x", i, epoch, frame);
+                    if (!Float(ref entry, ',', -10000, 10000, out float scaleY))
+                        return InvalidBody(out error, "row_field", "scale_y", i, epoch, frame);
+                    if (!FinalFloat(entry, 0, 100, out float alpha))
+                        return InvalidBody(out error, "row_field", "alpha", i, epoch, frame);
                     instances[i] = new BulletVisualInstance(style, x, y, rotation, scaleX, scaleY, alpha);
                     if (separator >= 0) rest = rest.Slice(separator + 1);
                 }
             }
             result = new BulletVisualFrame(epoch, frame, normal, chain, overflow, owner == 1, instances);
             return true;
+        }
+
+        private static bool InvalidBody(out ProjectileWireError error, string reason, string field,
+            int? row, int epoch, int frame)
+        {
+            error = new(reason, field, row, Epoch: epoch, Tick: frame);
+            return false;
         }
 
         private static bool Int(ref ReadOnlySpan<char> value, char separator, out int parsed)
@@ -215,10 +237,12 @@ namespace CF7Launcher.Guardian.WorldCompositor
             Array.Clear(_normalFrames); Array.Clear(_chainFrames);
         }
 
-        internal BulletVisualFrame Observe(string payload, int generation)
+        internal BulletVisualFrame Observe(string payload, int generation) => Observe(payload, generation, out _);
+
+        internal BulletVisualFrame Observe(string payload, int generation, out ProjectileWireError error)
         {
             long started = Stopwatch.GetTimestamp();
-            bool valid = BulletVisualFrame.TryParse(payload, _styleCount, out BulletVisualFrame frame);
+            bool valid = BulletVisualFrame.TryParse(payload, _styleCount, out BulletVisualFrame frame, out error);
             return ObserveParsed(valid ? frame : null, generation, payload.Length, started);
         }
 

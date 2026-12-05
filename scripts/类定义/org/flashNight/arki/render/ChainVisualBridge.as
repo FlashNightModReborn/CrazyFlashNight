@@ -133,8 +133,11 @@ class org.flashNight.arki.render.ChainVisualBridge {
             var units = group.单元体列表;
             for (var u:Number = 0; u < units.length; u++) {
                 var unit = units[u];
-                if (unit.nativeLive === true && !group.nativeProjectionNone)
+                if (unit.nativeLive === true && !group.nativeProjectionNone) {
+                    // 新生包只建立当前 epoch 的身份。旧 epoch 的发送尝试不能授权 D。
+                    unit.nativeSent = false;
                     births[births.length] = {group:group, unit:unit, id:unit.nativeId};
+                }
             }
         }
         groups.length = alive;

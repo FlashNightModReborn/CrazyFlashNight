@@ -5,10 +5,16 @@ namespace CF7Launcher.Guardian.WorldCompositor;
 
 internal static class BulletVisualWireQ1
 {
-    internal static bool TryParse(string payload, int styleCount, out BulletVisualFrame frame)
+    internal static bool TryParse(string payload, int styleCount, out BulletVisualFrame frame) =>
+        TryParse(payload, styleCount, out frame, out _);
+
+    internal static bool TryParse(string payload, int styleCount, out BulletVisualFrame frame,
+        out ProjectileWireError error)
     {
+        error = default;
         frame = null;
-        if (string.IsNullOrEmpty(payload) || payload.Length > 4 * 1024 * 1024 || styleCount is < 1 or > 16) return false;
+        if (string.IsNullOrEmpty(payload) || payload.Length > 4 * 1024 * 1024 || styleCount is < 1 or > 16)
+            return ProjectileWireError.Invalid(out error, "header", "payload_or_style_count");
         int first = payload.IndexOf(';');
         ReadOnlySpan<char> header = first < 0 ? payload.AsSpan() : payload.AsSpan(0, first);
         if (!Token(ref header, '|', out var magic) || !magic.SequenceEqual("Q1".AsSpan())
@@ -18,38 +24,53 @@ internal static class BulletVisualWireQ1
             || !Integer(ref header, '|', 0, int.MaxValue, out int sourceFrame)
             || !Integer(ref header, '|', 0, BulletVisualFrame.OrdinaryLimit, out int count)
             || !Integer(ref header, '|', 0, 0, out _)
-            || !header.SequenceEqual("R".AsSpan())) return false;
+            || !header.SequenceEqual("R".AsSpan())) return ProjectileWireError.Invalid(out error, "header");
         // This candidate deliberately admits raw coordinates only.
         if (count == 0)
         {
-            if (first >= 0) return false;
+            if (first >= 0) return InvalidBody(out error, "row_count", null, 0, epoch, sequence, sourceFrame);
             frame = BulletVisualFrame.CreateQ1(offer, epoch, sequence, sourceFrame, Array.Empty<BulletVisualInstance>());
             return true;
         }
-        if (first < 0) return false;
+        if (first < 0) return InvalidBody(out error, "row_count", null, 0, epoch, sequence, sourceFrame);
         var items = new BulletVisualInstance[count];
         ReadOnlySpan<char> rows = payload.AsSpan(first + 1);
         for (int i = 0; i < count; i++)
         {
             int separator = rows.IndexOf(';');
             bool last = i == count - 1;
-            if ((last && separator >= 0) || (!last && separator < 0)) return false;
+            if ((last && separator >= 0) || (!last && separator < 0))
+                return InvalidBody(out error, "row_count", null, i, epoch, sequence, sourceFrame);
             ReadOnlySpan<char> row = separator < 0 ? rows : rows.Slice(0, separator);
             if (separator >= 0) rows = rows.Slice(separator + 1);
-            if (!Integer(ref row, ',', 0, 255, out int tag) || tag % 16 >= styleCount
-                || !Float(ref row, true, -1000000, 1000000, out float x)) return false;
+            if (!Integer(ref row, ',', 0, 255, out int tag) || tag % 16 >= styleCount)
+                return InvalidBody(out error, "row_field", "tag", i, epoch, sequence, sourceFrame);
+            if (!Float(ref row, true, -1000000, 1000000, out float x))
+                return InvalidBody(out error, "row_field", "x", i, epoch, sequence, sourceFrame);
             int mask = tag / 16;
-            if (!Float(ref row, mask != 0, -1000000, 1000000, out float y)) return false;
+            if (!Float(ref row, mask != 0, -1000000, 1000000, out float y))
+                return InvalidBody(out error, "row_field", "y", i, epoch, sequence, sourceFrame);
             float rotation = 0, scaleX = 100, scaleY = 100, alpha = 100;
-            if ((mask & 1) != 0 && !Float(ref row, (mask & 14) != 0, -100000, 100000, out rotation)) return false;
-            if ((mask & 2) != 0 && !Float(ref row, (mask & 12) != 0, -10000, 10000, out scaleX)) return false;
-            if ((mask & 4) != 0 && !Float(ref row, (mask & 8) != 0, -10000, 10000, out scaleY)) return false;
-            if ((mask & 8) != 0 && !Float(ref row, false, 0, 100, out alpha)) return false;
-            if (!row.IsEmpty) return false;
+            if ((mask & 1) != 0 && !Float(ref row, (mask & 14) != 0, -100000, 100000, out rotation))
+                return InvalidBody(out error, "row_field", "rotation", i, epoch, sequence, sourceFrame);
+            if ((mask & 2) != 0 && !Float(ref row, (mask & 12) != 0, -10000, 10000, out scaleX))
+                return InvalidBody(out error, "row_field", "scale_x", i, epoch, sequence, sourceFrame);
+            if ((mask & 4) != 0 && !Float(ref row, (mask & 8) != 0, -10000, 10000, out scaleY))
+                return InvalidBody(out error, "row_field", "scale_y", i, epoch, sequence, sourceFrame);
+            if ((mask & 8) != 0 && !Float(ref row, false, 0, 100, out alpha))
+                return InvalidBody(out error, "row_field", "alpha", i, epoch, sequence, sourceFrame);
+            if (!row.IsEmpty) return InvalidBody(out error, "row_field", "trailing", i, epoch, sequence, sourceFrame);
             items[i] = new BulletVisualInstance(tag % 16, x, y, rotation, scaleX, scaleY, alpha);
         }
         frame = BulletVisualFrame.CreateQ1(offer, epoch, sequence, sourceFrame, items);
         return true;
+    }
+
+    private static bool InvalidBody(out ProjectileWireError error, string reason, string field,
+        int row, int epoch, int sequence, int sourceFrame)
+    {
+        error = new(reason, field, row, Epoch: epoch, Sequence: sequence, Tick: sourceFrame);
+        return false;
     }
 
     private static bool Token(ref ReadOnlySpan<char> source, char delimiter, out ReadOnlySpan<char> token)
