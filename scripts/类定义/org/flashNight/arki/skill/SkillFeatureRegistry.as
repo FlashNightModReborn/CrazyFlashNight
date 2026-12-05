@@ -16,7 +16,23 @@ class org.flashNight.arki.skill.SkillFeatureRegistry {
             {id:"sword.wave",skillKey:"剑气释放",minLevel:1,label:"剑气释放",description:"单刀等兵器的下前攻击可派生剑气。"},
             {id:"sword.double_wave",skillKey:"剑气释放",minLevel:1,label:"双剑气",description:"双刀的下前攻击可派生双剑气。"},
             {id:"sword.sand",skillKey:"剑气释放",minLevel:1,label:"飞沙走石",description:"长柄等兵器的下前攻击可派生飞沙走石。"},
-            {id:"sword.shadow",skillKey:"剑气释放",minLevel:1,label:"疾影剑气",description:"疾影兵器的下前攻击可派生疾影剑气。"}
+            {id:"sword.shadow",skillKey:"剑气释放",minLevel:1,label:"疾影剑气",description:"疾影兵器的下前攻击可派生疾影剑气。"},
+            // 空手搓招开关：每个可搓招技能一个子能力，关掉后该指令不再搓招释放。
+            {id:"fistcombo.cunquan",skillKey:"空手搓招开关",minLevel:1,label:"寸拳 →K",description:"空手攻击后摇期间 →+K 搓招释放寸拳。"},
+            {id:"fistcombo.zhendi",skillKey:"空手搓招开关",minLevel:1,label:"震地 ↓K",description:"空手攻击后摇期间 ↓+K 搓招释放震地。"},
+            {id:"fistcombo.qidongbo",skillKey:"空手搓招开关",minLevel:1,label:"气动波 ↓→K",description:"空手攻击后摇期间 ↓→+K 搓招释放气动波（俗称气功波）。"},
+            {id:"fistcombo.cairen",skillKey:"空手搓招开关",minLevel:1,label:"踩人 ↓←K",description:"空手攻击后摇期间 ↓←+K 搓招释放踩人。"},
+            {id:"fistcombo.rizichongquan",skillKey:"空手搓招开关",minLevel:1,label:"日字冲拳 Shift+→K",description:"空手攻击后摇期间 Shift+→+K 搓招释放日字冲拳。"},
+            {id:"fistcombo.zuhequan",skillKey:"空手搓招开关",minLevel:1,label:"组合拳 ↑→K",description:"空手攻击后摇期间 ↑→+K 搓招释放组合拳。"},
+            {id:"fistcombo.shouwangbengquan",skillKey:"空手搓招开关",minLevel:1,label:"兽王崩拳 ←K",description:"空手攻击后摇期间 ←+K 搓招释放兽王崩拳。"},
+            {id:"fistcombo.huquan",skillKey:"空手搓招开关",minLevel:1,label:"虎拳 ↑K",description:"空手攻击后摇期间 ↑+K 搓招释放虎拳。"},
+            {id:"fistcombo.xuanfengtui",skillKey:"空手搓招开关",minLevel:1,label:"旋风腿 ↑←K",description:"空手攻击后摇期间 ↑←+K 搓招释放旋风腿。"},
+            // 冷兵器搓招开关：每个可搓招技能一个子能力。
+            {id:"bladecombo.xunzhan",skillKey:"冷兵器搓招开关",minLevel:1,label:"迅斩 ↑K",description:"冷兵器攻击后摇期间 ↑+K 搓招释放迅斩。"},
+            {id:"bladecombo.shunbuzhan",skillKey:"冷兵器搓招开关",minLevel:1,label:"瞬步斩 →K",description:"冷兵器攻击后摇期间 →+K 搓招释放瞬步斩。"},
+            {id:"bladecombo.xiongzhan",skillKey:"冷兵器搓招开关",minLevel:1,label:"凶斩 ↓K",description:"冷兵器攻击后摇期间 ↓+K 搓招释放凶斩。"},
+            {id:"bladecombo.huwuxuanfeng",skillKey:"冷兵器搓招开关",minLevel:1,label:"火舞旋风 ↓→K",description:"冷兵器攻击后摇期间 ↓→+K 搓招释放火舞旋风。"},
+            {id:"bladecombo.badaoshu",skillKey:"冷兵器搓招开关",minLevel:1,label:"拔刀术 Shift+→K",description:"冷兵器攻击后摇期间 Shift+→+K 搓招释放拔刀术。"}
         ];
         byId = {};
         for (var i:Number=0;i<definitions.length;i++) byId[definitions[i].id]=definitions[i];

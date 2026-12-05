@@ -10,6 +10,9 @@
  *   火舞旋风 ↘ + B
  *   拔刀术   Shift + → + B   ← 数据里叫「拔刀术」（skills.xml id=19），没有「拔刀斩」
  *
+ *   ⚠ 冷兵器搓招需要先学习并启用被动技能「冷兵器搓招开关」；
+ *     每个招式还可在技能面板的「子能力设置」里单独关闭。
+ *
  *   ⚠ 拔刀术是 Shift 修饰招，**不吃 DFA 名字通道**（原因见 冷兵器主动技能搓招 的 ⓪ 段），
  *     只走方向电平裁决：按住奔跑键（默认 Shift）+ 朝向前 + B。
  *
@@ -40,11 +43,11 @@
 // ============================================================================
 
 _root.技能函数.黑猫技能表 = [
-	{技能: "火舞旋风", 键: "下前"},
-	{技能: "拔刀术",   键: "shift前"},
-	{技能: "迅斩",     键: "上"},
-	{技能: "瞬步斩",   键: "前"},
-	{技能: "凶斩",     键: "下"}
+	{技能: "火舞旋风", 键: "下前", feature: "bladecombo.huwuxuanfeng"},
+	{技能: "拔刀术",   键: "shift前", feature: "bladecombo.badaoshu"},
+	{技能: "迅斩",     键: "上", feature: "bladecombo.xunzhan"},
+	{技能: "瞬步斩",   键: "前", feature: "bladecombo.shunbuzhan"},
+	{技能: "凶斩",     键: "下", feature: "bladecombo.xiongzhan"}
 ];
 
 // 预输入窗口（帧）。DFA 命中后名字默认只活 bufferTolerance+1 帧（约 6 帧），
@@ -85,6 +88,22 @@ _root.技能函数._方向命中 = function(自机:MovieClip, 键:String):Boolea
 	if (键 == "上")   return 自机.上行 ? true : false;
 	if (键 == "前")   return _root.技能函数._按前(自机);
 	if (键 == "下")   return 自机.下行 ? true : false;
+	return false;
+};
+
+/**
+ * 冷兵器搓招总开关 + 逐招子能力门。
+ *
+ * 父技能「冷兵器搓招开关」未学 / 未在被动页启用，或该招在「子能力设置」里被关掉时，
+ * 都返回 false。这里只判断能否搓招，不影响技能栏数字键直接施放（那条路径不经过本函数）。
+ */
+_root.技能函数._冷兵器搓招可释放 = function(自机:MovieClip, 技能名:String):Boolean {
+	var 表:Array = _root.技能函数.黑猫技能表;
+	for (var i:Number = 0; i < 表.length; i++) {
+		if (表[i].技能 == 技能名) {
+			return org.flashNight.arki.skill.SkillFeaturePolicy.isEnabled(自机, 表[i].feature);
+		}
+	}
 	return false;
 };
 
@@ -260,6 +279,9 @@ _root.技能函数.冷兵器主动技能搓招 = function(自机:MovieClip, 窗�
 	//    所以 shift 变招一律用方向电平裁决，且排在名字通道前面。
 	if (shift技能 != "" && 自机.动作B && _root.技能函数._方向命中(自机, "shift前")) {
 		_root.技能函数._清预输入(自机);
+		// Shift+前+B 是拔刀术独占的电平组合。开关没开时也不能掉进后面的
+		// DFA/电平兜底被误判成瞬步斩；这里直接交回原后摇逻辑，B 仍是跳跃。
+		if (!_root.技能函数._冷兵器搓招可释放(自机, shift技能)) return 0;
 		return _root.技能函数._技能释放(自机, shift技能, 2, 0);
 	}
 
@@ -297,6 +319,8 @@ _root.技能函数.冷兵器主动技能搓招 = function(自机:MovieClip, 窗�
 			if (表[i].技能 == 候选名) {
 				var originPress:Number = 自机.__comboBufferBPress;
 				_root.技能函数._清预输入(自机);
+				// 该招子能力被关掉（或父开关未启用）时不吃 B，也不让同帧电平兜底改判别的招。
+				if (!_root.技能函数._冷兵器搓招可释放(自机, 候选名)) return 0;
 				return _root.技能函数._技能释放(自机, 候选名, 1, originPress);
 			}
 		}
@@ -316,8 +340,10 @@ _root.技能函数.冷兵器主动技能搓招 = function(自机:MovieClip, 窗�
 			// ★ 命中即刻清预输入：这条路径原先不清，缓冲名会一直留到
 			//   末帧窗口（45 帧）过期为止，于是「放开所有键后再单按 K」
 			//   会把上一轮的旧指令重新放一遍（表现为残留/串招）。
+			_root.技能函数._清预输入(自机);
+			// 开关没开 / 单招被关：不发技能、不吞 B，也不让后面的复合/单方向继续判。
+			if (!_root.技能函数._冷兵器搓招可释放(自机, 表[j].技能)) return 0;
 			var 本帧出手:Number = _root.技能函数._技能释放(自机, 表[j].技能, 2, 0);
-			if (本帧出手 != 0) _root.技能函数._清预输入(自机);
 			return 本帧出手;
 		}
 	}
@@ -621,13 +647,11 @@ for (var 黑猫表索引:Number = 0; 黑猫表索引 < _root.技能函数.黑猫
 }
 
 // ============================================================================
-// 冷兵器技能冷却面板（AS2 自绘）
+// 冷兵器/空手技能冷却面板（原生 C# HUD）
 //
 //   数据：本段的 冷技能HUD快照 是唯一权威（未学会的技能不入表、暂停返回空表）。
-//   渲染：见文件末尾「自绘面板」段 —— 每格纯色白底 + 黑色外框，贴在
-//         「快捷技能栏」正上方，格内只写技能名，不再画搓招指令提示。
-//   原生 C# 的 coldSkills 组已下线（PlayerHudService.readColdSkills 返回空），
-//   避免两套 UI 同时出现。
+//   渲染：PlayerHudService 的 coldSkills 组会读取本函数；空手模式由
+//         单位函数_雾人_空手搓招指令.as 的 空手技能HUD快照 提供同形数据。
 //
 //   本段只做纯读投影：不写冷却、不扣 MP、不改状态。
 // ============================================================================
@@ -673,15 +697,20 @@ _root.技能函数._冷技能面板可显示 = function(单位:Object):Boolean {
 };
 
 /**
- * 冷兵器主动技能的原生 HUD 投影（第二排额外技能栏）。返回可直接 JSON 化的行数组：
+ * 主动技能的原生 HUD 投影（第二排额外技能栏）。返回可直接 JSON 化的行数组：
  *   [{name:"迅斩", icon:"迅斩", key:"↑B", level:5, ready:true, step:0, total:0, blocked:false}, ...]
  *
  * - 未学会的技能不入表，且已装备在 1..12 快捷技能栏的技能自动去重不重复显示（A1 合同）。
  * - step / total 是 ManualCooldownService 的步（≈33.33ms/步），与既有
  *   cooldowns 组同一口径，C# 复用 PlayerHudCooldownText 格式化并复用技能槽绘制。
  * - blocked = 已就绪但 MP 不够（C# 复用技能槽缺蓝封印效果）。
+ * - 空手模式改走 空手技能HUD快照，复用同一 C# 渲染器与数据形状。
  */
 _root.技能函数.冷技能HUD快照 = function(单位:Object):Array {
+	if (单位 != null && 单位.攻击模式 == "空手" &&
+		typeof _root.技能函数.空手技能HUD快照 == "function") {
+		return _root.技能函数.空手技能HUD快照(单位);
+	}
 	var 表:Array = _root.技能函数.黑猫技能表;
 	if (表 == null) return [];
 	if (!_root.技能函数._冷技能面板可显示(单位)) return [];

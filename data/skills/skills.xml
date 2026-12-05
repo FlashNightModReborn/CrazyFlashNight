@@ -1155,9 +1155,9 @@
 被动效果：
 解锁&lt;font color="#ffee00"&gt;手枪后射&lt;/font&gt;：手枪站立、行走、奔跑中&lt;font color="#ffee00"&gt;←+B&lt;/font&gt;。回身向后连续射击。
 2026-11-21 重铸：射击伤害倍率 x2；保留自动换弹。</Description>
-        <UnlockLevel>5</UnlockLevel>
+        <UnlockLevel>15</UnlockLevel>
         <MaxLevel>1</MaxLevel>
-        <UnlockSP>10</UnlockSP>
+        <UnlockSP>50</UnlockSP>
         <UpgradeSP>10</UpgradeSP>
         <CD>0</CD>
         <MP>0</MP>
@@ -1169,9 +1169,9 @@
 被动效果：
 解锁&lt;font color="#ffee00"&gt;多重打击&lt;/font&gt;：手枪站立、行走、奔跑中&lt;font color="#ffee00"&gt;Shift+→+B&lt;/font&gt;。锁定角色前方180度范围内最多4名敌人（按血量高低优先），对目标轮流发射子弹（射击比例参照换弹打击，索敌方式参照战术目镜）。
 基础强度：可用，无升级收益。</Description>
-        <UnlockLevel>5</UnlockLevel>
+        <UnlockLevel>15</UnlockLevel>
         <MaxLevel>1</MaxLevel>
-        <UnlockSP>10</UnlockSP>
+        <UnlockSP>50</UnlockSP>
         <UpgradeSP>10</UpgradeSP>
         <CD>0</CD>
         <MP>0</MP>
@@ -1211,9 +1211,9 @@
 被动效果：
 解锁&lt;font color="#ffee00"&gt;手枪后撩上射&lt;/font&gt;：手枪站立、行走、奔跑中&lt;font color="#ffee00"&gt;↑+K&lt;/font&gt;。枪口撩向头顶，向正上方连续射击（射击次数参照多重打击的比例）。不可自动换弹，弹匣打空即停火。
 基础强度：可用，无升级收益。</Description>
-        <UnlockLevel>5</UnlockLevel>
+        <UnlockLevel>10</UnlockLevel>
         <MaxLevel>1</MaxLevel>
-        <UnlockSP>10</UnlockSP>
+        <UnlockSP>30</UnlockSP>
         <UpgradeSP>10</UpgradeSP>
         <CD>0</CD>
         <MP>0</MP>
@@ -1229,6 +1229,36 @@
         <MaxLevel>1</MaxLevel>
         <UnlockSP>10</UnlockSP>
         <UpgradeSP>10</UpgradeSP>
+        <CD>0</CD>
+        <MP>0</MP>
+    </Skill>
+    <Skill id="91">
+        <Name>空手搓招开关</Name>
+        <Type>被动</Type>
+        <Description>被动技能，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;，点击可启用或停用。
+启用后，空手攻击后摇期间方可通过方向+K搓招释放寸拳、震地、气动波、踩人、日字冲拳、组合拳、兽王崩拳、虎拳、旋风腿。
+&lt;font color="#ffee00"&gt;启用本技能后，可在「子能力设置」中逐个关闭不想使用的搓招。&lt;/font&gt;
+不影响已装备到快捷技能栏的技能直接施放。
+基础强度：功能开关，无升级收益。</Description>
+        <UnlockLevel>1</UnlockLevel>
+        <MaxLevel>1</MaxLevel>
+        <UnlockSP>5</UnlockSP>
+        <UpgradeSP>5</UpgradeSP>
+        <CD>0</CD>
+        <MP>0</MP>
+    </Skill>
+    <Skill id="92">
+        <Name>冷兵器搓招开关</Name>
+        <Type>被动</Type>
+        <Description>被动技能，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;，点击可启用或停用。
+启用后，冷兵器攻击后摇期间方可通过方向+K搓招释放迅斩、瞬步斩、凶斩、火舞旋风、拔刀术。
+&lt;font color="#ffee00"&gt;启用本技能后，可在「子能力设置」中逐个关闭不想使用的搓招。&lt;/font&gt;
+不影响已装备到快捷技能栏的技能直接施放。
+基础强度：功能开关，无升级收益。</Description>
+        <UnlockLevel>1</UnlockLevel>
+        <MaxLevel>1</MaxLevel>
+        <UnlockSP>5</UnlockSP>
+        <UpgradeSP>5</UpgradeSP>
         <CD>0</CD>
         <MP>0</MP>
     </Skill>

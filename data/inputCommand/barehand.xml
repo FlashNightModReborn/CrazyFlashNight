@@ -121,6 +121,155 @@
             </Requirements>
         </Command>
 
+        <!-- ============ 空手主动技能搓招（2026-12-05，K = B键） ============ -->
+        <!-- 释放走 QuickSkillInputService.releaseBySkillName；未学会由派发器跳过（保留跳跃） -->
+
+        <!-- 寸拳: → + K，主动技能 id=8 -->
+        <Command name="寸拳" action="寸拳" priority="7">
+            <Sequence>
+                <Event>FORWARD</Event>
+                <Event>B_PRESS</Event>
+            </Sequence>
+            <Tags>
+                <Tag>空手</Tag>
+                <Tag>近战</Tag>
+                <Tag>主动技能</Tag>
+            </Tags>
+            <Requirements>
+                <Skill name="寸拳" minLevel="1"/>
+            </Requirements>
+        </Command>
+
+        <!-- 震地: ↓ + K，主动技能 id=24 -->
+        <Command name="震地" action="震地" priority="7">
+            <Sequence>
+                <Event>DOWN</Event>
+                <Event>B_PRESS</Event>
+            </Sequence>
+            <Tags>
+                <Tag>空手</Tag>
+                <Tag>近战</Tag>
+                <Tag>主动技能</Tag>
+            </Tags>
+            <Requirements>
+                <Skill name="震地" minLevel="1"/>
+            </Requirements>
+        </Command>
+
+        <!-- 气动波: ↓→ + K（俗称气功波），主动技能 id=9 -->
+        <Command name="气动波" action="气动波" priority="9">
+            <Sequence>
+                <Event>DOWN_FORWARD</Event>
+                <Event>B_PRESS</Event>
+            </Sequence>
+            <Tags>
+                <Tag>空手</Tag>
+                <Tag>远程</Tag>
+                <Tag>主动技能</Tag>
+            </Tags>
+            <Requirements>
+                <Skill name="气动波" minLevel="1"/>
+            </Requirements>
+        </Command>
+
+        <!-- 踩人: ↓← + K（下后+B），主动技能 id=10 -->
+        <Command name="踩人" action="踩人" priority="9">
+            <Sequence>
+                <Event>DOWN_BACK</Event>
+                <Event>B_PRESS</Event>
+            </Sequence>
+            <Tags>
+                <Tag>空手</Tag>
+                <Tag>近战</Tag>
+                <Tag>主动技能</Tag>
+            </Tags>
+            <Requirements>
+                <Skill name="踩人" minLevel="1"/>
+            </Requirements>
+        </Command>
+
+        <!-- 日字冲拳: Shift + → + K，主动技能 id=11 -->
+        <!-- Shift 修饰招实际由派发器电平裁决（Shift前+B），此处注册供修饰键纠正 -->
+        <Command name="日字冲拳" action="日字冲拳" priority="10">
+            <Sequence>
+                <Event>SHIFT_FORWARD</Event>
+                <Event>B_PRESS</Event>
+            </Sequence>
+            <Tags>
+                <Tag>空手</Tag>
+                <Tag>近战</Tag>
+                <Tag>主动技能</Tag>
+            </Tags>
+            <Requirements>
+                <Skill name="日字冲拳" minLevel="1"/>
+            </Requirements>
+        </Command>
+
+        <!-- 组合拳: ↑→ + K，主动技能 id=12 -->
+        <Command name="组合拳" action="组合拳" priority="9">
+            <Sequence>
+                <Event>UP_FORWARD</Event>
+                <Event>B_PRESS</Event>
+            </Sequence>
+            <Tags>
+                <Tag>空手</Tag>
+                <Tag>近战</Tag>
+                <Tag>主动技能</Tag>
+            </Tags>
+            <Requirements>
+                <Skill name="组合拳" minLevel="1"/>
+            </Requirements>
+        </Command>
+
+        <!-- 旋风腿: ↑← + K（上后+B），主动技能 id=13 -->
+        <!-- ↑→ 已由组合拳占用，故旋风腿用 ↑←；采样层归一化为 UP_BACK -->
+        <Command name="旋风腿" action="旋风腿" priority="9">
+            <Sequence>
+                <Event>UP_BACK</Event>
+                <Event>B_PRESS</Event>
+            </Sequence>
+            <Tags>
+                <Tag>空手</Tag>
+                <Tag>近战</Tag>
+                <Tag>主动技能</Tag>
+            </Tags>
+            <Requirements>
+                <Skill name="旋风腿" minLevel="1"/>
+            </Requirements>
+        </Command>
+
+        <!-- 兽王崩拳: ← + K，主动技能 id=15 -->
+        <Command name="兽王崩拳" action="兽王崩拳" priority="7">
+            <Sequence>
+                <Event>BACK</Event>
+                <Event>B_PRESS</Event>
+            </Sequence>
+            <Tags>
+                <Tag>空手</Tag>
+                <Tag>近战</Tag>
+                <Tag>主动技能</Tag>
+            </Tags>
+            <Requirements>
+                <Skill name="兽王崩拳" minLevel="1"/>
+            </Requirements>
+        </Command>
+
+        <!-- 虎拳: ↑ + K，主动技能 id=14 -->
+        <Command name="虎拳" action="虎拳" priority="7">
+            <Sequence>
+                <Event>UP</Event>
+                <Event>B_PRESS</Event>
+            </Sequence>
+            <Tags>
+                <Tag>空手</Tag>
+                <Tag>近战</Tag>
+                <Tag>主动技能</Tag>
+            </Tags>
+            <Requirements>
+                <Skill name="虎拳" minLevel="1"/>
+            </Requirements>
+        </Command>
+
     </Commands>
 
     <Derivations>
@@ -180,6 +329,160 @@
             <To>能量喷泉</To>
             <To>连环踢</To>
         </Derive>
+        <!-- 空手主动技能（2026-12-05）：新七招与既有七招互为派生 -->
+        <Derive from="寸拳">
+            <To>踩人</To>
+            <To>震地</To>
+            <To>气动波</To>
+            <To>日字冲拳</To>
+            <To>组合拳</To>
+            <To>兽王崩拳</To>
+            <To>虎拳</To>
+            <To>旋风腿</To>
+            <To>波动拳</To>
+            <To>诛杀步</To>
+            <To>后撤步</To>
+            <To>燃烧指节</To>
+            <To>能量喷泉</To>
+            <To>连环踢</To>
+            <To>回旋踢</To>
+        </Derive>
+        <Derive from="震地">
+            <To>踩人</To>
+            <To>寸拳</To>
+            <To>气动波</To>
+            <To>日字冲拳</To>
+            <To>组合拳</To>
+            <To>兽王崩拳</To>
+            <To>虎拳</To>
+            <To>旋风腿</To>
+            <To>波动拳</To>
+            <To>诛杀步</To>
+            <To>后撤步</To>
+            <To>燃烧指节</To>
+            <To>能量喷泉</To>
+            <To>连环踢</To>
+            <To>回旋踢</To>
+        </Derive>
+        <Derive from="气动波">
+            <To>踩人</To>
+            <To>寸拳</To>
+            <To>震地</To>
+            <To>日字冲拳</To>
+            <To>组合拳</To>
+            <To>兽王崩拳</To>
+            <To>虎拳</To>
+            <To>旋风腿</To>
+            <To>波动拳</To>
+            <To>诛杀步</To>
+            <To>后撤步</To>
+            <To>燃烧指节</To>
+            <To>能量喷泉</To>
+            <To>连环踢</To>
+            <To>回旋踢</To>
+        </Derive>
+        <Derive from="日字冲拳">
+            <To>踩人</To>
+            <To>寸拳</To>
+            <To>震地</To>
+            <To>气动波</To>
+            <To>组合拳</To>
+            <To>兽王崩拳</To>
+            <To>虎拳</To>
+            <To>旋风腿</To>
+            <To>波动拳</To>
+            <To>诛杀步</To>
+            <To>后撤步</To>
+            <To>燃烧指节</To>
+            <To>能量喷泉</To>
+            <To>连环踢</To>
+            <To>回旋踢</To>
+        </Derive>
+        <Derive from="组合拳">
+            <To>踩人</To>
+            <To>寸拳</To>
+            <To>震地</To>
+            <To>气动波</To>
+            <To>日字冲拳</To>
+            <To>兽王崩拳</To>
+            <To>虎拳</To>
+            <To>旋风腿</To>
+            <To>波动拳</To>
+            <To>诛杀步</To>
+            <To>后撤步</To>
+            <To>燃烧指节</To>
+            <To>能量喷泉</To>
+            <To>连环踢</To>
+            <To>回旋踢</To>
+        </Derive>
+        <Derive from="兽王崩拳">
+            <To>踩人</To>
+            <To>寸拳</To>
+            <To>震地</To>
+            <To>气动波</To>
+            <To>日字冲拳</To>
+            <To>组合拳</To>
+            <To>虎拳</To>
+            <To>旋风腿</To>
+            <To>波动拳</To>
+            <To>诛杀步</To>
+            <To>后撤步</To>
+            <To>燃烧指节</To>
+            <To>能量喷泉</To>
+            <To>连环踢</To>
+            <To>回旋踢</To>
+        </Derive>
+        <Derive from="虎拳">
+            <To>踩人</To>
+            <To>寸拳</To>
+            <To>震地</To>
+            <To>气动波</To>
+            <To>日字冲拳</To>
+            <To>组合拳</To>
+            <To>兽王崩拳</To>
+            <To>旋风腿</To>
+            <To>波动拳</To>
+            <To>诛杀步</To>
+            <To>后撤步</To>
+            <To>燃烧指节</To>
+            <To>能量喷泉</To>
+            <To>连环踢</To>
+            <To>回旋踢</To>
+        </Derive>
+        <Derive from="踩人">
+            <To>寸拳</To>
+            <To>震地</To>
+            <To>气动波</To>
+            <To>日字冲拳</To>
+            <To>组合拳</To>
+            <To>兽王崩拳</To>
+            <To>虎拳</To>
+            <To>旋风腿</To>
+            <To>波动拳</To>
+            <To>诛杀步</To>
+            <To>后撤步</To>
+            <To>燃烧指节</To>
+            <To>能量喷泉</To>
+            <To>连环踢</To>
+            <To>回旋踢</To>
+        </Derive>
+        <Derive from="旋风腿">
+            <To>寸拳</To>
+            <To>震地</To>
+            <To>气动波</To>
+            <To>踩人</To>
+            <To>日字冲拳</To>
+            <To>组合拳</To>
+            <To>兽王崩拳</To>
+            <To>虎拳</To>
+            <To>波动拳</To>
+            <To>诛杀步</To>
+            <To>后撤步</To>
+            <To>燃烧指节</To>
+            <To>能量喷泉</To>
+            <To>连环踢</To>
+            <To>回旋踢</To>
+        </Derive>
     </Derivations>
 
     <Groups>
@@ -191,6 +494,15 @@
             <Member>能量喷泉</Member>
             <Member>连环踢</Member>
             <Member>回旋踢</Member>
+            <Member>寸拳</Member>
+            <Member>震地</Member>
+            <Member>气动波</Member>
+            <Member>踩人</Member>
+            <Member>日字冲拳</Member>
+            <Member>组合拳</Member>
+            <Member>兽王崩拳</Member>
+            <Member>虎拳</Member>
+            <Member>旋风腿</Member>
         </Group>
         <Group name="移动类">
             <Member>诛杀步</Member>
@@ -202,6 +514,17 @@
             <Member>能量喷泉</Member>
             <Member>连环踢</Member>
             <Member>回旋踢</Member>
+        </Group>
+        <Group name="主动技能类">
+            <Member>寸拳</Member>
+            <Member>震地</Member>
+            <Member>气动波</Member>
+            <Member>踩人</Member>
+            <Member>日字冲拳</Member>
+            <Member>组合拳</Member>
+            <Member>兽王崩拳</Member>
+            <Member>虎拳</Member>
+            <Member>旋风腿</Member>
         </Group>
     </Groups>
 </CommandSet>
