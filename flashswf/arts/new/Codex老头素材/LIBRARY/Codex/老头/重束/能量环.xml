@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Codex/老头/重束/能量环" itemID="6af00000-b39bc0ba">
+  <timeline>
+    <DOMTimeline name="能量环">
+      <layers>
+        <DOMLayer name="推进与收束光圈" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/特效/元件 6" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix tx="-50.5" ty="-50.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color redMultiplier="0" redOffset="255" greenMultiplier="0" greenOffset="190" blueMultiplier="0" blueOffset="177" alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/特效/元件 6" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix tx="-50.5" ty="-50.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color redMultiplier="0" redOffset="255" greenMultiplier="0" greenOffset="146" blueMultiplier="0" blueOffset="148" alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -18,6 +18,7 @@
     <DOMFolderItem name="Codex/老头/特效/方舟指挥官/1.特效文件夹" itemID="6af20000-d48e553c"/>
     <DOMFolderItem name="Codex/老头/特效/方舟指挥官/1.特效文件夹/重复项目文件夹" itemID="6af20000-8916337c"/>
     <DOMFolderItem name="Codex/老头/特效/雾人" itemID="6af20000-3f404a17"/>
+    <DOMFolderItem name="Codex/老头/重束" itemID="6af20000-85a16677"/>
   </folders>
   <symbols>
     <Include href="Codex/老头/CF7/Symbol 113.xml" itemID="6af00000-53ba4d46" loadImmediate="false"/>
@@ -211,6 +212,18 @@
     <Include href="Codex/老头/特效/雾人/靶标_元件 9.xml" itemID="6af00000-44227afa" loadImmediate="false"/>
     <Include href="Codex/老头/特效/黄道星盘模板.xml" itemID="6af00000-41fc8a50" loadImmediate="false"/>
     <Include href="Codex/老头/行为驱动.xml" itemID="6af00000-2f20a48b" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/core.xml" itemID="6af00000-dd1df19d" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/gun.xml" itemID="6af00000-fec6606f" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/hand.xml" itemID="6af00000-d6acea77" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/upper.xml" itemID="6af00000-eb11178f" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/原稿蓄力.xml" itemID="6af00000-4013cc19" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/同轴光带.xml" itemID="6af00000-ba005a85" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/姿势架.xml" itemID="6af00000-4d8ffd8d" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/炮臂电流.xml" itemID="6af00000-18c67d9a" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/电弧分相.xml" itemID="6af00000-5f3d9f96" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/电弧线稿.xml" itemID="6af00000-464305d2" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/能量环.xml" itemID="6af00000-b39bc0ba" loadImmediate="false"/>
+    <Include href="Codex/老头/重束/转面画稿.xml" itemID="6af00000-b3005efe" loadImmediate="false"/>
     <Include href="Codex老头素材.xml" itemID="6af00000-8a7e73d6" loadImmediate="false"/>
   </symbols>
   <media/>

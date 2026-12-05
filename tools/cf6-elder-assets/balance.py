@@ -24,7 +24,8 @@ def expected(form):
     timeline=json.loads((build.ARCHIVES[form]/'reference/timelines.json').read_text('utf8'))
     actions=[]
     for name,a in rig['actions'].items():
-        first,last=a['hits'][0],a['hits'][-1];total=len(timeline[str(a.get('sourceId',a['id']))])+a.get('windupExtra',0)+a.get('sustainExtra',0)
+        first,last=a['hits'][0],a['hits'][-1]
+        total=a['totalFrames'] if 'totalFrames' in a else len(timeline[str(a['id'])])
         if 'tailFrames' in a:total=last+a['tailFrames']
         powers=a.get('powers',[a.get('power')]*len(a['hits']))
         assert len(powers)==len(a['hits']) and all(v>0 for v in powers)

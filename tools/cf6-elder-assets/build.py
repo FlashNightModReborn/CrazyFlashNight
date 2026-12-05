@@ -31,6 +31,8 @@ def module(name, path):
     spec.loader.exec_module(result)
     return result
 
+beam_motion = module('cf6_elder_beam_motion',HERE/'beam_motion.py')
+fla_reader = module('cf6_elder_fla_reader', ROOT/'tools/swf-audit/issue364-depth-source-gate.py')
 audio = module('cf6_audio_native',ROOT/'tools/cf6-audio/build.py')
 common = module('elder_common', ROOT/'tools/cf6-manman-assets/build.py')
 vector = module('elder_vector', ROOT/'tools/cf6-headbot-assets/vector.py')
@@ -54,8 +56,8 @@ FORMS = {
         'actions': {'beam':{'id':994,'state':'空手攻击','hits':[29],'tailFrames':15,'power':3,'damage':'魔法','attribute':'波'},
                     'kicks':{'id':997,'state':'近战','hits':[9,26],'power':1,'damage':'物理'},
                     'slam':{'id':1007,'state':'重击','hits':[37],'power':18,'damage':'物理'},
-                    'heavyBeam':{'id':19940,'sourceId':994,'windupExtra':6,'sustainExtra':36,'state':'蓄能重束','hits':[35,47,59,71],
-                        'powers':[0.5,1,1.5,2],'damage':'魔法','attribute':'波','requiresAny':['debuff_cf6Elder:beam','ownRecentSlamHit'],'beamThickness':3}}}
+                    'heavyBeam':{'id':19940,'anchorId':994,'totalFrames':106,'state':'蓄能重束','hits':[35,47,59,71],
+                        'powers':[0.5,1,1.5,2],'damage':'魔法','attribute':'波','requiresAny':['debuff_cf6Elder:beam','ownRecentSlamHit']}}}
 }
 
 def sha(path):
@@ -99,6 +101,7 @@ def build_inputs():
     paths += [native.THINGS1/(old+'.xml') for old in sorted(H)]
     paths += death.input_paths()
     paths += sorted(R8_BAKED.glob('*.xml'))
+    paths += [HERE/'beam_motion.py', HERE/'ElderBeam.as', ROOT/'tools/swf-audit/issue364-depth-source-gate.py', *sorted(beam_motion.ART.glob('*'))]
     paths += [WUREN_ZODIAC_ICONS, WUREN_ZODIAC_WHEEL]
     return [{'path':p.relative_to(ROOT).as_posix(),'sha256':sha(p)} for p in paths]
 
@@ -352,22 +355,17 @@ onEnterFrame=updateElderShadow;updateElderShadow();stop();''',elements=[native.i
                 {0:{'script':'elderMode="idle";stop();'},4:{'script':'if(_parent.状态=="拾取" || _parent.状态=="躲闪")_parent.动画完毕();'}})
         action_durations={}
         for action,a in spec['actions'].items():
-            frames=copy.deepcopy(timeline[str(a.get('sourceId',a['id']))]);hits={}
+            if action=='heavyBeam':
+                action_durations[action]=a['totalFrames']
+                result[names[a['id']]]=beam_motion.heavy_body(native,result,names[a['id']],parts,H['Symbol 195'],beam_motion.load())
+                continue
+            frames=copy.deepcopy(timeline[str(a['id'])]);hits={}
             if 'tailFrames' in a:
                 last=a['hits'][-1];tail=frames[last:];count=a['tailFrames']
                 assert 2<=count<=len(tail)
                 # Keep the authored shot and both recovery endpoints; resample only the return motion.
                 frames=frames[:last]+[copy.deepcopy(tail[round(i*(len(tail)-1)/(count-1))]) for i in range(count)]
-            if action=='heavyBeam':
-                frames=[copy.deepcopy(frames[0]) for _ in range(a['windupExtra'])]+frames
-                # Hold the original first firing pose while the four fixed-direction pulses advance.
-                first=a['hits'][0]
-                frames[first:first]=[copy.deepcopy(frames[first-1]) for _ in range(a['sustainExtra'])]
-                for fr in frames:
-                    for row in fr.values():
-                        if row['id']==993:
-                            row['matrix'][2]*=a['beamThickness'];row['matrix'][3]*=a['beamThickness']
-            if action in ('beam','heavyBeam'):
+            if action=='beam':
                 length_scale=BEAM_CONTACT_WIDTH/BEAM_ORIGINAL_WIDTH
                 for fr in frames:
                     for row in fr.values():
@@ -384,9 +382,9 @@ onEnterFrame=updateElderShadow;updateElderShadow();stop();''',elements=[native.i
                     # muzzle flash 506 supplies the actual barrel endpoint.
                     m=next(r['matrix'] for r in frames[f-1].values() if r['id']==506)
                     matrix=(1,0,0,1,m[4],m[5]);helper=driver
-                elif action in ('beam','heavyBeam'):
+                elif action=='beam':
                     m=next(r['matrix'] for r in frames[f-1].values() if r['id']==993)
-                    matrix=(BEAM_CONTACT_WIDTH/25,0,0,32*a.get('beamThickness',1)/25,m[4],m[5]);helper=H['Symbol 195']
+                    matrix=(BEAM_CONTACT_WIDTH/25,0,0,32/25,m[4],m[5]);helper=H['Symbol 195']
                 else:
                     m=next(r['matrix'] for r in frames[f-1].values() if r['id']==290)
                     # CF6's ground-only probe becomes a vertical CF7 contact box.
@@ -417,43 +415,14 @@ onEnterFrame=updateElderShadow;updateElderShadow();stop();''',elements=[native.i
                     54:{'name':'后撤射击','label_type':'name','script':'elderMode="attack";_parent.elderBeginAttack(this,"retreat_burst");stop();'},
                     93:{'script':'_parent.elderFinishAttack(this);stop();'}}
                 result[names[a['id']]]=make_r8_body(names[a['id']],form,str(a['id']),94,events,hits)
-            elif action=='heavyBeam':
-                events={0:{'script':'elderMode="attack";_parent.elderBeginAttack(this,"'+action+'");stop();'},
-                    len(frames)-1:{'script':'_parent.elderFinishAttack(this);stop();'}}
-                result[names[a['id']]]=make_body(names[a['id']],frames,parts,events,hits)
-                heavy_beam_ray_name=PREFIX+'特效/重束光柱容器'
-                ray_inst=native.instance(parts[993],matrix=(BEAM_CONTACT_WIDTH/BEAM_ORIGINAL_WIDTH,0,0,a['beamThickness'],493.47266-110.3,0))
-                ray_color=E.SubElement(E.SubElement(ray_inst,N+'color'),N+'Color')
-                for channel,mult_val,off_val in (('red','0','255'),('green','0','0'),('blue','0','0'),('alpha','1','0')):
-                    ray_color.set(channel+'Multiplier',mult_val)
-                    ray_color.set(channel+'Offset',off_val)
-                result[heavy_beam_ray_name]=native.symbol(heavy_beam_ray_name,[
-                    native.layer('重束光柱',[native.frame(0,1,[ray_inst])])
-                ],symbol_type='movie clip')
-                charge={}
-                for f in range(a['hits'][0]-1):
-                    scale=0.25+1.6*f/(a['hits'][0]-2)
-                    charge[f]={'elements':[native.instance(parts[903],matrix=(scale,0,0,scale,110.3,-31.25),
-                        alpha_mult=0.3+0.6*f/(a['hits'][0]-2))]}
-                layers_el=result[names[a['id']]].find('x:timeline/x:DOMTimeline/x:layers',NS)
-                for lyr in layers_el.findall('x:DOMLayer',NS):
-                    if lyr.get('name')=='原始深度_19':
-                        for df in lyr.findall('x:frames/x:DOMFrame',NS):
-                            if df.get('index')=='34':
-                                els_node=df.find('x:elements',NS)
-                                els_node.clear()
-                                els_node.append(native.instance(heavy_beam_ray_name,matrix=(1,0,0,1,110.3,-32.8),
-                                    symbol_type='movie clip',name='elderHeavyBeamRay'))
-                fx_root=E.parse(str(R8_BAKED/'act__robot__19940_fx.xml'),PARSER).getroot()
-                for fx_layer in reversed(fx_root.findall('x:timeline/x:DOMTimeline/x:layers/x:DOMLayer',NS)):
-                    layers_el.insert(3,copy.deepcopy(fx_layer))
-                layers_el.insert(0,native.make_sparse_layer('重束蓄力光',len(frames),charge))
             else:
                 dur=action_durations[action]
                 events={0:{'script':'elderMode="attack";_parent.elderBeginAttack(this,"'+action+'");stop();'},
                     dur-1:{'script':'_parent.elderFinishAttack(this);stop();'}}
                 result[names[a['id']]]=make_r8_body(names[a['id']],form,str(a['id']),dur,events,hits,
                     top_layers=[slam_muzzle_layer(dur, driver, str(a['id']))] if form=='robot' and action in ('slam','kicks') else None)
+        if form=='robot':
+            beam_motion.ordinary_fade(result[names[994]])
         first_hit,second_hit=spec['hitDurations']
         hit_events={0:{'name':'a0','label_type':'name','script':'elderMode="hit";stop();'},
             first_hit:{'name':'a1','label_type':'name','script':'elderMode="hit";stop();'},
@@ -480,7 +449,7 @@ onEnterFrame=updateElderShadow;updateElderShadow();stop();''',elements=[native.i
             result[airborne_name]=make_body(airborne_name,[timeline[str(spec['fall'])][0]],parts,
                 {0:{'script':'elderMode="air";stop();'}})
         def body(sid,script=None,override_name=None):
-            source_sid=spec['actions']['heavyBeam']['sourceId'] if sid==19940 else sid
+            source_sid=spec['actions']['heavyBeam']['anchorId'] if sid==19940 else sid
             m=list(offsets[source_sid]);m[5]+=spec['ground']
             return native.instance(override_name or names[sid],matrix=m,symbol_type='movie clip',name='man',script=script)
         state_rows=[(0,1,'空手站立',spec['stand']),(9,9,'空手行走',spec['walk']),
@@ -532,6 +501,11 @@ elderForm="'''+form+'";\n'
             runtime_actions['retreat_burst']={'totalFrames':94,'state':'空手攻击','hits':[63,65,68,70],'power':1}
         init+='elderActions={'+','.join(key+':{'+','.join(k+':'+json.dumps(v,ensure_ascii=False,separators=(',',':')) for k,v in action.items())+'}' for key,action in runtime_actions.items())+'};\n'
         init+=(HERE/'ElderAI.as').read_text('utf-8-sig')
+        if form=='robot':
+            beam_data=beam_motion.load()
+            init+='\nelderBeamBanks='+json.dumps(beam_data['banks'],separators=(',',':')).replace('"','')+';'
+            init+='\nelderBeamChargeSource='+json.dumps(beam_data['chargeSource'][:34],separators=(',',':'))+';\n'
+            init+=(HERE/'ElderBeam.as').read_text('utf-8-sig')
         init+='\n'+(ROOT/'tools/cf6-headbot-assets/CorpseFragments.as').read_text('utf-8-sig')
         if form=='robot':init+='\n'+(ROOT/'tools/cf6-headbot-assets/RobotDeath.as').read_text('utf-8-sig')
         if form=='human':init+='\n'+(HERE/'ElderTransform.as').read_text('utf-8-sig')
@@ -586,8 +560,24 @@ def import_assets(force=False):
         'outputs':outputs,'projectFiles':[{'path':p,'sha256':sha(OWNER/p),'bytes':(OWNER/p).stat().st_size} for p in native.PROJECT_FILES]}
     manifest['audio']=audio_receipt
     (HERE/'native-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n','utf8',newline='\n')
-    common.mount_shared_library()
+    if not shared_mount_present():
+        common.mount_shared_library()
     print(json.dumps({'symbols':len(outputs),'linkages':LINKS},ensure_ascii=False))
+
+def shared_mount_present():
+    # Adobe's directory byte count can be stale. Inspect the existing RSL in memory.
+    with fla_reader.read_fla((ROOT/'flashswf/arts/things-new.fla').read_bytes()) as archive:
+        name='LIBRARY/'+ANCHOR+'.xml'
+        if name not in archive.namelist():
+            return False
+        decl=E.fromstring(archive.read(name))
+        entry=E.fromstring(archive.read('LIBRARY/things-new.xml'))
+        doc=E.fromstring(archive.read('DOMDocument.xml'))
+        refs=entry.xpath('.//x:DOMFrame[@index="3"]//x:DOMSymbolInstance[@libraryItemName=$key]',namespaces=NS,key=ANCHOR)
+        assert decl.get('linkageImportForRS')=='true' and decl.get('linkageIdentifier')==ANCHOR
+        assert decl.get('linkageURL')=='flashswf/arts/new/'+ANCHOR+'.swf' and len(refs)==1
+        assert len(doc.xpath('x:symbols/x:Include[@href=$key]',namespaces=NS,key=ANCHOR+'.xml'))==1
+        return True
 
 def check():
     verify_inputs()

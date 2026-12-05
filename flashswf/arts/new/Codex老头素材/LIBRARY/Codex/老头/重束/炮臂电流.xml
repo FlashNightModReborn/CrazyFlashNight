@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Codex/老头/重束/炮臂电流" itemID="6af00000-18c67d9a">
+  <timeline>
+    <DOMTimeline name="炮臂电流">
+      <layers>
+        <DOMLayer name="电流" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧分相" symbolType="graphic" centerPoint3DX="57.4" centerPoint3DY="-44.25" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="1.78230285644531" b="0.203292846679688" c="-0.203292846679688" d="1.78230285644531" tx="15.25" ty="-91"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="27.65" y="24.4"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧分相" symbolType="graphic" centerPoint3DX="57.4" centerPoint3DY="-44.25" loop="single frame" firstFrame="1">
+                  <matrix>
+                    <Matrix a="1.78230285644531" b="0.203292846679688" c="-0.203292846679688" d="1.78230285644531" tx="15.25" ty="-91"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="27.65" y="24.4"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧分相" symbolType="graphic" centerPoint3DX="57.4" centerPoint3DY="-44.25" loop="single frame" firstFrame="2">
+                  <matrix>
+                    <Matrix a="1.78230285644531" b="0.203292846679688" c="-0.203292846679688" d="1.78230285644531" tx="15.25" ty="-91"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="27.65" y="24.4"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧分相" symbolType="graphic" centerPoint3DX="57.4" centerPoint3DY="-44.25" loop="single frame" firstFrame="3">
+                  <matrix>
+                    <Matrix a="1.78230285644531" b="0.203292846679688" c="-0.203292846679688" d="1.78230285644531" tx="15.25" ty="-91"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="27.65" y="24.4"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧分相" symbolType="graphic" centerPoint3DX="57.4" centerPoint3DY="-44.25" loop="single frame" firstFrame="4">
+                  <matrix>
+                    <Matrix a="1.78230285644531" b="0.203292846679688" c="-0.203292846679688" d="1.78230285644531" tx="15.25" ty="-91"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="27.65" y="24.4"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/老头/重束/电弧分相" symbolType="graphic" centerPoint3DX="57.4" centerPoint3DY="-44.25" loop="single frame" firstFrame="5">
+                  <matrix>
+                    <Matrix a="1.78230285644531" b="0.203292846679688" c="-0.203292846679688" d="1.78230285644531" tx="15.25" ty="-91"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="27.65" y="24.4"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

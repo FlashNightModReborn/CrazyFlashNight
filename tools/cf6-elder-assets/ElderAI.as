@@ -26,7 +26,7 @@ elderTuning.beamCooldown=80;elderTuning.comboWindow=75;elderTuning.heavyBeamCool
 elderTuning.slamHeavyWindow=180;
 elderTuning.slamAntiairFrame=20;elderTuning.slamAntiairPower=3;elderTuning.slamShellPower=4;elderTuning.slamShellDelay=25;elderTuning.slamBombardRange=460;
 elderTuning.phaseAntiairShellCount=12;elderTuning.phaseAntiairInterval=4;elderTuning.phaseAntiairShellPower=2.2;elderTuning.phaseAntiairShellDelay=24;
-elderTuning.phaseSweepAngularSpeed=4.05;elderTuning.phaseSweepDuration=136;elderTuning.phaseSweepPulseInterval=4;elderTuning.phaseSweepMinAngle=-90;elderTuning.phaseSweepMaxAngle=90;
+elderTuning.phaseSweepDuration=136;elderTuning.phaseSweepPulseInterval=4;
 elderTuning.phasePummelLoops=4;elderTuning.phasePummelPellets=2;elderTuning.phasePummelMissilePower=0.45;
 elderTuning.phaseQuakeChargeHold=16;elderTuning.phaseQuakePower=24;
 if(elderForm=="robot"){
@@ -168,7 +168,10 @@ elderCancelAttack=function():Void {
         _global.org.flashNight.arki.scene.Cf6SoldierSignals.externalEnd(this,this.elderForm,this.elderAttackOwner,false);
     this.elderRecordBeamShield();
     this.elderClearZodiacAstrolabe();
-    if(this.man!=null && this.man.elderHeavyBeamRay!=null)this.man.elderHeavyBeamRay._rotation=0;
+    if(this.man!=null && this.man.elderHeavyBeamRay!=null){
+        this.man.elderHeavyBeamRay._visible=false;this.man.elderBeamArc._visible=false;this.man.elderBeamRing._visible=false;
+        this.man.elderBeamCharge._visible=false;this.man.elderBeamCompression._visible=false;
+    }
     if(this.elderAttackOwner!=null){
         if(this.elderAttackOwner.ownsRigid)this.刚体=this.elderInPhaseTransition?true:this.elderAttackOwner.previousRigid;
         if(this.elderAttackOwner.ownsImmune)this.免疫击退=this.elderInPhaseTransition?true:this.elderAttackOwner.previousImmune;
@@ -287,10 +290,9 @@ elderBeginAttack=function(body:MovieClip,action:String):Void {
         this.elderAttackOwner.shellsFired=0;
         this.elderAttackOwner.barrageTick=0;
         this.elderAttackOwner.barrageFinished=false;
+        this.elderAttackOwner.barragePatternDir=this.方向=="左"?-1:1;
     }else if(action=="phase_sweepBeam"){
-        this.elderAttackOwner.sweepAngle=0;
-        this.elderAttackOwner.sweepInitialized=false;
-        if(body.elderHeavyBeamRay!=null)body.elderHeavyBeamRay._rotation=0;
+        this.elderSweepBegin(this.elderAttackOwner);
     }else if(action=="phase_pummel"){
         this.elderAttackOwner.pummelLoop=0;
     }else if(action=="phase_quake"){
@@ -424,6 +426,20 @@ elderFireSlamAntiair=function(body:MovieClip):Void {
         cf6ElderSlamAntiair:true};
     _root.子弹区域shoot传递(bullet);
 };
+elderPlaceFallingShellFx=function(shell:MovieClip):Void {
+    // 落点与机器人同属 gameworld；把落点的完整变换转入地标所在的机身坐标系。
+    var fx:MovieClip=shell.fx;
+    var parentMatrix:flash.geom.Matrix=fx._parent.transform.matrix;
+    if(parentMatrix.a*parentMatrix.d==parentMatrix.b*parentMatrix.c){
+        fx._visible=false;
+        return;
+    }
+    parentMatrix.invert();
+    var placement:flash.geom.Matrix=shell.transform.matrix;
+    placement.concat(parentMatrix);
+    fx.transform.matrix=placement;
+    fx._visible=true;
+};
 elderSpawnFallingShell=function(shellIndex:Number,customX:Number,customZ:Number,customPower:Number,customDelay:Number,isPhaseBarrage:Boolean):Void {
     var world:MovieClip=_root.gameworld;
     if(world==null)return;
@@ -444,11 +460,12 @@ elderSpawnFallingShell=function(shellIndex:Number,customX:Number,customZ:Number,
     var sIdx:Number=(shellIndex!=undefined && !isNaN(shellIndex))?shellIndex:0;
     var zFrame:Number=1+((sIdx%12+12)%12);
     var fx:MovieClip=this.cf6BombTemplate!=null?this.cf6BombTemplate.duplicateMovieClip("cf6ElderShellFx_"+fxDepth,fxDepth):null;
+    clip.fx=fx;
     if(fx!=null){
-        fx._visible=true;fx.gotoAndStop(2);
+        this.elderPlaceFallingShellFx(clip);
+        fx.gotoAndStop(2);
         if(fx.zodiacSign!=null)fx.zodiacSign.gotoAndStop(zFrame);
     }
-    clip.fx=fx;
     clip.shellIndex=sIdx;
     clip.zodiacFrame=zFrame;
     clip.age=0;
@@ -473,12 +490,7 @@ elderSpawnFallingShell=function(shellIndex:Number,customX:Number,customZ:Number,
             if(!shooterValid){
                 this.fx.removeMovieClip();this.fx=null;
             }else{
-                var sx:Number=shooter._xscale/100,sy:Number=shooter._yscale/100;
-                if(!sx)sx=1;if(!sy)sy=1;
-                this.fx._x=(this.strikeX-shooter._x)/sx;
-                this.fx._y=(this.strikeZ-shooter._y)/sy;
-                this.fx._xscale=100/sx;
-                this.fx._yscale=100/sy;
+                shooter.elderPlaceFallingShellFx(this);
             }
         }
         if(this.age<d){
@@ -535,7 +547,8 @@ elderSpawnFallingShell=function(shellIndex:Number,customX:Number,customZ:Number,
 elderSpawnPhaseBarrageShell=function(shellIndex:Number):Void {
     var world:MovieClip=_root.gameworld;
     if(world==null)return;
-    var dir:Number=this.方向=="左"?-1:1;
+    var dir:Number=this.elderAttackOwner.barragePatternDir;
+    if(dir==undefined)dir=this.方向=="左"?-1:1;
     var target:MovieClip=world[this.攻击目标];
     var hasTarget:Boolean=target!=null && target.hp>0 && target!==this && !isNaN(target._x);
     var baseX:Number=hasTarget?target._x:(this._x+dir*260);
@@ -561,112 +574,31 @@ elderSpawnPhaseBarrageShell=function(shellIndex:Number):Void {
     this.elderCombatStats.phase_antiairShells++;
     this.elderSpawnFallingShell(shellIndex,strikeX,strikeZ,this.elderTuning.phaseAntiairShellPower,this.elderTuning.phaseAntiairShellDelay,true);
 };
-elderUpdateSweepBeam=function(body:MovieClip):Void {
-    var owner:Object=this.elderAttackOwner;
-    if(owner==null || owner.action!="phase_sweepBeam")return;
-    var frame:Number=body._currentframe;
-    var target:MovieClip=_root.gameworld[owner.target];
-    var hasTarget:Boolean=target!=null && target.hp>0 && target._parent===this._parent && !isNaN(target._x);
-    if(frame<=33 && hasTarget && !owner.sweepInitialized){
-        this.elderSetFacing(target._x<this._x?"左":"右");
-    }
-    if(frame<34 || owner.sweepFinished){
-        owner.sweepAngle=0;
-        if(body.elderHeavyBeamRay!=null){
-            body.elderHeavyBeamRay._xscale=100;
-            body.elderHeavyBeamRay._yscale=100;
-            body.elderHeavyBeamRay._rotation=0;
-        }
-        return;
-    }
-    if(!owner.sweepInitialized){
-        owner.sweepInitialized=true;
-        if(hasTarget)this.elderSetFacing(target._x<this._x?"左":"右");
-        owner.sweepInitDir=this.方向=="左"?-1:1;
-        owner.sweepWorldAngle=35;
-        owner.sweepTotalRotation=0;
-        owner.sweepDirChanges=0;
-        this.elderPlaySfx("黑红激光.wav");
-        this.elderPlaySfx("Itinerantlaser.wav");
-    }else{
-        var step:Number=this.elderTuning.phaseSweepAngularSpeed;
-        owner.sweepWorldAngle-=step;
-        owner.sweepTotalRotation+=step;
-    }
-    var rad:Number=owner.sweepWorldAngle*Math.PI/180;
-    var wx:Number=owner.sweepInitDir*Math.cos(rad);
-    var wy:Number=Math.sin(rad);
-    var newDir:String=wx<0?"左":"右";
-    if(newDir!=this.方向){
-        this.elderSetFacing(newDir);
-        owner.sweepDirChanges=(owner.sweepDirChanges|0)+1;
-        this.elderPlaySfx("机械关节转动.wav");
-        _root.效果("铁枪能量弹火花",this._x,this._y-65,100);
-    }
-    if((owner.sweepTick&1)==0){
-        var curDir:Number=this.方向=="左"?-1:1;
-        var scorchDist:Number=130+Math.abs(wx)*420;
-        _root.效果("铁枪能量弹火花",this._x+curDir*scorchDist,this.Z轴坐标+wy*85,100);
-    }
-    this.elderCombatStats.phase_sweepBeamRot=owner.sweepTotalRotation;
-    this.elderCombatStats.phase_sweepBeamTurns=owner.sweepDirChanges;
-    owner.sweepAngle=Math.atan2(wy,Math.abs(wx))*180/Math.PI;
-    if(body.elderHeavyBeamRay!=null){
-        body.elderHeavyBeamRay._xscale=100;
-        body.elderHeavyBeamRay._yscale=100;
-        body.elderHeavyBeamRay._rotation=owner.sweepAngle;
-    }
-};
 elderFireSweepBeamPulse=function(body:MovieClip,frame:Number):Void {
     var owner:Object=this.elderAttackOwner,world:MovieClip=_root.gameworld;
     if(owner==null || world==null)return;
-    var pulseKey:Number=owner.sweepTick!=undefined?owner.sweepTick:frame;
-    if(owner.lastSweepPulseKey!=undefined && owner.lastSweepPulseKey>=pulseKey)return;
-    owner.lastSweepPulseKey=pulseKey;
-    owner.lastHitFrame=frame;
-    this.elderHitCount++;
-    this.elderCombatStats.phase_sweepBeamContacts++;
     var rayClip:MovieClip=body.elderHeavyBeamRay;
-    var muzzle:Object={x:-7.24234,y:0};
-    var tip:Object={x:773.58766,y:0};
-    var topPt:Object={x:383.17266,y:-48};
-    var botPt:Object={x:383.17266,y:48};
-    if(rayClip!=null){
-        rayClip.localToGlobal(muzzle);world.globalToLocal(muzzle);
-        rayClip.localToGlobal(tip);world.globalToLocal(tip);
-        rayClip.localToGlobal(topPt);world.globalToLocal(topPt);
-        rayClip.localToGlobal(botPt);world.globalToLocal(botPt);
-    }else{
-        var angle:Number=Number(owner.sweepAngle);
-        if(isNaN(angle))angle=0;
-        var rad:Number=angle*Math.PI/180;
-        var cosA:Number=Math.cos(rad),sinA:Number=Math.sin(rad);
-        muzzle={x:110.3+(-7.24234)*cosA,y:-32.8+(-7.24234)*sinA};
-        tip={x:110.3+773.58766*cosA,y:-32.8+773.58766*sinA};
-        topPt={x:110.3+383.17266*cosA-(-48)*sinA,y:-32.8+383.17266*sinA+(-48)*cosA};
-        botPt={x:110.3+383.17266*cosA-48*sinA,y:-32.8+383.17266*sinA+48*cosA};
-        body.localToGlobal(muzzle);world.globalToLocal(muzzle);
-        body.localToGlobal(tip);world.globalToLocal(tip);
-        body.localToGlobal(topPt);world.globalToLocal(topPt);
-        body.localToGlobal(botPt);world.globalToLocal(botPt);
-    }
+    if(rayClip==null || owner.beamGeometryReady!==true || !rayClip._visible)return;
+    var pulseKey:Number=owner.sweepTick;
+    if(owner.lastSweepPulseKey!=undefined && owner.lastSweepPulseKey>=pulseKey)return;
+    var muzzle:Object=this.elderBeamPoint(rayClip,world,0,0);
+    var tip:Object=this.elderBeamPoint(rayClip,world,780.83,0);
+    var normal:Object=this.elderBeamPoint(rayClip,world,0,48);
     var dx:Number=tip.x-muzzle.x,dy:Number=tip.y-muzzle.y;
-    var beamLen:Number=Math.sqrt(dx*dx+dy*dy);
-    if(!(beamLen>1))beamLen=780.83;
-    var tx:Number=botPt.x-topPt.x,ty:Number=botPt.y-topPt.y;
-    var beamThick:Number=Math.sqrt(tx*tx+ty*ty);
-    if(!(beamThick>1))beamThick=96;
-    var cx:Number=(muzzle.x+tip.x)*0.5,cy:Number=(muzzle.y+tip.y)*0.5;
+    var nx:Number=normal.x-muzzle.x,ny:Number=normal.y-muzzle.y;
+    var beamLen:Number=Math.sqrt(dx*dx+dy*dy),beamThick:Number=2*Math.sqrt(nx*nx+ny*ny);
+    if(!(beamLen>0) || !(beamThick>0))return;
+    owner.lastSweepPulseKey=pulseKey;owner.lastHitFrame=frame;
+    this.elderHitCount++;this.elderCombatStats.phase_sweepBeamContacts++;
+    var cx:Number=(muzzle.x+tip.x)*.5,cy:Number=(muzzle.y+tip.y)*.5;
     var worldRot:Number=Math.atan2(dy,dx)*180/Math.PI;
-    var halfLen:Number=beamLen*0.5,halfThick:Number=beamThick*0.5;
+    var halfLen:Number=780.83*.5,halfThick:Number=48;
     var target:MovieClip=world[owner.target];
     var hasTarget:Boolean=target!=null && target.hp>0 && target._parent===this._parent && !isNaN(target._x);
     var beamZ:Number=(hasTarget && !isNaN(target.Z轴坐标) && Math.abs(target.Z轴坐标-this.Z轴坐标)<=220)?target.Z轴坐标:this.Z轴坐标;
     var depth:Number=world.getNextHighestDepth();
     var clip:MovieClip=world.createEmptyMovieClip("cf6ElderSweepBeam"+depth+"_"+this.elderClock,depth);
-    clip._x=cx;
-    clip._y=cy;
-    clip._rotation=worldRot;
+    this.elderBeamSetMatrix(clip,dx/780.83,dy/780.83,nx/48,ny/48,cx,cy);
     var area:MovieClip=clip.createEmptyMovieClip("area",1);
     area.beginFill(0,0);area.moveTo(-halfLen,-halfThick);area.lineTo(halfLen,-halfThick);area.lineTo(halfLen,halfThick);area.lineTo(-halfLen,halfThick);area.lineTo(-halfLen,-halfThick);area.endFill();
     area._visible=false;
@@ -689,7 +621,7 @@ elderFireSweepBeamPulse=function(body:MovieClip,frame:Number):Void {
         elderShooterIdentity:this.elderIdentity,
         elderBeamAction:"phase_sweepBeam",
         elderBeamPower:power,
-        cf6SweepRay:{ox:muzzle.x,oy:muzzle.y,ex:tip.x,ey:tip.y,cx:cx,cy:cy,len:beamLen,thick:beamThick,rot:worldRot},
+        cf6SweepRay:{ox:muzzle.x,oy:muzzle.y,ex:tip.x,ey:tip.y,cx:cx,cy:cy,len:beamLen,thick:beamThick,rot:worldRot,nearZ:owner.beamNearZ,farZ:owner.beamFarZ,shootZ:beamZ},
         cf6ElderSweepBeam:true};
     bullet.击中时触发函数=function():Void {
         if(this.elderBeamContactRecorded===true)return;
@@ -706,12 +638,24 @@ elderFireSweepBeamPulse=function(body:MovieClip,frame:Number):Void {
         var polyClass:Function=_global.org!=null && _global.org.flashNight!=null && _global.org.flashNight.arki!=null && _global.org.flashNight.arki.bullet!=null && _global.org.flashNight.arki.bullet.BulletComponent!=null && _global.org.flashNight.arki.bullet.BulletComponent.Collider!=null?_global.org.flashNight.arki.bullet.BulletComponent.Collider.PolygonCollider:null;
         if(typeof polyClass=="function"){
             var poly:Object=new polyClass();
-            poly._currentFrame=-1;
-            poly.updateFromBullet(mc,area);
-            poly._currentFrame=-1;
+            // The generic projectile updater uses unscaled local width. This pulse is a world-space
+            // snapshot of the four visible ray corners, including foreshortening and parent scale.
+            if(dx*ny-dy*nx<0){nx=-nx;ny=-ny;}
+            var corner:Object=poly.getPoint(0);corner.x=tip.x+nx;corner.y=tip.y+ny;
+            corner=poly.getPoint(1);corner.x=muzzle.x+nx;corner.y=muzzle.y+ny;
+            corner=poly.getPoint(2);corner.x=muzzle.x-nx;corner.y=muzzle.y-ny;
+            corner=poly.getPoint(3);corner.x=tip.x-nx;corner.y=tip.y-ny;
+            poly.updateFromBullet=function(b:Object,a:MovieClip):Void {};
+
+            var slice:Object={x:muzzle.x,y:muzzle.y,dx:dx,dy:dy,nx:nx,ny:ny,
+                nearZ:owner.beamNearZ,farZ:owner.beamFarZ,radius:owner.beamLaneRadius,bulletZ:beamZ};
+            var intersectsLane:Function=this.elderBeamLaneOverlap;
+            var missed:Object={isColliding:false,overlapRatio:0};
             poly.checkCollision=function(other:Object,zOff:Number):Object {
-                var res:Object=polyClass.prototype.checkCollision.call(this,other,zOff);
-                if(res!=null && res.isColliding)res.overlapRatio=1;
+                var res:Object=polyClass.prototype.checkCollision.call(this,other,0);
+                if(res==null || !res.isColliding)return res;
+                if(!intersectsLane(slice,other.getAABB(0),slice.bulletZ-zOff))return missed;
+                res.overlapRatio=1;
                 return res;
             };
             poly.getFactory=function():Object {
@@ -1424,7 +1368,7 @@ elderBodyTick=function(body:MovieClip):Void {
                 if((owner.barrageTick%interval)==0 && owner.shellsFired<totalShells){
                     var aaTarget:MovieClip=_root.gameworld[owner.target];
                     if(aaTarget!=null && aaTarget.hp>0 && !isNaN(aaTarget._x))
-                        this.elderSetFacing(aaTarget._x<this._x?"左":"右");
+                        owner.barragePatternDir=aaTarget._x<this._x?-1:1;
                     this.elderFireSlamAntiair(body);
                     this.elderSpawnPhaseBarrageShell(owner.shellsFired);
                     owner.shellsFired++;
@@ -1441,24 +1385,25 @@ elderBodyTick=function(body:MovieClip):Void {
             if(frame>=71){this.elderFinishAttack(body);return;}
         }
         if(owner.action=="phase_sweepBeam"){
-            if(frame>=35 && !owner.sweepFinished){
-                if(owner.sweepTick==undefined)owner.sweepTick=0;
-                body.gotoAndStop(35+(owner.sweepTick%35));
-                this.elderUpdateSweepBeam(body);
-                var pulseInterval:Number=this.elderTuning.phaseSweepPulseInterval;
-                if((owner.sweepTick%pulseInterval)==0){
-                    this.elderFireSweepBeamPulse(body,body._currentframe);
-                }
+            if(frame<34){
+                body.nextFrame();
+                this.elderSweepPresent(body,owner,"charge",body._currentframe-1);
+            }else if(owner.sweepTick<this.elderTuning.phaseSweepDuration){
+                var tick:Number=owner.sweepTick;
+                if(tick==0){this.elderPlaySfx("黑红激光.wav");this.elderPlaySfx("Itinerantlaser.wav");}
+                body.gotoAndStop(35+(tick%35));
+                this.elderSweepPresent(body,owner,"fire",tick);
+                if(tick%this.elderTuning.phaseSweepPulseInterval==0)this.elderFireSweepBeamPulse(body,body._currentframe);
                 owner.sweepTick++;
-                if(owner.sweepTick>=this.elderTuning.phaseSweepDuration){
-                    owner.sweepFinished=true;
-                    if(body.elderHeavyBeamRay!=null)body.elderHeavyBeamRay._rotation=0;
-                    body.gotoAndStop(71);
-                }
-                return;
+                if(owner.sweepTick==this.elderTuning.phaseSweepDuration && owner.beamGeometryReady)
+                    this.elderBeamKeepPacket(body,owner);
+            }else if(owner.returnTick<36){
+                body.gotoAndStop(71+owner.returnTick);
+                this.elderSweepPresent(body,owner,"release",owner.returnTick++);
+            }else{
+                this.elderFinishAttack(body);
             }
-            this.elderUpdateSweepBeam(body);
-            if(frame>=106){this.elderFinishAttack(body);return;}
+            return;
         }
         if(owner.action=="phase_quake"){
             if(frame==22 && owner.quakeHold<this.elderTuning.phaseQuakeChargeHold){
@@ -1749,7 +1694,10 @@ elderFinishPhaseTransition=function():Void {
     this.elderPendingPhaseAction="";
     this.elderClearPhaseShield();
     this.elderClearZodiacAstrolabe();
-    if(this.man!=null && this.man.elderHeavyBeamRay!=null)this.man.elderHeavyBeamRay._rotation=0;
+    if(this.man!=null && this.man.elderHeavyBeamRay!=null){
+        this.man.elderHeavyBeamRay._visible=false;this.man.elderBeamArc._visible=false;this.man.elderBeamRing._visible=false;
+        this.man.elderBeamCharge._visible=false;this.man.elderBeamCompression._visible=false;
+    }
     this.刚体=(this.elderPhasePrevRigid===true);
     this.免疫击退=(this.elderPhasePrevImmune===true);
     this.锁定方向=(this.elderPhasePrevLockDir===true);
