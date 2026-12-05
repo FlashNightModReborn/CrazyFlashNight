@@ -131,7 +131,7 @@ Remove-Item Env:CF7_TEST_SHARED_WORLD_CANDIDATE
 
 夹具经真实回环 Socket、生产 `FrameTask` 和候选 native 覆盖五种 F5 样式与一种 F8 穿刺联弹，F8 使用与 F5 不同的 epoch，注入正反向及积压时差，从最终合成回读同时核对画面游标、native 候选身份、出生／删除／清空和版本合并；额外检查消息持续领先一帧时历史匹配仍逐帧前进，以及连续 16 个空子弹错帧样本都更新世界。源码帧先到时，断言当前世界推进且错误子弹不显示，不能再把整帧冻结当作通过。测试 Host 与 candidate Core 分别记录路径和 SHA-256。标记由受控源窗口生成；这是受控机制证据，不是 AS2 标记光栅、碰撞、健身房现场、物理 scanout、性能基准或正式入口验收。AS2 修改另须取得对应 CS6 focused 与 publish 证据，真实游戏场景单独记录。
 
-**Focused 入口：** `scripts/run-bullet-visual-tests.ps1`（当前 15/15 + 12/12）与 `scripts/run-visual-wire-q1-tests.ps1`（当前 16/16）。成功要求本轮 Compiler `0/0`、唯一闭合 suite 行为和 SWF 函数尺寸门，静态 `-SkipCompile` 不算编译或行为通过。
+**Focused 入口：** `scripts/run-bullet-visual-tests.ps1`（弹丸所有权和原生源帧标签）与 `scripts/run-visual-wire-q2-tests.ps1`（Q2 协商、旧包退役及 256 样式编码）。成功要求本轮 Compiler `0/0`、唯一闭合 suite 行为和 SWF 函数尺寸门，静态 `-SkipCompile` 不算编译或行为通过。
 
 <a id="首版动态分辨率调度"></a>
 ## 动态分辨率与性能方案
