@@ -7,6 +7,7 @@ on:
       - 'data/enemy_properties/**'
       - 'data/equipment/equipment_config.xml'
       - 'launcher/src/Tooltips/**'
+      - 'launcher/tests/TooltipService.Host/**'
       - 'launcher/tooltip-engine/**'
       - 'launcher/scripts/dist/tooltip*.js'
       - 'launcher/scripts/package*.json'
