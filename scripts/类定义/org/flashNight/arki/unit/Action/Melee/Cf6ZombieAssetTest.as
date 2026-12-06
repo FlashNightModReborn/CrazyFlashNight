@@ -1,6 +1,7 @@
 ﻿import flash.display.BitmapData;
 import flash.geom.Matrix;
 import org.flashNight.neur.Event.EventDispatcher;
+import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.KillEventComponent;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.DeathEventComponent;
 import org.flashNight.arki.unit.UnitComponent.Status.ImpactStateHandler;
@@ -15,8 +16,13 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
     private static var passed:Number, failed:Number, ticks:Number, ready:Boolean, finished:Boolean;
     private static var cases:Array, staticUnits:Array, randomDeathUnits:Array;
     private static var fatalLandings:Array;
+    private static var airborneRangedKills:Array;
+    private static var earlyDownKills:Array;
+    private static var lateDownKills:Array;
+    private static var thrownKills:Array;
+    private static var groundMeleeKills:Array;
+    private static var flyTaskFired:Number;
     private static var savedGore:Object;
-    private static var impactDeathUnit:MovieClip;
     private static var links:Array = ["敌人-CF6普通男僵尸", "敌人-CF6女僵尸"];
 
     private static function check(ok:Boolean, name:String):Void {
@@ -59,6 +65,12 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
         staticUnits = [];
         randomDeathUnits = [];
         fatalLandings = [];
+        airborneRangedKills = [];
+        earlyDownKills = [];
+        lateDownKills = [];
+        thrownKills = [];
+        groundMeleeKills = [];
+        flyTaskFired = 0;
         savedGore = _root.血腥开关;
         library = _root.createEmptyMovieClip("__cf6ZombieLibrary", _root.getNextHighestDepth());
         driver = _root.createEmptyMovieClip("__cf6ZombieDriver", _root.getNextHighestDepth());
@@ -121,7 +133,12 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
             this.swapDepths = function():Void {};
             this.行走 = function():Void {};
             this.击飞浮空 = function():Void { this.fixtureAirborne = true; };
-            this.击飞倒地 = function():Void { this.fixtureGrounded = true; };
+            this.击飞倒地 = function():Void {
+                this._y = this.Z轴坐标;
+                this.垂直速度 = 0;
+                this.倒地 = true;
+                this.fixtureGrounded = true;
+            };
             this.移动 = function(dir:String, speed:Number):Void {
                 if (dir == this.方向 && (speed == 5 || speed == 25)) {
                     this.fixtureAttackMoves++;
@@ -148,7 +165,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
             this.死亡检测 = function():Void {
                 if (this.fixtureDeaths == 0) this.fixtureFirstDeathFrame = this.man._currentframe;
                 this.fixtureDeaths++;
-                if (this.状态 == "血腥死") {
+                if (this.状态 == "血腥死" || this.hp <= 0) {
                     this.man.stop();
                 }
             };
@@ -182,6 +199,26 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
                 check(landing != null, "attach lethal landing " + links[v]);
                 fatalLandings.push({unit: landing, gore: g == 1, firstDownCheck: v == 0 ? 11 : 25});
             }
+            var airRanged:MovieClip = library.attachMovie(links[v], "cf6AirborneRanged_" + v, library.getNextHighestDepth(), {fixtureCase: -1});
+            check(airRanged != null, "attach airborne ranged probe " + links[v]);
+            airborneRangedKills.push({unit: airRanged, variant: v, firstDownCheck: v == 0 ? 11 : 25});
+
+            var earlyDown:MovieClip = library.attachMovie(links[v], "cf6EarlyDownKill_" + v, library.getNextHighestDepth(), {fixtureCase: -1});
+            check(earlyDown != null, "attach early-down kill probe " + links[v]);
+            earlyDownKills.push({unit: earlyDown, variant: v, firstDownCheck: v == 0 ? 11 : 25, downWindow: v == 0 ? 15 : 29});
+
+            var lateDown:MovieClip = library.attachMovie(links[v], "cf6LateDownKill_" + v, library.getNextHighestDepth(), {fixtureCase: -1});
+            check(lateDown != null, "attach late-down kill probe " + links[v]);
+            lateDownKills.push({unit: lateDown, variant: v, downWindow: v == 0 ? 15 : 29, jumpFrame: v == 0 ? 35 : 45});
+
+            var thrownKill:MovieClip = library.attachMovie(links[v], "cf6ThrownKill_" + v, library.getNextHighestDepth(), {fixtureCase: -1});
+            check(thrownKill != null, "attach thrown kill probe " + links[v]);
+            thrownKills.push({unit: thrownKill, variant: v});
+
+            var groundKill:MovieClip = library.attachMovie(links[v], "cf6GroundMeleeKill_" + v, library.getNextHighestDepth(), {fixtureCase: -1});
+            check(groundKill != null, "attach ground melee kill probe " + links[v]);
+            groundMeleeKills.push({unit: groundKill, variant: v});
+
             for (var si:Number = 0; si < states.length; si++) {
                 var staticUnit:MovieClip = library.attachMovie(links[v], "cf6Static_" + v + "_" + si, library.getNextHighestDepth(), {fixtureCase: -1});
                 check(staticUnit != null, "attach static probe " + links[v] + " " + states[si]);
@@ -198,8 +235,6 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
             check(randUnit != null, "attach female random death probe " + rd);
             randomDeathUnits.push(randUnit);
         }
-        impactDeathUnit = library.attachMovie(links[1], "cf6FemaleImpactDeath", library.getNextHighestDepth(), {fixtureCase: -1});
-        check(impactDeathUnit != null, "attach female lethal-impact probe");
         ready = true;
         ticks = 0;
     }
@@ -317,16 +352,38 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
                 ruLaunch.方向改变("右");
                 ruLaunch.状态改变("血腥死");
             }
-            impactDeathUnit.dispatcher = new EventDispatcher();
-            impactDeathUnit.hp = 0;
-            impactDeathUnit.浮空 = true;
-            impactDeathUnit.倒地 = true;
-            KillEventComponent.onKill(impactDeathUnit);
             var lethalBullet:MovieClip = library.createEmptyMovieClip("cf6LethalBullet", library.getNextHighestDepth());
             lethalBullet.击倒率 = 0;
             lethalBullet.水平击退速度 = 0;
             lethalBullet.垂直击退速度 = 0;
-            ImpactStateHandler.handleImpactState(impactDeathUnit, lethalBullet, new DamageResult(), "右", true);
+            for (var gm:Number = 0; gm < groundMeleeKills.length; gm++) {
+                var groundUnit:MovieClip = groundMeleeKills[gm].unit;
+                groundUnit.dispatcher = new EventDispatcher();
+                groundUnit.状态改变("空手站立");
+                groundUnit.浮空 = false;
+                groundUnit.倒地 = false;
+                groundUnit.hp = 0;
+                ImpactStateHandler.handleImpactState(groundUnit, lethalBullet, new DamageResult(), "右", true);
+            }
+            var wheel:EnhancedCooldownWheel = EnhancedCooldownWheel.I();
+            for (var tk:Number = 0; tk < thrownKills.length; tk++) {
+                var thrownUnit:MovieClip = thrownKills[tk].unit;
+                thrownUnit.dispatcher = new EventDispatcher();
+                thrownUnit.状态改变("被投");
+                thrownUnit.浮空 = false;
+                thrownUnit.倒地 = false;
+                thrownUnit.硬直中 = true;
+                thrownUnit._y = 135;
+                thrownUnit.垂直速度 = -9;
+                thrownUnit.hp = 0;
+                var activeBefore:Number = wheel.getActiveTaskCount();
+                thrownUnit.flyID = wheel.addTask(function():Void { Cf6ZombieAssetTest.flyTaskFired++; }, 33, true);
+                check(thrownUnit.flyID != null && wheel.getActiveTaskCount() == activeBefore + 1,
+                    "thrown kill fixture registers real flyID task " + tk);
+                KillEventComponent.onKill(thrownUnit);
+                check(thrownUnit.flyID == null && wheel.getActiveTaskCount() == activeBefore,
+                    "grounded/thrown death clears residual flyID via _global wheel " + tk);
+            }
             for (var n:Number = 0; n < fatalLandings.length; n++) {
                 var falling:MovieClip = fatalLandings[n].unit;
                 falling.状态改变("击倒");
@@ -334,6 +391,27 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
                 falling.hp = 0;
                 ImpactStateHandler.handleImpactState(falling, lethalBullet, new DamageResult(), "右", true);
                 check(falling.状态 == "击倒", "airborne lethal hit stays in flight until landing " + n);
+            }
+            for (var ar:Number = 0; ar < airborneRangedKills.length; ar++) {
+                var airUnit:MovieClip = airborneRangedKills[ar].unit;
+                airUnit.dispatcher = new EventDispatcher();
+                airUnit.状态改变("击倒");
+                airUnit.浮空 = true;
+                airUnit.hp = 0;
+                airUnit.垂直速度 = -8;
+                // Real engine order: BulletQueueProcessor dispatches hit before kill.
+                ImpactStateHandler.handleImpactState(airUnit, lethalBullet, new DamageResult(), "右", true);
+                KillEventComponent.onKill(airUnit);
+            }
+            for (var ed:Number = 0; ed < earlyDownKills.length; ed++) {
+                var edUnit:MovieClip = earlyDownKills[ed].unit;
+                edUnit.dispatcher = new EventDispatcher();
+                edUnit.状态改变("倒地");
+            }
+            for (var ld:Number = 0; ld < lateDownKills.length; ld++) {
+                var ldUnit:MovieClip = lateDownKills[ld].unit;
+                ldUnit.dispatcher = new EventDispatcher();
+                ldUnit.状态改变("倒地");
             }
         }
         if (ticks == 6 || ticks == 12) {
@@ -343,6 +421,40 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
                 if (arrival.gore != _root.血腥开关) continue;
                 arrival.unit.浮空 = false;
                 arrival.unit.状态改变("倒地");
+            }
+            if (ticks == 6) {
+                for (var arl:Number = 0; arl < airborneRangedKills.length; arl++) {
+                    var arUnit:MovieClip = airborneRangedKills[arl].unit;
+                    arUnit.浮空 = false;
+                    arUnit.状态改变("倒地");
+                }
+                for (var edk:Number = 0; edk < earlyDownKills.length; edk++) {
+                    var edEntry:Object = earlyDownKills[edk];
+                    var edTarget:MovieClip = edEntry.unit;
+                    check(edTarget.倒地 === true && edTarget.man._currentframe > 0 && edTarget.man._currentframe < edEntry.downWindow,
+                        "early-down kill probe is inside pre-corpse window " + edk);
+                    edTarget.hp = 0;
+                    KillEventComponent.onKill(edTarget);
+                    check(edTarget.状态 == "倒地", "early-down non-hit kill stays in down state until settled frame " + edk);
+                }
+                for (var ldj:Number = 0; ldj < lateDownKills.length; ldj++) {
+                    var ldJump:Object = lateDownKills[ldj];
+                    ldJump.unit.man.gotoAndPlay(ldJump.jumpFrame);
+                }
+            }
+        }
+        if (ticks == 8) {
+            _root.血腥开关 = true;
+            for (var ldk:Number = 0; ldk < lateDownKills.length; ldk++) {
+                var ldEntry:Object = lateDownKills[ldk];
+                var ldTarget:MovieClip = ldEntry.unit;
+                check(ldTarget.状态 == "倒地" && ldTarget.倒地 === true && ldTarget.man._currentframe >= ldEntry.downWindow,
+                    "late-down kill probe is in get-up phase past corpse window " + ldk + " (f=" + ldTarget.man._currentframe + ")");
+                ldTarget.hp = 0;
+                ldTarget._y = 140;
+                KillEventComponent.onKill(ldTarget);
+                check(ldTarget.状态 == "血腥死" && ldTarget.倒地 === false && ldTarget._y == ldTarget.Z轴坐标,
+                    "late-down kill past corpse window enters standing death without loop trap " + ldk);
             }
         }
         if (ticks == 4) {
@@ -368,21 +480,63 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ZombieAssetTest {
                 else hitA2++;
             }
             check(hitA0 > 0 && hitA1 > 0 && hitA2 > 0, "female natural onLoad hits all branches a0=" + hitA0 + " a1=" + hitA1 + " a2=" + hitA2);
-            check(impactDeathUnit.状态 == "血腥死" && impactDeathUnit.fixtureAirborne !== true
-                && impactDeathUnit.浮空 !== true && impactDeathUnit.倒地 !== true,
-                "lethal hit after knockdown keeps native death animation instead of airborne knockdown");
+            for (var gmc:Number = 0; gmc < groundMeleeKills.length; gmc++) {
+                var gmUnit:MovieClip = groundMeleeKills[gmc].unit;
+                check(gmUnit.状态 == "血腥死" && gmUnit.fixtureAirborne !== true,
+                    "grounded lethal hit enters native death animation " + gmc);
+            }
+            for (var tkc:Number = 0; tkc < thrownKills.length; tkc++) {
+                var tkUnit:MovieClip = thrownKills[tkc].unit;
+                check(tkUnit.状态 == "血腥死" && tkUnit._y == tkUnit.Z轴坐标 && tkUnit.垂直速度 == 0
+                    && tkUnit.浮空 === false && tkUnit.倒地 === false && tkUnit.硬直中 === false && tkUnit.flyID == null,
+                    "thrown kill grounds body and enters native death animation " + tkc);
+            }
+            for (var arc:Number = 0; arc < airborneRangedKills.length; arc++) {
+                var arCheck:MovieClip = airborneRangedKills[arc].unit;
+                check(arCheck.状态 == "击倒" && arCheck.浮空 === true && arCheck._killed === true && arCheck.垂直速度 == 0,
+                    "airborne ranged hit+kill stays in knockdown fall instead of mid-air standing death " + arc);
+            }
         }
         if (ticks == 105) {
             checkDeathEventRouting();
             for (var fl:Number = 0; fl < fatalLandings.length; fl++) {
                 var landed:Object = fatalLandings[fl];
-                if (landed.gore) {
-                    check(landed.unit.状态 == "血腥死" && landed.unit.fixtureDeaths == 1,
-                        "lethal landing finishes one native death branch " + fl);
-                } else {
-                    check(landed.unit.状态 == "倒地" && landed.unit.fixtureFirstDeathFrame == landed.firstDownCheck,
-                        "first corpse check is on a grounded resting pose " + fl);
-                }
+                check(landed.unit.状态 == "倒地" && landed.unit.fixtureDeaths == 1
+                    && landed.unit.fixtureFirstDeathFrame == landed.firstDownCheck
+                    && landed.unit.man._currentframe == landed.firstDownCheck,
+                    "airborne lethal landing settles on grounded prone pose regardless of gore " + fl
+                    + " (gore=" + landed.gore + ", state=" + landed.unit.状态 + ", frame=" + landed.unit.fixtureFirstDeathFrame + ")");
+            }
+            for (var arf:Number = 0; arf < airborneRangedKills.length; arf++) {
+                var arFin:Object = airborneRangedKills[arf];
+                check(arFin.unit.状态 == "倒地" && arFin.unit.fixtureDeaths == 1
+                    && arFin.unit.fixtureFirstDeathFrame == arFin.firstDownCheck
+                    && arFin.unit.man._currentframe == arFin.firstDownCheck,
+                    "airborne ranged kill settles on grounded prone pose after landing " + arf);
+            }
+            for (var edf:Number = 0; edf < earlyDownKills.length; edf++) {
+                var edFin:Object = earlyDownKills[edf];
+                check(edFin.unit.状态 == "倒地" && edFin.unit.fixtureDeaths == 1
+                    && edFin.unit.fixtureFirstDeathFrame == edFin.firstDownCheck
+                    && edFin.unit.man._currentframe == edFin.firstDownCheck,
+                    "early-down non-hit kill settles on grounded prone pose " + edf);
+            }
+            for (var ldf:Number = 0; ldf < lateDownKills.length; ldf++) {
+                var ldFin:MovieClip = lateDownKills[ldf].unit;
+                check(ldFin.状态 == "血腥死" && ldFin.fixtureDeaths == 1 && ldFin.man._width > 0 && ldFin.man._height > 0,
+                    "late-down kill finishes one native death branch " + ldf);
+            }
+            for (var tkf:Number = 0; tkf < thrownKills.length; tkf++) {
+                var tkFin:MovieClip = thrownKills[tkf].unit;
+                check(tkFin.状态 == "血腥死" && tkFin.fixtureDeaths == 1 && tkFin.flyID == null
+                    && tkFin.man._width > 0 && tkFin.man._height > 0,
+                    "thrown kill finishes one native death branch " + tkf);
+            }
+            check(flyTaskFired == 0, "cleared residual flyID tasks never fire (" + flyTaskFired + ")");
+            for (var gmf:Number = 0; gmf < groundMeleeKills.length; gmf++) {
+                var gmFin:MovieClip = groundMeleeKills[gmf].unit;
+                check(gmFin.状态 == "血腥死" && gmFin.fixtureDeaths == 1 && gmFin.man._width > 0 && gmFin.man._height > 0,
+                    "grounded lethal hit finishes one native death branch " + gmf);
             }
             for (var k:Number = 0; k < cases.length; k++) {
                 var item:Object = cases[k];

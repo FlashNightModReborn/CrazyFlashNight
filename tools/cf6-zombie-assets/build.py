@@ -141,9 +141,49 @@ ATTACK_HITBOX_SCRIPT = """onClipEvent(load){
 }
 """
 
-CF6_LANDING_DEATH = """if (this === _parent.man && _parent.hp <= 0 && _parent.状态 == "倒地" && _root.血腥开关) {
-    _parent.状态改变("血腥死");
-}"""
+def cf6_state_change_guard(down_check_end_frame: int) -> str:
+    return (
+        'if (!this.__cf6StateChangeBeforeDeath)\n'
+        '{\n'
+        '   this.__cf6StateChangeBeforeDeath = this.状态改变;\n'
+        '   this.状态改变 = function(新状态名:String):Void {\n'
+        '      if (新状态名 == "血腥死")\n'
+        '      {\n'
+        '         if (this.hp <= 0 && this.浮空 === true)\n'
+        '         {\n'
+        '            if (this.状态 != "击倒")\n'
+        '            {\n'
+        '               this.__cf6StateChangeBeforeDeath.call(this, "击倒");\n'
+        '            }\n'
+        '            return;\n'
+        '         }\n'
+        f'         if (this.hp <= 0 && this.状态 == "倒地" && this.倒地 === true && this.man._currentframe > 0 && this.man._currentframe < {down_check_end_frame})\n'
+        '         {\n'
+        '            return;\n'
+        '         }\n'
+        '         if (this.flyID != null)\n'
+        '         {\n'
+        '            var cf6Wheel = _global.org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;\n'
+        '            if (typeof cf6Wheel.I == "function")\n'
+        '            {\n'
+        '               cf6Wheel.I().removeTask(this.flyID);\n'
+        '            }\n'
+        '            this.flyID = null;\n'
+        '         }\n'
+        '         this.浮空 = false;\n'
+        '         this.倒地 = false;\n'
+        '         this.垂直速度 = 0;\n'
+        '         this.硬直中 = false;\n'
+        '         if (!isNaN(this.Z轴坐标))\n'
+        '         {\n'
+        '            this._y = this.Z轴坐标;\n'
+        '         }\n'
+        '      }\n'
+        '      this.__cf6StateChangeBeforeDeath.call(this, 新状态名);\n'
+        '   };\n'
+        '}\n'
+    )
+
 
 CF6_DEATH_GROUND = """   if (this === _parent.man && _parent.hp <= 0 && _parent.状态 == "血腥死" && !isNaN(_parent.Z轴坐标)) {
       _parent._y = _parent.Z轴坐标;
@@ -598,7 +638,6 @@ def build_action_clips(prefix: str, part_map: dict, live_tl: dict, death_frames:
     down_name = f'{act_prefix}/倒地'
     down_layers = [
         make_sparse_layer('Script Layer', len(down_frames), {
-            0: {'script': CF6_LANDING_DEATH},
             cfg['settled_down_frame'] - 1: {'script': '_parent.死亡检测();'},
             cfg['settled_down_frame'] + 3: {'script': '_parent.死亡检测();'},
             len(down_frames) - 1: {'script': '_parent.动画完毕();\n'},
@@ -687,7 +726,7 @@ def build_action_clips(prefix: str, part_map: dict, live_tl: dict, death_frames:
             120: {'name': '消失', 'label_type': 'name'},
         }),
         make_sparse_layer('Script Layer', 127, {
-            0: {'script': '初始化敌人模板 = _root.初始化敌人模板;\n初始化敌人模板();\nif(this.配置音效)\n{\n   this.配置音效("僵尸", this);\n}\n'},
+            0: {'script': '初始化敌人模板 = _root.初始化敌人模板;\n初始化敌人模板();\nif(this.配置音效)\n{\n   this.配置音效("僵尸", this);\n}\n' + cf6_state_change_guard(cfg['settled_down_frame'] + 4)},
             1: {'script': 'this.swapDepths(this._y);\n'},
             120: {'script': 'hp = 0;\n'},
         }),

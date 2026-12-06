@@ -91,17 +91,45 @@ if(this.配置音效)
 {
    this.配置音效("僵尸", this);
 }
-this.__cf6StateChangeBeforeDeath = this.状态改变;
-this.状态改变 = function(新状态名:String):Void {
-   if(新状态名 == "血腥死")
-   {
-      this.浮空 = false;
-      this.倒地 = false;
-      this.垂直速度 = 0;
-      this.硬直中 = false;
-   }
-   this.__cf6StateChangeBeforeDeath.call(this, 新状态名);
-};
+if (!this.__cf6StateChangeBeforeDeath)
+{
+   this.__cf6StateChangeBeforeDeath = this.状态改变;
+   this.状态改变 = function(新状态名:String):Void {
+      if (新状态名 == "血腥死")
+      {
+         if (this.hp <= 0 && this.浮空 === true)
+         {
+            if (this.状态 != "击倒")
+            {
+               this.__cf6StateChangeBeforeDeath.call(this, "击倒");
+            }
+            return;
+         }
+         if (this.hp <= 0 && this.状态 == "倒地" && this.倒地 === true && this.man._currentframe > 0 && this.man._currentframe < 29)
+         {
+            return;
+         }
+         if (this.flyID != null)
+         {
+            var cf6Wheel = _global.org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
+            if (typeof cf6Wheel.I == "function")
+            {
+               cf6Wheel.I().removeTask(this.flyID);
+            }
+            this.flyID = null;
+         }
+         this.浮空 = false;
+         this.倒地 = false;
+         this.垂直速度 = 0;
+         this.硬直中 = false;
+         if (!isNaN(this.Z轴坐标))
+         {
+            this._y = this.Z轴坐标;
+         }
+      }
+      this.__cf6StateChangeBeforeDeath.call(this, 新状态名);
+   };
+}
 ]]></script>
               </Actionscript>
               <elements/>

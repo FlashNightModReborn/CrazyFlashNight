@@ -18,11 +18,6 @@
         <DOMLayer name="Script Layer" color="#4FFF4F">
           <frames>
             <DOMFrame index="0" duration="24" keyMode="9728">
-              <Actionscript>
-                <script><![CDATA[if (this === _parent.man && _parent.hp <= 0 && _parent.状态 == "倒地" && _root.血腥开关) {
-    _parent.状态改变("血腥死");
-}]]></script>
-              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="24" keyMode="9728">
