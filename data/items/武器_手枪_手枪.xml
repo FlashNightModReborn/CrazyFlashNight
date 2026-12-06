@@ -44,12 +44,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>50</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:f55d3c79</inputDigest>
+            <inputDigest>fnv1a32:b60961a4</inputDigest>
             <auditRef>weapon:鲁格MK3:data</auditRef>
           </data>
         </profiles>
@@ -101,8 +101,8 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
             <inputDigest>fnv1a32:29cbe25d</inputDigest>
             <auditRef>weapon:PPK:data</auditRef>
           </data>
@@ -134,7 +134,7 @@
         <bullethit>火花</bullethit>
         <clipname>手枪通用弹药</clipname>
         <bulletsize>25</bulletsize>
-        <power>162</power>
+        <power>190</power>
         <impact>100</impact>
         <reloadPenalty>-15</reloadPenalty>
       </data>
@@ -149,12 +149,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>50</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:a82ef4f8</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:bc359470</inputDigest>
             <auditRef>weapon:LugerP08:data</auditRef>
           </data>
         </profiles>
@@ -202,8 +202,8 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
             <inputDigest>fnv1a32:5a1469f8</inputDigest>
             <auditRef>weapon:毛瑟手枪:data</auditRef>
           </data>
@@ -235,7 +235,7 @@
         <bullethit>火花</bullethit>
         <clipname>手枪通用弹药</clipname>
         <bulletsize>25</bulletsize>
-        <power>166</power>
+        <power>182</power>
         <impact>200</impact>
         <reloadPenalty>-15</reloadPenalty>
       </data>
@@ -250,12 +250,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>50</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:e86fd06f</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:dcc49364</inputDigest>
             <auditRef>weapon:PMM:data</auditRef>
           </data>
         </profiles>
@@ -285,7 +285,7 @@
         <bullethit>火花</bullethit>
         <clipname>手枪通用弹药</clipname>
         <bulletsize>25</bulletsize>
-        <power>40</power>
+        <power>52</power>
         <impact>100</impact>
         <silence>300</silence>
         <reloadPenalty>-15</reloadPenalty>
@@ -304,9 +304,9 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:bc6ae39c</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:a607622d</inputDigest>
             <auditRef>weapon:MK23手枪:data</auditRef>
           </data>
           <data_fire>
@@ -315,12 +315,12 @@
             <damageType>2</damageType>
             <shotgun>1</shotgun>
             <magPrice>8000</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:955fc779</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:2890a72f</inputDigest>
             <auditRef>weapon:MK23手枪:data_fire</auditRef>
           </data_fire>
           <data_ice>
@@ -329,12 +329,12 @@
             <damageType>2</damageType>
             <shotgun>1</shotgun>
             <magPrice>8000</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:f9b644a0</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:6406a350</inputDigest>
             <auditRef>weapon:MK23手枪:data_ice</auditRef>
           </data_ice>
         </profiles>
@@ -348,7 +348,7 @@
         <bulletrename>冰冷子弹</bulletrename>
         <bullethit>冰汽</bullethit>
         <clipname>能量电池</clipname>
-        <power>810</power>
+        <power>1286</power>
         <impact>25</impact>
         <damagetype>魔法</damagetype>
         <magictype>冷</magictype>
@@ -362,7 +362,7 @@
         <bulletrename>烈焰子弹</bulletrename>
         <bullethit>烈焰火花</bullethit>
         <clipname>能量电池</clipname>
-        <power>810</power>
+        <power>1286</power>
         <impact>25</impact>
         <damagetype>魔法</damagetype>
         <magictype>热</magictype>
@@ -392,7 +392,7 @@
         <bullethit>火花</bullethit>
         <clipname>手枪通用弹药</clipname>
         <bulletsize>25</bulletsize>
-        <power>75</power>
+        <power>82</power>
         <impact>100</impact>
         <reloadPenalty>-15</reloadPenalty>
       </data>
@@ -410,9 +410,9 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:3884aefd</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:e78a27c3</inputDigest>
             <auditRef>weapon:m9:data</auditRef>
           </data>
         </profiles>
@@ -461,8 +461,8 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
             <inputDigest>fnv1a32:90a33e31</inputDigest>
             <auditRef>weapon:M1911:data</auditRef>
           </data>
@@ -509,12 +509,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>50</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:493a37ba</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:011f064f</inputDigest>
             <auditRef>weapon:鲁格LCR:data</auditRef>
           </data>
         </profiles>
@@ -561,12 +561,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>50</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:d3915f34</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:d85d37c9</inputDigest>
             <auditRef>weapon:BergmannM1910:data</auditRef>
           </data>
         </profiles>
@@ -666,12 +666,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>50</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:2d0bf97d</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:31d40a08</inputDigest>
             <auditRef>weapon:中国54式手枪:data</auditRef>
           </data>
         </profiles>
@@ -871,8 +871,8 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
             <inputDigest>fnv1a32:b02b16f3</inputDigest>
             <auditRef>weapon:Beretta90TWO:data</auditRef>
           </data>
@@ -882,12 +882,12 @@
             <damageType>2</damageType>
             <shotgun>1</shotgun>
             <magPrice>8000</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:a6043e74</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:923ddc27</inputDigest>
             <auditRef>weapon:Beretta90TWO:data_fire</auditRef>
           </data_fire>
           <data_ice>
@@ -896,12 +896,12 @@
             <damageType>2</damageType>
             <shotgun>1</shotgun>
             <magPrice>8000</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:b6479d7b</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:0188cabe</inputDigest>
             <auditRef>weapon:Beretta90TWO:data_ice</auditRef>
           </data_ice>
         </profiles>
@@ -915,7 +915,7 @@
         <bulletrename>冰冷子弹</bulletrename>
         <bullethit>冰汽</bullethit>
         <clipname>能量电池</clipname>
-        <power>999</power>
+        <power>1421</power>
         <impact>20</impact>
         <damagetype>魔法</damagetype>
         <magictype>冷</magictype>
@@ -929,7 +929,7 @@
         <bulletrename>烈焰子弹</bulletrename>
         <bullethit>烈焰火花</bullethit>
         <clipname>能量电池</clipname>
-        <power>999</power>
+        <power>1421</power>
         <impact>20</impact>
         <damagetype>魔法</damagetype>
         <magictype>热</magictype>
@@ -975,12 +975,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>50</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:2186a8e7</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:dee72632</inputDigest>
             <auditRef>weapon:TTI 2011 Combat Master:data</auditRef>
           </data>
           <data_fire>
@@ -989,12 +989,12 @@
             <damageType>2</damageType>
             <shotgun>1</shotgun>
             <magPrice>8000</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>2</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:a86123de</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:c2b49e65</inputDigest>
             <auditRef>weapon:TTI 2011 Combat Master:data_fire</auditRef>
           </data_fire>
           <data_ice>
@@ -1003,12 +1003,12 @@
             <damageType>2</damageType>
             <shotgun>1</shotgun>
             <magPrice>8000</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>2</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:d8d1baef</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:aa3c4290</inputDigest>
             <auditRef>weapon:TTI 2011 Combat Master:data_ice</auditRef>
           </data_ice>
         </profiles>
@@ -1021,7 +1021,7 @@
         <bulletrename>冰冷子弹</bulletrename>
         <bullethit>冰汽</bullethit>
         <clipname>能量电池</clipname>
-        <power>1111</power>
+        <power>1507</power>
         <damagetype>魔法</damagetype>
         <magictype>冷</magictype>
       </data_ice>
@@ -1033,7 +1033,7 @@
         <bulletrename>烈焰子弹</bulletrename>
         <bullethit>烈焰火花</bullethit>
         <clipname>能量电池</clipname>
-        <power>1111</power>
+        <power>1507</power>
         <damagetype>魔法</damagetype>
         <magictype>热</magictype>
       </data_fire>
@@ -1079,12 +1079,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>50</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:5f474786</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:07f0a79b</inputDigest>
             <auditRef>weapon:TTI Glock 19:data</auditRef>
           </data>
         </profiles>
@@ -1269,7 +1269,7 @@
         <bullethit>火花</bullethit>
         <clipname>手枪通用弹药</clipname>
         <bulletsize>35</bulletsize>
-        <power>300</power>
+        <power>381</power>
         <impact>10</impact>
         <reloadPenalty>-15</reloadPenalty>
       </data>
@@ -1284,12 +1284,12 @@
             <damageType>1</damageType>
             <shotgun>2</shotgun>
             <magPrice>50</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:a79f06e9</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:f445b887</inputDigest>
             <auditRef>weapon:御天敌V-1:data</auditRef>
           </data>
         </profiles>

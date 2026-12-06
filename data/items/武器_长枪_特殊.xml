@@ -70,7 +70,7 @@
     <description>来自逆战的双面雷神。
     测试</description>
     <data>
-      <level>1</level>
+      <level>20</level>
       <weight>4</weight>
       <dressup>枪-长枪-双面雷神</dressup>
       <capacity>35</capacity>
@@ -102,12 +102,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>200</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>1</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:35c75d1b</inputDigest>
+          <inputDigest>fnv1a32:10f8193e</inputDigest>
           <auditRef>weapon:双面雷神:data</auditRef>
         </data>
       </profiles>
@@ -170,14 +170,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>1</damageType>
-          <shotgun>1</shotgun>
+          <shotgun>4</shotgun>
           <magPrice>5000</magPrice>
           <weightLayers>0</weightLayers>
-          <category>1</category>
+          <category>1.5</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:cffd43a5</inputDigest>
+          <inputDigest>fnv1a32:b0fb38f1</inputDigest>
           <auditRef>weapon:光子破坏炮:data</auditRef>
         </data>
       </profiles>
@@ -226,16 +226,16 @@
       <profiles>
         <data>
           <dualWield>1</dualWield>
-          <pierce>1</pierce>
-          <damageType>1</damageType>
+          <pierce>1.5</pierce>
+          <damageType>1.5</damageType>
           <shotgun>1</shotgun>
           <magPrice>2000</magPrice>
           <weightLayers>0</weightLayers>
-          <category>1</category>
+          <category>1.5</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:1834927c</inputDigest>
+          <inputDigest>fnv1a32:d22a70dd</inputDigest>
           <auditRef>weapon:吉他喷火器:data</auditRef>
         </data>
       </profiles>
@@ -394,7 +394,7 @@
       <bullethit />
       <clipname>火焰喷射器燃料罐</clipname>
       <bulletsize>50</bulletsize>
-      <power>380</power>
+      <power>283</power>
       <impact>100</impact>
       <reloadPenalty>0</reloadPenalty>
     </data>
@@ -405,16 +405,16 @@
       <profiles>
         <data>
           <dualWield>1</dualWield>
-          <pierce>1</pierce>
-          <damageType>1</damageType>
+          <pierce>1.5</pierce>
+          <damageType>1.5</damageType>
           <shotgun>1</shotgun>
           <magPrice>2000</magPrice>
           <weightLayers>0</weightLayers>
-          <category>1</category>
+          <category>1.5</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:689953af</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:41c016ec</inputDigest>
           <auditRef>weapon:Fire Gun:data</auditRef>
         </data>
       </profiles>
@@ -462,14 +462,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>2</damageType>
-          <shotgun>1</shotgun>
+          <shotgun>3</shotgun>
           <magPrice>1000</magPrice>
           <weightLayers>0</weightLayers>
-          <category>1</category>
+          <category>1.5</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:ac39245b</inputDigest>
+          <inputDigest>fnv1a32:bb31094a</inputDigest>
           <auditRef>weapon:毒蛛:data</auditRef>
         </data>
       </profiles>
@@ -514,12 +514,12 @@
           <damageType>1</damageType>
           <shotgun>3</shotgun>
           <magPrice>8000</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>1</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:b6ce2a81</inputDigest>
+          <inputDigest>fnv1a32:cf1026ac</inputDigest>
           <auditRef>weapon:怒海狂鲨:data</auditRef>
         </data>
       </profiles>
@@ -562,14 +562,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>1</damageType>
-          <shotgun>2</shotgun>
+          <shotgun>2.4</shotgun>
           <magPrice>8000</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
+          <weightLayers>3</weightLayers>
+          <category>1.5</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:0f34b171</inputDigest>
+          <inputDigest>fnv1a32:e4136839</inputDigest>
           <auditRef>weapon:铁枪:data</auditRef>
         </data>
       </profiles>
@@ -630,14 +630,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>2</damageType>
-          <shotgun>1</shotgun>
+          <shotgun>3</shotgun>
           <magPrice>1000</magPrice>
           <weightLayers>0</weightLayers>
-          <category>1</category>
+          <category>1.5</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:23e141a1</inputDigest>
+          <inputDigest>fnv1a32:904e1884</inputDigest>
           <auditRef>weapon:龙炎:data</auditRef>
         </data>
       </profiles>
@@ -682,14 +682,14 @@
           <dualWield>1</dualWield>
           <pierce>2</pierce>
           <damageType>1</damageType>
-          <shotgun>3</shotgun>
+          <shotgun>3.25</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
+          <weightLayers>1</weightLayers>
+          <category>2</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:dffc6b8e</inputDigest>
+          <inputDigest>fnv1a32:4a1b1914</inputDigest>
           <auditRef>weapon:wa90变形款:data</auditRef>
         </data>
       </profiles>
@@ -783,15 +783,15 @@
         <data>
           <dualWield>1</dualWield>
           <pierce>1</pierce>
-          <damageType>1</damageType>
-          <shotgun>1</shotgun>
+          <damageType>2</damageType>
+          <shotgun>9</shotgun>
           <magPrice>8000</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
+          <weightLayers>5</weightLayers>
+          <category>1.5</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:7bc336cb</inputDigest>
+          <inputDigest>fnv1a32:27002dc9</inputDigest>
           <auditRef>weapon:诛神枪:data</auditRef>
         </data>
       </profiles>
@@ -838,12 +838,12 @@
           <damageType>2</damageType>
           <shotgun>1</shotgun>
           <magPrice>8000</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
+          <weightLayers>4</weightLayers>
+          <category>2</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:39796474</inputDigest>
+          <inputDigest>fnv1a32:6c6fc2bc</inputDigest>
           <auditRef>weapon:紫色幻想:data</auditRef>
         </data>
       </profiles>
@@ -887,12 +887,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>500</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
+          <weightLayers>2</weightLayers>
+          <category>2</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:79f43aca</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:01fe46e4</inputDigest>
           <auditRef>weapon:远古诛神枪:data</auditRef>
         </data>
       </profiles>
@@ -925,7 +925,7 @@
       <bullethit />
       <clipname>火焰喷射器燃料罐</clipname>
       <bulletsize>25</bulletsize>
-      <power>850</power>
+      <power>1129</power>
       <impact>100</impact>
       <reloadPenalty>0</reloadPenalty>
     </data>
@@ -936,16 +936,16 @@
       <profiles>
         <data>
           <dualWield>1</dualWield>
-          <pierce>1</pierce>
-          <damageType>1</damageType>
+          <pierce>1.5</pierce>
+          <damageType>1.5</damageType>
           <shotgun>1</shotgun>
           <magPrice>2000</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
+          <weightLayers>2</weightLayers>
+          <category>1.5</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:ffd15336</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:3d5c75c5</inputDigest>
           <auditRef>weapon:战术版喷火器:data</auditRef>
         </data>
       </profiles>

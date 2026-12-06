@@ -38,16 +38,16 @@
         <profiles>
           <data>
             <dualWield>2</dualWield>
-            <pierce>1</pierce>
+            <pierce>2</pierce>
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>400</magPrice>
-            <weightLayers>1</weightLayers>
-            <category>1</category>
+            <weightLayers>2</weightLayers>
+            <category>2</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:ac8412bb</inputDigest>
+            <inputDigest>fnv1a32:b0ab4c10</inputDigest>
             <auditRef>weapon:圣诞糖果枪:data</auditRef>
           </data>
         </profiles>
@@ -92,12 +92,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>0</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:a260e40b</inputDigest>
+            <inputDigest>fnv1a32:c2bdb976</inputDigest>
             <auditRef>weapon:退路:data</auditRef>
           </data>
         </profiles>
@@ -143,12 +143,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>0</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:d3c6c82e</inputDigest>
+            <inputDigest>fnv1a32:eabd3823</inputDigest>
             <auditRef>weapon:Killer 7:data</auditRef>
           </data>
         </profiles>
@@ -189,16 +189,16 @@
         <profiles>
           <data>
             <dualWield>2</dualWield>
-            <pierce>1</pierce>
+            <pierce>2</pierce>
             <damageType>1</damageType>
-            <shotgun>1</shotgun>
+            <shotgun>7</shotgun>
             <magPrice>400</magPrice>
-            <weightLayers>1</weightLayers>
-            <category>1</category>
+            <weightLayers>5</weightLayers>
+            <category>2</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:a397e7e1</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:ccf35983</inputDigest>
             <auditRef>weapon:诛神短枪:data</auditRef>
           </data>
         </profiles>
@@ -296,11 +296,11 @@
             <shotgun>1</shotgun>
             <magPrice>50</magPrice>
             <weightLayers>0</weightLayers>
-            <category>1</category>
+            <category>2</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:e2e517b5</inputDigest>
+            <inputDigest>fnv1a32:cb13b904</inputDigest>
             <auditRef>weapon:黑檀木:data</auditRef>
           </data>
         </profiles>
@@ -344,12 +344,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>400</magPrice>
-            <weightLayers>1</weightLayers>
-            <category>1</category>
+            <weightLayers>4</weightLayers>
+            <category>2</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:a918dec2</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:0ab70f56</inputDigest>
             <auditRef>weapon:远古诛神短枪:data</auditRef>
           </data>
         </profiles>
@@ -409,12 +409,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>8000</magPrice>
-            <weightLayers>1</weightLayers>
+            <weightLayers>2</weightLayers>
             <category>1</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:345b4e86</inputDigest>
+            <inputDigest>fnv1a32:81ce6e31</inputDigest>
             <auditRef>weapon:dominator:data</auditRef>
           </data>
         </profiles>

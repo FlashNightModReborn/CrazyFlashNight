@@ -251,10 +251,11 @@ function computeWeaponRowInternal(input: WeaponInput, overheadMs: number): Weapo
         + weight * 660 * (1 + level) / (25 * dmgType)) / denom)
     / Math.pow(1.5, dw - 1);
 
-  // ── 推荐价格 ──
+  // ── 推荐价格（工作簿 装备价格!D11：双枪价格系数短枪为 1.5，长枪为 1）──
   const dtMult = Math.pow(1.6, dmgType - 1);
-  const recommendedGoldPrice = level * 3900 * Math.pow(1.6, extraWeight) * catFactor * dtMult / dw;
-  const recommendedKPointPrice = level * 120 * Math.pow(1.5, extraWeight) * catFactor * dtMult / dw;
+  const priceDualWield = dw === 2 ? 1.5 : 1;
+  const recommendedGoldPrice = level * 3900 * Math.pow(1.6, extraWeight) * catFactor * dtMult / priceDualWield;
+  const recommendedKPointPrice = level * 120 * Math.pow(1.5, extraWeight) * catFactor * dtMult / priceDualWield;
 
   return {
     damageBonus: dmgBonus,

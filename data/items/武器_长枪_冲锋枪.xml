@@ -32,7 +32,7 @@
       <bullethit>火花</bullethit>
       <clipname>冲锋枪通用弹药</clipname>
       <bulletsize>30</bulletsize>
-      <power>100</power>
+      <power>118</power>
       <impact>500</impact>
       <reloadPenalty>-17</reloadPenalty>
     </data>
@@ -50,9 +50,9 @@
           <weightLayers>0</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:2dc8b8be</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:9092d5f3</inputDigest>
           <auditRef>weapon:TYPE79:data</auditRef>
         </data>
       </profiles>
@@ -174,7 +174,7 @@
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
       <split>1</split>
       <diffusion>4</diffusion>
-      <interval>65</interval>
+      <interval>100</interval>
       <velocity>50</velocity>
       <bullet>加强普通子弹</bullet>
       <sound>re_SMG_ump45.wav</sound>
@@ -182,7 +182,7 @@
       <bullethit>火花</bullethit>
       <clipname>冲锋枪达姆弹弹药</clipname>
       <bulletsize>25</bulletsize>
-      <power>95</power>
+      <power>183</power>
       <impact>80</impact>
       <criticalhit>10</criticalhit>
       <reloadPenalty>-17</reloadPenalty>
@@ -201,9 +201,9 @@
           <weightLayers>0</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:c6d66bd7</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:b30c470d</inputDigest>
           <auditRef>weapon:UMP:data</auditRef>
         </data>
       </profiles>
@@ -232,7 +232,7 @@
       <bullethit>火花</bullethit>
       <clipname>冲锋枪通用弹药</clipname>
       <bulletsize>25</bulletsize>
-      <power>95</power>
+      <power>108</power>
       <impact>500</impact>
       <reloadPenalty>-17</reloadPenalty>
     </data>
@@ -250,9 +250,9 @@
           <weightLayers>0</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:aeec1927</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:b46df473</inputDigest>
           <auditRef>weapon:M1A1SMG:data</auditRef>
         </data>
       </profiles>
@@ -283,7 +283,7 @@
       <bullethit>火花</bullethit>
       <clipname>冲锋枪达姆弹弹药</clipname>
       <bulletsize>30</bulletsize>
-      <power>260</power>
+      <power>331</power>
       <impact>500</impact>
       <reloadPenalty>-17</reloadPenalty>
     </data>
@@ -301,9 +301,9 @@
           <weightLayers>1</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:ad50e30c</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:730abfe3</inputDigest>
           <auditRef>weapon:TYPE79TAPSII:data</auditRef>
         </data>
       </profiles>
@@ -332,7 +332,7 @@
       <bullethit>火花</bullethit>
       <clipname>冲锋枪通用弹药</clipname>
       <bulletsize>25</bulletsize>
-      <power>190</power>
+      <power>204</power>
       <impact>50</impact>
       <reloadPenalty>-17</reloadPenalty>
     </data>
@@ -350,9 +350,9 @@
           <weightLayers>0</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:cd0aaa17</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:7227c093</inputDigest>
           <auditRef>weapon:MP40BLACK:data</auditRef>
         </data>
       </profiles>
@@ -372,13 +372,13 @@
       <level>16</level>
       <weight>3</weight>
       <dressup>枪-长枪-KRISS突击版</dressup>
-      <capacity>66</capacity>
+      <capacity>17</capacity>
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
-      <split>1</split>
+      <split>4</split>
       <diffusion>2</diffusion>
-      <interval>50</interval>
+      <interval>200</interval>
       <velocity>50</velocity>
-      <bullet>加强普通子弹</bullet>
+      <bullet>纵向手枪联弹-加强普通子弹</bullet>
       <sound>silencer.wav</sound>
       <muzzle>null</muzzle>
       <bullethit>火花</bullethit>
@@ -399,14 +399,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>1</damageType>
-          <shotgun>1</shotgun>
+          <shotgun>5.6</shotgun>
           <magPrice>1000</magPrice>
           <weightLayers>0</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:bcef77e1</inputDigest>
+          <inputDigest>fnv1a32:a83c697d</inputDigest>
           <auditRef>weapon:KRISS突击版:data</auditRef>
         </data>
       </profiles>
@@ -455,12 +455,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>50</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>1</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:945aa1f1</inputDigest>
+          <inputDigest>fnv1a32:bbea64dc</inputDigest>
           <auditRef>weapon:TTI MPX:data</auditRef>
         </data>
       </profiles>
@@ -532,19 +532,19 @@
       <level>25</level>
       <weight>4</weight>
       <dressup>枪-长枪-MP5A3</dressup>
-      <capacity>30</capacity>
+      <capacity>8</capacity>
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
-      <split>1</split>
+      <split>4</split>
       <diffusion>5</diffusion>
-      <interval>60</interval>
+      <interval>200</interval>
       <velocity>50</velocity>
-      <bullet>加强普通子弹</bullet>
+      <bullet>纵向手枪联弹-加强普通子弹</bullet>
       <sound>re_SMG_mp5.wav</sound>
       <muzzle>冲锋枪枪火</muzzle>
       <bullethit>火花</bullethit>
       <clipname>冲锋枪达姆弹弹药</clipname>
       <bulletsize>50</bulletsize>
-      <power>130</power>
+      <power>306</power>
       <impact>500</impact>
       <criticalhit>20</criticalhit>
       <reloadPenalty>-17</reloadPenalty>
@@ -558,14 +558,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>1</damageType>
-          <shotgun>1</shotgun>
+          <shotgun>5.6</shotgun>
           <magPrice>1000</magPrice>
           <weightLayers>0</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:9eb7adbf</inputDigest>
+          <inputDigest>fnv1a32:df3ff535</inputDigest>
           <auditRef>weapon:MP5A3:data</auditRef>
         </data>
       </profiles>
@@ -681,7 +681,7 @@
       <bullethit>火花</bullethit>
       <clipname>冲锋枪达姆弹弹药</clipname>
       <bulletsize>50</bulletsize>
-      <power>550</power>
+      <power>714</power>
       <impact>20</impact>
       <criticalhit>10</criticalhit>
       <silence>300</silence>
@@ -698,12 +698,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>1</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:7e7c7c3c</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:5d79f9af</inputDigest>
           <auditRef>weapon:MMP80:data</auditRef>
         </data>
       </profiles>
@@ -737,7 +737,7 @@
       <bullethit>火花</bullethit>
       <clipname>冲锋枪钢芯穿甲弹</clipname>
       <bulletsize>40</bulletsize>
-      <power>105</power>
+      <power>258</power>
       <impact>25</impact>
       <damagetype>破击</damagetype>
       <magictype>装甲</magictype>
@@ -751,15 +751,15 @@
         <data>
           <dualWield>1</dualWield>
           <pierce>2</pierce>
-          <damageType>2</damageType>
+          <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>400</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
+          <weightLayers>-0.5</weightLayers>
+          <category>2</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:007bb077</inputDigest>
+          <inputDigest>fnv1a32:db524a83</inputDigest>
           <auditRef>weapon:AR57:data</auditRef>
         </data>
       </profiles>
@@ -792,18 +792,18 @@
       <level>45</level>
       <weight>3</weight>
       <dressup>枪-长枪-CAR</dressup>
-      <capacity>40</capacity>
-      <split>1</split>
+      <capacity>10</capacity>
+      <split>4</split>
       <diffusion>2</diffusion>
-      <interval>55</interval>
+      <interval>200</interval>
       <velocity>20</velocity>
-      <bullet>加强普通子弹</bullet>
+      <bullet>纵向手枪联弹-加强普通子弹</bullet>
       <sound>TTF2-CAR.wav</sound>
       <muzzle>冲锋枪枪火</muzzle>
       <bullethit>火花</bullethit>
       <clipname>冲锋枪达姆弹弹药</clipname>
       <bulletsize>30</bulletsize>
-      <power>290</power>
+      <power>371</power>
       <impact>100</impact>
       <reloadPenalty>-17</reloadPenalty>
     </data>
@@ -816,14 +816,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>1</damageType>
-          <shotgun>1</shotgun>
+          <shotgun>5.6</shotgun>
           <magPrice>1000</magPrice>
           <weightLayers>0</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:44e3b688</inputDigest>
+          <inputDigest>fnv1a32:a1959d96</inputDigest>
           <auditRef>weapon:CAR冲锋枪:data</auditRef>
         </data>
       </profiles>

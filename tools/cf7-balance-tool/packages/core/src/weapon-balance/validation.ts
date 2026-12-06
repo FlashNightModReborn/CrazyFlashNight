@@ -505,6 +505,27 @@ function validateBudget(
     if (entry.code === "mechanic.tactical-mod-lock" && (entry.delta !== 1 || entry.ruleRef !== "WBR-WL-010")) {
       addError(issues, "tactical_mod_lock_budget_invalid", path, "战术版封闭改装补偿只允许 WBR-WL-010 的一层（delta=1）");
     }
+    if (entry.code === "acquisition.crafting-kfee" && (entry.delta !== 1 || entry.ruleRef !== "WBR-WL-011")) {
+      addError(issues, "crafting_kfee_budget_invalid", path, "强制 K 点工费合成层只允许 WBR-WL-011 的一层（delta=1）");
+    }
+    if (entry.code === "acquisition.crafting-tier" && ((entry.delta !== 1 && entry.delta !== 2) || entry.ruleRef !== "WBR-WL-012")) {
+      addError(issues, "crafting_tier_budget_invalid", path, "永久进阶层只允许 WBR-WL-012 的 1（墨冰/狱火）或 2（冷凝/炽熔）");
+    }
+    if (entry.code === "mechanic.semi-auto" && (entry.delta !== 1 || entry.ruleRef !== "WBR-WL-013")) {
+      addError(issues, "semi_auto_budget_invalid", path, "半自动补偿层只允许 WBR-WL-013 的一层（delta=1）");
+    }
+    if (entry.code === "acquisition.crafting-premium" && (![1, 1.5, 2].includes(entry.delta) || entry.ruleRef !== "WBR-WL-015")) {
+      addError(issues, "crafting_premium_budget_invalid", path, "高价合成专项层只允许 WBR-WL-015 的 1、1.5 或 2 层");
+    }
+    if (entry.code === "mechanic.special-attack" && (![-1, -0.5, 0].includes(entry.delta) || entry.ruleRef !== "WBR-WL-014")) {
+      addError(issues, "special_attack_budget_invalid", path, "特攻破击扣层只允许 WBR-WL-014 的 0、-0.5 或 -1 层");
+    }
+    if (entry.code === "mechanic.mg-capacity" && (![2, 2.5, 3].includes(entry.delta) || entry.ruleRef !== "WBR-WL-007")) {
+      addError(issues, "mg_capacity_budget_invalid", path, "大容量机枪弹容层只允许 WBR-WL-007 的 2、2.5 或 3 层");
+    }
+    if (entry.code === "mechanic.piercing-smg-crit" && (entry.delta !== 0 || entry.ruleRef !== "WBR-WL-016")) {
+      addError(issues, "piercing_smg_crit_budget_invalid", path, "穿刺冲锋枪免费暴击补偿只允许 WBR-WL-016 的 delta=0");
+    }
     if (!isWeaponBalanceRuleId(entry.ruleRef)) {
       addError(issues, "rule_id_unknown", `${path}.ruleRef`, `unknown rule id ${entry.ruleRef || "<empty>"}`);
     } else if (!isWeaponBalanceRuleTargetAllowed(entry.ruleRef, `budget.${entry.code}`)) {

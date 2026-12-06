@@ -112,6 +112,50 @@ function validateFixture(fixture = createFixture()) {
 }
 
 describe("validateWeaponBalanceRecord strict v1", () => {
+  it("validates new maintainer-signed budget codes for semi-auto, special-attack, mg-capacity, crafting-kfee, crafting-tier, and piercing-smg-crit", () => {
+    const fixture = createFixture("unresolved");
+    fixture.audit.weightLayers = 3.5;
+    fixture.profile.weightLayers = 3.5;
+    fixture.audit.budgetBreakdown = [
+      { code: "acquisition.crafting", delta: 1, ruleRef: "WBR-WL-001" },
+      { code: "acquisition.crafting-kfee", delta: 1, ruleRef: "WBR-WL-011" },
+      { code: "mechanic.semi-auto", delta: 1, ruleRef: "WBR-WL-013" },
+      { code: "mechanic.special-attack", delta: -0.5, ruleRef: "WBR-WL-014" },
+      { code: "acquisition.crafting-tier", delta: 1, ruleRef: "WBR-WL-012" },
+      { code: "mechanic.piercing-smg-crit", delta: 0, ruleRef: "WBR-WL-016" }
+    ];
+    fixture.profile.inputDigest = computeWeaponBalanceInputDigest(
+      buildWeaponBalanceInputDigestSource(context, fixture.profile)
+    );
+    fixture.audit.inputDigest = fixture.profile.inputDigest;
+    expect(validateFixture(fixture).valid).toBe(true);
+
+    fixture.audit.budgetBreakdown[3]!.delta = 0.5;
+    expect(validateFixture(fixture).issues.some((i) => i.code === "special_attack_budget_invalid")).toBe(true);
+
+    const mgFixture = createFixture("unresolved");
+    mgFixture.audit.weightLayers = 2.5;
+    mgFixture.profile.weightLayers = 2.5;
+    mgFixture.audit.budgetBreakdown = [
+      { code: "mechanic.mg-capacity", delta: 2.5, ruleRef: "WBR-WL-007" }
+    ];
+    mgFixture.profile.inputDigest = computeWeaponBalanceInputDigest(
+      buildWeaponBalanceInputDigestSource(context, mgFixture.profile)
+    );
+    mgFixture.audit.inputDigest = mgFixture.profile.inputDigest;
+    expect(validateFixture(mgFixture).valid).toBe(true);
+  });
+
+  it.each([
+    ["mechanic.special-attack", -0.25, "WBR-WL-014", "special_attack_budget_invalid"],
+    ["mechanic.mg-capacity", 2.25, "WBR-WL-007", "mg_capacity_budget_invalid"],
+    ["acquisition.crafting-premium", 3, "WBR-WL-015", "crafting_premium_budget_invalid"]
+  ])("rejects unsupported layer amounts for %s", (code, delta, ruleRef, issueCode) => {
+    const fixture = createFixture("unresolved");
+    fixture.audit.budgetBreakdown = [{ code, delta, ruleRef }];
+    expect(validateFixture(fixture).issues.map((issue) => issue.code)).toContain(issueCode);
+  });
+
   it("limits tactical mod-lock compensation to one layer under its own rule", () => {
     const fixture = createFixture("unresolved");
     fixture.audit.budgetBreakdown = [

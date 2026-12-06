@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeWeaponRow, type WeaponInput } from "../../src/formulas/weapons.js";
+import { computeWeaponRow, solveWeaponPowerForWeightedDPS, type WeaponInput } from "../../src/index.js";
 import baseline from "../../../../baseline/baseline-extracted.json" with { type: "json" };
 
 /**
@@ -83,4 +83,67 @@ describe("weapons calibration", () => {
       }
     });
   }
+
+  it("uses workbook pistol price dualWield divisor 1.5 instead of DPS factor 2", () => {
+    const out = computeWeaponRow({
+      level: 20,
+      bulletPower: 100,
+      shootInterval: 100,
+      magSize: 20,
+      magPrice: 150,
+      weight: 2,
+      dualWieldFactor: 2,
+      pierceFactor: 1,
+      damageTypeFactor: 1,
+      shotgunValue: 1,
+      impact: 10,
+      extraWeightLayers: 0,
+      categoryFactor: 1.5,
+    });
+    expect(out.recommendedGoldPrice).toBeCloseTo((20 * 3900 * 1.5) / 1.5, 6);
+    expect(out.recommendedKPointPrice).toBeCloseTo((20 * 120 * 1.5) / 1.5, 6);
+  });
+
+  it("scans beyond the default upper bound when a wider residual band requires it", () => {
+    const input = {
+      level: 17,
+      shootInterval: 350,
+      magSize: 8,
+      magPrice: 200,
+      weight: 4,
+      dualWieldFactor: 2,
+      pierceFactor: 1,
+      damageTypeFactor: 1,
+      shotgunValue: 5,
+      impact: 20,
+      extraWeightLayers: 1,
+    };
+    const strict = solveWeaponPowerForWeightedDPS(input);
+    const band = 50;
+    const wide = solveWeaponPowerForWeightedDPS(input, { band });
+    const lastAccepted = wide.feasibleIntervals?.at(-1)?.[1];
+    expect(lastAccepted).toBeGreaterThan(strict.upperBound!);
+    const next = computeWeaponRow({ ...input, bulletPower: lastAccepted! + 1 });
+    expect(next.averageDPS / next.weightedDPS - 1).toBeGreaterThan(band);
+  });
+
+  it("solves positive integer power for weightedDPS within +/-5% band", () => {
+    const res = solveWeaponPowerForWeightedDPS({
+      level: 17,
+      bulletPower: 55,
+      shootInterval: 350,
+      magSize: 8,
+      magPrice: 200,
+      weight: 4,
+      dualWieldFactor: 2,
+      pierceFactor: 1,
+      damageTypeFactor: 1,
+      shotgunValue: 5,
+      impact: 20,
+      extraWeightLayers: 1,
+    });
+    expect(res.solveStatus).toBe("integer-feasible");
+    expect(res.bestPower).toBeGreaterThan(55);
+    expect(Math.abs(res.bestResidual!)).toBeLessThanOrEqual(0.05);
+  });
 });

@@ -7,11 +7,11 @@
  *   dualWield   use=手枪/手枪2→2，其余→1（WBR-DUAL-001 直读 use）
  *   pierce      bullet 名含"次级穿刺"→1.5、含"穿刺"→2、其余→1；bullet 不在
  *               bullets_cases.xml 或取值靠名称推断时，evidenceRef 带 UNRESOLVED 前缀
- *   damageType  生效 damagetype=魔法 或存在 magictype→2；含"真伤/无视防御"→3；其余→1
+ *   damageType  破击按物理→1，特攻扣层待复核；魔法→2，真伤/无视防御→3，其余→1
  *   shotgun     发射器文件→4；split>1→split（横向/纵向/连发语义未裁定，转黄）；
  *               其余→1
  *   magPrice    clipname 精确命中 消耗品_弹夹.xml 条目→取其 price；否则 0 并转黄
- *   weightLayers K 点商店→+1、合成→+1、仅金币店→0；全部未命中→unverified 0 转黄
+ *   weightLayers 单类 K 点商店/合成→+1，单类金币店→0；多类或无来源→unverified 0 转黄
  *   category    恒 1（非默认需 WBR-CAT-002 人工裁定）
  *   formula     恒 1（WBR-AUTH-001 当前公式版）
  *
@@ -26,6 +26,7 @@ import { XMLParser } from "fast-xml-parser";
 import {
   buildWeaponAcquisitionIndex,
   enumerateWeaponItemEffectiveProfileKeys,
+  parseWeaponBalanceAuditLedgerFromXml,
   resolveWeaponItemEffectiveProfile
 } from "@cf7-balance-tool/xml-io";
 
@@ -45,9 +46,8 @@ const parser = new XMLParser({
 
 function main(): void {
   const ledgerSource = fs.readFileSync(LEDGER_PATH, "utf8");
-  const ledgered = new Set(
-    [...ledgerSource.matchAll(/<itemName>([\s\S]*?)<\/itemName>/g)].map((m) => m[1]!.trim())
-  );
+  const ledger = parseWeaponBalanceAuditLedgerFromXml(ledgerSource);
+  const ledgered = new Set(ledger.records.map((record) => `${record.itemName}\u0000${record.profileKey}`));
   const acquisitionIndex = buildWeaponAcquisitionIndex(REPO_ROOT);
   const ammoPrices = readAmmoPrices();
   const bulletNames = readBulletNames();
@@ -63,7 +63,7 @@ function main(): void {
 
     for (const item of items) {
       const name = scalar(item.name);
-      if (!name || ledgered.has(name)) continue;
+      if (!name) continue;
       if (seenItemNames.has(name)) {
         console.error(`WARN: 跨文件同名武器 ${name}：${seenItemNames.get(name)} vs ${sourceFile}，跳过后者`);
         continue;
@@ -71,6 +71,7 @@ function main(): void {
       seenItemNames.set(name, sourceFile);
       const profileKeys = enumerateWeaponItemEffectiveProfileKeys(item);
       for (const profileKey of profileKeys) {
+        if (ledgered.has(`${name}\u0000${profileKey}`)) continue;
         const resolved = resolveWeaponItemEffectiveProfile(item, profileKey, 1);
         const mech = resolved.mechanicalInputs;
         const record = deriveRecord({
@@ -134,13 +135,21 @@ function deriveRecord(args: DeriveArgs): string {
   // damageType
   let damageType = 1;
   let dmgRule = "WBR-DMG-001";
+  const specialAttack = args.damagetype === "破击";
   const dtText = `${args.damagetype}${args.magictype}`;
-  if (/真伤|无视防御|真实/.test(dtText)) { damageType = 3; dmgRule = "WBR-DMG-003"; }
-  else if (args.damagetype === "魔法" || args.magictype !== "") { damageType = 2; dmgRule = "WBR-DMG-002"; }
+  if (!specialAttack) {
+    if (/真伤|无视防御|真实/.test(dtText)) {
+      damageType = 3;
+      dmgRule = "WBR-DMG-003";
+    } else if (args.damagetype === "魔法" || args.magictype !== "") {
+      damageType = 2;
+      dmgRule = "WBR-DMG-002";
+    }
+  }
   const dmgEvidence =
     args.damagetype || args.magictype
-      ? `${anchor}/data;damagetype=${args.damagetype || "absent"};magictype=${args.magictype || "absent"}`
-      : `UNRESOLVED: ${anchor}/data;无 damagetype/magictype，默认物理=1`;
+      ? `${anchor}/${args.profileKey};damagetype=${args.damagetype || "absent"};magictype=${args.magictype || "absent"}`
+      : `UNRESOLVED: ${anchor}/${args.profileKey};无 damagetype/magictype，默认物理=1`;
   const dmgRef = ref(dmgRule, "input.damageType", dmgEvidence);
 
   // shotgun
@@ -173,34 +182,22 @@ function deriveRecord(args: DeriveArgs): string {
   const goldRefs = args.acquisitionIndex.goldShopRefsByItem.get(itemName) ?? [];
   const kshopFiles = [...(args.acquisitionIndex.kshopFilesByItem.get(itemName) ?? [])];
   const craftFiles = [...(args.acquisitionIndex.craftingFilesByItem.get(itemName) ?? [])];
-  const budget: Array<{ code: string; delta: number; ruleRef: string; evidenceRef?: string }> = [];
-  if (kshopFiles.length > 0) {
-    budget.push({ code: "acquisition.kshop", delta: 1, ruleRef: "WBR-WL-001", evidenceRef: kshopFiles[0]! });
-  }
-  if (craftFiles.length > 0) {
-    budget.push({ code: "acquisition.crafting", delta: 1, ruleRef: "WBR-WL-001", evidenceRef: craftFiles[0]! });
-  }
-  if (goldRefs.length > 0) {
-    budget.push({ code: "acquisition.gold-standard", delta: 0, ruleRef: "WBR-WL-003", evidenceRef: goldRefs[0]! });
-  }
-  if (budget.length === 0) {
-    budget.push({
-      code: "acquisition.unverified",
-      delta: 0,
-      ruleRef: "WBR-WL-003",
-      evidenceRef: "UNRESOLVED: 现役商店/K点/合成索引均未命中；获取路径待人工确认"
-    });
-  }
-  const weightLayers = budget.reduce((total, entry) => total + entry.delta, 0);
-  const multiPath = [goldRefs.length, kshopFiles.length, craftFiles.length].filter((n) => n > 0).length > 1;
-  const wlEvidence = multiPath
-    ? `UNRESOLVED: ${[...goldRefs, ...kshopFiles, ...craftFiles].filter(Boolean).join("；")}；多路径层级按 WBR-WL-005 待裁定`
-    : (budget[0]!.evidenceRef ?? `UNRESOLVED: 无获取路径`);
-  const wlRef = ref(
-    multiPath ? "WBR-WL-005" : (goldRefs.length ? "WBR-WL-003" : "WBR-WL-001"),
-    "input.weightLayers",
-    wlEvidence
-  );
+  const multiPath = [goldRefs, kshopFiles, craftFiles].filter((refs) => refs.length > 0).length > 1;
+  const noPath = goldRefs.length === 0 && kshopFiles.length === 0 && craftFiles.length === 0;
+  const multiPathEvidence = `UNRESOLVED: ${[...goldRefs, ...kshopFiles, ...craftFiles].join("；")}；多路径层级按 WBR-WL-005 待裁定`;
+  const singlePathBudget = [
+    { code: "acquisition.kshop", delta: 1, ruleRef: "WBR-WL-001", evidenceRef: kshopFiles[0] },
+    { code: "acquisition.crafting", delta: 1, ruleRef: "WBR-WL-001", evidenceRef: craftFiles[0] },
+    { code: "acquisition.gold-standard", delta: 0, ruleRef: "WBR-WL-003", evidenceRef: goldRefs[0] },
+  ].find((entry) => entry.evidenceRef !== undefined);
+  const acquisition = multiPath || !singlePathBudget ? {
+    code: "acquisition.unverified",
+    delta: 0,
+    ruleRef: multiPath ? "WBR-WL-005" : "WBR-WL-003",
+    evidenceRef: multiPath ? multiPathEvidence : "UNRESOLVED: 现役商店/K点/合成索引均未命中；获取路径待人工确认",
+  } : singlePathBudget;
+  const weightLayers = acquisition.delta;
+  const wlRef = ref(acquisition.ruleRef, "input.weightLayers", acquisition.evidenceRef!);
 
   const catRef = ref("WBR-CAT-001", "input.category", `${anchor};no-special-category-evidence`);
   const authRef = ref("WBR-AUTH-001", "input.formula", WORKBOOK_REF);
@@ -211,19 +208,20 @@ function deriveRecord(args: DeriveArgs): string {
     ammoPrice === undefined && "弹药价格缺失",
     args.split > 1 && !args.isLauncherFile && "split 语义待裁定",
     multiPath && "多获取路径层级待裁定",
-    budget[0]!.code === "acquisition.unverified" && "无获取渠道",
+    noPath && "无获取渠道",
+    specialAttack && "按 WBR-WL-014 核对特攻加权扣层",
     "全部输入待人工复核后方可 confirmed"
   ];
   const note = noteParts.filter(Boolean).join("；");
 
-  const budgetXml = budget
-    .map(
-      (entry) =>
-        `        <entry>\n          <code>${entry.code}</code>\n          <delta>${entry.delta}</delta>\n          <ruleRef>${entry.ruleRef}</ruleRef>${
-          entry.evidenceRef ? `\n          <evidenceRef>${escapeXml(entry.evidenceRef)}</evidenceRef>` : ""
-        }\n        </entry>`
-    )
-    .join("\n");
+  const budgetXml = [
+    "        <entry>",
+    `          <code>${acquisition.code}</code>`,
+    `          <delta>${acquisition.delta}</delta>`,
+    `          <ruleRef>${acquisition.ruleRef}</ruleRef>`,
+    `          <evidenceRef>${escapeXml(acquisition.evidenceRef!)}</evidenceRef>`,
+    "        </entry>",
+  ].join("\n");
   const refsXml = [dualRef, pierceRef, dmgRef, shotRef, ammoRef, wlRef, catRef, authRef]
     .map(
       (r) =>

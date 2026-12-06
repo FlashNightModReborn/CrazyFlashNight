@@ -26,7 +26,7 @@
       <bullethit>火花</bullethit>
       <clipname>箭矢</clipname>
       <bulletsize>50</bulletsize>
-      <power>2941</power>
+      <power>3174</power>
       <impact>2</impact>
       <silence>300</silence>
       <reloadType>tube</reloadType>
@@ -43,12 +43,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>500</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>1</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:c6ad277a</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:05828ae2</inputDigest>
           <auditRef>weapon:追月弩:data</auditRef>
         </data>
       </profiles>
@@ -95,12 +95,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>500</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>1</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:042ac6a3</inputDigest>
+          <inputDigest>fnv1a32:ed3456ae</inputDigest>
           <auditRef>weapon:玄鸦弩:data</auditRef>
         </data>
       </profiles>
@@ -130,7 +130,7 @@
       <bullethit>火花</bullethit>
       <clipname>箭矢</clipname>
       <bulletsize>50</bulletsize>
-      <power>2362</power>
+      <power>2755</power>
       <impact>2</impact>
       <silence>300</silence>
       <reloadType>tube</reloadType>
@@ -147,12 +147,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>500</magPrice>
-          <weightLayers>1</weightLayers>
+          <weightLayers>2</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:43c7cfc8</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:c24fa575</inputDigest>
           <auditRef>weapon:追月连弩:data</auditRef>
         </data>
       </profiles>
@@ -210,12 +210,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>500</magPrice>
-          <weightLayers>3</weightLayers>
+          <weightLayers>1</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:743b3b9c</inputDigest>
+          <inputDigest>fnv1a32:7ab90506</inputDigest>
           <auditRef>weapon:追风邀月弩:data</auditRef>
         </data>
       </profiles>
