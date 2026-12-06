@@ -32,10 +32,17 @@ export const WEAPON_BALANCE_FORMULA_INPUT_KEYS = [
 export const WEAPON_BALANCE_BUDGET_CODES = [
   "acquisition.gold-standard",
   "acquisition.crafting",
+  "acquisition.crafting-kfee",
+  "acquisition.crafting-tier",
+  "acquisition.crafting-premium",
   "acquisition.kshop",
   "acquisition.high-price",
   "mechanic.tactical-mod-lock",
   "mechanic.early-unlock",
+  "mechanic.semi-auto",
+  "mechanic.special-attack",
+  "mechanic.mg-capacity",
+  "mechanic.piercing-smg-crit",
   "acquisition.unverified"
 ] as const;
 

@@ -77,7 +77,7 @@
       <bullethit>火花</bullethit>
       <clipname>机枪通用弹药</clipname>
       <bulletsize>30</bulletsize>
-      <power>160</power>
+      <power>135</power>
       <impact>5</impact>
       <evasion>-10</evasion>
       <accuracy>-5</accuracy>
@@ -94,12 +94,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
+          <weightLayers>3</weightLayers>
+          <category>1.5</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:934020e9</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:82e9ed4f</inputDigest>
           <auditRef>weapon:M249:data</auditRef>
         </data>
       </profiles>
@@ -146,7 +146,7 @@
       <bullethit>火花</bullethit>
       <clipname>机枪通用弹药</clipname>
       <bulletsize>30</bulletsize>
-      <power>190</power>
+      <power>128</power>
       <impact>10</impact>
       <evasion>-5</evasion>
       <accuracy>-10</accuracy>
@@ -166,9 +166,9 @@
           <weightLayers>0</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:8300c4a0</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:30087e4f</inputDigest>
           <auditRef>weapon:HK23:data</auditRef>
         </data>
       </profiles>
@@ -214,12 +214,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
+          <weightLayers>3.5</weightLayers>
+          <category>1.5</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:bc5d495e</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:09060622</inputDigest>
           <auditRef>weapon:MK48:data</auditRef>
         </data>
       </profiles>
@@ -268,8 +268,8 @@
           <weightLayers>1</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
           <inputDigest>fnv1a32:819b3666</inputDigest>
           <auditRef>weapon:PKM机枪:data</auditRef>
         </data>
@@ -330,8 +330,8 @@
           <weightLayers>0</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
           <inputDigest>fnv1a32:c510e4fb</inputDigest>
           <auditRef>weapon:M1918A2:data</auditRef>
         </data>
@@ -382,12 +382,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
+          <weightLayers>3</weightLayers>
+          <category>1.5</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:00c3c258</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:89a76405</inputDigest>
           <auditRef>weapon:NEGEV:data</auditRef>
         </data>
       </profiles>
@@ -682,8 +682,8 @@
           <weightLayers>0</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
           <inputDigest>fnv1a32:283d4d40</inputDigest>
           <auditRef>weapon:ZB-26:data</auditRef>
         </data>
@@ -732,11 +732,11 @@
           <shotgun>1</shotgun>
           <magPrice>8000</magPrice>
           <weightLayers>0</weightLayers>
-          <category>1</category>
+          <category>2</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:8abaf3cf</inputDigest>
+          <inputDigest>fnv1a32:c4acdf42</inputDigest>
           <auditRef>weapon:M60E3:data</auditRef>
         </data>
       </profiles>
@@ -786,12 +786,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>8000</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
+          <weightLayers>3</weightLayers>
+          <category>2</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:020daa62</inputDigest>
+          <inputDigest>fnv1a32:a6680ffc</inputDigest>
           <auditRef>weapon:PKM战术版:data</auditRef>
         </data>
       </profiles>

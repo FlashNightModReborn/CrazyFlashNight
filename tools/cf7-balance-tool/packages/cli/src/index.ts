@@ -37,6 +37,7 @@ import {
   computePotionRow,
   computeMonsterRow,
   solveWeaponPower,
+  solveWeaponPowerForWeightedDPS,
   validateWeaponBalanceRecord,
 } from "@cf7-balance-tool/core";
 
@@ -48,6 +49,7 @@ interface CliOptions {
   input?: string;
   input2?: string;
   limit?: number;
+  metric?: string;
   output?: string;
   outputDir?: string;
   path?: string;
@@ -464,6 +466,15 @@ function parseOptions(args: string[]): CliOptions {
       continue;
     }
 
+    if (current === "--metric") {
+      if (!next || next.startsWith("--")) {
+        throw new Error("--metric requires balanceDPS or weightedDPS");
+      }
+      options.metric = next;
+      index += 1;
+      continue;
+    }
+
     if (current === "--value" && next) {
       options.value = next;
       index += 1;
@@ -814,6 +825,13 @@ function runCalibrate(args: string[]): void {
     failures: results.filter(r => !r.pass),
     details: results,
   }, options.output);
+
+  if (results.length === 0) {
+    process.stderr.write("calibrate: no comparable input and cached value pairs\n");
+    process.exitCode = 1;
+  } else if (failed > 0) {
+    process.exitCode = 1;
+  }
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -898,12 +916,26 @@ function runSolve(args: string[]): void {
   const options = parseOptions(args);
   const category = args[0];
   if (category !== "weapons") {
-    throw new Error("Usage: solve weapons --input <fixed.json> [--target <dps>] [--output <file>]");
+    throw new Error("Usage: solve weapons --input <fixed.json> [--metric balanceDPS|weightedDPS] [--target <dps>] [--output <file>]");
   }
   const inputPath = requireOption(options.input, "--input");
   const absolutePath = path.resolve(process.cwd(), inputPath);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const fixed = JSON.parse(fs.readFileSync(absolutePath, "utf8")) as any;
+
+  const metric = options.metric ?? "balanceDPS";
+  if (metric !== "balanceDPS" && metric !== "weightedDPS") {
+    throw new Error(`Unknown weapon solve metric ${metric}. Expected balanceDPS or weightedDPS.`);
+  }
+  if (metric === "weightedDPS") {
+    if (options.target !== undefined) {
+      throw new Error("--target is only supported with --metric balanceDPS. weightedDPS is recalculated for each power.");
+    }
+    const r = solveWeaponPowerForWeightedDPS(fixed);
+    emitJson(r, options.output);
+    return;
+  }
+
   const target = options.target != null ? Number(options.target) : undefined;
 
   const r = solveWeaponPower(fixed, target);
@@ -1868,7 +1900,8 @@ function printHelp(): void {
       "  validate --input <baseline.json> [--output <file>]",
       "  import-excel --input <file.xlsx> [--output <baseline.json>]",
       "  export --input <baseline.json> --output <file.xlsx|file.csv>",
-      "  solve weapons --input <fixed.json> [--target <dps>] [--output <file>]",
+      "  solve weapons --input <fixed.json> [--metric balanceDPS] [--target <dps>] [--output <file>]",
+      "  solve weapons --input <fixed.json> --metric weightedDPS [--output <file>]",
       "  balance-check [--project <file>] [--output <file>]",
       "  balance-sync [--project <file>] [--ledger <file>] [--write] [--output <file>]",
       "",

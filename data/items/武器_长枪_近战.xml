@@ -30,7 +30,7 @@
       <bullethit>火花</bullethit>
       <clipname>火焰喷射器燃料罐</clipname>
       <bulletsize>40</bulletsize>
-      <power>200</power>
+      <power>214</power>
       <impact>10</impact>
       <hp>125</hp>
       <mp>40</mp>
@@ -48,15 +48,15 @@
         <data>
           <dualWield>1</dualWield>
           <pierce>1</pierce>
-          <damageType>2</damageType>
+          <damageType>1</damageType>
           <shotgun>3</shotgun>
           <magPrice>2000</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>0.5</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:7fd6b8fe</inputDigest>
+          <inputDigest>fnv1a32:2a85a3ed</inputDigest>
           <auditRef>weapon:僵尸割草机:data</auditRef>
         </data>
       </profiles>
@@ -149,15 +149,15 @@
         <data>
           <dualWield>1</dualWield>
           <pierce>1</pierce>
-          <damageType>2</damageType>
+          <damageType>1</damageType>
           <shotgun>3</shotgun>
           <magPrice>2000</magPrice>
-          <weightLayers>1</weightLayers>
+          <weightLayers>0.5</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:965f1e73</inputDigest>
+          <inputDigest>fnv1a32:3858308a</inputDigest>
           <auditRef>weapon:暴君收割机:data</auditRef>
         </data>
       </profiles>
@@ -206,9 +206,9 @@
       <bullethit>火花</bullethit>
       <clipname>火焰喷射器燃料罐</clipname>
       <bulletsize>40</bulletsize>
-      <power>381</power>
+      <power>296</power>
       <impact>10</impact>
-      <hp>240</hp>
+      <hp>75</hp>
       <defence>60</defence>
       <toughness>50</toughness>
       <damagetype>破击</damagetype>
@@ -223,29 +223,29 @@
         <data>
           <dualWield>1</dualWield>
           <pierce>1</pierce>
-          <damageType>2</damageType>
+          <damageType>1</damageType>
           <shotgun>3</shotgun>
           <magPrice>2000</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>0.5</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:eb26ba42</inputDigest>
+          <inputDigest>fnv1a32:9a47bf7b</inputDigest>
           <auditRef>weapon:混凝土切割机:data</auditRef>
         </data>
         <data_fire_gold_stolen>
           <dualWield>1</dualWield>
           <pierce>1</pierce>
-          <damageType>2</damageType>
+          <damageType>1</damageType>
           <shotgun>3</shotgun>
           <magPrice>2000</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>2.5</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:25d2186a</inputDigest>
+          <inputDigest>fnv1a32:99e175ec</inputDigest>
           <auditRef>weapon:混凝土切割机:data_fire_gold_stolen</auditRef>
         </data_fire_gold_stolen>
       </profiles>
@@ -257,8 +257,8 @@
       <displayname>热临界破障机</displayname>
       <icon>热临界破障机</icon>
       <power>508</power>
-      <hp>300</hp>
-      <defence>150</defence>
+      <hp>90</hp>
+      <defence>90</defence>
       <description>基于实战反馈，铁枪会摒弃了早期的民用改装结构，引入战前企业遗留技术，在原型基础上进行了彻底的军规化重构。
       嵌入炽熔核心，装甲壳体与握持结构一并加固，并配合重型液冷装甲骨架，使其能承受极端的作业环境。
       设计预设热量会被严密约束在接触齿上，以温差热应力瞬间瓦解装甲，在复杂战区中的适用面更广。
@@ -441,12 +441,12 @@
           <damageType>2</damageType>
           <shotgun>4</shotgun>
           <magPrice>8000</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>2</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:3ba9d9ed</inputDigest>
+          <inputDigest>fnv1a32:6c78c597</inputDigest>
           <auditRef>weapon:MACSIII:data_ice_gold_stolen</auditRef>
         </data_ice_gold_stolen>
       </profiles>

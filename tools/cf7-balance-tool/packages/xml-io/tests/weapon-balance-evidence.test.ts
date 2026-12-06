@@ -309,8 +309,18 @@ describe("weapon balance project evidence", () => {
       };
       writeAs("scripts/类定义/Initializer/TitaniumSetRuntime.as", 'if (weapon.name == "钛合金QJZ171") {}');
       writeAs("scripts/类定义/Initializer/test/TitaniumSetRuntimeTest.as", 'weapon.name = "QJZ171";');
+      writeAs("scripts/类定义/org/flashNight/arki/scene/Cf6EconomyRulesTest.as", 'weapon.name = "QJZ171";');
+      writeJson(root, "data/unused/old_items/legacy.json", { item: { name: "QJZ171", type: "武器" } });
+      writeJson(root, "data/arena/meta_teams.json", { teams: [{ primary: "QJZ171" }] });
+      writeJson(root, "data/merc/mercenaries.json", { mercs: [{ primary: "QJZ171" }] });
       expect(validateWeaponBalanceEvidence("QJZ171", record, buildWeaponAcquisitionIndex(root), context).valid)
         .toBe(true);
+      // 斗兽掉落表仍须进入复核，不能随 NPC 配装一并放行。
+      const dropFile = path.join(root, "data/arena/arena_drop_rules.xml");
+      fs.writeFileSync(dropFile, "<root><drop>QJZ171</drop></root>", "utf8");
+      expect(validateWeaponBalanceEvidence("QJZ171", record, buildWeaponAcquisitionIndex(root), context)
+        .issues.map((issue) => issue.code)).toContain("high_price_unreviewed_acquisition");
+      fs.rmSync(dropFile);
       // 正式脚本即使自称test，仍要进入复核；单双引号都必须识别。
       for (const source of ['grant("QJZ171", 1);', "grant('QJZ171', 1);"]) {
         writeAs("scripts/逻辑/Test.as", source);

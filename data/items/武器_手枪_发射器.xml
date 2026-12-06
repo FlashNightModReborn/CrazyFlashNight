@@ -27,7 +27,7 @@
         <bullethit>火花</bullethit>
         <clipname>榴弹弹药</clipname>
         <bulletsize>40</bulletsize>
-        <power>4000</power>
+        <power>3516</power>
         <impact>0</impact>
         <reloadType>tube</reloadType>
         <reloadPenalty>0</reloadPenalty>
@@ -44,11 +44,11 @@
             <shotgun>4</shotgun>
             <magPrice>2500</magPrice>
             <weightLayers>0</weightLayers>
-            <category>1</category>
+            <category>1.5</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:c36d181b</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:1ed0faeb</inputDigest>
             <auditRef>weapon:M79式榴弹发射器:data</auditRef>
           </data>
         </profiles>
@@ -99,12 +99,12 @@
             <damageType>1</damageType>
             <shotgun>4</shotgun>
             <magPrice>5000</magPrice>
-            <weightLayers>1</weightLayers>
-            <category>1</category>
+            <weightLayers>3</weightLayers>
+            <category>1.5</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:50cf3a07</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:a5d595b6</inputDigest>
             <auditRef>weapon:战术版MGL:data</auditRef>
           </data>
         </profiles>
@@ -152,15 +152,15 @@
           <data>
             <dualWield>2</dualWield>
             <pierce>1</pierce>
-            <damageType>2</damageType>
+            <damageType>1</damageType>
             <shotgun>4</shotgun>
             <magPrice>5000</magPrice>
-            <weightLayers>0</weightLayers>
-            <category>1</category>
+            <weightLayers>0.5</weightLayers>
+            <category>1.5</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:accdf7ae</inputDigest>
+            <inputDigest>fnv1a32:a8cfe2a9</inputDigest>
             <auditRef>weapon:沧蓝陨铁手炮:data</auditRef>
           </data>
         </profiles>
@@ -211,12 +211,12 @@
             <damageType>2</damageType>
             <shotgun>4</shotgun>
             <magPrice>5000</magPrice>
-            <weightLayers>0</weightLayers>
-            <category>1</category>
+            <weightLayers>1</weightLayers>
+            <category>1.5</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:e2c0e1e0</inputDigest>
+            <inputDigest>fnv1a32:20591dde</inputDigest>
             <auditRef>weapon:加农手炮:data</auditRef>
           </data>
         </profiles>

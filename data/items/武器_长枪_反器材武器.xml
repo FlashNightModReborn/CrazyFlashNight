@@ -39,7 +39,7 @@
       <bullethit>火花</bullethit>
       <clipname>狙击步枪通用弹药</clipname>
       <bulletsize>75</bulletsize>
-      <power>8500</power>
+      <power>10416</power>
       <impact>1</impact>
       <damagetype>破击</damagetype>
       <magictype>装甲</magictype>
@@ -58,12 +58,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>1.5</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:4c77df7c</inputDigest>
+          <inputDigest>fnv1a32:b6c398f9</inputDigest>
           <auditRef>weapon:061ABSR:data</auditRef>
         </data>
       </profiles>
@@ -114,15 +114,15 @@
         <data>
           <dualWield>1</dualWield>
           <pierce>1</pierce>
-          <damageType>2</damageType>
+          <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>1</weightLayers>
+          <weightLayers>2.5</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:1f44019c</inputDigest>
+          <inputDigest>fnv1a32:d189699b</inputDigest>
           <auditRef>weapon:GM6_LYNX:data</auditRef>
         </data>
       </profiles>
@@ -186,16 +186,16 @@
       <profiles>
         <data>
           <dualWield>1</dualWield>
-          <pierce>2</pierce>
+          <pierce>1.5</pierce>
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
+          <weightLayers>1</weightLayers>
+          <category>2</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:ce4cc5a1</inputDigest>
+          <inputDigest>fnv1a32:2c4a9817</inputDigest>
           <auditRef>weapon:巴雷特:data</auditRef>
         </data>
       </profiles>
@@ -228,7 +228,7 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
       <bullethit>火花</bullethit>
       <clipname>狙击步枪通用弹药</clipname>
       <bulletsize>40</bulletsize>
-      <power>1800</power>
+      <power>1633</power>
       <impact>5</impact>
       <reloadPenalty>50</reloadPenalty>
     </data>
@@ -243,12 +243,12 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>1</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:f01f3561</inputDigest>
+          <inputDigest>fnv1a32:abd211cc</inputDigest>
           <auditRef>weapon:ASH12.7:data</auditRef>
         </data>
       </profiles>
@@ -260,7 +260,7 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
     <icon>T181</icon>
     <type>武器</type>
     <use>长枪</use>
-    <price>200000</price>
+    <price>280800</price>
     <description>一种在审判日之后才为人所知的神秘武器，以其超规格的威力闻名。
     发射独有的18.1x76mm弹药，威力无比但缺乏穿透性。
     经审判日后的一些枪匠推测，这种武器和弹药都由统合方面设计制造，但具体来源成谜。
@@ -280,7 +280,7 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
       <bullethit>火花</bullethit>
       <clipname>机枪通用弹药</clipname>
       <bulletsize>100</bulletsize>
-      <power>2200</power>
+      <power>1935</power>
       <impact>6</impact>
       <criticalhit>20</criticalhit>
       <hp>-350</hp>
@@ -298,12 +298,12 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>2.3</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:b478e753</inputDigest>
+          <inputDigest>fnv1a32:66fbe484</inputDigest>
           <auditRef>weapon:T181:data</auditRef>
         </data>
       </profiles>
@@ -315,7 +315,7 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
     <icon>T181C</icon>
     <type>武器</type>
     <use>长枪</use>
-    <price>200000</price>
+    <price>280800</price>
     <description>一种在审判日之后才为人所知的神秘武器，以其超规格的威力闻名。
     发射独有的18.1x76mm弹药，威力无比但缺乏穿透性。
     经审判日后的一些枪匠推测，这种武器和弹药都由统合方面设计制造，但具体来源成谜。
@@ -336,7 +336,7 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
       <bullethit>火花</bullethit>
       <clipname>机枪通用弹药</clipname>
       <bulletsize>100</bulletsize>
-      <power>1600</power>
+      <power>1348</power>
       <impact>8</impact>
       <criticalhit>20</criticalhit>
       <hp>-300</hp>
@@ -354,12 +354,12 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
+          <weightLayers>2.1</weightLayers>
           <category>1</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:862f08d8</inputDigest>
+          <inputDigest>fnv1a32:14f88520</inputDigest>
           <auditRef>weapon:T181C:data</auditRef>
         </data>
       </profiles>
@@ -395,7 +395,7 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
       <bullethit>战术巴雷特击中特效</bullethit>
       <clipname>狙击步枪通用弹药</clipname>
       <bulletsize>55</bulletsize>
-      <power>3600</power>
+      <power>4812</power>
       <impact>1</impact>
       <accuracy>35</accuracy>
       <criticalhit>满血暴击</criticalhit>
@@ -408,16 +408,16 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
       <profiles>
         <data>
           <dualWield>1</dualWield>
-          <pierce>1</pierce>
+          <pierce>2.5</pierce>
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
+          <weightLayers>2</weightLayers>
+          <category>2</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:0fdf98e7</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:061043b1</inputDigest>
           <auditRef>weapon:巴雷特印花集:data</auditRef>
         </data>
       </profiles>
@@ -452,7 +452,7 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
       <bullethit>战术巴雷特击中特效</bullethit>
       <clipname>狙击步枪通用弹药</clipname>
       <bulletsize>55</bulletsize>
-      <power>3600</power>
+      <power>4659</power>
       <impact>1</impact>
       <accuracy>35</accuracy>
       <criticalhit>满血暴击</criticalhit>
@@ -465,16 +465,16 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
       <profiles>
         <data>
           <dualWield>1</dualWield>
-          <pierce>1</pierce>
+          <pierce>2.5</pierce>
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
+          <weightLayers>2</weightLayers>
+          <category>2</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:4655c91b</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:6c542c52</inputDigest>
           <auditRef>weapon:M82A1加强版:data</auditRef>
         </data>
       </profiles>
@@ -513,7 +513,7 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
       <bullethit>战术巴雷特击中特效</bullethit>
       <clipname>狙击步枪通用弹药</clipname>
       <bulletsize>55</bulletsize>
-      <power>3600</power>
+      <power>5345</power>
       <impact>1</impact>
       <accuracy>35</accuracy>
       <criticalhit>满血暴击</criticalhit>
@@ -526,16 +526,16 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
       <profiles>
         <data>
           <dualWield>1</dualWield>
-          <pierce>1</pierce>
+          <pierce>2.5</pierce>
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>2</weightLayers>
-          <category>1</category>
+          <weightLayers>3</weightLayers>
+          <category>2</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:94f455d3</inputDigest>
+          <inputDigest>fnv1a32:404eba57</inputDigest>
           <auditRef>weapon:战术巴雷特:data</auditRef>
         </data>
       </profiles>
@@ -587,7 +587,7 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
       <bullethit>战术巴雷特击中特效</bullethit>
       <clipname>能量电池</clipname>
       <bulletsize>80</bulletsize>
-      <power>20000</power>
+      <power>20944</power>
       <impact>0.5</impact>
       <accuracy>50</accuracy>
       <criticalhit>满血暴击</criticalhit>
@@ -604,12 +604,12 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>8000</magPrice>
-          <weightLayers>1</weightLayers>
+          <weightLayers>2</weightLayers>
           <category>1</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:e6588427</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:180274cf</inputDigest>
           <auditRef>weapon:高斯枪:data</auditRef>
         </data>
       </profiles>

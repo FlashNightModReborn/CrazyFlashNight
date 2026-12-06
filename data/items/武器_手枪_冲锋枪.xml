@@ -28,7 +28,7 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪通用弹药</clipname>
         <bulletsize>25</bulletsize>
-        <power>35</power>
+        <power>45</power>
         <impact>90</impact>
         <reloadPenalty>-17</reloadPenalty>
       </data>
@@ -46,9 +46,9 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:72970537</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:fe21f5ec</inputDigest>
             <auditRef>weapon:KRISS:data</auditRef>
           </data>
         </profiles>
@@ -97,8 +97,8 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
             <inputDigest>fnv1a32:d526a1b0</inputDigest>
             <auditRef>weapon:Glock 18:data</auditRef>
           </data>
@@ -108,12 +108,12 @@
             <damageType>2</damageType>
             <shotgun>1</shotgun>
             <magPrice>8000</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:a1193d7a</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:dcd887d7</inputDigest>
             <auditRef>weapon:Glock 18:data_fire</auditRef>
           </data_fire>
           <data_ice>
@@ -122,12 +122,12 @@
             <damageType>2</damageType>
             <shotgun>1</shotgun>
             <magPrice>8000</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:f880d727</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:3a9b3c6a</inputDigest>
             <auditRef>weapon:Glock 18:data_ice</auditRef>
           </data_ice>
         </profiles>
@@ -141,7 +141,7 @@
         <bulletrename>冰冷子弹</bulletrename>
         <bullethit>冰汽</bullethit>
         <clipname>能量电池</clipname>
-        <power>360</power>
+        <power>535</power>
         <damagetype>魔法</damagetype>
         <magictype>冷</magictype>
       </data_ice>
@@ -154,7 +154,7 @@
         <bulletrename>烈焰子弹</bulletrename>
         <bullethit>烈焰火花</bullethit>
         <clipname>能量电池</clipname>
-        <power>360</power>
+        <power>535</power>
         <damagetype>魔法</damagetype>
         <magictype>热</magictype>
       </data_fire>
@@ -184,7 +184,7 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪通用弹药</clipname>
         <bulletsize>50</bulletsize>
-        <power>75</power>
+        <power>84</power>
         <impact>500</impact>
         <reloadPenalty>-17</reloadPenalty>
       </data>
@@ -202,9 +202,9 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:b88fb44a</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:955a3476</inputDigest>
             <auditRef>weapon:MAC10:data</auditRef>
           </data>
         </profiles>
@@ -235,7 +235,7 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪通用弹药</clipname>
         <bulletsize>25</bulletsize>
-        <power>50</power>
+        <power>61</power>
         <impact>100</impact>
         <reloadPenalty>-17</reloadPenalty>
       </data>
@@ -253,9 +253,9 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:ca00ea53</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:9da1fc4f</inputDigest>
             <auditRef>weapon:UZI:data</auditRef>
           </data>
         </profiles>
@@ -507,8 +507,8 @@
             <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
             <inputDigest>fnv1a32:0a1301d9</inputDigest>
             <auditRef>weapon:MAC10sil:data</auditRef>
           </data>
@@ -652,7 +652,7 @@
         <bullethit>火花</bullethit>
         <clipname>手枪通用弹药</clipname>
         <bulletsize>25</bulletsize>
-        <power>205</power>
+        <power>188</power>
         <impact>15</impact>
         <reloadPenalty>-17</reloadPenalty>
       </data>
@@ -670,9 +670,9 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:9cef261a</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:3614bcd0</inputDigest>
             <auditRef>weapon:TTI Glock 34:data</auditRef>
           </data>
         </profiles>
@@ -702,7 +702,7 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>25</bulletsize>
-        <power>150</power>
+        <power>169</power>
         <impact>80</impact>
         <criticalhit>10</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
@@ -721,9 +721,9 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:cc9e9eec</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:f72ce82c</inputDigest>
             <auditRef>weapon:MP40:data</auditRef>
           </data>
           <data_fire>
@@ -732,12 +732,12 @@
             <damageType>2</damageType>
             <shotgun>1</shotgun>
             <magPrice>8000</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:d61e869b</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:2d752686</inputDigest>
             <auditRef>weapon:MP40:data_fire</auditRef>
           </data_fire>
           <data_ice>
@@ -746,12 +746,12 @@
             <damageType>2</damageType>
             <shotgun>1</shotgun>
             <magPrice>8000</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:5be7687c</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:7f9b5391</inputDigest>
             <auditRef>weapon:MP40:data_ice</auditRef>
           </data_ice>
         </profiles>
@@ -861,9 +861,9 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>30</bulletsize>
-        <power>75</power>
+        <power>146</power>
         <impact>50</impact>
-        <criticalhit>15</criticalhit>
+        <criticalhit>20</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
       </data>
       <balance>
@@ -877,12 +877,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>1000</magPrice>
-            <weightLayers>1</weightLayers>
-            <category>1</category>
+            <weightLayers>2</weightLayers>
+            <category>1.5</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:619d4cdf</inputDigest>
+            <inputDigest>fnv1a32:419331b1</inputDigest>
             <auditRef>weapon:MP5战术版:data</auditRef>
           </data>
         </profiles>
@@ -982,8 +982,8 @@
             <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
             <inputDigest>fnv1a32:9090982a</inputDigest>
             <auditRef>weapon:vactorPP-7400U长枪托:data</auditRef>
           </data>
@@ -1012,16 +1012,16 @@
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
         <split>1</split>
         <diffusion>6</diffusion>
-        <interval>90</interval>
+        <interval>65</interval>
         <velocity>35</velocity>
-        <bullet>次级穿刺子弹</bullet>
+        <bullet>加强普通子弹</bullet>
         <bulletrename>常规穿甲弹</bulletrename>
         <sound>re_SMG_P90_sil.wav</sound>
         <muzzle>冲锋枪枪火</muzzle>
         <bullethit>火花</bullethit>
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>30</bulletsize>
-        <power>105</power>
+        <power>150</power>
         <impact>50</impact>
         <criticalhit>10</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
@@ -1033,16 +1033,16 @@
         <profiles>
           <data>
             <dualWield>2</dualWield>
-            <pierce>1.5</pierce>
+            <pierce>1</pierce>
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>1000</magPrice>
-            <weightLayers>1</weightLayers>
+            <weightLayers>2</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:b7528bdb</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:0a80c846</inputDigest>
             <auditRef>weapon:P90战术版:data</auditRef>
           </data>
         </profiles>
@@ -1101,14 +1101,14 @@
             <dualWield>2</dualWield>
             <pierce>1</pierce>
             <damageType>1</damageType>
-            <shotgun>3</shotgun>
+            <shotgun>4</shotgun>
             <magPrice>50</magPrice>
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:d7a8fa7f</inputDigest>
+            <inputDigest>fnv1a32:5ae88302</inputDigest>
             <auditRef>weapon:M93R:data</auditRef>
           </data>
         </profiles>
@@ -1142,9 +1142,9 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>30</bulletsize>
-        <power>180</power>
+        <power>158</power>
         <impact>30</impact>
-        <criticalhit>15</criticalhit>
+        <criticalhit>20</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
       </data>
       <balance>
@@ -1158,12 +1158,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>1000</magPrice>
-            <weightLayers>1</weightLayers>
-            <category>1</category>
+            <weightLayers>2</weightLayers>
+            <category>1.5</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:555b0d45</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:641535fc</inputDigest>
             <auditRef>weapon:UZI战术版:data</auditRef>
           </data>
         </profiles>
@@ -1183,19 +1183,19 @@
         <level>23</level>
         <weight>1.5</weight>
         <dressup>枪-手枪-KRISS轻量化突击版</dressup>
-        <capacity>50</capacity>
+        <capacity>13</capacity>
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
-        <split>1</split>
+        <split>4</split>
         <diffusion>2</diffusion>
-        <interval>50</interval>
+        <interval>200</interval>
         <velocity>30</velocity>
-        <bullet>加强普通子弹</bullet>
+        <bullet>纵向手枪联弹-加强普通子弹</bullet>
         <sound>re_SMG_KrissV_sil.wav</sound>
         <muzzle>冲锋枪枪火</muzzle>
         <bullethit>火花</bullethit>
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>60</bulletsize>
-        <power>180</power>
+        <power>238</power>
         <impact>50</impact>
         <criticalhit>15</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
@@ -1209,14 +1209,14 @@
             <dualWield>2</dualWield>
             <pierce>1</pierce>
             <damageType>1</damageType>
-            <shotgun>1</shotgun>
+            <shotgun>5.6</shotgun>
             <magPrice>1000</magPrice>
             <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:e35a402d</inputDigest>
+            <inputDigest>fnv1a32:d3000c78</inputDigest>
             <auditRef>weapon:KRISS轻量化突击版:data</auditRef>
           </data>
         </profiles>
@@ -1248,7 +1248,7 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>50</bulletsize>
-        <power>250</power>
+        <power>298</power>
         <impact>500</impact>
         <criticalhit>10</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
@@ -1267,9 +1267,9 @@
             <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:25ed2476</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:a223a7ba</inputDigest>
             <auditRef>weapon:SMP5A3:data</auditRef>
           </data>
         </profiles>
@@ -1301,7 +1301,7 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>60</bulletsize>
-        <power>220</power>
+        <power>194</power>
         <impact>50</impact>
         <criticalhit>15</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
@@ -1320,9 +1320,9 @@
             <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:ef4f03ba</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:b6fcc354</inputDigest>
             <auditRef>weapon:加强版mp7:data</auditRef>
           </data>
         </profiles>
@@ -1356,6 +1356,7 @@
         <bulletsize>25</bulletsize>
         <power>110</power>
         <impact>100</impact>
+        <criticalhit>20</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
       </data>
       <balance>
@@ -1372,8 +1373,8 @@
             <weightLayers>0</weightLayers>
             <category>1.5</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
             <inputDigest>fnv1a32:0554c27b</inputDigest>
             <auditRef>weapon:OPDW17:data</auditRef>
           </data>
@@ -1423,12 +1424,12 @@
             <damageType>2</damageType>
             <shotgun>1</shotgun>
             <magPrice>1000</magPrice>
-            <weightLayers>0</weightLayers>
+            <weightLayers>-1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:f522849e</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:45e8ad59</inputDigest>
             <auditRef>weapon:爆炎蒸汽:data</auditRef>
           </data>
         </profiles>
@@ -1457,7 +1458,7 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪通用弹药</clipname>
         <bulletsize>25</bulletsize>
-        <power>170</power>
+        <power>223</power>
         <impact>38</impact>
         <reloadPenalty>-17</reloadPenalty>
       </data>
@@ -1475,9 +1476,9 @@
             <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:d5d52d5d</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:ee1e6300</inputDigest>
             <auditRef>weapon:LS06:data</auditRef>
           </data>
         </profiles>
@@ -1506,8 +1507,9 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪钢芯穿甲弹</clipname>
         <bulletsize>25</bulletsize>
-        <power>170</power>
+        <power>193</power>
         <impact>80</impact>
+        <criticalhit>30</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
       </data>
       <balance>
@@ -1521,12 +1523,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>400</magPrice>
-            <weightLayers>2</weightLayers>
-            <category>1</category>
+            <weightLayers>1</weightLayers>
+            <category>2</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:2a0f0b5b</inputDigest>
+            <inputDigest>fnv1a32:d8f1d324</inputDigest>
             <auditRef>weapon:穿刺LS06:data</auditRef>
           </data>
         </profiles>
@@ -1560,7 +1562,7 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>30</bulletsize>
-        <power>230</power>
+        <power>283</power>
         <impact>60</impact>
         <criticalhit>30</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
@@ -1576,12 +1578,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>1000</magPrice>
-            <weightLayers>1</weightLayers>
-            <category>1</category>
+            <weightLayers>3</weightLayers>
+            <category>1.5</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:4fddecdb</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:72c38df4</inputDigest>
             <auditRef>weapon:极品UZI战术版:data</auditRef>
           </data>
         </profiles>
@@ -1614,7 +1616,7 @@
         <bullethit>火花</bullethit>
         <clipname>冲锋枪钢芯穿甲弹</clipname>
         <bulletsize>30</bulletsize>
-        <power>170</power>
+        <power>207</power>
         <impact>35</impact>
         <damagetype>破击</damagetype>
         <magictype>装甲</magictype>
@@ -1630,15 +1632,15 @@
           <data>
             <dualWield>2</dualWield>
             <pierce>2</pierce>
-            <damageType>2</damageType>
+            <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>400</magPrice>
-            <weightLayers>1</weightLayers>
-            <category>1</category>
+            <weightLayers>0.5</weightLayers>
+            <category>2</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:6563c3e5</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:faa58996</inputDigest>
             <auditRef>weapon:Kel-Tec-P50:data</auditRef>
           </data>
         </profiles>
@@ -1744,9 +1746,9 @@
         <sound>re_SMG_P90_sil.wav</sound>
         <muzzle>冲锋枪枪火</muzzle>
         <bullethit>火花</bullethit>
-        <clipname>冲锋枪钢芯穿甲弹</clipname>
+        <clipname>能量电池</clipname>
         <bulletsize>30</bulletsize>
-        <power>170</power>
+        <power>268</power>
         <impact>50</impact>
         <reloadPenalty>-17</reloadPenalty>
       </data>
@@ -1760,13 +1762,13 @@
             <pierce>2</pierce>
             <damageType>1</damageType>
             <shotgun>1</shotgun>
-            <magPrice>400</magPrice>
+            <magPrice>8000</magPrice>
             <weightLayers>1</weightLayers>
-            <category>1</category>
+            <category>2</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:44988d30</inputDigest>
+            <inputDigest>fnv1a32:e9de7d6f</inputDigest>
             <auditRef>weapon:钛合金P90:data</auditRef>
           </data>
         </profiles>
@@ -1895,12 +1897,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>1000</magPrice>
-            <weightLayers>0</weightLayers>
-            <category>1</category>
+            <weightLayers>1</weightLayers>
+            <category>1.5</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:4f4e9d34</inputDigest>
+            <inputDigest>fnv1a32:37daa8d2</inputDigest>
             <auditRef>weapon:Glock18战术版:data</auditRef>
           </data>
         </profiles>
@@ -1937,6 +1939,7 @@
         <bulletsize>30</bulletsize>
         <power>300</power>
         <impact>50</impact>
+        <criticalhit>40</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
       </data>
       <balance>
@@ -1950,12 +1953,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>400</magPrice>
-            <weightLayers>1</weightLayers>
-            <category>1</category>
+            <weightLayers>2</weightLayers>
+            <category>2</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:fba466bf</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:f5452a21</inputDigest>
             <auditRef>weapon:MP7极品战术版:data</auditRef>
           </data>
         </profiles>
@@ -1975,19 +1978,19 @@
         <level>55</level>
         <weight>6</weight>
         <dressup>枪-手枪-短剑印花集</dressup>
-        <capacity>50</capacity>
+        <capacity>13</capacity>
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
-        <split>1</split>
+        <split>4</split>
         <diffusion>2</diffusion>
-        <interval>50</interval>
+        <interval>200</interval>
         <velocity>30</velocity>
-        <bullet>穿刺子弹</bullet>
+        <bullet>纵向手枪联弹-加强普通子弹</bullet>
         <sound>re_SMG_KrissV_sil.wav</sound>
         <muzzle>冲锋枪枪火</muzzle>
         <bullethit>火花</bullethit>
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>60</bulletsize>
-        <power>260</power>
+        <power>581</power>
         <impact>50</impact>
         <criticalhit>15</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
@@ -1999,16 +2002,16 @@
         <profiles>
           <data>
             <dualWield>2</dualWield>
-            <pierce>2</pierce>
+            <pierce>1</pierce>
             <damageType>1</damageType>
-            <shotgun>1</shotgun>
+            <shotgun>5.6</shotgun>
             <magPrice>1000</magPrice>
             <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:1a762c2a</inputDigest>
+            <inputDigest>fnv1a32:8bce95c1</inputDigest>
             <auditRef>weapon:KRISS印花集:data</auditRef>
           </data>
         </profiles>
@@ -2057,8 +2060,8 @@
             <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
             <inputDigest>fnv1a32:85f6dec3</inputDigest>
             <auditRef>weapon:轻量化量子能量枪:data</auditRef>
           </data>
@@ -2089,7 +2092,7 @@
         <bullethit>火花</bullethit>
         <clipname>能量电池</clipname>
         <bulletsize>60</bulletsize>
-        <power>900</power>
+        <power>1139</power>
         <impact>10</impact>
         <reloadPenalty>-17</reloadPenalty>
       </data>
@@ -2102,14 +2105,14 @@
             <dualWield>2</dualWield>
             <pierce>1</pierce>
             <damageType>1</damageType>
-            <shotgun>3</shotgun>
+            <shotgun>4</shotgun>
             <magPrice>8000</magPrice>
             <weightLayers>1</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:c4027602</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:a55b6889</inputDigest>
             <auditRef>weapon:改造式诺亚科技冲锋枪:data</auditRef>
           </data>
         </profiles>

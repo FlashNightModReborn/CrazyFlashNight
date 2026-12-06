@@ -29,7 +29,7 @@
       <bullethit>火花</bullethit>
       <clipname>机枪通用弹药</clipname>
       <bulletsize>30</bulletsize>
-      <power>50</power>
+      <power>82</power>
       <impact>6</impact>
       <accuracy>-20</accuracy>
       <reloadPenalty>67</reloadPenalty>
@@ -43,14 +43,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>1</damageType>
-          <shotgun>5</shotgun>
+          <shotgun>7.2</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
+          <weightLayers>2</weightLayers>
+          <category>1.5</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:3c2ae0a9</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:28b438cf</inputDigest>
           <auditRef>weapon:XM556-Preview:data</auditRef>
         </data>
       </profiles>
@@ -107,14 +107,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>1</damageType>
-          <shotgun>5</shotgun>
+          <shotgun>7.2</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
+          <weightLayers>2</weightLayers>
+          <category>1.5</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:57effd8b</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:739ce90a</inputDigest>
           <auditRef>weapon:XM556-Microgun:data</auditRef>
         </data>
       </profiles>
@@ -156,7 +156,7 @@
       <bullethit>火花</bullethit>
       <clipname>机枪通用弹药</clipname>
       <bulletsize>35</bulletsize>
-      <power>200</power>
+      <power>171</power>
       <impact>3</impact>
       <evasion>-20</evasion>
       <accuracy>-10</accuracy>
@@ -171,14 +171,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>1</damageType>
-          <shotgun>3</shotgun>
+          <shotgun>4</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
+          <weightLayers>3</weightLayers>
+          <category>1.5</category>
           <formula>1</formula>
-          <status>unresolved</status>
-          <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:acd694d2</inputDigest>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:64854ab2</inputDigest>
           <auditRef>weapon:MG42:data</auditRef>
         </data>
       </profiles>
@@ -229,15 +229,15 @@
         <data>
           <dualWield>1</dualWield>
           <pierce>1</pierce>
-          <damageType>2</damageType>
+          <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
+          <weightLayers>2</weightLayers>
+          <category>1.5</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:62248a10</inputDigest>
+          <inputDigest>fnv1a32:5a2b74fd</inputDigest>
           <auditRef>weapon:XM214-CageFrame:data</auditRef>
         </data>
       </profiles>
@@ -330,14 +330,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>1</damageType>
-          <shotgun>5</shotgun>
+          <shotgun>7.2</shotgun>
           <magPrice>1000</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
+          <weightLayers>4</weightLayers>
+          <category>1.5</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:95601898</inputDigest>
+          <inputDigest>fnv1a32:d5532c02</inputDigest>
           <auditRef>weapon:M134:data</auditRef>
         </data>
       </profiles>
@@ -406,14 +406,14 @@
           <dualWield>1</dualWield>
           <pierce>2</pierce>
           <damageType>1</damageType>
-          <shotgun>5</shotgun>
+          <shotgun>5.95</shotgun>
           <magPrice>8000</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
+          <weightLayers>3.5</weightLayers>
+          <category>2</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:f6c0d325</inputDigest>
+          <inputDigest>fnv1a32:95d3e938</inputDigest>
           <auditRef>weapon:M134暴力版:data</auditRef>
         </data>
       </profiles>
@@ -464,12 +464,12 @@
           <damageType>1</damageType>
           <shotgun>1</shotgun>
           <magPrice>8000</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
+          <weightLayers>4</weightLayers>
+          <category>2</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:ddd6df08</inputDigest>
+          <inputDigest>fnv1a32:7a20f175</inputDigest>
           <auditRef>weapon:MG42战术版:data</auditRef>
         </data>
       </profiles>
@@ -516,14 +516,14 @@
           <dualWield>1</dualWield>
           <pierce>2</pierce>
           <damageType>1</damageType>
-          <shotgun>6</shotgun>
+          <shotgun>7.3</shotgun>
           <magPrice>8000</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
+          <weightLayers>3</weightLayers>
+          <category>2</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:7f6e958a</inputDigest>
+          <inputDigest>fnv1a32:bd37b13e</inputDigest>
           <auditRef>weapon:M134暴力版的PIG版:data</auditRef>
         </data>
       </profiles>

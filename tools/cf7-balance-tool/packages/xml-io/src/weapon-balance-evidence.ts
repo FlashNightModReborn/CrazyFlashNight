@@ -227,6 +227,10 @@ export function validateWeaponBalanceEvidence(
       validateTacticalModLockEvidence(itemName, record, index.repositoryRoot,
         evidencePath, issuePath, issues);
     }
+    if (entry.code === "mechanic.semi-auto") {
+      validateSemiAutoEvidence(itemName, record, index.repositoryRoot,
+        evidencePath, issuePath, issues);
+    }
   });
 
   const valid = !issues.some((issue) => issue.severity === "error");
@@ -285,6 +289,48 @@ function validateTacticalModLockEvidence(
       !(typeof modslot === "number" || typeof modslot === "string") || Number(modslot) !== 1) {
     addError(issues, "tactical_mod_lock_policy_mismatch", issuePath,
       "tactical +1 requires one level-correction slot, 电力/NOAH bases and the closed ordinary-mod policy");
+  }
+}
+
+/** 半自动补偿必须由现役 XML 的 singleshoot=true 且 capacity>1 证明（单发 capacity=1 排除）。 */
+function validateSemiAutoEvidence(
+  itemName: string,
+  record: WeaponBalanceAuditRecord,
+  repositoryRoot: string,
+  evidencePath: string | undefined,
+  issuePath: string,
+  issues: WeaponBalanceEvidenceIssue[]
+): void {
+  if (!evidencePath) return;
+  const items: Record<string, unknown>[] = [];
+  const collect = (value: unknown): void => {
+    if (Array.isArray(value)) { value.forEach(collect); return; }
+    if (!isObject(value)) return;
+    if (value.name === itemName && value.type === "武器") items.push(value);
+    Object.values(value).forEach(collect);
+  };
+  try {
+    const source = fs.readFileSync(path.join(repositoryRoot, evidencePath), "utf8");
+    collect(new XMLParser({ ignoreAttributes: false, trimValues: true }).parse(source));
+  } catch {
+    addError(issues, "semi_auto_evidence_invalid", issuePath,
+      "semi-auto evidence must be a readable current item XML");
+    return;
+  }
+  const item = items.length === 1 ? items[0] : undefined;
+  if (!item || !isObject(item.data)) {
+    addError(issues, "semi_auto_item_mismatch", issuePath,
+      `evidence must contain exactly one weapon definition named ${itemName}`);
+    return;
+  }
+  const variant = record.profileKey === "data" ? {} : item[record.profileKey];
+  const merged = { ...item.data, ...(isObject(variant) ? variant : {}) };
+  const ss = merged.singleshoot;
+  const cap = Number(merged.capacity);
+  const isSemi = ss === true || String(ss).trim().toLowerCase() === "true";
+  if (!isSemi || !Number.isFinite(cap) || cap <= 1) {
+    addError(issues, "semi_auto_policy_mismatch", issuePath,
+      "semi-auto +1 requires singleshoot=true and capacity>1");
   }
 }
 
@@ -377,17 +423,20 @@ function findUnreviewedItemReferences(
       if (entry.isSymbolicLink()) continue;
       const absolute = path.join(directory, entry.name);
       const relative = toRepositoryPath(repositoryRoot, absolute);
-      if (relative === "data/dictionaries") continue;
+      if (relative === "data/dictionaries" || relative === "data/unused") continue;
       if (entry.isDirectory()) { scan(absolute); continue; }
       const ext = path.extname(entry.name).toLowerCase();
+      // 资产索引、展示字典以及纯 NPC/佣兵持枪预装（WBR-PL-003）不是玩家获取路径；
+      // 保留 data/arena/arena_drop_rules.xml 等掉落/奖励配置的严格扫描。
       if (![".xml", ".json", ".as"].includes(ext) || reviewed.has(relative) ||
-          relative === "data/items/asset_source_map.xml" || relative === "data/tooltip/tooltip-catalog.json") continue;
+          relative === "data/items/asset_source_map.xml" || relative === "data/tooltip/tooltip-catalog.json" ||
+          relative === "data/arena/meta_teams.json" || relative === "data/merc/mercenaries.json") continue;
       const source = fs.readFileSync(absolute, "utf8").replace(/^\uFEFF/, "");
       if (ext === ".as") {
-        // AS2 专项类只由 TestLoader 运行，不是正式获取入口；其他脚本仍逐名检查。
+        // AS2 专项测试类只由 TestLoader 运行，不是正式获取入口；其他脚本仍逐名检查。
         // 钛合金QJZ171 与 QJZ171 是独立物品，不能用子串把变体行为记到原枪名下。
         const focusedTest = relative.startsWith("scripts/类定义/") &&
-          /(?:^|\/)test\/[^/]+Test\.as$/.test(relative);
+          /(?:^|\/)[^/]+Test\.as$/.test(relative);
         if (!focusedTest && quotedItemName.test(source)) matches.push(relative);
         continue;
       }
