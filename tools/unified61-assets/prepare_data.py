@@ -81,12 +81,12 @@ def main():
                         'price': design['craftGold'], 'kprice': design['craftKpoints'], 'materials': materials})
         evidence = 'data/crafting/进阶防具.json#' + recipe_id
         plan = sub(plans, 'record', itemName=spec['name'], sourceFile='data/items/防具_40+级.xml',
-                   weightLayers=3, priceLayers=1, category=1, damageTypeFactor=1, adoptedGoldPrice=design['marketPrice'],
-                   expectedKPointPrice=design['craftKpoints'], kpointEvidenceRef=evidence, status='confirmed',
-                   note='40级三加权候选：合成1+配方K点成本1+高价1；90kg整套，限制插件，不额外计40级浮动或减益层。公式通过不代表实战定档。')
+                   weightLayers=design['weightLayers'], priceLayers=design['priceLayers'], category=1, damageTypeFactor=1,
+                   adoptedGoldPrice=design['marketPrice'], status='confirmed',
+                   note='#419（2026-12-06确认）：M=3（合成表成本D33低价合成1+高价合成1+配方K点1）；无直购途径，按装备价格D27取E=0；category=1金币公式价104000整十万取100000（-3.85%）；配方60000金+400K，对齐合成表成本N=3/R=1。公式通过不代表实战定档。')
         budget = sub(plan, 'budgetBreakdown')
-        for code in ('acquisition.crafting', 'acquisition.kpoint-cost', 'acquisition.high-price'):
-            sub(budget, 'entry', code=code, delta=1, ruleRef='ABR-LAYER-001', evidenceRef=evidence)
+        sub(budget, 'entry', code='acquisition.crafting', delta=2, ruleRef='ABR-LAYER-001', evidenceRef=evidence)
+        sub(budget, 'entry', code='acquisition.kpoint-cost', delta=1, ruleRef='ABR-LAYER-001', evidenceRef=evidence)
         score = spec['hp'] + spec['mp'] + 3*spec['damage'] + 2*spec['defence']
         allowed = (design['level']*20 + spec['weight']*10)*1.25**3
         assert abs(score/allowed-1) <= .05

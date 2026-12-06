@@ -65,7 +65,7 @@
         <entry code="level-band.40plus-float" delta="1" ruleRef="ABR-LAYER-004" />
       </budgetBreakdown>
       <inputDigest>fnv1a32:2d32b831</inputDigest>
-      <sourceDigest>sha256:afb32f104f26dbb1c867e7a81ffa085771faa8a2b45eb8c6da80b9daecf461e0</sourceDigest>
+      <sourceDigest>sha256:02b91ad8be6b97e3a375fc58f99e843d09ab6f61e914156a2166c1b9881d204b</sourceDigest>
       <note>金币公式值187200整十万取整+6.8%，2026-09-19经济权威确认（issue #62）；M=3=K点购买1+高价1+40级浮动1</note>
     </record>
     <record>
@@ -127,7 +127,7 @@
         <entry code="level-band.40plus-float" delta="1" ruleRef="ABR-LAYER-004" />
       </budgetBreakdown>
       <inputDigest>fnv1a32:5aaa475c</inputDigest>
-      <sourceDigest>sha256:d6a05d23ad4ba09b3de6d55cefb5c70e2f300da57fcdb7a795f4226a2aaf8c99</sourceDigest>
+      <sourceDigest>sha256:7a13f2b598a1144fd70be2bd0525783cd1e72b8fa39ccf6cf5094f6704d7eccb</sourceDigest>
       <note>金币公式值187200整十万取整+6.8%，2026-09-19经济权威确认（issue #62）；M=3=K点购买1+高价1+40级浮动1</note>
     </record>
     <record>
@@ -14837,7 +14837,7 @@
       <budgetBreakdown>
       </budgetBreakdown>
       <inputDigest>fnv1a32:3102f3b1</inputDigest>
-      <sourceDigest>sha256:733256efbd645e03fe1c427cd9e4276265ff608fb4c7254e1c412eac693d9977</sourceDigest>
+      <sourceDigest>sha256:b7cb233a4082f17fe8a733ace3c7d8763a451b6957f6b66d8a33f90d6cfe2f68</sourceDigest>
       <note>存量数值低于公式基线，待裁定改值或改层数口径</note>
     </record>
     <record>
@@ -14864,7 +14864,7 @@
       <budgetBreakdown>
       </budgetBreakdown>
       <inputDigest>fnv1a32:a09f5a3b</inputDigest>
-      <sourceDigest>sha256:63b0e986ac3a3eef56d3c836f4fed61ba7c2b18680f3eb7535552426d2dcb5ab</sourceDigest>
+      <sourceDigest>sha256:347c915dd8c88c14da99ab7437a885658aaef5c8153257255133d1aec2a73c8e</sourceDigest>
       <note>存量数值低于公式基线，待裁定改值或改层数口径</note>
     </record>
     <record>
@@ -14891,7 +14891,7 @@
       <budgetBreakdown>
       </budgetBreakdown>
       <inputDigest>fnv1a32:d4f58a99</inputDigest>
-      <sourceDigest>sha256:c4d50c9999a3669268a5ac123dec69a17c0adf6b774035e3a0752d039448d3bb</sourceDigest>
+      <sourceDigest>sha256:dc283cb59b7ba2d379213a854928132e4921e151c96f8cec8b0cf599dde7054e</sourceDigest>
       <note>存量数值低于公式基线，待裁定改值或改层数口径</note>
     </record>
     <record>
@@ -14918,7 +14918,7 @@
       <budgetBreakdown>
       </budgetBreakdown>
       <inputDigest>fnv1a32:00301789</inputDigest>
-      <sourceDigest>sha256:dd233daeb45be4a4e68b6e84e57337b4a6a6e40ad3fa604dc3c19c3282a86857</sourceDigest>
+      <sourceDigest>sha256:0950a0180d495effc999414102b36f9f66e786b99d029f319d640ef0f32ccb0b</sourceDigest>
       <note>存量数值低于公式基线，待裁定改值或改层数口径</note>
     </record>
     <record>
@@ -14945,7 +14945,7 @@
       <budgetBreakdown>
       </budgetBreakdown>
       <inputDigest>fnv1a32:d765a903</inputDigest>
-      <sourceDigest>sha256:92d58b33ab463d8d56963afd27321d7529d1da5704f9d7f17c8bbaacc8eb0c2e</sourceDigest>
+      <sourceDigest>sha256:35b95fc2155cfe71600f12c2d3f7dc5b5d77fa9e064775db7c379beb5ae9acd3</sourceDigest>
       <note>存量数值低于公式基线，待裁定改值或改层数口径</note>
     </record>
     <record>
@@ -18038,155 +18038,140 @@
       <itemName>统合61式头部装甲</itemName>
       <sourceFile>data/items/防具_40+级.xml</sourceFile>
       <weightLayers>3</weightLayers>
-      <priceLayers>1</priceLayers>
+      <priceLayers>0</priceLayers>
       <category>1</category>
       <damageTypeFactor>1</damageTypeFactor>
-      <adoptedGoldPrice>170000</adoptedGoldPrice>
-      <expectedKPointPrice>5400</expectedKPointPrice>
-      <kpointEvidenceRef>data/crafting/进阶防具.json#craft.unified61.helmet</kpointEvidenceRef>
+      <adoptedGoldPrice>100000</adoptedGoldPrice>
       <status>confirmed</status>
       <balanceMode>formula</balanceMode>
-      <marketPrice>170000</marketPrice>
+      <marketPrice>100000</marketPrice>
       <currentScore>1800</currentScore>
       <balanceScore>920</balanceScore>
       <weightedScore>1796.875</weightedScore>
       <magicDefAvgCap>18</magicDefAvgCap>
       <magicDefMaxCap>33</magicDefMaxCap>
-      <recommendedGoldPrice>166400</recommendedGoldPrice>
-      <recommendedKPointPrice>5400</recommendedKPointPrice>
+      <recommendedGoldPrice>104000</recommendedGoldPrice>
+      <recommendedKPointPrice>3600</recommendedKPointPrice>
       <inputs level="40" defence="490" hp="430" mp="150" damage="80" weaponBonus="0" weight="12" punch="0" magicDefence="0" />
       <budgetBreakdown>
-        <entry code="acquisition.crafting" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.helmet" />
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.helmet" />
         <entry code="acquisition.kpoint-cost" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.helmet" />
-        <entry code="acquisition.high-price" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.helmet" />
       </budgetBreakdown>
-      <inputDigest>fnv1a32:7b67b31d</inputDigest>
-      <sourceDigest>sha256:6edc4691b2a0e258915f83c5d9bdab33050ffa259073aaa623b923f44de125c3</sourceDigest>
-      <note>40级三加权候选：合成1+配方K点成本1+高价1；90kg整套，限制插件，不额外计40级浮动或减益层。公式通过不代表实战定档。</note>
+      <inputDigest>fnv1a32:dd475877</inputDigest>
+      <sourceDigest>sha256:4bd191ddb08fb08b5baf94a5eed56b3cbdc5169701be9a076857f4330d34c398</sourceDigest>
+      <note>#419（2026-12-06确认）：M=3（合成表成本D33低价合成1+高价合成1+配方K点1）；无直购途径，按装备价格D27取E=0；category=1金币公式价104000整十万取100000（-3.85%）；配方60000金+400K+61式+橡胶×2+传感器×2+夜视仪，合成表成本N=3/R=1折算206100≈204800（+0.63%），主线累计4300K（低于钛合金61直购6000K）。公式通过不代表实战定档。</note>
     </record>
     <record>
       <auditRef>armor:统合61式胸甲</auditRef>
       <itemName>统合61式胸甲</itemName>
       <sourceFile>data/items/防具_40+级.xml</sourceFile>
       <weightLayers>3</weightLayers>
-      <priceLayers>1</priceLayers>
+      <priceLayers>0</priceLayers>
       <category>1</category>
       <damageTypeFactor>1</damageTypeFactor>
-      <adoptedGoldPrice>170000</adoptedGoldPrice>
-      <expectedKPointPrice>5400</expectedKPointPrice>
-      <kpointEvidenceRef>data/crafting/进阶防具.json#craft.unified61.chest</kpointEvidenceRef>
+      <adoptedGoldPrice>100000</adoptedGoldPrice>
       <status>confirmed</status>
       <balanceMode>formula</balanceMode>
-      <marketPrice>170000</marketPrice>
+      <marketPrice>100000</marketPrice>
       <currentScore>2110</currentScore>
       <balanceScore>1080</balanceScore>
       <weightedScore>2109.375</weightedScore>
       <magicDefAvgCap>18</magicDefAvgCap>
       <magicDefMaxCap>33</magicDefMaxCap>
-      <recommendedGoldPrice>166400</recommendedGoldPrice>
-      <recommendedKPointPrice>5400</recommendedKPointPrice>
+      <recommendedGoldPrice>104000</recommendedGoldPrice>
+      <recommendedKPointPrice>3600</recommendedKPointPrice>
       <inputs level="40" defence="525" hp="550" mp="180" damage="110" weaponBonus="0" weight="28" punch="0" magicDefence="0" />
       <budgetBreakdown>
-        <entry code="acquisition.crafting" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.chest" />
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.chest" />
         <entry code="acquisition.kpoint-cost" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.chest" />
-        <entry code="acquisition.high-price" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.chest" />
       </budgetBreakdown>
-      <inputDigest>fnv1a32:4d8648a8</inputDigest>
-      <sourceDigest>sha256:0e0ffbe315eba5ecdd3fc32da08a84806deb9f1f82714f04e542b54e862e74f6</sourceDigest>
-      <note>40级三加权候选：合成1+配方K点成本1+高价1；90kg整套，限制插件，不额外计40级浮动或减益层。公式通过不代表实战定档。</note>
+      <inputDigest>fnv1a32:abfaf47a</inputDigest>
+      <sourceDigest>sha256:fb7da826e9ad20a7f1d41e337c13c9d905ad925271e7f50e63cffbc023442a6e</sourceDigest>
+      <note>#419（2026-12-06确认）：M=3（合成表成本D33低价合成1+高价合成1+配方K点1）；无直购途径，按装备价格D27取E=0；category=1金币公式价104000整十万取100000（-3.85%）；配方60000金+400K+61式+橡胶×2+传感器×2，合成表成本N=3/R=1折算205450≈204800（+0.32%），主线累计4300K（低于钛合金61直购6000K）。公式通过不代表实战定档。</note>
     </record>
     <record>
       <auditRef>armor:统合61式腿甲</auditRef>
       <itemName>统合61式腿甲</itemName>
       <sourceFile>data/items/防具_40+级.xml</sourceFile>
       <weightLayers>3</weightLayers>
-      <priceLayers>1</priceLayers>
+      <priceLayers>0</priceLayers>
       <category>1</category>
       <damageTypeFactor>1</damageTypeFactor>
-      <adoptedGoldPrice>170000</adoptedGoldPrice>
-      <expectedKPointPrice>5400</expectedKPointPrice>
-      <kpointEvidenceRef>data/crafting/进阶防具.json#craft.unified61.leg</kpointEvidenceRef>
+      <adoptedGoldPrice>100000</adoptedGoldPrice>
       <status>confirmed</status>
       <balanceMode>formula</balanceMode>
-      <marketPrice>170000</marketPrice>
+      <marketPrice>100000</marketPrice>
       <currentScore>2110</currentScore>
       <balanceScore>1080</balanceScore>
       <weightedScore>2109.375</weightedScore>
       <magicDefAvgCap>18</magicDefAvgCap>
       <magicDefMaxCap>33</magicDefMaxCap>
-      <recommendedGoldPrice>166400</recommendedGoldPrice>
-      <recommendedKPointPrice>5400</recommendedKPointPrice>
+      <recommendedGoldPrice>104000</recommendedGoldPrice>
+      <recommendedKPointPrice>3600</recommendedKPointPrice>
       <inputs level="40" defence="540" hp="550" mp="180" damage="100" weaponBonus="0" weight="28" punch="0" magicDefence="0" />
       <budgetBreakdown>
-        <entry code="acquisition.crafting" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.leg" />
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.leg" />
         <entry code="acquisition.kpoint-cost" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.leg" />
-        <entry code="acquisition.high-price" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.leg" />
       </budgetBreakdown>
-      <inputDigest>fnv1a32:9fa98a9d</inputDigest>
-      <sourceDigest>sha256:7bd5ed61df573c8408ce7c9695853da1ebbaeaca29a5a4a90df9da0e75ec206d</sourceDigest>
-      <note>40级三加权候选：合成1+配方K点成本1+高价1；90kg整套，限制插件，不额外计40级浮动或减益层。公式通过不代表实战定档。</note>
+      <inputDigest>fnv1a32:01892ff7</inputDigest>
+      <sourceDigest>sha256:bac54a4d77a0d8181255c20c9d4f55226de687c630a8132aed5a6d5de4352e34</sourceDigest>
+      <note>#419（2026-12-06确认）：M=3（合成表成本D33低价合成1+高价合成1+配方K点1）；无直购途径，按装备价格D27取E=0；category=1金币公式价104000整十万取100000（-3.85%）；配方60000金+400K+61式+橡胶×2+传感器×2，合成表成本N=3/R=1折算205450≈204800（+0.32%），主线累计4300K（低于钛合金61直购6000K）。公式通过不代表实战定档。</note>
     </record>
     <record>
       <auditRef>armor:统合61式装甲鞋</auditRef>
       <itemName>统合61式装甲鞋</itemName>
       <sourceFile>data/items/防具_40+级.xml</sourceFile>
       <weightLayers>3</weightLayers>
-      <priceLayers>1</priceLayers>
+      <priceLayers>0</priceLayers>
       <category>1</category>
       <damageTypeFactor>1</damageTypeFactor>
-      <adoptedGoldPrice>170000</adoptedGoldPrice>
-      <expectedKPointPrice>5400</expectedKPointPrice>
-      <kpointEvidenceRef>data/crafting/进阶防具.json#craft.unified61.boot</kpointEvidenceRef>
+      <adoptedGoldPrice>100000</adoptedGoldPrice>
       <status>confirmed</status>
       <balanceMode>formula</balanceMode>
-      <marketPrice>170000</marketPrice>
+      <marketPrice>100000</marketPrice>
       <currentScore>1800</currentScore>
       <balanceScore>920</balanceScore>
       <weightedScore>1796.875</weightedScore>
       <magicDefAvgCap>18</magicDefAvgCap>
       <magicDefMaxCap>33</magicDefMaxCap>
-      <recommendedGoldPrice>166400</recommendedGoldPrice>
-      <recommendedKPointPrice>5400</recommendedKPointPrice>
+      <recommendedGoldPrice>104000</recommendedGoldPrice>
+      <recommendedKPointPrice>3600</recommendedKPointPrice>
       <inputs level="40" defence="490" hp="430" mp="150" damage="80" weaponBonus="0" weight="12" punch="0" magicDefence="0" />
       <budgetBreakdown>
-        <entry code="acquisition.crafting" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.boot" />
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.boot" />
         <entry code="acquisition.kpoint-cost" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.boot" />
-        <entry code="acquisition.high-price" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.boot" />
       </budgetBreakdown>
-      <inputDigest>fnv1a32:18a03e2a</inputDigest>
-      <sourceDigest>sha256:4bb252ef1d299a97fe845361184caac8d78d0576e6f77f21f8782c058d6ac490</sourceDigest>
-      <note>40级三加权候选：合成1+配方K点成本1+高价1；90kg整套，限制插件，不额外计40级浮动或减益层。公式通过不代表实战定档。</note>
+      <inputDigest>fnv1a32:f60ef8b8</inputDigest>
+      <sourceDigest>sha256:c6b2710461c8070390675df2a576471e999d83ffad147e04e7bd7f133e56cd29</sourceDigest>
+      <note>#419（2026-12-06确认）：M=3（合成表成本D33低价合成1+高价合成1+配方K点1）；无直购途径，按装备价格D27取E=0；category=1金币公式价104000整十万取100000（-3.85%）；配方60000金+400K+61式+橡胶×2+传感器×2，合成表成本N=3/R=1折算205450≈204800（+0.32%），主线累计4300K（低于钛合金61直购6000K）。公式通过不代表实战定档。</note>
     </record>
     <record>
       <auditRef>armor:统合61式手甲</auditRef>
       <itemName>统合61式手甲</itemName>
       <sourceFile>data/items/防具_40+级.xml</sourceFile>
       <weightLayers>3</weightLayers>
-      <priceLayers>1</priceLayers>
+      <priceLayers>0</priceLayers>
       <category>1</category>
       <damageTypeFactor>1</damageTypeFactor>
-      <adoptedGoldPrice>170000</adoptedGoldPrice>
-      <expectedKPointPrice>5400</expectedKPointPrice>
-      <kpointEvidenceRef>data/crafting/进阶防具.json#craft.unified61.glove</kpointEvidenceRef>
+      <adoptedGoldPrice>100000</adoptedGoldPrice>
       <status>confirmed</status>
       <balanceMode>formula</balanceMode>
-      <marketPrice>170000</marketPrice>
+      <marketPrice>100000</marketPrice>
       <currentScore>1760</currentScore>
       <balanceScore>900</balanceScore>
       <weightedScore>1757.8125</weightedScore>
       <magicDefAvgCap>18</magicDefAvgCap>
       <magicDefMaxCap>33</magicDefMaxCap>
-      <recommendedGoldPrice>166400</recommendedGoldPrice>
-      <recommendedKPointPrice>5400</recommendedKPointPrice>
+      <recommendedGoldPrice>104000</recommendedGoldPrice>
+      <recommendedKPointPrice>3600</recommendedKPointPrice>
       <inputs level="40" defence="490" hp="400" mp="140" damage="80" weaponBonus="0" weight="10" punch="0" magicDefence="0" />
       <budgetBreakdown>
-        <entry code="acquisition.crafting" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.glove" />
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.glove" />
         <entry code="acquisition.kpoint-cost" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.glove" />
-        <entry code="acquisition.high-price" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/进阶防具.json#craft.unified61.glove" />
       </budgetBreakdown>
-      <inputDigest>fnv1a32:30632e71</inputDigest>
-      <sourceDigest>sha256:c06a4208a4a18a27591a7e685ead964056e80280f1509de934ccb54b3bd0c8a3</sourceDigest>
-      <note>40级三加权候选：合成1+配方K点成本1+高价1；90kg整套，限制插件，不额外计40级浮动或减益层。公式通过不代表实战定档。</note>
+      <inputDigest>fnv1a32:49517513</inputDigest>
+      <sourceDigest>sha256:7090a31489597b8c55327d09406447f8491526d4eafa298841f4c0ba1d1e328a</sourceDigest>
+      <note>#419（2026-12-06确认）：M=3（合成表成本D33低价合成1+高价合成1+配方K点1）；无直购途径，按装备价格D27取E=0；category=1金币公式价104000整十万取100000（-3.85%）；配方60000金+400K+61式+橡胶×2+传感器×2，合成表成本N=3/R=1折算205450≈204800（+0.32%），主线累计4300K（低于钛合金61直购6000K）。公式通过不代表实战定档。</note>
     </record>
   </records>
 </armorBalanceAudit>

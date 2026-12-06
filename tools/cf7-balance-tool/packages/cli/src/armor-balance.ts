@@ -3,7 +3,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { XMLParser } from "fast-xml-parser";
-import { armorAcquisitionFile, armorItemScope, readArmorKPointPrices } from "./armor-acquisition.js";
+import {
+  armorCraftingRecipeRef,
+  armorItemScope,
+  armorKShopFile,
+  readArmorCraftingKPointCost,
+  readArmorKShopPrices,
+} from "./armor-acquisition.js";
 import {
   ARMOR_BALANCE_FORMULA_FAMILY,
   ARMOR_BALANCE_FORMULA_VERSION,
@@ -126,6 +132,7 @@ function verifyWorkbookSnapshot(plan: ArmorBalancePlan): void {
 function buildAuditRecords(plan: ArmorBalancePlan): AuditRecord[] {
   const fileCache = new Map<string, Map<string, string>>();
   const kshopCache = new Map<string, Map<string, number>>();
+  const craftingCache = new Map<string, unknown>();
   const nameCounts = new Map<string, number>();
   for (const record of plan.records) {
     nameCounts.set(record.itemName, (nameCounts.get(record.itemName) ?? 0) + 1);
@@ -144,6 +151,7 @@ function buildAuditRecords(plan: ArmorBalancePlan): AuditRecord[] {
       verifyScoreFit(record, snapshot);
       verifyGoldPrice(record, snapshot);
       verifyKPointPrice(record, snapshot, kshopCache);
+      verifyCraftingKPointCost(record, craftingCache);
     }
     const auditRef =
       (nameCounts.get(record.itemName) ?? 0) > 1
@@ -276,7 +284,7 @@ function verifyKPointPrice(
 ): void {
   // 没有 K 点获取的金币/合成方案不伪造 K 店证据。解析器保证两字段成对及 K 层必填。
   if (record.kpointEvidenceRef === undefined) return;
-  const evidencePath = path.join(REPO_ROOT, armorAcquisitionFile(record.kpointEvidenceRef));
+  const evidencePath = path.join(REPO_ROOT, armorKShopFile(record.kpointEvidenceRef));
   let prices = kshopCache.get(record.kpointEvidenceRef);
   if (!prices) {
     prices = readKshopPrices(evidencePath, record.kpointEvidenceRef);
@@ -299,8 +307,34 @@ function verifyKPointPrice(
   }
 }
 
+function verifyCraftingKPointCost(
+  record: ArmorBalancePlanRecord,
+  craftingCache: Map<string, unknown>,
+): void {
+  for (const entry of record.budgetBreakdown) {
+    if (entry.code !== "acquisition.kpoint-cost") continue;
+    if (!entry.evidenceRef) {
+      throw new Error(`${record.itemName}: acquisition.kpoint-cost 缺少合成配方 evidenceRef`);
+    }
+    const { file } = armorCraftingRecipeRef(entry.evidenceRef);
+    const evidencePath = path.join(REPO_ROOT, file);
+    let parsed = craftingCache.get(file);
+    if (parsed === undefined) {
+      parsed = JSON.parse(fs.readFileSync(evidencePath, "utf8").replace(/^\uFEFF/, "")) as unknown;
+      craftingCache.set(file, parsed);
+    }
+    const recipe = readArmorCraftingKPointCost(parsed, entry.evidenceRef);
+    if (recipe.itemName !== record.itemName) {
+      throw new Error(
+        `${entry.evidenceRef}: 配方产物 ${recipe.itemName} 与记录物品 ${record.itemName} 不一致`,
+      );
+    }
+  }
+}
+
 function readKshopPrices(absolutePath: string, evidenceRef: string): Map<string, number> {
-  return readArmorKPointPrices(JSON.parse(fs.readFileSync(absolutePath, "utf8")) as unknown, evidenceRef);
+  const raw = fs.readFileSync(absolutePath, "utf8").replace(/^\uFEFF/, "");
+  return readArmorKShopPrices(JSON.parse(raw) as unknown, evidenceRef);
 }
 
 function verifyCoverage(plan: ArmorBalancePlan, records: AuditRecord[], scope?: Set<string>): void {

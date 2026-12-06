@@ -1,6 +1,6 @@
 # 防具平衡业务判据规则汇总
 
-> **权威工作簿**：`0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx`（「防具」「装备价格」页）
+> **权威工作簿**：`0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx`（「防具」「装备价格」「合成表成本」页）
 >
 > **当前权威映射**：`workbookVersion=1` → SHA-256 `357E07955281D4CB3884902B58165E19E97852216AE5A76965D3EBD04FB4E107`（现役只读文件实算快照，与 potion 家族 pin 一致；weapon 家族注册的 v1 `BAC3D341…` 是 2026-07-23 基线，其门禁不实算现役文件）
 >
@@ -30,7 +30,7 @@
 
 armor 家族按文件名分治，只允许登记 `data/items/防具_*.xml`，不触碰 weapon/potion 家族的任何文件。
 
-付费合成可用 `acquisition.kpoint-cost` 记录独立K点门槛；`kpointEvidenceRef` 必须指向 `data/crafting/<文件>.json#<recipeId>`，读取精确配方的 `kprice`。K店沿用 `acquisition.kshop`，两条路径均要求真实成本证据，不能把金币价格或其他配方当作K点成本。
+K 点商城直购使用 `acquisition.kshop`，必须成对提供 `expectedKPointPrice` 与 `kpointEvidenceRef`（仅允许 `data/kshop/<文件>.json`），与工作簿「装备价格」页零售 K 价（`recommendedKPointPrice`）偏差不超过 5%。付费合成使用 `acquisition.kpoint-cost`，在对应 `budgetBreakdown` 条目的 `evidenceRef` 指向 `data/crafting/<文件>.json#<recipeId>`，核验精确配方存在且具有真实 `kprice > 0`；**不填写** `expectedKPointPrice` / `kpointEvidenceRef`，也不把合成单步手续费拿去对齐成品零售 K 价公式。无直购途径的合成装备遵守 `装备价格!D27`，`priceLayers`（E 层）必须为 0；高价合成层归属「合成表成本」页 `D33`（并入 `acquisition.crafting`，不借购买专属的 `acquisition.high-price` 入账）。
 
 `armor-balance-sync/check --items 名称1,名称2` 支持明确的物品范围：计划内分数、价格、工作簿和派生一致性门不变，覆盖完整性只检查所列物品；同步只写所列物品的内联摘要，审计账本仍反映全部已登记记录。输出明确标记SCOPED，不能代签全目录覆盖；无参数继续使用全量门。
 
@@ -66,7 +66,14 @@ plan 的 `priceLayers` 必须等于 `acquisition.high-price` 条目的 `delta`�
 
 | 条款 ID | 判据 |
 |---|---|
-| `ABR-PRICE-004` | **取整采用规则**：确认价（`adoptedGoldPrice`）可偏离推荐价取整，但必须落在 `[0.8, 1.25]` 带内，并在 plan `note` 记录偏差幅度、取整基准与确认人/确认日期。有 K 点获取层时必须提供 K 点实售价及商店 JSON 证据（`expectedKPointPrice` / `kpointEvidenceRef`），相对公式值偏差不超过 5%；无 K 点渠道时两字段可同时省略，不伪造实售价。提供时必须成对且仍验证。 |
+| `ABR-PRICE-004` | **取整采用规则**：确认价（`adoptedGoldPrice`）可偏离推荐价取整，但必须落在 `[0.8, 1.25]` 带内，并在 plan `note` 记录偏差幅度、取整基准与确认人/确认日期。有 K 点**直购**层（`acquisition.kshop`）时必须提供 K 点实售价及商店 JSON 证据（`expectedKPointPrice` / `kpointEvidenceRef`，仅接受 `data/kshop/*.json`），相对公式值偏差不超过 5%；仅有金币或合成渠道时两字段同时省略，不伪造实售价，也不把合成配方 `kprice` 冒充零售 K 价。提供时必须成对且仍验证。 |
+
+### 4.1 合成成本模型（N 层，「合成表成本」页）
+
+| 条款 ID | 判据 | 来源 |
+|---|---|---|
+| `ABR-CRAFT-001` | 合成装备总成本按 `N3 = 金币需求 + K点需求×30 + 材料价格 + 装备折算价格 + 掉落物折算价格` 对齐 `P3 = 等级 × 2000 × 种族/种类系数 × 1.6^(N−1)`（`N ≥ 1`）。`D33` 规定低价合成计 1 层、高价 +1 层、K 点 +1 层，40 级以上解锁第 4 层；版本红利等仅计入数值页，不计入合成成本。素材防具按 `J13` 折算 `0.25 × 等级 × 3900 × 1.6^E × 种类系数 ÷ 1.5`；材料档位按 `N9`（低 1000 / 中 6000 / 高 50000）。 | 「合成表成本」`N3:P3`、`N9`、`J13`、`D6`、`D33:D34` |
+| `ABR-CRAFT-002` | **工作簿已知边界与防倒挂复核**：现役工作簿 `J13` 未对纯 K 点前置胚子设立独立折算分支（按 25% 金币公式价折算会低估实付 K 点门槛）。当合成前置消耗无非 K 来源的 K 点商城装备时，除对齐 `N3 ≈ P3` 外，须人工复核主线累计必付 K 点不倒挂同系上位商城直购价；该复核为业务补充边界，不私自改写工作簿公式。 | 「合成表成本」`J13` 与 issue #419 经济复核 |
 
 ## 5. 绿 / 黄 / 红分流
 

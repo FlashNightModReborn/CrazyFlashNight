@@ -51,28 +51,94 @@ function plan() {
 }
 
 describe("strict armor balance plan parsing", () => {
-  it("requires actual K-point evidence for a paid crafting layer", () => {
-    const paidCraft = { ...record(), kpointEvidenceRef: "data/crafting/进阶防具.json#craft.unified61.chest",
-      budgetBreakdown: { entry: [
-        { code: "acquisition.crafting", delta: 1, ruleRef: "ABR-LAYER-001" },
-        { code: "acquisition.kpoint-cost", delta: 1, ruleRef: "ABR-LAYER-001" },
-        { code: "acquisition.high-price", delta: 1, ruleRef: "ABR-LAYER-001" }
-      ] } };
-    expect(parseArmorBalancePlanRecord(paidCraft).weightLayers).toBe(3);
-    const { expectedKPointPrice, kpointEvidenceRef, ...missingEvidence } = paidCraft;
-    expect(() => parseArmorBalancePlanRecord(missingEvidence)).toThrow(/K 点/);
-  });
-  it("permits gold/crafting without K shop but rejects incomplete or missing K evidence", () => {
+  it("separates paid crafting K-point threshold from retail K-shop evidence and enforces D27", () => {
     const { expectedKPointPrice, kpointEvidenceRef, ...base } = record();
-    const goldCraft = { ...base, weightLayers: 2, budgetBreakdown: { entry: [
-      { code: "acquisition.high-price", delta: 1, ruleRef: "ABR-LAYER-001" },
-      { code: "acquisition.crafting", delta: 1, ruleRef: "ABR-LAYER-001" }
-    ] } };
-    expect(parseArmorBalancePlanRecord(goldCraft).expectedKPointPrice).toBeUndefined();
-    expect(() => parseArmorBalancePlanRecord({ ...goldCraft, expectedKPointPrice })).toThrow(/K 点/);
-    expect(() => parseArmorBalancePlanRecord({ ...goldCraft, kpointEvidenceRef })).toThrow(/K 点/);
+    const paidCraft = {
+      ...base,
+      weightLayers: 3,
+      priceLayers: 0,
+      adoptedGoldPrice: 100000,
+      budgetBreakdown: {
+        entry: [
+          {
+            code: "acquisition.crafting",
+            delta: 2,
+            ruleRef: "ABR-LAYER-001",
+            evidenceRef: "data/crafting/进阶防具.json#craft.unified61.chest"
+          },
+          {
+            code: "acquisition.kpoint-cost",
+            delta: 1,
+            ruleRef: "ABR-LAYER-001",
+            evidenceRef: "data/crafting/进阶防具.json#craft.unified61.chest"
+          }
+        ]
+      }
+    };
+    const parsed = parseArmorBalancePlanRecord(paidCraft);
+    expect(parsed.weightLayers).toBe(3);
+    expect(parsed.priceLayers).toBe(0);
+    expect(parsed.expectedKPointPrice).toBeUndefined();
+    expect(parsed.kpointEvidenceRef).toBeUndefined();
+
+    // acquisition.kpoint-cost requires an exact crafting recipe evidenceRef
+    const missingCraftRef = {
+      ...paidCraft,
+      budgetBreakdown: {
+        entry: [
+          { code: "acquisition.crafting", delta: 2, ruleRef: "ABR-LAYER-001" },
+          { code: "acquisition.kpoint-cost", delta: 1, ruleRef: "ABR-LAYER-001" }
+        ]
+      }
+    };
+    expect(() => parseArmorBalancePlanRecord(missingCraftRef)).toThrow(/acquisition\.kpoint-cost/);
+
+    // Crafting recipes cannot be passed as retail kpointEvidenceRef
+    expect(() =>
+      parseArmorBalancePlanRecord({
+        ...paidCraft,
+        expectedKPointPrice: 400,
+        kpointEvidenceRef: "data/crafting/进阶防具.json#craft.unified61.chest"
+      })
+    ).toThrow(/kpointEvidenceRef/);
+
+    // Excel 装备价格!D27: non-purchase acquisition cannot carry positive priceLayers
+    const invalidD27 = {
+      ...base,
+      weightLayers: 3,
+      priceLayers: 1,
+      budgetBreakdown: {
+        entry: [
+          { code: "acquisition.crafting", delta: 1, ruleRef: "ABR-LAYER-001" },
+          {
+            code: "acquisition.kpoint-cost",
+            delta: 1,
+            ruleRef: "ABR-LAYER-001",
+            evidenceRef: "data/crafting/进阶防具.json#craft.unified61.chest"
+          },
+          { code: "acquisition.high-price", delta: 1, ruleRef: "ABR-LAYER-001" }
+        ]
+      }
+    };
+    expect(() => parseArmorBalancePlanRecord(invalidD27)).toThrow(/D27/);
+  });
+  it("permits gold high-price without K shop but rejects incomplete or missing K evidence", () => {
+    const { expectedKPointPrice, kpointEvidenceRef, ...base } = record();
+    const goldHighPrice = {
+      ...base,
+      weightLayers: 1,
+      priceLayers: 1,
+      budgetBreakdown: {
+        entry: [{ code: "acquisition.high-price", delta: 1, ruleRef: "ABR-LAYER-001" }]
+      }
+    };
+    expect(parseArmorBalancePlanRecord(goldHighPrice).expectedKPointPrice).toBeUndefined();
+    expect(() => parseArmorBalancePlanRecord({ ...goldHighPrice, expectedKPointPrice })).toThrow(/K 点/);
+    expect(() => parseArmorBalancePlanRecord({ ...goldHighPrice, kpointEvidenceRef })).toThrow(/K 点/);
     expect(() => parseArmorBalancePlanRecord(base)).toThrow(/K 点/);
-    expect(() => parseArmorBalancePlanRecord({ ...goldCraft, expectedKPointPrice: -1, kpointEvidenceRef })).toThrow(/expectedKPointPrice/);
+    expect(() =>
+      parseArmorBalancePlanRecord({ ...goldHighPrice, expectedKPointPrice: -1, kpointEvidenceRef })
+    ).toThrow(/expectedKPointPrice/);
   });
   it("accepts a well-formed plan with attribute-style records", () => {
     const attributeStyle = plan();

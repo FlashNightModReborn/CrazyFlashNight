@@ -314,7 +314,7 @@ AS2获取引用复核按完整引号内物品名匹配，避免将钛合金变�
 
 数值加权（M 层，`weightLayers`）与价格加权（E 层，`priceLayers`）分离：M 层闭等于 `budgetBreakdown` 全部条目 delta 之和，E 层只计 `acquisition.high-price` 条目，两者都是硬闭合。item 标签无 AS2 投影属设计如此——当前没有任何 AS2 消费者读取防具 `<balance>`，加载链不需要剥离逻辑。plan 不强制整文件 coverage：未登记的防具物品没有 `<balance>` 不算漂移，armor 家族也只允许登记 `data/items/防具_*.xml`。
 
-仅有金币／合成途径的防具可省略 `expectedKPointPrice` 与 `kpointEvidenceRef`；二者必须同时提供或同时省略。出现 `acquisition.kshop` 时则强制提供，显式提供的 K 点证据继续执行实际商店及误差校验。派生审计仍给出公式推荐 K 点值，但省略字段不代表已配置 K 点出售。
+仅有金币／合成途径的防具可省略 `expectedKPointPrice` 与 `kpointEvidenceRef`；二者必须同时提供或同时省略。出现 `acquisition.kshop` 时则强制提供，且 `kpointEvidenceRef` 仅接受 `data/kshop/*.json` 执行实际商店零售价及误差校验。付费合成使用 `acquisition.kpoint-cost` 时，在其预算条目的 `evidenceRef` 指向 `data/crafting/<文件>.json#<recipeId>`，核验配方存在且 `kprice > 0`，不填写零售 K 价字段；同时遵守工作簿 `装备价格!D27`，含合成或副本掉落等非直购获取层时不得添加正向 `priceLayers`。派生审计仍给出公式推荐 K 点值，但省略字段不代表已配置 K 点出售。
 
 重装特勤按维护者指定统一 21 级，高价 1＋合成 1；防具沿特战配比、两枪按同系物理弹道拟合，手电仅照明。基础数值及价格已入账，获取链和实战保留 `unresolved`。沙鹰保留快射穿刺、暂去斩杀并付一层超前代价；警棍攻防切换预算尚未启用。复算及来源见[重装特勤说明](../../former-sheriff-assets/README.md)与[模型](../models/former-sheriff/model.ts)。
 
