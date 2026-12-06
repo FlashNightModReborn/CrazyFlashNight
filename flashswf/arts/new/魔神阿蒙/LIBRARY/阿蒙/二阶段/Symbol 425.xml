@@ -29,7 +29,7 @@
             </DOMFrame>
             <DOMFrame index="70" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.&#27515;&#20129;&#26816;&#27979;();]]></script>
+                <script><![CDATA[_parent.死亡检测();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -40,16 +40,16 @@
               <Actionscript>
                 <script><![CDATA[if(_parent.hp <= 0)
 {
-   if(_parent.&#24050;&#21152;&#32463;&#39564;&#20540; != true)
+   if(_parent.已加经验值 != true)
    {
-      if(_parent.&#26159;&#21542;&#20026;&#25932;&#20154; == true)
+      if(_parent.是否为敌人 == true)
       {
-         _root.&#25932;&#20154;&#27515;&#20129;&#35745;&#25968; = _root.&#25932;&#20154;&#27515;&#20129;&#35745;&#25968; + 1;
-         _root.gameworld[_parent.&#20135;&#29983;&#28304;].&#20725;&#23608;&#22411;&#25932;&#20154;&#22330;&#19978;&#23454;&#38469;&#20154;&#25968;--;
-         _root.gameworld[_parent.&#20135;&#29983;&#28304;].&#20725;&#23608;&#22411;&#25932;&#20154;&#24635;&#20010;&#25968;--;
-         _parent.&#35745;&#31639;&#32463;&#39564;&#20540;();
+         _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
+         _parent.计算经验值();
       }
-      _parent.&#20154;&#29289;&#25991;&#23383;&#20449;&#24687;._visible = 0;
+      _parent.人物文字信息._visible = 0;
       _root.add2map(_parent,2);
       _parent.removeMovieClip();
    }
@@ -66,16 +66,16 @@ stop();
               <Actionscript>
                 <script><![CDATA[if(_parent.hp <= 0)
 {
-   if(_parent.&#24050;&#21152;&#32463;&#39564;&#20540; != true)
+   if(_parent.已加经验值 != true)
    {
-      if(_parent.&#26159;&#21542;&#20026;&#25932;&#20154; == true)
+      if(_parent.是否为敌人 == true)
       {
-         _root.&#25932;&#20154;&#27515;&#20129;&#35745;&#25968; = _root.&#25932;&#20154;&#27515;&#20129;&#35745;&#25968; + 1;
-         _root.gameworld[_parent.&#20135;&#29983;&#28304;].&#20725;&#23608;&#22411;&#25932;&#20154;&#22330;&#19978;&#23454;&#38469;&#20154;&#25968;--;
-         _root.gameworld[_parent.&#20135;&#29983;&#28304;].&#20725;&#23608;&#22411;&#25932;&#20154;&#24635;&#20010;&#25968;--;
-         _parent.&#35745;&#31639;&#32463;&#39564;&#20540;();
+         _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
+         _parent.计算经验值();
       }
-      _parent.&#20154;&#29289;&#25991;&#23383;&#20449;&#24687;._visible = 0;
+      _parent.人物文字信息._visible = 0;
       _root.add2map(_parent,2);
       _parent.removeMovieClip();
    }
@@ -7973,7 +7973,7 @@ stop();
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.&#26159;&#21542;&#38452;&#24433; == true)
+   if(_root.是否阴影 == true)
    {
       this._visible = 1;
    }
@@ -8001,7 +8001,7 @@ stop();
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.&#26159;&#21542;&#38452;&#24433; == true)
+   if(_root.是否阴影 == true)
    {
       this._visible = 1;
    }
@@ -8029,7 +8029,7 @@ stop();
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.&#26159;&#21542;&#38452;&#24433; == true)
+   if(_root.是否阴影 == true)
    {
       this._visible = 1;
    }
@@ -8057,7 +8057,7 @@ stop();
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.&#26159;&#21542;&#38452;&#24433; == true)
+   if(_root.是否阴影 == true)
    {
       this._visible = 1;
    }
@@ -8085,7 +8085,7 @@ stop();
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.&#26159;&#21542;&#38452;&#24433; == true)
+   if(_root.是否阴影 == true)
    {
       this._visible = 1;
    }
@@ -8113,7 +8113,7 @@ stop();
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.&#26159;&#21542;&#38452;&#24433; == true)
+   if(_root.是否阴影 == true)
    {
       this._visible = 1;
    }
@@ -8144,7 +8144,7 @@ stop();
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.&#25511;&#21046;&#30446;&#26631; == _parent._parent._name)
+   if(_root.控制目标 == _parent._parent._name)
    {
       stop();
    }
@@ -8168,7 +8168,7 @@ stop();
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.&#25511;&#21046;&#30446;&#26631; == _parent._parent._name)
+   if(_root.控制目标 == _parent._parent._name)
    {
       stop();
    }

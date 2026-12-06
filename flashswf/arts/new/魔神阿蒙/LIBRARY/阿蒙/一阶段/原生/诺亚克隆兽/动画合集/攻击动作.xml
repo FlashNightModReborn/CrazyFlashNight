@@ -29,13 +29,13 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#25915;&#20987;&#26102;&#31227;&#21160; = _root.&#25932;&#20154;&#20108;&#32423;&#20989;&#25968;.&#25915;&#20987;&#26102;&#31227;&#21160;;
-X&#36724;&#36861;&#36394;&#31227;&#21160; = _root.&#25932;&#20154;&#20108;&#32423;&#20989;&#25968;.X&#36724;&#36861;&#36394;&#31227;&#21160;;
-Z&#36724;&#36861;&#36394;&#31227;&#21160; = _root.&#25932;&#20154;&#20108;&#32423;&#20989;&#25968;.Z&#36724;&#36861;&#36394;&#31227;&#21160;;
-&#35745;&#31639;&#25915;&#20987;&#35282;&#24230; = _root.&#25932;&#20154;&#20108;&#32423;&#20989;&#25968;.&#35745;&#31639;&#25915;&#20987;&#35282;&#24230;;
-&#22266;&#23450;&#35282;&#24230;&#31227;&#21160; = _root.&#25932;&#20154;&#20108;&#32423;&#20989;&#25968;.&#22266;&#23450;&#35282;&#24230;&#31227;&#21160;;
+                <script><![CDATA[攻击时移动 = _root.敌人二级函数.攻击时移动;
+X轴追踪移动 = _root.敌人二级函数.X轴追踪移动;
+Z轴追踪移动 = _root.敌人二级函数.Z轴追踪移动;
+计算攻击角度 = _root.敌人二级函数.计算攻击角度;
+固定角度移动 = _root.敌人二级函数.固定角度移动;
 
-gotoAndPlay(_parent.&#36817;&#25112;&#25307;&#24335;);]]></script>
+gotoAndPlay(_parent.近战招式);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -44,14 +44,14 @@ gotoAndPlay(_parent.&#36817;&#25112;&#25307;&#24335;);]]></script>
             </DOMFrame>
             <DOMFrame index="40" duration="44" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.&#21160;&#30011;&#23436;&#27605;();
+                <script><![CDATA[_parent.动画完毕();
 ]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="84" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.&#21160;&#30011;&#23436;&#27605;();
+                <script><![CDATA[_parent.动画完毕();
 ]]></script>
               </Actionscript>
               <elements/>
@@ -61,7 +61,7 @@ gotoAndPlay(_parent.&#36817;&#25112;&#25307;&#24335;);]]></script>
             </DOMFrame>
             <DOMFrame index="139" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.&#21160;&#30011;&#23436;&#27605;();]]></script>
+                <script><![CDATA[_parent.动画完毕();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -71,135 +71,135 @@ gotoAndPlay(_parent.&#36817;&#25112;&#25307;&#24335;);]]></script>
           <frames>
             <DOMFrame index="0" duration="19" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[function &#26222;&#36890;&#25915;&#20987;()
+                <script><![CDATA[function 普通攻击()
 {
-    &#23376;&#24377;&#23646;&#24615; = _root.&#23376;&#24377;&#23646;&#24615;&#21021;&#22987;&#21270;(this.&#25915;&#20987;&#28857;);
+    子弹属性 = _root.子弹属性初始化(this.攻击点);
 
-    //&#20197;&#19979;&#37096;&#20998;&#21482;&#38656;&#35201;&#26356;&#25913;&#38656;&#35201;&#26356;&#25913;&#30340;&#23646;&#24615;,&#20854;&#20313;&#37096;&#20998;&#21487;&#27880;&#37322;&#25481;
-    &#23376;&#24377;&#23646;&#24615;.&#22768;&#38899; = "";
-    &#23376;&#24377;&#23646;&#24615;.&#38704;&#24377;&#20540; = 1;
-    &#23376;&#24377;&#23646;&#24615;.&#23376;&#24377;&#25955;&#23556;&#24230; = 0;
-    &#23376;&#24377;&#23646;&#24615;.&#23376;&#24377;&#31181;&#31867; = "&#36817;&#25112;&#23376;&#24377;";
-    &#23376;&#24377;&#23646;&#24615;.&#23376;&#24377;&#23041;&#21147; = _parent.&#31354;&#25163;&#25915;&#20987;&#21147;;
-    &#23376;&#24377;&#23646;&#24615;.&#23376;&#24377;&#36895;&#24230; = 0;
-    &#23376;&#24377;&#23646;&#24615;.Z&#36724;&#25915;&#20987;&#33539;&#22260; = 30;
-    &#23376;&#24377;&#23646;&#24615;.&#20987;&#20498;&#29575; = 10;
+    //以下部分只需要更改需要更改的属性,其余部分可注释掉
+    子弹属性.声音 = "";
+    子弹属性.霰弹值 = 1;
+    子弹属性.子弹散射度 = 0;
+    子弹属性.子弹种类 = "近战子弹";
+    子弹属性.子弹威力 = _parent.空手攻击力;
+    子弹属性.子弹速度 = 0;
+    子弹属性.Z轴攻击范围 = 30;
+    子弹属性.击倒率 = 10;
 
-    &#23376;&#24377;&#23646;&#24615;.&#21306;&#22495;&#23450;&#20301;area = this.&#25915;&#20987;&#28857;;
+    子弹属性.区域定位area = this.攻击点;
 
-    _root.&#23376;&#24377;&#21306;&#22495;shoot&#20256;&#36882;(&#23376;&#24377;&#23646;&#24615;);
+    _root.子弹区域shoot传递(子弹属性);
 }
 
-function &#36305;&#21160;&#25915;&#20987;()
+function 跑动攻击()
 {
-    &#23376;&#24377;&#23646;&#24615; = _root.&#23376;&#24377;&#23646;&#24615;&#21021;&#22987;&#21270;(this.&#25915;&#20987;&#28857;);
+    子弹属性 = _root.子弹属性初始化(this.攻击点);
 
-    //&#20197;&#19979;&#37096;&#20998;&#21482;&#38656;&#35201;&#26356;&#25913;&#38656;&#35201;&#26356;&#25913;&#30340;&#23646;&#24615;,&#20854;&#20313;&#37096;&#20998;&#21487;&#27880;&#37322;&#25481;
-    &#23376;&#24377;&#23646;&#24615;.&#22768;&#38899; = "";
-    &#23376;&#24377;&#23646;&#24615;.&#38704;&#24377;&#20540; = 1;
-    &#23376;&#24377;&#23646;&#24615;.&#23376;&#24377;&#25955;&#23556;&#24230; = 0;
-    &#23376;&#24377;&#23646;&#24615;.&#23376;&#24377;&#31181;&#31867; = "&#36817;&#25112;&#23376;&#24377;";
-    &#23376;&#24377;&#23646;&#24615;.&#23376;&#24377;&#23041;&#21147; = _parent.&#31354;&#25163;&#25915;&#20987;&#21147;;
-    &#23376;&#24377;&#23646;&#24615;.&#23376;&#24377;&#36895;&#24230; = 0;
-    &#23376;&#24377;&#23646;&#24615;.Z&#36724;&#25915;&#20987;&#33539;&#22260; = 30;
-    &#23376;&#24377;&#23646;&#24615;.&#20987;&#20498;&#29575; = 1;
+    //以下部分只需要更改需要更改的属性,其余部分可注释掉
+    子弹属性.声音 = "";
+    子弹属性.霰弹值 = 1;
+    子弹属性.子弹散射度 = 0;
+    子弹属性.子弹种类 = "近战子弹";
+    子弹属性.子弹威力 = _parent.空手攻击力;
+    子弹属性.子弹速度 = 0;
+    子弹属性.Z轴攻击范围 = 30;
+    子弹属性.击倒率 = 1;
 
-    &#23376;&#24377;&#23646;&#24615;.&#19981;&#30828;&#30452; = true;
+    子弹属性.不硬直 = true;
 
-    &#23376;&#24377;&#23646;&#24615;.&#21306;&#22495;&#23450;&#20301;area = this.&#25915;&#20987;&#28857;;
+    子弹属性.区域定位area = this.攻击点;
 
-    _root.&#23376;&#24377;&#21306;&#22495;shoot&#20256;&#36882;(&#23376;&#24377;&#23646;&#24615;);
+    _root.子弹区域shoot传递(子弹属性);
 }]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="19" duration="2" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#26222;&#36890;&#25915;&#20987;();]]></script>
+                <script><![CDATA[普通攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="21" duration="32" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#26222;&#36890;&#25915;&#20987;();]]></script>
+                <script><![CDATA[普通攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="53" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#36305;&#21160;&#25915;&#20987;();]]></script>
+                <script><![CDATA[跑动攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="56" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#36305;&#21160;&#25915;&#20987;();]]></script>
+                <script><![CDATA[跑动攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="59" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#36305;&#21160;&#25915;&#20987;();]]></script>
+                <script><![CDATA[跑动攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="62" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#36305;&#21160;&#25915;&#20987;();]]></script>
+                <script><![CDATA[跑动攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="65" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#36305;&#21160;&#25915;&#20987;();]]></script>
+                <script><![CDATA[跑动攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="68" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#36305;&#21160;&#25915;&#20987;();]]></script>
+                <script><![CDATA[跑动攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="71" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#36305;&#21160;&#25915;&#20987;();]]></script>
+                <script><![CDATA[跑动攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="74" duration="19" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#36305;&#21160;&#25915;&#20987;();]]></script>
+                <script><![CDATA[跑动攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="93" duration="2" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#26222;&#36890;&#25915;&#20987;();]]></script>
+                <script><![CDATA[普通攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="95" duration="9" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#26222;&#36890;&#25915;&#20987;();]]></script>
+                <script><![CDATA[普通攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="104" duration="2" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#26222;&#36890;&#25915;&#20987;();]]></script>
+                <script><![CDATA[普通攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="106" duration="2" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#26222;&#36890;&#25915;&#20987;();]]></script>
+                <script><![CDATA[普通攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="108" duration="32" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#26222;&#36890;&#25915;&#20987;();]]></script>
+                <script><![CDATA[普通攻击();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -315,12 +315,12 @@ function &#36305;&#21160;&#25915;&#20987;()
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent (load) {
-    &#24359;&#24230; = _parent.&#35745;&#31639;&#25915;&#20987;&#35282;&#24230;(90) * Math.PI / 180;
-    &#36895;&#24230; = 35;
+    弧度 = _parent.计算攻击角度(90) * Math.PI / 180;
+    速度 = 35;
 }
 onClipEvent (enterFrame) {
-    _parent.X&#36724;&#36861;&#36394;&#31227;&#21160;(80,0,&#36895;&#24230; * Math.acos(&#24359;&#24230;));
-    _parent.Z&#36724;&#36861;&#36394;&#31227;&#21160;(&#36895;&#24230; * Math.asin(&#24359;&#24230;));
+    _parent.X轴追踪移动(80,0,速度 * Math.acos(弧度));
+    _parent.Z轴追踪移动(速度 * Math.asin(弧度));
 }]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
@@ -343,10 +343,10 @@ onClipEvent (enterFrame) {
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent (load) {
-    &#35282;&#24230; = _parent.&#35745;&#31639;&#25915;&#20987;&#35282;&#24230;(30);
+    角度 = _parent.计算攻击角度(30);
 }
 onClipEvent (enterFrame) {
-    _parent.&#22266;&#23450;&#35282;&#24230;&#31227;&#21160;(25,&#35282;&#24230;);
+    _parent.固定角度移动(25,角度);
 }]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
@@ -369,13 +369,13 @@ onClipEvent (enterFrame) {
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent (load) {
-    &#36895;&#24230; = 30;
+    速度 = 30;
 }
 onClipEvent (enterFrame) {
-    if (&#36895;&#24230; > 0)
+    if (速度 > 0)
     {
-        _parent.&#25915;&#20987;&#26102;&#31227;&#21160;(&#36895;&#24230;);
-        &#36895;&#24230; -= 6;
+        _parent.攻击时移动(速度);
+        速度 -= 6;
     }
 }]]></script>
                   </Actionscript>
@@ -16674,7 +16674,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="7" duration="4" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#36339;&#36291;.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪跳跃.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -16683,19 +16683,19 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="52" duration="17" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#33050;&#27493;1.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪脚步1.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="69" duration="22" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#33050;&#27493;1.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪脚步1.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="91" duration="10" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#29226;&#20987;1.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪爪击1.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -16711,7 +16711,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="8" duration="7" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#22070;&#21564;1.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪嘶吼1.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -16720,7 +16720,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="60" duration="5" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#33050;&#27493;2.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪脚步2.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -16729,7 +16729,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="100" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#29226;&#20987;2.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪爪击2.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -16745,7 +16745,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="16" duration="4" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#30528;&#38470;.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪着陆.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -16754,7 +16754,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="52" duration="6" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#22070;&#21564;2.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪嘶吼2.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -16763,7 +16763,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="103" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#22070;&#21564;3.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪嘶吼3.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>

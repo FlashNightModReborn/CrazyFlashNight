@@ -8,15 +8,15 @@
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[_parent._parent.shadow = this;
-if(_parent._parent.&#39134;&#34892;&#28014;&#31354; == true)
+if(_parent._parent.飞行浮空 == true)
 {
    if(_parent._parent._rotation == 0)
    {
-      this._y = 233.05 + (_parent._parent.&#36215;&#22987;Y - _parent._parent._y + _parent._parent.flySpeed) * 3.5;
+      this._y = 233.05 + (_parent._parent.起始Y - _parent._parent._y + _parent._parent.flySpeed) * 3.5;
    }
    else
    {
-      flyShadowBaseY = 233.05 + (_parent._parent.&#36215;&#22987;Y - _parent._parent._y + _parent._parent.flySpeed) * 3.5;
+      flyShadowBaseY = 233.05 + (_parent._parent.起始Y - _parent._parent._y + _parent._parent.flySpeed) * 3.5;
       if(_parent._parent._xscale > 0)
       {
          this._rotation = - _parent._parent._rotation;

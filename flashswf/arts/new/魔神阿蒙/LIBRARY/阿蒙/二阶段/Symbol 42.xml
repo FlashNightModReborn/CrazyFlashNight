@@ -18,7 +18,7 @@
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[_parent._alpha = 100;
-_parent.&#38544;&#36523; = false;
+_parent.隐身 = false;
 stop();
 ]]></script>
               </Actionscript>
@@ -27,7 +27,7 @@ stop();
             <DOMFrame index="1" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[_parent._alpha = 0;
-_parent.&#38544;&#36523; = true;
+_parent.隐身 = true;
 ]]></script>
               </Actionscript>
               <elements/>

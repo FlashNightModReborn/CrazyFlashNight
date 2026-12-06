@@ -89,7 +89,7 @@ stop();
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(enterFrame){
-   this._width = _parent._parent._parent.hp / _parent._parent._parent.hp&#28385;&#34880;&#20540; * _parent.&#34880;&#27133;&#24213;._width;
+   this._width = _parent._parent._parent.hp / _parent._parent._parent.hp满血值 * _parent.血槽底._width;
 }
 ]]></script>
                   </Actionscript>

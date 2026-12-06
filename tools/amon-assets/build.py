@@ -6,6 +6,7 @@ Amon namespace; the donor units are never modified.
 """
 from pathlib import Path
 import argparse
+import copy
 import hashlib
 import importlib.util
 import json
@@ -128,7 +129,7 @@ def load_symbols(spec):
     symbols = {}
     for name in order:
         tree = E.parse(str(symbol_path(spec['library'], name)), PARSER).getroot()
-        item = E.fromstring(E.tostring(tree), PARSER)
+        item = copy.deepcopy(tree)
         dest = mapping[name]
         item.set('name', dest)
         item.set('itemID', item_id(dest))

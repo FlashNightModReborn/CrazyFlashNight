@@ -1816,7 +1816,7 @@
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.&#26159;&#21542;&#38452;&#24433; == true)
+   if(_root.是否阴影 == true)
    {
       this._visible = 1;
    }

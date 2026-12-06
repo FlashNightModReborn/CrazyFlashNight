@@ -10,9 +10,9 @@
             </DOMFrame>
             <DOMFrame index="4" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(&#36530;&#38378; == true)
+                <script><![CDATA[if(躲闪 == true)
 {
-   _parent.&#21160;&#30011;&#23436;&#27605;();
+   _parent.动画完毕();
 }
 ]]></script>
               </Actionscript>
@@ -1892,7 +1892,7 @@
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.&#26159;&#21542;&#38452;&#24433; == true)
+   if(_root.是否阴影 == true)
    {
       this._visible = 1;
    }

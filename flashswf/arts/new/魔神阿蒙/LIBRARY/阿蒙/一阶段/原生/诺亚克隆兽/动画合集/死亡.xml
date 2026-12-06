@@ -32,7 +32,7 @@
             </DOMFrame>
             <DOMFrame index="1" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.&#20987;&#20498;&#21584;&#21898;();
+                <script><![CDATA[_parent.击倒呐喊();
 ]]></script>
               </Actionscript>
               <elements/>
@@ -42,7 +42,7 @@
             </DOMFrame>
             <DOMFrame index="45" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.&#27515;&#20129;&#26816;&#27979;();]]></script>
+                <script><![CDATA[_parent.死亡检测();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -51,7 +51,7 @@
             </DOMFrame>
             <DOMFrame index="76" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.&#27515;&#20129;&#26816;&#27979;();]]></script>
+                <script><![CDATA[_parent.死亡检测();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -60,7 +60,7 @@
             </DOMFrame>
             <DOMFrame index="108" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.&#27515;&#20129;&#26816;&#27979;();]]></script>
+                <script><![CDATA[_parent.死亡检测();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -15263,7 +15263,7 @@
             </DOMFrame>
             <DOMFrame index="3" duration="6" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("soundheadexplode.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("soundheadexplode.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -15272,7 +15272,7 @@
             </DOMFrame>
             <DOMFrame index="50" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("soundheadexplode.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("soundheadexplode.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>

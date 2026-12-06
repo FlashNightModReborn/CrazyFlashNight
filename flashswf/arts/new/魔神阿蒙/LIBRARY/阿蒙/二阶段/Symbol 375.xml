@@ -13,7 +13,7 @@
             </DOMFrame>
             <DOMFrame index="91" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.&#21160;&#30011;&#23436;&#27605;();
+                <script><![CDATA[_parent.动画完毕();
 ]]></script>
               </Actionscript>
               <elements/>
@@ -1388,7 +1388,7 @@
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   if(_root.&#26159;&#21542;&#38452;&#24433; == true)
+   if(_root.是否阴影 == true)
    {
       this._visible = 1;
    }

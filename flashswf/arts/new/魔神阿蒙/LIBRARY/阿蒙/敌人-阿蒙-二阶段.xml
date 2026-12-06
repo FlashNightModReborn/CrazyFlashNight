@@ -68,20 +68,20 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[&#25915;&#20987;&#27442;&#26395; = 3;
+                <script><![CDATA[攻击欲望 = 3;
 
-&#20813;&#30123;&#20987;&#36864; = true;
+免疫击退 = true;
 
-if(!&#36523;&#39640;){
-	&#36523;&#39640; = 150 + random(200);
-	&#31354;&#25163;&#25915;&#20987;&#21147;_min = 120 * &#36523;&#39640;/150;
-	&#31354;&#25163;&#25915;&#20987;&#21147;_max = 480 * &#36523;&#39640;/150;
-	hp_min = 15000 * &#36523;&#39640;/150;
-	hp_max = 35000 * &#36523;&#39640;/150;
+if(!身高){
+	身高 = 150 + random(200);
+	空手攻击力_min = 120 * 身高/150;
+	空手攻击力_max = 480 * 身高/150;
+	hp_min = 15000 * 身高/150;
+	hp_max = 35000 * 身高/150;
 }
 
-&#21021;&#22987;&#21270;&#25932;&#20154;&#27169;&#26495; = _root.&#21021;&#22987;&#21270;&#25932;&#20154;&#27169;&#26495;;
-&#21021;&#22987;&#21270;&#25932;&#20154;&#27169;&#26495;();]]></script>
+初始化敌人模板 = _root.初始化敌人模板;
+初始化敌人模板();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -206,13 +206,13 @@ if(!&#36523;&#39640;){
                     <script><![CDATA[onClipEvent(enterFrame){
    if(this._currentframe == 1)
    {
-      if(this.hitTest(_root.gameworld[_parent.&#25915;&#20987;&#30446;&#26631;].area) and Math.abs(_parent._y - _root.gameworld[_parent.&#25915;&#20987;&#30446;&#26631;].Z&#36724;&#22352;&#26631;) <= _parent.y&#36724;&#25915;&#20987;&#33539;&#22260;)
+      if(this.hitTest(_root.gameworld[_parent.攻击目标].area) and Math.abs(_parent._y - _root.gameworld[_parent.攻击目标].Z轴坐标) <= _parent.y轴攻击范围)
       {
          play();
-         if(random(_parent.&#25915;&#20987;&#27442;&#26395;) == 0)
+         if(random(_parent.攻击欲望) == 0)
          {
-            _parent.&#36817;&#25112;&#25307;&#24335; = "a0";
-            _parent.&#29366;&#24577;&#25913;&#21464;("&#36817;&#25112;");
+            _parent.近战招式 = "a0";
+            _parent.状态改变("近战");
          }
       }
    }
@@ -245,13 +245,13 @@ if(!&#36523;&#39640;){
                     <script><![CDATA[onClipEvent(enterFrame){
    if(this._currentframe == 1)
    {
-      if(this.hitTest(_root.gameworld[_parent.&#25915;&#20987;&#30446;&#26631;].area) and Math.abs(_parent._y - _root.gameworld[_parent.&#25915;&#20987;&#30446;&#26631;].Z&#36724;&#22352;&#26631;) <= _parent.y&#36724;&#25915;&#20987;&#33539;&#22260;)
+      if(this.hitTest(_root.gameworld[_parent.攻击目标].area) and Math.abs(_parent._y - _root.gameworld[_parent.攻击目标].Z轴坐标) <= _parent.y轴攻击范围)
       {
          play();
-         if(random(_parent.&#25915;&#20987;&#27442;&#26395;) == 0)
+         if(random(_parent.攻击欲望) == 0)
          {
-            _parent.&#36817;&#25112;&#25307;&#24335; = "a2";
-            _parent.&#29366;&#24577;&#25913;&#21464;("&#36817;&#25112;");
+            _parent.近战招式 = "a2";
+            _parent.状态改变("近战");
          }
       }
    }
@@ -284,27 +284,27 @@ if(!&#36523;&#39640;){
                     <script><![CDATA[onClipEvent (enterFrame) {
 	if (this._currentframe == 1)
 	{
-		if (this.hitTest(_root.gameworld[_parent.&#25915;&#20987;&#30446;&#26631;].area) and Math.abs(_parent._y - _root.gameworld[_parent.&#25915;&#20987;&#30446;&#26631;].Z&#36724;&#22352;&#26631;) <= _parent.y&#36724;&#25915;&#20987;&#33539;&#22260;)
+		if (this.hitTest(_root.gameworld[_parent.攻击目标].area) and Math.abs(_parent._y - _root.gameworld[_parent.攻击目标].Z轴坐标) <= _parent.y轴攻击范围)
 		{
 			play();
-			if (random(_parent.&#25915;&#20987;&#27442;&#26395;) == 0)
+			if (random(_parent.攻击欲望) == 0)
 			{
-				if (_parent.&#23456;&#29289;&#23646;&#24615;.&#25265;&#22836;&#22066;&#35773; && _root.&#25104;&#21151;&#29575;(70))
+				if (_parent.宠物属性.抱头嘲讽 && _root.成功率(70))
 				{
-					_parent.&#36817;&#25112;&#25307;&#24335; = "&#25265;&#22836;&#22066;&#35773;";
-					_parent.&#29366;&#24577;&#25913;&#21464;("&#36817;&#25112;");
+					_parent.近战招式 = "抱头嘲讽";
+					_parent.状态改变("近战");
 				}
 				else
 				{
-					_parent.&#36817;&#25112;&#25307;&#24335; = "a1";
-					_parent.&#29366;&#24577;&#25913;&#21464;("&#31354;&#25163;&#25915;&#20987;");
+					_parent.近战招式 = "a1";
+					_parent.状态改变("空手攻击");
 				}
 			}
 		}
-		else if (_parent.&#23456;&#29289;&#23646;&#24615;.&#25265;&#22836;&#22066;&#35773; && _root.gameworld[_parent.&#25915;&#20987;&#30446;&#26631;].hp > 0 && _root.&#25104;&#21151;&#29575;(10))
+		else if (_parent.宠物属性.抱头嘲讽 && _root.gameworld[_parent.攻击目标].hp > 0 && _root.成功率(10))
 		{
-			_parent.&#36817;&#25112;&#25307;&#24335; = "&#25265;&#22836;&#22066;&#35773;";
-			_parent.&#29366;&#24577;&#25913;&#21464;("&#36817;&#25112;");
+			_parent.近战招式 = "抱头嘲讽";
+			_parent.状态改变("近战");
 		}
 	}
 }]]></script>
@@ -335,17 +335,17 @@ if(!&#36523;&#39640;){
                     <script><![CDATA[onClipEvent(enterFrame){
    if(this._currentframe == 1)
    {
-      if(this.hitTest(_root.gameworld[_parent.&#25915;&#20987;&#30446;&#26631;].area) and Math.abs(_parent._y - _root.gameworld[_parent.&#25915;&#20987;&#30446;&#26631;].Z&#36724;&#22352;&#26631;) <= _parent.y&#36724;&#25915;&#20987;&#33539;&#22260;)
+      if(this.hitTest(_root.gameworld[_parent.攻击目标].area) and Math.abs(_parent._y - _root.gameworld[_parent.攻击目标].Z轴坐标) <= _parent.y轴攻击范围)
       {
          play();
-         if(random(_parent.&#25915;&#20987;&#27442;&#26395;) == 0)
+         if(random(_parent.攻击欲望) == 0)
          {
-			 if(_parent.&#23456;&#29289;&#23646;&#24615;.&#25265;&#22836;&#22066;&#35773; && _root.&#25104;&#21151;&#29575;(50)){
-            	_parent.&#36817;&#25112;&#25307;&#24335; = "&#25265;&#22836;&#22066;&#35773;";
-            	_parent.&#29366;&#24577;&#25913;&#21464;("&#36817;&#25112;");
+			 if(_parent.宠物属性.抱头嘲讽 && _root.成功率(50)){
+            	_parent.近战招式 = "抱头嘲讽";
+            	_parent.状态改变("近战");
 			 }else{
-            	_parent.&#36817;&#25112;&#25307;&#24335; = "a1";
-            	_parent.&#29366;&#24577;&#25913;&#21464;("&#36817;&#25112;");
+            	_parent.近战招式 = "a1";
+            	_parent.状态改变("近战");
 			 }
          }
       }
@@ -398,11 +398,11 @@ if(!&#36523;&#39640;){
                     <script><![CDATA[onClipEvent(load){
    if(_parent.hp <= 0)
    {
-      _parent.gotoAndStop("&#34880;&#33125;&#27515;");
+      _parent.gotoAndStop("血腥死");
    }
 }
 onClipEvent(enterFrame){
-   _parent.&#34892;&#36208;();
+   _parent.行走();
 }
 ]]></script>
                   </Actionscript>
@@ -435,13 +435,13 @@ onClipEvent(enterFrame){
                     <script><![CDATA[onClipEvent(enterFrame){
    if(this._currentframe == 1)
    {
-      if(this.hitTest(_root.gameworld[_parent.&#25915;&#20987;&#30446;&#26631;].area) and Math.abs(_parent._y - _root.gameworld[_parent.&#25915;&#20987;&#30446;&#26631;].Z&#36724;&#22352;&#26631;) <= _parent.y&#36724;&#25915;&#20987;&#33539;&#22260;)
+      if(this.hitTest(_root.gameworld[_parent.攻击目标].area) and Math.abs(_parent._y - _root.gameworld[_parent.攻击目标].Z轴坐标) <= _parent.y轴攻击范围)
       {
          play();
-         if(random(_parent.&#25915;&#20987;&#27442;&#26395;) == 0)
+         if(random(_parent.攻击欲望) == 0)
          {
-            _parent.&#36817;&#25112;&#25307;&#24335; = "";
-            _parent.&#29366;&#24577;&#25913;&#21464;("&#31354;&#25163;&#25915;&#20987;");
+            _parent.近战招式 = "";
+            _parent.状态改变("空手攻击");
          }
       }
    }
@@ -526,11 +526,11 @@ onClipEvent(enterFrame){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   _parent.&#21018;&#20307; = true;
+   _parent.刚体 = true;
 }
 onClipEvent(unload){
-   _parent.&#21018;&#20307; = false;
-   _parent.&#38145;&#23450;&#26041;&#21521; = false;
+   _parent.刚体 = false;
+   _parent.锁定方向 = false;
 }
 ]]></script>
                   </Actionscript>
@@ -551,10 +551,10 @@ onClipEvent(unload){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   _parent.&#21018;&#20307; = true;
+   _parent.刚体 = true;
 }
 onClipEvent(unload){
-   _parent.&#21018;&#20307; = false;
+   _parent.刚体 = false;
 }
 ]]></script>
                   </Actionscript>
@@ -579,10 +579,10 @@ onClipEvent(unload){
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
    gotoAndPlay(random(15));
-   &#36530;&#38378; = true;
+   躲闪 = true;
 }
 onClipEvent(unload){
-   &#36530;&#38378; = false;
+   躲闪 = false;
 }
 ]]></script>
                   </Actionscript>
@@ -603,11 +603,11 @@ onClipEvent(unload){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   &#21407;&#38450;&#24481;&#21147; = _parent.&#38450;&#24481;&#21147;;
-   _parent.&#38450;&#24481;&#21147; = 99000;
+   原防御力 = _parent.防御力;
+   _parent.防御力 = 99000;
 }
 onClipEvent(unload){
-   _parent.&#38450;&#24481;&#21147; = &#21407;&#38450;&#24481;&#21147;;
+   _parent.防御力 = 原防御力;
 }
 ]]></script>
                   </Actionscript>

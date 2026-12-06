@@ -1594,7 +1594,7 @@
             </DOMFrame>
             <DOMFrame index="3" duration="15" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#33050;&#27493;1.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪脚步1.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -1607,7 +1607,7 @@
             </DOMFrame>
             <DOMFrame index="12" duration="6" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[    _root.&#25773;&#25918;&#38899;&#25928;("&#20811;&#38534;&#24618;&#33050;&#27493;2.wav");]]></script>
+                <script><![CDATA[    _root.播放音效("克隆怪脚步2.wav");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
