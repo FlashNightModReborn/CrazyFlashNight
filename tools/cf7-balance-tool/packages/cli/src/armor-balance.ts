@@ -18,9 +18,14 @@ import {
   computeArmorBalanceInputDigest,
   computeArmorRow,
   parseArmorBalancePlan,
+  parseArmorMagicDefence,
+  resolveArmorType,
+  validateArmorMagicDefence,
   type ArmorBalancePlan,
   type ArmorBalancePlanRecord,
+  type ArmorMagicDefenceBreakdown,
   type ArmorOutput,
+  type ArmorType,
 } from "@cf7-balance-tool/core";
 
 const TOOL_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -58,10 +63,13 @@ interface ArmorItemStats {
 interface ItemSnapshot {
   itemName: string;
   sourceFile: string;
+  use: string;
+  armorType: ArmorType;
   marketPrice: number;
   itemBlock: string;
   cleanItemBlock: string;
   stats: ArmorItemStats;
+  magicDefenceBreakdown: ArmorMagicDefenceBreakdown;
   scoreOutput: ArmorOutput;
   priceOutput: ArmorOutput;
   inputDigest: string;
@@ -170,8 +178,13 @@ function createItemSnapshot(record: ArmorBalancePlanRecord, itemBlock: string): 
   if (itemName !== record.itemName) {
     throw new Error(`${record.itemName}: item 块 name 漂移为 ${itemName}`);
   }
+  const use = readText(item.use, `${record.itemName}.use`);
+  const armorType = resolveArmorType(use, `${record.itemName}.use`);
   const marketPrice = readNumber(item.price, `${record.itemName}.price`);
-  const stats = readArmorStats(record.itemName, requireObject(item.data, `${record.itemName}.data`));
+  const { stats, magicDefenceBreakdown } = readArmorStats(
+    record.itemName,
+    requireObject(item.data, `${record.itemName}.data`),
+  );
 
   const formulaBase = {
     level: stats.level,
@@ -183,6 +196,7 @@ function createItemSnapshot(record: ArmorBalancePlanRecord, itemBlock: string): 
     weight: stats.weight,
     punchBonus: stats.punch,
     magicDefence: stats.magicDefence,
+    type: armorType,
     categoryFactor: record.category,
     damageTypeFactor: record.damageTypeFactor,
   };
@@ -208,10 +222,13 @@ function createItemSnapshot(record: ArmorBalancePlanRecord, itemBlock: string): 
   return {
     itemName,
     sourceFile: record.sourceFile,
+    use,
+    armorType,
     marketPrice,
     itemBlock,
     cleanItemBlock,
     stats,
+    magicDefenceBreakdown,
     scoreOutput,
     priceOutput,
     inputDigest,
@@ -219,30 +236,29 @@ function createItemSnapshot(record: ArmorBalancePlanRecord, itemBlock: string): 
   };
 }
 
-function readArmorStats(itemName: string, data: Record<string, unknown>): ArmorItemStats {
+function readArmorStats(
+  itemName: string,
+  data: Record<string, unknown>,
+): { stats: ArmorItemStats; magicDefenceBreakdown: ArmorMagicDefenceBreakdown } {
   const field = (key: string): number => readOptionalNumber(data[key], `${itemName}.data.${key}`);
+  const magicDefenceBreakdown = parseArmorMagicDefence(
+    data.magicdefence,
+    `${itemName}.data.magicdefence`,
+  );
   return {
-    level: readNumber(data.level, `${itemName}.data.level`),
-    defence: field("defence"),
-    hp: field("hp"),
-    mp: field("mp"),
-    damage: field("damage"),
-    weaponBonus: field("knifepower") + field("gunpower"),
-    weight: readNumber(data.weight, `${itemName}.data.weight`),
-    punch: field("punch"),
-    magicDefence: sumMagicDefence(data.magicdefence, `${itemName}.data.magicdefence`),
+    stats: {
+      level: readNumber(data.level, `${itemName}.data.level`),
+      defence: field("defence"),
+      hp: field("hp"),
+      mp: field("mp"),
+      damage: field("damage"),
+      weaponBonus: field("knifepower") + field("gunpower"),
+      weight: readNumber(data.weight, `${itemName}.data.weight`),
+      punch: field("punch"),
+      magicDefence: magicDefenceBreakdown.totalScore,
+    },
+    magicDefenceBreakdown,
   };
-}
-
-function sumMagicDefence(value: unknown, field: string): number {
-  if (value === undefined || value === null || value === "") return 0;
-  const source = requireObject(value, field);
-  let total = 0;
-  for (const [key, raw] of Object.entries(source)) {
-    if (key === "#text") continue;
-    total += readOptionalNumber(raw, `${field}.${key}`);
-  }
-  return total;
 }
 
 function verifyScoreFit(record: ArmorBalancePlanRecord, snapshot: ItemSnapshot): void {
@@ -256,11 +272,12 @@ function verifyScoreFit(record: ArmorBalancePlanRecord, snapshot: ItemSnapshot):
       `${record.itemName}: currentScore/weightedScore=${formatNumber(fit)} 超出 ±${SCORE_FIT_TOLERANCE} 带`,
     );
   }
-  if (snapshot.stats.magicDefence > magicDefMaxCap + 1e-6) {
-    throw new Error(
-      `${record.itemName}: magicDefence ${formatNumber(snapshot.stats.magicDefence)} 超过上限 ${formatNumber(magicDefMaxCap)}`,
-    );
-  }
+  validateArmorMagicDefence({
+    itemName: record.itemName,
+    use: snapshot.use,
+    magicDefMaxCap,
+    breakdown: snapshot.magicDefenceBreakdown,
+  });
 }
 
 function verifyGoldPrice(record: ArmorBalancePlanRecord, snapshot: ItemSnapshot): void {
@@ -338,13 +355,13 @@ function readKshopPrices(absolutePath: string, evidenceRef: string): Map<string,
 }
 
 function verifyCoverage(plan: ArmorBalancePlan, records: AuditRecord[], scope?: Set<string>): void {
-  const planned = new Set(records.map((record) => `${record.sourceFile} ${record.itemName}`));
+  const planned = new Set(records.map((record) => `${record.sourceFile}\u0000${record.itemName}`));
   for (const sourceFile of plan.coverageFiles) {
     const absolutePath = path.join(REPO_ROOT, sourceFile);
     const blocks = indexItemBlocks(fs.readFileSync(absolutePath, "utf8"), sourceFile);
     for (const itemName of blocks.keys()) {
       if (scope && !scope.has(itemName)) continue;
-      if (!planned.has(`${sourceFile} ${itemName}`)) {
+      if (!planned.has(`${sourceFile}\u0000${itemName}`)) {
         throw new Error(`${sourceFile}: ${itemName} 未进入防具审计计划`);
       }
     }
@@ -368,6 +385,7 @@ function buildAuditXml(plan: ArmorBalancePlan, records: AuditRecord[]): string {
       `      <auditRef>${escapeXml(record.auditRef)}</auditRef>`,
       `      <itemName>${escapeXml(record.itemName)}</itemName>`,
       `      <sourceFile>${escapeXml(record.sourceFile)}</sourceFile>`,
+      `      <armorType>${record.armorType}</armorType>`,
       `      <weightLayers>${record.weightLayers}</weightLayers>`,
       `      <priceLayers>${record.priceLayers}</priceLayers>`,
       `      <category>${formatNumber(record.category)}</category>`,
@@ -388,6 +406,7 @@ function buildAuditXml(plan: ArmorBalancePlan, records: AuditRecord[]): string {
       `      <weightedScore>${formatNumber(record.scoreOutput.weightedScore)}</weightedScore>`,
       `      <magicDefAvgCap>${formatNumber(record.scoreOutput.magicDefAvgCap)}</magicDefAvgCap>`,
       `      <magicDefMaxCap>${formatNumber(record.scoreOutput.magicDefMaxCap)}</magicDefMaxCap>`,
+      `      <maxSingleMagicDefence>${formatNumber(record.magicDefenceBreakdown.maxSingleEffective)}</maxSingleMagicDefence>`,
       `      <recommendedGoldPrice>${formatNumber(record.priceOutput.recommendedGoldPrice)}</recommendedGoldPrice>`,
       `      <recommendedKPointPrice>${formatNumber(record.priceOutput.recommendedKPointPrice)}</recommendedKPointPrice>`,
       `      <inputs ${serializeAttributes({ ...record.stats })} />`,

@@ -26,7 +26,7 @@
 | 公式实现 | `packages/core/src/formulas/armor.ts::computeArmorRow()` |
 | 同步 / 反查 | `npm run armor-balance-sync` / `npm run armor-balance-check` |
 
-`armor-balance-sync` 从 plan 与物品 XML 实读数值重新计算审计账本和内联 `<balance>`；`armor-balance-check` 校验 plan 严格解析与预算闭合、工作簿快照、总分拟合带、法抗上限、双价格门、digest 与两份投影的逐字节一致。分数类字段是 `computeArmorRow` 的机械输出，不手工维护。
+`armor-balance-sync` 从 plan 与物品 XML 实读数值重新计算审计账本和内联 `<balance>`；`armor-balance-check` 校验 plan 严格解析与预算闭合、工作簿快照、总分拟合带、单项有效法抗上限与 `<全属性>` 边界、双价格门、digest 与两份投影的逐字节一致。同步器按物品 `<use>` 自动派生公式类别（`手部装备` → `glove`、`颈部装备` → `necklace`、其余常规部位 → `standard`），并将正向 `<全属性>` 抗性按运行时 8 种常规魔法伤害属性（`基础/电/热/冷/波/蚀/毒/冲`）展开计入线性总分与单项有效抗性。分数类字段是 `computeArmorRow` 的机械输出，不手工维护。
 
 armor 家族按文件名分治，只允许登记 `data/items/防具_*.xml`，不触碰 weapon/potion 家族的任何文件。
 
@@ -52,7 +52,7 @@ plan 的 `weightLayers`（M 层）必须等于 `budgetBreakdown` 全部条目 `d
 | `ABR-SCORE-001` | 以当前总分≈加权总分为平衡标准：`\|currentScore/weightedScore − 1\| ≤ 0.05` 为硬门。 | 「防具」C22-C23 |
 | `ABR-SCORE-002` | 防御以外的单项属性占比过高会占用更多数值模型，通常不超过总分一半；攻击类手套是例外。 | 「防具」D12 |
 | `ABR-SET-001` | 同一套装不同部件之间不要偏差过大，否则混装强度偏高；套装审计须逐件对照。 | 「防具」D13 |
-| `ABR-RESIST-001` | 法抗均值上限 `S = 10 + lv*0.2`，最高上限 `T = 25 + lv*0.2`；`magicDefence ≤ magicDefMaxCap` 为硬门。单件法抗不要过高，全属性抗性上下身各 15 点封顶，尽可能避免在无作弊可得物品内实装；特定法抗套装每种属性独立计上限、分数合并计算。 | 「防具」C31 与公式列 |
+| `ABR-RESIST-001` | 法抗均值上限 `S = 10 + lv*0.2`，最高上限 `T = 25 + lv*0.2`（项链均为 `0`）；**每种有效单项法抗 `≤ magicDefMaxCap`** 为硬门，多属性分数线性合并计入总分（不以总和卡单项上限）。正向 `<全属性>` 按运行时 8 种魔法伤害属性（`基础/电/热/冷/波/蚀/毒/冲`，见 `MagicDamageTypes.as` / `DressupInitializer.as`）展开计分并叠加校验单项上限，在 `formula` 模式仅允许 `上装装备`/`下装装备` 且 `≤ 15` 封顶（仍应避免常规无作弊途径实装），负向 `<全属性>` 运行时不展开故 `formula` 模式拒绝。 | 「防具」C31 与公式列 |
 
 ## 4. 价格模型（E 层）
 

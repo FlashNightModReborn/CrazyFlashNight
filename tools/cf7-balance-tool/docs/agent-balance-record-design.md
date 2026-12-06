@@ -308,7 +308,7 @@ AS2获取引用复核按完整引号内物品名匹配，避免将钛合金变�
 | 公式 | `packages/core/src/formulas/armor.ts::computeArmorRow()` |
 | 同步 / 反查 | `npm run armor-balance-sync` / `npm run armor-balance-check` |
 
-同步器必须从实际物品 `<data>` 派生等级、防御、HP/MP、伤害、刀/枪加成、重量、空手与法抗合计输入；不得在计划表再抄一套战斗数值。item 根 `<balance>` 为平铺结构，保存层数/系数、三种总分、推荐价与市场价、状态、两种 digest 与审计引用，字段序固定。
+同步器必须从实际物品 `<use>` 与 `<data>` 派生公式类别（`手部装备` → `glove`、`颈部装备` → `necklace`、其余 → `standard`）及等级、防御、HP/MP、伤害、刀/枪加成、重量、空手与法抗输入，不得在计划表再抄一套战斗数值。法抗校验按 `防具!C31` 执行「单项有效抗性独立卡 `magicDefMaxCap`、多属性分数线性合并计入总分」；正向 `<全属性>` 按 AS2 运行时 8 种魔法伤害属性（`基础/电/热/冷/波/蚀/毒/冲`）展开计分与上限复核，并在 `formula` 模式限制仅上装/下装且 `≤ 15`。审计账本记录 `<armorType>` 与 `<maxSingleMagicDefence>`；item 根 `<balance>` 维持平铺结构，保存层数/系数、三种总分、推荐价与市场价、状态、两种 digest 与审计引用，字段序固定。
 
 防具公式已登记在权威工作簿「防具」「装备价格」页，因此没有药剂那样的 `authorityStatus` 保留态，记录可直接按证据分流为 `confirmed` / `unresolved` / `invalid`。plan 用 `workbookVersion` + `workbookSha256` pin 现役只读工作簿的实算快照（与 potion 家族 pin 的同一文件）；weapon 家族注册的 v1 映射是 2026-07-23 基线，armor 不复用该映射。
 
