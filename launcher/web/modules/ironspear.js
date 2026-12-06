@@ -402,7 +402,7 @@ var IronspearPanel = (function() {
                 || !_preview || !_preview.canCommit || !_preview.craftToken || !_selectedRecipe) return;
         _busy = true; _commitFeedback = null; renderDoc();
         var generation = _generation;
-        var craftedName = _selectedRecipe.title;
+        var craftedName = (_selectedRecipe.output && _selectedRecipe.output.displayName) || _selectedRecipe.title;
         _host.request('commit', {category:'铁枪会',
             expectedCraftToken:_preview.craftToken}, function(response) {
             if (generation !== _generation || !_el) return;
@@ -410,8 +410,14 @@ var IronspearPanel = (function() {
             if (response && response.success) {
                 var modSuffix = (response.returnedMods && response.returnedMods.length)
                     ? '（已自动卸下返还插件至材料栏）' : '';
-                toast('已交付 ' + (response.crafted && response.crafted.displayName
-                    ? response.crafted.displayName : craftedName) + modSuffix, 'success', {silent:true});
+                var toastText = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                    && typeof CraftingWorkshopSession.formatCraftedToast === 'function')
+                    ? CraftingWorkshopSession.formatCraftedToast('已交付 ', response.crafted, craftedName)
+                    : ('已交付 ' + ((response.crafted && response.crafted.displayName) || craftedName)
+                        + (response.crafted && response.crafted.itemKind !== 'equipment'
+                            && Number(response.crafted.quantity) > 0
+                            ? (' ×' + Math.floor(Number(response.crafted.quantity))) : ''));
+                toast(toastText + modSuffix, 'success', {silent:true});
                 cue('success');
                 _commitFeedback = null;
                 _preview = null;
@@ -578,12 +584,40 @@ var IronspearPanel = (function() {
         mark.alt = '';
         paper.appendChild(mark);
 
+        var summary = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+            && typeof CraftingWorkshopSession.projectOutputSummary === 'function')
+            ? CraftingWorkshopSession.projectOutputSummary(recipe, _preview, _craftCount, {
+                unitWord: '件',
+                ownedWord: '现存',
+                previewBusy: _previewBusy
+            }) : {
+                isMultiUnit: false,
+                totalQuantity: recipe.batchEligible ? _craftCount : 1,
+                yieldLabel: '本次产出 ' + (recipe.batchEligible ? _craftCount : 1) + ' 件',
+                ownedText: recipe.owned && typeof recipe.owned.total === 'number'
+                    ? ('现存 ' + recipe.owned.total + ' 件') : ''
+            };
+
         var head = document.createElement('header');
         head.className = 'isp-doc-head';
         head.innerHTML = '<b>铁枪会加工工契</b>'
             + '<small>契字第 ' + orderNo(recipe, index) + ' 号 · '
             + escapeHtml(recipe.output.displayName || recipe.title) + '</small>';
         paper.appendChild(head);
+
+        var yieldBar = document.createElement('div');
+        yieldBar.className = 'isp-doc-yield';
+        var yieldMain = document.createElement('span');
+        yieldMain.className = 'isp-yield-main';
+        yieldMain.textContent = summary.yieldLabel;
+        yieldBar.appendChild(yieldMain);
+        if (summary.ownedText) {
+            var yieldOwned = document.createElement('span');
+            yieldOwned.className = 'isp-yield-owned';
+            yieldOwned.textContent = summary.ownedText;
+            yieldBar.appendChild(yieldOwned);
+        }
+        paper.appendChild(yieldBar);
 
         var intro = document.createElement('div');
         intro.className = 'isp-doc-intro';
@@ -685,7 +719,12 @@ var IronspearPanel = (function() {
         var confirm = document.createElement('button');
         confirm.type = 'button';
         confirm.className = 'isp-confirm';
-        confirm.textContent = _busy ? '交付中…' : remoteBuying ? '代购中…' : _previewBusy ? '核价中…' : '落印执行';
+        var idleLabel = recipe.batchEligible
+            ? (summary.isMultiUnit
+                ? ('落印（得 ' + summary.totalQuantity + ' 件）')
+                : (_craftCount > 1 ? ('落印交付 ' + summary.totalQuantity + ' 件') : '落印执行'))
+            : '落印执行';
+        confirm.textContent = _busy ? '交付中…' : remoteBuying ? '代购中…' : _previewBusy ? '核价中…' : idleLabel;
         var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy
             && !_procurementBusy && !remoteBuying;
         confirm.disabled = !committable;

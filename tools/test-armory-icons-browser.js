@@ -273,8 +273,169 @@ async function main() {
         assert.equal(multiProc.allButtonsInsideRow, true,
             '#410: all procurement buttons must stay inside row right edge');
 
+        // #423: multi-unit Armory recipe (基础防具 Andy套装碎片 value=5) must display per-batch & total output,
+        // distinguish batches from output items on CTA, guard against stale preview counts, keep footer unclipped,
+        // and include authoritative crafted quantity in commit toast.
+        const basicArmor = require('../data/crafting/基础防具.json');
+        const andyIndex = basicArmor.findIndex(r => r.recipeId === 'craft.basic-armor.033');
+        assert.ok(andyIndex >= 0, '#423: craft.basic-armor.033 must exist in 基础防具.json');
+        const andyRecipe = basicArmor[andyIndex];
+        const andyMeta = items[andyRecipe.name];
+        const bladeMeta = items['剑圣碎片'];
+        const andyEntry = {
+            recipeIndex: andyIndex,
+            recipeId: andyRecipe.recipeId,
+            title: andyRecipe.title,
+            output: {
+                name: andyRecipe.name,
+                displayName: (andyMeta && andyMeta.displayname) || andyRecipe.name,
+                icon: (andyMeta && andyMeta.icon) || andyRecipe.name,
+                itemKind: 'stack',
+                value: andyRecipe.value,
+                quantity: andyRecipe.value,
+                enhancementLevel: 0
+            },
+            owned: { total: 12 },
+            baseCost: { money: andyRecipe.price, kpoints: andyRecipe.kprice },
+            availability: 'ready',
+            canCraftOne: true,
+            batchEligible: true
+        };
+        const armory423 = await page.evaluate(async ({ entry, bladeIcon }) => {
+            ArmoryPanel.unmount();
+            const shell = document.querySelector('#stage');
+            const toasts = [];
+            let previewDelayMs = 20;
+            let forceBlocked = false;
+            ArmoryPanel.mount(shell, Object.assign({}, host, {
+                category: '基础防具',
+                toast(msg) { toasts.push(String(msg)); },
+                request(cmd, payload, reply) {
+                    if (cmd === 'snapshot') {
+                        reply({ success: true, note: '产线就绪', recipes: [entry], balance: { money: 50000, kpoints: 0 } });
+                        return 1;
+                    }
+                    if (cmd === 'preview') {
+                        const count = Number(payload.craftCount) || 1;
+                        const totalQty = entry.output.quantity * count;
+                        setTimeout(() => {
+                            reply({
+                                success: true,
+                                category: '基础防具',
+                                recipeIndex: entry.recipeIndex,
+                                craftCount: count,
+                                maxCraftCount: 6,
+                                canCommit: !forceBlocked,
+                                blockingError: forceBlocked ? 'material_missing' : '',
+                                craftToken: forceBlocked ? '' : ('tk-andy-' + count),
+                                output: Object.assign({}, entry.output, { value: totalQty, quantity: totalQty }),
+                                outputDelivery: { available: true, storageKind: 'material_collection', mode: 'increment', physicalSlot: -1, quantity: totalQty },
+                                infrastructure: [],
+                                materials: [{
+                                    name: '剑圣碎片',
+                                    displayName: '剑圣碎片',
+                                    icon: bladeIcon,
+                                    required: 5 * count,
+                                    owned: forceBlocked ? 5 : 30,
+                                    consumed: true,
+                                    enough: !forceBlocked
+                                }],
+                                cost: { money: 100 * count, kpoints: 0 }
+                            });
+                        }, previewDelayMs);
+                        return 2;
+                    }
+                    if (cmd === 'commit') {
+                        const match = /-(\d+)$/.exec(String(payload.expectedCraftToken || ''));
+                        const count = match ? Number(match[1]) : 1;
+                        const totalQty = entry.output.quantity * count;
+                        reply({
+                            success: true,
+                            crafted: Object.assign({}, entry.output, { value: totalQty, quantity: totalQty })
+                        });
+                        return 3;
+                    }
+                    return 0;
+                }
+            }));
+            await new Promise(r => setTimeout(r, 40));
+            const leftQty = document.querySelector('.arm-item-qty') ? document.querySelector('.arm-item-qty').textContent.trim() : '';
+            document.querySelector('.arm-item').click();
+            await new Promise(r => setTimeout(r, 80));
+            const yield1 = document.querySelector('.arm-yield-main') ? document.querySelector('.arm-yield-main').textContent.trim() : '';
+            const owned1 = document.querySelector('.arm-yield-owned') ? document.querySelector('.arm-yield-owned').textContent.trim() : '';
+            const bpQty1 = document.querySelector('.arm-bp-qty') ? document.querySelector('.arm-bp-qty').textContent.trim() : '';
+            const cta1 = document.querySelector('.arm-confirm') ? document.querySelector('.arm-confirm').textContent.trim() : '';
+
+            // Delay preview to verify stale craftCount=1 preview never leaks old totalQuantity=5 during edit.
+            previewDelayMs = 160;
+            const inputBefore = document.querySelector('.arm-count-input');
+            const confirmBefore = document.querySelector('.arm-confirm');
+            inputBefore.focus();
+            inputBefore.value = '3';
+            inputBefore.dispatchEvent(new Event('change', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 20));
+            const yieldWhilePending = document.querySelector('.arm-yield-main').textContent.trim();
+            const bpQtyWhilePending = document.querySelector('.arm-bp-qty').textContent.trim();
+            const ctaWhilePending = document.querySelector('.arm-confirm').textContent.trim();
+            await new Promise(r => setTimeout(r, 200));
+            const yield3 = document.querySelector('.arm-yield-main').textContent.trim();
+            const bpQty3 = document.querySelector('.arm-bp-qty').textContent.trim();
+            const cta3 = document.querySelector('.arm-confirm').textContent.trim();
+            const sameNodes = inputBefore === document.querySelector('.arm-count-input')
+                && confirmBefore === document.querySelector('.arm-confirm')
+                && document.activeElement === inputBefore;
+            const doc = document.querySelector('.arm-doc');
+            const foot = document.querySelector('.arm-doc-foot');
+            const confirmBtn = document.querySelector('.arm-confirm');
+            const docRect = doc.getBoundingClientRect();
+            const footRect = foot.getBoundingClientRect();
+            const confirmRect = confirmBtn.getBoundingClientRect();
+            const footFits = confirmRect.right <= docRect.right + 1
+                && footRect.bottom <= docRect.bottom + 1
+                && doc.scrollWidth <= doc.clientWidth + 1;
+
+            // Commit and check authoritative ×15 toast
+            confirmBtn.click();
+            await new Promise(r => setTimeout(r, 60));
+            const commitToast = toasts.find(t => t.includes('已下线')) || '';
+
+            // Blocked preview must still display expected yield, never 0
+            forceBlocked = true;
+            previewDelayMs = 10;
+            inputBefore.value = '2';
+            inputBefore.dispatchEvent(new Event('change', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 80));
+            const blockedYield = document.querySelector('.arm-yield-main').textContent.trim();
+            const blockedDisabled = document.querySelector('.arm-confirm').disabled;
+
+            return {
+                leftQty, yield1, owned1, bpQty1, cta1,
+                yieldWhilePending, bpQtyWhilePending, ctaWhilePending,
+                yield3, bpQty3, cta3, sameNodes, footFits,
+                commitToast, blockedYield, blockedDisabled
+            };
+        }, { entry: andyEntry, bladeIcon: (bladeMeta && bladeMeta.icon) || '剑圣碎片' });
+
+        assert.equal(armory423.leftQty, '×5', '#423: left armory card must show ×5 badge');
+        assert.match(armory423.yield1, /单次产出 ×5.*5 件/, '#423: armory yield bar must show per-batch and total');
+        assert.equal(armory423.owned1, '现存 12 件', '#423: armory must display owned count');
+        assert.equal(armory423.bpQty1, '×5', '#423: blueprint icon badge must show ×5');
+        assert.equal(armory423.cta1, '投产 1 批·得 5 件', '#423: armory CTA must not say misleading 投产 1 件');
+        assert.match(armory423.yieldWhilePending, /15 件（3 批）/, '#423: pending edit must not show stale 5 件');
+        assert.equal(armory423.bpQtyWhilePending, '×15', '#423: blueprint badge must not show stale ×5');
+        assert.equal(armory423.ctaWhilePending, '核算中…', '#423: CTA must show pending label while awaiting preview');
+        assert.match(armory423.yield3, /15 件（3 批）/, '#423: settled 3-batch yield must show 15 件');
+        assert.equal(armory423.bpQty3, '×15');
+        assert.equal(armory423.cta3, '投产 3 批·得 15 件');
+        assert.equal(armory423.sameNodes, true, '#423: in-place update must preserve stepper/CTA DOM nodes and focus');
+        assert.equal(armory423.footFits, true, '#423: multi-batch CTA must fit cleanly inside .arm-doc without overflow');
+        assert.equal(armory423.commitToast, '已下线 Andy套装碎片 ×15', '#423: commit toast must include authoritative quantity');
+        assert.match(armory423.blockedYield, /10 件（2 批）/, '#423: blocked state must still show expected yield, not 0');
+        assert.equal(armory423.blockedDisabled, true);
+
         assert.deepEqual(errors, []);
-        console.log('Armory icons + #366 geometry passed: 36/64/20 px, 5 cols, list=' + geoBase.listWidth + 'px, body=' + geoBase.bodyHeight + 'px, ' + phases.seen + ' animation frames.');
+        console.log('Armory icons + #366 geometry + #423 multi-unit yield passed: 36/64/20 px, 5 cols, list=' + geoBase.listWidth + 'px, body=' + geoBase.bodyHeight + 'px, ' + phases.seen + ' animation frames.');
     } finally {
         try { if (browser) await browser.close(); }
         finally { server.close(); }

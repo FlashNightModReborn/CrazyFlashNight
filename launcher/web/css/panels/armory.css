@@ -114,6 +114,11 @@
     color:var(--wb-armory-arm-muted);
 }
 .arm-item.active .arm-item-idx { color:var(--wb-armory-arm-red); }
+.arm-item-qty {
+    position:absolute; top:3px; right:5px; font-size:10px; line-height:1; font-weight:700;
+    font-family:Consolas,"Microsoft YaHei",monospace;
+    color:var(--wb-armory-arm-ready);
+}
 .arm-item-icon { display:flex; margin-top:1px; }
 .arm-item-icon .arm-iconwrap { width:36px; height:36px; }
 .arm-item-icon .arm-iconwrap > :is(img, .cfn-layered-icon) {
@@ -192,6 +197,14 @@
     background:var(--wb-armory-print-background); backdrop-filter:blur(2px);
 }
 .arm-bp-fg .arm-iconwrap { width:64px; height:64px; }
+.arm-bp-qty {
+    position:absolute; right:3px; bottom:3px; padding:1px 5px;
+    font-size:11px; line-height:1.1; font-weight:700;
+    font-family:Consolas,"Microsoft YaHei",monospace;
+    color:var(--wb-armory-arm-ink);
+    background:var(--wb-armory-arm-panel-2);
+    border:1px solid var(--wb-armory-arm-ready);
+}
 .arm-bp-tag {
     position:absolute; right:12px; bottom:8px; font-size:10px; letter-spacing:.2em;
     color:var(--wb-armory-print-ink); font-family:Consolas,monospace;
@@ -214,6 +227,18 @@
 }
 .arm-doc-head small {
     flex:none; font-size:10.5px; letter-spacing:.14em; color:var(--wb-armory-arm-muted);
+}
+.arm-doc-yield {
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex:none;
+    padding:3px 8px;
+    border-left:2px solid var(--wb-armory-arm-ready);
+    background:var(--wb-armory-requirement-background);
+    font-size:11.5px; line-height:1.3;
+}
+.arm-yield-main { font-weight:700; color:var(--wb-armory-arm-ink); }
+.arm-yield-owned {
+    flex:none; font-size:11px; color:var(--wb-armory-arm-muted);
+    font-family:Consolas,"Microsoft YaHei",monospace;
 }
 .arm-doc-desc { margin:0; font-size:12px; line-height:1.5; color:var(--wb-armory-arm-panel-color); flex:none; }
 
@@ -295,6 +320,7 @@
     clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);
     transition:var(--wb-armory-confirm-transition);
 }
+.arm-confirm.is-batch-multi { padding:7px 14px; font-size:12px; letter-spacing:.06em; }
 .arm-confirm:hover:not(:disabled) {
     box-shadow:0 0 16px var(--wb-armory-confirm-glow), 0 4px 10px var(--wb-armory-raised-shadow);
 }

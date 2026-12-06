@@ -500,7 +500,7 @@ var CookingPanel = (function() {
                 || !_preview || !_preview.canCommit || !_preview.craftToken || !_selectedRecipe) return;
         _busy = true; _commitFeedback = null; renderRight();
         var generation = _generation;
-        var craftedName = _selectedRecipe.title;
+        var craftedName = (_selectedRecipe.output && _selectedRecipe.output.displayName) || _selectedRecipe.title;
         _host.request('commit', {category:'烹饪',
             expectedCraftToken:_preview.craftToken}, function(response) {
             if (generation !== _generation || !_el) return;
@@ -508,8 +508,14 @@ var CookingPanel = (function() {
             if (response && response.success) {
                 var modSuffix = (response.returnedMods && response.returnedMods.length)
                     ? '（已自动卸下返还插件至材料栏）' : '';
-                toast('已烹饪 ' + (response.crafted && response.crafted.displayName
-                    ? response.crafted.displayName : craftedName) + modSuffix, 'success', {silent:true});
+                var toastText = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                    && typeof CraftingWorkshopSession.formatCraftedToast === 'function')
+                    ? CraftingWorkshopSession.formatCraftedToast('已烹饪 ', response.crafted, craftedName)
+                    : ('已烹饪 ' + ((response.crafted && response.crafted.displayName) || craftedName)
+                        + (response.crafted && response.crafted.itemKind !== 'equipment'
+                            && Number(response.crafted.quantity) > 0
+                            ? (' ×' + Math.floor(Number(response.crafted.quantity))) : ''));
+                toast(toastText + modSuffix, 'success', {silent:true});
                 cue('success');
                 _commitFeedback = null;
                 _preview = null;
@@ -751,12 +757,25 @@ var CookingPanel = (function() {
         thumb.className = 'cooking-dish-thumb sm';
         thumb.innerHTML = _host.iconHtml(recipe.output.icon, 'cooking-icon');
         _host.bindTooltip(thumb, recipe.output);
+        var summary = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+            && typeof CraftingWorkshopSession.projectOutputSummary === 'function')
+            ? CraftingWorkshopSession.projectOutputSummary(recipe, _preview, _craftCount, {
+                unitWord: '份',
+                ownedWord: '现有',
+                previewBusy: _previewBusy
+            }) : {
+                isMultiUnit: false,
+                totalQuantity: recipe.batchEligible ? _craftCount : 1,
+                shortYieldText: '本次产出 ' + (recipe.batchEligible ? _craftCount : 1) + ' 份',
+                ownedText: recipe.owned ? ('现有 ' + recipe.owned.total + ' 份') : ''
+            };
         var titleBlock = document.createElement('div');
         titleBlock.className = 'cooking-recipe-title';
         var title = document.createElement('b');
-        title.textContent = recipe.title;
+        title.textContent = (recipe.output && recipe.output.displayName) || recipe.title;
         var owned = document.createElement('small');
-        owned.textContent = '现有 ' + recipe.owned.total + ' 份';
+        owned.textContent = summary.shortYieldText
+            + (summary.ownedText ? (' · ' + summary.ownedText) : (' · 现有 ' + recipe.owned.total + ' 份'));
         titleBlock.appendChild(title); titleBlock.appendChild(owned);
         head.appendChild(thumb); head.appendChild(titleBlock);
         card.appendChild(head);
@@ -824,7 +843,7 @@ var CookingPanel = (function() {
             stepper.className = 'cooking-count';
             var minus = document.createElement('button');
             minus.type = 'button'; minus.textContent = '−';
-            minus.setAttribute('aria-label', '减少一份');
+            minus.setAttribute('aria-label', summary.isMultiUnit ? '减少一批' : '减少一份');
             minus.disabled = _craftCount <= 1 || _busy || _procurementBusy || isRemoteBuying();
             minus.addEventListener('click', function() { setCraftCount(_craftCount - 1); });
             var input = document.createElement('input');
@@ -832,7 +851,7 @@ var CookingPanel = (function() {
             input.type = 'text'; input.inputMode = 'numeric';
             input.value = String(_craftCount);
             input.disabled = _busy || _procurementBusy || isRemoteBuying();
-            input.setAttribute('aria-label', '烹饪份数');
+            input.setAttribute('aria-label', summary.isMultiUnit ? '烹饪批数' : '烹饪份数');
             input.addEventListener('change', function() {
                 setCraftCount(Number(input.value));
             });
@@ -846,7 +865,7 @@ var CookingPanel = (function() {
             });
             var plus = document.createElement('button');
             plus.type = 'button'; plus.textContent = '+';
-            plus.setAttribute('aria-label', '增加一份');
+            plus.setAttribute('aria-label', summary.isMultiUnit ? '增加一批' : '增加一份');
             plus.disabled = _craftCount >= maxCount() || _busy || _procurementBusy || isRemoteBuying();
             plus.addEventListener('click', function() { setCraftCount(_craftCount + 1); });
             stepper.appendChild(minus); stepper.appendChild(input); stepper.appendChild(plus);
@@ -860,7 +879,12 @@ var CookingPanel = (function() {
         var confirm = document.createElement('button');
         confirm.type = 'button';
         confirm.className = 'cooking-confirm';
-        confirm.textContent = _busy ? '烹饪中…' : remoteBuying ? '代购中…' : _previewBusy ? '核算中…' : '确认烹饪';
+        var idleLabel = recipe.batchEligible
+            ? (summary.isMultiUnit
+                ? ('烹饪（得 ' + summary.totalQuantity + ' 份）')
+                : (_craftCount > 1 ? ('确认烹饪 ' + summary.totalQuantity + ' 份') : '确认烹饪'))
+            : '确认烹饪';
+        confirm.textContent = _busy ? '烹饪中…' : remoteBuying ? '代购中…' : _previewBusy ? '核算中…' : idleLabel;
         var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy
             && !_procurementBusy && !remoteBuying;
         confirm.disabled = !committable;

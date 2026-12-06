@@ -1,6 +1,6 @@
 /** Shared headless session primitives for crafting workshops (preview coalescing,
  *  draft count preservation, bounded shop-return restoration, procurement row
- *  projection and #383 returned-mod summary formatting). */
+ *  projection, output yield/toast projection and #383 returned-mod formatting). */
 (function(root, factory) {
     'use strict';
     var api = factory();
@@ -186,6 +186,143 @@
             && Math.floor(value) === value && value >= 0;
     }
 
+    function strictPositiveInt(value) {
+        return typeof value === 'number' && isFinite(value)
+            && Math.floor(value) === value && value >= 1;
+    }
+
+    function resolveOutputDisplayName(recipe) {
+        if (!recipe || typeof recipe !== 'object') return '';
+        var out = recipe.output && typeof recipe.output === 'object' ? recipe.output : null;
+        if (out && typeof out.displayName === 'string' && out.displayName) return out.displayName;
+        if (out && typeof out.name === 'string' && out.name) return out.name;
+        return typeof recipe.title === 'string' ? recipe.title : '';
+    }
+
+    /** Project authoritative output quantity and owned summary without leaking stale preview totals
+     *  or mistaking equipment enhancementLevel/value for item quantity. */
+    function projectOutputSummary(recipe, preview, craftCount, options) {
+        options = options || {};
+        var unitWord = typeof options.unitWord === 'string' && options.unitWord ? options.unitWord : '件';
+        var ownedWord = typeof options.ownedWord === 'string' && options.ownedWord ? options.ownedWord : '现存';
+        var previewBusy = options.previewBusy === true;
+        var requestedCount = normalizeCount(craftCount == null ? 1 : craftCount, 99);
+        var recipeOutput = recipe && recipe.output && typeof recipe.output === 'object' ? recipe.output : null;
+        var previewOutput = preview && preview.output && typeof preview.output === 'object' ? preview.output : null;
+        var previewRecipeMatches = !!(preview && (preview.recipeIndex == null || recipe == null
+            || recipe.recipeIndex == null || Number(preview.recipeIndex) === Number(recipe.recipeIndex)));
+        var previewCountMatches = !!(preview && (preview.craftCount == null
+            ? requestedCount === 1 : Number(preview.craftCount) === requestedCount));
+        var previewCurrent = !!(previewOutput && previewRecipeMatches && previewCountMatches && !previewBusy);
+        var isEquipment = !!((previewCurrent && previewOutput.itemKind === 'equipment')
+            || (recipeOutput && recipeOutput.itemKind === 'equipment'));
+        var batchEligible = !isEquipment && !!(recipe && recipe.batchEligible === true);
+        var effectiveBatches = batchEligible ? requestedCount : 1;
+
+        var unitQuantity = 1;
+        var hasExplicitUnitQty = false;
+        if (!isEquipment) {
+            if (recipeOutput && strictPositiveInt(recipeOutput.quantity)) {
+                unitQuantity = recipeOutput.quantity;
+                hasExplicitUnitQty = true;
+            } else if (recipeOutput && recipeOutput.itemKind !== 'equipment'
+                    && strictPositiveInt(recipeOutput.value)) {
+                unitQuantity = recipeOutput.value;
+                hasExplicitUnitQty = true;
+            }
+        }
+
+        var totalQuantity = 1;
+        if (!isEquipment) {
+            if (previewCurrent) {
+                var delivery = preview.outputDelivery && typeof preview.outputDelivery === 'object'
+                    ? preview.outputDelivery : null;
+                if (strictPositiveInt(previewOutput.quantity)) {
+                    totalQuantity = previewOutput.quantity;
+                } else if (delivery && strictPositiveInt(delivery.quantity)) {
+                    totalQuantity = delivery.quantity;
+                } else {
+                    totalQuantity = unitQuantity * effectiveBatches;
+                }
+                if (!hasExplicitUnitQty && totalQuantity >= effectiveBatches
+                        && totalQuantity % effectiveBatches === 0) {
+                    unitQuantity = totalQuantity / effectiveBatches;
+                }
+            } else {
+                totalQuantity = unitQuantity * effectiveBatches;
+            }
+        }
+
+        var enhancementLevel = 0;
+        if (isEquipment) {
+            if (previewCurrent && strictPositiveInt(previewOutput.enhancementLevel)) {
+                enhancementLevel = previewOutput.enhancementLevel;
+            } else if (recipeOutput && strictPositiveInt(recipeOutput.enhancementLevel)) {
+                enhancementLevel = recipeOutput.enhancementLevel;
+            }
+        }
+
+        var ownedTotal = (recipe && recipe.owned && typeof recipe.owned === 'object'
+            && strictNonNegativeInt(recipe.owned.total)) ? recipe.owned.total : null;
+        var isMultiUnit = !isEquipment && unitQuantity > 1;
+
+        var yieldLabel;
+        var shortYieldText;
+        if (isEquipment) {
+            var enhSuffix = enhancementLevel > 1 ? ('（强化 +' + enhancementLevel + '）') : '';
+            yieldLabel = '本次产出 1 ' + unitWord + enhSuffix;
+            shortYieldText = '本次产出 1 ' + unitWord + (enhancementLevel > 1 ? (' +' + enhancementLevel) : '');
+        } else if (isMultiUnit) {
+            if (effectiveBatches > 1) {
+                yieldLabel = '单次 ×' + unitQuantity + ' · 本次产出 ' + totalQuantity + ' ' + unitWord
+                    + '（' + effectiveBatches + ' 批）';
+                shortYieldText = '本次产出 ' + totalQuantity + ' ' + unitWord
+                    + '（' + unitQuantity + ' ' + unitWord + '/次 × ' + effectiveBatches + '）';
+            } else {
+                yieldLabel = '单次产出 ×' + unitQuantity + ' · 本次获得 ' + totalQuantity + ' ' + unitWord;
+                shortYieldText = '本次产出 ' + totalQuantity + ' ' + unitWord
+                    + '（' + unitQuantity + ' ' + unitWord + '/次）';
+            }
+        } else {
+            yieldLabel = '本次产出 ' + totalQuantity + ' ' + unitWord;
+            shortYieldText = '本次产出 ' + totalQuantity + ' ' + unitWord;
+        }
+
+        var ownedText = ownedTotal != null ? (ownedWord + ' ' + ownedTotal + ' ' + unitWord) : '';
+        var summaryLine = ownedText ? (yieldLabel + ' · ' + ownedText) : yieldLabel;
+
+        return {
+            isEquipment: isEquipment,
+            batchEligible: batchEligible,
+            craftCount: effectiveBatches,
+            unitQuantity: unitQuantity,
+            totalQuantity: totalQuantity,
+            ownedTotal: ownedTotal,
+            enhancementLevel: enhancementLevel,
+            isPreviewCurrent: previewCurrent,
+            isPending: previewBusy,
+            isMultiUnit: isMultiUnit,
+            unitWord: unitWord,
+            unitBadgeText: isMultiUnit ? ('×' + unitQuantity) : '',
+            totalBadgeText: '×' + totalQuantity,
+            yieldLabel: yieldLabel,
+            shortYieldText: shortYieldText,
+            ownedText: ownedText,
+            summaryLine: summaryLine
+        };
+    }
+
+    /** Format commit success toast with authoritative crafted quantity for stackable items. */
+    function formatCraftedToast(prefix, crafted, fallbackName) {
+        var out = crafted && typeof crafted === 'object' ? crafted : null;
+        var name = (out && typeof out.displayName === 'string' && out.displayName)
+            || (out && typeof out.name === 'string' && out.name)
+            || (typeof fallbackName === 'string' ? fallbackName : '');
+        var isEquipment = !!(out && out.itemKind === 'equipment');
+        var qty = (!isEquipment && out && strictPositiveInt(out.quantity)) ? out.quantity : null;
+        return String(prefix || '') + name + (qty != null ? (' ×' + qty) : '');
+    }
+
     /** Bounded one-shot return context across crafting -> npcshop/kshop -> crafting replace. */
     function saveReturnContext(ctx) {
         if (!ctx || typeof ctx.category !== 'string' || !ctx.category
@@ -363,6 +500,9 @@
         consumeReturnContext: consumeReturnContext,
         clearReturnContext: clearReturnContext,
         projectMaterialProcurement: projectMaterialProcurement,
-        formatReturnedMods: formatReturnedMods
+        formatReturnedMods: formatReturnedMods,
+        resolveOutputDisplayName: resolveOutputDisplayName,
+        projectOutputSummary: projectOutputSummary,
+        formatCraftedToast: formatCraftedToast
     };
 });

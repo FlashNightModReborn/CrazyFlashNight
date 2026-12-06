@@ -251,6 +251,20 @@
     letter-spacing: 1.5px;
     color: var(--isp-ink-dim);
 }
+.isp-doc-yield {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 5px 10px;
+    border-left: 2px solid var(--isp-bronze);
+    background: var(--wb-ironspear-detail-background);
+    font-size: 11.5px;
+    color: var(--isp-ink);
+}
+.isp-yield-main { font-weight: 700; color: var(--isp-bronze); }
+.isp-yield-owned { font-size: 11px; color: var(--isp-ink-dim); }
 .isp-doc-intro {
     margin: 14px 0;
     overflow: hidden;

@@ -216,4 +216,101 @@ test('hasMissingMaterials and remote-buy copy constants handle missing vs satisf
     }), true);
 });
 
+test('projectOutputSummary projects multi-unit yield, prevents stale preview leakage, and separates equipment enhancementLevel from quantity', () => {
+    const multiRecipe = {
+        recipeIndex: 37,
+        title: 'Andy套装碎片图纸',
+        batchEligible: true,
+        output: { name: 'Andy套装碎片', displayName: 'Andy套装碎片', itemKind: 'stack', value: 5, quantity: 5, enhancementLevel: 0 },
+        owned: { total: 20 }
+    };
+
+    // Single batch (1 * 5 = 5)
+    const oneBatch = Session.projectOutputSummary(multiRecipe, {
+        recipeIndex: 37,
+        craftCount: 1,
+        canCommit: true,
+        output: { itemKind: 'stack', value: 5, quantity: 5, enhancementLevel: 0 },
+        outputDelivery: { available: true, quantity: 5 }
+    }, 1, { unitWord: '件', ownedWord: '现存', previewBusy: false });
+    assert.equal(oneBatch.unitQuantity, 5);
+    assert.equal(oneBatch.totalQuantity, 5);
+    assert.equal(oneBatch.isMultiUnit, true);
+    assert.equal(oneBatch.isPreviewCurrent, true);
+    assert.equal(oneBatch.unitBadgeText, '×5');
+    assert.equal(oneBatch.totalBadgeText, '×5');
+    assert.equal(oneBatch.ownedText, '现存 20 件');
+    assert.match(oneBatch.yieldLabel, /单次产出 ×5.*5 件/);
+
+    // Stale preview guard: user switches to 3 batches while old craftCount=1 preview lingers.
+    const staleWhileEditing = Session.projectOutputSummary(multiRecipe, {
+        recipeIndex: 37,
+        craftCount: 1,
+        canCommit: false,
+        output: { itemKind: 'stack', value: 5, quantity: 5, enhancementLevel: 0 }
+    }, 3, { unitWord: '件', ownedWord: '现存', previewBusy: true });
+    assert.equal(staleWhileEditing.isPreviewCurrent, false);
+    assert.equal(staleWhileEditing.totalQuantity, 15, 'must not leak stale craftCount=1 totalQuantity=5');
+    assert.match(staleWhileEditing.yieldLabel, /单次 ×5.*15 件（3 批）/);
+
+    // Blocked preview (missing materials / inventory full) must still show expected output, never 0.
+    const blockedThree = Session.projectOutputSummary(multiRecipe, {
+        recipeIndex: 37,
+        craftCount: 3,
+        canCommit: false,
+        blockingError: 'material_missing',
+        output: { itemKind: 'stack', value: 15, quantity: 15, enhancementLevel: 0 },
+        outputDelivery: { available: true, quantity: 15 }
+    }, 3, { unitWord: '份', ownedWord: '现有', previewBusy: false });
+    assert.equal(blockedThree.isPreviewCurrent, true);
+    assert.equal(blockedThree.totalQuantity, 15);
+    assert.equal(blockedThree.shortYieldText, '本次产出 15 份（5 份/次 × 3）');
+
+    // Equipment: value=13 is enhancementLevel, NEVER item quantity.
+    const equipRecipe = {
+        recipeIndex: 4,
+        title: '强化13的k5项链打造图纸',
+        batchEligible: false,
+        output: { name: '诛神项链', displayName: '诛神项链', itemKind: 'equipment', value: 13, quantity: 1, enhancementLevel: 13 },
+        owned: { total: 2 }
+    };
+    const equipSummary = Session.projectOutputSummary(equipRecipe, {
+        recipeIndex: 4,
+        craftCount: 1,
+        canCommit: true,
+        output: { itemKind: 'equipment', value: 13, quantity: 1, enhancementLevel: 13 }
+    }, 3, { unitWord: '件', ownedWord: '现存', previewBusy: false });
+    assert.equal(equipSummary.isEquipment, true);
+    assert.equal(equipSummary.isMultiUnit, false);
+    assert.equal(equipSummary.craftCount, 1);
+    assert.equal(equipSummary.unitQuantity, 1);
+    assert.equal(equipSummary.totalQuantity, 1);
+    assert.equal(equipSummary.enhancementLevel, 13);
+    assert.equal(equipSummary.unitBadgeText, '');
+    assert.match(equipSummary.yieldLabel, /本次产出 1 件（强化 \+13）/);
+    assert.equal(equipSummary.ownedText, '现存 2 件');
+});
+
+test('resolveOutputDisplayName and formatCraftedToast separate product displayName from recipe title and append stack quantities', () => {
+    assert.equal(Session.resolveOutputDisplayName({
+        title: '基础毒理化改造',
+        output: { name: '稀释的毒', displayName: '稀释的毒' }
+    }), '稀释的毒');
+    assert.equal(Session.resolveOutputDisplayName({
+        title: '普通hp药剂升级',
+        output: { name: '抗生素', displayName: '' }
+    }), '抗生素');
+    assert.equal(Session.resolveOutputDisplayName({ title: '兜底配方名' }), '兜底配方名');
+
+    assert.equal(Session.formatCraftedToast('已下线 ', {
+        displayName: 'Andy套装碎片', itemKind: 'stack', quantity: 15, value: 15
+    }, 'Andy套装碎片图纸'), '已下线 Andy套装碎片 ×15');
+    assert.equal(Session.formatCraftedToast('已合成 ', {
+        displayName: '合成纳米毒', itemKind: 'stack', quantity: 5, value: 5
+    }, '合成纳米毒'), '已合成 合成纳米毒 ×5');
+    assert.equal(Session.formatCraftedToast('已下线 ', {
+        displayName: '诛神项链', itemKind: 'equipment', quantity: 1, value: 13, enhancementLevel: 13
+    }, '诛神项链'), '已下线 诛神项链');
+});
+
 console.log('crafting workshop session tests: ' + passed + '/' + passed);

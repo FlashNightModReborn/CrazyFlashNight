@@ -74,12 +74,19 @@
     padding:4px 6px 6px 2px;
 }
 .chem-cell {
+    position:relative;
     display:flex; flex-direction:column; align-items:center; gap:3px;
     padding:7px 5px 6px;
     border:1px dashed var(--ch-line); border-radius:2px;
     background:var(--wb-chemistry-chem-cell-background);
     color:var(--ch-ink); cursor:pointer;
     transition:var(--wb-chemistry-chem-cell-transition);
+}
+.chem-cell-qty {
+    position:absolute; top:3px; right:5px;
+    font-size:10px; line-height:1; font-weight:700;
+    font-family:Consolas,"Microsoft YaHei",monospace;
+    color:var(--ch-accent);
 }
 .chem-cell:hover {
     border-color:var(--wb-chemistry-chem-cell-hover-border-color);
@@ -219,12 +226,21 @@
     display:flex; flex-direction:column; align-items:center; gap:6px;
 }
 .chem-result-figure {
+    position:relative;
     width:120px; height:120px;
     display:flex; align-items:center; justify-content:center;
     border:1.5px solid var(--ch-line-strong); border-radius:2px;
     background:var(--wb-chemistry-chem-result-figure-background);
     box-shadow:var(--wb-chemistry-chem-result-figure-box-shadow);
     animation:var(--wb-chemistry-chem-result-figure-animation);
+}
+.chem-result-qty {
+    position:absolute; right:5px; bottom:4px;
+    padding:1px 6px; border-radius:2px;
+    border:1px solid var(--ch-line-strong);
+    background:var(--wb-chemistry-chem-panel-chem-blueprint-background-color);
+    color:var(--ch-accent);
+    font:700 12px/1.15 Consolas,"Microsoft YaHei",monospace;
 }
 @keyframes chem-result-in {
     from { opacity:0; transform:scale(.92); }
@@ -234,7 +250,15 @@
     font:700 14px/1.3 "Microsoft YaHei",sans-serif;
     color:var(--ch-ink); letter-spacing:.06em; text-align:center;
 }
-.chem-result-owned { font-size:10px; color:var(--ch-muted); }
+.chem-result-recipe {
+    font-size:10px; line-height:1.2; color:var(--ch-muted); text-align:center;
+}
+.chem-result-yield {
+    padding:2px 8px; border:1px solid var(--ch-line); border-radius:2px;
+    font:700 11px/1.25 "Microsoft YaHei",sans-serif;
+    color:var(--ch-accent); text-align:center;
+}
+.chem-result-owned { font-size:10.5px; color:var(--ch-muted); }
 .chem-blueprint-note {
     padding:12px 8px; color:var(--ch-muted); font-size:11px; text-align:center;
 }
@@ -289,6 +313,7 @@
     letter-spacing:.18em; cursor:pointer;
     transition:var(--wb-chemistry-chem-confirm-transition);
 }
+.chem-confirm.is-yield-label { padding:8px 14px; letter-spacing:.08em; }
 .chem-confirm:hover:not(:disabled) {
     background:var(--wb-chemistry-chem-confirm-hover-not-disabled-background);
     box-shadow:var(--wb-chemistry-chem-confirm-hover-not-disabled-box-shadow);

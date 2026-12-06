@@ -278,8 +278,9 @@ var ChemistryPanel = (function() {
         var out = [];
         for (var i = 0; i < _recipes.length; i++) {
             var recipe = _recipes[i];
-            var displayName = String((recipe && recipe.output && recipe.output.displayName) || recipe.title || '').toLowerCase();
-            if (displayName.indexOf(q) !== -1) out.push(recipe);
+            var displayName = outputDisplayName(recipe).toLowerCase();
+            var title = String((recipe && recipe.title) || '').toLowerCase();
+            if (displayName.indexOf(q) !== -1 || title.indexOf(q) !== -1) out.push(recipe);
         }
         return out;
     }
@@ -304,6 +305,61 @@ var ChemistryPanel = (function() {
     function remoteBuyText(prop, fallback) {
         return (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
             && CraftingWorkshopSession[prop]) || fallback;
+    }
+
+    function outputDisplayName(recipe) {
+        if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.resolveOutputDisplayName === 'function') {
+            return CraftingWorkshopSession.resolveOutputDisplayName(recipe);
+        }
+        return String((recipe && recipe.output && (recipe.output.displayName || recipe.output.name))
+            || (recipe && recipe.title) || '');
+    }
+
+    function outputSummary(recipe, preview, craftCount) {
+        if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.projectOutputSummary === 'function') {
+            return CraftingWorkshopSession.projectOutputSummary(recipe, preview, craftCount, {
+                unitWord: '份',
+                ownedWord: '现有',
+                previewBusy: _previewBusy
+            });
+        }
+        var out = recipe && recipe.output || {};
+        var equip = out.itemKind === 'equipment';
+        var batch = !equip && !!(recipe && recipe.batchEligible === true);
+        var batches = batch ? Math.max(1, Math.floor(Number(craftCount) || 1)) : 1;
+        var unit = equip ? 1 : (Number(out.quantity) > 0 && Math.floor(Number(out.quantity)) === Number(out.quantity)
+            ? Number(out.quantity) : 1);
+        var previewMatches = !!(preview && preview.output && !_previewBusy
+            && (preview.craftCount == null ? batches === 1 : Number(preview.craftCount) === batches));
+        var total = equip ? 1 : (previewMatches && Number(preview.output.quantity) > 0
+            ? Number(preview.output.quantity) : unit * batches);
+        var ownedTotal = recipe && recipe.owned && typeof recipe.owned.total === 'number'
+            ? recipe.owned.total : null;
+        var multi = !equip && unit > 1;
+        var shortYieldText = equip ? '本次产出 1 份' : (multi
+            ? (batches > 1 ? ('本次产出 ' + total + ' 份（' + unit + ' 份/次 × ' + batches + '）')
+                : ('本次产出 ' + total + ' 份（' + unit + ' 份/次）'))
+            : ('本次产出 ' + total + ' 份'));
+        var ownedText = ownedTotal != null ? ('现有 ' + ownedTotal + ' 份') : '';
+        return {
+            isEquipment: equip, batchEligible: batch, craftCount: batches,
+            unitQuantity: unit, totalQuantity: total, ownedTotal: ownedTotal,
+            isMultiUnit: multi, unitBadgeText: multi ? ('×' + unit) : '',
+            totalBadgeText: '×' + total, shortYieldText: shortYieldText, ownedText: ownedText
+        };
+    }
+
+    function formatToast(prefix, crafted, fallbackName) {
+        if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.formatCraftedToast === 'function') {
+            return CraftingWorkshopSession.formatCraftedToast(prefix, crafted, fallbackName);
+        }
+        var name = (crafted && crafted.displayName) || fallbackName || '';
+        var qty = (crafted && crafted.itemKind !== 'equipment' && Number(crafted.quantity) > 0)
+            ? Math.floor(Number(crafted.quantity)) : null;
+        return prefix + name + (qty != null ? (' ×' + qty) : '');
     }
 
     function buildRemoteBuyButton(cls, onClick) {
@@ -403,7 +459,7 @@ var ChemistryPanel = (function() {
                 || !_preview || !_preview.canCommit || !_preview.craftToken || !_selectedRecipe) return;
         _busy = true; _commitFeedback = null; renderBlueprint();
         var generation = _generation;
-        var craftedName = _selectedRecipe.title;
+        var craftedName = outputDisplayName(_selectedRecipe);
         _host.request('commit', {category:'化学生产',
             expectedCraftToken:_preview.craftToken}, function(response) {
             if (generation !== _generation || !_el) return;
@@ -411,8 +467,7 @@ var ChemistryPanel = (function() {
             if (response && response.success) {
                 var modSuffix = (response.returnedMods && response.returnedMods.length)
                     ? '（已自动卸下返还插件至材料栏）' : '';
-                toast('已合成 ' + (response.crafted && response.crafted.displayName
-                    ? response.crafted.displayName : craftedName) + modSuffix, 'success', {silent:true});
+                toast(formatToast('已合成 ', response.crafted, craftedName) + modSuffix, 'success', {silent:true});
                 cue('success');
                 _commitFeedback = null;
                 _preview = null;
@@ -493,12 +548,21 @@ var ChemistryPanel = (function() {
             var icon = document.createElement('span');
             icon.className = 'chem-cell-icon';
             mountIcon(icon, recipe.output.icon, 'chem-icon');
+            var cellSummary = outputSummary(recipe, null, 1);
+            var cellNameText = outputDisplayName(recipe);
             var name = document.createElement('span');
             name.className = 'chem-cell-name';
-            name.textContent = recipe.title;
+            name.textContent = cellNameText;
             var state = document.createElement('span');
             state.className = 'chem-cell-state';
             state.textContent = availabilityLabel(recipe);
+            if (cellSummary.unitBadgeText) {
+                var qtyBadge = document.createElement('span');
+                qtyBadge.className = 'chem-cell-qty';
+                qtyBadge.textContent = cellSummary.unitBadgeText;
+                cell.appendChild(qtyBadge);
+            }
+            if (recipe.title && recipe.title !== cellNameText) cell.title = recipe.title;
             cell.appendChild(icon); cell.appendChild(name); cell.appendChild(state);
             _host.bindTooltip(cell, recipe.output);
             cell.addEventListener('click', bindRecipe(recipe.recipeIndex));
@@ -733,18 +797,34 @@ var ChemistryPanel = (function() {
 
     function renderResult() {
         var recipe = _selectedRecipe;
+        var summary = outputSummary(recipe, _preview, _craftCount);
+        var dispName = outputDisplayName(recipe);
         var figure = document.createElement('div');
         figure.className = 'chem-result-figure';
         mountIcon(figure, recipe.output.icon, 'chem-icon-lg');
+        var qtyTag = document.createElement('span');
+        qtyTag.className = 'chem-result-qty';
+        qtyTag.textContent = summary.totalBadgeText;
+        figure.appendChild(qtyTag);
         _host.bindTooltip(figure, recipe.output);
         _resultEl.appendChild(figure);
         var name = document.createElement('div');
         name.className = 'chem-result-name';
-        name.textContent = recipe.title;
+        name.textContent = dispName;
         _resultEl.appendChild(name);
+        if (recipe.title && recipe.title !== dispName) {
+            var recipeSub = document.createElement('div');
+            recipeSub.className = 'chem-result-recipe';
+            recipeSub.textContent = recipe.title;
+            _resultEl.appendChild(recipeSub);
+        }
+        var yieldEl = document.createElement('div');
+        yieldEl.className = 'chem-result-yield';
+        yieldEl.textContent = summary.shortYieldText;
+        _resultEl.appendChild(yieldEl);
         var owned = document.createElement('div');
         owned.className = 'chem-result-owned';
-        owned.textContent = '现有 ' + recipe.owned.total + ' 份';
+        owned.textContent = summary.ownedText || ('现有 ' + (recipe.owned ? recipe.owned.total : 0) + ' 份');
         _resultEl.appendChild(owned);
         if (_preview && hasMissingMaterials(_preview) && canRemoteBuy()) {
             var remoteHint = document.createElement('div');
@@ -756,13 +836,14 @@ var ChemistryPanel = (function() {
 
     function renderFoot() {
         var recipe = _selectedRecipe;
+        var summary = outputSummary(recipe, _preview, _craftCount);
         var remoteBuying = isRemoteBuying();
         if (recipe.batchEligible) {
             var stepper = document.createElement('div');
             stepper.className = 'chem-count';
             var minus = document.createElement('button');
             minus.type = 'button'; minus.textContent = '−';
-            minus.setAttribute('aria-label', '减少一份');
+            minus.setAttribute('aria-label', summary.isMultiUnit ? '减少一批' : '减少一份');
             minus.disabled = _craftCount <= 1 || _busy || _procurementBusy || remoteBuying;
             minus.addEventListener('click', function() { setCraftCount(_craftCount - 1); });
             var input = document.createElement('input');
@@ -770,7 +851,7 @@ var ChemistryPanel = (function() {
             input.type = 'text'; input.inputMode = 'numeric';
             input.value = String(_craftCount);
             input.disabled = _busy || _procurementBusy || remoteBuying;
-            input.setAttribute('aria-label', '合成份数');
+            input.setAttribute('aria-label', summary.isMultiUnit ? '合成批数' : '合成份数');
             input.addEventListener('change', function() {
                 setCraftCount(Number(input.value));
             });
@@ -784,7 +865,7 @@ var ChemistryPanel = (function() {
             });
             var plus = document.createElement('button');
             plus.type = 'button'; plus.textContent = '+';
-            plus.setAttribute('aria-label', '增加一份');
+            plus.setAttribute('aria-label', summary.isMultiUnit ? '增加一批' : '增加一份');
             plus.disabled = _craftCount >= maxCount() || _busy || _procurementBusy || remoteBuying;
             plus.addEventListener('click', function() { setCraftCount(_craftCount + 1); });
             stepper.appendChild(minus); stepper.appendChild(input); stepper.appendChild(plus);
@@ -810,7 +891,18 @@ var ChemistryPanel = (function() {
         var confirm = document.createElement('button');
         confirm.type = 'button';
         confirm.className = 'chem-confirm';
-        confirm.textContent = _busy ? '合成中…' : remoteBuying ? '代购中…' : _previewBusy ? '核算中…' : '确认合成';
+        var idleLabel = recipe.batchEligible
+            ? (summary.isMultiUnit
+                ? ('确认合成（得 ' + summary.totalQuantity + ' 份）')
+                : (_craftCount > 1 ? ('确认合成 ' + summary.totalQuantity + ' 份') : '确认合成'))
+            : '确认合成';
+        if (recipe.batchEligible && (summary.isMultiUnit || _craftCount > 1)) {
+            confirm.classList.add('is-yield-label');
+        }
+        confirm.textContent = _busy ? '合成中…' : remoteBuying ? '代购中…' : _previewBusy ? '核算中…' : idleLabel;
+        confirm.setAttribute('aria-label', recipe.batchEligible
+            ? ('确认合成 ' + outputDisplayName(recipe) + '，本次获得 ' + summary.totalQuantity + ' 份')
+            : ('确认合成 ' + outputDisplayName(recipe)));
         var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy
             && !_procurementBusy && !remoteBuying;
         confirm.disabled = !committable;
@@ -826,6 +918,7 @@ var ChemistryPanel = (function() {
 
     // 汇聚线：材料行右缘 → 水平 → 斜向 → 结果图标左缘中点
     function drawWires() {
+        _wiresEl.innerHTML = '';
         var rows = _matsEl.querySelectorAll('.chem-mat[data-arc]');
         var figure = _resultEl.querySelector('.chem-result-figure');
         if (!rows.length || !figure) return;

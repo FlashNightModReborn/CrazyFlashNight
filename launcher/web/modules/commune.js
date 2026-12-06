@@ -392,7 +392,7 @@ var CommunePanel = (function() {
                 || !_preview || !_preview.canCommit || !_preview.craftToken || !_selectedRecipe) return;
         _busy = true; _commitFeedback = null; renderDoc();
         var generation = _generation;
-        var craftedName = _selectedRecipe.title;
+        var craftedName = (_selectedRecipe.output && _selectedRecipe.output.displayName) || _selectedRecipe.title;
         _host.request('commit', {category:'公社防具',
             expectedCraftToken:_preview.craftToken}, function(response) {
             if (generation !== _generation || !_el) return;
@@ -400,8 +400,14 @@ var CommunePanel = (function() {
             if (response && response.success) {
                 var modSuffix = (response.returnedMods && response.returnedMods.length)
                     ? '（已自动卸下返还插件至材料栏）' : '';
-                toast('已下线 ' + (response.crafted && response.crafted.displayName
-                    ? response.crafted.displayName : craftedName) + modSuffix, 'success', {silent:true});
+                var toastText = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                    && typeof CraftingWorkshopSession.formatCraftedToast === 'function')
+                    ? CraftingWorkshopSession.formatCraftedToast('已下线 ', response.crafted, craftedName)
+                    : ('已下线 ' + ((response.crafted && response.crafted.displayName) || craftedName)
+                        + (response.crafted && response.crafted.itemKind !== 'equipment'
+                            && Number(response.crafted.quantity) > 0
+                            ? (' ×' + Math.floor(Number(response.crafted.quantity))) : ''));
+                toast(toastText + modSuffix, 'success', {silent:true});
                 cue('success');
                 _commitFeedback = null;
                 _preview = null;
@@ -554,6 +560,20 @@ var CommunePanel = (function() {
         var recipe = _selectedRecipe;
         var index = _recipes.indexOf(recipe);
 
+        var summary = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+            && typeof CraftingWorkshopSession.projectOutputSummary === 'function')
+            ? CraftingWorkshopSession.projectOutputSummary(recipe, _preview, _craftCount, {
+                unitWord: '件',
+                ownedWord: '现存',
+                previewBusy: _previewBusy
+            }) : {
+                isMultiUnit: false,
+                totalQuantity: recipe.batchEligible ? _craftCount : 1,
+                yieldLabel: '本次产出 ' + (recipe.batchEligible ? _craftCount : 1) + ' 件',
+                ownedText: recipe.owned && typeof recipe.owned.total === 'number'
+                    ? ('现存 ' + recipe.owned.total + ' 件') : ''
+            };
+
         var head = document.createElement('header');
         head.className = 'comm-doc-head';
         head.innerHTML = '<b>七年计划防御用具产线——'
@@ -561,6 +581,20 @@ var CommunePanel = (function() {
             + '生产指标</b>'
             + '<small>蓉公产字〔七计〕第 ' + pad2(index + 1) + ' 号</small>';
         paper.appendChild(head);
+
+        var yieldBar = document.createElement('div');
+        yieldBar.className = 'comm-doc-yield';
+        var yieldMain = document.createElement('span');
+        yieldMain.className = 'comm-yield-main';
+        yieldMain.textContent = summary.yieldLabel;
+        yieldBar.appendChild(yieldMain);
+        if (summary.ownedText) {
+            var yieldOwned = document.createElement('span');
+            yieldOwned.className = 'comm-yield-owned';
+            yieldOwned.textContent = summary.ownedText;
+            yieldBar.appendChild(yieldOwned);
+        }
+        paper.appendChild(yieldBar);
 
         // 简介段：图标左浮，文字环绕（沿用物品 description，缺失时用兜底官话）
         var intro = document.createElement('div');
@@ -674,7 +708,12 @@ var CommunePanel = (function() {
         var confirm = document.createElement('button');
         confirm.type = 'button';
         confirm.className = 'comm-confirm';
-        confirm.textContent = _busy ? '投产中…' : remoteBuying ? '代购中…' : _previewBusy ? '核算中…' : '投产（确认合成）';
+        var idleLabel = recipe.batchEligible
+            ? (summary.isMultiUnit
+                ? ('投产 ' + _craftCount + ' 批（得 ' + summary.totalQuantity + ' 件）')
+                : (_craftCount > 1 ? ('投产 ' + summary.totalQuantity + ' 件（确认）') : '投产（确认合成）'))
+            : '投产（确认合成）';
+        confirm.textContent = _busy ? '投产中…' : remoteBuying ? '代购中…' : _previewBusy ? '核算中…' : idleLabel;
         var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy
             && !_procurementBusy && !remoteBuying;
         confirm.disabled = !committable;

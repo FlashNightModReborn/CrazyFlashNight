@@ -1025,8 +1025,14 @@ var BartendingPanel = (function() {
                         && typeof CraftingWorkshopSession.formatReturnedMods === 'function')
                     ? CraftingWorkshopSession.formatReturnedMods(response.returnedMods) : null;
                 var modSuffix = modNotice ? ('（' + modNotice.compactText + '）') : '';
-                toast('已上酒：' + (response.crafted && response.crafted.displayName
-                    ? response.crafted.displayName : craftedName) + modSuffix, 'success', {silent:true});
+                var toastText = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                    && typeof CraftingWorkshopSession.formatCraftedToast === 'function')
+                    ? CraftingWorkshopSession.formatCraftedToast('已上酒：', response.crafted, craftedName)
+                    : ('已上酒：' + ((response.crafted && response.crafted.displayName) || craftedName)
+                        + (response.crafted && response.crafted.itemKind !== 'equipment'
+                            && Number(response.crafted.quantity) > 0
+                            ? (' ×' + Math.floor(Number(response.crafted.quantity))) : ''));
+                toast(toastText + modSuffix, 'success', {silent:true});
                 playGlassServe();
                 cue('success');
                 _commitFeedback = null;
@@ -1534,7 +1540,20 @@ var BartendingPanel = (function() {
             badges.appendChild(makeBadge(recipe.style, ''));
             if (recipe.bottled) badges.appendChild(makeBadge('瓶装饮品', 'is-pink'));
             if (isSecretRecipe(recipe)) badges.appendChild(makeBadge('隐藏酒单', 'is-pink'));
-            if (snap) badges.appendChild(makeBadge(availabilityLabel(snap), snap.availability === 'ready' ? 'is-ready' : ''));
+            if (snap) {
+                var detailSummary = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                    && typeof CraftingWorkshopSession.projectOutputSummary === 'function')
+                    ? CraftingWorkshopSession.projectOutputSummary(snap, null, 1, {
+                        unitWord: '杯',
+                        ownedWord: '现存',
+                        previewBusy: false
+                    }) : null;
+                badges.appendChild(makeBadge(availabilityLabel(snap), snap.availability === 'ready' ? 'is-ready' : ''));
+                if (detailSummary) {
+                    badges.appendChild(makeBadge(detailSummary.shortYieldText, ''));
+                    if (detailSummary.ownedText) badges.appendChild(makeBadge(detailSummary.ownedText, ''));
+                }
+            }
         } else {
             badges.appendChild(makeBadge('隐藏酒单 · 待破译', 'is-pink'));
         }
@@ -2088,6 +2107,18 @@ var BartendingPanel = (function() {
                 : _commitFeedback || '正在核算…';
 
             info.appendChild(name);
+            if (snap && typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                    && typeof CraftingWorkshopSession.projectOutputSummary === 'function') {
+                var resultSummary = CraftingWorkshopSession.projectOutputSummary(snap, _preview, 1, {
+                    unitWord: '杯',
+                    ownedWord: '现存',
+                    previewBusy: _previewBusy
+                });
+                var yieldMeta = document.createElement('small');
+                yieldMeta.className = 'bart-result-yield';
+                yieldMeta.textContent = resultSummary.summaryLine;
+                info.appendChild(yieldMeta);
+            }
             info.appendChild(state);
             if (_preview && Array.isArray(_preview.returnedMods) && _preview.returnedMods.length
                     && typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession

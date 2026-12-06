@@ -691,6 +691,12 @@
     display:flex; align-items:center; gap:10px;
     padding-top:5px; min-height:48px;
 }
+.bart-result-yield {
+    display:block;
+    font-size:10.5px; line-height:1.3;
+    color:var(--bt-neon);
+    font-family:Consolas,"Microsoft YaHei",monospace;
+}
 .bart-molotov-badge {
     display:flex; align-items:center; justify-content:center;
     width:46px; height:46px; flex:0 0 auto;

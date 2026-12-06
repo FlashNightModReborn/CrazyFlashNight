@@ -27,6 +27,7 @@ window.CF7_ARMORY_BP_ROOT = '../../../assets/armory-blueprints/';
 </script>
 <script src="../../asset-timeline.js"></script>
 <script src="../../icons.js"></script>
+<script src="../../crafting-workshop-session.js"></script>
 <script src="../../armory.js"></script>
 <script>
 var RECIPES = {
@@ -65,11 +66,14 @@ var RECIPES = {
   ],
   '基础防具': [
     {recipeIndex:0, title:'A兵团制式战术背心', availability:'ready', canCraftOne:true, batchEligible:true,
-     baseCost:{money:1800,kpoints:0},
-     output:{displayName:'A兵团制式战术背心', icon:'A兵团制式战术背心', description:'制式防弹背心，标准 III 级插板舱。'}},
+     baseCost:{money:1800,kpoints:0}, owned:{total:1},
+     output:{displayName:'A兵团制式战术背心', icon:'A兵团制式战术背心', itemKind:'stack', value:1, quantity:1, description:'制式防弹背心，标准 III 级插板舱。'}},
     {recipeIndex:1, title:'A兵团制式战术裤', availability:'insufficient_money', canCraftOne:false, batchEligible:true,
-     baseCost:{money:900,kpoints:0},
-     output:{displayName:'A兵团制式战术裤', icon:'A兵团制式战术裤', description:'耐磨考杜拉混纺裤身，膝位双层补强。'}}
+     baseCost:{money:900,kpoints:0}, owned:{total:0},
+     output:{displayName:'A兵团制式战术裤', icon:'A兵团制式战术裤', itemKind:'stack', value:1, quantity:1, description:'耐磨考杜拉混纺裤身，膝位双层补强。'}},
+    {recipeIndex:2, title:'Andy套装碎片图纸', availability:'ready', canCraftOne:true, batchEligible:true,
+     baseCost:{money:100,kpoints:0}, owned:{total:12},
+     output:{displayName:'Andy套装碎片', icon:'Andy套装碎片', itemKind:'stack', value:5, quantity:5, description:'兑换 Andy 套装部件用的高纯碎片，单批产出 5 件。'}}
   ]
 };
 var MATS = [

@@ -722,6 +722,19 @@ var CraftingPanel = (function() {
             : _previewBusy ? 'updating'
                 : previewCurrent ? 'ready' : preview ? 'stale' : selected ? 'waiting' : 'empty';
         var recipeOutput = recipe && recipe.output || {};
+        var outputSummary = (selected && typeof CraftingWorkshopSession !== 'undefined'
+            && CraftingWorkshopSession && typeof CraftingWorkshopSession.projectOutputSummary === 'function')
+            ? CraftingWorkshopSession.projectOutputSummary(recipe, previewCurrent ? preview : null, _craftCount, {
+                unitWord: '份',
+                ownedWord: '持有',
+                previewBusy: _previewBusy
+            }) : null;
+        var multiUnitBatch = !!(recipe && recipe.batchEligible && outputSummary && outputSummary.isMultiUnit);
+        var idleCommitLabel = recipe && recipe.batchEligible
+            ? (multiUnitBatch
+                ? ('确认合成 ' + _craftCount + ' 批（得 ' + outputSummary.totalQuantity + ' 份）')
+                : ('确认合成 ' + _craftCount + ' 份'))
+            : '确认合成';
 
         _detailPresenter.render({
             preserveScroll:renderOptions.preserveScroll !== false,
@@ -733,7 +746,7 @@ var CraftingPanel = (function() {
             previewState:previewState,
             pending:_previewBusy,
             output:output || null,
-            outputMeta:output ? outputMetaSegments(output, recipe && recipe.owned) : [],
+            outputMeta:output ? outputMetaSegments(output, recipe && recipe.owned, outputSummary) : [],
             recipeId:recipe && recipe.recipeId || '',
             plannedCrafts:Number(recipe && recipe.plannedCrafts) || 0,
             planLabel:_planBusy ? '同步中…'
@@ -790,11 +803,14 @@ var CraftingPanel = (function() {
                     return modInfo && typeof modInfo.summaryText === 'string' ? modInfo.summaryText : '';
                 })() : '',
             commitLabel:manualBar ? '去吧台调制' : _busy ? '提交中…' : queuedCommit ? '核算后合成…'
-                : (recipe && recipe.batchEligible ? ('确认合成 ' + _craftCount + ' 份') : '确认合成'),
+                : idleCommitLabel,
             commitStatus:commitStatus,
             commitState:commitState,
-            commitAriaLabel:manualBar ? '去吧台手动调制' : '确认合成 ' + _craftCount + ' 份',
-            commitTitle:manualBar ? '去吧台手动调制' : (recipe && recipe.batchEligible ? ('确认合成 ' + _craftCount + ' 份') : '确认合成')
+            commitAriaLabel:manualBar ? '去吧台手动调制'
+                : (multiUnitBatch
+                    ? ('确认合成 ' + _craftCount + ' 批，共获得 ' + outputSummary.totalQuantity + ' 份')
+                    : ('确认合成 ' + _craftCount + ' 份')),
+            commitTitle:manualBar ? '去吧台手动调制' : idleCommitLabel
         });
         restorePlanButtonFocus(recipe);
     }
@@ -982,15 +998,20 @@ var CraftingPanel = (function() {
             + (parts.length ? '（' + parts.join(' · ') + '）' : '');
     }
 
-    function outputMetaSegments(output, owned) {
+    function outputMetaSegments(output, owned, summary) {
         output = output || {};
         var equipment = output.itemKind === 'equipment';
         var segments = [];
         if (equipment) {
             segments.push({kind:'level', text:'需求等级 ' + Number(output.requiredLevel || 0)});
-        } else {
+        } else if (summary && summary.isMultiUnit) {
             segments.push({kind:'quantity',
-                text:'产出 ×' + Number(output.quantity || output.value || 1)});
+                text:summary.craftCount > 1
+                    ? ('单次 ×' + summary.unitQuantity + ' · 产出 ×' + summary.totalQuantity)
+                    : ('单次产出 ×' + summary.unitQuantity)});
+        } else {
+            var qty = summary ? summary.totalQuantity : Number(output.quantity || output.value || 1);
+            segments.push({kind:'quantity', text:'产出 ×' + qty});
         }
         segments.push({kind:'owned', text:ownedInlineText(owned)});
         var enhancement = Number(output.enhancementLevel || 1);
@@ -1447,7 +1468,13 @@ var CraftingPanel = (function() {
                 }
                 var modSuffix = (actualReturnedMods && actualReturnedMods.length)
                     ? '（已自动卸下返还插件至材料栏）' : '';
-                toast('已合成 ' + response.crafted.displayName + modSuffix, 'success', {silent:true});
+                var toastText = (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                    && typeof CraftingWorkshopSession.formatCraftedToast === 'function')
+                    ? CraftingWorkshopSession.formatCraftedToast('已合成 ', response.crafted, '')
+                    : ('已合成 ' + response.crafted.displayName
+                        + (response.crafted.itemKind !== 'equipment' && Number(response.crafted.quantity) > 0
+                            ? (' ×' + Math.floor(Number(response.crafted.quantity))) : ''));
+                toast(toastText + modSuffix, 'success', {silent:true});
                 cue('success');
                 if (_detailPresenter && _detailPresenter.root && typeof Workbench !== 'undefined'
                         && Workbench && typeof Workbench.triggerMotionClass === 'function') {

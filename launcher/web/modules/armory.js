@@ -289,6 +289,53 @@ var ArmoryPanel = (function() {
             && CraftingWorkshopSession[prop]) || fallback;
     }
 
+    function outputSummary(recipe, preview, craftCount) {
+        if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.projectOutputSummary === 'function') {
+            return CraftingWorkshopSession.projectOutputSummary(recipe, preview, craftCount, {
+                unitWord: '件',
+                ownedWord: '现存',
+                previewBusy: _previewBusy
+            });
+        }
+        var out = recipe && recipe.output || {};
+        var equip = out.itemKind === 'equipment';
+        var batch = !equip && !!(recipe && recipe.batchEligible === true);
+        var batches = batch ? Math.max(1, Math.floor(Number(craftCount) || 1)) : 1;
+        var unit = equip ? 1 : (Number(out.quantity) > 0 && Math.floor(Number(out.quantity)) === Number(out.quantity)
+            ? Number(out.quantity) : 1);
+        var previewMatches = !!(preview && preview.output && !_previewBusy
+            && (preview.craftCount == null ? batches === 1 : Number(preview.craftCount) === batches));
+        var total = equip ? 1 : (previewMatches && Number(preview.output.quantity) > 0
+            ? Number(preview.output.quantity) : unit * batches);
+        var ownedTotal = recipe && recipe.owned && typeof recipe.owned.total === 'number'
+            ? recipe.owned.total : null;
+        var multi = !equip && unit > 1;
+        var yieldLabel = equip ? '本次产出 1 件' : (multi
+            ? (batches > 1 ? ('单次 ×' + unit + ' · 本次产出 ' + total + ' 件（' + batches + ' 批）')
+                : ('单次产出 ×' + unit + ' · 本次获得 ' + total + ' 件'))
+            : ('本次产出 ' + total + ' 件'));
+        var ownedText = ownedTotal != null ? ('现存 ' + ownedTotal + ' 件') : '';
+        return {
+            isEquipment: equip, batchEligible: batch, craftCount: batches,
+            unitQuantity: unit, totalQuantity: total, ownedTotal: ownedTotal,
+            isMultiUnit: multi, unitBadgeText: multi ? ('×' + unit) : '',
+            yieldLabel: yieldLabel, ownedText: ownedText,
+            summaryLine: ownedText ? (yieldLabel + ' · ' + ownedText) : yieldLabel
+        };
+    }
+
+    function formatToast(prefix, crafted, fallbackName) {
+        if (typeof CraftingWorkshopSession !== 'undefined' && CraftingWorkshopSession
+                && typeof CraftingWorkshopSession.formatCraftedToast === 'function') {
+            return CraftingWorkshopSession.formatCraftedToast(prefix, crafted, fallbackName);
+        }
+        var name = (crafted && crafted.displayName) || fallbackName || '';
+        var qty = (crafted && crafted.itemKind !== 'equipment' && Number(crafted.quantity) > 0)
+            ? Math.floor(Number(crafted.quantity)) : null;
+        return prefix + name + (qty != null ? (' ×' + qty) : '');
+    }
+
     function buildRemoteBuyButton(cls, onClick) {
         var btn = document.createElement('button');
         btn.type = 'button';
@@ -386,7 +433,7 @@ var ArmoryPanel = (function() {
                 || !_preview || !_preview.canCommit || !_preview.craftToken || !_selectedRecipe) return;
         _busy = true; _commitFeedback = null; renderDoc();
         var generation = _generation;
-        var craftedName = _selectedRecipe.title;
+        var craftedName = (_selectedRecipe.output && _selectedRecipe.output.displayName) || _selectedRecipe.title;
         var submittedIndex = _selectedIndex;
         var submittedCount = _craftCount;
         var submittedUseBattleBox = !!(_preview && _preview.useBattleBox === true);
@@ -397,8 +444,7 @@ var ArmoryPanel = (function() {
             if (response && response.success) {
                 var modSuffix = (response.returnedMods && response.returnedMods.length)
                     ? '（已自动卸下返还插件至材料栏）' : '';
-                toast('已下线 ' + (response.crafted && response.crafted.displayName
-                    ? response.crafted.displayName : craftedName) + modSuffix, 'success', {silent:true});
+                toast(formatToast('已下线 ', response.crafted, craftedName) + modSuffix, 'success', {silent:true});
                 cue('success');
                 _commitFeedback = null;
                 _preview = null;
@@ -601,6 +647,7 @@ var ArmoryPanel = (function() {
             var idx = document.createElement('span');
             idx.className = 'arm-item-idx';
             idx.textContent = pad2(recipe.recipeIndex + 1);
+            var itemSummary = outputSummary(recipe, null, 1);
             var iconNode = document.createElement('span');
             iconNode.className = 'arm-item-icon';
             mountIcon(iconNode, recipe.output && recipe.output.icon, 'arm-icon-xs');
@@ -610,7 +657,14 @@ var ArmoryPanel = (function() {
             var state = document.createElement('span');
             state.className = 'arm-item-state';
             state.textContent = availabilityLabel(recipe);
-            item.appendChild(idx); item.appendChild(iconNode);
+            item.appendChild(idx);
+            if (itemSummary.unitBadgeText) {
+                var qtyBadge = document.createElement('span');
+                qtyBadge.className = 'arm-item-qty';
+                qtyBadge.textContent = itemSummary.unitBadgeText;
+                item.appendChild(qtyBadge);
+            }
+            item.appendChild(iconNode);
             item.appendChild(name); item.appendChild(state);
             _host.bindTooltip(item, recipe.output);
             item.addEventListener('click', bindRecipe(recipe.recipeIndex));
@@ -705,6 +759,10 @@ var ArmoryPanel = (function() {
         var fg = document.createElement('span');
         fg.className = 'arm-bp-fg';
         mountIcon(fg, recipe.output.icon, 'arm-icon-fg');
+        var bpQty = document.createElement('span');
+        bpQty.className = 'arm-bp-qty';
+        bpQty.hidden = true;
+        fg.appendChild(bpQty);
         _host.bindTooltip(fg, recipe.output);
         bp.appendChild(fg);
         var bpTag = document.createElement('span');
@@ -721,6 +779,17 @@ var ArmoryPanel = (function() {
         headSub.textContent = (CATEGORY_NAMES[_category] || _category) + ' 产线 · 指标单';
         head.appendChild(headTitle); head.appendChild(headSub);
         paper.appendChild(head);
+
+        var yieldBar = document.createElement('div');
+        yieldBar.className = 'arm-doc-yield';
+        var yieldMain = document.createElement('span');
+        yieldMain.className = 'arm-yield-main';
+        var yieldOwned = document.createElement('span');
+        yieldOwned.className = 'arm-yield-owned';
+        yieldOwned.hidden = true;
+        yieldBar.appendChild(yieldMain);
+        yieldBar.appendChild(yieldOwned);
+        paper.appendChild(yieldBar);
 
         var desc = document.createElement('p');
         desc.className = 'arm-doc-desc';
@@ -782,7 +851,10 @@ var ArmoryPanel = (function() {
 
         return {
             paper: paper,
+            bpQty: bpQty,
             headTitle: headTitle,
+            yieldMain: yieldMain,
+            yieldOwned: yieldOwned,
             desc: desc,
             remoteHost: remoteHost,
             list: list,
@@ -797,6 +869,27 @@ var ArmoryPanel = (function() {
     function patchDocBody(nodes, recipe, restoreDetailScroll) {
         var prevMatScroll = restoreDetailScroll != null ? restoreDetailScroll : nodes.list.scrollTop;
         nodes.headTitle.textContent = recipe.output.displayName || recipe.title;
+
+        var summary = outputSummary(recipe, _preview, _craftCount);
+        if (nodes.yieldMain) nodes.yieldMain.textContent = summary.yieldLabel;
+        if (nodes.yieldOwned) {
+            if (summary.ownedText) {
+                nodes.yieldOwned.textContent = summary.ownedText;
+                nodes.yieldOwned.hidden = false;
+            } else {
+                nodes.yieldOwned.textContent = '';
+                nodes.yieldOwned.hidden = true;
+            }
+        }
+        if (nodes.bpQty) {
+            if (!summary.isEquipment && (summary.isMultiUnit || summary.totalQuantity > 1)) {
+                nodes.bpQty.textContent = '×' + summary.totalQuantity;
+                nodes.bpQty.hidden = false;
+            } else {
+                nodes.bpQty.textContent = '';
+                nodes.bpQty.hidden = true;
+            }
+        }
 
         nodes.remoteHost.textContent = '';
         if (_preview && hasMissingMaterials(_preview) && canRemoteBuy()) {
@@ -862,16 +955,24 @@ var ArmoryPanel = (function() {
         if (nodes.stepper) {
             var lockStepper = _busy || _procurementBusy || remoteBuying;
             nodes.stepper.minus.disabled = _craftCount <= 1 || lockStepper;
+            nodes.stepper.minus.setAttribute('aria-label', summary.isMultiUnit ? '减少一批' : '减少一件');
             nodes.stepper.input.disabled = lockStepper;
+            nodes.stepper.input.setAttribute('aria-label', summary.isMultiUnit ? '投产批数' : '投产数量');
             if (document.activeElement !== nodes.stepper.input) {
                 nodes.stepper.input.value = String(_craftCount);
             }
             nodes.stepper.plus.disabled = _craftCount >= maxCount() || lockStepper;
+            nodes.stepper.plus.setAttribute('aria-label', summary.isMultiUnit ? '增加一批' : '增加一件');
         }
 
         nodes.cost.textContent = costText(recipe);
 
-        var idleLabel = recipe.batchEligible ? ('投产 ' + _craftCount + ' 件') : '投产';
+        var idleLabel = recipe.batchEligible
+            ? (summary.isMultiUnit
+                ? ('投产 ' + _craftCount + ' 批·得 ' + summary.totalQuantity + ' 件')
+                : ('投产 ' + _craftCount + ' 件'))
+            : '投产';
+        nodes.confirm.classList.toggle('is-batch-multi', !!(recipe.batchEligible && summary.isMultiUnit));
         nodes.confirm.textContent = _busy ? '投产中…' : _procurementBusy ? '跳转中…'
             : remoteBuying ? '代购中…' : _previewBusy ? '核算中…' : idleLabel;
         var committable = !!_preview && _preview.canCommit && !_busy && !_previewBusy
@@ -879,7 +980,10 @@ var ArmoryPanel = (function() {
         nodes.confirm.disabled = !committable;
         var itemName = recipe.output.displayName || recipe.title || '当前装备';
         nodes.confirm.setAttribute('aria-label', recipe.batchEligible
-            ? ('投产 ' + itemName + ' ' + _craftCount + ' 件') : ('投产 ' + itemName));
+            ? (summary.isMultiUnit
+                ? ('投产 ' + itemName + ' ' + _craftCount + ' 批，共获得 ' + summary.totalQuantity + ' 件')
+                : ('投产 ' + itemName + ' ' + _craftCount + ' 件'))
+            : ('投产 ' + itemName));
         if (!committable) {
             nodes.confirm.setAttribute('aria-disabled', 'true');
             if (noticeText) nodes.confirm.title = noticeText;
@@ -1062,10 +1166,13 @@ var ArmoryPanel = (function() {
     function setCraftCount(next, fromTextInput) {
         if (_busy || _procurementBusy || isRemoteBuying()) return;
         var limit = maxCount();
+        var curSummary = outputSummary(_selectedRecipe, _preview, _craftCount);
         var rawText = fromTextInput ? String(next == null ? '' : next).trim() : null;
         var rawNum = Number(next);
         if (fromTextInput && (!rawText || !/^-?[0-9]+$/.test(rawText))) {
-            toast('请输入 1–' + limit + ' 的整数数量。', 'warning');
+            toast(curSummary.isMultiUnit
+                ? ('请输入 1–' + limit + ' 的整数批数。')
+                : ('请输入 1–' + limit + ' 的整数数量。'), 'warning');
             if (_docNodes && _docNodes.stepper) _docNodes.stepper.input.value = String(_craftCount);
             return;
         }
@@ -1073,7 +1180,11 @@ var ArmoryPanel = (function() {
         if (isNaN(value)) value = 1;
         var clamped = Math.max(1, Math.min(limit, value));
         if (fromTextInput && clamped !== value) {
-            toast(value > limit ? ('已调整至可投产上限 ' + limit + ' 件。') : '投产数量至少为 1 件。', 'warning');
+            toast(value > limit
+                ? (curSummary.isMultiUnit
+                    ? ('已调整至可投产上限 ' + limit + ' 批（共 ' + (limit * curSummary.unitQuantity) + ' 件）。')
+                    : ('已调整至可投产上限 ' + limit + ' 件。'))
+                : (curSummary.isMultiUnit ? '投产批数至少为 1 批。' : '投产数量至少为 1 件。'), 'warning');
         }
         if (clamped === _craftCount) {
             if (_docNodes && _docNodes.stepper) _docNodes.stepper.input.value = String(_craftCount);
