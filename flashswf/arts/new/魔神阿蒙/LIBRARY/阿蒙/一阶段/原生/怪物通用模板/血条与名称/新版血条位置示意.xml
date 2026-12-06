@@ -1,0 +1,245 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/一阶段/原生/怪物通用模板/血条与名称/新版血条位置示意" itemID="6b0a0000-649aa270">
+  <timeline>
+    <DOMTimeline name="新版血条位置示意">
+      <layers>
+        <DOMLayer name="Script Layer" color="#888BCD">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[&#33258;&#26426; = _parent;
+
+if (&#33258;&#26426;.&#26159;&#21542;&#20026;&#25932;&#20154; == false)
+{
+    &#21517;&#23383; = "<FONT COLOR=\'#00FF00\'>" + &#33258;&#26426;.&#21517;&#23383; + "</FONT>";
+}
+else if (&#33258;&#26426;.&#26159;&#21542;&#20026;&#25932;&#20154; == true)
+{
+    &#21517;&#23383; = "<FONT COLOR=\'#CC0000\'>" + &#33258;&#26426;.&#21517;&#23383; + "</FONT>";
+}
+else if (&#33258;&#26426;._name == _root.&#25511;&#21046;&#30446;&#26631;)
+{
+    &#21517;&#23383; = "<FONT COLOR=\'#FFFF00\'>" + &#33258;&#26426;.&#21517;&#23383; + "</FONT>";
+}
+else
+{
+    &#21517;&#23383; = "<FONT COLOR=\'#FFFFFF\'>" + &#33258;&#26426;.&#21517;&#23383; + "</FONT>";
+}
+&#34880;&#27133;x = this.&#22836;&#39030;&#34880;&#27133;.&#34880;&#27133;&#24213;._x;
+&#34880;&#27133;&#38271;&#24230; = this.&#22836;&#39030;&#34880;&#27133;.&#34880;&#27133;&#24213;._width;
+this.onEnterFrame = function()
+{
+    this.&#22836;&#39030;&#34880;&#27133;.&#34880;&#27133;&#26465;._width = &#33258;&#26426;.hp / &#33258;&#26426;.hp&#28385;&#34880;&#20540; * &#34880;&#27133;&#38271;&#24230;;
+
+    //&#35745;&#31639;&#27531;&#20313;&#20914;&#20987;&#21147;
+    var &#27531;&#20313;&#20914;&#20987;&#21147; = &#33258;&#26426;.&#27531;&#20313;&#20914;&#20987;&#21147;;
+    if (&#33258;&#26426;.&#28014;&#31354; or &#33258;&#26426;.&#20498;&#22320; or &#27531;&#20313;&#20914;&#20987;&#21147; >= &#33258;&#26426;.&#38887;&#24615;&#19978;&#38480;)
+    {
+        &#27531;&#20313;&#20914;&#20987;&#21147; = &#33258;&#26426;.&#38887;&#24615;&#19978;&#38480;;
+    }
+    else
+    {
+        //&#29031;&#25644;&#20914;&#20987;&#21147;&#34928;&#20943;
+        var &#24403;&#21069;&#26102;&#38388;:Number = getTimer();
+        if (!isNaN(&#33258;&#26426;.&#19978;&#27425;&#21463;&#20987;&#26102;&#38388;))
+        {
+            var &#21463;&#20987;&#38388;&#38548;:Number = &#24403;&#21069;&#26102;&#38388; - &#33258;&#26426;.&#19978;&#27425;&#21463;&#20987;&#26102;&#38388;;
+            if (&#21463;&#20987;&#38388;&#38548; > 1000 * _root.&#20914;&#20987;&#27531;&#20313;&#26102;&#38388;)
+            {
+                &#27531;&#20313;&#20914;&#20987;&#21147; = Math.max(0, &#33258;&#26426;.&#27531;&#20313;&#20914;&#20987;&#21147; * _root.&#20914;&#20987;&#21147;&#34928;&#20943;(&#21463;&#20987;&#38388;&#38548;));
+            }
+        }
+    }
+    this.&#22836;&#39030;&#34880;&#27133;.&#38887;&#24615;&#26465;._x = &#34880;&#27133;x - &#27531;&#20313;&#20914;&#20987;&#21147; / &#33258;&#26426;.&#38887;&#24615;&#19978;&#38480; * &#34880;&#27133;&#38271;&#24230;;
+
+    //&#38712;&#20307;&#29366;&#24577;&#19979;&#25913;&#21464;&#38887;&#24615;&#26465;&#24213;&#37096;&#39068;&#33394;
+    this.&#22836;&#39030;&#34880;&#27133;.&#21018;&#20307;&#36974;&#32617;._visible = &#33258;&#26426;.&#21018;&#20307; ? true : false;
+};]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 3" color="#29F9D9">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMStaticText fontRenderingMode="standard" width="15.1" height="15.55" autoExpand="true" isSelectable="false">
+                  <matrix>
+                    <Matrix tx="-68.5" ty="-6.9"/>
+                  </matrix>
+                  <textRuns>
+                    <DOMTextRun>
+                      <characters>Lv.</characters>
+                      <textAttrs>
+                        <DOMTextAttrs aliasText="false" rotation="true" leftMargin="1" lineSpacing="0" bitmapSize="240" face="MicrosoftYaHei" fillColor="#FFFFFF"/>
+                      </textAttrs>
+                    </DOMTextRun>
+                  </textRuns>
+                  <filters>
+                    <GlowFilter blurX="2" blurY="2" color="#000000" quality="3" strength="10"/>
+                  </filters>
+                </DOMStaticText>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 4" color="#99E2A2" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMStaticText fontRenderingMode="device" width="153.5" height="15.55" isSelectable="false">
+                  <matrix>
+                    <Matrix tx="-73" ty="-24.4"/>
+                  </matrix>
+                  <textRuns>
+                    <DOMTextRun>
+                      <characters>称号位置</characters>
+                      <textAttrs>
+                        <DOMTextAttrs alignment="center" aliasText="false" autoKern="false" rotation="true" lineSpacing="0" bitmapSize="240" face="MicrosoftYaHei" fillColor="#FFFFFF"/>
+                      </textAttrs>
+                    </DOMTextRun>
+                    <DOMTextRun>
+                      <characters/>
+                      <textAttrs>
+                        <DOMTextAttrs alignment="center" aliasText="false" autoKern="false" rotation="true" lineSpacing="0" bitmapSize="240" face="MicrosoftYaHei" fillColor="#FFFFFF"/>
+                      </textAttrs>
+                    </DOMTextRun>
+                  </textRuns>
+                  <filters>
+                    <GlowFilter blurX="2" blurY="2" color="#000000" quality="3" strength="10"/>
+                  </filters>
+                </DOMStaticText>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 5" color="#EABEC0">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMStaticText fontRenderingMode="device" width="21.25" height="15.55" isSelectable="false">
+                  <matrix>
+                    <Matrix tx="-47.25" ty="-6.9"/>
+                  </matrix>
+                  <textRuns>
+                    <DOMTextRun>
+                      <characters>999</characters>
+                      <textAttrs>
+                        <DOMTextAttrs aliasText="false" autoKern="false" rotation="true" lineSpacing="0" bitmapSize="240" face="MicrosoftYaHei" fillColor="#FFFFFF"/>
+                      </textAttrs>
+                    </DOMTextRun>
+                  </textRuns>
+                  <filters>
+                    <GlowFilter blurX="2" blurY="2" color="#000000" quality="3" strength="10"/>
+                  </filters>
+                </DOMStaticText>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 6" color="#DA89AB">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMStaticText fontRenderingMode="device" width="100" height="15.55" isSelectable="false">
+                  <matrix>
+                    <Matrix tx="-16" ty="-6.9"/>
+                  </matrix>
+                  <textRuns>
+                    <DOMTextRun>
+                      <characters>name</characters>
+                      <textAttrs>
+                        <DOMTextAttrs aliasText="false" autoKern="false" rotation="true" lineSpacing="0" bitmapSize="240" face="MicrosoftYaHei" fillColor="#FFFFFF"/>
+                      </textAttrs>
+                    </DOMTextRun>
+                  </textRuns>
+                  <filters>
+                    <GlowFilter blurX="2" blurY="2" color="#000000" quality="3" strength="10"/>
+                  </filters>
+                </DOMStaticText>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 7" color="#F48A15">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape>
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                    <FillStyle index="2">
+                      <SolidColor color="#FFCC00"/>
+                    </FillStyle>
+                    <FillStyle index="3">
+                      <SolidColor color="#FFAA33"/>
+                    </FillStyle>
+                    <FillStyle index="4">
+                      <SolidColor color="#99CC00"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke scaleMode="normal" weight="0.5">
+                        <fill>
+                          <SolidColor/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!450 285|450 280"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!450 280|-450 280"/>
+                    <Edge fillStyle0="1" edges="!-450 280|-450 285"/>
+                    <Edge fillStyle0="1" fillStyle1="4" edges="!-450 285|450 285"/>
+                    <Edge strokeStyle="1" edges="!450 280|455 280!455 280|455 410!455 410|-455 410!-455 410|-455 280!-455 280|-450 280"/>
+                    <Edge fillStyle0="2" edges="!300 405|450 405!450 405|450 357"/>
+                    <Edge fillStyle0="2" fillStyle1="4" edges="!450 357|350 357"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="!350 357|300 405"/>
+                    <Edge fillStyle0="4" edges="!450 357|450 285"/>
+                    <Edge fillStyle0="3" fillStyle1="4" edges="!50 357|0 357"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="!0 357|-50 405"/>
+                    <Edge fillStyle0="3" edges="!-50 405|0 405"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="!0 405|50 357"/>
+                    <Edge fillStyle0="2" fillStyle1="4" edges="!150 357|50 357"/>
+                    <Edge fillStyle0="3" edges="!100 405|150 405"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="!150 405|200 357"/>
+                    <Edge fillStyle0="3" fillStyle1="4" edges="!200 357|150 357"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="!150 357|100 405"/>
+                    <Edge fillStyle0="2" edges="!0 405|100 405"/>
+                    <Edge fillStyle0="3" edges="!250 405|300 405"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="!300 357|250 405"/>
+                    <Edge fillStyle0="3" fillStyle1="4" edges="!350 357|300 357"/>
+                    <Edge fillStyle0="4" fillStyle1="2" edges="!200 357|300 357"/>
+                    <Edge fillStyle0="2" edges="!150 405|250 405"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="!-300 405|-250 357"/>
+                    <Edge fillStyle0="3" fillStyle1="4" edges="!-250 357|-300 357"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="!-300 357|-350 405"/>
+                    <Edge fillStyle0="3" edges="!-350 405|-300 405"/>
+                    <Edge fillStyle0="2" fillStyle1="4" edges="!-300 357|-400 357"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="!-400 357|-450 405"/>
+                    <Edge fillStyle0="2" edges="!-450 405|-350 405"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="!-150 405|-100 357"/>
+                    <Edge fillStyle0="3" fillStyle1="4" edges="!-100 357|-150 357"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="!-150 357|-200 405"/>
+                    <Edge fillStyle0="3" edges="!-200 405|-150 405"/>
+                    <Edge fillStyle1="2" edges="!-50 405|-150 405"/>
+                    <Edge fillStyle0="4" fillStyle1="2" edges="!-250 357|-150 357"/>
+                    <Edge fillStyle1="2" edges="!-200 405|-300 405"/>
+                    <Edge fillStyle0="4" edges="!-450 285|-450 357"/>
+                    <Edge fillStyle0="4" fillStyle1="3" edges="!-450 357|-400 357"/>
+                    <Edge fillStyle0="3" edges="!-450 357|-450 405"/>
+                    <Edge fillStyle0="4" fillStyle1="2" edges="!-100 357|0 357"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>
