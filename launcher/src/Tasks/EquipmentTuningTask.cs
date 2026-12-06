@@ -2305,6 +2305,8 @@ namespace CF7Launcher.Tasks
                 int sourceLevel = beforeEquipment.Value<int>("level");
                 int targetLevel = beforeTarget.Value<int>("level");
                 return SameEquipmentDefinition(beforeTarget, afterTarget)
+                    && SameEquipmentPresentation(beforeEquipment, afterEquipment)
+                    && SameEquipmentPresentation(beforeTarget, afterTarget)
                     && HasValidEffectiveModCapacity(afterTarget)
                     && beforeTarget.Value<double>("lastUpdate")
                         == afterTarget.Value<double>("lastUpdate")
@@ -2327,7 +2329,8 @@ namespace CF7Launcher.Tasks
             if (operation == "enhance")
             {
                 int targetLevel = entry.NormalizedPayload.Value<int>("targetLevel");
-                return afterLevel == targetLevel
+                return SameEquipmentPresentation(beforeEquipment, afterEquipment)
+                    && afterLevel == targetLevel
                     && targetLevel > beforeLevel
                     && beforeTier == afterTier
                     && JToken.DeepEquals(beforeMods, afterMods)
@@ -2359,13 +2362,21 @@ namespace CF7Launcher.Tasks
             JObject before,
             JObject after)
         {
+            // Tiers and mods can change the calculated display name and icon.
             foreach (string key in new[] {
-                "name", "displayName", "icon", "type", "use",
-                "maxLevel", "hardMaxLevel" })
+                "name", "type", "use", "maxLevel", "hardMaxLevel" })
             {
                 if (!JToken.DeepEquals(before[key], after[key])) return false;
             }
             return true;
+        }
+
+        private static bool SameEquipmentPresentation(
+            JObject before,
+            JObject after)
+        {
+            return JToken.DeepEquals(before["displayName"], after["displayName"])
+                && JToken.DeepEquals(before["icon"], after["icon"]);
         }
 
         private static bool HasValidEffectiveModCapacity(

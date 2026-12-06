@@ -3757,17 +3757,23 @@ namespace Launcher.Tests.Tasks
         }
 
         [Theory]
-        [InlineData("enhance", false)]
-        [InlineData("convert", false)]
-        [InlineData("convert", true)]
-        [InlineData("install_tier", false)]
-        [InlineData("install_mod", false)]
-        [InlineData("replace_mod", false)]
-        [InlineData("detach_mod", false)]
-        [InlineData("detach_all_mods", false)]
+        [InlineData("enhance", false, false)]
+        [InlineData("convert", false, false)]
+        [InlineData("convert", true, false)]
+        [InlineData("install_tier", false, false)]
+        [InlineData("install_mod", false, false)]
+        [InlineData("replace_mod", false, false)]
+        [InlineData("detach_mod", false, false)]
+        [InlineData("detach_all_mods", false, false)]
+        [InlineData("install_tier", false, true)]
+        [InlineData("install_mod", false, true)]
+        [InlineData("replace_mod", false, true)]
+        [InlineData("detach_mod", false, true)]
+        [InlineData("detach_all_mods", false, true)]
         public void ProductionOperationFixture_PreviewCommitAndPostStateAreAccepted(
             string operation,
-            bool noOp)
+            bool noOp,
+            bool changesPresentation)
         {
             var sent = new List<JObject>();
             var web = new List<JObject>();
@@ -3808,7 +3814,8 @@ namespace Launcher.Tests.Tasks
                     OperationPreviewResponse(
                         previewCommand,
                         operation,
-                        noOp),
+                        noOp,
+                        changesPresentation),
                     null);
                 JObject preview = Assert.Single(web);
                 Assert.True((bool)preview["success"]);
@@ -3828,7 +3835,8 @@ namespace Launcher.Tests.Tasks
                     OperationCommitResponse(
                         commitCommand,
                         operation,
-                        noOp),
+                        noOp,
+                        changesPresentation),
                     null);
 
                 JObject committed = Assert.Single(web);
@@ -4632,12 +4640,14 @@ namespace Launcher.Tests.Tasks
         private static JObject OperationPreviewResponse(
             JObject command,
             string operation,
-            bool noOp)
+            bool noOp,
+            bool changesPresentation = false)
         {
             OperationFixture fixture = BuildOperationFixture(
                 operation,
                 noOp,
-                1000);
+                1000,
+                changesPresentation);
             JObject source =
                 (JObject)command["source"].DeepClone();
             JObject target = operation == "convert"
@@ -4671,7 +4681,8 @@ namespace Launcher.Tests.Tasks
         private static JObject OperationCommitResponse(
             JObject command,
             string operation,
-            bool noOp)
+            bool noOp,
+            bool changesPresentation = false)
         {
             JObject beforeSource = Source(
                 7,
@@ -4688,7 +4699,8 @@ namespace Launcher.Tests.Tasks
             OperationFixture fixture = BuildOperationFixture(
                 operation,
                 noOp,
-                noOp ? 1000 : 2000);
+                noOp ? 1000 : 2000,
+                changesPresentation);
             JObject response = CommonResponse(
                 command,
                 "commit",
@@ -4733,7 +4745,8 @@ namespace Launcher.Tests.Tasks
         private static OperationFixture BuildOperationFixture(
             string operation,
             bool noOp,
-            double afterLastUpdate)
+            double afterLastUpdate,
+            bool changesPresentation = false)
         {
             int beforeLevel = 7;
             int afterLevel = 7;
@@ -4848,8 +4861,8 @@ namespace Launcher.Tests.Tasks
                     afterLastUpdate,
                     afterMods,
                     "测试手枪A",
-                    "测试手枪甲",
-                    "测试手枪图标甲",
+                    changesPresentation ? "测试手枪甲·形态" : "测试手枪甲",
+                    changesPresentation ? "测试手枪图标甲·形态" : "测试手枪图标甲",
                     afterTier),
                 BeforeTargetEquipment = beforeTarget,
                 AfterTargetEquipment = afterTarget,
