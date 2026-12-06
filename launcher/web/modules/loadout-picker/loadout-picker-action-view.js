@@ -53,60 +53,42 @@
     }
 
     var DEFAULT_TEXTS = {
-        commitReconcile:'确认',
-        commitNoSlot:'先选栏位',
-        commitDrug:'装入',
-        commitEquip:'装备',
-        commitReconcileAria:'重新确认结果',
-        commitNoSlotAria:'先选择目标栏位',
-        commitDrugAria:'装入所选药剂',
-        commitEquipAria:'装备所选候选',
-        tuneAvailable:'调制',
-        tuneCandidate:'调制候选',
-        tuneUnavailable:'不可调制',
-        tuneAriaCurrent:'调制当前装备',
-        tuneAriaCandidatePrefix:'调制所选候选：',
-        tuneNoCandidateReason:'所选候选不能调制',
-        tuneGenericReason:'该物品不能调制',
-        tuneBlockedReason:'当前装备状态不可用',
-        overlayPreviewPrefix:'预览 · ',
-        overlaySelectedPrefix:'已选 · ',
-        overlayNameFallback:'候选',
-        unnamedCandidate:'未命名候选'
+        commitReconcile:'确认', commitNoSlot:'先选栏位', commitDrug:'装入', commitEquip:'装备',
+        commitReconcileAria:'重新确认结果', commitNoSlotAria:'先选择目标栏位',
+        commitDrugAria:'装入所选药剂', commitEquipAria:'装备所选候选',
+        tuneAvailable:'调制', tuneCandidate:'调制候选', tuneUnavailable:'不可调制',
+        tuneAriaCurrent:'调制当前装备', tuneAriaCandidatePrefix:'调制所选候选：',
+        tuneNoCandidateReason:'所选候选不能调制', tuneGenericReason:'该物品不能调制', tuneBlockedReason:'当前装备状态不可用',
+        discard:'丢弃', discardReconcile:'重新确认', discardPending:'正在丢弃…', discardReconciling:'正在核对…',
+        discardAriaPrefix:'丢弃所选物品：', discardReconcileAria:'重新确认上次丢弃结果',
+        overlayPreviewPrefix:'预览 · ', overlaySelectedPrefix:'已选 · ', overlayNameFallback:'候选', unnamedCandidate:'未命名候选'
     };
 
     function ActionView(options) {
         options = options || {};
-        this._root = options.root;
-        this._candidateList = options.candidateList;
+        this._root = options.root; this._candidateList = options.candidateList;
         this._commitButton = this._root.querySelector('[data-build-action="commit"]');
         this._tuneButton = this._root.querySelector('[data-build-action="tune"]');
+        this._discardButton = this._root.querySelector('[data-build-action="discard"]');
         this._unequipButton = this._root.querySelector('[data-build-action="unequip"]');
         this._overlayCopy = options.overlayCopy;
-        this._getCandidate = options.getCandidate;
-        this._getCandidateKey = options.getCandidateKey;
-        this._getSlotKey = options.getSlotKey;
-        this._selectCandidate = options.selectCandidate;
+        this._getCandidate = options.getCandidate; this._getCandidateKey = options.getCandidateKey;
+        this._getSlotKey = options.getSlotKey; this._selectCandidate = options.selectCandidate;
         this._clearCandidateSelection = options.clearCandidateSelection;
-        this._onCommit = options.onCommit;
+        this._onCommit = options.onCommit; this._onTune = options.onTune;
+        this._onDiscard = typeof options.onDiscard === 'function' ? options.onDiscard : null;
+        this._onUnequip = options.onUnequip; this._onReconcile = options.onReconcile;
         this._resolveSmartSlot = typeof options.resolveSmartSlot === 'function' ? options.resolveSmartSlot : null;
         this._onSmartCommit = typeof options.onSmartCommit === 'function' ? options.onSmartCommit : null;
-        this._onTune = options.onTune;
-        this._onUnequip = options.onUnequip;
-        this._onReconcile = options.onReconcile;
-        this._drugSlotKeyPrefix = typeof options.drugSlotKeyPrefix === 'string'
-            && options.drugSlotKeyPrefix !== '' ? options.drugSlotKeyPrefix : 'drug:';
+        this._drugSlotKeyPrefix = typeof options.drugSlotKeyPrefix === 'string' && options.drugSlotKeyPrefix !== '' ? options.drugSlotKeyPrefix : 'drug:';
         this._texts = {};
         for (var key in DEFAULT_TEXTS) {
             if (!Object.prototype.hasOwnProperty.call(DEFAULT_TEXTS, key)) continue;
-            this._texts[key] = options.texts && typeof options.texts[key] === 'string'
-                && options.texts[key] !== '' ? options.texts[key] : DEFAULT_TEXTS[key];
+            this._texts[key] = options.texts && typeof options.texts[key] === 'string' && options.texts[key] !== '' ? options.texts[key] : DEFAULT_TEXTS[key];
         }
-        this._state = 'opening';
-        this._onClick = this._handleClick.bind(this);
-        this._onKeyDown = this._handleKeyDown.bind(this);
-        this._root.addEventListener('click', this._onClick);
-        this._root.addEventListener('keydown', this._onKeyDown);
+        this._state = 'opening'; this._discardState = 'idle';
+        this._onClick = this._handleClick.bind(this); this._onKeyDown = this._handleKeyDown.bind(this);
+        this._root.addEventListener('click', this._onClick); this._root.addEventListener('keydown', this._onKeyDown);
     }
     ActionView.prototype._handleClick = function(event) {
         var button = closest(event.target, '[data-build-action]', this._root);
@@ -116,6 +98,7 @@
             if (this._state === 'mutation_reconcile') this._onReconcile();
             else this._tryCommit(this._getCandidate());
         } else if (action === 'tune') this._onTune();
+        else if (action === 'discard' && this._onDiscard) this._onDiscard(this._getCandidate());
         else if (action === 'unequip') this._onUnequip();
     };
     ActionView.prototype._tryCommit = function(candidate) {
@@ -182,6 +165,19 @@
             if (tunable) this._tuneButton.removeAttribute('title');
             else this._tuneButton.setAttribute('title', tuningReason);
         }
+        if (this._discardButton) {
+            var dRec = this._discardState === 'needs_reconcile';
+            var dBusy = this._discardState === 'write_pending' || this._discardState === 'reconcile_pending';
+            var dOk = !!this._onDiscard && !!candidate && candidate.discardable === true;
+            this._discardButton.hidden = !this._onDiscard || (!dRec && !dBusy && !dOk);
+            this._discardButton.textContent = dRec ? texts.discardReconcile
+                : this._discardState === 'write_pending' ? texts.discardPending
+                : this._discardState === 'reconcile_pending' ? texts.discardReconciling : texts.discard;
+            this._discardButton.disabled = dRec ? false : this._state !== 'idle' || dBusy || !dOk;
+            this._discardButton.setAttribute('aria-disabled', this._discardButton.disabled ? 'true' : 'false');
+            this._discardButton.setAttribute('aria-label', dRec ? texts.discardReconcileAria
+                : dOk ? texts.discardAriaPrefix + String(candidate.name || texts.unnamedCandidate) : texts.discard);
+        }
         this._unequipButton.disabled = this._state !== 'idle'
             || !slot || slot.getAttribute('data-empty') === 'true';
         var slotId = slot ? String(slot.getAttribute('data-slot-id') || '') : '';
@@ -205,11 +201,16 @@
         }
         this.sync();
         var candidate = this._getCandidate(key);
-        this._overlayCopy.parentNode.hidden = !candidate;
-        this._overlayCopy.textContent = candidate
+        var showPreviewOverlay = !!candidate && candidate.blocked !== true;
+        this._overlayCopy.parentNode.hidden = !showPreviewOverlay;
+        this._overlayCopy.textContent = showPreviewOverlay
             ? (this._getSlotKey() ? this._texts.overlayPreviewPrefix : this._texts.overlaySelectedPrefix)
                 + String(candidate.name || this._texts.overlayNameFallback) : '';
         return candidate;
+    };
+    ActionView.prototype.setDiscardState = function(state) {
+        this._discardState = String(state || 'idle');
+        this.sync();
     };
     ActionView.prototype.setState = function(state) {
         this._state = String(state || 'opening');

@@ -67,6 +67,7 @@
             + '        <button type="button" data-build-action="useMany" aria-label="打开全部所选礼包" hidden disabled>全部打开</button>'
             + '        <button type="button" data-build-action="commit" aria-label="装备所选候选" data-audio-cue="activate" disabled>装备</button>'
             + '        <button type="button" data-build-action="tune" aria-label="调制当前装备" data-audio-cue="navigate" hidden disabled>调制</button>'
+            + '        <button type="button" data-build-action="discard" aria-label="丢弃所选背包物品" data-audio-cue="destructive" hidden disabled>丢弃</button>'
             + '        <button type="button" data-build-action="unequip" aria-label="卸下当前物品" disabled>卸下</button></div>'
             + '    </div>'
             + '    <div class="character-build-candidate-scroll" data-scroll-region="candidates">'

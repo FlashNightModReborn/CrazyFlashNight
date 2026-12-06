@@ -460,6 +460,126 @@ namespace CF7Launcher.Tests.Guardian
                 rebindGate);
         }
 
+        [Fact]
+        public void CharacterBuildCandidateDiscardEnvelopeValidatesStrictShape()
+        {
+            var valid = new JObject
+            {
+                ["type"] = "panel",
+                ["panel"] = "workbench",
+                ["domain"] = "inventory",
+                ["cmd"] = "discard",
+                ["callId"] = "character-candidate-discard.1",
+                ["panelInstanceId"] = "panel.workbench.exact",
+                ["payload"] = new JObject
+                {
+                    ["v"] = 1,
+                    ["source"] = new JObject
+                    {
+                        ["containerId"] = "背包",
+                        ["slot"] = 7,
+                        ["expectedLease"] = "inv.lease.7"
+                    },
+                    ["context"] = new JObject
+                    {
+                        ["kind"] = "character_build_candidate",
+                        ["sessionGeneration"] = 4
+                    }
+                }
+            };
+
+            Assert.True(WebOverlayForm.TryValidateCharacterBuildCandidateDiscardEnvelope(
+                valid, "workbench", "panel.workbench.exact",
+                out JObject normalizedSource, out long generation));
+            Assert.Equal(4, generation);
+            Assert.Equal("背包", normalizedSource.Value<string>("containerId"));
+            Assert.Equal(7, normalizedSource.Value<int>("slot"));
+            Assert.Equal("inv.lease.7", normalizedSource.Value<string>("expectedLease"));
+
+            // Foreign panel / stale instance
+            Assert.False(WebOverlayForm.TryValidateCharacterBuildCandidateDiscardEnvelope(
+                valid, "workbench", "panel.workbench.replaced", out _, out _));
+            Assert.False(WebOverlayForm.TryValidateCharacterBuildCandidateDiscardEnvelope(
+                valid, "kshop", "panel.workbench.exact", out _, out _));
+
+            // Non-backpack container or extra quantity field must fail closed
+            var badContainer = (JObject)valid.DeepClone();
+            badContainer["payload"]["source"]["containerId"] = "战备箱";
+            Assert.False(WebOverlayForm.TryValidateCharacterBuildCandidateDiscardEnvelope(
+                badContainer, "workbench", "panel.workbench.exact", out _, out _));
+
+            var withQuantity = (JObject)valid.DeepClone();
+            withQuantity["payload"]["source"]["quantity"] = 1;
+            Assert.False(WebOverlayForm.TryValidateCharacterBuildCandidateDiscardEnvelope(
+                withQuantity, "workbench", "panel.workbench.exact", out _, out _));
+
+            var wrongKind = (JObject)valid.DeepClone();
+            wrongKind["payload"]["context"]["kind"] = "storage";
+            Assert.False(WebOverlayForm.TryValidateCharacterBuildCandidateDiscardEnvelope(
+                wrongKind, "workbench", "panel.workbench.exact", out _, out _));
+
+            var extraTop = (JObject)valid.DeepClone();
+            extraTop["extra"] = true;
+            Assert.False(WebOverlayForm.TryValidateCharacterBuildCandidateDiscardEnvelope(
+                extraTop, "workbench", "panel.workbench.exact", out _, out _));
+        }
+
+        [Fact]
+        public void CharacterBuildCandidateReconcileSnapshotEnvelopeAllowsOnlyFullBackpackProbe()
+        {
+            var valid = new JObject
+            {
+                ["type"] = "panel",
+                ["panel"] = "workbench",
+                ["domain"] = "inventory",
+                ["cmd"] = "snapshot",
+                ["callId"] = "character-candidate-discard.reconcile.1",
+                ["panelInstanceId"] = "panel.workbench.exact",
+                ["payload"] = new JObject
+                {
+                    ["v"] = 1,
+                    ["requests"] = new JArray
+                    {
+                        new JObject
+                        {
+                            ["containerId"] = "背包",
+                            ["offset"] = 0,
+                            ["limit"] = 50
+                        }
+                    },
+                    ["context"] = new JObject
+                    {
+                        ["kind"] = "character_build_candidate",
+                        ["sessionGeneration"] = 5
+                    }
+                }
+            };
+
+            Assert.True(WebOverlayForm.TryValidateCharacterBuildCandidateReconcileSnapshotEnvelope(
+                valid, "workbench", "panel.workbench.exact", out long generation));
+            Assert.Equal(5, generation);
+
+            var battlebox = (JObject)valid.DeepClone();
+            battlebox["payload"]["requests"][0]["containerId"] = "战备箱";
+            Assert.False(WebOverlayForm.TryValidateCharacterBuildCandidateReconcileSnapshotEnvelope(
+                battlebox, "workbench", "panel.workbench.exact", out _));
+
+            var partialWindow = (JObject)valid.DeepClone();
+            partialWindow["payload"]["requests"][0]["limit"] = 10;
+            Assert.False(WebOverlayForm.TryValidateCharacterBuildCandidateReconcileSnapshotEnvelope(
+                partialWindow, "workbench", "panel.workbench.exact", out _));
+
+            var multiContainer = (JObject)valid.DeepClone();
+            ((JArray)multiContainer["payload"]["requests"]).Add(new JObject
+            {
+                ["containerId"] = "仓库",
+                ["offset"] = 0,
+                ["limit"] = 50
+            });
+            Assert.False(WebOverlayForm.TryValidateCharacterBuildCandidateReconcileSnapshotEnvelope(
+                multiContainer, "workbench", "panel.workbench.exact", out _));
+        }
+
         private static bool IsValid(JObject request)
         {
             return WebOverlayForm.IsValidInventoryOwnerEnvelope(

@@ -2704,6 +2704,11 @@ class Program
             {
                 return !form.IsShutdownAdmissionClosed;
             });
+        characterBuildTask.SetExternalInventoryBusyGate(
+            delegate
+            {
+                return inventoryTask.WriteState != "idle";
+            });
         commandRouter.SetCharacterBuildTask(characterBuildTask);
         ItemUseTask itemUseTask = new ItemUseTask(
             socketServer,

@@ -45,37 +45,15 @@ function(WorkbenchFocus, WorkbenchComponents,
         FacetCountsModule, StatsViewModule, DollPreviewModule, TemplateModule,
         LoadoutPresenterModule, LoadoutPickerModule, OpenManyViewModule, DrugControls) {
     'use strict';
-    if (!WorkbenchFocus || typeof WorkbenchFocus.RovingGridFocus !== 'function') {
-        throw new Error('character-build-view.js requires RovingGridFocus');
-    }
-    if (!WorkbenchComponents
-            || typeof WorkbenchComponents.SecondaryPage !== 'function'
-            || typeof WorkbenchComponents.ChoiceGroup !== 'function') {
-        throw new Error('character-build-view.js requires SecondaryPage and ChoiceGroup');
-    }
-    if (!FacetCountsModule || typeof FacetCountsModule.normalize !== 'function') {
-        throw new Error('character-build-view.js requires CharacterBuildFacetCounts');
-    }
-    if (!StatsViewModule || !StatsViewModule.StatsView) {
-        throw new Error('character-build-view.js requires CharacterBuildStatsView');
-    }
-    if (!DollPreviewModule || typeof DollPreviewModule.create !== 'function') {
-        throw new Error('character-build-view.js requires CharacterBuildDollPreview');
-    }
-    if (!TemplateModule || typeof TemplateModule.create !== 'function') {
-        throw new Error('character-build-view.js requires CharacterBuildTemplate');
-    }
-    if (!LoadoutPresenterModule || typeof LoadoutPresenterModule.install !== 'function') {
-        throw new Error('character-build-view.js requires CharacterBuildLoadoutPresenter');
-    }
-    if (!LoadoutPickerModule || typeof LoadoutPickerModule.install !== 'function'
-            || typeof LoadoutPickerModule.initState !== 'function') {
-        throw new Error('character-build-view.js requires LoadoutPicker');
-    if (!OpenManyViewModule || typeof OpenManyViewModule.syncButton !== 'function'
-            || typeof OpenManyViewModule.tryUse !== 'function') {
-        throw new Error('character-build-view.js requires CharacterBuildItemUseOpenManyView');
-    }
-    }
+    if (!WorkbenchFocus || typeof WorkbenchFocus.RovingGridFocus !== 'function') throw new Error('character-build-view.js requires RovingGridFocus');
+    if (!WorkbenchComponents || typeof WorkbenchComponents.SecondaryPage !== 'function' || typeof WorkbenchComponents.ChoiceGroup !== 'function') throw new Error('character-build-view.js requires SecondaryPage and ChoiceGroup');
+    if (!FacetCountsModule || typeof FacetCountsModule.normalize !== 'function') throw new Error('character-build-view.js requires CharacterBuildFacetCounts');
+    if (!StatsViewModule || !StatsViewModule.StatsView) throw new Error('character-build-view.js requires CharacterBuildStatsView');
+    if (!DollPreviewModule || typeof DollPreviewModule.create !== 'function') throw new Error('character-build-view.js requires CharacterBuildDollPreview');
+    if (!TemplateModule || typeof TemplateModule.create !== 'function') throw new Error('character-build-view.js requires CharacterBuildTemplate');
+    if (!LoadoutPresenterModule || typeof LoadoutPresenterModule.install !== 'function') throw new Error('character-build-view.js requires CharacterBuildLoadoutPresenter');
+    if (!LoadoutPickerModule || typeof LoadoutPickerModule.install !== 'function' || typeof LoadoutPickerModule.initState !== 'function') throw new Error('character-build-view.js requires LoadoutPicker');
+    if (!OpenManyViewModule || typeof OpenManyViewModule.syncButton !== 'function' || typeof OpenManyViewModule.tryUse !== 'function') throw new Error('character-build-view.js requires CharacterBuildItemUseOpenManyView');
 
     var ARMOR_SLOTS = TemplateModule.armorSlots, WEAPON_SLOTS = TemplateModule.weaponSlots,
         DRUG_SLOTS = TemplateModule.drugSlots;
@@ -116,6 +94,7 @@ function(WorkbenchFocus, WorkbenchComponents,
             ? options.onCommitCandidate : function() {};
         this._onUseCandidate = typeof options.onUseCandidate === 'function'
             ? options.onUseCandidate : function() {};
+        this._onDiscardCandidate = typeof options.onDiscardCandidate === 'function' ? options.onDiscardCandidate : null;
         this._onOpenInbox = typeof options.onOpenInbox === 'function'
             ? options.onOpenInbox : function() {};
         this._onSlotDropEquip = typeof options.onSlotDropEquip === 'function'
@@ -155,6 +134,7 @@ function(WorkbenchFocus, WorkbenchComponents,
         this._stats = null;
         this._facetCounts = FacetCountsModule.normalize(null);
         this._itemUseState = 'idle';
+        this._discardState = 'idle';
         this._selectedUseCandidate = null;
         this._inboxSummary = null;
         this._stickyNotice = null;
@@ -178,7 +158,7 @@ function(WorkbenchFocus, WorkbenchComponents,
             onCommit:this._onCommitCandidate,
             resolveSmartSlot:function(c) { return self._resolveSmartSlot(c); },
             onSmartCommit:function(k, c) { return self._onSlotDropEquip(k, c); },
-            onTune:options.onTune, onUnequip:options.onUnequip, onReconcile:options.onReconcile
+            onTune:options.onTune, onDiscard:this._onDiscardCandidate, onUnequip:options.onUnequip, onReconcile:options.onReconcile
         });
         LoadoutPickerModule.createCandidateState(this, {
             bindTooltip:function(node, candidate) {
@@ -188,7 +168,9 @@ function(WorkbenchFocus, WorkbenchComponents,
                     }) : null;
             },
             onBlocked:function(candidate, context) {
-                if (candidate.tunable === true && self._interactionState === 'idle') {
+                if ((candidate.tunable === true
+                        || (self._onDiscardCandidate && candidate.discardable === true))
+                        && self._interactionState === 'idle') {
                     if (self._selectedCandidateKey === candidate.key) self.clearCandidateSelection();
                     else self._selectCandidate(candidate.key);
                 }
@@ -506,6 +488,12 @@ function(WorkbenchFocus, WorkbenchComponents,
         return this._syncItemUseActions();
     };
 
+    CharacterBuildView.prototype.setDiscardState = function(state) {
+        this._discardState = String(state || 'idle');
+        if (this._actionView && typeof this._actionView.setDiscardState === 'function') this._actionView.setDiscardState(this._discardState);
+        return true;
+    };
+
     CharacterBuildView.prototype.setInboxSummary = function(summary) {
         this._inboxSummary = summary || null;
         return this._syncItemUseActions();
@@ -701,6 +689,7 @@ function(WorkbenchFocus, WorkbenchComponents,
             candidateCount:this._candidateState.debugState().count,
             candidateState:this._candidateState.debugState(),
             itemUseState:this._itemUseState,
+            discardState:this._discardState,
             inboxRemaining:Number(this._inboxSummary
                 && this._inboxSummary.remainingCount) || 0,
             statsOpen:this._statsPage.isActive(),

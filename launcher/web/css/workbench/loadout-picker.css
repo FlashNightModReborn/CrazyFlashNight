@@ -472,6 +472,17 @@
     color:var(--wb-accent);
     border-color:var(--wb-focus);
 }
+.character-build-candidate-actions > [data-build-action="discard"]:not(:disabled) {
+    color:var(--wb-danger);
+    background:transparent;
+    border-color:color-mix(in srgb,var(--wb-danger) 48%,var(--wb-line));
+}
+.character-build-candidate-actions > [data-build-action="discard"]:hover:not(:disabled),
+.character-build-candidate-actions > [data-build-action="discard"]:focus-visible:not(:disabled) {
+    color:var(--wb-danger);
+    border-color:var(--wb-danger);
+    background:color-mix(in srgb,var(--wb-danger) 12%,transparent);
+}
 .character-build-candidate-actions > [data-build-action="unequip"]:not(:disabled) {
     color:var(--wb-muted);
     background:transparent;

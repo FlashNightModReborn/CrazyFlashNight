@@ -3075,5 +3075,48 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Equal("balance_summary_invalid", posted[1]["snapshots"][0]["slots"][0]["item"].Value<string>("displayIssue"));
             Assert.Equal(2, sent.Count); // One mutation and one read; recovery never replays.
         }
+
+        [Fact]
+        public void CharacterCandidateDiscardInvokesOnWriteAdmittedOnlyWhenAccepted()
+        {
+            var sent = new List<JObject>();
+            var posted = new List<JObject>();
+            bool ready = false;
+            int admittedCount = 0;
+            using var task = new InventoryTask(
+                () => ready,
+                json => { sent.Add(ParseSent(json)); return true; });
+            task.SetPostToWeb(json => posted.Add(JObject.Parse(json)));
+
+            // Disconnected rejects locally and does NOT fire onWriteAdmitted
+            task.HandleCharacterCandidateDiscard(
+                StrictWriteRequest("discard", "cb.discard.disconnected"),
+                () => admittedCount++);
+            Assert.Equal(0, admittedCount);
+            Assert.Equal("disconnected", posted[0].Value<string>("error"));
+            Assert.Equal("idle", task.WriteState);
+
+            // Connected accepts into pending and fires onWriteAdmitted exactly once
+            ready = true;
+            task.HandleCharacterCandidateDiscard(
+                StrictWriteRequest("discard", "cb.discard.admitted.1"),
+                () => admittedCount++);
+            Assert.Equal(1, admittedCount);
+            Assert.Single(sent);
+            Assert.Equal("write_pending", task.WriteState);
+
+            // Second concurrent discard fails locally with busy and does NOT fire onWriteAdmitted
+            task.HandleCharacterCandidateDiscard(
+                StrictWriteRequest("discard", "cb.discard.busy.2"),
+                () => admittedCount++);
+            Assert.Equal(1, admittedCount);
+            Assert.Equal("busy", posted[1].Value<string>("error"));
+
+            // Flash success clears write gate
+            task.HandleFlashResponse(StrictWriteSuccess("discard", sent[0]), _ => { });
+            Assert.Equal("idle", task.WriteState);
+            Assert.True(posted[2].Value<bool>("success"));
+            Assert.Equal("discard", posted[2].Value<string>("operation"));
+        }
     }
 }

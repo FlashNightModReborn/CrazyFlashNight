@@ -102,7 +102,10 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
         };
     }
     function candidateFacetProjection() {
+        var discardedCount = window.__routeHarness && window.__routeHarness.discard
+            ? Object.keys(window.__routeHarness.discard.discardedSlots).length : 0;
         var extraConsumables = window.__routeHarness && window.__routeHarness.backpackFull ? 24 : 0;
+        var consumableCount = Math.max(0, 7 + extraConsumables - discardedCount);
         return {
             scope:'all',
             filterFacets:[
@@ -118,9 +121,9 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
                     facet('手枪2', 1),
                     facet('手雷', 5)
                 ]),
-                facet('consumable', 7 + extraConsumables, [facet('药剂', 7 + extraConsumables)])
+                facet('consumable', consumableCount, [facet('药剂', consumableCount)])
             ],
-            filterItemCount:26 + extraConsumables
+            filterItemCount:19 + consumableCount
         };
     }
     window.__routeHarness = {
@@ -137,6 +140,14 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
             tuningSessions:0, tuningActive:false, tuningSource:null,
             holdNextLeave:false, heldLeave:null, heldLeaveInvocations:0},
         tooltip:{requests:0},
+        discard:{
+            requests:0,
+            reconcileRequests:0,
+            discardedSlots:{},
+            rejectNextError:'',
+            unknownNextDiscard:false,
+            failNextReconcile:false
+        },
         audio:{cues:[]},
         itemUse:{commitNextConsume:false, potionLease:'lease.incompatible.11',
             potionQuantity:2, backpackVersion:12, cooldownLane:-1},
@@ -614,6 +625,11 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
                     });
                 }
             }
+            if (harness.discard && Object.keys(harness.discard.discardedSlots).length) {
+                candidateRows = candidateRows.filter(function(row) {
+                    return !harness.discard.discardedSlots[String(row.physicalSlot)];
+                });
+            }
             if (harness.issue156WearReason || harness.issue156SameName) {
                 candidateRows.forEach(function(row) {
                     if (row.physicalSlot !== 9) return;
@@ -957,7 +973,87 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
         }
         return response;
     }
-    function inventoryTooltipResponse(message) {
+    function inventoryDomainResponse(message) {
+        var harness = window.__routeHarness;
+        if (message.cmd === 'discard') {
+            harness.discard.requests++;
+            if (harness.discard.rejectNextError) {
+                var rejectError = harness.discard.rejectNextError;
+                harness.discard.rejectNextError = '';
+                return {
+                    type:'panel_resp',
+                    panel:'workbench',
+                    domain:'inventory',
+                    cmd:'discard',
+                    callId:message.callId,
+                    panelInstanceId:message.panelInstanceId,
+                    success:false,
+                    v:1,
+                    error:rejectError
+                };
+            }
+            if (harness.discard.unknownNextDiscard) {
+                harness.discard.unknownNextDiscard = false;
+                harness.authority.writeEpoch++;
+                return {
+                    type:'panel_resp',
+                    panel:'workbench',
+                    domain:'inventory',
+                    cmd:'discard',
+                    callId:message.callId,
+                    panelInstanceId:message.panelInstanceId,
+                    success:false,
+                    v:1,
+                    error:'delivery_unknown',
+                    requiresReconcile:true
+                };
+            }
+            var slot = message.payload && message.payload.source
+                ? message.payload.source.slot : null;
+            if (slot != null) harness.discard.discardedSlots[String(slot)] = true;
+            harness.authority.writeEpoch++;
+            return {
+                type:'panel_resp',
+                panel:'workbench',
+                domain:'inventory',
+                cmd:'discard',
+                callId:message.callId,
+                panelInstanceId:message.panelInstanceId,
+                success:true,
+                v:1,
+                operation:'discard',
+                discarded:{name:'discarded_item'},
+                snapshots:[fullBackpack(60 + harness.authority.writeEpoch)]
+            };
+        }
+        if (message.cmd === 'snapshot') {
+            harness.discard.reconcileRequests++;
+            if (harness.discard.failNextReconcile) {
+                harness.discard.failNextReconcile = false;
+                return {
+                    type:'panel_resp',
+                    panel:'workbench',
+                    domain:'inventory',
+                    cmd:'snapshot',
+                    callId:message.callId,
+                    panelInstanceId:message.panelInstanceId,
+                    success:false,
+                    v:1,
+                    error:'inventory_unavailable'
+                };
+            }
+            return {
+                type:'panel_resp',
+                panel:'workbench',
+                domain:'inventory',
+                cmd:'snapshot',
+                callId:message.callId,
+                panelInstanceId:message.panelInstanceId,
+                success:true,
+                v:1,
+                snapshots:[fullBackpack(80 + harness.authority.writeEpoch)]
+            };
+        }
         window.__routeHarness.tooltip.requests++;
         return {
             type:'panel_resp',
@@ -1081,7 +1177,7 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
                 }, 0);
             } else if (message.type === 'panel' && message.domain === 'inventory') {
                 setTimeout(function() {
-                    emit('panel_resp', inventoryTooltipResponse(message));
+                    emit('panel_resp', inventoryDomainResponse(message));
                 }, 0);
             } else if (message.type === 'panel' && message.domain === 'item_use') {
                 setTimeout(function() {
@@ -1414,6 +1510,7 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
 <script src="modules/character-build/character-build-tuning-adapter.js"></script>
 <script src="modules/character-build/character-build-tuning-ports.js"></script>
 <script src="modules/character-build/character-build-candidate-tooltip.js"></script>
+<script src="modules/character-build/character-build-candidate-discard.js"></script>
 <script src="modules/loadout-picker/loadout-picker-candidate-state.js"></script>
 <script src="modules/character-build/character-build-facet-counts.js"></script>
 <script src="modules/character-build/character-build-stats-view.js"></script>
@@ -2966,14 +3063,22 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
             }));
         var incompatibleMutationBase = commandCount('equipEquipment');
         incompatibleCandidate.click();
+        var incompatibleDiscardBtn = document.querySelector('[data-build-action="discard"]');
+        var incompatiblePreviewOverlay = document.querySelector('.character-build-candidate-overlay');
         beginPointerDrag(incompatibleCandidate, currentLongGun, 79);
         endPointerDrag(currentLongGun, 79, 'pointerup');
-        check('blocked incompatible row cannot select, expose CTA, or start candidate drag',
-            InventoryWorkbench.debugState().build.view.selectedCandidateKey === ''
+        check('blocked incompatible row selects only for discard and cannot equip, preview, or start candidate drag',
+            InventoryWorkbench.debugState().build.view.selectedCandidateKey === 'backpack:15:lease.material.15'
             && document.querySelector('[data-build-action="commit"]').disabled
+            && !!incompatibleDiscardBtn && !incompatibleDiscardBtn.hidden && !incompatibleDiscardBtn.disabled
+            && !!incompatiblePreviewOverlay && incompatiblePreviewOverlay.hidden
             && commandCount('equipEquipment') === incompatibleMutationBase
             && !InventoryWorkbench.debugState().build.view.candidateDrag.active
             && !document.querySelector('.character-build-drag-ghost'));
+        incompatibleCandidate.click();
+        check('clicking selected blocked incompatible row toggles selection off and hides discard action',
+            InventoryWorkbench.debugState().build.view.selectedCandidateKey === ''
+            && !!incompatibleDiscardBtn && incompatibleDiscardBtn.hidden);
 
         PanelTooltip.hide();
         var overviewLongGun = Array.prototype.find.call(
@@ -3296,11 +3401,13 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
                      .indexOf(message.cmd) >= 0;
              }));
         var selectedActionRow = candidateActionRow();
-        check('1024 candidate PaneChrome keeps storage access and three direct actions on one row',
-            selectedActionRow.count === 4
-            && selectedActionRow.labels.join('|') === '暂存物资|装备|调制候选|卸下'
+        check('1024 candidate PaneChrome keeps storage access and four direct actions including discard on one row',
+            selectedActionRow.count === 5
+            && selectedActionRow.labels.join('|') === '暂存物资|装备|调制候选|丢弃|卸下'
             && selectedActionRow.aria.join('|') ===
                 '领取待领取物品|装备所选候选|调制所选候选：'
+                    + CharacterBuildDressupFixture.scenarios.candidate.candidateItem
+                    + '|丢弃所选物品：'
                     + CharacterBuildDressupFixture.scenarios.candidate.candidateItem
                     + '|卸下当前物品'
             && selectedActionRow.sameRow && selectedActionRow.inside
@@ -6206,6 +6313,130 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
                     && window.Toast.entries.length > toastBeforeFullReject
                     && !!lastToast && lastToast.severity === 'error'
                     && lastToast.message.indexOf('背包已满（50/50）') >= 0;
+            }));
+        // Issue #425: full-backpack recovery via Character Build candidate discard + confirm modal + unknown reconcile
+        document.querySelector('[data-build-candidate-scope-mount] [data-choice="backpack"]').click();
+        check('switch back to backpack overview while full exposes blocked material for discard',
+            await until(function() {
+                return !!document.querySelector('.character-build-candidate[data-blocked="true"]');
+            }));
+        var discardMaterialRow = document.querySelector('.character-build-candidate[data-blocked="true"]');
+        discardMaterialRow.click();
+        var discardActionBtn = document.querySelector('[data-build-action="discard"]');
+        check('selecting blocked material in full backpack enables discard while commit stays disabled',
+            !!discardActionBtn && !discardActionBtn.hidden && !discardActionBtn.disabled
+            && document.querySelector('[data-build-action="commit"]').disabled);
+        var discardBaseCount = window.__routeHarness.discard.requests;
+        discardActionBtn.click();
+        var discardCancelModal = document.querySelector('.workbench-modal[data-modal-kind="discard"]');
+        check('clicking discard opens destructive confirmation modal with item name and quantity',
+            !!discardCancelModal
+            && discardCancelModal.textContent.indexOf('测试材料') >= 0
+            && discardCancelModal.textContent.indexOf('4') >= 0
+            && discardCancelModal.textContent.indexOf('无法找回') >= 0);
+        discardCancelModal.querySelector('[data-action="cancel"]').click();
+        check('canceling discard confirmation closes modal without issuing discard request',
+            !document.querySelector('.workbench-modal[data-modal-kind="discard"]')
+            && window.__routeHarness.discard.requests === discardBaseCount);
+        discardActionBtn.click();
+        var discardConfirmModal = document.querySelector('.workbench-modal[data-modal-kind="discard"]');
+        discardConfirmModal.querySelector('[data-action="discard"]').click();
+        check('confirming discard sends fenced inventory discard, clears backpack full state, and removes discarded row',
+            await until(function() {
+                var state = InventoryWorkbench.debugState().build;
+                var metric = document.querySelector('.workbench-metric[data-metric="backpack"]');
+                var rootEl = document.querySelector('.character-build-workbench');
+                var lastDiscard = inventoryMessages().filter(function(m) {
+                    return m.cmd === 'discard';
+                }).slice(-1)[0];
+                return state && state.session.state === 'idle'
+                    && state.candidateDiscard && state.candidateDiscard.state === 'idle'
+                    && window.__routeHarness.discard.requests === discardBaseCount + 1
+                    && window.__routeHarness.storage.busy === null
+                    && !!lastDiscard
+                    && lastDiscard.payload.source.containerId === '背包'
+                    && lastDiscard.payload.source.slot === 15
+                    && lastDiscard.payload.source.expectedLease === 'lease.material.15'
+                    && lastDiscard.payload.context.kind === 'character_build_candidate'
+                    && lastDiscard.payload.context.sessionGeneration === 17
+                    && state.view && state.view.candidateCount === 6
+                    && document.querySelectorAll('.character-build-candidate').length === 6
+                    && !document.querySelector('.character-build-candidate[data-blocked="true"]')
+                    && metric && metric.getAttribute('data-capacity-state') !== 'full'
+                    && metric.textContent.indexOf('49 / 50') >= 0
+                    && rootEl && rootEl.getAttribute('data-backpack-full') !== 'true';
+            }),
+            JSON.stringify({
+                discard:window.__routeHarness.discard,
+                blockedCount:document.querySelectorAll('.character-build-candidate[data-blocked="true"]').length,
+                metricText:(document.querySelector('.workbench-metric[data-metric="backpack"]') || {}).textContent,
+                backpackFullAttr:document.querySelector('.character-build-workbench')
+                    && document.querySelector('.character-build-workbench').getAttribute('data-backpack-full')
+            }));
+        // High-value enhanced/modded warning check (cancel so slot 9 stays intact for later drag probe)
+        var enhancedCandidateRow = Array.prototype.find.call(
+            document.querySelectorAll('.character-build-candidate'), function(node) {
+                return (node.getAttribute('aria-label') || '').indexOf(
+                    CharacterBuildDressupFixture.scenarios.candidate.candidateItem) >= 0;
+            });
+        enhancedCandidateRow.click();
+        var actionsBarRect = document.querySelector('.character-build-candidate-actions').getBoundingClientRect();
+        var discardBtnRect = discardActionBtn.getBoundingClientRect();
+        check('action bar with commit, tune, discard, and unequip keeps discard button inside container bounds',
+            !discardActionBtn.hidden && !discardActionBtn.disabled
+            && discardBtnRect.left >= actionsBarRect.left - 1
+            && discardBtnRect.right <= actionsBarRect.right + 1
+            && discardBtnRect.bottom <= actionsBarRect.bottom + 1);
+        discardActionBtn.click();
+        var highValueDiscardModal = document.querySelector('.workbench-modal[data-modal-kind="discard"]');
+        check('discard confirmation highlights enhancement and installed mods on high-value equipment',
+            !!highValueDiscardModal
+            && highValueDiscardModal.textContent.indexOf('强化 +') >= 0
+            && highValueDiscardModal.textContent.indexOf('插件') >= 0);
+        highValueDiscardModal.querySelector('[data-action="cancel"]').click();
+        // Unknown discard outcome -> needs_reconcile -> fenced backpack snapshot probe (never replays discard)
+        var grenadeDiscardRow = Array.prototype.find.call(
+            document.querySelectorAll('.character-build-candidate'), function(node) {
+                return (node.getAttribute('aria-label') || '').indexOf(
+                    CharacterBuildDressupFixture.equipment.grenade) >= 0;
+            });
+        grenadeDiscardRow.click();
+        window.__routeHarness.discard.unknownNextDiscard = true;
+        window.__routeHarness.discard.failNextReconcile = true;
+        var unknownDiscardCountBase = window.__routeHarness.discard.requests;
+        var reconcileSnapshotCountBase = window.__routeHarness.discard.reconcileRequests;
+        discardActionBtn.click();
+        document.querySelector('.workbench-modal[data-modal-kind="discard"] [data-action="discard"]').click();
+        check('unknown discard outcome locks build into needs_reconcile without replaying discard',
+            await until(function() {
+                var state = InventoryWorkbench.debugState().build;
+                return state && state.candidateDiscard
+                    && state.candidateDiscard.state === 'needs_reconcile'
+                    && window.__routeHarness.discard.requests === unknownDiscardCountBase + 1
+                    && window.__routeHarness.discard.reconcileRequests === reconcileSnapshotCountBase + 1
+                    && !discardActionBtn.hidden && !discardActionBtn.disabled
+                    && discardActionBtn.textContent.indexOf('重新确认') >= 0
+                    && document.querySelector('[data-build-action="commit"]').disabled;
+            }));
+        discardActionBtn.click();
+        check('reconciling unknown discard sends fenced backpack snapshot and restores idle without replaying discard',
+            await until(function() {
+                var state = InventoryWorkbench.debugState().build;
+                var lastSnapshot = inventoryMessages().filter(function(m) {
+                    return m.cmd === 'snapshot';
+                }).slice(-1)[0];
+                return state && state.session.state === 'idle'
+                    && state.candidateDiscard && state.candidateDiscard.state === 'idle'
+                    && window.__routeHarness.discard.requests === unknownDiscardCountBase + 1
+                    && window.__routeHarness.discard.reconcileRequests === reconcileSnapshotCountBase + 2
+                    && !!lastSnapshot
+                    && lastSnapshot.payload.context.kind === 'character_build_candidate'
+                    && lastSnapshot.payload.context.sessionGeneration === 17
+                    && Array.isArray(lastSnapshot.payload.requests)
+                    && lastSnapshot.payload.requests.length === 1
+                    && lastSnapshot.payload.requests[0].containerId === '背包'
+                    && lastSnapshot.payload.requests[0].offset === 0
+                    && lastSnapshot.payload.requests[0].limit === 50;
             }));
         window.__routeHarness.backpackFull = false;
         document.querySelector('[data-roving-key="weapon:长枪"]').click();

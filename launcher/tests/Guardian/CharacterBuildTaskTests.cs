@@ -5859,6 +5859,135 @@ namespace CF7Launcher.Tests.Guardian
             }
         }
 
+        [Fact]
+        public void CandidateDiscardAuthorizationAllowsLatestSourcesIncludingBlockedRowsAndRevokesOnAdmit()
+        {
+            using (var harness = OpenProductionHarness())
+            {
+                JObject request = ProductionPayload("candidates");
+                request.Remove("slotKey");
+                request["candidateScope"] = "backpack";
+                JObject item = CandidateItem("手枪", "equipment", 1);
+                JObject web = CompleteCandidateResponse(
+                    harness,
+                    request,
+                    new JObject { ["kind"] = "backpack" },
+                    new JArray(
+                        CandidateRow(
+                            2, item, false, "",
+                            new JArray("手枪", "手枪2"), "", true),
+                        CandidateRow(
+                            4,
+                            CandidateItem("刀", "equipment", 1),
+                            true,
+                            "level_locked",
+                            new JArray("刀"),
+                            "level_locked",
+                            true),
+                        CandidateRow(
+                            6,
+                            CandidateItem("材料", "stack", 5),
+                            true,
+                            "incompatible_item",
+                            new JArray(),
+                            "",
+                            true)));
+
+                Assert.True(web.Value<bool>("success"), web.ToString());
+                JObject blockedMaterialSource =
+                    (JObject)web["payload"]["candidates"][2]["source"];
+                Assert.True(harness.Task.TryAuthorizeCandidateDiscard(
+                    Panel,
+                    Generation,
+                    blockedMaterialSource,
+                    out JObject normalized,
+                    out Action revokeOnAdmit,
+                    out string error));
+                Assert.Null(error);
+                Assert.Equal(6, normalized.Value<int>("slot"));
+                Assert.NotNull(revokeOnAdmit);
+
+                // Forged lease, wrong panel, and wrong generation fail closed with stale_state
+                JObject forged = (JObject)blockedMaterialSource.DeepClone();
+                forged["expectedLease"] = "inv.candidate.forged";
+                Assert.False(harness.Task.TryAuthorizeCandidateDiscard(
+                    Panel, Generation, forged, out _, out _, out string forgedError));
+                Assert.Equal("stale_state", forgedError);
+                Assert.False(harness.Task.TryAuthorizeCandidateDiscard(
+                    "panel.workbench.other", Generation, blockedMaterialSource,
+                    out _, out _, out string panelError));
+                Assert.Equal("stale_state", panelError);
+                Assert.False(harness.Task.TryAuthorizeCandidateDiscard(
+                    Panel, Generation + 1, blockedMaterialSource,
+                    out _, out _, out string genError));
+                Assert.Equal("stale_state", genError);
+
+                // Calling revokeOnAdmit invalidates the candidate source set & advances epoch
+                long epochBefore = harness.Task.CandidateTooltipEpoch;
+                revokeOnAdmit();
+                Assert.True(harness.Task.CandidateTooltipEpoch > epochBefore);
+                Assert.False(harness.Task.TryAuthorizeCandidateDiscard(
+                    Panel, Generation, blockedMaterialSource,
+                    out _, out _, out string revokedError));
+                Assert.Equal("stale_state", revokedError);
+                Assert.False(harness.Task.TryCaptureCandidateTooltipFence(
+                    Panel, Generation, blockedMaterialSource, out _, out _));
+            }
+        }
+
+        [Fact]
+        public void CandidateDiscardAuthorizationRejectsWhenBuildWritePendingAndExternalInventoryBusyBlocksMutations()
+        {
+            using (var harness = OpenProductionHarness())
+            {
+                JObject source = CaptureCandidateTooltipSource(harness, out _);
+                harness.Task.HandleWebRequest(
+                    "equipEquipment",
+                    WebRequest(
+                        "equipEquipment",
+                        "prod.discard.blocked.by.equip",
+                        MutationPayload("equipEquipment")));
+                Assert.False(harness.Task.TryAuthorizeCandidateDiscard(
+                    Panel, Generation, source, out _, out _, out string busyError));
+                Assert.Equal("write_busy", busyError);
+            }
+
+            using (var externalBusyHarness = OpenProductionHarness())
+            {
+                bool externalBusy = true;
+                externalBusyHarness.Task.SetExternalInventoryBusyGate(() => externalBusy);
+                externalBusyHarness.Flash.Clear();
+                externalBusyHarness.Web.Clear();
+
+                externalBusyHarness.Task.HandleWebRequest(
+                    "equipEquipment",
+                    WebRequest(
+                        "equipEquipment",
+                        "prod.equip.blocked.by.inventory",
+                        MutationPayload("equipEquipment")));
+                Assert.Empty(externalBusyHarness.Flash);
+                JObject rejected = Assert.Single(externalBusyHarness.Web);
+                Assert.False(rejected.Value<bool>("success"));
+                Assert.Equal("write_busy", rejected.Value<string>("error"));
+
+                // Read-only candidate reconcile snapshot authorization still requires exact session
+                Assert.True(externalBusyHarness.Task.CanAdmitCandidateReconcileSnapshot(
+                    Panel, Generation));
+                Assert.False(externalBusyHarness.Task.CanAdmitCandidateReconcileSnapshot(
+                    Panel, Generation + 1));
+
+                externalBusy = false;
+                externalBusyHarness.Web.Clear();
+                externalBusyHarness.Task.HandleWebRequest(
+                    "equipEquipment",
+                    WebRequest(
+                        "equipEquipment",
+                        "prod.equip.allowed.after.inventory",
+                        MutationPayload("equipEquipment")));
+                Assert.Single(externalBusyHarness.Flash);
+            }
+        }
+
         [Theory]
         [InlineData("flushLive")]
         [InlineData("finalize")]

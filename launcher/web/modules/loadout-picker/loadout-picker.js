@@ -171,6 +171,7 @@ function(WorkbenchComponents, CandidateStateModule, ActionViewModule, SlotGridMo
             resolveSmartSlot:typeof options.resolveSmartSlot === 'function' ? options.resolveSmartSlot : null,
             onSmartCommit:typeof options.onSmartCommit === 'function' ? options.onSmartCommit : null,
             onTune:typeof options.onTune === 'function' ? options.onTune : noop,
+            onDiscard:typeof options.onDiscard === 'function' ? options.onDiscard : null,
             onUnequip:typeof options.onUnequip === 'function' ? options.onUnequip : noop,
             onReconcile:typeof options.onReconcile === 'function' ? options.onReconcile : noop,
             texts:options.texts,

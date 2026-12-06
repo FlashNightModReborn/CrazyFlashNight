@@ -107,6 +107,7 @@ namespace CF7Launcher.Guardian
         private Action _onCoordinatorSettled;
         private Action<string, string> _onDetachRecoveryBlocked;
         private Func<bool> _admissionGate;
+        private Func<bool> _isExternalInventoryBusy;
         private string _panelInstanceId;
         private int _bindingEpoch;
         private bool _bindingChanging;
@@ -218,6 +219,11 @@ namespace CF7Launcher.Guardian
             Func<bool> gate)
         {
             _admissionGate = gate;
+        }
+        internal void SetExternalInventoryBusyGate(
+            Func<bool> gate)
+        {
+            _isExternalInventoryBusy = gate;
         }
 
         internal string PanelInstanceId { get { lock (_gate) return _panelInstanceId; } }
@@ -361,6 +367,84 @@ namespace CF7Launcher.Guardian
                 }
             };
             return true;
+        }
+
+        /// <summary>
+        /// Grants a single backpack-discard capability only for a source emitted by the most
+        /// recently accepted candidates projection while the exact CharacterBuild session is idle.
+        /// The returned revocation callback invalidates cached candidate sources once InventoryTask
+        /// admits the discard write so stale leases cannot survive across the write boundary.
+        /// </summary>
+        internal bool TryAuthorizeCandidateDiscard(
+            string panelInstanceId,
+            long sessionGeneration,
+            JObject source,
+            out JObject normalizedSource,
+            out Action revokeOnAdmit,
+            out string error)
+        {
+            normalizedSource = null;
+            revokeOnAdmit = null;
+            error = "stale_state";
+            JObject normalized;
+            if (!CanAdmitRequest()
+                || !CharacterBuildProtocol.TryNormalizeBackpackSource(
+                    source, out normalized))
+            {
+                return false;
+            }
+
+            string sourceKey = CandidateTooltipSourceKey(normalized);
+            int bindingEpoch;
+            long tooltipEpoch;
+            lock (_gate)
+            {
+                if (_disposed || _bindingChanging || _detachRecoveryRequired
+                    || !_sessionGeneration.HasValue
+                    || _sessionGeneration.Value != sessionGeneration
+                    || !string.Equals(
+                        _panelInstanceId, panelInstanceId, StringComparison.Ordinal))
+                {
+                    error = "stale_state";
+                    return false;
+                }
+                if (_writeState != "idle")
+                {
+                    error = "write_busy";
+                    return false;
+                }
+                if (!_candidateTooltipSources.Contains(sourceKey))
+                {
+                    error = "stale_state";
+                    return false;
+                }
+                bindingEpoch = _bindingEpoch;
+                tooltipEpoch = _candidateTooltipEpoch;
+                normalizedSource = (JObject)normalized.DeepClone();
+            }
+
+            error = null;
+            revokeOnAdmit = delegate
+            {
+                lock (_gate)
+                {
+                    if (!_disposed
+                        && _bindingEpoch == bindingEpoch
+                        && _candidateTooltipEpoch == tooltipEpoch)
+                    {
+                        InvalidateCandidateTooltipsLocked();
+                    }
+                }
+            };
+            return true;
+        }
+
+        internal bool CanAdmitCandidateReconcileSnapshot(
+            string panelInstanceId,
+            long sessionGeneration)
+        {
+            return CanAdmitRequest()
+                && IsExactSession(panelInstanceId, sessionGeneration);
         }
 
         /// <summary>
@@ -890,6 +974,8 @@ namespace CF7Launcher.Guardian
             }
 
             PendingRequest entry;
+            bool isMutationCommand = CharacterBuildProtocol.IsMutationCommand(command);
+            bool externalInventoryBusy = isMutationCommand && IsExternalInventoryBusy();
             lock (_gate)
             {
                 if (_disposed)
@@ -1025,6 +1111,11 @@ namespace CF7Launcher.Guardian
                             ? "reconcile_required" : "busy";
                         return false;
                     }
+                    if (isMutationCommand && externalInventoryBusy)
+                    {
+                        error = "write_busy";
+                        return false;
+                    }
                 }
                 else if (_writeState != "idle")
                 {
@@ -1116,6 +1207,20 @@ namespace CF7Launcher.Guardian
                     "[CharacterBuildTask] admission gate threw "
                     + ex.GetType().Name);
                 return false;
+            }
+        }
+
+        private bool IsExternalInventoryBusy()
+        {
+            Func<bool> gate = _isExternalInventoryBusy;
+            if (gate == null) return false;
+            try { return gate(); }
+            catch (Exception ex)
+            {
+                LogManager.Log(
+                    "[CharacterBuildTask] external inventory busy gate threw "
+                    + ex.GetType().Name);
+                return true;
             }
         }
 

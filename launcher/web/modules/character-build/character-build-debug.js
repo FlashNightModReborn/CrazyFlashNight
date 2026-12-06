@@ -36,6 +36,8 @@
             tuning:this._tuning ? this._tuning.debugState() : null,
             candidateTooltip:this._candidateTooltip
                 ? this._candidateTooltip.debugState() : null,
+            candidateDiscard:this._candidateDiscard
+                ? this._candidateDiscard.debugState() : null,
             candidateCacheCount:this._candidateCache ? 1 : 0,
             itemUseResumeSelection:this._itemUseResumeSelection ? {
                 physicalSlot:this._itemUseResumeSelection.physicalSlot,

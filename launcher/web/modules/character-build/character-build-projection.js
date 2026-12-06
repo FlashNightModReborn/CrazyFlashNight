@@ -136,12 +136,13 @@ function(TuningAdapter, CandidateEligibility, DrugLayout) {
             var useBlockedReason = useAction
                 ? useBlockedCopy(row.useBlockedReason) : '';
             var blocked = row.disabled === true && !useAction;
-            var blockedReason = blocked
-                ? CandidateEligibility.blockedCopy(
-                    row.blockedReason, overview) : '';
+            var blockedReason = blocked ? CandidateEligibility.blockedCopy(row.blockedReason, overview) : '';
+            var srcSlot = finite(source.slot, -1);
+            var discardable = source.containerId === '背包' && srcSlot >= 0 && srcSlot <= 49
+                && /^[A-Za-z0-9._-]{1,128}$/.test(String(source.expectedLease || ''))
+                && (row.physicalSlot == null || finite(row.physicalSlot, -1) === srcSlot);
             var candidate = {
-                key:'backpack:' + finite(row.physicalSlot, i)
-                    + ':' + String(source.expectedLease || i),
+                key:'backpack:' + finite(row.physicalSlot, i) + ':' + String(source.expectedLease || i),
                 name:String(item.displayName || '未命名候选'),
                 type:String(item.use || item.itemKind || '背包候选'),
                 delta:overview ? '总览' : '预览',
@@ -155,17 +156,11 @@ function(TuningAdapter, CandidateEligibility, DrugLayout) {
                                 : '选中后点击“服用”；系统会选择符合规则的冷却通道。'
                             : '来自背包总览；拖到高亮栏位可直接配装。'
                         : '来自背包；首次选择只更新临时纸娃娃预览。'),
-                blockedReason:blockedReason,
-                useAction:useAction,
-                useBlockedReason:useBlockedReason,
-                presentation:item,
+                blockedReason:blockedReason, useAction:useAction, useBlockedReason:useBlockedReason,
+                discardable:discardable, presentation:item,
                 physicalSlot:finite(row.physicalSlot, i),
-                backpackVersion:finite(source.backpackVersion,
-                    finite(row.backpackVersion,
-                        finite(payload && payload.backpackVersion, -1))),
-                badgeKind:'preview',
-                blocked:blocked,
-                raw:row
+                backpackVersion:finite(source.backpackVersion, finite(row.backpackVersion, finite(payload && payload.backpackVersion, -1))),
+                badgeKind:'preview', blocked:blocked, raw:row
             };
             var tuning = TuningAdapter.capability(candidate);
             candidate.tunable = tuning.available;

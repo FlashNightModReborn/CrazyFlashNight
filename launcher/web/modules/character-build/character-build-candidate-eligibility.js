@@ -49,7 +49,7 @@
     }
 
     var MUTATION_ERRORS = {
-        backpack_full:'背包已满（50/50），无法卸下装备；请先通过「整备 → 战备箱」或收纳整理空位。',
+        backpack_full:'背包已满（50/50），无法卸下装备；请先选中背包中的多余物品丢弃，或整理空位。',
         level_locked:'角色等级不足，无法装备该物品。',
         cooldown_active:'该药剂槽仍在冷却中，暂时无法更换或卸下。',
         cooldown_unavailable:'暂时无法确认药剂冷却状态，请稍后重试。',

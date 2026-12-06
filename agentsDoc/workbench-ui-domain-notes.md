@@ -212,7 +212,7 @@ Character Build 的域内 Esc 顺序固定为：纸娃娃放大预览 → 调制
 角色构筑另有 workbench、领域控制器和 dressup combination 三条 browser runner；
 
 它们必须覆盖三个视口、`55:45` 且右栏不少于 `360px`、1024 下左内层 Canvas 至少 `300px`、槽区按内容收缩到约 `204px` 并贴右、三组槽位末格与左 pane 右缘对齐、药剂两排四列（2 rowgroup / 2 row / 8 gridcell）且内层零横溢出、左 Pan
-eChrome 的“当前构筑 + 浏览摘要”在左且放大入口在右、无总槽位/分组重复计数、空候选 overlay 隐藏、routine 底部提示折叠、候选 action group 最多三项（装备/调制/卸下，药剂为装入）且无通用详情/pin、完整 `aria-label`、1024 单行无溢出、无独立动作行和
+eChrome 的“当前构筑 + 浏览摘要”在左且放大入口在右、无总槽位/分组重复计数、空候选 overlay 隐藏、routine 底部提示折叠、候选 action group 无通用详情/pin（未选候选三项：暂存物资/先选栏位/卸下；选中有效背包候选时暴露二次确认的危险次操作“丢弃”，与装备/调制/卸下在 1024 单行无溢出；不可装备背包行仅允许为丢弃而选中，保持装备禁用、无纸娃娃预览且不可拖拽）、完整 `aria-label`、1024 单行无溢出、无独立动作行和
 底部重复 rail、单一 density toggle DOM、候选 full/compact 往返零业务流量、stats 3×3 与抗性 4×2/2×4、power `data-scale=log10` / resistance linear、八 SVG `aria-hidden`、负值/缺值/全零降级、同
 一 Canvas/renderer identity、`空手/长枪/手枪/手枪2/双枪/兵器/手雷` 七种 battle pose 的当前状态结构骨架 fit envelope，并证明 `手雷站立` 真实消费 `手雷_装扮` 而非空手兼容、单手枪槽装备下另一手枪装扮字段零产出（无跨槽幻影）、放大页 Canva
 s-only wheel/`+/-`/drag/arrows/full-view reset、关闭复位、嵌入态不吞输入、inert/focus/Esc、11+8 槽位及上下同列共享四条 lane 冷却、无 pin 且随 operation/focus 更新的“调制说明”、检视 modal/内联说明逐层

@@ -258,21 +258,29 @@ namespace CF7Launcher.Tasks
 
         public void HandleWebRequest(string cmd, JObject parsed)
         {
-            HandleWebRequestCore(cmd, parsed, null, false);
+            HandleWebRequestCore(cmd, parsed, null, false, null);
         }
 
         internal void HandleCharacterCandidateTooltip(
             JObject parsed,
             Func<bool> completionFence)
         {
-            HandleWebRequestCore("tooltip", parsed, completionFence, true);
+            HandleWebRequestCore("tooltip", parsed, completionFence, true, null);
+        }
+
+        internal void HandleCharacterCandidateDiscard(
+            JObject parsed,
+            Action onWriteAdmitted)
+        {
+            HandleWebRequestCore("discard", parsed, null, false, onWriteAdmitted);
         }
 
         private void HandleWebRequestCore(
             string cmd,
             JObject parsed,
             Func<bool> completionFence,
-            bool strictTooltipResponse)
+            bool strictTooltipResponse,
+            Action onWriteAdmitted)
         {
             string webCallId = parsed != null ? parsed.Value<string>("callId") : null;
             string webPanel = parsed != null ? parsed.Value<string>("panel") : null;
@@ -400,6 +408,17 @@ namespace CF7Launcher.Tasks
             {
                 RespondError(webCallId, cmd, localError, webPanel, webPanelInstanceId);
                 return;
+            }
+
+            if (isWrite && onWriteAdmitted != null)
+            {
+                try { onWriteAdmitted(); }
+                catch (Exception ex)
+                {
+                    LogManager.Log(
+                        "[InventoryTask] onWriteAdmitted callback threw: "
+                        + ex.GetType().Name);
+                }
             }
 
             var timer = new Timer(delegate { HandleTimeout(fid); }, null, _timeoutMs, Timeout.Infinite);

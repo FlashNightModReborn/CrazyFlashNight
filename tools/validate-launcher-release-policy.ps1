@@ -306,6 +306,7 @@ function Get-Cf7ProductionChecks {
         'modules\character-build\character-build-tuning-ports.js',
         'modules\character-build\character-build-candidate-eligibility.js',
         'modules\character-build\character-build-candidate-tooltip.js',
+        'modules\character-build\character-build-candidate-discard.js',
         'modules\loadout-picker\loadout-picker-candidate-state.js',
         'modules\character-build\character-build-facet-counts.js',
         'modules\character-build\character-build-stats-view.js',

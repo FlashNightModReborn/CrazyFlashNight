@@ -757,6 +757,39 @@ namespace CF7Launcher.Guardian
             out JObject normalizedSource,
             out long sessionGeneration)
         {
+            return TryValidateCharacterBuildCandidateSourceEnvelope(
+                parsed,
+                "tooltip",
+                activePanel,
+                activePanelInstanceId,
+                out normalizedSource,
+                out sessionGeneration);
+        }
+
+        internal static bool TryValidateCharacterBuildCandidateDiscardEnvelope(
+            JObject parsed,
+            string activePanel,
+            string activePanelInstanceId,
+            out JObject normalizedSource,
+            out long sessionGeneration)
+        {
+            return TryValidateCharacterBuildCandidateSourceEnvelope(
+                parsed,
+                "discard",
+                activePanel,
+                activePanelInstanceId,
+                out normalizedSource,
+                out sessionGeneration);
+        }
+
+        private static bool TryValidateCharacterBuildCandidateSourceEnvelope(
+            JObject parsed,
+            string expectedCmd,
+            string activePanel,
+            string activePanelInstanceId,
+            out JObject normalizedSource,
+            out long sessionGeneration)
+        {
             normalizedSource = null;
             sessionGeneration = 0;
             if (parsed == null
@@ -769,7 +802,7 @@ namespace CF7Launcher.Guardian
                 || !HasExactStringValue(parsed["type"], "panel")
                 || !HasExactStringValue(parsed["panel"], "workbench")
                 || !HasExactStringValue(parsed["domain"], "inventory")
-                || !HasExactStringValue(parsed["cmd"], "tooltip")
+                || !HasExactStringValue(parsed["cmd"], expectedCmd)
                 || !IsNonEmptyString(parsed["callId"])
                 || !HasExactStringValue(
                     parsed["panelInstanceId"], activePanelInstanceId))
@@ -789,6 +822,57 @@ namespace CF7Launcher.Guardian
                     context["sessionGeneration"], 1, int.MaxValue)
                 || !CharacterBuildProtocol.TryNormalizeBackpackSource(
                     payload["source"] as JObject, out normalizedSource))
+            {
+                return false;
+            }
+            sessionGeneration =
+                context["sessionGeneration"].ToObject<long>();
+            return true;
+        }
+
+        internal static bool TryValidateCharacterBuildCandidateReconcileSnapshotEnvelope(
+            JObject parsed,
+            string activePanel,
+            string activePanelInstanceId,
+            out long sessionGeneration)
+        {
+            sessionGeneration = 0;
+            if (parsed == null
+                || !HasOnlyObjectKeys(
+                    parsed,
+                    "type", "panel", "domain", "cmd", "callId",
+                    "panelInstanceId", "payload")
+                || activePanel != "workbench"
+                || string.IsNullOrEmpty(activePanelInstanceId)
+                || !HasExactStringValue(parsed["type"], "panel")
+                || !HasExactStringValue(parsed["panel"], "workbench")
+                || !HasExactStringValue(parsed["domain"], "inventory")
+                || !HasExactStringValue(parsed["cmd"], "snapshot")
+                || !IsNonEmptyString(parsed["callId"])
+                || !HasExactStringValue(
+                    parsed["panelInstanceId"], activePanelInstanceId))
+            {
+                return false;
+            }
+
+            JObject payload = parsed["payload"] as JObject;
+            JObject context = payload != null ? payload["context"] as JObject : null;
+            JArray requests = payload != null ? payload["requests"] as JArray : null;
+            JObject singleRequest = requests != null && requests.Count == 1
+                ? requests[0] as JObject : null;
+            if (!HasOnlyObjectKeys(payload, "v", "requests", "context")
+                || !IsBoundedInteger(payload["v"], 1, 1)
+                || !HasOnlyObjectKeys(
+                    context, "kind", "sessionGeneration")
+                || !HasExactStringValue(
+                    context["kind"], "character_build_candidate")
+                || !IsBoundedInteger(
+                    context["sessionGeneration"], 1, int.MaxValue)
+                || singleRequest == null
+                || !HasOnlyObjectKeys(singleRequest, "containerId", "offset", "limit")
+                || !HasExactStringValue(singleRequest["containerId"], "背包")
+                || !IsBoundedInteger(singleRequest["offset"], 0, 0)
+                || !IsBoundedInteger(singleRequest["limit"], 50, 50))
             {
                 return false;
             }
@@ -6985,6 +7069,124 @@ namespace CF7Launcher.Guardian
                     {
                         RespondPanelDomainError(
                             parsed, "panel_instance_expired");
+                        return;
+                    }
+                    if (cmd == "discard")
+                    {
+                        JObject discardSource;
+                        long discardGeneration;
+                        if (!TryValidateCharacterBuildCandidateDiscardEnvelope(
+                            parsed,
+                            activeName,
+                            activeInstance,
+                            out discardSource,
+                            out discardGeneration))
+                        {
+                            RespondPanelDomainError(parsed, "invalid_payload");
+                            return;
+                        }
+                        if (_characterBuildTask == null)
+                        {
+                            RespondPanelDomainError(
+                                parsed, "loadout_unavailable");
+                            return;
+                        }
+                        JObject normalizedDiscardSource;
+                        Action revokeOnAdmit;
+                        string denyError;
+                        if (!_characterBuildTask.TryAuthorizeCandidateDiscard(
+                            activeInstance,
+                            discardGeneration,
+                            discardSource,
+                            out normalizedDiscardSource,
+                            out revokeOnAdmit,
+                            out denyError))
+                        {
+                            RespondPanelDomainError(
+                                parsed, denyError ?? "stale_state");
+                            return;
+                        }
+                        if (_inventoryTask == null)
+                        {
+                            RespondPanelDomainError(
+                                parsed, "inventory_unavailable");
+                            return;
+                        }
+                        var trustedDiscard = new JObject
+                        {
+                            ["type"] = "panel",
+                            ["panel"] = "workbench",
+                            ["domain"] = "inventory",
+                            ["cmd"] = "discard",
+                            ["callId"] = parsed["callId"].DeepClone(),
+                            ["panelInstanceId"] = activeInstance,
+                            ["payload"] = new JObject
+                            {
+                                ["v"] = 1,
+                                ["source"] = normalizedDiscardSource
+                            }
+                        };
+                        LogManager.Log(
+                            "[Panel] Routing Character candidate discard through InventoryTask");
+                        _inventoryTask.HandleCharacterCandidateDiscard(
+                            trustedDiscard, revokeOnAdmit);
+                        return;
+                    }
+                    if (cmd == "snapshot")
+                    {
+                        long reconcileGeneration;
+                        if (!TryValidateCharacterBuildCandidateReconcileSnapshotEnvelope(
+                            parsed,
+                            activeName,
+                            activeInstance,
+                            out reconcileGeneration))
+                        {
+                            RespondPanelDomainError(parsed, "invalid_payload");
+                            return;
+                        }
+                        if (_characterBuildTask == null)
+                        {
+                            RespondPanelDomainError(
+                                parsed, "loadout_unavailable");
+                            return;
+                        }
+                        if (!_characterBuildTask.CanAdmitCandidateReconcileSnapshot(
+                            activeInstance, reconcileGeneration))
+                        {
+                            RespondPanelDomainError(parsed, "stale_state");
+                            return;
+                        }
+                        if (_inventoryTask == null)
+                        {
+                            RespondPanelDomainError(
+                                parsed, "inventory_unavailable");
+                            return;
+                        }
+                        var trustedReconcile = new JObject
+                        {
+                            ["type"] = "panel",
+                            ["panel"] = "workbench",
+                            ["domain"] = "inventory",
+                            ["cmd"] = "snapshot",
+                            ["callId"] = parsed["callId"].DeepClone(),
+                            ["panelInstanceId"] = activeInstance,
+                            ["payload"] = new JObject
+                            {
+                                ["v"] = 1,
+                                ["requests"] = new JArray
+                                {
+                                    new JObject
+                                    {
+                                        ["containerId"] = "背包",
+                                        ["offset"] = 0,
+                                        ["limit"] = 50
+                                    }
+                                }
+                            }
+                        };
+                        LogManager.Log(
+                            "[Panel] Routing Character candidate reconcile snapshot through InventoryTask");
+                        _inventoryTask.HandleWebRequest("snapshot", trustedReconcile);
                         return;
                     }
                     JObject envelopeSource;

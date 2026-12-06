@@ -428,7 +428,9 @@ function() {
         prototype._selectCandidate = function(key) {
             if (!key || this._interactionState !== 'idle') return false;
             var candidate = this._candidateByKey(key);
-            if (!candidate || candidate.blocked === true && candidate.tunable !== true) return false;
+            if (!candidate || candidate.blocked === true
+                    && candidate.tunable !== true
+                    && candidate.discardable !== true) return false;
             this._stickyNotice = null;
             this._selectedCandidateKey = String(key);
             this._syncCandidateSelection();

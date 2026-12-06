@@ -15,8 +15,9 @@
         ? require('./character-build/character-build-projection.js')
         : root && root.CharacterBuildProjection;
     var candidateTooltip = typeof module !== 'undefined' && module.exports
-        ? require('./character-build/character-build-candidate-tooltip.js')
-        : root && root.CharacterBuildCandidateTooltip;
+        ? require('./character-build/character-build-candidate-tooltip.js') : root && root.CharacterBuildCandidateTooltip;
+    var candidateDiscard = typeof module !== 'undefined' && module.exports
+        ? require('./character-build/character-build-candidate-discard.js') : root && root.CharacterBuildCandidateDiscard;
     var transport = typeof module !== 'undefined' && module.exports
         ? require('./character-build/character-build-transport.js')
         : root && root.CharacterBuildTransport;
@@ -39,7 +40,7 @@
         ? require('./character-build/character-build-debug.js') : root && root.CharacterBuildDebug;
     var api = factory(
         debug, session, view, tuning, mutation, pose, projection, candidateTooltip,
-        transport, candidateChannel, itemUse, itemUseChannel, stashAuthority,
+        candidateDiscard, transport, candidateChannel, itemUse, itemUseChannel, stashAuthority,
         eligibility, facetCounts, root);
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (root) {
@@ -49,7 +50,7 @@
     }
 })(typeof window !== 'undefined' ? window : globalThis,
 function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Projection,
-        CandidateTooltipModule, Transport, CandidateChannel, ItemUseModule,
+        CandidateTooltipModule, CandidateDiscardModule, Transport, CandidateChannel, ItemUseModule,
         ItemUseChannel, StashAuthority, Eligibility, FacetCounts, global) {
     'use strict';
     if (!SessionModule || !SessionModule.CharacterBuildSession) throw new Error('CharacterBuildSession is required');
@@ -57,24 +58,13 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
     if (!TuningModule || !TuningModule.CharacterBuildTuning) throw new Error('CharacterBuildTuning is required');
     if (!Mutation) throw new Error('CharacterBuildMutation is required');
     if (!Pose || !Pose.select) throw new Error('CharacterBuildPose is required');
-    if (!Projection || typeof Projection.viewSnapshot !== 'function') {
-        throw new Error('CharacterBuildProjection is required');
-    }
-    if (!CandidateTooltipModule || !CandidateTooltipModule.CandidateTooltip) {
-        throw new Error('CharacterBuildCandidateTooltip is required');
-    }
-    if (!Transport || typeof Transport.createRequestMux !== 'function') {
-        throw new Error('CharacterBuildTransport is required');
-    }
-    if (!CandidateChannel || typeof CandidateChannel.install !== 'function') {
-        throw new Error('CharacterBuildCandidateChannel is required');
-    }
-    if (!ItemUseModule || typeof ItemUseModule.Controller !== 'function') {
-        throw new Error('CharacterBuildItemUse is required');
-    }
-    if (!ItemUseChannel || typeof ItemUseChannel.install !== 'function') {
-        throw new Error('CharacterBuildItemUseChannel is required');
-    }
+    if (!Projection || typeof Projection.viewSnapshot !== 'function') throw new Error('CharacterBuildProjection is required');
+    if (!CandidateTooltipModule || !CandidateTooltipModule.CandidateTooltip) throw new Error('CharacterBuildCandidateTooltip is required');
+    if (!CandidateDiscardModule || typeof CandidateDiscardModule.install !== 'function') throw new Error('CharacterBuildCandidateDiscard is required');
+    if (!Transport || typeof Transport.createRequestMux !== 'function') throw new Error('CharacterBuildTransport is required');
+    if (!CandidateChannel || typeof CandidateChannel.install !== 'function') throw new Error('CharacterBuildCandidateChannel is required');
+    if (!ItemUseModule || typeof ItemUseModule.Controller !== 'function') throw new Error('CharacterBuildItemUse is required');
+    if (!ItemUseChannel || typeof ItemUseChannel.install !== 'function') throw new Error('CharacterBuildItemUseChannel is required');
     var MANIFEST_URL = 'assets/dressup/manifest.json';
     var manifestPromise = null;
     var copy = Transport.copy;
@@ -108,6 +98,7 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
             mux:options.tooltipMux,
             tooltip:this._tooltip
         });
+        this._initCandidateDiscard(options);
         this._mutations = new Mutation.MutationCoordinator({
             session:this._session,
             ports:this._ports,
@@ -168,13 +159,13 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
             this._candidateCache = null;
         }
         var tuningLocked = !!(this._tuning && this._tuning.isLocked());
-        var itemUseState = this._itemUse
-            ? this._itemUse.debugState().state : 'closed';
-        var itemUsePending = itemUseState === 'write_pending'
-            || itemUseState === 'query_pending';
+        var itemUseState = this._itemUse ? this._itemUse.debugState().state : 'closed';
+        var itemUsePending = itemUseState === 'write_pending' || itemUseState === 'query_pending';
         var itemUseUnknown = itemUseState === 'needs_reconcile';
+        var discardMeta = CandidateDiscardModule.statusMeta(this._discardState());
         if (this._ports.setStatus) {
-            var label = itemUseState === 'write_pending' ? '正在使用物品'
+            var label = discardMeta.label
+                || (itemUseState === 'write_pending' ? '正在使用物品'
                 : itemUseState === 'query_pending' ? '正在确认物品使用结果'
                 : itemUseUnknown ? '物品使用结果待确认'
                 : tuningLocked ? '正在同步装备调制'
@@ -187,40 +178,40 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
                 : state === 'exit_query' ? '退出结果待确认'
                 : reason === 'exit_blocked' ? '尚有改动待确认，已保留整备暂停'
                 : state === 'flush_failed' ? '应用或保存失败'
-                : debug && debug.liveRefreshDirty ? '构筑待应用' : '已同步';
-            this._ports.setStatus(label, itemUseUnknown
+                : debug && debug.liveRefreshDirty ? '构筑待应用' : '已同步');
+            this._ports.setStatus(label, discardMeta.unknown || itemUseUnknown
                 || state === 'flush_failed' || state === 'needs_reconcile' || state === 'exit_query'
-                ? 'warning' : tuningLocked || state === 'opening' || state === 'opening_reconcile'
+                ? 'warning' : tuningLocked || discardMeta.pending || state === 'opening' || state === 'opening_reconcile'
                     || state === 'write_pending' || state === 'flush_pending'
                     || state === 'exit_pending' || itemUsePending ? 'busy'
                     : debug && debug.liveRefreshDirty ? 'pending' : 'ready');
         }
         if (this._view) {
-            this._view.setInteractionState(itemUsePending ? 'write_pending'
+            this._view.setInteractionState(discardMeta.locked || itemUsePending ? 'write_pending'
                 : itemUseUnknown ? 'mutation_reconcile'
                 : tuningLocked ? 'write_pending'
                 : state === 'needs_reconcile' && debug && debug.unknown
                     && debug.unknown.kind === 'mutation' ? 'mutation_reconcile' : state);
             this._view.setItemUseState(itemUseState);
+            this._view.setDiscardState(discardMeta.state);
             if (this._view.exitButton) {
                 var query = state === 'exit_query';
                 this._view.exitButton.hidden = !(query || (state === 'flush_failed' && debug && debug.liveRefreshDirty))
-                    || itemUsePending || itemUseUnknown || tuningLocked;
+                    || discardMeta.locked || itemUsePending || itemUseUnknown || tuningLocked;
                 this._view.exitButton.textContent = query ? '查询本次退出结果' : '保留已确认改动并退出';
             }
         }
         if (this._ports.setInteractionLocked) {
-            var locked = tuningLocked || itemUsePending || itemUseUnknown
-                || state === 'write_pending'
-                || state === 'needs_reconcile' || state === 'flush_pending' || state === 'exit_pending' || state === 'exit_query';
-            this._ports.setInteractionLocked(locked, itemUseUnknown
-                ? '物品使用结果尚待确认；只会查询结果，不会自动重放使用。'
+            var locked = tuningLocked || discardMeta.locked || itemUsePending || itemUseUnknown
+                || state === 'write_pending' || state === 'needs_reconcile'
+                || state === 'flush_pending' || state === 'exit_pending' || state === 'exit_query';
+            this._ports.setInteractionLocked(locked, discardMeta.lockReason
+                || (itemUseUnknown ? '物品使用结果尚待确认；只会查询结果，不会自动重放使用。'
                 : itemUsePending ? '物品使用正在处理，完成后才能切换整备目标。'
-                : tuningLocked
-                ? this._tuning.lockReason() : state === 'needs_reconcile'
-                ? '上次写入结果尚待确认，完成后才能进入收纳。'
+                : tuningLocked ? this._tuning.lockReason()
+                : state === 'needs_reconcile' ? '上次写入结果尚待确认，完成后才能进入收纳。'
                 : state === 'write_pending' ? '构筑正在写入，完成后才能进入收纳。'
-                    : locked ? '构筑正在结算，完成后才能进入收纳。' : '');
+                    : locked ? '构筑正在结算，完成后才能进入收纳。' : ''));
         }
         this._onItemUseSessionState(state, reason);
         if (this._tuning) this._tuning.refreshCustomization();
@@ -281,18 +272,13 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
                 return callId;
             },
             tooltip:this._tooltip,
-            onCommitCandidate:function(candidate) {
-                return self._mutations.equip(self._selectedTarget, candidate);
-            },
-            onUseCandidate:function(candidate) {
-                return self._useCandidate(candidate);
-            },
+            onCommitCandidate:function(c) { return self._isDiscardLocked() ? false : self._mutations.equip(self._selectedTarget, c); },
+            onUseCandidate:function(c) { return self._isDiscardLocked() ? false : self._useCandidate(c); },
+            onDiscardCandidate:function(c) { return self._requestDiscardCandidate(c); },
             onOpenInbox:function() { return self._openRewardInbox(); },
-            onSlotDropEquip:function(slotKey, candidate) {
-                return self._equipDroppedCandidate(slotKey, candidate);
-            },
-            onTune:function(slotKey) { return self._enterTuning(slotKey); },
-            onUnequip:function(slotKey) { var t = slotKey ? self._targetFromSlotKey(slotKey) : self._selectedTarget; return t ? self._mutations.unequip(t) : false; },
+            onSlotDropEquip:function(k, c) { return self._isDiscardLocked() ? false : self._equipDroppedCandidate(k, c); },
+            onTune:function(k) { return self._isDiscardLocked() ? false : self._enterTuning(k); },
+            onUnequip:function(k) { var t = k ? self._targetFromSlotKey(k) : self._selectedTarget; return self._isDiscardLocked() || !t ? false : self._mutations.unequip(t); },
             onReconcile:function() { return self._mutations.reconcile(); },
             onPersistAndExit:function() { return self._session.persistAndExit(); },
             onCustomizationDrugClick:function(slot) { return !!(self._tuning && self._tuning.handleCustomizationDrugSlot(slot)); },
@@ -437,6 +423,7 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
         if (this._tuning) this._tuning.refreshCustomization();
         this._view.setItemUseCandidate(null);
         this._bindItemUse();
+        if (this._candidateDiscard) this._candidateDiscard.bind(this._panelInstanceId, this._session.getSessionGeneration());
         this._ensureRenderer();
         this._renderPortrait(null);
         var restored = restoreSelection !== false && this._selectedSlotKey
@@ -521,6 +508,8 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
         this._candidateRecoverySequence++;
         this._mountGeneration++;
         if (this._candidateTooltip) this._candidateTooltip.suspend();
+        if (this._candidateDiscard) this._candidateDiscard.close();
+        if (this._completeDiscardExternalWrite) this._completeDiscardExternalWrite(null, false);
         this._candidateCache = null;
         this._stopItemUseCooldownPolling();
         if (this._itemUse && this._itemUseHolds === 0) this._itemUse.close();
@@ -573,6 +562,10 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
         }) : false;
     };
     CharacterBuildController.prototype.finalize = function(callback) {
+        if (this._isDiscardLocked()) {
+            if (callback) callback(false, {success:false, error:'discard_pending'}, this._discardState() === 'needs_reconcile');
+            return null;
+        }
         var itemUseState = this._itemUse.debugState().state;
         if (itemUseState !== 'idle' && itemUseState !== 'closed') {
             if (callback) callback(false, {
@@ -592,9 +585,8 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
         });
     };
     CharacterBuildController.prototype.canLeave = function() {
-        var state = this._session.getState();
-        var itemUseState = this._itemUse.debugState().state;
-        return (itemUseState === 'idle' || itemUseState === 'closed')
+        var state = this._session.getState(), itemUseState = this._itemUse.debugState().state;
+        return !this._isDiscardLocked() && (itemUseState === 'idle' || itemUseState === 'closed')
             && (state === 'idle' || state === 'flush_failed');
     };
     CharacterBuildController.prototype.prepareLeave = function(callback) {
@@ -611,7 +603,7 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
     };
     CharacterBuildController.prototype.canClose = function() {
         var itemUseState = this._itemUse.debugState().state;
-        return (itemUseState === 'idle' || itemUseState === 'closed')
+        return !this._isDiscardLocked() && (itemUseState === 'idle' || itemUseState === 'closed')
             && !(this._tuning && this._tuning.isActive()) && this._session.canClose();
     };
     CharacterBuildController.prototype.destroy = function() {
@@ -619,6 +611,7 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
         this.suspend();
         this._flushItemUseReadyWaiters(null);
         if (this._candidateTooltip) this._candidateTooltip.destroy();
+        if (this._candidateDiscard) this._candidateDiscard.destroy();
         this._itemUse.destroy();
         this._session.destroy();
         this._mutations.destroy();
@@ -628,6 +621,7 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
 
     ItemUseChannel.install(CharacterBuildController.prototype);
     CandidateChannel.install(CharacterBuildController.prototype);
+    CandidateDiscardModule.install(CharacterBuildController.prototype);
     if (!StashAuthority) throw new Error('CharacterBuildController requires stash authority ports');
     StashAuthority.installBuildPorts(CharacterBuildController.prototype);
     return {
