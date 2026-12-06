@@ -29,6 +29,27 @@ function normalizeUnitId(value) {
   return null;
 }
 
+const _dirRegisteredStages = new Map();
+function isRegisteredStage(file) {
+  const dir = path.dirname(file);
+  let listed = _dirRegisteredStages.get(dir);
+  if (listed === undefined) {
+    const listPath = path.join(dir, "__list__.xml");
+    if (!fs.existsSync(listPath)) {
+      listed = null;
+    } else {
+      listed = new Set();
+      const body = fs.readFileSync(listPath, "utf8");
+      const re = /<Name>([^<]+)<\/Name>/g;
+      let m;
+      while ((m = re.exec(body))) listed.add(m[1].trim());
+    }
+    _dirRegisteredStages.set(dir, listed);
+  }
+  if (listed === null) return true;
+  return listed.has(path.basename(file, ".xml"));
+}
+
 function walk(dir, out) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   for (const entry of entries) {
@@ -183,30 +204,54 @@ function buildPresets() {
   let enemyWithParameters = 0;
   let skippedUnknownType = 0;
 
+  let scannedStageFiles = 0;
   files.forEach(file => {
     const rel = path.relative(STAGES_DIR, file).replace(/\\/g, "/");
     const xml = fs.readFileSync(file, "utf8");
     const enemyRe = /<Enemy\b[^>]*>([\s\S]*?)<\/Enemy>/g;
+    const stageEntries = [];
+    let stageWithParameters = 0;
+    let stageSkippedUnknown = 0;
     let match;
-    while ((match = enemyRe.exec(xml))) {
-      const body = match[1];
-      const type = extractDirectChildXml(body, "Type", rel + ": Enemy");
-      const parametersBody = tagText(body, "Parameters");
-      if (!parametersBody) continue;
-      const parameters = arenaStageParameters(stableNormalize(parseParameterBody(parametersBody)));
-      if (!parameters) continue;
-      enemyWithParameters += 1;
-      if (!type || !type.trim() || type.indexOf("<") >= 0) {
-        skippedUnknownType += 1;
-        continue;
+    try {
+      while ((match = enemyRe.exec(xml))) {
+        const body = match[1];
+        const type = extractDirectChildXml(body, "Type", rel + ": Enemy");
+        const parametersBody = tagText(body, "Parameters");
+        if (!parametersBody) continue;
+        const parameters = arenaStageParameters(stableNormalize(parseParameterBody(parametersBody)));
+        if (!parameters) continue;
+        stageWithParameters += 1;
+        if (!type || !type.trim() || type.indexOf("<") >= 0) {
+          stageSkippedUnknown += 1;
+          continue;
+        }
+        const unitType = registry.resolveType(type, rel + ": Enemy.Type");
+        stageEntries.push({
+          unitType,
+          parameters,
+          level: Number(tagText(body, "Level"))
+        });
       }
+    } catch (err) {
+      if (!isRegisteredStage(file) && err && /unknown unit reference/.test(String(err.message || ""))) {
+        console.log("[derive-arena-unit-param-presets] skip unregistered WIP stage " + rel + " (" + err.message + ")");
+        return;
+      }
+      throw err;
+    }
 
-      const unitType = registry.resolveType(type, rel + ": Enemy.Type");
+    scannedStageFiles += 1;
+    enemyWithParameters += stageWithParameters;
+    skippedUnknownType += stageSkippedUnknown;
+    stageEntries.forEach(entry => {
+      const unitType = entry.unitType;
+      const parameters = entry.parameters;
+      const level = entry.level;
       const id = normalizeUnitId(unitType);
       const unit = byType[unitType];
       const signature = stableStringify(parameters);
       const key = unitType + "::" + signature;
-      const level = Number(tagText(body, "Level"));
 
       if (!records[key]) {
         records[key] = {
@@ -227,7 +272,7 @@ function buildPresets() {
       rec.count += 1;
       if (rec.sources.length < 8 && rec.sources.indexOf(rel) < 0) rec.sources.push(rel);
       if (!isNaN(level) && level > 0) rec.levelCounts[Math.floor(level)] = (rec.levelCounts[Math.floor(level)] || 0) + 1;
-    }
+    });
   });
 
   const presets = Object.keys(records).map(key => {

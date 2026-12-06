@@ -137,6 +137,27 @@ const arenaMercenaries = mercenaries
     .sort((a, b) => a.level - b.level || a.id - b.id);
 
 // ── 递归收集关卡文件 ──
+const _dirRegisteredStages = new Map();
+function isRegisteredStage(file) {
+    const dir = path.dirname(file);
+    let listed = _dirRegisteredStages.get(dir);
+    if (listed === undefined) {
+        const listPath = path.join(dir, '__list__.xml');
+        if (!fs.existsSync(listPath)) {
+            listed = null;
+        } else {
+            listed = new Set();
+            const body = fs.readFileSync(listPath, 'utf8');
+            const re = /<Name>([^<]+)<\/Name>/g;
+            let m;
+            while ((m = re.exec(body))) listed.add(m[1].trim());
+        }
+        _dirRegisteredStages.set(dir, listed);
+    }
+    if (listed === null) return true;
+    return listed.has(path.basename(file, '.xml'));
+}
+
 function walk(dir, out) {
     const entries = fs.readdirSync(dir, { withFileTypes: true })
         .sort((a, b) => a.name < b.name ? -1 : (a.name > b.name ? 1 : 0));
@@ -362,28 +383,42 @@ function buildTeam(rel, stageName, groupId, body) {
     };
 }
 
+let scannedStageFiles = 0;
 for (const file of files) {
     const rel = path.relative(STAGES_DIR, file).replace(/\\/g, '/');
     const stageName = path.basename(file, '.xml');
     let xml;
     try { xml = fs.readFileSync(file, 'utf8'); } catch (e) { continue; }
-    if (xml.indexOf('<Enemy') === -1) continue;
+    if (xml.indexOf('<Enemy') === -1) { scannedStageFiles++; continue; }
 
-    let producedForStage = false;
-    for (const sub of splitSubStages(xml)) {
-        // 粒度：subwave=每波一队（规模小、真实组合）；substage=整间房合并（roster 源）
-        const groups = (GRANULARITY === 'substage')
-            ? [{ id: sub.id, body: sub.body }]
-            : splitSubWaves(sub.body).map(sw => ({ id: sub.id + '.' + sw.id, body: sw.body }));
-        for (const g of groups) {
-            const team = buildTeam(rel, stageName, g.id, g.body);
-            if (!team) continue;
-            teams.push(team);
-            factionTally[team.faction] = (factionTally[team.faction] || 0) + 1;
-            producedForStage = true;
+    const stageTeams = [];
+    let skippedUnregistered = false;
+    try {
+        for (const sub of splitSubStages(xml)) {
+            // 粒度：subwave=每波一队（规模小、真实组合）；substage=整间房合并（roster 源）
+            const groups = (GRANULARITY === 'substage')
+                ? [{ id: sub.id, body: sub.body }]
+                : splitSubWaves(sub.body).map(sw => ({ id: sub.id + '.' + sw.id, body: sw.body }));
+            for (const g of groups) {
+                const team = buildTeam(rel, stageName, g.id, g.body);
+                if (team) stageTeams.push(team);
+            }
+        }
+    } catch (err) {
+        if (!isRegisteredStage(file) && err && /unknown unit reference/.test(String(err.message || ''))) {
+            console.log('[derive-arena-meta-teams] 跳过未注册 WIP 关卡 ' + rel + '（' + err.message + '）');
+            skippedUnregistered = true;
+        } else {
+            throw err;
         }
     }
-    if (producedForStage) stageWithTeams++;
+    if (skippedUnregistered) continue;
+    scannedStageFiles++;
+    for (const team of stageTeams) {
+        teams.push(team);
+        factionTally[team.faction] = (factionTally[team.faction] || 0) + 1;
+    }
+    if (stageTeams.length > 0) stageWithTeams++;
 }
 
 // ── 输出 ──
@@ -455,7 +490,7 @@ const catalog = {
     generatedBy: 'tools/derive-arena-meta-teams.js',
     granularity: GRANULARITY,
     note: '竞技场元战队目录。teams[]=逐组真实组合(provenance/真实小队，npc=true 标记保护成员); rosters{}=排除 NPC 保护与人形模板的自动势力兵种池(按等级带采样K体用); mercenaries[]=混编人形侧优先池(来自 data/merc/mercenaries.json，排除 hidden)。请勿手改——改采集规则后重跑。',
-    stageFilesScanned: files.length,
+    stageFilesScanned: scannedStageFiles,
     stagesWithTeams: stageWithTeams,
     teamCount: teams.length,
     mercenaryCount: arenaMercenaries.length,
@@ -482,7 +517,7 @@ function dist(arr, buckets) {
     return out;
 }
 console.log('=== 元战队采集摘要 ===');
-console.log('扫描关卡文件: ' + files.length + '  含敌人产出队伍的关卡: ' + stageWithTeams + '  元战队总数: ' + teams.length);
+console.log('扫描关卡文件: ' + scannedStageFiles + '  含敌人产出队伍的关卡: ' + stageWithTeams + '  元战队总数: ' + teams.length);
 console.log('\n-- 势力分布 --');
 Object.keys(factionTally).sort((a, b) => factionTally[b] - factionTally[a]).forEach(f => console.log('  ' + f + ': ' + factionTally[f]));
 console.log('\n-- 队伍规模分布(unitCount) --');
