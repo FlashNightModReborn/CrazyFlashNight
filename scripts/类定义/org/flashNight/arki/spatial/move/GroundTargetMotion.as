@@ -1,4 +1,7 @@
-﻿/**
+﻿import org.flashNight.arki.unit.UnitComponent.Targetcache.FactionManager;
+import org.flashNight.neur.Server.CombatMotionTelemetry;
+
+/**
  * 特殊位移的目标身份、地面路径与提交。时间轴保留方向、索敌和攻击策略。
  * 坐标与普通移动器一致，Z 表示脚点，_y 可以包含跳跃高度。
  */
@@ -21,15 +24,16 @@ class org.flashNight.arki.spatial.move.GroundTargetMotion {
 
     private static function targetOf(unit:MovieClip, action:MovieClip):MovieClip {
         var world:MovieClip = _root.gameworld;
-        if (!world || unit._parent !== world || world[unit._name] !== unit
-                || !(unit.hp > 0) || !isFinite(unit._y)) return undefined;
+        if (!world || !unit || unit._parent !== world || world[unit._name] !== unit
+                || !finite(unit.hp) || !(unit.hp > 0) || !finite(unit._y)) return undefined;
         var target:MovieClip = world[unit.攻击目标];
         if (!openPoint(unit._x, unit.Z轴坐标)) {
             if (action) action.motionReject = "invalid-origin";
             return undefined;
         }
         if (action && action.motionReject !== undefined) delete action.motionReject;
-        if (!target || target === unit || target._parent !== world || !(target.hp > 0)
+        if (!target || target === unit || target._parent !== world || world[target._name] !== target
+                || !finite(target.hp) || !(target.hp > 0)
                 || !openPoint(target._x, target.Z轴坐标)) return undefined;
         return target;
     }
@@ -66,57 +70,336 @@ class org.flashNight.arki.spatial.move.GroundTargetMotion {
         return true;
     }
 
-    private static function forgetTarget(action:MovieClip):Void {
+    private static function clearTarget(action:MovieClip):Void {
         action.追踪编号 = NaN;
-        action.motionWorld = action.motionActor = action.motionAction = NaN;
         action.motionTargetName = undefined;
         action.敌方目标 = undefined;
     }
 
-    public static function captureTarget(action:MovieClip):MovieClip {
+    private static function forgetTarget(action:MovieClip):Void {
+        clearTarget(action);
+        action.motionWorld = action.motionActor = action.motionAction = NaN;
+    }
+
+    public static function beginContext(action:MovieClip):Number {
+        if (!action) return NaN;
         forgetTarget(action);
+        var world:MovieClip = _root.gameworld;
         var unit:MovieClip = action._parent;
-        var target:MovieClip = targetOf(unit, action);
-        if (!target || unit[action._name] !== action || !finite(target._y)) return undefined;
-        action.motionWorld = targetID(_root.gameworld);
+        if (!world || !unit || unit._parent !== world || world[unit._name] !== unit
+                || unit[action._name] !== action || !finite(unit.hp) || !(unit.hp > 0)
+                || !finite(unit._y)) return NaN;
+        action.motionWorld = targetID(world);
         action.motionActor = targetID(unit);
         action.motionAction = targetID(action);
-        action.motionTargetName = unit.攻击目标;
-        action.追踪编号 = targetID(target);
-        action.敌方目标 = target;
-        return target;
+        return action.motionAction;
+    }
+
+    public static function isActionCurrent(action:MovieClip, owner:Number):Boolean {
+        if (!action || !finite(owner)) return false;
+        var unit:MovieClip = action._parent;
+        var world:MovieClip = _root.gameworld;
+        return world != null && unit != null
+            && owner === action.motionAction && owner === action.__dictUID
+            && finite(action.motionWorld) && world.__dictUID === action.motionWorld
+            && finite(action.motionActor) && unit.__dictUID === action.motionActor
+            && unit._parent === world && world[unit._name] === unit && unit[action._name] === action
+            && finite(unit.hp) && unit.hp > 0 && finite(unit._y);
+    }
+
+    public static function canMoveAction(action:MovieClip, owner:Number):Boolean {
+        if (!isActionCurrent(action, owner)) return false;
+        var unit:MovieClip = action._parent;
+        if (!openPoint(unit._x, unit.Z轴坐标)) {
+            action.motionReject = "invalid-origin";
+            return false;
+        }
+        if (action.motionReject !== undefined) delete action.motionReject;
+        return true;
+    }
+
+    public static function captureTarget(action:MovieClip, selected:MovieClip, owner:Number):MovieClip {
+        var argc:Number = arguments.length;
+        var ctx:Number = owner;
+        if (argc == 1) {
+            ctx = beginContext(action);
+            if (!finite(ctx)) return undefined;
+        } else if (argc == 3) {
+            if (!isActionCurrent(action, owner)) return undefined;
+            clearTarget(action);
+        } else {
+            return undefined;
+        }
+        if (!canMoveAction(action, ctx)) return undefined;
+        var unit:MovieClip = action._parent;
+        var world:MovieClip = _root.gameworld;
+        if (argc == 1) selected = world[unit.攻击目标];
+        if (!selected || selected === unit || selected._parent !== world || world[selected._name] !== selected
+                || !finite(selected.hp) || !(selected.hp > 0) || !finite(selected._y)
+                || (argc == 3 && !FactionManager.areUnitsEnemies(unit, selected))
+                || !openPoint(selected._x, selected.Z轴坐标)) {
+            if (argc == 1) clearTarget(action);
+            return undefined;
+        }
+        action.motionTargetName = argc == 1 ? unit.攻击目标 : selected._name;
+        action.追踪编号 = targetID(selected);
+        action.敌方目标 = selected;
+        return selected;
     }
 
     private static function currentTarget(action:MovieClip, owner:Number):MovieClip {
+        if (!isActionCurrent(action, owner)) return undefined;
         var unit:MovieClip = action._parent;
-        var world:MovieClip = _root.gameworld;
-        if (!finite(owner) || owner !== action.motionAction || owner !== action.__dictUID
-                || world.__dictUID !== action.motionWorld || unit.__dictUID !== action.motionActor
-                || unit[action._name] !== action || unit.攻击目标 !== action.motionTargetName) return undefined;
+        if (unit.攻击目标 !== action.motionTargetName) return undefined;
         var target:MovieClip = targetOf(unit, action);
         if (!target || target.__dictUID !== action.追踪编号 || !finite(target._y)) return undefined;
         return target;
     }
 
-    public static function captureCandidates(action:MovieClip):Void {
-        var list:Array = action._parent.索敌目标列表;
+    private static function currentFollowTarget(action:MovieClip, owner:Number):MovieClip {
+        if (!canMoveAction(action, owner)) return undefined;
+        var name:String = action.motionTargetName;
+        var id:Number = action.追踪编号;
+        if (typeof name != "string" || name == "" || !finite(id)) return undefined;
+        var unit:MovieClip = action._parent;
+        var world:MovieClip = _root.gameworld;
+        var target:MovieClip = world[name];
+        if (!target || target === unit || target._parent !== world || world[target._name] !== target
+                || target.__dictUID !== id || !finite(target.hp) || !(target.hp > 0) || !finite(target._y)
+                || !FactionManager.areUnitsEnemies(unit, target)
+                || !openPoint(target._x, target.Z轴坐标)) return undefined;
+        return target;
+    }
+
+    public static function captureCandidates(action:MovieClip, owner:Number, list:Array):Void {
+        var expected:Number = arguments.length >= 2 ? owner : action.motionAction;
+        if (!isActionCurrent(action, expected)) return;
+        var unit:MovieClip = action._parent;
+        var world:MovieClip = _root.gameworld;
+        if (arguments.length < 3) list = unit.索敌目标列表;
         var ids:Array = action.motionCandidateIDs;
         if (ids === undefined) ids = action.motionCandidateIDs = [];
         ids.length = 0;
         action.motionCandidates = list;
+        if (list == null) return;
         for (var i:Number = 0; i < list.length; i++) {
             var enemy:MovieClip = list[i].敌人;
-            ids[i] = enemy._parent === _root.gameworld && enemy.hp > 0 ? targetID(enemy) : NaN;
+            ids[i] = enemy && enemy !== unit && enemy._parent === world && world[enemy._name] === enemy
+                && finite(enemy.hp) && enemy.hp > 0 && FactionManager.areUnitsEnemies(unit, enemy)
+                ? targetID(enemy) : NaN;
         }
     }
 
-    public static function isCandidateCurrent(action:MovieClip, index:Number):Boolean {
-        var list:Array = action._parent.索敌目标列表;
-        var id:Number = action.motionCandidateIDs[index];
+    // The selector seals this invocation's list and instance IDs before publishing aggroSet.
+    public static function sealPhase(phase:Object, list:Array, target:MovieClip):Void {
+        if (phase.action.motionSelection !== phase.token || !isActionCurrent(phase.action, phase.owner)) return;
+        captureCandidates(phase.action, phase.owner, list);
+        phase.selectedUID = target ? target.__dictUID : NaN;
+        if (CombatMotionTelemetry.enabled) CombatMotionTelemetry.rankCandidates(
+            phase.action.motionEvidence, list, phase.action.motionCandidateIDs);
+    }
+
+    public static function isCandidateCurrent(action:MovieClip, index:Number, owner:Number):Boolean {
+        var expected:Number = arguments.length >= 3 ? owner : action.motionAction;
+        if (!isActionCurrent(action, expected)) return false;
+        if (!finite(index) || index < 0 || Math.floor(index) != index) return false;
+        var unit:MovieClip = action._parent;
+        var list:Array = action.motionCandidates;
+        if (list == null || index >= list.length) return false;
+        var ids:Array = action.motionCandidateIDs;
+        if (ids == null || index >= ids.length) return false;
+        var id:Number = ids[index];
         var enemy:MovieClip = list[index].敌人;
-        return list === action.motionCandidates && finite(id) && id === enemy.__dictUID
-            && enemy.hp > 0 && enemy._parent === _root.gameworld
-            && _root.gameworld[enemy._name] === enemy;
+        var world:MovieClip = _root.gameworld;
+        return finite(id) && enemy != null && enemy !== unit && id === enemy.__dictUID
+            && finite(enemy.hp) && enemy.hp > 0 && enemy._parent === world && world[enemy._name] === enemy
+            && FactionManager.areUnitsEnemies(unit, enemy);
+    }
+
+    public static function selectFollowPhase(action:MovieClip, range:Number, force:Boolean,
+            property:String, order:String, initial:Boolean, candidates:Boolean, skill:String):Boolean {
+        if (!action) return false;
+        var wantTrack:Boolean = Boolean(action.是否追踪);
+        var owner:Number = initial ? beginContext(action) : action.motionAction;
+        if (!isActionCurrent(action, owner)) return false;
+        var unit:MovieClip = action._parent;
+        if (CombatMotionTelemetry.enabled) CombatMotionTelemetry.phaseStarted(action, skill, initial ? "p1" : "p2");
+        if (!finite(range) || range < 0 || !finite(unit._x) || !finite(unit.Z轴坐标)) {
+            clearTarget(action);
+            action.追踪目标 = undefined;
+            action.是否追踪 = wantTrack;
+            if (candidates) {
+                action.motionCandidates = undefined;
+                if (action.motionCandidateIDs != undefined) action.motionCandidateIDs.length = 0;
+                action.敌人顺序 = 0;
+            }
+            return true;
+        }
+        var selected;
+        var phase:Object;
+        var retainObj:MovieClip = undefined;
+        var retainUID:Number = NaN;
+        if (candidates) {
+            var effectiveForce:Boolean = Boolean(force);
+            if (!initial && !effectiveForce) {
+                var prevName:String = action.motionTargetName;
+                var prevUID:Number = action.追踪编号;
+                var world:MovieClip = _root.gameworld;
+                if (typeof prevName == "string" && prevName != "" && finite(prevUID)) {
+                    var prev:MovieClip = world[prevName];
+                    if (prev != null && prev !== unit && prev._parent === world && world[prev._name] === prev
+                            && prev.__dictUID === prevUID && finite(prev.hp) && prev.hp > 0 && finite(prev._y)
+                            && FactionManager.areUnitsEnemies(unit, prev)) {
+                        retainObj = prev;
+                        retainUID = prevUID;
+                    }
+                }
+            }
+            if (retainObj == undefined) effectiveForce = true;
+            phase = {action:action, owner:owner, token:{}, seal:sealPhase};
+            action.motionSelection = phase.token;
+            selected = unit.按距离索敌(range, effectiveForce, property, order, true, retainObj, phase);
+        } else {
+            selected = unit.按距离索敌(range, force, property, order);
+        }
+        if (!isActionCurrent(action, owner)) {
+            if (CombatMotionTelemetry.enabled) {
+                CombatMotionTelemetry.record("selectFollowPhase", action, unit, undefined,
+                    "IDENTITY_REJECT", "owner-changed-in-selector", NaN, NaN, NaN, NaN,
+                    NaN, NaN, NaN, NaN, initial ? "p1" : "p2", property + "/" + order);
+            }
+            return false;
+        }
+
+        if (candidates) {
+            if (action.motionSelection !== phase.token) return false;
+            delete action.motionSelection;
+        }
+        if ((candidates && selected && (!finite(phase.selectedUID) || selected.__dictUID !== phase.selectedUID))
+                || (retainObj != null && selected === retainObj
+                && (selected._parent !== _root.gameworld || _root.gameworld[selected._name] !== selected
+                    || selected.__dictUID !== retainUID || !finite(selected.hp) || !(selected.hp > 0)
+                    || !FactionManager.areUnitsEnemies(unit, selected)))) {
+            clearTarget(action);
+            action.追踪目标 = undefined;
+            action.是否追踪 = wantTrack;
+            action.motionCandidates = undefined;
+            if (action.motionCandidateIDs != undefined) action.motionCandidateIDs.length = 0;
+            action.敌人顺序 = 0;
+        } else {
+            action.追踪目标 = selected;
+            action.是否追踪 = wantTrack && Boolean(selected);
+            captureTarget(action, selected ? selected : undefined, owner);
+            if (candidates) {
+                action.敌人顺序 = 0;
+            }
+        }
+        if (CombatMotionTelemetry.enabled) {
+            var selTarget:MovieClip = selected ? selected : undefined;
+            var selResult:String = !selected ? "SELECT_NONE"
+                : (finite(action.追踪编号) ? "LOCKED" : "IDENTITY_REJECT");
+            var selReason:String = action.motionReject != undefined ? String(action.motionReject)
+                : (wantTrack ? (force ? "force" : "track") : "player-cancel");
+            CombatMotionTelemetry.record("selectFollowPhase", action, unit, selTarget,
+                selResult, selReason, unit._x, unit.Z轴坐标, NaN, NaN,
+                NaN, action.敌人顺序, action.motionCandidates ? action.motionCandidates.length : 0,
+                0, initial ? "p1" : "p2", property + "/" + order);
+        }
+        return true;
+    }
+
+    public static function advanceFollowCandidate(action:MovieClip, owner:Number):Void {
+        if (!isActionCurrent(action, owner)) return;
+        var name:String = action.motionTargetName;
+        var id:Number = action.追踪编号;
+        if (typeof name != "string" || name == "" || !finite(id)) return;
+        var unit:MovieClip = action._parent;
+        var world:MovieClip = _root.gameworld;
+        var cur:MovieClip = world[name];
+        if (cur != null) {
+            if (cur.__dictUID !== id) {
+                if (CombatMotionTelemetry.enabled) {
+                    CombatMotionTelemetry.record("advanceFollowCandidate", action, unit, cur,
+                        "IDENTITY_REJECT", "uid-mismatch", NaN, NaN, NaN, NaN,
+                        NaN, action.敌人顺序, action.motionCandidates ? action.motionCandidates.length : 0,
+                        0, undefined, undefined);
+                }
+                return;
+            }
+            if (cur._parent !== world || world[cur._name] !== cur || !finite(cur.hp)) return;
+            if (cur.hp > 0 && FactionManager.areUnitsEnemies(unit, cur)) {
+                if (CombatMotionTelemetry.enabled) {
+                    CombatMotionTelemetry.record("advanceFollowCandidate", action, unit, cur,
+                        "KEEP_ALIVE", "alive", NaN, NaN, NaN, NaN,
+                        NaN, action.敌人顺序, action.motionCandidates ? action.motionCandidates.length : 0,
+                        0, undefined, undefined);
+                }
+                return;
+            }
+        }
+
+        if (CombatMotionTelemetry.enabled) {
+            CombatMotionTelemetry.record("advanceFollowCandidate", action, unit, cur,
+                cur == null ? "TARGET_GONE" : (cur.hp <= 0 ? "TARGET_DEAD" : "TARGET_FRIENDLY"),
+                "previous-lock", NaN, NaN, NaN, NaN, NaN, action.敌人顺序, NaN, NaN, undefined, undefined);
+        }
+        // 仅在原锁明确结束后才检查起点并扫描本阶段候选。
+        if (!canMoveAction(action, owner)) return;
+        var list:Array = action.motionCandidates;
+        if (!list) {
+            clearTarget(action);
+            return;
+        }
+        var idx:Number = action.敌人顺序;
+        if (!finite(idx) || Math.floor(idx) != idx || idx < -1) {
+            clearTarget(action);
+            return;
+        }
+        var ids:Array = action.motionCandidateIDs;
+        var scanned:Number = 0;
+        for (var i:Number = idx + 1; i < list.length; i++) {
+            scanned++;
+            action.敌人顺序 = i;
+            if (ids == null || i >= ids.length) continue;
+            var candUID:Number = ids[i];
+            var cand:MovieClip = list[i].敌人;
+            if (!finite(candUID) || cand == null || cand === unit || cand.__dictUID !== candUID
+                    || cand._parent !== world || world[cand._name] !== cand
+                    || !finite(cand.hp) || !(cand.hp > 0) || !FactionManager.areUnitsEnemies(unit, cand)) continue;
+            var dispatcher:Object = unit.dispatcher;
+            // 清除已结束的锁，阻止 aggroSet 订阅者重入时继续扫描。
+            clearTarget(action);
+            if (dispatcher != null && typeof dispatcher.publish == "function") {
+                dispatcher.publish("aggroSet", unit, cand);
+            }
+            if (!isActionCurrent(action, owner) || action.敌人顺序 !== i || finite(action.追踪编号)) return;
+            world = _root.gameworld;
+            if (cand._parent !== world || world[cand._name] !== cand || cand.__dictUID !== candUID
+                    || !finite(cand.hp) || !(cand.hp > 0) || !FactionManager.areUnitsEnemies(unit, cand)) {
+                if (CombatMotionTelemetry.enabled) {
+                    CombatMotionTelemetry.record("advanceFollowCandidate", action, unit, cand,
+                        "IDENTITY_REJECT", "candidate-changed-in-aggroSet", NaN, NaN, NaN, NaN,
+                        NaN, i, list.length, scanned, undefined, undefined);
+                }
+                return;
+            }
+            var locked:MovieClip = captureTarget(action, cand, owner);
+            if (locked != null) action.追踪目标 = locked;
+            if (CombatMotionTelemetry.enabled) {
+                CombatMotionTelemetry.record("advanceFollowCandidate", action, unit, locked ? locked : cand,
+                    locked != null ? "RECOVERED" : "IDENTITY_REJECT",
+                    locked != null ? "candidate-locked" : String(action.motionReject || "capture-failed"),
+                    unit._x, unit.Z轴坐标, NaN, NaN, NaN, i, list.length, scanned, undefined, undefined);
+            }
+            return;
+        }
+        action.敌人顺序 = list.length;
+        clearTarget(action);
+        if (CombatMotionTelemetry.enabled) {
+            CombatMotionTelemetry.record("advanceFollowCandidate", action, unit, undefined,
+                "EXHAUSTED", "no-candidate", NaN, NaN, NaN, NaN,
+                NaN, action.敌人顺序, list.length, scanned, undefined, undefined);
+        }
     }
 
     private static function zeroSpeed(action:MovieClip):Void {
@@ -195,8 +478,18 @@ class org.flashNight.arki.spatial.move.GroundTargetMotion {
             up = Math.min(up, Math.max(0, gap));
             down = Math.min(down, Math.max(0, -gap));
         }
-        return checkedFourWay(action, up * zSign, down * zSign,
+        var rushStartX:Number = CombatMotionTelemetry.enabled ? action._parent._x : NaN;
+        var rushStartZ:Number = CombatMotionTelemetry.enabled ? action._parent.Z轴坐标 : NaN;
+        var rushOk:Boolean = checkedFourWay(action, up * zSign, down * zSign,
                               action.左速度 * xSign, action.右速度 * xSign, owner);
+        if (CombatMotionTelemetry.enabled) {
+            CombatMotionTelemetry.record("advanceRush", action, action._parent, action.敌方目标,
+                rushOk ? (action._parent._x != rushStartX || action._parent.Z轴坐标 != rushStartZ ? "MOVED" : "NO_OP") : "REJECTED",
+                action.motionReject != undefined ? String(action.motionReject) : (rushOk ? "ok" : "rush-refused"),
+                rushStartX, rushStartZ, action._parent._x, action._parent.Z轴坐标,
+                NaN, NaN, NaN, NaN, undefined, "owner=" + owner);
+        }
+        return rushOk;
     }
 
     public static function checkedFourWay(action:MovieClip, up:Number, down:Number,
@@ -213,18 +506,34 @@ class org.flashNight.arki.spatial.move.GroundTargetMotion {
             maxX:Number, maxZ:Number, owner:Number):Boolean {
         // 瞬时 load 调用同步消费。跨帧调用显式传入元件放置时保存的编号。
         if (arguments.length < 6) owner = action.motionAction;
-        var target:MovieClip = currentTarget(action, owner);
+        var target:MovieClip = currentFollowTarget(action, owner);
         var unit:MovieClip = action._parent;
         if (!target || unit.飞行浮空 || (unit.方向 !== "左" && unit.方向 !== "右")
-                || !finite(keep) || (arguments.length > 2 && !finite(minX))
-                || (arguments.length > 3 && !finite(maxX)) || (arguments.length > 4 && !finite(maxZ))) return false;
+                || !finite(keep) || (minX !== undefined && !finite(minX))
+                || (maxX !== undefined && !finite(maxX)) || (maxZ !== undefined && !finite(maxZ))) {
+            if (CombatMotionTelemetry.enabled) {
+                CombatMotionTelemetry.record("followAxes", action, unit, target,
+                    "IDENTITY_REJECT", action.motionReject != undefined ? String(action.motionReject) : "invalid-target-or-args",
+                    unit._x, unit.Z轴坐标, unit._x, unit.Z轴坐标, NaN, NaN, NaN, NaN, undefined, "keep=" + keep);
+            }
+            return false;
+        }
+        var axesStartX:Number = CombatMotionTelemetry.enabled ? unit._x : NaN;
+        var axesStartZ:Number = CombatMotionTelemetry.enabled ? unit.Z轴坐标 : NaN;
         var facing:Number = unit.方向 === "右" ? 1 : -1;
         var d:Number = facing * (target._x - unit._x) - keep;
         if (minX !== undefined && d < minX) d = minX;
         if (maxX > 0 && d > maxX) d = maxX;
         var dz:Number = target.Z轴坐标 - unit.Z轴坐标;
         if (maxZ > 0) dz = Math.max(-maxZ, Math.min(maxZ, dz));
-        return tryCommitAxes(unit, facing * d, dz, true, undefined);
+        var axesOk:Boolean = tryCommitAxes(unit, facing * d, dz, true, undefined);
+        if (CombatMotionTelemetry.enabled) {
+            CombatMotionTelemetry.record("followAxes", action, unit, target,
+                axesOk ? (unit._x != axesStartX || unit.Z轴坐标 != axesStartZ ? "MOVED" : "NO_OP") : "GEOMETRY_REJECT",
+                axesOk ? "ok" : (action.motionReject != undefined ? String(action.motionReject) : "path-blocked"),
+                axesStartX, axesStartZ, unit._x, unit.Z轴坐标, NaN, NaN, NaN, NaN, undefined, "keep=" + keep);
+        }
+        return axesOk;
     }
 
     private static function tryCommitAxes(unit:MovieClip, dx:Number, dz:Number,
@@ -284,16 +593,40 @@ class org.flashNight.arki.spatial.move.GroundTargetMotion {
         unit.aabbCollider.updateFromUnitArea(unit);
     }
 
-    public static function followSlash(unit:MovieClip, offset:Number, id:Number):Void {
-        var target:MovieClip = targetOf(unit);
-        if (!target || !isFinite(id) || target.__dictUID !== id || (unit.方向 != "左" && unit.方向 != "右")) return;
+    public static function followSlash(action:MovieClip, offset:Number, owner:Number):Void {
+        if (!action || !finite(offset)) return;
+        var target:MovieClip = currentFollowTarget(action, owner);
+        var unit:MovieClip = action._parent;
+        if (!target || (unit.方向 != "左" && unit.方向 != "右")) {
+            if (CombatMotionTelemetry.enabled) {
+                CombatMotionTelemetry.record("followSlash", action, unit, target,
+                    "IDENTITY_REJECT", action.motionReject != undefined ? String(action.motionReject) : "invalid-target",
+                    unit._x, unit.Z轴坐标, unit._x, unit.Z轴坐标, NaN, NaN, NaN, NaN, undefined, "offset=" + offset);
+            }
+            return;
+        }
+        var slashStartX:Number = CombatMotionTelemetry.enabled ? unit._x : NaN;
+        var slashStartZ:Number = CombatMotionTelemetry.enabled ? unit.Z轴坐标 : NaN;
         var left:Boolean = unit.方向 == "左";
         var x:Number = target._x + (left ? offset : -offset);
         var z:Number = target.Z轴坐标;
-        if (!openSegment(unit._x, unit.Z轴坐标, x, unit.Z轴坐标) || !openSegment(x, unit.Z轴坐标, x, z)) return;
+        if (!openSegment(unit._x, unit.Z轴坐标, x, unit.Z轴坐标) || !openSegment(x, unit.Z轴坐标, x, z)) {
+            if (CombatMotionTelemetry.enabled) {
+                CombatMotionTelemetry.record("followSlash", action, unit, target,
+                    "GEOMETRY_REJECT", "path-blocked",
+                    slashStartX, slashStartZ, unit._x, unit.Z轴坐标, NaN, NaN, NaN, NaN, undefined, "offset=" + offset);
+            }
+            return;
+        }
         var dx:Number = left ? unit._x - x : x - unit._x;
         var dz:Number = z - unit.Z轴坐标;
         if (dx != 0) unit.移动(unit.方向, dx);
         if (dz != 0 && Math.abs(unit._x - x) <= 0.05) unit.移动(dz < 0 ? "上" : "下", Math.abs(dz));
+        if (CombatMotionTelemetry.enabled) {
+            CombatMotionTelemetry.record("followSlash", action, unit, target,
+                unit._x != slashStartX || unit.Z轴坐标 != slashStartZ ? "MOVED" : "NO_OP",
+                "ok", slashStartX, slashStartZ, unit._x, unit.Z轴坐标,
+                NaN, NaN, NaN, NaN, undefined, "offset=" + offset);
+        }
     }
 }

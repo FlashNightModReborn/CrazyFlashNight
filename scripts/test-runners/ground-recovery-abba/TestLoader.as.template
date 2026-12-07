@@ -1,0 +1,6 @@
+﻿_root.groundRecoveryReference = org.flashNight.arki.spatial.move.GroundRecoveryS0aReference;
+_root.recoveryAbbaComplete = function():Void {
+    trace("FocusedTestRunId ground-recovery-abba Complete: __FOCUSED_RUN_ID__");
+};
+trace("FocusedTestRunId ground-recovery-abba Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.spatial.move.GroundRecoveryAbbaTest.runAllTests();

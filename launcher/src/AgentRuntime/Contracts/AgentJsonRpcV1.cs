@@ -193,6 +193,9 @@ namespace CF7Launcher.AgentRuntime.Contracts
                         AgentCapabilitiesV1.ActionGet,
                         "actionGet",
                         false),
+                    DefineCapability(
+                        AgentCapabilitiesV1.QualificationTelemetryRead,
+                        AgentParameterContractsV1.QualificationTelemetryRead),
 
                     DefineHair(HairInspect, "hairInspect"),
                     DefineHair(HairPreview, "hairPreview"),

@@ -1278,22 +1278,8 @@ namespace CF7Launcher.AgentRuntime.Integration
                 return false;
             }
 
-            var sessionCapabilities =
-                new HashSet<string>(
-                    snapshot.Capabilities,
-                    StringComparer.Ordinal);
             string[] capabilities =
-                FixedCapabilities
-                    .Where(capability =>
-                        capability.StartsWith(
-                            "observe:",
-                            StringComparison.Ordinal)
-                        || sessionCapabilities.Contains(
-                            capability))
-                    .OrderBy(
-                        value => value,
-                        StringComparer.Ordinal)
-                    .ToArray();
+                SelectAllowedCapabilities(_request.RuntimeMode, _request.Slot, snapshot.Capabilities);
             if (capabilities.Length == 0)
             {
                 reasonCode =
@@ -1343,6 +1329,19 @@ namespace CF7Launcher.AgentRuntime.Integration
                 };
             reasonCode = null;
             return true;
+        }
+
+        internal static string[] SelectAllowedCapabilities(
+            RuntimeMode mode, string slot, IEnumerable<string> sessionCapabilities)
+        {
+            var advertised = new HashSet<string>(sessionCapabilities, StringComparer.Ordinal);
+            IEnumerable<string> allowed = FixedCapabilities;
+            if (TrustedRegressionSlots.IsCandidateQualification(mode, slot))
+                allowed = allowed.Append(AgentCapabilitiesV1.QualificationTelemetryRead);
+            return allowed.Where(capability => capability.StartsWith("observe:", StringComparison.Ordinal)
+                    || advertised.Contains(capability))
+                .OrderBy(capability => capability, StringComparer.Ordinal)
+                .ToArray();
         }
 
         private bool SnapshotMatchesRequest(

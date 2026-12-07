@@ -3448,6 +3448,7 @@ class Program
         // Agent Runtime 只在 normal Guardian 生命周期下创建。早期退出回调
         // 只能同步撤下 discovery / ingress；完整异步回收必须等消息循环返回。
         LauncherAgentRuntimeHost agentRuntimeHost = null;
+        CombatTelemetryStore combatTelemetry = null;
         Action agentRuntimeDetachIngress = delegate { };
         Action exactXmlSocketDetachIngress = delegate { };
 
@@ -3484,6 +3485,7 @@ class Program
         // 退出前回调：在 Form dispose 之前断开快车道，防退出竞态
         form.OnShutdownEarly = delegate
         {
+            combatTelemetry?.Dispose();
             Issue205Probe.Current?.Seal("guardian_shutdown_before_cleanup");
             try
             {
@@ -4041,6 +4043,7 @@ class Program
         int agentRuntimeIngressDetached = 0;
         AgentRuntimeSurfaceCache agentSurfaceCache = null;
         Action synchronizeAgentRuntime = null;
+        Func<bool> isCombatTelemetrySlotAllowed = null;
         Action<string, string, bool> agentLaunchStateChanged = null;
         Action agentDocumentAdvanced = null;
         Action<string, string> agentPanelChanged = null;
@@ -4263,6 +4266,9 @@ class Program
                     // The queued sync captures the fresh full snapshot again.
                     try
                     {
+                        // Record slot changes even when no telemetry request is in flight.
+                        if (combatTelemetry?.Enabled == true)
+                            isCombatTelemetrySlotAllowed();
                         if (!form.IsDisposed
                             && form.IsHandleCreated)
                         {
@@ -4387,7 +4393,32 @@ class Program
                 commandRouter.EnableRegressionAutomation();
             }
             if (TrustedRegressionSlots.IsQualification(unattendedSlot))
+            {
                 httpServer.EnableQualificationConsole(unattendedSlot);
+                bool launchSlotObserved = false;
+                bool otherSlotObserved = false;
+                isCombatTelemetrySlotAllowed = () =>
+                {
+                    var launch = launchFlow.CaptureAgentRuntimeLaunchSnapshot();
+                    if (launch.Slot != null)
+                    {
+                        if (launch.Slot != unattendedSlot)
+                            Volatile.Write(ref otherSlotObserved, true);
+                        Volatile.Write(ref launchSlotObserved, true);
+                    }
+                    if (Volatile.Read(ref otherSlotObserved))
+                        return false;
+                    if (launch.Slot == unattendedSlot)
+                        return launch.LaunchState is not (GameLaunchFlow.State.Idle
+                            or GameLaunchFlow.State.Error or GameLaunchFlow.State.Resetting);
+                    return launch.LaunchState == GameLaunchFlow.State.Idle
+                        && !Volatile.Read(ref launchSlotObserved)
+                        && agentRuntimeHost?.UnattendedSlot == unattendedSlot;
+                };
+                combatTelemetry = CombatTelemetryStore.Start(agentRuntimeHost.QualificationRuntimeMode,
+                    unattendedSlot, r1 == null ? null : () => JObject.FromObject(r1.ProbeSnapshot()),
+                    isCombatTelemetrySlotAllowed);
+            }
             if (unattendedSlot == "cf7_agent_i2051110")
                 Issue205Probe.Start(projectRoot, frameTask.CaptureIssue205State);
             if (!string.IsNullOrWhiteSpace(
@@ -4466,6 +4497,7 @@ class Program
         }
         catch (Exception ex)
         {
+            combatTelemetry?.Dispose();
             try { form.SetAgentRuntimeTrayActions(null, null); }
             catch { }
             try { agentRuntimeDetachIngress(); }
@@ -4604,6 +4636,7 @@ class Program
         workerPolicy?.PublishOwner(httpPort, socketPort);
         // 消息循环: ctx (GuardianForm MainForm, BootstrapPanel 作为其子控件，Ready 时 panel swap)
         Application.Run(ctx);
+        combatTelemetry?.Dispose();
         StartupDiagnostics.Mark("application.run_returned");
 
         // Agent Runtime owns ingress/capture/input/UI resources that depend on

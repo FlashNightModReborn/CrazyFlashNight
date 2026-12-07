@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading;
@@ -120,6 +122,7 @@ namespace CF7Launcher.AgentRuntime.Gateway
         private readonly AgentObservationEnvelopeStore _observations;
         private readonly string _launcherTargetId;
         private readonly bool _qualificationInput;
+        private readonly IAgentRuntimeClock _clock;
         private readonly INativeScreenCoordinateNormalizer
             _coordinates;
         private readonly IAgentStructuredActionHost
@@ -140,10 +143,12 @@ namespace CF7Launcher.AgentRuntime.Gateway
             IAgentHairDomainTargetAuthority hairTargets,
             INativeScreenCoordinateNormalizer coordinates = null,
             string launcherTargetId = null,
-            bool qualificationInput = false)
+            bool qualificationInput = false,
+            IAgentRuntimeClock clock = null)
         {
             _launcherTargetId = launcherTargetId;
             _qualificationInput = qualificationInput;
+            _clock = clock ?? new SystemAgentRuntimeClock();
             _nativeInput = nativeInput
                 ?? throw new ArgumentNullException(
                     nameof(nativeInput));
@@ -315,61 +320,142 @@ namespace CF7Launcher.AgentRuntime.Gateway
             ActionEnvelope action, WriteLease lease, CancellationToken cancellationToken)
         {
             string key = action.Arguments.GetProperty("key").GetString()?.ToLowerInvariant();
-            string[] keys;
-            if (GameQualificationInput.TryResolve(key, out keys)) {
-                if (!_qualificationInput || _launcherTargetId == null
-                    || action.TargetId != _launcherTargetId)
-                    return AgentActionPerformance.Rejected("unsupported_for_surface");
-            } else {
-                if (!(key is "w" or "a" or "s" or "d" or "up" or "down" or "left" or "right"))
-                    return AgentActionPerformance.Rejected("arguments_invalid");
-                keys = new[] { key };
-            }
-            if (action.Arguments.GetProperty("repeat").GetInt32() != 1
-                || action.Arguments.GetProperty("modifiers").GetArrayLength() != 0)
+            bool sequence = GameQualificationInput.IsSequenceToken(key);
+            bool gesture = GameQualificationInput.TryResolve(key, out string[] keys);
+            if ((sequence || gesture) && (!_qualificationInput || _launcherTargetId == null
+                || action.TargetId != _launcherTargetId))
+                return AgentActionPerformance.Rejected("unsupported_for_surface");
+
+            JsonElement durationValue = action.Arguments.GetProperty("durationMs");
+            JsonElement repeat = action.Arguments.GetProperty("repeat");
+            JsonElement modifiers = action.Arguments.GetProperty("modifiers");
+            if (durationValue.ValueKind != JsonValueKind.Number || !durationValue.TryGetInt32(out int duration)
+                || duration is < 1 or > 2000
+                || repeat.ValueKind != JsonValueKind.Number || !repeat.TryGetInt32(out int count) || count != 1
+                || modifiers.ValueKind != JsonValueKind.Array || modifiers.GetArrayLength() != 0)
                 return AgentActionPerformance.Rejected("arguments_invalid");
-            var downs = new List<NativeInputPacket>();
-            var ups = new List<NativeInputPacket>();
-            foreach (string item in keys) {
-                ushort vk; bool ext = false;
+
+            GameQualificationInput.KeyStep[] steps;
+            if (sequence)
+            {
+                if (!GameQualificationInput.TryParseSequence(key, duration, out steps))
+                    return AgentActionPerformance.Rejected("arguments_invalid");
+            }
+            else
+            {
+                if (!gesture)
+                {
+                    if (key is not ("w" or "a" or "s" or "d" or "up" or "down" or "left" or "right"))
+                        return AgentActionPerformance.Rejected("arguments_invalid");
+                    keys = new[] { key };
+                }
+                steps = new[] { new GameQualificationInput.KeyStep(keys, duration) };
+            }
+
+            // Resolve the whole timeline before dispatching its first edge.
+            var downs = new Dictionary<string, NativeInputPacket>(StringComparer.Ordinal);
+            foreach (string item in steps.SelectMany(step => step.Keys).Distinct(StringComparer.Ordinal))
+            {
+                ushort vk;
+                bool extended = false;
                 if (item == "shift") vk = ModifierVirtualKey(item);
-                else if (!TryResolveKey(item, out vk, out ext))
+                else if (!TryResolveKey(item, out vk, out extended))
                     return AgentActionPerformance.Rejected("arguments_invalid");
-                downs.Add(NativeInputPacket.Key(vk, 0, ext ? KeyExtended : 0, false));
-                ups.Insert(0, NativeInputPacket.Key(vk, 0, ext ? KeyExtended : 0, true));
+                downs.Add(item, NativeInputPacket.Key(vk, 0, extended ? KeyExtended : 0, false));
             }
-            int duration = action.Arguments.GetProperty("durationMs").GetInt32();
-            if (duration < 1 || duration > 2000)
-                return AgentActionPerformance.Rejected("arguments_invalid");
-            bool held = false;
+
+            long inputEpoch = _safety.InputEpoch;
+            NativeInputPacket[] heldKeys = Array.Empty<NativeInputPacket>();
+            bool keysMayBeHeld = false;
+            bool inputDispatched = false;
             try
             {
-                // Recheck the same lease, foreground, focus and epochs every
-                // 25ms using the existing executor. Each repeat is a down edge;
-                // the guard owns one release across batches, as for drag.
-                for (int elapsed = 0; elapsed < duration; elapsed += 25)
+                long sequenceStart = Stopwatch.GetTimestamp();
+                long sequenceDeadline = sequenceStart + duration * Stopwatch.Frequency / 1000;
+                int stepEndMs = 0;
+                int completedSteps = 0;
+                foreach (var step in steps)
                 {
-                    AgentActionPerformance step = DispatchNative(action, lease,
-                        downs.ToArray(),
-                        Array.Empty<NativeScreenPoint>(), true);
-                    if (step.Outcome != ActionOutcome.InputDispatched)
-                        return held ? AgentActionPerformance.Unknown(step.ReasonCode, ReconcileKind.VisualAmbiguous) : step;
-                    held = true;
-                    await Task.Delay(Math.Min(25, duration - elapsed), cancellationToken).ConfigureAwait(false);
+                    if (Stopwatch.GetTimestamp() >= sequenceDeadline) break;
+                    stepEndMs = Math.Min(duration, stepEndMs + step.DurationMs);
+                    long stepDeadline = sequenceStart + stepEndMs * Stopwatch.Frequency / 1000;
+                    NativeInputPacket[] stepKeys = step.Keys.Select(item => downs[item]).ToArray();
+                    NativeInputPacket[] transition = heldKeys.Reverse()
+                        .Where(packet => !stepKeys.Contains(packet))
+                        .Select(packet => packet.CreateRelease())
+                        .Concat(stepKeys.Where(packet => !heldKeys.Contains(packet)))
+                        .ToArray();
+                    NativeInputPacket[] packets = transition;
+                    bool stepStarted = false;
+                    while (true)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        long sliceStart = Stopwatch.GetTimestamp();
+                        if (sliceStart >= stepDeadline) break;
+
+                        // The guard tracks the actual edges if a transition only
+                        // partially inserts or throws before returning a result.
+                        keysMayBeHeld = heldKeys.Length != 0 || stepKeys.Length != 0;
+                        AgentActionPerformance slice = DispatchHeldKeys(action, lease, packets, inputEpoch);
+                        if (slice.Outcome != ActionOutcome.InputDispatched)
+                        {
+                            keysMayBeHeld = heldKeys.Length != 0 || slice.Outcome == ActionOutcome.Unknown;
+                            return ReconcileHeldInput(slice, inputDispatched);
+                        }
+                        stepStarted = true;
+                        heldKeys = stepKeys;
+                        keysMayBeHeld = heldKeys.Length != 0;
+                        inputDispatched |= packets.Length != 0;
+                        packets = stepKeys;
+
+                        long now = Stopwatch.GetTimestamp();
+                        double remainingStepMs = Stopwatch.GetElapsedTime(now, stepDeadline).TotalMilliseconds;
+                        double remainingTotalMs = Stopwatch.GetElapsedTime(now, sequenceDeadline).TotalMilliseconds;
+                        double remainingMs = Math.Min(remainingStepMs, remainingTotalMs);
+                        // Task.Delay works in whole milliseconds. Advance when
+                        // less than one remains so the wait cannot round up.
+                        if (remainingMs < 1) break;
+                        double remainingSliceMs = 25 - Stopwatch.GetElapsedTime(sliceStart, now).TotalMilliseconds;
+                        int delayMs = (int)Math.Min(remainingSliceMs, remainingMs);
+                        if (delayMs > 0)
+                            await Task.Delay(delayMs, cancellationToken).ConfigureAwait(false);
+                    }
+                    if (!stepStarted) break;
+                    completedSteps++;
                 }
-                AgentActionPerformance release = DispatchNative(action, lease,
-                    ups.ToArray(),
-                    Array.Empty<NativeScreenPoint>(), true);
+
+                cancellationToken.ThrowIfCancellationRequested();
+                AgentActionPerformance release = DispatchHeldKeys(action, lease,
+                    heldKeys.Reverse().Select(packet => packet.CreateRelease()).ToArray(), inputEpoch);
                 if (release.Outcome != ActionOutcome.InputDispatched)
-                    return AgentActionPerformance.Unknown(release.ReasonCode, ReconcileKind.VisualAmbiguous);
-                held = false;
-                return release;
+                    return ReconcileHeldInput(release, inputDispatched);
+                keysMayBeHeld = false;
+                return completedSteps == steps.Length ? release
+                    : ReconcileHeldInput(AgentActionPerformance.Rejected("deadline_exceeded"), inputDispatched);
             }
             finally
             {
-                if (held) _guard.FailAndPreempt(cancellationToken.IsCancellationRequested ? "deadline_exceeded" : "reconcile_required");
+                if (keysMayBeHeld)
+                    _guard.FailAndPreempt(cancellationToken.IsCancellationRequested ? "deadline_exceeded" : "reconcile_required");
             }
         }
+
+        private AgentActionPerformance DispatchHeldKeys(
+            ActionEnvelope action, WriteLease lease, NativeInputPacket[] packets, long inputEpoch)
+        {
+            if (_clock.MonotonicMilliseconds >= lease.ExpiresMonotonic)
+                return AgentActionPerformance.Rejected("lease_expired");
+            if (lease.State is not (WriteLeaseState.Active or WriteLeaseState.Consumed))
+                return AgentActionPerformance.Rejected("lease_revoked");
+            return DispatchNative(action, lease, packets, Array.Empty<NativeScreenPoint>(),
+                requireTargetFocus: true, expectedInputEpoch: inputEpoch, verifyOnly: packets.Length == 0);
+        }
+
+        private static AgentActionPerformance ReconcileHeldInput(
+            AgentActionPerformance failure, bool inputDispatched) =>
+            inputDispatched && failure.Outcome == ActionOutcome.Rejected
+                ? AgentActionPerformance.Unknown("reconcile_required", ReconcileKind.VisualAmbiguous)
+                : failure;
 
         private AgentActionPerformance PerformPressKey(
             ActionEnvelope action,
@@ -926,7 +1012,9 @@ namespace CF7Launcher.AgentRuntime.Gateway
             WriteLease lease,
             IReadOnlyList<NativeInputPacket> packets,
             IReadOnlyList<NativeScreenPoint> hitPoints,
-            bool requireTargetFocus = false)
+            bool requireTargetFocus = false,
+            long? expectedInputEpoch = null,
+            bool verifyOnly = false)
         {
             InputEpochSnapshot epochs;
             try
@@ -958,19 +1046,18 @@ namespace CF7Launcher.AgentRuntime.Gateway
                 return AgentActionPerformance.Rejected(
                     "stale_observation");
             }
-            NativeInputDispatchResult result =
-                _nativeInput.Execute(
-                    new NativeInputDispatchRequest
-                    {
-                        LeaseId = lease.LeaseId,
-                        ExpectedEpochs = epochs,
-                        ExpectedInputEpoch =
-                            _safety.InputEpoch,
-                        RequireTargetFocus =
-                            requireTargetFocus,
-                        Packets = packets,
-                        PointerHitTestPoints = hitPoints
-                    });
+            var request = new NativeInputDispatchRequest
+            {
+                LeaseId = lease.LeaseId,
+                ExpectedEpochs = epochs,
+                ExpectedInputEpoch = expectedInputEpoch ?? _safety.InputEpoch,
+                RequireTargetFocus = requireTargetFocus,
+                Packets = packets,
+                PointerHitTestPoints = hitPoints
+            };
+            NativeInputDispatchResult result = verifyOnly
+                ? _nativeInput.VerifyWithoutInput(request)
+                : _nativeInput.Execute(request);
             if (result.Outcome
                 == ActionOutcome.InputDispatched)
             {

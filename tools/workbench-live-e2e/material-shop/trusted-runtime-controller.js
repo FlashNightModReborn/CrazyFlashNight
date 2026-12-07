@@ -1,6 +1,8 @@
 "use strict";
 
 const crypto = require("crypto");
+const Profile = require("../../cf7-agent/regression-profile");
+const QualificationInput = require("../../cf7-agent/qualification-input");
 
 const EXACT_SLOT = "cf7_agent_a5_material_shop_run";
 const TARGET_KINDS = Object.freeze({
@@ -621,34 +623,47 @@ class TrustedRuntimeController {
     const settings = options || {};
     const kind = settings.targetKind || TARGET_KINDS.webOverlay;
     const timed = settings.durationMs !== undefined;
-    const regressionLauncher = kind === TARGET_KINDS.launcher
-      && require("../../cf7-agent/regression-profile").resolve(this.preparation);
-    const qualificationGesture = regressionLauncher
-      && require("../../cf7-agent/regression-profile").isQualification(this.preparation)
-      && require("../../cf7-agent/qualification-input").isGesture(String(settings.key).toLowerCase());
+    const regressionLauncher = kind === TARGET_KINDS.launcher && Profile.resolve(this.preparation);
     if (!INPUT_KINDS.has(kind) && !regressionLauncher) {
       fail("trusted_runtime_input_kind_invalid",
         "guarded key input is restricted to WebOverlay or NativeHud");
     }
     const key = settings.key;
-    const modifiers = settings.modifiers || [];
+    const normalized = typeof key === "string" ? key.toLowerCase() : null;
+    const sequence = QualificationInput.isSequenceToken(normalized);
+    const gesture = QualificationInput.isGesture(normalized);
+    const qualificationKey = regressionLauncher && Profile.isQualification(this.preparation)
+      && (gesture || QualificationInput.isSequence(normalized, settings.durationMs));
+    const modifiers = settings.modifiers === undefined ? [] : settings.modifiers;
     const repeat = settings.repeat === undefined ? 1 : settings.repeat;
-    if (typeof key !== "string" || key.length < 1 || key.length > 64
+    if (typeof key !== "string" || key.length < 1
+        || key.length > (sequence ? QualificationInput.MAX_SEQUENCE_LENGTH : 64)
         || !Array.isArray(modifiers) || new Set(modifiers).size !== modifiers.length
         || modifiers.some((value) => !["ctrl", "alt", "shift"].includes(value))
         || !Number.isInteger(repeat) || repeat < 1 || repeat > 16) {
       fail("trusted_runtime_key_invalid", "key, modifiers, or repeat is outside the exact input contract");
     }
-    if ((regressionLauncher && !timed) || (timed && (
+    if ((!timed && (regressionLauncher || sequence || gesture)) || (timed && (
       !Number.isInteger(settings.durationMs) || settings.durationMs < 1 || settings.durationMs > 2000
-      || (!["w", "a", "s", "d", "up", "down", "left", "right"].includes(key.toLowerCase()) && !qualificationGesture)
+      || (!["w", "a", "s", "d", "up", "down", "left", "right"].includes(normalized) && !qualificationKey)
       || modifiers.length !== 0 || repeat !== 1)))
-      fail("trusted_runtime_key_invalid", "timed movement requires one unmodified direction for 1..2000ms");
+      fail("trusted_runtime_key_invalid", "timed input requires one unmodified direction or a bounded qualification gesture or sequence");
     return this._withFreshActionCapture(kind, (capture) =>
       this._perform("input.press_key", capture, "gui_input", {
         key, modifiers: modifiers.slice(), repeat,
         ...(timed ? { durationMs: settings.durationMs } : {}),
       }, settings.reason || "Use the observed material workbench keyboard control"));
+  }
+
+  async readCombatTelemetry({ afterSeq = 0, limit = 128 } = {}) {
+    if (!Profile.isQualification(this.preparation) || !Profile.CANDIDATE.test(this.preparation.candidateId || "")) {
+      fail("unsupported_for_surface", "combat telemetry requires an isolated qualification session");
+    }
+    if (!Number.isSafeInteger(afterSeq) || afterSeq < 0
+        || !Number.isInteger(limit) || limit < 1 || limit > 256) {
+      fail("arguments_invalid", "combat telemetry requires an exact sequence cursor and a limit of 1..256");
+    }
+    return this._call("qualification.telemetry.read", { afterSeq, limit }, false);
   }
 
   async typeText(options) {

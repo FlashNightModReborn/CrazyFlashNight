@@ -36,9 +36,18 @@ namespace CF7Launcher.AgentRuntime.NativeInput
         }
 
         public NativeInputDispatchResult Execute(
-            NativeInputDispatchRequest request)
+            NativeInputDispatchRequest request) =>
+            Execute(request, verifyOnly: false);
+
+        internal NativeInputDispatchResult VerifyWithoutInput(
+            NativeInputDispatchRequest request) =>
+            Execute(request, verifyOnly: true);
+
+        private NativeInputDispatchResult Execute(
+            NativeInputDispatchRequest request,
+            bool verifyOnly)
         {
-            ValidateRequest(request);
+            ValidateRequest(request, verifyOnly);
             int requestedCount = request.Packets.Count;
             string sessionId = request.ExpectedEpochs.SessionId;
 
@@ -77,6 +86,9 @@ namespace CF7Launcher.AgentRuntime.NativeInput
                         requestedCount,
                         focusVerified);
                 }
+                // Idle timeline slices have no hook batch or SendInput call.
+                if (verifyOnly)
+                    return NativeInputDispatchResult.Dispatched(0);
 
                 using NativeInputGuard.BatchHandle batch =
                     _guard.BeginBatch(
@@ -426,7 +438,8 @@ namespace CF7Launcher.AgentRuntime.NativeInput
         }
 
         private static void ValidateRequest(
-            NativeInputDispatchRequest request)
+            NativeInputDispatchRequest request,
+            bool verifyOnly)
         {
             if (request == null)
             {
@@ -445,12 +458,13 @@ namespace CF7Launcher.AgentRuntime.NativeInput
                     nameof(request));
             }
             if (request.Packets == null
-                || request.Packets.Count == 0
+                || (request.Packets.Count == 0) != verifyOnly
                 || request.Packets.Any(
                     packet => packet == null))
             {
                 throw new ArgumentException(
-                    "A non-empty native input batch is required.",
+                    verifyOnly ? "Input verification requires an empty batch."
+                        : "A non-empty native input batch is required.",
                     nameof(request));
             }
             bool pointerAction = request.Packets.Any(

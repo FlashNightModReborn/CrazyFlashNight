@@ -49,7 +49,11 @@ test('strict JSON parser rejects duplicate and trailing properties', () => {
 });
 
 test('closed registry and JSON-RPC vectors agree', () => {
-  assert.equal(methods.size, 39);
+  const registeredMethods = readContractArtifact('method-registry.v1.json').methods;
+  assert.deepEqual([...methods.values()], registeredMethods);
+  const rpcSchema = readContractArtifact('json-rpc.v1.schema.json');
+  assert.deepEqual([...methods.keys()].sort(), [...rpcSchema.$defs.method.enum].sort());
+  assert.equal(methods.size, 40);
   assert.equal(methods.has('action.execute'), false);
   for (const vector of vectors.validRequests) {
     assert.doesNotThrow(
@@ -77,6 +81,53 @@ test('closed registry and JSON-RPC vectors agree', () => {
       vector.name,
     );
   }
+});
+
+test('qualification telemetry has exact authenticated read parameters', () => {
+  const method = 'qualification.telemetry.read';
+  assert.deepEqual({ ...methods.get(method) }, {
+    name: method,
+    requiredCapability: method,
+    parameterContract: 'qualificationTelemetryRead',
+    preAuthentication: false,
+  });
+  const schema = methodInputSchema(method);
+  const definitions = readContractArtifact('method-params.v1.schema.json').$defs;
+  assert(agentRuntimeSchema.$defs.capability.enum.includes(method));
+  assert.deepEqual(schema, {
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    ...JSON.parse(JSON.stringify(definitions.qualificationTelemetryRead)),
+  });
+  assert.deepEqual(schema.required, []);
+  assert.equal(schema.additionalProperties, false);
+  assert.equal(schema.properties.afterSeq.minimum, 0);
+  assert.equal(schema.properties.afterSeq.maximum, Number.MAX_SAFE_INTEGER);
+  assert.equal(schema.properties.limit.default, 128);
+  assert.equal(schema.properties.limit.maximum, 256);
+  const validate = (params) => validateRequest({ jsonrpc: '2.0', id: 'telemetry', method, params });
+  for (const params of [{}, { afterSeq: Number.MAX_SAFE_INTEGER, limit: 256 }, { limit: 1 }]) {
+    assert.doesNotThrow(() => validate(params));
+  }
+  for (const params of [{ afterSeq: -1 }, { afterSeq: 1.5 }, { afterSeq: '1' },
+    { afterSeq: Number.MAX_SAFE_INTEGER + 1 }, { limit: 0 }, { limit: 257 }, { leaseId: 'forbidden' }]) {
+    assert.throws(() => validate(params));
+  }
+  const trace = methodInputSchema('trace.export');
+  assert(!trace.properties.consentPurpose.enum.includes(method));
+});
+
+test('the published timed press schema includes qualification input', () => {
+  const args = readContractArtifact('method-params.v1.schema.json').$defs.pressKeyArguments;
+  const timed = args.allOf.find((condition) => condition.if.required?.includes('durationMs'));
+  const timedKeys = timed.then.properties.key.anyOf.map(({ pattern }) => new RegExp(pattern, 'u'));
+  for (const key of ['w', 'RIGHT', 'q205:shift+d+j', 'QSEQ:e@75;d+j@25']) {
+    assert(timedKeys.some((pattern) => pattern.test(key)), key);
+  }
+  assert.equal(args.properties.key.maxLength, 128);
+  assert.equal(args.properties.durationMs.maximum, 2000);
+  const sequence = args.allOf.find((condition) => condition.then.required?.includes('durationMs'));
+  assert(new RegExp(sequence.if.properties.key.pattern, 'u').test('qseq:e@25'));
+  assert.equal(sequence.else.properties.key.maxLength, 64);
 });
 
 test('every MCP tool publishes its exact frozen input schema', () => {

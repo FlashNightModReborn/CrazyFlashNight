@@ -202,6 +202,12 @@
       "preAuthentication": false
     },
     {
+      "name": "qualification.telemetry.read",
+      "requiredCapability": "qualification.telemetry.read",
+      "parameterContract": "qualificationTelemetryRead",
+      "preAuthentication": false
+    },
+    {
       "name": "appearance.hair.change.v1.inspect",
       "requiredCapability": "domain.appearance.hair.change.v1",
       "parameterContract": "hairInspect",

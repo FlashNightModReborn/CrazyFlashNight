@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { TextDecoder, TextEncoder } = require('node:util');
 const { parseStrictJson } = require('./strict-json');
+const QualificationInput = require('../qualification-input');
 
 const PROTOCOL_VERSION = '1.0';
 const PROTOCOL_MAJOR = 1;
@@ -533,6 +534,14 @@ function validateMethodParams(method, params) {
     case 'leaseRelease':
       opaqueId(params.leaseId, '$.params.leaseId');
       break;
+    case 'qualificationTelemetryRead':
+      if (Object.hasOwn(params, 'afterSeq')) {
+        safeInteger(params.afterSeq, 0, Number.MAX_SAFE_INTEGER, '$.params.afterSeq');
+      }
+      if (Object.hasOwn(params, 'limit')) {
+        safeInteger(params.limit, 1, 256, '$.params.limit');
+      }
+      break;
     case 'traceExport':
       opaqueId(params.sessionId, '$.params.sessionId');
       opaqueId(
@@ -796,14 +805,23 @@ function validateActionArguments(method, params) {
     }
   }
   exactObjectShape(params.arguments, required, specification.optional || [], '$.params.arguments');
-  if (method === 'input.press_key' && Object.hasOwn(params.arguments, 'durationMs')) {
+  if (method === 'input.press_key') {
     const args = params.arguments;
-    safeInteger(args.durationMs, 1, 2000, '$.params.arguments.durationMs');
-    if (typeof args.key !== 'string'
-        || (!['w', 'a', 's', 'd', 'up', 'down', 'left', 'right'].includes(args.key.toLowerCase())
-            && !require('../qualification-input').isGesture(args.key.toLowerCase()))
-        || args.repeat !== 1 || !Array.isArray(args.modifiers) || args.modifiers.length !== 0)
-      fail('held_key_invalid', 'Timed presses require one unmodified movement key', '$.params.arguments');
+    const key = typeof args.key === 'string' ? args.key.toLowerCase() : null;
+    const sequence = QualificationInput.isSequenceToken(key);
+    boundedString(args.key, 1, sequence ? QualificationInput.MAX_SEQUENCE_LENGTH : 64, '$.params.arguments.key');
+    if (Object.hasOwn(args, 'durationMs')) {
+      safeInteger(args.durationMs, 1, 2000, '$.params.arguments.durationMs');
+      if ((!['w', 'a', 's', 'd', 'up', 'down', 'left', 'right'].includes(key)
+          && !QualificationInput.isGesture(key)
+          && !QualificationInput.isSequence(key, args.durationMs))
+          || args.repeat !== 1 || !Array.isArray(args.modifiers) || args.modifiers.length !== 0) {
+        fail('held_key_invalid', 'Timed presses require an unmodified movement key or a bounded qualification gesture or sequence',
+          '$.params.arguments');
+      }
+    } else if (sequence) {
+      fail('required', 'Qualification sequences require durationMs', '$.params.arguments.durationMs');
+    }
   }
   if (
     ['input.scroll', 'input.drag'].includes(method)

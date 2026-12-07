@@ -2034,63 +2034,92 @@ _root.主角函数.读取被动效果 = function() {
 }
 
 
-_root.主角函数.按距离索敌 = function(距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序) {
-    var 当前攻击目标 = _root.gameworld[this.攻击目标];
-    var 距离X = Math.abs(this._x - 当前攻击目标._x);
-    var 距离Z = Math.abs(this.Z轴坐标 - 当前攻击目标.Z轴坐标);
-    var 实际距离 = Math.sqrt(距离X * 距离X + 距离Z * 距离Z);
+_root.主角函数.按距离索敌 = function(距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序, useExplicitRetain, retainedTarget, phase) {
+    var 显式保留:Boolean = useExplicitRetain === true;
+    var 当前攻击目标 = 显式保留 ? retainedTarget : _root.gameworld[this.攻击目标];
+    var 距离X:Number;
+    var 距离Z:Number;
+    var 实际距离:Number;
+    if (!显式保留) {
+        距离X = Math.abs(this._x - 当前攻击目标._x);
+        距离Z = Math.abs(this.Z轴坐标 - 当前攻击目标.Z轴坐标);
+        实际距离 = Math.sqrt(距离X * 距离X + 距离Z * 距离Z);
+    }
     var 索敌属性 = 优先索敌属性 ? 优先索敌属性 : "距离";
     var 索敌排序 = 优先索敌排序 ? 优先索敌排序 : "顺序";
     var 索敌距离 = 距离 ? 距离 : Math.sqrt(this.x轴攻击范围 * this.x轴攻击范围 + this.y轴攻击范围 * this.y轴攻击范围);
-    if (当前攻击目标.hp > 0 && 实际距离 <= 索敌距离 && !是否强行重新索敌) {
-        this.索敌目标列表 = [{敌人: 当前攻击目标, 距离: 实际距离, 血量: 当前攻击目标.hp}];
-        var 敌人列表 = _root.帧计时器.获取敌人缓存(this, 30);
-        for (i = 0; i < 敌人列表.length; i++) {
-            var 敌人 = 敌人列表[i];
-            if (敌人.hp > 0 && 敌人 != 当前攻击目标) {
-                距离X = Math.abs(this._x - 敌人._x);
-                距离Z = Math.abs(this.Z轴坐标 - 敌人.Z轴坐标);
-                实际距离 = Math.sqrt(距离X * 距离X + 距离Z * 距离Z);
-                if (实际距离 <= 索敌距离) {
-                    this.索敌目标列表.push({敌人: 敌人, 距离: 实际距离, 血量: 敌人.hp});
-                }
-            }
-        }
-        return 当前攻击目标;
-    } else {
-        var 敌人列表 = _root.帧计时器.获取敌人缓存(this, 30);
-        this.索敌目标列表 = [];
-        for (i = 0; i < 敌人列表.length; i++) {
-            var 敌人 = 敌人列表[i];
-            if (敌人.hp > 0) {
-                距离X = Math.abs(this._x - 敌人._x);
-                距离Z = Math.abs(this.Z轴坐标 - 敌人.Z轴坐标);
-                实际距离 = Math.sqrt(距离X * 距离X + 距离Z * 距离Z);
-                if (实际距离 <= 索敌距离) {
-                    this.索敌目标列表.push({敌人: 敌人, 距离: 实际距离, 血量: 敌人.hp});
-                }
-            }
-        }
-        if (this.索敌目标列表.length > 0) {
-            this.索敌目标列表 = _root.数组内对象冒泡排序(this.索敌目标列表, 索敌属性);
-            if (索敌排序 != "顺序") {
-                if (索敌排序 == "随机") {
-                    // 随机选取一个目标
-                    var 随机索引:Number = Math.floor(Math.random() * this.索敌目标列表.length);
-                    敌人 = this.索敌目标列表[随机索引].敌人;
-                } else {
-                    this.索敌目标列表 = _root.反转数组(this.索敌目标列表);
-                    敌人 = this.索敌目标列表[0].敌人;
-                }
-            } else {
-                敌人 = this.索敌目标列表[0].敌人;
-            }
-            this.dispatcher.publish("aggroSet", this, 敌人);
-            return 敌人;
-        } else {
+    var 保留当前目标:Boolean = false;
+    if (显式保留) {
+        var fm = _global.org.flashNight.arki.unit.UnitComponent.Targetcache.FactionManager;
+        var gw:MovieClip = _root.gameworld;
+        if (gw == null || typeof this._x != "number" || !isFinite(this._x)
+                || typeof this.Z轴坐标 != "number" || !isFinite(this.Z轴坐标)
+                || typeof 索敌距离 != "number" || !isFinite(索敌距离)) {
+            this.索敌目标列表 = [];
+            if (phase != undefined) phase.seal(phase, this.索敌目标列表, undefined);
             return false;
         }
+        if (!是否强行重新索敌 && 当前攻击目标 != null && 当前攻击目标 !== this
+                && 当前攻击目标._parent === gw && gw[当前攻击目标._name] === 当前攻击目标
+                && typeof 当前攻击目标.hp == "number" && isFinite(当前攻击目标.hp) && 当前攻击目标.hp > 0
+                && typeof 当前攻击目标._x == "number" && isFinite(当前攻击目标._x)
+                && typeof 当前攻击目标._y == "number" && isFinite(当前攻击目标._y)
+                && typeof 当前攻击目标.Z轴坐标 == "number" && isFinite(当前攻击目标.Z轴坐标)
+                && fm.areUnitsEnemies(this, 当前攻击目标)) {
+            距离X = Math.abs(this._x - 当前攻击目标._x);
+            距离Z = Math.abs(this.Z轴坐标 - 当前攻击目标.Z轴坐标);
+            实际距离 = Math.sqrt(距离X * 距离X + 距离Z * 距离Z);
+            保留当前目标 = isFinite(实际距离) && 实际距离 <= 索敌距离;
+        }
+    } else {
+        保留当前目标 = 当前攻击目标.hp > 0 && 实际距离 <= 索敌距离 && !是否强行重新索敌;
     }
+
+    if (保留当前目标) {
+        this.索敌目标列表 = [{敌人: 当前攻击目标, 距离: 实际距离, 血量: 当前攻击目标.hp}];
+    }
+    var 敌人列表 = _root.帧计时器.获取敌人缓存(this, 30);
+    if (!保留当前目标) this.索敌目标列表 = [];
+    for (var i:Number = 0; i < 敌人列表.length; i++) {
+        var 敌人 = 敌人列表[i];
+        if (显式保留 && (敌人 == null || 敌人 === this || 敌人._parent !== gw || gw[敌人._name] !== 敌人
+                || typeof 敌人.hp != "number" || !isFinite(敌人.hp)
+                || typeof 敌人._x != "number" || !isFinite(敌人._x)
+                || typeof 敌人._y != "number" || !isFinite(敌人._y)
+                || typeof 敌人.Z轴坐标 != "number" || !isFinite(敌人.Z轴坐标))) continue;
+        if (敌人.hp > 0 && (!保留当前目标 || 敌人 != 当前攻击目标)
+                && (!显式保留 || fm.areUnitsEnemies(this, 敌人))) {
+            距离X = Math.abs(this._x - 敌人._x);
+            距离Z = Math.abs(this.Z轴坐标 - 敌人.Z轴坐标);
+            实际距离 = Math.sqrt(距离X * 距离X + 距离Z * 距离Z);
+            if ((!显式保留 || isFinite(实际距离)) && 实际距离 <= 索敌距离) {
+                this.索敌目标列表.push({敌人: 敌人, 距离: 实际距离, 血量: 敌人.hp});
+            }
+        }
+    }
+    if (保留当前目标) {
+        if (phase != undefined) phase.seal(phase, this.索敌目标列表, 当前攻击目标);
+        return 当前攻击目标;
+    }
+    if (this.索敌目标列表.length > 0) {
+        this.索敌目标列表 = _root.数组内对象冒泡排序(this.索敌目标列表, 索敌属性);
+        if (索敌排序 != "顺序") {
+            if (索敌排序 == "随机") {
+                // 随机选取一个目标
+                var 随机索引:Number = Math.floor(Math.random() * this.索敌目标列表.length);
+                敌人 = this.索敌目标列表[随机索引].敌人;
+            } else {
+                this.索敌目标列表 = _root.反转数组(this.索敌目标列表);
+                敌人 = this.索敌目标列表[0].敌人;
+            }
+        } else {
+            敌人 = this.索敌目标列表[0].敌人;
+        }
+        if (phase != undefined) phase.seal(phase, this.索敌目标列表, 敌人);
+        this.dispatcher.publish("aggroSet", this, 敌人);
+        return 敌人;
+    }
+    if (phase != undefined) phase.seal(phase, this.索敌目标列表, undefined);
     return false;
 }
 

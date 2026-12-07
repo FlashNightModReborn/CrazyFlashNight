@@ -24,12 +24,14 @@ namespace CF7Launcher.Tests.AgentRuntime.Contracts
                     .GetBoolean());
             JsonElement methods =
                 document.RootElement.GetProperty("methods");
-            Assert.Equal(39, methods.GetArrayLength());
+            Assert.Equal(40, methods.GetArrayLength());
             var artifact = methods.EnumerateArray().ToDictionary(
                 item => item.GetProperty("name").GetString(),
                 StringComparer.Ordinal);
+            Assert.Equal(40, AgentMethodsV1.All.Count);
             Assert.Equal(
-                AgentMethodsV1.All.Keys.OrderBy(
+                AgentMethodsV1.All.Keys
+                    .OrderBy(
                     item => item,
                     StringComparer.Ordinal),
                 artifact.Keys.OrderBy(
@@ -86,7 +88,7 @@ namespace CF7Launcher.Tests.AgentRuntime.Contracts
         }
 
         [Fact]
-        public void JsonRpcSchemaMethodEnum_MatchesAllThirtyNineMethods()
+        public void JsonRpcSchemaMethodEnum_MatchesAllCompiledMethods()
         {
             using JsonDocument document =
                 ContractFixture.ReadDocument(
@@ -108,7 +110,6 @@ namespace CF7Launcher.Tests.AgentRuntime.Contracts
                         StringComparer.Ordinal)
                     .ToArray();
 
-            Assert.Equal(39, schemaMethods.Length);
             Assert.Equal(compiledMethods, schemaMethods);
         }
 
@@ -206,6 +207,68 @@ namespace CF7Launcher.Tests.AgentRuntime.Contracts
             action["arguments"] = Element(new { key, modifiers = Array.Empty<string>(), repeat, durationMs });
             var errors = AgentJsonRpcValidator.ValidateParameters(AgentCapabilitiesV1.PressKey, Element(action));
             Assert.Equal(valid, errors.Count == 0);
+        }
+
+        [Theory]
+        [InlineData("qseq:shift+e+space@100;a+s+j@100;w+a+e@100;shift+r+1@100;d+j+k@100;shift+5+space@100", 600, true)]
+        [InlineData("QSEQ:SHIFT+E@5;-@7", 12, true)]
+        [InlineData("qseq:e@4;-@1", 4, false)]
+        [InlineData("qseq:e@4", null, false)]
+        [InlineData("qseq:shift+tab@4", 4, false)]
+        [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", null, false)]
+        public void PressKeyContractAppliesSequenceLengthAndExactTiming(string key, int? durationMs, bool valid)
+        {
+            var sample = Element(ValidParameterSamples()[AgentCapabilitiesV1.PressKey]);
+            var action = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(sample.GetRawText());
+            var arguments = new Dictionary<string, object>
+            {
+                ["key"] = key,
+                ["modifiers"] = Array.Empty<string>(),
+                ["repeat"] = 1
+            };
+            if (durationMs.HasValue) arguments["durationMs"] = durationMs.Value;
+            action["arguments"] = Element(arguments);
+            var errors = AgentJsonRpcValidator.ValidateParameters(AgentCapabilitiesV1.PressKey, Element(action));
+            Assert.Equal(valid, errors.Count == 0);
+        }
+
+        [Fact]
+        public void QualificationTelemetryHasAnExactReadOnlyContract()
+        {
+            const string method = AgentCapabilitiesV1.QualificationTelemetryRead;
+            var definition = AgentMethodsV1.All[method];
+            Assert.Equal(method, definition.RequiredCapability);
+            Assert.Equal(AgentParameterContractsV1.QualificationTelemetryRead, definition.ParameterContract);
+            Assert.False(definition.PreAuthentication);
+            Assert.DoesNotContain(method, AgentCapabilitiesV1.GuiCapabilitySet);
+            Assert.DoesNotContain(method, TraceExportConsentPurposesV1.All);
+            var contract = AgentParameterContractsV1.All[definition.ParameterContract];
+            Assert.Empty(contract.RequiredProperties);
+            Assert.Equal(new[] { "afterSeq", "limit" }, contract.OptionalProperties);
+
+            Assert.Empty(AgentJsonRpcValidator.ValidateParameters(method, Element(new { })));
+            Assert.Empty(AgentJsonRpcValidator.ValidateParameters(method, Element(new { afterSeq = 9_007_199_254_740_991L, limit = 256 })));
+            using var invalid = JsonDocument.Parse("""
+                [{"afterSeq":9007199254740992},{"afterSeq":9223372036854775808},{"afterSeq":-1},{"afterSeq":null},
+                 {"afterSeq":1.5},{"afterSeq":"1"},{"limit":0},{"limit":257},{"limit":1,"limit":2},
+                 {"leaseId":"unneeded"},{"targetId":"out_of_scope"}]
+                """);
+            foreach (JsonElement parameters in invalid.RootElement.EnumerateArray())
+                Assert.NotEmpty(AgentJsonRpcValidator.ValidateParameters(method, parameters));
+
+            using var runtimeSchema = ContractFixture.ReadDocument("agent-runtime.v1.schema.json");
+            Assert.Contains(method, runtimeSchema.RootElement.GetProperty("$defs").GetProperty("capability")
+                .GetProperty("enum").EnumerateArray().Select(item => item.GetString()));
+
+            using var parametersSchema = ContractFixture.ReadDocument("method-params.v1.schema.json");
+            var definitions = parametersSchema.RootElement.GetProperty("$defs");
+            var cursor = definitions.GetProperty(definition.ParameterContract).GetProperty("properties").GetProperty("afterSeq");
+            Assert.Equal(0L, cursor.GetProperty("minimum").GetInt64());
+            Assert.Equal(QualificationTelemetryReadParametersV1.MaximumAfterSeq, cursor.GetProperty("maximum").GetInt64());
+            Assert.Contains("#/$defs/requestQualificationTelemetryRead", definitions.GetProperty("methodRequestContract")
+                .GetProperty("oneOf").EnumerateArray().Select(item => item.GetProperty("$ref").GetString()));
+            Assert.Equal("#/$defs/qualificationTelemetryRead", definitions.GetProperty("requestQualificationTelemetryRead")
+                .GetProperty("properties").GetProperty("params").GetProperty("$ref").GetString());
         }
 
         [Fact]
@@ -830,6 +893,8 @@ namespace CF7Launcher.Tests.AgentRuntime.Contracts
                     [AgentCapabilitiesV1.GetWindowState] =
                         WindowParams(true),
                     [AgentCapabilitiesV1.SessionStatus] =
+                        new Dictionary<string, object>(),
+                    [AgentCapabilitiesV1.QualificationTelemetryRead] =
                         new Dictionary<string, object>(),
                     [AgentCapabilitiesV1.SessionDiscover] =
                         new Dictionary<string, object>(),

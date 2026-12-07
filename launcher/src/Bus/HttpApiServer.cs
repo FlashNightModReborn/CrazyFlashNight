@@ -33,6 +33,7 @@ namespace CF7Launcher.Bus
         // bootstrap in standard mode, so its unauthenticated body must stay
         // small even when the sender uses chunked transfer encoding.
         private const int LogBatchMaxBodyBytes = 64 * 1024;
+        private const int MaximumCombatTelemetryWritesInFlight = 8;
 
         private HttpListener _listener;
         private Thread _thread;
@@ -40,6 +41,7 @@ namespace CF7Launcher.Bus
         private readonly int _socketPort;
         private readonly string _projectRoot;
         private readonly LegacyHttpAccessPolicy _accessPolicy;
+        private int _combatTelemetryWritesInFlight;
 
         // Console 命令的 FIFO 队列
         private readonly Queue<ConsoleEntry> _pendingConsole;
@@ -259,6 +261,7 @@ namespace CF7Launcher.Bus
                     return;
                 }
                 if (path.StartsWith("/issue205/", StringComparison.Ordinal)) { HandleIssue205(ctx, path, method); return; }
+                if (path.StartsWith("/combat-telemetry/", StringComparison.Ordinal)) { HandleCombatTelemetry(ctx, path, method); return; }
                 if (path == "/testConnection" && method == "POST")
                     HandleTestConnection(ctx);
                 else if (path == "/getSocketPort" && method == "GET")
@@ -320,6 +323,86 @@ namespace CF7Launcher.Bus
                 WriteResponse(ctx, accepted ? "{\"accepted\":true}" : "{\"accepted\":false}"); return;
             }
             ctx.Response.StatusCode = 404; WriteResponse(ctx, "Not Found");
+        }
+
+        private void HandleCombatTelemetry(HttpListenerContext ctx, string path, string method)
+        {
+            var store = CombatTelemetryStore.Current;
+            ctx.Response.ContentType = "application/json";
+            if (path == "/combat-telemetry/config" && method == "GET")
+            {
+                WriteResponse(ctx, store?.IsSlotActive() == true
+                    ? $"{{\"enabled\":true,\"token\":\"{store.IngestToken}\"}}"
+                    : "{\"enabled\":false}");
+                return;
+            }
+            if (path != "/combat-telemetry/event" || method != "POST" || store?.Enabled != true)
+            {
+                ctx.Response.StatusCode = 404;
+                WriteResponse(ctx, "{\"error\":\"not_found\"}");
+                return;
+            }
+
+            if (Interlocked.Increment(ref _combatTelemetryWritesInFlight) > MaximumCombatTelemetryWritesInFlight)
+            {
+                Interlocked.Decrement(ref _combatTelemetryWritesInFlight);
+                WriteCombatTelemetryResult(ctx, 429);
+                return;
+            }
+            try
+            {
+                if (ctx.Request.ContentLength64 == 0 || !store.IsSlotActive())
+                {
+                    WriteCombatTelemetryResult(ctx, 403);
+                    return;
+                }
+
+                var fields = ReadCombatTelemetryForm(ctx);
+                if (fields == null)
+                {
+                    WriteCombatTelemetryResult(ctx, 400);
+                    return;
+                }
+                if (!fields.Remove("token", out string token) || !store.HasValidIngestToken(token))
+                {
+                    WriteCombatTelemetryResult(ctx, 403);
+                    return;
+                }
+
+                bool accepted = store.ReceiveEvent(fields);
+                int status = accepted ? 200 : 400;
+                if (!accepted && !store.IsSlotActive()) status = 403;
+                WriteCombatTelemetryResult(ctx, status);
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _combatTelemetryWritesInFlight);
+            }
+        }
+
+        private static void WriteCombatTelemetryResult(HttpListenerContext ctx, int status)
+        {
+            ctx.Response.StatusCode = status;
+            WriteResponse(ctx, status == 200 ? "{\"accepted\":true}" : "{\"accepted\":false}");
+        }
+
+        private static Dictionary<string, string> ReadCombatTelemetryForm(HttpListenerContext ctx)
+        {
+            string mediaType = ctx.Request.ContentType?.Split(';', 2)[0].Trim();
+            if (!string.Equals(mediaType, "application/x-www-form-urlencoded", StringComparison.OrdinalIgnoreCase)
+                || !TryReadBoundedBody(ctx, CombatTelemetryStore.MaximumBodyBytes, out string body))
+                return null;
+
+            var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (body.Length == 0) return fields;
+            foreach (string pair in body.Split('&'))
+            {
+                int separator = pair.IndexOf('=');
+                if (separator <= 0 || !fields.TryAdd(WebUtility.UrlDecode(pair.Substring(0, separator)),
+                    WebUtility.UrlDecode(pair.Substring(separator + 1))))
+                    return null;
+            }
+            return fields;
         }
 
         private void HandleTestConnection(HttpListenerContext ctx)

@@ -81,12 +81,7 @@ if(_root.控制目标 == _parent._name){
 		是否追踪 = false;
 	}
 }
-var 追踪目标 = _parent.按距离索敌(索敌距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序);
-_root.技能函数.地面目标位移.captureTarget(this);
-_root.技能函数.地面目标位移.captureCandidates(this);
-if(!追踪目标){
-	是否追踪 = false;
-}]]></script>
+_root.技能函数.地面目标位移.selectFollowPhase(this, 索敌距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序, true, true, "兽王崩拳");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -99,17 +94,7 @@ _parent.攻击呐喊();]]></script>
             </DOMFrame>
             <DOMFrame index="8" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(!_parent.攻击目标 || !_root.gameworld[_parent.攻击目标].hp >0){
-	for(var i = 敌人顺序 + 1; i < _parent.索敌目标列表.length; i++){
-		if(_root.技能函数.地面目标位移.isCandidateCurrent(this, i)){
-			追踪目标 = _parent.索敌目标列表[i].敌人;
-			_parent.攻击目标 = 追踪目标._name;
-			敌人顺序 = i;
-			_root.技能函数.地面目标位移.captureTarget(this);
-			break;
-		}
-	}
-}]]></script>
+                <script><![CDATA[_root.技能函数.地面目标位移.advanceFollowCandidate(this, motionAction);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -122,17 +107,7 @@ _parent.攻击呐喊();]]></script>
             </DOMFrame>
             <DOMFrame index="15" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(!_parent.攻击目标 || !_root.gameworld[_parent.攻击目标].hp >0){
-	for(var i = 敌人顺序 + 1; i < _parent.索敌目标列表.length; i++){
-		if(_root.技能函数.地面目标位移.isCandidateCurrent(this, i)){
-			追踪目标 = _parent.索敌目标列表[i].敌人;
-			_parent.攻击目标 = 追踪目标._name;
-			敌人顺序 = i;
-			_root.技能函数.地面目标位移.captureTarget(this);
-			break;
-		}
-	}
-}]]></script>
+                <script><![CDATA[_root.技能函数.地面目标位移.advanceFollowCandidate(this, motionAction);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -147,11 +122,14 @@ _parent.攻击呐喊();]]></script>
               <Actionscript>
                 <script><![CDATA[是否追踪 = true;
 是否强行重新索敌 = false;
+优先索敌属性 = "距离";
+优先索敌排序 = "顺序";
 if(_root.控制目标 == _parent._name){
 	//if(Key.isDown(_root.武器变形键)){
 		//是否强行重新索敌 = true;
 	//}
 	if(Key.isDown(_root.互动键)){
+		是否强行重新索敌 = true;
 		优先索敌属性 = "血量";
 		优先索敌排序 = "倒序";
 	}
@@ -159,13 +137,7 @@ if(_root.控制目标 == _parent._name){
 		是否追踪 = false;
 	}
 }
-追踪目标 = _parent.按距离索敌(索敌距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序);
-_root.技能函数.地面目标位移.captureTarget(this);
-_root.技能函数.地面目标位移.captureCandidates(this);
-if(!追踪目标){
-	是否追踪 = false;
-}
-敌人顺序 = 0;
+_root.技能函数.地面目标位移.selectFollowPhase(this, 索敌距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序, false, true, "兽王崩拳");
 
 
 /*if(!_parent.攻击目标 || !_parent.攻击目标.hp >0){
@@ -193,17 +165,7 @@ _parent.攻击呐喊();]]></script>
             </DOMFrame>
             <DOMFrame index="28" duration="4" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(!_parent.攻击目标 || !_root.gameworld[_parent.攻击目标].hp >0){
-	for(var i = 敌人顺序 + 1; i < _parent.索敌目标列表.length; i++){
-		if(_root.技能函数.地面目标位移.isCandidateCurrent(this, i)){
-			追踪目标 = _parent.索敌目标列表[i].敌人;
-			_parent.攻击目标 = 追踪目标._name;
-			敌人顺序 = i;
-			_root.技能函数.地面目标位移.captureTarget(this);
-			break;
-		}
-	}
-}]]></script>
+                <script><![CDATA[_root.技能函数.地面目标位移.advanceFollowCandidate(this, motionAction);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -216,7 +178,8 @@ _parent.攻击呐喊();]]></script>
             </DOMFrame>
             <DOMFrame index="48" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.UpdateBigSmallState("技能结束","兽王崩拳结束");
+                <script><![CDATA[if (motionEvidence != undefined) _global.org.flashNight.neur.Server.CombatMotionTelemetry.actionFinished(this);
+_parent.UpdateBigSmallState("技能结束","兽王崩拳结束");
 //_parent.动画完毕();
 _root.技能路由.动画完毕(this,_parent);]]></script>
               </Actionscript>
@@ -718,9 +681,11 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
 	if(!_parent.是否追踪){
-		_parent.攻击时按键四向移动(25,100);
+		if(_root.技能函数.地面目标位移.canMoveAction(_parent, _parent.motionAction)){
+			_parent.攻击时按键四向移动(25,100);
+		}
 	}else{
-		_root.技能函数.地面目标位移.followAxes(_parent, 60);
+		_root.技能函数.地面目标位移.followAxes(_parent, 60, undefined, undefined, undefined, _parent.motionAction);
 	}
 }
 ]]></script>
@@ -743,9 +708,11 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
 	if(!_parent.是否追踪){
-		_parent.攻击时按键四向移动(25,100);
+		if(_root.技能函数.地面目标位移.canMoveAction(_parent, _parent.motionAction)){
+			_parent.攻击时按键四向移动(25,100);
+		}
 	}else{
-		_root.技能函数.地面目标位移.followAxes(_parent, 35);
+		_root.技能函数.地面目标位移.followAxes(_parent, 35, undefined, undefined, undefined, _parent.motionAction);
 	}
 }
 ]]></script>
@@ -768,9 +735,11 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
 	if(!_parent.是否追踪){
-		_parent.攻击时按键四向移动(25,100);
+		if(_root.技能函数.地面目标位移.canMoveAction(_parent, _parent.motionAction)){
+			_parent.攻击时按键四向移动(25,100);
+		}
 	}else{
-		_root.技能函数.地面目标位移.followAxes(_parent, 60);
+		_root.技能函数.地面目标位移.followAxes(_parent, 60, undefined, undefined, undefined, _parent.motionAction);
 	}
 }
 ]]></script>
@@ -793,9 +762,11 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
 	if(!_parent.是否追踪){
-		_parent.攻击时按键四向移动(25,100);
+		if(_root.技能函数.地面目标位移.canMoveAction(_parent, _parent.motionAction)){
+			_parent.攻击时按键四向移动(25,100);
+		}
 	}else{
-		_root.技能函数.地面目标位移.followAxes(_parent, 20);
+		_root.技能函数.地面目标位移.followAxes(_parent, 20, undefined, undefined, undefined, _parent.motionAction);
 	}
 }
 ]]></script>
@@ -818,9 +789,11 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
 	if(!_parent.是否追踪){
-		_parent.攻击时按键四向移动(25,100);
+		if(_root.技能函数.地面目标位移.canMoveAction(_parent, _parent.motionAction)){
+			_parent.攻击时按键四向移动(25,100);
+		}
 	}else{
-		_root.技能函数.地面目标位移.followAxes(_parent, 80);
+		_root.技能函数.地面目标位移.followAxes(_parent, 80, undefined, undefined, undefined, _parent.motionAction);
 	}
 }
 ]]></script>

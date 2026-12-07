@@ -175,6 +175,7 @@ class org.flashNight.neur.Server.ServerManager {
         // 启动连接：先尝试读端口文件快速连接，失败则 fallback 盲扫
         if (!_workerMode) {
             org.flashNight.neur.Server.Issue205SourceProbe.install();
+            org.flashNight.neur.Server.CombatMotionTelemetry.install();
             org.flashNight.neur.Server.AgentHarnessService.install();
         }
         tryLoadPortsFile();

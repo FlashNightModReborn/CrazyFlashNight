@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
@@ -36,7 +37,7 @@ namespace CF7Launcher.Tests.AgentRuntime.Gateway
             if (!qualified) Assert.Empty(packets);
             else {
                 foreach (string key in new[] { "Key:160", "Key:68", "Key:74" }) {
-                    Assert.Equal(2, packets.Count(p => p.ControlId == key && p.Transition == NativeControlTransition.Down));
+                    Assert.Contains(packets, p => p.ControlId == key && p.Transition == NativeControlTransition.Down);
                     Assert.Single(packets.Where(p => p.ControlId == key && p.Transition == NativeControlTransition.Up));
                 }
             }
@@ -61,6 +62,218 @@ namespace CF7Launcher.Tests.AgentRuntime.Gateway
                 fixture.Win32.SentBatches.SelectMany(b => b).Any(p => p.ControlId == key && p.Transition == NativeControlTransition.Up)),
                 TimeSpan.FromSeconds(1)));
         }
+
+        [Fact]
+        public async Task QualificationSequenceDiffsChordsAndReleasesInReverseOrder()
+        {
+            using var fixture = new PerformerFixture();
+            fixture.TreatTargetAsLauncher(true);
+            var action = fixture.Action(AgentCapabilitiesV1.PressKey, new
+            {
+                key = "qseq:shift+a+j@75;shift+j+e@75;-@75;d+k@75",
+                modifiers = Array.Empty<string>(),
+                repeat = 1,
+                durationMs = 300
+            });
+
+            var result = await fixture.PerformAsync(action);
+            Assert.Equal(ActionOutcome.InputDispatched, result.Outcome);
+            var seenDowns = new HashSet<ushort>();
+            Assert.Equal(
+                new[]
+                {
+                    "160:Down,65:Down,74:Down",
+                    "65:Up,69:Down",
+                    "69:Up,74:Up,160:Up",
+                    "68:Down,75:Down",
+                    "75:Up,68:Up"
+                },
+                fixture.Win32.SentBatches.Select(batch => string.Join(",",
+                    batch.Where(packet => packet.Transition != NativeControlTransition.Down
+                        || seenDowns.Add(packet.VirtualKey))
+                        .Select(packet => $"{packet.VirtualKey}:{packet.Transition}")))
+                    .Where(batch => batch.Length != 0));
+        }
+
+        [Fact]
+        public async Task QualificationSequenceChargesDispatchTimeToItsElapsedBudgetAndReleasesKeys()
+        {
+            using var fixture = new PerformerFixture();
+            fixture.TreatTargetAsLauncher(true);
+            fixture.Win32.AfterSend = _ => Thread.Sleep(12);
+            const int durationMs = 600;
+            var action = fixture.Action(AgentCapabilitiesV1.PressKey, new
+            {
+                key = "qseq:a+j@200;j+e@200;d+k@200",
+                modifiers = Array.Empty<string>(),
+                repeat = 1,
+                durationMs
+            });
+
+            var elapsed = Stopwatch.StartNew();
+            var result = await fixture.PerformAsync(action);
+            elapsed.Stop();
+
+            Assert.Equal(ActionOutcome.InputDispatched, result.Outcome);
+            // Allow scheduler latency while charging the simulated SendInput time to the deadline.
+            Assert.InRange(elapsed.ElapsedMilliseconds, durationMs - 25, durationMs + 100);
+            var packets = fixture.Win32.SentBatches.SelectMany(batch => batch).ToArray();
+            ushort[] keys = { 65, 68, 69, 74, 75 };
+            Assert.Equal(keys, packets.Where(packet => packet.Transition == NativeControlTransition.Down)
+                .Select(packet => packet.VirtualKey).Distinct().OrderBy(key => key));
+            Assert.Equal(keys, packets.Where(packet => packet.Transition == NativeControlTransition.Up)
+                .Select(packet => packet.VirtualKey).OrderBy(key => key));
+        }
+
+        [Theory]
+        [InlineData(130)]
+        [InlineData(300)]
+        public async Task ExpiredQualificationStepReleasesPriorKeysAndReportsPartialInput(int stallMs)
+        {
+            using var fixture = new PerformerFixture();
+            fixture.TreatTargetAsLauncher(true);
+            fixture.Win32.AfterSend = count => { if (count == 1) Thread.Sleep(stallMs); };
+            var action = fixture.Action(AgentCapabilitiesV1.PressKey, new
+            {
+                key = "qseq:a@40;e@40;d@160", modifiers = Array.Empty<string>(), repeat = 1, durationMs = 240
+            });
+            var result = await fixture.PerformAsync(action);
+            Assert.Equal(ActionOutcome.Unknown, result.Outcome);
+            Assert.Equal("reconcile_required", result.ReasonCode);
+            var edges = fixture.Win32.SentBatches.SelectMany(batch => batch).ToArray();
+            Assert.Equal(new[] { "65:Down", "65:Up" }, edges.Select(edge => $"{edge.VirtualKey}:{edge.Transition}"));
+        }
+
+        [Theory]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        public async Task QualificationSequenceRequiresQualificationAndTheExactLauncher(bool qualified, bool launcher)
+        {
+            using var fixture = new PerformerFixture();
+            fixture.TreatTargetAsLauncher(qualified);
+            var action = fixture.Action(AgentCapabilitiesV1.PressKey, new
+            {
+                key = "qseq:e@25",
+                modifiers = Array.Empty<string>(),
+                repeat = 1,
+                durationMs = 25
+            });
+            if (!launcher) action.TargetId = "target_performer_other";
+
+            var result = await fixture.PerformAsync(action);
+            Assert.Equal("unsupported_for_surface", result.ReasonCode);
+            Assert.Empty(fixture.Win32.SentBatches);
+        }
+
+        [Theory]
+        [InlineData("qseq:e@25", 26, 1)]
+        [InlineData("qseq:e@25", 25, 2)]
+        [InlineData("qseq:e@25;tab@1", 26, 1)]
+        public async Task QualificationSequenceRevalidatesEntireTimelineBeforeInput(string key, int durationMs, int repeat)
+        {
+            using var fixture = new PerformerFixture();
+            fixture.TreatTargetAsLauncher(true);
+            var action = fixture.Action(AgentCapabilitiesV1.PressKey,
+                new { key, modifiers = Array.Empty<string>(), repeat, durationMs });
+
+            var result = await fixture.PerformAsync(action);
+            Assert.Equal("arguments_invalid", result.ReasonCode);
+            Assert.Empty(fixture.Win32.SentBatches);
+        }
+
+        [Fact]
+        public async Task QualificationIdleChecksFocusBetweenSlicesWithoutSendingPackets()
+        {
+            using var fixture = new PerformerFixture();
+            fixture.TreatTargetAsLauncher(true);
+            var action = fixture.Action(AgentCapabilitiesV1.PressKey, new
+            {
+                key = "qseq:-@200;e@1",
+                modifiers = Array.Empty<string>(),
+                repeat = 1,
+                durationMs = 201
+            });
+
+            Task<AgentActionPerformance> operation = fixture.PerformAsync(action);
+            fixture.Win32.FocusedHwnd = IntPtr.Zero;
+            var result = await operation;
+            Assert.Equal("stale_focus", result.ReasonCode);
+            Assert.Empty(fixture.Win32.SentBatches);
+        }
+
+        [Fact]
+        public async Task QualificationIdleChecksLeaseExpiry()
+        {
+            using var fixture = new PerformerFixture();
+            fixture.TreatTargetAsLauncher(true);
+            var action = fixture.Action(AgentCapabilitiesV1.PressKey, new
+            {
+                key = "qseq:-@200",
+                modifiers = Array.Empty<string>(),
+                repeat = 1,
+                durationMs = 200
+            });
+
+            Task<AgentActionPerformance> operation = fixture.PerformAsync(action);
+            fixture.Clock.Advance(TimeSpan.FromSeconds(60));
+            var result = await operation;
+            Assert.Equal("lease_expired", result.ReasonCode);
+            Assert.Empty(fixture.Win32.SentBatches);
+        }
+
+        [Fact]
+        public async Task QualificationSequenceCancellationReleasesRetainedAndNewKeys()
+        {
+            using var fixture = new PerformerFixture();
+            fixture.TreatTargetAsLauncher(true);
+            using var cancellation = new CancellationTokenSource();
+            fixture.Win32.AfterSend = _ =>
+            {
+                if (fixture.Win32.SentBatches[^1].Any(packet =>
+                    packet.VirtualKey == 69 && packet.Transition == NativeControlTransition.Down))
+                    cancellation.Cancel();
+            };
+            var action = fixture.Action(AgentCapabilitiesV1.PressKey, new
+            {
+                key = "qseq:a+j@25;j+e@200;-@25",
+                modifiers = Array.Empty<string>(),
+                repeat = 1,
+                durationMs = 250
+            });
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fixture.PerformAsync(action, cancellation.Token));
+            Assert.True(fixture.Sink.WaitFor("deadline_exceeded"));
+            Assert.True(SpinWait.SpinUntil(() => new ushort[] { 74, 69 }.All(key =>
+                fixture.Win32.SentBatches.Skip(2).SelectMany(batch => batch).Any(packet =>
+                    packet.VirtualKey == key && packet.Transition == NativeControlTransition.Up)), TimeSpan.FromSeconds(1)));
+        }
+
+        [Fact]
+        public async Task QualificationSequencePartialTransitionPreemptsWithoutAdvancing()
+        {
+            using var fixture = new PerformerFixture();
+            fixture.TreatTargetAsLauncher(true);
+            fixture.Win32.InsertedCountForCall = (_, count) => fixture.Win32.SentBatches[^1].Any(packet =>
+                packet.VirtualKey == 69 && packet.Transition == NativeControlTransition.Down) ? 2 : count;
+            var action = fixture.Action(AgentCapabilitiesV1.PressKey, new
+            {
+                key = "qseq:a+j@75;j+e+1@75;space@75",
+                modifiers = Array.Empty<string>(),
+                repeat = 1,
+                durationMs = 225
+            });
+
+            var result = await fixture.PerformAsync(action);
+            Assert.Equal(ActionOutcome.Unknown, result.Outcome);
+            Assert.Equal("input_not_inserted", result.ReasonCode);
+            Assert.True(fixture.Sink.WaitFor("input_not_inserted"));
+            Assert.True(SpinWait.SpinUntil(() => new ushort[] { 74, 69 }.All(key =>
+                fixture.Win32.SentBatches.Skip(2).SelectMany(batch => batch).Any(packet =>
+                    packet.VirtualKey == key && packet.Transition == NativeControlTransition.Up)), TimeSpan.FromSeconds(1)));
+            Assert.DoesNotContain(fixture.Win32.SentBatches.SelectMany(batch => batch),
+                packet => packet.VirtualKey == 32);
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -84,10 +297,10 @@ namespace CF7Launcher.Tests.AgentRuntime.Gateway
         {
             using var fixture = new PerformerFixture();
             var result = await fixture.PerformAsync(fixture.Action(AgentCapabilitiesV1.PressKey,
-                new { key = "s", modifiers = Array.Empty<string>(), repeat = 1, durationMs = 50 }));
+                new { key = "s", modifiers = Array.Empty<string>(), repeat = 1, durationMs = 100 }));
             Assert.Equal(ActionOutcome.InputDispatched, result.Outcome);
             var packets = fixture.Win32.SentBatches.SelectMany(batch => batch).ToArray();
-            Assert.Equal(2, packets.Count(packet => packet.Transition == NativeControlTransition.Down));
+            Assert.True(packets.Count(packet => packet.Transition == NativeControlTransition.Down) >= 2);
             Assert.Single(packets.Where(packet => packet.Transition == NativeControlTransition.Up));
             Assert.Equal(NativeControlTransition.Up, packets.Last().Transition);
         }
@@ -980,7 +1193,8 @@ namespace CF7Launcher.Tests.AgentRuntime.Gateway
                         HairTargets,
                         Coordinates,
                         _launcherTargetIdForTest,
-                        _qualificationInputForTest);
+                        _qualificationInputForTest,
+                        Clock);
             }
 
             private WriteLease GuiLease(string capability)

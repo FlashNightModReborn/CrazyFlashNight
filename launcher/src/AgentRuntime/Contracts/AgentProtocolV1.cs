@@ -115,6 +115,7 @@ namespace CF7Launcher.AgentRuntime.Contracts
             "observation.capture";
         public const string ContentRead = "content.read";
         public const string ActionGet = "action.get";
+        public const string QualificationTelemetryRead = "qualification.telemetry.read";
 
         public static readonly IReadOnlySet<string> All = new HashSet<string>(
             new[]
@@ -148,7 +149,8 @@ namespace CF7Launcher.AgentRuntime.Contracts
                 ObservationGrantManage,
                 ObservationCapture,
                 ContentRead,
-                ActionGet
+                ActionGet,
+                QualificationTelemetryRead
             },
             System.StringComparer.Ordinal);
     }

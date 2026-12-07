@@ -410,11 +410,25 @@ The slot allow-list is:
 
 For the 2026-11-10 review and Issue #205 qualification, the separate exact slots
 `cf7_agent_review1110` and `cf7_agent_i2051110` require an immutable candidate.
-They expose only the closed `q205:` gestures in `qualification-input.js` through
-the existing guarded Launcher input path. Every gesture remains bounded to
-1–2000 ms, checks the same foreground/focus/lease every 25 ms, and releases all
-owned keys on cancellation. Ordinary sessions and the original regression
-cohort cannot dispatch these gestures. Flash remains metadata-only.
+They support the closed `q205:` gestures and bounded `qseq:` timelines in
+`qualification-input.js` on the guarded Launcher surface. A timeline admits up to six
+steps and 2000 ms total, verifies focus and lease at each slice, and releases owned
+keys on cancellation. An expired unsent step after a dispatched transition yields
+`reconcile_required`. These two slots alone expose the read-only combat telemetry RPC.
+Consumers page by sequence. `evictedCount` counts overwritten history, `rejectedCount`
+counts rejected ingress, and `droppedCount` retains their sum for existing readers.
+
+For an equipped isolated slot in a battle, run `follow-motion-e2e.js --candidate-id <id>
+--slot cf7_agent_review1110 --skill 追踪五连 --scenario shift-e --out <fresh.json>`.
+The test save uses F for the weapon skill and Space for quick-skill slot 1, which must hold 兽王崩拳. The scenarios `death`, `shift-e`,
+and `e-shift` require ordered player/action IDs, frame/epoch, phase key states,
+the expected targets, actual displacement, damage settlement and authored completion.
+The death case needs a nearby weak enemy and a surviving second enemy. The cross-phase
+case needs distinct nearest and highest-HP targets. The driver exits through the normal save/session flow.
+`scripts/run-ground-follow-assets.ps1` independently exercises the published timelines with
+an in-memory arena, frame-sampled E/Shift state, authored melee bounds and the settlement pipeline.
+`scripts/run-ground-recovery-abba.ps1 [-AllFollowTests]` verifies the archived S0a digest,
+then runs A/B/B/A in one AVM1 player with timings collected after removing the cursor counter.
 
 Only `cf7_agent_i2051110` has an 80-minute, process/build/save-bound bootstrap
 deadline and a 75-minute client work budget, to permit a 70-minute real-time

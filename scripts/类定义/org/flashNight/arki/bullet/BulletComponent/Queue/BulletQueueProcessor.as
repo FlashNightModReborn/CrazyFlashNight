@@ -752,6 +752,8 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
             liveBefore = (-bullet.霰弹值) & 0xFFFF;
             if (lockedCarry > 0) bullet.霰弹值 += lockedCarry;
         }
+        var qualifiedHp:Number;
+        if (bullet.motionEvidence != undefined) qualifiedHp = hitTarget.hp;
         var damageResult:Object;
         if (!transformReceipt) {
             // 绝大多数子弹没有 scoped transform；保持 AVM1 命中热路不生成 ActionTry。
@@ -798,6 +800,10 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                 granted = halfPierce.settle(hitTarget.dispatcher, liveBefore, spent, misses);
             }
             bullet.霰弹值 -= lockedCarry + granted;
+        }
+        if (bullet.motionEvidence != undefined) {
+            org.flashNight.neur.Server.CombatMotionTelemetry.settlement(bullet.motionEvidence, shooter, hitTarget,
+                actualHit, damageResult === DamageResult.NULL, qualifiedHp);
         }
         ctx.actualHit = actualHit;
         if (!actualHit) {

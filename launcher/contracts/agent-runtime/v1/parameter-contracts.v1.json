@@ -22,6 +22,10 @@
       "required": [],
       "optional": []
     },
+    "qualificationTelemetryRead": {
+      "required": [],
+      "optional": ["afterSeq", "limit"]
+    },
     "windowList": {
       "required": [
         "sessionId",

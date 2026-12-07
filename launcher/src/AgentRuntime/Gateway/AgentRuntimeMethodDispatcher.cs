@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,6 +13,9 @@ using CF7Launcher.AgentRuntime.Integration;
 using CF7Launcher.AgentRuntime.Observation;
 using CF7Launcher.AgentRuntime.Security;
 using CF7Launcher.AgentRuntime.Sessions;
+using CF7Launcher.AgentRuntime.TrustedRunner;
+using CF7Launcher.Guardian;
+using Newtonsoft.Json.Linq;
 
 namespace CF7Launcher.AgentRuntime.Gateway
 {
@@ -401,6 +405,10 @@ namespace CF7Launcher.AgentRuntime.Gateway
                             .Completed(
                                 _minimalSessions
                                     .GetMinimalReference());
+                    case AgentCapabilitiesV1.QualificationTelemetryRead:
+                        return ReadCombatTelemetry(
+                            context,
+                            Read<QualificationTelemetryReadParametersV1>(request));
                     case AgentCapabilitiesV1.ListWindows:
                         return ListWindows(
                             context,
@@ -605,6 +613,53 @@ namespace CF7Launcher.AgentRuntime.Gateway
             {
                 return AgentRuntimeDispatchResult.Rejected(
                     "internal_error");
+            }
+        }
+
+        private AgentRuntimeDispatchResult ReadCombatTelemetry(
+            AgentRuntimeDispatchContext context,
+            QualificationTelemetryReadParametersV1 parameters)
+        {
+            PrincipalCredential principal = context.Principal;
+            if (principal?.PrincipalKind != AgentPrincipalKind.UnattendedTestRunner
+                || principal.SessionMode != AgentSessionMode.UnattendedTest
+                || principal.State != CredentialState.Active
+                || !principal.AllowsCapability(AgentCapabilitiesV1.QualificationTelemetryRead)
+                || !TrustedRegressionSlots.IsQualification(principal.Slot))
+                return AgentRuntimeDispatchResult.Rejected("capability_denied");
+
+            var store = CombatTelemetryStore.Current;
+            if (store?.IsSlotActive() != true || store.Slot != principal.Slot
+                || !_sessions.GetSnapshot().Sessions.Any(session =>
+                    TrustedRegressionSlots.IsCandidateQualification(session.RuntimeQualification.RuntimeMode, session.Slot)
+                    && session.Slot == principal.Slot
+                    && session.SessionMode == SessionMode.UnattendedTest
+                    && session.AttemptId == principal.AttemptId
+                    && string.Equals(session.RuntimeQualification.BuildIdentity, principal.BuildIdentity,
+                        StringComparison.OrdinalIgnoreCase)
+                    && session.FlashProcess != null))
+                return AgentRuntimeDispatchResult.Rejected("unsupported_for_surface");
+
+            JObject snapshot = store.Snapshot(parameters.AfterSeq, parameters.Limit);
+            if (!snapshot.Value<bool>("enabled"))
+                return AgentRuntimeDispatchResult.Rejected("unsupported_for_surface");
+
+            // Heavily escaped telemetry can exceed one RPC frame. Keep a
+            // contiguous prefix so callers can resume from the last event.
+            var events = (JArray)snapshot["events"];
+            const int responseEnvelopeBytes = 1024;
+            while (true)
+            {
+                using var document = JsonDocument.Parse(snapshot.ToString(Newtonsoft.Json.Formatting.None));
+                AgentRuntimeDispatchResult result = AgentRuntimeDispatchResult.Completed(document.RootElement);
+                if (Encoding.UTF8.GetByteCount(result.Result.GetRawText())
+                    <= AgentProtocolV1.MaximumJsonFrameBytes - responseEnvelopeBytes)
+                    return result;
+                if (events.Count == 0)
+                    return AgentRuntimeDispatchResult.Rejected("frame_oversize");
+                int retained = events.Count / 2;
+                while (events.Count > retained)
+                    events.RemoveAt(events.Count - 1);
             }
         }
 

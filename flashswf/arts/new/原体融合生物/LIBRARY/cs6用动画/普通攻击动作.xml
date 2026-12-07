@@ -1097,9 +1097,6 @@ onClipEvent(enterFrame){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[/*
-onClipEvent(load){
-    motionOwner = _parent.__dictUID;
-}
 onClipEvent(enterFrame){
 	_parent._parent.方向改变
  (_root.gameworld[_parent._parent.攻击目标].方向);
@@ -1119,6 +1116,9 @@ onClipEvent(load){
 }
 */
 //以下为带追踪的位移代码。如需启用Z轴追踪，则在"追踪代码"图层启用相关代码
+onClipEvent(load){
+    motionOwner = _parent.__dictUID;
+}
 onClipEvent(enterFrame){
    _root.技能函数.地面目标位移.advanceRush(_parent, 1, 1, true, motionOwner);
 }

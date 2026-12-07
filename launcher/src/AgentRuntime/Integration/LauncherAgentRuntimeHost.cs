@@ -402,6 +402,8 @@ namespace CF7Launcher.AgentRuntime.Integration
         public string UnattendedSlot =>
             _unattendedBootstrap?.Slot;
 
+        internal RuntimeMode QualificationRuntimeMode => _identity.Qualification.RuntimeMode;
+
         internal AgentRuntimeGateway GatewayForTests { get; }
 
         internal bool IsDisposedForTests =>
@@ -477,12 +479,6 @@ namespace CF7Launcher.AgentRuntime.Integration
                 && HasProductionActivationProvider(
                     targetActivators,
                     targets);
-            string[] sessionCapabilities =
-                BuildSessionCapabilities(
-                    qualified,
-                    hairEnabled,
-                    structuredEnabled,
-                    activationEnabled);
             LauncherUnattendedBootstrapRequest
                 unattendedRequest =
                     LauncherUnattendedBootstrapRequest
@@ -494,6 +490,15 @@ namespace CF7Launcher.AgentRuntime.Integration
                             clock,
                             identity,
                             protection);
+            bool candidateQualification = TrustedRegressionSlots.IsCandidateQualification(
+                identity.Qualification.RuntimeMode, unattendedRequest?.Slot);
+            string[] sessionCapabilities =
+                BuildSessionCapabilities(
+                    qualified,
+                    hairEnabled,
+                    structuredEnabled,
+                    activationEnabled,
+                    candidateQualification);
             var surfaces =
                 new SessionSurfaceHostController(
                     registry,
@@ -761,7 +766,8 @@ namespace CF7Launcher.AgentRuntime.Integration
                             hairPreviews,
                             hairTargets,
                             launcherTargetId: targets.Launcher,
-                            qualificationInput: TrustedRegressionSlots.IsQualification(unattendedBootstrap?.Slot));
+                            qualificationInput: candidateQualification,
+                            clock: clock);
                 }
                 else
                 {
@@ -1960,7 +1966,8 @@ namespace CF7Launcher.AgentRuntime.Integration
             bool qualified,
             bool hairEnabled,
             bool structuredEnabled,
-            bool activationEnabled)
+            bool activationEnabled,
+            bool candidateQualification = false)
         {
             var capabilities = new HashSet<string>(
                 AgentCapabilitiesV1.All,
@@ -1972,6 +1979,8 @@ namespace CF7Launcher.AgentRuntime.Integration
                     .PerformSecondaryAction);
             capabilities.Remove(
                 AgentCapabilitiesV1.TraceExport);
+            if (!qualified || !candidateQualification)
+                capabilities.Remove(AgentCapabilitiesV1.QualificationTelemetryRead);
             if (!qualified)
                 capabilities.ExceptWith(
                     UnqualifiedWriteCapabilities);
@@ -2072,6 +2081,7 @@ namespace CF7Launcher.AgentRuntime.Integration
                 sessionCapabilities
                     ?? Array.Empty<string>(),
                 StringComparer.Ordinal);
+            capabilities.Remove(AgentCapabilitiesV1.QualificationTelemetryRead);
             capabilities.Add(
                 AgentCapabilitiesV1.TraceExport);
             capabilities.Add(

@@ -1,4 +1,5 @@
 using System;
+using CF7Launcher.AgentRuntime.Contracts;
 
 namespace CF7Launcher.AgentRuntime.TrustedRunner
 {
@@ -12,6 +13,9 @@ namespace CF7Launcher.AgentRuntime.TrustedRunner
 
         internal static bool IsQualification(string slot) => slot is
             "cf7_agent_review1110" or "cf7_agent_i2051110";
+
+        internal static bool IsCandidateQualification(RuntimeMode mode, string slot) =>
+            mode == RuntimeMode.IsolatedCandidate && IsQualification(slot);
 
         // Only the dedicated soak slot has a long window. Ordinary regression,
         // A5, acquisition and individual input deadlines remain unchanged.

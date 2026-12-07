@@ -186,6 +186,9 @@ _root.子弹属性初始化 = function(子弹元件:MovieClip,子弹种类:Strin
 		水平击退反向:false,
 		角度偏移:0
 	}
+    // Only a hitbox directly authored under the sampled action can carry its provenance.
+    if (子弹元件._parent.motionEvidence != undefined && 发射者.man === 子弹元件._parent)
+        子弹属性.motionEvidence = 子弹元件._parent.motionEvidence;
 	if(子弹元件.__cf6DamageMember != null)
 		org.flashNight.arki.scene.Cf6DamageGroups.inherit(子弹元件,子弹属性);
 	return 子弹属性;

@@ -1547,6 +1547,13 @@ namespace CF7Launcher.AgentRuntime.TrustedRunner
             string parameterContract,
             string name)
         {
+            if (parameterContract == AgentParameterContractsV1.QualificationTelemetryRead)
+            {
+                return name == "afterSeq"
+                    ? new { type = "integer", minimum = 0, maximum = long.MaxValue, @default = 0 }
+                    : new { type = "integer", minimum = 1, maximum = QualificationTelemetryReadParametersV1.MaximumLimit,
+                        @default = QualificationTelemetryReadParametersV1.DefaultLimit };
+            }
             if (string.Equals(
                     parameterContract,
                     AgentParameterContractsV1

@@ -155,7 +155,8 @@ function Stop-Cf7OwnedReadOnlyTestHost {
     # The editor checks its registered document IDs, modification state and taint
     # immediately before asking CS6 to exit. Keep the original PID evidence.
     $scriptsDirectory = Split-Path -Parent $Identity.ownership_marker
-    $control = Invoke-Cf7StopTestPlayers -ScriptsDirectory $scriptsDirectory -Operation quit_owned_test_host
+    # CS6 can spend more than ten seconds unloading a published SWF and its shared library.
+    $control = Invoke-Cf7StopTestPlayers -ScriptsDirectory $scriptsDirectory -Operation quit_owned_test_host -ControlTimeoutSeconds 30
     $deadline = [DateTime]::UtcNow.AddSeconds(10)
     do {
         $remaining = @(Get-Process -Id $Identity.pid -ErrorAction SilentlyContinue)

@@ -4,6 +4,8 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using CF7Launcher.AgentRuntime.Contracts;
+using CF7Launcher.AgentRuntime.TrustedRunner;
 
 namespace CF7Launcher.AgentRuntime.Security
 {
@@ -303,7 +305,7 @@ namespace CF7Launcher.AgentRuntime.Security
                     reasonCode
                     ?? "unattended_allow_list_evidence_invalid");
             }
-            ValidateAuthorization(authorization);
+            ValidateAuthorization(authorization, TrustedRegressionSlots.IsQualification(evidence.Slot));
 
             return Store(new PrincipalCredential(
                 OpaqueIdGenerator.Create("cred"),
@@ -512,7 +514,8 @@ namespace CF7Launcher.AgentRuntime.Security
         }
 
         private static void ValidateAuthorization(
-            VerifiedPrincipalAuthorization authorization)
+            VerifiedPrincipalAuthorization authorization,
+            bool qualificationTelemetryAllowed = false)
         {
             if (authorization == null
                 || authorization.AllowedCapabilities.Count == 0
@@ -521,6 +524,10 @@ namespace CF7Launcher.AgentRuntime.Security
                 throw new InvalidOperationException(
                     "verified_principal_scope_empty");
             }
+            if (!qualificationTelemetryAllowed
+                && authorization.AllowedCapabilities.Contains(AgentCapabilitiesV1.QualificationTelemetryRead,
+                    StringComparer.Ordinal))
+                throw new InvalidOperationException("capability_denied");
         }
 
         private static void RequireClient(string clientInstanceId)

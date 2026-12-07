@@ -1,0 +1,22 @@
+﻿import org.flashNight.arki.spatial.animation.*;
+import org.flashNight.arki.component.Damage.*;
+import org.flashNight.arki.component.Effect.*;
+import org.flashNight.arki.bullet.BulletComponent.Init.*;
+import org.flashNight.arki.bullet.BulletComponent.Queue.*;
+import org.flashNight.arki.bullet.BulletComponent.Shell.*;
+import org.flashNight.arki.bullet.BulletComponent.Utils.*;
+import org.flashNight.arki.bullet.Factory.*;
+import org.flashNight.neur.Event.*;
+#include "逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as"
+#include "逻辑/战斗系统/战斗系统_fs_lsy_aka_重写子弹生成逻辑.as"
+_root.groundRecoveryReference = org.flashNight.arki.spatial.move.GroundRecoveryS0aReference;
+_root.followAssetComplete = function():Void {
+    org.flashNight.arki.spatial.move.GroundRecoveryAbbaTest.runAllTests();
+};
+_root.recoveryAbbaComplete = function():Void {
+    trace("FocusedTestRunId ground-follow-qualification Complete: __FOCUSED_RUN_ID__");
+};
+trace("FocusedTestRunId ground-follow-qualification Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.spatial.move.GroundTargetMotionTest.runAllTests();
+org.flashNight.neur.Server.CombatMotionTelemetryTest.runAllTests();
+org.flashNight.arki.spatial.move.GroundFollowAssetTest.runAllTests();

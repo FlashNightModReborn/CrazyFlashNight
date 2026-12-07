@@ -302,7 +302,8 @@ namespace CF7Launcher.AgentRuntime.Security
                     "target_scope_denied");
             }
             if (capabilities.Any(capability =>
-                    !credential.AllowsCapability(capability)))
+                    capability == AgentCapabilitiesV1.QualificationTelemetryRead
+                    || !credential.AllowsCapability(capability)))
             {
                 throw new InvalidOperationException(
                     "capability_scope_denied");

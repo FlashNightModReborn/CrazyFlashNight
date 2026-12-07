@@ -145,6 +145,8 @@ try {
 $compileMutex = [System.Threading.Mutex]::new(
     $false, 'Local\CF7_FlashCompile_' + $repoHash)
 $compileMutexAcquired = $false
+$followImportCopy = $null
+$followImportHash = $null
 $compileLease = $null
 $runId = [System.Guid]::NewGuid().ToString('N')
 $installedHash = $null
@@ -171,6 +173,11 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         'settings-components' = 'org.flashNight.arki.ui.GameSettingsPanelServiceTest,org.flashNight.arki.ui.GaragePurchasePanelServiceTest,org.flashNight.arki.ui.GymTrainingPanelServiceTest,org.flashNight.neur.Server.test.SettingsAuthorityComponentTest'
         'skill-migration' = 'org.flashNight.arki.skill.SkillMigrationTestSuite'
         'skill-hud-input' = 'org.flashNight.arki.skill.SkillHudInputTest'
+        'ground-target-motion' = 'org.flashNight.arki.spatial.move.GroundTargetMotionTest'
+        'ground-recovery-abba' = 'org.flashNight.arki.spatial.move.GroundRecoveryAbbaTest'
+        'ground-follow-qualification' = 'org.flashNight.arki.spatial.move.GroundRecoveryAbbaTest,org.flashNight.arki.spatial.move.GroundTargetMotionTest,org.flashNight.neur.Server.CombatMotionTelemetryTest,org.flashNight.arki.spatial.move.GroundFollowAssetTest'
+        'ground-follow-assets' = 'org.flashNight.arki.spatial.move.GroundFollowAssetTest'
+        'combat-motion-telemetry' = 'org.flashNight.neur.Server.CombatMotionTelemetryTest'
         'swf-authority-debt' = 'org.flashNight.dev.SWFAuthorityDebtTest'
         'npc-native-perf' = 'org.flashNight.arki.item.NpcNativePerformanceFixture'
         'student-load-probe' = 'org.flashNight.dev.StudentLoadProbeTest'
@@ -196,6 +203,8 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
             ) -join ','
         }
         'skill-hud-input' { 'scripts\类定义\org\flashNight\arki\skill\SkillLoadoutService.as' }
+        'ground-target-motion' { 'scripts/类定义/org/flashNight/arki/spatial/move/GroundTargetMotion.as' }
+        'combat-motion-telemetry' { 'scripts/类定义/org/flashNight/neur/Server/CombatMotionTelemetry.as' }
         default { '' }
     }
     if (-not $readOnlySuites.ContainsKey($DomainId) -or
@@ -249,6 +258,21 @@ try {
         -CompileLease $compileLease -OwnerKind ('focused:' + $DomainId)
     Assert-Cf7TestLoaderScratchReadyToInstall -Transaction $scratchTransaction
 
+    if ($DomainId -in @('ground-follow-assets','ground-follow-qualification')) {
+        # Flash resolves things0's ImportAssets2 URL against the top-level TestLoader in scripts/.
+        $import = Join-Path $projectDir 'flashswf/arts/新版人物文字信息.swf'
+        $followImportHash = (Get-FileHash -LiteralPath $import).Hash
+        $testImport = Join-Path $scriptsDir 'flashswf/arts/新版人物文字信息.swf'
+        if ([IO.File]::Exists($testImport)) {
+            if ((Get-FileHash -LiteralPath $testImport).Hash -ne $followImportHash) {
+                throw "Conflicting Flash test import at $testImport"
+            }
+        } else {
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($testImport))
+            [IO.File]::Copy($import,$testImport,$false)
+            $followImportCopy = $testImport
+        }
+    }
     Copy-Item -LiteralPath $templatePath -Destination $runnerPath -Force
     $runnerText = [System.IO.File]::ReadAllText(
         $runnerPath, [System.Text.Encoding]::UTF8)
@@ -514,7 +538,16 @@ try {
                 [IO.File]::WriteAllText((Join-Path $archiveDirectory 'cleanup.json'),($cleanupReceipt | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
             }
         } finally {
-            if ($compileMutexAcquired) { $compileMutex.ReleaseMutex() }
+            try {
+                if ($followImportCopy) {
+                    if ((Get-FileHash -LiteralPath $followImportCopy).Hash -ne $followImportHash) {
+                        throw "Flash test import changed concurrently. Preserved $followImportCopy"
+                    }
+                    [IO.File]::Delete($followImportCopy)
+                }
+            } finally {
+                if ($compileMutexAcquired) { $compileMutex.ReleaseMutex() }
+            }
             $compileMutex.Dispose()
             if ($scratchTransaction -and
                 (Test-Path -LiteralPath $scratchTransaction.MarkerPath)) {

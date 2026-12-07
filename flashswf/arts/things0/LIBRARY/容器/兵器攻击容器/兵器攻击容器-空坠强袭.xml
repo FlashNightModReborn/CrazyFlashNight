@@ -64,15 +64,11 @@ if(_root.控制目标 == _parent._name){
 		是否追踪 = false;
 	}
 }
-var 追踪目标 = _parent.按距离索敌(索敌距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序);
-_root.技能函数.地面目标位移.captureTarget(this);
-if(!追踪目标){
-	是否追踪 = false;
-}
-
-shootX = _root.gameworld[_parent.追踪目标]._x;
-shootY = _root.gameworld[_parent.追踪目标]._y;
-shootZ = _root.gameworld[_parent.追踪目标].Z轴坐标;]]></script>
+if(_root.技能函数.地面目标位移.selectFollowPhase(this, 索敌距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序, true, false)){
+	shootX = _root.gameworld[_parent.追踪目标]._x;
+	shootY = _root.gameworld[_parent.追踪目标]._y;
+	shootZ = _root.gameworld[_parent.追踪目标].Z轴坐标;
+}]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -149,10 +145,12 @@ shootZ = _root.gameworld[_parent.追踪目标].Z轴坐标;]]></script>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
 	if(!_parent.是否追踪){
-		_parent.攻击时按键四向移动(25,100);
+		if(_root.技能函数.地面目标位移.canMoveAction(_parent, _parent.motionAction)){
+			_parent.攻击时按键四向移动(25,100);
+		}
 	}else{
 		//_parent.X轴追踪移动(130);
-		_root.技能函数.地面目标位移.followAxes(_parent, 10);
+		_root.技能函数.地面目标位移.followAxes(_parent, 10, undefined, undefined, undefined, _parent.motionAction);
 	}
 }
 ]]></script>

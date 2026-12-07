@@ -31,6 +31,7 @@ org.flashNight.neur.Server.SaveSnapshotSchema;
 org.flashNight.neur.Server.ServerManager;
 FastJSON;
 org.flashNight.neur.Server.Issue205SourceProbe;
+org.flashNight.neur.Server.CombatMotionTelemetry;
 org.flashNight.neur.Server.AgentHarnessService;
 org.flashNight.gesh.path.PathManager;
 org.flashNight.arki.dialogue.NativeDialogueService;

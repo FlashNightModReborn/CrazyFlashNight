@@ -46,11 +46,7 @@ if(_root.控制目标 == _parent._name){
 		是否追踪 = false;
 	}
 }
-var 追踪目标 = _parent.按距离索敌(索敌距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序);
-追踪编号 = _root.技能函数.地面目标位移.targetID(追踪目标);
-if(!追踪目标){
-	是否追踪 = false;
-}]]></script>
+_root.技能函数.地面目标位移.selectFollowPhase(this, 索敌距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序, true, true, "追踪五连");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -63,17 +59,7 @@ _parent.攻击呐喊();]]></script>
             </DOMFrame>
             <DOMFrame index="16" duration="2" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(!_parent.攻击目标 || !(_root.gameworld[_parent.攻击目标].hp > 0)){
-	for(var i = 敌人顺序 + 1; i < _parent.索敌目标列表.length; i++){
-		if(_parent.索敌目标列表[i].敌人.hp > 0){
-			追踪目标 = _parent.索敌目标列表[i].敌人;
-			_parent.攻击目标 = 追踪目标._name;
-			追踪编号 = _root.技能函数.地面目标位移.targetID(追踪目标);
-			敌人顺序 = i;
-			break;
-		}
-	}
-}]]></script>
+                <script><![CDATA[_root.技能函数.地面目标位移.advanceFollowCandidate(this, motionAction);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -86,17 +72,7 @@ _parent.攻击呐喊();]]></script>
             </DOMFrame>
             <DOMFrame index="24" duration="4" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(!_parent.攻击目标 || !(_root.gameworld[_parent.攻击目标].hp > 0)){
-	for(var i = 敌人顺序 + 1; i < _parent.索敌目标列表.length; i++){
-		if(_parent.索敌目标列表[i].敌人.hp > 0){
-			追踪目标 = _parent.索敌目标列表[i].敌人;
-			_parent.攻击目标 = 追踪目标._name;
-			追踪编号 = _root.技能函数.地面目标位移.targetID(追踪目标);
-			敌人顺序 = i;
-			break;
-		}
-	}
-}]]></script>
+                <script><![CDATA[_root.技能函数.地面目标位移.advanceFollowCandidate(this, motionAction);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -111,11 +87,14 @@ _parent.攻击呐喊();]]></script>
               <Actionscript>
                 <script><![CDATA[是否追踪 = true;
 是否强行重新索敌 = false;
+优先索敌属性 = "距离";
+优先索敌排序 = "顺序";
 if(_root.控制目标 == _parent._name){
 	//if(Key.isDown(_root.武器变形键)){
 		//是否强行重新索敌 = true;
 	//}
 	if(Key.isDown(_root.互动键)){
+		是否强行重新索敌 = true;
 		优先索敌属性 = "血量";
 		优先索敌排序 = "倒序";
 	}
@@ -123,12 +102,7 @@ if(_root.控制目标 == _parent._name){
 		是否追踪 = false;
 	}
 }
-追踪目标 = _parent.按距离索敌(索敌距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序);
-追踪编号 = _root.技能函数.地面目标位移.targetID(追踪目标);
-if(!追踪目标){
-	是否追踪 = false;
-}
-敌人顺序 = 0;
+_root.技能函数.地面目标位移.selectFollowPhase(this, 索敌距离, 是否强行重新索敌, 优先索敌属性, 优先索敌排序, false, true, "追踪五连");
 
 
 /*if(!_parent.攻击目标 || !_parent.攻击目标.hp >0){
@@ -153,17 +127,7 @@ _parent.攻击呐喊();]]></script>
             </DOMFrame>
             <DOMFrame index="51" duration="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(!_parent.攻击目标 || !(_root.gameworld[_parent.攻击目标].hp > 0)){
-	for(var i = 敌人顺序 + 1; i < _parent.索敌目标列表.length; i++){
-		if(_parent.索敌目标列表[i].敌人.hp > 0){
-			追踪目标 = _parent.索敌目标列表[i].敌人;
-			_parent.攻击目标 = 追踪目标._name;
-			追踪编号 = _root.技能函数.地面目标位移.targetID(追踪目标);
-			敌人顺序 = i;
-			break;
-		}
-	}
-}]]></script>
+                <script><![CDATA[_root.技能函数.地面目标位移.advanceFollowCandidate(this, motionAction);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -176,7 +140,8 @@ _parent.攻击呐喊();]]></script>
             </DOMFrame>
             <DOMFrame index="65" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_root.战技路由.动画完毕(this,_parent);]]></script>
+                <script><![CDATA[if (motionEvidence != undefined) _global.org.flashNight.neur.Server.CombatMotionTelemetry.actionFinished(this);
+_root.战技路由.动画完毕(this,_parent);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -740,9 +705,11 @@ _parent.攻击呐喊();]]></script>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
 	if(!_parent.是否追踪){
-		_parent.攻击时按键四向移动(25,100);
+		if(_root.技能函数.地面目标位移.canMoveAction(_parent, _parent.motionAction)){
+			_parent.攻击时按键四向移动(25,100);
+		}
 	}else{
-		_root.技能函数.地面目标位移.followSlash(_parent._parent, 130, _parent.追踪编号);
+		_root.技能函数.地面目标位移.followSlash(_parent, 130, _parent.motionAction);
 	}
 }
 ]]></script>
@@ -765,9 +732,11 @@ _parent.攻击呐喊();]]></script>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
 	if(!_parent.是否追踪){
-		_parent.攻击时按键四向移动(25,100);
+		if(_root.技能函数.地面目标位移.canMoveAction(_parent, _parent.motionAction)){
+			_parent.攻击时按键四向移动(25,100);
+		}
 	}else{
-		_root.技能函数.地面目标位移.followSlash(_parent._parent, 130, _parent.追踪编号);
+		_root.技能函数.地面目标位移.followSlash(_parent, 130, _parent.motionAction);
 	}
 }
 ]]></script>
@@ -790,9 +759,11 @@ _parent.攻击呐喊();]]></script>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
 	if(!_parent.是否追踪){
-		_parent.攻击时按键四向移动(25,100);
+		if(_root.技能函数.地面目标位移.canMoveAction(_parent, _parent.motionAction)){
+			_parent.攻击时按键四向移动(25,100);
+		}
 	}else{
-		_root.技能函数.地面目标位移.followSlash(_parent._parent, 90, _parent.追踪编号);
+		_root.技能函数.地面目标位移.followSlash(_parent, 90, _parent.motionAction);
 	}
 }
 ]]></script>
@@ -815,9 +786,11 @@ _parent.攻击呐喊();]]></script>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
 	if(!_parent.是否追踪){
-		_parent.攻击时按键四向移动(25,100);
+		if(_root.技能函数.地面目标位移.canMoveAction(_parent, _parent.motionAction)){
+			_parent.攻击时按键四向移动(25,100);
+		}
 	}else{
-		_root.技能函数.地面目标位移.followSlash(_parent._parent, 100, _parent.追踪编号);
+		_root.技能函数.地面目标位移.followSlash(_parent, 100, _parent.motionAction);
 	}
 }
 ]]></script>
@@ -840,9 +813,11 @@ _parent.攻击呐喊();]]></script>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
 	if(!_parent.是否追踪){
-		_parent.攻击时按键四向移动(25,100);
+		if(_root.技能函数.地面目标位移.canMoveAction(_parent, _parent.motionAction)){
+			_parent.攻击时按键四向移动(25,100);
+		}
 	}else{
-		_root.技能函数.地面目标位移.followSlash(_parent._parent, 150, _parent.追踪编号);
+		_root.技能函数.地面目标位移.followSlash(_parent, 150, _parent.motionAction);
 	}
 }
 ]]></script>

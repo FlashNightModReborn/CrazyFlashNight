@@ -11,6 +11,16 @@ namespace CF7Launcher.AgentRuntime.Contracts
     {
     }
 
+    public sealed class QualificationTelemetryReadParametersV1
+    {
+        public const long MaximumAfterSeq = 9_007_199_254_740_991L;
+        public const int DefaultLimit = 128;
+        public const int MaximumLimit = 256;
+
+        public long AfterSeq { get; set; }
+        public int Limit { get; set; } = DefaultLimit;
+    }
+
     public class WindowListParametersV1
     {
         public string SessionId { get; set; }
@@ -201,6 +211,7 @@ namespace CF7Launcher.AgentRuntime.Contracts
             "observationReference";
         public const string ContentRead = "contentReadRequest";
         public const string ActionGet = "actionGet";
+        public const string QualificationTelemetryRead = "qualificationTelemetryRead";
         public const string HairInspect = "hairInspect";
         public const string HairPreview = "hairPreview";
         public const string HairConsent = "hairConsent";
@@ -351,6 +362,10 @@ namespace CF7Launcher.AgentRuntime.Contracts
                         "offset",
                         "count"),
                     Define(ActionGet, "sessionId", "actionId"),
+                    Define(
+                        QualificationTelemetryRead,
+                        Array.Empty<string>(),
+                        new[] { "afterSeq", "limit" }),
                     Define(
                         HairInspect,
                         "observationGrantId",
@@ -557,6 +572,12 @@ namespace CF7Launcher.AgentRuntime.Contracts
                 case AgentParameterContractsV1.ActionGet:
                     Opaque(parameters, "sessionId", errors);
                     Opaque(parameters, "actionId", errors);
+                    break;
+                case AgentParameterContractsV1.QualificationTelemetryRead:
+                    if (parameters.TryGetProperty("afterSeq", out _))
+                        Integer(parameters, "afterSeq", 0, QualificationTelemetryReadParametersV1.MaximumAfterSeq, errors);
+                    if (parameters.TryGetProperty("limit", out _))
+                        Integer(parameters, "limit", 1, QualificationTelemetryReadParametersV1.MaximumLimit, errors);
                     break;
                 case AgentParameterContractsV1.HairInspect:
                     ValidateHairObservation(parameters, errors);
@@ -834,19 +855,24 @@ namespace CF7Launcher.AgentRuntime.Contracts
                         "$.params.arguments");
                     break;
                 case AgentCapabilitiesV1.PressKey:
+                {
                     Exact(
                         arguments,
                         new[] { "key", "modifiers", "repeat" },
                         new[] { "durationMs" },
                         "$.params.arguments",
                         errors);
-                    String(
+                    string key = String(
                         arguments,
                         "key",
                         1,
-                        64,
+                        GameQualificationInput.MaximumSequenceLength,
                         errors,
                         "$.params.arguments");
+                    string heldKey = key?.ToLowerInvariant();
+                    bool sequence = GameQualificationInput.IsSequenceToken(heldKey);
+                    if (!sequence && key?.Length > 64)
+                        Error(errors, "$.params.arguments.key", "string_range", "Key length exceeds 64 characters.");
                     StringArray(
                         arguments,
                         "modifiers",
@@ -866,16 +892,20 @@ namespace CF7Launcher.AgentRuntime.Contracts
                         "$.params.arguments");
                     if (arguments.TryGetProperty("durationMs", out _))
                     {
-                        Integer(arguments, "durationMs", 1, 2000, errors, "$.params.arguments");
-                        string heldKey = arguments.TryGetProperty("key", out var keyValue)
-                            && keyValue.ValueKind == JsonValueKind.String ? keyValue.GetString()?.ToLowerInvariant() : null;
-                        if ((!(heldKey is "w" or "a" or "s" or "d" or "up" or "down" or "left" or "right")
-                            && !GameQualificationInput.TryResolve(heldKey, out _))
+                        long? duration = Integer(arguments, "durationMs", 1, 2000, errors, "$.params.arguments");
+                        bool validHeldKey = sequence
+                            ? duration.HasValue && GameQualificationInput.TryParseSequence(heldKey, (int)duration.Value, out _)
+                            : heldKey is "w" or "a" or "s" or "d" or "up" or "down" or "left" or "right"
+                                || GameQualificationInput.TryResolve(heldKey, out _);
+                        if (!validHeldKey
                             || !arguments.TryGetProperty("repeat", out var heldRepeat) || heldRepeat.ValueKind != JsonValueKind.Number || !heldRepeat.TryGetInt32(out int heldCount) || heldCount != 1
                             || !arguments.TryGetProperty("modifiers", out var heldModifiers) || heldModifiers.ValueKind != JsonValueKind.Array || heldModifiers.GetArrayLength() != 0)
-                            Error(errors, "$.params.arguments", "held_key_invalid", "Timed presses require one unmodified movement key.");
+                            Error(errors, "$.params.arguments", "held_key_invalid", "Timed presses require an unmodified movement key or a bounded qualification gesture or sequence.");
                     }
+                    else if (sequence)
+                        Error(errors, "$.params.arguments.durationMs", "required", "Qualification sequences require durationMs.");
                     break;
+                }
                 case AgentCapabilitiesV1.TypeText:
                     ExactArgument(arguments, "text", errors);
                     String(
