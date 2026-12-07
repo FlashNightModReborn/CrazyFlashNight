@@ -88,7 +88,7 @@ async function runNative(root, args, plan) {
     manualRemaining: plan.manualRemaining, evidenceKind: "native_candidate_route" };
   write("plan.json", plan); write("result.json", result);
   const orchestrator = new HarnessOrchestrator(root);
-  let lock, preparation, collateralBefore, identity, panelOwner;
+  let lock, preparation, collateralBefore, identity, panelOwner, activeCraftCategory;
   const expectedCandidate = () => {
     const resolved = resolveRuntimeExecutable(root, "isolated_candidate");
     assert.equal(fs.realpathSync(resolved.deploymentRoot).toLowerCase(), candidateRoot.toLowerCase(),
@@ -121,11 +121,23 @@ async function runNative(root, args, plan) {
     throw new Error("timed out awaiting real " + label + "; no action is retried");
   }
   async function openCraft(recipe) {
-    const status = await orchestrator.status();
-    ok(status, "session status");
-    ok(await orchestrator.panelClose({ force: false }), "close settled panel");
+    if (activeCraftCategory === recipe.category) return;
+    ok(await orchestrator.status(), "session status");
+    await closeSettled();
     panelOwner = ok(await orchestrator.panelOpen({ panel: "crafting", category: recipe.category }), "open crafting").panelInstanceId;
+    activeCraftCategory = recipe.category;
     await evaluate(INSTALL_CAPTURE, "eval");
+  }
+  async function closeSettled() {
+    if (activeCraftCategory) {
+      // Escape can be consumed by the recipe search. Use the actual category header close button.
+      await clickObserved(`(function(){
+        var el = document.querySelector('.arm-close,.isp-close');
+        return el ? {ref:el.getAttribute('data-cf7-harness-ref'),disabled:!!el.disabled} : null;
+      })()`, "crafting header close");
+      activeCraftCategory = null;
+    }
+    ok(await orchestrator.panelClose({ force: false }), "close settled panel");
   }
   async function clickObserved(script, label) {
     const deadline = Date.now() + 15000;
@@ -185,7 +197,7 @@ async function runNative(root, args, plan) {
     write(label + ".json", started);
   }
   async function inventoryReadback(label, commit) {
-    ok(await orchestrator.panelClose({ force: false }), "close settled panel");
+    await closeSettled();
     ok(await orchestrator.panelOpen({ panel: "workbench", profile: "battlebox", view: "inventory" }), "open inventory");
     await evaluate(INSTALL_CAPTURE, "eval");
     // Reopen after listener installation so evidence is from the current query.
