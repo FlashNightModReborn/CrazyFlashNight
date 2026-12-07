@@ -4285,7 +4285,12 @@ namespace CF7Launcher.Tests.Tasks
                 request["expectedAuthorityRevision"] = 1;
                 detachHarness.Task.HandleWebRequest(request);
                 DetachSocketLoot(detachHarness);
-                JObject query = detachHarness.SentAt(2);
+                Assert.Equal(2, detachHarness.SentCount);
+
+                detachHarness.Generation = 2;
+                detachHarness.Task.OnSocketReconnected();
+                JObject query = WaitForSent(detachHarness, 3);
+                AssertDetachedQuery(query, 2, detachHarness);
                 JObject stashed = TerminalResponse(query,
                     request.Value<string>("operationId"), "CONSUMED", 2, 0);
                 ((JObject)stashed["terminal"])["reason"] = "user_stashed";
