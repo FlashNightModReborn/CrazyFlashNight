@@ -499,11 +499,36 @@ function validateBudget(
     } else {
       deltaTotal += entry.delta;
     }
+    if (entry.code === "acquisition.gold-standard" && (entry.delta !== 0 || entry.ruleRef !== "WBR-WL-003")) {
+      addError(issues, "gold_standard_budget_invalid", path, "普通金币获取基线只允许 WBR-WL-003 的零层（delta=0）");
+    }
+    if (entry.code === "acquisition.crafting" && (entry.delta !== 1 || entry.ruleRef !== "WBR-WL-001")) {
+      addError(issues, "crafting_budget_invalid", path, "基础合成层只允许 WBR-WL-001 的一层（delta=1）");
+    }
+    if (entry.code === "acquisition.kshop" && (entry.delta !== 1 || entry.ruleRef !== "WBR-WL-001")) {
+      addError(issues, "kshop_budget_invalid", path, "K 点直购层只允许 WBR-WL-001 的一层（delta=1）");
+    }
+    if (entry.code === "acquisition.high-price" && (entry.delta !== 1 || entry.ruleRef !== "WBR-WL-001")) {
+      addError(issues, "high_price_budget_invalid", path, "高价金币层只允许 WBR-WL-001 的一层（delta=1）");
+    }
     if (entry.code === "mechanic.early-unlock" && (entry.delta !== -1 || entry.ruleRef !== "WBR-WL-008")) {
       addError(issues, "early_unlock_budget_invalid", path, "超前武器必须按 WBR-WL-008 支付一层（delta=-1）");
     }
     if (entry.code === "mechanic.tactical-mod-lock" && (entry.delta !== 1 || entry.ruleRef !== "WBR-WL-010")) {
       addError(issues, "tactical_mod_lock_budget_invalid", path, "战术版封闭改装补偿只允许 WBR-WL-010 的一层（delta=1）");
+    }
+    if (entry.code === "mechanic.tactical-flex-numeric" && (entry.delta !== 1 || entry.ruleRef !== "WBR-WL-017")) {
+      addError(issues, "tactical_flex_numeric_budget_invalid", path, "战术版 B 槽额外数值层只允许 WBR-WL-017 的一层（delta=1）");
+    }
+    if (entry.code === "mechanic.tactical-free-crush" && (entry.delta !== 0 || entry.ruleRef !== "WBR-WL-018")) {
+      addError(issues, "tactical_free_crush_budget_invalid", path, "战术版免费破击槽只允许 WBR-WL-018 的零层（delta=0）");
+    }
+    if (entry.code === "mechanic.tactical-semi-auto-release" && (entry.delta !== 1 || entry.ruleRef !== "WBR-WL-019")) {
+      addError(issues, "tactical_semi_auto_release_budget_invalid", path, "战术版半自动解除迁移层只允许 WBR-WL-019 的一层（delta=1）");
+    }
+    if ((entry.code === "mechanic.tactical-slot-b" || entry.code === "mechanic.tactical-slot-c") &&
+        (entry.delta !== 0 || entry.ruleRef !== "WBR-WL-020")) {
+      addError(issues, "tactical_slot_budget_invalid", path, "战术版 B/C 非数值机制槽只允许 WBR-WL-020 的零层（delta=0）");
     }
     if (entry.code === "acquisition.crafting-kfee" && (entry.delta !== 1 || entry.ruleRef !== "WBR-WL-011")) {
       addError(issues, "crafting_kfee_budget_invalid", path, "强制 K 点工费合成层只允许 WBR-WL-011 的一层（delta=1）");
@@ -537,6 +562,86 @@ function validateBudget(
       );
     }
   });
+  const tacticalExtraCodes = [
+    "mechanic.tactical-flex-numeric",
+    "mechanic.tactical-free-crush",
+    "mechanic.tactical-semi-auto-release",
+    "mechanic.tactical-slot-b",
+    "mechanic.tactical-slot-c"
+  ].filter((code) => codes.has(code));
+  if (tacticalExtraCodes.length > 0 && !codes.has("mechanic.tactical-mod-lock")) {
+    addError(
+      issues,
+      "tactical_slot_requires_mod_lock",
+      `${auditPath}.budgetBreakdown`,
+      `tactical 3-slot entries (${tacticalExtraCodes.join(", ")}) require mechanic.tactical-mod-lock`
+    );
+  }
+  if (tacticalExtraCodes.length > 2) {
+    addError(
+      issues,
+      "tactical_slot_budget_exceeded",
+      `${auditPath}.budgetBreakdown`,
+      `at most 2 tactical B/C slot mechanisms are allowed, got ${tacticalExtraCodes.length}`
+    );
+  }
+  if (codes.has("mechanic.tactical-flex-numeric") && codes.has("mechanic.tactical-free-crush")) {
+    addError(
+      issues,
+      "tactical_numeric_crush_conflict",
+      `${auditPath}.budgetBreakdown`,
+      "mechanic.tactical-flex-numeric cannot coexist with mechanic.tactical-free-crush"
+    );
+  }
+  if (codes.has("mechanic.tactical-flex-numeric") && codes.has("mechanic.tactical-slot-b")) {
+    addError(
+      issues,
+      "tactical_slot_b_conflict",
+      `${auditPath}.budgetBreakdown`,
+      "mechanic.tactical-flex-numeric already consumes tactical slot B"
+    );
+  }
+  if (codes.has("mechanic.tactical-free-crush") && codes.has("mechanic.special-attack")) {
+    addError(
+      issues,
+      "tactical_free_crush_special_attack_conflict",
+      `${auditPath}.budgetBreakdown`,
+      "mechanic.tactical-free-crush replaces WBR-WL-014 and cannot coexist with mechanic.special-attack"
+    );
+  }
+  if (codes.has("mechanic.tactical-semi-auto-release") && codes.has("mechanic.semi-auto")) {
+    addError(
+      issues,
+      "tactical_semi_auto_conflict",
+      `${auditPath}.budgetBreakdown`,
+      "mechanic.tactical-semi-auto-release replaces mechanic.semi-auto and cannot coexist with it"
+    );
+  }
+  if (codes.has("mechanic.tactical-flex-numeric") && audit.weightLayers > 5) {
+    addError(
+      issues,
+      "tactical_weight_layer_cap_exceeded",
+      `${auditPath}.weightLayers`,
+      `standard 3-slot tactical weapon with B numeric conversion exceeds default cap 5 (got ${audit.weightLayers})`
+    );
+  }
+  if (audit.priceLayers !== undefined) {
+    if (!Number.isFinite(audit.priceLayers) || audit.priceLayers < -1 || audit.priceLayers > 3) {
+      addError(
+        issues,
+        "price_layers_out_of_range",
+        `${auditPath}.priceLayers`,
+        `priceLayers must be within -1..3, got ${audit.priceLayers}`
+      );
+    } else if (audit.status === "confirmed" && !codes.has("acquisition.high-price")) {
+      addError(
+        issues,
+        "price_layers_unsubstantiated",
+        `${auditPath}.priceLayers`,
+        "confirmed record with explicit priceLayers requires acquisition.high-price evidence"
+      );
+    }
+  }
   if (Math.abs(deltaTotal - audit.weightLayers) > 1e-9) {
     addError(
       issues,

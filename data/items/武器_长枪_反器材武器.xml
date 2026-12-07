@@ -515,6 +515,9 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
       <bulletsize>55</bulletsize>
       <power>5345</power>
       <impact>1</impact>
+      <damagetype>破击</damagetype>
+      <magictype>首领</magictype>
+      <toughness>50</toughness>
       <accuracy>35</accuracy>
       <criticalhit>满血暴击</criticalhit>
       <reloadPenalty>50</reloadPenalty>
@@ -535,7 +538,7 @@ ASh-12突击步枪围绕专用的大口径低速重弹头近程弹药设计，�
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:404eba57</inputDigest>
+          <inputDigest>fnv1a32:c7898cc6</inputDigest>
           <auditRef>weapon:战术巴雷特:data</auditRef>
         </data>
       </profiles>

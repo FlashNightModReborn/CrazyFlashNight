@@ -747,6 +747,11 @@
       <bulletsize>80</bulletsize>
       <power>150</power>
       <impact>15</impact>
+      <vampirism>3</vampirism>
+      <switchstrike>
+        <weightCoefficient>5</weightCoefficient>
+        <impactMultiplier>5</impactMultiplier>
+      </switchstrike>
       <reloadType>tube</reloadType>
       <reloadPenalty>0</reloadPenalty>
     </data>
@@ -781,6 +786,9 @@
             <beamPath>装备光束</beamPath>
             <fallbackVisual>false</fallbackVisual>
             <color>16773584</color>
+            <builtinDefense>true</builtinDefense>
+            <evasionBonus>20</evasionBonus>
+            <electricEvasionBonus>5</electricEvasionBonus>
           </initParam>
         </init>
         <cycle><cycleRoutines>装备光源周期</cycleRoutines></cycle>
@@ -934,7 +942,7 @@
       <split>1</split>
       <diffusion>9</diffusion>
       <interval>290</interval>
-      <singleshoot>true</singleshoot>
+      <singleshoot>false</singleshoot>
       <velocity>40</velocity>
       <bullet>高爆子弹</bullet>
       <sound>re_shotgun_spas12.wav</sound>
@@ -944,6 +952,7 @@
       <bulletsize>35</bulletsize>
       <power>1059</power>
       <impact>15</impact>
+      <vampirism>3</vampirism>
       <reloadType>tube</reloadType>
       <reloadPenalty>0</reloadPenalty>
     </data>
@@ -963,7 +972,7 @@
           <formula>1</formula>
           <status>confirmed</status>
           <displayEligible>true</displayEligible>
-          <inputDigest>fnv1a32:d360807c</inputDigest>
+          <inputDigest>fnv1a32:b4fd2462</inputDigest>
           <auditRef>weapon:SPAS12战术版:data</auditRef>
         </data>
       </profiles>
@@ -1626,6 +1635,11 @@
       <bulletsize>25</bulletsize>
       <power>94</power>
       <impact>12</impact>
+      <vampirism>3</vampirism>
+      <switchstrike>
+        <weightCoefficient>5</weightCoefficient>
+        <impactMultiplier>5</impactMultiplier>
+      </switchstrike>
       <reloadPenalty>0</reloadPenalty>
     </data>
     <balance>
@@ -1659,6 +1673,9 @@
             <beamPath>装备光束</beamPath>
             <fallbackVisual>false</fallbackVisual>
             <color>16773584</color>
+            <builtinDefense>true</builtinDefense>
+            <evasionBonus>20</evasionBonus>
+            <electricEvasionBonus>5</electricEvasionBonus>
           </initParam>
         </init>
         <cycle><cycleRoutines>装备光源周期</cycleRoutines></cycle>
@@ -2029,9 +2046,12 @@
       <muzzle>霰弹枪枪火</muzzle>
       <bullethit>火花</bullethit>
       <clipname>00号鹿弹</clipname>
-      <bulletsize>25</bulletsize>
+      <bulletsize>56</bulletsize>
       <power>149</power>
       <impact>12</impact>
+      <accuracy>60</accuracy>
+      <criticalhit>10</criticalhit>
+      <vampirism>3</vampirism>
       <reloadPenalty>0</reloadPenalty>
     </data>
     <balance>
@@ -2055,5 +2075,18 @@
         </data>
       </profiles>
     </balance>
+    <lifecycle>
+      <attr_equipmentLight>
+        <skillInteraction>independent</skillInteraction>
+        <init>
+          <initRoutines>装备光源初始化</initRoutines>
+          <initParam>
+            <kind>laser</kind>
+            <color>16719648</color>
+          </initParam>
+        </init>
+        <cycle><cycleRoutines>装备光源周期</cycleRoutines></cycle>
+      </attr_equipmentLight>
+    </lifecycle>
     </item>
 </root>

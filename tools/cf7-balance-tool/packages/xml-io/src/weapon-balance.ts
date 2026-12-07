@@ -33,6 +33,8 @@ export interface ResolvedWeaponItemProfile {
   itemName: string;
   profileKey: string;
   itemUse: string | undefined;
+  itemWeapontype: string | undefined;
+  hasSubweapon: boolean;
   itemPrice: number;
   effectiveData: Record<string, unknown>;
   effectiveSkill: unknown;
@@ -177,6 +179,8 @@ export function resolveWeaponItemEffectiveProfile(
       ? variant.lifecycle ?? null
       : item.lifecycle ?? null;
   const itemUse = normalizeOptionalScalar(item.use);
+  const itemWeapontype = normalizeOptionalScalar(item.weapontype);
+  const hasSubweapon = Boolean(item.subweapon !== undefined || effectiveData.subweapon !== undefined);
   const runtimeInputs: WeaponBalanceRuntimeInputs = {
     level: toFiniteNumber(effectiveData.level),
     power: toFiniteNumber(effectiveData.power),
@@ -205,6 +209,8 @@ export function resolveWeaponItemEffectiveProfile(
     itemName,
     profileKey,
     itemUse,
+    itemWeapontype,
+    hasSubweapon,
     itemPrice: toFiniteNumber(item.price),
     effectiveData,
     effectiveSkill,

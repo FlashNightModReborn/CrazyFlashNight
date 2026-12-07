@@ -321,4 +321,93 @@ describe("validateWeaponBalanceRecord strict v1", () => {
       "budget_code_unknown"
     );
   });
+
+  it("enforces strict delta bounds on acquisition codes and priceLayers isolation", () => {
+    const goldFake = createFixture("confirmed");
+    goldFake.audit.weightLayers = 6;
+    goldFake.profile.weightLayers = 6;
+    goldFake.audit.budgetBreakdown[0]!.delta = 6;
+    const digest6 = computeWeaponBalanceInputDigest(
+      buildWeaponBalanceInputDigestSource(context, goldFake.profile)
+    );
+    goldFake.profile.inputDigest = digest6;
+    goldFake.audit.inputDigest = digest6;
+    expect(validateFixture(goldFake).issues.map((i) => i.code)).toContain("gold_standard_budget_invalid");
+
+    const badPrice = createFixture("confirmed");
+    badPrice.audit.priceLayers = 99;
+    expect(validateFixture(badPrice).issues.map((i) => i.code)).toContain("price_layers_out_of_range");
+
+    const unsubstantiatedPrice = createFixture("confirmed");
+    unsubstantiatedPrice.audit.priceLayers = 1;
+    expect(validateFixture(unsubstantiatedPrice).issues.map((i) => i.code)).toContain("price_layers_unsubstantiated");
+  });
+
+  it("enforces tactical 3-slot mutex, cap, and mod-lock prerequisites", () => {
+    const validFlex = createFixture("unresolved");
+    validFlex.audit.weightLayers = 2;
+    validFlex.profile.weightLayers = 2;
+    validFlex.audit.budgetBreakdown = [
+      { code: "mechanic.tactical-mod-lock", delta: 1, ruleRef: "WBR-WL-010" },
+      { code: "mechanic.tactical-flex-numeric", delta: 1, ruleRef: "WBR-WL-017" },
+      { code: "mechanic.tactical-slot-c", delta: 0, ruleRef: "WBR-WL-020" }
+    ];
+    const d2 = computeWeaponBalanceInputDigest(buildWeaponBalanceInputDigestSource(context, validFlex.profile));
+    validFlex.profile.inputDigest = d2;
+    validFlex.audit.inputDigest = d2;
+    expect(validateFixture(validFlex).valid).toBe(true);
+
+    // Rejects flex-numeric + free-crush
+    const conflict = createFixture("unresolved");
+    conflict.audit.weightLayers = 2;
+    conflict.profile.weightLayers = 2;
+    conflict.audit.budgetBreakdown = [
+      { code: "mechanic.tactical-mod-lock", delta: 1, ruleRef: "WBR-WL-010" },
+      { code: "mechanic.tactical-flex-numeric", delta: 1, ruleRef: "WBR-WL-017" },
+      { code: "mechanic.tactical-free-crush", delta: 0, ruleRef: "WBR-WL-018" }
+    ];
+    conflict.profile.inputDigest = d2;
+    conflict.audit.inputDigest = d2;
+    expect(validateFixture(conflict).issues.map((i) => i.code)).toContain("tactical_numeric_crush_conflict");
+
+    // Rejects 3 B/C mechanisms
+    const overSlot = createFixture("unresolved");
+    overSlot.audit.weightLayers = 1;
+    overSlot.profile.weightLayers = 1;
+    overSlot.audit.budgetBreakdown = [
+      { code: "mechanic.tactical-mod-lock", delta: 1, ruleRef: "WBR-WL-010" },
+      { code: "mechanic.tactical-slot-b", delta: 0, ruleRef: "WBR-WL-020" },
+      { code: "mechanic.tactical-slot-c", delta: 0, ruleRef: "WBR-WL-020" },
+      { code: "mechanic.tactical-free-crush", delta: 0, ruleRef: "WBR-WL-018" }
+    ];
+    const d1 = computeWeaponBalanceInputDigest(buildWeaponBalanceInputDigestSource(context, overSlot.profile));
+    overSlot.profile.inputDigest = d1;
+    overSlot.audit.inputDigest = d1;
+    expect(validateFixture(overSlot).issues.map((i) => i.code)).toContain("tactical_slot_budget_exceeded");
+
+    // Rejects tactical slot without mod-lock
+    const noLock = createFixture("unresolved");
+    noLock.audit.weightLayers = 1;
+    noLock.profile.weightLayers = 1;
+    noLock.audit.budgetBreakdown = [
+      { code: "mechanic.tactical-semi-auto-release", delta: 1, ruleRef: "WBR-WL-019" }
+    ];
+    noLock.profile.inputDigest = d1;
+    noLock.audit.inputDigest = d1;
+    expect(validateFixture(noLock).issues.map((i) => i.code)).toContain("tactical_slot_requires_mod_lock");
+
+    // Rejects semi-auto + semi-auto-release coexistence
+    const dualSemi = createFixture("unresolved");
+    dualSemi.audit.weightLayers = 3;
+    dualSemi.profile.weightLayers = 3;
+    dualSemi.audit.budgetBreakdown = [
+      { code: "mechanic.tactical-mod-lock", delta: 1, ruleRef: "WBR-WL-010" },
+      { code: "mechanic.semi-auto", delta: 1, ruleRef: "WBR-WL-013" },
+      { code: "mechanic.tactical-semi-auto-release", delta: 1, ruleRef: "WBR-WL-019" }
+    ];
+    const d3 = computeWeaponBalanceInputDigest(buildWeaponBalanceInputDigestSource(context, dualSemi.profile));
+    dualSemi.profile.inputDigest = d3;
+    dualSemi.audit.inputDigest = d3;
+    expect(validateFixture(dualSemi).issues.map((i) => i.code)).toContain("tactical_semi_auto_conflict");
+  });
 });

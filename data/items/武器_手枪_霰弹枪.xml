@@ -480,6 +480,7 @@
         <bulletsize>80</bulletsize>
         <power>478</power>
         <impact>15</impact>
+        <vampirism>3</vampirism>
         <reloadType>tube</reloadType>
         <reloadPenalty>0</reloadPenalty>
       </data>
@@ -514,6 +515,9 @@
             <beamPath>装备光束</beamPath>
             <fallbackVisual>false</fallbackVisual>
             <color>16763904</color>
+            <builtinDefense>true</builtinDefense>
+            <evasionBonus>20</evasionBonus>
+            <electricEvasionBonus>5</electricEvasionBonus>
           </initParam>
         </init>
         <cycle><cycleRoutines>装备光源周期</cycleRoutines></cycle>
@@ -757,9 +761,12 @@
         <muzzle>霰弹枪枪火</muzzle>
         <bullethit>火花</bullethit>
         <clipname>00号鹿弹</clipname>
-        <bulletsize>25</bulletsize>
+        <bulletsize>56</bulletsize>
         <power>142</power>
         <impact>12</impact>
+        <accuracy>60</accuracy>
+        <criticalhit>10</criticalhit>
+        <vampirism>3</vampirism>
         <reloadPenalty>0</reloadPenalty>
       </data>
       <balance>
@@ -784,19 +791,17 @@
         </profiles>
       </balance>
       <lifecycle>
-        <attr_1>
+        <attr_equipmentLight>
           <skillInteraction>independent</skillInteraction>
           <init>
-            <initRoutines>枪械激光初始化</initRoutines>
+            <initRoutines>装备光源初始化</initRoutines>
             <initParam>
-              <beamLinkage>激光瞄准-Codex-钛合金61-红束</beamLinkage>
-              <length>750</length>
+              <kind>laser</kind>
+              <color>16719648</color>
             </initParam>
           </init>
-          <cycle>
-            <cycleRoutines>枪械激光周期</cycleRoutines>
-          </cycle>
-        </attr_1>
+          <cycle><cycleRoutines>装备光源周期</cycleRoutines></cycle>
+        </attr_equipmentLight>
       </lifecycle>
     </item>
      <item weapontype="霰弹枪">
@@ -830,6 +835,7 @@
         <bulletsize>25</bulletsize>
         <power>90</power>
         <impact>12</impact>
+        <vampirism>3</vampirism>
         <reloadPenalty>0</reloadPenalty>
       </data>
       <balance>
@@ -863,6 +869,9 @@
             <beamPath>装备光束</beamPath>
             <fallbackVisual>false</fallbackVisual>
             <color>16773584</color>
+            <builtinDefense>true</builtinDefense>
+            <evasionBonus>20</evasionBonus>
+            <electricEvasionBonus>5</electricEvasionBonus>
           </initParam>
         </init>
         <cycle><cycleRoutines>装备光源周期</cycleRoutines></cycle>
@@ -951,6 +960,8 @@
         <bulletsize>25</bulletsize>
         <power>397</power>
         <impact>12</impact>
+        <criticalhit>20</criticalhit>
+        <vampirism>3</vampirism>
         <reloadPenalty>0</reloadPenalty>
       </data>
       <balance>

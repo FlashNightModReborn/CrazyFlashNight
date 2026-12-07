@@ -469,6 +469,85 @@ describe("weapon balance project evidence", () => {
       );
     });
   });
+
+  it("enforces bidirectional special-attack, piercing-smg-crit, and tactical 3-slot XML evidence", () => {
+    withFixtureRepository((root) => {
+      // 1. Physical weapon faking special-attack & native crush omitting WBR-WL-014
+      const phys = tacticalFixture(root, { use: "长枪", data: "<modslot>1</modslot><level>50</level>" });
+      phys.budgetBreakdown.push({
+        code: "mechanic.special-attack", delta: 0, ruleRef: "WBR-WL-014", evidenceRef: "data/items/武器_test.xml"
+      });
+      const physCtx: WeaponPriceEvidenceContext = {
+        itemName: phys.itemName, profileKey: "data", itemUse: "长枪", itemPrice: 10000,
+        runtimeInputs: { level: 50, power: 100, interval: 100, capacity: 30, weight: 5, impact: 50 },
+        effectiveData: { damagetype: "", magictype: "" }
+      };
+      expect(validateWeaponBalanceEvidence(phys.itemName, phys, buildWeaponAcquisitionIndex(root), physCtx)
+        .issues.map((i) => i.code)).toContain("special_attack_damage_type_mismatch");
+
+      const unloggedCrush = tacticalFixture(root, { use: "长枪", data: "<modslot>1</modslot><damagetype>破击</damagetype><magictype>首领</magictype>" });
+      const crushCtx: WeaponPriceEvidenceContext = {
+        ...physCtx, effectiveData: { damagetype: "破击", magictype: "首领" }
+      };
+      expect(validateWeaponBalanceEvidence(unloggedCrush.itemName, unloggedCrush, buildWeaponAcquisitionIndex(root), crushCtx)
+        .issues.map((i) => i.code)).toContain("special_attack_budget_missing");
+
+      // 2. Tactical gunshield-50 rejected on pistol, accepted on long gun without hp/mp/defence
+      const pistolShield = tacticalFixture(root, {
+        use: "手枪", data: "<modslot>1</modslot><toughness>50</toughness>"
+      });
+      pistolShield.budgetBreakdown.push({
+        code: "mechanic.tactical-slot-b", delta: 0, ruleRef: "WBR-WL-020",
+        evidenceRef: "data/items/武器_test.xml#slot=gunshield-50"
+      });
+      expect(validateWeaponBalanceEvidence(pistolShield.itemName, pistolShield, buildWeaponAcquisitionIndex(root))
+        .issues.map((i) => i.code)).toContain("tactical_slot_xml_mismatch");
+
+      const longShield = tacticalFixture(root, {
+        use: "长枪", data: "<modslot>1</modslot><toughness>50</toughness><reloadPenalty>-20</reloadPenalty>"
+      });
+      longShield.budgetBreakdown.push(
+        { code: "mechanic.tactical-slot-b", delta: 0, ruleRef: "WBR-WL-020", evidenceRef: "data/items/武器_test.xml#slot=gunshield-50" },
+        { code: "mechanic.tactical-slot-c", delta: 0, ruleRef: "WBR-WL-020", evidenceRef: "data/items/武器_test.xml#slot=reload-20" }
+      );
+      expect(validateWeaponBalanceEvidence(longShield.itemName, longShield, buildWeaponAcquisitionIndex(root)).valid)
+        .toBe(true);
+
+      // 3. Tactical semi-auto-release requires singleshoot!=true and interval<=360
+      const released = tacticalFixture(root, {
+        use: "长枪", data: "<modslot>1</modslot><capacity>8</capacity><interval>290</interval><singleshoot>false</singleshoot>"
+      });
+      released.weightLayers = 2;
+      released.budgetBreakdown.push({
+        code: "mechanic.tactical-semi-auto-release", delta: 1, ruleRef: "WBR-WL-019",
+        evidenceRef: "data/items/武器_test.xml#baseline=3e15cf81e73"
+      });
+      expect(validateWeaponBalanceEvidence(released.itemName, released, buildWeaponAcquisitionIndex(root)).valid)
+        .toBe(true);
+
+      const tooSlow = tacticalFixture(root, {
+        use: "长枪", data: "<modslot>1</modslot><capacity>8</capacity><interval>650</interval><singleshoot>false</singleshoot>"
+      });
+      tooSlow.weightLayers = 2;
+      tooSlow.budgetBreakdown.push({
+        code: "mechanic.tactical-semi-auto-release", delta: 1, ruleRef: "WBR-WL-019",
+        evidenceRef: "data/items/武器_test.xml#baseline=3e15cf81e73"
+      });
+      expect(validateWeaponBalanceEvidence(tooSlow.itemName, tooSlow, buildWeaponAcquisitionIndex(root))
+        .issues.map((i) => i.code)).toContain("tactical_semi_auto_release_policy_mismatch");
+
+      // 4. Tactical free crush eligibility checks
+      const illegalBoss = tacticalFixture(root, {
+        use: "长枪", data: "<modslot>1</modslot><damagetype>破击</damagetype><magictype>首领</magictype>"
+      });
+      illegalBoss.budgetBreakdown.push({
+        code: "mechanic.tactical-free-crush", delta: 0, ruleRef: "WBR-WL-018",
+        evidenceRef: "data/items/武器_test.xml#slot=crush-boss"
+      });
+      expect(validateWeaponBalanceEvidence(illegalBoss.itemName, illegalBoss, buildWeaponAcquisitionIndex(root))
+        .issues.map((i) => i.code)).toContain("tactical_free_crush_eligibility_mismatch");
+    });
+  });
 });
 
 function withFixtureRepository(run: (root: string) => void): void {

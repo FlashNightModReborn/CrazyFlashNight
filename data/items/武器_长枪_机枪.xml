@@ -773,6 +773,9 @@
       <bulletsize>30</bulletsize>
       <power>200</power>
       <impact>35</impact>
+      <damagetype>破击</damagetype>
+      <magictype>立场</magictype>
+      <toughness>50</toughness>
       <reloadPenalty>50</reloadPenalty>
     </data>
     <balance>
@@ -791,7 +794,7 @@
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:a6680ffc</inputDigest>
+          <inputDigest>fnv1a32:d492c2ce</inputDigest>
           <auditRef>weapon:PKM战术版:data</auditRef>
         </data>
       </profiles>

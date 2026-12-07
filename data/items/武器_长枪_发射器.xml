@@ -832,7 +832,7 @@
       <split>3</split>
       <diffusion>10</diffusion>
       <interval>300</interval>
-      <singleshoot>true</singleshoot>
+      <singleshoot>false</singleshoot>
       <velocity>20</velocity>
       <bullet>小型导弹</bullet>
       <sound>re_GL_FIM92.wav</sound>
@@ -842,6 +842,8 @@
       <bulletsize>30</bulletsize>
       <power>2000</power>
       <impact>0</impact>
+      <damagetype>破击</damagetype>
+      <magictype>立场</magictype>
       <reloadPenalty>0</reloadPenalty>
     </data>
     <balance>
@@ -860,7 +862,7 @@
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:86e431ee</inputDigest>
+          <inputDigest>fnv1a32:2b11aa5a</inputDigest>
           <auditRef>weapon:战术版FIM92:data</auditRef>
         </data>
       </profiles>

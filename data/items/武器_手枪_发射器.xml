@@ -75,7 +75,7 @@
         <split>1</split>
         <diffusion>3</diffusion>
         <interval>200</interval>
-        <singleshoot>true</singleshoot>
+        <singleshoot>false</singleshoot>
         <velocity>15</velocity>
         <bullet>普通火箭弹</bullet>
         <bulletrename>小型火箭弹</bulletrename>
@@ -86,6 +86,8 @@
         <bulletsize>25</bulletsize>
         <power>3500</power>
         <impact>0</impact>
+        <damagetype>破击</damagetype>
+        <magictype>装甲</magictype>
         <reloadPenalty>0</reloadPenalty>
       </data>
       <balance>
@@ -104,7 +106,7 @@
             <formula>1</formula>
             <status>confirmed</status>
             <displayEligible>true</displayEligible>
-            <inputDigest>fnv1a32:a5d595b6</inputDigest>
+            <inputDigest>fnv1a32:bf3052e6</inputDigest>
             <auditRef>weapon:战术版MGL:data</auditRef>
           </data>
         </profiles>

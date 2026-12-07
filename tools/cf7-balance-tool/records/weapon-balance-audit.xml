@@ -5332,8 +5332,8 @@
       <formula>1</formula>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:419331b1</inputDigest>
-      <sourceDigest>sha256:e84adc420ae759fcfdd284cb984044ea98279b158594de27b0fdaf67f18b7fe7</sourceDigest>
+      <inputDigest>fnv1a32:850a27b5</inputDigest>
+      <sourceDigest>sha256:f0f38fea1294c0faea85fde2f345702d155b0a4f8e8294fea55d8c726634c540</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.kshop</code>
@@ -5352,6 +5352,18 @@
           <delta>0</delta>
           <ruleRef>WBR-WL-016</ruleRef>
           <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=MP5战术版/data;criticalhit=20</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#slot=silencer-km,item=MP5战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#slot=impact-sqrt35,item=MP5战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -5412,8 +5424,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:0a80c846</inputDigest>
-      <sourceDigest>sha256:cd285fc48c9ed69f6524a04a5822074f09431f86d3c87623cac300f51181625d</sourceDigest>
+      <inputDigest>fnv1a32:caa39b80</inputDigest>
+      <sourceDigest>sha256:0a814e28b5342f0689533863889ee9dc40623d31c86fa921e855a29b97c5cdf3</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.crafting</code>
@@ -5426,6 +5438,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=P90战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-free-crush</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-018</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=P90战术版/data;damagetype=破击;magictype=立场</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#slot=impact-sqrt35,item=P90战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -5442,7 +5466,7 @@
         <ref>
           <id>WBR-DMG-001</id>
           <target>input.damageType</target>
-          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=P90战术版/data;bullet=加强普通子弹;damagetype=物理默认</evidenceRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=P90战术版/data;damagetype=破击;magictype=立场;WBR-WL-018战术免费破击豁免(damageType=1)</evidenceRef>
         </ref>
         <ref>
           <id>WBR-SHOT-001</id>
@@ -5588,8 +5612,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:641535fc</inputDigest>
-      <sourceDigest>sha256:64404e352c1a8b74b1ee79cdb97ce180db9b9cda9314436abb5573a95a657bf7</sourceDigest>
+      <inputDigest>fnv1a32:178da9d5</inputDigest>
+      <sourceDigest>sha256:cac1415b57c1c4e55d3c7d9432191145409d49266f27b85d1ec2e8c2dd44fc0c</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.kshop</code>
@@ -5608,6 +5632,18 @@
           <delta>0</delta>
           <ruleRef>WBR-WL-016</ruleRef>
           <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=UZI战术版/data;criticalhit=20</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#slot=crit-20,item=UZI战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#slot=impact-sqrt35,item=UZI战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -6233,8 +6269,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:72c38df4</inputDigest>
-      <sourceDigest>sha256:50bfdd5e73410578eacfaaf53f54130bdbb21738ba6ade579c323fb0cbe3af59</sourceDigest>
+      <inputDigest>fnv1a32:7a6c6797</inputDigest>
+      <sourceDigest>sha256:3bd6b33293ad9b74edfec7bd3869255ccfddef210b1ba80275390e17666aed4d</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.crafting</code>
@@ -6260,6 +6296,18 @@
           <ruleRef>WBR-WL-016</ruleRef>
           <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=极品UZI战术版/data;criticalhit=30</evidenceRef>
         </entry>
+        <entry>
+          <code>mechanic.tactical-free-crush</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-018</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=极品UZI战术版/data;damagetype=破击;magictype=精英</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#slot=impact-sqrt35,item=极品UZI战术版</evidenceRef>
+        </entry>
       </budgetBreakdown>
       <ruleRefs>
         <ref>
@@ -6275,7 +6323,7 @@
         <ref>
           <id>WBR-DMG-001</id>
           <target>input.damageType</target>
-          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=极品UZI战术版/data;bullet=次级穿刺子弹;damagetype=物理默认</evidenceRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=极品UZI战术版/data;damagetype=破击;magictype=精英;WBR-WL-018战术免费破击豁免(damageType=1)</evidenceRef>
         </ref>
         <ref>
           <id>WBR-SHOT-001</id>
@@ -6524,8 +6572,8 @@
       <formula>1</formula>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:37daa8d2</inputDigest>
-      <sourceDigest>sha256:aa9e34f92c188a4be1a29d777010ce9b81da80ad244dc8f8e9990ede75f7693c</sourceDigest>
+      <inputDigest>fnv1a32:95d68a3a</inputDigest>
+      <sourceDigest>sha256:ea1d8e1a6c2dd633bae9e5f9d4f0b81eaf7e67bb4c1c6c67f0c5ae4e6205cb08</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.unverified</code>
@@ -6538,6 +6586,24 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=Glock18战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.piercing-smg-crit</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-016</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=Glock18战术版/data;criticalhit=40</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#slot=silencer-km,item=Glock18战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#slot=impact-sqrt35,item=Glock18战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -6598,8 +6664,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:f5452a21</inputDigest>
-      <sourceDigest>sha256:7b8be62333ec30959575189882aec91e5bc86ac41c5e62928ef2a4bc17132057</sourceDigest>
+      <inputDigest>fnv1a32:d452441d</inputDigest>
+      <sourceDigest>sha256:4575c866d97cd9021173ff17e8b6ac310f47e52797ff6eec226eda97a0e53572</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.kshop</code>
@@ -6618,6 +6684,18 @@
           <delta>0</delta>
           <ruleRef>WBR-WL-016</ruleRef>
           <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=MP7极品战术版/data;criticalhit=40</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#slot=silencer-km,item=MP7极品战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#slot=impact-sqrt35,item=MP7极品战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -7515,8 +7593,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:a5d595b6</inputDigest>
-      <sourceDigest>sha256:26218943ff3e9c445cc506cc1f9f181f1b7607d5980b45abe0ff2baa74ce9603</sourceDigest>
+      <inputDigest>fnv1a32:bf3052e6</inputDigest>
+      <sourceDigest>sha256:85cc126dfb7fc5f3df0e97b4daeb92783c733f4994ebb995df4d3f5fccb7deaf</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.kshop</code>
@@ -7525,16 +7603,22 @@
           <evidenceRef>data/kshop/莱昂利亚自由革命军军火出口.json#item=战术版MGL</evidenceRef>
         </entry>
         <entry>
-          <code>mechanic.semi-auto</code>
+          <code>mechanic.tactical-semi-auto-release</code>
           <delta>1</delta>
-          <ruleRef>WBR-WL-013</ruleRef>
-          <evidenceRef>data/items/武器_手枪_发射器.xml#item=战术版MGL/data</evidenceRef>
+          <ruleRef>WBR-WL-019</ruleRef>
+          <evidenceRef>data/items/武器_手枪_发射器.xml#item=战术版MGL/data;released-from-semi-auto;interval=200;capacity=5</evidenceRef>
         </entry>
         <entry>
           <code>mechanic.tactical-mod-lock</code>
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_手枪_发射器.xml#item=战术版MGL</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-free-crush</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-018</ruleRef>
+          <evidenceRef>data/items/武器_手枪_发射器.xml#item=战术版MGL/data;damagetype=破击;magictype=装甲</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -7551,7 +7635,7 @@
         <ref>
           <id>WBR-DMG-001</id>
           <target>input.damageType</target>
-          <evidenceRef>data/items/武器_手枪_发射器.xml#item=战术版MGL/data;bullet=普通火箭弹;damagetype=物理默认</evidenceRef>
+          <evidenceRef>data/items/武器_手枪_发射器.xml#item=战术版MGL/data;damagetype=破击;magictype=装甲;WBR-WL-018战术免费破击豁免(damageType=1)</evidenceRef>
         </ref>
         <ref>
           <id>WBR-SHOT-003</id>
@@ -7579,9 +7663,9 @@
           <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#枪械!Q1;formula=1</evidenceRef>
         </ref>
         <ref>
-          <id>WBR-FIRE-002</id>
+          <id>WBR-FIRE-001</id>
           <target>mechanic.fireMode</target>
-          <evidenceRef>data/items/武器_手枪_发射器.xml#item=战术版MGL/data;singleshoot=true;interval=200;capacity=5</evidenceRef>
+          <evidenceRef>data/items/武器_手枪_发射器.xml#item=战术版MGL/data;singleshoot=false;interval=200;capacity=5</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAP-002</id>
@@ -14085,7 +14169,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:06e07494</inputDigest>
-      <sourceDigest>sha256:b7e87eb4bd23bf5715d153e80c053f08cbca4ce01a70237f27c53ff2e89b5c96</sourceDigest>
+      <sourceDigest>sha256:21341c132c63ec9e6b7efd4f2aba002d36c098f1f01cea125a04f0919b767d38</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.kshop</code>
@@ -14104,6 +14188,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_手枪_霰弹枪.xml#item=战术版莫斯伯格590</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_霰弹枪.xml#slot=flashlight-25,item=战术版莫斯伯格590</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_霰弹枪.xml#slot=vampirism-3,item=战术版莫斯伯格590</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -14584,7 +14680,7 @@
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
       <inputDigest>fnv1a32:bfadbd50</inputDigest>
-      <sourceDigest>sha256:97813b63b4fcca73873aaf2bcf0815ea6ea4d4a575a18f71758bafff68376651</sourceDigest>
+      <sourceDigest>sha256:ab7b6c291ef65055424a6a25e0ac219829ea3ae6d8616cccc5a2b8b09bb6b08d</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.high-price</code>
@@ -14597,6 +14693,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_手枪_霰弹枪.xml#item=Origin12战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_霰弹枪.xml#slot=laser,item=Origin12战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_霰弹枪.xml#slot=vampirism-3,item=Origin12战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -14694,7 +14802,7 @@
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
       <inputDigest>fnv1a32:b5bf67bf</inputDigest>
-      <sourceDigest>sha256:9dce7add3a30f8ada8385d3b1609230a8f24ca61c2ff8ec9a71e9abfe2551890</sourceDigest>
+      <sourceDigest>sha256:c271462fdec13a9f34d0187375f809f01107edd32df23eb0ac381b4e3e607792</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.high-price</code>
@@ -14713,6 +14821,18 @@
           <delta>-1</delta>
           <ruleRef>WBR-WL-008</ruleRef>
           <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#枪械!C33;level=27&lt;35(高射速穿刺霰弹(35))</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_霰弹枪.xml#slot=flashlight-25,item=Vepr12紧凑改装型</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_霰弹枪.xml#slot=vampirism-3,item=Vepr12紧凑改装型</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -14815,7 +14935,7 @@
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
       <inputDigest>fnv1a32:d37a602e</inputDigest>
-      <sourceDigest>sha256:ec7b7becbdb6c348370dd6e43fb1ac4bf999939161ecf8c53f4456750e1fbe37</sourceDigest>
+      <sourceDigest>sha256:5408eb7b34eec596861f52988b382f1689c5f7151a3cf8ce0e8fe6e4bd5c23f2</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.high-price</code>
@@ -14828,6 +14948,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_手枪_霰弹枪.xml#item=KHAOS 12战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_霰弹枪.xml#slot=crit-20,item=KHAOS 12战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_手枪_霰弹枪.xml#slot=vampirism-3,item=KHAOS 12战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -16571,8 +16703,8 @@
       <formula>1</formula>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:7a20f175</inputDigest>
-      <sourceDigest>sha256:3f54f4c42cb505e3d93833fa255c65c68457de063b2a4b08fe73b5b61ff769db</sourceDigest>
+      <inputDigest>fnv1a32:10a706e4</inputDigest>
+      <sourceDigest>sha256:5cbfe560493fee8e497853e5fd69335fb4d96d2d39f5c0043bd5588d4fb51b1d</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.unverified</code>
@@ -16592,6 +16724,18 @@
           <ruleRef>WBR-WL-007</ruleRef>
           <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=MG42战术版/data;capacity=250;split=1;effective=250&gt;=125</evidenceRef>
         </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_压制机枪.xml#slot=gunshield-50,item=MG42战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-free-crush</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-018</ruleRef>
+          <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=MG42战术版/data;damagetype=破击;magictype=凡俗</evidenceRef>
+        </entry>
       </budgetBreakdown>
       <ruleRefs>
         <ref>
@@ -16607,7 +16751,7 @@
         <ref>
           <id>WBR-DMG-001</id>
           <target>input.damageType</target>
-          <evidenceRef>UNRESOLVED: data/items/武器_长枪_压制机枪.xml#item=MG42战术版/data;无 damagetype/magictype，默认物理=1</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=MG42战术版/data;damagetype=破击;magictype=凡俗;WBR-WL-018战术免费破击豁免(damageType=1)</evidenceRef>
         </ref>
         <ref>
           <id>WBR-SHOT-001</id>
@@ -17474,8 +17618,8 @@
       <formula>1</formula>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:404eba57</inputDigest>
-      <sourceDigest>sha256:4e3cf75742e9795351782a9615c5c27cb1df00e585e0e1d003dbdf2e3ab35ac6</sourceDigest>
+      <inputDigest>fnv1a32:c7898cc6</inputDigest>
+      <sourceDigest>sha256:0e6ab79fe56a98196c7e479645ab63480a3525bedeccf36b9d1ca5c31500b8a7</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.crafting</code>
@@ -17495,6 +17639,18 @@
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_反器材武器.xml#item=战术巴雷特</evidenceRef>
         </entry>
+        <entry>
+          <code>mechanic.tactical-free-crush</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-018</ruleRef>
+          <evidenceRef>data/items/武器_长枪_反器材武器.xml#item=战术巴雷特/data;damagetype=破击;magictype=首领</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_反器材武器.xml#slot=gunshield-50,item=战术巴雷特</evidenceRef>
+        </entry>
       </budgetBreakdown>
       <ruleRefs>
         <ref>
@@ -17510,7 +17666,7 @@
         <ref>
           <id>WBR-DMG-001</id>
           <target>input.damageType</target>
-          <evidenceRef>UNRESOLVED: data/items/武器_长枪_反器材武器.xml#item=战术巴雷特/data;无 damagetype/magictype，默认物理=1</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_反器材武器.xml#item=战术巴雷特/data;damagetype=破击;magictype=首领;WBR-WL-018战术免费破击豁免(damageType=1)</evidenceRef>
         </ref>
         <ref>
           <id>WBR-SHOT-001</id>
@@ -18957,8 +19113,8 @@
       <formula>1</formula>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:86e431ee</inputDigest>
-      <sourceDigest>sha256:5eb237288497bb81a110def4f3a850348065b27c1b399cdb60caaae11b649086</sourceDigest>
+      <inputDigest>fnv1a32:2b11aa5a</inputDigest>
+      <sourceDigest>sha256:83826bbce1edfb92eef8a5360091b45741bb3b0b82f8ee470fb47cdcd648c3c4</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.kshop</code>
@@ -18967,16 +19123,22 @@
           <evidenceRef>data/kshop/莱昂利亚自由革命军军火出口.json</evidenceRef>
         </entry>
         <entry>
-          <code>mechanic.semi-auto</code>
+          <code>mechanic.tactical-semi-auto-release</code>
           <delta>1</delta>
-          <ruleRef>WBR-WL-013</ruleRef>
-          <evidenceRef>data/items/武器_长枪_发射器.xml#item=战术版FIM92/data;singleshoot=true;capacity=8</evidenceRef>
+          <ruleRef>WBR-WL-019</ruleRef>
+          <evidenceRef>data/items/武器_长枪_发射器.xml#item=战术版FIM92/data;released-from-semi-auto;interval=300;capacity=8</evidenceRef>
         </entry>
         <entry>
           <code>mechanic.tactical-mod-lock</code>
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_发射器.xml#item=战术版FIM92</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-free-crush</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-018</ruleRef>
+          <evidenceRef>data/items/武器_长枪_发射器.xml#item=战术版FIM92/data;damagetype=破击;magictype=立场</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -18993,7 +19155,7 @@
         <ref>
           <id>WBR-DMG-001</id>
           <target>input.damageType</target>
-          <evidenceRef>UNRESOLVED: data/items/武器_长枪_发射器.xml#item=战术版FIM92/data;无 damagetype/magictype，默认物理=1</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_发射器.xml#item=战术版FIM92/data;damagetype=破击;magictype=立场;WBR-WL-018战术免费破击豁免(damageType=1)</evidenceRef>
         </ref>
         <ref>
           <id>WBR-SHOT-002</id>
@@ -19021,9 +19183,9 @@
           <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#枪械!Q1;formula=1</evidenceRef>
         </ref>
         <ref>
-          <id>WBR-WL-013</id>
+          <id>WBR-WL-019</id>
           <target>input.weightLayers</target>
-          <evidenceRef>data/items/武器_长枪_发射器.xml#item=战术版FIM92/data;singleshoot=true;capacity=8</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_发射器.xml#item=战术版FIM92/data;released-from-semi-auto;interval=300;capacity=8</evidenceRef>
         </ref>
       </ruleRefs>
       <note>2026-12-06 核对 BulletFactory.as(split=3) 与 小型导弹.xml(弹体1hit+普通爆炸2帧x0.7=2.4单体，3发含轻度溅射折算 sg=9，残差 +4.9% 入带；若按 sg=8 为 -7.1%)；暂保 power=2000 与 unresolved 待实机抽验。</note>
@@ -22779,8 +22941,8 @@
       <formula>1</formula>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:a6680ffc</inputDigest>
-      <sourceDigest>sha256:ff730e7ca9bd9d9a7fab2d71b33b142b3610a6232aab1b94019a1425b7637a9f</sourceDigest>
+      <inputDigest>fnv1a32:d492c2ce</inputDigest>
+      <sourceDigest>sha256:73d1a8004fe36bf093d4dc93cb169cea5e129a45316f9627a49980921e44f931</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.unverified</code>
@@ -22800,6 +22962,18 @@
           <ruleRef>WBR-WL-007</ruleRef>
           <evidenceRef>data/items/武器_长枪_机枪.xml#item=PKM战术版/data;capacity=200;split=1;effective=200&gt;=125</evidenceRef>
         </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_机枪.xml#slot=gunshield-50,item=PKM战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-free-crush</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-018</ruleRef>
+          <evidenceRef>data/items/武器_长枪_机枪.xml#item=PKM战术版/data;damagetype=破击;magictype=立场</evidenceRef>
+        </entry>
       </budgetBreakdown>
       <ruleRefs>
         <ref>
@@ -22815,7 +22989,7 @@
         <ref>
           <id>WBR-DMG-001</id>
           <target>input.damageType</target>
-          <evidenceRef>UNRESOLVED: data/items/武器_长枪_机枪.xml#item=PKM战术版/data;无 damagetype/magictype，默认物理=1</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_机枪.xml#item=PKM战术版/data;damagetype=破击;magictype=立场;WBR-WL-018战术免费破击豁免(damageType=1)</evidenceRef>
         </ref>
         <ref>
           <id>WBR-SHOT-001</id>
@@ -23896,7 +24070,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:3d5c75c5</inputDigest>
-      <sourceDigest>sha256:c90a87c2d1cc6cf1d8c67d6209d78835ec4a9ed7f7cfa46dbfa917ecf6bef812</sourceDigest>
+      <sourceDigest>sha256:a5e9837385c2f4fc5fc088997941eee9b78b72b33cf1f170d796be55eebbff2b</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.kshop</code>
@@ -23909,6 +24083,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_特殊.xml#item=战术版喷火器</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_特殊.xml#slot=gunshield-50,item=战术版喷火器</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_特殊.xml#slot=crit-20,item=战术版喷火器</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -27264,7 +27450,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:030e8940</inputDigest>
-      <sourceDigest>sha256:a30f66ff89cea47da8c4c3a0c576643b00c80a357c729ae37e9e6dacbc932963</sourceDigest>
+      <sourceDigest>sha256:18c45602311a0ecc4c0f2f76e367032a529f1f0501de22ba46cea4b9ab631075</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -27277,6 +27463,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=M4A1改</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#slot=subweapon,item=M4A1改</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#slot=reload-20,item=M4A1改</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -27366,8 +27564,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:5d5daca8</inputDigest>
-      <sourceDigest>sha256:89bcab0502bab63f4df0df36eca7aab4c34fc0cecbd23228e4194ad935d20b6a</sourceDigest>
+      <inputDigest>fnv1a32:4969295a</inputDigest>
+      <sourceDigest>sha256:05f5f17f7a4f61203e6781a6d1ad3062a06a063b9225cf71015843d0be01b204</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.kshop</code>
@@ -27380,6 +27578,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=战术版AK200</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-free-crush</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-018</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=战术版AK200/data;damagetype=破击;magictype=立场</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#slot=reload-20,item=战术版AK200</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -27396,7 +27606,7 @@
         <ref>
           <id>WBR-DMG-001</id>
           <target>input.damageType</target>
-          <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=战术版AK200/data;bullet=加强普通子弹;damagetype=物理默认</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=战术版AK200/data;damagetype=破击;magictype=立场;WBR-WL-018战术免费破击豁免(damageType=1)</evidenceRef>
         </ref>
         <ref>
           <id>WBR-SHOT-001</id>
@@ -29095,8 +29305,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:26fb493d</inputDigest>
-      <sourceDigest>sha256:a45c330934aa27b52ce8e50370c328f882f0a4d6dcbb4f422dc95412f45bd95f</sourceDigest>
+      <inputDigest>fnv1a32:d51b7a2d</inputDigest>
+      <sourceDigest>sha256:ae6c7aad82c2f96c31f991f79d23026fa7bb289113a7292bad7a6a4a24ca86b5</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.crafting</code>
@@ -29116,6 +29326,18 @@
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=AK74战术版</evidenceRef>
         </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#slot=subweapon,item=AK74战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-free-crush</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-018</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=AK74战术版/data;damagetype=破击;magictype=装甲</evidenceRef>
+        </entry>
       </budgetBreakdown>
       <ruleRefs>
         <ref>
@@ -29131,7 +29353,7 @@
         <ref>
           <id>WBR-DMG-001</id>
           <target>input.damageType</target>
-          <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=AK74战术版/data;bullet=穿刺子弹;damagetype=物理默认</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=AK74战术版/data;damagetype=破击;magictype=装甲;WBR-WL-018战术免费破击豁免(damageType=1)</evidenceRef>
         </ref>
         <ref>
           <id>WBR-SHOT-001</id>
@@ -29205,7 +29427,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:4dac58f5</inputDigest>
-      <sourceDigest>sha256:b09d60646ba4c1535659470929dba6f9e18c934dcc3b92e8a6e12a8e06d4ddda</sourceDigest>
+      <sourceDigest>sha256:a5bc423288872ba9d0ff2dcfd71029c43f55e62378a4890f129e3e0d7a0adaa7</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.crafting</code>
@@ -29224,6 +29446,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=M4A1战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#slot=subweapon,item=M4A1战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#slot=reload-20,item=M4A1战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -29450,7 +29684,7 @@
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
       <inputDigest>fnv1a32:6e172142</inputDigest>
-      <sourceDigest>sha256:4105306c02dccfe2f5a47b9967337979f76460a75b3bfb6addf3b757f550f93a</sourceDigest>
+      <sourceDigest>sha256:3e78df01e39a8dcfb416e121bf572458c90730329c328ad47edf5c8a11aa52cf</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.unverified</code>
@@ -29463,6 +29697,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=DD MK18战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#slot=subweapon,item=DD MK18战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#slot=silencer-km,item=DD MK18战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -30167,7 +30413,7 @@
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
       <inputDigest>fnv1a32:8066dd94</inputDigest>
-      <sourceDigest>sha256:652215d5d4e8ca41b5d5051c9a71dad32870fec4f78f05d5cb4d5174f9ee87c0</sourceDigest>
+      <sourceDigest>sha256:fd02729d5b408117d168db2ad8fe879c453c6d431f31dfa6740df6d5e326d3f1</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.unverified</code>
@@ -30180,6 +30426,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_突击步枪.xml#item=HK416战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#slot=subweapon,item=HK416战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_突击步枪.xml#slot=reload-20,item=HK416战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -32216,7 +32474,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:42654454</inputDigest>
-      <sourceDigest>sha256:9b701266f529c13198219814313a62851eb8a15985dd3c9c022b2a2806c1a279</sourceDigest>
+      <sourceDigest>sha256:7cb0b8a65d22b256e7807218362e7680736a9af064565f074ca28bee4d11c6d1</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.crafting</code>
@@ -32241,6 +32499,18 @@
           <delta>-1</delta>
           <ruleRef>WBR-WL-008</ruleRef>
           <evidenceRef>data/items/武器_长枪_霰弹枪.xml#item=XM1014战术版/data;level=27</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_霰弹枪.xml#slot=flashlight-25,item=XM1014战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_霰弹枪.xml#slot=vampirism-3,item=XM1014战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -32528,8 +32798,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:d360807c</inputDigest>
-      <sourceDigest>sha256:84661363cab1889a367aa6cf6b7fcd5808e33b637dae30d7d0f6eac0fd50a10c</sourceDigest>
+      <inputDigest>fnv1a32:b4fd2462</inputDigest>
+      <sourceDigest>sha256:13e44a8b3a50a4f87267b9fbf83897d5f200b4c2e4f7d77c52deb5e57abd2293</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.kshop</code>
@@ -32538,16 +32808,22 @@
           <evidenceRef>data/kshop/莱昂利亚自由革命军军火出口.json#item=SPAS12战术版</evidenceRef>
         </entry>
         <entry>
-          <code>mechanic.semi-auto</code>
+          <code>mechanic.tactical-semi-auto-release</code>
           <delta>1</delta>
-          <ruleRef>WBR-WL-013</ruleRef>
-          <evidenceRef>data/items/武器_长枪_霰弹枪.xml#item=SPAS12战术版/data</evidenceRef>
+          <ruleRef>WBR-WL-019</ruleRef>
+          <evidenceRef>data/items/武器_长枪_霰弹枪.xml#item=SPAS12战术版/data;released-from-semi-auto;interval=290;capacity=12</evidenceRef>
         </entry>
         <entry>
           <code>mechanic.tactical-mod-lock</code>
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_霰弹枪.xml#item=SPAS12战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_霰弹枪.xml#slot=vampirism-3,item=SPAS12战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -32592,9 +32868,9 @@
           <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#枪械!Q1;formula=1</evidenceRef>
         </ref>
         <ref>
-          <id>WBR-FIRE-002</id>
+          <id>WBR-FIRE-001</id>
           <target>mechanic.fireMode</target>
-          <evidenceRef>data/items/武器_长枪_霰弹枪.xml#item=SPAS12战术版/data;singleshoot=true;interval=290;capacity=12</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_霰弹枪.xml#item=SPAS12战术版/data;singleshoot=false;interval=290;capacity=12</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAP-002</id>
@@ -33618,7 +33894,7 @@
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
       <inputDigest>fnv1a32:650a0628</inputDigest>
-      <sourceDigest>sha256:8443ecf887008762f9942926248aad95588985e0796ac30ddb4da6edae4debae</sourceDigest>
+      <sourceDigest>sha256:f8ba4f82faa915b40c92282b8b0d63e71fc43c6f40ed3b81b533d21e890785dd</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.high-price</code>
@@ -33631,6 +33907,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_霰弹枪.xml#item=AA12战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_霰弹枪.xml#slot=flashlight-25,item=AA12战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_霰弹枪.xml#slot=vampirism-3,item=AA12战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -33728,7 +34016,7 @@
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
       <inputDigest>fnv1a32:339c0a33</inputDigest>
-      <sourceDigest>sha256:8a495bbfa5b864eec99bce47ca54002a094b712b67cd01c64315c185798cd7a0</sourceDigest>
+      <sourceDigest>sha256:d73d3105e07f0a3f0bd719fef4a1175fa9994bace2689047fa0177da3eae5361</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.high-price</code>
@@ -33741,6 +34029,18 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-010</ruleRef>
           <evidenceRef>data/items/武器_长枪_霰弹枪.xml#item=Vepr12战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-b</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_霰弹枪.xml#slot=laser,item=Vepr12战术版</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.tactical-slot-c</code>
+          <delta>0</delta>
+          <ruleRef>WBR-WL-020</ruleRef>
+          <evidenceRef>data/items/武器_长枪_霰弹枪.xml#slot=vampirism-3,item=Vepr12战术版</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>

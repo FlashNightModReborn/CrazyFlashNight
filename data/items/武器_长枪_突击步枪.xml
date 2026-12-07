@@ -1014,7 +1014,7 @@
       <bulletsize>30</bulletsize>
       <power>178</power>
       <impact>40</impact>
-      <reloadPenalty>0</reloadPenalty>
+      <reloadPenalty>-20</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
@@ -1119,7 +1119,9 @@
       <bulletsize>30</bulletsize>
       <power>514</power>
       <impact>25</impact>
-      <reloadPenalty>0</reloadPenalty>
+      <damagetype>破击</damagetype>
+      <magictype>立场</magictype>
+      <reloadPenalty>-20</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
@@ -1137,7 +1139,7 @@
           <formula>1</formula>
           <status>confirmed</status>
           <displayEligible>true</displayEligible>
-          <inputDigest>fnv1a32:5d5daca8</inputDigest>
+          <inputDigest>fnv1a32:4969295a</inputDigest>
           <auditRef>weapon:战术版AK200:data</auditRef>
         </data>
       </profiles>
@@ -2256,6 +2258,8 @@
       <bulletsize>50</bulletsize>
       <power>260</power>
       <impact>35</impact>
+      <damagetype>破击</damagetype>
+      <magictype>装甲</magictype>
       <reloadPenalty>0</reloadPenalty>
     </data>
     <balance>
@@ -2274,7 +2278,7 @@
           <formula>1</formula>
           <status>confirmed</status>
           <displayEligible>true</displayEligible>
-          <inputDigest>fnv1a32:26fb493d</inputDigest>
+          <inputDigest>fnv1a32:d51b7a2d</inputDigest>
           <auditRef>weapon:AK74战术版:data</auditRef>
         </data>
       </profiles>
@@ -2339,7 +2343,7 @@
       <bulletsize>50</bulletsize>
       <power>220</power>
       <impact>50</impact>
-      <reloadPenalty>0</reloadPenalty>
+      <reloadPenalty>-20</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
@@ -2577,6 +2581,8 @@
       <bulletsize>50</bulletsize>
       <power>250</power>
       <impact>50</impact>
+      <silence>300</silence>
+      <slay>8</slay>
       <reloadPenalty>0</reloadPenalty>
     </data>
     <balance>
@@ -3138,7 +3144,7 @@
       <bulletsize>25</bulletsize>
       <power>315</power>
       <impact>50</impact>
-      <reloadPenalty>0</reloadPenalty>
+      <reloadPenalty>-20</reloadPenalty>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>

@@ -10,7 +10,9 @@ import {
 import type { ResolvedWeaponItemProfile } from "./weapon-balance.js";
 
 export type WeaponPriceEvidenceContext = Pick<ResolvedWeaponItemProfile,
-  "itemName" | "profileKey" | "itemUse" | "itemPrice" | "runtimeInputs">;
+  "itemName" | "profileKey" | "itemUse" | "itemPrice" | "runtimeInputs"> &
+  Partial<Pick<ResolvedWeaponItemProfile,
+    "itemWeapontype" | "hasSubweapon" | "effectiveData" | "effectiveLifecycle" | "mechanicalInputs">>;
 
 export interface WeaponAcquisitionIndex {
   repositoryRoot: string;
@@ -227,11 +229,33 @@ export function validateWeaponBalanceEvidence(
       validateTacticalModLockEvidence(itemName, record, index.repositoryRoot,
         evidencePath, issuePath, issues);
     }
+    if (entry.code === "mechanic.tactical-flex-numeric") {
+      validateTacticalModLockEvidence(itemName, record, index.repositoryRoot,
+        evidencePath, issuePath, issues);
+    }
+    if (entry.code === "mechanic.tactical-free-crush") {
+      validateTacticalFreeCrushEvidence(itemName, record, index.repositoryRoot,
+        evidencePath, issuePath, issues);
+    }
+    if (entry.code === "mechanic.tactical-semi-auto-release") {
+      validateTacticalSemiAutoReleaseEvidence(itemName, record, index.repositoryRoot,
+        evidencePath, issuePath, issues);
+    }
+    if (entry.code === "mechanic.tactical-slot-b" || entry.code === "mechanic.tactical-slot-c") {
+      validateTacticalSlotEvidence(itemName, record, index.repositoryRoot,
+        evidencePath, entry.evidenceRef, issuePath, issues);
+    }
     if (entry.code === "mechanic.semi-auto") {
       validateSemiAutoEvidence(itemName, record, index.repositoryRoot,
         evidencePath, issuePath, issues);
     }
+    if (entry.code === "mechanic.piercing-smg-crit") {
+      validatePiercingSmgCritEvidence(record, priceContext, evidencePath, issuePath, issues);
+    }
   });
+
+  validateSpecialAttackBidirectional(record, priceContext, issues);
+  validateTacticalSlotFamilyUniqueness(record, issues);
 
   const valid = !issues.some((issue) => issue.severity === "error");
   return {
@@ -331,6 +355,295 @@ function validateSemiAutoEvidence(
   if (!isSemi || !Number.isFinite(cap) || cap <= 1) {
     addError(issues, "semi_auto_policy_mismatch", issuePath,
       "semi-auto +1 requires singleshoot=true and capacity>1");
+  }
+}
+
+function loadSingleWeaponItemFromEvidence(
+  itemName: string,
+  repositoryRoot: string,
+  evidencePath: string | undefined,
+  issuePath: string,
+  invalidCode: string,
+  mismatchCode: string,
+  issues: WeaponBalanceEvidenceIssue[]
+): { item: Record<string, unknown>; merged: Record<string, unknown>; effectiveLifecycle: unknown } | undefined {
+  if (!evidencePath) return undefined;
+  const items: Record<string, unknown>[] = [];
+  const collect = (value: unknown): void => {
+    if (Array.isArray(value)) { value.forEach(collect); return; }
+    if (!isObject(value)) return;
+    if (value.name === itemName && value.type === "武器") items.push(value);
+    Object.values(value).forEach(collect);
+  };
+  try {
+    const source = fs.readFileSync(path.join(repositoryRoot, evidencePath), "utf8");
+    collect(new XMLParser({ ignoreAttributes: false, trimValues: true }).parse(source));
+  } catch {
+    addError(issues, invalidCode, issuePath, "evidence must be a readable current weapon XML");
+    return undefined;
+  }
+  const item = items.length === 1 ? items[0] : undefined;
+  if (!item || !isObject(item.data)) {
+    addError(issues, mismatchCode, issuePath,
+      `evidence must contain exactly one weapon definition named ${itemName}`);
+    return undefined;
+  }
+  return { item, merged: item.data, effectiveLifecycle: item.lifecycle };
+}
+
+function resolveMergedWeaponFields(
+  item: Record<string, unknown>,
+  profileKey: string
+): { merged: Record<string, unknown>; effectiveLifecycle: unknown } {
+  const baseData = isObject(item.data) ? item.data : {};
+  const variant = profileKey === "data" ? {} : item[profileKey];
+  const merged = { ...baseData, ...(isObject(variant) ? variant : {}) };
+  const effectiveLifecycle = isObject(variant) && variant.lifecycle !== undefined
+    ? variant.lifecycle
+    : item.lifecycle;
+  return { merged, effectiveLifecycle };
+}
+
+function inferWeaponType(item: Record<string, unknown>, evidencePath: string | undefined): string {
+  const explicit = typeof item.weapontype === "string" ? item.weapontype.trim() : "";
+  if (explicit) return explicit;
+  const base = evidencePath ? path.basename(evidencePath, ".xml") : "";
+  const parts = base.split("_");
+  return parts.length >= 3 ? parts[parts.length - 1] ?? "" : "";
+}
+
+/** 战术版免费破击槽（WBR-WL-018）：必须封闭改装、物理底盘、实际配置破击且满足定向准入资格。 */
+function validateTacticalFreeCrushEvidence(
+  itemName: string,
+  record: WeaponBalanceAuditRecord,
+  repositoryRoot: string,
+  evidencePath: string | undefined,
+  issuePath: string,
+  issues: WeaponBalanceEvidenceIssue[]
+): void {
+  validateTacticalModLockEvidence(itemName, record, repositoryRoot, evidencePath, issuePath, issues);
+  const loaded = loadSingleWeaponItemFromEvidence(
+    itemName, repositoryRoot, evidencePath, issuePath,
+    "tactical_free_crush_evidence_invalid", "tactical_free_crush_item_mismatch", issues
+  );
+  if (!loaded) return;
+  const { merged } = resolveMergedWeaponFields(loaded.item, record.profileKey);
+  const dt = String(merged.damagetype ?? "").trim();
+  const mt = String(merged.magictype ?? "").trim();
+  const wt = inferWeaponType(loaded.item, evidencePath);
+  const use = String(loaded.item.use ?? "").trim();
+  const fullHpCrit = String(merged.criticalhit ?? "").trim() === "满血暴击";
+  const allowedTags = new Set(["立场", "装甲", "机械", "生化", "凡俗", "精英", "首领"]);
+  if (record.damageType !== 1 || dt !== "破击" || !allowedTags.has(mt)) {
+    addError(issues, "tactical_free_crush_policy_mismatch", issuePath,
+      `tactical free crush requires damageType=1, damagetype=破击 and supported magictype (got dt=${dt || "<empty>"}, mt=${mt || "<empty>"})`);
+    return;
+  }
+  if (mt === "首领" && !fullHpCrit) {
+    addError(issues, "tactical_free_crush_eligibility_mismatch", issuePath,
+      "首领 free crush requires native criticalhit=满血暴击");
+  }
+  if (mt === "精英" && !fullHpCrit && !(["手枪", "手枪2"].includes(use) && ["手枪", "冲锋枪"].includes(wt))) {
+    addError(issues, "tactical_free_crush_eligibility_mismatch", issuePath,
+      "精英 free crush requires native criticalhit=满血暴击 or pistol-slot 手枪/冲锋枪");
+  }
+  if (mt === "凡俗" && !["机枪", "压制机枪"].includes(wt)) {
+    addError(issues, "tactical_free_crush_eligibility_mismatch", issuePath,
+      "凡俗 free crush is restricted to 机枪/压制机枪");
+  }
+}
+
+/** 战术版半自动解除迁移层（WBR-WL-019）：必须封闭改装、当前已解除 singleshoot、capacity>1 且 interval<=360。 */
+function validateTacticalSemiAutoReleaseEvidence(
+  itemName: string,
+  record: WeaponBalanceAuditRecord,
+  repositoryRoot: string,
+  evidencePath: string | undefined,
+  issuePath: string,
+  issues: WeaponBalanceEvidenceIssue[]
+): void {
+  validateTacticalModLockEvidence(itemName, record, repositoryRoot, evidencePath, issuePath, issues);
+  const loaded = loadSingleWeaponItemFromEvidence(
+    itemName, repositoryRoot, evidencePath, issuePath,
+    "tactical_semi_auto_release_evidence_invalid", "tactical_semi_auto_release_item_mismatch", issues
+  );
+  if (!loaded) return;
+  const { merged } = resolveMergedWeaponFields(loaded.item, record.profileKey);
+  const ss = merged.singleshoot;
+  const isSemi = ss === true || String(ss).trim().toLowerCase() === "true";
+  const cap = Number(merged.capacity);
+  const interval = Number(merged.interval);
+  if (isSemi || !Number.isFinite(cap) || cap <= 1 || !Number.isFinite(interval) || interval > 360) {
+    addError(issues, "tactical_semi_auto_release_policy_mismatch", issuePath,
+      `semi-auto release requires singleshoot!=true, capacity>1 and interval<=360 (got ss=${String(ss)}, cap=${cap}, interval=${interval})`);
+  }
+}
+
+function parseTacticalSlotKind(evidenceRef: string | undefined): string | undefined {
+  if (!evidenceRef) return undefined;
+  const match = /#slot=([a-z0-9-]+)(?:$|&|,)/i.exec(evidenceRef);
+  return match?.[1]?.toLowerCase();
+}
+
+function tacticalSlotFamily(kind: string): string {
+  if (kind.startsWith("silencer-")) return "silencer";
+  return kind;
+}
+
+const SUPPORTED_TACTICAL_SLOT_KINDS = new Set([
+  "reload-20",
+  "vampirism-3",
+  "impact-sqrt35",
+  "crit-20",
+  "gunshield-50",
+  "flashlight-25",
+  "laser",
+  "silencer-km",
+  "silencer-damper",
+  "subweapon",
+  "choke"
+]);
+
+/** 战术版 B/C 非数值机制槽双向核验（WBR-WL-020）。 */
+function validateTacticalSlotEvidence(
+  itemName: string,
+  record: WeaponBalanceAuditRecord,
+  repositoryRoot: string,
+  evidencePath: string | undefined,
+  evidenceRef: string | undefined,
+  issuePath: string,
+  issues: WeaponBalanceEvidenceIssue[]
+): void {
+  validateTacticalModLockEvidence(itemName, record, repositoryRoot, evidencePath, issuePath, issues);
+  const kind = parseTacticalSlotKind(evidenceRef);
+  if (!kind || !SUPPORTED_TACTICAL_SLOT_KINDS.has(kind)) {
+    addError(issues, "tactical_slot_kind_invalid", `${issuePath}.evidenceRef`,
+      `tactical slot entry must declare #slot=<supported-kind>, got ${evidenceRef ?? "<empty>"}`);
+    return;
+  }
+  const loaded = loadSingleWeaponItemFromEvidence(
+    itemName, repositoryRoot, evidencePath, issuePath,
+    "tactical_slot_evidence_invalid", "tactical_slot_item_mismatch", issues
+  );
+  if (!loaded) return;
+  const { merged, effectiveLifecycle } = resolveMergedWeaponFields(loaded.item, record.profileKey);
+  const use = String(loaded.item.use ?? "").trim();
+  const wt = inferWeaponType(loaded.item, evidencePath);
+  const lightParam = isObject(effectiveLifecycle) && isObject(effectiveLifecycle.attr_equipmentLight) &&
+    isObject(effectiveLifecycle.attr_equipmentLight.init) && isObject(effectiveLifecycle.attr_equipmentLight.init.initParam)
+    ? effectiveLifecycle.attr_equipmentLight.init.initParam : undefined;
+
+  if (kind === "reload-20" && !(Number(merged.reloadPenalty) <= -20)) {
+    addError(issues, "tactical_slot_xml_mismatch", issuePath, "slot reload-20 requires XML reloadPenalty <= -20");
+  } else if (kind === "vampirism-3" && !(Number(merged.vampirism) >= 3)) {
+    addError(issues, "tactical_slot_xml_mismatch", issuePath, "slot vampirism-3 requires XML vampirism >= 3");
+  } else if (kind === "impact-sqrt35") {
+    const imp = Number(merged.impact);
+    if (!Number.isFinite(imp) || imp <= 0 || imp > 111 || !["手枪", "大威力手枪", "冲锋枪"].includes(wt)) {
+      addError(issues, "tactical_slot_xml_mismatch", issuePath,
+        `slot impact-sqrt35 requires pistol-caliber gun with compressed impact 1..111 (got wt=${wt}, impact=${imp})`);
+    }
+  } else if (kind === "crit-20") {
+    const critRaw = String(merged.criticalhit ?? "").trim();
+    const critNum = Number(critRaw);
+    if (critRaw === "满血暴击" || !Number.isFinite(critNum) || critNum < 20 || critNum > 70) {
+      addError(issues, "tactical_slot_xml_mismatch", issuePath,
+        `slot crit-20 requires numeric criticalhit in 20..70 and not 满血暴击 (got ${critRaw || "<empty>"})`);
+    }
+  } else if (kind === "gunshield-50") {
+    const hp = Number(merged.hp ?? 0);
+    const mp = Number(merged.mp ?? 0);
+    const def = Number(merged.defence ?? 0);
+    if (use !== "长枪" || !(Number(merged.toughness) >= 50) || hp > 0 || mp > 0 || def > 0) {
+      addError(issues, "tactical_slot_xml_mismatch", issuePath,
+        "slot gunshield-50 is restricted to 长枪 with toughness>=50 and no bonus hp/mp/defence");
+    }
+  } else if (kind === "flashlight-25") {
+    const isFlashlight = lightParam && String(lightParam.kind) === "flashlight" &&
+      (lightParam.builtinDefense === true || String(lightParam.builtinDefense) === "true") &&
+      Number(lightParam.evasionBonus) >= 20;
+    if (!isFlashlight) {
+      addError(issues, "tactical_slot_xml_mismatch", issuePath,
+        "slot flashlight-25 requires attr_equipmentLight(kind=flashlight, builtinDefense=true, evasionBonus>=20)");
+    }
+  } else if (kind === "laser") {
+    const isLaser = lightParam && String(lightParam.kind) === "laser" && Number(merged.bulletsize) > 0;
+    if (!isLaser) {
+      addError(issues, "tactical_slot_xml_mismatch", issuePath,
+        "slot laser requires attr_equipmentLight(kind=laser) and positive bulletsize");
+    }
+  } else if (kind === "silencer-km") {
+    if (String(merged.silence ?? "").trim() !== "300" || !(Number(merged.slay) >= 8)) {
+      addError(issues, "tactical_slot_xml_mismatch", issuePath,
+        "slot silencer-km requires XML silence=300 and slay>=8");
+    }
+  } else if (kind === "silencer-damper") {
+    if (String(merged.silence ?? "").trim() !== "90%" || !(Number(merged.slay) >= 5)) {
+      addError(issues, "tactical_slot_xml_mismatch", issuePath,
+        "slot silencer-damper requires XML silence=90% and slay>=5");
+    }
+  } else if (kind === "subweapon") {
+    if (loaded.item.subweapon === undefined && merged.subweapon === undefined) {
+      addError(issues, "tactical_slot_xml_mismatch", issuePath,
+        "slot subweapon requires <subweapon> in weapon XML");
+    }
+  } else if (kind === "choke") {
+    if (wt !== "霰弹枪" || !(Number(merged.diffusion) > 0) || !(Number(merged.diffusion) <= 6)) {
+      addError(issues, "tactical_slot_xml_mismatch", issuePath,
+        "slot choke requires 霰弹枪 with compressed diffusion <= 6");
+    }
+  }
+}
+
+function validateTacticalSlotFamilyUniqueness(
+  record: WeaponBalanceAuditRecord,
+  issues: WeaponBalanceEvidenceIssue[]
+): void {
+  const slotB = record.budgetBreakdown.find((entry) => entry.code === "mechanic.tactical-slot-b");
+  const slotC = record.budgetBreakdown.find((entry) => entry.code === "mechanic.tactical-slot-c");
+  if (!slotB || !slotC) return;
+  const kindB = parseTacticalSlotKind(slotB.evidenceRef);
+  const kindC = parseTacticalSlotKind(slotC.evidenceRef);
+  if (kindB && kindC && tacticalSlotFamily(kindB) === tacticalSlotFamily(kindC)) {
+    addError(issues, "tactical_slot_family_duplicate", "weaponBalanceAudit.budgetBreakdown",
+      `tactical slots B and C cannot claim the same effect family (${kindB} / ${kindC})`);
+  }
+}
+
+function validatePiercingSmgCritEvidence(
+  record: WeaponBalanceAuditRecord,
+  context: WeaponPriceEvidenceContext | undefined,
+  evidencePath: string | undefined,
+  issuePath: string,
+  issues: WeaponBalanceEvidenceIssue[]
+): void {
+  if (!context?.effectiveData) return;
+  const wt = context.itemWeapontype ?? (evidencePath ? path.basename(evidencePath, ".xml").split("_").pop() ?? "" : "");
+  const level = context.runtimeInputs.level;
+  const minCrit = level >= 45 ? 40 : level >= 30 ? 30 : 20;
+  const critNum = Number(context.effectiveData.criticalhit);
+  if (wt !== "冲锋枪" || !(record.pierce > 1) || !Number.isFinite(critNum) || critNum < minCrit) {
+    addError(issues, "piercing_smg_crit_policy_mismatch", issuePath,
+      `WBR-WL-016 requires piercing 冲锋枪 with criticalhit>=${minCrit} (got wt=${wt || "<empty>"}, pierce=${record.pierce}, crit=${String(context.effectiveData.criticalhit)})`);
+  }
+}
+
+function validateSpecialAttackBidirectional(
+  record: WeaponBalanceAuditRecord,
+  context: WeaponPriceEvidenceContext | undefined,
+  issues: WeaponBalanceEvidenceIssue[]
+): void {
+  if (!context?.effectiveData && !context?.mechanicalInputs) return;
+  const dt = String(context.mechanicalInputs?.damagetype ?? context.effectiveData?.damagetype ?? "").trim();
+  const hasSpecial = record.budgetBreakdown.some((entry) => entry.code === "mechanic.special-attack");
+  const hasFreeCrush = record.budgetBreakdown.some((entry) => entry.code === "mechanic.tactical-free-crush");
+  if (dt === "破击" && !hasSpecial && !hasFreeCrush) {
+    addError(issues, "special_attack_budget_missing", "weaponBalanceAudit.budgetBreakdown",
+      "weapon with damagetype=破击 must declare mechanic.special-attack (WBR-WL-014) or mechanic.tactical-free-crush (WBR-WL-018)");
+  }
+  if (hasSpecial && dt !== "破击") {
+    addError(issues, "special_attack_damage_type_mismatch", "weaponBalanceAudit.budgetBreakdown",
+      `mechanic.special-attack requires XML damagetype=破击 (got ${dt || "<empty>"})`);
   }
 }
 

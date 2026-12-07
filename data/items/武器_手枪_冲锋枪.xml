@@ -862,8 +862,10 @@
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>30</bulletsize>
         <power>146</power>
-        <impact>50</impact>
+        <impact>25</impact>
         <criticalhit>20</criticalhit>
+        <silence>300</silence>
+        <slay>8</slay>
         <reloadPenalty>-17</reloadPenalty>
       </data>
       <balance>
@@ -882,7 +884,7 @@
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:419331b1</inputDigest>
+            <inputDigest>fnv1a32:850a27b5</inputDigest>
             <auditRef>weapon:MP5战术版:data</auditRef>
           </data>
         </profiles>
@@ -1022,7 +1024,9 @@
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>30</bulletsize>
         <power>150</power>
-        <impact>50</impact>
+        <impact>25</impact>
+        <damagetype>破击</damagetype>
+        <magictype>立场</magictype>
         <criticalhit>10</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
       </data>
@@ -1042,7 +1046,7 @@
             <formula>1</formula>
             <status>confirmed</status>
             <displayEligible>true</displayEligible>
-            <inputDigest>fnv1a32:0a80c846</inputDigest>
+            <inputDigest>fnv1a32:caa39b80</inputDigest>
             <auditRef>weapon:P90战术版:data</auditRef>
           </data>
         </profiles>
@@ -1143,8 +1147,8 @@
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>30</bulletsize>
         <power>158</power>
-        <impact>30</impact>
-        <criticalhit>20</criticalhit>
+        <impact>19</impact>
+        <criticalhit>40</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
       </data>
       <balance>
@@ -1163,7 +1167,7 @@
             <formula>1</formula>
             <status>confirmed</status>
             <displayEligible>true</displayEligible>
-            <inputDigest>fnv1a32:641535fc</inputDigest>
+            <inputDigest>fnv1a32:178da9d5</inputDigest>
             <auditRef>weapon:UZI战术版:data</auditRef>
           </data>
         </profiles>
@@ -1563,7 +1567,9 @@
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>30</bulletsize>
         <power>283</power>
-        <impact>60</impact>
+        <impact>27</impact>
+        <damagetype>破击</damagetype>
+        <magictype>精英</magictype>
         <criticalhit>30</criticalhit>
         <reloadPenalty>-17</reloadPenalty>
       </data>
@@ -1583,7 +1589,7 @@
             <formula>1</formula>
             <status>confirmed</status>
             <displayEligible>true</displayEligible>
-            <inputDigest>fnv1a32:72c38df4</inputDigest>
+            <inputDigest>fnv1a32:7a6c6797</inputDigest>
             <auditRef>weapon:极品UZI战术版:data</auditRef>
           </data>
         </profiles>
@@ -1882,8 +1888,10 @@
         <clipname>冲锋枪达姆弹弹药</clipname>
         <bulletsize>15</bulletsize>
         <power>200</power>
-        <impact>100</impact>
-        <criticalhit>20</criticalhit>
+        <impact>35</impact>
+        <criticalhit>40</criticalhit>
+        <silence>300</silence>
+        <slay>8</slay>
         <reloadPenalty>-17</reloadPenalty>
       </data>
       <balance>
@@ -1902,7 +1910,7 @@
             <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:37daa8d2</inputDigest>
+            <inputDigest>fnv1a32:95d68a3a</inputDigest>
             <auditRef>weapon:Glock18战术版:data</auditRef>
           </data>
         </profiles>
@@ -1938,8 +1946,10 @@
         <clipname>冲锋枪钢芯穿甲弹</clipname>
         <bulletsize>30</bulletsize>
         <power>300</power>
-        <impact>50</impact>
+        <impact>25</impact>
         <criticalhit>40</criticalhit>
+        <silence>300</silence>
+        <slay>8</slay>
         <reloadPenalty>-17</reloadPenalty>
       </data>
       <balance>
@@ -1958,7 +1968,7 @@
             <formula>1</formula>
             <status>confirmed</status>
             <displayEligible>true</displayEligible>
-            <inputDigest>fnv1a32:f5452a21</inputDigest>
+            <inputDigest>fnv1a32:d452441d</inputDigest>
             <auditRef>weapon:MP7极品战术版:data</auditRef>
           </data>
         </profiles>
