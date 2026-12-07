@@ -7,6 +7,7 @@ import org.flashNight.arki.item.equipment.SubweaponDataUtil;
 import org.flashNight.arki.item.equipment.EquipmentConfigManager;
 import org.flashNight.arki.item.equipment.EquipmentLifecyclePolicy;
 import org.flashNight.arki.item.equipment.RifleDamageConversion;
+import org.flashNight.arki.component.Damage.CritResolver;
 import org.flashNight.arki.item.ItemUtil;
 
 /** 
@@ -102,6 +103,7 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         if (data.criticalhitUpgrade > 0 && value.level > 1) {
             data.criticalhit = Number(data.criticalhit) + (value.level - 1) * data.criticalhitUpgrade;
         }
+        var baseCriticalNum:Number = Number(data.criticalhit);
 
         // Step 2: 构建基础强化倍率
         var baseMultiplier:Object = buildBaseMultiplier(value.level, config.levelStatList);
@@ -126,6 +128,14 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
             data.velocity = hostSpeed > SLUG_BASE_VELOCITY ? hostSpeed : SLUG_BASE_VELOCITY;
         }
         applyOperatorsInOrder(data, baseMultiplier, modifiers);
+        // 装备侧数值暴击率封顶：既允许正常加法叠高，又限制在总期望护栏内，不倒砍原生高暴击宿主。
+        if (typeof data.criticalhit == "number" && isFinite(data.criticalhit)) {
+            var critCeiling:Number = (isFinite(baseCriticalNum) && baseCriticalNum > CritResolver.MAX_EQUIP_CRIT_RATE)
+                ? baseCriticalNum : CritResolver.MAX_EQUIP_CRIT_RATE;
+            if (data.criticalhit > critCeiling) {
+                data.criticalhit = critCeiling;
+            }
+        }
         if (modifiers.rifleDamageConversion) data.rifleDamageConversion = modifiers.rifleDamageConversion;
         if (modifiers.rifleDamageConversion.authoritative === true
                 || (modifiers.quartzPhysicalLock && data.damagetype == "物理")) {

@@ -263,11 +263,17 @@ namespace CF7Launcher.Guardian.HitNumbers
             int flags = HitNumberPacking.Flags(item.Packed);
             Color mainColor = item.MainColorOverride ?? ResolveMainColor(item.Packed);
             Color labelColor = item.EffectTextColorOverride ?? mainColor;
-            string mainText = HitNumberPacking.IsMiss(item.Packed) ? "MISS" : CombatNumberValue.Format(
+            bool isMiss = HitNumberPacking.IsMiss(item.Packed);
+            string mainText = isMiss ? "MISS" : CombatNumberValue.Format(
                 item.Value, item.Kind == CombatNumberKind.HealHp);
             _segments.Add(new TextSegment(mainText, mainColor, mainPt, false));
 
             float labelPtBase = 20f * item.CombinedScale * pixPerFlash;
+            if (!isMiss && (flags & 64) != 0 && VisualFlagScale(item, 6) > 0f)
+            {
+                float pt = Clamp(labelPtBase * VisualFlagScale(item, 6), 4f, 40f);
+                _segments.Add(new TextSegment(" 暴", Color.FromArgb(0xFF, 0xD7, 0x00), pt, true));
+            }
             if ((flags & 8) != 0 && !string.IsNullOrEmpty(item.EffectText) && VisualFlagScale(item, 3) > 0f)
             {
                 float pt = Clamp(labelPtBase * VisualFlagScale(item, 3), 4f, 40f);

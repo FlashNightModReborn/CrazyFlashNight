@@ -606,7 +606,7 @@ namespace CF7Launcher.Guardian.HitNumbers
             bool isGraze = MainColorId == 7 || MainColorId == 8 || segDamageSize <= 19;
             if (isGraze && !isFirst && gapSeconds < 0.30)
                 return 0;
-            if (isFirst || gapSeconds >= 0.30 || (average > 0 && segment.Damage >= average * 1.35))
+            if (isFirst || (segFlags & 64) != 0 || gapSeconds >= 0.30 || (average > 0 && segment.Damage >= average * 1.35))
                 return 2;
             return 1;
         }

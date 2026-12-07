@@ -4030,7 +4030,9 @@ onClipEvent (enterFrame) {
         
         // 暴击逻辑
         if (_parent._parent.手枪暴击) {
-            if (!isNaN(Number(_parent._parent.手枪暴击))) {
+            if (typeof _parent._parent.手枪暴击 == "function") {
+                子弹属性.暴击 = _parent._parent.手枪暴击;
+            } else if (!isNaN(Number(_parent._parent.手枪暴击))) {
 				子弹属性.暴击率 = Number(_parent._parent.手枪暴击);
                 子弹属性.暴击 = function(当前子弹) {
                     if (_root.成功率(当前子弹.暴击率)) {
@@ -4131,7 +4133,9 @@ onClipEvent (enterFrame) {
         
         // 暴击逻辑
         if (_parent._parent.手枪2暴击) {
-            if (!isNaN(Number(_parent._parent.手枪2暴击))) {
+            if (typeof _parent._parent.手枪2暴击 == "function") {
+                子弹属性.暴击 = _parent._parent.手枪2暴击;
+            } else if (!isNaN(Number(_parent._parent.手枪2暴击))) {
 				子弹属性.暴击率 = Number(_parent._parent.手枪2暴击);
                 子弹属性.暴击 = function(当前子弹) {
                     if (_root.成功率(当前子弹.暴击率)) {
@@ -8304,7 +8308,11 @@ onClipEvent (enterFrame) {
 		}
 		if (_parent._parent.手枪暴击)
 		{
-			if (!isNaN(Number(_parent._parent.手枪暴击)))
+			if (typeof _parent._parent.手枪暴击 == "function")
+			{
+				子弹属性.暴击 = _parent._parent.手枪暴击;
+			}
+			else if (!isNaN(Number(_parent._parent.手枪暴击)))
 			{
 				子弹属性.暴击 = function(当前子弹)
 				{
@@ -8457,7 +8465,11 @@ onClipEvent (load) {
 		}
 		if (_parent._parent.手枪2暴击)
 		{
-			if (!isNaN(Number(_parent._parent.手枪2暴击)))
+			if (typeof _parent._parent.手枪2暴击 == "function")
+			{
+				子弹属性.暴击 = _parent._parent.手枪2暴击;
+			}
+			else if (!isNaN(Number(_parent._parent.手枪2暴击)))
 			{
 				子弹属性.暴击 = function(当前子弹)
 				{
@@ -8608,7 +8620,11 @@ onClipEvent (load) {
 		}
 		if (_parent._parent.手枪暴击)
 		{
-			if (!isNaN(Number(_parent._parent.手枪暴击)))
+			if (typeof _parent._parent.手枪暴击 == "function")
+			{
+				子弹属性.暴击 = _parent._parent.手枪暴击;
+			}
+			else if (!isNaN(Number(_parent._parent.手枪暴击)))
 			{
 				子弹属性.暴击 = function(当前子弹)
 				{
@@ -8758,7 +8774,11 @@ onClipEvent (load) {
 		}
 		if (_parent._parent.手枪2暴击)
 		{
-			if (!isNaN(Number(_parent._parent.手枪2暴击)))
+			if (typeof _parent._parent.手枪2暴击 == "function")
+			{
+				子弹属性.暴击 = _parent._parent.手枪2暴击;
+			}
+			else if (!isNaN(Number(_parent._parent.手枪2暴击)))
 			{
 				子弹属性.暴击 = function(当前子弹)
 				{
@@ -8925,7 +8945,11 @@ onClipEvent (load) {
 		}
 		if (_parent._parent.手枪暴击)
 		{
-			if (!isNaN(Number(_parent._parent.手枪暴击)))
+			if (typeof _parent._parent.手枪暴击 == "function")
+			{
+				子弹属性.暴击 = _parent._parent.手枪暴击;
+			}
+			else if (!isNaN(Number(_parent._parent.手枪暴击)))
 			{
 				子弹属性.暴击 = function(当前子弹)
 				{
@@ -9005,7 +9029,11 @@ onClipEvent (load) {
 		}
 		if (_parent._parent.手枪2暴击)
 		{
-			if (!isNaN(Number(_parent._parent.手枪2暴击)))
+			if (typeof _parent._parent.手枪2暴击 == "function")
+			{
+				子弹属性.暴击 = _parent._parent.手枪2暴击;
+			}
+			else if (!isNaN(Number(_parent._parent.手枪2暴击)))
 			{
 				子弹属性.暴击 = function(当前子弹)
 				{

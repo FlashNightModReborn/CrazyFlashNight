@@ -1608,6 +1608,7 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
         result += testEquipmentCalculator_PureVsNormal();
         result += testEquipmentCalculator_UseSwitchMatching();
         result += testEquipmentCalculator_BaseSwitchAndOverridePrecedence();
+        result += testEquipmentCalculator_CritFlatAndCeiling();
         result += testSwitchStrikeCore_ProfileConfiguration();
         result += testEquipmentCalculator_QualifiedHandgunHitBehavior();
         result += testEquipmentCalculator_GrayGooCompleteProfileContract();
@@ -1909,6 +1910,57 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
               breakDamage.data.damagetype + "/" + magicDamage.data.damagetype + "，暴击=" +
               matrixOnly.data.criticalhit + "/" + critOrderA.data.criticalhit + "/" +
               critOrderB.data.criticalhit + "）\n";
+    }
+
+    /** 暴击 flat 加算不倒扣、不污染满血暴击字符串且遵守 70% 上限。 */
+    private static function testEquipmentCalculator_CritFlatAndCeiling():String {
+        EquipmentConfigManager.loadConfig({
+            levelStatList: [1, 1.0],
+            decimalPropDict: {}
+        });
+
+        ModRegistry.loadModData([
+            {name: "测试加暴击瞄具", use: "长枪,手枪", stats: {flat: {criticalhit: 20}}},
+            {name: "测试加暴击弹药", use: "长枪,手枪", stats: {flat: {criticalhit: 30}}},
+            {name: "测试保底暴击弹药", use: "长枪,手枪", stats: {merge: {criticalhit: 30}}}
+        ]);
+
+        var registry:Object = {
+            测试加暴击瞄具: ModRegistry.getModData("测试加暴击瞄具"),
+            测试加暴击弹药: ModRegistry.getModData("测试加暴击弹药"),
+            测试保底暴击弹药: ModRegistry.getModData("测试保底暴击弹药")
+        };
+        var cfg:Object = EquipmentConfigManager.getFullConfig();
+
+        var stacked:Object = EquipmentCalculator.calculatePure(
+            {name: "原生40暴击枪", use: "手枪", data: {criticalhit: 40}},
+            {level: 1, mods: ["测试加暴击瞄具"]}, cfg, registry);
+        var capped:Object = EquipmentCalculator.calculatePure(
+            {name: "原生40暴击枪", use: "手枪", data: {criticalhit: 40}},
+            {level: 1, mods: ["测试加暴击瞄具", "测试加暴击弹药"]}, cfg, registry);
+        var fullHpGun:Object = EquipmentCalculator.calculatePure(
+            {name: "满血狙", use: "长枪", data: {criticalhit: "满血暴击"}},
+            {level: 1, mods: ["测试加暴击瞄具"]}, cfg, registry);
+        var nativeHigh:Object = EquipmentCalculator.calculatePure(
+            {name: "原生80暴击枪", use: "长枪", data: {criticalhit: 80}},
+            {level: 1, mods: ["测试加暴击瞄具"]}, cfg, registry);
+        var mergedHigh:Object = EquipmentCalculator.calculatePure(
+            {name: "原生40保底枪", use: "长枪", data: {criticalhit: 40}},
+            {level: 1, mods: ["测试保底暴击弹药"]}, cfg, registry);
+
+        var passed:Boolean = (
+            stacked.data.criticalhit === 60 &&
+            capped.data.criticalhit === 70 &&
+            fullHpGun.data.criticalhit === "满血暴击" &&
+            nativeHigh.data.criticalhit === 80 &&
+            mergedHigh.data.criticalhit === 40
+        );
+
+        return passed
+            ? "✓ 暴击加算与上限约束测试通过\n"
+            : "✗ 暴击加算与上限约束测试失败（60=" + stacked.data.criticalhit +
+              "，cap70=" + capped.data.criticalhit + "，fullHp=" + fullHpGun.data.criticalhit +
+              "，native80=" + nativeHigh.data.criticalhit + "，merge40=" + mergedHigh.data.criticalhit + "）\n";
     }
 
     /** 切手技默认公式与挂环的重量/冲击配置回归。 */

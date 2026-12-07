@@ -133,6 +133,7 @@ class org.flashNight.arki.component.Damage.DodgeStateDamageHandle extends BaseDa
                 damageNumber = NaN;
                 target.损伤值 = 0;
                 damageSize *= 0.5;
+                result._efFlags &= ~64; // 清除未命中段的 EF_CRIT
                 result.dodgeStatus = "MISS";
                 break;
             case "格挡":
@@ -147,6 +148,7 @@ class org.flashNight.arki.component.Damage.DodgeStateDamageHandle extends BaseDa
                     damageNumber = NaN;
                     target.损伤值 = 0;
                     damageSize *= 0.5;
+                    result._efFlags &= ~64; // 清除未命中段的 EF_CRIT
                     result.dodgeStatus = "MISS";
                 }
                 break;

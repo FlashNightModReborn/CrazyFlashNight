@@ -87,7 +87,9 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         }
 
         test_Crit_基础暴击();
+        test_Crit_EF_CRIT标记与不暴击();
         test_Crit_canHandle();
+        test_CritResolver_规范化与非连乘合成();
 
         test_DodgeState_默认路径();
         test_DodgeState_跳弹();
@@ -130,8 +132,40 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
             破坏力: 100,
             暴击: function(b:Object):Number { return 1.5; }
         };
-        h.handleBulletDamage(bullet, null, null, null, freshResult());
+        var r:DamageResult = freshResult();
+        h.handleBulletDamage(bullet, null, null, null, r);
         assertFloatEq(150, bullet.破坏力, 0.01, "Crit: 100*1.5=150");
+        assertTrue((r._efFlags & 64) != 0, "Crit: mult>1 置位 EF_CRIT(bit6)");
+        assertEq(32, r.damageSize, "Crit: 暴击字号至少为32");
+    }
+
+    private static function test_Crit_EF_CRIT标记与不暴击():Void {
+        var h:CritDamageHandle = CritDamageHandle.getInstance();
+        var bulletNoCrit:Object = {
+            破坏力: 100,
+            暴击: function(b:Object):Number { return 1.0; }
+        };
+        var rNo:DamageResult = freshResult();
+        h.handleBulletDamage(bulletNoCrit, null, null, null, rNo);
+        assertFloatEq(100, bulletNoCrit.破坏力, 0.01, "Crit未暴击: 破坏力不变");
+        assertTrue((rNo._efFlags & 64) == 0, "Crit未暴击: EF_CRIT不置位");
+        assertEq(28, rNo.damageSize, "Crit未暴击: damageSize保持28");
+
+        var bulletFallback:Object = {
+            破坏力: 100,
+            暴击: "满血暴击",
+            hitTarget: {hp: 100, hp满血值: 100}
+        };
+        var rFb:DamageResult = freshResult();
+        h.handleBulletDamage(bulletFallback, null, null, null, rFb);
+        assertFloatEq(150, bulletFallback.破坏力, 0.01, "Crit冷路径满血暴击: 100*1.5=150");
+        assertTrue((rFb._efFlags & 64) != 0, "Crit冷路径满血暴击: EF_CRIT置位");
+
+        var bulletInvalid:Object = {破坏力: 100, 暴击: {}};
+        var rInv:DamageResult = freshResult();
+        h.handleBulletDamage(bulletInvalid, null, null, null, rInv);
+        assertFloatEq(100, bulletInvalid.破坏力, 0.01, "Crit冷路径空对象: 不产生NaN");
+        assertTrue((rInv._efFlags & 64) == 0, "Crit冷路径空对象: 不置位EF_CRIT");
     }
 
     private static function test_Crit_canHandle():Void {
@@ -139,6 +173,34 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         assertTrue(h.canHandle({暴击: function():Number { return 2; }}), "Crit.canHandle: 有暴击=true");
         assertTrue(!h.canHandle({暴击: null}), "Crit.canHandle: null=false");
         assertTrue(!h.canHandle({}), "Crit.canHandle: 无属性=false");
+    }
+
+    private static function test_CritResolver_规范化与非连乘合成():Void {
+        var customFn:Function = function(b:Object):Number { return 1.8; };
+        assertTrue(CritResolver.fromConfig(customFn) === customFn, "CritResolver: Function原样透传引用");
+        assertTrue(CritResolver.fromConfig(0) == null, "CritResolver: 0返回null");
+        assertTrue(CritResolver.fromConfig(false) == null, "CritResolver: false返回null");
+        assertTrue(CritResolver.fromConfig(null) == null, "CritResolver: null返回null");
+
+        var fullHpFn:Function = CritResolver.fromConfig("满血暴击");
+        assertTrue(fullHpFn != null, "CritResolver: 满血暴击生成函数");
+        assertFloatEq(1.5, fullHpFn({hitTarget: {hp: 500, hp满血值: 500}}), 0.01, "CritResolver满血: 满血=1.5");
+        assertFloatEq(1.0, fullHpFn({hitTarget: {hp: 400, hp满血值: 500}}), 0.01, "CritResolver满血: 非满血=1.0");
+        assertFloatEq(1.0, fullHpFn({}), 0.01, "CritResolver满血: 缺失target安全返回1.0");
+
+        var structFn:Function = CritResolver.fromConfig({cond: "fullHp", mult: 1.75});
+        assertFloatEq(1.75, structFn({hitTarget: {hp: 100, hp满血值: 100}}), 0.01, "CritResolver结构对象: 自定义倍率1.75");
+
+        var oldSuccessRate = _root.成功率;
+        _root.成功率 = function(rate:Number):Boolean { return rate >= 25; };
+        var composedHigh:Function = CritResolver.composeWithBonusRate(fullHpFn, 30);
+        assertFloatEq(1.5, composedHigh({hitTarget: {hp: 500, hp满血值: 500}}), 0.01,
+            "CritResolver非连乘: 满血1.5与加成不连乘, 保持1.5");
+        assertFloatEq(1.5, composedHigh({hitTarget: {hp: 400, hp满血值: 500}}), 0.01,
+            "CritResolver并发回补: 基础未暴击时按加成触发1.5");
+        var composedCustom:Function = CritResolver.composeWithBonusRate(function():Number { return 2.5; }, 30);
+        assertFloatEq(2.5, composedCustom({}), 0.01, "CritResolver兼容legacy高倍率: 保留2.5");
+        _root.成功率 = oldSuccessRate;
     }
 
     // ==================== DodgeStateDamageHandle ====================
@@ -183,10 +245,12 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         var bullet:Object = {伤害类型: "物理", 是否为敌人: true, flags: 0};
         var target:Object = {损伤值: 100, hp: 300, 防御力: 50};
         var r:DamageResult = freshResult();
-        r.damageSize = 28;
+        r.damageSize = 32;
+        r._efFlags = 64;
         h.handleBulletDamage(bullet, null, target, mockManager("躲闪"), r);
         assertEq(0, target.损伤值, "DodgeState躲闪: 损伤=0");
         assertEq("MISS", r.dodgeStatus, "DodgeState躲闪: MISS状态");
+        assertTrue((r._efFlags & 64) == 0, "DodgeState躲闪: 清除EF_CRIT(bit6)");
     }
 
     private static function test_DodgeState_真伤免疫闪避():Void {

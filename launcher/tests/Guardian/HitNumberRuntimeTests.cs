@@ -843,5 +843,26 @@ namespace CF7Launcher.Tests.Guardian
             }
             return false;
         }
+
+        [Fact]
+        public void CritFlagSegment_PlansAndRendersWithoutBorderClip()
+        {
+            string projectRoot = FindProjectRootForFonts();
+            if (projectRoot != null) CF7Launcher.Fonts.RuntimeFontCatalog.Configure(projectRoot);
+
+            List<HitNumberSegment> segments = BuildSegment();
+            segments[0].Damage = 150;
+            segments[0].Packed = HitNumberPacking.Create(64, false, 32, 2);
+
+            HitNumberLayoutFrame frame = HitNumberLayoutEngine.BuildFrame(
+                segments,
+                1.55,
+                HitNumberLayoutCandidate.BalancedSummary);
+            HitNumberPaintItem item = Assert.Single(frame.Items);
+            Assert.Equal(64, HitNumberPacking.Flags(item.Packed) & 64);
+
+            HitNumberRenderRegion region = HitNumberRenderPlanner.Plan(frame, 1600, 900);
+            AssertPaddedRenderFits(frame, region, HitNumberDisplayMode.Balanced);
+        }
     }
 }

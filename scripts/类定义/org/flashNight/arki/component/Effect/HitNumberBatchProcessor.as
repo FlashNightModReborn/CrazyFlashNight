@@ -37,7 +37,7 @@
  *     bit 3 (8):    EF_DMG_TYPE_LABEL — 真/魔法属性标签
  *     bit 4 (16):   EF_CRUSH_LABEL    — 破击属性标签
  *     bit 5 (32):   EF_LIFESTEAL      — 吸血
- *     bit 6 (64):   [保留]
+ *     bit 6 (64):   EF_CRIT           — 暴击
  *     bit 7 (128):  isEnemy           — EF_EXECUTE 颜色选择（敌/友）
  *     bit 8 (256):  EF_SHIELD         — 护盾吸收
  *   bit  9        (1 bit):  isMISS（闪避状态）

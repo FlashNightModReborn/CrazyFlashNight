@@ -196,10 +196,8 @@
                     </percentage>
                     <flat>
                         <accuracy>6</accuracy>
-                    </flat>
-                    <override>
                         <criticalhit>10</criticalhit>
-                    </override>
+                    </flat>
                 </use>
             </useSwitch>
             <!-- 电力适配：激光器在电力结构支持下稳定性提升 -->
@@ -983,9 +981,9 @@
             <!-- 电力适配：谐振腔在电力结构支持下激活暴击模块 -->
             <tagSwitch>
                 <tag name="电力">
-                    <override>
+                    <merge>
                         <criticalhit>30</criticalhit>
-                    </override>
+                    </merge>
                 </tag>
             </tagSwitch>
             <bulletSwitch>

@@ -1392,5 +1392,44 @@ namespace CF7Launcher.Tests.Guardian
             }
             return false;
         }
+
+        [Fact]
+        public void CritFlagBit6_AddsLabelPromotesToTier2WithoutShakeAndSuppressesOnMiss()
+        {
+            var critSeg = Segment(1, "crit-tgt", 1.0, 300);
+            critSeg.Packed = HitNumberPacking.Create(64, false, 32, 2);
+
+            HitNumberLayoutFrame detail = HitNumberLayoutEngine.BuildFrame(
+                new[] { critSeg },
+                1.05,
+                HitNumberLayoutCandidate.FixedBurstStack);
+            Assert.Equal("暴", Assert.Single(detail.WorldRows).AttributeSummary);
+
+            var acc = new HitNumberBalancedAccumulator();
+            var regularFollowup = Segment(2, "crit-tgt", 1.15, 300);
+            regularFollowup.Packed = HitNumberPacking.Create(0, false, 28, 2);
+            var critFollowup = Segment(3, "crit-tgt", 1.25, 300);
+            critFollowup.Packed = HitNumberPacking.Create(64, false, 32, 2);
+
+            acc.AddRange(new[] { critSeg, regularFollowup }, 0, 2);
+            HitNumberBalancedLane midLane = Assert.Single(acc.Snapshot(1.15));
+            Assert.Equal(1, midLane.LastHitTier);
+
+            acc.AddRange(new[] { critFollowup }, 0, 1);
+            HitNumberBalancedLane critLane = Assert.Single(acc.Snapshot(1.25));
+            Assert.Equal(2, critLane.LastHitTier);
+            Assert.Equal(64, critLane.Flags & 64);
+            critLane.ComputeShake(1.26, out float sx, out float sy);
+            Assert.Equal(0f, sx);
+            Assert.Equal(0f, sy);
+
+            var missCrit = Segment(4, "miss-tgt", 1.30, 0);
+            missCrit.Packed = HitNumberPacking.Create(64, true, 16, 2);
+            HitNumberLayoutFrame missDetail = HitNumberLayoutEngine.BuildFrame(
+                new[] { missCrit },
+                1.35,
+                HitNumberLayoutCandidate.FixedBurstStack);
+            Assert.Equal(string.Empty, Assert.Single(missDetail.WorldRows).AttributeSummary);
+        }
     }
 }

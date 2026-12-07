@@ -2578,6 +2578,7 @@
         var labels = [];
         if ((packed & 512) !== 0) labels.push('MISS');
         else labels.push(String(segment.damage));
+        if ((packed & 512) === 0 && (flags & 64) !== 0) labels.push('暴');
         if ((flags & 8) !== 0 && segment.effectText) labels.push(String(segment.effectText));
         if ((flags & 16) !== 0) labels.push(String(segment.effectEmoji || '') + String(segment.effectText || '破'));
         if ((flags & 1) !== 0) labels.push('溃');

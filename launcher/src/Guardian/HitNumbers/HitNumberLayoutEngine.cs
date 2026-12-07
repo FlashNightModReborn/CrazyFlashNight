@@ -1612,6 +1612,8 @@ namespace CF7Launcher.Guardian.HitNumbers
             {
                 HitNumberSegment segment = segments[i].Segment;
                 int flags = HitNumberPacking.Flags(segment.Packed);
+                if (!HitNumberPacking.IsMiss(segment.Packed) && (flags & 64) != 0)
+                    AddLabel(labels, seen, "暴");
                 if ((flags & 8) != 0 && !string.IsNullOrWhiteSpace(segment.EffectText))
                     AddLabel(labels, seen, segment.EffectText.Trim());
                 if ((flags & 16) != 0)
@@ -1837,6 +1839,9 @@ namespace CF7Launcher.Guardian.HitNumbers
             int flags = HitNumberPacking.Flags(packed);
             float labelVisualSize = Math.Max(4f, Math.Min(40f, 20f * combinedScale));
             float densityScale = Clamp(semanticDensityScale, 0f, 1f);
+            if (!HitNumberPacking.IsMiss(packed) && (flags & 64) != 0)
+                AddEstimatedLabel(ref width, ref maximumEm, 2,
+                    labelVisualSize, EstimateFlagScale(flagScales, 6) * densityScale);
             if ((flags & 8) != 0 && !string.IsNullOrEmpty(effectText))
                 AddEstimatedLabel(ref width, ref maximumEm, effectText.Length + 1,
                     labelVisualSize, EstimateFlagScale(flagScales, 3) * densityScale);

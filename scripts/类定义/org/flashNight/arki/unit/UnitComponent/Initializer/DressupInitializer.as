@@ -10,6 +10,7 @@ import org.flashNight.arki.unit.UnitComponent.Aggro.SilenceStrategyFactory;
 import org.flashNight.arki.item.equipment.SubweaponDataUtil;
 import org.flashNight.arki.unit.UnitComponent.Initializer.SetEffectController;
 import org.flashNight.arki.unit.UnitComponent.Initializer.RuntimeEquipmentProjection;
+import org.flashNight.arki.component.Damage.CritResolver;
 
 /**
  * DressupInitializer - 装备初始化器
@@ -1186,25 +1187,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             target[prefix + "吸血"] = data.vampirism ? data.vampirism : 0;
             target[prefix + "击溃"] = data.rout ? data.rout : 0;
             target[prefix + "命中加成"] = data.accuracy ? data.accuracy : 0;
-            //target[prefix + "暴击"] = data.criticalhit ? data.criticalhit : null;
-            var temp_criticalhit = data.criticalhit ? data.criticalhit : null;
-            if (!isNaN(Number(temp_criticalhit))) {
-                target[prefix + "暴击"] = function(当前子弹) {
-                    if (_root.成功率(Number(temp_criticalhit))) {
-                        return 1.5;
-                    }
-                    return 1;
-                };
-            } else if (temp_criticalhit == "满血暴击") {
-                target[prefix + "暴击"] = function(当前子弹) {
-                    if (当前子弹.hitTarget.hp >= 当前子弹.hitTarget.hp满血值) {
-                        return 1.5;
-                    }
-                    return 1;
-                };
-            } else {
-                target[prefix + "暴击"] = null;
-            }
+            target[prefix + "暴击"] = CritResolver.fromConfig(data.criticalhit);
             target[prefix + "斩杀"] = data.slay ? data.slay : 0;
             // 处理消音属性
             target[prefix + "消音"] = data.silence ? data.silence : null;
@@ -1230,71 +1213,38 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         }
     }
 
+    private static function clearWeaponProperties(target:Object, prefix:String, hasSilence:Boolean):Void {
+        target[prefix + "伤害类型"] = "物理";
+        target[prefix + "魔法伤害属性"] = null;
+        target[prefix + "毒"] = 0;
+        target[prefix + "吸血"] = 0;
+        target[prefix + "击溃"] = 0;
+        target[prefix + "命中加成"] = 0;
+        target[prefix + "暴击"] = null;
+        target[prefix + "斩杀"] = 0;
+        if (hasSilence) {
+            target[prefix + "消音"] = null;
+            target[prefix + "消音策略"] = null;
+        }
+    }
+
     private static function removePrimaryProperty(target:MovieClip){
-        target.长枪伤害类型 = "物理";
-        target.长枪魔法伤害属性 = null;
-        target.长枪毒 = 0;
-        target.长枪吸血 = 0;
-        target.长枪击溃 = 0;
-        target.长枪命中加成 = 0;
-        target.长枪暴击 = null;
-        target.长枪斩杀 = 0;
-        target.长枪消音 = null;
-        target.长枪消音策略 = null;
+        clearWeaponProperties(target, "长枪", true);
     }
     private static function removeSecondary1Property(target:MovieClip){
-        target.手枪伤害类型 = "物理";
-        target.手枪魔法伤害属性 = null;
-        target.手枪毒 = 0;
-        target.手枪吸血 = 0;
-        target.手枪击溃 = 0;
-        target.手枪命中加成 = 0;
-        target.手枪暴击 = null;
-        target.手枪斩杀 = 0;
-        target.手枪消音 = null;
-        target.手枪消音策略 = null;
+        clearWeaponProperties(target, "手枪", true);
     }
     private static function removeSecondary2Property(target:MovieClip){
-        target.手枪2伤害类型 = "物理";
-        target.手枪2魔法伤害属性 = null;
-        target.手枪2毒 = 0;
-        target.手枪2吸血 = 0;
-        target.手枪2击溃 = 0;
-        target.手枪2命中加成 = 0;
-        target.手枪2暴击 = null;
-        target.手枪2斩杀 = 0;
-        target.手枪2消音 = null;
-        target.手枪2消音策略 = null;
+        clearWeaponProperties(target, "手枪2", true);
     }
     private static function removeMeleeProperty(target:MovieClip){
-        target.兵器伤害类型 = "物理";
-        target.兵器魔法伤害属性 = null;
-        target.兵器毒 = 0;
-        target.兵器吸血 = 0;
-        target.兵器击溃 = 0;
-        target.兵器命中加成 = 0;
-        target.兵器暴击 = null;
-        target.兵器斩杀 = 0;
+        clearWeaponProperties(target, "兵器", false);
     }
     private static function removeHandProperty(target:MovieClip){
-        target.空手伤害类型 = "物理";
-        target.空手魔法伤害属性 = null;
-        target.空手毒 = 0;
-        target.空手吸血 = 0;
-        target.空手击溃 = 0;
-        target.空手命中加成 = 0;
-        target.空手暴击 = null;
-        target.空手斩杀 = 0;
+        clearWeaponProperties(target, "空手", false);
     }
     private static function removeGrenadeProperty(target:MovieClip){
-        target.手雷伤害类型 = "物理";
-        target.手雷魔法伤害属性 = null;
-        target.手雷毒 = 0;
-        target.手雷吸血 = 0;
-        target.手雷击溃 = 0;
-        target.手雷命中加成 = 0;
-        target.手雷暴击 = null;
-        target.手雷斩杀 = 0;
+        clearWeaponProperties(target, "手雷", false);
     }
 
 

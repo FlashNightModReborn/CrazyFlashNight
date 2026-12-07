@@ -111,6 +111,7 @@ class org.flashNight.arki.component.Damage.DamageResult {
      * bit 3 (8):   EF_DMG_TYPE_LABEL — 真/魔法属性标签
      * bit 4 (16):  EF_CRUSH_LABEL    — 破击属性标签
      * bit 5 (32):  EF_LIFESTEAL      — 吸血
+     * bit 6 (64):  EF_CRIT           — 暴击
      * bit 7 (128): isEnemy（用于 EF_EXECUTE 颜色选择）
      * bit 8 (256): EF_SHIELD         — 护盾吸收
      * @type {Number}
@@ -535,7 +536,7 @@ class org.flashNight.arki.component.Damage.DamageResult {
             pkd = packed;
             if (dmg < 0) {
                 dmg = 0;
-                pkd = pkd | MISS_BIT;
+                pkd = (pkd | MISS_BIT) & ~64;
             }
             HitNumberBatchProcessor.enqueueRaw(
                 dmg, pkd,

@@ -47,7 +47,7 @@ class org.flashNight.arki.component.Damage.CritDamageHandle extends BaseDamageHa
 
     /**
      * 处理暴击伤害。
-     * 根据子弹的暴击属性调整子弹的破坏力。
+     * 根据子弹的暴击属性调整子弹的破坏力，并在实际暴击（mult > 1）时置位 EF_CRIT 与字号提示。
      *
      * @param bullet 子弹对象
      * @param shooter 射击者对象
@@ -56,8 +56,21 @@ class org.flashNight.arki.component.Damage.CritDamageHandle extends BaseDamageHa
      * @param result 伤害结果对象
      */
     public function handleBulletDamage(bullet:Object, shooter:Object, target:Object, manager:Object, result:DamageResult):Void {
-        // 调整子弹的破坏力以反映暴击效果
-        bullet.破坏力 *= bullet.暴击(bullet);
+        var critFn = bullet.暴击;
+        var mult:Number = (typeof critFn == "function")
+            ? critFn(bullet)
+            : CritResolver.evaluateFallback(critFn, bullet);
+        if (mult > 1) {
+            bullet.破坏力 *= mult;
+            if (result != null) {
+                result._efFlags |= 64; // EF_CRIT (bit 6)
+                if (result.damageSize < 32) {
+                    result.damageSize = 32;
+                }
+            }
+        } else if (mult > 0 && mult < 1) {
+            bullet.破坏力 *= mult;
+        }
     }
 
     /**

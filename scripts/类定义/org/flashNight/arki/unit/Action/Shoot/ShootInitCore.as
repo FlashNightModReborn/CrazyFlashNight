@@ -9,6 +9,7 @@ import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
 import org.flashNight.arki.unit.UnitComponent.Aggro.SilenceStrategyFactory;
 import org.flashNight.arki.bullet.BulletComponent.Type.BulletTypeUtil;
 import org.flashNight.arki.component.StatHandler.DodgeHandler;
+import org.flashNight.arki.component.Damage.CritResolver;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.gesh.object.*;
 import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
@@ -893,29 +894,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
      * @return 返回暴击判断函数
      */
     public static function createCritLogic(critValue:Object):Function {
-        // 允许外部直接传入暴击判断函数（DressupInitializer 已将 XML 映射为函数的场景）
-        if (typeof critValue == "function") {
-            return Function(critValue);
-        }
-        if (!isNaN(Number(critValue))) {
-            var critRate:Number = Number(critValue);
-            return function(当前子弹:Object):Number {
-                if (_root.成功率(critRate)) {
-                    return 1.5;
-                }
-                return 1.0;
-            };
-        } else if (critValue == "满血暴击") {
-            return function(当前子弹:Object):Number {
-                if (当前子弹.hitTarget.hp >= 当前子弹.hitTarget.hp满血值) {
-                    return 1.5;
-                }
-                return 1.0;
-            };
-        }
-        return function(当前子弹:Object):Number {
-            return 1.0;
-        };
+        return CritResolver.createLogic(critValue);
     }
 
     /**

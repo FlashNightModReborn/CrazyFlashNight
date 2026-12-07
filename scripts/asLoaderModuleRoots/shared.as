@@ -337,3 +337,4 @@ org.flashNight.arki.component.Buff.BuffManager;
 org.flashNight.arki.component.Buff.PropertyContainer;
 org.flashNight.gesh.property.PropertyAccessor;
 org.flashNight.arki.component.Buff.StateInfo;
+org.flashNight.arki.component.Damage.CritResolver;

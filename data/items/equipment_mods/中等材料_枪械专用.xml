@@ -9,9 +9,9 @@
         <name>小型液晶屏</name>
         <use>长枪,手枪</use>
         <stats>
-            <override>
+            <flat>
                 <criticalhit>20</criticalhit>
-            </override>
+            </flat>
             <!-- 电力适配：电子显示组件在电力结构支持下信息处理能力提升 -->
             <tagSwitch>
                 <tag name="电力">
@@ -30,10 +30,8 @@
         <name>烈性火药</name>
         <use>手枪,长枪</use>
         <stats>
-            <override>
-                <criticalhit>30</criticalhit>
-            </override>
             <flat>
+                <criticalhit>30</criticalhit>
                 <accuracy>-10</accuracy>  <!-- 命中期望伤害: -2.62% -->
                 <diffusion>5</diffusion>
             </flat>

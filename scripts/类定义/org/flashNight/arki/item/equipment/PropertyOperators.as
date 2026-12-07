@@ -38,11 +38,18 @@ class org.flashNight.arki.item.equipment.PropertyOperators {
         if (!addProp) return;
 
         for (var key:String in addProp) {
-            var addVal:Number = addProp[key];
+            var addVal:Number = Number(addProp[key]);
             if (isNaN(addVal)) continue;
 
             if (prop[key] !== undefined) {
-                prop[key] += addVal;
+                if (typeof prop[key] == "number") {
+                    prop[key] += addVal;
+                } else {
+                    var numVal:Number = Number(prop[key]);
+                    if (!isNaN(numVal)) {
+                        prop[key] = numVal + addVal;
+                    }
+                }
             } else {
                 prop[key] = initValue + addVal;
             }

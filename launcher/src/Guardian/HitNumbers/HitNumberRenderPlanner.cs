@@ -139,6 +139,8 @@ namespace CF7Launcher.Guardian.HitNumbers
                 : NumberAdvance(item.Value, item.Kind == CombatNumberKind.HealHp));
             int flags = HitNumberPacking.Flags(item.Packed);
             float labelScale = item.CombinedScale * scaleX;
+            if (!HitNumberPacking.IsMiss(item.Packed) && (flags & 64) != 0)
+                Label(20f, 40f, 6, 1.4f);
             if ((flags & 8) != 0 && !string.IsNullOrEmpty(item.EffectText))
                 Label(20f, 40f, 3, 0.35f, item.EffectText);
             string crushText = string.IsNullOrEmpty(item.CrushText) ? item.EffectText : item.CrushText;
