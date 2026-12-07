@@ -1,0 +1,554 @@
+{
+  "schema": "cf7.issue422.validation.v1",
+  "testedCommit": "8841d3d84ccae6beddcd6bb8874e6b90cf9b0928",
+  "parent": "9296c6ebfc2ac3b69267121c7ad9492854751099",
+  "testedTree": "ca6ce7935cf68f4025c4973de64ed3952210a0ac",
+  "candidate": {
+    "id": "c-61603cb08c91-577d9d4686-20261207t183124290z-3a4a3c4a",
+    "build": "61603CB08C91A75A302E4D2F770FCF2C4146716D647F9ED0D8BBA8F4F1F02A00",
+    "payloadClosure": "D1E078C6891BBC5295B7BA1F02FDDC0CC8E9773B5AF2A968202A6C28D181EB4C",
+    "integrityFiles": 43,
+    "releasePolicy": true
+  },
+  "productionSwfSha256": {
+    "scripts/asLoader.swf": "49a77517cd4359b9eb167b1f5e091c152ce2cc2a1de7dcc25e0fc74b7f095386",
+    "scripts/asLoaderShared.swf": "2c219320dd1a5ed5f14c52e4a104380f2da4d9f06cdc58ff9ddc0b9096d3a4d6",
+    "scripts/asLoaderLogic.swf": "70349fcb0aa208f4711d2dfa8ae5a4195597cae35da2aa683329f76a28430032",
+    "flashswf/arts/things0.swf": "0f517ff66521141c862c4a31dd14cc2d91d72074da853b714a423d22fcc63f0f",
+    "flashswf/arts/new/原体融合生物.swf": "1d17e6ca5e9c867bd3b684332e0c7847069430428b972072c17747f6dae87d32"
+  },
+  "candidateGame": {
+    "entry": "Normal arena panel and signed match in an isolated test save",
+    "stage": "DEATH MATCH角斗场",
+    "input": "Authorized R1 probe through the real Host and the latched AVM1 keyboard.",
+    "fixtures": "Two named real zombie combatants spawned before input. A is nearer. B has higher HP. Position and HP are sampled directly from the game. F triggers the Han sword skill. Space triggers the first quick skill.",
+    "outcome": "All six cases finished in a standing state. A dead actor can be removed from the display list after the zero-HP sample.",
+    "cases": [
+      {
+        "skill": "兽王崩拳",
+        "scenario": "death",
+        "actorUID": -1828,
+        "actionUID": -3913,
+        "keyboardEpoch": 23,
+        "setup": {
+          "nearHp": 316.5,
+          "farHp": 18096.0,
+          "actorX": 380.0,
+          "nearX": 525.0,
+          "farX": 770.0
+        },
+        "phase1": {
+          "actionFrame": 5,
+          "inputFrame": 1617,
+          "keysDown": {
+            "E": false,
+            "Shift": false
+          },
+          "tracking": true,
+          "selection": "距离/顺序",
+          "target": "A",
+          "targetUID": -3898,
+          "targetHp": 316.5,
+          "x": 380.0,
+          "z": 484.0
+        },
+        "phase2": {
+          "actionFrame": 22,
+          "inputFrame": 1643,
+          "keysDown": {
+            "E": false,
+            "Shift": false
+          },
+          "tracking": true,
+          "selection": "距离/顺序",
+          "target": "B",
+          "targetUID": -3893,
+          "targetHp": 17543.0,
+          "x": 648.05,
+          "z": 484.0
+        },
+        "lastActionFrame": 46,
+        "endState": "空手站立",
+        "secondTargetEndHp": 15952.0,
+        "samples": 42,
+        "firstTargetDeath": {
+          "actionFrame": 7,
+          "hp": 0.0,
+          "nextTargetObservedAtFrame": 10,
+          "nextTargetUID": -3893
+        }
+      },
+      {
+        "skill": "兽王崩拳",
+        "scenario": "e-shift",
+        "actorUID": -1828,
+        "actionUID": -4688,
+        "keyboardEpoch": 27,
+        "setup": {
+          "nearHp": 7417.5,
+          "farHp": 18096.0,
+          "actorX": 380.0,
+          "nearX": 525.0,
+          "farX": 770.0
+        },
+        "phase1": {
+          "actionFrame": 6,
+          "inputFrame": 2370,
+          "keysDown": {
+            "E": true,
+            "Shift": false
+          },
+          "tracking": true,
+          "selection": "血量/倒序",
+          "target": "B",
+          "targetUID": -4669,
+          "targetHp": 18096.0,
+          "x": 621.55,
+          "z": 484.0
+        },
+        "phase2": {
+          "actionFrame": 22,
+          "inputFrame": 2395,
+          "keysDown": {
+            "E": false,
+            "Shift": true
+          },
+          "tracking": false,
+          "selection": "距离/顺序",
+          "target": "B",
+          "targetUID": -4669,
+          "targetHp": 17413.0,
+          "x": 577.3,
+          "z": 484.0
+        },
+        "lastActionFrame": 48,
+        "endState": "空手站立",
+        "secondTargetEndHp": 17413.0,
+        "samples": 41
+      },
+      {
+        "skill": "兽王崩拳",
+        "scenario": "shift-e",
+        "actorUID": -1828,
+        "actionUID": -4298,
+        "keyboardEpoch": 25,
+        "setup": {
+          "nearHp": 7417.5,
+          "farHp": 18096.0,
+          "actorX": 380.0,
+          "nearX": 525.0,
+          "farX": 770.0
+        },
+        "phase1": {
+          "actionFrame": 6,
+          "inputFrame": 1992,
+          "keysDown": {
+            "E": false,
+            "Shift": true
+          },
+          "tracking": false,
+          "selection": "距离/顺序",
+          "target": "A",
+          "targetUID": -4283,
+          "targetHp": 7417.5,
+          "x": 405.0,
+          "z": 484.0
+        },
+        "phase2": {
+          "actionFrame": 22,
+          "inputFrame": 2017,
+          "keysDown": {
+            "E": true,
+            "Shift": false
+          },
+          "tracking": true,
+          "selection": "血量/倒序",
+          "target": "B",
+          "targetUID": -4278,
+          "targetHp": 17573.0,
+          "x": 455.0,
+          "z": 484.0
+        },
+        "lastActionFrame": 47,
+        "endState": "空手站立",
+        "secondTargetEndHp": 16047.0,
+        "samples": 40
+      },
+      {
+        "skill": "追踪五连",
+        "scenario": "death",
+        "actorUID": -1828,
+        "actionUID": -3738,
+        "keyboardEpoch": 22,
+        "setup": {
+          "nearHp": 316.5,
+          "farHp": 18096.0,
+          "actorX": 380.0,
+          "nearX": 525.0,
+          "farX": 770.0
+        },
+        "phase1": {
+          "actionFrame": 4,
+          "inputFrame": 1505,
+          "keysDown": {
+            "E": false,
+            "Shift": false
+          },
+          "tracking": true,
+          "selection": "距离/顺序",
+          "target": "A",
+          "targetUID": -3727,
+          "targetHp": 316.5,
+          "x": 380.0,
+          "z": 484.0
+        },
+        "phase2": {
+          "actionFrame": 39,
+          "inputFrame": 1552,
+          "keysDown": {
+            "E": false,
+            "Shift": false
+          },
+          "tracking": true,
+          "selection": "距离/顺序",
+          "target": "B",
+          "targetUID": -3722,
+          "targetHp": 15189.0,
+          "x": 616.65,
+          "z": 484.0
+        },
+        "lastActionFrame": 64,
+        "endState": "兵器站立",
+        "secondTargetEndHp": 11301.0,
+        "samples": 55,
+        "firstTargetDeath": {
+          "actionFrame": 12,
+          "hp": 0.0,
+          "nextTargetObservedAtFrame": 18,
+          "nextTargetUID": -3722
+        }
+      },
+      {
+        "skill": "追踪五连",
+        "scenario": "e-shift",
+        "actorUID": -1828,
+        "actionUID": -4521,
+        "keyboardEpoch": 26,
+        "setup": {
+          "nearHp": 7417.5,
+          "farHp": 18096.0,
+          "actorX": 380.0,
+          "nearX": 525.0,
+          "farX": 770.0
+        },
+        "phase1": {
+          "actionFrame": 5,
+          "inputFrame": 2250,
+          "keysDown": {
+            "E": true,
+            "Shift": false
+          },
+          "tracking": true,
+          "selection": "血量/倒序",
+          "target": "B",
+          "targetUID": -4504,
+          "targetHp": 18096.0,
+          "x": 380.0,
+          "z": 484.0
+        },
+        "phase2": {
+          "actionFrame": 38,
+          "inputFrame": 2295,
+          "keysDown": {
+            "E": false,
+            "Shift": true
+          },
+          "tracking": false,
+          "selection": "距离/顺序",
+          "target": "B",
+          "targetUID": -4504,
+          "targetHp": 15300.0,
+          "x": 348.25,
+          "z": 484.0
+        },
+        "lastActionFrame": 65,
+        "endState": "兵器站立",
+        "secondTargetEndHp": 11820.0,
+        "samples": 51
+      },
+      {
+        "skill": "追踪五连",
+        "scenario": "shift-e",
+        "actorUID": -1828,
+        "actionUID": -4141,
+        "keyboardEpoch": 24,
+        "setup": {
+          "nearHp": 7417.5,
+          "farHp": 18096.0,
+          "actorX": 380.0,
+          "nearX": 525.0,
+          "farX": 770.0
+        },
+        "phase1": {
+          "actionFrame": 4,
+          "inputFrame": 1875,
+          "keysDown": {
+            "E": false,
+            "Shift": true
+          },
+          "tracking": false,
+          "selection": "距离/顺序",
+          "target": "A",
+          "targetUID": -4128,
+          "targetHp": 7417.5,
+          "x": 380.0,
+          "z": 484.0
+        },
+        "phase2": {
+          "actionFrame": 38,
+          "inputFrame": 1915,
+          "keysDown": {
+            "E": true,
+            "Shift": false
+          },
+          "tracking": true,
+          "selection": "血量/倒序",
+          "target": "B",
+          "targetUID": -4123,
+          "targetHp": 16596.0,
+          "x": 355.0,
+          "z": 484.0
+        },
+        "lastActionFrame": 65,
+        "endState": "兵器站立",
+        "secondTargetEndHp": 12966.0,
+        "samples": 49
+      }
+    ],
+    "wgcPresentationVerified": false,
+    "physicalKeyboardVerified": false,
+    "foregroundQualificationRunner": "tools/cf7-agent/follow-motion-e2e.js"
+  },
+  "nativeAssetTest": {
+    "runner": "scripts/run-ground-follow-assets.ps1",
+    "cases": 6,
+    "timelineAndDamageVerdict": "PASS",
+    "groundMotionPasses": 1125,
+    "combatTelemetryPasses": 28,
+    "advanceRushPostCompilePlacements": 15
+  },
+  "deathRecoveryAbba": {
+    "runner": "scripts/run-ground-recovery-abba.ps1",
+    "baseline": "Frozen S0a reference",
+    "order": [
+      "A1",
+      "B1",
+      "B2",
+      "A2"
+    ],
+    "warmFramesPerBlockAndSize": 50,
+    "timedBatchesPerBlockAndSize": 30,
+    "unit": "ms per recovery round",
+    "measurements": [
+      {
+        "block": "A1",
+        "n": 16,
+        "rounds": 256,
+        "p50": 0.96484375,
+        "p95": 1.3203125,
+        "max": 1.79296875
+      },
+      {
+        "block": "A1",
+        "n": 64,
+        "rounds": 192,
+        "p50": 2.83854166666667,
+        "p95": 3.765625,
+        "max": 4.03645833333333
+      },
+      {
+        "block": "A1",
+        "n": 128,
+        "rounds": 128,
+        "p50": 5.1171875,
+        "p95": 7.5078125,
+        "max": 8.0859375
+      },
+      {
+        "block": "B1",
+        "n": 16,
+        "rounds": 256,
+        "p50": 0.7734375,
+        "p95": 1.09765625,
+        "max": 1.17578125
+      },
+      {
+        "block": "B1",
+        "n": 64,
+        "rounds": 192,
+        "p50": 1.28125,
+        "p95": 1.68229166666667,
+        "max": 1.69270833333333
+      },
+      {
+        "block": "B1",
+        "n": 128,
+        "rounds": 128,
+        "p50": 1.5625,
+        "p95": 2.671875,
+        "max": 2.8046875
+      },
+      {
+        "block": "B2",
+        "n": 16,
+        "rounds": 256,
+        "p50": 0.54296875,
+        "p95": 0.6796875,
+        "max": 0.9453125
+      },
+      {
+        "block": "B2",
+        "n": 64,
+        "rounds": 192,
+        "p50": 0.927083333333333,
+        "p95": 1.359375,
+        "max": 1.40625
+      },
+      {
+        "block": "B2",
+        "n": 128,
+        "rounds": 128,
+        "p50": 1.5234375,
+        "p95": 2.6171875,
+        "max": 2.8515625
+      },
+      {
+        "block": "A2",
+        "n": 16,
+        "rounds": 256,
+        "p50": 1.0546875,
+        "p95": 1.71484375,
+        "max": 1.73046875
+      },
+      {
+        "block": "A2",
+        "n": 64,
+        "rounds": 192,
+        "p50": 2.97395833333333,
+        "p95": 3.96354166666667,
+        "max": 4.15104166666667
+      },
+      {
+        "block": "A2",
+        "n": 128,
+        "rounds": 128,
+        "p50": 5.625,
+        "p95": 8.15625,
+        "max": 8.296875
+      }
+    ],
+    "scanCounts": [
+      {
+        "block": "A1",
+        "n": 16,
+        "scans": 15,
+        "after": 0
+      },
+      {
+        "block": "A1",
+        "n": 64,
+        "scans": 63,
+        "after": 0
+      },
+      {
+        "block": "A1",
+        "n": 128,
+        "scans": 127,
+        "after": 0
+      },
+      {
+        "block": "B1",
+        "n": 16,
+        "scans": 15,
+        "after": 0
+      },
+      {
+        "block": "B1",
+        "n": 64,
+        "scans": 63,
+        "after": 0
+      },
+      {
+        "block": "B1",
+        "n": 128,
+        "scans": 127,
+        "after": 0
+      },
+      {
+        "block": "B2",
+        "n": 16,
+        "scans": 15,
+        "after": 0
+      },
+      {
+        "block": "B2",
+        "n": 64,
+        "scans": 63,
+        "after": 0
+      },
+      {
+        "block": "B2",
+        "n": 128,
+        "scans": 127,
+        "after": 0
+      },
+      {
+        "block": "A2",
+        "n": 16,
+        "scans": 15,
+        "after": 0
+      },
+      {
+        "block": "A2",
+        "n": 64,
+        "scans": 63,
+        "after": 0
+      },
+      {
+        "block": "A2",
+        "n": 128,
+        "scans": 127,
+        "after": 0
+      }
+    ]
+  },
+  "regression": {
+    "targetedHostPass": 100,
+    "agentNodePass": 64,
+    "trustedControllerPass": 31,
+    "fullHost": {
+      "total": 9744,
+      "passed": 9689,
+      "skipped": 45,
+      "failures": [
+        "CF7Launcher.Tests.Guardian.WorldOverlayOrderTests.RealWindows_CoveredHudRecoversWithHiddenDamageNumberAnchor",
+        "CF7Launcher.Tests.Guardian.WorldOverlayOrderTests.RealWindows_ExternalForegroundDoesNotReorderOrActivateAnything",
+        "CF7Launcher.Tests.Guardian.WorldOverlayOrderTests.RealWindows_HiddenHudIsNeverAnAnchorAndDisposedQueueCannotMutate",
+        "CF7Launcher.Tests.Guardian.WorldOverlayOrderTests.RealWindows_HiddenOrMinimizedOwnerDoesNotResurrectTheWorld(minimized: False)",
+        "CF7Launcher.Tests.Guardian.WorldOverlayOrderTests.RealWindows_HiddenOrMinimizedOwnerDoesNotResurrectTheWorld(minimized: True)",
+        "CF7Launcher.Tests.Guardian.WorldOverlayOrderTests.RealWindows_LifecycleRestoresAfterSynchronousOrderingHasSettled(trigger: \"hud\")",
+        "CF7Launcher.Tests.Guardian.WorldOverlayOrderTests.RealWindows_LifecycleRestoresAfterSynchronousOrderingHasSettled(trigger: \"owner\")",
+        "CF7Launcher.Tests.Guardian.WorldOverlayOrderTests.RealWindows_LifecycleRestoresAfterSynchronousOrderingHasSettled(trigger: \"world\")",
+        "CF7Launcher.Tests.Guardian.WorldOverlayOrderTests.RealWindows_PanelGateAndHiddenWorldRemainSuppressed",
+        "CF7Launcher.Tests.Tasks.LootTaskTests.MapChestNonEmptyClose_AckLossAndDetach_UserStashedQueryProvesAndSettles"
+      ]
+    },
+    "sameFailuresOnPristineParent": true
+  },
+  "release": {
+    "verifiedScope": "main source and compiled game resources",
+    "launcherPromotedByThisTask": false,
+    "physicalStandardEntryVerified": false,
+    "steamDistributionVerified": false
+  }
+}
