@@ -244,7 +244,7 @@ async function runNative(root, args, plan) {
     const coherenceText = execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-InputFormat", "None", "-File",
       path.join(root, "tools", "verify-runtime-bundle-v2.ps1"), "-ProjectRoot", root,
       "-DeploymentRoot", candidateRoot, "-FrozenSourceCommitOid", sourceCommit, "-Json"],
-    { cwd: root, encoding: "utf8", timeout: 60000, maxBuffer: 16 * 1024 * 1024 });
+    { cwd: root, encoding: "utf8", timeout: 180000, maxBuffer: 16 * 1024 * 1024 });
     fs.writeFileSync(path.join(runDir, "source-runtime-coherence.log"), coherenceText);
     write("source-runtime-coherence.json", parseFrozenCoherence(coherenceText));
     const resolved = RuntimeGuard.resolveCandidateIdentityBeforeMutation({ root, candidateRoot,
