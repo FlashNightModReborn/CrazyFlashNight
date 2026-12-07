@@ -1,0 +1,286 @@
+{
+  "schema": "cfn428.cloud-artifact-manifest.v1",
+  "baseline": "c996b530fba6a0ee99a791de185f9fa14d0db6b1",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 128,
+      "sha256": "68cd41190bc04162bf146e482347c77086ea0a3a45b46ba3d32abfa53751ae45"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7822,
+      "sha256": "01724c61487e27d61b393e476a55e122d972f36e92245cf985cdf8e9e51eef46"
+    },
+    {
+      "path": "balance-verification-results.json",
+      "bytes": 2999,
+      "sha256": "c14577937a5cc019281b0d77fc59789171f144da9a908d41ac0a59c319d762ec"
+    },
+    {
+      "path": "baseline-crafting-validator.json",
+      "bytes": 2461,
+      "sha256": "e965a35ceedff554d3692e4b118080b653218882df0b9755e3c77782a3ca5d79"
+    },
+    {
+      "path": "baseline-source-manifest.json",
+      "bytes": 3636,
+      "sha256": "1010a2011738267699421753b97fe4288de14678942132e761844479d47985f9"
+    },
+    {
+      "path": "candidate-source-manifest.json",
+      "bytes": 8347,
+      "sha256": "ce8b3a70535a695caf1107c509a4462bbb55a5376ce3ecf2464bec6fd5fccf90"
+    },
+    {
+      "path": "closure-inventory.json",
+      "bytes": 55509,
+      "sha256": "63a74ca2593b3ce214d42a675a7adaee1405b65e82a35071ba420c50ee68ec05"
+    },
+    {
+      "path": "compatibility-results.json",
+      "bytes": 3422,
+      "sha256": "bcb17080def0c8f2410c4c32cb76f19e5d1989aa47671bb64c46c55f8e031055"
+    },
+    {
+      "path": "corpus-summary.json",
+      "bytes": 10261,
+      "sha256": "216aaed1602bbe1e6a538d24ae812c8a50b02994bc83069be0a5640a73211280"
+    },
+    {
+      "path": "counterexamples.json",
+      "bytes": 8430,
+      "sha256": "847539bec8389e04327769b5ef9bf5171fa97aa822af4248884bd536aaeb3bbd"
+    },
+    {
+      "path": "environment.json",
+      "bytes": 845,
+      "sha256": "7504f31fcfd08b339449681f4d90e2688eb9cb235bcf7828e11faf60f501a1fa"
+    },
+    {
+      "path": "mutant-source-manifest.json",
+      "bytes": 3804,
+      "sha256": "a48c6597508c0a5fb9bd3afff7e3f9b626e73b9a851cef61285923da5e18f757"
+    },
+    {
+      "path": "native-plan.json",
+      "bytes": 14472,
+      "sha256": "4acd12eac9424e2b72fef37aba4d0d35e6a3a310ecf7817d17c03b715b2f9c67"
+    },
+    {
+      "path": "raw/428-r5-green.txt",
+      "bytes": 5679,
+      "sha256": "6ccfa63d5c0b180af6c456c507a27431d3af5c8fc0d097ddeefa6975b8952bbd"
+    },
+    {
+      "path": "raw/428-verifier-baseline.txt",
+      "bytes": 3010,
+      "sha256": "b0789caf5b46ba1f2e9c01be719440bfae3594687633237d9d7cefe8d4f27941"
+    },
+    {
+      "path": "raw/428-verifier-red.txt",
+      "bytes": 22689,
+      "sha256": "c42c36a4ab417c7ff91e1f3fba9d033a5aaa5994ef420a9f15ead7e5f3a2106c"
+    },
+    {
+      "path": "raw/balance-check.txt",
+      "bytes": 410597,
+      "sha256": "0c2ee1dea7ae952d1e15d19316d69b4e58871b3023ab7b49bde43695000d997d"
+    },
+    {
+      "path": "raw/balance-roundtrip.txt",
+      "bytes": 231,
+      "sha256": "77a45ae1dcb56503747af56988a004eb23eceb99918d2b4756437cf028d9e86e"
+    },
+    {
+      "path": "raw/balance-sync.txt",
+      "bytes": 73992,
+      "sha256": "afe03cbccc6cfa5d0c49b76b01c1ddf1b781f045b5c7916e305a30d0ffc1906f"
+    },
+    {
+      "path": "raw/balance-test.txt",
+      "bytes": 7008,
+      "sha256": "83d75fdbcdbd1e445473667d54ad825c3760ccdf8073d151e4d44451102fc7cb"
+    },
+    {
+      "path": "raw/balance-typecheck.txt",
+      "bytes": 587,
+      "sha256": "da0e763d1c66f4027dd35a3cdcdc507e34c6accbf45d0da28574e63715268e89"
+    },
+    {
+      "path": "raw/baseline-monster-flags.txt",
+      "bytes": 3709,
+      "sha256": "2b7a69f4cd51a00729e22a2a93b5f0f098a0941d843b351ffb18e59aeea115bb"
+    },
+    {
+      "path": "raw/browser-unavailable.txt",
+      "bytes": 1164,
+      "sha256": "22d8f72b170a24eaf3a9b03d53db5c6939dff5f3963e231411ec5371d762fca0"
+    },
+    {
+      "path": "raw/crafting-identity-baseline.txt",
+      "bytes": 74,
+      "sha256": "72f3da7224edfaef6ffec6bf8bb69f2a29f8f406d88d2511351c28f710fc66ad"
+    },
+    {
+      "path": "raw/crafting-identity-candidate.txt",
+      "bytes": 74,
+      "sha256": "72f3da7224edfaef6ffec6bf8bb69f2a29f8f406d88d2511351c28f710fc66ad"
+    },
+    {
+      "path": "raw/doc-governance.txt",
+      "bytes": 3319,
+      "sha256": "7b2fc544521241cfe961d24e3cc5a121ec7abadc36bd2e9e4aa8d1759b53fe58"
+    },
+    {
+      "path": "raw/gate-crafting-runtime.txt",
+      "bytes": 3584,
+      "sha256": "35ce4aeb42a3e4750520e7082b990910092c557619acbab445ade600c9b231d7"
+    },
+    {
+      "path": "raw/gate-evidence-verifiers.txt",
+      "bytes": 3960,
+      "sha256": "0039b5adbcb1fd803058455a99d104a79a065e5f6ddeb76070820c2ac4363dd9"
+    },
+    {
+      "path": "raw/gate-host.txt",
+      "bytes": 1080,
+      "sha256": "ef9200ec5d99532fbd3fe8c058f9159e5254d2cf325a9c1e1bb50b854913a549"
+    },
+    {
+      "path": "raw/gate-kshop-recovery.txt",
+      "bytes": 983,
+      "sha256": "3eaba4de605c3085a45dd89361ecbc1bb3235c6ab482e424b396fb22f0517567"
+    },
+    {
+      "path": "raw/gate-native-preparation.txt",
+      "bytes": 1828,
+      "sha256": "150bf98aee6805ebbf3c226e0467db08e65e3c41bb5c2f62414bb4e74339be33"
+    },
+    {
+      "path": "raw/gate-producer-web.txt",
+      "bytes": 517,
+      "sha256": "9d557c259923af899742dae6ecb82a7e8590ca8920442196ac6d957088cfc0af"
+    },
+    {
+      "path": "raw/host-baseline-red.txt",
+      "bytes": 61193,
+      "sha256": "83270b86a89f4ddeb36f7ba8c4ef90b66f088cb439a4ccf81ace09a4fea3dbb7"
+    },
+    {
+      "path": "raw/host-normalization-mutant.txt",
+      "bytes": 33047,
+      "sha256": "b70f7bc84c3b2497ef2b0dc170d280e2c2406cf9289368566db3decb53fc247a"
+    },
+    {
+      "path": "raw/native-plan-only.txt",
+      "bytes": 382,
+      "sha256": "18edb7957033ea92caa08e3c44cf49bd2b280b3101800b97c3d9afd6d7c6ac2f"
+    },
+    {
+      "path": "raw/panel-contract-validator.txt",
+      "bytes": 304,
+      "sha256": "83edba928c34e51f482899694cabd4bc041a628e3154b5af325e550def47ca2c"
+    },
+    {
+      "path": "raw/panel-contracts.txt",
+      "bytes": 7837,
+      "sha256": "1c7df50c7023cf14c67f28b14d1fd326bf42a153b50d581695d41afeb952c6d3"
+    },
+    {
+      "path": "raw/test-balance-summary-consumers.txt",
+      "bytes": 172,
+      "sha256": "5e4fc071c39c32b77a7780641737252b2f0204a807c624cdc1b0d6267a1901da"
+    },
+    {
+      "path": "raw/test-character-build-item-use.txt",
+      "bytes": 2359,
+      "sha256": "245725d4a46d4a96d3f606bad08531ccd8db4f2a41c32b1c4b18f020f4fe0694"
+    },
+    {
+      "path": "raw/test-crafting-runtime.txt",
+      "bytes": 3584,
+      "sha256": "35ce4aeb42a3e4750520e7082b990910092c557619acbab445ade600c9b231d7"
+    },
+    {
+      "path": "raw/test-inventory-runtime.txt",
+      "bytes": 7058,
+      "sha256": "bdba96db27b25bab27a9f975ac05bae477812221232e971dd7da3db152fe6d8f"
+    },
+    {
+      "path": "raw/test-inventory-workbench-quick-source.txt",
+      "bytes": 1295,
+      "sha256": "37b4169ba5f6a080adaf9ea34dda7809fa4db7802238cb898ed128d909281c88"
+    },
+    {
+      "path": "raw/test-inventory-workbench-stash-navigation.txt",
+      "bytes": 584,
+      "sha256": "ef898f0c93be68880cb7b3652bf6a1ba00bd8e2e8d47249049b2e1d7c77ba885"
+    },
+    {
+      "path": "raw/test-inventory-workbench-stash-source.txt",
+      "bytes": 1315,
+      "sha256": "6b82e822f7fc3b4d4ba8cb5fa376e4f6531cdfdf3f32a46159adc937083da23c"
+    },
+    {
+      "path": "raw/test-inventory-workbench-storage-source.txt",
+      "bytes": 653,
+      "sha256": "33ba152c8e71606fd62eef74907c0a4e5f0a8d3cc29051ffe1e00796fbf4f310"
+    },
+    {
+      "path": "raw/test-kshop-presenters.txt",
+      "bytes": 3793,
+      "sha256": "87487e970ad27f2cd307e951764bed63caf336ad4f61e2e7286048a71b428730"
+    },
+    {
+      "path": "raw/test-kshop-recovery.txt",
+      "bytes": 983,
+      "sha256": "3eaba4de605c3085a45dd89361ecbc1bb3235c6ab482e424b396fb22f0517567"
+    },
+    {
+      "path": "raw/test-npcshop-runtime.txt",
+      "bytes": 1216,
+      "sha256": "b78ba7defe5d780a90f3d942b771a617eadef6dd9def2bae3d7459876d05b52b"
+    },
+    {
+      "path": "raw/test-npcshop-secondary-pages.txt",
+      "bytes": 2074,
+      "sha256": "c687d864edca7c186f6254250066f828e28f542402b4421a85b2389f2bea1804"
+    },
+    {
+      "path": "raw/test-panel-runtime.txt",
+      "bytes": 3586,
+      "sha256": "f3ffac444461c85b721098f2b99994c398f5a601bef86c42f7ef21b99ac000e9"
+    },
+    {
+      "path": "raw/test-workbench-primitives.txt",
+      "bytes": 1302,
+      "sha256": "c967540a17026663af23f5fca4398f9dd7e1c0628b673bff987e708ce09f36da"
+    },
+    {
+      "path": "raw/tooltip-host-build.txt",
+      "bytes": 8873,
+      "sha256": "6fceb04d123292990fd66c171c4f13b907603128fb1c70cdaf1a9a879e3b7f4d"
+    },
+    {
+      "path": "raw/weapon-summary-parity.txt",
+      "bytes": 360,
+      "sha256": "fe1637006323e841b7e62766c277021fe64ef691858299c1a6f195ff351e831e"
+    },
+    {
+      "path": "raw/web-baseline-replay.txt",
+      "bytes": 1542,
+      "sha256": "69f9667774eb2b7297c1c381388939893dd2d7cddd736e0142c78c75bb2471e3"
+    },
+    {
+      "path": "shared-node-results.json",
+      "bytes": 1756,
+      "sha256": "24b6fd3e56df1cb8aaefd7d2a2426fca9785fa3a7c161d318054b686322e0cbb"
+    },
+    {
+      "path": "typecheck-preparation-results.json",
+      "bytes": 1809,
+      "sha256": "0e13deee2e7bec5c61414a307723254e0cf0eff2c28fdafb8f57688d8e1ea478"
+    }
+  ]
+}

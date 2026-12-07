@@ -11,7 +11,7 @@ namespace CF7Launcher.Tests.Tasks
 {
     // 战宠面板桥接（PetTask）的传输层底线验证：cmd→action 映射、双层 callId 往返、
     // 断线/未知命令错误回包。注意：进阶完成度等业务逻辑在 AS2(PetPanelService) 侧，本套不覆盖。
-    public class PetTaskTests
+    public partial class PetTaskTests
     {
         private const string PanelInstance = "panel.team.pet.1";
 

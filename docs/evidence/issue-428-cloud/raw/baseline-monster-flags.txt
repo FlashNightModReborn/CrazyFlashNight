@@ -1,0 +1,53 @@
+
+ RUN  v3.2.4 /workspace/scratch/fe4b863e55fb/cfn428-baseline/tools/cf7-balance-tool
+
+ ❯ packages/xml-io/tests/monster-flags.test.ts (23 tests | 1 failed) 548ms
+   ✓ monster stage index > 语义引用与旧兵种引用给出相同的首次出场结果 11ms
+   ✓ monster stage index > 随机 Type 审计覆盖全部候选且不执行表达式 3ms
+   ✓ monster stage index > Event/Dialogue/Type 与 SubDialogue/Type 纳入索引，且首尾空白引用直接拒绝 5ms
+   ✓ monster stage index > 主线/支线/解锁三条路径各自给出阶段与依据 3ms
+   ✓ monster stage index > 被排除关卡与从未登场的模板都拿不到阶段 2ms
+   × monster flag census > 按标识完备度分档，并登记阶段来源与缺项 146ms
+     → expected '敌人-下线怪' to be '敌人-残缺怪' // Object.is equality
+   ✓ monster flag census > 无需标识的模板不反查阶段、不拟合、不产出候选 102ms
+   ✓ monster flag census > 阶段 0 的行只留实测四项，不反推、不产候选 107ms
+   ✓ monster flag census > 读不到面板的行只补机械项，不把默认值当反推结论 1ms
+   ✓ human authority and tool proposal > 观测系数只要盘上有值就钉住，人工没给的四个自由量重算 1ms
+   ✓ human authority and tool proposal > 人工给过的档次/成长/血防系数进钉住集合，阶段除外 1ms
+   ✓ human authority and tool proposal > 配置点名的档次判定等同人工权威，候选里不再出现档次系数 3ms
+   ✓ human authority and tool proposal > freeTier 只把点名的档次放回搜索，人工权威里的档次照旧钉住 65ms
+   ✓ human authority and tool proposal > estimatedTierTemplates 摘掉人工权威里预估的档次让本次重算，同一行其余人工权威标识照旧钉住 3ms
+   ✓ human authority and tool proposal > 整行标识都来自人工时不产出任何候选 1ms
+   ✓ human authority and tool proposal > 人工完整打标只看 git HEAD 那几项，速度系数 缺着也算齐 3ms
+   ✓ human authority and tool proposal > 候选=机械项加本次拟合的自由量，取整到词表档位 82ms
+   ✓ human authority and tool proposal > 人工权威只认 git HEAD 那份原文，工作树里工具自写的值不算 0ms
+   ✓ flag table labels > 阶段查主线进度，档次按门槛就近描述 1ms
+   ✓ flag table csv parsing > 容忍 BOM、CRLF、引号包裹与引号内换行 0ms
+   ✓ flag table csv parsing > 空行与行尾空格不算数据 0ms
+   ✓ flag write back > 写回标识时保留中文注释并补齐缺失字段 2ms
+   ✓ flag write back > 改写已有字段只换文本，重复写同一批值不再改动文件 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/xml-io/tests/monster-flags.test.ts > monster flag census > 按标识完备度分档，并登记阶段来源与缺项
+AssertionError: expected '敌人-下线怪' to be '敌人-残缺怪' // Object.is equality
+
+Expected: "敌人-残缺怪"
+Received: "敌人-下线怪"
+
+ ❯ packages/xml-io/tests/monster-flags.test.ts:171:33
+    169| 
+    170|     const partial = census.rows.find((row) => row.status === "partial"…
+    171|     expect(partial?.spritename).toBe("敌人-残缺怪");
+       |                                 ^
+    172|     expect(partial?.missingFlags).toEqual(["速度系数"]);
+    173|     expect(partial?.stageSource).toBe("flag");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 passed (23)
+   Start at  07:54:03
+   Duration  1.22s (transform 282ms, setup 0ms, collect 355ms, tests 548ms, environment 0ms, prepare 86ms)
+

@@ -1,0 +1,227 @@
+{
+  "baseline": "c996b530fba6a0ee99a791de185f9fa14d0db6b1",
+  "candidateBranch": "codex/cfn-428-cloud-preimplementation",
+  "binding": "These worktree files were verified before the candidate commit; the published candidate SHA binds their bytes. Unchanged files inherit the frozen baseline.",
+  "files": [
+    {
+      "path": ".github/workflows/weapon-summary-compatibility.yml",
+      "bytes": 3099,
+      "sha256": "113c785fb36e3eac3f1e68ccb818d12b0886df6620746004ad448229b6298dbb"
+    },
+    {
+      "path": "launcher/README.md",
+      "bytes": 46702,
+      "sha256": "24c147e3192b8d98056c4bad6409985977a18f0231c74e463288db0748c8264c"
+    },
+    {
+      "path": "launcher/src/Guardian/BalanceSummaryProjection.cs",
+      "bytes": 2551,
+      "sha256": "18704284b74261500a85ded97b9d9633210f1935d56b104f0a38111ded6d54d0"
+    },
+    {
+      "path": "launcher/src/Guardian/CharacterBuildProtocol.cs",
+      "bytes": 60369,
+      "sha256": "70b1b1eff04e7da964f72e5bb7b99b08f0a38bf6db44451b4dec930e78b85419"
+    },
+    {
+      "path": "launcher/src/Tasks/InventoryTask.cs",
+      "bytes": 106868,
+      "sha256": "6e543cf27058aa21ee15412b72bb8ba90864e3f9b311e2ff7c08730dff7555af"
+    },
+    {
+      "path": "launcher/src/Tasks/ShopTask.cs",
+      "bytes": 98037,
+      "sha256": "e824b098b02c0908b92b0d197bbbc99becf2b2f8bd9450b25a714606e155d049"
+    },
+    {
+      "path": "launcher/tests/BalanceSummary.Portable/.gitignore",
+      "bytes": 23,
+      "sha256": "e17bdc605430ed4b6f05d0e3fa5dd8eb5230f3e9ac03f15a26a8fa14f76e0a59"
+    },
+    {
+      "path": "launcher/tests/BalanceSummary.Portable/BalanceSummary.Portable.csproj",
+      "bytes": 3763,
+      "sha256": "c2f67f1e6fc5dafb5689601155a261c07be0f6e067616c741a61952d663ed797"
+    },
+    {
+      "path": "launcher/tests/BalanceSummary.Portable/PlatformSurfaces.cs",
+      "bytes": 1075,
+      "sha256": "e42b5e7d126d9812d485c1a91e0b93276facf3b7cd75701eb2c8734030cd3663"
+    },
+    {
+      "path": "launcher/tests/BalanceSummary.Portable/README.md",
+      "bytes": 2888,
+      "sha256": "3a71c3d1e2b83aa008d549e54a1311e1e4768ddb18596d18665eb58e1c6ec857"
+    },
+    {
+      "path": "launcher/tests/BalanceSummary.Portable/extract-production.js",
+      "bytes": 4364,
+      "sha256": "6a1a734c1dfd66267bed4126b90e8f41b4dd382c8792bac0fc4f4123f8a6506c"
+    },
+    {
+      "path": "launcher/tests/BalanceSummary.Portable/packages.lock.json",
+      "bytes": 3701,
+      "sha256": "39f6cd043c9ba565cae56fb918382dea86a01a3854aae25888716f73b267c1fb"
+    },
+    {
+      "path": "launcher/tests/Launcher.Tests.csproj",
+      "bytes": 2134,
+      "sha256": "b72d8ccb3f5df46812bd036f2d773b2b2c854f5aa012ce5c53b9f5f2b7644a28"
+    },
+    {
+      "path": "launcher/tests/Tasks/BalanceSummaryConsumerTests.cs",
+      "bytes": 11591,
+      "sha256": "6e279dbbfebcd8873d4f4b3ffbbcd0904ee1d0b004c009e9badcbafe53a73b94"
+    },
+    {
+      "path": "launcher/tests/Tasks/BalanceSummarySharedTaskTests.cs",
+      "bytes": 14879,
+      "sha256": "35a6ef7f395884129d82b739259a5cb28c6f5f354358b4c5b09fb70bf7f53671"
+    },
+    {
+      "path": "launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs",
+      "bytes": 9062,
+      "sha256": "4d83025b55255e154223f170a016fadde4fa9fa92ed16e645f75d8b3e40b7a11"
+    },
+    {
+      "path": "launcher/tests/Tasks/CraftingTaskTests.cs",
+      "bytes": 113130,
+      "sha256": "cbfbb44f3e131156706ce07fd4091f63be951b79388052b61d08f7c6ce968e6c"
+    },
+    {
+      "path": "launcher/tests/Tasks/InventoryTaskTests.cs",
+      "bytes": 131989,
+      "sha256": "b5654f434da290a819e6530d02bb05d3929a9c84c8463f5399f6af2df1a3a816"
+    },
+    {
+      "path": "launcher/tests/Tasks/ItemUseTaskTests.cs",
+      "bytes": 42835,
+      "sha256": "e6505b18740365f547c10e50e25785dd9cd8e280976be598eaa891ef6b4058f5"
+    },
+    {
+      "path": "launcher/tests/Tasks/MercTaskTests.cs",
+      "bytes": 26826,
+      "sha256": "b1d9d421bcb06a01db9464c0cfaba736b8ee714bb9d212c0006003dc8fe1facd"
+    },
+    {
+      "path": "launcher/tests/Tasks/NpcShopTaskTests.cs",
+      "bytes": 130921,
+      "sha256": "4569b06c8def7fee34e5a3edbd87c4ca779da87035cdff20e5ada093d1933b14"
+    },
+    {
+      "path": "launcher/tests/Tasks/PetTaskTests.cs",
+      "bytes": 35255,
+      "sha256": "5e1bd24eadb16ddb029135ea90ce426d2403595fc4cc03ad4a37e7b5fdbc5e00"
+    },
+    {
+      "path": "launcher/tests/Tasks/ShopTaskTests.cs",
+      "bytes": 79606,
+      "sha256": "b56ea52d5fbd05ad0b90ffb5f0bf257b8787f1bdedf22a4b319c338c5b457874"
+    },
+    {
+      "path": "launcher/tests/TooltipService.Host/TooltipService.Host.csproj",
+      "bytes": 3059,
+      "sha256": "293f5e80d978a6a75f31f21e1166051e69e862b541cc2a464d392e2046a6ffa0"
+    },
+    {
+      "path": "launcher/web/modules/inventory-runtime.js",
+      "bytes": 84909,
+      "sha256": "7f85d0ba8398984ee517e80a3f0e278fd4996a7c07ebb59f569e2abe1ca6c1b4"
+    },
+    {
+      "path": "launcher/web/modules/kshop-runtime.js",
+      "bytes": 61829,
+      "sha256": "451c51e81125ba67a88ccf42d6a269e685caa7a87d02159b3be1bc8af79be276"
+    },
+    {
+      "path": "launcher/web/modules/workbench-primitives.js",
+      "bytes": 34177,
+      "sha256": "9271bd13f84d8d922fa3f75bb5da8b3259c4a767aa048637e5db10935a7b8930"
+    },
+    {
+      "path": "tools/cf7-balance-tool/README.md",
+      "bytes": 20631,
+      "sha256": "6ab18a2904f98c080c7e26c03bf0d50761c6c7d508a8693ae0e06ccab9403c97"
+    },
+    {
+      "path": "tools/cf7-balance-tool/package.json",
+      "bytes": 3512,
+      "sha256": "3a435fc32837b5642fdc31f6cb8e0a74eb25a44b8f5091df748933fa96d968ee"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/cli/src/weapon-summary-consumers.ts",
+      "bytes": 1909,
+      "sha256": "6491acb6e8d575d831532f18f1fea3435ba5a931afbca03c1b202d65e8e3ed67"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/xml-io/src/index.ts",
+      "bytes": 541,
+      "sha256": "049172d30d71173d45ba10641720e30df8607dac2310bc7a8c5e15078c36c4f8"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/xml-io/src/weapon-summary-consumers.ts",
+      "bytes": 5215,
+      "sha256": "58e3709ccb4a6d7277b914e74c582d1f55551a8deb88f24237d69004db32953f"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/xml-io/tests/weapon-summary-consumers.test.ts",
+      "bytes": 851,
+      "sha256": "86e00947021755e313a6657f7b509771bacdafc946246a53d7d43413a2c91114"
+    },
+    {
+      "path": "tools/run-balance-summary-compatibility.js",
+      "bytes": 3614,
+      "sha256": "d717e50e96545d2311ce9eb8d6b4b73f69baaa26eb1ce96f80aaea397f3b51dc"
+    },
+    {
+      "path": "tools/test-balance-summary-consumers.js",
+      "bytes": 5193,
+      "sha256": "c23396c77c7acda6c3da833d7ea7486d45e21bfe8ac23147c3be88aa2cc10bf7"
+    },
+    {
+      "path": "tools/test-crafting-runtime.js",
+      "bytes": 62992,
+      "sha256": "921e723862c7047239364fbb47d6b42a9707af3625ad0bd0ee6006250beeeddb"
+    },
+    {
+      "path": "tools/test-kshop-recovery.js",
+      "bytes": 17993,
+      "sha256": "72c15918b9f3ac74dac0664b5f58a6ef242cfdf75ce3c107e116a5289017bf49"
+    },
+    {
+      "path": "tools/workbench-live-e2e/balance-summary/audit-save.js",
+      "bytes": 7544,
+      "sha256": "75b2b281227e81a99174c1afa274feac2e6556f8ed0339f2e66671ea7a54ce23"
+    },
+    {
+      "path": "tools/workbench-live-e2e/balance-summary/native-plan.js",
+      "bytes": 13256,
+      "sha256": "6ef0c0cf163e234bf86c23fdd9584f0ec839145f310acd5c59ef29e99a6ba900"
+    },
+    {
+      "path": "tools/workbench-live-e2e/balance-summary/native-plan.test.js",
+      "bytes": 12076,
+      "sha256": "74b571dd432c88615b4afaad2e759d7e1f875e4419ea1a31e6227f67b62d0d5c"
+    },
+    {
+      "path": "tools/workbench-live-e2e/balance-summary/run-native.js",
+      "bytes": 20942,
+      "sha256": "444cd45f48fe7d514a912eaaaa76ffaad410d311c4a50231abee206b4b8fd131"
+    },
+    {
+      "path": "tools/workbench-live-e2e/balance-summary/verifier.test.js",
+      "bytes": 4789,
+      "sha256": "131167e63412ddcdcbcac222a241c2d4ec5fe2221d36685381dde5247047f30b"
+    },
+    {
+      "path": "tools/workbench-live-e2e/equipment/protocol.js",
+      "bytes": 124200,
+      "sha256": "fac6c8bdb89b38e037e73dfe063fa698049abcc7975a096b53a1f8d50d0cddb1"
+    },
+    {
+      "path": "tools/workbench-live-e2e/kshop/evidence-verifier.js",
+      "bytes": 197190,
+      "sha256": "95604a8974389e6bf2a8b1531fc05fe812b4ba92696582d7910849a3cf135ebb"
+    }
+  ]
+}

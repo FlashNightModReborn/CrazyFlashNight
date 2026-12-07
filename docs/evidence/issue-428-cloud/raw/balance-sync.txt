@@ -1,0 +1,3219 @@
+{
+  "mode": "check",
+  "ledger": "tools/cf7-balance-tool/records/weapon-balance-audit.xml",
+  "checkedItemCount": 337,
+  "checkedProfileCount": 374,
+  "changedFileCount": 0,
+  "ledgerDigestChanged": false,
+  "files": [
+    {
+      "file": "武器_手枪_冲锋枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "KRISS",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Glock 18",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MAC10",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "UZI",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "TMP",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Mp5 pdw",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M3SMG",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MP7",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MAC10sil",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "P90",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "蝎式冲锋枪弹鼓版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "TTI Glock 34",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MP40",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "APSstechkin",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MP5战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "vactorPP-7400U",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "vactorPP-7400U长枪托",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "P90战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M93R",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "UZI战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "KRISS轻量化突击版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SMP5A3",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "加强版mp7",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "OPDW17",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "爆炎蒸汽",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "LS06",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "穿刺LS06",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "极品UZI战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Kel-Tec-P50",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "P90印花集",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "钛合金P90",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "转换者",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Glock18战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MP7极品战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "KRISS印花集",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "轻量化量子能量枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "改造式诺亚科技冲锋枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "极品UZI的KING版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "OPDW17EXS",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_手枪_压制冲锋枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "TMPmerc",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_手枪_压制机枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "XM556-OC-Overlord",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "XM556-H-Stinger",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_手枪_反器材武器.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "T181S",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_手枪_发射器.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "M79式榴弹发射器",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "战术版MGL",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "沧蓝陨铁手炮",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "加农手炮",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_手枪_大威力手枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "Webley",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "韦森686",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "N99",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "COLT PYTHON",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Desert Eagle",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "恒宇银星",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "恒宇红星",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "韦森686改装版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "STI2011",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AMTAutomagIII",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "FKBRNO",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "牛仔的左轮",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "FR506",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SIGP220Elite",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Colt Anaconda",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "S&W M500",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Podbyrin",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Glock40",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "BOUNCER LEONE",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Desert Eagle改装版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "湛蓝玫瑰",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "土制转管手枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "ashcore",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Ultrasonic wave",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Ball Lightning",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "大赦",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "特勤沙鹰",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_手枪_手枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "鲁格MK3",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "PPK",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "LugerP08",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "毛瑟手枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "PMM",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MK23手枪",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "m9",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M1911",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "鲁格LCR",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "BergmannM1910",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HKUSP9",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "中国54式手枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M92F",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "WaltherP99",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "WaltherP99C",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Beretta90TWO",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "TTI 2011 Combat Master",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "TTI Glock 19",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "PMR3",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SIGP210",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Type92G",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "御天敌V-1",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_手枪_特殊.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "圣诞糖果枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "退路",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Killer 7",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "诛神短枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "白象牙",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "黑檀木",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "远古诛神短枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "dominator",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_手枪_突击步枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "短HK53",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "QBZ-192",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "战术-QBZ-192",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_手枪_霰弹枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "超级矮子",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HDBHshotgun",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "双管猎枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Mossberg500",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "ASSKICKER",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "无枪托ZUX197",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SPAS12-B2",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SAPS12",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "战术版莫斯伯格590",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "狱之流火铳简装版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "狱之流火铳",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "霜之流冰铳",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Origin12",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Origin12战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Vepr12紧凑改装型",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "KHAOS 12",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "KHAOS 12战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_冲锋枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "TYPE79",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "PPSh41",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "汤姆逊冲锋枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "UMP",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M1A1SMG",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "TYPE79TAPSII",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MP40BLACK",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "KRISS突击版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "TTI MPX",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "PP1901",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MP5A3",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MP510",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MMP80",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AR57",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "CAR冲锋枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "OPDW17EXL",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_压制机枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "XM556-Preview",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "XM556-Microgun",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MG42",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "XM214-CageFrame",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M134",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M134暴力版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MG42战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M134暴力版的PIG版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_压制近战.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "等离子切割机",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_反器材武器.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "061ABSR",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "GM6_LYNX",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "巴雷特",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "ASH12.7",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "T181",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "T181C",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "巴雷特印花集",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M82A1加强版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "战术巴雷特",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "高斯枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_发射器.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "RPG",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "土豆炮",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M3 Rocket Launcher",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "RPG7V2",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M202火箭发射器",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Milkor MGL榴弹发射器",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "PF98A",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "NLAW",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "中国湖榴弹发射器",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AMML3",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M202FLASH",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "轰天巨炮",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "RPG28",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "XM25",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "战术版FIM92",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "RShG4",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "RShG4Я",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "FSC7",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "FM92刺弹炮",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "反坦克炮",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_弓弩.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "追月弩",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "玄鸦弩",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "追月连弩",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "追风邀月弩",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_战斗步枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "HKSL8",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SteyrScout",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Type56R",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "毛瑟98k",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "G3SG1",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SteyrScout10",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "KaiShek",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HKSL8BLACK",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "中国88式狙击步枪",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HSR10",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "m14",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "中国88式狙击步枪改造版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "QBU-191",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SVD",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HSR10tac",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HKSL8EX",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HKSL8GOLD",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "战术-QBU-191",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "G1111",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "mini14",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_机枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "M1915Chauchat",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M249",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HK23",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MK48",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "PKM机枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M1918A2",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "NEGEV",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "ValmetM78",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "QJZ171",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "钛合金QJZ171",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "ZB-26",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M60E3",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "PKM战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_特殊.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "天使铳",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "双面雷神",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "光子破坏炮",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "吉他喷火器",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Fire Gun",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "毒蛛",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "怒海狂鲨",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "铁枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "龙炎",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "wa90变形款",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "诛神枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "紫色幻想",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "远古诛神枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "战术版喷火器",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_狙击步枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "单管步枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "53式步骑枪",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Sniper",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M24SWS",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Marlin1895",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "芬兰之星",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AWM狙击步枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AWP",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HSR10S",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "WA2000",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "DTA SRS",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "诺亚方舟护士狙击步枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "能量狙击枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "NA45",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_突击步枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "L85A1",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AK47",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HKG3",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M16A1",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M4A1",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "G36",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "FAMAS",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AUG",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AK200",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "XM8",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MK17",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "FN F2000",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AKS74U",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "DD MK18",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AK74",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M4A1改",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HK33KA3",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "战术版AK200",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HK53",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "巨兽",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "QBZ95",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HK416",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HK33A2",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "QBZ-191",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "TTI TR1",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "DD MK18 Mod1",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "极品巨兽",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M4A1雷神",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AK47火麒麟",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "二西莫夫M4A1",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "二西莫夫AK47",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "穿刺QBZ95",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "G11",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "烈焰枪A100",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "烈焰枪B100",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M4A1科技白",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AK74金线",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AK74战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "M4A1战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AK74M",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HK53SP",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Noveske N4 突击步枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "DD MK18战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "炎魔枪A100",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "炎魔枪B100",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "诺亚卫士科技步枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SAI GRY 幽灵",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "EPHI破狭者套件",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "XM7 NGSW R",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "G111",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "非规格步枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "HK416战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "战术-QBZ-191",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "量子能量枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_近战.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "僵尸割草机",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "暴君收割机",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "混凝土切割机",
+          "profileKeys": [
+            "data",
+            "data_fire_gold_stolen"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "生命收割者",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "MACSIII",
+          "profileKeys": [
+            "data",
+            "data_ice_gold_stolen"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "火药燃气液压打桩机",
+          "profileKeys": [
+            "data",
+            "data_pilebunker_m7"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    },
+    {
+      "file": "武器_长枪_霰弹枪.xml",
+      "changed": false,
+      "items": [
+        {
+          "itemName": "单管霰弹枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "DBHshotgun",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "雷明登870",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "勃朗宁725双管霰弹枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "雷明登870急速型",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "雷明登870警用型",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "雷明登870双态型",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "XM1014",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "FNSLP半自动霰弹枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "白火铳",
+          "profileKeys": [
+            "data",
+            "data_fire",
+            "data_ice"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "ZUX197",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "XM1014战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "TTI Benelli M4",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Six12-Matryoshka",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SPAS12战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SPAS12",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Jackhammer",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "牛仔的温切斯特",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "夜莺",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "TTI Gen 12",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "黄金QBZ",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "双管白火铳",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "逻辑工作室一型",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "黄金QBZ的Andy版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "SHRAPNEL",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AA12",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AA12战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "AA12丧尸",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "众神之力",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "杠杆式霰弹枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "特勤霰弹枪",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Vepr12",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        },
+        {
+          "itemName": "Vepr12战术版",
+          "profileKeys": [
+            "data"
+          ],
+          "inSync": true,
+          "differences": [],
+          "proposedBalanceXml": null
+        }
+      ]
+    }
+  ],
+  "ok": true
+}

@@ -7,7 +7,7 @@ using Xunit;
 
 namespace CF7Launcher.Tests.Tasks
 {
-    public sealed class ItemUseTaskTests
+    public sealed partial class ItemUseTaskTests
     {
         private const string Panel = "panel.workbench.item.use.1";
         private const long Generation = 17;

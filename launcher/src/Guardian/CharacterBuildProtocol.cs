@@ -1351,24 +1351,20 @@ namespace CF7Launcher.Guardian
 
         private static bool IsBalanceSummary(JObject value)
         {
-            double weightLayers;
             double formula;
             double level;
             return IsExactObject(
                     value,
                     Set("state", "weightLayers", "formula", "level"))
                 && ReadString(value["state"]) == "confirmed"
-                && TryReadFiniteNumber(
-                    value["weightLayers"],
-                    -1000000,
-                    1000000,
-                    out weightLayers)
+                && BalanceSummaryProjection.IsValidWeightLayers(value["weightLayers"])
                 && TryReadFiniteNumber(value["formula"], 1, 1, out formula)
                 && TryReadFiniteNumber(
                     value["level"],
                     0,
                     int.MaxValue,
-                    out level);
+                    out level)
+                && level == Math.Truncate(level);
         }
 
         private static bool IsPortrait(JObject portrait)

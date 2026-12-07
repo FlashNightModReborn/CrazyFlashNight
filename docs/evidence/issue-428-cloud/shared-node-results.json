@@ -1,0 +1,92 @@
+[
+  {
+    "name": "validate-panel-contracts",
+    "command": [
+      "node",
+      "tools/validate-panel-contracts.js"
+    ],
+    "exit": 0,
+    "seconds": 0.437
+  },
+  {
+    "name": "test-panel-contracts",
+    "command": [
+      "node",
+      "tools/test-panel-contracts.js"
+    ],
+    "exit": 1,
+    "seconds": 11.785
+  },
+  {
+    "name": "validate-crafting-recipes",
+    "command": [
+      "node",
+      "tools/validate-crafting-recipes.js"
+    ],
+    "exit": 1,
+    "seconds": 0.084
+  },
+  {
+    "name": "test-panel-runtime",
+    "command": [
+      "node",
+      "tools/test-panel-runtime.js"
+    ],
+    "exit": 0,
+    "seconds": 0.137
+  },
+  {
+    "name": "test-reward-stash-view",
+    "command": [
+      "node",
+      "tools/test-reward-stash-view.js"
+    ],
+    "exit": 1,
+    "seconds": 0.3
+  },
+  {
+    "name": "test-character-build-item-use",
+    "command": [
+      "node",
+      "tools/test-character-build-item-use.js"
+    ],
+    "exit": 0,
+    "seconds": 0.122
+  },
+  {
+    "name": "test-inventory-workbench-stash-source",
+    "command": [
+      "node",
+      "tools/test-inventory-workbench-stash-source.js"
+    ],
+    "exit": 0,
+    "seconds": 0.059
+  },
+  {
+    "name": "test-inventory-workbench-stash-navigation",
+    "command": [
+      "node",
+      "tools/test-inventory-workbench-stash-navigation.js"
+    ],
+    "exit": 0,
+    "seconds": 0.904
+  },
+  {
+    "name": "test-inventory-workbench-storage-source",
+    "command": [
+      "node",
+      "tools/test-inventory-workbench-storage-source.js"
+    ],
+    "exit": 0,
+    "seconds": 0.074
+  },
+  {
+    "name": "test-inventory-workbench-quick-source",
+    "command": [
+      "node",
+      "tools/test-inventory-workbench-quick-source.js"
+    ],
+    "exit": 0,
+    "seconds": 0.069
+  }
+]

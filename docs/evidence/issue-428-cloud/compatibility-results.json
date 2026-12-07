@@ -1,0 +1,102 @@
+{
+  "schema": "cf7.balance-summary-compatibility.v1",
+  "evidenceKind": "offline_production_consumers_not_native_acceptance",
+  "passed": true,
+  "steps": [
+    {
+      "name": "producer-web",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "--conditions=development",
+        "--import",
+        "tsx",
+        "packages/cli/src/weapon-summary-consumers.ts",
+        "--corpus-output",
+        "/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tmp/cfn428/final-compatibility/consumer-corpus.json"
+      ],
+      "cwd": "/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/cf7-balance-tool",
+      "started": "2026-12-07T16:12:23.897Z",
+      "finished": "2026-12-07T16:12:32.220Z",
+      "exitCode": 0,
+      "signal": null,
+      "passed": true
+    },
+    {
+      "name": "evidence-verifiers",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "--test",
+        "tools/workbench-live-e2e/balance-summary/verifier.test.js"
+      ],
+      "cwd": "/workspace/scratch/fe4b863e55fb/CrazyFlashNight",
+      "started": "2026-12-07T16:12:32.220Z",
+      "finished": "2026-12-07T16:12:32.458Z",
+      "exitCode": 0,
+      "signal": null,
+      "passed": true
+    },
+    {
+      "name": "crafting-runtime",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/test-crafting-runtime.js"
+      ],
+      "cwd": "/workspace/scratch/fe4b863e55fb/CrazyFlashNight",
+      "started": "2026-12-07T16:12:32.458Z",
+      "finished": "2026-12-07T16:12:32.595Z",
+      "exitCode": 0,
+      "signal": null,
+      "passed": true
+    },
+    {
+      "name": "kshop-recovery",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/test-kshop-recovery.js"
+      ],
+      "cwd": "/workspace/scratch/fe4b863e55fb/CrazyFlashNight",
+      "started": "2026-12-07T16:12:32.595Z",
+      "finished": "2026-12-07T16:12:32.698Z",
+      "exitCode": 0,
+      "signal": null,
+      "passed": true
+    },
+    {
+      "name": "native-preparation",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "--test",
+        "tools/workbench-live-e2e/balance-summary/native-plan.test.js"
+      ],
+      "cwd": "/workspace/scratch/fe4b863e55fb/CrazyFlashNight",
+      "started": "2026-12-07T16:12:32.698Z",
+      "finished": "2026-12-07T16:12:33.057Z",
+      "exitCode": 0,
+      "signal": null,
+      "passed": true
+    },
+    {
+      "name": "host",
+      "executable": "/workspace/scratch/fe4b863e55fb/dotnet-sdk/dotnet",
+      "args": [
+        "test",
+        "/workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/BalanceSummary.Portable/BalanceSummary.Portable.csproj",
+        "--configuration",
+        "Release",
+        "--nologo",
+        "--verbosity",
+        "minimal",
+        "--results-directory",
+        "/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tmp/cfn428/final-compatibility/host-results",
+        "--logger",
+        "trx;LogFileName=balance-summary.trx"
+      ],
+      "cwd": "/workspace/scratch/fe4b863e55fb/CrazyFlashNight",
+      "started": "2026-12-07T16:12:33.057Z",
+      "finished": "2026-12-07T16:12:42.425Z",
+      "exitCode": 0,
+      "signal": null,
+      "passed": true
+    }
+  ]
+}

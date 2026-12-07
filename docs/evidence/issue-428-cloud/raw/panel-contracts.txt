@@ -1,0 +1,303 @@
+{
+  "tool": "test-panel-contracts",
+  "ok": true,
+  "summary": {
+    "total": 73,
+    "passed": 73,
+    "failed": 0
+  },
+  "tests": [
+    {
+      "name": "baseline repository contract passes",
+      "ok": true
+    },
+    {
+      "name": "pet committed writes surface deferred scene projection without inviting replay",
+      "ok": true
+    },
+    {
+      "name": "pet unknown mutations stay locked until an exact fresh snapshot reconciles",
+      "ok": true
+    },
+    {
+      "name": "NPC ordinary sell remains fully retired while trade commit stays governed",
+      "ok": true
+    },
+    {
+      "name": "NPC and KShop array vectors reach their production Web request guards",
+      "ok": true
+    },
+    {
+      "name": "array contract rejects independently drifting write/repair, responses and maxima",
+      "ok": true
+    },
+    {
+      "name": "hairdresser AS2 opener is Web-only and retired renderer cannot return",
+      "ok": true
+    },
+    {
+      "name": "hairdresser Web activation remains exact and production-reachable",
+      "ok": true
+    },
+    {
+      "name": "transaction previews remain read access without collapsing into queries",
+      "ok": true
+    },
+    {
+      "name": "shared boundary vectors expose stable consumer paths",
+      "ok": true
+    },
+    {
+      "name": "unknown schema properties fail closed",
+      "ok": true
+    },
+    {
+      "name": "v1 manifests cannot silently acquire v2 semantics",
+      "ok": true
+    },
+    {
+      "name": "command capability is required",
+      "ok": true
+    },
+    {
+      "name": "command business decision owner is required",
+      "ok": true
+    },
+    {
+      "name": "Flash command handler binding is explicit and string-or-null",
+      "ok": true
+    },
+    {
+      "name": "unknown command capability is rejected",
+      "ok": true
+    },
+    {
+      "name": "query capability cannot acquire write access",
+      "ok": true
+    },
+    {
+      "name": "business decision owner cannot drift away from AS2",
+      "ok": true
+    },
+    {
+      "name": "duplicate commands are rejected",
+      "ok": true
+    },
+    {
+      "name": "Flash actions are globally unique across domains",
+      "ok": true
+    },
+    {
+      "name": "Host response handlers cannot be shared by two domains",
+      "ok": true
+    },
+    {
+      "name": "wire domain and cmd form a globally unique command identity",
+      "ok": true
+    },
+    {
+      "name": "Host domain guards must match the contracted wire identity",
+      "ok": true
+    },
+    {
+      "name": "reference Host domain guards cannot disappear",
+      "ok": true
+    },
+    {
+      "name": "Host domain guard evidence must come from HandleWebRequest",
+      "ok": true
+    },
+    {
+      "name": "Host domain guard must execute the fail-closed rejection branch",
+      "ok": true
+    },
+    {
+      "name": "authority kind set rejects duplicate filler",
+      "ok": true
+    },
+    {
+      "name": "numeric-less domains cannot carry vector filler",
+      "ok": true
+    },
+    {
+      "name": "required boundary vectors cannot disappear with their numeric field",
+      "ok": true
+    },
+    {
+      "name": "dynamic business maximum cannot become a Host fixed cap",
+      "ok": true
+    },
+    {
+      "name": "required NPC large-quantity corpus cannot be silently removed",
+      "ok": true
+    },
+    {
+      "name": "required NPC interaction policy cannot be removed",
+      "ok": true
+    },
+    {
+      "name": "NPC preview and direct-commit maxima cannot be conflated",
+      "ok": true
+    },
+    {
+      "name": "NPC preview-in-flight clicks cannot regress to a silent-drop policy",
+      "ok": true
+    },
+    {
+      "name": "old NpcShop Host 1..100 cap mutation is detected",
+      "ok": true
+    },
+    {
+      "name": "NpcShop AS2 technical ceiling mutation is detected",
+      "ok": true
+    },
+    {
+      "name": "Crafting AS2 protocol maximum mutation is detected",
+      "ok": true
+    },
+    {
+      "name": "source-check literals inside strings are not executable evidence",
+      "ok": true
+    },
+    {
+      "name": "KShop AS2 stack technical ceiling mutation is detected",
+      "ok": true
+    },
+    {
+      "name": "KShop strict domainless admission and command normalization cannot disappear",
+      "ok": true
+    },
+    {
+      "name": "KShop normalized wire cannot regress to a raw-envelope passthrough",
+      "ok": true
+    },
+    {
+      "name": "KShop response sanitizer and pending owner rebuild cannot disappear",
+      "ok": true
+    },
+    {
+      "name": "loot exact-identity binding, normalization and admission gate cannot disappear",
+      "ok": true
+    },
+    {
+      "name": "loot normalized dispatch and write gate cannot drift",
+      "ok": true
+    },
+    {
+      "name": "Crafting exact-type domain guard remains executable",
+      "ok": true
+    },
+    {
+      "name": "C# cmd to action mapping drift is detected",
+      "ok": true
+    },
+    {
+      "name": "NPC private preview accepts only the negotiated normalized request",
+      "ok": true
+    },
+    {
+      "name": "C# command cases reject overwrite and ambiguous return shapes",
+      "ok": true
+    },
+    {
+      "name": "qualified object properties do not impersonate Host out assignments",
+      "ok": true
+    },
+    {
+      "name": "HandleWebRequest must execute the contracted command resolver",
+      "ok": true
+    },
+    {
+      "name": "Host commands absent from the contract are rejected",
+      "ok": true
+    },
+    {
+      "name": "AS2 action wrappers must dispatch the contracted cmd",
+      "ok": true
+    },
+    {
+      "name": "delegated AS2 domains cannot collapse to another wrapper primitive",
+      "ok": true
+    },
+    {
+      "name": "AS2 wrapper parameter names are not part of the contract",
+      "ok": true
+    },
+    {
+      "name": "AS2 strings cannot impersonate wrapper calls",
+      "ok": true
+    },
+    {
+      "name": "AS2 wrappers cannot drift to a second service receiver",
+      "ok": true
+    },
+    {
+      "name": "delegated AS2 handler receiver cannot drift as a whole domain",
+      "ok": true
+    },
+    {
+      "name": "inline AS2 domains cannot silently acquire delegated handle wrappers",
+      "ok": true
+    },
+    {
+      "name": "duplicate executable AS2 action registrations are rejected",
+      "ok": true
+    },
+    {
+      "name": "non-function AS2 action overwrites are counted as duplicate assignments",
+      "ok": true
+    },
+    {
+      "name": "static dot-property AS2 action overwrites are counted",
+      "ok": true
+    },
+    {
+      "name": "AS2 strings cannot impersonate action assignments",
+      "ok": true
+    },
+    {
+      "name": "non-global root-like identifiers do not impersonate gameCommands",
+      "ok": true
+    },
+    {
+      "name": "duplicate AS2 actions in another contracted Flash source are rejected",
+      "ok": true
+    },
+    {
+      "name": "AS2 action registrations must remain in their domain sources",
+      "ok": true
+    },
+    {
+      "name": "Flash response task drift is detected across AS2 and TaskRegistry",
+      "ok": true
+    },
+    {
+      "name": "Flash response task evidence must be a static task assignment",
+      "ok": true
+    },
+    {
+      "name": "TaskRegistry response handler cross-binding is detected",
+      "ok": true
+    },
+    {
+      "name": "TaskRegistry bindings must use the MessageRouter receiver",
+      "ok": true
+    },
+    {
+      "name": "TaskRegistry duplicate cross-handler binding is detected",
+      "ok": true
+    },
+    {
+      "name": "TaskRegistry handlers cannot acquire an alias response task",
+      "ok": true
+    },
+    {
+      "name": "commented Flash registrations are not executable contract evidence",
+      "ok": true
+    },
+    {
+      "name": "commented TaskRegistry bindings are not executable contract evidence",
+      "ok": true
+    }
+  ]
+}

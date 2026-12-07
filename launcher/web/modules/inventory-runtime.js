@@ -244,7 +244,7 @@
             && value.state === 'confirmed'
             && isFiniteIn(value.weightLayers, -1000000, 1000000)
             && isFiniteIn(value.formula, 1, 1)
-            && isFiniteIn(value.level, 0, 2147483647);
+            && isIntegerIn(value.level, 0, 2147483647);
     }
 
     var COMPARE_STATS_NUM_KEYS = Object.create(null);

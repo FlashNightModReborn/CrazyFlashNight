@@ -1,0 +1,74 @@
+/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/common.js:61
+  throw new KShopToolError(code, phase, message, details);
+  ^
+
+KShopToolError: runtime producer/toolchain surface drifted from runtime-inputs.v2
+    at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/common.js:61:9)
+    at verifyBuildFileInventory (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/production-closure.js:1989:5)
+    at productionDescriptors (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/production-closure.js:1867:3)
+    at Object.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/production-closure.js:1906:40)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12) {
+  code: 'production_build_inventory_invalid',
+  phase: 'production_closure',
+  details: {
+    expectedProducer: [
+      '.gitattributes',
+      'launcher/build-runtime-candidate.ps1',
+      'launcher/native/assert-pinned-tools.bat',
+      'launcher/native/bootstrap/build.bat',
+      'launcher/native/build-audio-v2.ps1',
+      'launcher/native/build.bat',
+      'launcher/native/sol_parser/.cargo/config.toml',
+      'launcher/native/sol_parser/build.bat',
+      'launcher/native/world-compositor/build.bat',
+      'tools/check-runtime-build-env.ps1',
+      'tools/runtime-build-v2-common.ps1',
+      'tools/runtime-webview-paths.ps1',
+      'tools/stage-fixed-webview-runtime.ps1'
+    ],
+    declaredProducer: [
+      '.gitattributes',
+      'launcher/build-runtime-candidate.ps1',
+      'launcher/native/assert-pinned-tools.bat',
+      'launcher/native/bootstrap/build.bat',
+      'launcher/native/build-audio-v2.ps1',
+      'launcher/native/build.bat',
+      'launcher/native/sol_parser/.cargo/config.toml',
+      'launcher/native/sol_parser/build.bat',
+      'tools/check-runtime-build-env.ps1',
+      'tools/runtime-build-v2-common.ps1'
+    ],
+    expectedToolchain: [
+      'config/build/runtime-toolchain.lock.json',
+      'global.json',
+      'launcher/native/sol_parser/rust-toolchain.toml'
+    ],
+    declaredToolchain: [
+      'config/build/runtime-toolchain.lock.json',
+      'global.json',
+      'launcher/native/sol_parser/rust-toolchain.toml'
+    ]
+  }
+}
+
+Node.js v24.22.3
+✖ tools/workbench-live-e2e/balance-summary/verifier.test.js (159.48592ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169.904517
+
+✖ failing tests:
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:1:1
+✖ tools/workbench-live-e2e/balance-summary/verifier.test.js (159.48592ms)
+  'test failed'

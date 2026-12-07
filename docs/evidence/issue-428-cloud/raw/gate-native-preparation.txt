@@ -1,0 +1,30 @@
+✔ plan resolves real recipes and base summaries without a hard-coded census (90.988433ms)
+✔ fixture changes a private clone, preserves external domains, and stages a real battle-box gap (1.134315ms)
+✔ locked battle-box seeds are rejected without advancing story progress (1.185897ms)
+✔ one controlled craft balances material/money/output/instance state (6.814154ms)
+✔ save verifier rejects duplicate output (1.497104ms)
+✔ save verifier rejects unconsumed material (0.899284ms)
+✔ save verifier rejects extra currency loss (0.534234ms)
+✔ save verifier rejects receipt balance mismatch (0.342101ms)
+✔ save verifier rejects accepted plan drift (0.553124ms)
+✔ save verifier rejects wrong output enhancement (0.88213ms)
+✔ save verifier rejects wrong output lastUpdate (0.670844ms)
+✔ save verifier rejects unrelated weapon mod mutation (0.493237ms)
+✔ save verifier rejects unrelated weapon relocation (0.530431ms)
+✔ save verifier rejects partner custody drift (0.491524ms)
+✔ save verifier rejects stash drift (0.427965ms)
+✔ restart readback catches same-count equipment corruption and currency drift (0.766001ms)
+✔ CLI never falls into a write mode implicitly (1.139109ms)
+✔ full runtime verifier output requires successful frozen-source binding, never integrity-only (0.810827ms)
+✔ custody/stash audit follows one raw instance across inventory, merc, pet, stash and back (1.499115ms)
+✔ ownership audit refuses unknown stash versions instead of dropping that authority (0.576559ms)
+✔ ownership audit rejects malformed roster containers rather than silently skipping custody (0.4036ms)
+✔ transfer audit preserves uncounted shop, legacy and choice rights exactly (0.958878ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 269.302939

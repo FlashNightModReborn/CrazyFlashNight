@@ -1625,7 +1625,7 @@ namespace CF7Launcher.Tasks
                     || !IsIdentityToken(item["icon"], 256)
                     || !TryReadInteger(
                         item["maxQuantity"], 0, MAX_PURCHASE_QUANTITY, out maximum)
-                    || (hasSummary && !TrySanitizeBalanceSummary(
+                    || (hasSummary && !BalanceSummaryProjection.TrySanitize(
                         item["balanceSummary"] as JObject, out summary))
                     || (hasProcurement && !ProcurementProjectionValidator.IsDemand(
                         item["procurement"] as JObject,
@@ -1657,31 +1657,6 @@ namespace CF7Launcher.Tasks
             }
             output = clean;
             byIndex = index;
-            return true;
-        }
-
-        private static bool TrySanitizeBalanceSummary(
-            JObject input,
-            out JObject output)
-        {
-            output = null;
-            int layers;
-            int formula;
-            int level;
-            if (!HasExactKeys(input,
-                    "state", "weightLayers", "formula", "level")
-                || !HasExactString(input["state"], "confirmed")
-                || !TryReadInteger(input["weightLayers"], -100000, 100000, out layers)
-                || !TryReadInteger(input["formula"], 1, 1, out formula)
-                || !TryReadInteger(input["level"], 0, int.MaxValue, out level))
-                return false;
-            output = new JObject
-            {
-                ["state"] = "confirmed",
-                ["weightLayers"] = layers,
-                ["formula"] = formula,
-                ["level"] = level
-            };
             return true;
         }
 

@@ -1,0 +1,51 @@
+ok 1 - catalog stackability is domain-specific
+ok 2 - catalog lock combines forward and reverse levels
+ok 3 - catalog lookup accepts numeric wire ids without owning the array
+ok 4 - catalog tree exposes category, set and curated branches
+ok 5 - catalog matcher handles root, category, set and curated paths
+ok 6 - catalog search only matches the player-facing name with lowercase field priority
+ok 7 - catalog activation is single-click add while drag remains an independent offer path
+ok 8 - settlement edit gate does not overwrite QuantityControl bounds
+ok 9 - cart payload is normalized and detached from authority state
+ok 10 - cart add merges stackables and rejects duplicate singles
+ok 11 - cart quantity changes are immutable and remove at zero
+ok 12 - typed cart quantity clamps explicit zero to one and restores invalid drafts
+ok 13 - cart totals ignore catalog entries that disappeared
+ok 14 - checkout preview requires the complete v1 authority envelope
+ok 15 - cart controller emits replacement intent and never owns authority
+ok 16 - owned slot refs preserve lease and physical identity
+ok 17 - owned snapshot presentation distinguishes lock, filter and capacity
+ok 18 - tooltip keys naturally invalidate on lease changes
+ok 19 - tooltip fact models use canonical presentation fields only
+ok 20 - owned presenters never alias internal name into display or icon identity
+ok 21 - tooltip balance metadata is confirmed-only and player-facing
+ok 22 - KShop protocol preserves an all-distinct identity triple
+ok 23 - historical carts keep every row in order; saves and checkout still require at most 40
+ok 24 - save failures preserve editable drafts, bound reads and never replay the same write
+ok 25 - closing during an outstanding recovery read returns the editable draft without a second write
+ok 26 - KShop tooltip accepts optional Host document without loosening catalog identity
+ok 27 - KShop protocol rejects request extras and wrong scalar types
+ok 28 - KShop protocol rejects an extra catalog leaf
+ok 29 - KShop protocol rejects missing, blank and undefined identity fields
+ok 30 - checkoutPreview keeps the authority cause when fixing another row would still block delivery
+ok 31 - KShop protocol rejects near-match identity and wrong selector echo
+ok 32 - KShop protocol adopts only an authority-bounded saved cart
+ok 33 - KShop protocol rejects a commit with the wrong balance postcondition
+ok 34 - KShop protocol binds refreshed checkout catalog to delivered identity and price
+ok 35 - claim write coordinator treats every capacity zero-write rejection as definitive
+ok 36 - procurement navigation init binds the exact KShop catalog identity
+ok 37 - procurement return message and failure receipt are exact
+ok 38 - presenter modules contain no mux, bridge or authority coordinator
+ok 39 - facade initializes after the documented module load order
+ok 40 - KShop facade stays below the physical slimming gate
+ok 41 - KShop protocol claim v1 requires the exact fingerprint triple binding
+ok 42 - KShop protocol claimBatch normalize gates the frozen ordered rows
+ok 43 - KShop protocol sanitizePurchased requires a lexically valid rowFingerprint
+ok 44 - KShop protocol claim success rebases duplicate ordinals like the AS2 epoch
+ok 45 - KShop protocol claimBatch fresh and replay proofs are independent at Web
+ok 46 - claimBatch write coordinator stays exclusive and reconciles unknown results
+ok 47 - claimBatch write coordinator treats definitive failures without reconcile
+ok 48 - confirmed trades notify once before catalog recovery and only retry the read
+ok 49 - late catalog read from a closed shop cannot change the new session
+ok 50 - KShopClaimBatch caps manual selection at 40 rows and preserves selection when write is rejected
+KShop presenter tests passed: 50/50

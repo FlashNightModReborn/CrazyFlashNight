@@ -1,0 +1,110 @@
+[
+  {
+    "name": "balance-typecheck",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exit": 2,
+    "tail": [
+      "npm error path /workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/cf7-balance-tool/packages/web",
+      "npm error workspace @cf7-balance-tool/web@0.1.0",
+      "npm error location /workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/cf7-balance-tool/packages/web",
+      "npm error command failed",
+      "npm error command sh -c tsc -p tsconfig.json --pretty false && tsc -p tsconfig.electron.json --pretty false"
+    ]
+  },
+  {
+    "name": "balance-roundtrip",
+    "command": [
+      "node",
+      "--conditions=development",
+      "--import",
+      "tsx",
+      "packages/cli/src/index.ts",
+      "project",
+      "roundtrip-check"
+    ],
+    "exit": 0,
+    "tail": [
+      "  \"checkedFiles\": 110,",
+      "  \"passed\": 110,",
+      "  \"failed\": 0,",
+      "  \"failures\": []",
+      "}"
+    ]
+  },
+  {
+    "name": "balance-sync",
+    "command": [
+      "node",
+      "--conditions=development",
+      "--import",
+      "tsx",
+      "packages/cli/src/index.ts",
+      "balance-sync",
+      "--check"
+    ],
+    "exit": 0,
+    "tail": [
+      "      ]",
+      "    }",
+      "  ],",
+      "  \"ok\": true",
+      "}"
+    ]
+  },
+  {
+    "name": "balance-check",
+    "command": [
+      "node",
+      "--conditions=development",
+      "--import",
+      "tsx",
+      "packages/cli/src/index.ts",
+      "balance-check"
+    ],
+    "exit": 0,
+    "tail": [
+      "    \"武器_长枪_霰弹枪.xml / 杠杆式霰弹枪 / data: pending_input_evidence: input.shotgun still needs a compatible concrete evidenceRef\",",
+      "    \"武器_长枪_霰弹枪.xml / 特勤霰弹枪 / data: pending_dps_residual: signed residual -0.3133988153689519 remains outside the +/-5% band\"",
+      "  ],",
+      "  \"ok\": true",
+      "}"
+    ]
+  },
+  {
+    "name": "weapon-summary-parity",
+    "command": [
+      "node",
+      "--conditions=development",
+      "--import",
+      "tsx",
+      "packages/cli/src/weapon-summary-parity.ts",
+      "--repo",
+      "../..",
+      "--output",
+      "../../tmp/cfn428/parity-candidate.json"
+    ],
+    "exit": 0,
+    "tail": [
+      "{\"mode\":\"write\",\"itemFileCount\":59,\"profileCount\":613,\"weaponFamilyProfileCount\":374,\"dataVariantProfileCount\":44,\"as2ModelVisible\":227,\"toolVisible\":227,\"balanceCheckVisible\":227,\"projectionMismatchCount\":0,\"balanceCheckMismatchCount\":0,\"toolParseErrorCount\":0,\"validationErrorProfileCount\":0,\"validationErrorCount\":0,\"additionalEvidenceErrorProfileCount\":0}"
+    ]
+  },
+  {
+    "name": "balance-test-final",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "exit": 1,
+    "tail": [
+      "    172|     expect(partial?.missingFlags).toEqual([\"速度系数\"]);",
+      "    173|     expect(partial?.stageSource).toBe(\"flag\");",
+      "",
+      "⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯",
+      ""
+    ]
+  }
+]

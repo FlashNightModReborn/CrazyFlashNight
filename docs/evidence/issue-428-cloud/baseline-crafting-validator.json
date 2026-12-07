@@ -1,0 +1,74 @@
+{
+  "commit": "c996b530fba6a0ee99a791de185f9fa14d0db6b1",
+  "command": [
+    "node",
+    "tools/validate-crafting-recipes.js"
+  ],
+  "exit": 1,
+  "files": [
+    {
+      "path": "data/crafting/list.xml",
+      "sha256": "240543599a86e10909ea6c72d710fc3ea5d5026927004b42c485c0e6a8d28a68"
+    },
+    {
+      "path": "data/crafting/书中配给.json",
+      "sha256": "db352833082bda72faef19fc284d4a5eeb8c862d94226655b1d9f8053345af64"
+    },
+    {
+      "path": "data/crafting/公社防具.json",
+      "sha256": "d20df8de880865c3b4ed072aaa5319309bda37632086380edb62a2febb112b07"
+    },
+    {
+      "path": "data/crafting/化学生产.json",
+      "sha256": "25ad2ee15b5d320e16a87c3d2ed955c572fe1122338a9e7fa9fe2efc24c6512d"
+    },
+    {
+      "path": "data/crafting/基础防具.json",
+      "sha256": "8633bce783e9cd2c03aff641fdf1e79cac9feae44b37db563a0224d6a237ac87"
+    },
+    {
+      "path": "data/crafting/大学装备.json",
+      "sha256": "31ee2968103f4025a62252df382893f137ae27b02b9189d30667ccd669c66218"
+    },
+    {
+      "path": "data/crafting/属性武器.json",
+      "sha256": "a5bcb02f4a5ad61a87a22d9931b67e206dffa87fc193a6f8701ab23c41de4327"
+    },
+    {
+      "path": "data/crafting/插件合成.json",
+      "sha256": "b83e5cd5742321713632f701517a82992dd27649cad73c7d681c7b4ea98a298a"
+    },
+    {
+      "path": "data/crafting/武器合成.json",
+      "sha256": "429fc5d220255ae115bd6a5fe8026cd6345ea59f999c1ce9fc6b59911e1f574f"
+    },
+    {
+      "path": "data/crafting/烹饪.json",
+      "sha256": "05e81f45ec0aa60fd913488d486265c5e2163e1d32c4cf7bb79017b0f1fb4358"
+    },
+    {
+      "path": "data/crafting/调酒.json",
+      "sha256": "f28a747a00f671e62aeed448f25c2ebd5320b147d368cf799334eb49f66f4f38"
+    },
+    {
+      "path": "data/crafting/进阶防具.json",
+      "sha256": "bf440128b248211544997492588e96ea7c590501d9926e64c7994e66c28a60d9"
+    },
+    {
+      "path": "data/crafting/铁枪会.json",
+      "sha256": "084c0bcac2334970a0eacae75234fc11c3b3bd70f0f4ed2d19cd4e7a4ad29587"
+    },
+    {
+      "path": "data/crafting/饰品合成.json",
+      "sha256": "a9d89eee74b4a08153dce31129c14a3593c6d55edbf498544cdfe2850173c5b2"
+    },
+    {
+      "path": "data/crafting/黑白契约.json",
+      "sha256": "9eacdfb2825ced479bd6389d2e0bb3f905ace4e754ffbe42255ef77fed4e10f1"
+    },
+    {
+      "path": "tools/validate-crafting-recipes.js",
+      "sha256": "b5ae63ad4af43a170e43ff16ac95843195e753cd20d89c65e76460c7678686a1"
+    }
+  ]
+}

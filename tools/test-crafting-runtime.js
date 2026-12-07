@@ -1007,6 +1007,24 @@ test('Crafting commit accepts only the exact plan echoed with the crafted projec
     assert.strictEqual(Runtime.validateBusinessResponse(extraField,{cmd:'commit'}),false);
 });
 
+test('Crafting fractional and old integer summaries keep preview/receipt authority exact', () => {
+    for (const weightLayers of [0.5,1.5,3.5,-0.5,-0.25,2.1,2.3,-1,0,1,2]) {
+        const preview = previewResponse(true);
+        preview.acceptedPlan.outputPrototype.item.balanceSummary.weightLayers = weightLayers;
+        assert.strictEqual(Runtime.validateBusinessResponse(preview,
+            {cmd:'preview',metadata:{payload:{recipeIndex:0,craftCount:1}}}),true);
+        const commit = commitResponse(preview);
+        assert.strictEqual(Runtime.validateBusinessResponse(commit,{cmd:'commit'}),true);
+        const drift = clone(commit);
+        drift.outputReceipt.item.balanceSummary.weightLayers += 0.25;
+        assert.strictEqual(Runtime.validateBusinessResponse(drift,{cmd:'commit'}),false,
+            'another legal summary must not match the frozen prototype');
+        const invalid = clone(preview);
+        invalid.acceptedPlan.outputPrototype.item.balanceSummary.weightLayers = String(weightLayers);
+        assert.strictEqual(Runtime.validateBusinessResponse(invalid,{cmd:'preview'}),false);
+    }
+});
+
 test('Crafting commit binds every equipment receipt field to the frozen prototype', () => {
     const mutations = [
         value => { value.outputReceipt.item.rarity = 'legendary'; },

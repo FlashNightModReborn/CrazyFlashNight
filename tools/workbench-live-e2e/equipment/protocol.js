@@ -965,11 +965,13 @@ function validateInventoryItem(value, phase) {
       || value.modSlotUsed !== 0 || value.modSlots.length !== 0) {
     fail("inventory_item_invalid", phase, "stack projection carries equipment-only state");
   }
-  if (value.balanceSummary != null) {
+  if (Object.prototype.hasOwnProperty.call(value, "balanceSummary")) {
     exactKeys(value.balanceSummary, ["state", "weightLayers", "formula", "level"], [],
       "inventory_item_invalid", phase + ".balanceSummary");
     if (value.balanceSummary.state !== "confirmed"
-        || !boundedInteger(value.balanceSummary.weightLayers, -100000, 100000)
+        || typeof value.balanceSummary.weightLayers !== "number"
+        || !Number.isFinite(value.balanceSummary.weightLayers)
+        || Math.abs(value.balanceSummary.weightLayers) > 1000000
         || value.balanceSummary.formula !== 1
         || !boundedInteger(value.balanceSummary.level, 0, 0x7fffffff)) {
       fail("inventory_item_invalid", phase, "balance summary is malformed");
@@ -2370,6 +2372,7 @@ module.exports = {
   sameIdentity,
   snapshot,
   sourceRef,
+  validateInventoryItem,
   verifyFirstTranscript,
   verifyHostMappings,
   resolveHostTimeline,

@@ -1003,9 +1003,11 @@ function validateInventoryItem(item, label) {
   if (own(item, "balanceSummary")
       && (!exactKeys(item.balanceSummary, ["state", "weightLayers", "formula", "level"])
         || item.balanceSummary.state !== "confirmed"
-        || !Number.isInteger(item.balanceSummary.weightLayers)
+        || typeof item.balanceSummary.weightLayers !== "number"
+        || !Number.isFinite(item.balanceSummary.weightLayers)
+        || Math.abs(item.balanceSummary.weightLayers) > 1000000
         || item.balanceSummary.formula !== 1 || !Number.isInteger(item.balanceSummary.level)
-        || item.balanceSummary.level < 0)) {
+        || item.balanceSummary.level < 0 || item.balanceSummary.level > 0x7fffffff)) {
     fail("inventory_balance_summary_invalid", "inventory",
       label + " balance summary is malformed");
   }
@@ -3619,6 +3621,7 @@ module.exports = {
   exactTargetCart,
   finalizeDeferredBundleVerification,
   inventoryCounts,
+  validateInventoryItem,
   validateInventorySurface,
   prepareDeferredBundleVerification,
   receiptStateForEvidenceMode,

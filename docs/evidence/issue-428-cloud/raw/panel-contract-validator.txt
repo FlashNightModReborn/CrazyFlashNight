@@ -1,0 +1,15 @@
+{
+  "tool": "validate-panel-contracts",
+  "contractVersion": 2,
+  "contractPath": "launcher/contracts/panel-contracts.v2.json",
+  "ok": true,
+  "checked": {
+    "domains": 13,
+    "arrayCounts": 7,
+    "commands": 65,
+    "numericFields": 3,
+    "vectors": 3,
+    "sourceChecks": 7
+  },
+  "errors": []
+}

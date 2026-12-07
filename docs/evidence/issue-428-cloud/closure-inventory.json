@@ -1,0 +1,1780 @@
+{
+  "schema": "cf7.issue428.source-closure-inventory.v1",
+  "baseline": "c996b530fba6a0ee99a791de185f9fa14d0db6b1",
+  "evidenceKind": "static_source_inventory_and_xml_qualification_not_native_acceptance",
+  "scope": {
+    "terms": [
+      "balanceSummary",
+      "weightLayers"
+    ],
+    "matching": "case-sensitive literal substring; comments count; distinct matching lines and occurrences recorded",
+    "extensions": [
+      ".as",
+      ".bat",
+      ".c",
+      ".cjs",
+      ".cmd",
+      ".cpp",
+      ".cs",
+      ".cshtml",
+      ".fs",
+      ".fsx",
+      ".h",
+      ".hpp",
+      ".htm",
+      ".html",
+      ".js",
+      ".jsx",
+      ".lua",
+      ".mjs",
+      ".ps1",
+      ".py",
+      ".sh",
+      ".ts",
+      ".tsx",
+      ".vb",
+      ".vue",
+      ".xaml"
+    ],
+    "excludedDirectoryComponents": [
+      ".git",
+      "bin",
+      "dist",
+      "node_modules",
+      "obj",
+      "tmp",
+      "vendor"
+    ],
+    "candidateSelection": "git ls-files --cached --others --exclude-standard -z; selected existing files scanned with rg -a -l -0",
+    "sparseSelection": "selected missing tracked files scanned with git grep -a -l -z -E at frozen baseline; 128-path batches with 45-second bound",
+    "textMode": "Force text only within the declared source extension allowlist, including existing TypeScript source with literal NUL bytes.",
+    "trackedSelectedFiles": 7817,
+    "candidateAddedFiles": 16,
+    "worktreeScannedFiles": 5912,
+    "frozenBlobScannedFiles": 1921,
+    "unscannedSelectedFiles": [],
+    "gitGrepBatches": [
+      {
+        "files": 1916,
+        "batches": 15,
+        "totalSeconds": 0.193
+      },
+      {
+        "files": 5,
+        "batches": 1,
+        "totalSeconds": 0.004
+      }
+    ],
+    "matchedFiles": 86,
+    "matchedByCategory": {
+      "as2_explicit_omission": 2,
+      "as2_producer": 1,
+      "as2_transport": 3,
+      "e2e_verifier": 3,
+      "host_npc_safe_json_passthrough": 1,
+      "host_strict_and_inventory_quarantine": 1,
+      "host_strict_contract": 3,
+      "native_preparation": 2,
+      "offline_asset_tool": 4,
+      "offline_model_and_tool": 24,
+      "tests": 33,
+      "visual_harness": 3,
+      "web_presentation": 4,
+      "web_protocol": 2
+    },
+    "excludedVendorCodeFiles": 23,
+    "limitations": [
+      "仅列明扩展名的源码和脚本；不扫描 SWF/FLA 二进制、XFL/XML 内嵌脚本、文档、数据中的每个相同字符串、依赖和构建产物。",
+      "literal 搜索不证明任意别名/反射/动态成员全闭包；另列实际共享投影/验证函数的直接委托调用及手工核查的领域边界。",
+      "稀疏缺失文件来自冻结 main blob；已存在文件来自当前候选工作树，逐命中文件 hash 标识内容。",
+      "资格表为未进阶 data profile 的静态结论；实际实例 getData()、lease、佣兵/战宠状态及存档事务由 AS2 复核。",
+      "未执行 Flash Player、WebView2 或 Windows 原生验收；此文件不作为原生 PASS 证据。"
+    ]
+  },
+  "literalHits": [
+    {
+      "path": "launcher/src/Guardian/BalanceSummaryProjection.cs",
+      "category": "host_strict_contract",
+      "source": "candidate_worktree",
+      "matchedLines": 3,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 4
+      },
+      "sha256": "18704284b74261500a85ded97b9d9633210f1935d56b104f0a38111ded6d54d0"
+    },
+    {
+      "path": "launcher/src/Guardian/CharacterBuildProtocol.cs",
+      "category": "host_strict_contract",
+      "source": "candidate_worktree",
+      "matchedLines": 5,
+      "occurrences": {
+        "balanceSummary": 3,
+        "weightLayers": 2
+      },
+      "sha256": "70b1b1eff04e7da964f72e5bb7b99b08f0a38bf6db44451b4dec930e78b85419"
+    },
+    {
+      "path": "launcher/src/Tasks/InventoryTask.cs",
+      "category": "host_strict_and_inventory_quarantine",
+      "source": "candidate_worktree",
+      "matchedLines": 6,
+      "occurrences": {
+        "balanceSummary": 6,
+        "weightLayers": 0
+      },
+      "sha256": "6e543cf27058aa21ee15412b72bb8ba90864e3f9b311e2ff7c08730dff7555af"
+    },
+    {
+      "path": "launcher/src/Tasks/NpcShopTask.cs",
+      "category": "host_npc_safe_json_passthrough",
+      "source": "candidate_worktree",
+      "matchedLines": 7,
+      "occurrences": {
+        "balanceSummary": 7,
+        "weightLayers": 0
+      },
+      "sha256": "f331d55fa58e410762ac04b76bd191b252600971b48632d9a6c324295df1dfb4"
+    },
+    {
+      "path": "launcher/src/Tasks/ShopTask.cs",
+      "category": "host_strict_contract",
+      "source": "candidate_worktree",
+      "matchedLines": 5,
+      "occurrences": {
+        "balanceSummary": 5,
+        "weightLayers": 0
+      },
+      "sha256": "e824b098b02c0908b92b0d197bbbc99becf2b2f8bd9450b25a714606e155d049"
+    },
+    {
+      "path": "launcher/tests/Guardian/CharacterBuildTaskTests.cs",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 1,
+        "weightLayers": 1
+      },
+      "sha256": "3ac88ef2811b328bc6e03dc11873940f2ef823725c5a4952dd364348516cc7d7"
+    },
+    {
+      "path": "launcher/tests/Tasks/BalanceSummaryConsumerTests.cs",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 9,
+      "occurrences": {
+        "balanceSummary": 8,
+        "weightLayers": 6
+      },
+      "sha256": "6e279dbbfebcd8873d4f4b3ffbbcd0904ee1d0b004c009e9badcbafe53a73b94"
+    },
+    {
+      "path": "launcher/tests/Tasks/BalanceSummarySharedTaskTests.cs",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 14,
+      "occurrences": {
+        "balanceSummary": 14,
+        "weightLayers": 2
+      },
+      "sha256": "35a6ef7f395884129d82b739259a5cb28c6f5f354358b4c5b09fb70bf7f53671"
+    },
+    {
+      "path": "launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 7,
+      "occurrences": {
+        "balanceSummary": 7,
+        "weightLayers": 2
+      },
+      "sha256": "4d83025b55255e154223f170a016fadde4fa9fa92ed16e645f75d8b3e40b7a11"
+    },
+    {
+      "path": "launcher/tests/Tasks/CraftingTaskTests.cs",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 4,
+      "occurrences": {
+        "balanceSummary": 3,
+        "weightLayers": 2
+      },
+      "sha256": "cbfbb44f3e131156706ce07fd4091f63be951b79388052b61d08f7c6ce968e6c"
+    },
+    {
+      "path": "launcher/tests/Tasks/InventoryTaskTests.cs",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 16,
+      "occurrences": {
+        "balanceSummary": 14,
+        "weightLayers": 4
+      },
+      "sha256": "b5654f434da290a819e6530d02bb05d3929a9c84c8463f5399f6af2df1a3a816"
+    },
+    {
+      "path": "launcher/tests/Tasks/LootTaskTests.cs",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 1,
+        "weightLayers": 1
+      },
+      "sha256": "56cae40c2e2108858e0419da942bb0e5d011eca814d022d31a789ca515cc5374"
+    },
+    {
+      "path": "launcher/web/modules/character-build/character-build-loadout-presenter.js",
+      "category": "web_presentation",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 4,
+        "weightLayers": 1
+      },
+      "sha256": "bd62e370eb50a2a3b4905b33e02ea44f2da4db46c22ad811733d5eb17ca3c45a"
+    },
+    {
+      "path": "launcher/web/modules/inventory-runtime.js",
+      "category": "web_protocol",
+      "source": "candidate_worktree",
+      "matchedLines": 5,
+      "occurrences": {
+        "balanceSummary": 5,
+        "weightLayers": 2
+      },
+      "sha256": "7f85d0ba8398984ee517e80a3f0e278fd4996a7c07ebb59f569e2abe1ca6c1b4"
+    },
+    {
+      "path": "launcher/web/modules/kshop-catalog-presenter.js",
+      "category": "web_presentation",
+      "source": "candidate_worktree",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 2,
+        "weightLayers": 0
+      },
+      "sha256": "b8fe4801d7b25566344ccfb88a2a06743bf71e21e8dc06f69f4dd8f946289c1d"
+    },
+    {
+      "path": "launcher/web/modules/kshop-runtime.js",
+      "category": "web_protocol",
+      "source": "candidate_worktree",
+      "matchedLines": 8,
+      "occurrences": {
+        "balanceSummary": 5,
+        "weightLayers": 6
+      },
+      "sha256": "451c51e81125ba67a88ccf42d6a269e685caa7a87d02159b3be1bc8af79be276"
+    },
+    {
+      "path": "launcher/web/modules/kshop/dev/harness.html",
+      "category": "visual_harness",
+      "source": "candidate_worktree",
+      "matchedLines": 9,
+      "occurrences": {
+        "balanceSummary": 12,
+        "weightLayers": 5
+      },
+      "sha256": "06e4af0f04bdee76e732756ec61a9327cb3cfe1dbd325a46a47ab945a829b932"
+    },
+    {
+      "path": "launcher/web/modules/npcshop-secondary-pages.js",
+      "category": "web_presentation",
+      "source": "candidate_worktree",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 2,
+        "weightLayers": 0
+      },
+      "sha256": "17145b1b46ac2bcccbc8533e02583c6d9fe7040ff867d9a311aac352f9e49e3c"
+    },
+    {
+      "path": "launcher/web/modules/npcshop/dev/harness.html",
+      "category": "visual_harness",
+      "source": "candidate_worktree",
+      "matchedLines": 5,
+      "occurrences": {
+        "balanceSummary": 8,
+        "weightLayers": 5
+      },
+      "sha256": "539f95dbd93338309fe932aa6220638aca5b8e1469dec6fffeaaac0a0c6d8a20"
+    },
+    {
+      "path": "launcher/web/modules/workbench-primitives.js",
+      "category": "web_presentation",
+      "source": "candidate_worktree",
+      "matchedLines": 17,
+      "occurrences": {
+        "balanceSummary": 7,
+        "weightLayers": 16
+      },
+      "sha256": "9271bd13f84d8d922fa3f75bb5da8b3259c4a767aa048637e5db10935a7b8930"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/CharacterBuildService.as",
+      "category": "as2_transport",
+      "source": "candidate_worktree",
+      "matchedLines": 3,
+      "occurrences": {
+        "balanceSummary": 4,
+        "weightLayers": 0
+      },
+      "sha256": "2bf2da0d43b6249a6397f90a7025263c08e6b1f06533b9d26011aed115f7f232"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/InventoryPanelService.as",
+      "category": "as2_producer",
+      "source": "candidate_worktree",
+      "matchedLines": 8,
+      "occurrences": {
+        "balanceSummary": 5,
+        "weightLayers": 7
+      },
+      "sha256": "1b0b6d989322a0382b019c9cbf99a50a33556187550e6dd5f59a808f6eb32eea"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/InventoryPanelServiceTest.as",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 17,
+      "occurrences": {
+        "balanceSummary": 10,
+        "weightLayers": 9
+      },
+      "sha256": "368b76331e488731d3462565d51af471f959e861d8aac61cbc531271a09588e2"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/KShopCheckoutServiceTest.as",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 6,
+      "occurrences": {
+        "balanceSummary": 3,
+        "weightLayers": 3
+      },
+      "sha256": "6bca5bdc6da57c38742bf69ac473682439a50027a61e0c195a387bce4f7c8e9a"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/LootContainerService.as",
+      "category": "as2_explicit_omission",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 2,
+        "weightLayers": 0
+      },
+      "sha256": "c57dc67fdbd969713f058b02499dfc277aa69544fbf229b09ab213fd6b23a1ad"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/NpcShopPanelServiceTest.as",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 6,
+      "occurrences": {
+        "balanceSummary": 3,
+        "weightLayers": 3
+      },
+      "sha256": "f7cf012f9d8bd0f9c84c2113904c25a1686fa6d30131a3a92942f2f4bd3a9d48"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/RewardInboxService.as",
+      "category": "as2_explicit_omission",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 2,
+        "weightLayers": 0
+      },
+      "sha256": "c5f291f6502441ba48e8d6ce081f8b5aed209f31eaa1676c0b272c930d2dc7f6"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/WeaponLaserSightTest.as",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 1
+      },
+      "sha256": "ad9b05991523bb2ee5abee964663ada88d2ea968d4de137f54d0ad1cf9cfdb0d"
+    },
+    {
+      "path": "scripts/逻辑系统分区/商城系统_WebView.as",
+      "category": "as2_transport",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 4,
+        "weightLayers": 0
+      },
+      "sha256": "d2af2f445094b5875f5bda22c7e13a244079af05cee77243434cc55470ca682b"
+    },
+    {
+      "path": "scripts/逻辑系统分区/商店系统_兼容.as",
+      "category": "as2_transport",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 4,
+        "weightLayers": 0
+      },
+      "sha256": "030108848911545435c47202b541912ea7f666abf0037ab539b9a1c863d04ead"
+    },
+    {
+      "path": "tools/cf7-balance-tool/models/black-iron-scarf/acquisition.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 3,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 3
+      },
+      "sha256": "e36de4f9c8ef765e250645421f96601adad5c192411fa17abc75238a88d4ecab"
+    },
+    {
+      "path": "tools/cf7-balance-tool/models/former-sheriff/acquisition.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 2
+      },
+      "sha256": "9974e0455d789804ed9a65ed563a4f4a47c3fb717aea04aaaceb1cdcb7495e72"
+    },
+    {
+      "path": "tools/cf7-balance-tool/models/former-sheriff/model.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 9,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 9
+      },
+      "sha256": "0909b39adbfdfabb61d5035d083e5fa8c7fd4a715617de9aa05aba93069ed39c"
+    },
+    {
+      "path": "tools/cf7-balance-tool/models/pilebunker/model.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 3
+      },
+      "sha256": "54a65b50ae378320718dcb7f4289e5ac7cfe897374067603d78f35744c046419"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/cli/src/armor-balance.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 5,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 10
+      },
+      "sha256": "e66d44bb62cd9f489911c48917f003f9a4dc11a7d80c56f109532cce59f44eaa"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/cli/src/explosives-balance.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 6,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 14
+      },
+      "sha256": "f2babc494e760da8b3813be7f6c217f70a8667b39cb8b3e62b46d593383499cb"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/cli/src/index.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 4,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 4
+      },
+      "sha256": "9aed9d86b4cd944531dabf8b8e6475df8382153b4e08daccc013b8ffafe0cf79"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/cli/src/melee-balance.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 5,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 12
+      },
+      "sha256": "fa02e26803152d6dece93b1bbfc6d73745c5386b01c2a39d6105168dabfc7fc5"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/src/armor-balance/digest.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 2
+      },
+      "sha256": "c5e194a2f9e31184661c10ef38ab52dc265b22d1d996dfdbf7fd17f2b4a1040f"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/src/armor-balance/record.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 9,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 13
+      },
+      "sha256": "cb946ba00d1ff24b25a98683ad971d0235fefb34b1e743581d994c80a3d2cb78"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/src/formulas/economy.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 10,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 10
+      },
+      "sha256": "7ff59417a93e7e812fcd71c8396432ffddbe831abaec1dde83ca3cc98fd5ba31"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/src/formulas/explosives.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 4,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 4
+      },
+      "sha256": "406ec7dee51fbf562e788ef3123f95c9a6422bd25bedb08227c558a5c44c1fad"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/src/formulas/melee.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 4,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 4
+      },
+      "sha256": "c464143bc4f0f11da2064a04db30b03f6f74fc5b1180f41668354699f44764d5"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/src/weapon-balance/digest.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 3,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 4
+      },
+      "sha256": "b6fe399c5567724e109340dcb374f02c37695e9cfcec13ef60ac83cbf9e02d62"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/src/weapon-balance/projection.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 3
+      },
+      "sha256": "24e59221f4fcbb1f730ff18a421e2d5058ecb6e20e488ca387b724911682b056"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/src/weapon-balance/record.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 4,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 6
+      },
+      "sha256": "f3477eb891c05ffaa7381b973c6dc3c05c4d26fcc43c1f4b57d6676492b87543"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/src/weapon-balance/rule-catalog.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 1
+      },
+      "sha256": "ba95a69aed1dc1522518c3fcd155163a34e076dc43ca39dcf7e8cbf40e421781"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/src/weapon-balance/validation.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 7,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 8
+      },
+      "sha256": "bc4ae2556269dfc05bee32dc5938e2fc3691af2c87de769b6993c135c811e572"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/tests/armor-balance/digest.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 3,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 3
+      },
+      "sha256": "68a523c130a4785463baad26a88adecc4857da6c7bee53f2a28236f69a5a4d99"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/tests/armor-balance/record.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 9,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 9
+      },
+      "sha256": "3292bfa37c7c7c588fe719456c81fe161f4e5a9d2806d9387573b164fd6d4b48"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/tests/formulas/economy.calibration.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 2
+      },
+      "sha256": "761f038e5898c5ef6753121c5655ee9ddafa53bde185a9455003691e50803adc"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/tests/formulas/explosives.calibration.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 1
+      },
+      "sha256": "90e5464ef368ea967da8655db2b0c3ed05008f66574ba9479594a11561d18ab0"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/tests/formulas/melee.calibration.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 1
+      },
+      "sha256": "a5e1743e0b494ebd0a164f0539bb1e0b9942f80177f8677f6a45272e925b0df0"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/tests/weapon-balance/digest.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 2
+      },
+      "sha256": "2eac95b286f719f34f7e4a80352ecb9b806cc609f973237520c4409ed0b8a4c7"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/tests/weapon-balance/projection.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 4,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 4
+      },
+      "sha256": "456220df1368671576528093463b9407a9c603bade0a269e8314c89988a661a5"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/tests/weapon-balance/record.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 2
+      },
+      "sha256": "146bb7d8d1300ff683fbb4d0231dccac20070333344e79355a8407ef9fb4c948"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/tests/weapon-balance/validation.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 19,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 19
+      },
+      "sha256": "7a585aea6805dc2b51c502d58712c06fd9c18ba8d99619b0868df3d3f6fad0e0"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/web/src/renderer/formula-bar.tsx",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 2
+      },
+      "sha256": "477a24c9a79393e6c4cefca97c7ac313ed566a1e0d4ec718bfda96238f0be424"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/xml-io/src/weapon-balance-evidence.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 2
+      },
+      "sha256": "9c9ae2c8b456ecbadd08dac9a23b112b0cf13aedfb94e110482f233d64eb5bdc"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/xml-io/src/weapon-balance.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 2
+      },
+      "sha256": "e6e33334372b5a37ec8fffd99ded734ebd194d08e6d1ce2b3d839f03d2c9bd0e"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/xml-io/src/weapon-summary-as2-model.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 3
+      },
+      "sha256": "8ec9c977984e4bbd58f64328ee75385b62d7b14b9165139a78c5571e7d38d7a4"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/xml-io/src/weapon-summary-consumers.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 3
+      },
+      "sha256": "58e3709ccb4a6d7277b914e74c582d1f55551a8deb88f24237d69004db32953f"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/xml-io/tests/weapon-balance-evidence.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 6,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 6
+      },
+      "sha256": "eab0f0114b8d55470b4bbdc7f03c49e5c51b0616195b09223ca72383430b75fa"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/xml-io/tests/weapon-balance.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 1
+      },
+      "sha256": "a23af32f7a2db57378b22160f8cfdad3533051a53a2557c49ac309ec03504c0c"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/xml-io/tests/weapon-summary-consumers.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 1
+      },
+      "sha256": "86e00947021755e313a6657f7b509771bacdafc946246a53d7d43413a2c91114"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/xml-io/tests/weapon-summary-parity.test.ts",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 6,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 6
+      },
+      "sha256": "59075a44084b057674c46f8080af0a52dadacf87fe25f780af16704e56b2696f"
+    },
+    {
+      "path": "tools/cf7-balance-tool/scripts/weapon-seed-migration.ts",
+      "category": "offline_model_and_tool",
+      "source": "candidate_worktree",
+      "matchedLines": 5,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 7
+      },
+      "sha256": "89df82b371ee2c5c4e945d541c19552263603b7f81759585daf43b5c65338399"
+    },
+    {
+      "path": "tools/former-sheriff-assets/apply_balance.py",
+      "category": "offline_asset_tool",
+      "source": "frozen_main_blob",
+      "matchedLines": 5,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 5
+      },
+      "sha256": "634416668a9b177ea536988d80eb9d50d525d3d350024da798ff5dd0ad8e4750"
+    },
+    {
+      "path": "tools/former-sheriff-assets/register_items.py",
+      "category": "offline_asset_tool",
+      "source": "frozen_main_blob",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 1
+      },
+      "sha256": "2c5446549598eb1b9569a37d0e68cd3e07dfb0d2045c44c37928c0a28ac259ce"
+    },
+    {
+      "path": "tools/test-balance-summary-consumers.js",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 10,
+      "occurrences": {
+        "balanceSummary": 7,
+        "weightLayers": 4
+      },
+      "sha256": "c23396c77c7acda6c3da833d7ea7486d45e21bfe8ac23147c3be88aa2cc10bf7"
+    },
+    {
+      "path": "tools/test-crafting-runtime.js",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 7,
+      "occurrences": {
+        "balanceSummary": 6,
+        "weightLayers": 8
+      },
+      "sha256": "921e723862c7047239364fbb47d6b42a9707af3625ad0bd0ee6006250beeeddb"
+    },
+    {
+      "path": "tools/test-inventory-runtime.js",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 12,
+      "occurrences": {
+        "balanceSummary": 11,
+        "weightLayers": 2
+      },
+      "sha256": "bcfe4877e3ef020406fa91a3e514fa345ccb2834bbf492f3993cb96bb244aa16"
+    },
+    {
+      "path": "tools/test-kshop-presenters.js",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 6,
+      "occurrences": {
+        "balanceSummary": 5,
+        "weightLayers": 5
+      },
+      "sha256": "ff96abeca4644ae3da8176ca7ef8dd6a24f91348efd91f5e399a171dd71d060a"
+    },
+    {
+      "path": "tools/test-kshop-recovery.js",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 3,
+      "occurrences": {
+        "balanceSummary": 1,
+        "weightLayers": 4
+      },
+      "sha256": "72c15918b9f3ac74dac0664b5f58a6ef242cfdf75ce3c107e116a5289017bf49"
+    },
+    {
+      "path": "tools/test-workbench-primitives.js",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 11,
+      "occurrences": {
+        "balanceSummary": 2,
+        "weightLayers": 11
+      },
+      "sha256": "6d34d33b6348e23d5dc7e1261d1b336a72dc47cadfff767b430458c5592f4f38"
+    },
+    {
+      "path": "tools/unified61-assets/prepare_data.py",
+      "category": "offline_asset_tool",
+      "source": "frozen_main_blob",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 2
+      },
+      "sha256": "08de94da412a8a0d36305d57325a5e61ccad2966a3927f6b0862c0bf97e05eef"
+    },
+    {
+      "path": "tools/unified61-assets/validate.py",
+      "category": "offline_asset_tool",
+      "source": "frozen_main_blob",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 1
+      },
+      "sha256": "ede71073bec4f1602006604f0d9b0760e072f6f43b754e5e8a839c3c39b6d071"
+    },
+    {
+      "path": "tools/visual/item-grid-matrix.html",
+      "category": "visual_harness",
+      "source": "frozen_main_blob",
+      "matchedLines": 3,
+      "occurrences": {
+        "balanceSummary": 6,
+        "weightLayers": 4
+      },
+      "sha256": "48c4f26ee99521f5117e5650ea3b8537332214e03d874972fa376b8f19198c5c"
+    },
+    {
+      "path": "tools/workbench-live-e2e/balance-summary/native-plan.js",
+      "category": "native_preparation",
+      "source": "candidate_worktree",
+      "matchedLines": 2,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 2
+      },
+      "sha256": "6ef0c0cf163e234bf86c23fdd9584f0ec839145f310acd5c59ef29e99a6ba900"
+    },
+    {
+      "path": "tools/workbench-live-e2e/balance-summary/native-plan.test.js",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 3,
+      "occurrences": {
+        "balanceSummary": 0,
+        "weightLayers": 3
+      },
+      "sha256": "74b571dd432c88615b4afaad2e759d7e1f875e4419ea1a31e6227f67b62d0d5c"
+    },
+    {
+      "path": "tools/workbench-live-e2e/balance-summary/run-native.js",
+      "category": "native_preparation",
+      "source": "candidate_worktree",
+      "matchedLines": 3,
+      "occurrences": {
+        "balanceSummary": 2,
+        "weightLayers": 1
+      },
+      "sha256": "444cd45f48fe7d514a912eaaaa76ffaad410d311c4a50231abee206b4b8fd131"
+    },
+    {
+      "path": "tools/workbench-live-e2e/balance-summary/verifier.test.js",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 5,
+      "occurrences": {
+        "balanceSummary": 3,
+        "weightLayers": 4
+      },
+      "sha256": "131167e63412ddcdcbcac222a241c2d4ec5fe2221d36685381dde5247047f30b"
+    },
+    {
+      "path": "tools/workbench-live-e2e/crafting/self-test.js",
+      "category": "tests",
+      "source": "candidate_worktree",
+      "matchedLines": 9,
+      "occurrences": {
+        "balanceSummary": 6,
+        "weightLayers": 4
+      },
+      "sha256": "1fb0a39015792b853c177c1a41e122d3097f654e9fb5de80ad693c75ebc680e0"
+    },
+    {
+      "path": "tools/workbench-live-e2e/equipment/protocol.js",
+      "category": "e2e_verifier",
+      "source": "candidate_worktree",
+      "matchedLines": 10,
+      "occurrences": {
+        "balanceSummary": 10,
+        "weightLayers": 4
+      },
+      "sha256": "fac6c8bdb89b38e037e73dfe063fa698049abcc7975a096b53a1f8d50d0cddb1"
+    },
+    {
+      "path": "tools/workbench-live-e2e/kshop/evidence-verifier.js",
+      "category": "e2e_verifier",
+      "source": "candidate_worktree",
+      "matchedLines": 9,
+      "occurrences": {
+        "balanceSummary": 11,
+        "weightLayers": 4
+      },
+      "sha256": "95604a8974389e6bf2a8b1531fc05fe812b4ba92696582d7910849a3cf135ebb"
+    },
+    {
+      "path": "tools/workbench-live-e2e/npc/protocol.js",
+      "category": "e2e_verifier",
+      "source": "candidate_worktree",
+      "matchedLines": 1,
+      "occurrences": {
+        "balanceSummary": 1,
+        "weightLayers": 0
+      },
+      "sha256": "8b3b0ca3101d70a1c597998ebed4fa6f96fe21c4594b007b3107dbf46e9b7690"
+    }
+  ],
+  "sharedCallSites": [
+    {
+      "path": "launcher/src/Tasks/CraftingTask.cs",
+      "calls": [
+        {
+          "line": 2700,
+          "callee": "InventoryTask.TrySanitizeItem"
+        },
+        {
+          "line": 2737,
+          "callee": "InventoryTask.TrySanitizeItem"
+        }
+      ]
+    },
+    {
+      "path": "launcher/src/Tasks/ItemUseTask.RewardStash.cs",
+      "calls": [
+        {
+          "line": 414,
+          "callee": "InventoryTask.TrySanitizeItem"
+        }
+      ]
+    },
+    {
+      "path": "launcher/src/Tasks/MercTask.cs",
+      "calls": [
+        {
+          "line": 282,
+          "callee": "InventoryTask.TrySanitizeSnapshot"
+        },
+        {
+          "line": 455,
+          "callee": "InventoryTask.TrySanitizeItem"
+        }
+      ]
+    },
+    {
+      "path": "launcher/src/Tasks/PetTask.cs",
+      "calls": [
+        {
+          "line": 361,
+          "callee": "InventoryTask.TrySanitizeSnapshot"
+        },
+        {
+          "line": 471,
+          "callee": "InventoryTask.TrySanitizeItem"
+        },
+        {
+          "line": 477,
+          "callee": "InventoryTask.TrySanitizeItem"
+        }
+      ]
+    },
+    {
+      "path": "launcher/web/modules/crafting-runtime.js",
+      "calls": [
+        {
+          "line": 527,
+          "callee": "InventoryRuntime.isValidItemProjection"
+        },
+        {
+          "line": 549,
+          "callee": "InventoryRuntime.isValidItemProjection"
+        }
+      ]
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/CharacterBuildService.as",
+      "calls": [
+        {
+          "line": 3011,
+          "callee": "InventoryPanelService.buildItemProjection"
+        },
+        {
+          "line": 3142,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        }
+      ]
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/CraftingPanelService.as",
+      "calls": [
+        {
+          "line": 571,
+          "callee": "InventoryPanelService.buildOutputReceipt"
+        },
+        {
+          "line": 944,
+          "callee": "InventoryPanelService.buildOutputPrototype"
+        },
+        {
+          "line": 1081,
+          "callee": "InventoryPanelService.buildOutputPrototype"
+        }
+      ]
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/EquipmentTuningService.as",
+      "calls": [
+        {
+          "line": 211,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        },
+        {
+          "line": 344,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        },
+        {
+          "line": 704,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        }
+      ]
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/LootContainerService.as",
+      "calls": [
+        {
+          "line": 2596,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        },
+        {
+          "line": 2599,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        },
+        {
+          "line": 2622,
+          "callee": "InventoryPanelService.buildItemProjection"
+        }
+      ]
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/RewardInboxService.as",
+      "calls": [
+        {
+          "line": 1601,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        },
+        {
+          "line": 1602,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        },
+        {
+          "line": 1617,
+          "callee": "InventoryPanelService.buildItemProjection"
+        }
+      ]
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/RewardStashService.as",
+      "calls": [
+        {
+          "line": 651,
+          "callee": "InventoryPanelService.buildItemProjection"
+        }
+      ]
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/merc/ManagedLongGunService.as",
+      "calls": [
+        {
+          "line": 126,
+          "callee": "InventoryPanelService.buildItemProjection"
+        },
+        {
+          "line": 151,
+          "callee": "InventoryPanelService.buildItemProjection"
+        },
+        {
+          "line": 315,
+          "callee": "InventoryPanelService.buildItemProjection"
+        }
+      ]
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/merc/MercLoadoutService.as",
+      "calls": [
+        {
+          "line": 166,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        },
+        {
+          "line": 623,
+          "callee": "InventoryPanelService.buildItemProjection"
+        }
+      ]
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/merc/MercPanelService.as",
+      "calls": [
+        {
+          "line": 649,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        }
+      ]
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/merc/PetPanelService.as",
+      "calls": [
+        {
+          "line": 123,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        },
+        {
+          "line": 563,
+          "callee": "InventoryPanelService.buildExternalSnapshot"
+        }
+      ]
+    },
+    {
+      "path": "scripts/逻辑系统分区/商城系统_WebView.as",
+      "calls": [
+        {
+          "line": 79,
+          "callee": "InventoryPanelService.buildBalanceSummary"
+        }
+      ]
+    },
+    {
+      "path": "scripts/逻辑系统分区/商店系统_兼容.as",
+      "calls": [
+        {
+          "line": 419,
+          "callee": "InventoryPanelService.buildBalanceSummary"
+        }
+      ]
+    },
+    {
+      "path": "tools/workbench-live-e2e/crafting/protocol.js",
+      "calls": [
+        {
+          "line": 444,
+          "callee": "InventoryRuntime.isValidItemProjection"
+        },
+        {
+          "line": 474,
+          "callee": "InventoryRuntime.isValidItemProjection"
+        }
+      ]
+    }
+  ],
+  "reviewedDomainBoundaries": [
+    {
+      "path": "scripts/类定义/org/flashNight/arki/merc/MercLoadoutService.as",
+      "entryPoints": [
+        {
+          "name": "evaluateItemForSlot",
+          "line": 88
+        },
+        {
+          "name": "buildCandidates",
+          "line": 156
+        },
+        {
+          "name": "buildLoadoutProjection",
+          "line": 123
+        },
+        {
+          "name": "buildItemBrief",
+          "line": 622
+        },
+        {
+          "name": "useMatchesSlot",
+          "line": 643
+        }
+      ],
+      "decision": "装备实例、武器/防具类型、use 对应槽位、ceil(item.getData().data.level) <= merc[0]；手枪亦接受槽14。候选保留不合格行，装备 brief 不携带 balanceSummary。可写还需已雇佣部署槽、非 equipLocked、非战斗、deployState=0。"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/merc/ManagedLongGunService.as",
+      "entryPoints": [
+        {
+          "name": "isSupportedPet",
+          "line": 26
+        },
+        {
+          "name": "getRank",
+          "line": 47
+        },
+        {
+          "name": "getWeaponLevelLimit",
+          "line": 54
+        },
+        {
+          "name": "evaluateDataForPet",
+          "line": 63
+        },
+        {
+          "name": "evaluateItemForPet",
+          "line": 110
+        },
+        {
+          "name": "buildPanelState",
+          "line": 121
+        },
+        {
+          "name": "handoffInternal",
+          "line": 233
+        }
+      ],
+      "decision": "仅 petId=66 T800；候选仅 use=长枪。rank0 仅冲锋枪/突击步枪或 HKG3 且 level<=min(15,petLevel)；rank1 任意长枪且 level<=min(30,petLevel)；rank2 任意长枪且 level<=petLevel。真实交付仍校验非战斗、无既有托管、背包 lease 与事务。"
+    },
+    {
+      "path": "launcher/src/Tasks/InventoryTask.cs",
+      "entryPoints": [
+        {
+          "name": "TrySanitizeItem",
+          "line": 1809
+        },
+        {
+          "name": "TrySanitizeInventoryResponseItem",
+          "line": 1797
+        },
+        {
+          "name": "TrySanitizeSnapshot",
+          "line": 1601
+        }
+      ],
+      "decision": "共享 item 严格；库存响应的单一展示故障可移除摘要并由 Host 写 displayIssue。不得将该降级用于 crafting、merc/pet 候选或 reward stash 严格 item。"
+    },
+    {
+      "path": "launcher/src/Tasks/NpcShopTask.cs",
+      "entryPoints": [
+        {
+          "name": "IsSafeJsonTree",
+          "line": 2366
+        }
+      ],
+      "decision": "NPC 目录摘要仅做既有有界 safe JSON tree 透传；不把它改作严格摘要事务合同，最终徽章由 ItemCard 严格规范化。"
+    },
+    {
+      "path": "launcher/src/Guardian/CharacterBuildProtocol.cs",
+      "entryPoints": [
+        {
+          "name": "IsBalanceSummary",
+          "line": 1352
+        }
+      ],
+      "decision": "保留该域已有 Integer/Float 整值 formula/level 兼容；weight 共用有界有限数值检查；不同于 Inventory/Shop 的 Integer Token formula/level 合同。"
+    },
+    {
+      "path": "launcher/web/modules/merc/merc-loadout-channel.js",
+      "entryPoints": [
+        {
+          "name": "projectCandidates",
+          "line": 72
+        }
+      ],
+      "decision": "消费 Host 已校验候选并保留 raw 行；展示子投影没有摘要徽章，不在 Web 重算佣兵资格。"
+    },
+    {
+      "path": "launcher/web/modules/pet-panel.js",
+      "entryPoints": [
+        {
+          "name": "managedGunReadout",
+          "line": 1347
+        },
+        {
+          "name": "renderManagedLongGun",
+          "line": 2236
+        }
+      ],
+      "decision": "消费 Host 已校验 managedLongGun 和 eligible/lockReason；不在 Web 重算托管资格。"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/RewardInboxService.as",
+      "entryPoints": [],
+      "decision": "奖励收件箱已有出站摘要剥离，与保留摘要的 RewardStashService 不同域。"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/LootContainerService.as",
+      "entryPoints": [
+        {
+          "name": "stripBalanceSummary",
+          "line": 2649
+        },
+        {
+          "name": "stripSnapshotBalanceSummary",
+          "line": 2654
+        }
+      ],
+      "decision": "Loot 严格既有 item 键集不含摘要，AS2 出站显式剥离；本单不扩展该合同。"
+    },
+    {
+      "path": "tools/cf7-balance-tool/packages/core/src/armor-balance/record.ts",
+      "entryPoints": [],
+      "decision": "独立 armor 家族 weightLayers 为非负整数预算，sourceFile 限防具 XML；这是同名数值字段而非 weapon balanceSummary 消费合同，本单保留其整数检查。"
+    }
+  ],
+  "qualification": {
+    "samples": [
+      {
+        "name": "Kel-Tec-P50",
+        "sourceFile": "data/items/武器_手枪_冲锋枪.xml",
+        "profileKey": "data",
+        "type": "武器",
+        "use": "手枪",
+        "weaponType": "冲锋枪",
+        "level": 35,
+        "weightLayers": 0.5,
+        "merc": {
+          "eligibleSlots": [
+            13,
+            14
+          ],
+          "minimumMercLevel": 35
+        },
+        "t800": {
+          "listedAsCandidate": false,
+          "eligibleAtAnyRank": false,
+          "policyError": "not_long_gun"
+        }
+      },
+      {
+        "name": "RPG28",
+        "sourceFile": "data/items/武器_长枪_发射器.xml",
+        "profileKey": "data",
+        "type": "武器",
+        "use": "长枪",
+        "weaponType": "发射器",
+        "level": 44,
+        "weightLayers": 0.5,
+        "merc": {
+          "eligibleSlots": [
+            12
+          ],
+          "minimumMercLevel": 44
+        },
+        "t800": {
+          "listedAsCandidate": true,
+          "rank0": "weapon_type_locked",
+          "minimumRank": 2,
+          "minimumPetLevel": 44,
+          "rank1": "weapon_level_locked"
+        }
+      },
+      {
+        "name": "RShG4",
+        "sourceFile": "data/items/武器_长枪_发射器.xml",
+        "profileKey": "data",
+        "type": "武器",
+        "use": "长枪",
+        "weaponType": "发射器",
+        "level": 57,
+        "weightLayers": 0.5,
+        "merc": {
+          "eligibleSlots": [
+            12
+          ],
+          "minimumMercLevel": 57
+        },
+        "t800": {
+          "listedAsCandidate": true,
+          "rank0": "weapon_type_locked",
+          "minimumRank": 2,
+          "minimumPetLevel": 57,
+          "rank1": "weapon_level_locked"
+        }
+      },
+      {
+        "name": "HSR10",
+        "sourceFile": "data/items/武器_长枪_战斗步枪.xml",
+        "profileKey": "data",
+        "type": "武器",
+        "use": "长枪",
+        "weaponType": "战斗步枪",
+        "level": 25,
+        "weightLayers": 0.5,
+        "merc": {
+          "eligibleSlots": [
+            12
+          ],
+          "minimumMercLevel": 25
+        },
+        "t800": {
+          "listedAsCandidate": true,
+          "rank0": "weapon_type_locked",
+          "minimumRank": 1,
+          "minimumPetLevel": 25,
+          "rank1": "eligible_if_pet_level_sufficient"
+        }
+      },
+      {
+        "name": "HSR10tac",
+        "sourceFile": "data/items/武器_长枪_战斗步枪.xml",
+        "profileKey": "data",
+        "type": "武器",
+        "use": "长枪",
+        "weaponType": "战斗步枪",
+        "level": 30,
+        "weightLayers": 1.5,
+        "merc": {
+          "eligibleSlots": [
+            12
+          ],
+          "minimumMercLevel": 30
+        },
+        "t800": {
+          "listedAsCandidate": true,
+          "rank0": "weapon_type_locked",
+          "minimumRank": 1,
+          "minimumPetLevel": 30,
+          "rank1": "eligible_if_pet_level_sufficient"
+        }
+      },
+      {
+        "name": "MK48",
+        "sourceFile": "data/items/武器_长枪_机枪.xml",
+        "profileKey": "data",
+        "type": "武器",
+        "use": "长枪",
+        "weaponType": "机枪",
+        "level": 20,
+        "weightLayers": 3.5,
+        "merc": {
+          "eligibleSlots": [
+            12
+          ],
+          "minimumMercLevel": 20
+        },
+        "t800": {
+          "listedAsCandidate": true,
+          "rank0": "weapon_type_locked",
+          "minimumRank": 1,
+          "minimumPetLevel": 20,
+          "rank1": "eligible_if_pet_level_sufficient"
+        }
+      }
+    ],
+    "crafting": {
+      "manifest": "data/crafting/list.xml",
+      "files": 14,
+      "rows": 353,
+      "outputMatches": [
+        {
+          "path": "data/crafting/武器合成.json",
+          "recipeId": "craft.weapon.023",
+          "title": "M249现代化改造",
+          "output": "MK48",
+          "price": 15000,
+          "kprice": 0,
+          "materials": [
+            "M249#1",
+            "战术导轨#2",
+            "可塑式钢板#2",
+            "枪械内构强化套件#1",
+            "高强度合金#1",
+            "不锈钢材#1"
+          ]
+        },
+        {
+          "path": "data/crafting/武器合成.json",
+          "recipeId": "craft.weapon.058",
+          "title": "HSR10现代化改造",
+          "output": "HSR10tac",
+          "price": 400,
+          "kprice": 0,
+          "materials": [
+            "HSR10#1",
+            "战术鱼骨零件#1",
+            "战术导轨#3"
+          ]
+        },
+        {
+          "path": "data/crafting/铁枪会.json",
+          "recipeId": "craft.iron-spear.013",
+          "title": "Kel-Tec-P50改装图纸",
+          "output": "Kel-Tec-P50",
+          "price": 15000,
+          "kprice": 0,
+          "materials": [
+            "P90战术版#1",
+            "KRISS轻量化突击版#1",
+            "镭射瞄准具#1",
+            "战术鱼骨零件#1"
+          ]
+        }
+      ],
+      "inputMaterialMatches": [
+        {
+          "path": "data/crafting/武器合成.json",
+          "recipeId": "craft.weapon.058",
+          "material": "HSR10#1"
+        },
+        {
+          "path": "data/crafting/武器合成.json",
+          "recipeId": "craft.weapon.059",
+          "material": "HSR10tac#1"
+        },
+        {
+          "path": "data/crafting/铁枪会.json",
+          "recipeId": "craft.iron-spear.017",
+          "material": "MK48#1"
+        }
+      ]
+    },
+    "kshop": {
+      "manifest": "data/kshop/list.xml",
+      "files": 13,
+      "rows": 233,
+      "comparison": "exact catalog row.item identity, against all six sample names; manifest and on-disk JSON set agree",
+      "matches": [],
+      "interpretation": "没有六枪现役正式商品项；合同 fixture 可过真实消费函数，但不得称已发生真实购买。"
+    },
+    "dataFiles": [
+      {
+        "path": "data/crafting/list.xml",
+        "sha256": "240543599a86e10909ea6c72d710fc3ea5d5026927004b42c485c0e6a8d28a68"
+      },
+      {
+        "path": "data/crafting/书中配给.json",
+        "sha256": "db352833082bda72faef19fc284d4a5eeb8c862d94226655b1d9f8053345af64"
+      },
+      {
+        "path": "data/crafting/公社防具.json",
+        "sha256": "d20df8de880865c3b4ed072aaa5319309bda37632086380edb62a2febb112b07"
+      },
+      {
+        "path": "data/crafting/化学生产.json",
+        "sha256": "25ad2ee15b5d320e16a87c3d2ed955c572fe1122338a9e7fa9fe2efc24c6512d"
+      },
+      {
+        "path": "data/crafting/基础防具.json",
+        "sha256": "8633bce783e9cd2c03aff641fdf1e79cac9feae44b37db563a0224d6a237ac87"
+      },
+      {
+        "path": "data/crafting/大学装备.json",
+        "sha256": "31ee2968103f4025a62252df382893f137ae27b02b9189d30667ccd669c66218"
+      },
+      {
+        "path": "data/crafting/属性武器.json",
+        "sha256": "a5bcb02f4a5ad61a87a22d9931b67e206dffa87fc193a6f8701ab23c41de4327"
+      },
+      {
+        "path": "data/crafting/插件合成.json",
+        "sha256": "b83e5cd5742321713632f701517a82992dd27649cad73c7d681c7b4ea98a298a"
+      },
+      {
+        "path": "data/crafting/武器合成.json",
+        "sha256": "429fc5d220255ae115bd6a5fe8026cd6345ea59f999c1ce9fc6b59911e1f574f"
+      },
+      {
+        "path": "data/crafting/烹饪.json",
+        "sha256": "05e81f45ec0aa60fd913488d486265c5e2163e1d32c4cf7bb79017b0f1fb4358"
+      },
+      {
+        "path": "data/crafting/调酒.json",
+        "sha256": "f28a747a00f671e62aeed448f25c2ebd5320b147d368cf799334eb49f66f4f38"
+      },
+      {
+        "path": "data/crafting/进阶防具.json",
+        "sha256": "bf440128b248211544997492588e96ea7c590501d9926e64c7994e66c28a60d9"
+      },
+      {
+        "path": "data/crafting/铁枪会.json",
+        "sha256": "084c0bcac2334970a0eacae75234fc11c3b3bd70f0f4ed2d19cd4e7a4ad29587"
+      },
+      {
+        "path": "data/crafting/饰品合成.json",
+        "sha256": "a9d89eee74b4a08153dce31129c14a3593c6d55edbf498544cdfe2850173c5b2"
+      },
+      {
+        "path": "data/crafting/黑白契约.json",
+        "sha256": "9eacdfb2825ced479bd6389d2e0bb3f905ace4e754ffbe42255ef77fed4e10f1"
+      },
+      {
+        "path": "data/items/武器_手枪_冲锋枪.xml",
+        "sha256": "9a7314b63ad4496d3467f9d5aa782651a17dbc77e67ed002e67837ee69fe2075"
+      },
+      {
+        "path": "data/items/武器_长枪_发射器.xml",
+        "sha256": "de9b471692ac636065d1720fefff93a0c4d2fbbf8a11a0138375d9dfd47aea44"
+      },
+      {
+        "path": "data/items/武器_长枪_战斗步枪.xml",
+        "sha256": "c08f19990b3eb48bba45931cea352e9dd0e587b2ba2101d4e9281973ba462ae4"
+      },
+      {
+        "path": "data/items/武器_长枪_机枪.xml",
+        "sha256": "72498d4c007837cb6c94092e3935515261c98ad06e4c891d4960cde228fac866"
+      },
+      {
+        "path": "data/kshop/A兵团官方周边直营店.json",
+        "sha256": "09f5c617034231a6a4faaec27809cfdf0bc5bd3b9847ebe2ade17822429809e3"
+      },
+      {
+        "path": "data/kshop/list.xml",
+        "sha256": "5e15102ee56aab35bb06b9cd3e3eadc7ba79642063ba020fbe165dfab4aecc71"
+      },
+      {
+        "path": "data/kshop/【数据错误-未知来源军火】.json",
+        "sha256": "53c97906daeb82535d4b0b1ce0b10e536c912840d3bebbbe3fbe3ce920d9c403"
+      },
+      {
+        "path": "data/kshop/乱七八糟.json",
+        "sha256": "a3a50600b85ef7f884f4fa1820aee8dfab6b54d8114474c4b6d9ef7f52740027"
+      },
+      {
+        "path": "data/kshop/堕落城浮世安保专卖店.json",
+        "sha256": "7b532806538207b1b05a8e3fa4549a8307bfef48713765c35f875647a7c77179"
+      },
+      {
+        "path": "data/kshop/天地玄黄慈悲万怀兵器库.json",
+        "sha256": "8ed415917d130d9c16cd7ad823b109d191e60624db37756673248522f7106bc2"
+      },
+      {
+        "path": "data/kshop/情趣店.json",
+        "sha256": "e2745eb25de5a9293015ad316abc590edadc4f980acec3d9d32b72309643af7f"
+      },
+      {
+        "path": "data/kshop/末日COS☆PLAY.json",
+        "sha256": "a6b6e31fcfdf5d082cf12dd78651a8e7c610c7239979551ba31ecdc3f91edebb"
+      },
+      {
+        "path": "data/kshop/武术联盟.json",
+        "sha256": "5614956296548643ad87d67cd8d37613c1b3c9a72493cc03af4bcb7f4c3cd9a0"
+      },
+      {
+        "path": "data/kshop/统合尘都临时政府卫生部.json",
+        "sha256": "8c5145245d1be475ab0e7c1434840c680fd3a373ce234ec4007f769acef3242c"
+      },
+      {
+        "path": "data/kshop/联合大学D.L.S.研究中心.json",
+        "sha256": "4b08e49977c7e4de0382e884a338e2b5a58ebf3abd9b1005de737fb19580ac49"
+      },
+      {
+        "path": "data/kshop/联合大学校服批发.json",
+        "sha256": "84de908f817fba9ceefb45168e5a7db9ba70c5af55fc4850e7bec11acc4b115e"
+      },
+      {
+        "path": "data/kshop/莱昂利亚自由革命军军火出口.json",
+        "sha256": "4234734b671a10bde580ae490ef703578d209cca307823a828aeeffc4e3a8c07"
+      },
+      {
+        "path": "data/kshop/蓉都公社弹药加工厂.json",
+        "sha256": "37e0efdc8996f990a8dd91a29951f008966e34dcb0d58792aa01796d2b17b276"
+      }
+    ]
+  }
+}

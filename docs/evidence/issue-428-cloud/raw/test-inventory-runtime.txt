@@ -1,0 +1,94 @@
+ok 1 - physical surface owner contract accepts exact KShop and NPC consumers
+ok 2 - physical surface bootstrap preserves the caller visible page
+ok 3 - physical surface refresh clamps a stale page after authority capacity shrink
+ok 4 - filtered physical refresh performs an authority-backed visible read and preserves its exact breadcrumb
+ok 5 - filtered physical refresh accepts only the authority clamp and never resets the filter
+ok 6 - equipment scope also requires the post-surface authority projection
+ok 7 - filtered physical projection rejects drift from its full-surface receipt
+ok 8 - malformed constrained physical surface fails once without throwing or replacing the prior window
+ok 9 - constrained follow-up request contract rejects throw null mismatch and duplicate sync callbacks
+ok 10 - failed constrained projection retries the full physical then exact visible sequence
+ok 11 - late filtered follow-up cannot commit after the coordinator closes
+ok 12 - physical surface owner contract requires one bounded expected panel
+ok 13 - physical surface owner contract rejects unavailable or invalid request returns
+ok 14 - physical surface owner contract rejects a response from the wrong panel
+ok 15 - physical surface async response failure preserves the successful initial return
+ok 16 - physical surface owner contract rejects a response callId mismatch
+ok 17 - physical surface owner contract rejects a duplicate matched callId across batches
+ok 18 - physical surface synchronous synthetic failure preserves a valid initial start
+ok 19 - physical surface rejects duplicate synchronous callbacks before applying either response
+ok 20 - physical surface owner contract rejects panel-instance drift across batches
+ok 21 - reopen drops the old bootstrap response without callback or state mutation
+ok 22 - close drops a late bootstrap response and leaves the coordinator closed
+ok 23 - snapshot exact-set rejects a partial batch
+ok 24 - snapshot exact-set rejects a duplicate container
+ok 25 - snapshot exact-set rejects an unknown container
+ok 26 - snapshot exact-set rejects a wrong offset
+ok 27 - snapshot exact-set rejects a wrong returned limit
+ok 28 - snapshot exact-set rejects a filterKey mismatch
+ok 29 - snapshot exact-set rejects a filterSpec mismatch
+ok 30 - snapshot exact-set rejects an unexpected filterSpec
+ok 31 - snapshot rejects an unknown top-level authority descriptor
+ok 32 - snapshot rejects a missing required production field
+ok 33 - snapshot rejects wrong pageSizeHint and locked leaf types
+ok 34 - snapshot rejects wrong epoch and version leaf types
+ok 35 - snapshot rejects Number-coercible item-count leaves
+ok 36 - realistic filtered equipment projection proves every nested leaf
+ok 37 - realistic stack and loose-plugin metadata projection remains compatible
+ok 38 - applied snapshot is detached from post-proof response mutation
+ok 39 - set filter may project ordered non-contiguous physical slots
+ok 40 - equipment scope may project ordered non-contiguous physical slots
+ok 41 - unfiltered projection rejects a non-contiguous physical slot
+ok 42 - snapshot rejects a fractional physical slot
+ok 43 - snapshot rejects an out-of-capacity physical slot
+ok 44 - filtered projection rejects duplicate physical slots
+ok 45 - filtered projection rejects descending physical slots
+ok 46 - snapshot rejects a non-opaque slot lease
+ok 47 - occupied slot requires both item and confirmProjection
+ok 48 - occupied slot rejects a missing item even when confirmProjection exists
+ok 49 - empty slot rejects an item or confirmProjection payload
+ok 50 - slot rejects an unknown nested key
+ok 51 - item projection rejects missing and unknown leaves
+ok 52 - item projection rejects wrong text and boolean leaf types
+ok 53 - item projection rejects blank and wrapped-case undefined identity leaves
+ok 54 - item projection rejects impossible equipment quantity and enhancement state
+ok 55 - mod projection rejects unknown, missing, wrong, blank and undefined identity leaves
+ok 56 - mod projection enforces bounded list and used-count relationship
+ok 57 - confirm projection rejects mismatched identity and unknown leaves
+ok 58 - confirm projection rejects unsafe numeric and text leaves
+ok 59 - optional balanceSummary accepts only the exact confirmed finite projection
+ok 60 - Host summary quarantine marker is exact and never relaxes item or confirm validation
+ok 61 - discard keeps Host-confirmed result and versions with an isolated display issue
+ok 62 - transfer keeps Host-confirmed result and versions with an isolated display issue
+ok 63 - autoTransfer keeps Host-confirmed result and versions with an isolated display issue
+ok 64 - lost write stays blocked through a rejected probe and recovers on a fresh Host-normalized batch
+ok 65 - facet projection rejects malformed recursive leaves
+ok 66 - facet projection rejects duplicate sibling ids
+ok 67 - facet projection rejects hierarchy deeper than category use subtype
+ok 68 - facet projection rejects a count beyond accessible capacity
+ok 69 - set facets must be flat
+ok 70 - response filterSpec rejects extra keys after exact request matching
+ok 71 - response filterSpec rejects coerced leaf types
+ok 72 - nested failure in the second snapshot leaves the entire prior batch untouched
+ok 73 - equipment scope is exact, backpack-only, and carried by projections
+ok 74 - snapshot exact-set rejects a missing equipment scope echo
+ok 75 - replaceWindowRequest atomically enters equipment scope
+ok 76 - replaceWindowRequest failure restores the exact prior request and retry stays safe
+ok 77 - readProjection forwards equipment scope without replacing the visible request
+ok 78 - invalid refresh is atomic and retry applies the next exact batch together
+ok 79 - failed desired query stays desired while the last applied window stays unchanged
+ok 80 - authority offset clamp is the only accepted request offset deviation
+ok 81 - late projection response cannot clear a reopened bootstrap owner or report success
+ok 82 - external completion requires the exact owner handle in the same session
+ok 83 - character-build external completion atomically applies the full backpack snapshot
+ok 84 - external owner handle is single-use while its refresh is in flight
+ok 85 - external handle from a closed session cannot release reopened bootstrap
+ok 86 - category-all breadcrumb is an active window for transfer discard and sort refreshes
+ok 87 - auto-transfer accepts an exact category-all window batch without losing the breadcrumb
+ok 88 - auto-transfer batch sends one ordered wire command and adopts its snapshots once
+ok 89 - auto-transfer batch adopts an authoritative partial prefix response
+ok 90 - auto-transfer batch releases authoritative no-op capacity failures without reconcile
+ok 91 - auto-transfer batch reconciles every ambiguous failure before reporting it
+ok 92 - late write response cannot mutate or report into a reopened session
+ok 93 - optional compareStats accepts closed 19-key finite equipment stats and fails closed otherwise
+inventory-runtime model 93/93 passed

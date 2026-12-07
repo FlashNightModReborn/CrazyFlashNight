@@ -1,0 +1,18 @@
+ok 1 - single transfer passes an optional quantity through the slotRef port
+ok 2 - single transfer without quantity keeps the closed three-field source ref
+ok 3 - batch keeps ordered prefix semantics and per-source quantity
+ok 4 - quantity is a strict positive safe integer bounded by the current stack
+ok 5 - stash source forbids deposit mode and backpack reverse intake
+ok 6 - stash single withdraw sends entryId identity and validates the settle rows
+ok 7 - stash batch settle accepts non-prefix accepted/blocked coverage
+ok 8 - malformed stash settles halt instead of counting as success
+ok 9 - container signature and stash revision join the stale check
+ok 10 - container lease rotation alone is not stale; the wire ref re-reads the current lease
+ok 11 - stale stash revision halts the pending entry before the wire
+ok 12 - configure rejects a source switch while busy and clears selection when idle
+ok 13 - unsettled or stale-generation stash writes keep the conflict lock
+ok 14 - runtime wires source quantity only into move/merge/autoTransfer sources
+ok 15 - runtime rejects malformed source quantity before taking the write owner
+ok 16 - runtime batch carries per-source quantity in one ordered request
+ok 17 - runtime keeps quantity out of swap discard and target refs
+passed 17 tests

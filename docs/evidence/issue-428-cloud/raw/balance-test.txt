@@ -1,0 +1,99 @@
+
+> cf7-balance-tool@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/cf7-balance-tool
+
+ ✓ packages/xml-io/tests/nonweapon-runtime-projection.test.ts (8 tests) 94ms
+ ✓ packages/xml-io/tests/monster-attack.test.ts (58 tests) 214ms
+ ✓ packages/xml-io/tests/pilebunker-progression.test.ts (8 tests) 132ms
+ ✓ packages/core/tests/formulas/weapons.calibration.test.ts (291 tests) 436ms
+   ✓ weapons calibration > scans beyond the default upper bound when a wider residual band requires it  391ms
+ ✓ packages/xml-io/tests/weapon-balance-evidence.test.ts (36 tests) 194ms
+ ✓ packages/xml-io/tests/weapon-summary-parity.test.ts (22 tests) 88ms
+ ✓ packages/core/tests/weapon-balance/validation.test.ts (19 tests) 29ms
+ ✓ packages/xml-io/tests/weapon-balance.test.ts (9 tests) 43ms
+ ✓ packages/xml-io/tests/monster-flag-ledger.test.ts (8 tests) 23ms
+ ✓ packages/core/tests/formulas/damage.calibration.test.ts (156 tests) 17ms
+ ❯ packages/xml-io/tests/monster-flags.test.ts (23 tests | 1 failed) 902ms
+   ✓ monster stage index > 语义引用与旧兵种引用给出相同的首次出场结果 19ms
+   ✓ monster stage index > 随机 Type 审计覆盖全部候选且不执行表达式 5ms
+   ✓ monster stage index > Event/Dialogue/Type 与 SubDialogue/Type 纳入索引，且首尾空白引用直接拒绝 7ms
+   ✓ monster stage index > 主线/支线/解锁三条路径各自给出阶段与依据 4ms
+   ✓ monster stage index > 被排除关卡与从未登场的模板都拿不到阶段 3ms
+   × monster flag census > 按标识完备度分档，并登记阶段来源与缺项 223ms
+     → expected '敌人-下线怪' to be '敌人-残缺怪' // Object.is equality
+   ✓ monster flag census > 无需标识的模板不反查阶段、不拟合、不产出候选 160ms
+   ✓ monster flag census > 阶段 0 的行只留实测四项，不反推、不产候选 171ms
+   ✓ monster flag census > 读不到面板的行只补机械项，不把默认值当反推结论 2ms
+   ✓ human authority and tool proposal > 观测系数只要盘上有值就钉住，人工没给的四个自由量重算 2ms
+   ✓ human authority and tool proposal > 人工给过的档次/成长/血防系数进钉住集合，阶段除外 2ms
+   ✓ human authority and tool proposal > 配置点名的档次判定等同人工权威，候选里不再出现档次系数 3ms
+   ✓ human authority and tool proposal > freeTier 只把点名的档次放回搜索，人工权威里的档次照旧钉住 109ms
+   ✓ human authority and tool proposal > estimatedTierTemplates 摘掉人工权威里预估的档次让本次重算，同一行其余人工权威标识照旧钉住 4ms
+   ✓ human authority and tool proposal > 整行标识都来自人工时不产出任何候选 2ms
+   ✓ human authority and tool proposal > 人工完整打标只看 git HEAD 那几项，速度系数 缺着也算齐 4ms
+   ✓ human authority and tool proposal > 候选=机械项加本次拟合的自由量，取整到词表档位 174ms
+   ✓ human authority and tool proposal > 人工权威只认 git HEAD 那份原文，工作树里工具自写的值不算 1ms
+   ✓ flag table labels > 阶段查主线进度，档次按门槛就近描述 2ms
+   ✓ flag table csv parsing > 容忍 BOM、CRLF、引号包裹与引号内换行 0ms
+   ✓ flag table csv parsing > 空行与行尾空格不算数据 0ms
+   ✓ flag write back > 写回标识时保留中文注释并补齐缺失字段 3ms
+   ✓ flag write back > 改写已有字段只换文本，重复写同一批值不再改动文件 1ms
+ ✓ packages/core/tests/weapon-balance/record.test.ts (9 tests) 18ms
+ ✓ packages/web/tests/output-path-settings.test.ts (5 tests) 4ms
+ ✓ packages/web/tests/monster-table-model.test.ts (16 tests) 19ms
+ ✓ packages/cli/tests/armor-acquisition.test.ts (5 tests) 19ms
+ ✓ packages/web/tests/use-undo-redo.test.ts (7 tests) 22ms
+ ✓ packages/core/tests/armor-balance/semantics.test.ts (6 tests) 20ms
+ ✓ packages/web/tests/editor-model.test.ts (6 tests) 8ms
+ ✓ packages/core/tests/armor-balance/record.test.ts (7 tests) 10ms
+ ✓ packages/core/tests/formulas/monsters-formula-v2.test.ts (5 tests) 11ms
+ ✓ packages/xml-io/tests/batch.test.ts (3 tests) 10ms
+ ✓ packages/core/tests/formulas/monster-solve.test.ts (20 tests) 1832ms
+   ✓ monster panel fit > 档次解贴住初始网格上界时按块加长继续搜：参考区间不是上限  348ms
+ ✓ packages/core/tests/formulas/monsters.calibration.test.ts (60 tests) 10ms
+ ✓ packages/core/tests/weapon-balance/projection.test.ts (3 tests) 7ms
+ ✓ packages/web/tests/report-history.test.ts (4 tests) 4ms
+ ✓ packages/core/tests/formulas/potions-v2.test.ts (15 tests) 6ms
+ ✓ packages/core/tests/armor-balance/digest.test.ts (4 tests) 6ms
+ ✓ packages/core/tests/formulas/armor.calibration.test.ts (55 tests) 5ms
+ ✓ packages/xml-io/tests/document.test.ts (4 tests) 8ms
+ ✓ packages/core/tests/field-registry.test.ts (6 tests) 5ms
+ ✓ packages/core/tests/formulas/weapons.cycle-overhead.test.ts (3 tests) 11ms
+ ✓ packages/core/tests/formulas/explosives.calibration.test.ts (1 test) 3ms
+ ✓ packages/xml-io/tests/scanner.test.ts (1 test) 5ms
+ ✓ packages/core/tests/formulas/potions.calibration.test.ts (56 tests) 6ms
+ ✓ packages/core/tests/weapon-balance/rule-catalog.test.ts (2 tests) 13ms
+ ✓ packages/core/tests/weapon-balance/digest.test.ts (4 tests) 7ms
+ ✓ packages/core/tests/formulas/melee.calibration.test.ts (2 tests) 3ms
+ ✓ packages/core/tests/formulas/economy.calibration.test.ts (12 tests) 5ms
+ ✓ packages/xml-io/tests/weapon-summary-consumers.test.ts (1 test) 8704ms
+   ✓ real runtime consumers accept every current weapon summary > joins source-pinned AS2/XML projections, ledger fractional cases and strict negative boundaries  8702ms
+
+ Test Files  1 failed | 38 passed (39)
+      Tests  1 failed | 959 passed (960)
+   Start at  07:51:06
+   Duration  9.75s (transform 2.43s, setup 0ms, collect 6.29s, tests 12.95s, environment 9ms, prepare 3.73s)
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/xml-io/tests/monster-flags.test.ts > monster flag census > 按标识完备度分档，并登记阶段来源与缺项
+AssertionError: expected '敌人-下线怪' to be '敌人-残缺怪' // Object.is equality
+
+Expected: "敌人-残缺怪"
+Received: "敌人-下线怪"
+
+ ❯ packages/xml-io/tests/monster-flags.test.ts:171:33
+    169| 
+    170|     const partial = census.rows.find((row) => row.status === "partial"…
+    171|     expect(partial?.spritename).toBe("敌人-残缺怪");
+       |                                 ^
+    172|     expect(partial?.missingFlags).toEqual(["速度系数"]);
+    173|     expect(partial?.stageSource).toBe("flag");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

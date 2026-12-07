@@ -1,0 +1,32 @@
+PASS exact source comes only from the dedicated item-use capability
+PASS open sends the exact workbench item_use envelope and settles once
+PASS unknown write issues only a same-operation query and never replays consume
+PASS definitive query not-found returns idle without replay
+PASS stash uncertainty keeps one write and stock identity until a definitive query
+PASS inboxSnapshot caches a summary without taking reward authority
+PASS empty or temporarily unavailable inbox keeps its summary without authority
+PASS cooldownSnapshot accepts exactly four ordered read-only lanes
+PASS cooldown shade overlays both physical slots of the selected shared lane
+PASS cooldown feedback stays inside drug tiles without adding a layout row
+PASS first ready lane refreshes a cooldown-blocked overview exactly once
+PASS busy user slot clicks are ignored without wrapping programmatic slot selection
+PASS item-use button names write and query progress for the selected action
+PASS inline success survives the automatic candidate refresh until the next user slot action
+PASS committed consume publishes an inline result after refreshed snapshot
+PASS committed open reports the saved rewards and stays on the current page
+PASS post-consume reselection adopts only the fresh same-slot lease
+PASS stash page preserves old payload and adds only an optional filter object
+PASS targeted stash intent uses explicit page authority and reconciles the same operation
+PASS stash tooltip unwraps the production envelope for the shared rich renderer
+PASS a closed item-use channel refuses stash reads and writes
+PASS reward inbox now delegates to the facade storage-source port
+PASS player choice survives backpack projection and cannot bulk-open
+PASS player choice opening reuses the durable single-pack transaction
+PASS reading choices is read-only and cannot unlock an unknown selection
+PASS reveal summarize aggregates quantities and groups by grade
+PASS reveal payload derivation honors the frozen protocol surfaces
+PASS choice reads reject superseded and retired callbacks and settle an unissued read
+PASS committed settlements stay inline; the reveal layer is dormant pending the protocol extension
+PASS inline result messages carry the granted content list
+PASS definitively rejected Type61 mod box refreshes authority before another close
+Character Build item use: 31/31 passed

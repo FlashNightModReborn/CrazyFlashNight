@@ -1,0 +1,44 @@
+PASS Crafting accepts complete canonical identity leaves for every item response
+PASS Unknown installed mods keep the recipe visible and do not grant commit authority
+PASS Crafting recipe catalog accepts book grouping and infrastructure rows
+PASS Crafting preview carries infrastructure rows through to the accepted plan
+PASS Crafting rejects every missing canonical display or icon field
+PASS Crafting rejects empty, whitespace and wrapped-case undefined identity projections
+PASS Crafting tooltip accepts only the canonical post-Host display spelling
+PASS Crafting material detail and tooltip bind the exact requested internal selector
+PASS Crafting source labels accept explicit equality and reject malformed labels
+PASS Crafting materials negotiates one complete v2 catalog or one exact v1 downgrade
+PASS Crafting v2 catalog enforces taxonomy closure, archive order and purpose counts
+PASS Crafting v2 detail accepts all source variants and exact occurrence identities
+PASS Crafting v2 detail binds snapshot, selector and all derived counts
+PASS Crafting v2 infrastructure uses are conditional and exact
+PASS Crafting v2 infrastructure uses enforce project and level caps
+PASS Crafting v2 shop access accepts only the two frozen pairs and bounds NPC catalog indices
+PASS Crafting material-to-shop navigation emits the exact ten-key envelope
+PASS Crafting material-to-shop public failure is exact, enumerated and correlated
+PASS Crafting material identities and multiline fields enforce UTF-16 and control boundaries
+PASS Crafting material failures remain versionless exact business results
+PASS Crafting still delivers explicit failure responses without adopting identity data
+PASS Crafting nested sources require exact unique recipe occurrences
+PASS Crafting snapshot and plan mutation keep procurement identity and revision exact
+PASS Crafting procurement-to-shop navigation emits and validates only its exact route
+PASS Crafting procurement-to-KShop navigation binds exact live catalog identity
+PASS Crafting RequestMux cancel delegates exact call retirement and suppresses its late response
+PASS Crafting preview requires exact storage, delivery and accepted-plan authority
+PASS Crafting blocked preview omits commit authority and fails closed on unobserved routes
+PASS Crafting route matrix validates exact preview-to-commit echo for information_collection
+PASS Crafting route matrix validates exact preview-to-commit echo for bag
+PASS Crafting route matrix validates exact preview-to-commit echo for material_collection
+PASS Crafting route matrix validates exact preview-to-commit echo for drug
+PASS Crafting route matrix validates exact preview-to-commit echo for bag_and_drug
+PASS Crafting route matrix validates exact preview-to-commit echo for unavailable
+PASS Crafting route contracts reject missing delivery evidence
+PASS Crafting route contracts reject mismatch delivery evidence
+PASS Crafting route contracts reject extra delivery evidence
+PASS Crafting commit accepts only the exact plan echoed with the crafted projection
+PASS Crafting fractional and old integer summaries keep preview/receipt authority exact
+PASS Crafting commit binds every equipment receipt field to the frozen prototype
+PASS Crafting BattleBox opt-in validates snapshot flag, requirement routes, acceptedPlan echo, and delivery exclusion
+PASS Crafting preview and commit accept optional closed returnedMods and fail closed on malformed rows
+PASS Crafting remote buy validates 30% ceiling errand fee, quoteToken, and unpurchasable reasons (#368)
+Crafting runtime identity boundary 43/43 passed
