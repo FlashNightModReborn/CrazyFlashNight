@@ -1,0 +1,184 @@
+{
+  "sourceCommit": "a0235cbe46ef751a124922eab7e5b7cca7088ff4",
+  "runtimeIdentity": {
+    "runtimeMode": "isolated_candidate",
+    "coreSha256": "CFACAC9A1A49BE95E3472F3157D5033BA3F3B87CBFB1DAA2D4AFF23411BD615A",
+    "buildIdentity": "7C425E842321112A6F1C23BA392F60DD3EA4B44E30D94C8AF9956724E1A10F92",
+    "payloadClosure": "819CE0ADD66486EA7323B0C23B5AB8B7E8DC5F74A85150C719CB5193F02590B8"
+  },
+  "core": {
+    "blocked": {
+      "canCommit": false,
+      "enoughMaterials": false
+    },
+    "observed": [
+      {
+        "name": "HSR10tac",
+        "canCommit": true,
+        "recipeIndex": 57,
+        "weightLayers": 1.5
+      },
+      {
+        "name": "MK48",
+        "canCommit": true,
+        "recipeIndex": 22,
+        "weightLayers": 3.5
+      },
+      {
+        "name": "Kel-Tec-P50",
+        "canCommit": true,
+        "recipeIndex": 12,
+        "weightLayers": 0.5
+      },
+      {
+        "name": "极品UZI战术版",
+        "canCommit": true,
+        "recipeIndex": 29,
+        "weightLayers": 3
+      }
+    ],
+    "production": {
+      "writes": 1,
+      "output": "HSR10tac",
+      "physicalSlot": 8,
+      "enhancement": 7,
+      "weightedLayers": 1.5
+    },
+    "changes": {
+      "gold": [
+        1000000,
+        999620
+      ],
+      "kpoints": [
+        100000,
+        100000
+      ],
+      "materials": {
+        "战术鱼骨零件": [
+          20,
+          19
+        ],
+        "战术导轨": [
+          48,
+          45
+        ]
+      },
+      "hsr10BattleBox": [
+        2,
+        1
+      ]
+    },
+    "restart": 1,
+    "inventory": [
+      {
+        "keys": [
+          "response",
+          "cardBadge",
+          "dom"
+        ],
+        "badge": {
+          "slot": "8",
+          "name": "HSR10tac",
+          "weight": "1.5",
+          "text": "Lv30◆+1.5",
+          "title": "平衡标定已确认，等级 30，同级加权 +1.5"
+        }
+      },
+      {
+        "keys": [
+          "response",
+          "cardBadge",
+          "dom"
+        ],
+        "badge": {
+          "slot": "8",
+          "name": "HSR10tac",
+          "weight": "1.5",
+          "text": "Lv30◆+1.5",
+          "title": "平衡标定已确认，等级 30，同级加权 +1.5"
+        }
+      }
+    ],
+    "protectedArtifacts": 217,
+    "hashes": {
+      "source-runtime-coherence.json": "9688cb102e46efa885ab298013b03e41e6408a87b3fe8c3595f1f8d702142312",
+      "HSR10tac-ready.png": "ccff54c8825afdb93c73a3361ca8b6cacd6d1f03af0104b28e58bb55efef4fdc",
+      "inventory-after-restart.png": "057ef1daf3b8e39e55befdfcef55b6535a992c54e921676fb51b89f16c8938a4",
+      "commit-save-check.json": "0ff352500b3bbd2232da8fab11e46c13141356798e22595e47c18c3755c708dd",
+      "inventory-after-restart.json": "f3d053f6e62fe3c78e70d4555d1c71305e9b09a78bc188902e91487589ef6a34",
+      "clone-release.json": "b55706997cf11bf545b7e092a8c30ced42222376b68890c27f57e7b064e73f4c"
+    }
+  },
+  "status": "e2e_verified",
+  "shared": {
+    "status": "NATIVE_SHARED_RESTART_READBACK_PASSED",
+    "merc": {
+      "slot": 12,
+      "revision": 2,
+      "state": "preset"
+    },
+    "t800": {
+      "petId": 66,
+      "rank": 1,
+      "custody": false
+    },
+    "inventory": {
+      "name": "HSR10tac",
+      "weight": 1.5
+    },
+    "fixtureEntryAbsent": true,
+    "equipment": 39,
+    "stackKinds": 168,
+    "protectedArtifacts": 221,
+    "hashes": {
+      "response-equip_weapon-14.json": "4738fc41da43eeaab226f4b42f0bdc2bcc67fe2b539e8e7bbd4f2130b31a9173",
+      "response-loadout_deliver-5.json": "2b70101f5e8a22cc70ebbf0b744001add2e725f34326e3e2c249b4082eb45763",
+      "response-loadout_withdraw-8.json": "80686abc6f45314e61150c9e15f8c361f25b7196ae17e6078d5c4da5d3175d5e",
+      "response-stashPage-21.json": "0c1181359359ac2b8621994fa93703572f98ab1de775501d000562d1d7d774ea",
+      "response-stashPage-7.json": "8daff9da91f48cbed31f129baffc0a99eb2e0f5bab0fb12ec4fa5f6b60a8cfca",
+      "response-stashTake-22.json": "b152a563a2b1cc883fbb5fb263021712648fb5e2e1cce6db90e2efc340c23efb",
+      "response-withdraw_weapon-16.json": "93efae8f784c1e92bd560df4cedcde7d6df21a50e15dad1c23ca8270dcb67422",
+      "shared-readback-result.json": "516139074ca1ecc3c95441f5ee592161758e60cbc7397c1b0bc453bf7e988320"
+    }
+  },
+  "unknownWrite": {
+    "sourceLocalOnly": "ed3f229965d573d0119f06f160b0b943ca8138b3",
+    "identity": {
+      "runtimeMode": "isolated_candidate",
+      "coreSha256": "AD577DB29014ED2F0ECB6D5ACD0A8690590A1F7514C9A0F95CD1611D38EE5C08",
+      "buildIdentity": "6BF468F0ED02BE72AC7CB9BF92EFF3BEECE722C42960BC8449D135B04F42C847",
+      "payloadClosure": "88E0B3425E437E9A6F5B6D37F35AE7C19A0290975B2C161187FF54BC7668290B"
+    },
+    "flashCallId": 7,
+    "webCallIdSha256": "c117c88598d4978057cb3cf695c628ebde370f9e8af0c36be2f2da9ec4f2ac3d",
+    "readOnlyCallIdSha256": "903c907fafe641264a07fb1f36f0604fc4a663e1d836152814176361218aa47c",
+    "ownerSha256": "d1de1df623c0622484934c6a7323665b00fa736128feb865a422a381325b519a",
+    "observedHostError": "timeout",
+    "withdrawalDispatches": 1,
+    "confirmedRepliesDropped": 1,
+    "protectedArtifacts": 223,
+    "hashes": {
+      "probe-clone-release.json": "826d11dc2006ba2d168b11fb188671a54694f815de1c5a8e60b5f25d7cc73ff1",
+      "probe-lock-and-logs.json": "851933f941aef6b1ec39447738336090081e95bc6b47e979079bf18212812d3c",
+      "probe-repeat-attempt.json": "f93e266f0113b5e88b54e9dc19924c15c5b1902da678655e155994da2891f8d4",
+      "probe-restart-exit.json": "cdd8dfaca4f9404f92c5167064cde59f74079084335217c7539136269d445c56",
+      "probe-result.json": "e5a5db5ba36b2bc73d632ffed04a477a6cebb430e01801cd7fc4d0a3d124e635"
+    }
+  },
+  "windows": {
+    "qualifiedCanonical": {
+      "passed": 9635,
+      "failed": 7,
+      "skipped": 37
+    },
+    "affectedHostDomainTests": 1012,
+    "portableHostTests": 1012,
+    "teamViewportsPassed": [
+      239,
+      239,
+      239
+    ],
+    "kshopUnknownRecoveryPassed": 11,
+    "frozenBaselineLootFailure": "MapChestNonEmptyClose_AckLossAndDetach_UserStashedQueryProvesAndSettles"
+  }
+}
