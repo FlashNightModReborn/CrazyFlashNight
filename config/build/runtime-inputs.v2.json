@@ -245,6 +245,12 @@
         "tools/check-stage-information.py",
         ".github/workflows/tooltip-data.yml",
         ".github/workflows/weapon-blueprints.yml",
+        ".github/workflows/weapon-summary-compatibility.yml",
+        "launcher/tests/BalanceSummary.Portable/extract-production.js",
+        "tools/run-balance-summary-compatibility.js",
+        "tools/test-balance-summary-consumers.js",
+        "tools/test-crafting-runtime.js",
+        "tools/test-kshop-recovery.js",
         "tools/bake-armory-blueprints.js",
         "tools/lib/armory-blueprint-coverage.js",
         "tools/lib/blueprint-svg.js",
@@ -644,7 +650,14 @@
           "path": "launcher/tests",
           "includeExtensions": [".cs", ".csproj", ".json", ".ps1"],
           "excludePaths": [],
-          "excludePrefixes": ["launcher/tests/bin/", "launcher/tests/obj/", "launcher/tests/TooltipService.Host/bin/", "launcher/tests/TooltipService.Host/obj/"]
+          "excludePrefixes": [
+            "launcher/tests/bin/",
+            "launcher/tests/obj/",
+            "launcher/tests/TooltipService.Host/bin/",
+            "launcher/tests/TooltipService.Host/obj/",
+            "launcher/tests/BalanceSummary.Portable/bin/",
+            "launcher/tests/BalanceSummary.Portable/obj/"
+          ]
         },
         {
           "path": "launcher/perf/tooltip-parity",

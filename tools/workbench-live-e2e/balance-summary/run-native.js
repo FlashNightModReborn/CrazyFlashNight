@@ -128,10 +128,20 @@ async function runNative(root, args, plan) {
     await evaluate(INSTALL_CAPTURE, "eval");
   }
   async function clickObserved(script, label) {
-    ok(await orchestrator.webSnapshot({ maxElements: 500 }), "observe controls");
-    const target = await evaluate(script);
-    assert.ok(target && target.ref && target.disabled === false, "no unique enabled " + label);
-    ok(await orchestrator.webAct({ action: "click", ref: target.ref }), label);
+    const deadline = Date.now() + 15000;
+    let snapshot;
+    do {
+      snapshot = ok(await orchestrator.webSnapshot({ maxElements: 500 }), "observe controls");
+      const target = await evaluate(script);
+      if (target && target.ref && target.disabled === false) {
+        // Catalogue and preview load asynchronously. Only the observation is retried.
+        ok(await orchestrator.webAct({ action: "click", ref: target.ref }), label);
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    } while (Date.now() < deadline);
+    write("missing-control-snapshot.json", snapshot);
+    throw new Error("no unique enabled " + label);
   }
   async function previewRecipe(recipe) {
     await openCraft(recipe);
@@ -219,7 +229,7 @@ async function runNative(root, args, plan) {
     // RuntimeIdentity alone binds bytes to a manifest, not the candidate to HEAD.
     // The existing full v2 verifier performs that source/recipe/toolchain binding.
     // Never replace this with IntegrityOnly or infer coherence from a path/hash.
-    const coherenceText = execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-File",
+    const coherenceText = execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-InputFormat", "None", "-File",
       path.join(root, "tools", "verify-runtime-bundle-v2.ps1"), "-ProjectRoot", root,
       "-DeploymentRoot", candidateRoot, "-FrozenSourceCommitOid", sourceCommit, "-Json"],
     { cwd: root, encoding: "utf8", timeout: 60000, maxBuffer: 16 * 1024 * 1024 });
