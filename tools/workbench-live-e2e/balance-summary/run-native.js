@@ -198,12 +198,12 @@ async function runNative(root, args, plan) {
   }
   async function inventoryReadback(label, commit) {
     await closeSettled();
-    ok(await orchestrator.panelOpen({ panel: "workbench", profile: "battlebox", view: "inventory" }), "open inventory");
+    ok(await orchestrator.panelOpen({ panel: "workbench", profile: "battlebox", view: "storage" }), "open inventory");
     await evaluate(INSTALL_CAPTURE, "eval");
     // Reopen after listener installation so evidence is from the current query.
     ok(await orchestrator.panelClose({ force: false }), "close read-only inventory");
     const after = await cursor();
-    panelOwner = ok(await orchestrator.panelOpen({ panel: "workbench", profile: "battlebox", view: "inventory" }), "reopen inventory").panelInstanceId;
+    panelOwner = ok(await orchestrator.panelOpen({ panel: "workbench", profile: "battlebox", view: "storage" }), "reopen inventory").panelInstanceId;
     const response = await waitMessage(after, (data) => data.domain === "inventory" && data.success === true
       && JSON.stringify(data).includes('"HSR10tac"'), "persisted inventory projection");
     const matches = [];
