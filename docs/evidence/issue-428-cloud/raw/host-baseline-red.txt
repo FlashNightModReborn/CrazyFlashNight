@@ -1,0 +1,414 @@
+  {"sourcePath":"/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tmp/cfn428/baseline-src/Guardian/WebOverlayForm.cs","sha256":"ec682a3219e3f44dc8390b2e99a3017dcfc046ced5377456de2f471c60dbf2f3","methods":17,"enums":1}
+  BalanceSummary.Portable -> /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/BalanceSummary.Portable/bin/Release/net10.0/BalanceSummary.Portable.dll
+Test run for /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/BalanceSummary.Portable/bin/Release/net10.0/BalanceSummary.Portable.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.8)
+[xUnit.net 00:00:00.06]   Discovering: BalanceSummary.Portable (method display = ClassAndMethod, method display options = None)
+[xUnit.net 00:00:00.21]   Discovered:  BalanceSummary.Portable (found 1012 test cases)
+[xUnit.net 00:00:00.22]   Starting:    BalanceSummary.Portable (parallel test collections = off, stop on fail = off)
+[xUnit.net 00:00:00.27]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "-0.5") [FAIL]
+[xUnit.net 00:00:00.27]       InventoryTask balanceSummary: -0.5
+[xUnit.net 00:00:00.27]       Stack Trace:
+[xUnit.net 00:00:00.27]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.27]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.27]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:00.27]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.28]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "0.5") [FAIL]
+[xUnit.net 00:00:00.28]       InventoryTask balanceSummary: 0.5
+[xUnit.net 00:00:00.28]       Stack Trace:
+[xUnit.net 00:00:00.28]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.28]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.28]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.28]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.28]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "2.1") [FAIL]
+[xUnit.net 00:00:00.28]       InventoryTask balanceSummary: 2.1
+[xUnit.net 00:00:00.28]       Stack Trace:
+[xUnit.net 00:00:00.28]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.28]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.28]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.28]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.28]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "999999.75") [FAIL]
+[xUnit.net 00:00:00.28]       InventoryTask balanceSummary: 999999.75
+[xUnit.net 00:00:00.28]       Stack Trace:
+[xUnit.net 00:00:00.28]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.28]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.28]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.28]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.28]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "1.5") [FAIL]
+[xUnit.net 00:00:00.28]       InventoryTask balanceSummary: 1.5
+[xUnit.net 00:00:00.28]       Stack Trace:
+[xUnit.net 00:00:00.28]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.28]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.28]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.28]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.36]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "-1000000") [FAIL]
+[xUnit.net 00:00:00.36]       InventoryTask balanceSummary: -1000000
+[xUnit.net 00:00:00.36]       Stack Trace:
+[xUnit.net 00:00:00.36]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.36]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.36]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.36]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.36]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "-0.0") [FAIL]
+[xUnit.net 00:00:00.36]       InventoryTask balanceSummary: -0.0
+[xUnit.net 00:00:00.36]       Stack Trace:
+[xUnit.net 00:00:00.36]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.36]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.36]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.36]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.36]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "2.3") [FAIL]
+[xUnit.net 00:00:00.36]       InventoryTask balanceSummary: 2.3
+[xUnit.net 00:00:00.36]       Stack Trace:
+[xUnit.net 00:00:00.36]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.36]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.36]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.36]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "-0.5") [8 ms]
+  Error Message:
+   InventoryTask balanceSummary: -0.5
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "0.5") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: 0.5
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "2.1") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: 2.1
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "999999.75") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: 999999.75
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "1.5") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: 1.5
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Passed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "0") [74 ms]
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "-1000000") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: -1000000
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "-0.0") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: -0.0
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "2.3") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: 2.3
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.39]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "-999999.75") [FAIL]
+[xUnit.net 00:00:00.39]       InventoryTask balanceSummary: -999999.75
+[xUnit.net 00:00:00.39]       Stack Trace:
+[xUnit.net 00:00:00.39]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.39]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.39]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.39]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.39]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "-0.25") [FAIL]
+[xUnit.net 00:00:00.39]       InventoryTask balanceSummary: -0.25
+[xUnit.net 00:00:00.39]       Stack Trace:
+[xUnit.net 00:00:00.39]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.39]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.39]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.39]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.39]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "1000000") [FAIL]
+[xUnit.net 00:00:00.39]       InventoryTask balanceSummary: 1000000
+[xUnit.net 00:00:00.39]       Stack Trace:
+[xUnit.net 00:00:00.39]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.39]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.39]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.39]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.39]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "3.5") [FAIL]
+[xUnit.net 00:00:00.39]       InventoryTask balanceSummary: 3.5
+[xUnit.net 00:00:00.39]       Stack Trace:
+[xUnit.net 00:00:00.39]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.39]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.39]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.39]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.39]     CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "1.0") [FAIL]
+[xUnit.net 00:00:00.39]       InventoryTask balanceSummary: 1.0
+[xUnit.net 00:00:00.39]       Stack Trace:
+[xUnit.net 00:00:00.39]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(182,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id)
+[xUnit.net 00:00:00.39]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs(40,0): at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value)
+[xUnit.net 00:00:00.39]            at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+[xUnit.net 00:00:00.39]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.41]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "2.3") [FAIL]
+[xUnit.net 00:00:00.41]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.41]       Stack Trace:
+[xUnit.net 00:00:00.41]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.41]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.41]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:00.41]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "-999999.75") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: -999999.75
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "-0.25") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: -0.25
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Passed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "2") [1 ms]
+  Passed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "-1") [1 ms]
+  Passed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "1") [1 ms]
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "1000000") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: 1000000
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "3.5") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: 3.5
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(value: "1.0") [< 1 ms]
+  Error Message:
+   InventoryTask balanceSummary: 1.0
+  Stack Trace:
+     at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.AssertInventoryAndCharacter(JToken summary, Boolean accepted, String id) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 182
+   at CF7Launcher.Tests.Tasks.BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(String value) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/BalanceSummaryConsumerTests.cs:line 40
+   at InvokeStub_BalanceSummaryConsumerTests.FiniteWeightContractReachesStrictConsumersWithoutTokenCoercion(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "2.3") [16 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.41]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "-1000000") [FAIL]
+[xUnit.net 00:00:00.42]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.42]       Stack Trace:
+[xUnit.net 00:00:00.42]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.42]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.42]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.42]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.42]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "999999.75") [FAIL]
+[xUnit.net 00:00:00.42]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.42]       Stack Trace:
+[xUnit.net 00:00:00.42]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.42]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.42]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.42]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.42]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "1.5") [FAIL]
+[xUnit.net 00:00:00.42]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.42]       Stack Trace:
+[xUnit.net 00:00:00.42]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.42]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.42]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.42]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.43]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "2.1") [FAIL]
+[xUnit.net 00:00:00.43]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.43]       Stack Trace:
+[xUnit.net 00:00:00.43]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.43]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.43]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.43]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.43]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "0.5") [FAIL]
+[xUnit.net 00:00:00.43]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.43]       Stack Trace:
+[xUnit.net 00:00:00.43]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.43]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.43]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.43]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.43]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "3.5") [FAIL]
+[xUnit.net 00:00:00.43]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.43]       Stack Trace:
+[xUnit.net 00:00:00.43]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.43]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.43]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.43]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.43]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "-0.25") [FAIL]
+[xUnit.net 00:00:00.43]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.43]       Stack Trace:
+[xUnit.net 00:00:00.43]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.43]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.43]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.43]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "-1000000") [1 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "999999.75") [< 1 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "1.5") [3 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Passed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "0") [5 ms]
+  Passed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "1") [2 ms]
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "2.1") [< 1 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "0.5") [< 1 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "3.5") [< 1 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "-0.25") [< 1 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.44]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "-999999.75") [FAIL]
+[xUnit.net 00:00:00.44]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.44]       Stack Trace:
+[xUnit.net 00:00:00.44]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.44]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.44]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.44]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.44]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "1000000") [FAIL]
+[xUnit.net 00:00:00.44]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.44]       Stack Trace:
+[xUnit.net 00:00:00.44]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.44]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.44]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.44]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.44]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "1.0") [FAIL]
+[xUnit.net 00:00:00.44]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.44]       Stack Trace:
+[xUnit.net 00:00:00.44]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.44]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.44]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.44]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.44]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "-0.0") [FAIL]
+[xUnit.net 00:00:00.44]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.44]       Stack Trace:
+[xUnit.net 00:00:00.44]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.44]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.44]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.44]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.45]     Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "-0.5") [FAIL]
+[xUnit.net 00:00:00.45]       CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+[xUnit.net 00:00:00.45]       Stack Trace:
+[xUnit.net 00:00:00.45]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(36,0): at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit)
+[xUnit.net 00:00:00.45]         /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs(19,0): at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight)
+[xUnit.net 00:00:00.45]            at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+[xUnit.net 00:00:00.45]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.45]   Finished:    BalanceSummary.Portable
+  Passed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "2") [2 ms]
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "-999999.75") [< 1 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "1000000") [< 1 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "1.0") [< 1 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "-0.0") [< 1 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Passed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "-1") [4 ms]
+  Failed Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(weight: "-0.5") [< 1 ms]
+  Error Message:
+   CraftingTask preview: {"success":false,"error":"malformed_response","type":"panel_resp","domain":"crafting","panel":"crafting","panelInstanceId":"panel.crafting.instance.1","cmd":"preview","callId":"craft.summary.preview"}
+  Stack Trace:
+     at Launcher.Tests.Tasks.CraftingTaskTests.RunBalanceSummaryTransaction(JObject summary, Boolean commit) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 36
+   at Launcher.Tests.Tasks.CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(String weight) in /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs:line 19
+   at InvokeStub_CraftingTaskTests.BalanceSummaryPreviewAndCommitPreserveIntegerAndFloatTokens(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Test Run Failed.
+Total tests: 34
+     Passed: 8
+     Failed: 26
+ Total time: 0.8896 Seconds
+Results File: /workspace/scratch/fe4b863e55fb/CrazyFlashNight/tmp/cfn428/baseline-results/baseline-red.trx

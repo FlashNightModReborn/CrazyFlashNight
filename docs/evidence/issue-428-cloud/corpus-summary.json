@@ -1,0 +1,409 @@
+{
+  "schema": "cf7.weapon-summary-consumer-corpus.v1",
+  "evidenceKind": "offline_typescript_model_not_avm1",
+  "repositoryCommit": "c996b530fba6a0ee99a791de185f9fa14d0db6b1",
+  "producer": {
+    "source": "scripts/类定义/org/flashNight/arki/item/InventoryPanelService.as",
+    "reviewedSourceSha256": "2344e6ccba4014187045ce29a0a513d2b5b53129e3d002b7e335168b84fabf39"
+  },
+  "counts": {
+    "ledgerProfiles": 374,
+    "production": 227,
+    "fractionalContract": 20
+  },
+  "parity": {
+    "projectionMismatchCount": 0,
+    "balanceCheckMismatchCount": 0
+  },
+  "limitations": [
+    "Contract-only confirmed summaries do not promote unresolved ledger records.",
+    "The AS2 source model is not execution of AVM1 or a deployed SWF."
+  ],
+  "corpusSha256": "d0914a8c38e08f23c700e29defe253f7bee3ad90a8248751475e292d3ac8c32b",
+  "paritySummary": {
+    "itemFileCount": 59,
+    "profileCount": 613,
+    "weaponFamilyProfileCount": 374,
+    "dataVariantProfileCount": 44,
+    "as2ModelVisible": 227,
+    "toolVisible": 227,
+    "balanceCheckVisible": 227,
+    "projectionMismatchCount": 0,
+    "balanceCheckMismatchCount": 0,
+    "toolParseErrorCount": 0,
+    "validationErrorProfileCount": 0,
+    "validationErrorCount": 0,
+    "additionalEvidenceErrorProfileCount": 0
+  },
+  "parityInputFileCount": 3791,
+  "activeFractional": [
+    {
+      "id": "data/items/武器_手枪_冲锋枪.xml:28:Kel-Tec-P50:data",
+      "itemName": "Kel-Tec-P50",
+      "profileKey": "data",
+      "sourceFile": "data/items/武器_手枪_冲锋枪.xml",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 35
+      },
+      "sourceMetadata": {
+        "name": "Kel-Tec-P50",
+        "displayName": "Kel-Tec-P50",
+        "icon": "Kel-Tec-P50",
+        "majorType": "武器",
+        "use": "手枪",
+        "weaponType": "冲锋枪",
+        "level": 35
+      }
+    },
+    {
+      "id": "data/items/武器_长枪_发射器.xml:12:RPG28:data",
+      "itemName": "RPG28",
+      "profileKey": "data",
+      "sourceFile": "data/items/武器_长枪_发射器.xml",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 44
+      },
+      "sourceMetadata": {
+        "name": "RPG28",
+        "displayName": "RPG28",
+        "icon": "RPG28",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "发射器",
+        "level": 44
+      }
+    },
+    {
+      "id": "data/items/武器_长枪_发射器.xml:15:RShG4:data",
+      "itemName": "RShG4",
+      "profileKey": "data",
+      "sourceFile": "data/items/武器_长枪_发射器.xml",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 57
+      },
+      "sourceMetadata": {
+        "name": "RShG4",
+        "displayName": "RShG4",
+        "icon": "RShG4",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "发射器",
+        "level": 57
+      }
+    },
+    {
+      "id": "data/items/武器_长枪_战斗步枪.xml:9:HSR10:data",
+      "itemName": "HSR10",
+      "profileKey": "data",
+      "sourceFile": "data/items/武器_长枪_战斗步枪.xml",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 25
+      },
+      "sourceMetadata": {
+        "name": "HSR10",
+        "displayName": "HSR10",
+        "icon": "HSR10",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "战斗步枪",
+        "level": 25
+      }
+    },
+    {
+      "id": "data/items/武器_长枪_战斗步枪.xml:14:HSR10tac:data",
+      "itemName": "HSR10tac",
+      "profileKey": "data",
+      "sourceFile": "data/items/武器_长枪_战斗步枪.xml",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 1.5,
+        "formula": 1,
+        "level": 30
+      },
+      "sourceMetadata": {
+        "name": "HSR10tac",
+        "displayName": "HSR10tac",
+        "icon": "HSR10tac",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "战斗步枪",
+        "level": 30
+      }
+    },
+    {
+      "id": "data/items/武器_长枪_机枪.xml:3:MK48:data",
+      "itemName": "MK48",
+      "profileKey": "data",
+      "sourceFile": "data/items/武器_长枪_机枪.xml",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 3.5,
+        "formula": 1,
+        "level": 20
+      },
+      "sourceMetadata": {
+        "name": "MK48",
+        "displayName": "MK48",
+        "icon": "MK48",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "机枪",
+        "level": 20
+      }
+    }
+  ],
+  "fractionalContract": [
+    {
+      "id": "weapon:Kel-Tec-P50:data",
+      "itemName": "Kel-Tec-P50",
+      "profileKey": "data",
+      "declaredStatus": "confirmed",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:沧蓝陨铁手炮:data",
+      "itemName": "沧蓝陨铁手炮",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:AR57:data",
+      "itemName": "AR57",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": -0.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:M134暴力版:data",
+      "itemName": "M134暴力版",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 3.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:061ABSR:data",
+      "itemName": "061ABSR",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 1.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:GM6_LYNX:data",
+      "itemName": "GM6_LYNX",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 2.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:T181:data",
+      "itemName": "T181",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 2.3,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:T181C:data",
+      "itemName": "T181C",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 2.1,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:RPG28:data",
+      "itemName": "RPG28",
+      "profileKey": "data",
+      "declaredStatus": "confirmed",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:RShG4:data",
+      "itemName": "RShG4",
+      "profileKey": "data",
+      "declaredStatus": "confirmed",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:RShG4Я:data",
+      "itemName": "RShG4Я",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": -0.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:反坦克炮:data",
+      "itemName": "反坦克炮",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:MK48:data",
+      "itemName": "MK48",
+      "profileKey": "data",
+      "declaredStatus": "confirmed",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 3.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:HSR10S:data",
+      "itemName": "HSR10S",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 2.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:僵尸割草机:data",
+      "itemName": "僵尸割草机",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:暴君收割机:data",
+      "itemName": "暴君收割机",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:混凝土切割机:data",
+      "itemName": "混凝土切割机",
+      "profileKey": "data",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:混凝土切割机:data_fire_gold_stolen",
+      "itemName": "混凝土切割机",
+      "profileKey": "data_fire_gold_stolen",
+      "declaredStatus": "unresolved",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 2.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:HSR10:data",
+      "itemName": "HSR10",
+      "profileKey": "data",
+      "declaredStatus": "confirmed",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 0
+      }
+    },
+    {
+      "id": "weapon:HSR10tac:data",
+      "itemName": "HSR10tac",
+      "profileKey": "data",
+      "declaredStatus": "confirmed",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 1.5,
+        "formula": 1,
+        "level": 0
+      }
+    }
+  ]
+}

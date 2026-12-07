@@ -1,0 +1,97 @@
+{
+  "baseline": "c996b530fba6a0ee99a791de185f9fa14d0db6b1",
+  "files": [
+    {
+      "path": "launcher/src/Data/PetCatalogLoader.cs",
+      "sha256": "3195d6043fa89e070813991f22dcf9a0431641644ad2a2ff4ae579933bdc3d89"
+    },
+    {
+      "path": "launcher/src/Guardian/AuthorityLogFormatter.cs",
+      "sha256": "1b69faf718c57ba18436e230e11bcabdafc45a1f42e6cdbe3d3e60780167ec68"
+    },
+    {
+      "path": "launcher/src/Guardian/CharacterBuildProtocol.cs",
+      "sha256": "a1dd85b088c9c74f11229d008661244bb4170e38929d3d527ff23f0d538c36bf"
+    },
+    {
+      "path": "launcher/src/Guardian/CompareStatsProjection.cs",
+      "sha256": "06000420daffd54af186a26fe49cd113893fd01dfefdcd5c394c53f20c02e7aa"
+    },
+    {
+      "path": "launcher/src/Guardian/LootPanelCoordinator.Identity.cs",
+      "sha256": "87af5b255bc5c8080535497a345ecb34ec7364fb5a57fd42a35f2a39609a803b"
+    },
+    {
+      "path": "launcher/src/Guardian/ProcurementProjectionValidator.cs",
+      "sha256": "0347cff8dd332f2f85d6836b40f4856e6ef104f3b19eef1e32b5d4e6db581b80"
+    },
+    {
+      "path": "launcher/src/Guardian/WebOverlayForm.cs",
+      "sha256": "ec682a3219e3f44dc8390b2e99a3017dcfc046ced5377456de2f471c60dbf2f3"
+    },
+    {
+      "path": "launcher/src/Tasks/CraftingTask.cs",
+      "sha256": "cfe1f9f975de10f681165a13c026de4cbc1c3246a944d7e648d273e2b2e92977"
+    },
+    {
+      "path": "launcher/src/Tasks/InventoryTask.cs",
+      "sha256": "b921f4eb5436fe7a06ad46fbede1c3bc7ebdf5393b68973d1b556c972dc148fc"
+    },
+    {
+      "path": "launcher/src/Tasks/ItemUseTask.RewardChoice.cs",
+      "sha256": "5707c9bc5c82e3eb0d49471b990cfb539a7a8fffa5b11ae818aa01aee5922ba5"
+    },
+    {
+      "path": "launcher/src/Tasks/ItemUseTask.RewardStash.cs",
+      "sha256": "14a857d42eb9484c4fed2b838008ef64180afdce4ee0a5cca0a124fbabe09528"
+    },
+    {
+      "path": "launcher/src/Tasks/ItemUseTask.cs",
+      "sha256": "600fee7b6afdd54c101a86b62b0f2d1b2e969ecc8d6d449f40d6970638ee95a2"
+    },
+    {
+      "path": "launcher/src/Tasks/MaterialShopSettlementWitness.cs",
+      "sha256": "77239167f9c15455c401ce903663d0a0418ed81aaf8270a1c276b76efb810044"
+    },
+    {
+      "path": "launcher/src/Tasks/MercTask.cs",
+      "sha256": "2f9bcd61b92e2c30342dc5979ac32c578db521f09363eda8b60b331cd25b1830"
+    },
+    {
+      "path": "launcher/src/Tasks/NpcShopTask.cs",
+      "sha256": "f331d55fa58e410762ac04b76bd191b252600971b48632d9a6c324295df1dfb4"
+    },
+    {
+      "path": "launcher/src/Tasks/PanelBridge.cs",
+      "sha256": "186c3d55c7ef4a402cbf70644cc55036cbfdcb6d05cc085cb86b1edb1d118640"
+    },
+    {
+      "path": "launcher/src/Tasks/PanelPendingCallTracker.cs",
+      "sha256": "b1da48b921c4513ed23f36c53fc2e82ffc936340be2e946de1152653e96b45d6"
+    },
+    {
+      "path": "launcher/src/Tasks/PermilleMath.cs",
+      "sha256": "610b6926082e3629749faee79ddb7a1217df0c4f820d8b9cdf45611bc82ee0b4"
+    },
+    {
+      "path": "launcher/src/Tasks/PetTask.cs",
+      "sha256": "990293c974edde7f7ef17f81014ce0f9dc619ddc39939bc9e29fc6b769306da1"
+    },
+    {
+      "path": "launcher/src/Tasks/ShopTask.cs",
+      "sha256": "6afd3ed7626c1214637b57451d754582b07004e64e92650bcbbc9da007cbb05c"
+    },
+    {
+      "path": "launcher/src/Tasks/TooltipDocumentSanitizer.cs",
+      "sha256": "60c7922650a79b6901c752b9db2dbd0d1135499e61a574f66d9c5b9b3299563a"
+    },
+    {
+      "path": "launcher/src/Tooltips/TooltipResponseEnricher.cs",
+      "sha256": "906aa9f5b16628c5dcfce095d54355dc8b8d7147344d0f7b852304aaa4432a2f"
+    },
+    {
+      "path": "launcher/src/Tooltips/TooltipService.cs",
+      "sha256": "45e336b6da21b7bd3c25e573d791c7a0dfd149ac87278709ded7688d08eb283d"
+    }
+  ]
+}

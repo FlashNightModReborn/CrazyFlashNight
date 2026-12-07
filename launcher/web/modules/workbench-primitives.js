@@ -526,9 +526,12 @@
             if (!allowedKeys[keys[keyIndex]]) return null;
         }
         var weightLayers = summary.weightLayers;
-        if (typeof weightLayers !== 'number' || !isFinite(weightLayers)) return null;
+        if (typeof weightLayers !== 'number' || !isFinite(weightLayers)
+                || weightLayers < -1000000 || weightLayers > 1000000) return null;
         if (typeof summary.formula !== 'number' || summary.formula !== 1) return null;
-        if (typeof summary.level !== 'number' || !isFinite(summary.level)) return null;
+        if (typeof summary.level !== 'number' || !isFinite(summary.level)
+                || Math.floor(summary.level) !== summary.level
+                || summary.level < 0 || summary.level > 2147483647) return null;
         return {
             state: 'confirmed',
             weightLayers: weightLayers === 0 ? 0 : weightLayers,

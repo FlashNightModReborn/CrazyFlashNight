@@ -9,7 +9,7 @@ using CF7Launcher.Tasks;
 
 namespace CF7Launcher.Tests.Tasks
 {
-    public class MercTaskTests
+    public partial class MercTaskTests
     {
         private const string PanelInstance = "panel.team.merc.1";
 

@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  {"sourcePath":"/workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/src/Guardian/WebOverlayForm.cs","sha256":"ec682a3219e3f44dc8390b2e99a3017dcfc046ced5377456de2f471c60dbf2f3","methods":17,"enums":1}
+  BalanceSummary.Portable -> /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/BalanceSummary.Portable/bin/Release/net10.0/BalanceSummary.Portable.dll
+Test run for /workspace/scratch/fe4b863e55fb/CrazyFlashNight/launcher/tests/BalanceSummary.Portable/bin/Release/net10.0/BalanceSummary.Portable.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+WARNING: Overwriting results file: /workspace/scratch/fe4b863e55fb/CrazyFlashNight/tmp/cfn428/final-compatibility/host-results/balance-summary.trx
+Results File: /workspace/scratch/fe4b863e55fb/CrazyFlashNight/tmp/cfn428/final-compatibility/host-results/balance-summary.trx
+
+Passed!  - Failed:     0, Passed:  1012, Skipped:     0, Total:  1012, Duration: 3 s - BalanceSummary.Portable.dll (net10.0)

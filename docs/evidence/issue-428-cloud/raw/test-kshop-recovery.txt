@@ -1,0 +1,12 @@
+ok 1 - cart accepts only forty distinct lines while same-line increments remain available
+ok 2 - facade marks only local normalization failure as not_sent
+ok 3 - local invalid draft performs no mux write or reconcile and remains editable
+ok 4 - ordinary close fails cleanly after local rejection and succeeds after correction
+ok 5 - persistent authoritative rejection performs one save and one read without retrying
+ok 6 - busy autosave stops without a timer and explicit close creates only one new attempt
+ok 7 - unknown save followed by matching snapshot succeeds without replay
+ok 8 - fractional catalog can reconcile an unknown save, malformed summary cannot unlock or replay
+ok 9 - unknown save followed by a different snapshot returns unsaved without replay
+ok 10 - failed snapshot recovery blocks writes and each explicit retry performs only one read
+ok 11 - a newer revision created during save is saved once and closes successfully
+KShop recovery tests: 11 passed, 0 failed

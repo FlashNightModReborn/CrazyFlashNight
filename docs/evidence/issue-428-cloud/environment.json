@@ -1,0 +1,17 @@
+{
+  "os": "Debian GNU/Linux 13 x64",
+  "node": "24.22.3",
+  "npm": "11.19.1",
+  "dotnetSdk": "10.0.300",
+  "dotnetRuntime": "10.0.8",
+  "Newtonsoft.Json": "13.0.3",
+  "sdkArchiveSha512": "a0c404c1a2f85d70e32392ce297eb388c0310c519521b538a031a895469444c67f347d4f9ca1f8441f525967a89c9b75e2cd1676da486f95118cf4025c38d904",
+  "nodeDefaultLocale": "en-US",
+  "nativeStatus": "NOT_RUN",
+  "nativeUnknownWriteProbe": "BLOCKED_NO_VERIFIED_SINGLE_RESPONSE_DROP_ENTRY",
+  "browser": "NOT_RUN; actual Chromium missing; official Playwright CDN download returned HTTP 403",
+  "frozenMain": "c996b530fba6a0ee99a791de185f9fa14d0db6b1",
+  "candidateBranch": "codex/cfn-428-cloud-preimplementation",
+  "initialWorktree": "clean after sparse checkout initialization",
+  "externalEffects": "No main push, runtime deployment, real save mutation or issue closure."
+}

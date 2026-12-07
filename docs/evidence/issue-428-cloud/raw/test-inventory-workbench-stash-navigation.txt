@@ -1,0 +1,9 @@
+ok 1 - direct storage Esc returns its source before closing
+ok 2 - Build-origin stash leaves Esc to the original view stack
+ok 3 - headless source is finalized before Build opens its own session
+ok 4 - borrowed Build source returns without finalizing the live Build generation
+ok 5 - unknown source prevents both view transition and close
+ok 6 - first Build-to-stash waits for bag readiness before mounting the source
+ok 7 - first entry retains stash intent during the actual bootstrap read owner
+ok 8 - destroy invalidates a pending first-entry callback
+Stash navigation: 8/8 passed

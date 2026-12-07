@@ -1,0 +1,15 @@
+ok 1 - exports four primitives and workbench preserves constructor identity
+ok 2 - physical split stays within the audit limit and fails clearly without its dependency
+ok 3 - EntityTile owns role, state, action labels and keyboard activation semantics
+ok 4 - EntityTile separates inspectability from action authority and explains blocked activation
+ok 5 - ItemCard renders the shared catalog semantics for both skins
+ok 6 - ItemCard projects only confirmed balance summaries into the icon layer
+ok 7 - balance tooltip projection accepts only the exact four-field v1 summary
+ok 8 - quarantined inventory summary has a visible issue without a confirmed badge
+ok 9 - InteractionBroker keeps selection semantics and emits a neutral accepted intent
+ok 10 - PointerDragController dispatches drag and tears down every transient resource
+ok 11 - PointerDragController cancels exact lost capture, pointer cancellation, and window blur without dispatch
+ok 12 - PointerDragController blank release never dispatches but suppresses the synthetic click
+ok 13 - PointerDragController cancel before threshold is idempotent and does not emit drag end
+ok 14 - WorkbenchLifecycle.triggerMotionClass applies once per transition, cleans up on animationend, and skips reduced-presentation
+workbench primitives: 14/14 passed

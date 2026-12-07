@@ -1909,7 +1909,7 @@ namespace CF7Launcher.Tasks
             if (input.Property("balanceSummary") != null)
             {
                 JObject balance;
-                if (!TrySanitizeBalanceSummary(
+                if (!BalanceSummaryProjection.TrySanitize(
                         input["balanceSummary"] as JObject, out balance))
                     return false;
                 clean["balanceSummary"] = balance;
@@ -2025,31 +2025,6 @@ namespace CF7Launcher.Tasks
                 clean[field] = input.Value<string>(field);
             }
             output = clean;
-            return true;
-        }
-
-        private static bool TrySanitizeBalanceSummary(
-            JObject input,
-            out JObject output)
-        {
-            output = null;
-            int weightLayers;
-            int formula;
-            int level;
-            if (!HasExactKeys(input, "state", "weightLayers", "formula", "level")
-                || !HasExactString(input["state"], "confirmed")
-                || !TryReadInteger(input["weightLayers"], -100000, 100000,
-                    out weightLayers)
-                || !TryReadInteger(input["formula"], 1, 1, out formula)
-                || !TryReadInteger(input["level"], 0, int.MaxValue, out level))
-                return false;
-            output = new JObject
-            {
-                ["state"] = "confirmed",
-                ["weightLayers"] = weightLayers,
-                ["formula"] = formula,
-                ["level"] = level
-            };
             return true;
         }
 

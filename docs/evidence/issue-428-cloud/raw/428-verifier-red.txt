@@ -1,0 +1,379 @@
+✔ equipment: absent summary remains valid (3.319239ms)
+✖ equipment: legal finite real -1000000 (0.552637ms)
+✔ equipment: legal finite real -1 (0.149565ms)
+✖ equipment: legal finite real -0.5 (0.162137ms)
+✖ equipment: legal finite real -0.25 (0.140067ms)
+✔ equipment: legal finite real 0 (0.150095ms)
+✖ equipment: legal finite real 0.5 (0.19172ms)
+✔ equipment: legal finite real 1 (0.135278ms)
+✖ equipment: legal finite real 1.5 (0.101541ms)
+✔ equipment: legal finite real 2 (0.180569ms)
+✖ equipment: legal finite real 2.1 (0.188608ms)
+✖ equipment: legal finite real 2.3 (0.120028ms)
+✖ equipment: legal finite real 3.5 (0.051912ms)
+✖ equipment: legal finite real 1000000 (0.04242ms)
+✔ equipment: rejects below weight (0.422701ms)
+✔ equipment: rejects above weight (0.25001ms)
+✔ equipment: rejects nan weight (0.063823ms)
+✔ equipment: rejects infinity weight (0.138938ms)
+✔ equipment: rejects negative infinity weight (0.207495ms)
+✔ equipment: rejects string weight (0.115239ms)
+✔ equipment: rejects boolean weight (0.040986ms)
+✔ equipment: rejects null weight (0.087616ms)
+✔ equipment: rejects object weight (0.06881ms)
+✔ equipment: rejects array weight (0.055ms)
+✖ equipment: rejects explicit null (0.92638ms)
+✔ equipment: rejects missing weight (0.135166ms)
+✔ equipment: rejects extra field (0.082313ms)
+✔ equipment: rejects state (0.059834ms)
+✔ equipment: rejects formula (0.052509ms)
+✔ equipment: rejects formula string (0.152754ms)
+✔ equipment: rejects negative level (0.077535ms)
+✔ equipment: rejects fractional level (0.089091ms)
+✔ equipment: rejects oversize level (0.056806ms)
+✔ equipment: rejects string level (0.215213ms)
+✔ equipment: summary repair grants no item identity or quantity bypass (0.109ms)
+✔ kshop: absent summary remains valid (0.217962ms)
+✔ kshop: legal finite real -1000000 (0.080405ms)
+✔ kshop: legal finite real -1 (0.190545ms)
+✖ kshop: legal finite real -0.5 (0.10996ms)
+✖ kshop: legal finite real -0.25 (0.093988ms)
+✔ kshop: legal finite real 0 (0.039745ms)
+✖ kshop: legal finite real 0.5 (0.033847ms)
+✔ kshop: legal finite real 1 (0.03044ms)
+✖ kshop: legal finite real 1.5 (0.034021ms)
+✔ kshop: legal finite real 2 (0.071042ms)
+✖ kshop: legal finite real 2.1 (0.04104ms)
+✖ kshop: legal finite real 2.3 (0.061131ms)
+✖ kshop: legal finite real 3.5 (0.092061ms)
+✔ kshop: legal finite real 1000000 (0.098414ms)
+✔ kshop: rejects below weight (0.047643ms)
+✔ kshop: rejects above weight (0.037522ms)
+✔ kshop: rejects nan weight (0.034208ms)
+✔ kshop: rejects infinity weight (0.070768ms)
+✔ kshop: rejects negative infinity weight (0.079585ms)
+✔ kshop: rejects string weight (0.042736ms)
+✔ kshop: rejects boolean weight (0.04091ms)
+✔ kshop: rejects null weight (0.026279ms)
+✔ kshop: rejects object weight (0.044677ms)
+✔ kshop: rejects array weight (0.026111ms)
+✔ kshop: rejects explicit null (0.043533ms)
+✔ kshop: rejects missing weight (0.032548ms)
+✔ kshop: rejects extra field (0.035017ms)
+✔ kshop: rejects state (0.111182ms)
+✔ kshop: rejects formula (0.065278ms)
+✔ kshop: rejects formula string (0.03397ms)
+✔ kshop: rejects negative level (0.095151ms)
+✔ kshop: rejects fractional level (0.058236ms)
+✔ kshop: rejects oversize level (0.033534ms)
+✔ kshop: rejects string level (0.037495ms)
+✔ kshop: summary repair grants no item identity or quantity bypass (0.038562ms)
+ℹ tests 70
+ℹ suites 0
+ℹ pass 53
+ℹ fail 17
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.614793
+
+✖ failing tests:
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ equipment: legal finite real -1000000 (0.552637ms)
+  Error [LiveE2EContractError]: balance summary is malformed
+      at Object.contractFail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/lib/evidence-artifact.js:20:9)
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/common.js:133:18)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/protocol.js:975:7)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    code: 'inventory_item_invalid',
+    phase: 'issue428',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ equipment: legal finite real -0.5 (0.162137ms)
+  Error [LiveE2EContractError]: balance summary is malformed
+      at Object.contractFail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/lib/evidence-artifact.js:20:9)
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/common.js:133:18)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/protocol.js:975:7)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_item_invalid',
+    phase: 'issue428',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ equipment: legal finite real -0.25 (0.140067ms)
+  Error [LiveE2EContractError]: balance summary is malformed
+      at Object.contractFail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/lib/evidence-artifact.js:20:9)
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/common.js:133:18)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/protocol.js:975:7)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_item_invalid',
+    phase: 'issue428',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ equipment: legal finite real 0.5 (0.19172ms)
+  Error [LiveE2EContractError]: balance summary is malformed
+      at Object.contractFail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/lib/evidence-artifact.js:20:9)
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/common.js:133:18)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/protocol.js:975:7)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_item_invalid',
+    phase: 'issue428',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ equipment: legal finite real 1.5 (0.101541ms)
+  Error [LiveE2EContractError]: balance summary is malformed
+      at Object.contractFail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/lib/evidence-artifact.js:20:9)
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/common.js:133:18)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/protocol.js:975:7)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_item_invalid',
+    phase: 'issue428',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ equipment: legal finite real 2.1 (0.188608ms)
+  Error [LiveE2EContractError]: balance summary is malformed
+      at Object.contractFail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/lib/evidence-artifact.js:20:9)
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/common.js:133:18)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/protocol.js:975:7)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_item_invalid',
+    phase: 'issue428',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ equipment: legal finite real 2.3 (0.120028ms)
+  Error [LiveE2EContractError]: balance summary is malformed
+      at Object.contractFail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/lib/evidence-artifact.js:20:9)
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/common.js:133:18)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/protocol.js:975:7)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_item_invalid',
+    phase: 'issue428',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ equipment: legal finite real 3.5 (0.051912ms)
+  Error [LiveE2EContractError]: balance summary is malformed
+      at Object.contractFail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/lib/evidence-artifact.js:20:9)
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/common.js:133:18)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/protocol.js:975:7)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_item_invalid',
+    phase: 'issue428',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ equipment: legal finite real 1000000 (0.04242ms)
+  Error [LiveE2EContractError]: balance summary is malformed
+      at Object.contractFail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/lib/evidence-artifact.js:20:9)
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/common.js:133:18)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/equipment/protocol.js:975:7)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_item_invalid',
+    phase: 'issue428',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:76:5
+✖ equipment: rejects explicit null (0.92638ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:76:52)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ kshop: legal finite real -0.5 (0.10996ms)
+  Error [KShopToolError]: issue428 balance summary is malformed
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/common.js:61:9)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/evidence-verifier.js:1009:5)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_balance_summary_invalid',
+    phase: 'inventory',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ kshop: legal finite real -0.25 (0.093988ms)
+  Error [KShopToolError]: issue428 balance summary is malformed
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/common.js:61:9)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/evidence-verifier.js:1009:5)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_balance_summary_invalid',
+    phase: 'inventory',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ kshop: legal finite real 0.5 (0.033847ms)
+  Error [KShopToolError]: issue428 balance summary is malformed
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/common.js:61:9)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/evidence-verifier.js:1009:5)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_balance_summary_invalid',
+    phase: 'inventory',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ kshop: legal finite real 1.5 (0.034021ms)
+  Error [KShopToolError]: issue428 balance summary is malformed
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/common.js:61:9)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/evidence-verifier.js:1009:5)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_balance_summary_invalid',
+    phase: 'inventory',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ kshop: legal finite real 2.1 (0.04104ms)
+  Error [KShopToolError]: issue428 balance summary is malformed
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/common.js:61:9)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/evidence-verifier.js:1009:5)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_balance_summary_invalid',
+    phase: 'inventory',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ kshop: legal finite real 2.3 (0.061131ms)
+  Error [KShopToolError]: issue428 balance summary is malformed
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/common.js:61:9)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/evidence-verifier.js:1009:5)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_balance_summary_invalid',
+    phase: 'inventory',
+    details: null
+  }
+
+test at tools/workbench-live-e2e/balance-summary/verifier.test.js:53:5
+✖ kshop: legal finite real 3.5 (0.092061ms)
+  Error [KShopToolError]: issue428 balance summary is malformed
+      at fail (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/common.js:61:9)
+      at validateInventoryItem (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/kshop/evidence-verifier.js:1009:5)
+      at TestContext.<anonymous> (/workspace/scratch/fe4b863e55fb/CrazyFlashNight/tools/workbench-live-e2e/balance-summary/verifier.test.js:55:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'inventory_balance_summary_invalid',
+    phase: 'inventory',
+    details: null
+  }

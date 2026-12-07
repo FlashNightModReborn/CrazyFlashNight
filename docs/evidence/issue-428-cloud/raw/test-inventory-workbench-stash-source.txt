@@ -1,0 +1,17 @@
+ok 1 - 纯空权威页原样采用且绝不发写
+ok 2 - migrationRequired/pendingOperationId 原样进入快照且不自动迁移
+ok 3 - 有数据缺 storeId 的坏页被拒绝且旧快照不被吞掉
+ok 4 - 默认 {major:"all"} 显式上线换取全局 facet，切筛选归零页
+ok 5 - 跨页请求与 32 项窗口直接落到 requestStashPage offset
+ok 6 - 迟到回包被 generation 隔离，快照引用不漂移
+ok 7 - 权威翻空页收敛到最后有效页
+ok 8 - 展示行只带真实身份，绝不伪造 physicalSlot/slotLease
+ok 9 - ref 真实身份与数量白名单：equipment 恒 1、数堆 ≤ 当前数
+ok 10 - take 原样走 invokeStash：storeId/expectedRevision/entries 与启动返回透传
+ok 11 - 定点 target 严格三字段白名单，仅单行允许
+ok 12 - take 逐条校验真实身份：幽灵/过期/超量/空批一律不启动
+ok 13 - needsReconcile 只读 ItemUse 权威状态，reconcile 只做 query 委托
+ok 14 - tooltip 委托 exact row 并将原生响应适配为共享注释数据
+ok 15 - load 回调至多一次：同步拒绝与重复结清都收敛
+ok 16 - destroy 后迟到回包与操作一律不可采用
+InventoryWorkbenchStashSource adapter: identity, empty-page, filter, paging, late-response isolation, take target whitelist and reconcile delegation all passed.

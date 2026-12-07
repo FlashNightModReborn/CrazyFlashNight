@@ -1,0 +1,82 @@
+name: Weapon summary consumer compatibility
+on:
+  pull_request:
+    paths: &summary_paths
+      - 'data/items/**'
+      - 'data/balance/**'
+      - 'tools/cf7-balance-tool/**'
+      - 'tools/test-balance-summary-consumers.js'
+      - 'tools/test-crafting-runtime.js'
+      - 'tools/test-kshop-recovery.js'
+      - 'tools/run-balance-summary-compatibility.js'
+      - 'tools/workbench-live-e2e/balance-summary/**'
+      - 'tools/workbench-live-e2e/equipment/protocol.js'
+      - 'tools/workbench-live-e2e/kshop/evidence-verifier.js'
+      - 'tools/workbench-live-e2e/kshop/generic-opener.js'
+      - 'tools/workbench-live-e2e/lib/**'
+      - 'tools/cf7-agent/player-save-guard.js'
+      - 'tools/save-storage/**'
+      - 'tools/lib/**'
+      - 'launcher/src/Tasks/**'
+      - 'launcher/src/Guardian/**'
+      - 'launcher/src/Data/PetCatalogLoader.cs'
+      - 'launcher/src/Tooltips/**'
+      - 'launcher/tests/**'
+      - 'launcher/Directory.Packages.props'
+      - 'launcher/contracts/panel-contracts.v2.json'
+      - 'launcher/web/modules/**'
+      - 'scripts/类定义/org/flashNight/arki/item/InventoryPanelService.as'
+      - '0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx'
+      - 'global.json'
+      - '.github/workflows/weapon-summary-compatibility.yml'
+  push:
+    branches: [main]
+    paths: *summary_paths
+permissions:
+  contents: read
+jobs:
+  production-consumers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /global.json
+            /.gitignore
+            /data/
+            /config/
+            /scripts/
+            /docs/
+            /tools/cf7-balance-tool/
+            /tools/test-balance-summary-consumers.js
+            /tools/test-crafting-runtime.js
+            /tools/test-kshop-recovery.js
+            /tools/run-balance-summary-compatibility.js
+            /tools/workbench-live-e2e/
+            /tools/cf7-agent/
+            /tools/save-storage/
+            /tools/equipment-tuning/fixtures/item-identity-triple.json
+            /tools/lib/
+            /launcher/src/
+            /launcher/tests/
+            /launcher/contracts/
+            /launcher/Directory.Packages.props
+            /launcher/web/modules/
+            !*.dll
+            !*.exe
+            !*.png
+            !*.swf
+            !*.xlsx
+            /0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx
+            /flashswf/arts/原版素材库-子弹/LIBRARY/子弹-普通与穿刺组/普通弩箭.xml
+            /flashswf/arts/new/3XD的素材/LIBRARY/5武器特效和子弹/高爆子弹/Symbol 585.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: npm ci --prefix tools/cf7-balance-tool --ignore-scripts --no-audit
+      - run: node tools/run-balance-summary-compatibility.js

@@ -10,7 +10,7 @@ using CF7Launcher.Tests.Contracts;
 
 namespace CF7Launcher.Tests.Tasks
 {
-    public class ShopTaskTests
+    public partial class ShopTaskTests
     {
         private const string OwnerA = "panel.kshop.owner-a";
         private const string OwnerB = "panel.kshop.owner-b";

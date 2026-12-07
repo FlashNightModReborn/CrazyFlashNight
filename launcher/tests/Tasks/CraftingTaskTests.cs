@@ -9,7 +9,7 @@ using CF7Launcher.Tests.Contracts;
 
 namespace Launcher.Tests.Tasks
 {
-    public sealed class CraftingTaskTests
+    public sealed partial class CraftingTaskTests
     {
         private const string DefaultPanelInstanceId = "panel.crafting.instance.1";
 

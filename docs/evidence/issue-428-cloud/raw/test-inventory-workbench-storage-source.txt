@@ -1,0 +1,9 @@
+ok 1 - empty projection remains stable and source reads never write
+ok 2 - real stash IDs and exact target cross the boundary without view metadata
+ok 3 - unknown write retries only the original query and keeps the shared owner
+ok 4 - failed stash read retains owner and retries reads without repeating the write
+ok 5 - failed bag adoption blocks completion until coordinator retry adopts it
+ok 6 - destroy rejects late page adoption and never takes ownership of itemUse
+ok 7 - page pending root is locked and resumed by its exact original ID
+ok 8 - migration is explicit and holds the same owner through both fresh snapshots
+Storage source: 8/8 passed

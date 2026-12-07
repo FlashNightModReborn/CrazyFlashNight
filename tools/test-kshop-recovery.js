@@ -336,6 +336,34 @@ test('unknown save followed by matching snapshot succeeds without replay', () =>
     assert.strictEqual(harness.state.failures.length, 0);
 });
 
+test('fractional catalog can reconcile an unknown save, malformed summary cannot unlock or replay', () => {
+    for (const weightLayers of [0.5,1.5,3.5,-0.25,'1.5',1000001]) {
+        const valid = typeof weightLayers === 'number' && weightLayers <= 1000000;
+        const harness = createHarness([{idx:0, qty:2}], {
+            save:() => ({success:false, error:'timeout'}),
+            bulk:(_request,state) => {
+                const response = bulk(state.cart);
+                response.catalog = clone(response.catalog);
+                response.catalog[0].balanceSummary = {state:'confirmed',weightLayers,formula:1,level:30};
+                return response;
+            }
+        });
+        beginAutosave(harness);
+        harness.run();
+        assert.strictEqual(saveCount(harness.state),1);
+        assert.strictEqual(harness.state.bulkCalls,1);
+        assert.strictEqual(harness.coordinator.debugState().reconcileBlocked,!valid);
+        assert.strictEqual(harness.coordinator.debugState().canEditCart,valid);
+        if (!valid) {
+            assert.strictEqual(harness.coordinator.retryReconcile(),true);
+            harness.run();
+            assert.strictEqual(saveCount(harness.state),1);
+            assert.strictEqual(harness.state.bulkCalls,2);
+            assert.strictEqual(harness.coordinator.debugState().reconcileBlocked,true);
+        }
+    }
+});
+
 test('unknown save followed by a different snapshot returns unsaved without replay', () => {
     const harness = createHarness([{idx:0, qty:2}], {
         save:() => ({success:false, error:'timeout'}),

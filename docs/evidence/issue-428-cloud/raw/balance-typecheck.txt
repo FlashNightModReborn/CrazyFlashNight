@@ -1,0 +1,10 @@
+
+> cf7-balance-tool@0.1.0 typecheck
+> tsc -b packages/core packages/xml-io packages/cli --pretty false && npm run typecheck --workspace @cf7-balance-tool/web
+
+
+> @cf7-balance-tool/web@0.1.0 typecheck
+> tsc -p tsconfig.json --pretty false && tsc -p tsconfig.electron.json --pretty false
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.

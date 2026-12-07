@@ -1,0 +1,24 @@
+ok 1 - catalog search matches only displayName or the title fallback
+ok 2 - settlement view model exposes ready commit without inventing authority state
+ok 3 - inventory-full presentation blocks commit and offers organizer
+ok 4 - over-limit settlement keeps every unsent row and exposes no quote or invented total
+ok 5 - material cart keeps its key across a refreshed lease only while the same item and quantity exist
+ok 6 - low-risk shortcut boundaries use only the reviewed sale lines
+ok 7 - bulk-sale protection copy wins over generic settlement copy
+ok 8 - space status is a deterministic projection of inventory authority state
+ok 9 - owned panes expose exact inspectable lock reasons for every NPC authority state
+ok 10 - owned tooltip binding returns its lifecycle handle and keeps the exact NPC source
+ok 11 - settlement inspection reuses line identity and exact bag lease without changing the protocol
+ok 12 - presenters reject missing explicit ports before touching authority
+ok 13 - physical Inventory adapter owns initial windows while preserving the current request
+ok 14 - physical Inventory adapter resets a new session atomically without changing remembered pages
+ok 15 - physical Inventory adapter exposes one factory and rejects incomplete dependencies
+ok 16 - NPC facade delegates all three secondary pages and remains within the current WB112 budget
+ok 17 - settlement quantities use the shared number and slider control
+ok 18 - pending quotes reuse interactive rows and an authoritative rollback restores an edited control
+ok 19 - NPC secondary inspection survives write locks and releases every removed binding
+ok 20 - purchase line total matches AS2 permille rounding and drift guard detects price changes
+ok 21 - live trade bar empty hint mentions both double-click and right-click quick trade (#377)
+ok 22 - unchanged settlement rows refresh their quotes without reading layout; a reorder preserves scroll
+ok 23 - a quoted account credit displays its exact destination; an unquoted draft carries no promised credit
+NPC secondary pages: 23/23 passed

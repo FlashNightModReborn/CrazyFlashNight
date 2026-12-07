@@ -1,0 +1,16 @@
+PASS NPCShop initData is an exact ordinary/material-origin strict union
+PASS NPCShop target catalog index accepts the exact closed interval only
+PASS NPCShop same-name sale projection accepts only plain equipment
+PASS NPCShop live buy quantity is bounded by the catalog and preserves settlement presets
+PASS NPCShop live sale quantity requires one stack and respects currently held stock
+PASS NPCShop explicit material return emits the exact five-key envelope
+PASS NPCShop diagnostics normalize into a closed redacted envelope
+PASS NPCShop snapshot diagnostics retain correlation without business payloads
+PASS NPCShop diagnostic emitter mirrors locally and sends only bounded Host records
+PASS NPCShop request mux forwards correlated issued and accepted diagnostics
+PASS NPCShop return public failure is exact, enumerated and correlated
+PASS NPCShop Host close requests admit only the four frozen outer reasons
+PASS trade bounds count distinct purchases and sale intents independently
+PASS a 41-row draft is rejected locally and an earlier in-flight rejection preserves all rows
+PASS bulk sale keeps explicit protected equipment and never adopts a stale exact lease
+NPCShop navigation runtime boundary 15/15 passed

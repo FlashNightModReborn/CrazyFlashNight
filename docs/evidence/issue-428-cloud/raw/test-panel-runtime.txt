@@ -1,0 +1,45 @@
+ok - response router installs one bridge listener and unregisters handlers
+ok - request mux isolates close/reopen generations and rejects late responses
+ok - latest-wins cancels the previous kind and accepts the newest call
+ok - completed calls suppress duplicate responses
+ok - timeout and send failure are synthetic and deterministic
+ok - domain response transform can normalize a malformed success envelope
+ok - response diagnostics distinguish shape, transform and accepted outcomes
+ok - pending ordinary panel cancel preserves the Host instance too
+ok - pending workbench lazy cancel reports the latest exact Host instance
+ok - pending cancel retries the exact tuple after Bridge.send throws and a newer open clears it
+ok - pending exact close retries after a false send and cancelled lazy work cannot revive
+ok - active panel receives exact host escape/backdrop/toggle close reasons
+ok - pending NPCShop lazy owner preserves exact escape, backdrop, and toggle reasons
+ok - workbench mount rejection tears down and returns exact mount_failed close
+ok - active workbench rebind rejection returns exact replacement mount_failed close
+ok - active workbench rebind exception returns exact replacement mount_failed close
+ok - new same-panel rebind retires an older pending switch before lazy completion
+ok - panel create throw or truthy non-Element fail closed with one exact Host release
+ok - outgoing onClose throw cannot strand an incoming exact panel transition
+ok - missing Host-owned registries release each owner exactly once and clear visuals
+ok - rebind failure close retries only the rejected replacement tuple
+ok - mount failure close retries the same exact tuple after a false send
+ok - crafting top-level owner rejects registry/lazy failures and loading cancel exactly once
+ok - kshop top-level owner rejects registry/lazy failures and loading cancel exactly once
+ok - npcshop top-level owner rejects registry/lazy failures and loading cancel exactly once
+ok - async workbench rejection requires the exact active instance
+ok - pending Host-owned cancel suppresses an unsafe close when exact identity is missing
+ok - workbench lazy load and registration failures retain exact Host identity
+ok - all Host-owned surfaces reject generic, missing, and stale close after exact replacement
+ok - committed crafting to NPCShop replacement failure retires displaced source before exact target close
+ok - ordinary Host close commits only the exact active instance and ignores late predecessor delivery
+ok - ordinary non-capability panels retain generic and matching-target close compatibility
+ok - all Host-owned pending surfaces require an exact tuple and retire displaced UI
+ok - a failed exact close latch cannot act on a newer same-surface instance
+ok - older same-name lazy completion cannot overwrite the newer exact instance
+ok - generic force close retires an ordinary active panel but preserves capability pending
+ok - targeted pending capability force close retires the displaced ordinary panel
+ok - generic force close cancels an ordinary replacement and retires its displaced capability
+ok - stale targeted identity preserves an ordinary active panel and workbench replacement
+ok - exact active workbench close preserves a different pending ordinary replacement
+ok - ordinary panels retain generic force-close compatibility
+ok - force-close callback throws are isolated after generic and exact state retirement
+Panel runtime 42/42 passed
+[PanelRequestMux] response shape mismatch for test.diagnostic.1.1
+[PanelRequestMux] response transform failed for test.diagnostic.1.1

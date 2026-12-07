@@ -9,7 +9,7 @@ using CF7Launcher.Tests.Contracts;
 
 namespace CF7Launcher.Tests.Tasks
 {
-    public class NpcShopTaskTests
+    public partial class NpcShopTaskTests
     {
         private const string OwnerA = "panel.npcshop.owner-a";
         private const string OwnerB = "panel.npcshop.owner-b";

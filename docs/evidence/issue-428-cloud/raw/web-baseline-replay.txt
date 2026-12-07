@@ -1,0 +1,54 @@
+{
+  "baseline": "c996b530fba6a0ee99a791de185f9fa14d0db6b1",
+  "results": [
+    {
+      "consumer": "InventoryRuntime.isValidItemProjection",
+      "productionAccepted": 227,
+      "productionRejected": [],
+      "fractionalContractAccepted": 20,
+      "fractionalContractRejected": []
+    },
+    {
+      "consumer": "KShopProtocol.sanitizeCatalog",
+      "productionAccepted": 221,
+      "productionRejected": [
+        "Kel-Tec-P50",
+        "RPG28",
+        "RShG4",
+        "HSR10",
+        "HSR10tac",
+        "MK48"
+      ],
+      "fractionalContractAccepted": 0,
+      "fractionalContractRejected": [
+        "weapon:Kel-Tec-P50:data",
+        "weapon:沧蓝陨铁手炮:data",
+        "weapon:AR57:data",
+        "weapon:M134暴力版:data",
+        "weapon:061ABSR:data",
+        "weapon:GM6_LYNX:data",
+        "weapon:T181:data",
+        "weapon:T181C:data",
+        "weapon:RPG28:data",
+        "weapon:RShG4:data",
+        "weapon:RShG4Я:data",
+        "weapon:反坦克炮:data",
+        "weapon:MK48:data",
+        "weapon:HSR10S:data",
+        "weapon:僵尸割草机:data",
+        "weapon:暴君收割机:data",
+        "weapon:混凝土切割机:data",
+        "weapon:混凝土切割机:data_fire_gold_stolen",
+        "weapon:HSR10:data",
+        "weapon:HSR10tac:data"
+      ]
+    },
+    {
+      "consumer": "WorkbenchPrimitives.ItemCard.normalizeBalanceSummary",
+      "productionAccepted": 227,
+      "productionRejected": [],
+      "fractionalContractAccepted": 20,
+      "fractionalContractRejected": []
+    }
+  ]
+}

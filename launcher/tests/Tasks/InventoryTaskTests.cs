@@ -8,7 +8,7 @@ using CF7Launcher.Tasks;
 
 namespace CF7Launcher.Tests.Tasks
 {
-    public class InventoryTaskTests
+    public partial class InventoryTaskTests
     {
         private static JObject ParseSent(string payload)
         {

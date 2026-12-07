@@ -485,9 +485,18 @@ collection lease / tradeToken 不能跨角色继承。预览后资格变化必�
 
 ### 武器平衡展示摘要（只读附加字段）
 
+本节数值消费者合同核对基线：commit `c996b530fba6a0ee99a791de185f9fa14d0db6b1`；#428 候选收敛有限实数域，原生闭环仍须独立验收。
+
 库存行、K 点商城目录行和 NPC 商店目录行可带可选 `balanceSummary`：`{state:"confirmed",weightLayers:Number,formula:1,level:Number}`。该字段由 AS2 从 ItemUtil 独立 balance 缓存和原始武器数据生成；
 必须同时命中严格 weapon balance v1、当前 profile 的 `status=confirmed`、`displayEligible=true`、当前已知 `workbookVersion`，并让绑定身份、profile、弹药/射击语义、工作簿版本及 14 项业务数字的
 FNV-1a/UTF-16 digest 一致。库存按实例 tier 精确选择 `data_*`，商店固定 `data`；未知 tier、缺 profile、旧草案、黄/红、版本/digest 过期、多节点歧义或任一非有限输入一律**省略整个字段**，不发送 `null` 占位，也不回退基础 profile。
+
+消费者仅接受四字段闭集：`weightLayers` 是 `[-1000000,1000000]` 内有限 JSON 数值，可正负及任意小数，不限半层步进；禁止字符串或布尔强制转换。
+Host Inventory/Shop 共用 `BalanceSummaryProjection`；验证后深克隆原 Token，必须保留 Integer `1` 与 Float `1.0` 的区别，不能经 double 归一化写回。
+`formula=1`、`level=0..Int32.MaxValue` 的非负整数语义不变，Inventory/Shop 继续要求这两项为 Integer Token；Character Build 保留其既有 integral Float 兼容。
+NPC 目录的 Host safe-tree 转发和 Web presenter 语义校验分层不变；非法展示摘要不获得交易能力。库存专用摘要隔离和 Host marker 仍仅按上文授权入口生效。
+合成 acceptedPlan/prototype/receipt 继续严格深比较，包括合法摘要值和 Token 类型漂移；不得为摘要放宽事务、lease 或未知写恢复。
+常驻门执行 `node tools/run-balance-summary-compatibility.js`，从当前数据贯通 producer 等价模型、真实 Web/Host 消费者与证据叶校验器；该门不代签 AVM1 和原生持久化。
 
 这只是现有 snapshot/catalog 的只读附加投影，不新增命令、revision 或写能力。Web 只允许使用 `state/weightLayers/formula/level`；不得接收或显示
 `auditRef/note/inputDigest/workbookVersion/ruleRefs/evidenceRef`，也不得按 price/rarity 自行补造。字段缺失是正常 fail-closed 状态，不能让目录或库存 envelope 因此判畸形。当前常态视觉为图标左下 `LvN ◆±N`

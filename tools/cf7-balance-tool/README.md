@@ -7,6 +7,10 @@
 
 离线候选入口：`npm run nonweapon-runtime-projection -- --output <隔离目录> [--check]` 生成保守的非 weapon 物品 XML 投影；`npm run weapon-summary-parity -- --repo <游戏仓> --output <报告.json> [--check]` 比较当前 AS2 源码模型与工具摘要。两者均不切生产加载，复跑与未验证范围见 [#131 报告](../../docs/reports/issue-131-offline-projection.md)和 [#132 报告](../../docs/reports/issue-132-weapon-summary-parity.md)。
 
+跨层摘要常驻门：`npm run weapon-summary-consumers` 动态读取真实物品 XML、台账及 source-pinned AS2 模型，把所有可展示摘要、所有小数 profile 的独立合同样本与非法边界交给生产 Inventory/KShop/ItemCard Web 消费者。`npm test` 包含此门；新增合法小数不需手维护样本数量。`balance-check` 保留原数值审计及参数语义，交付时联合运行下列完整消费者门。`--corpus-output <临时路径.json>` 可导出相同语料给 Host，未确认 profile 仍只作合同夹具。
+
+完整消费者门为 `npm run weapon-summary-compatibility`（可传 `-- --dotnet <SDK可执行文件> --output <临时目录>`）。它串行执行上述 Web 门、Equipment/KShop 证据叶校验器、生产 Crafting preview/commit 回归与 KShop 未知写恢复回归、原生验收计划/隔离存档差分的纯测试，再以同一语料运行 `launcher/tests/BalanceSummary.Portable`，链接真实生产 Host 源码与 Newtonsoft.Json；每阶段有超时上限，任一步未执行或失败均返回非零，并输出逐阶段日志、TRX 与结果 JSON。输出允许仓库 `tmp/` 或仓库外目录（含 Windows 另一盘符），不能指向仓库内其他位置。先 `npm ci`，SDK 版本遵循仓库 `global.json`。这证明离线生产消费者合同，不证明 Windows Host/WebView2/AVM1 原生交易、存盘或发布。
+
 ---
 
 ## 文档索引

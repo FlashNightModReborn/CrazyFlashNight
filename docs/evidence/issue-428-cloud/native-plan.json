@@ -1,0 +1,379 @@
+{
+  "schema": "cfn428.native-plan.v1",
+  "evidenceKind": "plan_only",
+  "nativeStatus": "NOT_RUN",
+  "corpusSha256": "d0914a8c38e08f23c700e29defe253f7bee3ad90a8248751475e292d3ac8c32b",
+  "inputHashes": {
+    "data/crafting/list.xml": "240543599a86e10909ea6c72d710fc3ea5d5026927004b42c485c0e6a8d28a68",
+    "data/crafting/武器合成.json": "429fc5d220255ae115bd6a5fe8026cd6345ea59f999c1ce9fc6b59911e1f574f",
+    "data/crafting/铁枪会.json": "084c0bcac2334970a0eacae75234fc11c3b3bd70f0f4ed2d19cd4e7a4ad29587",
+    "data/items/list.xml": "258d229e6fc7c12ed28f5f40ecf4388f7f6a861e52f1d6de5ce3accb35804a7a",
+    "data/items/收集品_情报.xml": "a840d0956e770ef506821a1ea5aa07d2bbca792e0f033a0a4b239e962d70a49d",
+    "data/items/收集品_材料.xml": "dab99348b05b5be2eb5fba2066f8dbb9359484fd0a6146cb5851d9b96ba69dca",
+    "data/items/收集品_材料_插件.xml": "364a01c0d4a9ed04bd69fd09eb98fde594939ed85279c13d08ebc8d2bbddd79b",
+    "data/items/武器_刀_刀剑.xml": "a06f0cb9240d8ada1921fbb11577ebaddef05e643160440462a3bc3b4ac2db06",
+    "data/items/武器_刀_双刀.xml": "6d45577ec9f43776a8a04b70e9a77761d9d9307bac3b39e42a5b4eb13a826f85",
+    "data/items/武器_刀_棍棒.xml": "f6b8167729c85e143273d57848a65a8beb66bc7181fd997196966aaf7c648c56",
+    "data/items/武器_刀_狂野.xml": "c445b96fbe42fd321df0f6e6012d2536946c766c65483de0754e3ede1814529c",
+    "data/items/武器_刀_疾影.xml": "3efa9437fdd6d827f33f002143d489916fc3f6f2cc84c65ae4eab42a7b5552d7",
+    "data/items/武器_刀_直剑.xml": "104ef1e7646eb2b8576fe91aeaddb5cc515098d60210732fb22c5955c290fa99",
+    "data/items/武器_刀_短兵.xml": "d8b1e0d024c6b7429d5fe8c10ac6ba77b97f1813fb6a9ab1aacd323d63f302de",
+    "data/items/武器_刀_短柄.xml": "2ad4be08e83f8941ce7c342c5251e7417cbe8a8b94c381b29486904ac702583b",
+    "data/items/武器_刀_迅捷.xml": "8411b1b9d499837bf96935681693635590154ea825c32f77b71b5baa5b6cff0b",
+    "data/items/武器_刀_重斩.xml": "b098aaefa47532f4e3b2769a6db0a14e3002bb9bbb841682594550fe406379f9",
+    "data/items/武器_刀_镰刀.xml": "55e253bd29ea888db5bff9093ac150b361f40dc06b0f28ee03864b33025c1d6c",
+    "data/items/武器_刀_长刀.xml": "a31d3d6bf8aa3bc90ff64a753b8945a0472bcfcd19f4f681710b27fb5a792c45",
+    "data/items/武器_刀_长枪.xml": "9cc07d71224c80a11dedf336885c46661cc56c2951cb4b769df9e42f5c70b378",
+    "data/items/武器_刀_长柄.xml": "63a4654f8f44f388579280ccc91758407c591bfee2594351f27e1d2b8931a312",
+    "data/items/武器_刀_长棍.xml": "de3abbf8890962ad4a8c605885b4e3476c6c5daeb9a73a4c93c09cd671a9cd54",
+    "data/items/武器_刀_默认.xml": "6a7827f9ab624151ff3f0603f57cd0dc1a3093a9906e5fb5f9e471bf28257cb6",
+    "data/items/武器_手枪_冲锋枪.xml": "9a7314b63ad4496d3467f9d5aa782651a17dbc77e67ed002e67837ee69fe2075",
+    "data/items/武器_手枪_压制冲锋枪.xml": "92c39928e4402e0ecdaadb1e6b60dca5060fe98c338d69a038905efdecd46711",
+    "data/items/武器_手枪_压制机枪.xml": "2a7f0d4513832b9762b708ec0a01f5c3b3e383cd72e71580dd64a5f2c18e4a92",
+    "data/items/武器_手枪_反器材武器.xml": "84c3dc2e5119571b64c6add8821d6fb963c232f161b4296b963d9ac8059d03d6",
+    "data/items/武器_手枪_发射器.xml": "8fe1b55bb7ed3d1bca75becf234f813219cfce83fa1e9337599fe458c0c62b7b",
+    "data/items/武器_手枪_大威力手枪.xml": "b361d82356552dc46d90d447976fdfedb66be5cbb26a2d12f459307a26f6a1a1",
+    "data/items/武器_手枪_手枪.xml": "ed28a95585ea5db35695eb5e7c0d5b6a8136ae6c0a7bb8a0816fa96e9747d06c",
+    "data/items/武器_手枪_特殊.xml": "f1737576f7b60d44b2152117d05e73488940838202584254cc637bab8a0177a2",
+    "data/items/武器_手枪_突击步枪.xml": "c1cc6298d571ca94a553ff0539e7ee95989d553a6f3b62671e31b728d77f941b",
+    "data/items/武器_手枪_霰弹枪.xml": "2a98de84753c1ee42c7d641ddb329d0e208f8eb28d8bf1d620a156b13fbe417c",
+    "data/items/武器_长枪_冲锋枪.xml": "35c1de96b9560523d348d02c338f89551a36a9af178682350e804f81f3055eec",
+    "data/items/武器_长枪_压制机枪.xml": "f0721e2a1c4d35c899f87e68449136e0c0eaab42f6409986b9a376adcbcf1a7c",
+    "data/items/武器_长枪_压制近战.xml": "619dbec449c9cf61edb6fbee6104ed45483c4d17d3ee71a32c7bc9cdce30e758",
+    "data/items/武器_长枪_反器材武器.xml": "e6d7d31079ea286aae6e72efe81ad0f8c24e1abd45d1e8c8abd88d15508311e2",
+    "data/items/武器_长枪_发射器.xml": "de9b471692ac636065d1720fefff93a0c4d2fbbf8a11a0138375d9dfd47aea44",
+    "data/items/武器_长枪_弓弩.xml": "80710902b5f486c5c7a976003d46553d358956693fc03bc5d80aa8f23c78a389",
+    "data/items/武器_长枪_战斗步枪.xml": "c08f19990b3eb48bba45931cea352e9dd0e587b2ba2101d4e9281973ba462ae4",
+    "data/items/武器_长枪_机枪.xml": "72498d4c007837cb6c94092e3935515261c98ad06e4c891d4960cde228fac866",
+    "data/items/武器_长枪_特殊.xml": "d09bdd633ba81c91bacd0d815535c644fef9d741cf2fbf63f68ee515b0ef7e8a",
+    "data/items/武器_长枪_狙击步枪.xml": "901241658203d6c8583cc76ae1305abca5f66fa6f948329b04ea1928a60775a6",
+    "data/items/武器_长枪_突击步枪.xml": "9631f27b85a0b25d7791dbbab420317c4176f8c6f4e67c1559698f5296abce75",
+    "data/items/武器_长枪_近战.xml": "aaeef921532ebd8b2bc37e0f6e6671b94be069d7a7e2a12d0a49d71286b1831f",
+    "data/items/武器_长枪_霰弹枪.xml": "c42b60aecb50982afa262dd860b087432eeafd054942c6d985e4ed7591e28bed",
+    "data/items/消耗品_CF6六一配给.xml": "ac4ee0d4f379603e3916d5585ee31e80cafb7b0726a59b0b54439c9a1a860a38",
+    "data/items/消耗品_书中配给.xml": "ed7681414d0fc9fb71d5f63b7001da2339f4b26aa8588585b98f3641e6a88b4a",
+    "data/items/消耗品_弹夹.xml": "7afc054811da6395867f9322da65ebfa8150cd998a1e142f868d1ab3ea5cc7da",
+    "data/items/消耗品_战场补给.xml": "fccc0e2ee5b2279f78fac37c388f87c7409d237f30c436d1c67ff456812c918c",
+    "data/items/消耗品_手雷.xml": "0896e2bc6cbdd5e23140c1c912228f9d9d5d3d0651cb99a05e3d8b96b503777c",
+    "data/items/消耗品_材料_食材.xml": "fba0d92b29582f12e978ec3e83f0ce5821eea25fb7592ef964c124592573e80c",
+    "data/items/消耗品_礼包.xml": "30dac5d88ddfb40f95cd8cd928b21adb7c042d3d04b15e94619937452d34eb07",
+    "data/items/消耗品_自选配给.xml": "b9b263c3b68383fedf79024dff6d945f97f0c2305a47c5368611599e4f47e194",
+    "data/items/消耗品_药剂.xml": "62d56a7dcd87919af8da7966012821a18f956eed42f0e6317a9b28096b461e83",
+    "data/items/消耗品_药剂_九龙.xml": "71273470d9a5b6d74945024fa783db87648d1968b982ea906a7855fe12fbd0ad",
+    "data/items/消耗品_药剂_食品.xml": "e1868d96367a40dd8a272b59b40eb2f30d708ca2c7084fe48ad6eaa1d3476545",
+    "data/items/消耗品_货币.xml": "6c42ef823ffc2db4f2279303c0daf753cf309a05697007bf4fac147ac16148c5",
+    "data/items/消耗品_酒水.xml": "210b0326a8d84ab47c5cdab3949c47a22e192d19724f3a01e9c2109dcd589795",
+    "data/items/防具_0-19级.xml": "8fd6a27c443ef200b004c9132f5e88c96053fdf0e3a4ae93ababa8c309fb7864",
+    "data/items/防具_20-39级.xml": "8050887fd9edf8e4af6c693aa1e1f4d7ded5134156957c20bde9c4726da1ca77",
+    "data/items/防具_40+级.xml": "3dea7356b43413fecd04cdf3229b1287cb51c34f1202ad9215e333d1761495f0",
+    "data/items/防具_颈部装备.xml": "d1d5ed19efe42cb97b8bbce89b52bd05aa64c996063b074ed615a0074390df27"
+  },
+  "crafting": [
+    {
+      "name": "HSR10tac",
+      "recipeId": "craft.weapon.058",
+      "title": "HSR10现代化改造",
+      "category": "武器合成",
+      "recipeIndex": 57,
+      "sourceFile": "data/crafting/武器合成.json",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 1.5,
+        "formula": 1,
+        "level": 30
+      },
+      "metadata": {
+        "name": "HSR10tac",
+        "displayName": "HSR10tac",
+        "icon": "HSR10tac",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "战斗步枪",
+        "level": 30
+      },
+      "price": 400,
+      "kprice": 0,
+      "requirements": [
+        {
+          "name": "HSR10",
+          "quantity": 1,
+          "kind": "equipment"
+        },
+        {
+          "name": "战术鱼骨零件",
+          "quantity": 1,
+          "kind": "material_collection"
+        },
+        {
+          "name": "战术导轨",
+          "quantity": 3,
+          "kind": "material_collection"
+        }
+      ]
+    },
+    {
+      "name": "MK48",
+      "recipeId": "craft.weapon.023",
+      "title": "M249现代化改造",
+      "category": "武器合成",
+      "recipeIndex": 22,
+      "sourceFile": "data/crafting/武器合成.json",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 3.5,
+        "formula": 1,
+        "level": 20
+      },
+      "metadata": {
+        "name": "MK48",
+        "displayName": "MK48",
+        "icon": "MK48",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "机枪",
+        "level": 20
+      },
+      "price": 15000,
+      "kprice": 0,
+      "requirements": [
+        {
+          "name": "M249",
+          "quantity": 1,
+          "kind": "equipment"
+        },
+        {
+          "name": "战术导轨",
+          "quantity": 2,
+          "kind": "material_collection"
+        },
+        {
+          "name": "可塑式钢板",
+          "quantity": 2,
+          "kind": "material_collection"
+        },
+        {
+          "name": "枪械内构强化套件",
+          "quantity": 1,
+          "kind": "material_collection"
+        },
+        {
+          "name": "高强度合金",
+          "quantity": 1,
+          "kind": "material_collection"
+        },
+        {
+          "name": "不锈钢材",
+          "quantity": 1,
+          "kind": "material_collection"
+        }
+      ]
+    },
+    {
+      "name": "Kel-Tec-P50",
+      "recipeId": "craft.iron-spear.013",
+      "title": "Kel-Tec-P50改装图纸",
+      "category": "铁枪会",
+      "recipeIndex": 12,
+      "sourceFile": "data/crafting/铁枪会.json",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 35
+      },
+      "metadata": {
+        "name": "Kel-Tec-P50",
+        "displayName": "Kel-Tec-P50",
+        "icon": "Kel-Tec-P50",
+        "majorType": "武器",
+        "use": "手枪",
+        "weaponType": "冲锋枪",
+        "level": 35
+      },
+      "price": 15000,
+      "kprice": 0,
+      "requirements": [
+        {
+          "name": "P90战术版",
+          "quantity": 1,
+          "kind": "equipment"
+        },
+        {
+          "name": "KRISS轻量化突击版",
+          "quantity": 1,
+          "kind": "equipment"
+        },
+        {
+          "name": "镭射瞄准具",
+          "quantity": 1,
+          "kind": "material_collection"
+        },
+        {
+          "name": "战术鱼骨零件",
+          "quantity": 1,
+          "kind": "material_collection"
+        }
+      ]
+    },
+    {
+      "name": "极品UZI战术版",
+      "recipeId": "craft.weapon.030",
+      "title": "极品UZI战术版打造图纸",
+      "category": "武器合成",
+      "recipeIndex": 29,
+      "sourceFile": "data/crafting/武器合成.json",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 3,
+        "formula": 1,
+        "level": 35
+      },
+      "metadata": {
+        "name": "极品UZI战术版",
+        "displayName": "极品UZI战术版",
+        "icon": "极品UZI战术版",
+        "majorType": "武器",
+        "use": "手枪",
+        "weaponType": "冲锋枪",
+        "level": 35
+      },
+      "price": 888,
+      "kprice": 4999,
+      "requirements": [
+        {
+          "name": "UZI战术版",
+          "quantity": 1,
+          "kind": "equipment"
+        }
+      ]
+    }
+  ],
+  "primary": "HSR10tac",
+  "integerControl": "极品UZI战术版",
+  "fixture": {
+    "enhancement": 7,
+    "smithLevel": 1,
+    "money": 1000000,
+    "kpoints": 100000,
+    "requiredMainProgressExclusiveMinimum": 13,
+    "missingIngredient": "HSR10",
+    "missingToReadyAction": "Enable the existing battle-box material toggle"
+  },
+  "fractionalInventory": [
+    {
+      "name": "Kel-Tec-P50",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 35
+      },
+      "metadata": {
+        "name": "Kel-Tec-P50",
+        "displayName": "Kel-Tec-P50",
+        "icon": "Kel-Tec-P50",
+        "majorType": "武器",
+        "use": "手枪",
+        "weaponType": "冲锋枪",
+        "level": 35
+      }
+    },
+    {
+      "name": "RPG28",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 44
+      },
+      "metadata": {
+        "name": "RPG28",
+        "displayName": "RPG28",
+        "icon": "RPG28",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "发射器",
+        "level": 44
+      }
+    },
+    {
+      "name": "RShG4",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 57
+      },
+      "metadata": {
+        "name": "RShG4",
+        "displayName": "RShG4",
+        "icon": "RShG4",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "发射器",
+        "level": 57
+      }
+    },
+    {
+      "name": "HSR10",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 0.5,
+        "formula": 1,
+        "level": 25
+      },
+      "metadata": {
+        "name": "HSR10",
+        "displayName": "HSR10",
+        "icon": "HSR10",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "战斗步枪",
+        "level": 25
+      }
+    },
+    {
+      "name": "HSR10tac",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 1.5,
+        "formula": 1,
+        "level": 30
+      },
+      "metadata": {
+        "name": "HSR10tac",
+        "displayName": "HSR10tac",
+        "icon": "HSR10tac",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "战斗步枪",
+        "level": 30
+      }
+    },
+    {
+      "name": "MK48",
+      "summary": {
+        "state": "confirmed",
+        "weightLayers": 3.5,
+        "formula": 1,
+        "level": 20
+      },
+      "metadata": {
+        "name": "MK48",
+        "displayName": "MK48",
+        "icon": "MK48",
+        "majorType": "武器",
+        "use": "长枪",
+        "weaponType": "机枪",
+        "level": 20
+      }
+    }
+  ],
+  "manualRemaining": [
+    "merc transfer and withdraw",
+    "T800 custody and withdraw",
+    "reward stash take",
+    "controlled unknown-write reconciliation",
+    "isolated KShop catalog fixture"
+  ]
+}

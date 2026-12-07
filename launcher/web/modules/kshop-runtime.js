@@ -248,8 +248,10 @@
 
     function sanitizeBalanceSummary(value) {
         if (!exactKeys(value, ['state','weightLayers','formula','level'])
-                || value.state !== 'confirmed' || !isInteger(value.weightLayers)
-                || value.formula !== 1 || !isInteger(value.level) || value.level < 0) return null;
+                || value.state !== 'confirmed' || !isFiniteNumber(value.weightLayers)
+                || value.weightLayers < -1000000 || value.weightLayers > 1000000
+                || value.formula !== 1 || !isInteger(value.level)
+                || value.level < 0 || value.level > 2147483647) return null;
         return {state:'confirmed',weightLayers:value.weightLayers,formula:1,level:value.level};
     }
 

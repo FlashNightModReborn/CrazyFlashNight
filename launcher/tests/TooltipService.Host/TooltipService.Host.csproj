@@ -30,6 +30,7 @@
     <Compile Include="../../src/Tasks/EquipmentTuningTask.cs" Link="Production/EquipmentTuningTask.cs" />
     <Compile Include="../../src/Guardian/CharacterBuildProtocol.cs" Link="Production/CharacterBuildProtocol.cs" />
     <Compile Include="../../src/Guardian/CompareStatsProjection.cs" Link="Production/CompareStatsProjection.cs" />
+    <Compile Include="../../src/Guardian/BalanceSummaryProjection.cs" Link="Production/BalanceSummaryProjection.cs" />
     <Compile Include="../../src/Tasks/ItemUseTask.cs" Link="Production/ItemUseTask.cs" />
     <Compile Include="../../src/Tasks/ItemUseTask.RewardStash.cs" Link="Production/ItemUseTask.RewardStash.cs" />
     <Compile Include="../../src/Tasks/ItemUseTask.RewardChoice.cs" Link="Production/ItemUseTask.RewardChoice.cs" />
