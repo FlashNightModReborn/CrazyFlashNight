@@ -1,0 +1,24 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="防具/硬化巨拳/男变装-硬化巨拳分件左下臂" itemID="69421007-00004214" linkageExportForAS="true" linkageIdentifier="男变装-硬化巨拳分件左下臂">
+  <timeline>
+    <DOMTimeline name="男变装-硬化巨拳分件左下臂">
+      <layers>
+        <DOMLayer name="图层 1" color="#9933CC" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="防具/硬化巨拳/素材/硬化巨拳分件下臂" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.93045528" b="-0.65824302" c="-0.81711830" d="0.71087448" tx="-8.52762247" ty="-14.16206051"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

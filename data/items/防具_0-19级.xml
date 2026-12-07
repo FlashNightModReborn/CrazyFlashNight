@@ -11002,6 +11002,10 @@
       <level>18</level>
       <weight>11</weight>
       <dressup>男变装-硬化巨拳</dressup>
+      <splitFistDressup>
+        <right>男变装-硬化巨拳分件</right>
+        <left>男变装-硬化巨拳分件</left>
+      </splitFistDressup>
       <hp>175</hp>
       <mp>30</mp>
       <damage>0</damage>
@@ -11035,7 +11039,7 @@
       <marketPrice>119000</marketPrice>
       <status>unresolved</status>
       <inputDigest>fnv1a32:597e3443</inputDigest>
-      <sourceDigest>sha256:52d6d5452a370aab65427193c9149015e25d3061dde3f3cd7f61096e09fb5baf</sourceDigest>
+      <sourceDigest>sha256:01da96ce7bc479b3ce4a018130f6d68539e9139fb334cb3e2611f3a48469e146</sourceDigest>
       <auditRef>armor:硬化巨拳</auditRef>
     </balance>
   </item>

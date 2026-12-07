@@ -147,6 +147,148 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManagerTest
         assertEquals("attachMovie 被调用 1 次", 1, mc.attachLog.length);
     }
 
+    private static function test_doConfig_splitFistDressup_双侧分件覆盖手与下臂():Void {
+        trace("--- doConfig: splitFistDressup 双侧分件覆盖手与下臂 ---");
+        var unit = makeMockUnit("巨拳", "女");
+        unit.手部装备数据 = {
+            data: {
+                dressup: "男变装-硬化巨拳",
+                splitFistDressup: {
+                    right: "男变装-硬化巨拳分件",
+                    left: "男变装-硬化巨拳分件"
+                }
+            }
+        };
+        var pairs:Array = [
+            {ref: "右手_引用", orig: "男变装-硬化巨拳右手", expect: "男变装-硬化巨拳分件右手"},
+            {ref: "右下臂_引用", orig: "女变装-测试上装右下臂", expect: "男变装-硬化巨拳分件右下臂"},
+            {ref: "左手_引用", orig: "男变装-硬化巨拳左手", expect: "男变装-硬化巨拳分件左手"},
+            {ref: "左下臂_引用", orig: "女变装-测试上装左下臂", expect: "男变装-硬化巨拳分件左下臂"},
+            {ref: "上臂_引用", orig: "女变装-测试上装上臂", expect: "女变装-测试上装上臂"}
+        ];
+        for (var i:Number = 0; i < pairs.length; i++) {
+            var p:Object = pairs[i];
+            var mc = makeMockMC();
+            var skin = DressupReferenceManager.doConfig(mc, p.orig, "装扮", p.ref, unit);
+            assertNotNull("双侧分件 " + p.ref + " 正常挂载", skin);
+            assertEquals("双侧分件 " + p.ref + " linkage 正确", p.expect, skin.linkage);
+            assertTrue("双侧分件 " + p.ref + " 隐藏基本款", !mc.基本款._visible);
+            assertTrue("双侧分件 " + p.ref + " 引用指向新皮肤", unit[p.ref] === skin);
+        }
+    }
+
+    private static function test_doConfig_splitFistDressup_单侧分件兼容单臂巨拳():Void {
+        trace("--- doConfig: splitFistDressup 单侧分件兼容单臂巨拳 ---");
+        var unit = makeMockUnit("单臂巨拳", "女");
+        unit.手部装备数据 = {
+            data: {
+                dressup: "男变装-改造人巨拳",
+                splitFistDressup: { right: "男变装-改造人巨拳分件" }
+            }
+        };
+        var mcRH = makeMockMC();
+        var sRH = DressupReferenceManager.doConfig(mcRH, "男变装-改造人巨拳右手", "装扮", "右手_引用", unit);
+        assertEquals("单侧分件右手覆写", "男变装-改造人巨拳分件右手", sRH.linkage);
+
+        var mcRA = makeMockMC();
+        var sRA = DressupReferenceManager.doConfig(mcRA, "女变装-测试上装右下臂", "装扮", "右下臂_引用", unit);
+        assertEquals("单侧分件右下臂覆写", "男变装-改造人巨拳分件右下臂", sRA.linkage);
+
+        var mcLH = makeMockMC();
+        var sLH = DressupReferenceManager.doConfig(mcLH, "男变装-改造人巨拳左手", "装扮", "左手_引用", unit);
+        assertEquals("单侧分件左手保留原配置", "男变装-改造人巨拳左手", sLH.linkage);
+
+        var mcLA = makeMockMC();
+        var sLA = DressupReferenceManager.doConfig(mcLA, "女变装-测试上装左下臂", "装扮", "左下臂_引用", unit);
+        assertEquals("单侧分件单臂巨拳左下臂保留衣袖", "女变装-测试上装左下臂", sLA.linkage);
+
+        // 双臂巨拳若只声明右侧分件，未声明的左下臂仍回退排除规则
+        unit.空手动作类型 = "巨拳";
+        var mcLA2 = makeMockMC();
+        var sLA2 = DressupReferenceManager.doConfig(mcLA2, "女变装-测试上装左下臂", "装扮", "左下臂_引用", unit);
+        assertNull("双臂巨拳未声明左侧分件时左下臂仍被排除", sLA2);
+    }
+
+    private static function test_refreshAll_splitFistDressup_原地切换与卸装恢复():Void {
+        trace("--- refreshAll: splitFistDressup 原地切换与卸装恢复 ---");
+        var unit = makeMockUnit("巨拳", "女");
+        unit.手部装备数据 = {
+            data: {
+                dressup: "男变装-硬化巨拳",
+                splitFistDressup: {
+                    right: "男变装-硬化巨拳分件",
+                    left: "男变装-硬化巨拳分件"
+                }
+            }
+        };
+        unit.右手 = "男变装-硬化巨拳右手";
+        unit.左手 = "男变装-硬化巨拳左手";
+        unit.右下臂 = null;
+        unit.左下臂 = null;
+
+        var mcRH = makeMockMC(); wireParentChain(mcRH, unit);
+        var mcRA = makeMockMC(); wireParentChain(mcRA, unit);
+        var mcLH = makeMockMC(); wireParentChain(mcLH, unit);
+        var mcLA = makeMockMC(); wireParentChain(mcLA, unit);
+
+        DressupReferenceManager.attach(mcRH, unit.右手, "装扮", "右手_引用");
+        DressupReferenceManager.attach(mcRA, unit.右下臂, "装扮", "右下臂_引用");
+        DressupReferenceManager.attach(mcLH, unit.左手, "装扮", "左手_引用");
+        DressupReferenceManager.attach(mcLA, unit.左下臂, "装扮", "左下臂_引用");
+        assertEquals("初始挂载分件右手", "男变装-硬化巨拳分件右手", unit.右手_引用.linkage);
+        assertEquals("初始挂载分件右下臂", "男变装-硬化巨拳分件右下臂", unit.右下臂_引用.linkage);
+        assertEquals("初始挂载分件左下臂", "男变装-硬化巨拳分件左下臂", unit.左下臂_引用.linkage);
+
+        // 1. 原地换普通拳套（小型拳套）：下臂应恢复女性裸臂，不残留分件下臂
+        unit.空手动作类型 = "拳击";
+        unit.手部装备数据 = { data: { dressup: "男变装-小型拳套" } };
+        unit.右手 = "男变装-小型拳套右手";
+        unit.左手 = "男变装-小型拳套左手";
+        DressupReferenceManager.refreshAll(unit);
+        assertEquals("换普通拳套后右手切换", "男变装-小型拳套右手", unit.右手_引用.linkage);
+        assertEquals("换普通拳套后右下臂恢复女性裸臂", "女变装-裸体右下臂", unit.右下臂_引用.linkage);
+        assertEquals("换普通拳套后左下臂恢复女性裸臂", "女变装-裸体左下臂", unit.左下臂_引用.linkage);
+
+        // 2. 原地卸装手部装备（手部装备数据为 null）
+        unit.空手动作类型 = null;
+        unit.手部装备数据 = null;
+        unit.右手 = null;
+        unit.左手 = null;
+        DressupReferenceManager.refreshAll(unit);
+        assertEquals("卸装后右手恢复女性裸手", "女变装-裸体右手", unit.右手_引用.linkage);
+        assertEquals("卸装后左手恢复女性裸手", "女变装-裸体左手", unit.左手_引用.linkage);
+
+        // 3. 原地换回硬化巨拳（同时切换男性长袖场景）
+        unit.性别 = "男";
+        unit.空手动作类型 = "巨拳";
+        unit.右下臂 = "男变装-防爆右下臂";
+        unit.左下臂 = "男变装-防爆左下臂";
+        unit.手部装备数据 = {
+            data: {
+                dressup: "男变装-硬化巨拳",
+                splitFistDressup: {
+                    right: "男变装-硬化巨拳分件",
+                    left: "男变装-硬化巨拳分件"
+                }
+            }
+        };
+        unit.右手 = "男变装-硬化巨拳右手";
+        unit.左手 = "男变装-硬化巨拳左手";
+        DressupReferenceManager.refreshAll(unit);
+        assertEquals("换回分件右手", "男变装-硬化巨拳分件右手", unit.右手_引用.linkage);
+        assertEquals("换回分件右下臂覆盖长袖", "男变装-硬化巨拳分件右下臂", unit.右下臂_引用.linkage);
+        assertEquals("换回分件左下臂覆盖长袖", "男变装-硬化巨拳分件左下臂", unit.左下臂_引用.linkage);
+
+        // 4. 男性长袖下再换回普通拳套：应恢复男性长袖
+        unit.空手动作类型 = "拳击";
+        unit.手部装备数据 = { data: { dressup: "男变装-小型拳套" } };
+        unit.右手 = "男变装-小型拳套右手";
+        unit.左手 = "男变装-小型拳套左手";
+        DressupReferenceManager.refreshAll(unit);
+        assertEquals("男性换回普通拳套恢复右下臂衣袖", "男变装-防爆右下臂", unit.右下臂_引用.linkage);
+        assertEquals("男性换回普通拳套恢复左下臂衣袖", "男变装-防爆左下臂", unit.左下臂_引用.linkage);
+    }
+
     private static function test_refreshAll_巨拳下臂冷热切换(sex:String):Void {
         var actor:MovieClip = _root.createEmptyMovieClip("dressupFistTransition", _root.getNextHighestDepth());
         actor.性别 = sex;
@@ -804,6 +946,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManagerTest
 
         test_doConfig_巨拳模式排除右下臂();
         test_doConfig_单臂巨拳不排除左下臂();
+        test_doConfig_splitFistDressup_双侧分件覆盖手与下臂();
+        test_doConfig_splitFistDressup_单侧分件兼容单臂巨拳();
+        test_refreshAll_splitFistDressup_原地切换与卸装恢复();
         test_refreshAll_巨拳下臂冷热切换("男");
         test_refreshAll_巨拳下臂冷热切换("女");
         test_refreshAll_巨拳不删除异主同名皮肤();

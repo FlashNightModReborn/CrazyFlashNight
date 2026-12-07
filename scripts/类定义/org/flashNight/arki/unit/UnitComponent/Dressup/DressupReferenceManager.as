@@ -82,6 +82,14 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
         巨拳:     { 右下臂_引用: true, 左下臂_引用: true }
     };
 
+    // 分件巨拳可按侧提供手部与下臂；未声明的部位沿用既有装扮。
+    private static var splitFistParts:Object = {
+        右手_引用:   { side: "right", suffix: "右手" },
+        右下臂_引用: { side: "right", suffix: "右下臂" },
+        左手_引用:   { side: "left", suffix: "左手" },
+        左下臂_引用: { side: "left", suffix: "左下臂" }
+    };
+
     // refDepths 是历史默认顺序（面具压发型）；当前头部装备声明
     // hairAbove=true 时 doConfig 互换两者的 attach 深度（发型压面具）。
     public static var refDepths:Object = {
@@ -136,7 +144,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
         var hadOwnedSkin:Boolean = previousSkin._parent === mc;
         if (hadOwnedSkin) previousSkin.removeMovieClip();
 
-        if (unit.空手动作类型 == "巨拳" || unit.空手动作类型 == "单臂巨拳") {
+        var splitPart:Object = splitFistParts[baseRefName];
+        var splitDressup:String = splitPart ? unit.手部装备数据.data.splitFistDressup[splitPart.side] : null;
+        if (splitDressup) {
+            skinConfig = splitDressup + splitPart.suffix;
+        } else if (unit.空手动作类型 == "巨拳" || unit.空手动作类型 == "单臂巨拳") {
             if (fistModeExclusions[unit.空手动作类型][baseRefName]) {
                 // 与男女下臂的首次 load 一致：男性显示基本款，女性由巨拳素材覆盖。
                 if (mc.基本款) mc.基本款._visible = unit.性别 != "女";
