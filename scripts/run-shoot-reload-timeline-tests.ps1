@@ -65,7 +65,8 @@ $focusedRun=@{
         'scripts/类定义/org/flashNight/arki/scene/Cf6BossEncounter.as',
         'scripts/类定义/org/flashNight/arki/scene/Cf6TutorialTurretService.as',
         'scripts/类定义/org/flashNight/arki/scene/BookRunClock.as',
-        'scripts/类定义/org/flashNight/arki/scene/StageRunSession.as')
+        'scripts/类定义/org/flashNight/arki/scene/StageRunSession.as',
+        'scripts/test-runners/fire-cadence-timer/native-commit-probe.as')
     # LongGun: frozen514 + 2*(1+120+1+54+51+1+1+1)=974; added race case has fixed successful counts.
     ExpectedTracePatterns=@(
         '(?m)^AirHandoffTest: 38 passed, 0 failed\r?$',

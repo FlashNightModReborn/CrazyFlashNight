@@ -98,7 +98,7 @@ publish模式本就剔除trace，以逐件fresh Compiler与产物刷新及类归
 #include "test-runners/fire-cadence-timer/native-commit-probe.as"
 
 // unit 是本次隔离用例装配的真实角色；在开始射击前挂接。
-var cadenceProbe:Object = _root.attachFireCadenceProbe(unit, "p90-75ms-01", "continuous", ["keepshooting"]);
+var cadenceProbe:Object = _root.attachFireCadenceProbe(unit, "fixture-75ms-01", "continuous", ["keepshooting"]);
 // 用现有真实输入/动作绑定完成用例；结束时显式封口：
 cadenceProbe.detach();
 ```
@@ -112,8 +112,20 @@ cadenceProbe.detach();
 探针封口及连续count用于拒绝遗漏首发、中段或尾部的截断日志；它仍不能自行证明编译/模块身份，需与同一runner的产物哈希绑定。
 
 ```bash
-node tools/fire-cadence/check-native-trace.js --input /path/to/fresh-flashlog.txt --output /path/to/cadence-native.json
+node tools/fire-cadence/check-native-trace.js --input /path/to/fresh-flashlog.txt --expected /path/to/cadence-cases.json --output /path/to/cadence-native.json
 ```
+
+采集前从夹具或输入时间线写好 `cadence-cases.json`，包括每个用例的名称、合同、完整通道及有效帧跨度。
+从 frame 0 采到 frame 120 的双枪夹具使用以下清单。采集文件不参与生成清单。
+
+```json
+[
+  {"runId":"dual-75-80","kind":"continuous","channels":["keepshooting","keepshooting2"],"gameFrames":120}
+]
+```
+
+两手合用一次 attach/detach。checker 对照独立清单核验采集帧跨度和通道，副手整段连同 BEGIN/END 缺失也会失败。
+回执同时记录日志和清单的 SHA-256。
 
 三种声明合同：
 

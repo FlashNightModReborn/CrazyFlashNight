@@ -340,6 +340,42 @@ test('new equipment provider starts with its own successful count; failure never
  f.start();eq(seen,[1]);e.tick(3);eq(seen,[1,2]);
  eq(Object.keys(e.c.ShootCore._lastShotTimes).length,0,'no globally retained actor lanes');
 });
+test('direct fire after equipment swap retires the previous provider',()=>{
+ const e=env(),f=e.fixture({interval:150}),core=e.c.ShootCore;
+ const oldWeapon=f.u.长枪,oldNotifications=[];
+ core.setIntervalProvider(f.u,core.primaryParams,oldWeapon,{
+  evaluate:(u,slot,base)=>base,committed:(u,slot)=>oldNotifications.push(u[slot])
+ });
+ f.start();f.release();e.tick(8);core.cleanup(f.u,true);
+ const replacement={name:'replacement',value:{shot:0}};f.u.长枪=replacement;
+ const muzzle=f.m.枪.枪.装扮.枪口位置;
+ eq(e.c.WeaponFireCore.executeShot(f.u,'长枪',muzzle,f.m.子弹属性),true);
+ eq(replacement.value.shot,1);
+ eq(oldNotifications,[oldWeapon]);
+ const lane=core.getCadence(f.u,core.primaryParams);
+ eq(lane.weapon,replacement);eq(lane.provider,undefined);eq(lane.providerWeapon,undefined);
+ let newNotifications=0;
+ core.setIntervalProvider(f.u,core.primaryParams,replacement,{
+  evaluate:(u,slot,base)=>base,committed(){newNotifications++;}
+ });
+ eq(e.c.WeaponFireCore.executeShot(f.u,'长枪',muzzle,f.m.子弹属性),false);
+ e.tick(5);
+ eq(e.c.WeaponFireCore.executeShot(f.u,'长枪',muzzle,f.m.子弹属性),true);
+ eq(newNotifications,1);
+});
+test('weapon replacement during dispatch preserves the shot without notifying an obsolete provider',()=>{
+ const e=env(),f=e.fixture({interval:150}),core=e.c.ShootCore;
+ const oldWeapon=f.u.长枪,replacement={name:'replacement',value:{shot:0}};
+ let notifications=0;
+ core.setIntervalProvider(f.u,core.primaryParams,oldWeapon,{
+  evaluate:(u,slot,base)=>base,committed(){notifications++;}
+ });
+ f.u.dispatcher.subscribe('processShot',()=>{f.u.长枪=replacement;});
+ f.start();
+ const lane=core.getCadence(f.u,core.primaryParams);
+ eq(frames(f),[0]);eq(oldWeapon.value.shot,1);eq(replacement.value.shot,0);
+ eq(lane.manualDue,5);eq(lane.provider,undefined);eq(notifications,0);
+});
 let failed=0;
 if(require.main===module){
 for(const [name,fn] of cases){try{fn();console.log('PASS '+name);}catch(error){failed++;console.error('FAIL '+name+'\n'+error.stack);}}

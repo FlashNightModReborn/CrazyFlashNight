@@ -143,6 +143,27 @@ class org.flashNight.arki.unit.Action.Shoot.tests.FireCadenceWarmupTest {
         check(!unit.主手射击中&&EnhancedCooldownWheel.I().getActiveTaskCount()==0,"committed cleanup leaves no resurrected continuation or recoil");
         tick(120,false);check(shots.length==1,"outer stack cannot revive a stopped provider");
     }
+    private static function directAfterEquipmentSwap():Void {
+        fixture("time");
+        var notices:Object = {count:0};
+        var oldWeapon:Object = unit.长枪;
+        var oldProvider:Object = {
+            evaluate:function(core:Object, slot:String, base:Number):Number {return base;},
+            committed:function():Void {notices.count++;}
+        };
+        check(ShootCore.setIntervalProvider(unit,ShootCore.primaryParams,oldWeapon,oldProvider),"old provider installs");
+        start();
+        unit.动作A=false;ShootCore.cleanup(unit,true);tick(6,false);
+        unit.长枪={name:"direct-replacement",value:{shot:0,level:1}};
+        var man:MovieClip=unit.man;
+        check(WeaponFireCore.executeShot(unit,"长枪",man.枪.枪.装扮.枪口位置,man.子弹属性),
+            "direct replacement shot consumes its own cadence budget");
+        var lane:Object=ShootCore.getCadence(unit,ShootCore.primaryParams);
+        check(notices.count==1&&oldWeapon.value.shot==1&&unit.长枪.value.shot==1,
+            "direct replacement shot debits only the replacement and cannot notify the old provider");
+        check(lane.provider==null&&lane.providerWeapon==null&&lane.manualDue==12,
+            "obsolete provider is cleared while the positive channel budget remains");
+    }
     public static function runAllTests():Void {
         passed=failed=serial=0;unit=null;
         var saved:Object={server:_root.server,clock:_root.帧计时器,pause:_root.暂停,world:_root.gameworld,
@@ -150,7 +171,7 @@ class org.flashNight.arki.unit.Action.Shoot.tests.FireCadenceWarmupTest {
             bullet:_root.子弹区域shoot传递};
         _root.gameworld=_root;_root.存档系统={};_root.玩家信息界面={玩家必要信息界面:{}};
         _root.soundEffectManager={playSound:function():Void {}};_root.子弹区域shoot传递=capture;
-        try {continuous();pauseReloadAndFailure();equipmentAndMovieClipIdentity();committedCleanup();}
+        try {continuous();pauseReloadAndFailure();equipmentAndMovieClipIdentity();committedCleanup();directAfterEquipmentSwap();}
         catch(error){check(false,"unexpected native exception: "+error);}
         finally {
             if(unit!=null){ShootCore.cleanup(unit);unit.removeMovieClip();unit=null;}

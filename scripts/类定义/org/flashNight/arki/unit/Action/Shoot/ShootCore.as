@@ -906,8 +906,15 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         lane.chain = !direct && !lane.stopAfterCommit && lane.mode != "tap";
         lane.weapon = lane.candidateWeapon;
         lane.count = lane.candidateCount;
-        if (lane.provider != null && typeof lane.provider.committed == "function") {
-            lane.provider.committed(core, lane.weaponType, lane.lastFrame, lane.count, lane.phase.intervalMs);
+        var provider:Object = lane.provider;
+        if (provider != null) {
+            // 直射会绕过周期求值。派发回调也可能在本发结算期间替换装备。
+            if (lane.providerWeapon !== lane.weapon || core[lane.weaponType] !== lane.weapon) {
+                delete lane.provider;
+                delete lane.providerWeapon;
+            } else if (typeof provider.committed == "function") {
+                provider.committed(core, lane.weaponType, lane.lastFrame, lane.count, lane.phase.intervalMs);
+            }
         }
     }
 

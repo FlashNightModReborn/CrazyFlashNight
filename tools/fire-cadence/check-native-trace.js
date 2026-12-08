@@ -3,14 +3,32 @@
 // Numeric oracle for an explicitly declared BEGIN/END native probe window.
 // The local runner must independently bind the input to fresh compiler/module hashes.
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {parseArgs} = require('node:util');
 const CHANNELS=new Set(['keepshooting','keepshooting2','keepshootingSubweapon']);
+const KINDS = new Set(['continuous', 'tap', 'lifecycle']);
 function keyOf(run,probe,channel){return JSON.stringify([run,probe,channel]);}
 function integer(value,label,min=0){const n=Number(value);assert(Number.isSafeInteger(n)&&n>=min,label);return n;}
 function metadata(run,kind,probe,channel,lane){
- assert(run.length>0,'explicit run ID');assert(['continuous','tap','lifecycle'].includes(kind),'declared test contract');
+ assert(run.length>0,'explicit run ID');assert(KINDS.has(kind),'declared test contract');
  assert(CHANNELS.has(channel),'declared actual firing channel');integer(probe,'probe identity',1);integer(lane,'lane identity',1);
 }
-function checkTrace(text){
+function expectedCases(expectations) {
+ assert(Array.isArray(expectations) && expectations.length > 0, 'independent expected cases required');
+ const cases = new Map();
+ for (const {runId, kind, channels, gameFrames} of expectations) {
+  assert(typeof runId === 'string' && runId.length > 0 && !/[\t\r\n]/.test(runId), 'valid expected run ID');
+  assert(!cases.has(runId), 'unique expected run ID');
+  assert(KINDS.has(kind), 'valid expected contract');
+  assert(Array.isArray(channels) && channels.length > 0, 'explicit expected channels');
+  const wanted = new Set(channels);
+  assert(wanted.size === channels.length && channels.every(channel => CHANNELS.has(channel)), 'unique known expected channels');
+  assert(Number.isSafeInteger(gameFrames) && gameFrames >= 0, 'nonnegative expected game-frame span');
+  cases.set(runId, {kind, channels: wanted, gameFrames, windows: new Map()});
+ }
+ return cases;
+}
+function checkTrace(text,expectations){
+ const cases = expectedCases(expectations);
  const rows=[],windows=new Map();
  for(const line of text.split(/\r?\n/)){
   const at=line.indexOf('CFN_CADENCE');if(at<0)continue;
@@ -19,9 +37,22 @@ function checkTrace(text){
   if(tag==='CFN_CADENCE_BEGIN'){
    assert.equal(parts.length,9,'begin row width');
    const [,run,kind,probe,channel,lane,frame,raw,count]=parts;metadata(run,kind,probe,channel,lane);
-   const key=keyOf(run,probe,channel);assert(!windows.has(key),'duplicate declared probe window');
-   windows.set(key,{key,run,kind,probe,channel,lane,startFrame:integer(frame,'begin game frame'),
-    startRaw:integer(raw,'begin raw frame'),initialCount:integer(count,'begin successful count'),rows:[],end:null});
+   const expected = cases.get(run);
+   assert(expected, 'unexpected probe run: ' + run);
+   assert.equal(kind, expected.kind, 'probe differs from expected contract');
+   assert(expected.channels.has(channel), 'unexpected probe channel: ' + run + '/' + channel);
+   assert(!expected.windows.has(channel), 'duplicate declared probe channel');
+   const key=keyOf(run,probe,channel);
+   const window={key,run,kind,probe,channel,lane,startFrame:integer(frame,'begin game frame'),
+    startRaw:integer(raw,'begin raw frame'),initialCount:integer(count,'begin successful count'),rows:[],end:null};
+   const first = expected.windows.values().next().value;
+   if (first) {
+    assert.equal(probe, first.probe, 'expected channels must share a probe');
+    assert.equal(window.startFrame, first.startFrame, 'expected channels must share a start game frame');
+    assert.equal(window.startRaw, first.startRaw, 'expected channels must share a start raw frame');
+   }
+   expected.windows.set(channel, window);
+   windows.set(key,window);
    continue;
   }
   if(tag==='CFN_CADENCE_END'){
@@ -47,11 +78,17 @@ function checkTrace(text){
   assert(row.frame>=w.startFrame&&row.raw>=w.startRaw,'commit before BEGIN');
   w.rows.push(row);rows.push(row);
  }
+ for (const [run, expected] of cases) {
+  for (const channel of expected.channels) {
+   assert(expected.windows.has(channel), 'missing expected probe channel: ' + run + '/' + channel);
+  }
+ }
  assert(rows.length>0,'no real commit evidence found');
  const summary=[];
  for(const w of windows.values()){
   const seq=w.rows,end=w.end;assert(end,'missing END: incomplete declared experiment');
   assert(end.frame>=w.startFrame&&end.raw>=w.startRaw,'END precedes BEGIN');
+  assert.equal(end.frame-w.startFrame, cases.get(w.run).gameFrames, 'expected game-frame span');
   assert(seq.length>0,'declared channel has no successful commit evidence');
   const strict=w.kind!=='lifecycle';
   if(strict){assert.equal(end.identity,1,'declared continuous/tap identity changed or retired');
@@ -84,18 +121,23 @@ function checkTrace(text){
    observedRatePerEffectiveSecond:span?30*(seq.length-1)/span:null,
    nextPeriodMs:seq.slice(0,16).map(x=>x.interval),plannedSequence:seq.slice(0,24).map(x=>x.planned)});
  }
- return {schema:'cfn-fire-cadence-native-numeric-check.v2',status:'passed',commits:rows.length,channels:summary,
-  limits:['BEGIN/END and authoritative successful counters prove coverage of explicitly declared standard channels inside this capture window.',
+ return {schema:'cfn-fire-cadence-native-numeric-check.v3',status:'passed',commits:rows.length,channels:summary,
+  limits:['Independently expected runs, channels and game-frame spans must match the capture. BEGIN/END counters check completeness within each observed channel.',
    'Runtime/compiler/SWF identity and physical projectile count require independent evidence.',
    'continuous requires a fresh uninterrupted chain and detach after the final completed game tick; stop/reload/equipment changes require a new probe or lifecycle.',
    'Only updateBullet-backed standard commits are observed; legacy/direct skill producers need separate probes.',
    'Trace-enabled samples are not AVM1 performance or GC evidence.']};
 }
 if(require.main===module){
- const a=process.argv.slice(2),input=a[a.indexOf('--input')+1],output=a[a.indexOf('--output')+1];
- if(!a.includes('--input')||!input)throw new Error('Usage: --input <fresh-flashlog> [--output <receipt.json>]');
- const raw=fs.readFileSync(input),result=checkTrace(raw.toString('utf8'));
+ const {values:{input,expected,output}} = parseArgs({options:{
+  input:{type:'string'},expected:{type:'string'},output:{type:'string'},
+ }});
+ if(!input||!expected)throw new Error('Usage: --input <fresh-flashlog> --expected <cases.json> [--output <receipt.json>]');
+ const raw=fs.readFileSync(input),plan=fs.readFileSync(expected);
+ const result=checkTrace(raw.toString('utf8'),JSON.parse(plan.toString('utf8').replace(/^\uFEFF/, '')));
  result.inputSha256=crypto.createHash('sha256').update(raw).digest('hex');
- if(a.includes('--output'))fs.writeFileSync(output,JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
+ result.expectedSha256=crypto.createHash('sha256').update(plan).digest('hex');
+ if(output)fs.writeFileSync(output,JSON.stringify(result,null,2)+'\n');
+ console.log(JSON.stringify(result,null,2));
 }
 module.exports={checkTrace};

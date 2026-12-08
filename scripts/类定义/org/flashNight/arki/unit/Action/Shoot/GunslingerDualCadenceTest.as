@@ -43,7 +43,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunslingerDualCadenceTest {
             diffusion:1,sound:"",muzzle:"",bullet:side==0?"main-probe":"off-probe",velocity:30,
             bullethit:"",power:100,bulletsize:50,impact:5,targethit:""};
     }
-    private static function fixture(level:Number, mainSemi:Boolean, offSemi:Boolean, enabled:Boolean, preserveClock:Boolean):Void {
+    private static function fixture(level:Number, mainSemi:Boolean, offSemi:Boolean, enabled:Boolean, preserveClock:Boolean, capturePeriods:Array):Void {
         if(!preserveClock) {
             _root.server={currentFrame:0,gameFrame:0,gameFrameAdvanced:false};
             EnhancedCooldownWheel.I().reset();frame=0;
@@ -57,6 +57,10 @@ class org.flashNight.arki.unit.Action.Shoot.GunslingerDualCadenceTest {
         u.手枪2={name:"off-probe",value:{shot:0,level:1}};
         u.手枪弹匣容量=u.手枪2弹匣容量=100;
         u.手枪属性=weaponData(0,mainSemi);u.手枪2属性=weaponData(1,offSemi);
+        if (capturePeriods != null) {
+            u.手枪属性.interval=capturePeriods[0];
+            u.手枪2属性.interval=capturePeriods[1];
+        }
         u.被动技能={枪械师:{启用:enabled,等级:level}};
         u.dispatcher=new EventDispatcher();u.dispatcher.subscribe("processShot",FireEventComponent.processShot,u);
         u.手枪射击=WeaponFireCore.PISTOL_SHOOT;u.手枪2射击=WeaponFireCore.PISTOL2_SHOOT;
@@ -196,7 +200,24 @@ class org.flashNight.arki.unit.Action.Shoot.GunslingerDualCadenceTest {
         check(shots[0].length==2&&shots[1].length==2,"disabled skill still accepts separate presses");
         release(0);release(1);ticks(60);finish();
     }
-    public static function runAllTests():Void {
+    private static function testNativeCapture():Void {
+        caseName="dual-75-80";
+        fixture(1,false,false,false,false,[75,80]);
+        var probe:Object=_root.attachFireCadenceProbe(active,caseName,"continuous",["keepshooting","keepshooting2"]);
+        check(probe!=null,"native observer attached to both hands");
+        if (probe!=null) {
+            start(0);start(1);ticks(120);probe.detach();
+            check(shots[0].length==54&&shots[1].length==51,"75/80 ms each retain their exact successful count, including frame zero");
+            for (var side:Number=0;side<2;side++) {
+                var units:Number=side==0?2250000:2400000;
+                for (var i:Number=0;i<shots[side].length;i++) {
+                    check(shots[side][i]==Math.ceil(i*units/1000000),"native dual cumulative deadline "+side+"/"+i);
+                }
+            }
+        }
+        finish();
+    }
+    public static function runAllTests(captureNative:Boolean):Void {
         passed=failed=serial=0;
         var saved:Object={world:_root.gameworld,control:_root.控制目标,pause:_root.暂停,clock:_root.帧计时器,server:_root.server,save:_root.存档系统,
             ui:_root.玩家信息界面,sound:_root.soundEffectManager,bullet:_root.子弹区域shoot传递,inventory:_root.物品栏,
@@ -220,6 +241,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunslingerDualCadenceTest {
             testHeldHandoff(levels[2], 0); testHeldHandoff(levels[2], 1);
             testLateReleasePollSameMovieClipPath(0);testLateReleasePollSameMovieClipPath(1);
             testDisabled();
+            if(captureNative===true)testNativeCapture();
         }catch(error){check(false,"unexpected exception: "+error);if(active!=null)finish();}
         EnhancedCooldownWheel.I().reset();
         _root.gameworld=saved.world;_root.控制目标=saved.control;_root.暂停=saved.pause;_root.帧计时器=saved.clock;_root.server=saved.server;_root.存档系统=saved.save;
