@@ -245,7 +245,9 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
                 current.name+" native control block and upper body");
             unit.enableShoot = true;
             org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.ReloadEventComponent.initialize(unit);
-            check(LongGunSubWeaponCore.configureUnit(unit,coupledItem),current.name+" real HK416 subweapon is configured");
+            var configured:Boolean = LongGunSubWeaponCore.configureUnit(unit,coupledItem);
+            check(configured,current.name+" real HK416 subweapon is configured");
+            if (configured) NativeTimelineMuzzle.bind(unit,"长枪副武器",unit.长枪副武器射击);
             unit.动作A = unit.动作B = true;
             stage = "coupled-fire";return;
         }

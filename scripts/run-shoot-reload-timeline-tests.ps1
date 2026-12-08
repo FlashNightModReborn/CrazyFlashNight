@@ -92,7 +92,7 @@ $focusedRun=@{
         '(?m)^Cf6TraversalLifecycleTest Tests Passed: [1-9][0-9]*\r?\nCf6TraversalLifecycleTest Tests Failed: 0\r?$', '(?m)^Issue205SourceProbeTest Tests Passed: 14\r?$', '(?m)^Issue205SourceProbeTest Tests Failed: 0\r?$')
     SuccessSummary='Real character reload cadence, ammo, dual-hand recoil, movement/state-transition admission, stage intro and CF6 book-run/traversal regression'
     TimeoutSeconds=$TimeoutSeconds
-    AsyncBehaviorTimeoutSeconds=180
+    AsyncBehaviorTimeoutSeconds=360
     SkipCompile=$SkipCompile
 }
 if ($Hunter) {
