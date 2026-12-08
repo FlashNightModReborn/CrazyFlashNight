@@ -8,6 +8,7 @@ import {
   applyWeaponBalanceSyncPlansToXml,
   assertWeaponBalanceSyncCoverage,
   buildWeaponBalanceSyncPlansFromXml,
+  checkWeaponBaseFireIntervals,
   DEFAULT_WEAPON_BALANCE_AUDIT_LEDGER,
   discoverXmlFiles,
   loadProjectContext,
@@ -969,7 +970,7 @@ function runBalanceCheck(args: string[]): void {
   const files = discoverXmlFiles(projectConfigPath).filter((file) =>
     /武器_.*\.xml$/.test(file.absolutePath)
   );
-  const errors: string[] = [];
+  const errors = checkListedWeaponBaseFireIntervals(context.resolvedDirs.items);
   const warnings: string[] = [];
   const checked: string[] = [];
   const auditRefJoinCounts = new Map<string, number>();
@@ -1130,6 +1131,23 @@ function runBalanceCheck(args: string[]): void {
     options.output
   );
   if (errors.length) process.exitCode = 1;
+}
+
+function checkListedWeaponBaseFireIntervals(itemsDirectory: string): string[] {
+  const list = loadXmlDocument(path.join(itemsDirectory, "list.xml"));
+  const root = list.findNode("root");
+  const entries = root ? list.childrenNamed(root, "items") : [];
+  if (entries.length === 0) throw new Error("Item manifest list.xml has no <items> entries");
+  return entries.flatMap((entry) => {
+    const filename = list.leafText(entry);
+    if (!filename || path.basename(filename) !== filename || !filename.endsWith(".xml")) {
+      throw new Error(`Invalid item manifest entry: ${filename ?? "(empty)"}`);
+    }
+    return checkWeaponBaseFireIntervals(
+      fs.readFileSync(path.join(itemsDirectory, filename), "utf8"),
+      filename
+    );
+  });
 }
 
 // ─── balance-sync command（ledger 真源 → runtime profile + digest） ───

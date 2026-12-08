@@ -951,7 +951,7 @@
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
         <split>1</split>
         <diffusion>3</diffusion>
-        <interval>140</interval>
+        <interval>200</interval>
         <singleshoot>true</singleshoot>
         <velocity>35</velocity>
         <bullet>普通子弹</bullet>
@@ -960,7 +960,7 @@
         <bullethit>火花</bullethit>
         <clipname>手枪通用弹药</clipname>
         <bulletsize>25</bulletsize>
-        <power>300</power>
+        <power>440</power>
         <impact>5</impact>
         <reloadPenalty>-15</reloadPenalty>
       </data>
@@ -980,7 +980,7 @@
             <formula>1</formula>
             <status>confirmed</status>
             <displayEligible>true</displayEligible>
-            <inputDigest>fnv1a32:dee72632</inputDigest>
+            <inputDigest>fnv1a32:497b6dcc</inputDigest>
             <auditRef>weapon:TTI 2011 Combat Master:data</auditRef>
           </data>
           <data_fire>
@@ -994,7 +994,7 @@
             <formula>1</formula>
             <status>confirmed</status>
             <displayEligible>true</displayEligible>
-            <inputDigest>fnv1a32:c2b49e65</inputDigest>
+            <inputDigest>fnv1a32:3c7b34d7</inputDigest>
             <auditRef>weapon:TTI 2011 Combat Master:data_fire</auditRef>
           </data_fire>
           <data_ice>
@@ -1008,7 +1008,7 @@
             <formula>1</formula>
             <status>confirmed</status>
             <displayEligible>true</displayEligible>
-            <inputDigest>fnv1a32:aa3c4290</inputDigest>
+            <inputDigest>fnv1a32:ac8f1496</inputDigest>
             <auditRef>weapon:TTI 2011 Combat Master:data_ice</auditRef>
           </data_ice>
         </profiles>
@@ -1021,7 +1021,7 @@
         <bulletrename>冰冷子弹</bulletrename>
         <bullethit>冰汽</bullethit>
         <clipname>能量电池</clipname>
-        <power>1507</power>
+        <power>1917</power>
         <damagetype>魔法</damagetype>
         <magictype>冷</magictype>
       </data_ice>
@@ -1033,7 +1033,7 @@
         <bulletrename>烈焰子弹</bulletrename>
         <bullethit>烈焰火花</bullethit>
         <clipname>能量电池</clipname>
-        <power>1507</power>
+        <power>1917</power>
         <damagetype>魔法</damagetype>
         <magictype>热</magictype>
       </data_fire>
@@ -1055,7 +1055,7 @@
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
         <split>1</split>
         <diffusion>5</diffusion>
-        <interval>90</interval>
+        <interval>200</interval>
         <singleshoot>true</singleshoot>
         <velocity>30</velocity>
         <bullet>普通子弹</bullet>
@@ -1064,7 +1064,7 @@
         <bullethit>火花</bullethit>
         <clipname>手枪通用弹药</clipname>
         <bulletsize>25</bulletsize>
-        <power>185</power>
+        <power>423</power>
         <impact>10</impact>
         <reloadPenalty>-15</reloadPenalty>
       </data>
@@ -1084,7 +1084,7 @@
             <formula>1</formula>
             <status>confirmed</status>
             <displayEligible>true</displayEligible>
-            <inputDigest>fnv1a32:07f0a79b</inputDigest>
+            <inputDigest>fnv1a32:090bed0c</inputDigest>
             <auditRef>weapon:TTI Glock 19:data</auditRef>
           </data>
         </profiles>
@@ -1259,7 +1259,7 @@
         <capacity>24</capacity>
         <split>2</split>
         <diffusion>2</diffusion>
-        <interval>180</interval>
+        <interval>200</interval>
         <singleshoot>true</singleshoot>
         <velocity>25</velocity>
         <bullet>精制普通子弹</bullet>
@@ -1269,7 +1269,7 @@
         <bullethit>火花</bullethit>
         <clipname>手枪通用弹药</clipname>
         <bulletsize>35</bulletsize>
-        <power>381</power>
+        <power>424</power>
         <impact>10</impact>
         <reloadPenalty>-15</reloadPenalty>
       </data>
@@ -1289,7 +1289,7 @@
             <formula>1</formula>
             <status>confirmed</status>
             <displayEligible>true</displayEligible>
-            <inputDigest>fnv1a32:f445b887</inputDigest>
+            <inputDigest>fnv1a32:95cc06b0</inputDigest>
             <auditRef>weapon:御天敌V-1:data</auditRef>
           </data>
         </profiles>

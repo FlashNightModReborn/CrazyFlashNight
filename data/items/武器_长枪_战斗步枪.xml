@@ -1092,7 +1092,7 @@
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
       <split>1</split>
       <diffusion>2</diffusion>
-      <interval>160</interval>
+      <interval>200</interval>
       <singleshoot>true</singleshoot>
       <velocity>30</velocity>
       <bullet>穿刺子弹</bullet>
@@ -1101,7 +1101,7 @@
       <bullethit>火花</bullethit>
       <clipname>突击步枪钨芯穿甲弹</clipname>
       <bulletsize>30</bulletsize>
-      <power>630</power>
+      <power>952</power>
       <impact>30</impact>
       <accuracy>95</accuracy>
       <criticalhit>满血暴击</criticalhit>
@@ -1123,7 +1123,7 @@
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:b23f6251</inputDigest>
+          <inputDigest>fnv1a32:8f925a9d</inputDigest>
           <auditRef>weapon:战术-QBU-191:data</auditRef>
         </data>
       </profiles>

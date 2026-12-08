@@ -13,7 +13,7 @@ const RULE_NUMBERS_BY_DOMAIN = {
   DMG: [1, 2, 3, 4],
   DPS: [1, 2, 3],
   DUAL: [1],
-  FIRE: [1, 2],
+  FIRE: [1, 2, 3],
   INT: [1, 2],
   LAYER: [1, 2, 3, 4, 5],
   MAP: [1, 2],

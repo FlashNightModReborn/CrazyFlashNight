@@ -47,6 +47,7 @@
 | `WBR-INT-002` | 公式单发类录入约定：长枪记 `interval=800`，短枪记 `interval=400`。该值是工作簿录入约定，不是由公式反求出的平衡量。 | `<use>`、`capacity=1`、XML interval。 | 工作簿 `枪械!F16`；interval 在运行时仍生效，特殊运行时节奏可以保留实际值但须说明偏离。 |
 | `WBR-FIRE-001` | 未设置 `singleshoot=true` 的常规枪械按自动射击审计，公式使用当前生效 XML interval。 | `<singleshoot>` 缺失/非 true；确认 lifecycle/技能没有改写射击节奏。 | 蓄力、连点脚本、模式切换等非标准机制按 `WBR-LAYER-003`。 |
 | `WBR-FIRE-002` | `singleshoot=true` 只是**玩家侧半自动输入门**，AI 不采用该输入门；它**不等于公式单发**，也不能判定 capacity。当 `capacity>1` 时，XML interval 仍进入工作簿公式。 | `<singleshoot>true</singleshoot>`、capacity、interval，以及玩家/AI 射击路径核验。 | 实际输入冷却若被 lifecycle/技能覆盖，转 `unresolved`，不得凭“半自动”字样改成 800/400。 |
+| `WBR-FIRE-003` | 手枪、第二手枪和长枪的玩家侧半自动基础射击间隔至少为 **200 ms**。 | `balance-check` 读取 `data/items/list.xml`，检查合并基础 `data` 与各个 `data_*` 覆盖后的 `singleshoot` 和 `interval`。 | [#245](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/245)。`武器_长枪_特殊.xml` 的测试品双面雷神仅 `data` 的 168 ms 为具名例外。适用范围为静态配置，枪械师、其他技能和 lifecycle 的动态间隔沿原机制运行。 |
 
 运行时证据入口：[`WeaponFireCore.as`](../../../scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as) 与 [`FireEventComponent.as`](../../../scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as) 共同说明 capacity 控制射击次数；[`ShootInitCore.as`](../../../scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as)、[`ShootCore.as`](../../../scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as) 和 [`GunStatsBuilder.as`](../../../scripts/类定义/org/flashNight/gesh/tooltip/builder/GunStatsBuilder.as) 说明 interval 与 singleshoot 独立，且半自动门只走玩家控制路径。
 

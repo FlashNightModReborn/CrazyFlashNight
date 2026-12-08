@@ -635,7 +635,6 @@
       <split>1</split>
       <diffusion>5</diffusion>
       <interval>150</interval>
-      <singleshoot>true</singleshoot>
       <velocity>80</velocity>
       <bullet>小火箭弹</bullet>
       <sound>firerocket.wav</sound>
@@ -643,7 +642,7 @@
       <bullethit>空中爆炸1</bullethit>
       <clipname>火箭弹弹药</clipname>
       <bulletsize>30</bulletsize>
-      <power>777</power>
+      <power>682</power>
       <impact>0</impact>
       <reloadPenalty>0</reloadPenalty>
     </data>
@@ -658,12 +657,12 @@
           <damageType>1</damageType>
           <shotgun>4</shotgun>
           <magPrice>5000</magPrice>
-          <weightLayers>2</weightLayers>
+          <weightLayers>1</weightLayers>
           <category>1.5</category>
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:467073a3</inputDigest>
+          <inputDigest>fnv1a32:690bb543</inputDigest>
           <auditRef>weapon:轰天巨炮:data</auditRef>
         </data>
       </profiles>

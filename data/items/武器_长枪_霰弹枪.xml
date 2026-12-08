@@ -1256,7 +1256,7 @@
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
       <split>5</split>
       <diffusion>9</diffusion>
-      <interval>140</interval>
+      <interval>200</interval>
       <singleshoot>true</singleshoot>
       <velocity>39</velocity>
       <bullet>横向联弹-加强普通子弹</bullet>
@@ -1266,7 +1266,7 @@
       <bullethit>火花</bullethit>
       <clipname>00号鹿弹</clipname>
       <bulletsize>25</bulletsize>
-      <power>295</power>
+      <power>519</power>
       <impact>15</impact>
       <reloadType>tube</reloadType>
       <reloadPenalty>0</reloadPenalty>
@@ -1287,7 +1287,7 @@
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:b84ba5ec</inputDigest>
+          <inputDigest>fnv1a32:35420772</inputDigest>
           <auditRef>weapon:TTI Gen 12:data</auditRef>
         </data>
       </profiles>

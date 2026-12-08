@@ -11,6 +11,7 @@ import {
   applyWeaponBalanceSyncPlansToXml,
   assertWeaponBalanceSyncCoverage,
   buildWeaponBalanceSyncPlanForItemObject,
+  checkWeaponBaseFireIntervals,
   enumerateWeaponItemEffectiveProfileKeys,
   mergeWeaponBalanceSyncPlanIntoLedger,
   parseWeaponBalanceAuditLedgerFromXml,
@@ -18,6 +19,45 @@ import {
   resolveWeaponItemEffectiveProfile,
   serializeWeaponBalanceAuditLedgerXml
 } from "../src/index.js";
+
+describe("weapon base semi-auto interval admission", () => {
+  it("checks inherited and overridden configurations without needing a balance profile", () => {
+    const xml = `<root>
+      <item><name>边界枪</name><type>武器</type><use>手枪</use>
+        <data><interval>200</interval><singleshoot>true</singleshoot></data>
+        <data_ice><power>1</power><skill><interval>50</interval></skill></data_ice>
+        <data_fire><interval>199</interval></data_fire>
+        <data_auto><interval>150</interval><singleshoot>false</singleshoot></data_auto>
+      </item>
+      <item><name>继承枪</name><type>武器</type><use>长枪</use>
+        <data><interval>199</interval><singleshoot>true</singleshoot></data>
+        <data_ice><power>1</power></data_ice>
+        <data_fire><interval>200</interval></data_fire>
+      </item>
+    </root>`;
+    const failures = checkWeaponBaseFireIntervals(xml, "武器测试.xml");
+    expect(failures).toHaveLength(3);
+    expect(failures).toEqual(expect.arrayContaining([
+      expect.stringContaining("边界枪 / data_fire: semi_auto_base_interval"),
+      expect.stringContaining("继承枪 / data: semi_auto_base_interval"),
+      expect.stringContaining("继承枪 / data_ice: semi_auto_base_interval")
+    ]));
+  });
+
+  it("limits the 双面雷神 exception to the current named test configuration", () => {
+    const filename = "武器_长枪_特殊.xml";
+    const xml = `<root><item><name>双面雷神</name><type>武器</type><use>长枪</use>
+      <data><interval>168</interval><singleshoot>true</singleshoot></data>
+    </item></root>`;
+    expect(checkWeaponBaseFireIntervals(xml, filename)).toEqual([]);
+    expect(checkWeaponBaseFireIntervals(xml.replace("168", "167"), filename)).toHaveLength(1);
+    expect(checkWeaponBaseFireIntervals(xml, "另一个文件.xml")).toHaveLength(1);
+    const withVariant = xml.replace("</item>", "<data_ice><power>1</power></data_ice></item>");
+    expect(checkWeaponBaseFireIntervals(withVariant, filename)).toEqual([
+      expect.stringContaining("双面雷神 / data_ice: semi_auto_base_interval")
+    ]);
+  });
+});
 
 const itemXml = `<?xml version="1.0" encoding="UTF-8"?>
 <root>

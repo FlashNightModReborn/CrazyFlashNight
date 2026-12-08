@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import {
+  CURRENT_WEAPON_BALANCE_WORKBOOK_VERSION,
   buildWeaponBalanceInputDigestSource,
   computeWeaponBalanceInputDigest,
   createWeaponBalanceProfileFromAuditRecord,
@@ -70,6 +71,36 @@ const parser = new XMLParser({
   parseTagValue: true,
   trimValues: true
 });
+
+const MIN_SEMI_AUTO_BASE_INTERVAL_MS = 200;
+
+/** WBR-FIRE-003 uses authored data, including variants without a balance profile. */
+export function checkWeaponBaseFireIntervals(source: string, filename: string): string[] {
+  const failures: string[] = [];
+  for (const item of collectWeaponItemObjects(parser.parse(source))) {
+    if (item.type !== "武器" || !["手枪", "手枪2", "长枪"].includes(String(item.use))) {
+      continue;
+    }
+    for (const key of enumerateWeaponItemEffectiveProfileKeys(item)) {
+      const profile = resolveWeaponItemEffectiveProfile(item, key, CURRENT_WEAPON_BALANCE_WORKBOOK_VERSION);
+      const { itemName, mechanicalInputs, runtimeInputs } = profile;
+      if (mechanicalInputs.singleshoot !== true) continue;
+      if (Number.isFinite(runtimeInputs.interval) && runtimeInputs.interval >= MIN_SEMI_AUTO_BASE_INTERVAL_MS) {
+        continue;
+      }
+      // This one test profile is kept at its existing interval and mode.
+      if (filename === "武器_长枪_特殊.xml" && itemName === "双面雷神" &&
+          key === "data" && runtimeInputs.interval === 168) {
+        continue;
+      }
+      failures.push(
+        `${filename} / ${itemName} / ${key}: semi_auto_base_interval: ` +
+        `interval=${runtimeInputs.interval} ms, expected at least ${MIN_SEMI_AUTO_BASE_INTERVAL_MS} ms (WBR-FIRE-003)`
+      );
+    }
+  }
+  return failures;
+}
 
 /** item 根的 balance 归属家族；无 balance 或非 weapon 家族均不属于武器审计域。 */
 function weaponBalanceFamily(item: Record<string, unknown>): "weapon" | "none" | "foreign" {
