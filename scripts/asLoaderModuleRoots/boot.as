@@ -392,6 +392,10 @@ org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerM7Control
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.NamedPosePlayer;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.NamedPoseDataStore;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.NamedPoseCodec;
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4PierceDetonate;
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Controller;
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Controller;
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonController;
 org.flashNight.arki.unit.UnitComponent.Initializer.UnifiedType61Runtime;
 org.flashNight.arki.ui.ModifierPanelService;
 org.flashNight.arki.ui.ModifierUnitFrameService;

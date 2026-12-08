@@ -1466,6 +1466,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
     public static function initialize(target:MovieClip):Void{
         if(target.hasDressup !== true) return;
 
+        var previousGun:Object = target.__persistentEquipmentInputV1.slots.长枪;
         target.__persistentEquipmentInputV1 = {slots:{}};
 
         var loadFunc:Function = target._name === _root.控制目标 ? loadHeroEquipment : loadEquipment;
@@ -1500,6 +1501,15 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
 
         // 装载武器战技
         updateWeqaponSkills(target);
+
+        // 同一长枪姿态换装时，时间轴可能保留 man，不会再次执行射击初始化帧。
+        // 在新装备挂接射击回调前更新弹体、弹匣与射击方式。
+        var currentGun:Object = target.__persistentEquipmentInputV1.slots.长枪;
+        if (target.攻击模式 == "长枪" && typeof target.man.开始射击 == "function"
+                && previousGun != null && currentGun.item != null
+                && (previousGun.item !== currentGun.item || previousGun.signature !== currentGun.signature)) {
+            org.flashNight.arki.unit.Action.Shoot.ShootInitCore.initLongGun(target.man, target);
+        }
 
         // 装载生命周期函数
         updateLifeCycles(target);

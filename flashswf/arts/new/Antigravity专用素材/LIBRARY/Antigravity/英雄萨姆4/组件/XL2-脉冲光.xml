@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/组件/XL2-脉冲光" itemID="6b100000-0004e9bd" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="XL2-脉冲光">
+      <layers>
+        <DOMLayer name="枪口辉光" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="0.0256347656" d="0.0158691406" tx="2"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#D4FFF4" alpha="0.69"/>
+                        <GradientEntry ratio="0.38" color="#27F5A9" alpha="0.5244"/>
+                        <GradientEntry ratio="1" color="#27F5A9" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!460 0[455 -110 337 -184[218 -257 40 -260[-138 -257 -257 -184[-375 -110 -380 0[-375 110 -257 184[-138 257 40 260[218 257 337 184[455 110 460 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="0.00974121094" d="0.00603027344" tx="1"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#D4FFF4" alpha="0.69"/>
+                        <GradientEntry ratio="0.38" color="#27F5A9" alpha="0.5244"/>
+                        <GradientEntry ratio="1" color="#27F5A9" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!180 0[178 -42 133 -70[88 -98 20 -99[-48 -98 -93 -70[-138 -42 -140 0[-138 42 -93 70[-48 98 20 99[88 98 133 70[178 42 180 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

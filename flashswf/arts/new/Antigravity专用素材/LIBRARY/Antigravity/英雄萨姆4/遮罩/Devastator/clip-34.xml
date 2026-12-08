@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/Devastator/clip-34" itemID="6b100000-000518d1" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="clip-34">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!6680 4290|6680 4300|6751 4300[6770 4300 6788 4306|6813 4314[6830 4320 6848 4320|6872 4320[6890 4320 6907 4326|6959 4346[6970 4350 6982 4350|6998 4350[7010 4350 7021 4355|7059 4375[7070 4380 7082 4380|7098 4380[7110 4380 7121 4385|7186 4414[7200 4420 7215 4423|7250 4430|7250 4160|6265 4160[6250 4160 6238 4169|6222 4181[6210 4190 6200 4201|6160 4249[6150 4260 6138 4269|6110 4290|6680 4290" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.26" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!6680 4290|6680 4300|6751 4300[6770 4300 6788 4306|6813 4314[6830 4320 6848 4320|6872 4320[6890 4320 6907 4326|6959 4346[6970 4350 6982 4350|6998 4350[7010 4350 7021 4355|7059 4375[7070 4380 7082 4380|7098 4380[7110 4380 7121 4385|7186 4414[7200 4420 7215 4423|7250 4430|7250 4160|6265 4160[6250 4160 6238 4169|6222 4181[6210 4190 6200 4201|6160 4249[6150 4260 6138 4269|6110 4290|6680 4290" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

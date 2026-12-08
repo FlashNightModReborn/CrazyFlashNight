@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/Devastator/clip-49" itemID="6b100000-000ec510" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="clip-49">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!7760 2550|7760 2470|7640 2470|7640 2550|7500 2550|7500 2470|7370 2470|7370 2550|7240 2550|7240 2470|7110 2470|7110 2550|6970 2550|6970 2470|6850 2470|6850 2550|6710 2550|6710 2470|6580 2470|6560 2530|6540 2540|6520 2600|6500 2610|6476 2674[6470 2690 6461 2705|6440 2740|10320 2740|10320 2470|10260 2470|10260 2710|9670 2710|9670 2550|9600 2550|9600 2470|9480 2470|9480 2550|9340 2550|9340 2470|9210 2470|9210 2550|9080 2550|9080 2470|8950 2470|8950 2550|8810 2550|8810 2470|8690 2470|8690 2550|8550 2550|8550 2470|8480 2470|8480 2710|7890 2710|7890 2550|7760 2550" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.26" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!7760 2550|7760 2470|7640 2470|7640 2550|7500 2550|7500 2470|7370 2470|7370 2550|7240 2550|7240 2470|7110 2470|7110 2550|6970 2550|6970 2470|6850 2470|6850 2550|6710 2550|6710 2470|6580 2470|6560 2530|6540 2540|6520 2600|6500 2610|6476 2674[6470 2690 6461 2705|6440 2740|10320 2740|10320 2470|10260 2470|10260 2710|9670 2710|9670 2550|9600 2550|9600 2470|9480 2470|9480 2550|9340 2550|9340 2470|9210 2470|9210 2550|9080 2550|9080 2470|8950 2470|8950 2550|8810 2550|8810 2470|8690 2470|8690 2550|8550 2550|8550 2470|8480 2470|8480 2710|7890 2710|7890 2550|7760 2550" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.42" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!7890 2550|7760 2550|7760 2470|7640 2470|7640 2550|7500 2550|7500 2470|7370 2470|7370 2550|7240 2550|7240 2470|7110 2470|7110 2550|6970 2550|6970 2470|6850 2470|6850 2550|6710 2550|6710 2470|6580 2470|6560 2530|6540 2540|6520 2600|6500 2610|6470 2690|6440 2740" strokeStyle="1"/>
+                    <Edge edges="!9670 2550|9600 2550|9600 2470|9480 2470|9480 2550|9340 2550|9340 2470|9210 2470|9210 2550|9080 2550|9080 2470|8950 2470|8950 2550|8810 2550|8810 2470|8690 2470|8690 2550|8550 2550|8550 2470|8480 2470" strokeStyle="1"/>
+                    <Edge edges="!10320 2740|10320 2470|10260 2470" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

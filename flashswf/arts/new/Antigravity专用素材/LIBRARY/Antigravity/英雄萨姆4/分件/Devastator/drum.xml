@@ -1,0 +1,347 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/分件/Devastator/drum" itemID="6b100000-000b5b85" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="drum">
+      <layers>
+        <DOMLayer name="drum" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0677490234" c="-0.0677490234" d="0" ty="288.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#151314" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#353130" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#534D4D" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#383433" alpha="1"/>
+                        <GradientEntry ratio="1" color="#151314" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8540 3760|8540 4120|8577 4120[8590 4120 8599 4129|8611 4141[8620 4150 8622 4163|8628 4199[8630 4210 8639 4216|8651 4224[8660 4230 8671 4230|10019 4230[10030 4230 10039 4224|10051 4216[10060 4210 10062 4199|10068 4163[10070 4150 10079 4141|10091 4129[10100 4120 10113 4120|10150 4120|10150 3760|8540 3760" fillStyle0="1"/>
+                    <Edge edges="!8540 6520|8620 6520|8627 6548[8630 6560 8639 6569|8651 6581[8660 6590 8672 6593|8688 6597[8700 6600 8712 6600|9955 6600[9970 6600 9985 6597|10005 6593[10020 6590 10032 6581|10049 6568[10060 6560 10066 6548|10074 6532[10080 6520 10093 6520|10150 6520|10150 4870|10070 4880|10063 4845[10060 4830 10047 4822|10025 4809[10010 4800 9993 4800|8685 4800[8670 4800 8658 4809|8640 4823[8630 4830 8627 4842|8620 4870|8540 4870|8540 6520" fillStyle0="1"/>
+                    <Edge edges="!8040 5360|8040 5990|8040 6160|8040 6500|8050 6500|8050 4920|8040 4920|8040 5360" fillStyle0="1"/>
+                    <Edge edges="!10640 6390|10660 6390|10690 6380|10690 6343[10690 6330 10702 6324|10730 6310|10730 5360|10702 5339[10690 5330 10690 5315|10690 5270|10640 5270|10640 6390" fillStyle0="1"/>
+                    <Edge edges="!8540 7920|8630 7920|8630 7930|10040 7930|10040 7920|10150 7920|10150 7320|10090 7320|10070 7300|10063 7251[10060 7230 10041 7222|10011 7209[9990 7200 9967 7200|8723 7200[8700 7200 8679 7209|8630 7230|8630 7258[8630 7270 8624 7280|8609 7305[8600 7320 8583 7320|8540 7320|8540 7920" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-90" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0149536133" d="0.0149536133" tx="519.75"/>
+                        </matrix>
+                        <GradientEntry ratio="0.12941" color="#52432C" alpha="1"/>
+                        <GradientEntry ratio="0.33725" color="#9A866E" alpha="1"/>
+                        <GradientEntry ratio="0.58431" color="#CBB697" alpha="1"/>
+                        <GradientEntry ratio="0.76078" color="#C7B293" alpha="1"/>
+                        <GradientEntry ratio="0.89804" color="#9A866E" alpha="1"/>
+                        <GradientEntry ratio="1" color="#52432C" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!10150 3760|10150 4120|10467 4120[10500 4120 10530 4135|10640 4190|10640 3790|10620 3790|10580 3740|10560 3740|10518 3698[10500 3680 10475 3680|10150 3680|10150 3760" fillStyle0="1"/>
+                    <Edge edges="!10150 6520|10150 6540|10570 6540|10640 6530|10640 6490|10640 6400|10640 6390|10640 5270|10640 5200|10640 4920|10640 4860|10553 4851[10540 4850 10528 4844|10512 4836[10500 4830 10487 4833|10465 4837[10450 4840 10435 4840|10150 4840|10150 4870|10150 6520" fillStyle0="1"/>
+                    <Edge edges="!10150 7920|10150 8000|10500 8000|10510 7980|10574 7956[10590 7950 10605 7941|10625 7929[10640 7920 10640 7903|10640 7800|10640 7260|10620 7260|10576 7289[10560 7300 10542 7306|10518 7314[10500 7320 10481 7320|10150 7320|10150 7920" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-95" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.13458252" c="-0.13458252" d="0" ty="294.25"/>
+                        </matrix>
+                        <GradientEntry ratio="0.12941" color="#52432C" alpha="1"/>
+                        <GradientEntry ratio="0.33725" color="#9A866E" alpha="1"/>
+                        <GradientEntry ratio="0.58431" color="#CBB697" alpha="1"/>
+                        <GradientEntry ratio="0.76078" color="#C7B293" alpha="1"/>
+                        <GradientEntry ratio="0.89804" color="#9A866E" alpha="1"/>
+                        <GradientEntry ratio="1" color="#52432C" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8540 3680|8240 3680|8220 3700|8050 3760|8050 4160|8050 4200|8227 4144[8240 4140 8252 4134|8268 4126[8280 4120 8293 4120|8540 4120|8540 3760|8540 3680" fillStyle0="1"/>
+                    <Edge edges="!8050 4920|8050 6500|8050 6530|8150 6530|8150 6540|8540 6540|8540 6520|8540 4870|8540 4840|8190 4840|8190 4850|8050 4860|8050 4910|8050 4920" fillStyle0="1"/>
+                    <Edge edges="!8050 7820|8020 7820|8006 7841[8000 7850 8000 7861|8000 7957[8000 7970 8009 7979|8021 7991[8030 8000 8042 8004|8128 8030[8160 8040 8190 8055|8230 8075[8260 8090 8293 8090|8573 8090[8590 8090 8599 8075|8611 8055[8620 8040 8637 8040|10053 8040[10070 8040 10079 8055|10091 8075[10100 8090 10117 8090|10497 8090[10520 8090 10538 8075|10570 8048[10580 8040 10592 8037|10608 8033[10620 8030 10629 8022|10669 7988[10690 7970 10690 7942|10690 7841[10690 7830 10684 7821|10670 7800|10640 7800|10640 7903[10640 7920 10625 7929|10605 7941[10590 7950 10574 7956|10510 7980|10500 8000|10150 8000|10150 7920|10040 7920|10040 7930|8630 7930|8630 7920|8540 7920|8540 7320|8293 7320[8270 7320 8249 7311|8211 7295[8200 7290 8188 7290|8171 7290[8160 7290 8151 7284|8139 7276[8130 7270 8119 7270|8102 7270[8090 7270 8079 7265|8050 7250|8050 7820" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-96" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#373332"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.19" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#373332"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!10252 4621[10240 4630 10240 4645|10240 4669[10240 4680 10246 4689|10254 4701[10260 4710 10270 4715|10288 4724[10300 4730 10313 4730|10342 4730[10360 4730 10373 4717|10409 4681[10420 4670 10417 4655|10413 4635[10410 4620 10398 4611|10382 4599[10370 4590 10355 4590|10309 4590[10290 4590 10275 4602|10252 4621" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-97" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#373332"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.19" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#373332"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!10248 4222[10240 4230 10240 4242|10240 4258[10240 4270 10248 4278|10268 4298[10280 4310 10297 4310|10349 4310[10370 4310 10385 4295|10411 4269[10420 4260 10417 4248|10413 4232[10410 4220 10400 4213|10382 4199[10370 4190 10355 4190|10297 4190[10280 4190 10268 4202|10248 4222" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-98" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0253295898" c="-0.0253295898" d="0" ty="345.25"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#151314" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#353130" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#534D4D" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#383433" alpha="1"/>
+                        <GradientEntry ratio="1" color="#151314" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8040 6500|8000 6510|8000 7230|8050 7250|8079 7265[8090 7270 8102 7270|8119 7270[8130 7270 8139 7276|8151 7284[8160 7290 8171 7290|8188 7290[8200 7290 8211 7295|8249 7311[8270 7320 8293 7320|8540 7320|8583 7320[8600 7320 8609 7305|8624 7280[8630 7270 8630 7258|8630 7230|8679 7209[8700 7200 8723 7200|9967 7200[9990 7200 10011 7209|10041 7222[10060 7230 10063 7251|10070 7300|10090 7320|10150 7320|10481 7320[10500 7320 10518 7314|10542 7306[10560 7300 10576 7289|10620 7260|10640 7260|10675 7239[10690 7230 10690 7213|10690 6690|10690 6500|10640 6490|10640 6530|10570 6540|10150 6540|10150 6520|10093 6520[10080 6520 10074 6532|10066 6548[10060 6560 10049 6568|10032 6581[10020 6590 10005 6593|9985 6597[9970 6600 9955 6600|8712 6600[8700 6600 8688 6597|8672 6593[8660 6590 8651 6581|8639 6569[8630 6560 8627 6548|8620 6520|8540 6520|8540 6540|8150 6540|8150 6530|8050 6530|8050 6500|8040 6500" fillStyle0="1"/>
+                    <Edge edges="!8421 6650[8440 6650 8455 6662|8475 6678[8490 6690 8490 6709|8490 6743[8490 6760 8478 6772|8462 6788[8450 6800 8433 6800|8377 6800[8360 6800 8348 6788|8332 6772[8320 6760 8320 6743|8320 6718[8320 6700 8333 6687|8355 6665[8370 6650 8391 6650|8421 6650" fillStyle0="1"/>
+                    <Edge edges="!10356 6657[10380 6660 10390 6682|10420 6750|10385 6785[10370 6800 10349 6800|10297 6800[10280 6800 10268 6788|10252 6772[10240 6760 10240 6743|10240 6711[10240 6700 10246 6691|10254 6679[10260 6670 10270 6665|10288 6656[10300 6650 10313 6652|10356 6657" fillStyle0="1"/>
+                    <Edge edges="!8447 7108[8460 7110 8469 7119|8481 7131[8490 7140 8490 7153|8490 7195[8490 7210 8478 7219|8462 7231[8450 7240 8435 7242|8408 7247[8390 7250 8374 7242|8348 7229[8330 7220 8328 7200|8323 7161[8320 7140 8338 7128|8362 7112[8380 7100 8401 7103|8447 7108" fillStyle0="1"/>
+                    <Edge edges="!10356 7107[10380 7110 10391 7132|10420 7190|10392 7225[10380 7240 10361 7243|10326 7248[10310 7250 10295 7244|10270 7234[10260 7230 10254 7221|10246 7209[10240 7200 10240 7189|10240 7161[10240 7150 10246 7141|10254 7129[10260 7120 10270 7115|10288 7106[10300 7100 10313 7102|10356 7107" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-112" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0244140625" c="-0.0244140625" d="0" ty="226"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#151314" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#353130" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#534D4D" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#383433" alpha="1"/>
+                        <GradientEntry ratio="1" color="#151314" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!10113 4120[10100 4120 10091 4129|10079 4141[10070 4150 10068 4163|10062 4199[10060 4210 10051 4216|10039 4224[10030 4230 10019 4230|8671 4230[8660 4230 8651 4224|8639 4216[8630 4210 8628 4199|8622 4163[8620 4150 8611 4141|8599 4129[8590 4120 8577 4120|8540 4120|8293 4120[8280 4120 8268 4126|8252 4134[8240 4140 8227 4144|8050 4200|8040 4200|8012 4214[8000 4220 8000 4233|8000 4877[8000 4890 8012 4896|8040 4910|8050 4910|8050 4860|8190 4850|8190 4840|8540 4840|8540 4870|8620 4870|8627 4842[8630 4830 8640 4823|8658 4809[8670 4800 8685 4800|9993 4800[10010 4800 10025 4809|10047 4822[10060 4830 10063 4845|10070 4880|10150 4870|10150 4840|10435 4840[10450 4840 10465 4837|10487 4833[10500 4830 10512 4836|10528 4844[10540 4850 10553 4851|10640 4860|10640 4920|10690 4900|10690 4760|10690 4237[10690 4220 10675 4211|10640 4190|10530 4135[10500 4120 10467 4120|10150 4120|10113 4120" fillStyle0="1"/>
+                    <Edge edges="!8478 4211[8490 4220 8490 4235|8490 4265[8490 4280 8478 4289|8462 4301[8450 4310 8435 4310|8375 4310[8360 4310 8348 4301|8332 4289[8320 4280 8320 4265|8320 4245[8320 4230 8331 4219|8348 4202[8360 4190 8377 4190|8435 4190[8450 4190 8462 4199|8478 4211" fillStyle0="1"/>
+                    <Edge edges="!10355 4190[10370 4190 10382 4199|10400 4213[10410 4220 10413 4232|10417 4248[10420 4260 10411 4269|10385 4295[10370 4310 10349 4310|10297 4310[10280 4310 10268 4298|10248 4278[10240 4270 10240 4258|10240 4242[10240 4230 10248 4222|10268 4202[10280 4190 10297 4190|10355 4190" fillStyle0="1"/>
+                    <Edge edges="!8435 4590[8450 4590 8462 4599|8478 4611[8490 4620 8490 4635|8490 4677[8490 4690 8481 4699|8469 4711[8460 4720 8447 4722|8397 4728[8380 4730 8365 4721|8345 4709[8330 4700 8328 4683|8322 4647[8320 4630 8332 4618|8348 4602[8360 4590 8377 4590|8435 4590" fillStyle0="1"/>
+                    <Edge edges="!10355 4590[10370 4590 10382 4599|10398 4611[10410 4620 10413 4635|10417 4655[10420 4670 10409 4681|10373 4717[10360 4730 10342 4730|10313 4730[10300 4730 10288 4724|10270 4715[10260 4710 10254 4701|10246 4689[10240 4680 10240 4669|10240 4645[10240 4630 10252 4621|10275 4602[10290 4590 10309 4590|10355 4590" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-113" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#373332"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.19" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#373332"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!8338 7128[8320 7140 8323 7161|8328 7200[8330 7220 8348 7229|8374 7242[8390 7250 8408 7247|8435 7242[8450 7240 8462 7231|8478 7219[8490 7210 8490 7195|8490 7153[8490 7140 8481 7131|8469 7119[8460 7110 8447 7108|8401 7103[8380 7100 8362 7112|8338 7128" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-115" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#373332"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.19" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#373332"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!8333 6687[8320 6700 8320 6718|8320 6743[8320 6760 8332 6772|8348 6788[8360 6800 8377 6800|8433 6800[8450 6800 8462 6788|8478 6772[8490 6760 8490 6743|8490 6709[8490 6690 8475 6678|8455 6662[8440 6650 8421 6650|8391 6650[8370 6650 8355 6665|8333 6687" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-116" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#373332"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.19" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#373332"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!10270 6665[10260 6670 10254 6679|10246 6691[10240 6700 10240 6711|10240 6743[10240 6760 10252 6772|10268 6788[10280 6800 10297 6800|10349 6800[10370 6800 10385 6785|10420 6750|10390 6682[10380 6660 10356 6657|10313 6652[10300 6650 10288 6656|10270 6665" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-117" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#373332"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.19" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#373332"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!10270 7115[10260 7120 10254 7129|10246 7141[10240 7150 10240 7161|10240 7189[10240 7200 10246 7209|10254 7221[10260 7230 10270 7234|10295 7244[10310 7250 10326 7248|10361 7243[10380 7240 10392 7225|10420 7190|10391 7132[10380 7110 10356 7107|10313 7102[10300 7100 10288 7106|10270 7115" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-118" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#373332"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.19" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#373332"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!8332 4618[8320 4630 8322 4647|8328 4683[8330 4700 8345 4709|8365 4721[8380 4730 8397 4728|8447 4722[8460 4720 8469 4711|8481 4699[8490 4690 8490 4677|8490 4635[8490 4620 8478 4611|8462 4599[8450 4590 8435 4590|8377 4590[8360 4590 8348 4602|8332 4618" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-119" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#373332"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.19" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#373332"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!8377 4190[8360 4190 8348 4202|8331 4219[8320 4230 8320 4245|8320 4265[8320 4280 8332 4289|8348 4301[8360 4310 8375 4310|8435 4310[8450 4310 8462 4301|8478 4289[8490 4280 8490 4265|8490 4235[8490 4220 8478 4211|8462 4199[8450 4190 8435 4190|8377 4190" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-120" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

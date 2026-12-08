@@ -3274,4 +3274,140 @@
       </profiles>
     </balance>
   </item>
+  <item weapontype="突击步枪">
+    <name>XL2 激光枪</name>
+    <displayname>XL2 激光枪</displayname>
+    <icon>Antigravity-XL2</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>958464</price>
+    <description>仍在试制阶段的四管激光枪，轻巧的钛制枪身把四支枪管维持在连续射击的节奏上。翠色「慢光」脉冲在持续开火时会随枪体升温而增强，停火后逐渐冷却。</description>
+    <blockedTags>弹药</blockedTags>
+    <inherentTags>电力</inherentTags>
+    <data>
+      <level>60</level>
+      <weight>4</weight>
+      <dressup>枪-长枪-Antigravity-XL2</dressup>
+      <capacity>100</capacity>
+      <split>1</split>
+      <diffusion>3</diffusion>
+      <interval>100</interval>
+      <singleshoot>false</singleshoot>
+      <velocity>24</velocity>
+      <bullet>XL2慢光脉冲弹</bullet>
+      <sound>laser_minigun.wav</sound>
+      <muzzle>铁枪能量弹枪火</muzzle>
+      <bullethit>能量火花</bullethit>
+      <clipname>能量电池</clipname>
+      <bulletsize>30</bulletsize>
+      <power>82</power>
+      <impact>50</impact>
+      <damagetype>魔法</damagetype>
+      <magictype>能</magictype>
+      <reloadPenalty>0</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>2</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>8000</magPrice>
+          <weightLayers>0</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>unresolved</status>
+          <displayEligible>false</displayEligible>
+          <inputDigest>fnv1a32:a6be8f5a</inputDigest>
+          <auditRef>weapon:XL2 激光枪:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+    <lifecycle>
+      <attr_0>
+        <skillInteraction>independent</skillInteraction>
+        <init>
+          <initRoutines>XL2初始化</initRoutines>
+          <initParam>
+            <hasDeathRay>false</hasDeathRay>
+          </initParam>
+        </init>
+        <cycle>
+          <cycleRoutines>XL2周期</cycleRoutines>
+        </cycle>
+      </attr_0>
+    </lifecycle>
+  </item>
+  <item weapontype="突击步枪">
+    <name>XL2 死亡激光枪</name>
+    <displayname>XL2 死亡激光枪</displayname>
+    <icon>Antigravity-XL2死亡激光</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>374400</price>
+    <description>铁枪核心驱动的聚束组件让 XL2 多了一种开火方式。按 Q 在「慢光」脉冲和「死亡激光」之间切换。死亡激光把四管的能量收束成一道翠色射线，扫穿成列的敌人，每束最多消耗三发装填量。</description>
+    <blockedTags>弹药</blockedTags>
+    <inherentTags>电力</inherentTags>
+    <data>
+      <level>60</level>
+      <weight>4</weight>
+      <dressup>枪-长枪-Antigravity-XL2死亡激光</dressup>
+      <capacity>100</capacity>
+      <split>1</split>
+      <diffusion>3</diffusion>
+      <interval>100</interval>
+      <singleshoot>false</singleshoot>
+      <velocity>24</velocity>
+      <bullet>XL2慢光脉冲弹</bullet>
+      <sound>laser_minigun.wav</sound>
+      <muzzle>铁枪能量弹枪火</muzzle>
+      <bullethit>能量火花</bullethit>
+      <clipname>能量电池</clipname>
+      <bulletsize>30</bulletsize>
+      <power>204</power>
+      <impact>50</impact>
+      <damagetype>魔法</damagetype>
+      <magictype>能</magictype>
+      <reloadPenalty>0</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>2</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>8000</magPrice>
+          <weightLayers>1</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>unresolved</status>
+          <displayEligible>false</displayEligible>
+          <inputDigest>fnv1a32:9a9ca552</inputDigest>
+          <auditRef>weapon:XL2 死亡激光枪:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+    <lifecycle>
+      <attr_0>
+        <skillInteraction>independent</skillInteraction>
+        <init>
+          <initRoutines>XL2初始化</initRoutines>
+          <initParam>
+            <hasDeathRay>true</hasDeathRay>
+          </initParam>
+        </init>
+        <cycle>
+          <cycleRoutines>XL2周期</cycleRoutines>
+        </cycle>
+      </attr_0>
+    </lifecycle>
+  </item>
 </root>

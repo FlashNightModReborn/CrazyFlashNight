@@ -1,0 +1,191 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/Laser/limit-15" itemID="6b100000-0004960f" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="limit-15">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!11010 3980|9940 3980|9940 4600|11230 4600|11230 3980|11010 3980" fillStyle0="1"/>
+                    <Edge edges="!11710 3980|11710 4600|14830 4600|14830 4670|17410 4670|17410 4540|17500 4510|17500 4470|17587 4470[17600 4470 17609 4461|17621 4449[17630 4440 17630 4427|17630 4130|17610 4110|17500 4110|17500 4060|17410 4030|17410 3900|14840 3900|14830 3910|14830 3980|14770 3980|13550 3980|12160 3980|12100 3980|11990 3980|11710 3980" fillStyle0="1"/>
+                    <Edge edges="!11590 4170|11590 4090|11350 4090|11350 4170|11590 4170" fillStyle0="1"/>
+                    <Edge edges="!11590 4560|11590 4520|11350 4520|11350 4560|11590 4560" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0903259277" d="0.0903259277" tx="807.585"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#AD8E74" alpha="1"/>
+                        <GradientEntry ratio="0.23" color="#AA8A7B" alpha="1"/>
+                        <GradientEntry ratio="0.56" color="#846978" alpha="1"/>
+                        <GradientEntry ratio="0.81" color="#605A78" alpha="1"/>
+                        <GradientEntry ratio="1" color="#354F77" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.15" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!14672 3883|14672 4690|17692 4690|17692 3883|14672 3883" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0234069824" c="-0.0234069824" d="0" ty="214.325"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#211D26" alpha="0.52"/>
+                        <GradientEntry ratio="0.18" color="#FFF1DC" alpha="0.23"/>
+                        <GradientEntry ratio="0.38" color="#FFF1DC" alpha="0.4"/>
+                        <GradientEntry ratio="0.67" color="#312431" alpha="0.12"/>
+                        <GradientEntry ratio="1" color="#161C30" alpha="0.55"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!14672 3883|14672 4690|17692 4690|17692 3883|14672 3883" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#D6BCA1"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!14686 3957|14686 4018|17632 4018|17632 3957|14686 3957" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.7" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#D5D1C6"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!9410 4056|14592 4056" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#524D65"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!14752 4517|17532 4517" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#4B6682"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.85" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!17549 3903|17549 4670|17652 4670|17652 3903|17549 3903" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.25" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#8DABC0"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!17569 3963|17569 4610" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.27" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!11010 3980|9940 3980|9940 4600|11230 4600|11230 3980|11010 3980" strokeStyle="1"/>
+                    <Edge edges="!11710 3980|11710 4600|14830 4600|14830 4670|17410 4670|17410 4540|17500 4510|17500 4470|17587 4470[17600 4470 17609 4461|17621 4449[17630 4440 17630 4427|17630 4130|17610 4110|17500 4110|17500 4060|17410 4030|17410 3900|14840 3900|14830 3910|14830 3980|14770 3980|13550 3980|12160 3980|12100 3980|11990 3980|11710 3980" strokeStyle="1"/>
+                    <Edge edges="!11590 4170|11590 4090|11350 4090|11350 4170|11590 4170" strokeStyle="1"/>
+                    <Edge edges="!11590 4560|11590 4520|11350 4520|11350 4560|11590 4560" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.35" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!11010 3980|9940 3980" strokeStyle="1"/>
+                    <Edge edges="!11710 4600|14830 4600|14830 4670|17410 4670|17410 4540|17500 4510|17500 4470|17600 4470|17630 4440|17630 4130|17610 4110|17500 4110|17500 4060|17410 4030|17410 3900|14840 3900" strokeStyle="1"/>
+                    <Edge edges="!12100 3980|11990 3980" strokeStyle="1"/>
+                    <Edge edges="!13550 3980|12160 3980" strokeStyle="1"/>
+                    <Edge edges="!14830 3910|14830 3980|14770 3980" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

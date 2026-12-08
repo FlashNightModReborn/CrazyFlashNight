@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-122" itemID="6b100000-00091d67" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="limit-122">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!12180 1880|11450 1880|11450 2090|11810 2090|11810 2080|12110 2080|12110 2090|12450 2090|12450 2080|12790 2080|12790 2090|13170 2090|13170 2080|13510 2080|13510 2090|13760 2090|13760 1880|12450 1880|12180 1880" fillStyle0="1"/>
+                    <Edge edges="!8320 1950|8320 2150|8320 2310|8320 2510|8330 2520|8330 2610|8460 2610|8460 1880|8330 1880|8320 1940|8320 1950" fillStyle0="1"/>
+                    <Edge edges="!11450 2610|13760 2610|13760 2310|13600 2310|13600 2330|13260 2330|13250 2310|12890 2310|12890 2330|12540 2330|12540 2310|12200 2310|12200 2330|11900 2330|11900 2310|11450 2310|11450 2610" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#83878A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!11460 1930|13760 1930|13760 1880|11450 1880|11460 1930" fillStyle0="1"/>
+                    <Edge edges="!8320 1940|8460 1920|8460 1880|8330 1880|8320 1940" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#A3A3A0"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!8140 2080|15040 2080" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#343639"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!8140 2340|15040 2340" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.27" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!12180 1880|11450 1880|11450 2090|11810 2090|11810 2080|12110 2080|12110 2090|12450 2090|12450 2080|12790 2080|12790 2090|13170 2090|13170 2080|13510 2080|13510 2090|13760 2090|13760 1880|12450 1880|12180 1880" strokeStyle="1"/>
+                    <Edge edges="!8320 1950|8320 2150|8320 2310|8320 2510|8330 2520|8330 2610|8460 2610|8460 1880|8330 1880|8320 1940|8320 1950" strokeStyle="1"/>
+                    <Edge edges="!11450 2610|13760 2610|13760 2310|13600 2310|13600 2330|13260 2330|13250 2310|12890 2310|12890 2330|12540 2330|12540 2310|12200 2310|12200 2330|11900 2330|11900 2310|11450 2310|11450 2610" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

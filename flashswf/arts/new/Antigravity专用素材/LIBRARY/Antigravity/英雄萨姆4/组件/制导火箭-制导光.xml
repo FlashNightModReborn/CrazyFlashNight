@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/组件/制导火箭-制导光" itemID="6b100000-000e67b8" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="制导火箭-制导光">
+      <layers>
+        <DOMLayer name="矢量" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="0.00659179687" d="0.00317382812" tx="40.5" ty="-0.1"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#DCFFF4" alpha="0.9"/>
+                        <GradientEntry ratio="0.45" color="#61FFDB" alpha="0.72"/>
+                        <GradientEntry ratio="1" color="#26F5B0" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!918 -2[917 -24 886 -39[856 -53 810 -54[764 -53 734 -39[703 -24 702 -2[703 20 734 35[764 49 810 50[856 49 886 35[917 20 918 -2" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#BDFEE8"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!820 -24|820 20|860 -2|820 -24" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

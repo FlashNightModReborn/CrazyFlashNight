@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/组件/XL2-死亡激光辉光" itemID="6b100000-00006676" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="XL2-死亡激光辉光">
+      <layers>
+        <DOMLayer name="枪口辉光" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="0.0671386719" d="0.00854492188" tx="-35" ty="-4"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#E4FFE9" alpha="0.611"/>
+                        <GradientEntry ratio="0.38" color="#28F67D" alpha="0.46436"/>
+                        <GradientEntry ratio="1" color="#28F67D" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!400 -80[399 -109 314 -134[229 -160 78 -179[-73 -198 -272 -209[-471 -220 -700 -220[-929 -220 -1128 -209[-1327 -198 -1478 -179[-1629 -160 -1714 -134[-1799 -109 -1800 -80[-1799 -51 -1714 -26[-1629 0 -1478 19[-1327 38 -1128 49[-929 60 -700 60[-471 60 -272 49[-73 38 78 19[229 0 314 -26[399 -51 400 -80" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="0.0439453125" d="0.0268554688" tx="2"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#E4FFE9" alpha="0.94"/>
+                        <GradientEntry ratio="0.38" color="#28F67D" alpha="0.7144"/>
+                        <GradientEntry ratio="1" color="#28F67D" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!760 0[759 -92 703 -171[648 -251 549 -311[450 -371 320 -405[190 -439 40 -440[-110 -439 -240 -405[-370 -371 -469 -311[-568 -251 -623 -171[-679 -92 -680 0[-679 92 -623 171[-568 251 -469 311[-370 371 -240 405[-110 439 40 440[190 439 320 405[450 371 549 311[648 251 703 171[759 92 760 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="0.0166992188" d="0.0102050781" tx="1"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#E4FFE9" alpha="0.94"/>
+                        <GradientEntry ratio="0.38" color="#28F67D" alpha="0.7144"/>
+                        <GradientEntry ratio="1" color="#28F67D" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!294 0[291 -71 213 -118[136 -165 20 -167[-96 -165 -173 -118[-251 -71 -254 0[-251 71 -173 118[-96 165 20 167[136 165 213 118[291 71 294 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

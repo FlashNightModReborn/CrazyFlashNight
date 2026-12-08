@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/Rocket/limit-200" itemID="6b100000-00069530" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="limit-200">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2972 5861[2960 5870 2945 5870|2093 5870[2060 5870 2038 5894|1940 6000|1920 6000|1730 6200|1710 6200|1658 6261[1650 6270 1638 6270|1622 6270[1610 6270 1602 6278|1570 6310|1570 6330|1500 6390|1500 6410|1465 6438[1450 6450 1447 6469|1442 6507[1440 6520 1434 6532|1426 6548[1420 6560 1419 6573|1410 6650|2150 6650|2150 6640|2390 6640|2390 6630|2503 6630[2520 6630 2535 6621|2555 6609[2570 6600 2587 6597|2612 6593[2630 6590 2646 6581|2684 6559[2700 6550 2718 6547|2742 6543[2760 6540 2777 6533|3263 6327[3280 6320 3298 6317|3340 6310|3360 6290|3510 6250|3530 6230|3680 6190|3700 6170|3820 6140|3840 6120|3990 6080|4010 6060|4160 6020|4180 6000|4330 5960|4350 5940|4470 5910|4490 5890|4400 5890|4400 5880|4240 5880|4240 5870|4070 5870|4070 5860|3900 5860|3900 5850|3190 5850|3190 5840|3015 5840[3000 5840 2988 5849|2972 5861" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.25" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#858482"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!1411 5768|4807 6624" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.27" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!2972 5861[2960 5870 2945 5870|2093 5870[2060 5870 2038 5894|1940 6000|1920 6000|1730 6200|1710 6200|1658 6261[1650 6270 1638 6270|1622 6270[1610 6270 1602 6278|1570 6310|1570 6330|1500 6390|1500 6410|1465 6438[1450 6450 1447 6469|1442 6507[1440 6520 1434 6532|1426 6548[1420 6560 1419 6573|1410 6650|2150 6650|2150 6640|2390 6640|2390 6630|2503 6630[2520 6630 2535 6621|2555 6609[2570 6600 2587 6597|2612 6593[2630 6590 2646 6581|2684 6559[2700 6550 2718 6547|2742 6543[2760 6540 2777 6533|3263 6327[3280 6320 3298 6317|3340 6310|3360 6290|3510 6250|3530 6230|3680 6190|3700 6170|3820 6140|3840 6120|3990 6080|4010 6060|4160 6020|4180 6000|4330 5960|4350 5940|4470 5910|4490 5890|4400 5890|4400 5880|4240 5880|4240 5870|4070 5870|4070 5860|3900 5860|3900 5850|3190 5850|3190 5840|3015 5840[3000 5840 2988 5849|2972 5861" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

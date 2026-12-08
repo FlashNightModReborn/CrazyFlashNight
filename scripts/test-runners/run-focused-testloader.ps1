@@ -178,12 +178,14 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         'ground-follow-qualification' = 'org.flashNight.arki.spatial.move.GroundRecoveryAbbaTest,org.flashNight.arki.spatial.move.GroundTargetMotionTest,org.flashNight.neur.Server.CombatMotionTelemetryTest,org.flashNight.arki.spatial.move.GroundFollowAssetTest'
         'ground-follow-assets' = 'org.flashNight.arki.spatial.move.GroundFollowAssetTest'
         'combat-motion-telemetry' = 'org.flashNight.neur.Server.CombatMotionTelemetryTest'
+        'agent-harness' = 'org.flashNight.neur.Server.test.AgentHarnessServiceTest'
         'swf-authority-debt' = 'org.flashNight.dev.SWFAuthorityDebtTest'
         'npc-native-perf' = 'org.flashNight.arki.item.NpcNativePerformanceFixture'
         'student-load-probe' = 'org.flashNight.dev.StudentLoadProbeTest'
         'student-repair' = 'org.flashNight.arki.unit.Action.Melee.StudentRepairAssetTest'
         'lee-action-asset' = 'org.flashNight.arki.unit.Action.Input.EnemyActionAssetTest'
         'wing-tiger' = 'org.flashNight.arki.unit.UnitAI.Custom.WingTigerTest'
+        'sam4-weapons' = 'org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTest,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonTest'
         'stage-intro' = 'org.flashNight.arki.scene.StageIntroServiceTest,org.flashNight.arki.ui.SceneTransitionServiceTest,org.flashNight.arki.scene.BookComicServiceTest,org.flashNight.arki.scene.BookComicSequenceTest,org.flashNight.arki.scene.Cf6BookRunStoryTest,org.flashNight.arki.scene.Cf6TutorialTurretServiceTest,org.flashNight.arki.scene.BookRunRulesTest'
     }
     if ($OwnedReadOnlyHost -and @(Get-Process -Name Flash -ErrorAction SilentlyContinue).Count -gt 0) {
@@ -205,6 +207,23 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         'skill-hud-input' { 'scripts\类定义\org\flashNight\arki\skill\SkillLoadoutService.as' }
         'ground-target-motion' { 'scripts/类定义/org/flashNight/arki/spatial/move/GroundTargetMotion.as' }
         'combat-motion-telemetry' { 'scripts/类定义/org/flashNight/neur/Server/CombatMotionTelemetry.as' }
+        'agent-harness' {
+            @(
+                'scripts/类定义/org/flashNight/neur/Server/AgentHarnessService.as'
+                'scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as'
+                'scripts/逻辑/功能函数/功能函数_fs_状态机用函数.as'
+            ) -join ','
+        }
+        'sam4-weapons' {
+            @(
+                'scripts/逻辑/装备函数/萨姆武器组.as'
+                'scripts/逻辑/装备函数/SBC大炮.as'
+                'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as'
+                'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as'
+                'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as'
+                'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as'
+            ) -join ','
+        }
         default { '' }
     }
     if (-not $readOnlySuites.ContainsKey($DomainId) -or

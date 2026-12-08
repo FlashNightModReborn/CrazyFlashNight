@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/组件/XL2-慢光脉冲" itemID="6b100000-000d6054">
+  <timeline>
+    <DOMTimeline name="XL2-慢光脉冲">
+      <layers>
+        <DOMLayer name="矢量" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0299072266" d="0.005730523" tx="-4.5" ty="-4.69444444"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#1EB777" alpha="0"/>
+                        <GradientEntry ratio="0.4" color="#35FFC1" alpha="0.7"/>
+                        <GradientEntry ratio="0.8" color="#9DFFE2" alpha="1"/>
+                        <GradientEntry ratio="1" color="#E1FFF6" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-580 0[-240 130 180 80[300 64 400 0[300 -64 180 -80[-240 -130 -580 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#C1FFEE" alpha="0.86"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-280 0[20 60 240 42|400 0|240 -42[20 -60 -280 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#2BDB72" alpha="0.8"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-240 -68|20 -72|240 -70|60 -89|-240 -68" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

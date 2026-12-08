@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-150" itemID="6b100000-000f209c" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="limit-150">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!5660 3050|5640 3070|5640 3129[5640 3140 5649 3146|5661 3154[5670 3160 5681 3160|5698 3160[5710 3160 5721 3155|5738 3146[5750 3140 5752 3127|5758 3091[5760 3080 5754 3071|5746 3059[5740 3050 5729 3050|5660 3050" fillStyle0="1"/>
+                    <Edge edges="!5700 3080|5710 3120|5660 3120|5667 3099[5670 3090 5679 3087|5700 3080" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.27" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!5660 3050|5640 3070|5640 3129[5640 3140 5649 3146|5661 3154[5670 3160 5681 3160|5698 3160[5710 3160 5721 3155|5738 3146[5750 3140 5752 3127|5758 3091[5760 3080 5754 3071|5746 3059[5740 3050 5729 3050|5660 3050" strokeStyle="1"/>
+                    <Edge edges="!5700 3080|5710 3120|5660 3120|5667 3099[5670 3090 5679 3087|5700 3080" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

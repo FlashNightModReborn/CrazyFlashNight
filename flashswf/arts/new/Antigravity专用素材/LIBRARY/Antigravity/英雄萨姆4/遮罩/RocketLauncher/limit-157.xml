@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-157" itemID="6b100000-000c13ae" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="limit-157">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!9870 5390|9860 5390|9870 5400|9870 5390" fillStyle0="1"/>
+                    <Edge edges="!9870 5410|9880 5410|9870 5400|9870 5410" fillStyle0="1"/>
+                    <Edge edges="!9830 5410|9820 5410|9830 5420|9830 5410" fillStyle0="1"/>
+                    <Edge edges="!9820 5460|9820 5470|9830 5460|9820 5460" fillStyle0="1"/>
+                    <Edge edges="!9860 5490|9870 5480|9860 5480|9860 5490" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dressup-manifest-v1",
-  "generatedAt": "2026-12-02T08:29:54+0800",
+  "generatedAt": "2026-12-08T10:25:10+0800",
   "genders": [
     "男",
     "女"
@@ -23259,6 +23259,96 @@
       "sourceFile": "data/units/units.json#235",
       "virtual": true,
       "sourceUnitId": 235
+    },
+    "A-24 毁灭者": {
+      "use": "长枪",
+      "icon": "Antigravity-A24毁灭者",
+      "dressup": "枪-长枪-Antigravity-A24毁灭者",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-Antigravity-A24毁灭者"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-Antigravity-A24毁灭者"
+        }
+      },
+      "sourceFile": "武器_长枪_狙击步枪.xml"
+    },
+    "XPML21 制导火箭发射器": {
+      "use": "长枪",
+      "icon": "Antigravity-XPML21制导",
+      "dressup": "枪-长枪-Antigravity-XPML21制导",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-Antigravity-XPML21制导"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-Antigravity-XPML21制导"
+        }
+      },
+      "sourceFile": "武器_长枪_发射器.xml"
+    },
+    "XL2 激光枪": {
+      "use": "长枪",
+      "icon": "Antigravity-XL2",
+      "dressup": "枪-长枪-Antigravity-XL2",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-Antigravity-XL2"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-Antigravity-XL2"
+        }
+      },
+      "sourceFile": "武器_长枪_突击步枪.xml"
+    },
+    "XPML21 火箭发射器": {
+      "use": "长枪",
+      "icon": "Antigravity-XPML21",
+      "dressup": "枪-长枪-Antigravity-XPML21",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-Antigravity-XPML21"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-Antigravity-XPML21"
+        }
+      },
+      "sourceFile": "武器_长枪_发射器.xml"
+    },
+    "XL2 死亡激光枪": {
+      "use": "长枪",
+      "icon": "Antigravity-XL2死亡激光",
+      "dressup": "枪-长枪-Antigravity-XL2死亡激光",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-Antigravity-XL2死亡激光"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-Antigravity-XL2死亡激光"
+        }
+      },
+      "sourceFile": "武器_长枪_突击步枪.xml"
+    },
+    "SBC 大炮": {
+      "use": "长枪",
+      "icon": "Antigravity-SBC大炮",
+      "dressup": "枪-长枪-Antigravity-SBC大炮",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-Antigravity-SBC大炮"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-Antigravity-SBC大炮"
+        }
+      },
+      "sourceFile": "武器_长枪_发射器.xml"
     }
   },
   "skinKeys": {
@@ -157130,6 +157220,372 @@
           "height": 156,
           "originX": 50.4,
           "originY": 67.2
+        }
+      ]
+    },
+    "枪-长枪-Antigravity-XL2死亡激光": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Antigravity专用素材.swf",
+        "symbolName": "Antigravity/英雄萨姆4/枪-长枪-Antigravity-XL2死亡激光",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "XL2 死亡激光枪"
+      ],
+      "sourceFiles": [
+        "武器_长枪_突击步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Antigravity专用素材.swf",
+        "sourceSha256": "a5d08d7e663213b55060a96e951f8f15af4038be3cb5fd623bf90c45d25120d7",
+        "rootId": 461,
+        "linkage": "枪-长枪-Antigravity-XL2死亡激光",
+        "zoom": 2,
+        "fps": 30.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/6441d9e1_1__5353412282c8d431fab2.png": {
+            "fileSha256": "5353412282c8d431fab2b08a6abef8e31c09b5116699697104a45cc3bda7dcab",
+            "rgbaSha256": "65185963c0df578966091818cb26dae4caa94dd1df140a81b2487dd35bbd0d60"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 30.0,
+        "frameCount": 1,
+        "uri": "skins/6441d9e1_1__5353412282c8d431fab2.png",
+        "width": 922,
+        "height": 264,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/6441d9e1_1__5353412282c8d431fab2.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 922,
+          "height": 264,
+          "originX": 126.3,
+          "originY": 183.9
+        }
+      ]
+    },
+    "枪-长枪-Antigravity-XL2": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Antigravity专用素材.swf",
+        "symbolName": "Antigravity/英雄萨姆4/枪-长枪-Antigravity-XL2",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "XL2 激光枪"
+      ],
+      "sourceFiles": [
+        "武器_长枪_突击步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Antigravity专用素材.swf",
+        "sourceSha256": "a5d08d7e663213b55060a96e951f8f15af4038be3cb5fd623bf90c45d25120d7",
+        "rootId": 463,
+        "linkage": "枪-长枪-Antigravity-XL2",
+        "zoom": 2,
+        "fps": 30.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/62ad99a4_1__a08785919783ddc56bb6.png": {
+            "fileSha256": "a08785919783ddc56bb60c750db25c600860b843d1605e65791ed3a987eca5c6",
+            "rgbaSha256": "78774ce1cc5f41c6b2500b3b45481f876b57184af24d2242d6db232e59a47734"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 30.0,
+        "frameCount": 1,
+        "uri": "skins/62ad99a4_1__a08785919783ddc56bb6.png",
+        "width": 922,
+        "height": 264,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/62ad99a4_1__a08785919783ddc56bb6.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 922,
+          "height": 264,
+          "originX": 126.3,
+          "originY": 183.9
+        }
+      ]
+    },
+    "枪-长枪-Antigravity-XPML21制导": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Antigravity专用素材.swf",
+        "symbolName": "Antigravity/英雄萨姆4/枪-长枪-Antigravity-XPML21制导",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "XPML21 制导火箭发射器"
+      ],
+      "sourceFiles": [
+        "武器_长枪_发射器.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Antigravity专用素材.swf",
+        "sourceSha256": "a5d08d7e663213b55060a96e951f8f15af4038be3cb5fd623bf90c45d25120d7",
+        "rootId": 257,
+        "linkage": "枪-长枪-Antigravity-XPML21制导",
+        "zoom": 2,
+        "fps": 30.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/e55ddb69_1__6519260a63b9ade48048.png": {
+            "fileSha256": "6519260a63b9ade48048b61c4cd5ff9d9ee8338729e756125677b08f31edbd4e",
+            "rgbaSha256": "006ee1707000ba1721575bde831929931fd75f635b540638638903486b07f078"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 30.0,
+        "frameCount": 1,
+        "uri": "skins/e55ddb69_1__6519260a63b9ade48048.png",
+        "width": 991,
+        "height": 404,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/e55ddb69_1__6519260a63b9ade48048.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 991,
+          "height": 404,
+          "originX": 96.8,
+          "originY": 262.6
+        }
+      ]
+    },
+    "枪-长枪-Antigravity-A24毁灭者": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Antigravity专用素材.swf",
+        "symbolName": "Antigravity/英雄萨姆4/枪-长枪-Antigravity-A24毁灭者",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "A-24 毁灭者"
+      ],
+      "sourceFiles": [
+        "武器_长枪_狙击步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Antigravity专用素材.swf",
+        "sourceSha256": "a5d08d7e663213b55060a96e951f8f15af4038be3cb5fd623bf90c45d25120d7",
+        "rootId": 780,
+        "linkage": "枪-长枪-Antigravity-A24毁灭者",
+        "zoom": 2,
+        "fps": 30.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/11735b8f_1__ad0788f89c9a8cccda47.png": {
+            "fileSha256": "ad0788f89c9a8cccda47ff8a7576e2317958335d972e11bcc0bb2d9b303296af",
+            "rgbaSha256": "405ef5c26210b4e4bc47389d864139daa8482b6d9d5fbced0f6f99406a792564"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 30.0,
+        "frameCount": 1,
+        "uri": "skins/11735b8f_1__ad0788f89c9a8cccda47.png",
+        "width": 943,
+        "height": 356,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/11735b8f_1__ad0788f89c9a8cccda47.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 943,
+          "height": 356,
+          "originX": 191.2,
+          "originY": 226.3
+        }
+      ]
+    },
+    "枪-长枪-Antigravity-XPML21": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Antigravity专用素材.swf",
+        "symbolName": "Antigravity/英雄萨姆4/枪-长枪-Antigravity-XPML21",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "XPML21 火箭发射器"
+      ],
+      "sourceFiles": [
+        "武器_长枪_发射器.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Antigravity专用素材.swf",
+        "sourceSha256": "a5d08d7e663213b55060a96e951f8f15af4038be3cb5fd623bf90c45d25120d7",
+        "rootId": 259,
+        "linkage": "枪-长枪-Antigravity-XPML21",
+        "zoom": 2,
+        "fps": 30.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/7ab6286c_1__1510a74a8940618d0bd9.png": {
+            "fileSha256": "1510a74a8940618d0bd9d202ea84b59b09e2043942b3c64dee8727e5425ec9f3",
+            "rgbaSha256": "934bfe9ab6044185e7a958bcd0199fa3c57aee9e29590cf21637d12bfccb0a92"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 30.0,
+        "frameCount": 1,
+        "uri": "skins/7ab6286c_1__1510a74a8940618d0bd9.png",
+        "width": 991,
+        "height": 404,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/7ab6286c_1__1510a74a8940618d0bd9.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 991,
+          "height": 404,
+          "originX": 96.8,
+          "originY": 262.6
+        }
+      ]
+    },
+    "枪-长枪-Antigravity-SBC大炮": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Antigravity专用素材.swf",
+        "symbolName": "Antigravity/英雄萨姆4/枪-长枪-Antigravity-SBC大炮",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "SBC 大炮"
+      ],
+      "sourceFiles": [
+        "武器_长枪_发射器.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Antigravity专用素材.swf",
+        "sourceSha256": "a5d08d7e663213b55060a96e951f8f15af4038be3cb5fd623bf90c45d25120d7",
+        "rootId": 561,
+        "linkage": "枪-长枪-Antigravity-SBC大炮",
+        "zoom": 2,
+        "fps": 30.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/412f1e04_1__bd349c7bf9d64c97fb9f.png": {
+            "fileSha256": "bd349c7bf9d64c97fb9f068a5e2ee872511f08d83c27dfaef0a88d05dc8edf03",
+            "rgbaSha256": "d57a5c18fdb1f97e97eb4819227077ba8226c05ccaa3fc2a2b5fc23e94010d7e"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 30.0,
+        "frameCount": 1,
+        "uri": "skins/412f1e04_1__bd349c7bf9d64c97fb9f.png",
+        "width": 985,
+        "height": 360,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/412f1e04_1__bd349c7bf9d64c97fb9f.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 985,
+          "height": 360,
+          "originX": 330.1,
+          "originY": 325.9
         }
       ]
     }

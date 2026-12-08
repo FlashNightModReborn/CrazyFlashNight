@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/组件/制导火箭-尾迹" itemID="6b100000-000cc7d5" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="制导火箭-尾迹">
+      <layers>
+        <DOMLayer name="矢量" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0183105469" d="0.00463867188" tx="-56" ty="-4"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#48DCCB" alpha="0"/>
+                        <GradientEntry ratio="0.63" color="#54EFD4" alpha="0.5"/>
+                        <GradientEntry ratio="1" color="#D0FFEE" alpha="0.9"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1420 0[-1160 32 -820 72|-820 -80[-1160 -58 -1420 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

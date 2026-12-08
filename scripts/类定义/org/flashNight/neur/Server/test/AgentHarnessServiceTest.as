@@ -24,10 +24,12 @@ class org.flashNight.neur.Server.test.AgentHarnessServiceTest {
         var savedTimer = _root.帧计时器;
         var savedWorld = _root.gameworld;
         var savedPlayers = _root.当前玩家总数;
+        var savedControl = _root.控制目标;
+        var savedInput = _root.GameInput;
         var savedModeKeys:Array = [_root.键1,_root.键2,_root.键3,_root.键4,_root.键5];
         var modeHero:MovieClip;
         var savedHeroKeys = {
-            left: _root.左键, right: _root.右键, interact: _root.互动键, wskill: _root.武器技能键
+            left: _root.左键, right: _root.右键, interact: _root.互动键, wskill: _root.武器技能键, transform: _root.武器变形键
         };
 
         try {
@@ -91,6 +93,21 @@ class org.flashNight.neur.Server.test.AgentHarnessServiceTest {
             var modes:Array=["空手","兵器","手枪","长枪","手雷"];
             var selected:Array=[];
             modeHero=_root.createEmptyMovieClip("__harnessModeTest",_root.getNextHighestDepth());
+            _root.控制目标 = modeHero._name;
+            _root.GameInput = {passiveActive:false};
+            _root.武器变形键 = 246;
+            _root.gameCommands["agentHarnessCmd"]({sub:"world_act",requestId:"transform",act:"tap_key",key:"weapon_transform",durationFrames:4});
+            check(_root.按键输入检测(modeHero,246) === true, "transform alias uses the actor's remapped key");
+            check(!_root.按键输入检测({_name:"other"},246), "another actor cannot consume the virtual transform key");
+            _root.gameCommands["agentHarnessCmd"]({sub:"world_act",requestId:"otherKey",act:"tap_key",key:"245",durationFrames:4});
+            check(!_root.按键输入检测(modeHero,245), "other virtual keys do not enter the transform key path");
+            _root.GameInput.passiveActive = true;
+            check(!_root.按键输入检测(modeHero,246), "passive input keeps control of the transform key");
+            _root.GameInput.passiveActive = false;
+            _root._agentHarnessActive = false;
+            check(!_root.按键输入检测(modeHero,246), "unbound virtual transform input is ignored");
+            _root._agentHarnessActive = true;
+            AgentHarnessService.resetVirtualInput();
             modeHero.__modeSelections=selected;
             modeHero.攻击模式切换=function(mode:String):Void { this.__modeSelections.push(mode); };
             modeHero.攻击模式切换("receiver_probe");
@@ -185,11 +202,14 @@ class org.flashNight.neur.Server.test.AgentHarnessServiceTest {
             if(modeHero) modeHero.removeMovieClip();
             _root.gameworld = savedWorld;
             _root.当前玩家总数 = savedPlayers;
+            _root.控制目标 = savedControl;
+            _root.GameInput = savedInput;
             for(var restoredKey:Number=0;restoredKey<5;restoredKey++) _root["键"+(restoredKey+1)]=savedModeKeys[restoredKey];
             _root.左键 = savedHeroKeys.left;
             _root.右键 = savedHeroKeys.right;
             _root.互动键 = savedHeroKeys.interact;
             _root.武器技能键 = savedHeroKeys.wskill;
+            _root.武器变形键 = savedHeroKeys.transform;
         }
 
         trace("AgentHarnessServiceTest Tests Passed: " + _passed);

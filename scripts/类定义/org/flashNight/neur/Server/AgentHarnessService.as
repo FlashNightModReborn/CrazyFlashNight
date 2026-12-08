@@ -663,7 +663,22 @@ class org.flashNight.neur.Server.AgentHarnessService {
             doses:memory == null ? 0 : memory.doses,
             observedDrops:memory == null ? 0 : memory.observedDrops,
             lastBefore:injector.lastBefore, lastAfter:injector.lastAfter, lastError:injector.lastError};
-        return {weapons:weapons, titanium:titanium, unified:unified, emergencyInjection:emergency};
+        var shots:Array = [];
+        var region:MovieClip = hero._parent.子弹区域;
+        for (var key:String in region) {
+            var clip:MovieClip = region[key];
+            if (typeof clip != "movieclip" || clip._parent !== region || clip.发射者 !== hero._name) continue;
+            var shot:Object = {id:clip._name, type:clip.子弹种类, asset:clip.baseAsset};
+            if (typeof clip.area == "movieclip" && clip.area._parent === clip) {
+                var bounds:Object = clip.area.getBounds(clip);
+                shot.areaWidth = bounds.xMax - bounds.xMin;
+                shot.areaHeight = bounds.yMax - bounds.yMin;
+            }
+            shots.push(shot);
+            if (shots.length == 8) break;
+        }
+        return {weapons:weapons, titanium:titanium, unified:unified, emergencyInjection:emergency,
+            longGunBullet:hero.长枪属性.bullet, primaryBullet:hero.man.子弹属性.子弹种类, projectiles:shots};
     }
 
     private static function keyCodeForName(name:String, hero:MovieClip):Number {
@@ -677,6 +692,7 @@ class org.flashNight.neur.Server.AgentHarnessService {
         if (name == "run" || name == "shift" || name == "奔跑" || name == "奔跑键") return isNaN(Number(_root.奔跑键)) ? 16 : Number(_root.奔跑键);
         if (name == "interact" || name == "互动" || name == "互动键") return isNaN(Number(_root.互动键)) ? 69 : Number(_root.互动键);
         if (name == "weapon_skill" || name == "武器技能" || name == "武器技能键") return Number(_root.武器技能键);
+        if (name == "weapon_transform" || name == "武器变形" || name == "武器变形键") return Number(_root.武器变形键);
         if (name == "switch_weapon" || name == "切换武器" || name == "切换武器键") return Number(_root.切换武器键 != undefined ? _root.切换武器键 : (hero != null ? hero.切换武器键 : NaN));
         if (name == "drug_switch" || name == "药剂切换" || name == "药剂组切换键") return Number(_root["药剂组切换键"]);
         if (name.indexOf("quick_skill_") == 0) return Number(_root["快捷技能栏键" + name.substr(12)]);

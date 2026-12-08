@@ -860,4 +860,69 @@
       </profiles>
     </balance>
   </item>
+  <item weapontype="狙击步枪">
+    <name>A-24 毁灭者</name>
+    <displayname>A-24 毁灭者</displayname>
+    <icon>Antigravity-A24毁灭者</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>800000</price>
+    <description>从麦斯威尔·艾奇逊的早期设计改造而来的重型榴弹步枪。紧凑的枪身配着鼓式弹匣和光学瞄具，打出的高速榴弹能贯穿沿途倒下的敌人，遇上扛住直击的目标或达到穿刺上限便会爆开。</description>
+    <blockedTags>弹药</blockedTags>
+    <data>
+      <level>55</level>
+      <weight>10</weight>
+      <dressup>枪-长枪-Antigravity-A24毁灭者</dressup>
+      <capacity>10</capacity>
+      <split>1</split>
+      <diffusion>2</diffusion>
+      <interval>500</interval>
+      <singleshoot>true</singleshoot>
+      <velocity>55</velocity>
+      <bullet>毁灭者穿刺榴弹</bullet>
+      <sound>re_sniper_Barret.wav</sound>
+      <muzzle>巴雷特枪火</muzzle>
+      <bullethit>火花</bullethit>
+      <clipname>榴弹弹药</clipname>
+      <bulletsize>50</bulletsize>
+      <power>3778</power>
+      <impact>5</impact>
+      <reloadPenalty>0</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>2</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>2500</magPrice>
+          <weightLayers>1</weightLayers>
+          <category>2</category>
+          <formula>1</formula>
+          <status>unresolved</status>
+          <displayEligible>false</displayEligible>
+          <inputDigest>fnv1a32:3f7bac7f</inputDigest>
+          <auditRef>weapon:A-24 毁灭者:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+    <lifecycle>
+      <attr_0>
+        <skillInteraction>independent</skillInteraction>
+        <init>
+          <initRoutines>A24毁灭者初始化</initRoutines>
+          <initParam>
+            <pierceLimit>6</pierceLimit>
+          </initParam>
+        </init>
+        <cycle>
+          <cycleRoutines>A24毁灭者周期</cycleRoutines>
+        </cycle>
+      </attr_0>
+    </lifecycle>
+  </item>
 </root>

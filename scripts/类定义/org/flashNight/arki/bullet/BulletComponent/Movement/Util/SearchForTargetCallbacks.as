@@ -20,6 +20,19 @@
  *   C2: 缓存刷新（长度变化）时自动重置搜索进度，保证一致性。
  */
 class org.flashNight.arki.bullet.BulletComponent.Movement.Util.SearchForTargetCallbacks {
+    /** Clear stale bindings, including a replacement MovieClip at the same AVM1 path. */
+    public static function resolveSam4BoundTarget(projectile:Object):MovieClip {
+        #include "../macros/FLAG_UNIT_BULLET.as"
+        var target:MovieClip = projectile.sam4BoundTarget;
+        if (target && target.hp > 0 && target._killed !== true && target._parent === _root.gameworld
+                && (target.flags & FLAG_UNIT_BULLET) == 0
+                && (projectile.sam4BoundTargetDispatcher === undefined
+                    || target.dispatcher === projectile.sam4BoundTargetDispatcher)) return target;
+        delete projectile.sam4BoundTarget;
+        delete projectile.sam4BoundTargetDispatcher;
+        return null;
+    }
+
     /**
      * 构造目标搜索回调函数
      * @param config 导弹配置对象
@@ -30,6 +43,13 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.Util.SearchForTargetCa
             if(this.targetObject.cf6FixedFlight===true){
                 if(!org.flashNight.arki.scene.Cf6DamageGroups.enforceTarget(this.targetObject))return false;
                 this.target=this.targetObject.cf6BoundTarget;this.hasTarget=true;return true;
+            }
+            var bound:MovieClip = this.targetObject.sam4BoundTarget;
+            var identity:Object = this.targetObject.sam4BoundTargetDispatcher;
+            if (bound === null && identity === undefined) return false; // Keep the launch direction of an unbound salvo.
+            if (bound !== undefined || identity !== undefined) {
+                bound = SearchForTargetCallbacks.resolveSam4BoundTarget(this.targetObject);
+                if (bound) { this.target = bound; this.hasTarget = true; return true; }
             }
             var gw:MovieClip = _root.gameworld;
             var currentShooter:MovieClip = gw[this.shooter];

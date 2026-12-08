@@ -1,5 +1,6 @@
 ﻿// 文件路径：org/flashNight/arki/bullet/BulletComponent/Movement/Util/TrackTargetCallbacks.as
 import org.flashNight.arki.unit.UnitUtil;
+import org.flashNight.arki.bullet.BulletComponent.Movement.Util.SearchForTargetCallbacks;
 
 /**
  * 目标追踪回调生成器（比例导引算法实现）
@@ -33,6 +34,9 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.Util.TrackTargetCallba
             if(targetObject.cf6FixedFlight===true){
                 if(!org.flashNight.arki.scene.Cf6DamageGroups.enforceTarget(targetObject))return;
                 this.target=targetObject.cf6BoundTarget;this.hasTarget=true;
+            } else if ((targetObject.sam4BoundTargetDispatcher !== undefined || targetObject.sam4BoundTarget != null)
+                    && !SearchForTargetCallbacks.resolveSam4BoundTarget(targetObject)) {
+                this.target = null;
             }
             if (!this.target || this.target.hp <= 0) {
                 this.changeState("SearchTarget");

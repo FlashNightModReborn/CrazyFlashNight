@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-199" itemID="6b100000-000a9f1e" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="limit-199">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!10500 1440|10500 1411[10500 1400 10494 1391|10486 1379[10480 1370 10480 1359|10480 1341[10480 1330 10474 1321|10466 1309[10460 1300 10460 1289|10460 1190|10640 1190|10550 1118[10540 1110 10528 1107|10512 1103[10500 1100 10490 1093|10183 860[10170 850 10155 844|10130 834[10120 830 10114 821|10106 809[10100 800 10090 795|10030 765[10020 760 10014 751|10006 739[10000 730 9989 730|9910 730|9910 720|9420 720|9428 780[9430 800 9439 818|9460 860|9460 890|9530 1004[9540 1020 9546 1038|9560 1080|9580 1090|9600 1150|9620 1160|9640 1220|9660 1230|9690 1310|9710 1320|9730 1380|9750 1390|9770 1440|10500 1440" fillStyle0="1"/>
+                    <Edge edges="!10988 1440[11000 1440 11012 1443|11040 1450|11012 1422[11000 1410 10985 1401|10950 1380|10690 1380|10700 1440|10988 1440" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.25" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#858482"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!9422 748|11161 1492" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.27" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!10500 1440|10500 1411[10500 1400 10494 1391|10486 1379[10480 1370 10480 1359|10480 1341[10480 1330 10474 1321|10466 1309[10460 1300 10460 1289|10460 1190|10640 1190|10550 1118[10540 1110 10528 1107|10512 1103[10500 1100 10490 1093|10183 860[10170 850 10155 844|10130 834[10120 830 10114 821|10106 809[10100 800 10090 795|10030 765[10020 760 10014 751|10006 739[10000 730 9989 730|9910 730|9910 720|9420 720|9428 780[9430 800 9439 818|9460 860|9460 890|9530 1004[9540 1020 9546 1038|9560 1080|9580 1090|9600 1150|9620 1160|9640 1220|9660 1230|9690 1310|9710 1320|9730 1380|9750 1390|9770 1440|10500 1440" strokeStyle="1"/>
+                    <Edge edges="!10988 1440[11000 1440 11012 1443|11040 1450|11012 1422[11000 1410 10985 1401|10950 1380|10690 1380|10700 1440|10988 1440" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.35" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!10640 1190|10540 1110|10500 1100|10170 850|10120 830|10100 800|10020 760|10000 730|9910 730|9910 720|9420 720|9430 800|9460 860|9460 890|9540 1020|9560 1080|9580 1090|9600 1150|9620 1160|9640 1220|9660 1230|9690 1310|9710 1320|9730 1380|9750 1390|9770 1440" strokeStyle="1"/>
+                    <Edge edges="!11040 1450|11000 1410|10950 1380" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

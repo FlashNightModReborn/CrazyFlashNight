@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/分件/Laser/near-upper" itemID="6b100000-000b7533" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="near-upper">
+      <layers>
+        <DOMLayer name="near-upper" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0211853027" c="-0.0211853027" d="0" ty="160.765"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#383B40" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#797A7D" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#C4C3BC" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#89888A" alpha="1"/>
+                        <GradientEntry ratio="1" color="#42464B" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!9710 2910|9710 3050|9700 3050|9700 3190|9710 3190|9710 3520|9720 3520|9910 3520|10310 3520|11220 3520|11220 2910|10760 2910|9910 2910|9840 2910|9710 2910" fillStyle0="1"/>
+                    <Edge edges="!12100 2910|11690 2910|11690 3520|12100 3520|12160 3520|12300 3520|12720 3520|15580 3520|15580 3550|15580 3560|18340 3560|18350 3550|18350 3460|18420 3440|18420 3393[18420 3380 18429 3371|18441 3359[18450 3350 18450 3337|18450 3090|18430 3070|18430 3000|18381 2979[18360 2970 18357 2947|18350 2880|18340 2870|15580 2870|15570 2910|15550 2910|14720 2910|13010 2910|12300 2910|12160 2910|12100 2910" fillStyle0="1"/>
+                    <Edge edges="!11350 3090|11560 3090|11570 3100|11570 3020|11340 3020|11340 3100|11350 3090" fillStyle0="1"/>
+                    <Edge edges="!9600 3390|9550 3390|9550 3410|9600 3390" fillStyle0="1"/>
+                    <Edge edges="!11570 3490|11570 3440|11528 3447[11510 3450 11492 3450|11418 3450[11400 3450 11382 3447|11340 3440|11340 3490|11570 3490" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Laser/limit-29" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-16" itemID="6b100000-000d0125" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="limit-16">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!9440 5140|9440 5560|9960 5560|9960 5130|9960 4870|9950 4770|9929 4777[9920 4780 9911 4780|9489 4780[9480 4780 9471 4777|9450 4770|9440 4880|9440 5140" fillStyle0="1"/>
+                    <Edge edges="!9930 4810|9930 4820|9920 4820|9930 4810" fillStyle0="1"/>
+                    <Edge edges="!9860 5390|9870 5390|9870 5400|9860 5390" fillStyle0="1"/>
+                    <Edge edges="!9560 5400|9560 5410|9580 5430|9590 5450|9580 5450|9570 5470|9580 5480|9570 5480|9540 5480|9530 5490|9530 5480|9510 5460|9500 5440|9510 5440|9550 5410|9560 5400" fillStyle0="1"/>
+                    <Edge edges="!9870 5400|9880 5410|9900 5430|9870 5480|9860 5490|9860 5480|9830 5460|9830 5420|9870 5410|9870 5400" fillStyle0="1"/>
+                    <Edge edges="!9820 5410|9830 5410|9830 5420|9820 5410" fillStyle0="1"/>
+                    <Edge edges="!9820 5470|9820 5460|9830 5460|9820 5470" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#69666B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!9450 4770|9460 4830|9960 4830|9950 4770|9450 4770" fillStyle0="1"/>
+                    <Edge edges="!9920 4820|9930 4810|9930 4820|9920 4820" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#211F22"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!9440 5100|9440 5210|9960 5210|9960 5100|9440 5100" fillStyle0="1"/>
+                    <Edge edges="!9450 5510|9470 5510|9470 5560|9690 5560|9580 5480|9530 5490|9480 5420|9440 5420|9440 5560|9450 5510" fillStyle0="1"/>
+                    <Edge edges="!9820 5480|9710 5560|9930 5560|9930 5430|9910 5430|9870 5490|9820 5480" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.27" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!9440 5140|9440 5560|9960 5560|9960 5130|9960 4870|9950 4770|9929 4777[9920 4780 9911 4780|9489 4780[9480 4780 9471 4777|9450 4770|9440 4880|9440 5140" strokeStyle="1"/>
+                    <Edge edges="!9930 4810|9930 4820|9920 4820|9930 4810" strokeStyle="1"/>
+                    <Edge edges="!9860 5390|9870 5390|9870 5400|9860 5390" strokeStyle="1"/>
+                    <Edge edges="!9560 5400|9560 5410|9580 5430|9590 5450|9580 5450|9570 5470|9580 5480|9570 5480|9540 5480|9530 5490|9530 5480|9510 5460|9500 5440|9510 5440|9550 5410|9560 5400" strokeStyle="1"/>
+                    <Edge edges="!9870 5400|9880 5410|9900 5430|9870 5480|9860 5490|9860 5480|9830 5460|9830 5420|9870 5410|9870 5400" strokeStyle="1"/>
+                    <Edge edges="!9820 5410|9830 5410|9830 5420|9820 5410" strokeStyle="1"/>
+                    <Edge edges="!9820 5470|9820 5460|9830 5460|9820 5470" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

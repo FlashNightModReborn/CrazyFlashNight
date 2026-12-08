@@ -16,6 +16,7 @@ import org.flashNight.arki.bullet.BulletComponent.Chain.HalfPierceBudget;
 import org.flashNight.arki.component.Damage.*;
 import org.flashNight.arki.bullet.Factory.*;
 import org.flashNight.arki.bullet.BulletComponent.Movement.Util.*;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4PierceDetonate;
 
 class org.flashNight.arki.bullet.Factory.BulletFactory {
 
@@ -152,6 +153,7 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
         #include "../macros/FLAG_TRANSPARENCY.as"
         #include "../macros/FLAG_RAY.as"
         #include "../macros/FLAG_UNIT_BULLET.as"
+        #include "../macros/FLAG_PIERCE.as"
 
         var gameWorld:MovieClip = _root.gameworld,
             // === 位掩码批量检测：四种核心子弹类型快速识别 ===
@@ -317,6 +319,10 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
 
         // 绑定生命周期逻辑
         lifecycle.bindLifecycle(bulletInstance);
+        if (Obj.sam4PierceLimit !== undefined && !isTransparent && !isChain && !isUnitBullet
+                && (Obj.flags & FLAG_PIERCE) != 0) {
+            Sam4PierceDetonate.bindFlight(bulletInstance);
+        }
         if (bulletInstance.continuationChance > 0 && !isChain && lifecycle === NormalBulletLifecycle.BASIC
                 && HalfPierceBudget.accepts(bulletInstance)
                 && Obj.timedDetonation == null && Obj.explosionScatter == null) {

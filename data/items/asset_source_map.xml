@@ -5,7 +5,7 @@
   <!-- orphan="true" = XML present in LIBRARY/ but not in DOMDocument <Include>; 
        Flash IDE library panel cannot see it but .swf compile may still expose linkage -->
 
-  <!-- 6009 unique assets -->
+  <!-- 6033 unique assets -->
   <asset id="(劣质)蓝色刀光" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="尚未整理/(劣质)蓝色刀光/(劣质)蓝色刀光" />
   <asset id="0" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器/武器部分/mk23/MK23手枪" />
   <asset id="1" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器1/武器本体/PKM战术版/元件 16" />
@@ -69,6 +69,8 @@
   <asset id="Noah_serumSplash" swf="flashswf/movies/尸母巢穴巨型尸母.swf" />
   <asset id="PIGBOY" swf="flashswf/arts/new/pigboy.swf" />
   <asset id="PTXOA馆长_JohnWick系列" swf="flashswf/arts/new/PTXOA馆长_JohnWick系列.swf" symbolName="JohnWick" />
+  <asset id="SBC穿刺铀制炮弹" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/SBC穿刺铀制炮弹" />
+  <asset id="XL2慢光脉冲弹" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/XL2慢光脉冲弹" />
   <asset id="_loc119_" swf="flashswf/arts/things0.swf" symbolName="神秘文件夹/神秘影片剪辑" />
   <asset id="a_ImpactSparks" swf="flashswf/arts/things0.swf" symbolName="MovieClip/sprite 191" />
   <asset id="buff详细图标" swf="flashswf/arts/新版人物文字信息.swf" symbolName="素材-buff详细图标/buff详细图标" />
@@ -723,6 +725,13 @@
   <asset id="图标-Andy装头" swf="flashswf/arts/things.swf" symbolName="0.防具相关/01.Andy套装相关/图标-Andy装头" />
   <asset id="图标-Andy装手套" swf="flashswf/arts/things.swf" symbolName="0.防具相关/01.Andy套装相关/图标-Andy装手套" />
   <asset id="图标-Andy装鞋" swf="flashswf/arts/things.swf" symbolName="0.防具相关/01.Andy套装相关/图标-Andy装鞋" />
+  <asset id="图标-Antigravity-A24毁灭者" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/图标-Antigravity-A24毁灭者" />
+  <asset id="图标-Antigravity-SBC大炮" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/图标-Antigravity-SBC大炮" />
+  <asset id="图标-Antigravity-XL2" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/图标-Antigravity-XL2" />
+  <asset id="图标-Antigravity-XL2死亡激光" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/图标-Antigravity-XL2死亡激光" />
+  <asset id="图标-Antigravity-XPML21" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/图标-Antigravity-XPML21" />
+  <asset id="图标-Antigravity-XPML21制导" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/图标-Antigravity-XPML21制导" />
+  <asset id="图标-Antigravity-炮弹弹药" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/图标-Antigravity-炮弹弹药" />
   <asset id="图标-A兵团三相猪鼻式防毒面具" swf="flashswf/arts/new/3XD的素材.swf" symbolName="4人物服饰外观/一部分服饰2/做的新玩意/A兵团三相猪鼻式防毒面具/做的新玩意/独眼龙防毒面具/衣服/Symbol 9191" />
   <asset id="图标-A兵团制式套装改造图纸" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="情报物品相关/图标-A兵团制式套装改造图纸" />
   <asset id="图标-A兵团制式战术手套" swf="flashswf/arts/things.swf" symbolName="0.防具相关/05.A兵套/图标-A兵团制式战术手套" />
@@ -3903,6 +3912,8 @@
   <asset id="敌人-闪流步兵" swf="flashswf/arts/new/军阀新人物合集.swf" />
   <asset id="敌人-防护服士兵" swf="flashswf/arts/new/素材库-下水道怪物.swf" />
   <asset id="敌人-防爆服僵尸" swf="flashswf/arts/new/3XD做的npc.swf" symbolName="防爆服僵尸/代码层/敌人-防爆服僵尸" />
+  <asset id="敌人-阿蒙-一阶段" swf="flashswf/arts/new/魔神阿蒙.swf" symbolName="阿蒙/敌人-阿蒙-一阶段" />
+  <asset id="敌人-阿蒙-二阶段" swf="flashswf/arts/new/魔神阿蒙.swf" symbolName="阿蒙/敌人-阿蒙-二阶段" />
   <asset id="敌人-雪女" swf="flashswf/arts/things4.swf" />
   <asset id="敌人-霜精之王" swf="flashswf/arts/new/阿特拉斯素材.swf" symbolName="霜精王/敌人-霜精之王" />
   <asset id="敌人-飞刀小子" swf="flashswf/arts/things5.swf" />
@@ -4127,6 +4138,12 @@
   <asset id="枪-长枪-AUG狱火" swf="flashswf/arts/new/变体武器.swf" symbolName="1.枪械相关/长枪/AUG/1.狱火/枪-长枪-AUG狱火" />
   <asset id="枪-长枪-AWM狙击步枪" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/AWM狙击步枪/长枪/枪-长枪-AK74" />
   <asset id="枪-长枪-AWP" swf="flashswf/arts/things.swf" symbolName="1.枪械相关/长枪/枪-长枪-AWP" />
+  <asset id="枪-长枪-Antigravity-A24毁灭者" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/枪-长枪-Antigravity-A24毁灭者" />
+  <asset id="枪-长枪-Antigravity-SBC大炮" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/枪-长枪-Antigravity-SBC大炮" />
+  <asset id="枪-长枪-Antigravity-XL2" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/枪-长枪-Antigravity-XL2" />
+  <asset id="枪-长枪-Antigravity-XL2死亡激光" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/枪-长枪-Antigravity-XL2死亡激光" />
+  <asset id="枪-长枪-Antigravity-XPML21" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/枪-长枪-Antigravity-XPML21" />
+  <asset id="枪-长枪-Antigravity-XPML21制导" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/枪-长枪-Antigravity-XPML21制导" />
   <asset id="枪-长枪-Benelli-M4-Select" swf="flashswf/arts/new/黑洞军工.swf" symbolName="1.长枪/枪-长枪-Benelli-M4-Select" />
   <asset id="枪-长枪-CAR" swf="flashswf/arts/new/3102&amp;Leave.swf" symbolName="TTF2/枪-长枪-CAR" />
   <asset id="枪-长枪-Codex-AK47火麒麟" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/AK47火麒麟/枪-长枪-Codex-AK47火麒麟" />
@@ -4367,6 +4384,7 @@
   <asset id="武士铁血剑匣" swf="flashswf/arts/new/fs配置素材.swf" />
   <asset id="武士铁血肩炮" swf="flashswf/arts/new/fs配置素材.swf" />
   <asset id="武士铁血腕刃" swf="flashswf/arts/new/fs配置素材.swf" />
+  <asset id="毁灭者穿刺榴弹" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/毁灭者穿刺榴弹" />
   <asset id="毒刺" swf="flashswf/arts/new/公共素材位0.swf" symbolName="未命名文件夹 1/毒刺" />
   <asset id="毒泡子弹" swf="flashswf/arts/new/素材库-下水道怪物.swf" symbolName="子弹-毒液球/毒泡子弹" />
   <asset id="毒泡爆炸" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="1.特效文件夹/07.青绿色系/绿色爆炸/MovieClip/毒泡爆炸" />
@@ -5875,6 +5893,8 @@
   <asset id="药剂动画" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="特效-动画与文字组/药剂动画" />
   <asset id="药剂动画-2" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="特效-动画与文字组/药剂动画-2" />
   <asset id="获得任务奖励" swf="flashswf/UI/获得任务奖励.swf" symbolName="sprite/获得任务奖励" />
+  <asset id="萨姆制导火箭弹" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/萨姆制导火箭弹" />
+  <asset id="萨姆地狱火箭弹" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/萨姆地狱火箭弹" />
   <asset id="落英缤纷" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="1.特效文件夹/05.粉紫色系/落英缤纷/落英缤纷" />
   <asset id="蓝旋反坦克炮弹" swf="flashswf/arts/new/lady.swf" symbolName="特效文件存放/蓝旋反坦克炮文件/蓝旋反坦克炮弹" />
   <asset id="蓝环章鱼烧" swf="flashswf/arts/new/蓝环章鱼烧.swf" symbolName="一些素材制作过程中的副产物/蓝环章鱼烧" />

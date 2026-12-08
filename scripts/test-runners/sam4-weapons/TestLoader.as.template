@@ -1,0 +1,7 @@
+﻿if (!_root.装备生命周期函数) _root.装备生命周期函数 = {};
+#include "逻辑/装备函数/萨姆武器组.as"
+#include "逻辑/装备函数/SBC大炮.as"
+trace("FocusedTestRunId sam4-weapons Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTest.runAllTests();
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonTest.runAllTests();
+trace("FocusedTestRunId sam4-weapons Complete: __FOCUSED_RUN_ID__");

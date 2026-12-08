@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/分件/Cannon/rear-band" itemID="6b100000-000c46e6" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="rear-band">
+      <layers>
+        <DOMLayer name="rear-band" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.167608643" c="-0.167608643" d="0" ty="239.865"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#242B2C" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#465452" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#697570" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#465351" alpha="1"/>
+                        <GradientEntry ratio="1" color="#262C2C" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2111 4886[2120 4880 2126 4871|2141 4845[2150 4830 2167 4830|2350 4830|2357 4858[2360 4870 2360 4882|2360 5000|2370 5000|2370 5108[2370 5130 2376 5151|2390 5200|2369 5207[2360 5210 2352 5215|2249 5274[2220 5290 2187 5290|2090 5290|2090 7060|2090 7137[2090 7170 2118 7188|2191 7234[2200 7240 2206 7249|2214 7261[2220 7270 2230 7274|2260 7286[2270 7290 2276 7299|2284 7311[2290 7320 2300 7325|2351 7351[2370 7360 2385 7375|2420 7410|2450 7410|2490 7440|2520 7440|2560 7470|2590 7470|2630 7500|2660 7500|2709 7528[2730 7540 2754 7537|2820 7530|2820 4050|2810 4050|2810 3960|2820 3960|2820 2060|2755 2052[2740 2050 2728 2059|2700 2080|2670 2080|2630 2110|2600 2110|2572 2131[2560 2140 2545 2144|2504 2154[2480 2160 2460 2174|2332 2265[2310 2280 2286 2292|2240 2315[2230 2320 2224 2329|2216 2341[2210 2350 2200 2355|2143 2383[2130 2390 2118 2399|2102 2411[2090 2420 2090 2435|2090 2470|2090 4070|2080 4070|2080 4350|2090 4350|2090 4900|2111 4886" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Cannon/limit-9" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -336,6 +336,8 @@ _root.__boot.f37_8 = function() {
     #include "../逻辑/装备函数/剑圣手甲.as"
     #include "../逻辑/装备函数/剑圣装甲鞋.as"
     #include "../逻辑/装备函数/九命猫妖.as"
+    #include "../逻辑/装备函数/萨姆武器组.as"
+    #include "../逻辑/装备函数/SBC大炮.as"
 };
 _root.__boot.f38 = function() {
     #include "../逻辑/功能函数/功能函数_fs_兵器攻击检测.as"

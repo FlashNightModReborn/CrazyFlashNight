@@ -1295,6 +1295,75 @@
         </attribute>
     </bullet>
 
+    <bullet>
+        <name>萨姆地狱火箭弹</name>
+        <movement>
+            <func>accelerated</func>
+        </movement>
+        <attribute>
+            <unitBullet>
+                <hitPoint>3</hitPoint>
+                <hitEffect>火花</hitEffect>
+                <zTolerance>25</zTolerance>
+            </unitBullet>
+        </attribute>
+    </bullet>
+    <bullet>
+        <name>萨姆制导火箭弹</name>
+        <movement>
+            <func>DefaultMissile</func>
+            <param>
+                <missileConfig>rocket</missileConfig>
+                <usePreLaunch>false</usePreLaunch>
+            </param>
+        </movement>
+        <attribute>
+            <unitBullet>
+                <hitPoint>3</hitPoint>
+                <hitEffect>火花</hitEffect>
+                <zTolerance>25</zTolerance>
+            </unitBullet>
+        </attribute>
+    </bullet>
+    <bullet>
+        <name>毁灭者穿刺榴弹</name>
+        <attribute>
+            <pierceLimit>6</pierceLimit>
+            <hitMark>弹坑</hitMark>
+        </attribute>
+    </bullet>
+    <bullet>
+        <name>XL2慢光脉冲弹</name>
+        <attribute>
+            <hitMark>灼烧弹坑</hitMark>
+        </attribute>
+    </bullet>
+    <bullet>
+        <name>XL2死亡激光射线</name>
+        <attribute>
+            <hitMark>灼烧弹坑</hitMark>
+            <pierceLimit>20</pierceLimit>
+            <rayConfig>
+                <rayLength>750</rayLength>
+                <rayMode>pierce</rayMode>
+                <vfxStyle>prism</vfxStyle>
+                <vfxPreset>ra2_prism</vfxPreset>
+                <primaryColor>0x39FF14</primaryColor>
+                <secondaryColor>0xD8FFD8</secondaryColor>
+                <thickness>4.0</thickness>
+                <visualDuration>4</visualDuration>
+                <fadeOutDuration>2</fadeOutDuration>
+                <damageFalloff>0.95</damageFalloff>
+            </rayConfig>
+        </attribute>
+    </bullet>
+    <bullet>
+        <name>SBC穿刺铀制炮弹</name>
+        <attribute>
+            <pierceLimit>3</pierceLimit>
+            <hitMark>弹坑</hitMark>
+        </attribute>
+    </bullet>
     <!-- ========== 联弹「模板 × 单元体」双层配置 ==========
          模板声明联弹前缀的弹壳派生规则（casingMap：单元体材质→弹壳名）与属性覆盖；
          单元体在自身 <bullet> 条目上用 <chainUnit><material>…</material></chainUnit> 声明参与派生。

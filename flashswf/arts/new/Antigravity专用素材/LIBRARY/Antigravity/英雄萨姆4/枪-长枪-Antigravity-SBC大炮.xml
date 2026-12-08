@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/枪-长枪-Antigravity-SBC大炮" itemID="6b100000-000b3c73" linkageExportForAS="true" linkageIdentifier="枪-长枪-Antigravity-SBC大炮" linkageExportInFirstFrame="true">
+  <timeline>
+    <DOMTimeline name="枪-长枪-Antigravity-SBC大炮">
+      <layers>
+        <DOMLayer name="停止" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="枪口接口" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/组件/枪口标记" name="枪口位置">
+                  <matrix>
+                    <Matrix tx="302.65" ty="-67"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="原生分件" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-SBC大炮-动画" name="动画">
+                  <matrix>
+                    <Matrix a="0.519577026" d="0.519577026" tx="-176.65" ty="-190.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

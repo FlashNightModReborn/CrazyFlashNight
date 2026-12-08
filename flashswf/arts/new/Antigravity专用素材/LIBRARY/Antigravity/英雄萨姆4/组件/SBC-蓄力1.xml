@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/组件/SBC-蓄力1" itemID="6b100000-000adb46" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="SBC-蓄力1">
+      <layers>
+        <DOMLayer name="枪口辉光" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="0.0305175781" d="0.0512695312" tx="2"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FFE2AA" alpha="0.55"/>
+                        <GradientEntry ratio="0.38" color="#C47830" alpha="0.418"/>
+                        <GradientEntry ratio="1" color="#C47830" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!540 0[539 -175 501 -327[462 -479 394 -594[325 -709 235 -774[144 -839 40 -840[-64 -839 -155 -774[-245 -709 -314 -594[-382 -479 -421 -327[-459 -175 -460 0[-459 175 -421 327[-382 479 -314 594[-245 709 -155 774[-64 839 40 840[144 839 235 774[325 709 394 594[462 479 501 327[539 175 540 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="0.0115966797" d="0.0194824219" tx="1"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FFE2AA" alpha="0.55"/>
+                        <GradientEntry ratio="0.38" color="#C47830" alpha="0.418"/>
+                        <GradientEntry ratio="1" color="#C47830" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!210 0[208 -136 154 -226[101 -316 20 -319[-61 -316 -114 -226[-168 -136 -170 0[-168 136 -114 226[-61 316 20 319[101 316 154 226[208 136 210 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -669,17 +669,19 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
      * 引用，避免“单位 MISS 后同帧撞墙”把 target-dependent 旧钩子施加到闪避者。
      * 地图钩子只负责爆炸/消弹等弹体生命周期，异常不得截断统一终止收尾。
      */
-    private static function fireMapHitHook(bullet:Object):Void {
-        if (!bullet) return;
+    private static function fireMapHitHook(bullet:Object, ownsVanish:Boolean):Boolean {
+        if (!bullet) return false;
         bullet.hitTarget = null;
         bullet.命中对象 = null;
         var hook:Function = bullet.击中地图时触发函数;
-        if (typeof hook != "function") return;
+        if (typeof hook != "function") return false;
         try {
-            hook.call(bullet);
+            var played = hook.call(bullet);
+            return ownsVanish && played === true;
         } catch (mapHookError) {
             trace("[BulletQueueProcessor] map hit hook failed: " + mapHookError);
         }
+        return false;
     }
 
     /** 新模式专用入口：预算/几何/身份守门先于 RNG、伤害与任何命中副作用。 */
@@ -3288,6 +3290,7 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
             for (bulletIndex = 0; bulletIndex < sortedLength; bulletIndex++) {
                 bullet = sortedArr[bulletIndex];
                 flags = bullet.flags;
+                var sam4PierceFlight:Boolean = bullet.__sam4PierceFlight === true;
                 areaAABB = bullet.aabbCollider;
                 shotgunGroup = bullet.chainGroup;
                 halfPierce = shotgunGroup.halfPierce;
@@ -3666,6 +3669,11 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                                 hasUnitHitFx = true;
                             }
 
+                            // This hook owns the vanish transition. Its old AABB can still overlap another unit.
+                            if (sam4PierceFlight && (bullet._samDetonated === true || bullet.aabbCollider == null)) {
+                                endedByHit = true;
+                                break;
+                            }
                             // --- 终止意图：近战硬直 或 非穿刺 命中即"消失" ---
                             if (halfFlight && (bullet.aabbCollider == null
                                 || (singleHalf !== undefined && bullet._currentframe != singleImpactFrame))) {
@@ -3701,8 +3709,8 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
 
                         
                         
-                        // 穿刺上限：设置终止标志并结束循环
-                        if (bullet.pierceLimit && bullet.pierceLimit < bullet.hitCount) {
+                        // 萨姆弹体的穿刺预算由实际命中钩子判定并进入消失帧。
+                        if (!sam4PierceFlight && bullet.pierceLimit && bullet.pierceLimit < bullet.hitCount) {
                             killFlags |= PIERCE_LIMIT_REMOVE;
                             // _root.发布消息(bullet._name, bullet.hitCount, bullet.pierceLimit);
                             break;
@@ -3842,7 +3850,8 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                     // 已在前面设置击中地图标志的情况下，此处统一处理表现
                     if (hitMapFinal) {
                         FX.Effect(bullet.击中地图效果, bullet._x, bullet._y, 100, undefined, true);
-                        fireMapHitHook(bullet);
+                        var sam4MapVanish:Boolean = sam4PierceFlight && (killFlags & MODE_REMOVE) == 0;
+                        if ((!sam4PierceFlight || sam4MapVanish) && fireMapHitHook(bullet, sam4MapVanish)) continue;
                     }
 
                     // 子弹终止优先级处理表：

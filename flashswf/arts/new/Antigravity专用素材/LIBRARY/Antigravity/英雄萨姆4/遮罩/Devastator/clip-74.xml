@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/Devastator/clip-74" itemID="6b100000-0006c903" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="clip-74">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!14318 4237[14300 4240 14289 4254|14271 4276[14260 4290 14260 4308|14260 4339[14260 4350 14266 4359|14274 4371[14280 4380 14290 4385|14308 4394[14320 4400 14333 4400|14355 4400[14370 4400 14382 4391|14413 4366[14420 4360 14423 4351|14427 4339[14430 4330 14428 4321|14423 4288[14420 4270 14405 4260|14375 4240[14360 4230 14342 4233|14318 4237" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#4F4949"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.95" scaleMode="normal" caps="none" joints="miter" miterLimit="4">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!14416 4315[14416 4285 14395 4265[14375 4244 14345 4244[14315 4244 14295 4265[14274 4285 14274 4315[14274 4345 14295 4365[14315 4386 14345 4386[14375 4386 14395 4365[14416 4345 14416 4315" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#1C1A1B"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.45" scaleMode="normal" caps="none" joints="miter" miterLimit="4">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!14389 4323[14385 4289 14351 4286[14316 4289 14313 4323[14316 4357 14351 4360[14385 4357 14389 4323" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#AAA8A9"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!14342 4285[14341 4277 14326 4276[14312 4277 14311 4285[14312 4293 14326 4294[14341 4293 14342 4285" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.97" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!14318 4237[14300 4240 14289 4254|14271 4276[14260 4290 14260 4308|14260 4339[14260 4350 14266 4359|14274 4371[14280 4380 14290 4385|14308 4394[14320 4400 14333 4400|14355 4400[14370 4400 14382 4391|14413 4366[14420 4360 14423 4351|14427 4339[14430 4330 14428 4321|14423 4288[14420 4270 14405 4260|14375 4240[14360 4230 14342 4233|14318 4237" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

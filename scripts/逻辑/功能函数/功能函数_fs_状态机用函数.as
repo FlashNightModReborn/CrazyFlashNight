@@ -97,7 +97,10 @@ _root.按键输入检测 = function(自机,键名)
 {
 	if(自机._name === _root.控制目标)
 	{
-		return Key.isDown(键名);
+		if (Key.isDown(键名)) return true;
+		// 线束只补入当前角色的变形键，桥接器会检查存档归属和被动输入状态。
+		return _root._agentHarnessActive === true && 键名 === _root.武器变形键
+			&& _root._agentHarnessBridge != undefined && _root._agentHarnessBridge.isKeyDown(键名) === true;
 	}
 	
 	return false;

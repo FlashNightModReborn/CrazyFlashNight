@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/分件/RocketLauncher/vents" itemID="6b100000-000c1647" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="vents">
+      <layers>
+        <DOMLayer name="vents" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#414044"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!7790 1940|7770 1940|7770 4210|7790 4220|7810 4280|7831 4301[7840 4310 7843 4322|7865 4401[7870 4420 7879 4438|7891 4462[7900 4480 7920 4480|8080 4480|10110 4480|10110 4330|8330 4330|8320 4270|8300 4270|8300 4070|8330 4070|8330 4030|8300 4030|8300 3830|8330 3830|8330 3790|10120 3790|10112 3731[10110 3720 10104 3711|10096 3699[10090 3690 10090 3679|10090 3662[10090 3650 10080 3643|10062 3629[10050 3620 10036 3614|9980 3590|9790 3590|9020 3590|9020 3534[9020 3510 9004 3492|8951 3432[8940 3420 8934 3405|8926 3385[8920 3370 8909 3358|8849 3291[8830 3270 8815 3246|8780 3190|8596 2957[8590 2950 8587 2941|8580 2920|8780 2920|8890 2920|9480 2920|9580 2920|9580 2750|8460 2750|8460 2610|8330 2610|8330 2520|8320 2510|8300 2510|8300 2310|8320 2310|8320 2150|8300 2150|8300 1950|8320 1950|8320 1940|7790 1940" fillStyle0="1"/>
+                    <Edge edges="!11450 2610|11450 2710|11630 2710|11630 2980|11640 2980|11640 2917[11640 2890 11658 2870|11700 2820|11700 2800|12197 2800[12230 2800 12256 2820|12334 2880[12360 2900 12393 2900|13205 2900[13220 2900 13229 2888|13250 2860|13270 2860|13300 2820|13320 2820|13350 2780|13370 2780|13412 2738[13430 2720 13455 2720|13700 2720|13780 2950|13800 2970|13800 2760|13760 2760|13760 2610|11450 2610" fillStyle0="1"/>
+                    <Edge edges="!10560 2730|10560 2720|10020 2720|10020 2730|10560 2730" fillStyle0="1"/>
+                    <Edge edges="!14370 3620|12510 3620|12510 3670|12490 3690|12460 3790|14370 3790|14370 3730|14370 3630|14370 3620" fillStyle0="1"/>
+                    <Edge edges="!12440 4330|12440 4470|11330 4470|11330 4480|13180 4480|13310 4480|14370 4480|14370 4330|12440 4330" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-34" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#575B60"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!14370 3790|12460 3790|12446 3818[12440 3830 12440 3843|12440 4330|14370 4330|15210 4330|15210 4270|15220 4200|15220 4070|15220 4030|15220 3900|15000 3900|14980 3920|14709 3920[14690 3920 14675 3908|14640 3880|14640 3860|14570 3790|14370 3790" fillStyle0="1"/>
+                    <Edge edges="!8330 4030|8330 4070|8323 4098[8320 4110 8320 4122|8320 4270|8330 4330|10110 4330|10110 3842[10110 3830 10113 3818|10120 3790|8330 3790|8330 3830|8330 4030" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-96" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#575B60"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!12180 1880|11450 1880|11450 2090|11810 2090|11810 2080|12110 2080|12110 2090|12450 2090|12450 2080|12790 2080|12790 2090|13170 2090|13170 2080|13510 2080|13510 2090|13760 2090|13760 1880|12450 1880|12180 1880" fillStyle0="1"/>
+                    <Edge edges="!8320 1950|8320 2150|8320 2310|8320 2510|8330 2520|8330 2610|8460 2610|8460 1880|8330 1880|8320 1940|8320 1950" fillStyle0="1"/>
+                    <Edge edges="!11450 2610|13760 2610|13760 2310|13600 2310|13600 2330|13260 2330|13250 2310|12890 2310|12890 2330|12540 2330|12540 2310|12200 2310|12200 2330|11900 2330|11900 2310|11450 2310|11450 2610" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-122" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#575B60"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!11450 2310|11900 2310|11900 2330|12200 2330|12200 2310|12540 2310|12540 2330|12890 2330|12890 2310|13250 2310|13260 2330|13600 2330|13600 2310|13760 2310|13760 2090|13510 2090|13510 2080|13170 2080|13170 2090|12790 2090|12790 2080|12450 2080|12450 2090|12110 2090|12110 2080|11810 2080|11810 2090|11450 2090|11450 2310" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-184" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

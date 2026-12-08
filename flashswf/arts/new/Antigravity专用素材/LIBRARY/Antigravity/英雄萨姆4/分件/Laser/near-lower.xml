@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/分件/Laser/near-lower" itemID="6b100000-000e546c" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="near-lower">
+      <layers>
+        <DOMLayer name="near-lower" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0234069824" c="-0.0234069824" d="0" ty="214.325"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#383B40" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#797A7D" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#C4C3BC" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#89888A" alpha="1"/>
+                        <GradientEntry ratio="1" color="#42464B" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!11010 3980|9940 3980|9940 4600|11230 4600|11230 3980|11010 3980" fillStyle0="1"/>
+                    <Edge edges="!11710 3980|11710 4600|14830 4600|14830 4670|17410 4670|17410 4540|17500 4510|17500 4470|17587 4470[17600 4470 17609 4461|17621 4449[17630 4440 17630 4427|17630 4130|17610 4110|17500 4110|17500 4060|17410 4030|17410 3900|14840 3900|14830 3910|14830 3980|14770 3980|13550 3980|12160 3980|12100 3980|11990 3980|11710 3980" fillStyle0="1"/>
+                    <Edge edges="!11590 4170|11590 4090|11350 4090|11350 4170|11590 4170" fillStyle0="1"/>
+                    <Edge edges="!11590 4560|11590 4520|11350 4520|11350 4560|11590 4560" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Laser/limit-15" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

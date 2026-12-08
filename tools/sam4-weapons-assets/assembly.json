@@ -1,0 +1,129 @@
+{
+  "sourceDirectory": "flashswf/arts/new/Antigravity素材源稿/英雄萨姆4",
+  "owner": "flashswf/arts/new/Antigravity专用素材",
+  "namespace": "Antigravity/英雄萨姆4",
+  "itemIDPrefix": "6b100000",
+  "holderScale": 0.45,
+  "sources": {
+    "RocketLauncher.svg": {
+      "sha256": "d6e390eb4dc0ed7dc08475750ace33c532df1b628257c9369f86efddf73175c8",
+      "contour": [38, 36, 922.666667, 414]
+    },
+    "Devastator.svg": {
+      "sha256": "333f6d1896f57a8a7557442f40a80b1309b1701582df3b9a0fa4c926440e756f",
+      "contour": [33.666667, 45.333333, 926.666667, 404.666667]
+    },
+    "Laser.svg": {
+      "sha256": "fe69c9ae0dfaf52217e4cbac34374a6143b6afe023bcb9effdeda548d31cf1f3",
+      "contour": [37.333333, 92, 922.666667, 358.666667]
+    },
+    "Cannon.svg": {
+      "sha256": "a7261f3519f4a67f51fe99c6723e2396edd334763a03f2dce4959cca607766d1",
+      "contour": [37.333333, 53.333333, 922.666667, 397]
+    },
+    "Rocket.svg": {
+      "sha256": "9df5eedb5faae07d88ece620f5ce3bc54bbdd97095df1f708fd25c38e94dea11",
+      "contour": [37.333333, 103, 922.666667, 347]
+    },
+    "CannonBall.svg": {
+      "sha256": "34e014bd99cb1f2ab15b5b91171a70ae073be1c930b6fc3316d886a278821d2d",
+      "contour": [274, 18, 686, 432]
+    }
+  },
+  "weapons": {
+    "RocketLauncher.svg": {
+      "grip": [128, 282],
+      "muzzle": [922.5, 146],
+      "targetLength": 470,
+      "dressupScale": 0.531280517578125,
+      "frames": ["loaded", "empty"],
+      "variants": [
+        {
+          "dressup": "枪-长枪-Antigravity-XPML21",
+          "icon": "图标-Antigravity-XPML21",
+          "hide": ["upgrade"],
+          "iconCrop": {"center": [275, 137], "scale": 0.133, "degrees": -16}
+        },
+        {
+          "dressup": "枪-长枪-Antigravity-XPML21制导",
+          "icon": "图标-Antigravity-XPML21制导",
+          "hide": [],
+          "iconCrop": {"center": [265, 107], "scale": 0.177, "degrees": -19}
+        }
+      ]
+    },
+    "Devastator.svg": {
+      "grip": [214, 274],
+      "muzzle": [926.25, 207],
+      "targetLength": 440,
+      "dressupScale": 0.4927215576171875,
+      "frames": ["idle", "fire"],
+      "variants": [
+        {
+          "dressup": "枪-长枪-Antigravity-A24毁灭者",
+          "icon": "图标-Antigravity-A24毁灭者",
+          "hide": [],
+          "iconCrop": {"center": [456, 134], "scale": 0.126, "degrees": -17}
+        }
+      ]
+    },
+    "Laser.svg": {
+      "grip": [163, 278],
+      "muzzle": [922.5, 161],
+      "lowerMuzzle": [880.5, 214],
+      "targetLength": 435,
+      "dressupScale": 0.4913330078125,
+      "frames": ["idle", "upper_kick", "lower_kick", "death_ray"],
+      "variants": [
+        {
+          "dressup": "枪-长枪-Antigravity-XL2",
+          "icon": "图标-Antigravity-XL2",
+          "hide": ["accessory"],
+          "iconCrop": {"center": [309, 162], "scale": 0.14, "degrees": -16}
+        },
+        {
+          "dressup": "枪-长枪-Antigravity-XL2死亡激光",
+          "icon": "图标-Antigravity-XL2死亡激光",
+          "hide": [],
+          "iconCrop": {"center": [708, 174], "scale": 0.132, "degrees": -14}
+        }
+      ]
+    },
+    "Cannon.svg": {
+      "grip": [340, 366],
+      "muzzle": [922.5, 237],
+      "targetLength": 460,
+      "dressupScale": 0.5195770263671875,
+      "frames": ["idle", "charge1", "charge2", "charge3"],
+      "variants": [
+        {
+          "dressup": "枪-长枪-Antigravity-SBC大炮",
+          "icon": "图标-Antigravity-SBC大炮",
+          "hide": [],
+          "iconCrop": {"center": [844, 225], "scale": 0.118, "degrees": -15}
+        }
+      ]
+    }
+  },
+  "ammoIcon": {"linkage": "图标-Antigravity-炮弹弹药", "scale": 0.0495147705078125},
+  "bullets": {
+    "rocket": {
+      "source": "Rocket.svg",
+      "center": [480, 255],
+      "scale": 0.094879150390625,
+      "hitbox": [-39, -8, 41, 8],
+      "linkage": "萨姆地狱火箭弹",
+      "guidedLinkage": "萨姆制导火箭弹"
+    },
+    "devastator": {"hitbox": [-15, -4.5, 17, 4.5], "linkage": "毁灭者穿刺榴弹"},
+    "pulse": {"hitbox": [-14, -3.8, 17, 3.8], "linkage": "XL2慢光脉冲弹"},
+    "cannonball": {
+      "source": "CannonBall.svg",
+      "center": [480, 225],
+      "scale": 0.1062774658203125,
+      "hitbox": [-20, -20, 20, 20],
+      "rollFrames": 12,
+      "linkage": "SBC穿刺铀制炮弹"
+    }
+  }
+}

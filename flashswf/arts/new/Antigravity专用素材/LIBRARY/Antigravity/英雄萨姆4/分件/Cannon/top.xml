@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/分件/Cannon/top" itemID="6b100000-0007e731" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="top">
+      <layers>
+        <DOMLayer name="top" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0204101562" c="-0.0204101562" d="0" ty="78.6"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#202025" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#41444A" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#666970" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#44464B" alpha="1"/>
+                        <GradientEntry ratio="1" color="#222226" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4650 1240|4360 1240|4360 1400|4095 1400[4070 1400 4052 1418|4028 1442[4010 1460 4010 1485|4010 1660|4059 1674[4080 1680 4102 1680|4147 1680[4160 1680 4172 1686|4188 1694[4200 1700 4213 1701|4330 1710|4330 1720|4430 1720|4430 1730|4910 1730|4910 1720|5001 1720[5020 1720 5038 1714|5062 1706[5080 1700 5099 1700|5139 1700[5150 1700 5159 1694|5171 1686[5180 1680 5191 1680|5251 1680[5270 1680 5288 1674|5330 1660|5330 1485[5330 1460 5312 1442|5288 1418[5270 1400 5245 1400|4990 1400|4990 1250|4980 1240|4690 1240|4650 1240" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Cannon/limit-5" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.00900268555" c="-0.00900268555" d="0" ty="60.535"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#202025" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#41444A" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#666970" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#44464B" alpha="1"/>
+                        <GradientEntry ratio="1" color="#222226" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4690 1240|4690 1140|4700 1070|4640 1070|4647 1105[4650 1120 4650 1135|4650 1240|4690 1240" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Cannon/limit-54" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/分件/Laser/accessory" itemID="6b100000-000fc5ff" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="accessory">
+      <layers>
+        <DOMLayer name="accessory" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0164855957" c="-0.0164855957" d="0" ty="165.885"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#383B40" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#797A7D" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#C4C3BC" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#89888A" alpha="1"/>
+                        <GradientEntry ratio="1" color="#42464B" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!12300 3520|12300 3560|12720 3560|12720 3520|12300 3520" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Laser/limit-125" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0170227051" c="-0.0170227051" d="0" ty="139.455"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#202025" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#41444A" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#666970" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#44464B" alpha="1"/>
+                        <GradientEntry ratio="1" color="#222226" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!14720 2910|14740 2840|14670 2840|14670 2790|14760 2790|14767 2769[14770 2760 14779 2756|14805 2746[14820 2740 14836 2740|14934 2740[14950 2740 14965 2746|14986 2754[15000 2760 15015 2760|15037 2760[15050 2760 15062 2766|15078 2774[15090 2780 15103 2780|15127 2780[15140 2780 15152 2786|15168 2794[15180 2800 15193 2800|15217 2800[15230 2800 15242 2806|15258 2814[15270 2820 15283 2820|15307 2820[15320 2820 15332 2826|15348 2834[15360 2840 15373 2840|15397 2840[15410 2840 15422 2846|15438 2854[15450 2860 15463 2862|15505 2868[15520 2870 15529 2882|15550 2910|15570 2910|15546 2854[15540 2840 15528 2831|15512 2819[15500 2810 15485 2810|15450 2810|15430 2790|15340 2770|15320 2750|15260 2740|15240 2720|15180 2710|15160 2690|15070 2670|15050 2650|14990 2640|14980 2620|14890 2600|14870 2580|14827 2573[14810 2570 14795 2561|14775 2549[14760 2540 14743 2540|14608 2540[14580 2540 14553 2531|14517 2519[14490 2510 14462 2510|13713 2510[13680 2510 13648 2519|13602 2531[13570 2540 13537 2540|13411 2540[13400 2540 13394 2549|13386 2561[13380 2570 13369 2570|13341 2570[13330 2570 13324 2579|13316 2591[13310 2600 13310 2611|13310 2720|13379 2743[13400 2750 13418 2762|13442 2778[13460 2790 13482 2790|13560 2790|13560 2840|13263 2840[13240 2840 13219 2849|13191 2861[13170 2870 13148 2874|13010 2900|13010 2910|14720 2910" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Laser/limit-126" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0216491699" c="-0.0216491699" d="0" ty="181.895"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#202025" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#41444A" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#666970" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#44464B" alpha="1"/>
+                        <GradientEntry ratio="1" color="#222226" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!12720 3560|12730 3610|12890 3610|12890 3620|13120 3620|13120 3630|13300 3630|13300 3702[13300 3720 13303 3738|13308 3765[13310 3780 13322 3789|13350 3810|13350 3830|13446 3917[13460 3930 13478 3936|13508 3946[13520 3950 13529 3959|13550 3980|14770 3980|14790 3930|14810 3920|14820 3910|14830 3910|14840 3900|14854 3879[14860 3870 14870 3866|14910 3850|14920 3840|14990 3820|15010 3800|15070 3790|15090 3770|15150 3760|15170 3740|15230 3730|15250 3710|15300 3700|15310 3690|15380 3670|15390 3660|15425 3653[15440 3650 15454 3644|15520 3614[15530 3610 15536 3601|15550 3580|15560 3570|15580 3550|15580 3520|12720 3520|12720 3560" fillStyle0="1"/>
+                    <Edge edges="!15180 3540|15180 3550|15480 3550|15451 3565[15440 3570 15428 3570|15411 3570[15400 3570 15391 3576|15379 3584[15370 3590 15359 3592|15181 3628[15170 3630 15161 3636|15149 3644[15140 3650 15129 3651|15082 3657[15060 3660 15039 3666|14990 3680|14990 3570|14980 3540|14990 3540|15180 3540" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Laser/limit-127" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#575B60"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!14990 3540|14980 3540|14990 3570|14990 3540" fillStyle0="1"/>
+                    <Edge edges="!15560 3580|15560 3570|15550 3580|15560 3580" fillStyle0="1"/>
+                    <Edge edges="!15390 3670|15390 3660|15380 3670|15390 3670" fillStyle0="1"/>
+                    <Edge edges="!15310 3700|15310 3690|15300 3700|15310 3700" fillStyle0="1"/>
+                    <Edge edges="!14920 3850|14920 3840|14910 3850|14920 3850" fillStyle0="1"/>
+                    <Edge edges="!14820 3920|14820 3910|14810 3920|14820 3920" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Laser/limit-128" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

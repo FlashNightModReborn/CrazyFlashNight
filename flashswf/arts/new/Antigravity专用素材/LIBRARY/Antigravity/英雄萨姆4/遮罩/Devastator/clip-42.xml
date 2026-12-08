@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/Devastator/clip-42" itemID="6b100000-000022da" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="clip-42">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!6440 2740|6260 2740|6260 2950|6890 2950|6890 2990|7160 2990[7190 2990 7211 3011|7239 3039[7260 3060 7290 3060|7678 3060[7710 3060 7734 3039|7770 3008[7790 2990 7817 2990|7880 2990|7887 2962[7890 2950 7902 2947|8100 2900|8100 2890|8190 2890|8190 2880|10710 2880|10710 2890|10773 2890[10800 2890 10826 2899|10879 2916[10890 2920 10902 2920|10930 2920|10950 2940|11000 2950|11010 2990|11080 2990[11110 2990 11131 3011|11159 3039[11180 3060 11210 3060|11610 3060[11640 3060 11661 3039|11689 3011[11710 2990 11740 2990|12000 2990|12000 2797[12000 2780 11988 2768|11972 2752[11960 2740 11943 2740|11890 2740|10500 2740|10320 2740|6440 2740" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.26" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!6440 2740|6260 2740|6260 2950|6890 2950|6890 2990|7160 2990[7190 2990 7211 3011|7239 3039[7260 3060 7290 3060|7678 3060[7710 3060 7734 3039|7770 3008[7790 2990 7817 2990|7880 2990|7887 2962[7890 2950 7902 2947|8100 2900|8100 2890|8190 2890|8190 2880|10710 2880|10710 2890|10773 2890[10800 2890 10826 2899|10879 2916[10890 2920 10902 2920|10930 2920|10950 2940|11000 2950|11010 2990|11080 2990[11110 2990 11131 3011|11159 3039[11180 3060 11210 3060|11610 3060[11640 3060 11661 3039|11689 3011[11710 2990 11740 2990|12000 2990|12000 2797[12000 2780 11988 2768|11972 2752[11960 2740 11943 2740|11890 2740|10500 2740|10320 2740|6440 2740" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.42" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!6440 2740|6260 2740|6260 2950|6890 2950|6890 2990" strokeStyle="1"/>
+                    <Edge edges="!7880 2990|7890 2950|8100 2900|8100 2890|8190 2890|8190 2880|10710 2880|10710 2890|10800 2890|10890 2920|10930 2920|10950 2940|11000 2950|11010 2990" strokeStyle="1"/>
+                    <Edge edges="!10500 2740|10320 2740" strokeStyle="1"/>
+                    <Edge edges="!12000 2990|12000 2780|11960 2740|11890 2740" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/分件/Devastator/hinge" itemID="6b100000-0007c9dd" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="hinge">
+      <layers>
+        <DOMLayer name="hinge" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.00213623047" d="0.00213623047" tx="765.25"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#4A4B4D" alpha="1"/>
+                        <GradientEntry ratio="0.2549" color="#7F8082" alpha="1"/>
+                        <GradientEntry ratio="0.5098" color="#B2B0B3" alpha="1"/>
+                        <GradientEntry ratio="0.77255" color="#7F8082" alpha="1"/>
+                        <GradientEntry ratio="1" color="#4D4D4D" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!15270 5580|15290 5600|15340 5590|15340 5040|15340 4920|15330 4900|15301 4900[15290 4900 15284 4909|15276 4921[15270 4930 15270 4941|15270 5040|15270 5580" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Devastator/clip-50" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

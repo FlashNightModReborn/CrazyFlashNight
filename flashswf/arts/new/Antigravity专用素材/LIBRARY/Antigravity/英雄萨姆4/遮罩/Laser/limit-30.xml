@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/Laser/limit-30" itemID="6b100000-0004e5f8" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="limit-30">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!6279 1859[6270 1850 6257 1848|6200 1840|6128 1840[6100 1840 6082 1861|6040 1910|6040 1940|5880 1940|5870 1970|6060 1970|6067 1949[6070 1940 6078 1934|6098 1919[6110 1910 6118 1897|6140 1860|6160 1870|6248 1870[6260 1870 6272 1873|6300 1880|6279 1859" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.27" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!6279 1859[6270 1850 6257 1848|6200 1840|6128 1840[6100 1840 6082 1861|6040 1910|6040 1940|5880 1940|5870 1970|6060 1970|6067 1949[6070 1940 6078 1934|6098 1919[6110 1910 6118 1897|6140 1860|6160 1870|6248 1870[6260 1870 6272 1873|6300 1880|6279 1859" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.35" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!6300 1880|6270 1850|6200 1840|6100 1840|6040 1910|6040 1940|5880 1940|5870 1970" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

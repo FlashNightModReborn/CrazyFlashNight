@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/遮罩/Laser/limit-79" itemID="6b100000-000e9858" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="limit-79">
+      <layers>
+        <DOMLayer name="遮罩" color="#4FFF4F" layerType="mask" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4570 3620|4550 3700|4550 3710|4540 3710|4497 3760[4480 3780 4459 3795|4410 3830|4410 3840|4400 3840|4323 3840[4290 3840 4260 3826|4030 3720|4020 3700|3960 3680|3950 3680|3950 3670|3940 3670|3920 3670|3920 3660|3860 3640|3850 3640|3840 3640|3840 3630|3820 3640|3820 3650|3800 3650|3800 3660|3780 3660|3770 3680|3750 3680|3750 3690|3740 3690|3740 3700|3730 3700|3700 3740|3590 3940|3590 3970|3562 4012[3550 4030 3546 4051|3530 4140|3510 4150|3510 4170|3500 4170|3500 4180|3490 4180|3440 4240|3461 4268[3470 4280 3485 4280|3600 4280|3610 4280|3840 4280|3840 4290|4127 4290[4160 4290 4192 4299|4238 4311[4270 4320 4303 4323|4374 4329[4390 4330 4405 4336|4425 4344[4440 4350 4456 4350|4500 4350|4464 4306[4450 4290 4447 4269|4443 4241[4440 4220 4451 4202|4532 4064[4540 4050 4546 4035|4560 4000|4500 4000|4493 3965[4490 3950 4498 3937|4523 3900[4530 3890 4542 3890|4570 3890|4570 3920|4600 3920|4670 3770|4690 3760|4720 3690|4580 3620|4570 3620" fillStyle0="1"/>
+                    <Edge edges="!4500 4350|4500 4360|4510 4360|4500 4350" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图形" color="#4FFF4F" parentLayerIndex="0" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#83878A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3820 3640|3700 3720|3560 4030|3580 4030|3710 3740|3830 3660|3890 3670|3890 3650|3820 3640" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#333436"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3450 4240|3480 4280|3850 4280|3850 4260|3450 4240" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.27" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!4570 3620|4550 3700|4550 3710|4540 3710|4497 3760[4480 3780 4459 3795|4410 3830|4410 3840|4400 3840|4323 3840[4290 3840 4260 3826|4030 3720|4020 3700|3960 3680|3950 3680|3950 3670|3940 3670|3920 3670|3920 3660|3860 3640|3850 3640|3840 3640|3840 3630|3820 3640|3820 3650|3800 3650|3800 3660|3780 3660|3770 3680|3750 3680|3750 3690|3740 3690|3740 3700|3730 3700|3700 3740|3590 3940|3590 3970|3562 4012[3550 4030 3546 4051|3530 4140|3510 4150|3510 4170|3500 4170|3500 4180|3490 4180|3440 4240|3461 4268[3470 4280 3485 4280|3600 4280|3610 4280|3840 4280|3840 4290|4127 4290[4160 4290 4192 4299|4238 4311[4270 4320 4303 4323|4374 4329[4390 4330 4405 4336|4425 4344[4440 4350 4456 4350|4500 4350|4464 4306[4450 4290 4447 4269|4443 4241[4440 4220 4451 4202|4532 4064[4540 4050 4546 4035|4560 4000|4500 4000|4493 3965[4490 3950 4498 3937|4523 3900[4530 3890 4542 3890|4570 3890|4570 3920|4600 3920|4670 3770|4690 3760|4720 3690|4580 3620|4570 3620" strokeStyle="1"/>
+                    <Edge edges="!4500 4350|4500 4360|4510 4360|4500 4350" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.35" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#080809"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!3510 4150|3510 4170|3500 4170|3500 4180|3490 4180" strokeStyle="1"/>
+                    <Edge edges="!3820 3640|3820 3650|3800 3650|3800 3660|3780 3660|3770 3680|3750 3680|3750 3690|3740 3690|3740 3700|3730 3700" strokeStyle="1"/>
+                    <Edge edges="!3850 3640|3840 3640|3840 3630" strokeStyle="1"/>
+                    <Edge edges="!3940 3670|3920 3670|3920 3660|3860 3640" strokeStyle="1"/>
+                    <Edge edges="!3960 3680|3950 3680|3950 3670" strokeStyle="1"/>
+                    <Edge edges="!4410 3830|4410 3840|4400 3840" strokeStyle="1"/>
+                    <Edge edges="!4550 3700|4550 3710|4540 3710" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

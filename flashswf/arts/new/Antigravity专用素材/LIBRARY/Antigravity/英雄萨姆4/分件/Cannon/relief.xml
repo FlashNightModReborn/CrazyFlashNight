@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/分件/Cannon/relief" itemID="6b100000-00090e12" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="relief">
+      <layers>
+        <DOMLayer name="relief" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.026739502" c="-0.026739502" d="0" ty="161.115"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#202025" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#41444A" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#666970" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#44464B" alpha="1"/>
+                        <GradientEntry ratio="1" color="#222226" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!12870 2890|12870 2880|12730 2880|12730 2870|12590 2870|12590 2860|12450 2860|12450 2850|12300 2850|12300 2840|12160 2840|12160 2830|12020 2830|12020 2820|11880 2820|11880 2810|11740 2810|11740 2800|11600 2800|11530 2790|11530 3110|11520 3110|11520 3330|11510 3330|11510 3560|11520 3570|11750 3570|11750 3580|12150 3580|12150 3590|12560 3590|12560 3600|12922 3600[12940 3600 12958 3603|13000 3610|13070 3600|13170 3600|13170 3590|13270 3590|13270 3580|13370 3580|13370 3570|13470 3570|13470 3560|13570 3560|13570 3550|13670 3550|13670 3540|13770 3540|13770 3530|13870 3530|13870 3520|13970 3520|13970 3510|14070 3510|14070 3500|14161 3500[14170 3500 14179 3497|14200 3490|14270 3490|14280 3400|14290 3400|14290 3170|14280 3150|14200 3140|14158 3126[14140 3120 14121 3118|14053 3111[14040 3110 14028 3104|14012 3096[14000 3090 13987 3088|13713 3042[13700 3040 13688 3034|13672 3026[13660 3020 13647 3018|13423 2982[13410 2980 13398 2974|13382 2966[13370 2960 13357 2960|13335 2960[13320 2960 13305 2956|13070 2900|13000 2890|12870 2890" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Cannon/limit-12" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0342712402" c="-0.0342712402" d="0" ty="159.585"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#202025" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#41444A" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#666970" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#44464B" alpha="1"/>
+                        <GradientEntry ratio="1" color="#222226" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!11310 3460|11300 3460|11280 3570|11273 3598[11270 3610 11272 3622|11280 3690|11360 3690|11360 3700|11489 3700[11500 3700 11506 3691|11514 3679[11520 3670 11520 3659|11520 3570|11510 3560|11510 3330|11520 3330|11520 3110|11530 3110|11530 2790|11530 2697[11530 2680 11521 2665|11509 2645[11500 2630 11483 2630|11351 2630[11340 2630 11334 2639|11326 2651[11320 2660 11316 2670|11280 2770|11310 2770|11330 2810|11330 3160|11320 3160|11320 3320|11310 3320|11310 3460" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Cannon/limit-14" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0267822266" c="-0.0267822266" d="0" ty="160.27"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#202025" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#41444A" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#666970" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#44464B" alpha="1"/>
+                        <GradientEntry ratio="1" color="#222226" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!11310 2770|11280 2770|9743 2770[9710 2770 9678 2777|9593 2795[9570 2800 9546 2800|9514 2800[9490 2800 9466 2804|9164 2856[9140 2860 9116 2860|9084 2860[9060 2860 9036 2864|8734 2916[8710 2920 8686 2920|8630 2920|8630 2930|8240 2980|8240 3210|8320 3230|8724 3288[8740 3290 8755 3296|8775 3304[8790 3310 8806 3310|8834 3310[8850 3310 8865 3316|8885 3324[8900 3330 8916 3330|8944 3330[8960 3330 8975 3336|8995 3344[9010 3350 9026 3351|9114 3359[9130 3360 9145 3366|9165 3374[9180 3380 9196 3380|9224 3380[9240 3380 9255 3386|9275 3394[9290 3400 9306 3400|9334 3400[9350 3400 9365 3406|9385 3414[9400 3420 9416 3420|9444 3420[9460 3420 9475 3426|9495 3434[9510 3440 9526 3441|9597 3447[9630 3450 9662 3459|9708 3471[9740 3480 9773 3480|9890 3480|9890 3490|10070 3490|10070 3500|10240 3500|10240 3510|10420 3510|10420 3520|10600 3520|10600 3530|10780 3530|10780 3540|10960 3540|10960 3550|11140 3550|11140 3560|11228 3560[11240 3560 11252 3563|11280 3570|11300 3460|11310 3460|11310 3320|10940 3320|10940 3310|10600 3310|10600 3300|10290 3300|10290 3290|9970 3290|9970 3280|9770 3280[9750 3280 9732 3271|9698 3254[9690 3250 9687 3241|9683 3229[9680 3220 9680 3211|9680 2860|9690 2840|9753 2812[9780 2800 9810 2800|10800 2800|10800 2810|10970 2810|10970 2820|11160 2820|11160 2810|11330 2810|11310 2770" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Cannon/limit-53" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0161987305" c="-0.0161987305" d="0" ty="153.03"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#242529" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#4C5055" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#878787" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#494C50" alpha="1"/>
+                        <GradientEntry ratio="1" color="#262629" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!11320 3320|11320 3160|11330 3160|11330 2810|11160 2810|11160 2820|10970 2820|10970 2810|10800 2810|10800 2800|9810 2800[9780 2800 9753 2812|9690 2840|9680 2860|9680 3211[9680 3220 9683 3229|9687 3241[9690 3250 9698 3254|9732 3271[9750 3280 9770 3280|9970 3280|9970 3290|10290 3290|10290 3300|10600 3300|10600 3310|10940 3310|10940 3320|11310 3320|11320 3320" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Cannon/limit-58" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

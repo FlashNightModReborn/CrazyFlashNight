@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/分件/Rocket/stabilizers" itemID="6b100000-00072505" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="stabilizers">
+      <layers>
+        <DOMLayer name="stabilizers" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0479309082" c="-0.0479309082" d="0" ty="142.165"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#202025" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#41444A" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#666970" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#44464B" alpha="1"/>
+                        <GradientEntry ratio="1" color="#222226" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2300 3460|2300 3470|3790 3470|3790 3480|4570 3480|4400 3357[4390 3350 4378 3347|4362 3343[4350 3340 4340 3333|4200 3227[4190 3220 4178 3217|4162 3213[4150 3210 4140 3203|4000 3097[3990 3090 3978 3087|3962 3083[3950 3080 3940 3073|3800 2967[3790 2960 3778 2957|3762 2953[3750 2950 3740 2943|3600 2837[3590 2830 3578 2827|3562 2823[3550 2820 3540 2813|3400 2707[3390 2700 3378 2697|3362 2693[3350 2690 3340 2682|3053 2460[3040 2450 3025 2444|3005 2436[2990 2430 2978 2419|2862 2321[2850 2310 2835 2304|2810 2294[2800 2290 2794 2281|2786 2269[2780 2260 2770 2255|2710 2225[2700 2220 2694 2211|2686 2199[2680 2190 2670 2186|2640 2174[2630 2170 2624 2161|2616 2149[2610 2140 2600 2135|2530 2100|2520 2080|2478 2073[2460 2070 2442 2070|1840 2070|1840 2060|1410 2060|1418 2131[1420 2150 1426 2168|1434 2193[1440 2210 1440 2228|1440 2252[1440 2270 1446 2287|1454 2312[1460 2330 1469 2347|1560 2510|1560 2540|1629 2644[1640 2660 1646 2678|1660 2720|1680 2730|1700 2790|1720 2800|1750 2880|1770 2890|1790 2950|1810 2960|1830 3020|1850 3030|1870 3090|1890 3100|1910 3160|1930 3170|1950 3230|1970 3240|1990 3300|2010 3310|2030 3370|2050 3380|2070 3440|2090 3460|2300 3460" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Rocket/limit-199" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0279296875" c="-0.0279296875" d="0" ty="309.8"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#202025" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#41444A" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#666970" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#44464B" alpha="1"/>
+                        <GradientEntry ratio="1" color="#222226" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2972 5861[2960 5870 2945 5870|2093 5870[2060 5870 2038 5894|1940 6000|1920 6000|1730 6200|1710 6200|1658 6261[1650 6270 1638 6270|1622 6270[1610 6270 1602 6278|1570 6310|1570 6330|1500 6390|1500 6410|1465 6438[1450 6450 1447 6469|1442 6507[1440 6520 1434 6532|1426 6548[1420 6560 1419 6573|1410 6650|2150 6650|2150 6640|2390 6640|2390 6630|2503 6630[2520 6630 2535 6621|2555 6609[2570 6600 2587 6597|2612 6593[2630 6590 2646 6581|2684 6559[2700 6550 2718 6547|2742 6543[2760 6540 2777 6533|3263 6327[3280 6320 3298 6317|3340 6310|3360 6290|3510 6250|3530 6230|3680 6190|3700 6170|3820 6140|3840 6120|3990 6080|4010 6060|4160 6020|4180 6000|4330 5960|4350 5940|4470 5910|4490 5890|4400 5890|4400 5880|4240 5880|4240 5870|4070 5870|4070 5860|3900 5860|3900 5850|3190 5850|3190 5840|3015 5840[3000 5840 2988 5849|2972 5861" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Rocket/limit-200" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

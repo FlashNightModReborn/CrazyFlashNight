@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/英雄萨姆4/分件/Cannon/scroll" itemID="6b100000-000ec03e" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="scroll">
+      <layers>
+        <DOMLayer name="scroll" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.192565918" c="-0.192565918" d="0" ty="237.25"/>
+                        </matrix>
+                        <GradientEntry ratio="0.02353" color="#242B2C" alpha="1"/>
+                        <GradientEntry ratio="0.24314" color="#465452" alpha="1"/>
+                        <GradientEntry ratio="0.52549" color="#697570" alpha="1"/>
+                        <GradientEntry ratio="0.80392" color="#465351" alpha="1"/>
+                        <GradientEntry ratio="1" color="#262C2C" alpha="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!7800 1740|7793 1705[7790 1690 7782 1677|7762 1641[7750 1620 7726 1620|7460 1620|7460 1610|7140 1610|7140 1600|6350 1600|6350 1590|6283 1590[6260 1590 6242 1605|6200 1640|6200 7850|6242 7885[6260 7900 6283 7900|6430 7900|6430 7890|7160 7890|7160 7880|7480 7880|7480 7870|7750 7870|7800 7750|7800 1740" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/遮罩/Cannon/limit-303" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>
