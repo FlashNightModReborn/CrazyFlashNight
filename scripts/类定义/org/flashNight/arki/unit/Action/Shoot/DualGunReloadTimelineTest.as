@@ -4,6 +4,7 @@ import org.flashNight.arki.unit.UnitComponent.Routing.StateTransition;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEventComponent;
 import org.flashNight.neur.Event.EventDispatcher;
 import org.flashNight.neur.Event.EventBus;
+import org.flashNight.arki.unit.Action.Shoot.tests.NativeTimelineMuzzle;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.neur.ScheduleTimer.CooldownWheel;
 
@@ -39,7 +40,7 @@ class org.flashNight.arki.unit.Action.Shoot.DualGunReloadTimelineTest {
         u.动作A=u.动作B=u.动作C=false;u.主手射击中=u.副手射击中=false;
         u.行走=function():Void {};u.操控编号=-1;u.移动射击=false;u.行走冷却帧=0;
         u.dispatcher=new EventDispatcher();u.dispatcher.subscribe("processShot",FireEventComponent.processShot,u);
-        u.手枪射击=WeaponFireCore.PISTOL_SHOOT;u.手枪2射击=WeaponFireCore.PISTOL2_SHOOT;
+        NativeTimelineMuzzle.bind(u,"手枪",WeaponFireCore.PISTOL_SHOOT);NativeTimelineMuzzle.bind(u,"手枪2",WeaponFireCore.PISTOL2_SHOOT);
         if (current.hunter) setupHunter(u);
     }
     private static function setupHunter(u:MovieClip):Void {

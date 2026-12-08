@@ -9,6 +9,7 @@ import org.flashNight.gesh.xml.XMLParser;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEventComponent;
 import org.flashNight.neur.Event.EventDispatcher;
 import org.flashNight.neur.Event.EventBus;
+import org.flashNight.arki.unit.Action.Shoot.tests.NativeTimelineMuzzle;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.neur.ScheduleTimer.CooldownWheel;
 
@@ -37,7 +38,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
         u.被动技能={枪械师:{启用:current.gs,等级:10}};u.动作A=u.动作B=u.动作C=false;
         u.行走=function():Void {};u.操控编号=-1;u.移动射击=false;u.行走冷却帧=0;
         u.dispatcher=new EventDispatcher();u.dispatcher.subscribe("processShot",FireEventComponent.processShot,u);
-        u.长枪射击=WeaponFireCore.LONG_GUN_SHOOT;
+        NativeTimelineMuzzle.bind(u,"长枪",WeaponFireCore.LONG_GUN_SHOOT);
         if(current.continuity)initContinuityUnit(u);
     }
     private static function initContinuityUnit(u:MovieClip):Void {
@@ -49,7 +50,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
         u[mode+"属性"]={capacity:3,interval:200,singleshoot:false,clipname:"continuity-probe-mag",
             split:1,diffusion:1,sound:"",muzzle:"",bullet:"continuity-probe",velocity:30,
             bullethit:"",power:100,bulletsize:50,impact:5,targethit:"",weapontype:mode};
-        u.手枪射击=WeaponFireCore.PISTOL_SHOOT;u.手枪2射击=WeaponFireCore.PISTOL2_SHOOT;
+        NativeTimelineMuzzle.bind(u,"手枪",WeaponFireCore.PISTOL_SHOOT);NativeTimelineMuzzle.bind(u,"手枪2",WeaponFireCore.PISTOL2_SHOOT);
     }
     private static function capture(props:Object):Void {
         if (coupled != null && coupled.entered && !unit.man.换弹标签) {
@@ -221,7 +222,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
         if(age==120){unit.动作A=false;unit.动作C=false;}
         if(age<120){if(unit.动作C)unit.man.开始换弹();else if(unit.动作A)unit.man.开始射击();}
         if(age==155){
-            trace("[TIMELINE_CASE] "+current.name+" shots="+shots.join(",")+" active="+EnhancedCooldownWheel.I().getActiveTaskCount());
+            trace("[TIMELINE_CASE] "+current.name+" shots="+shots.join(",")+" active="+EnhancedCooldownWheel.I().getActiveTaskCount()+" fixtureMuzzles="+unit.__nativeTimelineMuzzleFallbacks);
             check(shots.length>0,"actual timeline fires "+current.name);
             var minimum:Number=current.gs?26:30;
             for(var i:Number=1;i<shots.length;i++)check(shots[i]-shots[i-1]>=minimum,"native cadence "+current.name+" "+shots[i-1]+"->"+shots[i]);
