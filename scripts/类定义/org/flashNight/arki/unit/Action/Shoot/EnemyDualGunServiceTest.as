@@ -382,10 +382,8 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
     }
 
     private static function testFractionalCadence():Void {
-        var unit:MovieClip = newUnit("双枪", "MP510", "MP510");
-        unit.手枪属性.interval = 75;
-        unit.手枪2属性.interval = 80;
-        unit.手枪弹匣容量 = unit.手枪2弹匣容量 = 200;
+        // 采用实装 75ms/80ms 大容量弹匣，覆盖完整 120 帧窗口。
+        var unit:MovieClip = newUnit("双枪", "PKM机枪", "M249");
         startedByTimeline(unit, 122);
         var session:Object = unit.__enemyDualGunSession;
         var before:Number = unit.testShots.length;
@@ -394,7 +392,8 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
         tick(unit, 120);
         check(laneMatches(unit, "手枪", 12) && laneMatches(unit, "手枪2", 47),
             "75ms与80ms双通道120帧遵守各自全局Never-Early期限及计划帧戳");
-        check(unit.手枪.value.shot == 54 && unit.手枪2.value.shot == 51,
+        check(session.main.interval == 75 && session.sub.interval == 80
+            && unit.手枪.value.shot == 54 && unit.手枪2.value.shot == 51,
             "75ms与80ms有限120帧窗口精确提交54及51发");
         check(session.main.due == undefined && session.main.cadence == undefined
             && session.sub.due == undefined && session.sub.cadence == undefined,
@@ -794,6 +793,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
             FireEventComponent.initialize(this);
             EnemyDualGunServiceTest.loadSlot(this, "手枪");
             EnemyDualGunServiceTest.loadSlot(this, "手枪2");
+            DressupInitializer.updateDressupKeys(this);
             var dressup:Object = org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer;
             dressup.initializeEquipmentProperties(this);
             DressupInitializer.validateAttackMode(this);
