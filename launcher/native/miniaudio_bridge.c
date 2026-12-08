@@ -3505,8 +3505,12 @@ static uint32_t cf7_query_bgm_owner(
     snapshot->container = g_runtime.bgmContainer;
     snapshot->codec = g_runtime.bgmCodec;
     snapshot->sourceGroupMasterGain = g_runtime.bgmGain;
+    snapshot->sourceSampleRate = 0u;
     snapshot->playing = CF7_AUDIO_BRIDGE_V2_FALSE;
     if (g_runtime.bgmInitialized[g_runtime.bgmActive]) {
+        (void)ma_sound_get_data_format(
+            &g_runtime.bgm[g_runtime.bgmActive],
+            NULL, NULL, &snapshot->sourceSampleRate, NULL, 0u);
         cursorResult = ma_sound_get_cursor_in_pcm_frames(
             &g_runtime.bgm[g_runtime.bgmActive],
             &cursor);

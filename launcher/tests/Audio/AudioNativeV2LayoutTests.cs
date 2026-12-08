@@ -72,6 +72,26 @@ namespace CF7Launcher.Tests.Audio
             }
         }
 
+        [Theory]
+        [InlineData(44100u, 48000u, 44100u)]
+        [InlineData(48000u, 44100u, 48000u)]
+        [InlineData(0u, 48000u, 48000u)]
+        [InlineData(0u, 0u, 0u)]
+        public void SourceFramesUseTheTrackSampleRate(uint sourceRate, uint deviceRate, uint expectedRate)
+        {
+            Assert.Equal(12, Marshal.OffsetOf<AudioNativeV2.SourceSnapshot>("sourceSampleRate").ToInt32());
+            Assert.Equal(16, Marshal.OffsetOf<AudioNativeV2.SourceSnapshot>("audioSessionId").ToInt32());
+            var source = new AudioNativeV2.SourceSnapshot
+            {
+                sourceSampleRate = sourceRate,
+                cursorFrames = 44100,
+                lengthFrames = 441000
+            };
+            var (cursor, length) = AudioNativeV2Adapter.GetSourceTimesInSeconds(in source, deviceRate);
+            Assert.Equal(expectedRate == 0 ? 0f : 44100f / expectedRate, cursor);
+            Assert.Equal(expectedRate == 0 ? 0f : 441000f / expectedRate, length);
+        }
+
         [Fact]
         public void FrozenConstants_MatchH1Manifest()
         {

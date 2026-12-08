@@ -4605,6 +4605,16 @@ namespace CF7Launcher.Audio
             }
         }
 
+        internal static (float Cursor, float Length) GetSourceTimesInSeconds(
+            in AudioNativeV2.SourceSnapshot source, uint deviceSampleRate)
+        {
+            // Older v2 DLLs leave sourceSampleRate zero. Keep their previous clock as a fallback.
+            uint rate = source.sourceSampleRate != 0u ? source.sourceSampleRate : deviceSampleRate;
+            if (rate == 0u) return (0f, 0f);
+            return ((float)((double)source.cursorFrames / rate),
+                    (float)((double)source.lengthFrames / rate));
+        }
+
         public AudioNativeObservationV2 QueryBgmObservation(
             string audioSessionId,
             ulong audioReadyGeneration,
@@ -4659,12 +4669,7 @@ namespace CF7Launcher.Audio
                         audioReadyGeneration,
                         deviceGeneration,
                         out sourceSession);
-                float cursorSeconds = _sampleRate == 0u
-                    ? 0f
-                    : (float)((double)source.cursorFrames / _sampleRate);
-                float lengthSeconds = _sampleRate == 0u
-                    ? 0f
-                    : (float)((double)source.lengthFrames / _sampleRate);
+                var (cursorSeconds, lengthSeconds) = GetSourceTimesInSeconds(in source, _sampleRate);
                 return new AudioNativeObservationV2(
                     valid,
                     valid ? ClampMeter(meter.peakLeft) : 0f,
@@ -4787,12 +4792,7 @@ namespace CF7Launcher.Audio
                         audioReadyGeneration,
                         deviceGeneration,
                         out sourceSession);
-                float cursorSeconds = _sampleRate == 0u
-                    ? 0f
-                    : (float)((double)source.cursorFrames / _sampleRate);
-                float lengthSeconds = _sampleRate == 0u
-                    ? 0f
-                    : (float)((double)source.lengthFrames / _sampleRate);
+                var (cursorSeconds, lengthSeconds) = GetSourceTimesInSeconds(in source, _sampleRate);
                 return new AudioNativeObservationV2(
                     valid,
                     valid ? MeterObservation(ref bgmMeter) :
@@ -4856,12 +4856,7 @@ namespace CF7Launcher.Audio
                         audioReadyGeneration,
                         deviceGeneration,
                         out sourceSession);
-                float cursorSeconds = _sampleRate == 0u
-                    ? 0f
-                    : (float)((double)source.cursorFrames / _sampleRate);
-                float lengthSeconds = _sampleRate == 0u
-                    ? 0f
-                    : (float)((double)source.lengthFrames / _sampleRate);
+                var (cursorSeconds, lengthSeconds) = GetSourceTimesInSeconds(in source, _sampleRate);
                 return new AudioNativeObservationV2(
                     valid,
                     0f,

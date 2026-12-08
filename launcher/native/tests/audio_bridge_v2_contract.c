@@ -59,6 +59,8 @@ CF7_STATIC_ASSERT(cf7_capability_size, sizeof(cf7_audio_bridge_v2_capability) ==
 CF7_STATIC_ASSERT(cf7_runtime_snapshot_size, sizeof(cf7_audio_bridge_v2_runtime_snapshot) == 312u);
 CF7_STATIC_ASSERT(cf7_meter_snapshot_size, sizeof(cf7_audio_bridge_v2_meter_snapshot) == 112u);
 CF7_STATIC_ASSERT(cf7_source_snapshot_size, sizeof(cf7_audio_bridge_v2_source_snapshot) == 256u);
+CF7_STATIC_ASSERT(cf7_source_rate_offset, offsetof(cf7_audio_bridge_v2_source_snapshot, sourceSampleRate) == 12u);
+CF7_STATIC_ASSERT(cf7_source_session_offset, offsetof(cf7_audio_bridge_v2_source_snapshot, audioSessionId) == 16u);
 CF7_STATIC_ASSERT(cf7_sfx_counters_size, sizeof(cf7_audio_bridge_v2_sfx_counters) == 120u);
 CF7_STATIC_ASSERT(cf7_initialize_command_size, sizeof(cf7_audio_bridge_v2_initialize_command) == 112u);
 CF7_STATIC_ASSERT(cf7_bgm_command_size, sizeof(cf7_audio_bridge_v2_bgm_command) == 168u);

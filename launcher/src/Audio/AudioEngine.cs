@@ -28,6 +28,11 @@ namespace CF7Launcher.Audio
             get { return Coordinator.Snapshot; }
         }
 
+        internal static AudioCoordinatorSnapshotV2 ReadBgmPlayback()
+        {
+            return Coordinator.RefreshObservation();
+        }
+
         internal static event Action<AudioCoordinatorSnapshotV2> SnapshotChanged
         {
             add { Coordinator.SnapshotChanged += value; }

@@ -346,6 +346,7 @@ namespace CF7Launcher.Audio
             internal uint structSize;
             internal uint abiMajor;
             internal uint abiMinor;
+            internal uint sourceSampleRate;
             internal Utf8Buffer audioSessionId;
             internal ulong audioReadyGeneration;
             internal ulong deviceGeneration;

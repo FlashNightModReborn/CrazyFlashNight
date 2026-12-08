@@ -1017,6 +1017,7 @@ int wmain(int argc, wchar_t** argv)
                     sourceCallResult == CF7_AUDIO_BRIDGE_V2_RESULT_OK &&
                     meterCallResult == CF7_AUDIO_BRIDGE_V2_RESULT_OK &&
                     source.playing == CF7_AUDIO_BRIDGE_V2_TRUE &&
+                    source.sourceSampleRate == 48000u &&
                     source.cursorFrames > 0u &&
                     source.lengthFrames > 0u &&
                     source.startResult.category == CF7_AUDIO_BRIDGE_V2_RESULT_OK &&

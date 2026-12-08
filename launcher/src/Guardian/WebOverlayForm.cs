@@ -1444,6 +1444,7 @@ namespace CF7Launcher.Guardian
         private long _cursorHookLastErrorFlush;
         private string _bgmTitle = ""; // 当前曲目标题（由 UiData bgm: 设置）
         private bool _bgmPaused;        // 暂停标记
+        private readonly JukeboxPlaybackFeed _jukeboxPlayback;
 
         // 音乐目录
         private CF7Launcher.Audio.MusicCatalog _musicCatalog;
@@ -1507,6 +1508,8 @@ namespace CF7Launcher.Guardian
             _lowEffectsMode = lowEffectsMode;
             _disableCssAnimations = disableCssAnimations || lowEffectsMode;
             _disableVisualizers = disableVisualizers || lowEffectsMode;
+            _jukeboxPlayback = new JukeboxPlaybackFeed(
+                _disableVisualizers, Audio.AudioEngine.ReadBgmPlayback, PostToWeb);
             _frameRateLimit = NormalizeFrameRateLimit(frameRateLimit);
             _webView2DisableGpu = webView2DisableGpu;
             _webView2AdditionalArgs = webView2AdditionalArgs ?? "";
@@ -4670,6 +4673,7 @@ namespace CF7Launcher.Guardian
                 RetireActiveEndpointInput("web_overlay_disposed");
                 _webReadinessDeadline?.Dispose();
                 _webReadinessDeadline = null;
+                _jukeboxPlayback.Dispose();
                 _bookshelfOriginalContent?.Dispose();
                 _hitNumberPreviewSandbox?.Dispose();
                 _hitNumberPreviewSandbox = null;
@@ -4750,6 +4754,7 @@ namespace CF7Launcher.Guardian
             string panelName,
             string panelInstanceId)
         {
+            _jukeboxPlayback.SetPanel(panelName, panelInstanceId);
             if (!string.IsNullOrEmpty(panelName) && _modifierOverlay != null)
                 _modifierOverlay.OnCompetingPanelOpened();
             string nextObservationInstance = string.Equals(
@@ -5553,6 +5558,7 @@ namespace CF7Launcher.Guardian
                     _panelHost.ActivePanelName,
                     _panelHost.ActivePanelInstanceId);
             }
+            else _jukeboxPlayback.SetPanel(null, null);
         }
 
         private void OnUnpostedPanelOpenRejected(string panel, string reason)
@@ -6154,6 +6160,7 @@ namespace CF7Launcher.Guardian
         /// 玩家在 panel 关闭/web SW_HIDE 时仍需要看到 cursor 移动。</summary>
         private void SuspendWebTimers()
         {
+            _jukeboxPlayback.SetPanel(null, null);
             // _cursorTimer 不停（cursor 渲染独立于 web）
             if (_positionSettleTimer != null) _positionSettleTimer.Stop();
             if (_positionLongSettleTimer != null) _positionLongSettleTimer.Stop();

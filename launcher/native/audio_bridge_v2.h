@@ -338,6 +338,8 @@ typedef struct cf7_audio_bridge_v2_meter_snapshot {
 
 typedef struct cf7_audio_bridge_v2_source_snapshot {
     CF7_AUDIO_BRIDGE_V2_STRUCT_PREFIX;
+    /* Source PCM clock in Hz. Uses the original v2 padding at offset 12. */
+    uint32_t sourceSampleRate;
     cf7_audio_bridge_v2_utf8_buffer audioSessionId;
     uint64_t audioReadyGeneration;
     uint64_t deviceGeneration;
