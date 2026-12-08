@@ -110,6 +110,75 @@ public class PlayerHudAllyLayoutTests
         if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
+    [Fact]
+    public void ProtectedDiamondRemainsVisibleWhenAllyIsCriticalOrDown()
+    {
+        var root = FindRoot();
+        RuntimeFontCatalog.Configure(root);
+        Exception? failure = null;
+        var thread = new System.Threading.Thread(() =>
+        {
+            try
+            {
+                using var owner = new Form { ClientSize = new Size(1024, 576), AutoScaleMode = AutoScaleMode.None };
+                using var anchor = new Panel { Dock = DockStyle.Fill };
+                owner.Controls.Add(anchor);
+                owner.CreateControl();
+                anchor.CreateControl();
+                using var controller = new PlayerHudController(_ => true, () => true, action => action());
+                using var allies = new PlayerHudAllyWidget(anchor, controller, null);
+
+                var packet = PlayerHudStateTests.Full();
+                packet["groups"]["focusTarget"] = new JArray();
+                packet["groups"]["allies"] = new JObject
+                {
+                    ["rows"] = new JArray(
+                        new JObject { ["id"] = 1, ["generation"] = 1, ["slot"] = 0, ["role"] = "map", ["name"] = "保护常态", ["icon"] = "", ["hp"] = new JArray(900, 1000), ["shield"] = new JArray(0, 0), ["down"] = false, ["protected"] = true },
+                        new JObject { ["id"] = 2, ["generation"] = 1, ["slot"] = 1, ["role"] = "map", ["name"] = "保护濒危", ["icon"] = "", ["hp"] = new JArray(150, 1000), ["shield"] = new JArray(0, 0), ["down"] = false, ["protected"] = true },
+                        new JObject { ["id"] = 3, ["generation"] = 1, ["slot"] = 2, ["role"] = "map", ["name"] = "保护倒地", ["icon"] = "", ["hp"] = new JArray(0, 1000), ["shield"] = new JArray(0, 0), ["down"] = true, ["protected"] = true },
+                        new JObject { ["id"] = 4, ["generation"] = 1, ["slot"] = 3, ["role"] = "map", ["name"] = "普通濒危", ["icon"] = "", ["hp"] = new JArray(150, 1000), ["shield"] = new JArray(0, 0), ["down"] = false, ["protected"] = false }),
+                    ["overflow"] = new JArray()
+                };
+                Assert.True(controller.State.Receive(PlayerHudStateTests.Encode(packet), 1));
+                using var canvas = new Bitmap(320, 64, PixelFormat.Format32bppPArgb);
+                using (var g = Graphics.FromImage(canvas))
+                    allies.Paint(g, 1f, anchor.PointToScreen(Point.Empty));
+
+                // Dense mode (4 allies): top-left diamond center is at (cell.X + 4.8, cell.Y + 4.8)
+                Color SampleDiamond(int slot)
+                {
+                    var cell = PlayerHudAllyLayout.Cell(slot, 4, 0, 0);
+                    return canvas.GetPixel((int)Math.Round(cell.X + 4.8f), (int)Math.Round(cell.Y + 4.8f));
+                }
+
+                var calmProtected = SampleDiamond(0);
+                var critProtected = SampleDiamond(1);
+                var downProtected = SampleDiamond(2);
+                var critNormal = SampleDiamond(3);
+
+                foreach (var px in new[] { calmProtected, critProtected, downProtected })
+                    Assert.True(px.G > 180 && px.B > 180 && px.R > 150, $"Expected bright cyan-silver protect diamond, got {px}");
+                Assert.True(critNormal.R < 50 && critNormal.G < 50 && critNormal.B < 50, $"Unprotected critical ally should not draw protect diamond, got {critNormal}");
+
+                // Critical protected ally still renders the red "!" alert tag at top-right of face
+                var critCell = PlayerHudAllyLayout.Cell(1, 4, 0, 0);
+                bool hasRedTag = false;
+                for (int y = (int)critCell.Y; y < (int)(critCell.Y + 8); y++)
+                    for (int x = (int)(critCell.Right - 7); x < (int)critCell.Right; x++)
+                    {
+                        var p = canvas.GetPixel(x, y);
+                        if (p.R > 170 && p.R > p.G + 80) hasRedTag = true;
+                    }
+                Assert.True(hasRedTag, "Expected additive red critical '!' alert tag alongside preserved protect diamond.");
+            }
+            catch (Exception ex) { failure = ex; }
+        });
+        thread.SetApartmentState(System.Threading.ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
     private static string FindRoot()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)

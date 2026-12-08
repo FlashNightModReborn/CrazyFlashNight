@@ -58,13 +58,14 @@ internal sealed class PlayerHudResourceTooltip : IDisposable
         }
         else if (_target.Kind == "focusTarget")
         {
-            var rowIndex = System.Array.FindIndex(snapshot.TargetList, t => t.Id.ToString(CultureInfo.InvariantCulture) == _target.Key);
+            var displayed = PlayerHudFocusTargetWidget.OrderForDisplay(snapshot.TargetList);
+            var rowIndex = System.Array.FindIndex(displayed, t => t.Id.ToString(CultureInfo.InvariantCulture) == _target.Key);
             if (rowIndex < 0)
             {
                 Close(); return;
             }
-            focus = snapshot.TargetList[rowIndex];
-            var currentAnchor = PlayerHudFocusTargetWidget.RowBounds(0, rowIndex, snapshot.TargetList.Length, snapshot.Allies?.Rows.Length ?? 0);
+            focus = displayed[rowIndex];
+            var currentAnchor = PlayerHudFocusTargetWidget.RowBoundsFor(displayed, rowIndex);
             if (focus == _lastFocusTarget && _target.Anchor == currentAnchor) return;
             _target = _target with { Slot = rowIndex, Anchor = currentAnchor };
         }

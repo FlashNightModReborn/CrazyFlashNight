@@ -2,6 +2,24 @@ using System;
 
 namespace CF7Launcher.Guardian.Hud.UnitLife;
 
+// Orthogonal display semantics: relation (faction), mission objective, and danger band.
+// Separating these axes ensures danger overlays never overwrite mission identity and lets
+// future #38 world bars share the same model without expanding a combinatorial style enum.
+internal enum UnitRelation { Friendly, Hostile }
+internal enum UnitObjective { None, Protect, Boss }
+internal enum UnitDangerBand { Calm = 0, Warn = 1, Critical = 2 }
+
+internal readonly record struct UnitSemanticIdentity(
+    UnitRelation Relation,
+    UnitObjective Objective,
+    UnitDangerBand Danger)
+{
+    internal bool IsFriendly => Relation == UnitRelation.Friendly;
+    internal bool IsHostile => Relation == UnitRelation.Hostile;
+    internal bool IsProtect => Objective == UnitObjective.Protect;
+    internal bool IsBoss => Objective == UnitObjective.Boss;
+}
+
 // Raw numbers remain available to exact readouts. Only the drawable fractions saturate.
 internal readonly record struct UnitHealth(double Current, double Maximum)
 {

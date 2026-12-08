@@ -440,7 +440,11 @@ public sealed class FocusTargetHudTests(ITestOutputHelper output)
             Assert.Equal(count, controller.State.Snapshot!.TargetList.Length);
             var displayed = PlayerHudFocusTargetWidget.OrderForDisplay(controller.State.Snapshot!.TargetList);
             if (count >= 2)
-                Assert.Equal("克隆兽", displayed[1].Name); // active combat enemy always promoted to wide row 1
+            {
+                // All protects stay grouped contiguously above the hostile block; active combat enemy always gets a wide row below the faction gap.
+                Assert.Equal("克隆兽", displayed[^1].Name);
+                Assert.Equal(294f, PlayerHudFocusTargetWidget.RowBoundsFor(displayed, count - 1).Width);
+            }
             using var bitmap = new Bitmap(1024, 576, PixelFormat.Format32bppPArgb);
             var origin = anchor.PointToScreen(Point.Empty);
             using (var graphics = Graphics.FromImage(bitmap))
@@ -454,8 +458,9 @@ public sealed class FocusTargetHudTests(ITestOutputHelper output)
             }
             for (int i = 0; i < count; i++)
             {
-                var item = PlayerHudFocusTargetWidget.RowBounds(0, i, count);
-                Assert.Equal(i < wide, item.Width == 294);
+                var item = PlayerHudFocusTargetWidget.RowBoundsFor(displayed, i);
+                bool expectWide = count == 1 || i == 0 || i == count - 1;
+                Assert.Equal(expectWide, item.Width == 294);
                 var cell = new Point((int)(item.Left + item.Width / 2), (int)(item.Top + item.Height / 2));
                 Assert.NotEqual(0, bitmap.GetPixel(cell.X, cell.Y).A);
                 var screen = anchor.PointToScreen(cell);
@@ -464,29 +469,34 @@ public sealed class FocusTargetHudTests(ITestOutputHelper output)
                 var text = string.Concat(tooltip.Widget.ActiveDocument!.Sections.SelectMany(section => section.Runs).Select(run => run.Text));
                 Assert.Contains(displayed[i].Name, text);
                 Assert.Contains("15743 / 21800", text);
-                Assert.Equal(i < wide && displayed[i].Hits > 0 ? 1f : 0f, widget.GetComboPulse(displayed[i].Id));
+                Assert.Equal(expectWide && displayed[i].Hits > 0 ? 1f : 0f, widget.GetComboPulse(displayed[i].Id));
             }
-            var bounds = PlayerHudFocusTargetWidget.BoundsForBuffCount(0, count);
-            Assert.Equal(count == 1 ? 36f : count == 2 ? 72f : 97f, bounds.Bottom);
-            Assert.Equal(bounds.Bottom, PlayerHudFocusTargetWidget.TopLeftBottomFor(0, count, false));
+            var bounds = PlayerHudFocusTargetWidget.BoundsForTargets(displayed);
+            Assert.Equal(count == 1 ? 36f : count == 2 ? 76f : 101f, bounds.Bottom);
+            Assert.Equal(bounds.Bottom, PlayerHudFocusTargetWidget.TopLeftBottomFor(displayed, false));
 
             if (count == 5)
             {
-                // Row 1 is wide combat enemy (克隆兽); row 2 compact strip has 3 protects: 翅虎, 火凤, 黑龙.
+                // Protect block: Row 0 wide (浮士德兄弟, 0..36) + Row 1 pure protect compact strip (翅虎, 火凤, 黑龙, 38..61).
+                // Hostile block after 6px faction gap: wide combat enemy (克隆兽, 67..101).
                 var queue = (JArray)packet["groups"]["focusTarget"]!;
-                var wideRow1 = anchor.PointToScreen(new Point(150, 52));
-                widget.OnMouseEvent(new MouseEventArgs(MouseButtons.None, 0, wideRow1.X, wideRow1.Y, 0), MouseEventKind.Move);
+                var hostileRow = anchor.PointToScreen(new Point(150, 82));
+                widget.OnMouseEvent(new MouseEventArgs(MouseButtons.None, 0, hostileRow.X, hostileRow.Y, 0), MouseEventKind.Move);
                 Assert.Contains("克隆兽", string.Concat(tooltip.Widget.ActiveDocument!.Sections.SelectMany(s => s.Runs).Select(run => run.Text)));
-                // Drop 克隆兽 -> remaining 4 protects: 浮士德兄弟 (row 0), 翅虎 (row 1), 火凤 & 黑龙 (row 2 strip)
+                var rightProtectCell = anchor.PointToScreen(new Point(250, 48));
+                widget.OnMouseEvent(new MouseEventArgs(MouseButtons.None, 0, rightProtectCell.X, rightProtectCell.Y, 0), MouseEventKind.Move);
+                Assert.Contains("黑龙", string.Concat(tooltip.Widget.ActiveDocument!.Sections.SelectMany(s => s.Runs).Select(run => run.Text)));
+                // Drop 克隆兽 -> single-faction 4 protects: 浮士德兄弟 (row 0), 翅虎 (row 1 wide), 火凤 & 黑龙 (row 2 strip)
                 var four = new JArray(queue.Take(4).Select(item => item.DeepClone()));
                 Assert.True(Receive(controller.State, Delta(2, new JObject { ["focusTarget"] = four })));
+                var wideRow1 = anchor.PointToScreen(new Point(150, 52));
                 widget.OnMouseEvent(new MouseEventArgs(MouseButtons.None, 0, wideRow1.X, wideRow1.Y, 0), MouseEventKind.Move);
                 Assert.Contains("翅虎", string.Concat(tooltip.Widget.ActiveDocument!.Sections.SelectMany(s => s.Runs).Select(run => run.Text)));
-                var rightStripCell = anchor.PointToScreen(new Point(250, 84));
-                widget.OnMouseEvent(new MouseEventArgs(MouseButtons.None, 0, rightStripCell.X, rightStripCell.Y, 0), MouseEventKind.Move);
+                var singleFactionRightStrip = anchor.PointToScreen(new Point(250, 84));
+                widget.OnMouseEvent(new MouseEventArgs(MouseButtons.None, 0, singleFactionRightStrip.X, singleFactionRightStrip.Y, 0), MouseEventKind.Move);
                 Assert.Contains("黑龙", string.Concat(tooltip.Widget.ActiveDocument!.Sections.SelectMany(s => s.Runs).Select(run => run.Text)));
                 Assert.True(Receive(controller.State, Delta(3, new JObject { ["focusTarget"] = queue.DeepClone() })));
-                widget.OnMouseEvent(new MouseEventArgs(MouseButtons.None, 0, wideRow1.X, wideRow1.Y, 0), MouseEventKind.Move);
+                widget.OnMouseEvent(new MouseEventArgs(MouseButtons.None, 0, hostileRow.X, hostileRow.Y, 0), MouseEventKind.Move);
                 Assert.Contains("克隆兽", string.Concat(tooltip.Widget.ActiveDocument!.Sections.SelectMany(s => s.Runs).Select(run => run.Text)));
             }
         });
@@ -840,6 +850,357 @@ public sealed class FocusTargetHudTests(ITestOutputHelper output)
         _output.WriteLine($"[UnitLifeBarPainter 100x world bars @1080p] p50={p50:F2}ms p95={p95:F2}ms min={timesMs[0]:F2}ms max={timesMs[^1]:F2}ms");
         // Verify reasonable CPU headroom on offscreen GDI+ surface (wide CI-safe bound; real measurement printed above)
         Assert.True(p95 < 100.0, $"100-bar offscreen p95 unexpectedly high: {p95:F2}ms");
+    }
+
+    [Fact]
+    public void OrthogonalIdentityPreservesInvertedProtectPlaqueUnderDangerAndSeparatesCombatFromCoolGray()
+    {
+        // Pure semantic resolution keeps relation, objective, and danger orthogonal.
+        var calmProtect = PlayerHudFocusTargetWidget.ResolveIdentity(new PlayerHudFocusTarget(1, "protect", "黑龙", 800, 1000));
+        var warnProtect = PlayerHudFocusTargetWidget.ResolveIdentity(new PlayerHudFocusTarget(1, "protect", "黑龙", 500, 1000));
+        var critProtect = PlayerHudFocusTargetWidget.ResolveIdentity(new PlayerHudFocusTarget(1, "protect", "黑龙", 180, 1000));
+        var lowCombat = PlayerHudFocusTargetWidget.ResolveIdentity(new PlayerHudFocusTarget(2, "combat", "兽化改造僵尸", 120, 1000));
+        var lowBoss = PlayerHudFocusTargetWidget.ResolveIdentity(new PlayerHudFocusTarget(3, "boss", "机械巨龙", 100, 1000));
+
+        Assert.Equal(new UnitSemanticIdentity(UnitRelation.Friendly, UnitObjective.Protect, UnitDangerBand.Calm), calmProtect);
+        Assert.Equal(new UnitSemanticIdentity(UnitRelation.Friendly, UnitObjective.Protect, UnitDangerBand.Warn), warnProtect);
+        Assert.Equal(new UnitSemanticIdentity(UnitRelation.Friendly, UnitObjective.Protect, UnitDangerBand.Critical), critProtect);
+        Assert.Equal(new UnitSemanticIdentity(UnitRelation.Hostile, UnitObjective.None, UnitDangerBand.Calm), lowCombat);
+        Assert.Equal(new UnitSemanticIdentity(UnitRelation.Hostile, UnitObjective.Boss, UnitDangerBand.Calm), lowBoss);
+
+        Sta(() =>
+        {
+            var root = Root();
+            RuntimeFontCatalog.Configure(root);
+            PlayerHudMotionSettings.Configure("full");
+            using var form = new Form { ClientSize = new Size(1920, 1080), AutoScaleMode = AutoScaleMode.None };
+            using var anchor = new Panel { Dock = DockStyle.Fill };
+            form.Controls.Add(anchor);
+            form.CreateControl();
+            anchor.CreateControl();
+            using var controller = new PlayerHudController(_ => true, () => true, action => action());
+            using var icons = new LootIconCatalog(
+                Path.Combine(root, "launcher", "web", "icons"),
+                Path.Combine(root, "launcher", "web", "assets", "enemy-portraits"));
+            using var widget = new PlayerHudFocusTargetWidget(anchor, controller, icons);
+
+            var viewport = RightHudLayout.ViewportFromPanelSize(1920, 1080);
+            float scale = viewport.Height / 576f;
+            var origin = anchor.PointToScreen(Point.Empty);
+
+            static (double MeanLuma, double BrightShare) BadgeStats(Bitmap bmp, RectangleF logicalRect, Rectangle vp, float k)
+            {
+                int x0 = (int)Math.Ceiling(vp.Left + logicalRect.Left * k);
+                int y0 = (int)Math.Ceiling(vp.Top + logicalRect.Top * k);
+                int x1 = (int)Math.Floor(vp.Left + logicalRect.Right * k);
+                int y1 = (int)Math.Floor(vp.Top + logicalRect.Bottom * k);
+                double sum = 0;
+                int n = 0, bright = 0;
+                for (int y = y0; y < y1; y++)
+                    for (int x = x0; x < x1; x++)
+                    {
+                        var p = bmp.GetPixel(x, y);
+                        double luma = 0.2126 * p.R + 0.7152 * p.G + 0.0722 * p.B;
+                        sum += luma;
+                        if (luma >= 180) bright++;
+                        n++;
+                    }
+                return n > 0 ? (sum / n, bright / (double)n) : (0, 0);
+            }
+
+            Bitmap Render(long seq, JArray targets)
+            {
+                var p = Full(1, seq);
+                p["groups"]["buffs"] = new JArray();
+                p["groups"]["focusTarget"] = targets;
+                Assert.True(controller.State.Receive(PlayerHudStateTests.Encode(p), seq));
+                var bmp = new Bitmap(1920, 1080, PixelFormat.Format32bppPArgb);
+                using var g = Graphics.FromImage(bmp);
+                g.Clear(Color.Transparent);
+                widget.Paint(g, 1f, origin);
+                return bmp;
+            }
+
+            // Row 0: Protect (81%), Row 1: Combat (28% with darkened + poise=0)
+            using (var bmp = Render(1, new JArray(
+                new JObject { ["id"] = 1, ["role"] = "protect", ["name"] = "黑龙", ["hp"] = new JArray(63430, 77392), ["poise"] = 255 },
+                new JObject { ["id"] = 2, ["role"] = "combat", ["name"] = "兽化改造僵尸", ["hp"] = new JArray(4825, 16862), ["poise"] = 0, ["flags"] = 1 })))
+            {
+                // Row 0 Protect badge (x=42..94, y=4..16): inverted high-luminance bright plaque
+                var protectStats = BadgeStats(bmp, new RectangleF(44f, 4.8f, 47f, 10.4f), viewport, scale);
+                // Row 1 Combat badge (after 6px faction gap: y=42..76, badge y=45..57, x=40..72): dark crimson plaque
+                var combatStats = BadgeStats(bmp, new RectangleF(42f, 45.8f, 27f, 10.4f), viewport, scale);
+                Assert.True(protectStats.BrightShare > 0.50, $"Expected inverted bright protect badge share > 50%, got {protectStats.BrightShare:P1} (mean={protectStats.MeanLuma:F1})");
+                Assert.True(combatStats.BrightShare < 0.30, $"Expected dark combat badge bright share < 30%, got {combatStats.BrightShare:P1} (mean={combatStats.MeanLuma:F1})");
+                Assert.True(protectStats.BrightShare - combatStats.BrightShare > 0.30, $"Expected strong polarity contrast, got protect={protectStats.BrightShare:P1} vs combat={combatStats.BrightShare:P1}");
+
+                // Left blade: Protect is cyan, Combat is warm rust-red (no longer cool silver-grey)
+                var protectBlade = bmp.GetPixel((int)(viewport.Left + 8.4f * scale), (int)(viewport.Top + 17f * scale));
+                var combatBlade = bmp.GetPixel((int)(viewport.Left + 8.4f * scale), (int)(viewport.Top + 59f * scale));
+                Assert.True(protectBlade.B > protectBlade.R + 60 && protectBlade.G > protectBlade.R + 60, $"Expected cyan protect blade, got {protectBlade}");
+                Assert.True(combatBlade.R > combatBlade.B + 50 && combatBlade.R > combatBlade.G + 40, $"Expected warm rust-red combat blade, got {combatBlade}");
+            }
+
+            // Critical Protect (<30%): badge MUST retain inverted bright polarity (never replaced with dark "濒危"),
+            // while HP fill flips crimson red and portrait top-right shows red "!" tag.
+            using (var critBmp = Render(2, new JArray(
+                new JObject { ["id"] = 1, ["role"] = "protect", ["name"] = "黑龙", ["hp"] = new JArray(15000, 77392), ["poise"] = 40 })))
+            {
+                var critStats = BadgeStats(critBmp, new RectangleF(44f, 4.8f, 47f, 10.4f), viewport, scale);
+                Assert.True(critStats.BrightShare > 0.50, $"Critical protect badge must stay inverted bright (>50%), got {critStats.BrightShare:P1} (mean={critStats.MeanLuma:F1})");
+                var critHp = critBmp.GetPixel((int)(viewport.Left + 55f * scale), (int)(viewport.Top + 25.5f * scale));
+                Assert.True(critHp.R > critHp.G + 40 && critHp.R > critHp.B + 40, $"Expected critical red HP fill, got {critHp}");
+            }
+
+            // Opt-in 6-scenario proof sheet for human visual verification (set CF7_ISSUE387_PROOF_DIR).
+            var proofDir = Environment.GetEnvironmentVariable("CF7_ISSUE387_PROOF_DIR");
+            if (!string.IsNullOrEmpty(proofDir))
+            {
+                Directory.CreateDirectory(proofDir);
+                RenderIssue387ProofSheets(proofDir, root, anchor, controller, icons, viewport, scale, origin);
+            }
+        });
+    }
+
+    private static void RenderIssue387ProofSheets(string proofDir, string root, Control anchor,
+        PlayerHudController controller, LootIconCatalog icons, Rectangle viewport, float scale, Point origin)
+    {
+        using var focus = new PlayerHudFocusTargetWidget(anchor, controller, icons);
+        using var allies = new PlayerHudAllyWidget(anchor, controller, icons);
+
+        string[] allyIcons = ["敌人-不明士兵", "敌人-防护服士兵", "敌人-军阀狙击兵", "敌人-日本军官"];
+
+        JObject MakeAllies(bool includeCriticalProtect) => new()
+        {
+            ["rows"] = new JArray(
+                new JObject { ["slot"] = 0, ["id"] = 101, ["generation"] = 1, ["role"] = "pet", ["name"] = "军警犬A", ["icon"] = allyIcons[0], ["hp"] = new JArray(920, 1000), ["shield"] = new JArray(0, 0), ["down"] = false, ["protected"] = false },
+                new JObject { ["slot"] = 1, ["id"] = 102, ["generation"] = 1, ["role"] = "merc", ["name"] = "黑龙", ["icon"] = allyIcons[1], ["hp"] = new JArray(includeCriticalProtect ? 180 : 810, 1000), ["shield"] = new JArray(0, 0), ["down"] = false, ["protected"] = true },
+                new JObject { ["slot"] = 2, ["id"] = 103, ["generation"] = 1, ["role"] = "map", ["name"] = "翅虎", ["icon"] = allyIcons[2], ["hp"] = new JArray(480, 1000), ["shield"] = new JArray(0, 0), ["down"] = false, ["protected"] = true },
+                new JObject { ["slot"] = 3, ["id"] = 104, ["generation"] = 1, ["role"] = "map", ["name"] = "火凤", ["icon"] = allyIcons[3], ["hp"] = new JArray(1000, 1000), ["shield"] = new JArray(200, 500), ["down"] = false, ["protected"] = true },
+                new JObject { ["slot"] = 4, ["id"] = 105, ["generation"] = 1, ["role"] = "merc", ["name"] = "援军甲", ["icon"] = allyIcons[0], ["hp"] = new JArray(210, 1000), ["shield"] = new JArray(0, 0), ["down"] = false, ["protected"] = false }),
+            ["overflow"] = new JArray()
+        };
+
+        var scenarios = new (string File, string Title, JArray Focus, JObject Allies, bool SeedTrail)[]
+        {
+            (
+                "01-escort-full-hp.png",
+                "1. 护送满血同框（最考验非填充通道）",
+                new JArray(
+                    new JObject { ["id"] = 1, ["role"] = "protect", ["name"] = "黑龙", ["icon"] = allyIcons[1], ["hp"] = new JArray(77392, 77392), ["poise"] = 255 },
+                    new JObject { ["id"] = 2, ["role"] = "combat", ["name"] = "兽化改造僵尸", ["icon"] = allyIcons[0], ["hp"] = new JArray(16862, 16862), ["poise"] = 255 }),
+                MakeAllies(false),
+                false
+            ),
+            (
+                "02-issue387-repro.png",
+                "2. #387 现场复现（保护81% + 敌28%硬直拖尾 + 紧凑双护 + 友军栏）",
+                new JArray(
+                    new JObject { ["id"] = 1, ["role"] = "protect", ["name"] = "黑龙", ["icon"] = allyIcons[1], ["hp"] = new JArray(63430, 77392), ["poise"] = 255 },
+                    new JObject { ["id"] = 2, ["role"] = "combat", ["name"] = "兽化改造僵尸", ["icon"] = allyIcons[0], ["hp"] = new JArray(4825, 16862), ["poise"] = 0, ["flags"] = 1, ["hits"] = 14 },
+                    new JObject { ["id"] = 3, ["role"] = "protect", ["name"] = "翅虎", ["icon"] = allyIcons[2], ["hp"] = new JArray(38000, 54000), ["poise"] = 210, ["flags"] = 4 },
+                    new JObject { ["id"] = 4, ["role"] = "protect", ["name"] = "火凤", ["icon"] = allyIcons[3], ["hp"] = new JArray(44000, 44000), ["poise"] = 240, ["flags"] = 4 }),
+                MakeAllies(false),
+                true
+            ),
+            (
+                "03-shield-rigid-chaos.png",
+                "3. 护盾 + 刚体 + 连击混战（保护带盾 vs Boss刚体 vs 交战）",
+                new JArray(
+                    new JObject { ["id"] = 1, ["role"] = "protect", ["name"] = "黑龙", ["icon"] = allyIcons[1], ["hp"] = new JArray(42000, 77392), ["shield"] = new JArray(380, 500), ["poise"] = 128, ["flags"] = 4 },
+                    new JObject { ["id"] = 2, ["role"] = "boss", ["name"] = "机械暴君", ["icon"] = allyIcons[3], ["hp"] = new JArray(158420, 200000), ["shield"] = new JArray(420, 600), ["poise"] = 204, ["flags"] = 4, ["hits"] = 27 },
+                    new JObject { ["id"] = 3, ["role"] = "combat", ["name"] = "重型改造僵尸", ["icon"] = allyIcons[0], ["hp"] = new JArray(8400, 18000), ["poise"] = 90 }),
+                MakeAllies(false),
+                false
+            ),
+            (
+                "04-protect-critical.png",
+                "4. 保护目标濒危 <30%（验证身份不丢失 + 友军栏 ◆ 保留）",
+                new JArray(
+                    new JObject { ["id"] = 1, ["role"] = "protect", ["name"] = "黑龙", ["icon"] = allyIcons[1], ["hp"] = new JArray(14200, 77392), ["poise"] = 36 },
+                    new JObject { ["id"] = 2, ["role"] = "boss", ["name"] = "机械暴君", ["icon"] = allyIcons[3], ["hp"] = new JArray(112000, 200000), ["poise"] = 190, ["hits"] = 9 },
+                    new JObject { ["id"] = 3, ["role"] = "protect", ["name"] = "翅虎", ["icon"] = allyIcons[2], ["hp"] = new JArray(11000, 54000), ["poise"] = 50 },
+                    new JObject { ["id"] = 4, ["role"] = "combat", ["name"] = "突击改造体", ["icon"] = allyIcons[0], ["hp"] = new JArray(9100, 16862), ["poise"] = 130 }),
+                MakeAllies(true),
+                false
+            ),
+            (
+                "05-normal-stage-boss-combat.png",
+                "5. 普通非护送关（仅 Boss + 交战敌人，验证无保护目标时的自然感）",
+                new JArray(
+                    new JObject { ["id"] = 2, ["role"] = "boss", ["name"] = "机械暴君", ["icon"] = allyIcons[3], ["hp"] = new JArray(146000, 200000), ["shield"] = new JArray(300, 600), ["poise"] = 180, ["flags"] = 4, ["hits"] = 32 },
+                    new JObject { ["id"] = 5, ["role"] = "combat", ["name"] = "兽化改造僵尸", ["icon"] = allyIcons[0], ["hp"] = new JArray(5200, 16862), ["poise"] = 60, ["flags"] = 1 }),
+                new JObject { ["rows"] = new JArray(), ["overflow"] = new JArray() },
+                false
+            ),
+            (
+                "06-five-targets-dense.png",
+                "6. 五目标密集队列（保护 + 交战 + 3 紧凑混合槽 + 友军）",
+                new JArray(
+                    new JObject { ["id"] = 1, ["role"] = "protect", ["name"] = "浮士德兄弟", ["icon"] = allyIcons[1], ["hp"] = new JArray(36000, 77392), ["poise"] = 110 },
+                    new JObject { ["id"] = 2, ["role"] = "combat", ["name"] = "克隆兽", ["icon"] = allyIcons[0], ["hp"] = new JArray(11200, 21800), ["poise"] = 150, ["hits"] = 6 },
+                    new JObject { ["id"] = 3, ["role"] = "protect", ["name"] = "翅虎", ["icon"] = allyIcons[2], ["hp"] = new JArray(42000, 54000), ["poise"] = 200 },
+                    new JObject { ["id"] = 4, ["role"] = "boss", ["name"] = "暗影领主", ["icon"] = allyIcons[3], ["hp"] = new JArray(180000, 200000), ["poise"] = 255 },
+                    new JObject { ["id"] = 5, ["role"] = "protect", ["name"] = "黑龙", ["icon"] = allyIcons[1], ["hp"] = new JArray(12000, 77392), ["poise"] = 40 }),
+                MakeAllies(true),
+                false
+            )
+        };
+
+        int cellW = 580;
+        int cellH = 320;
+        int headerH = 28;
+        int pad = 16;
+        int cols = 2, rows = 3;
+        int sheetW = cols * cellW + (cols + 1) * pad;
+        int sheetH = rows * (cellH + headerH) + (rows + 1) * pad;
+
+        using var sheet = new Bitmap(sheetW, sheetH, PixelFormat.Format32bppPArgb);
+        using var sg = Graphics.FromImage(sheet);
+        sg.Clear(Color.FromArgb(255, 22, 25, 29));
+        using var titleFont = NativeHudFonts.CreateUiFont(14, FontStyle.Bold, GraphicsUnit.Pixel);
+        long epoch = 10;
+
+        for (int idx = 0; idx < scenarios.Length; idx++)
+        {
+            var sc = scenarios[idx];
+            epoch++;
+            if (sc.SeedTrail)
+            {
+                var pre = PlayerHudStateTests.Full(epoch, 1);
+                pre["groups"]["buffs"] = new JArray();
+                var seeded = (JArray)sc.Focus.DeepClone();
+                seeded[1]["hp"] = new JArray(11800, 16862);
+                pre["groups"]["focusTarget"] = seeded;
+                pre["groups"]["allies"] = sc.Allies.DeepClone();
+                controller.TakeUiData("pi:" + PlayerHudStateTests.Encode(pre));
+            }
+            var pkt = PlayerHudStateTests.Full(epoch, sc.SeedTrail ? 2 : 1);
+            pkt["groups"]["buffs"] = new JArray();
+            pkt["groups"]["focusTarget"] = sc.Focus.DeepClone();
+            pkt["groups"]["allies"] = sc.Allies.DeepClone();
+            controller.TakeUiData("pi:" + PlayerHudStateTests.Encode(pkt));
+
+            using var panel = new Bitmap(cellW, cellH, PixelFormat.Format32bppPArgb);
+            using (var g = Graphics.FromImage(panel))
+            {
+                // Split mid-tone & bright-clash backdrop to test legibility on busy battle scenes
+                g.Clear(Color.FromArgb(255, 42, 46, 52));
+                using var clash = new SolidBrush(Color.FromArgb(255, 118, 126, 238));
+                g.FillPolygon(clash, [new Point(0, 0), new Point(260, 0), new Point(360, cellH), new Point(0, cellH)]);
+                focus.Paint(g, 1f, origin);
+                allies.Paint(g, 1f, origin);
+            }
+            panel.Save(Path.Combine(proofDir, sc.File), ImageFormat.Png);
+
+            int col = idx % cols;
+            int row = idx / cols;
+            int ox = pad + col * (cellW + pad);
+            int oy = pad + row * (cellH + headerH + pad);
+            sg.DrawString(sc.Title, titleFont, Brushes.Gainsboro, ox, oy + 4);
+            sg.DrawImageUnscaled(panel, ox, oy + headerH);
+        }
+
+        string sheetPath = Path.Combine(proofDir, "issue387-6scenarios-sheet.png");
+        sheet.Save(sheetPath, ImageFormat.Png);
+
+        // Also save grayscale + deuteranopia simulation of Scenario 2 & Scenario 4 for accessibility check
+        SaveColorVisionStrip(proofDir, Path.Combine(proofDir, "02-issue387-repro.png"),
+            Path.Combine(proofDir, "04-protect-critical.png"));
+    }
+
+    private static void SaveColorVisionStrip(string proofDir, string reproPath, string critPath)
+    {
+        using var repro = new Bitmap(reproPath);
+        using var crit = new Bitmap(critPath);
+        int w = repro.Width;
+        int h = repro.Height;
+        int pad = 12;
+        int labelH = 24;
+        using var outBmp = new Bitmap(w * 3 + pad * 4, h * 2 + labelH * 2 + pad * 3, PixelFormat.Format32bppPArgb);
+        using var g = Graphics.FromImage(outBmp);
+        g.Clear(Color.FromArgb(255, 22, 25, 29));
+        using var font = NativeHudFonts.CreateUiFont(13, FontStyle.Bold, GraphicsUnit.Pixel);
+
+        var grayMatrix = new ColorMatrix(new float[][]
+        {
+            [0.2126f, 0.2126f, 0.2126f, 0, 0],
+            [0.7152f, 0.7152f, 0.7152f, 0, 0],
+            [0.0722f, 0.0722f, 0.0722f, 0, 0],
+            [0, 0, 0, 1, 0],
+            [0, 0, 0, 0, 1]
+        });
+        // Brettel/Machado-approx deuteranopia matrix
+        var deutMatrix = new ColorMatrix(new float[][]
+        {
+            [0.625f, 0.700f, 0.000f, 0, 0],
+            [0.375f, 0.300f, 0.300f, 0, 0],
+            [0.000f, 0.000f, 0.700f, 0, 0],
+            [0, 0, 0, 1, 0],
+            [0, 0, 0, 0, 1]
+        });
+
+        void DrawRow(Bitmap src, int rowIdx, string prefix)
+        {
+            int y = pad + rowIdx * (h + labelH + pad);
+            g.DrawString(prefix + " — 正常色觉", font, Brushes.Gainsboro, pad, y);
+            g.DrawImageUnscaled(src, pad, y + labelH);
+
+            g.DrawString(prefix + " — 红绿色弱模拟 (Deuteranopia)", font, Brushes.Gainsboro, pad * 2 + w, y);
+            using (var attr = new ImageAttributes())
+            {
+                attr.SetColorMatrix(deutMatrix);
+                g.DrawImage(src, new Rectangle(pad * 2 + w, y + labelH, w, h), 0, 0, w, h, GraphicsUnit.Pixel, attr);
+            }
+
+            g.DrawString(prefix + " — 灰度明度 (Grayscale)", font, Brushes.Gainsboro, pad * 3 + w * 2, y);
+            using (var attr = new ImageAttributes())
+            {
+                attr.SetColorMatrix(grayMatrix);
+                g.DrawImage(src, new Rectangle(pad * 3 + w * 2, y + labelH, w, h), 0, 0, w, h, GraphicsUnit.Pixel, attr);
+            }
+        }
+
+        DrawRow(repro, 0, "#387 现场复现");
+        DrawRow(crit, 1, "保护濒危 <30%");
+        outBmp.Save(Path.Combine(proofDir, "issue387-accessibility-check.png"), ImageFormat.Png);
+    }
+
+    [Fact]
+    public void FactionPartitionedPriorityGroupsProtectsContiguouslyAndNeverInterleavesHostiles()
+    {
+        // Mixed 5-target queue with interleaved wire order: Warn protect, combat, Calm protect, Boss, Critical protect
+        var raw = new[]
+        {
+            new PlayerHudFocusTarget(1, "protect", "浮士德兄弟", 36000, 77392), // Warn (~46.5%)
+            new PlayerHudFocusTarget(2, "combat", "克隆兽", 11200, 21800),
+            new PlayerHudFocusTarget(3, "protect", "翅虎", 42000, 54000),      // Calm (~77.8%)
+            new PlayerHudFocusTarget(4, "boss", "暗影领主", 180000, 200000),
+            new PlayerHudFocusTarget(5, "protect", "黑龙", 12000, 77392)       // Critical (~15.5%)
+        };
+
+        var ordered = PlayerHudFocusTargetWidget.OrderForDisplay(raw);
+        // Contiguous Protect block ordered by urgency (Critical > Warn > Calm), then Hostile block (Boss > Combat)
+        Assert.Equal(["黑龙", "浮士德兄弟", "翅虎", "暗影领主", "克隆兽"], ordered.Select(t => t.Name).ToArray());
+
+        // Geometry: Protect wide (0..36) + Pure Protect compact (38..61) + 6px gap + Boss wide (67..101) + Pure Hostile compact (103..126)
+        Assert.Equal(new RectangleF(6, 0, 294, 36), PlayerHudFocusTargetWidget.RowBoundsFor(ordered, 0));
+        Assert.Equal(new RectangleF(8, 38, 145, 23), PlayerHudFocusTargetWidget.RowBoundsFor(ordered, 1));
+        Assert.Equal(new RectangleF(153, 38, 145, 23), PlayerHudFocusTargetWidget.RowBoundsFor(ordered, 2));
+        Assert.Equal(new RectangleF(6, 67, 294, 34), PlayerHudFocusTargetWidget.RowBoundsFor(ordered, 3));
+        Assert.Equal(new RectangleF(8, 103, 290, 23), PlayerHudFocusTargetWidget.RowBoundsFor(ordered, 4));
+        Assert.Equal(new RectangleF(6, 0, 294, 126), PlayerHudFocusTargetWidget.BoundsForTargets(ordered));
+        Assert.True(PlayerHudFocusTargetWidget.BoundsForTargets(ordered).Bottom + 6 + 58 < HudZoneLayout.TopLeftMaxBottom);
+
+        // Calm protects preserve stable wire order even when a later calm protect has slightly lower HP (>60%)
+        var calmPair = new[]
+        {
+            new PlayerHudFocusTarget(10, "protect", "甲", 900, 1000),
+            new PlayerHudFocusTarget(11, "protect", "乙", 700, 1000),
+            new PlayerHudFocusTarget(12, "combat", "敌", 500, 1000)
+        };
+        var calmOrdered = PlayerHudFocusTargetWidget.OrderForDisplay(calmPair);
+        Assert.Equal(["甲", "乙", "敌"], calmOrdered.Select(t => t.Name).ToArray());
     }
 
     private static string Root()

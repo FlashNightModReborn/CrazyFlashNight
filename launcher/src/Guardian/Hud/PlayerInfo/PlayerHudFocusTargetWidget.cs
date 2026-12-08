@@ -17,6 +17,7 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
     private const float ColumnWidth = 294f;
     internal const float RowHeight = 34f;
     internal const float RowGap = 2f;
+    internal const float FactionGap = 6f;
     internal const int ComboPulseDurationMs = 150;
 
     internal const float HpReadoutMaxWidth = 92f;
@@ -93,7 +94,8 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
     protected override PlayerHudGroups ConsumedGroups =>
         PlayerHudGroups.Focus | PlayerHudGroups.Allies | PlayerHudGroups.Vitals;
     protected override bool HasContent => Snapshot is { TargetList.Length: > 0 };
-    protected override RectangleF LogicalBounds => BoundsForBuffCount(0, Snapshot?.TargetList.Length ?? 0, AllyCount);
+    protected override RectangleF LogicalBounds =>
+        BoundsForTargets(GetOrderedTargets(Snapshot?.TargetList ?? Array.Empty<PlayerHudFocusTarget>()));
     internal double TrailRatio => Snapshot?.FocusTarget is { } t && _states.TryGetValue(t.Id, out var st) ? st.Life.TrailRatio : 0;
     internal bool IsCritical => Snapshot?.FocusTarget is { } t && Band(t) == 2;
     internal double GetTrailRatio(long id) => _states.TryGetValue(id, out var st) ? st.Life.TrailRatio : 0;
@@ -114,14 +116,15 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
         }
     }
 
-    // Top two focus targets always get full-width rows (protect & active boss/combat guaranteed readable).
-    // Targets 3..8 share a single compact strip beneath row 1.
+    // Single-faction fallback bounds (kept for count-only layout contracts & tests).
+    // Mixed-faction queues use faction-partitioned layout: Protect block pinned at y=0 (1 wide + pure protect
+    // compact strip), a 6px faction break, then Hostile block (1 wide + pure hostile compact strip).
     private static bool Dense(int count, int allies) => count > 2;
-    internal static RectangleF BoundsForBuffCount(int buffCount, int targetCount = 1) => BoundsForBuffCount(buffCount,targetCount,0);
+    internal static RectangleF BoundsForBuffCount(int buffCount, int targetCount = 1) => BoundsForBuffCount(buffCount, targetCount, 0);
     internal static RectangleF BoundsForBuffCount(int buffCount, int targetCount, int allyCount) =>
         new(6, 0, ColumnWidth, targetCount <= 1 ? 36 : targetCount == 2 ? 72 : 97);
 
-    internal static RectangleF RowBounds(int buffCount, int index, int targetCount) => RowBounds(buffCount,index,targetCount,0);
+    internal static RectangleF RowBounds(int buffCount, int index, int targetCount) => RowBounds(buffCount, index, targetCount, 0);
     internal static RectangleF RowBounds(int buffCount, int index, int targetCount, int allyCount)
     {
         if (index == 0) return new(6, 0, ColumnWidth, 36);
@@ -130,42 +133,94 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
         return new(8 + (index - 2) * width, 74, width, 23);
     }
 
-    // Guarantee both a primary protect (critical first) and an active enemy (boss > combat)
-    // occupy the two wide rows whenever 3+ targets coexist, without mutating raw wire order.
+    private static (int ProtectCount, int HostileCount) CountFactions(PlayerHudFocusTarget[] ordered)
+    {
+        int p = 0;
+        for (int i = 0; i < ordered.Length; i++)
+            if (ordered[i].Role == "protect") p++;
+        return (p, ordered.Length - p);
+    }
+
+    internal static RectangleF BoundsForTargets(PlayerHudFocusTarget[]? ordered)
+    {
+        if (ordered == null || ordered.Length == 0) return new(6, 0, ColumnWidth, 36);
+        var (p, h) = CountFactions(ordered);
+        if (p == 0 || h == 0)
+            return BoundsForBuffCount(0, ordered.Length, 0);
+        float protectBottom = p == 1 ? 36f : 61f;
+        float hostileTop = protectBottom + FactionGap;
+        float totalBottom = hostileTop + (h == 1 ? 34f : 59f);
+        return new(6, 0, ColumnWidth, totalBottom);
+    }
+
+    internal static RectangleF RowBoundsFor(PlayerHudFocusTarget[] ordered, int index)
+    {
+        var (p, h) = CountFactions(ordered);
+        if (p == 0 || h == 0)
+            return RowBounds(0, index, ordered.Length, 0);
+
+        // Protect block: index 0 wide (0..36); indices 1..p-1 pure protect compact strip (38..61).
+        if (index < p)
+        {
+            if (index == 0) return new(6, 0, ColumnWidth, 36);
+            float width = (ColumnWidth - 4) / Math.Max(1, p - 1);
+            return new(8 + (index - 1) * width, 38, width, 23);
+        }
+
+        // Hostile block: after FactionGap; first hostile wide (34px); remaining pure hostile compact strip (23px).
+        float protectBottom = p == 1 ? 36f : 61f;
+        float hostileTop = protectBottom + FactionGap;
+        int hi = index - p;
+        if (hi == 0) return new(6, hostileTop, ColumnWidth, 34);
+        float hWidth = (ColumnWidth - 4) / Math.Max(1, h - 1);
+        return new(8 + (hi - 1) * hWidth, hostileTop + 36f, hWidth, 23);
+    }
+
+    // Partition targets into contiguous Protect block followed by contiguous Hostile block without mutating wire order:
+    // - Protect priority: Critical (<30%) > Warn (30-60%) > Calm (>60%); within Critical/Warn, lower 5%-bucket HP first
+    //   to surface dying allies without frame-to-frame jitter; within Calm, preserve wire order.
+    // - Hostile priority: Boss > Combat, preserving wire order within each tier.
     internal static PlayerHudFocusTarget[] OrderForDisplay(PlayerHudFocusTarget[] raw)
     {
-        if (raw.Length <= 2) return raw;
-        int firstIdx = 0;
-        for (int i = 0; i < raw.Length; i++)
+        if (raw.Length <= 1) return raw;
+        var indices = new int[raw.Length];
+        for (int i = 0; i < raw.Length; i++) indices[i] = i;
+
+        static int ProtectHpBucket(PlayerHudFocusTarget t, int band)
         {
-            if (raw[i].Role == "protect" && Band(raw[i]) == 2)
-            {
-                firstIdx = i;
-                break;
-            }
+            if (band == 0 || t.HpMax <= 0) return 0;
+            double ratio = Math.Clamp(t.Hp / t.HpMax, 0, 1);
+            return (int)Math.Floor(ratio * 20.0);
         }
-        int secondIdx = firstIdx == 0 ? 1 : 0;
-        if (raw[firstIdx].Role == "protect")
+
+        Array.Sort(indices, (a, b) =>
         {
-            int enemyIdx = -1;
-            for (int i = 0; i < raw.Length; i++)
+            var ta = raw[a];
+            var tb = raw[b];
+            bool pa = ta.Role == "protect";
+            bool pb = tb.Role == "protect";
+            if (pa != pb) return pa ? -1 : 1;
+            if (pa)
             {
-                if (i == firstIdx) continue;
-                if (raw[i].Role == "boss") { enemyIdx = i; break; }
-                if (raw[i].Role == "combat" && enemyIdx < 0) enemyIdx = i;
+                int ba = Band(ta), bb = Band(tb);
+                if (ba != bb) return bb.CompareTo(ba);
+                int hb = ProtectHpBucket(ta, ba).CompareTo(ProtectHpBucket(tb, bb));
+                if (hb != 0) return hb;
+                return a.CompareTo(b);
             }
-            if (enemyIdx >= 0) secondIdx = enemyIdx;
-        }
-        if (firstIdx == 0 && secondIdx == 1) return raw;
+            bool bossA = ta.Role == "boss";
+            bool bossB = tb.Role == "boss";
+            if (bossA != bossB) return bossA ? -1 : 1;
+            return a.CompareTo(b);
+        });
+
+        bool unchanged = true;
+        for (int i = 0; i < indices.Length; i++)
+            if (indices[i] != i) { unchanged = false; break; }
+        if (unchanged) return raw;
+
         var ordered = new PlayerHudFocusTarget[raw.Length];
-        ordered[0] = raw[firstIdx];
-        ordered[1] = raw[secondIdx];
-        int dst = 2;
-        for (int i = 0; i < raw.Length; i++)
-        {
-            if (i == firstIdx || i == secondIdx) continue;
-            ordered[dst++] = raw[i];
-        }
+        for (int i = 0; i < indices.Length; i++) ordered[i] = raw[indices[i]];
         return ordered;
     }
 
@@ -281,11 +336,10 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
         else if (targetsChanged)
         {
             _activeIds.Clear();
-            const int fullRows = 2;
             for (int i = 0; i < targets.Length; i++)
             {
                 var target = targets[i];
-                bool compact = i >= fullRows;
+                bool compact = Secondary(RowBoundsFor(targets, i));
                 _activeIds.Add(target.Id);
                 var health = new UnitHealth(target.Hp, target.HpMax);
                 if (!_states.TryGetValue(target.Id, out var st))
@@ -341,9 +395,9 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
             RequestPendingDollPortraits(targets);
         }
 
-        var layout = LogicalBounds;
+        var layout = BoundsForTargets(targets);
         // TL 状态列实际底边上报分区仲裁，BL fallback 消息据此让位（ADR D5）。
-        HudZoneLayout.ReportTopLeftBottom(TopLeftBottomFor(0, targets.Length, Suppressed || s == null, AllyCount));
+        HudZoneLayout.ReportTopLeftBottom(TopLeftBottomFor(targets, Suppressed || s == null));
         if (!targetsChanged && layout == _lastLayout && Suppressed == _lastSuppressed) return;
         bool local = stableRows && (changedHealth | changedBars | changedHits | wholeRows) != 0 && layout == _lastLayout && !Suppressed && !_lastSuppressed;
         var previous = _lastTargets;
@@ -360,9 +414,11 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
                 next.Doll.TryGetValue(pair.Key, out var value) && value == pair.Value)));
 
     internal static float TopLeftBottomFor(int buffCount, int targetCount, bool hidden) =>
-        TopLeftBottomFor(buffCount,targetCount,hidden,0);
+        TopLeftBottomFor(buffCount, targetCount, hidden, 0);
     internal static float TopLeftBottomFor(int buffCount, int targetCount, bool hidden, int allyCount) =>
         hidden || targetCount == 0 ? 0f : BoundsForBuffCount(buffCount, targetCount, allyCount).Bottom;
+    internal static float TopLeftBottomFor(PlayerHudFocusTarget[]? rawOrOrdered, bool hidden) =>
+        hidden || rawOrOrdered == null || rawOrOrdered.Length == 0 ? 0f : BoundsForTargets(rawOrOrdered).Bottom;
 
     // Screen warnings follow the art contract. The shared life core keeps its own trail and heal policy.
     internal static int Band(PlayerHudFocusTarget target) =>
@@ -403,12 +459,19 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
         NotifyVisualChange(TrackDamage(targets.Length, changedBars, changedHits: changedHits));
     }
 
+    private enum ChipEmblem { None, Diamond, HostileSlash, BossSlash }
+
+    private readonly record struct ChipStyle(
+        Color Fill, Color Edge, Color Ink,
+        ChipEmblem Emblem = ChipEmblem.None, Color EmblemColor = default, float EdgeWidth = 0.7f);
+
+    private static float PrimaryBadgeWidth(UnitSemanticIdentity id) => id.IsProtect ? 52f : 32f;
+
     private static RectangleF HitChipBounds(RectangleF row, PlayerHudFocusTarget target, TargetVisualState state)
     {
         var portrait = Portrait(row);
         float by = row.Top + (row.Top == 0 ? 4 : 3);
-        bool boss = target.Role == "boss", combat = target.Role == "combat";
-        float badgeW = boss ? 32 : combat ? 30 : 44;
+        float badgeW = PrimaryBadgeWidth(ResolveIdentity(target));
         float hitLeft = portrait.Right + 4.8f + badgeW + 4.5f;
         float hitW = state.HitWidth > 0 ? state.HitWidth : 44f;
         return new RectangleF(hitLeft, by, hitW, 12f);
@@ -424,12 +487,11 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
         if (scale <= 0) return EventArgs.Empty;
         int all = changedBars | changedHealth | changedHits | wholeRows;
         _damageScratch.Clear();
-        int buffs = Snapshot!.BuffCards.Length;
         int trackPad = Math.Max(1, (int)Math.Ceiling(scale * 0.75f + 1.0f));
         for (int i = 0; i < count; i++)
         {
             if ((all & (1 << i)) == 0) continue;
-            var row = RowBounds(buffs, i, count, AllyCount);
+            var row = RowBoundsFor(_lastTargets, i);
             if ((wholeRows & (1 << i)) != 0)
             {
                 // The critical glow, band shift, or HIT chip show/hide can affect the
@@ -532,9 +594,7 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
 
     protected override void PaintLogical(Graphics g)
     {
-        var s = Snapshot!;
         var targets = _lastTargets;
-        var buffCount = s.BuffCards.Length;
         float scale = Scale;
         float tx, ty, sx, sy;
         using (var transform = g.Transform)
@@ -547,24 +607,54 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
         g.SmoothingMode = SmoothingMode.AntiAlias;
         try
         {
-            bool compactStripVisible = false;
-            if (targets.Length > 2)
+            var (pCount, hCount) = CountFactions(targets);
+            bool mixed = pCount > 0 && hCount > 0;
+
+            void PaintCompactStrip(float stripY, bool hostileStrip, int startIndex, int cellCount)
             {
-                var strip = new RectangleF(6, 74, ColumnWidth, 23);
-                compactStripVisible = clip.IsVisible(RectangleF.Inflate(strip, 1, 1));
-                if (compactStripVisible)
-                    MetalPlate(g, strip, 2, 5, 2, 2, 0x23282B, 0x111517, 0x090C0D,
-                        Color.FromArgb(118, 206, 214, 212), .8f, sx, sy, tx, ty);
+                if (cellCount <= 0) return;
+                var strip = new RectangleF(6, stripY, ColumnWidth, 23);
+                if (clip.IsVisible(RectangleF.Inflate(strip, 1, 1)))
+                {
+                    if (hostileStrip)
+                        MetalPlate(g, strip, 2, 5, 2, 2, 0x281b1d, 0x150f10, 0x0c090a,
+                            Color.FromArgb(182, 194, 102, 92), .85f, sx, sy, tx, ty);
+                    else
+                        MetalPlate(g, strip, 2, 5, 2, 2, 0x16272b, 0x0d1619, 0x080c0e,
+                            Color.FromArgb(188, 86, 200, 214), .85f, sx, sy, tx, ty);
+                    if (cellCount > 1)
+                    {
+                        using var divider = new Pen(hostileStrip
+                            ? Color.FromArgb(68, 214, 134, 124)
+                            : Color.FromArgb(68, 122, 214, 224), .8f);
+                        for (int k = 1; k < cellCount; k++)
+                        {
+                            var cell = RowBoundsFor(targets, startIndex + k);
+                            g.DrawLine(divider, cell.Left + 1.5f, cell.Top + 2.5f, cell.Left - 1.5f, cell.Bottom - 2.5f);
+                        }
+                    }
+                }
             }
-            // A slanted divider crosses the cell boundary. Let the strip's device clip
-            // rasterize that edge, even when the neighboring cell's content is culled.
-            using var divider = compactStripVisible && targets.Length > 3
-                ? new Pen(Color.FromArgb(56, 214, 217, 215), .8f) : null;
+
+            if (!mixed)
+            {
+                if (targets.Length > 2)
+                    PaintCompactStrip(74f, hostileStrip: pCount == 0, startIndex: 2, cellCount: targets.Length - 2);
+            }
+            else
+            {
+                if (pCount >= 2)
+                    PaintCompactStrip(38f, hostileStrip: false, startIndex: 1, cellCount: pCount - 1);
+                if (hCount >= 2)
+                {
+                    float protectBottom = pCount == 1 ? 36f : 61f;
+                    PaintCompactStrip(protectBottom + FactionGap + 36f, hostileStrip: true, startIndex: pCount + 1, cellCount: hCount - 1);
+                }
+            }
+
             for (int i = 0; i < targets.Length; i++)
             {
-                var row = RowBounds(buffCount, i, targets.Length, AllyCount);
-                if (i > 2 && divider != null)
-                    g.DrawLine(divider, row.Left + 1.5f, row.Top + 2.5f, row.Left - 1.5f, row.Bottom - 2.5f);
+                var row = RowBoundsFor(targets, i);
                 if (clip.IsVisible(RectangleF.Inflate(row, 2f, 2f)))
                     PaintRow(g, clip, targets[i], row, scale, sx, sy, tx, ty);
             }
@@ -642,91 +732,137 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
         g.DrawLine(sheen,r.Left + 3,r.Top + .9f,r.Right - 4.5f,r.Top + .9f);
     }
 
-    private static Color Accent(PlayerHudFocusTarget t, int band) => Rgb(band == 2 ? 0xff6656 : band == 1 ? 0xe0b052 :
-        t.Role == "boss" ? 0xc6483e : t.Role == "combat" ? 0xb0bcba : 0x52b6c4);
+    private static Color Accent(UnitSemanticIdentity id) => Rgb(
+        id.Danger == UnitDangerBand.Critical ? 0xff6656 :
+        id.Danger == UnitDangerBand.Warn ? 0xe4b252 :
+        id.IsBoss ? 0xde443a :
+        id.IsHostile ? 0xc65c52 :
+        0x52cad6);
 
-    private static Color HealthInk(int band) => Rgb(band == 2 ? 0xff8a78 : band == 1 ? 0xf1c970 : 0xeef2f0);
+    private static Color HealthInk(UnitSemanticIdentity id) => Rgb(
+        id.Danger == UnitDangerBand.Critical ? 0xff8a78 :
+        id.Danger == UnitDangerBand.Warn ? 0xf1c970 :
+        id.IsHostile ? 0xf5eceb : 0xeef5f4);
 
-    private static Color PercentInk(PlayerHudFocusTarget t, int band) => Rgb(band == 2 ? 0xff9c88 : band == 1 ? 0xf6cf74 :
-        t.Role == "boss" ? 0xf2a094 : t.Role == "combat" ? 0xc2d8dc : 0x86e8f2);
+    private static Color PercentInk(UnitSemanticIdentity id) => Rgb(
+        id.Danger == UnitDangerBand.Critical ? 0xff9c88 :
+        id.Danger == UnitDangerBand.Warn ? 0xf6cf74 :
+        id.IsBoss ? 0xf69e92 :
+        id.IsHostile ? 0xe89288 :
+        0x86eef6);
+
+    // Aligned with AS2 world nameplate relation colors (ally green #00FF00 / enemy red #FF2222),
+    // lifted for legibility on dark V3.8 gunmetal plates and kept invariant across danger states.
+    private static Color NameInk(UnitSemanticIdentity id) => Rgb(
+        id.IsBoss ? 0xffb4aa :
+        id.IsHostile ? 0xff9e94 :
+        0xa6f2c4);
+
+    // Protect keeps an inverted high-luminance plaque + dark ink across all danger bands so mission
+    // identity stays pre-attentive and colorblind-safe; danger only adds rim accents and warning tags.
+    private static ChipStyle RoleChipStyle(UnitSemanticIdentity id, bool mini)
+    {
+        if (id.IsProtect)
+        {
+            Color edge = id.Danger == UnitDangerBand.Critical ? Rgb(0xff6656) :
+                id.Danger == UnitDangerBand.Warn ? Rgb(0xe8b24a) : Rgb(0xe8fcfd);
+            float edgeW = id.Danger == UnitDangerBand.Critical ? 1.1f : id.Danger == UnitDangerBand.Warn ? 0.95f : 0.7f;
+            return new(Rgb(0xc8f1f4), edge, Rgb(0x0b1618),
+                mini ? ChipEmblem.None : ChipEmblem.Diamond, Rgb(0x0b1618), edgeW);
+        }
+        if (id.IsBoss)
+            return new(Rgb(0x4a1718), Rgb(0xe87264), Color.White,
+                mini ? ChipEmblem.None : ChipEmblem.BossSlash, Rgb(0xc83a32), 0.75f);
+        return new(Rgb(0x331b1c), Rgb(0xc46a62), Rgb(0xfceceb),
+            mini ? ChipEmblem.None : ChipEmblem.HostileSlash, Rgb(0xc4564e), 0.7f);
+    }
 
     private void PaintRow(Graphics g, Region clip, PlayerHudFocusTarget target, RectangleF row, float scale,
         float sx, float sy, float tx, float ty)
     {
         bool compact = Secondary(row);
-        bool boss = target.Role == "boss", combat = target.Role == "combat";
-        int band = Band(target);
+        var id = ResolveIdentity(target);
         var portrait = Portrait(row);
         var state = _states[target.Id];
         if (!compact)
         {
             bool first = row.Top == 0;
-            bool protect = !boss && !combat;
-            // Keep outer card rim static per role/band so combo pulses never thrash _plates cache
+            // Keep outer card rim static per semantic identity so combo pulses never thrash _plates cache
             // or trigger whole-row repaints; the HIT chip border carries the combo pulse.
             var rim = _hoverId == target.Id ? Color.White :
-                band == 2 ? Rgb(0xff6656) :
-                band == 1 ? Color.FromArgb(205, 228, 182, 92) :
-                boss ? Color.FromArgb(195, 206, 96, 84) :
-                protect ? Color.FromArgb(178, 86, 184, 198) :
-                Color.FromArgb(184, 192, 204, 202);
+                id.Danger == UnitDangerBand.Critical ? Rgb(0xff6656) :
+                id.Danger == UnitDangerBand.Warn ? Color.FromArgb(215, 232, 184, 88) :
+                id.IsBoss ? Color.FromArgb(218, 224, 96, 82) :
+                id.IsHostile ? Color.FromArgb(190, 196, 102, 92) :
+                Color.FromArgb(205, 88, 206, 218);
+            int top = id.Danger == UnitDangerBand.Critical ? 0x361717 :
+                id.Danger == UnitDangerBand.Warn ? 0x292316 :
+                id.IsBoss ? 0x321b1e : id.IsHostile ? 0x281b1d : 0x16272b;
+            int mid = id.Danger == UnitDangerBand.Critical ? 0x190b0c :
+                id.Danger == UnitDangerBand.Warn ? 0x15120c :
+                id.IsBoss ? 0x1a0e10 : id.IsHostile ? 0x150f10 : 0x0d1619;
+            int bot = id.Danger == UnitDangerBand.Critical ? 0x0c0708 :
+                id.Danger == UnitDangerBand.Warn ? 0x0b0a08 :
+                id.IsBoss ? 0x0d0809 : id.IsHostile ? 0x0c090a : 0x080c0e;
+            float rimWidth = id.Danger == UnitDangerBand.Critical ? 1.25f :
+                id.IsBoss ? 1.05f : id.Danger == UnitDangerBand.Warn ? 1.0f : 0.9f;
             MetalPlate(g, row, first ? 0 : 2.5f, first ? 0 : 4, 6, first ? 4 : 2.5f,
-                band == 2 ? 0x341717 : boss ? 0x2a1f21 : protect ? 0x1b2629 : 0x23272a,
-                band == 2 ? 0x180b0c : boss ? 0x151012 : protect ? 0x0f1618 : 0x111416,
-                band == 2 ? 0x0c0708 : 0x090c0d,
-                rim, band == 2 ? 1.25f : boss ? 1.0f : .85f, sx, sy, tx, ty);
+                top, mid, bot, rim, rimWidth, sx, sy, tx, ty);
         }
         var bladeRect = new RectangleF(row.X + (compact ? 2.5f : 1.3f), row.Y + (row.Top == 0 ? 1.5f : 3f),
-            compact ? 2.2f : 2.1f, row.Height - (row.Top == 0 ? 4.5f : 6f));
+            compact ? 2.2f : id.IsBoss ? 2.5f : 2.3f, row.Height - (row.Top == 0 ? 4.5f : 6f));
         if (clip.IsVisible(RectangleF.Inflate(bladeRect, 1f, 1f)))
         {
-            using var blade = new SolidBrush(Accent(target, band));
+            using var blade = new SolidBrush(Accent(id));
             g.FillRectangle(blade, bladeRect);
         }
-        if (clip.IsVisible(RectangleF.Inflate(portrait,2,2)))
+        if (clip.IsVisible(RectangleF.Inflate(portrait, 2, 2)))
         {
-            PaintPortrait(g,portrait,target,boss,combat,band == 2);
-            if (band == 2)
+            PaintPortrait(g, portrait, target, id);
+            if (id.Danger == UnitDangerBand.Critical)
             {
-                var tag = new RectangleF(portrait.Right - 7.5f,portrait.Top,9,9);
+                var tag = new RectangleF(portrait.Right - 7.5f, portrait.Top, 9, 9);
                 using var red = new SolidBrush(Rgb(0xb72b22));
-                g.FillRectangle(red,tag);
-                g.DrawString("!",_denseFont,Brushes.White,tag,_center);
+                g.FillRectangle(red, tag);
+                g.DrawString("!", _denseFont, Brushes.White, tag, _center);
+            }
+            else if (id.Danger == UnitDangerBand.Warn)
+            {
+                using var warn = new SolidBrush(Rgb(0xe4b252));
+                g.FillPolygon(warn, new PointF[] { new(portrait.Right - 4.8f, portrait.Top), new(portrait.Right, portrait.Top), new(portrait.Right, portrait.Top + 4.8f) });
             }
         }
         var track = LifeTrack(row);
         if (clip.IsVisible(RectangleF.Inflate(track, 2.5f, 2.5f)))
         {
-            var visual = state.Life.Visual with { Critical = band == 2 };
-            var style = FillStyle(target.Role);
+            var visual = state.Life.Visual with { Critical = id.Danger == UnitDangerBand.Critical };
+            var style = FillStyle(id);
             UnitLifeBarPainter.Paint(g, track, visual, style, PlayerHudMotionSettings.EventStrength, sx, sy, tx, ty);
         }
         if (!clip.IsVisible(new RectangleF(row.X, row.Top, row.Width, compact ? 18.5f : 20.5f))) return;
-        if (compact) PaintSecondaryText(g, clip, target, state, row, portrait, band, scale);
-        else PaintPrimaryText(g, clip, target, state, row, portrait, band, scale);
+        if (compact) PaintSecondaryText(g, clip, target, state, row, portrait, id, scale);
+        else PaintPrimaryText(g, clip, target, state, row, portrait, id, scale);
     }
 
     private void PaintSecondaryText(Graphics g, Region clip, PlayerHudFocusTarget target, TargetVisualState state,
-        RectangleF row, RectangleF portrait, int band, float scale)
+        RectangleF row, RectangleF portrait, UnitSemanticIdentity id, float scale)
     {
         bool stacked = Stacked(row);
-        bool boss = target.Role == "boss", combat = target.Role == "combat";
         var (left, right) = SecondaryTextEdges(row, portrait);
         string percent = PlayerHudResourceStyle.Percent(target.Hp, target.HpMax);
+        using var nameBrush = new SolidBrush(NameInk(id));
 
         if (row.Width >= 220f)
         {
-            // Single compact cell (290px): enough room for full role badge + optional HIT + name + % + full HP.
-            var badge = new RectangleF(left, row.Y + 1.5f, boss ? 30 : combat ? 28 : 38, 11);
-            var fill = Rgb(band == 2 ? 0x4d1715 : band == 1 ? 0x272013 : boss ? 0x421819 : combat ? 0x242a2d : 0x16262a);
-            var edge = band == 2 ? Rgb(0xff7a6b) : band == 1 ? Rgb(0xd8a84c) : boss ? Rgb(0xd87062) : combat ? Rgb(0xa4b2b0) : Rgb(0x64b8c4);
+            // Single compact cell (290px): full role badge (identity preserved at all danger bands) + optional HIT + name + % + full HP.
+            var badge = new RectangleF(left, row.Y + 1.5f, id.IsProtect ? 44f : 30f, 11f);
             if (clip.IsVisible(RectangleF.Inflate(badge, 2, 2)))
-                Chip(g, badge, fill, edge, boss ? "Boss" : combat ? "交战" : band == 2 ? "濒危" : "保护", boss);
+                Chip(g, badge, RoleChipStyle(id, mini: false), id.IsBoss ? "Boss" : id.IsHostile ? "交战" : "保护");
             left = badge.Right + 4f;
 
             string exact = PlayerHudNumberFormat.Full(target.Hp) + "/" + PlayerHudNumberFormat.Full(target.HpMax);
-            float hpW = _numbers.DrawRight(g, exact, right, row.Y + 11.8f, 9.6f, scale, 82f, HealthInk(band), compactThreshold: ExactHpCompactThreshold);
-            float pctW = _numbers.DrawRight(g, percent, right - hpW - 4f, row.Y + 11.8f, 9.2f, scale, 28f, PercentInk(target, band));
+            float hpW = _numbers.DrawRight(g, exact, right, row.Y + 11.8f, 9.6f, scale, 82f, HealthInk(id), compactThreshold: ExactHpCompactThreshold);
+            float pctW = _numbers.DrawRight(g, percent, right - hpW - 4f, row.Y + 11.8f, 9.2f, scale, 28f, PercentInk(id));
             float nameRight = right - hpW - pctW - 9f;
 
             if (target.Hits > 0 && nameRight - left >= 58f)
@@ -735,11 +871,11 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
                 float hitW = Math.Clamp((float)Math.Ceiling(g.MeasureString(hitText, _denseFont, PointF.Empty, _label).Width) + 8f, 32f, 52f);
                 var hitRect = new RectangleF(left, row.Y + 1.5f, hitW, 11f);
                 if (clip.IsVisible(RectangleF.Inflate(hitRect, 2, 2)))
-                    Chip(g, hitRect, Rgb(0x171c1e), Color.FromArgb(142 + (int)(64 * state.ComboPulse), 192, 202, 200), hitText, false);
+                    Chip(g, hitRect, new(Rgb(0x171c1e), Color.FromArgb(142 + (int)(64 * state.ComboPulse), 192, 202, 200), Color.White), hitText);
                 left += hitW + 4f;
             }
             if (nameRight > left)
-                g.DrawString(state.GetSanitizedName(target.Name), _shortFont, Brushes.White,
+                g.DrawString(state.GetSanitizedName(target.Name), _shortFont, nameBrush,
                     new RectangleF(left, row.Y + 1f, nameRight - left, 13f), _label);
             return;
         }
@@ -748,18 +884,16 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
         {
             // Two compact cells (~145px): mini 1-char role tag + name + compact HP + %.
             var mini = new RectangleF(left, row.Y + 2f, 12f, 10.5f);
-            var fill = Rgb(band == 2 ? 0x4d1715 : boss ? 0x421819 : combat ? 0x262c2e : 0x16262a);
-            var edge = band == 2 ? Rgb(0xff7a6b) : boss ? Rgb(0xd87062) : combat ? Rgb(0xa4b2b0) : Rgb(0x64b8c4);
             if (clip.IsVisible(RectangleF.Inflate(mini, 1, 1)))
-                Chip(g, mini, fill, edge, boss ? "首" : combat ? "战" : "护", false);
+                Chip(g, mini, RoleChipStyle(id, mini: true), id.IsBoss ? "首" : id.IsHostile ? "战" : "护");
             left = mini.Right + 3f;
 
-            float pctW = _numbers.DrawRight(g, percent, right, row.Y + 11.8f, 9.2f, scale, 26f, PercentInk(target, band));
+            float pctW = _numbers.DrawRight(g, percent, right, row.Y + 11.8f, 9.2f, scale, 26f, PercentInk(id));
             string compactHp = DenseValue(target.Hp) + "/" + DenseValue(target.HpMax);
-            float hpW = _numbers.DrawRight(g, compactHp, right - pctW - 3.5f, row.Y + 11.8f, 8.8f, scale, 52f, HealthInk(band));
+            float hpW = _numbers.DrawRight(g, compactHp, right - pctW - 3.5f, row.Y + 11.8f, 8.8f, scale, 52f, HealthInk(id));
             float nameWidth = right - pctW - hpW - 7.5f - left;
             if (nameWidth > 4f)
-                g.DrawString(state.GetSanitizedName(target.Name), _shortFont, Brushes.White,
+                g.DrawString(state.GetSanitizedName(target.Name), _shortFont, nameBrush,
                     new RectangleF(left, row.Y + 1f, nameWidth, 13f), _label);
             return;
         }
@@ -768,39 +902,34 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
         if (!stacked)
         {
             var mini = new RectangleF(left, row.Y + 2.2f, 11.5f, 10f);
-            var fill = Rgb(band == 2 ? 0x4d1715 : boss ? 0x421819 : combat ? 0x262c2e : 0x16262a);
-            var edge = band == 2 ? Rgb(0xff7a6b) : boss ? Rgb(0xd87062) : combat ? Rgb(0xa4b2b0) : Rgb(0x64b8c4);
             if (clip.IsVisible(RectangleF.Inflate(mini, 1, 1)))
-                Chip(g, mini, fill, edge, boss ? "首" : combat ? "战" : "护", false);
+                Chip(g, mini, RoleChipStyle(id, mini: true), id.IsBoss ? "首" : id.IsHostile ? "战" : "护");
             left = mini.Right + 2.5f;
         }
         float narrowNameWidth = (stacked ? right : right - numberWidth - 3) - left - 1;
         var nameBounds = new RectangleF(left, row.Y + (stacked ? 0 : 1), narrowNameWidth, stacked ? 11 : 14);
         if (narrowNameWidth > 0 && clip.IsVisible(RectangleF.Inflate(nameBounds, 2, 2)))
             g.DrawString(state.GetSanitizedName(target.Name), stacked ? _denseFont : _shortFont,
-                Brushes.White, nameBounds, _label);
+                nameBrush, nameBounds, _label);
         _numbers.DrawRight(g, percent, right, row.Y + (stacked ? 17.1f : 11.8f),
-            stacked ? 8f : 8.4f, scale, Math.Max(1, numberWidth), PercentInk(target, band));
+            stacked ? 8f : 8.4f, scale, Math.Max(1, numberWidth), PercentInk(id));
     }
 
     private void PaintPrimaryText(Graphics g, Region clip, PlayerHudFocusTarget target, TargetVisualState state,
-        RectangleF row, RectangleF portrait, int band, float scale)
+        RectangleF row, RectangleF portrait, UnitSemanticIdentity id, float scale)
     {
         float by = row.Top + (row.Top == 0 ? 4 : 3);
-        bool boss = target.Role == "boss", combat = target.Role == "combat";
-        var badge = new RectangleF(portrait.Right + 4.8f, by, boss ? 32 : combat ? 30 : 44, 12);
-        var fill = Rgb(band == 2 ? 0x4d1715 : band == 1 ? 0x272013 : boss ? 0x421819 : combat ? 0x242a2d : 0x16262a);
-        var edge = band == 2 ? Rgb(0xff7a6b) : band == 1 ? Rgb(0xd8a84c) : boss ? Rgb(0xd87062) : combat ? Rgb(0xa4b2b0) : Rgb(0x64b8c4);
+        var badge = new RectangleF(portrait.Right + 4.8f, by, PrimaryBadgeWidth(id), 12);
         if (clip.IsVisible(RectangleF.Inflate(badge, 2, 2)))
-            Chip(g, badge, fill, edge, boss ? "Boss" : combat ? "交战" : band == 2 ? "濒危" : "保护目标", boss);
+            Chip(g, badge, RoleChipStyle(id, mini: false), id.IsBoss ? "Boss" : id.IsHostile ? "交战" : "保护目标");
         float right = row.Right - 6;
         float totalReserve = ReservedWidth(target);
         if (clip.IsVisible(new RectangleF(right - totalReserve - 4, by - 4, totalReserve + 8, 20)))
         {
             string exact = PlayerHudNumberFormat.Full(target.Hp) + "/" + PlayerHudNumberFormat.Full(target.HpMax);
-            float hpW = _numbers.DrawRight(g, exact, right, by + 10.2f, 11, scale, HpReadoutMaxWidth, HealthInk(band), compactThreshold: double.PositiveInfinity);
+            float hpW = _numbers.DrawRight(g, exact, right, by + 10.2f, 11, scale, HpReadoutMaxWidth, HealthInk(id), compactThreshold: double.PositiveInfinity);
             string pct = PlayerHudResourceStyle.Percent(target.Hp, target.HpMax);
-            _numbers.DrawRight(g, pct, right - hpW - 4.5f, by + 10.2f, 10.2f, scale, _percentReserveWidth, PercentInk(target, band));
+            _numbers.DrawRight(g, pct, right - hpW - 4.5f, by + 10.2f, 10.2f, scale, _percentReserveWidth, PercentInk(id));
         }
         float nameLeft = badge.Right + 4.5f;
         float nameRight = right - totalReserve - 4;
@@ -835,37 +964,54 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
                 if (clip.IsVisible(RectangleF.Inflate(hit, 2, 2)))
                 {
                     string hitText = target.Hits.ToString(CultureInfo.InvariantCulture) + " HIT";
-                    Chip(g, hit, Rgb(0x171c1e), Color.FromArgb(138 + (int)(68 * state.ComboPulse), 192, 202, 200), hitText, false);
+                    Chip(g, hit, new(Rgb(0x171c1e), Color.FromArgb(138 + (int)(68 * state.ComboPulse), 192, 202, 200), Color.White), hitText);
                 }
                 nameLeft += width + 5;
             }
         }
         if (nameRight > nameLeft && clip.IsVisible(new RectangleF(nameLeft - 2, by - 4, nameRight - nameLeft + 4, 20)))
         {
-            using var ink = new SolidBrush(Rgb(band == 1 ? 0xf6e5bc : 0xf2f5f3));
+            using var ink = new SolidBrush(NameInk(id));
             g.DrawString(name, _font, ink, new RectangleF(nameLeft, by - 2, nameRight - nameLeft, 16), _label);
         }
     }
 
-    private void Chip(Graphics g, RectangleF r, Color fill, Color edge, string text, bool boss)
+    private void Chip(Graphics g, RectangleF r, ChipStyle style, string text)
     {
         _chipPoly[0] = new(r.Left + 2.4f, r.Top);
         _chipPoly[1] = new(r.Right, r.Top);
         _chipPoly[2] = new(r.Right - 2.4f, r.Bottom);
         _chipPoly[3] = new(r.Left, r.Bottom);
-        using var brush = new SolidBrush(fill);
-        using var pen = new Pen(edge, .7f);
+        using var brush = new SolidBrush(style.Fill);
+        using var pen = new Pen(style.Edge, style.EdgeWidth);
         g.FillPolygon(brush, _chipPoly);
         g.DrawPolygon(pen, _chipPoly);
-        if (boss)
+        var textRect = r;
+        if (style.Emblem == ChipEmblem.BossSlash)
         {
-            using var red = new Pen(Rgb(0xb03932), 2.3f);
-            g.DrawLine(red, r.Left + 4, r.Top + .8f, r.Left + 1.8f, r.Bottom - .8f);
+            using var slash = new Pen(style.EmblemColor, 2.3f);
+            g.DrawLine(slash, r.Left + 4f, r.Top + .8f, r.Left + 1.8f, r.Bottom - .8f);
         }
-        g.DrawString(text, _badgeFont, Brushes.White, r, _center);
+        else if (style.Emblem == ChipEmblem.HostileSlash)
+        {
+            using var slash = new Pen(style.EmblemColor, 1.4f);
+            g.DrawLine(slash, r.Left + 3.6f, r.Top + .9f, r.Left + 1.5f, r.Bottom - .9f);
+        }
+        else if (style.Emblem == ChipEmblem.Diamond)
+        {
+            float cx = r.Left + 5.8f;
+            float cy = r.Top + r.Height * 0.5f;
+            float half = 2.2f;
+            PointF[] diamond = [new(cx, cy - half), new(cx + half, cy), new(cx, cy + half), new(cx - half, cy)];
+            using var emblemBrush = new SolidBrush(style.EmblemColor);
+            g.FillPolygon(emblemBrush, diamond);
+            textRect = new RectangleF(r.Left + 7.8f, r.Top, r.Width - 9.0f, r.Height);
+        }
+        using var inkBrush = new SolidBrush(style.Ink);
+        g.DrawString(text, _badgeFont, inkBrush, textRect, _center);
     }
 
-    private void PaintPortrait(Graphics g, RectangleF rect, PlayerHudFocusTarget target, bool isBoss, bool isCombat, bool critical)
+    private void PaintPortrait(Graphics g, RectangleF rect, PlayerHudFocusTarget target, UnitSemanticIdentity id)
     {
         var poly = ChamferedPlaque(rect, 1.5f, 1.5f, 2.5f, 1.5f);
         using (var well = new SolidBrush(Color.FromArgb(246, 12, 15, 17)))
@@ -891,23 +1037,27 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
         else
         {
             var emblem = InitialGlyph(target.Name);
-            var glyphColor = isBoss
-                ? Color.FromArgb(240, 255, 166, 152)
-                : isCombat
-                    ? Color.FromArgb(235, 238, 176, 166)
-                    : critical ? Color.FromArgb(240, 252, 212, 132) : Color.FromArgb(240, 136, 242, 255);
+            var glyphColor = id.IsBoss
+                ? Color.FromArgb(245, 255, 174, 160)
+                : id.IsHostile
+                    ? Color.FromArgb(240, 255, 158, 148)
+                    : Color.FromArgb(245, 166, 242, 196);
             using var glyphBrush = new SolidBrush(glyphColor);
             using var glyphFormat = new StringFormat(StringFormat.GenericTypographic)
                 { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap };
             g.DrawString(emblem, _initialFont, glyphBrush, rect, glyphFormat);
         }
 
-        var rimColor = isBoss
-            ? Color.FromArgb(205, 212, 96, 82)
-            : isCombat
-                ? Color.FromArgb(180, 148, 112, 108)
-                : critical ? Color.FromArgb(205, 232, 168, 76) : Color.FromArgb(195, 52, 186, 204);
-        using var rim = new Pen(rimColor, 0.75f);
+        var rimColor = id.Danger == UnitDangerBand.Critical
+            ? Rgb(0xff6656)
+            : id.Danger == UnitDangerBand.Warn
+                ? Color.FromArgb(215, 232, 180, 82)
+                : id.IsBoss
+                    ? Color.FromArgb(225, 228, 96, 82)
+                    : id.IsHostile
+                        ? Color.FromArgb(205, 198, 98, 88)
+                        : Color.FromArgb(210, 68, 206, 222);
+        using var rim = new Pen(rimColor, 0.8f);
         g.DrawPolygon(rim, poly);
     }
 
@@ -973,10 +1123,9 @@ internal sealed partial class PlayerHudFocusTargetWidget : PlayerHudWidgetBase, 
         if (!Visible || !Controller.CanInteract || Snapshot is not { } s || _lastTargets.Length == 0 || Scale <= 0) return null;
         var targets = _lastTargets;
         var pt = Logical(screen);
-        var buffCount = s.BuffCards.Length;
         for (int i = 0; i < targets.Length; i++)
         {
-            var rowRect = RowBounds(buffCount, i, targets.Length, AllyCount);
+            var rowRect = RowBoundsFor(targets, i);
             if (rowRect.Contains(pt))
             {
                 return new("focusTarget", i, targets[i].Id.ToString(CultureInfo.InvariantCulture),

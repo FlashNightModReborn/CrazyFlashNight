@@ -55,8 +55,9 @@ internal sealed class PlayerHudAllyWidget : PlayerHudWidgetBase, INativeHudPoint
         var rows=next?.Rows ?? Array.Empty<PlayerHudAlly>();
         var overflow=next?.Overflow ?? Array.Empty<PlayerHudAlly>();
         int slots=rows.Length==0 ? 0 : rows.Max(a=>a.Slot)+1;
-        int focus=s?.TargetList.Length??0;
-        float top=focus==0 ? 0 : PlayerHudFocusTargetWidget.TopLeftBottomFor(0,focus,false,rows.Length)+6;
+        var focusTargets=s?.TargetList ?? Array.Empty<PlayerHudFocusTarget>();
+        int focus=focusTargets.Length;
+        float top=focus==0 ? 0 : PlayerHudFocusTargetWidget.TopLeftBottomFor(focusTargets,false)+6;
         var tray=PlayerHudAllyLayout.Tray(slots,focus,top,overflow.Length>0);
         var changes = new HashSet<int>();
         if (s?.Vitals.Paused == true || Suppressed)
@@ -148,6 +149,20 @@ internal sealed class PlayerHudAllyWidget : PlayerHudWidgetBase, INativeHudPoint
         g.DrawLine(sheen,r.Left+3,r.Top+1,r.Right-7,r.Top+1);
     }
     private void Text(Graphics g,string text,RectangleF bounds,Brush brush) => g.DrawString(text,_font,brush,bounds,_label);
+
+    // Keep mission-protect marker visible across all danger states (including critical/down);
+    // bright cyan-silver diamond with dark rim mirrors FocusTarget's inverted Protect plaque.
+    private static void DrawProtectedDiamond(Graphics g, RectangleF face, bool dense, bool isPet)
+    {
+        float cx = face.Left + 4.8f;
+        float cy = dense && isPet ? face.Bottom - 4.8f : face.Top + 4.8f;
+        float half = 2.9f;
+        PointF[] diamond = [new(cx, cy - half), new(cx + half, cy), new(cx, cy + half), new(cx - half, cy)];
+        using var fill = new SolidBrush(Color.FromArgb(255, 200, 241, 244));
+        using var edge = new Pen(Color.FromArgb(235, 11, 22, 24), 0.9f);
+        g.FillPolygon(fill, diamond);
+        g.DrawPolygon(edge, diamond);
+    }
     protected override void PaintLogical(Graphics g)
     {
         if (_observePaint && !ReferenceEquals(_lastObserved,_seen))
@@ -213,7 +228,7 @@ internal sealed class PlayerHudAllyWidget : PlayerHudWidgetBase, INativeHudPoint
             }
             else if (!calm)
                 g.FillPolygon(Brushes.Goldenrod,new PointF[] {new(face.Right-4.2f,face.Top),new(face.Right,face.Top),new(face.Right,face.Top+4.2f)});
-            if (a.Protected && !critical) Text(g,"◆",face,Brushes.Gold);
+            if (a.Protected) DrawProtectedDiamond(g, face, dense, a.Role == "pet");
             if (_flashes.TryGetValue(a.Slot,out int remaining))
             {
                 using var flash=new Pen(Color.FromArgb(40+remaining*200/180,253,202,150));
