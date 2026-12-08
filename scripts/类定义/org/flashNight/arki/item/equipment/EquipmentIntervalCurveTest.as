@@ -82,7 +82,7 @@ class org.flashNight.arki.item.equipment.EquipmentIntervalCurveTest {
     }
     private static function testData():Void {
         var names:Array=["TTI 2011 Combat Master","M1A1SMG","M249","PKM机枪","XM214-CageFrame","M134"];
-        var expected:Array=[193,78,160,150,30,300];
+        var expected:Array=[267,78,160,150,30,300];
         for(var i:Number=0;i<names.length;i++){
             check(items[names[i]]!=undefined && items[names[i]].data.interval>0,"real weapon fixture exists "+names[i]);
             var before:Object=items[names[i]].data;
@@ -93,7 +93,7 @@ class org.flashNight.arki.item.equipment.EquipmentIntervalCurveTest {
         }
         check(calc("M134",["磁稳贯穿弹"]).bullet=="纵向机枪联弹-次级穿刺子弹","vertical prefix survives ammo replacement");
         check(calc("雷明登870",["磁稳贯穿弹"]).bullet=="横向联弹-次级穿刺子弹","horizontal prefix survives ammo replacement");
-        check(items["TTI 2011 Combat Master"].data.interval==140 && items["TTI 2011 Combat Master"].data.bullet=="普通子弹",
+        check(items["TTI 2011 Combat Master"].data.interval==200 && items["TTI 2011 Combat Master"].data.bullet=="普通子弹",
             "pure calculation leaves the raw item unchanged");
         var probe:Object=ObjectUtil.clone(items["TTI 2011 Combat Master"]);probe.data.modslot=3;
         var item={name:"TTI 2011 Combat Master",value:{level:1,mods:[]}};
@@ -105,14 +105,14 @@ class org.flashNight.arki.item.equipment.EquipmentIntervalCurveTest {
     }
     private static function testComposition():Void {
         var name:String="TTI 2011 Combat Master", ammo:String="磁稳贯穿弹";
-        same(178,calc(name,[ammo,"测试间隔百分比"]).interval,"percentage remains additive before the curve");
-        same(178,calc(name,["测试间隔百分比",ammo]).interval,"percentage composition ignores mod order");
-        same(243,calc(name,[ammo,"测试间隔乘区","测试间隔固定值"]).interval,"independent multiplier before curve and flat after curve");
-        same(180,calc(name,[ammo,"测试间隔曲线"]).interval,"later same-property curve wins by existing contract");
-        same(193,calc(name,["测试间隔曲线",ammo]).interval,"reverse curve order explicitly changes the winner");
+        same(246,calc(name,[ammo,"测试间隔百分比"]).interval,"percentage remains additive before the curve");
+        same(246,calc(name,["测试间隔百分比",ammo]).interval,"percentage composition ignores mod order");
+        same(335,calc(name,[ammo,"测试间隔乘区","测试间隔固定值"]).interval,"independent multiplier before curve and flat after curve");
+        same(253,calc(name,[ammo,"测试间隔曲线"]).interval,"later same-property curve wins by existing contract");
+        same(267,calc(name,["测试间隔曲线",ammo]).interval,"reverse curve order explicitly changes the winner");
     }
     private static function testSlugData():Void {
-        var fixtures:Array=[["TTI Gen 12",140,228],["AA12",160,252],["AA12丧尸",150,240],
+        var fixtures:Array=[["TTI Gen 12",200,300],["AA12",160,252],["AA12丧尸",150,240],
             ["ZUX197",400,520],["双管白火铳",550,677],["雷明登870急速型",550,677],["雷明登870警用型",1500,1641]];
         for (var i:Number=0;i<fixtures.length;i++) {
             var name:String=fixtures[i][0];
@@ -138,11 +138,11 @@ class org.flashNight.arki.item.equipment.EquipmentIntervalCurveTest {
     }
     private static function testPresentation():Void {
         // Standalone/compression wording is asserted in the TS content engine tests.
-        same(7.1,stat("TTI 2011 Combat Master",[]),"TTI before preview");
-        same(5.1,stat("TTI 2011 Combat Master",["磁稳贯穿弹"]),"TTI after preview uses the real calculator");
+        same(5,stat("TTI 2011 Combat Master",[]),"TTI before preview");
+        same(3.7,stat("TTI 2011 Combat Master",["磁稳贯穿弹"]),"TTI after preview uses the real calculator");
         same(16.5,stat("M134",["磁稳贯穿弹"]),"vertical preview retains split-based shot density");
-        same(7.1,stat("TTI Gen 12",[]),"slug host before preview");
-        same(4.3,stat("TTI Gen 12",["独头弹"]),"slug after preview is projected from 228 ms");
+        same(5,stat("TTI Gen 12",[]),"slug host before preview");
+        same(3.3,stat("TTI Gen 12",["独头弹"]),"slug after preview is projected from 300 ms");
         testRejectedHitBehaviorPreview();
     }
     private static function testRejectedHitBehaviorPreview():Void {

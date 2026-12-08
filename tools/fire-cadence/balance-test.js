@@ -44,7 +44,7 @@ async function main() {
     assert.equal(input.mods.length, 110); assert.equal(input.subweapons.length, 21);
   });
   test('existing EquipmentIntervalCurveTest real-XML magnetic fixtures', () => {
-    const fixtures = [['TTI 2011 Combat Master', 193], ['M1A1SMG', 78], ['M249', 160], ['PKM机枪', 150], ['XM214-CageFrame', 30], ['M134', 300]];
+    const fixtures = [['TTI 2011 Combat Master', 267], ['M1A1SMG', 78], ['M249', 160], ['PKM机枪', 150], ['XM214-CageFrame', 30], ['M134', 300]];
     for (const [name, expected] of fixtures) {
       const original = info(name).profile.data, changed = calc(name, ['磁稳贯穿弹']).data;
       assert.equal(changed.interval, expected, name);
@@ -54,7 +54,7 @@ async function main() {
     assert.equal(calc('雷明登870', ['磁稳贯穿弹']).data.bullet, '横向联弹-次级穿刺子弹');
   });
   test('existing EquipmentIntervalCurveTest slug fixtures preserve integer rounding', () => {
-    for (const [name, expected] of [['TTI Gen 12', 228], ['AA12', 252], ['AA12丧尸', 240], ['ZUX197', 520], ['双管白火铳', 677], ['雷明登870急速型', 677], ['雷明登870警用型', 1641]]) {
+    for (const [name, expected] of [['TTI Gen 12', 300], ['AA12', 252], ['AA12丧尸', 240], ['ZUX197', 520], ['双管白火铳', 677], ['雷明登870急速型', 677], ['雷明登870警用型', 1641]]) {
       const original = info(name).profile.data, changed = calc(name, ['独头弹']).data;
       assert.equal(changed.interval, expected, name);
       assert.equal(changed.power, Math.round(original.power * original.split / 4));
