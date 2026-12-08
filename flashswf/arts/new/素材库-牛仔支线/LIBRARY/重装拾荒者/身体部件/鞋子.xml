@@ -1,0 +1,307 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="重装拾荒者/身体部件/鞋子" itemID="6ac35e1c-00001664" symbolType="graphic" lastModified="1791194243">
+  <timeline>
+    <DOMTimeline name="鞋子">
+      <layers>
+        <DOMLayer name="CenterMarker" color="#0000FF" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="EDAPT objects/Center Marker" locked="true" symbolType="graphic" loop="loop">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 2" color="#9933CC" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape>
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#C0AA70"/>
+                    </FillStyle>
+                    <FillStyle index="2">
+                      <SolidColor color="#997944"/>
+                    </FillStyle>
+                    <FillStyle index="3">
+                      <RadialGradient>
+                        <matrix>
+                          <Matrix a="0.0144500732421875" d="0.02618408203125" tx="-24.6" ty="-4.15"/>
+                        </matrix>
+                        <GradientEntry color="#FCEDBC" ratio="0"/>
+                        <GradientEntry color="#C0AA70" ratio="0.682352941176471"/>
+                        <GradientEntry color="#AA6633" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke scaleMode="normal">
+                        <fill>
+                          <SolidColor/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="!-623 -472[-604 -479 -585 -479!-585 -479[-514 -479 -460 -386!-460 -386[-451 -368 -442 -348!-442 -348[-382 -217 -382 -32!-382 -32[-382 152 -442 283!-442 283[-462 329 -486 358!-486 358[-530 414 -585 414!-585 414[-604 414 -623 407"/>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="!-623 407[-632 411 -642 413!-642 413[-651 414 -660 414!-660 414[-707 414 -746 374!-746 374[-777 342 -804 283!-804 283[-864 152 -864 -32!-864 -32[-864 -217 -804 -348!-804 -348[-745 -479 -660 -479!-660 -479[-641 -479 -623 -472"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="!-667 -306[-711 -297 -743 -227!-743 -227[-780 -146 -780 -32!-780 -32[-780 81 -743 162!-743 162[-727 198 -708 218!-708 218[-689 237 -667 242!-667 242|-669 242!-669 242[-674 242 -680 242!-680 242[-709 242 -733 218!-733 218[-752 198 -769
+ 162!-769 162[-805 81 -805 -32!-805 -32[-805 -146 -769 -227!-769 -227[-732 -307 -680 -307!-680 -307[-674 -307 -667 -306"/>
+                    <Edge fillStyle0="3" fillStyle1="1" strokeStyle="1" edges="
+!-623 -472[-563 -449 -517 -348!-517 -348[-457 -217 -457 -32!-457 -32[-457 152 -517 283!-517 283[-563 384 -623 407"/>
+                    <Edge cubics="!-623 -472(;-609,-477 -597,-479 -585,-479q-623 -472Q-604 -479q-585 -479);"/>
+                    <Edge cubics="!-585 -479(;-537,-479 -496,-447 -460,-386q-585 -479Q-514 -479q-460 -386);"/>
+                    <Edge cubics="!-460 -386(;-453,-373 -447,-361 -442,-348q-460 -386 -442 -348);"/>
+                    <Edge cubics="!-382 -32(;-382,91 -402,196 -442,283q-382 -32Q-382 152q-442 283);"/>
+                    <Edge cubics="!-585 414(;-596,414 -607,412 -623,407q-585 414Q-604 414q-623 407);"/>
+                    <Edge cubics="!-442 283(;-455,313 -470,339 -486,358q-442 283Q-462 329q-486 358);"/>
+                    <Edge cubics="!-486 358(;-515,395 -548,414 -585,414q-486 358Q-530 414q-585 414);"/>
+                    <Edge cubics="!-442 -348(;-402,-261 -382,-156 -382,-32q-442 -348Q-382 -217q-382 -32);"/>
+                    <Edge cubics="!-804 -348(;-764,-436 -716,-479 -660,-479q-804 -348Q-745 -479q-660 -479);"/>
+                    <Edge cubics="!-660 -479(;-647,-479 -633,-476 -623,-472q-660 -479Q-641 -479q-623 -472);"/>
+                    <Edge cubics="!-623 -472(;-581,-454 -547,-414 -517,-348q-623 -472Q-563 -449q-517 -348);"/>
+                    <Edge cubics="!-457 -32(;-457,91 -477,196 -517,283q-457 -32Q-457 152q-517 283);"/>
+                    <Edge cubics="!-804 283(;-844,196 -864,91 -864,-32q-804 283Q-864 152q-864 -32);"/>
+                    <Edge cubics="!-660 414(;-690,414 -718,402 -746,374q-660 414Q-707 414q-746 374);"/>
+                    <Edge cubics="!-746 374(;-765,356 -786,324 -804,283q-746 374Q-777 342q-804 283);"/>
+                    <Edge cubics="!-517 283(;-547,349 -581,390 -623,407q-517 283Q-563 384q-623 407);"/>
+                    <Edge cubics="!-517 -348(;-477,-261 -457,-156 -457,-32q-517 -348Q-457 -217q-457 -32);"/>
+                    <Edge cubics="!-864 -32(;-864,-156 -844,-261 -804,-348q-864 -32Q-864 -217q-804 -348);"/>
+                    <Edge cubics="!-623 407(;-629,410 -635,412 -642,413q-623 407Q-632 411q-642 413);"/>
+                    <Edge cubics="!-642 413(;-648,413 -654,414 -660,414q-642 413Q-651 414q-660 414);"/>
+                    <Edge cubics="!-769 -227(;-744,-281 -714,-307 -680,-307q-769 -227Q-732 -307q-680 -307);"/>
+                    <Edge cubics="!-769 162(;-793,108 -805,44 -805,-32q-769 162Q-805 81q-805 -32);"/>
+                    <Edge cubics="!-680 242(;-698,242 -715,235 -733,218q-680 242Q-709 242q-733 218);"/>
+                    <Edge cubics="!-733 218(;-744,207 -757,187 -769,162q-733 218Q-752 198q-769 162);"/>
+                    <Edge cubics="!-805 -32(;-805,-109 -793,-173 -769,-227q-805 -32Q-805 -146q-769 -227);"/>
+                    <Edge cubics="!-669 242(;-672,242 -676,242 -680,242q-669 242Q-674 242q-680 242);"/>
+                    <Edge cubics="!-743 162(;-768,108 -780,44 -780,-32q-743 162Q-780 81q-780 -32);"/>
+                    <Edge cubics="!-708 218(;-719,207 -732,187 -743,162q-708 218Q-727 198q-743 162);"/>
+                    <Edge cubics="!-780 -32(;-780,-109 -768,-173 -743,-227q-780 -32Q-780 -146q-743 -227);"/>
+                    <Edge cubics="!-743 -227(;-722,-274 -697,-300 -667,-306q-743 -227Q-711 -297q-667 -306);"/>
+                    <Edge cubics="!-680 -307(;-675,-307 -672,-307 -667,-306q-680 -307Q-674 -307q-667 -306);"/>
+                    <Edge cubics="!-667 242(;-681,239 -695,231 -708,218q-667 242Q-689 237q-708 218);"/>
+                    <Edge cubics="!-667 242(;-667,242 -668,242 -669,242q-667 242Q-667 242q-669 242);"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 1" color="#DFC99E">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape>
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#201B1A"/>
+                    </FillStyle>
+                    <FillStyle index="2">
+                      <SolidColor color="#202225"/>
+                    </FillStyle>
+                    <FillStyle index="3">
+                      <SolidColor color="#0E0F11"/>
+                    </FillStyle>
+                    <FillStyle index="4">
+                      <SolidColor color="#181818"/>
+                    </FillStyle>
+                    <FillStyle index="5">
+                      <SolidColor color="#333333"/>
+                    </FillStyle>
+                    <FillStyle index="6">
+                      <SolidColor color="#222222"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke scaleMode="normal">
+                        <fill>
+                          <SolidColor/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge fillStyle0="4" fillStyle1="4" strokeStyle="1" edges="
+!526 -431|673 -415"/>
+                    <Edge fillStyle0="4" strokeStyle="1" edges="
+!673 -415[614 -521 571 -621!571 -621[33 -858 -443 -504!-443 -504[-919 -152 -754 248"/>
+                    <Edge fillStyle0="4" fillStyle1="3" strokeStyle="1" edges="
+!-754 248|-444 467"/>
+                    <Edge fillStyle0="4" fillStyle1="4" strokeStyle="1" edges="
+!-444 467[-397 237 -363 146"/>
+                    <Edge fillStyle0="4" fillStyle1="5" edges="
+!-363 146|-461 -395!-461 -395[-39 -681 318 -637!318 -637|486 -434"/>
+                    <Edge fillStyle0="4" fillStyle1="6" strokeStyle="1" edges="
+!486 -434|526 -431"/>
+                    <Edge fillStyle0="6" fillStyle1="5" strokeStyle="1" edges="
+!486 -434|314 -427"/>
+                    <Edge fillStyle0="6" fillStyle1="6" strokeStyle="1" edges="
+!314 -427|714 229"/>
+                    <Edge fillStyle0="6" fillStyle1="5" strokeStyle="1" edges="
+!714 229[827 212 963 225"/>
+                    <Edge fillStyle0="6" fillStyle1="1" strokeStyle="1" edges="
+!963 225|942 191"/>
+                    <Edge fillStyle0="6" fillStyle1="4" strokeStyle="1" edges="
+!942 191|526 -431"/>
+                    <Edge fillStyle1="4" strokeStyle="1" edges="
+!673 -415[837 -112 1121 243!1121 243|1701 675!1701 675[1786 835 1749 945"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!1749 945[1770 1107 1618 1219"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="
+!1618 1219[1580 1247 1364 1315!1364 1315[1115 1393 1014 1383!1014 1383[749 1355 498 1250"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!498 1250[484 1246 374 1173"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="
+!374 1173|230 1068"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!230 1068|-40 874!-40 874|-345 910!-345 910|-392 884"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="
+!-392 884|-675 722"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!-675 722|-812 644!-812 644|-850 327!-850 327|-754 248"/>
+                    <Edge fillStyle0="5" fillStyle1="1" strokeStyle="1" edges="
+!974 225|963 225"/>
+                    <Edge fillStyle0="1" fillStyle1="4" strokeStyle="1" edges="
+!974 225|942 191"/>
+                    <Edge fillStyle0="4" fillStyle1="5" edges="
+!974 225[1294 549 1644 684!1644 684[1691 860 1535 916!1535 916[1170 1039 828 918!828 918[316 687 417 349"/>
+                    <Edge fillStyle0="4" fillStyle1="6" strokeStyle="1" edges="
+!417 349[353 398 304 467"/>
+                    <Edge fillStyle0="4" fillStyle1="4" strokeStyle="1" edges="
+!304 467[215 588 175 773"/>
+                    <Edge fillStyle0="4" fillStyle1="3" strokeStyle="1" edges="
+!175 773|244 822"/>
+                    <Edge fillStyle0="4" fillStyle1="2" strokeStyle="1" edges="
+!244 822[294 872 363 918"/>
+                    <Edge fillStyle0="4" fillStyle1="3" strokeStyle="1" edges="
+!363 918|484 987"/>
+                    <Edge fillStyle0="4" fillStyle1="2" strokeStyle="1" edges="
+!484 987[735 1139 1193 1176!1193 1176[1461 1158 1602 1090"/>
+                    <Edge fillStyle0="4" fillStyle1="3" strokeStyle="1" edges="
+!1602 1090[1716 1034 1749 945"/>
+                    <Edge fillStyle0="4" fillStyle1="4" strokeStyle="1" edges="
+!1121 243|974 225"/>
+                    <Edge fillStyle0="6" fillStyle1="5" strokeStyle="1" edges="
+!417 349[540 256 714 229"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!1618 1219|1602 1090!244 822|230 1068"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!363 918|374 1173"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!484 987|498 1250"/>
+                    <Edge fillStyle0="3" fillStyle1="3" strokeStyle="1" edges="
+!-444 467|-444 468"/>
+                    <Edge fillStyle0="3" fillStyle1="4" edges="
+!-444 468|-443 468"/>
+                    <Edge fillStyle0="3" fillStyle1="4" strokeStyle="1" edges="
+!-443 468|-444 467"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!-392 884|-398 546!-398 546|-695 405!-695 405|-675 722"/>
+                    <Edge fillStyle0="3" fillStyle1="3" strokeStyle="1" edges="
+!-40 874[-207 784 -372 695!-372 695|-345 910"/>
+                    <Edge fillStyle0="5" fillStyle1="4" strokeStyle="1" edges="
+!-363 146[-311 2 -233 -107"/>
+                    <Edge fillStyle0="5" fillStyle1="6" strokeStyle="1" edges="
+!-233 -107[-39 -386 314 -427"/>
+                    <Edge fillStyle0="6" fillStyle1="4" strokeStyle="1" edges="
+!-233 -107|304 467"/>
+                    <Edge fillStyle0="3" fillStyle1="4" strokeStyle="1" edges="
+!175 773|-444 468"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 3" color="#FF800A">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape>
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#C0AA70"/>
+                    </FillStyle>
+                    <FillStyle index="2">
+                      <SolidColor color="#997944"/>
+                    </FillStyle>
+                    <FillStyle index="3">
+                      <RadialGradient>
+                        <matrix>
+                          <Matrix a="0.0144500732421875" d="0.02618408203125" tx="37.05" ty="-6.25"/>
+                        </matrix>
+                        <GradientEntry color="#FCEDBC" ratio="0"/>
+                        <GradientEntry color="#C0AA70" ratio="0.682352941176471"/>
+                        <GradientEntry color="#AA6633" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke scaleMode="normal">
+                        <fill>
+                          <SolidColor/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="
+!610 365[601 369 591 371!591 371[582 372 573 372!573 372[526 372 487 332!487 332[456 300 429 241!429 241[369 110 369 -74!369 -74[369 -259 429 -390!429 -390[488 -521 573 -521!573 -521[592 -521 610 -514"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!610 -514[629 -521 648 -521!648 -521[719 -521 773 -428!773 -428[782 -410 791 -390!791 -390[851 -259 851 -74!851 -74[851 110 791 241!791 241[771 287 747 316!747 316[703 372 648 372!648 372[629 372 610 365"/>
+                    <Edge fillStyle0="3" fillStyle1="1" strokeStyle="1" edges="
+!610 -514[670 -491 716 -390!716 -390[776 -259 776 -74!776 -74[776 110 716 241!716 241[670 342 610 365"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!566 -348[522 -339 490 -269!490 -269[453 -188 453 -74!453 -74[453 39 490 120!490 120[506 156 525 176!525 176[544 195 566 200!566 200|564 200!564 200[559 200 553 200!553 200[524 200 500 176!500 176[481 156 464 120!464 120[428 39 428 -74
+!428 -74[428 -188 464 -269!464 -269[501 -349 553 -349!553 -349[559 -349 566 -348"/>
+                    <Edge cubics="!610 -514(;624,-519 636,-521 648,-521q610 -514Q629 -521q648 -521);"/>
+                    <Edge cubics="!648 -521(;696,-521 737,-489 773,-428q648 -521Q719 -521q773 -428);"/>
+                    <Edge cubics="!773 -428(;780,-415 786,-403 791,-390q773 -428 791 -390);"/>
+                    <Edge cubics="!851 -74(;851,49 831,154 791,241q851 -74Q851 110q791 241);"/>
+                    <Edge cubics="!648 372(;637,372 626,370 610,365q648 372Q629 372q610 365);"/>
+                    <Edge cubics="!791 241(;778,271 763,297 747,316q791 241Q771 287q747 316);"/>
+                    <Edge cubics="!747 316(;718,353 685,372 648,372q747 316Q703 372q648 372);"/>
+                    <Edge cubics="!791 -390(;831,-303 851,-198 851,-74q791 -390Q851 -259q851 -74);"/>
+                    <Edge cubics="!429 -390(;469,-478 517,-521 573,-521q429 -390Q488 -521q573 -521);"/>
+                    <Edge cubics="!573 -521(;586,-521 600,-518 610,-514q573 -521Q592 -521q610 -514);"/>
+                    <Edge cubics="!610 -514(;652,-496 686,-456 716,-390q610 -514Q670 -491q716 -390);"/>
+                    <Edge cubics="!776 -74(;776,49 756,154 716,241q776 -74Q776 110q716 241);"/>
+                    <Edge cubics="!429 241(;389,154 369,49 369,-74q429 241Q369 110q369 -74);"/>
+                    <Edge cubics="!573 372(;543,372 515,360 487,332q573 372Q526 372q487 332);"/>
+                    <Edge cubics="!487 332(;468,314 447,282 429,241q487 332Q456 300q429 241);"/>
+                    <Edge cubics="!716 241(;686,307 652,348 610,365q716 241Q670 342q610 365);"/>
+                    <Edge cubics="!716 -390(;756,-303 776,-198 776,-74q716 -390Q776 -259q776 -74);"/>
+                    <Edge cubics="!369 -74(;369,-198 389,-303 429,-390q369 -74Q369 -259q429 -390);"/>
+                    <Edge cubics="!610 365(;604,368 598,370 591,371q610 365Q601 369q591 371);"/>
+                    <Edge cubics="!591 371(;585,371 579,372 573,372q591 371Q582 372q573 372);"/>
+                    <Edge cubics="!464 -269(;489,-323 519,-349 553,-349q464 -269Q501 -349q553 -349);"/>
+                    <Edge cubics="!464 120(;440,66 428,2 428,-74q464 120Q428 39q428 -74);"/>
+                    <Edge cubics="!553 200(;535,200 518,193 500,176q553 200Q524 200q500 176);"/>
+                    <Edge cubics="!500 176(;489,165 476,145 464,120q500 176Q481 156q464 120);"/>
+                    <Edge cubics="!428 -74(;428,-151 440,-215 464,-269q428 -74Q428 -188q464 -269);"/>
+                    <Edge cubics="!564 200(;561,200 557,200 553,200q564 200Q559 200q553 200);"/>
+                    <Edge cubics="!490 120(;465,66 453,2 453,-74q490 120Q453 39q453 -74);"/>
+                    <Edge cubics="!525 176(;514,165 501,145 490,120q525 176Q506 156q490 120);"/>
+                    <Edge cubics="!453 -74(;453,-151 465,-215 490,-269q453 -74Q453 -188q490 -269);"/>
+                    <Edge cubics="!490 -269(;511,-316 536,-342 566,-348q490 -269Q522 -339q566 -348);"/>
+                    <Edge cubics="!553 -349(;558,-349 561,-349 566,-348q553 -349Q559 -349q566 -348);"/>
+                    <Edge cubics="!566 200(;552,197 538,189 525,176q566 200Q544 195q525 176);"/>
+                    <Edge cubics="!566 200(;566,200 565,200 564,200q566 200Q566 200q564 200);"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

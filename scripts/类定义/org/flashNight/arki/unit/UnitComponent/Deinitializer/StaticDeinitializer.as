@@ -17,6 +17,7 @@ class org.flashNight.arki.unit.UnitComponent.Deinitializer.StaticDeinitializer
         {
             // 在销毁AI、dispatcher和碰撞体前退休动作身份，旧帧回调不再拥有单位。
             org.flashNight.arki.unit.Action.Input.EnemyActionRuntime.releaseUnit(target, "unload");
+            org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService.stopForUnit(target);
             if(target.aabbCollider)
             {
                 target.aabbCollider.getFactory().releaseCollider(target.aabbCollider);

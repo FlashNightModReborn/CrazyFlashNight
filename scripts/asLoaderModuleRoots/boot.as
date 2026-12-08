@@ -392,6 +392,7 @@ org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerM7Control
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.NamedPosePlayer;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.NamedPoseDataStore;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.NamedPoseCodec;
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.M249BeltAnimation;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4PierceDetonate;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Controller;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Controller;
@@ -423,6 +424,7 @@ org.flashNight.gesh.xml.LoadXml.MaterialDictionaryLoader;
 org.flashNight.gesh.xml.LoadXml.EnemyPropertiesLoader;
 org.flashNight.arki.merc.PetPanelService;
 org.flashNight.arki.merc.ManagedLongGunService;
+org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService;
 org.flashNight.arki.task.TaskPanelService;
 org.flashNight.arki.stageSelect.StageSelectPanelService;
 org.flashNight.arki.item.CraftingPanelService;

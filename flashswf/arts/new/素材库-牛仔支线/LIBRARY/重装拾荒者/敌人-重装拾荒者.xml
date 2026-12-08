@@ -1,0 +1,673 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="重装拾荒者/敌人-重装拾荒者" itemID="6ac3bf34-000002aa" linkageExportForAS="true" linkageIdentifier="敌人-重装拾荒者" lastModified="1791214271" lastUniqueIdentifier="47">
+
+  <timeline>
+
+    <DOMTimeline name="敌人-重装拾荒者">
+
+      <layers>
+
+        <DOMLayer name="Labels_Layer" color="#B5F5B0" locked="true" autoNamed="false">
+
+          <frames>
+
+            <DOMFrame index="0" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="1" duration="8" name="双枪站立" labelType="name" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="9" duration="10" name="双枪行走" labelType="name" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="19" duration="10" name="双枪跑" labelType="name" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="29" duration="8" name="空手跳" labelType="comment" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="37" duration="4" name="近战" labelType="name" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="41" duration="10" name="双枪攻击" labelType="name" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="51" duration="10" name="拾取" labelType="name" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="61" duration="8" name="被击" labelType="name" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="69" duration="9" name="击倒" labelType="name" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="78" duration="7" name="倒地" labelType="name" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="85" duration="8" name="血腥死" labelType="name" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="93" name="消失" labelType="name" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+          </frames>
+
+        </DOMLayer>
+
+        <DOMLayer name="代码层" color="#A4EFED" locked="true" current="true" isSelected="true" autoNamed="false">
+
+          <frames>
+
+            <DOMFrame index="0" keyMode="9728">
+
+              <Actionscript>
+
+                <script><![CDATA[hasDressup = true;
+
+enableShoot = true;
+
+允许拾取 = false;
+
+攻击模式 = "双枪";
+
+
+
+_root.敌人函数.获取拾荒者随机装扮(this, "重装拾荒者");
+
+
+
+_root.敌人函数.配置音效("人类", this); //如果是人类，则填人类。其他类型请询问是否配置了音效库，没有配置的可以删掉这句
+
+
+
+停止机率 = 500;
+
+随机移动机率 = 500;
+
+攻击欲望 = 3;
+
+x轴攻击范围 = 100;
+
+y轴攻击范围 = 30;
+
+x轴保持距离 = 100;
+
+
+
+
+
+近战技能库 = [];
+
+中程技能库 = ["双枪射击"];
+
+远程技能库 = ["双枪射击"];
+
+
+
+
+
+
+
+近战技能距离 = 100;
+
+中程技能距离 = 230;
+
+远程技能距离 = 500;
+
+
+
+近战技能随机数 = 近战技能库.length;
+
+中程技能随机数 = 中程技能库.length;
+
+远程技能随机数 = 远程技能库.length;
+
+
+
+
+
+初始化敌人模板 = _root.初始化敌人模板;
+
+初始化敌人模板();
+
+
+
+]]></script>
+
+              </Actionscript>
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="1" keyMode="9728">
+
+              <Actionscript>
+
+                <script><![CDATA[this.swapDepths(this._y);
+
+]]></script>
+
+              </Actionscript>
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="2" duration="91" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="93" keyMode="9728">
+
+              <Actionscript>
+
+                <script><![CDATA[hp = 0;
+
+]]></script>
+
+              </Actionscript>
+
+              <elements/>
+
+            </DOMFrame>
+
+          </frames>
+
+        </DOMLayer>
+
+        <DOMLayer name="Layer_2" color="#5AD2ED" locked="true">
+
+          <frames>
+
+            <DOMFrame index="0" duration="93" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="怪物通用模板/血条与名称/新版血条位置示意" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-141.4">
+
+                  <matrix>
+
+                    <Matrix tx="1" ty="-170.8"/>
+
+                  </matrix>
+
+                  <transformationPoint>
+
+                    <Point/>
+
+                  </transformationPoint>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="93" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+          </frames>
+
+        </DOMLayer>
+
+        <DOMLayer name="Layer_4" color="#CDB6B4" locked="true" outline="true" useOutlineView="true">
+
+          <frames>
+
+            <DOMFrame index="0" duration="85" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="怪物通用模板/area框/hitbox-area框载体" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
+
+                  <matrix>
+
+                    <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
+
+                  </matrix>
+
+                  <transformationPoint>
+
+                    <Point/>
+
+                  </transformationPoint>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="85" duration="9" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+          </frames>
+
+        </DOMLayer>
+
+        <DOMLayer name="索敌层" color="#AE8C5A" locked="true" outline="true" useOutlineView="true" autoNamed="false">
+
+          <frames>
+
+            <DOMFrame index="0" duration="29" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="怪物通用模板/area框/索敌框载体" centerPoint3DX="2.7" centerPoint3DY="-26.05">
+
+                  <matrix>
+
+                    <Matrix a="10.0072021484375" d="0.710968017578125" tx="-27.3" ty="-107.1"/>
+
+                  </matrix>
+
+                  <transformationPoint>
+
+                    <Point x="0.1" y="157.4"/>
+
+                  </transformationPoint>
+
+                  <Actionscript>
+
+                    <script><![CDATA[onClipEvent (enterFrame) {
+
+	if (this._currentframe == 1 && _root.gameworld[_parent.攻击目标].hp > 0)
+
+	{
+
+		距离X = Math.abs(_parent._x - _root.gameworld[_parent.攻击目标]._x);
+
+		距离Z = Math.abs(_parent.Z轴坐标 - _root.gameworld[_parent.攻击目标].Z轴坐标);
+
+		距离Y = 距离Z;
+
+
+
+		if (this.hitTest(_root.gameworld[_parent.攻击目标].area) && 距离Z <= _parent.y轴攻击范围)
+
+		{
+
+			play();
+
+			if (random(_parent.攻击欲望) == 0)
+
+			{
+
+				if (_parent._x > _root.gameworld[_parent.攻击目标]._x)
+
+				{
+
+					_parent.方向改变("左");
+
+				}
+
+				else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
+
+				{
+
+					_parent.方向改变("右");
+
+				}
+
+
+
+				if (距离X < _parent.远程技能距离)
+
+				{
+
+					_parent.状态改变("双枪攻击");
+
+				}
+
+			}
+
+
+
+		}
+
+
+
+	}
+
+}]]></script>
+
+                  </Actionscript>
+
+                  <color>
+
+                    <Color alphaMultiplier="0"/>
+
+                  </color>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="29" duration="65" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+          </frames>
+
+        </DOMLayer>
+
+        <DOMLayer name="思考标签" color="#B2728A" autoNamed="false">
+
+          <frames>
+
+            <DOMFrame index="0" duration="29" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="怪物通用模板/通用ai元件/思考标签" centerPoint3DX="-33.5" centerPoint3DY="18.85">
+
+                  <matrix>
+
+                    <Matrix tx="-36" ty="16.35"/>
+
+                  </matrix>
+
+                  <transformationPoint>
+
+                    <Point/>
+
+                  </transformationPoint>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="29" duration="65" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+          </frames>
+
+        </DOMLayer>
+
+        <DOMLayer name="行走ai层" color="#A5D8F2" outline="true" useOutlineView="true" autoNamed="false">
+
+          <frames>
+
+            <DOMFrame index="0" duration="29" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="怪物通用模板/通用ai元件/行走ai载体" name="控制块" centerPoint3DX="120" centerPoint3DY="130.5">
+
+                  <matrix>
+
+                    <Matrix a="0.01446533203125" d="0.0158538818359375" tx="-31.5" ty="-21"/>
+
+                  </matrix>
+
+                  <transformationPoint>
+
+                    <Point/>
+
+                  </transformationPoint>
+
+                  <Actionscript>
+
+                    <script><![CDATA[onClipEvent (enterFrame) {
+
+	_parent.行走();
+
+}]]></script>
+
+                  </Actionscript>
+
+                  <color>
+
+                    <Color alphaMultiplier="0"/>
+
+                  </color>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="29" duration="65" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+          </frames>
+
+        </DOMLayer>
+
+        <DOMLayer name="人物层" color="#9933CC" autoNamed="false">
+
+          <frames>
+
+            <DOMFrame index="0" duration="9" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="重装拾荒者/双枪站立" name="man" centerPoint3DX="-8.25" centerPoint3DY="-65.2">
+
+                  <transformationPoint>
+
+                    <Point x="-8.2" y="-65.25"/>
+
+                  </transformationPoint>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="9" duration="10" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="重装拾荒者/双枪行走" name="man" centerPoint3DX="-8.25" centerPoint3DY="-65.2">
+
+                  <transformationPoint>
+
+                    <Point x="-8.2" y="-65.25"/>
+
+                  </transformationPoint>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="19" duration="10" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="重装拾荒者/双枪跑" name="man" selected="true" centerPoint3DX="-8.25" centerPoint3DY="-65.2">
+
+                  <transformationPoint>
+
+                    <Point x="-8.2" y="-65.25"/>
+
+                  </transformationPoint>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="29" duration="12" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="41" duration="10" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="重装拾荒者/双枪攻击" name="man" centerPoint3DX="-8.25" centerPoint3DY="-65.2">
+
+                  <transformationPoint>
+
+                    <Point x="-8.2" y="-65.25"/>
+
+                  </transformationPoint>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="51" duration="10" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+            <DOMFrame index="61" duration="8" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="重装拾荒者/被击" name="man" centerPoint3DX="-8.25" centerPoint3DY="-65.2">
+
+                  <transformationPoint>
+
+                    <Point x="-8.2" y="-65.25"/>
+
+                  </transformationPoint>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="69" duration="9" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="重装拾荒者/击倒" name="man" centerPoint3DX="-8.25" centerPoint3DY="-65.2">
+
+                  <transformationPoint>
+
+                    <Point x="-8.2" y="-65.25"/>
+
+                  </transformationPoint>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="78" duration="7" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="重装拾荒者/击倒" name="man" centerPoint3DX="-8.25" centerPoint3DY="-65.2">
+
+                  <transformationPoint>
+
+                    <Point x="-8.2" y="-65.25"/>
+
+                  </transformationPoint>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="85" duration="8" keyMode="9728">
+
+              <elements>
+
+                <DOMSymbolInstance libraryItemName="重装拾荒者/血腥死" name="man" centerPoint3DX="-8.25" centerPoint3DY="-65.2">
+
+                  <transformationPoint>
+
+                    <Point x="-8.2" y="-65.25"/>
+
+                  </transformationPoint>
+
+                </DOMSymbolInstance>
+
+              </elements>
+
+            </DOMFrame>
+
+            <DOMFrame index="93" keyMode="9728">
+
+              <elements/>
+
+            </DOMFrame>
+
+          </frames>
+
+        </DOMLayer>
+
+      </layers>
+
+    </DOMTimeline>
+
+  </timeline>
+
+</DOMSymbolItem>

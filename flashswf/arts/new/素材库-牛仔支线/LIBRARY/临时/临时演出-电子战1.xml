@@ -1,0 +1,58 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="临时/临时演出-电子战1" itemID="66cc5432-00000265" linkageExportForAS="true" linkageIdentifier="临时演出-电子战1" lastModified="1746458321">
+  <timeline>
+    <DOMTimeline name="临时演出-电子战1">
+      <layers>
+        <DOMLayer name="图层 1" color="#4FFF4F" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[function 重载背景(游戏世界, 世界身份)
+{
+	if (世界身份 == undefined || 游戏世界.__stageReturnWorldIdentity !== 世界身份
+			|| _root.gameworld.__stageReturnWorldIdentity !== 世界身份) return;
+	游戏世界.背景._x -= 150;
+	游戏世界.背景._y -= 50;
+	游戏世界.背景.外部动画加载壳mc.loadMovie("flashswf/backgrounds/电子战_BG.swf");
+	//
+	var 兵种 = "敌人-牛仔BOSS";
+	var 名字 = "牛仔";
+	var 等级 = 55;
+	var x = 800;
+	var y = 400;
+	var 是否为敌人 = false;
+	var 僵尸型敌人newname = 名字 + 兵种;
+	var 身高 = 175;
+	var 产生源 = "地图";
+	_root.地图元件.创建世界实例(游戏世界,世界身份,兵种,僵尸型敌人newname,{_x:x, _y:y, 等级:等级, 名字:名字, 是否为敌人:是否为敌人, 身高:身高, 产生源:产生源});
+	//
+	var 兵种 = "敌人-李小龙";
+	var 名字 = "Lee";
+	var 等级 = 55;
+	var x = 810;
+	var y = 460;
+	var 是否为敌人 = false;
+	var 僵尸型敌人newname = 名字 + 兵种;
+	var 身高 = 185;
+	var 产生源 = "地图";
+	_root.地图元件.创建世界实例(游戏世界,世界身份,兵种,僵尸型敌人newname,{_x:x, _y:y, 等级:等级, 名字:名字, 是否为敌人:是否为敌人, 身高:身高, 产生源:产生源});
+
+}
+
+this.onEnterFrame = function()
+{
+	if (_root.gameworld.允许通行)
+	{
+		delete this.onEnterFrame;
+		var 游戏世界 = _root.gameworld;
+		setTimeout(this.重载背景,100,游戏世界,游戏世界.__stageReturnWorldIdentity);
+	}
+};]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

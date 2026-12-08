@@ -1,0 +1,86 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="素材库-牛仔支线" itemID="65f488ad-00000223" linkageExportForAS="true" linkageIdentifier="素材库-牛仔支线" lastModified="1791206725" lastUniqueIdentifier="14">
+  <timeline>
+    <DOMTimeline name="素材库-牛仔支线" currentFrame="5">
+      <layers>
+        <DOMLayer name="图层 1" color="#4FFF4F" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/主角-牛仔" selected="true" centerPoint3DX="484.1" centerPoint3DY="364.5">
+                  <matrix>
+                    <Matrix tx="138.8" ty="240.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   等级 = 10;
+   名字 = "susu";
+   是否为敌人 = true;
+   身高 = 195;
+   长枪 = "";
+   手枪 = "";
+   手枪2 = "";
+   刀 = "";
+   手雷 = "";
+}
+]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/敌人-虚拟向导" centerPoint3DX="385.9" centerPoint3DY="183.05">
+                  <matrix>
+                    <Matrix tx="138" ty="245.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="5.5" y="-84.45"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="虚拟向导/乱码子弹" centerPoint3DX="228.3" centerPoint3DY="157.95">
+                  <matrix>
+                    <Matrix tx="229.25" ty="155.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="-0.95" y="2.45"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/敌人-重装拾荒者" centerPoint3DX="167.45" centerPoint3DY="397.9">
+                  <matrix>
+                    <Matrix tx="-157.15" ty="487.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="324.6" y="-89.2"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="临时/临时演出-电子战1">
+                  <matrix>
+                    <Matrix tx="-5" ty="-3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="临时/临时演出-电子战2">
+                  <matrix>
+                    <Matrix tx="22" ty="-3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

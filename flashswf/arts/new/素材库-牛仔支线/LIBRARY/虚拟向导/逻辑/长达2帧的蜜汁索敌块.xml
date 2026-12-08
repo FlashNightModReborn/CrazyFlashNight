@@ -1,0 +1,21 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="虚拟向导/逻辑/长达2帧的蜜汁索敌块" itemID="66c8bfcb-0000025e" lastModified="1728136048">
+  <timeline>
+    <DOMTimeline name="长达2帧的蜜汁索敌块">
+      <layers>
+        <DOMLayer name="Layer 1" color="#AC9AEB" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/逻辑/Symbol 38" symbolType="graphic" loop="loop">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -1,0 +1,116 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="虚拟向导/乱码子弹" itemID="66cb582c-00000bff" linkageExportForAS="true" linkageIdentifier="乱码子弹" lastModified="1746458308" lastUniqueIdentifier="8">
+  <timeline>
+    <DOMTimeline name="乱码子弹">
+      <layers>
+        <DOMLayer name="as" color="#9933CC" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();
+this.removeMovieClip();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="area" color="#FF4FFF" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="透明控件" name="area">
+                  <matrix>
+                    <Matrix a="2.40000915527344" d="3.99932861328125"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="透明控件" name="area">
+                  <matrix>
+                    <Matrix a="3.19999694824219" d="4.79916381835938"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="透明控件" name="area">
+                  <matrix>
+                    <Matrix a="3.19999694824219" d="4.79916381835938"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="透明控件" name="area">
+                  <matrix>
+                    <Matrix a="2.40000915527344" d="3.99932861328125"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" duration="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 1" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/乱码" centerPoint3DX="-1.2" centerPoint3DY="2.45">
+                  <matrix>
+                    <Matrix tx="-45" ty="-55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="43.8" y="57.45"/>
+                  </transformationPoint>
+                  <filters>
+                    <GradientBevelFilter angle="0" distance="1" type="outer">
+                      <GradientEntry color="#6600FF" ratio="0.435294117647059"/>
+                      <GradientEntry color="#DDDDDD" alpha="0" ratio="0.501960784313725"/>
+                      <GradientEntry color="#00FF00" ratio="0.545098039215686"/>
+                      <GradientEntry color="#FF00FF" ratio="0.572549019607843"/>
+                    </GradientBevelFilter>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

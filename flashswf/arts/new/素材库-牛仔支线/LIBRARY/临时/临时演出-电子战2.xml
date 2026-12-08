@@ -1,0 +1,36 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="临时/临时演出-电子战2" itemID="66cc6b13-000002ef" linkageExportForAS="true" linkageIdentifier="临时演出-电子战2" lastModified="1728136047">
+  <timeline>
+    <DOMTimeline name="临时演出-电子战2">
+      <layers>
+        <DOMLayer name="图层 1" color="#4FFF4F" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[function 重载背景(游戏世界, 世界身份, 向导, 向导身份)
+{
+	if (世界身份 == undefined || 游戏世界.__stageReturnWorldIdentity !== 世界身份
+			|| _root.gameworld.__stageReturnWorldIdentity !== 世界身份) return;
+	游戏世界.背景.外部动画加载壳mc.loadMovie("flashswf/backgrounds/Survival_mode_BG.swf");
+	_root.地图元件.销毁显示对象(向导, 向导身份);
+}
+
+this.onEnterFrame = function()
+{
+	if (_root.gameworld.关卡结束)
+	{
+		delete this.onEnterFrame;
+		var 游戏世界 = _root.gameworld;
+		var 向导 = 游戏世界.虚拟向导魔女;
+		setTimeout(this.重载背景,150,游戏世界,游戏世界.__stageReturnWorldIdentity,向导,_root.地图元件.世界实例身份(向导));
+	}
+};
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

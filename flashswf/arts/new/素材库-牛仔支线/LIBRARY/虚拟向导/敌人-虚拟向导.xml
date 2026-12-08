@@ -1,0 +1,417 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="虚拟向导/敌人-虚拟向导" itemID="66c81c9d-000005be" linkageExportForAS="true" linkageIdentifier="敌人-虚拟向导" lastModified="1791206704" lastUniqueIdentifier="19">
+  <timeline>
+    <DOMTimeline name="敌人-虚拟向导" currentFrame="20">
+      <layers>
+        <DOMLayer name="Labels Layer" color="#F7EC4E">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" duration="5" name="登场" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" duration="8" name="空手站立" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" duration="10" name="空手行走" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="10" name="空手跑" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="34" duration="8" name="空手跳" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="42" duration="5" name="近战" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="47" duration="9" name="空手攻击" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="56" duration="5" name="拾取" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="61" duration="6" name="躲闪" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="67" duration="8" name="被击" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="75" duration="7" name="击倒" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="82" duration="7" name="血腥死" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="89" duration="5" name="变身" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="94" duration="5" name="消失" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Script Layer" color="#1EE992">
+          <frames>
+            <DOMFrame index="0" duration="6" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[最小经验值 = 0;
+最大经验值 = 0;
+hp_min = 10000;
+hp_max = 20000;
+速度_min = 50;
+速度_max = 50;
+空手攻击力_min = 40;
+空手攻击力_max = 80;
+被击硬直度_min = 1000;
+被击硬直度_max = 200;
+躲闪率_min = 2;
+躲闪率_max = 2;
+
+基本防御力_min = 100;
+基本防御力_max = 100;
+装备防御力 = 0;
+
+击中效果 = "火花";
+性别 = "女";
+
+登场动画 = "a0";
+
+重量 = 0;
+
+初始化敌人模板 = _root.初始化敌人模板;
+初始化敌人模板();
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" duration="88" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[this.swapDepths(this._y);
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="94" duration="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[hp = 0;
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 3" color="#5770CC">
+          <frames>
+            <DOMFrame index="0" duration="94" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="新版血条/新版血条位置示意" name="人物文字信息" centerPoint3DX="87" centerPoint3DY="-140.6">
+                  <matrix>
+                    <Matrix ty="-170"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="94" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 5" color="#F7E644" outline="true" current="true" isSelected="true" useOutlineView="true">
+          <frames>
+            <DOMFrame index="0" duration="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" duration="61" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/逻辑/Symbol 44" name="area" centerPoint3DX="-13.95" centerPoint3DY="-130">
+                  <matrix>
+                    <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-142.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="67" duration="32" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 6" color="#73B386" outline="true" useOutlineView="true">
+          <frames>
+            <DOMFrame index="0" duration="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" duration="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/逻辑/长达2帧的蜜汁索敌块" centerPoint3DX="-25.9" centerPoint3DY="15.8">
+                  <matrix>
+                    <Matrix a="0.249969482421875" d="0.0925140380859375" tx="-26.45" ty="12.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent (load) {
+	stop();
+}
+
+onClipEvent (enterFrame) {
+	if (_root.暂停)
+	{
+		return;
+	}
+	if (_parent.变身)
+	{
+		_parent.状态改变("变身");
+		return;
+	}
+	if (this._currentframe == 1)
+	{
+		var 攻击对象 = _root.gameworld[_parent.攻击目标];
+		var X轴坐标差 = 攻击对象._x - _parent._x;
+		if (_parent.方向 === "左")
+		{
+			X轴坐标差 = -X轴坐标差;
+		}
+		var Z轴坐标差 = Math.abs(_parent.Z轴坐标 - 攻击对象.Z轴坐标);
+		if (Z轴坐标差 < 150 && X轴坐标差 < 450 && X轴坐标差 > -150)
+		{
+			this.gotoAndStop(2);
+			if (random(_parent.攻击欲望) == 0)
+			{
+				if (random(2) == 0)
+				{
+					_parent.状态改变("空手攻击");
+				}
+				else
+				{
+					_parent.近战招式 = "召唤黑白无常";
+					_parent.状态改变("近战");
+				}
+			}
+		}
+	}
+	else if (random(_parent.攻击欲望) == 0)
+	{
+		this.gotoAndStop(1);
+		_parent.治疗目标 = null;
+		var 遍历友军表 = _root.帧计时器.获取友军缓存(_parent, 5);
+		_root.常用工具函数.洗牌(遍历友军表);
+		for (var i = 0; i < 遍历友军表.length; i++)
+		{
+			var 友军 = 遍历友军表[i];
+			if (友军._name == _parent._name || 友军.产生源 == _parent._name)
+			{
+				continue;
+			}
+			if (友军.hp > 0 && 友军.hp * 2 < 友军.hp满血值)
+			{
+				_parent.治疗目标 = 友军._name;
+				_parent.治疗类型 = "hp";
+				break;
+			}
+			else if (!isNaN(友军.mp) && 友军.mp * 2 < 友军.mp满血值)
+			{
+				_parent.治疗目标 = 友军._name;
+				_parent.治疗类型 = "mp";
+				break;
+			}
+		}
+		if (_parent.治疗目标)
+		{
+			_parent.近战招式 = "治疗";
+			_parent.状态改变("近战");
+		}
+	}
+}]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="65" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 8" color="#5299F1" outline="true" useOutlineView="true">
+          <frames>
+            <DOMFrame index="0" duration="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" duration="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/逻辑/思考块（标记三个攻击目标）" centerPoint3DX="-33.5" centerPoint3DY="18.85">
+                  <matrix>
+                    <Matrix tx="-36" ty="16.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="65" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 9" color="#CBA045" outline="true" useOutlineView="true">
+          <frames>
+            <DOMFrame index="0" duration="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" duration="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/逻辑/Symbol 35" name="控制块" centerPoint3DX="120" centerPoint3DY="130.5">
+                  <matrix>
+                    <Matrix a="0.01446533203125" d="0.0158538818359375" tx="-31.5" ty="-21"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent (enterFrame) {
+	_parent.行走();
+}]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="65" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 10" color="#F3F8DD">
+          <frames>
+            <DOMFrame index="0" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/动作/登场" name="man" centerPoint3DX="123.55" centerPoint3DY="47.1">
+                  <matrix>
+                    <Matrix tx="-16" ty="-58"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/动作/站立" name="man" centerPoint3DX="123.55" centerPoint3DY="47.1">
+                  <matrix>
+                    <Matrix tx="-16" ty="-58"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/动作/行走" name="man" centerPoint3DX="123.55" centerPoint3DY="45.65">
+                  <matrix>
+                    <Matrix tx="-16" ty="-59"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="42" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/动作/近战" name="man" centerPoint3DX="123.55" centerPoint3DY="47.1">
+                  <matrix>
+                    <Matrix tx="-16" ty="-58"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent (load) {
+	_parent.刚体 = true;
+}
+onClipEvent (unload) {
+	_parent.刚体 = false;
+}]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" duration="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/动作/空手攻击" name="man" centerPoint3DX="123.55" centerPoint3DY="47.1">
+                  <matrix>
+                    <Matrix tx="-16" ty="-58"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="56" duration="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="67" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/动作/被击" name="man" centerPoint3DX="123.55" centerPoint3DY="47.1">
+                  <matrix>
+                    <Matrix tx="-16" ty="-58"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="75" duration="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/动作/击倒" name="man" centerPoint3DX="123.55" centerPoint3DY="47.1">
+                  <matrix>
+                    <Matrix tx="-16" ty="-58"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="89" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/动作/变身" name="man" centerPoint3DX="123.55" centerPoint3DY="47.1">
+                  <matrix>
+                    <Matrix tx="-16" ty="-58"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="94" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

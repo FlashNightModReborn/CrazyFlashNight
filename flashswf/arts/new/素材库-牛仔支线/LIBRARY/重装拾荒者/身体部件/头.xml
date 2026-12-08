@@ -1,0 +1,67 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="重装拾荒者/身体部件/头" itemID="697b6508-00002815" lastModified="1791195545" lastUniqueIdentifier="14">
+  <timeline>
+    <DOMTimeline name="头">
+      <layers>
+        <DOMLayer name="CenterMarker" color="#0000FF" outline="true" useOutlineView="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="EDAPT objects/Center Marker" locked="true" symbolType="graphic" loop="loop">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 2" color="#9933CC">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/面具 黄铜" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4771728515625" b="0.0581817626953125" c="-0.0581817626953125" d="0.4771728515625" tx="6.55" ty="-75.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="41.1" y="94.55"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 1" color="#AEB1BD" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/主角肢体素材/Symbol 45" name="头" selected="true" centerPoint3DX="41.15" centerPoint3DY="16.5">
+                  <matrix>
+                    <Matrix tx="9.65" ty="-24.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent (load) {
+	var 自机 = _parent._parent._parent;
+	if (自机.脸型 != undefined)
+	{
+		this.基本款._visible = 0;
+		_root.装备引用配置.配置装扮(this,自机.脸型,"装扮","脸型_引用");
+	}
+
+	_root.装备引用配置.配置装扮(this,自机.发型,"装扮2","发型_引用");
+	// _root.装备引用配置.配置装扮(this,自机.面具,"装扮3","面具_引用");
+}
+]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

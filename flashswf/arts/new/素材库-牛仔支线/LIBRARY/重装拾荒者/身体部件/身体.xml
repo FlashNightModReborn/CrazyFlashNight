@@ -1,0 +1,2019 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="重装拾荒者/身体部件/身体" itemID="6ac35cf9-00001648" lastModified="1791205165">
+  <timeline>
+    <DOMTimeline name="身体">
+      <layers>
+        <DOMLayer name="MagnetTargets" color="#FF0000" outline="true" useOutlineView="true" autoNamed="false" layerType="guide">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="EDAPT objects/Magnet Target" symbolType="graphic" loop="single frame">
+                  <matrix>
+                    <Matrix tx="-117.45" ty="-165.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="MT" v='{"id":"2026_9_5_19_29_46_736","version":6}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="EDAPT objects/Magnet Target" symbolType="graphic" loop="single frame">
+                  <matrix>
+                    <Matrix tx="63.75" ty="-166.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="MT" v='{"id":"2026_9_5_19_29_48_450","version":6}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="EDAPT objects/Magnet Target" symbolType="graphic" loop="single frame">
+                  <matrix>
+                    <Matrix tx="-149.3" ty="-209.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="MT" v='{"id":"2026_9_5_19_29_49_852","version":6}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="EDAPT objects/Magnet Target" symbolType="graphic" loop="single frame">
+                  <matrix>
+                    <Matrix tx="72.35" ty="-211.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="MT" v='{"id":"2026_9_5_19_29_51_266","version":6}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="EDAPT objects/Magnet Target" symbolType="graphic" loop="single frame">
+                  <matrix>
+                    <Matrix tx="-5.35" ty="-285.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="MT" v='{"id":"2026_9_5_19_31_43_688","version":6}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="CenterMarker" color="#0000FF" locked="true" outline="true" useOutlineView="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="EDAPT objects/Center Marker" locked="true" symbolType="graphic" loop="loop">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 1" color="#4FFF4F" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape>
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#CC8866"/>
+                    </FillStyle>
+                    <FillStyle index="2">
+                      <SolidColor color="#995533"/>
+                    </FillStyle>
+                    <FillStyle index="3">
+                      <SolidColor color="#663322"/>
+                    </FillStyle>
+                    <FillStyle index="4">
+                      <SolidColor color="#222528"/>
+                    </FillStyle>
+                    <FillStyle index="5">
+                      <SolidColor color="#333538"/>
+                    </FillStyle>
+                    <FillStyle index="6">
+                      <SolidColor color="#CCCCCC"/>
+                    </FillStyle>
+                    <FillStyle index="7">
+                      <SolidColor color="#666666"/>
+                    </FillStyle>
+                    <FillStyle index="8">
+                      <SolidColor color="#AA6633"/>
+                    </FillStyle>
+                    <FillStyle index="9">
+                      <SolidColor color="#FCEDBC"/>
+                    </FillStyle>
+                    <FillStyle index="10">
+                      <SolidColor color="#C0AA70"/>
+                    </FillStyle>
+                    <FillStyle index="11">
+                      <SolidColor color="#181818"/>
+                    </FillStyle>
+                    <FillStyle index="12">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                    <FillStyle index="13">
+                      <LinearGradient>
+                        <matrix>
+                          <Matrix a="0" b="-0.0757293701171875" c="0.075836181640625" d="0" tx="20.05" ty="-160.35"/>
+                        </matrix>
+                        <GradientEntry color="#222528" ratio="0"/>
+                        <GradientEntry color="#333538" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                    <FillStyle index="14">
+                      <RadialGradient>
+                        <matrix>
+                          <Matrix a="0.0289764404296875" b="-0.003631591796875" c="0.0066680908203125" d="0.0518951416015625" tx="82.3" ty="-186.1"/>
+                        </matrix>
+                        <GradientEntry color="#FCEDBC" ratio="0"/>
+                        <GradientEntry color="#C0AA70" ratio="0.682352941176471"/>
+                        <GradientEntry color="#AA6633" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                    <FillStyle index="15">
+                      <LinearGradient>
+                        <matrix>
+                          <Matrix a="0" b="-0.1202392578125" c="0.10089111328125" d="0" tx="-60.75" ty="-84.3"/>
+                        </matrix>
+                        <GradientEntry color="#181818" ratio="0"/>
+                        <GradientEntry color="#222528" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                    <FillStyle index="16">
+                      <LinearGradient>
+                        <matrix>
+                          <Matrix a="0" b="-0.1202392578125" c="0.10089111328125" d="0" tx="-60.75" ty="-84.3"/>
+                        </matrix>
+                        <GradientEntry color="#181818" ratio="0"/>
+                        <GradientEntry color="#333538" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                    <FillStyle index="17">
+                      <LinearGradient>
+                        <matrix>
+                          <Matrix a="0.0553131103515625" b="-0.0319366455078125" c="0.0189666748046875" d="0.0328369140625" tx="-79.95" ty="-230.25"/>
+                        </matrix>
+                        <GradientEntry color="#AA6633" ratio="0"/>
+                        <GradientEntry color="#C0AA70" ratio="0.305882352941176"/>
+                        <GradientEntry color="#C0AA70" ratio="0.67843137254902"/>
+                        <GradientEntry color="#AA6633" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                    <FillStyle index="18">
+                      <RadialGradient>
+                        <matrix>
+                          <Matrix a="0.031402587890625" b="-0.0128021240234375" c="0.0230712890625" d="0.05621337890625" tx="-97.25" ty="-183.05"/>
+                        </matrix>
+                        <GradientEntry color="#FCEDBC" ratio="0"/>
+                        <GradientEntry color="#C0AA70" ratio="0.682352941176471"/>
+                        <GradientEntry color="#AA6633" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                    <FillStyle index="19">
+                      <LinearGradient>
+                        <matrix>
+                          <Matrix a="0.038818359375" b="0.0784759521484375" c="-0.089202880859375" d="0.0441741943359375" tx="-104.95" ty="-144.9"/>
+                        </matrix>
+                        <GradientEntry color="#BC9E65" ratio="0"/>
+                        <GradientEntry color="#C0AA70" ratio="0"/>
+                        <GradientEntry color="#FCEDBC" ratio="0.329411764705882"/>
+                        <GradientEntry color="#C0AA70" ratio="0.63921568627451"/>
+                        <GradientEntry color="#AA6633" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                    <FillStyle index="20">
+                      <RadialGradient>
+                        <matrix>
+                          <Matrix a="0.0419464111328125" b="-0.0361175537109375" c="0.0648345947265625" d="0.07501220703125" tx="-71.35" ty="-221.9"/>
+                        </matrix>
+                        <GradientEntry color="#FCEDBC" ratio="0"/>
+                        <GradientEntry color="#C0AA70" ratio="0.4"/>
+                        <GradientEntry color="#C0AA70" ratio="0.67843137254902"/>
+                        <GradientEntry color="#AA6633" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                    <FillStyle index="21">
+                      <LinearGradient>
+                        <matrix>
+                          <Matrix a="0.0406494140625" d="0.01617431640625" tx="4.3" ty="-273.85"/>
+                        </matrix>
+                        <GradientEntry color="#AA6633" ratio="0"/>
+                        <GradientEntry color="#C0AA70" ratio="0.305882352941176"/>
+                        <GradientEntry color="#C0AA70" ratio="0.67843137254902"/>
+                        <GradientEntry color="#AA6633" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                    <FillStyle index="22">
+                      <SolidColor color="#B78564"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke scaleMode="normal">
+                        <fill>
+                          <SolidColor/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge fillStyle0="21" strokeStyle="1" edges="!667 -5200|573 -5488!573 -5488|458 -5573"/>
+                    <Edge fillStyle0="21" fillStyle1="22" strokeStyle="1" edges="!458 -5573|537 -5280!537 -5280[#238.B9 #FFECBA.5E -208 -5473!-208 -5473[#FFFEA7.9F #FFEA4F.1E -426 -5752"/>
+                    <Edge fillStyle0="21" strokeStyle="1" edges="!-426 -5752[#FFFE36.66 #FFE93B.1 -481 -5924!-481 -5924|-585.5 -6026!-585.5 -6026[#FFFDB3.2E #FFE911.B -647 -5604"/>
+                    <Edge fillStyle0="21" fillStyle1="3" strokeStyle="1" edges="!-647 -5604|-673 -5513!-673 -5513[#FFFD5E.24 #FFEA77.42 -674.5 -5512.5"/>
+                    <Edge fillStyle0="21" strokeStyle="1" edges="!-674.5 -5512.5|-737 -5205.5"/>
+                    <Edge fillStyle0="21" fillStyle1="3" strokeStyle="1" edges="!-737 -5205.5[#FFFD25.3E #FFEBB0.9E -724 -5193!-724 -5193[-693 -5163 -653 -5130!-653 -5130[-627 -5108 -598 -5088!-598 -5088[-584 -5078 -569 -5068!-569 -5068[-546.78125 #FFEC42.44 -523 -5040!-523 -5040[#FFFE8A.9B #FFECA4.A4 -162 -4901
+!-162 -4901[-156 -4899 -149 -4897!-149 -4897[106 -4833 316 -4851!316 -4851[357 -4855 396 -4862!396 -4862[488 -4879 552 -4907!552 -4907[577 -4919 597 -4933!597 -4933[607 -4941 617 -4948!617 -4948[635 -4964 649 -4981!649 -4981[650 -4982
+ 651 -4984!651 -4984[672 -5014 678 -5045!678 -5045[679 -5057 673 -5075!673 -5075|673 -5076!673 -5076[669 -5086 663 -5097!663 -5097[649 -5122 624 -5153!624 -5153|667 -5200"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!667 -5200|669 -5202!669 -5202[716 -5141 728 -5081!728 -5081[730 -5070 732 -5060!732 -5060[735 -5026 728 -4992"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="
+!728 -4992|705 -4901"/>
+                    <Edge fillStyle1="5" strokeStyle="1" edges="
+!705 -4901[712 -4903 719 -4903!719 -4903[760 -4907 808 -4896"/>
+                    <Edge fillStyle1="4" strokeStyle="1" edges="
+!808 -4896|809 -4896!809 -4896[823 -4893 840 -4887"/>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="
+!840 -4887[843 -4888 848 -4887!848 -4887[869 -4889 908 -4880"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!908 -4880[956 -4871 1030 -4846!1030 -4846[1081 -4830 1143 -4806!1143 -4806[1143 -4805 1143 -4803!1143 -4803[1144 -4798 1144 -4793!1144 -4793[1145 -4783 1147 -4772!1147 -4772[1146 -4772 1149 -4741"/>
+                    <Edge fillStyle1="4" strokeStyle="1" edges="
+!1149 -4741|1242 -4680"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="
+!1242 -4680[1240 -4703 1239 -4711"/>
+                    <Edge strokeStyle="1" edges="
+!1239 -4711|1237 -4712!1237 -4712[1237 -4721 1239 -4711"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="
+!1239 -4711[1246 -4728 1350 -4667"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!1350 -4667|1391 -4613!1391 -4613[1408 -4605 1412 -4564"/>
+                    <Edge fillStyle1="15" strokeStyle="1" edges="
+!1412 -4564[1549 -4477 1545 -4444!1545 -4444[1540 -4221 1539 -3964"/>
+                    <Edge fillStyle1="14" edges="
+!1539 -3964|1545 -4132"/>
+                    <Edge fillStyle1="14" strokeStyle="1" edges="
+!1545 -4132[1551 -4125 1557 -4117!1557 -4117[1572 -4096 1588 -4073!1588 -4073[1747 -3832 1731 -3503!1731 -3503[1715 -3173 1533 -2948!1533 -2948[1512 -2920 1487 -2896!1487 -2896[1464 -2870 1435 -2845"/>
+                    <Edge fillStyle1="15" strokeStyle="1" edges="
+!1435 -2845|1249 -1759!1249 -1759|1124 -975"/>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="
+!1124 -975|1164 -942!1164 -942|1157 -891"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="
+!1157 -891|1111 -582"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!1111 -582|1103 -523!1103 -523[1072 -542 1042 -561"/>
+                    <Edge fillStyle1="11" strokeStyle="1" edges="
+!1042 -561|952 984"/>
+                    <Edge fillStyle1="11" edges="
+!952 984|408 984"/>
+                    <Edge fillStyle1="16" edges="
+!408 984|-26 991"/>
+                    <Edge fillStyle1="11" edges="
+!-26 991|-1637 991"/>
+                    <Edge fillStyle1="11" strokeStyle="1" edges="
+!-1637 991|-1724 240"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!-1724 240[-1736 246 -1748 251!-1748 251|-1791 99!-1791 99[-1830 -19 -1791 -58"/>
+                    <Edge fillStyle1="11" strokeStyle="1" edges="
+!-1791 -58|-2214 -1290"/>
+                    <Edge fillStyle1="19" strokeStyle="1" edges="
+!-2214 -1290|-2238 -1233!-2238 -1233|-2289 -1367!-2289 -1367|-2262 -1430"/>
+                    <Edge fillStyle1="11" strokeStyle="1" edges="
+!-2262 -1430|-2601 -2370"/>
+                    <Edge fillStyle1="11" edges="
+!-2601 -2370|-2598 -2370"/>
+                    <Edge fillStyle1="8" strokeStyle="1" edges="
+!-2598 -2370[-2747 -2405 -2889 -2531!-2889 -2531[-2911 -2551 -2931 -2571!-2931 -2571[-3009 -2649 -3068 -2744!-3068 -2744[-3172 -2911 -3220 -3129!-3220 -3129[-3301 -3503 -3166 -3809!-3166 -3809[-3143 -3861 -3115 -3906!-3115 -3906[-3093
+ -3943 -3068 -3975!-3068 -3975[-3018 -4041 -2956 -4086"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!-2956 -4086|-3012 -4186!-3012 -4186|-3152 -4249!-3152 -4249|-3288 -4429"/>
+                    <Edge fillStyle1="19" strokeStyle="1" edges="
+!-3288 -4429[-3212 -4465 -3131 -4500"/>
+                    <Edge fillStyle1="17" strokeStyle="1" edges="
+!-3131 -4500[-3100 -4513 -3068 -4526!-3068 -4526[-2722 -4668 -2290 -4775"/>
+                    <Edge fillStyle1="9" strokeStyle="1" edges="
+!-2290 -4775[-2271 -4780 -2251 -4785!-2251 -4785|-2185 -4706"/>
+                    <Edge fillStyle1="20" strokeStyle="1" edges="
+!-2185 -4706[#FFF8B9.2F #FFED35.F6 -1519 -4880.5!-1519 -4880.5[#FFFAB9.67 #FFECCD.4D -1177 -4941"/>
+                    <Edge fillStyle1="17" strokeStyle="1" edges="
+!-1177 -4941|-1195 -4983!-1195 -4983[-1183 -4985 -1171 -4987!-1171 -4987[-1149 -4992 -1126 -4995"/>
+                    <Edge fillStyle1="9" strokeStyle="1" edges="
+!-1126 -4995[-1094 -5001 -1061 -5006"/>
+                    <Edge fillStyle1="10" strokeStyle="1" edges="
+!-1061 -5006[-984 -5002 -977 -4986"/>
+                    <Edge fillStyle1="5" strokeStyle="1" edges="
+!-977 -4986|-842 -5010"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!-842 -5010[-855 -5025 -866 -5039!-866 -5039[-870 -5044 -873 -5048!-873 -5048[-878 -5055 -882 -5060!-882 -5060[-888 -5070 -894 -5079!-894 -5079[-900 -5089 -904 -5098!-904 -5098[-936 -5159 -934 -5217!-934 -5217[-933 -5227 -932 -5236!-932
+ -5236[-932 -5237 -931 -5237!-931 -5237[-932 -5238 -931 -5238"/>
+                    <Edge strokeStyle="1" edges="
+!-931 -5238[-930 -5249 -927 -5259!-927 -5259[-925 -5265 -923 -5270"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!-923 -5270|-889 -5410!-889 -5410[-888 -5415 -887 -5419!-887 -5419[#FFFC8B.84 #FFEACB.CF -881 -5437!-881 -5437[#FFFCAD.BD #FFEA70.C6 -750 -5568!-750 -5568[-706 -5590 -647 -5604"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!728 -4992[727 -4990 726 -4987!726 -4987[718 -4955 700 -4928!700 -4928[695 -4921 690 -4915!690 -4915[689 -4913 687 -4911!687 -4911[661 -4880 621 -4855!621 -4855[607 -4847 592 -4839"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!592 -4839|584 -4799"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!584 -4799[585 -4799 586 -4800!586 -4800[599 -4806 611 -4813!611 -4813[616 -4816 621 -4819!621 -4819[663 -4845 690 -4879!690 -4879[698 -4890 705 -4901"/>
+                    <Edge fillStyle1="22" edges="
+!-426 -5752|-426 -5838!-426 -5838[#FFFF1B.2A #FFE774.F7 394 -5803!394 -5803|458 -5573"/>
+                    <Edge fillStyle0="5" fillStyle1="3" strokeStyle="1" edges="
+!705 -4901|686 -4826!686 -4826[671 -4792 639 -4765"/>
+                    <Edge fillStyle0="5" fillStyle1="21" strokeStyle="1" edges="
+!639 -4765[609 -4557 506 -4450"/>
+                    <Edge fillStyle0="5" fillStyle1="13" strokeStyle="1" edges="
+!506 -4450[667 -3476 620 -2507"/>
+                    <Edge fillStyle0="5" fillStyle1="4" edges="
+!620 -2507|773 -2918!773 -2918|853 -3554!853 -3554|783 -3754!783 -3754|858 -3984!858 -3984|808 -4896"/>
+                    <Edge fillStyle0="1" fillStyle1="3" edges="
+!-161 -4790[92 -4725 305 -4738!305 -4738[363 -4742 419 -4751!419 -4751[516 -4769 584 -4799!592 -4839[589 -4838 565 -4837!565 -4837[540 -4837 469 -4814!469 -4814[398 -4791 292 -4789!292 -4789[185 -4787 9 -4807!9 -4807[-169 -4828 -180 -4831
+!-180 -4831[-228 -4844 -273 -4858"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!-273 -4858|-273 -4822!-273 -4822[-228 -4808 -180 -4795!-180 -4795[-171 -4792 -161 -4790"/>
+                    <Edge fillStyle0="21" fillStyle1="3" strokeStyle="1" edges="
+!639 -4765[619 -4748 592 -4732!592 -4732[580 -4726 568 -4720!568 -4720[540 -4708 507 -4697!507 -4697[442 -4676 355 -4663!355 -4663[326 -4659 297 -4655!297 -4655[74 -4631 -173 -4677"/>
+                    <Edge fillStyle0="21" fillStyle1="2" strokeStyle="1" edges="
+!-173 -4677[-206 -4684 -238 -4691!-238 -4691[-252 -4694 -264 -4697!-264 -4697[#FFFE6B.31 #FFED85.B5 -523 -4785!-523 -4785[#FFFDC0.CB #FFED37.3 -623 -4837"/>
+                    <Edge fillStyle0="21" fillStyle1="5" strokeStyle="1" edges="
+!-623 -4837[-583.1875 #FFED4B.57 -523 -4740!-523 -4740[-371.53125 #FFEDF5.E9 -91 -4495!-91 -4495|90 -4416"/>
+                    <Edge fillStyle0="21" fillStyle1="4" strokeStyle="1" edges="
+!90 -4416|174 -4379"/>
+                    <Edge fillStyle0="21" fillStyle1="13" strokeStyle="1" edges="
+!174 -4379|373 -4299!373 -4299|506 -4450"/>
+                    <Edge fillStyle0="13" fillStyle1="6" strokeStyle="1" edges="
+!344 -4102[344 -4138 370 -4164!370 -4164[391 -4185 419 -4189!419 -4189[425 -4190 432 -4190!432 -4190[439 -4190 446 -4189!446 -4189[473 -4185 494 -4164!494 -4164[520 -4138 520 -4102!520 -4102[520 -4066 494 -4040!494 -4040[468 -4014 432
+ -4014!432 -4014[396 -4014 370 -4040!370 -4040[344 -4066 344 -4102"/>
+                    <Edge fillStyle0="4" fillStyle1="2" strokeStyle="1" edges="
+!1262 -3500[1285 -3790 1279 -4097!1279 -4097|1279 -4098!1279 -4098[1273 -4390 1241 -4697!1241 -4697|1242 -4680"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!661 -2114|969 -3273!969 -3273|969 -3824!969 -3824[969 -3864 969 -3903!969 -3903|1063 -4274!1063 -4274|1063 -4444!1063 -4444|916 -4826!916 -4826[914 -4838 913 -4849!913 -4849[911 -4860 910 -4870!910 -4870[909 -4875 908 -4880"/>
+                    <Edge fillStyle0="4" fillStyle1="1" strokeStyle="1" edges="
+!599 -2189[964 -3089 928 -4097!928 -4097|928 -4098!928 -4098[917 -4393 872 -4697!872 -4697[859 -4783 843 -4869!843 -4869[842 -4878 840 -4887"/>
+                    <Edge fillStyle0="3" fillStyle1="4" strokeStyle="1" edges="
+!1002 -2603[1192 -3310 1186 -4097!1186 -4097|1186 -4098!1186 -4098[1184 -4392 1154 -4697!1154 -4697[1151 -4734 1149 -4741"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!908 -4880|1088 -4664!1088 -4664|1088 -3924!1088 -3924|1127 -3804!1127 -3804[1103 -3534 1058 -3273!1058 -3273|933 -2772!933 -2772|929 -2559!929 -2559|738 -2086"/>
+                    <Edge fillStyle0="3" edges="
+!738 -2086[740 -2083 742 -2080"/>
+                    <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
+!742 -2080[745 -2077 747 -2074!747 -2074[752 -2068 755 -2060!755 -2060[762 -2047 762 -2028!762 -2028[762 -2021 761 -2015"/>
+                    <Edge fillStyle0="3" fillStyle1="7" strokeStyle="1" edges="
+!761 -2015[758 -1997 747 -1982!747 -1982[744 -1979 740 -1975!740 -1975[722 -1957 698 -1953!698 -1953|697 -1953!697 -1953[692 -1953 687 -1953!687 -1953[685 -1953 684 -1953"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!684 -1953|681 -1946!681 -1946[680 -1950 678 -1953"/>
+                    <Edge fillStyle0="3" fillStyle1="7" strokeStyle="1" edges="
+!678 -1953[658 -1955 642 -1967!642 -1967[641 -1967 640 -1968!640 -1968[636 -1972 633 -1975!633 -1975|630 -1978"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!630 -1978[627 -1978 624 -1977!624 -1977[613 -1974 605 -1966!605 -1966[599 -1960 602 -1952!602 -1952[605 -1944 602 -1930!602 -1930[599 -1916 604 -1903!604 -1903|605 -1902!605 -1902|605 -1825!605 -1825[568 -1844 527 -1851"/>
+                    <Edge fillStyle0="3" fillStyle1="1" edges="
+!527 -1851[511 -1854 494 -1855"/>
+                    <Edge fillStyle0="3" fillStyle1="11" strokeStyle="1" edges="
+!494 -1855[490 -1836 509 -1816!509 -1816[569 -1809 602 -1788!602 -1788[612 -1782 620 -1774!620 -1774[651 -1767 662 -1787"/>
+                    <Edge fillStyle0="3" fillStyle1="12" strokeStyle="1" edges="
+!662 -1787[673 -1809 684 -1831"/>
+                    <Edge fillStyle0="3" fillStyle1="7" strokeStyle="1" edges="
+!684 -1831[696 -1856 707 -1879"/>
+                    <Edge fillStyle0="3" fillStyle1="4" strokeStyle="1" edges="
+!707 -1879[723 -1913 764 -1922!764 -1922[780 -1959 795 -1995!795 -1995[866 -2168 925 -2346!925 -2346[963 -2463 996 -2581"/>
+                    <Edge fillStyle0="3" fillStyle1="4" edges="
+!996 -2581[998 -2592 1002 -2603"/>
+                    <Edge fillStyle0="15" fillStyle1="3" strokeStyle="1" edges="
+!1412 -4564[1430 -4394 1435 -4098!1435 -4098|1435 -4097!1435 -4097[1440 -3758 1415 -3389!1415 -3389[1411 -3329 1403 -3264!1403 -3264[1376 -3045 1305 -2775!1305 -2775[1189 -2338 957 -1767"/>
+                    <Edge fillStyle0="15" fillStyle1="6" strokeStyle="1" edges="
+!957 -1767[957 -1757 954 -1745!954 -1745[952 -1739 950 -1734"/>
+                    <Edge fillStyle0="15" fillStyle1="7" strokeStyle="1" edges="
+!950 -1734[944 -1722 935 -1711"/>
+                    <Edge fillStyle0="15" fillStyle1="3" strokeStyle="1" edges="
+!935 -1711[932 -1704 929 -1697!929 -1697[924 -1686 919 -1674!919 -1674|866 -1620"/>
+                    <Edge fillStyle0="15" fillStyle1="7" strokeStyle="1" edges="
+!866 -1620[873 -1598 878 -1575!878 -1575[893 -1503 893 -1423!893 -1423[893 -1316 865 -1222"/>
+                    <Edge fillStyle0="15" fillStyle1="3" strokeStyle="1" edges="
+!865 -1222|866 -1222"/>
+                    <Edge fillStyle0="15" fillStyle1="1" strokeStyle="1" edges="
+!866 -1222|944 -1182!944 -1182|1124 -975"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!1350 -4667|1379 -3904!1379 -3904|1262 -3500"/>
+                    <Edge fillStyle0="3" fillStyle1="4" strokeStyle="1" edges="
+!1262 -3500[1187 -2584 813 -1841!813 -1841[812 -1808 795 -1774"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!795 -1774[819 -1737 838 -1697!838 -1697[854 -1660 866 -1620"/>
+                    <Edge fillStyle0="15" fillStyle1="14" strokeStyle="1" edges="
+!1539 -3947|1539 -3948!1539 -3948|1538 -3949"/>
+                    <Edge fillStyle0="15" fillStyle1="14" edges="
+!1538 -3949|1539 -3964"/>
+                    <Edge fillStyle0="5" fillStyle1="4" edges="
+!-651 -3955|57 -3288!57 -3288|57 -3153!57 -3153|207 -2968!207 -2968|207 -2622!207 -2622|263 -2499!263 -2499[263 -2505 263 -2511!263 -2511[247 -3427 90 -4416"/>
+                    <Edge fillStyle0="13" fillStyle1="6" strokeStyle="1" edges="
+!566 -3233[592 -3207 592 -3171!592 -3171[592 -3135 566 -3109!566 -3109[540 -3083 504 -3083!504 -3083[468 -3083 442 -3109!442 -3109[416 -3135 416 -3171!416 -3171[416 -3207 442 -3233!442 -3233[463 -3254 491 -3258!491 -3258[497 -3259 504
+ -3259!504 -3259[511 -3259 518 -3258!518 -3258[545 -3254 566 -3233"/>
+                    <Edge fillStyle0="2" fillStyle1="6" strokeStyle="1" edges="
+!134 -1973|133 -1974!133 -1974[124 -1990 124 -2010!124 -2010[124 -2031 133 -2046!133 -2046[138 -2056 146 -2064!146 -2064[168 -2086 200 -2086!200 -2086[222 -2086 240 -2075"/>
+                    <Edge fillStyle0="2" fillStyle1="7" strokeStyle="1" edges="
+!240 -2075[247 -2070 253 -2064!253 -2064[263 -2054 268 -2042!268 -2042[275 -2029 275 -2010!275 -2010[275 -2004 274 -1998"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!274 -1998|307 -1998!307 -1998|245 -1849!245 -1849|284 -1785!284 -1785[352 -1842 434 -1853"/>
+                    <Edge fillStyle0="2" fillStyle1="12" strokeStyle="1" edges="
+!434 -1853[414 -1881 396 -1908"/>
+                    <Edge fillStyle0="2" fillStyle1="7" strokeStyle="1" edges="
+!396 -1908[376 -1937 357 -1965"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!357 -1965[311 -2037 267 -2105!267 -2105[239 -2148 213 -2188!213 -2188[-313 -3010 -478 -3340!-478 -3340[-629 -3640 -731 -3843"/>
+                    <Edge fillStyle0="2" fillStyle1="6" strokeStyle="1" edges="
+!-731 -3843[-725 -3826 -728 -3807!-728 -3807[-733 -3779 -755 -3766!-755 -3766[-777 -3754 -804 -3764!-804 -3764[-818 -3769 -828 -3778"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!-828 -3778|-843 -3731!-843 -3731|-955 -3828!-955 -3828|-922 -3944!-922 -3944|-865 -3944"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!-865 -3944|-929 -4002!-929 -4002|-1042 -3959"/>
+                    <Edge fillStyle0="2" fillStyle1="4" strokeStyle="1" edges="
+!-1042 -3959[-1033 -3917 -1028 -3886"/>
+                    <Edge fillStyle0="2" fillStyle1="20" strokeStyle="1" edges="
+!-1028 -3886[-1019 -3833 -1022 -3810"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!-1022 -3810|-860 -3677!-860 -3677|-877 -3622!-877 -3622[-812 -3487 -744 -3355!-744 -3355|-792 -3593!-792 -3593|-52 -2443!-52 -2443|39 -2031!39 -2031[58 -2004 77 -1977!77 -1977|134 -1973"/>
+                    <Edge fillStyle0="13" fillStyle1="4" edges="
+!174 -4379[352 -3291 358 -2292!358 -2292[359 -2176 357 -2062"/>
+                    <Edge fillStyle0="13" fillStyle1="1" strokeStyle="1" edges="
+!357 -2062[344 -2023 357 -1965"/>
+                    <Edge fillStyle0="13" fillStyle1="7" strokeStyle="1" edges="
+!357 -1965[405 -1979 458 -1979!458 -1979[503 -1979 545 -1969"/>
+                    <Edge fillStyle0="13" fillStyle1="1" strokeStyle="1" edges="
+!545 -1969[556 -1995 537 -2045!537 -2045[569 -2117 599 -2189"/>
+                    <Edge fillStyle0="13" fillStyle1="4" strokeStyle="1" edges="
+!599 -2189[612 -2349 620 -2507"/>
+                    <Edge fillStyle0="1" fillStyle1="4" strokeStyle="1" edges="
+!357 -2062[284 -2170 213 -2278!213 -2278[-270 -3018 -669 -3815"/>
+                    <Edge fillStyle0="1" fillStyle1="3" edges="
+!-669 -3815|-779 -3938"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!-779 -3938[-762 -3904 -743 -3867"/>
+                    <Edge fillStyle0="1" fillStyle1="6" strokeStyle="1" edges="
+!-743 -3867[-742 -3865 -740 -3862!-740 -3862[-735 -3853 -731 -3843"/>
+                    <Edge fillStyle0="13" fillStyle1="6" strokeStyle="1" edges="
+!592 -2269[592 -2233 566 -2207!566 -2207[540 -2181 504 -2181!504 -2181[468 -2181 442 -2207!442 -2207[416 -2233 416 -2269!416 -2269[416 -2305 442 -2331!442 -2331[463 -2352 491 -2356!491 -2356[497 -2357 504 -2357!504 -2357[511 -2357 518
+ -2356!518 -2356[545 -2352 566 -2331!566 -2331[592 -2305 592 -2269"/>
+                    <Edge fillStyle0="2" edges="
+!661 -2114[669 -2116 678 -2116!678 -2116[709 -2116 731 -2094!731 -2094[735 -2090 738 -2086"/>
+                    <Edge fillStyle1="7" strokeStyle="1" edges="
+!623 -1988[#26D.F1 #FFF83A.E1 621 -1991!621 -1991|620 -1992!620 -1992[618 -1995 617 -1997!617 -1997[611 -2011 611 -2028!611 -2028[611 -2049 620 -2064!620 -2064[625 -2074 633 -2082!633 -2082[635 -2084 638 -2086"/>
+                    <Edge fillStyle1="6" strokeStyle="1" edges="
+!638 -2086[652 -2099 670 -2102!670 -2102[678 -2104 687 -2104!687 -2104[718 -2104 740 -2082!740 -2082[741 -2081 742 -2080"/>
+                    <Edge fillStyle0="1" edges="
+!608 -2009[602 -2023 602 -2040!602 -2040[602 -2061 611 -2076!611 -2076[616 -2086 624 -2094!624 -2094[640 -2110 661 -2114"/>
+                    <Edge fillStyle0="2" edges="
+!623 -1988|622 -1989!622 -1989[616 -1997 612 -2003!612 -2003|611 -2004!611 -2004[609 -2007 608 -2009"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!608 -2009|527 -1851"/>
+                    <Edge fillStyle0="6" fillStyle1="7" edges="
+!638 -2086[680 -1949 761 -2015"/>
+                    <Edge fillStyle0="14" fillStyle1="8" strokeStyle="1" edges="
+!1539 -3947[1641 -3763 1634 -3494!1634 -3494[1622 -3156 1512 -2961!1512 -2961[1476 -2895 1441 -2852"/>
+                    <Edge fillStyle0="14" fillStyle1="15" strokeStyle="1" edges="
+!1441 -2852[1438 -2848 1435 -2845"/>
+                    <Edge fillStyle0="8" fillStyle1="15" strokeStyle="1" edges="
+!1539 -3947[1592 -3391 1441 -2852"/>
+                    <Edge fillStyle0="3" fillStyle1="7" strokeStyle="1" edges="
+!935 -1711|934 -1711!934 -1711[931 -1709 928 -1707!928 -1707[918 -1699 908 -1697!908 -1697[903 -1696 898 -1696!898 -1696|897 -1696!897 -1696[896 -1696 894 -1697!894 -1697[892 -1697 890 -1698!890 -1698|889 -1698!889 -1698[887 -1699 886
+ -1699!886 -1699[873 -1705 865 -1717!865 -1717|865 -1719!865 -1719[863 -1722 861 -1725!861 -1725|860 -1727!860 -1727[859 -1733 858 -1737!858 -1737[858 -1738 858 -1740!858 -1740|857 -1740!857 -1740[857 -1743 856 -1746!856 -1746[855 -1757
+ 859 -1771!859 -1771[863 -1787 873 -1798!873 -1798[878 -1805 884 -1810!884 -1810[887 -1810 889 -1812"/>
+                    <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
+!889 -1812[900 -1821 912 -1820!912 -1820[918 -1820 922 -1819!922 -1819[942 -1814 951 -1792!951 -1792|952 -1791!952 -1791[953 -1787 954 -1785!954 -1785[956 -1779 957 -1771!957 -1771[957 -1769 957 -1767"/>
+                    <Edge fillStyle0="2" fillStyle1="12" strokeStyle="1" edges="
+!816 -1514|841 -1567"/>
+                    <Edge fillStyle0="2" fillStyle1="7" strokeStyle="1" edges="
+!841 -1567|866 -1620"/>
+                    <Edge fillStyle0="6" fillStyle1="7" edges="
+!889 -1812[886 -1704 942 -1729!942 -1729[946 -1732 950 -1734"/>
+                    <Edge fillStyle0="12" fillStyle1="11" strokeStyle="1" edges="
+!816 -1514[821 -1483 824 -1449!824 -1449[825 -1429 825 -1408!825 -1408[825 -1344 813 -1286"/>
+                    <Edge fillStyle0="12" fillStyle1="2" strokeStyle="1" edges="
+!813 -1286[827 -1268 842 -1250"/>
+                    <Edge fillStyle0="12" fillStyle1="7" edges="
+!842 -1250[859 -1323 859 -1405!859 -1405[859 -1461 841 -1567"/>
+                    <Edge fillStyle0="1" fillStyle1="6" strokeStyle="1" edges="
+!919 -1163[921 -1163 924 -1162!924 -1162[932 -1161 939 -1157!939 -1157[948 -1153 955 -1146!955 -1146[958 -1143 960 -1140!960 -1140[963 -1137 965 -1133!965 -1133[966 -1131 966 -1129!966 -1129[970 -1121 972 -1110!972 -1110[972 -1108 972
+ -1107!972 -1107[972 -1106 972 -1105!972 -1105[972 -1100 971 -1094"/>
+                    <Edge fillStyle0="1" fillStyle1="7" strokeStyle="1" edges="
+!971 -1094[971 -1093 971 -1092!971 -1092[970 -1091 970 -1090!970 -1090[970 -1088 969 -1085!969 -1085[966 -1077 960 -1069!960 -1069[958 -1067 955 -1064!955 -1064[948 -1057 940 -1053!940 -1053[938 -1053 937 -1051!937 -1051[930 -1049 923
+ -1047!923 -1047|922 -1047!922 -1047[918 -1047 914 -1047!914 -1047[911 -1047 908 -1047!908 -1047[905 -1047 902 -1048!902 -1048[890 -1051 880 -1058!880 -1058[879 -1058 879 -1059!879 -1059[875 -1062 873 -1064!873 -1064|872 -1066!872 -1066
+[867 -1072 864 -1076!864 -1076|863 -1077!863 -1077[862 -1078 862 -1079"/>
+                    <Edge fillStyle0="1" fillStyle1="3" edges="
+!862 -1079|843 -1025"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!843 -1025|940 -1012!940 -1012|1000 -1072!1000 -1072|1157 -891"/>
+                    <Edge fillStyle0="2" fillStyle1="6" strokeStyle="1" edges="
+!890 -1157[895 -1160 901 -1161!901 -1161[908 -1163 914 -1163!914 -1163[916 -1163 918 -1163!918 -1163|919 -1163"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!919 -1163[909 -1173 899 -1184"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!899 -1184|890 -1157"/>
+                    <Edge fillStyle0="3" fillStyle1="1" edges="
+!899 -1184[888 -1196 877 -1209!877 -1209[871 -1216 866 -1222"/>
+                    <Edge fillStyle0="3" fillStyle1="7" strokeStyle="1" edges="
+!862 -1079[861 -1080 861 -1081!861 -1081[857 -1089 857 -1098!857 -1098[856 -1102 856 -1105!856 -1105[856 -1106 856 -1107!856 -1107[856 -1112 858 -1117!858 -1117[858 -1119 859 -1121!859 -1121[860 -1125 861 -1128"/>
+                    <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
+!861 -1128[862 -1130 863 -1132!863 -1132[867 -1140 873 -1146!873 -1146[880 -1153 890 -1157"/>
+                    <Edge fillStyle0="6" fillStyle1="7" edges="
+!861 -1128[867 -1119 874 -1111!874 -1111[875 -1110 876 -1108!876 -1108[923 -1050 971 -1094"/>
+                    <Edge fillStyle0="7" fillStyle1="2" strokeStyle="1" edges="
+!842 -1250[853 -1236 865 -1222"/>
+                    <Edge fillStyle0="2" fillStyle1="7" strokeStyle="1" edges="
+!684 -1953[681 -1953 679 -1953!679 -1953|678 -1953"/>
+                    <Edge fillStyle0="4" fillStyle1="7" strokeStyle="1" edges="
+!707 -1879[737 -1852 765 -1816!765 -1816[781 -1796 795 -1774"/>
+                    <Edge fillStyle0="12" fillStyle1="7" edges="
+!773 -1725[760 -1747 744 -1767!744 -1767[715 -1804 684 -1831"/>
+                    <Edge fillStyle0="7" fillStyle1="1" strokeStyle="1" edges="
+!520 -1911[532 -1940 545 -1969"/>
+                    <Edge fillStyle0="3" fillStyle1="11" strokeStyle="1" edges="
+!249 -1751|305 -1751!305 -1751[356 -1805 434 -1820!434 -1820|434 -1853"/>
+                    <Edge fillStyle0="12" fillStyle1="11" strokeStyle="1" edges="
+!434 -1853[454 -1856 474 -1856!474 -1856[484 -1856 494 -1855"/>
+                    <Edge fillStyle0="12" fillStyle1="1" strokeStyle="1" edges="
+!494 -1855[507 -1884 520 -1911"/>
+                    <Edge fillStyle0="12" fillStyle1="7" edges="
+!520 -1911[493 -1916 466 -1916!466 -1916[430 -1916 396 -1908"/>
+                    <Edge fillStyle0="2" fillStyle1="11" strokeStyle="1" edges="
+!753 -1680[761 -1619 788 -1575!788 -1575[815 -1532 816 -1514"/>
+                    <Edge fillStyle0="12" fillStyle1="2" strokeStyle="1" edges="
+!753 -1680[757 -1689 761 -1697!761 -1697[767 -1711 773 -1725"/>
+                    <Edge fillStyle0="12" fillStyle1="11" strokeStyle="1" edges="
+!662 -1787[694 -1761 722 -1725!722 -1725[733 -1711 742 -1697!742 -1697[748 -1689 753 -1680"/>
+                    <Edge fillStyle0="2" fillStyle1="7" strokeStyle="1" edges="
+!795 -1774[784 -1750 773 -1725"/>
+                    <Edge fillStyle0="3" fillStyle1="12" strokeStyle="1" edges="
+!212 -1795|213 -1793!213 -1793[231 -1773 249 -1751"/>
+                    <Edge fillStyle0="3" fillStyle1="7" strokeStyle="1" edges="
+!274 -1998[271 -1979 260 -1964!260 -1964[257 -1961 253 -1957!253 -1957[235 -1939 211 -1935!211 -1935[205 -1935 200 -1935!200 -1935[173 -1935 153 -1950!153 -1950[149 -1954 146 -1957!146 -1957|144 -1959!144 -1959[142 -1961 141 -1963"/>
+                    <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
+!141 -1963[137 -1968 134 -1973"/>
+                    <Edge fillStyle0="4" fillStyle1="7" strokeStyle="1" edges="
+!63 -1659[67 -1672 73 -1683!73 -1683[75 -1690 79 -1697!79 -1697[107 -1760 150 -1816!150 -1816[161 -1830 173 -1843"/>
+                    <Edge fillStyle0="4" fillStyle1="3" strokeStyle="1" edges="
+!173 -1843|104 -1843!104 -1843[-509 -2671 -1051 -3678"/>
+                    <Edge fillStyle0="4" fillStyle1="10" strokeStyle="1" edges="
+!-1051 -3678|-1205 -3613"/>
+                    <Edge fillStyle0="4" fillStyle1="1" strokeStyle="1" edges="
+!-1205 -3613[-689 -2733 43 -1718!43 -1718|63 -1659"/>
+                    <Edge fillStyle0="7" fillStyle1="12" edges="
+!109 -1624[123 -1662 142 -1697!142 -1697[162 -1734 188 -1767!188 -1767[200 -1782 212 -1795"/>
+                    <Edge fillStyle0="7" fillStyle1="3" strokeStyle="1" edges="
+!212 -1795[192 -1819 173 -1843"/>
+                    <Edge fillStyle0="2" edges="
+!-116 -1651[-114 -1659 -110 -1665!-110 -1665[-105 -1675 -97 -1683!-97 -1683[-95 -1685 -93 -1686!-93 -1686[-86 -1693 -78 -1697!-78 -1697[-69 -1701 -60 -1703!-60 -1703[-52 -1705 -43 -1705!-43 -1705[-24 -1705 -9 -1697!-9 -1697[1 -1692 10
+ -1683!10 -1683[14 -1679 17 -1675!17 -1675[22 -1669 25 -1661!25 -1661[32 -1648 32 -1629!32 -1629[32 -1628 32 -1626"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!32 -1626|72 -1580!72 -1580|59 -1513!59 -1513|127 -1471!127 -1471[133 -1533 153 -1589"/>
+                    <Edge fillStyle0="2" fillStyle1="12" strokeStyle="1" edges="
+!153 -1589|109 -1624"/>
+                    <Edge fillStyle0="2" fillStyle1="7" strokeStyle="1" edges="
+!109 -1624|63 -1659"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!63 -1659|-807 -2833!-807 -2833|-1062 -3258!-1062 -3258|-1295 -3580!-1295 -3580|-1289 -3608"/>
+                    <Edge fillStyle0="2" fillStyle1="6" strokeStyle="1" edges="
+!-1289 -3608[-1295 -3600 -1305 -3594!-1305 -3594[-1327 -3582 -1354 -3592!-1354 -3592[-1368 -3597 -1378 -3606!-1378 -3606[-1382 -3609 -1385 -3613!-1385 -3613[-1392 -3621 -1397 -3629!-1397 -3629[-1407 -3647 -1408 -3666"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!-1408 -3666|-1516 -3703"/>
+                    <Edge fillStyle0="2" fillStyle1="4" strokeStyle="1" edges="
+!-1516 -3703|-1508 -3688"/>
+                    <Edge fillStyle0="2" fillStyle1="20" strokeStyle="1" edges="
+!-1508 -3688|-1508 -3559"/>
+                    <Edge fillStyle0="2" fillStyle1="16" strokeStyle="1" edges="
+!-1508 -3559|-1508 -3538!-1508 -3538|-1441 -3364"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!-1441 -3364|-1387 -3548!-1387 -3548|-832 -2718!-832 -2718|-832 -2548!-832 -2548|-577 -2238!-577 -2238|-647 -2468!-647 -2468|-512 -2358!-512 -2358|-512 -2243!-512 -2243|-332 -2113!-332 -2113|-332 -1923!-332 -1923|-154 -1686!-154 -1686
+|-116 -1651"/>
+                    <Edge fillStyle1="6" strokeStyle="1" edges="
+!-90 -1683[-77 -1694 -60 -1697!-60 -1697[-52 -1699 -43 -1699!-43 -1699[-34 -1699 -25 -1697!-25 -1697[-5 -1692 10 -1677!10 -1677[14 -1673 17 -1669!17 -1669[22 -1663 25 -1655!25 -1655[31 -1643 32 -1626"/>
+                    <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
+!32 -1626[32 -1625 32 -1623!32 -1623[32 -1614 30 -1604!30 -1604[29 -1601 28 -1598!28 -1598[26 -1591 22 -1585"/>
+                    <Edge fillStyle0="3" fillStyle1="7" strokeStyle="1" edges="
+!22 -1585[20 -1581 17 -1577!17 -1577[14 -1574 10 -1570!10 -1570[1 -1561 -9 -1556!-9 -1556|-9 -1555!-9 -1555[-12 -1555 -14 -1553!-14 -1553[-23 -1550 -32 -1548!-32 -1548|-33 -1548!-33 -1548[-38 -1548 -43 -1548!-43 -1548[-47 -1548 -51 -1548
+!-51 -1548[-72 -1550 -88 -1562!-88 -1562[-89 -1562 -90 -1563!-90 -1563[-94 -1567 -97 -1570!-97 -1570|-99 -1572!-99 -1572[-105 -1580 -109 -1586!-109 -1586|-110 -1587!-110 -1587[-112 -1590 -113 -1592!-113 -1592[-119 -1606 -119 -1623!-119
+ -1623[-119 -1625 -119 -1626!-119 -1626[-119 -1628 -119 -1629!-119 -1629|-119 -1632.5"/>
+                    <Edge fillStyle0="3" edges="
+!-119 -1632.5[#FFFF89.2E #FFF995.76 -116 -1651"/>
+                    <Edge fillStyle0="3" fillStyle1="11" strokeStyle="1" edges="
+!125 -1428|165 -1448!165 -1448[168 -1475 176 -1498!176 -1498[192 -1551 153 -1589"/>
+                    <Edge fillStyle0="12" fillStyle1="11" strokeStyle="1" edges="
+!153 -1589[172 -1647 206 -1697!206 -1697[209 -1702 213 -1707!213 -1707[219 -1716 226 -1725!226 -1725[237 -1739 249 -1751"/>
+                    <Edge fillStyle0="11" fillStyle1="6" strokeStyle="1" edges="
+!344 -1383[344 -1419 370 -1445!370 -1445[391 -1466 419 -1470!419 -1470[425 -1471 432 -1471!432 -1471[439 -1471 446 -1470!446 -1470[473 -1466 494 -1445!494 -1445[520 -1419 520 -1383!520 -1383[520 -1347 494 -1321!494 -1321[468 -1295 432
+ -1295!432 -1295[396 -1295 370 -1321!370 -1321[344 -1347 344 -1383"/>
+                    <Edge fillStyle0="11" fillStyle1="12" strokeStyle="1" edges="
+!125 -1428[124 -1418 124 -1408!124 -1408[124 -1371 128 -1337!128 -1337[131 -1311 136 -1287"/>
+                    <Edge fillStyle0="11" fillStyle1="1" strokeStyle="1" edges="
+!136 -1287[184 -1281 200 -1236!200 -1236[217 -1099 414 -1006!414 -1006|444 -961"/>
+                    <Edge fillStyle0="11" fillStyle1="12" strokeStyle="1" edges="
+!444 -961[459 -960 474 -960!474 -960[484 -960 495 -960!495 -960[508 -961 522 -963"/>
+                    <Edge fillStyle0="11" fillStyle1="11" strokeStyle="1" edges="
+!522 -963|602 -1788"/>
+                    <Edge fillStyle0="7" fillStyle1="12" edges="
+!90 -1250[72 -1323 72 -1405!72 -1405[72 -1422 73 -1439"/>
+                    <Edge fillStyle0="7" fillStyle1="3" strokeStyle="1" edges="
+!73 -1439|24 -1449"/>
+                    <Edge fillStyle0="7" fillStyle1="16" strokeStyle="1" edges="
+!24 -1449[23 -1436 23 -1423!23 -1423[23 -1314 52 -1219"/>
+                    <Edge fillStyle0="7" fillStyle1="1" strokeStyle="1" edges="
+!52 -1219[70 -1235 90 -1250"/>
+                    <Edge fillStyle0="3" fillStyle1="12" strokeStyle="1" edges="
+!73 -1439|125 -1428"/>
+                    <Edge fillStyle0="12" fillStyle1="1" strokeStyle="1" edges="
+!90 -1250[113 -1268 136 -1287"/>
+                    <Edge fillStyle0="16" fillStyle1="1" strokeStyle="1" edges="
+!-19 -1216[12 -1222 51 -1219!51 -1219|52 -1219"/>
+                    <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
+!-52 -1155[-37 -1169 -17 -1173!-17 -1173[-9 -1175 0 -1175!0 -1175[2 -1175 4 -1175!4 -1175[6 -1175 9 -1174!9 -1174[10 -1174 12 -1174!12 -1174[27 -1172 40 -1164!40 -1164[45 -1161 50 -1156!50 -1156|51 -1155!51 -1155[52 -1154 53 -1153!53
+ -1153[57 -1149 60 -1145!60 -1145[63 -1141 66 -1136!66 -1136|67 -1135"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!67 -1135|135 -1163!135 -1163|76 -1183"/>
+                    <Edge fillStyle0="3" fillStyle1="1" edges="
+!76 -1183|-19 -1216"/>
+                    <Edge fillStyle0="3" fillStyle1="16" strokeStyle="1" edges="
+!-19 -1216[-44 -1212 -65 -1201!-65 -1201[-76 -1196 -86 -1189!-86 -1189[-100 -1178 -112 -1164"/>
+                    <Edge fillStyle0="3" fillStyle1="1" edges="
+!-112 -1164|-155 -1051!-155 -1051[-159 -1049 -162 -1046!-162 -1046[-160 -1046 -157 -1046"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!-157 -1046|-77 -1078"/>
+                    <Edge fillStyle0="3" edges="
+!-77 -1078[-79 -1085 -79 -1093!-79 -1093[-79 -1095 -79 -1096!-79 -1096[-79 -1103 -77 -1109!-77 -1109[-77 -1112 -76 -1115!-76 -1115[-74 -1122 -71 -1127"/>
+                    <Edge fillStyle0="3" fillStyle1="7" strokeStyle="1" edges="
+!-71 -1127[-69 -1132 -67 -1135!-67 -1135[-62 -1145 -54 -1153!-54 -1153[-53 -1154 -52 -1155"/>
+                    <Edge fillStyle0="2" fillStyle1="6" strokeStyle="1" edges="
+!67 -1135[67 -1134 68 -1131!68 -1131[68 -1130 69 -1130"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!69 -1130[68 -1132 67 -1135"/>
+                    <Edge fillStyle0="2" fillStyle1="6" strokeStyle="1" edges="
+!74 -1113[75 -1108 75 -1102!75 -1102[75 -1101 75 -1099!75 -1099[75 -1090 73 -1080!73 -1080[72 -1077 71 -1074!71 -1074[69 -1068 66 -1062"/>
+                    <Edge fillStyle0="2" edges="
+!66 -1062[62 -1054 57 -1047!57 -1047[54 -1044 50 -1040!50 -1040[41 -1031 31 -1026!31 -1026|31 -1025!31 -1025[28 -1025 26 -1023!26 -1023[17 -1020 8 -1018!8 -1018|7 -1018!7 -1018[2 -1018 -3 -1018!-3 -1018[-7 -1018 -11 -1018!-11 -1018[-32
+ -1020 -48 -1032!-48 -1032[-49 -1032 -50 -1033!-50 -1033[-54 -1037 -57 -1040!-57 -1040|-59 -1042!-59 -1042[-65 -1050 -69 -1056!-69 -1056|-70 -1057!-70 -1057[-72 -1060 -73 -1062!-73 -1062[-76 -1070 -77 -1078"/>
+                    <Edge fillStyle1="6" strokeStyle="1" edges="
+!66 -1062[63 -1057 60 -1053!60 -1053[58 -1051 56 -1048"/>
+                    <Edge fillStyle1="7" strokeStyle="1" edges="
+!56 -1048[54 -1047 53 -1046!53 -1046[44 -1037 34 -1032!34 -1032|34 -1031!34 -1031[31 -1031 29 -1029!29 -1029[20 -1026 11 -1024!11 -1024|10 -1024!10 -1024[5 -1024 0 -1024!0 -1024[-4 -1024 -8 -1024!-8 -1024[-29 -1026 -45 -1038!-45 -1038
+[-46 -1038 -47 -1039!-47 -1039[-51 -1043 -54 -1046!-54 -1046|-56 -1048!-56 -1048[-62 -1056 -66 -1062!-66 -1062|-67 -1063!-67 -1063[-69 -1066 -70 -1068!-70 -1068[-72 -1073 -74 -1079!-74 -1079[-76 -1089 -76 -1099!-76 -1099[-76 -1101 -76
+ -1102!-76 -1102[-76 -1109 -74 -1115!-74 -1115[-74 -1118 -73 -1121!-73 -1121[-72 -1125 -71 -1127"/>
+                    <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
+!69 -1130[72 -1122 74 -1113"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!74 -1113[128 -939 178 -894"/>
+                    <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
+!178 -894[179 -896 180 -898!180 -898[184 -906 190 -912!190 -912[202 -924 218 -927!218 -927[225 -929 231 -929!231 -929[233 -929 235 -929!235 -929[238 -929 241 -928!241 -928[258 -926 272 -912!272 -912[275 -909 277 -906!277 -906[280 -903
+ 282 -899!282 -899[283 -897 283 -895!283 -895[288 -886 289 -873!289 -873[289 -872 289 -871!289 -871[289 -866 288 -860"/>
+                    <Edge fillStyle0="3" fillStyle1="7" strokeStyle="1" edges="
+!288 -860[288 -859 288 -858!288 -858[287 -857 287 -856!287 -856[287 -854 286 -851!286 -851[283 -843 277 -835!277 -835[275 -833 272 -830!272 -830[265 -823 257 -819!257 -819[255 -819 254 -817!254 -817[247 -815 240 -813!240 -813|239 -813
+!239 -813[235 -813 231 -813!231 -813[228 -813 225 -813!225 -813[222 -813 219 -814!219 -814[207 -817 197 -824!197 -824[196 -824 196 -825!196 -825[192 -828 190 -830"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!190 -830|-57 -838!-57 -838|-227 -678!-227 -678|-927 -423!-927 -423|-1230 -275!-1230 -275|-1396 -288"/>
+                    <Edge fillStyle0="3" fillStyle1="11" strokeStyle="1" edges="
+!-1396 -288[-1562 -200 -1737 -117!-1737 -117|-1791 -58"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!444 -961[318 -974 226 -1092!226 -1092[219 -1101 213 -1109!213 -1109[169 -1171 147 -1244!147 -1244|76 -1183"/>
+                    <Edge fillStyle0="1" fillStyle1="11" strokeStyle="1" edges="
+!813 -1286[775 -1276 766 -1254!766 -1254[699 -1084 622 -1038!622 -1038[545 -993 540 -967"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!540 -967[643 -991 722 -1092!722 -1092[789 -1178 813 -1286"/>
+                    <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
+!683 -894[684 -896 685 -898!685 -898[689 -906 695 -912!695 -912[707 -924 723 -927!723 -927[730 -929 736 -929!736 -929[738 -929 740 -929!740 -929[743 -929 746 -928!746 -928[754 -927 761 -923"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!761 -923[802 -964 843 -1025"/>
+                    <Edge fillStyle0="2" fillStyle1="6" strokeStyle="1" edges="
+!761 -923[770 -919 777 -912!777 -912[780 -909 782 -906!782 -906[785 -903 787 -899!787 -899[788 -897 788 -895!788 -895[793 -886 794 -873!794 -873[794 -872 794 -871!794 -871[794 -866 793 -860"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!793 -860|867 -790!867 -790|870 -742!870 -742|1111 -582"/>
+                    <Edge fillStyle0="3" fillStyle1="7" strokeStyle="1" edges="
+!793 -860[793 -859 793 -858!793 -858[792 -857 792 -856!792 -856[792 -854 791 -851!791 -851[788 -843 782 -835!782 -835[780 -833 777 -830!777 -830[770 -823 762 -819!762 -819[760 -819 759 -817!759 -817[752 -815 745 -813!745 -813|744 -813
+!744 -813[740 -813 736 -813!736 -813[733 -813 730 -813!730 -813[727 -813 724 -814!724 -814[712 -817 702 -824!702 -824[701 -824 701 -825!701 -825[697 -828 695 -830!695 -830|694 -832!694 -832[689 -838 686 -842!686 -842|685 -843!685 -843
+[684 -845 683 -847!683 -847[679 -855 679 -864!679 -864[678 -868 678 -871!678 -871[678 -872 678 -873!678 -873[678 -878 680 -883!680 -883[680 -885 681 -887!681 -887[682 -891 683 -894"/>
+                    <Edge fillStyle0="6" fillStyle1="7" edges="
+!683 -894[690 -883 698 -874!698 -874[745 -816 793 -860"/>
+                    <Edge fillStyle0="2" fillStyle1="12" strokeStyle="1" edges="
+!540 -967|584 -889"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!584 -889[685 -927 765 -1030!765 -1030[833 -1117 865 -1222"/>
+                    <Edge fillStyle0="12" fillStyle1="11" strokeStyle="1" edges="
+!540 -967[531 -965 522 -963"/>
+                    <Edge fillStyle0="7" fillStyle1="11" strokeStyle="1" edges="
+!513 -871[549 -876 584 -889"/>
+                    <Edge fillStyle0="7" fillStyle1="12" edges="
+!584 -889[572 -898 560 -908!560 -908[538 -901 515 -897!515 -897[491 -894 466 -894!466 -894[413 -894 366 -909"/>
+                    <Edge fillStyle0="7" fillStyle1="2" strokeStyle="1" edges="
+!366 -909[350 -899 334 -888"/>
+                    <Edge fillStyle0="7" fillStyle1="16" strokeStyle="1" edges="
+!334 -888[393 -867 458 -867!458 -867[486 -867 513 -871"/>
+                    <Edge fillStyle0="3" fillStyle1="11" strokeStyle="1" edges="
+!584 -889|584 -845!584 -845|1042 -561"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!67 -1135[193 -975 257 -944!257 -944|282 -960!282 -960|334 -888"/>
+                    <Edge fillStyle0="16" fillStyle1="3" strokeStyle="1" edges="
+!334 -888|299 -813!299 -813[-198 -480 -867 -156!-867 -156[-901 -140 -935 -123!-935 -123[-996 -95 -1060 -64"/>
+                    <Edge fillStyle0="16" fillStyle1="11" edges="
+!-1060 -64|-948 288!-948 288|-287 643!-287 643|-26 991"/>
+                    <Edge fillStyle0="2" fillStyle1="7" strokeStyle="1" edges="
+!190 -830|189 -832!189 -832[184 -838 181 -842!181 -842|180 -843!180 -843[179 -845 178 -847!178 -847[173 -858 173 -871!173 -871[173 -872 173 -873!173 -873[173 -878 175 -883!175 -883[175 -885 176 -887!176 -887[177 -891 178 -894"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!85 -819|-119 -606!-119 -606[32 -696 181 -790!181 -790|85 -819"/>
+                    <Edge fillStyle0="16" fillStyle1="6" strokeStyle="1" edges="
+!350 -560[356 -561 363 -561!363 -561[370 -561 377 -560!377 -560[404 -556 425 -535!425 -535[451 -509 451 -473!451 -473[451 -437 425 -411!425 -411[399 -385 363 -385!363 -385[327 -385 301 -411!301 -411[275 -437 275 -473!275 -473[275 -509
+ 301 -535!301 -535[322 -556 350 -560"/>
+                    <Edge fillStyle0="6" fillStyle1="7" edges="
+!178 -894[233 -809 288 -860"/>
+                    <Edge fillStyle0="2" fillStyle1="12" strokeStyle="1" edges="
+!366 -909[405 -935 444 -961"/>
+                    <Edge fillStyle0="2" fillStyle1="7" strokeStyle="1" edges="
+!630 -1978[626 -1984 623 -1988"/>
+                    <Edge fillStyle0="7" fillStyle1="6" edges="
+!240 -2075[248 -1954 141 -1963"/>
+                    <Edge fillStyle0="14" fillStyle1="14" strokeStyle="1" edges="
+!1539 -3964[1539 -3956 1539 -3948"/>
+                    <Edge fillStyle0="16" fillStyle1="6" strokeStyle="1" edges="
+!314 490[341 494 362 515!362 515[388 541 388 577!388 577[388 613 362 639!362 639[336 665 300 665!300 665[264 665 238 639!238 639[212 613 212 577!212 577[212 541 238 515!238 515[259 494 287 490!287 490[293 489 300 489!300 489[307 489 314
+ 490"/>
+                    <Edge fillStyle0="11" fillStyle1="16" strokeStyle="1" edges="
+!513 -871|408 984"/>
+                    <Edge fillStyle0="3" fillStyle1="8" strokeStyle="1" edges="
+!-2956 -4086[-2872 -4148 -2767 -4172!-2767 -4172|-2765 -4172!-2765 -4172[-2764 -4173 -2763 -4173!-2763 -4173|-2758 -4174!-2758 -4174[-2757 -4175 -2756 -4175!-2756 -4175[-2752 -4176 -2748 -4176!-2748 -4176|-2723 -4181"/>
+                    <Edge fillStyle0="3" fillStyle1="18" strokeStyle="1" edges="
+!-2723 -4181|-2611 -4205!-2611 -4205[-2378 -4243 -2165 -4078!-2165 -4078[-2141 -4058 -2116 -4037!-2116 -4037[-1866 -3814 -1785 -3440!-1785 -3440[-1703 -3065 -1839 -2759!-1839 -2759[-1856 -2721 -1875 -2686"/>
+                    <Edge fillStyle0="3" fillStyle1="11" edges="
+!-1875 -2686[-1817 -2744 -1772 -2809!-1772 -2809[-1768 -2817 -1763 -2824!-1763 -2824[-1673 -2964 -1635 -3169"/>
+                    <Edge fillStyle0="3" fillStyle1="19" strokeStyle="1" edges="
+!-1635 -3169[-1626 -3351 -1837 -3710!-1837 -3710[-2049 -4069 -2242 -4168!-2242 -4168[-2436 -4267 -2688 -4290!-2688 -4290[-2941 -4314 -3060 -4303!-3060 -4303|-3288 -4429"/>
+                    <Edge fillStyle0="18" fillStyle1="8" strokeStyle="1" edges="
+!-2723 -4181[-2655 -4191 -2588 -4183!-2588 -4183[-2405 -4165 -2233 -4012!-2233 -4012[-1983 -3788 -1902 -3414!-1902 -3414[-1820 -3039 -1956 -2734!-1956 -2734[-2010 -2614 -2084 -2531!-2084 -2531[-2140 -2470 -2207 -2429!-2207 -2429[-2225
+ -2418 -2244 -2409"/>
+                    <Edge fillStyle0="18" fillStyle1="3" strokeStyle="1" edges="
+!-2244 -2409|-2247 -2396"/>
+                    <Edge fillStyle0="18" fillStyle1="11" strokeStyle="1" edges="
+!-2247 -2396|-2195 -2407!-2195 -2407[-1993 -2472 -1875 -2686"/>
+                    <Edge fillStyle0="17" fillStyle1="19" strokeStyle="1" edges="
+!-3131 -4500|-2993 -4368!-2993 -4368[-2457 -4372 -2192 -4217!-2192 -4217[-1927 -4063 -1712 -3681"/>
+                    <Edge fillStyle0="17" fillStyle1="20" edges="
+!-1712 -3681[-1560 -3781 -1542 -3752"/>
+                    <Edge fillStyle0="17" fillStyle1="4" strokeStyle="1" edges="
+!-1542 -3752|-1542 -3753"/>
+                    <Edge fillStyle0="17" fillStyle1="1" strokeStyle="1" edges="
+!-1542 -3753[-1544 -3780 -1498 -3823!-1498 -3823|-1406 -3855!-1406 -3855[-1360 -3847 -1364 -3826"/>
+                    <Edge fillStyle0="17" fillStyle1="4" strokeStyle="1" edges="
+!-1364 -3826|-1042 -3959"/>
+                    <Edge fillStyle0="17" fillStyle1="1" strokeStyle="1" edges="
+!-1042 -3959[-1046 -3977 -1023 -4010!-1023 -4010|-939 -4046!-939 -4046[-899 -4031 -886 -4018"/>
+                    <Edge fillStyle0="17" fillStyle1="4" strokeStyle="1" edges="
+!-886 -4018|-788 -4053!-788 -4053[-745 -4037 -780 -4001!-780 -4001|-841 -3972"/>
+                    <Edge fillStyle0="17" fillStyle1="1" strokeStyle="1" edges="
+!-841 -3972[-819 -3951 -807 -3944"/>
+                    <Edge fillStyle0="17" fillStyle1="3" strokeStyle="1" edges="
+!-807 -3944[-802 -3942 -799 -3941!-799 -3941[-792 -3941 -785 -3940!-785 -3940[-782 -3939 -779 -3938"/>
+                    <Edge fillStyle0="17" fillStyle1="10" strokeStyle="1" edges="
+!-779 -3938[-768 -3943 -758 -3948"/>
+                    <Edge fillStyle0="17" fillStyle1="9" edges="
+!-758 -3948|-759 -3951!-759 -3951[-704 -3981 -764 -4124!-764 -4124|-1126 -4995"/>
+                    <Edge fillStyle0="9" fillStyle1="17" edges="
+!-2290 -4775|-1647 -3964!-1647 -3964|-1507 -3878"/>
+                    <Edge fillStyle0="9" fillStyle1="20" strokeStyle="1" edges="
+!-1507 -3878|-2185 -4706"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!-674.5 -5512.5[#FFFCF2.EF #FFEA97.67 -821.5 -5437!-821.5 -5437[#FFFCAD.94 #FFEAE2.76 -845 -5368!-845 -5368[-837 -5316 -774 -5244!-774 -5244[-766 -5235 -757 -5225!-757 -5225[#FFFD14.5F #FFEBA0.5F -737 -5205.5"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!-273 -4858[#FFFE66.0D #FFECD9.D3 -523 -4962!-523 -4962[#FFFDB2.EB #FFEC7B.36 -647 -5037!-647 -5037[-652 -5040 -657 -5044!-657 -5044[-673 -5056 -689 -5067!-689 -5067[-701 -5077 -713 -5086!-713 -5086[-717 -5090 -721 -5093!-721 -5093[-724
+ -5096 -727 -5098!-727 -5098[-730 -5100 -732 -5102!-732 -5102[-803 -5163 -843 -5222!-843 -5222[-850 -5232 -855 -5241!-855 -5241[-882 -5287 -890 -5331!-890 -5331[-892 -5340 -893 -5349!-893 -5349[-895 -5323 -890 -5295!-890 -5295[-885 -5268
+ -873 -5240!-873 -5240[-869 -5231 -864 -5221!-864 -5221[-832 -5161 -767 -5098!-767 -5098[-760 -5092 -753 -5085!-753 -5085[-744 -5077 -734 -5068!-734 -5068|-734 -5066!-734 -5066|-746 -4921"/>
+                    <Edge fillStyle0="2" fillStyle1="5" strokeStyle="1" edges="
+!-746 -4921[-699 -4883 -647 -4851!-647 -4851[-636 -4844 -625 -4838!-625 -4838[-624 -4837 -623 -4837"/>
+                    <Edge fillStyle0="3" strokeStyle="1" edges="
+!-923 -5270|-931 -5238"/>
+                    <Edge fillStyle0="17" fillStyle1="20" strokeStyle="1" edges="
+!-1177 -4941|-832 -4123!-832 -4123|-1507 -3878"/>
+                    <Edge fillStyle0="4" fillStyle1="1" strokeStyle="1" edges="
+!-886 -4018[-860 -3990 -841 -3972"/>
+                    <Edge fillStyle0="10" fillStyle1="5" strokeStyle="1" edges="
+!-651 -3955[-594 -4039 -651 -4161!-651 -4161[-668 -4217 -692 -4288!-692 -4288[-750 -4452 -853 -4697!-853 -4697[#FFFCA7.55 #FFED9E.91 -860.5 -4714!-860.5 -4714[#FFFC9D.55 #FFED87.33 -873 -4744!-873 -4744[-921 -4857 -977 -4986"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!-161 -4790|-173 -4677"/>
+                    <Edge fillStyle0="3" fillStyle1="5" strokeStyle="1" edges="
+!-842 -5010[-808 -4972 -761 -4933!-761 -4933[-754 -4927 -746 -4921"/>
+                    <Edge fillStyle0="10" fillStyle1="9" strokeStyle="1" edges="
+!-1061 -5006|-722 -4174!-722 -4174[-661 -4006 -758 -3948"/>
+                    <Edge fillStyle0="10" fillStyle1="3" strokeStyle="1" edges="
+!-779 -3938[-766 -3935 -754 -3929!-754 -3929[-735 -3919 -718 -3901"/>
+                    <Edge fillStyle0="10" fillStyle1="4" strokeStyle="1" edges="
+!-718 -3901|-651 -3955"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!-790 -3901|-790 -3902!-790 -3902|-779 -3938"/>
+                    <Edge fillStyle0="2" fillStyle1="6" strokeStyle="1" edges="
+!-790 -3901[-786 -3900 -781 -3898!-781 -3898[-758 -3889 -743 -3867"/>
+                    <Edge fillStyle0="4" fillStyle1="3" strokeStyle="1" edges="
+!-718 -3901[-689 -3870 -669 -3815"/>
+                    <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
+!-828 -3778[-839 -3788 -847 -3801!-847 -3801[-862 -3827 -857 -3855!-857 -3855[-852 -3883 -830 -3895!-830 -3895[-812 -3906 -790 -3901"/>
+                    <Edge fillStyle0="3" fillStyle1="20" strokeStyle="1" edges="
+!-1022 -3810[-1024 -3800 -1028 -3796!-1028 -3796[-1049 -3778 -1048 -3762"/>
+                    <Edge fillStyle0="3" fillStyle1="10" strokeStyle="1" edges="
+!-1048 -3762[-1052 -3725 -1051 -3678"/>
+                    <Edge fillStyle0="1" fillStyle1="6" strokeStyle="1" edges="
+!-1353 -3730[-1347 -3731 -1340 -3729!-1340 -3729[-1336 -3728 -1331 -3726!-1331 -3726[-1308 -3717 -1293 -3695!-1293 -3695[-1292 -3693 -1290 -3690!-1290 -3690[-1285 -3681 -1281 -3671!-1281 -3671[-1281 -3670 -1280 -3668"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!-1280 -3668|-1277 -3666!-1277 -3666|-1278 -3660"/>
+                    <Edge fillStyle0="1" fillStyle1="6" strokeStyle="1" edges="
+!-1278 -3660[-1276 -3648 -1278 -3635!-1278 -3635[-1281 -3619 -1289 -3608"/>
+                    <Edge fillStyle0="1" fillStyle1="4" strokeStyle="1" edges="
+!-1338 -3758|-1364 -3826"/>
+                    <Edge fillStyle0="3" fillStyle1="1" edges="
+!-1353 -3730|-1387 -3800"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!-1387 -3800|-1516 -3703"/>
+                    <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
+!-1408 -3666[-1409 -3674 -1407 -3683!-1407 -3683[-1402 -3711 -1380 -3723!-1380 -3723[-1368 -3730 -1353 -3730"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!-1387 -3800|-1421 -3800!-1421 -3800|-1542 -3753"/>
+                    <Edge fillStyle0="2" fillStyle1="4" strokeStyle="1" edges="
+!-1542 -3753|-1516 -3703"/>
+                    <Edge fillStyle0="2" fillStyle1="6" strokeStyle="1" edges="
+!-1280 -3668[-1279 -3665 -1278 -3660"/>
+                    <Edge fillStyle0="1" fillStyle1="20" strokeStyle="1" edges="
+!-1236 -3679|-1338 -3758"/>
+                    <Edge fillStyle0="4" fillStyle1="20" strokeStyle="1" edges="
+!-1542 -3752[-1599 -3674 -1508 -3688"/>
+                    <Edge fillStyle0="16" fillStyle1="19" strokeStyle="1" edges="
+!-1629 -3506|-1522 -3256!-1522 -3256[-1483 -3119 -1528 -2981!-1528 -2981[-1573 -2843 -1575 -2839!-1575 -2839|-1655 -2643"/>
+                    <Edge fillStyle0="16" fillStyle1="11" edges="
+!-1655 -2643|-967 -1677!-967 -1677|-967 -1427!-967 -1427|-1502 -1520!-1502 -1520|-1147 -1057!-1147 -1057|-937 -957!-937 -957|-1246 -647!-1246 -647|-1171 -412"/>
+                    <Edge fillStyle0="16" fillStyle1="1" strokeStyle="1" edges="
+!-1171 -412[-1016 -503 -867 -598!-867 -598[-717 -695 -574 -797!-574 -797[-527 -831 -481 -866!-481 -866[-365 -953 -254 -1044!-254 -1044[-196 -1092 -138 -1141!-138 -1141[-125 -1152 -112 -1164"/>
+                    <Edge fillStyle0="20" fillStyle1="4" strokeStyle="1" edges="
+!-1028 -3886|-1338 -3758"/>
+                    <Edge fillStyle0="10" fillStyle1="1" strokeStyle="1" edges="
+!-1236 -3679|-1205 -3613"/>
+                    <Edge fillStyle0="10" fillStyle1="20" strokeStyle="1" edges="
+!-1048 -3762|-1236 -3679"/>
+                    <Edge fillStyle0="1" fillStyle1="3" edges="
+!-865 -3944|-807 -3944"/>
+                    <Edge fillStyle0="8" fillStyle1="3" strokeStyle="1" edges="
+!-1959 -3392[-1886 -3052 -2010 -2775!-2010 -2775[-2132 -2496 -2378 -2444!-2378 -2444[-2625 -2391 -2851 -2595!-2851 -2595[-2987 -2718 -3068 -2891!-3068 -2891[-3120 -3004 -3149 -3138!-3149 -3138[-3221 -3478 -3099 -3755!-3099 -3755[-3084
+ -3788 -3068 -3817!-3068 -3817[-2947 -4038 -2729 -4085!-2729 -4085[-2483 -4137 -2258 -3935!-2258 -3935[-2031 -3732 -1959 -3392"/>
+                    <Edge fillStyle0="20" fillStyle1="19" strokeStyle="1" edges="
+!-1712 -3681|-1629 -3506"/>
+                    <Edge fillStyle0="20" fillStyle1="16" strokeStyle="1" edges="
+!-1629 -3506|-1508 -3559"/>
+                    <Edge fillStyle0="11" fillStyle1="8" strokeStyle="1" edges="
+!-2431 -2358[-2515 -2350 -2598 -2370"/>
+                    <Edge fillStyle0="11" fillStyle1="3" strokeStyle="1" edges="
+!-2247 -2396|-2307 -2383!-2307 -2383[-2336 -2375 -2365 -2369!-2365 -2369[-2382 -2365 -2399 -2362!-2399 -2362[-2415 -2359 -2431 -2358"/>
+                    <Edge fillStyle0="8" fillStyle1="3" strokeStyle="1" edges="
+!-2431 -2358|-2307 -2383!-2307 -2383[-2275 -2394 -2244 -2409"/>
+                    <Edge fillStyle0="11" fillStyle1="19" strokeStyle="1" edges="
+!-2262 -1430|-1664 -2859!-1664 -2859[-1613 -3005 -1635 -3169"/>
+                    <Edge fillStyle1="7" strokeStyle="1" edges="
+!-119 -1632.5[-118.71875 #FFF999.58 -116 -1645!-116 -1645[-114 -1653 -110 -1659!-110 -1659[-105 -1669 -97 -1677!-97 -1677[-94 -1680 -90 -1683"/>
+                    <Edge fillStyle0="16" fillStyle1="3" strokeStyle="1" edges="
+!24 -1449[8 -1467 -48 -1467!-48 -1467[-144 -1583 -236 -1697!-236 -1697[-945 -2573 -1441 -3364"/>
+                    <Edge fillStyle0="2" fillStyle1="11" strokeStyle="1" edges="
+!-1311 -333[-1354 -311 -1396 -288"/>
+                    <Edge fillStyle0="1" fillStyle1="11" strokeStyle="1" edges="
+!-1171 -412[-1241 -372 -1311 -333"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!-1311 -333|-1053 -399!-1053 -399|-763 -603!-763 -603[-685 -657 -607 -712!-607 -712|-467 -713!-467 -713|-367 -813!-367 -813|-155 -883!-155 -883|-157 -1046"/>
+                    <Edge fillStyle0="11" fillStyle1="19" strokeStyle="1" edges="
+!-1655 -2643|-2214 -1290"/>
+                    <Edge fillStyle0="11" fillStyle1="3" strokeStyle="1" edges="
+!-1060 -64[-1355 74 -1724 240"/>
+                    <Edge fillStyle0="6" fillStyle1="7" edges="
+!-90 -1683[-76 -1545 22 -1585!-52 -1155[-72 -1086 56 -1048"/>
+                    <Edge cubics="!-180 -4831(;-210,-4839 -239,-4848 -273,-4858q-180 -4831 -273 -4858);"/>
+                    <Edge cubics="!728 -4992(;727,-4991 727,-4989 726,-4987q728 -4992Q727 -4990q726 -4987);"/>
+                    <Edge cubics="!686 -4826(;686,-4826 705,-4901 705,-4901q686 -4826 705 -4901);"/>
+                    <Edge cubics="!-889 -5410(;-888,-5413 -888,-5416 -887,-5419q-889 -5410Q-888 -5415q-887 -5419);"/>
+                    <Edge cubics="!-923 -5270(;-923,-5270 -931,-5238 -931,-5238q-923 -5270 -931 -5238);"/>
+                    <Edge cubics="!-931 -5238(;-930,-5245 -929,-5252 -927,-5259q-931 -5238Q-930 -5249q-927 -5259);"/>
+                    <Edge cubics="!-927 -5259(;-926,-5263 -924,-5267 -923,-5270q-927 -5259Q-925 -5265q-923 -5270);"/>
+                    <Edge cubics="!-889 -5410(;-889,-5410 -923,-5270 -923,-5270q-889 -5410 -923 -5270);"/>
+                    <Edge cubics="!-845 -5368(;-854,-5428 -796,-5476 -673,-5513q-845 -5368Q-858 -5458q-673 -5513);"/>
+                    <Edge cubics="!355 -4663(;338,-4660 321,-4658 297,-4655q355 -4663 297 -4655);"/>
+                    <Edge cubics="!-383 -7302(;-485,-7369 -597,-7421 -724,-7461q-383 -7302Q-541 -7405q-724 -7461);"/>
+                    <Edge cubics="!-724 -7461(;-779,-7478 -843,-7493 -909,-7504q-724 -7461 -772 -7475Q-840 -7493q-909 -7504);"/>
+                    <Edge cubics="!-909 -7504(;-997,-7519 -1097,-7526 -1196,-7522q-909 -7504Q-1051 -7528q-1196 -7522);"/>
+                    <Edge cubics="!-868 -6224(;-813,-6125 -775,-6019 -755,-5906q-868 -6224Q-785 -6076q-755 -5906);"/>
+                    <Edge cubics="!-887 -5419(;-870,-5482 -824,-5532 -750,-5568q-887 -5419Q-861 -5514q-750 -5568);"/>
+                    <Edge cubics="!-755 -5906(;-747,-5860 -742,-5814 -740,-5770q-755 -5906 -740 -5770);"/>
+                    <Edge cubics="!-740 -5770(;-736,-5702 -740,-5635 -750,-5568q-740 -5770Q-735 -5669q-750 -5568);"/>
+                    <Edge cubics="!-1539 -7227(;-1550,-7345 -1532,-7439 -1484,-7508q-1539 -7227Q-1556 -7404q-1484 -7508);"/>
+                    <Edge cubics="!-263 -7802(;-430,-7757 -592,-7691 -743,-7607q-263 -7802Q-512 -7735q-743 -7607);"/>
+                    <Edge cubics="!-909 -7504(;-980,-7455 -1046,-7394 -1081,-7314q-909 -7504 -982 -7447Q-1050 -7384q-1081 -7314);"/>
+                    <Edge cubics="!-1106 -7044(;-1071,-6827 -951,-6632 -851,-6437q-1106 -7044Q-1084 -6905q-1003 -6732Q-956 -6632q-851 -6437);"/>
+                    <Edge cubics="!-268 -7689(;-373,-7650 -478,-7610 -577,-7556q-268 -7689Q-415 -7635q-497 -7597 -577 -7556);"/>
+                    <Edge cubics="!-948 -7062(;-958,-6817 -761,-6619 -661,-6394q-948 -7062Q-954 -6914q-846 -6720Q-838 -6706q-749 -6559Q-691 -6461q-661 -6394);"/>
+                    <Edge cubics="!-760 -7610(;-755,-7609 -749,-7608 -743,-7607q-760 -7610Q-752 -7609q-743 -7607);"/>
+                    <Edge cubics="!-1189 -7632(;-1040,-7646 -897,-7639 -760,-7610q-1189 -7632Q-966 -7653q-760 -7610);"/>
+                    <Edge cubics="!-724 -7461(;-786,-7411 -836,-7355 -875,-7292q-724 -7461Q-817 -7386q-875 -7292);"/>
+                    <Edge cubics="!-1380 -7456(;-1406,-7430 -1409,-7354 -1389,-7229q-1380 -7456Q-1419 -7417q-1389 -7229);"/>
+                    <Edge cubics="!-1290 -7508(;-1325,-7499 -1355,-7482 -1380,-7456q-1290 -7508Q-1342 -7495q-1380 -7456);"/>
+                    <Edge cubics="!-851 -6437(;-792,-6320 -750,-6216 -727,-6125q-851 -6437Q-762 -6261q-727 -6125);"/>
+                    <Edge cubics="!-661 -6394(;-618,-6298 -594,-6196 -587,-6089q-661 -6394Q-597 -6250q-587 -6089);"/>
+                    <Edge cubics="!-888 -5699(;-885,-5817 -900,-5919 -934,-6004q-888 -5699Q-883 -5876q-934 -6004);"/>
+                    <Edge cubics="!-587 -6089(;-580,-5982 -600,-5821 -647,-5604q-587 -6089Q-576 -5929q-647 -5604);"/>
+                    <Edge cubics="!-727 -6125(;-696,-6007 -700,-5889 -740,-5770q-727 -6125Q-680 -5948q-740 -5770);"/>
+                    <Edge cubics="!-1048 -6482(;-968,-6384 -908,-6298 -868,-6224q-1048 -6482Q-928 -6335q-868 -6224);"/>
+                    <Edge cubics="!-1186 -6438(;-1243,-6510 -1314,-6630 -1397,-6798q-1186 -6438Q-1272 -6546q-1397 -6798);"/>
+                    <Edge cubics="!-1272 -6842(;-1213,-6709 -1139,-6589 -1048,-6482q-1272 -6842Q-1184 -6643q-1048 -6482);"/>
+                    <Edge cubics="!-1196 -7522(;-1236,-7519 -1267,-7514 -1290,-7508q-1196 -7522Q-1256 -7517q-1290 -7508);"/>
+                    <Edge cubics="!-743 -7607(;-689,-7595 -634,-7578 -577,-7556q-743 -7607Q-662 -7589q-577 -7556);"/>
+                    <Edge cubics="!-1484 -7508(;-1436,-7577 -1338,-7619 -1189,-7632q-1484 -7508Q-1412 -7612q-1189 -7632);"/>
+                    <Edge cubics="!-1394 -4940(;-1452,-4927 -1516,-4910 -1580,-4892q-1394 -4940 -1580 -4892);"/>
+                    <Edge cubics="!-750 -5568(;-721,-5583 -686,-5595 -647,-5604q-750 -5568Q-706 -5590q-647 -5604);"/>
+                    <Edge cubics="!-577 -7556(;-496,-7525 -413,-7485 -328,-7434q-577 -7556Q-456 -7510q-328 -7434);"/>
+                    <Edge cubics="!809 -4896(;818,-4894 829,-4891 840,-4887q809 -4896Q823 -4893q840 -4887);"/>
+                    <Edge cubics="!-866 -5039(;-869,-5042 -871,-5045 -873,-5048q-866 -5039Q-870 -5044q-873 -5048);"/>
+                    <Edge cubics="!-647 -5604(;-647,-5604 -673,-5513 -673,-5513q-647 -5604 -673 -5513);"/>
+                    <Edge cubics="!669 -5202(;669,-5202 624,-5153 624,-5153q669 -5202 624 -5153);"/>
+                    <Edge cubics="!-746 -4921(;-751,-4925 -756,-4929 -761,-4933q-746 -4921Q-754 -4927q-761 -4933);"/>
+                    <Edge cubics="!651 -4984(;650,-4983 650,-4982 649,-4981q651 -4984Q650 -4982q649 -4981);"/>
+                    <Edge cubics="!678 -5045(;674,-5024 665,-5004 651,-4984q678 -5045Q672 -5014q651 -4984);"/>
+                    <Edge cubics="!-180 -4795(;-210,-4803 -239,-4812 -273,-4822q-180 -4795 -273 -4822);"/>
+                    <Edge cubics="!690 -4879(;672,-4856 649,-4836 621,-4819q690 -4879Q663 -4845q621 -4819);"/>
+                    <Edge cubics="!-890 -5295(;-893,-5314 -894,-5332 -893,-5349q-890 -5295Q-895 -5323q-893 -5349);"/>
+                    <Edge cubics="!-890 -5331(;-891,-5337 -892,-5343 -893,-5349q-890 -5331Q-892 -5340q-893 -5349);"/>
+                    <Edge cubics="!705 -4901(;700,-4894 695,-4886 690,-4879q705 -4901Q698 -4890q690 -4879);"/>
+                    <Edge cubics="!611 -4813(;603,-4808 595,-4804 586,-4800q611 -4813Q599 -4806q586 -4800);"/>
+                    <Edge cubics="!621 -4819(;618,-4817 614,-4815 611,-4813q621 -4819Q616 -4816q611 -4813);"/>
+                    <Edge cubics="!-161 -4790(;-168,-4791 -174,-4793 -180,-4795q-161 -4790Q-171 -4792q-180 -4795);"/>
+                    <Edge cubics="!419 -4751(;384,-4745 348,-4741 305,-4738q419 -4751 305 -4738);"/>
+                    <Edge cubics="!305 -4738(;169,-4729 10,-4746 -161,-4790q305 -4738Q92 -4725q-161 -4790);"/>
+                    <Edge cubics="!-273 -4858(;-273,-4858 -273,-4822 -273,-4822q-273 -4858 -273 -4822);"/>
+                    <Edge cubics="!621 -4855(;612,-4850 602,-4844 592,-4839q621 -4855Q607 -4847q592 -4839);"/>
+                    <Edge cubics="!586 -4800(;585,-4799 585,-4799 584,-4799q586 -4800Q585 -4799q584 -4799);"/>
+                    <Edge cubics="!592 -4732(;584,-4728 576,-4724 568,-4720q592 -4732Q580 -4726q568 -4720);"/>
+                    <Edge cubics="!592 -4839(;592,-4839 584,-4799 584,-4799q592 -4839 584 -4799);"/>
+                    <Edge cubics="!584 -4799(;539,-4779 484,-4763 419,-4751q584 -4799Q516 -4769q419 -4751);"/>
+                    <Edge cubics="!592 -4839(;590,-4838 581,-4838 565,-4837q592 -4839Q589 -4838q565 -4837);"/>
+                    <Edge cubics="!565 -4837(;548,-4837 516,-4829 469,-4814q565 -4837Q540 -4837q469 -4814);"/>
+                    <Edge cubics="!292 -4789(;221,-4788 126,-4794 9,-4807q292 -4789Q185 -4787q9 -4807);"/>
+                    <Edge cubics="!9 -4807(;-110,-4821 -173,-4829 -180,-4831q9 -4807Q-169 -4828q-180 -4831);"/>
+                    <Edge cubics="!469 -4814(;422,-4799 363,-4790 292,-4789q469 -4814Q398 -4791q292 -4789);"/>
+                    <Edge cubics="!-328 -7434(;-328,-7434 -383,-7302 -383,-7302q-328 -7434 -383 -7302);"/>
+                    <Edge cubics="!-268 -7689(;-268,-7689 -263,-7802 -263,-7802q-268 -7689 -263 -7802);"/>
+                    <Edge cubics="!-1067 -6271(;-1101,-6325 -1141,-6381 -1186,-6438q-1067 -6271Q-1118 -6352q-1186 -6438);"/>
+                    <Edge cubics="!-1043 -6232(;-1051,-6245 -1059,-6258 -1067,-6271q-1043 -6232Q-1055 -6252q-1067 -6271);"/>
+                    <Edge cubics="!-934 -6004(;-938,-6013 -942,-6022 -945,-6030q-934 -6004Q-940 -6018q-945 -6030);"/>
+                    <Edge cubics="!-1051 -6065(;-1056,-6022 -1067,-5967 -1086,-5902q-1051 -6065Q-1058 -6000q-1086 -5902);"/>
+                    <Edge cubics="!-945 -6030(;-976,-6105 -1009,-6173 -1043,-6232q-945 -6030Q-992 -6143q-1043 -6232);"/>
+                    <Edge cubics="!-1067 -6271(;-1049,-6194 -1044,-6125 -1051,-6065q-1067 -6271Q-1040 -6155q-1051 -6065);"/>
+                    <Edge cubics="!825 -1408(;825,-1365 821,-1324 813,-1286q825 -1408Q825 -1344q813 -1286);"/>
+                    <Edge cubics="!813 -1286(;796,-1213 766,-1148 722,-1092q813 -1286Q789 -1178q722 -1092);"/>
+                    <Edge cubics="!136 -1287(;133,-1301 130,-1315 128,-1337q136 -1287 128 -1337);"/>
+                    <Edge cubics="!128 -1337(;125,-1355 124,-1381 124,-1408q128 -1337 124 -1408);"/>
+                    <Edge cubics="!357 -1965(;390,-1974 423,-1979 458,-1979q357 -1965Q405 -1979q458 -1979);"/>
+                    <Edge cubics="!458 -1979(;490,-1979 521,-1975 545,-1969q458 -1979Q503 -1979q545 -1969);"/>
+                    <Edge cubics="!765 -1030(;712,-962 652,-915 584,-889q765 -1030Q685 -927q584 -889);"/>
+                    <Edge cubics="!893 -1423(;893,-1351 884,-1284 865,-1222q893 -1423Q893 -1316q865 -1222);"/>
+                    <Edge cubics="!865 -1222(;843,-1152 810,-1088 765,-1030q865 -1222Q833 -1117q765 -1030);"/>
+                    <Edge cubics="!52 -1219(;33,-1278 23,-1348 23,-1423q52 -1219Q23 -1314q23 -1423);"/>
+                    <Edge cubics="!434 -1853(;447,-1855 460,-1856 474,-1856q434 -1853Q453 -1856q474 -1856);"/>
+                    <Edge cubics="!474 -1856(;481,-1856 487,-1856 494,-1855q474 -1856Q484 -1856q494 -1855);"/>
+                    <Edge cubics="!824 -1449(;825,-1436 825,-1422 825,-1408q824 -1449Q825 -1429q825 -1408);"/>
+                    <Edge cubics="!878 -1575(;888,-1527 893,-1476 893,-1423q878 -1575Q893 -1503q893 -1423);"/>
+                    <Edge cubics="!474 -960(;463,-960 453,-960 444,-961q474 -960Q458 -960q444 -961);"/>
+                    <Edge cubics="!495 -960(;488,-960 481,-960 474,-960q495 -960Q484 -960q474 -960);"/>
+                    <Edge cubics="!23 -1423(;23,-1432 23,-1440 24,-1449q23 -1423Q23 -1436q24 -1449);"/>
+                    <Edge cubics="!444 -961(;360,-970 287,-1013 226,-1092q444 -961Q318 -974q226 -1092);"/>
+                    <Edge cubics="!226 -1725(;233,-1734 241,-1743 249,-1751q226 -1725Q237 -1739q249 -1751);"/>
+                    <Edge cubics="!150 -1816(;157,-1825 165,-1834 173,-1843q150 -1816Q161 -1830q173 -1843);"/>
+                    <Edge cubics="!153 -1589(;179,-1564 187,-1533 176,-1498q153 -1589Q192 -1551q176 -1498);"/>
+                    <Edge cubics="!662 -1787(;683,-1770 703,-1749 722,-1725q662 -1787Q694 -1761q722 -1725);"/>
+                    <Edge cubics="!707 -1879(;727,-1861 746,-1840 765,-1816q707 -1879Q737 -1852q765 -1816);"/>
+                    <Edge cubics="!494 -1855(;491,-1842 496,-1829 509,-1816q494 -1855Q490 -1836q509 -1816);"/>
+                    <Edge cubics="!620 -1774(;641,-1769 655,-1774 662,-1787q620 -1774Q651 -1767q662 -1787);"/>
+                    <Edge cubics="!249 -1751(;249,-1751 305,-1751 305,-1751q249 -1751 305 -1751);"/>
+                    <Edge cubics="!765 -1816(;776,-1803 786,-1789 795,-1774q765 -1816Q781 -1796q795 -1774);"/>
+                    <Edge cubics="!173 -1843(;173,-1843 104,-1843 104,-1843q173 -1843 104 -1843);"/>
+                    <Edge cubics="!124 -1408(;124,-1415 124,-1421 125,-1428q124 -1408Q124 -1418q125 -1428);"/>
+                    <Edge cubics="!176 -1498(;171,-1483 167,-1466 165,-1448q176 -1498Q168 -1475q165 -1448);"/>
+                    <Edge cubics="!125 -1428(;125,-1428 165,-1448 165,-1448q125 -1428 165 -1448);"/>
+                    <Edge cubics="!63 -1659(;66,-1668 69,-1676 73,-1683q63 -1659Q67 -1672q73 -1683);"/>
+                    <Edge cubics="!63 -1659(;63,-1659 43,-1718 43,-1718q63 -1659 43 -1718);"/>
+                    <Edge cubics="!-1205 -3613(;-861,-3026 -445,-2395 43,-1718q-1205 -3613Q-689 -2733q43 -1718);"/>
+                    <Edge cubics="!434 -1820(;434,-1820 434,-1853 434,-1853q434 -1820 434 -1853);"/>
+                    <Edge cubics="!545 -1969(;552,-1986 550,-2012 537,-2045q545 -1969Q556 -1995q537 -2045);"/>
+                    <Edge cubics="!305 -1751(;339,-1787 382,-1810 434,-1820q305 -1751Q356 -1805q434 -1820);"/>
+                    <Edge cubics="!605 -1902(;604,-1903 604,-1903 604,-1903q605 -1902Q604 -1903q604 -1903);"/>
+                    <Edge cubics="!357 -1965(;348,-2004 348,-2036 357,-2062q357 -1965Q344 -2023q357 -2062);"/>
+                    <Edge cubics="!764 -1922(;737,-1916 718,-1902 707,-1879q764 -1922Q723 -1913q707 -1879);"/>
+                    <Edge cubics="!-792 -3593(;-792,-3593 -744,-3355 -744,-3355q-792 -3593 -744 -3355);"/>
+                    <Edge cubics="!-792 -3593(;-792,-3593 -52,-2443 -52,-2443q-792 -3593 -52 -2443);"/>
+                    <Edge cubics="!-52 -2443(;-52,-2443 39,-2031 39,-2031q-52 -2443 39 -2031);"/>
+                    <Edge cubics="!-877 -3622(;-834,-3532 -789,-3443 -744,-3355q-877 -3622Q-812 -3487q-744 -3355);"/>
+                    <Edge cubics="!24 -1449(;13,-1461 -11,-1467 -48,-1467q24 -1449Q8 -1467q-48 -1467);"/>
+                    <Edge cubics="!-1387 -3548(;-1387,-3548 -832,-2718 -832,-2718q-1387 -3548 -832 -2718);"/>
+                    <Edge cubics="!-832 -2718(;-832,-2718 -832,-2548 -832,-2548q-832 -2718 -832 -2548);"/>
+                    <Edge cubics="!-832 -2548(;-832,-2548 -577,-2238 -577,-2238q-832 -2548 -577 -2238);"/>
+                    <Edge cubics="!-577 -2238(;-577,-2238 -647,-2468 -647,-2468q-577 -2238 -647 -2468);"/>
+                    <Edge cubics="!-647 -2468(;-647,-2468 -512,-2358 -512,-2358q-647 -2468 -512 -2358);"/>
+                    <Edge cubics="!-512 -2358(;-512,-2358 -512,-2243 -512,-2243q-512 -2358 -512 -2243);"/>
+                    <Edge cubics="!-512 -2243(;-512,-2243 -332,-2113 -332,-2113q-512 -2243 -332 -2113);"/>
+                    <Edge cubics="!-332 -2113(;-332,-2113 -332,-1923 -332,-1923q-332 -2113 -332 -1923);"/>
+                    <Edge cubics="!-1387 -3548(;-1387,-3548 -1441,-3364 -1441,-3364q-1387 -3548 -1441 -3364);"/>
+                    <Edge cubics="!-1295 -3580(;-1295,-3580 -1062,-3258 -1062,-3258q-1295 -3580 -1062 -3258);"/>
+                    <Edge cubics="!-1062 -3258(;-1062,-3258 -807,-2833 -807,-2833q-1062 -3258 -807 -2833);"/>
+                    <Edge cubics="!-807 -2833(;-807,-2833 63,-1659 63,-1659q-807 -2833 63 -1659);"/>
+                    <Edge cubics="!-669 -3815(;-669,-3815 -779,-3938 -779,-3938q-669 -3815 -779 -3938);"/>
+                    <Edge cubics="!-718 -3901(;-699,-3880 -682,-3852 -669,-3815q-718 -3901Q-689 -3870q-669 -3815);"/>
+                    <Edge cubics="!-847 -3801(;-857,-3819 -861,-3835 -857,-3855q-847 -3801Q-862 -3827q-857 -3855);"/>
+                    <Edge cubics="!-728 -3807(;-732,-3788 -740,-3775 -755,-3766q-728 -3807Q-733 -3779q-755 -3766);"/>
+                    <Edge cubics="!-755 -3766(;-770,-3758 -786,-3757 -804,-3764q-755 -3766Q-777 -3754q-804 -3764);"/>
+                    <Edge cubics="!-857 -3855(;-854,-3874 -845,-3887 -830,-3895q-857 -3855Q-852 -3883q-830 -3895);"/>
+                    <Edge cubics="!-790 -3901(;-787,-3900 -784,-3899 -781,-3898q-790 -3901Q-786 -3900q-781 -3898);"/>
+                    <Edge cubics="!-830 -3895(;-818,-3902 -805,-3904 -790,-3901q-830 -3895Q-812 -3906q-790 -3901);"/>
+                    <Edge cubics="!-743 -3867(;-742,-3866 -741,-3864 -740,-3862q-743 -3867Q-742 -3865q-740 -3862);"/>
+                    <Edge cubics="!-781 -3898(;-766,-3892 -753,-3882 -743,-3867q-781 -3898Q-758 -3889q-743 -3867);"/>
+                    <Edge cubics="!-779 -3938(;-768,-3915 -756,-3892 -743,-3867q-779 -3938Q-762 -3904q-743 -3867);"/>
+                    <Edge cubics="!-731 -3843(;-727,-3832 -726,-3820 -728,-3807q-731 -3843Q-725 -3826q-728 -3807);"/>
+                    <Edge cubics="!-828 -3778(;-835,-3785 -842,-3792 -847,-3801q-828 -3778Q-839 -3788q-847 -3801);"/>
+                    <Edge cubics="!-804 -3764(;-813,-3767 -821,-3772 -828,-3778q-804 -3764Q-818 -3769q-828 -3778);"/>
+                    <Edge cubics="!-740 -3862(;-737,-3856 -734,-3850 -731,-3843q-740 -3862Q-735 -3853q-731 -3843);"/>
+                    <Edge cubics="!-731 -3843(;-663,-3708 -579,-3540 -478,-3340q-731 -3843Q-629 -3640q-478 -3340);"/>
+                    <Edge cubics="!39 -2031(;52,-2013 64,-1995 77,-1977q39 -2031Q58 -2004q77 -1977);"/>
+                    <Edge cubics="!284 -1785(;329,-1823 379,-1846 434,-1853q284 -1785Q352 -1842q434 -1853);"/>
+                    <Edge cubics="!127 -1471(;131,-1512 140,-1552 153,-1589q127 -1471Q133 -1533q153 -1589);"/>
+                    <Edge cubics="!-332 -1923(;-332,-1923 -154,-1686 -154,-1686q-332 -1923 -154 -1686);"/>
+                    <Edge cubics="!1030 -4846(;1064,-4835 1102,-4822 1143,-4806q1030 -4846Q1081 -4830q1143 -4806);"/>
+                    <Edge cubics="!1143 -4806(;1143,-4805 1143,-4804 1143,-4803q1143 -4806Q1143 -4805q1143 -4803);"/>
+                    <Edge cubics="!1058 -3273(;1058,-3273 933,-2772 933,-2772q1058 -3273 933 -2772);"/>
+                    <Edge cubics="!678 -1953(;679,-1951 680,-1949 681,-1946q678 -1953Q680 -1950q681 -1946);"/>
+                    <Edge cubics="!933 -2772(;933,-2772 929,-2559 929,-2559q933 -2772 929 -2559);"/>
+                    <Edge cubics="!908 -4880(;940,-4874 981,-4863 1030,-4846q908 -4880Q956 -4871q1030 -4846);"/>
+                    <Edge cubics="!605 -1966(;610,-1971 617,-1975 624,-1977q605 -1966Q613 -1974q624 -1977);"/>
+                    <Edge cubics="!494 -1855(;505,-1854 516,-1853 527,-1851q494 -1855Q511 -1854q527 -1851);"/>
+                    <Edge cubics="!527 -1851(;554,-1846 580,-1838 605,-1825q527 -1851Q568 -1844q605 -1825);"/>
+                    <Edge cubics="!109 -1624(;109,-1624 63,-1659 63,-1659q109 -1624 63 -1659);"/>
+                    <Edge cubics="!188 -1767(;196,-1777 204,-1786 212,-1795q188 -1767Q200 -1782q212 -1795);"/>
+                    <Edge cubics="!173 -1843(;186,-1827 199,-1811 212,-1795q173 -1843Q192 -1819q212 -1795);"/>
+                    <Edge cubics="!396 -1908(;419,-1913 442,-1916 466,-1916q396 -1908Q430 -1916q466 -1916);"/>
+                    <Edge cubics="!357 -1965(;370,-1946 383,-1927 396,-1908q357 -1965Q376 -1937q396 -1908);"/>
+                    <Edge cubics="!466 -1916(;484,-1916 502,-1914 520,-1911q466 -1916Q493 -1916q520 -1911);"/>
+                    <Edge cubics="!684 -1831(;705,-1813 725,-1792 744,-1767q684 -1831Q715 -1804q744 -1767);"/>
+                    <Edge cubics="!684 -1831(;677,-1816 669,-1802 662,-1787q684 -1831Q673 -1809q662 -1787);"/>
+                    <Edge cubics="!396 -1908(;408,-1890 421,-1872 434,-1853q396 -1908Q414 -1881q434 -1853);"/>
+                    <Edge cubics="!707 -1879(;700,-1864 692,-1848 684,-1831q707 -1879Q696 -1856q684 -1831);"/>
+                    <Edge cubics="!520 -1911(;528,-1930 536,-1950 545,-1969q520 -1911Q532 -1940q545 -1969);"/>
+                    <Edge cubics="!494 -1855(;503,-1874 511,-1893 520,-1911q494 -1855Q507 -1884q520 -1911);"/>
+                    <Edge cubics="!795 -1774(;788,-1758 780,-1742 773,-1725q795 -1774Q784 -1750q773 -1725);"/>
+                    <Edge cubics="!744 -1767(;755,-1754 764,-1740 773,-1725q744 -1767Q760 -1747q773 -1725);"/>
+                    <Edge cubics="!842 -1250(;849,-1241 857,-1231 865,-1222q842 -1250Q853 -1236q865 -1222);"/>
+                    <Edge cubics="!813 -1286(;822,-1274 832,-1262 842,-1250q813 -1286Q827 -1268q842 -1250);"/>
+                    <Edge cubics="!859 -1405(;859,-1350 853,-1299 842,-1250q859 -1405Q859 -1323q842 -1250);"/>
+                    <Edge cubics="!584 -889(;576,-895 568,-901 560,-908q584 -889Q572 -898q560 -908);"/>
+                    <Edge cubics="!466 -894(;431,-894 397,-899 366,-909q466 -894Q413 -894q366 -909);"/>
+                    <Edge cubics="!444 -961(;418,-944 392,-926 366,-909q444 -961Q405 -935q366 -909);"/>
+                    <Edge cubics="!72 -1405(;72,-1416 72,-1428 73,-1439q72 -1405Q72 -1422q73 -1439);"/>
+                    <Edge cubics="!73 -1439(;73,-1439 125,-1428 125,-1428q73 -1439 125 -1428);"/>
+                    <Edge cubics="!24 -1449(;24,-1449 73,-1439 73,-1439q24 -1449 73 -1439);"/>
+                    <Edge cubics="!90 -1250(;105,-1262 121,-1274 136,-1287q90 -1250Q113 -1268q136 -1287);"/>
+                    <Edge cubics="!52 -1219(;64,-1230 77,-1240 90,-1250q52 -1219Q70 -1235q90 -1250);"/>
+                    <Edge cubics="!90 -1250(;78,-1299 72,-1350 72,-1405q90 -1250Q72 -1323q72 -1405);"/>
+                    <Edge cubics="!366 -909(;355,-902 345,-895 334,-888q366 -909Q350 -899q334 -888);"/>
+                    <Edge cubics="!153 -1589(;153,-1589 109,-1624 109,-1624q153 -1589 109 -1624);"/>
+                    <Edge cubics="!605 -1902(;605,-1902 605,-1825 605,-1825q605 -1902 605 -1825);"/>
+                    <Edge cubics="!1435 -4097(;1438,-3871 1432,-3635 1415,-3389q1435 -4097Q1440 -3758q1415 -3389);"/>
+                    <Edge cubics="!1186 -4098(;1186,-4098 1186,-4097 1186,-4097q1186 -4098 1186 -4097);"/>
+                    <Edge cubics="!1279 -4098(;1279,-4098 1279,-4097 1279,-4097q1279 -4098 1279 -4097);"/>
+                    <Edge cubics="!1435 -4098(;1435,-4098 1435,-4097 1435,-4097q1435 -4098 1435 -4097);"/>
+                    <Edge cubics="!928 -4097(;928,-4097 928,-4098 928,-4098q928 -4097 928 -4098);"/>
+                    <Edge cubics="!212 -1795(;212,-1795 212,-1794 213,-1793q212 -1795Q212 -1795q213 -1793);"/>
+                    <Edge cubics="!213 -1707(;217,-1713 221,-1719 226,-1725q213 -1707Q219 -1716q226 -1725);"/>
+                    <Edge cubics="!213 -1793(;225,-1780 237,-1766 249,-1751q213 -1793Q231 -1773q249 -1751);"/>
+                    <Edge cubics="!357 -2062(;308,-2134 260,-2206 213,-2278q357 -2062Q284 -2170q213 -2278);"/>
+                    <Edge cubics="!213 -2278(;-109,-2771 -403,-3284 -669,-3815q213 -2278Q-270 -3018q-669 -3815);"/>
+                    <Edge cubics="!-478 -3340(;-368,-3120 -138,-2736 213,-2188q-478 -3340Q-313 -3010q213 -2188);"/>
+                    <Edge cubics="!226 -1092(;221,-1098 217,-1104 213,-1109q226 -1092Q219 -1101q213 -1109);"/>
+                    <Edge cubics="!52 -1219(;52,-1219 51,-1219 51,-1219q52 -1219 51 -1219);"/>
+                    <Edge cubics="!458 -867(;415,-867 373,-874 334,-888q458 -867Q393 -867q334 -888);"/>
+                    <Edge cubics="!-112 -1164(;-121,-1156 -129,-1148 -138,-1141q-112 -1164Q-125 -1152q-138 -1141);"/>
+                    <Edge cubics="!334 -888(;334,-888 299,-813 299,-813q334 -888 299 -813);"/>
+                    <Edge cubics="!414 -1006(;414,-1006 444,-961 444,-961q414 -1006 444 -961);"/>
+                    <Edge cubics="!136 -1287(;168,-1283 189,-1266 200,-1236q136 -1287Q184 -1281q200 -1236);"/>
+                    <Edge cubics="!200 -1236(;211,-1145 283,-1068 414,-1006q200 -1236Q217 -1099q414 -1006);"/>
+                    <Edge cubics="!-227 -678(;-227,-678 -57,-838 -57,-838q-227 -678 -57 -838);"/>
+                    <Edge cubics="!1154 -4697(;1174,-4494 1185,-4294 1186,-4098q1154 -4697Q1184 -4392q1186 -4098);"/>
+                    <Edge cubics="!1241 -4697(;1262,-4492 1275,-4293 1279,-4098q1241 -4697Q1273 -4390q1279 -4098);"/>
+                    <Edge cubics="!507 -4697(;464,-4683 413,-4672 355,-4663q507 -4697Q442 -4676q355 -4663);"/>
+                    <Edge cubics="!568 -4720(;549,-4712 529,-4704 507,-4697q568 -4720Q540 -4708q507 -4697);"/>
+                    <Edge cubics="!-238 -4691(;-247,-4693 -256,-4695 -264,-4697q-238 -4691Q-252 -4694q-264 -4697);"/>
+                    <Edge cubics="!928 -4098(;921,-4295 902,-4494 872,-4697q928 -4098Q917 -4393q872 -4697);"/>
+                    <Edge cubics="!213 -1109(;184,-1150 162,-1195 147,-1244q213 -1109Q169 -1171q147 -1244);"/>
+                    <Edge cubics="!146 -2064(;161,-2079 178,-2086 200,-2086q146 -2064Q168 -2086q200 -2086);"/>
+                    <Edge cubics="!146 -1957(;144,-1959 144,-1959 144,-1959q146 -1957Q144 -1959q144 -1959);"/>
+                    <Edge cubics="!253 -2064(;260,-2057 265,-2051 268,-2042q253 -2064Q263 -2054q268 -2042);"/>
+                    <Edge cubics="!268 -2042(;273,-2034 275,-2022 275,-2010q268 -2042Q275 -2029q275 -2010);"/>
+                    <Edge cubics="!153 -1950(;151,-1952 148,-1955 146,-1957q153 -1950Q149 -1954q146 -1957);"/>
+                    <Edge cubics="!200 -1935(;181,-1935 166,-1940 153,-1950q200 -1935Q173 -1935q153 -1950);"/>
+                    <Edge cubics="!133 -1974(;128,-1985 124,-1997 124,-2010q133 -1974Q124 -1990q124 -2010);"/>
+                    <Edge cubics="!133 -2046(;136,-2052 141,-2059 146,-2064q133 -2046Q138 -2056q146 -2064);"/>
+                    <Edge cubics="!124 -2010(;124,-2024 128,-2036 133,-2046q124 -2010Q124 -2031q133 -2046);"/>
+                    <Edge cubics="!211 -1935(;207,-1935 203,-1935 200,-1935q211 -1935Q205 -1935q200 -1935);"/>
+                    <Edge cubics="!260 -1964(;258,-1962 256,-1960 253,-1957q260 -1964Q257 -1961q253 -1957);"/>
+                    <Edge cubics="!253 -1957(;241,-1945 227,-1938 211,-1935q253 -1957Q235 -1939q211 -1935);"/>
+                    <Edge cubics="!134 -1973(;133,-1974 133,-1974 133,-1974q134 -1973Q133 -1974q133 -1974);"/>
+                    <Edge cubics="!77 -1977(;77,-1977 134,-1973 134,-1973q77 -1977 134 -1973);"/>
+                    <Edge cubics="!678 -2116(;699,-2116 716,-2109 731,-2094q678 -2116Q709 -2116q731 -2094);"/>
+                    <Edge cubics="!611 -2076(;614,-2082 619,-2089 624,-2094q611 -2076Q616 -2086q624 -2094);"/>
+                    <Edge cubics="!602 -2040(;602,-2054 606,-2066 611,-2076q602 -2040Q602 -2061q611 -2076);"/>
+                    <Edge cubics="!612 -2003(;611,-2004 611,-2004 611,-2004q612 -2003Q611 -2004q611 -2004);"/>
+                    <Edge cubics="!622 -1989(;618,-1994 615,-1999 612,-2003q622 -1989Q616 -1997q612 -2003);"/>
+                    <Edge cubics="!731 -2094(;734,-2091 736,-2089 738,-2086q731 -2094Q735 -2090q738 -2086);"/>
+                    <Edge cubics="!608 -2009(;604,-2018 602,-2029 602,-2040q608 -2009Q602 -2023q602 -2040);"/>
+                    <Edge cubics="!611 -2004(;610,-2006 609,-2008 608,-2009q611 -2004Q609 -2007q608 -2009);"/>
+                    <Edge cubics="!624 -2094(;635,-2105 647,-2111 661,-2114q624 -2094Q640 -2110q661 -2114);"/>
+                    <Edge cubics="!527 -1851(;527,-1851 608,-2009 608,-2009q527 -1851 608 -2009);"/>
+                    <Edge cubics="!661 -2114(;666,-2115 672,-2116 678,-2116q661 -2114Q669 -2116q678 -2116);"/>
+                    <Edge cubics="!929 -2559(;929,-2559 738,-2086 738,-2086q929 -2559 738 -2086);"/>
+                    <Edge cubics="!687 -2104(;708,-2104 725,-2097 740,-2082q687 -2104Q718 -2104q740 -2082);"/>
+                    <Edge cubics="!755 -2060(;760,-2052 762,-2040 762,-2028q755 -2060Q762 -2047q762 -2028);"/>
+                    <Edge cubics="!640 -1968(;638,-1970 635,-1973 633,-1975q640 -1968Q636 -1972q633 -1975);"/>
+                    <Edge cubics="!620 -2064(;623,-2070 628,-2077 633,-2082q620 -2064Q625 -2074q633 -2082);"/>
+                    <Edge cubics="!611 -2028(;611,-2042 615,-2054 620,-2064q611 -2028Q611 -2049q620 -2064);"/>
+                    <Edge cubics="!747 -1982(;745,-1980 743,-1978 740,-1975q747 -1982Q744 -1979q740 -1975);"/>
+                    <Edge cubics="!740 -1975(;728,-1963 714,-1956 698,-1953q740 -1975Q722 -1957q698 -1953);"/>
+                    <Edge cubics="!621 -1991(;620,-1992 620,-1992 620,-1992q621 -1991Q620 -1992q620 -1992);"/>
+                    <Edge cubics="!747 -2074(;750,-2070 753,-2065 755,-2060q747 -2074Q752 -2068q755 -2060);"/>
+                    <Edge cubics="!617 -1997(;613,-2006 611,-2017 611,-2028q617 -1997Q611 -2011q611 -2028);"/>
+                    <Edge cubics="!620 -1992(;619,-1994 618,-1996 617,-1997q620 -1992Q618 -1995q617 -1997);"/>
+                    <Edge cubics="!642 -1967(;641,-1967 641,-1967 640,-1968q642 -1967Q641 -1967q640 -1968);"/>
+                    <Edge cubics="!698 -1953(;698,-1953 697,-1953 697,-1953q698 -1953 697 -1953);"/>
+                    <Edge cubics="!697 -1953(;694,-1953 690,-1953 687,-1953q697 -1953Q692 -1953q687 -1953);"/>
+                    <Edge cubics="!670 -2102(;675,-2103 681,-2104 687,-2104q670 -2102Q678 -2104q687 -2104);"/>
+                    <Edge cubics="!740 -2082(;741,-2081 741,-2081 742,-2080q740 -2082Q741 -2081q742 -2080);"/>
+                    <Edge cubics="!738 -2086(;739,-2084 741,-2082 742,-2080q738 -2086Q740 -2083q742 -2080);"/>
+                    <Edge cubics="!623 -1988(;623,-1988 622,-1989 622,-1989q623 -1988 622 -1989);"/>
+                    <Edge cubics="!624 -1977(;626,-1978 628,-1978 630,-1978q624 -1977Q627 -1978q630 -1978);"/>
+                    <Edge cubics="!630 -1978(;627,-1982 625,-1985 623,-1988q630 -1978Q626 -1984q623 -1988);"/>
+                    <Edge cubics="!679 -1953(;679,-1953 678,-1953 678,-1953q679 -1953 678 -1953);"/>
+                    <Edge cubics="!684 -1953(;682,-1953 680,-1953 679,-1953q684 -1953Q681 -1953q679 -1953);"/>
+                    <Edge cubics="!687 -1953(;686,-1953 685,-1953 684,-1953q687 -1953Q685 -1953q684 -1953);"/>
+                    <Edge cubics="!684 -1953(;684,-1953 681,-1946 681,-1946q684 -1953 681 -1946);"/>
+                    <Edge cubics="!678 -1953(;665,-1954 653,-1959 642,-1967q678 -1953Q658 -1955q642 -1967);"/>
+                    <Edge cubics="!623 -1988(;622,-1989 622,-1990 621,-1991q623 -1988Q622 -1989q621 -1991);"/>
+                    <Edge cubics="!742 -2080(;744,-2078 746,-2076 747,-2074q742 -2080Q745 -2077q747 -2074);"/>
+                    <Edge cubics="!25 -1661(;30,-1653 32,-1641 32,-1629q25 -1661Q32 -1648q32 -1629);"/>
+                    <Edge cubics="!-110 -1665(;-107,-1671 -102,-1678 -97,-1683q-110 -1665Q-105 -1675q-97 -1683);"/>
+                    <Edge cubics="!17 -1675(;20,-1671 23,-1666 25,-1661q17 -1675Q22 -1669q25 -1661);"/>
+                    <Edge cubics="!10 -1683(;13,-1680 15,-1678 17,-1675q10 -1683Q14 -1679q17 -1675);"/>
+                    <Edge cubics="!-60 -1703(;-55,-1704 -49,-1705 -43,-1705q-60 -1703Q-52 -1705q-43 -1705);"/>
+                    <Edge cubics="!-116 -1651(;-115,-1656 -113,-1661 -110,-1665q-116 -1651Q-114 -1659q-110 -1665);"/>
+                    <Edge cubics="!-116 -1651(;-116,-1651 -154,-1686 -154,-1686q-116 -1651 -154 -1686);"/>
+                    <Edge cubics="!-97 -1570(;-99,-1572 -99,-1572 -99,-1572q-97 -1570Q-99 -1572q-99 -1572);"/>
+                    <Edge cubics="!-90 -1563(;-92,-1565 -95,-1568 -97,-1570q-90 -1563Q-94 -1567q-97 -1570);"/>
+                    <Edge cubics="!-110 -1659(;-107,-1665 -102,-1672 -97,-1677q-110 -1659Q-105 -1669q-97 -1677);"/>
+                    <Edge cubics="!17 -1577(;15,-1575 13,-1573 10,-1570q17 -1577Q14 -1574q10 -1570);"/>
+                    <Edge cubics="!-109 -1586(;-110,-1587 -110,-1587 -110,-1587q-109 -1586Q-110 -1587q-110 -1587);"/>
+                    <Edge cubics="!-99 -1572(;-103,-1577 -106,-1582 -109,-1586q-99 -1572Q-105 -1580q-109 -1586);"/>
+                    <Edge cubics="!17 -1669(;20,-1665 23,-1660 25,-1655q17 -1669Q22 -1663q25 -1655);"/>
+                    <Edge cubics="!10 -1677(;13,-1674 15,-1672 17,-1669q10 -1677Q14 -1673q17 -1669);"/>
+                    <Edge cubics="!-113 -1592(;-117,-1601 -119,-1612 -119,-1623q-113 -1592Q-119 -1606q-119 -1623);"/>
+                    <Edge cubics="!-110 -1587(;-111,-1589 -112,-1591 -113,-1592q-110 -1587Q-112 -1590q-113 -1592);"/>
+                    <Edge cubics="!-88 -1562(;-89,-1562 -89,-1562 -90,-1563q-88 -1562Q-89 -1562q-90 -1563);"/>
+                    <Edge cubics="!-32 -1548(;-32,-1548 -33,-1548 -33,-1548q-32 -1548 -33 -1548);"/>
+                    <Edge cubics="!-33 -1548(;-36,-1548 -40,-1548 -43,-1548q-33 -1548Q-38 -1548q-43 -1548);"/>
+                    <Edge cubics="!-43 -1548(;-46,-1548 -48,-1548 -51,-1548q-43 -1548Q-47 -1548q-51 -1548);"/>
+                    <Edge cubics="!-51 -1548(;-65,-1549 -77,-1554 -88,-1562q-51 -1548Q-72 -1550q-88 -1562);"/>
+                    <Edge cubics="!-60 -1697(;-55,-1698 -49,-1699 -43,-1699q-60 -1697Q-52 -1699q-43 -1699);"/>
+                    <Edge cubics="!-116 -1645(;-115,-1650 -113,-1655 -110,-1659q-116 -1645Q-114 -1653q-110 -1659);"/>
+                    <Edge cubics="!10 -1570(;4,-1564 -2,-1559 -9,-1556q10 -1570Q1 -1561q-9 -1556);"/>
+                    <Edge cubics="!-14 -1553(;-20,-1551 -26,-1549 -32,-1548q-14 -1553Q-23 -1550q-32 -1548);"/>
+                    <Edge cubics="!-119 -1626(;-119,-1627 -119,-1628 -119,-1629q-119 -1626Q-119 -1628q-119 -1629);"/>
+                    <Edge cubics="!-119 -1623(;-119,-1624 -119,-1625 -119,-1626q-119 -1623Q-119 -1625q-119 -1626);"/>
+                    <Edge cubics="!32 -1626(;32,-1625 32,-1624 32,-1623q32 -1626Q32 -1625q32 -1623);"/>
+                    <Edge cubics="!32 -1629(;32,-1628 32,-1627 32,-1626q32 -1629Q32 -1628q32 -1626);"/>
+                    <Edge cubics="!25 -1655(;29,-1647 31,-1637 32,-1626q25 -1655Q31 -1643q32 -1626);"/>
+                    <Edge cubics="!30 -1604(;29,-1602 29,-1600 28,-1598q30 -1604Q29 -1601q28 -1598);"/>
+                    <Edge cubics="!-9 -1556(;-9,-1556 -9,-1555 -9,-1555q-9 -1556 -9 -1555);"/>
+                    <Edge cubics="!-9 -1555(;-11,-1555 -13,-1554 -14,-1553q-9 -1555Q-12 -1555q-14 -1553);"/>
+                    <Edge cubics="!32 -1623(;32,-1617 31,-1611 30,-1604q32 -1623Q32 -1614q30 -1604);"/>
+                    <Edge cubics="!602 -1930(;604,-1939 604,-1947 602,-1952q602 -1930Q605 -1944q602 -1952);"/>
+                    <Edge cubics="!602 -1952(;600,-1957 601,-1962 605,-1966q602 -1952Q599 -1960q605 -1966);"/>
+                    <Edge cubics="!604 -1903(;601,-1912 600,-1921 602,-1930q604 -1903Q599 -1916q602 -1930);"/>
+                    <Edge cubics="!-57 -1040(;-59,-1042 -59,-1042 -59,-1042q-57 -1040Q-59 -1042q-59 -1042);"/>
+                    <Edge cubics="!-50 -1033(;-52,-1035 -55,-1038 -57,-1040q-50 -1033Q-54 -1037q-57 -1040);"/>
+                    <Edge cubics="!57 -1047(;55,-1045 53,-1043 50,-1040q57 -1047Q54 -1044q50 -1040);"/>
+                    <Edge cubics="!-69 -1056(;-70,-1057 -70,-1057 -70,-1057q-69 -1056Q-70 -1057q-70 -1057);"/>
+                    <Edge cubics="!-59 -1042(;-63,-1047 -66,-1052 -69,-1056q-59 -1042Q-65 -1050q-69 -1056);"/>
+                    <Edge cubics="!-70 -1057(;-71,-1059 -72,-1061 -73,-1062q-70 -1057Q-72 -1060q-73 -1062);"/>
+                    <Edge cubics="!-48 -1032(;-49,-1032 -49,-1032 -50,-1033q-48 -1032Q-49 -1032q-50 -1033);"/>
+                    <Edge cubics="!8 -1018(;8,-1018 7,-1018 7,-1018q8 -1018 7 -1018);"/>
+                    <Edge cubics="!7 -1018(;4,-1018 0,-1018 -3,-1018q7 -1018Q2 -1018q-3 -1018);"/>
+                    <Edge cubics="!-3 -1018(;-6,-1018 -8,-1018 -11,-1018q-3 -1018Q-7 -1018q-11 -1018);"/>
+                    <Edge cubics="!-11 -1018(;-25,-1019 -37,-1024 -48,-1032q-11 -1018Q-32 -1020q-48 -1032);"/>
+                    <Edge cubics="!50 -1040(;44,-1034 38,-1029 31,-1026q50 -1040Q41 -1031q31 -1026);"/>
+                    <Edge cubics="!26 -1023(;20,-1021 14,-1019 8,-1018q26 -1023Q17 -1020q8 -1018);"/>
+                    <Edge cubics="!-79 -1093(;-79,-1094 -79,-1095 -79,-1096q-79 -1093Q-79 -1095q-79 -1096);"/>
+                    <Edge cubics="!31 -1026(;31,-1026 31,-1025 31,-1025q31 -1026 31 -1025);"/>
+                    <Edge cubics="!31 -1025(;29,-1025 27,-1024 26,-1023q31 -1025Q28 -1025q26 -1023);"/>
+                    <Edge cubics="!-79 -1096(;-79,-1101 -78,-1105 -77,-1109q-79 -1096Q-79 -1103q-77 -1109);"/>
+                    <Edge cubics="!-77 -1109(;-77,-1111 -77,-1113 -76,-1115q-77 -1109Q-77 -1112q-76 -1115);"/>
+                    <Edge cubics="!-54 -1046(;-56,-1048 -56,-1048 -56,-1048q-54 -1046Q-56 -1048q-56 -1048);"/>
+                    <Edge cubics="!-47 -1039(;-49,-1041 -52,-1044 -54,-1046q-47 -1039Q-51 -1043q-54 -1046);"/>
+                    <Edge cubics="!-67 -1135(;-64,-1141 -59,-1148 -54,-1153q-67 -1135Q-62 -1145q-54 -1153);"/>
+                    <Edge cubics="!-66 -1062(;-67,-1063 -67,-1063 -67,-1063q-66 -1062Q-67 -1063q-67 -1063);"/>
+                    <Edge cubics="!-56 -1048(;-60,-1053 -63,-1058 -66,-1062q-56 -1048Q-62 -1056q-66 -1062);"/>
+                    <Edge cubics="!53 -1153(;56,-1150 58,-1148 60,-1145q53 -1153Q57 -1149q60 -1145);"/>
+                    <Edge cubics="!-67 -1063(;-68,-1065 -69,-1067 -70,-1068q-67 -1063Q-69 -1066q-70 -1068);"/>
+                    <Edge cubics="!-45 -1038(;-46,-1038 -46,-1038 -47,-1039q-45 -1038Q-46 -1038q-47 -1039);"/>
+                    <Edge cubics="!11 -1024(;11,-1024 10,-1024 10,-1024q11 -1024 10 -1024);"/>
+                    <Edge cubics="!10 -1024(;7,-1024 3,-1024 0,-1024q10 -1024Q5 -1024q0 -1024);"/>
+                    <Edge cubics="!0 -1024(;-3,-1024 -5,-1024 -8,-1024q0 -1024Q-4 -1024q-8 -1024);"/>
+                    <Edge cubics="!-8 -1024(;-22,-1025 -34,-1030 -45,-1038q-8 -1024Q-29 -1026q-45 -1038);"/>
+                    <Edge cubics="!-17 -1173(;-12,-1174 -6,-1175 0,-1175q-17 -1173Q-9 -1175q0 -1175);"/>
+                    <Edge cubics="!53 -1046(;47,-1040 41,-1035 34,-1032q53 -1046Q44 -1037q34 -1032);"/>
+                    <Edge cubics="!29 -1029(;23,-1027 17,-1025 11,-1024q29 -1029Q20 -1026q11 -1024);"/>
+                    <Edge cubics="!-76 -1099(;-76,-1100 -76,-1101 -76,-1102q-76 -1099Q-76 -1101q-76 -1102);"/>
+                    <Edge cubics="!75 -1102(;75,-1101 75,-1100 75,-1099q75 -1102Q75 -1101q75 -1099);"/>
+                    <Edge cubics="!73 -1080(;72,-1078 72,-1076 71,-1074q73 -1080Q72 -1077q71 -1074);"/>
+                    <Edge cubics="!34 -1032(;34,-1032 34,-1031 34,-1031q34 -1032 34 -1031);"/>
+                    <Edge cubics="!34 -1031(;32,-1031 30,-1030 29,-1029q34 -1031Q31 -1031q29 -1029);"/>
+                    <Edge cubics="!75 -1099(;75,-1093 74,-1087 73,-1080q75 -1099Q75 -1090q73 -1080);"/>
+                    <Edge cubics="!0 -1175(;1,-1175 3,-1175 4,-1175q0 -1175Q2 -1175q4 -1175);"/>
+                    <Edge cubics="!60 -1145(;62,-1142 64,-1139 66,-1136q60 -1145Q63 -1141q66 -1136);"/>
+                    <Edge cubics="!-76 -1102(;-76,-1107 -75,-1111 -74,-1115q-76 -1102Q-76 -1109q-74 -1115);"/>
+                    <Edge cubics="!-74 -1115(;-74,-1117 -74,-1119 -73,-1121q-74 -1115Q-74 -1118q-73 -1121);"/>
+                    <Edge cubics="!4 -1175(;5,-1175 7,-1175 9,-1174q4 -1175Q6 -1175q9 -1174);"/>
+                    <Edge cubics="!9 -1174(;10,-1174 11,-1174 12,-1174q9 -1174Q10 -1174q12 -1174);"/>
+                    <Edge cubics="!40 -1164(;43,-1162 47,-1159 50,-1156q40 -1164Q45 -1161q50 -1156);"/>
+                    <Edge cubics="!12 -1174(;22,-1173 31,-1169 40,-1164q12 -1174Q27 -1172q40 -1164);"/>
+                    <Edge cubics="!-71 -1127(;-70,-1130 -68,-1133 -67,-1135q-71 -1127Q-69 -1132q-67 -1135);"/>
+                    <Edge cubics="!66 -1062(;64,-1059 62,-1056 60,-1053q66 -1062Q63 -1057q60 -1053);"/>
+                    <Edge cubics="!66 -1062(;63,-1057 60,-1052 57,-1047q66 -1062Q62 -1054q57 -1047);"/>
+                    <Edge cubics="!71 -1074(;70,-1070 68,-1066 66,-1062q71 -1074Q69 -1068q66 -1062);"/>
+                    <Edge cubics="!-73 -1121(;-72,-1124 -72,-1126 -71,-1127q-73 -1121Q-72 -1125q-71 -1127);"/>
+                    <Edge cubics="!-76 -1115(;-75,-1120 -73,-1124 -71,-1127q-76 -1115Q-74 -1122q-71 -1127);"/>
+                    <Edge cubics="!50 -1156(;50,-1156 51,-1155 51,-1155q50 -1156 51 -1155);"/>
+                    <Edge cubics="!51 -1155(;52,-1154 52,-1154 53,-1153q51 -1155Q52 -1154q53 -1153);"/>
+                    <Edge cubics="!190 -830(;189,-832 189,-832 189,-832q190 -830Q189 -832q189 -832);"/>
+                    <Edge cubics="!196 -825(;194,-826 192,-829 190,-830q196 -825Q192 -828q190 -830);"/>
+                    <Edge cubics="!180 -898(;183,-903 186,-908 190,-912q180 -898Q184 -906q190 -912);"/>
+                    <Edge cubics="!277 -835(;276,-834 274,-832 272,-830q277 -835Q275 -833q272 -830);"/>
+                    <Edge cubics="!181 -842(;180,-843 180,-843 180,-843q181 -842Q180 -843q180 -843);"/>
+                    <Edge cubics="!189 -832(;186,-835 183,-839 181,-842q189 -832Q184 -838q181 -842);"/>
+                    <Edge cubics="!272 -912(;274,-910 276,-908 277,-906q272 -912Q275 -909q277 -906);"/>
+                    <Edge cubics="!178 -847(;175,-854 173,-862 173,-871q178 -847Q173 -858q173 -871);"/>
+                    <Edge cubics="!180 -843(;179,-845 179,-846 178,-847q180 -843Q179 -845q178 -847);"/>
+                    <Edge cubics="!197 -824(;196,-824 196,-824 196,-825q197 -824Q196 -824q196 -825);"/>
+                    <Edge cubics="!240 -813(;240,-813 239,-813 239,-813q240 -813 239 -813);"/>
+                    <Edge cubics="!239 -813(;237,-813 234,-813 231,-813q239 -813Q235 -813q231 -813);"/>
+                    <Edge cubics="!231 -813(;229,-813 228,-813 225,-813q231 -813Q228 -813q225 -813);"/>
+                    <Edge cubics="!190 -912(;199,-920 208,-925 218,-927q190 -912Q202 -924q218 -927);"/>
+                    <Edge cubics="!218 -927(;222,-928 227,-929 231,-929q218 -927Q225 -929q231 -929);"/>
+                    <Edge cubics="!286 -851(;283,-846 281,-841 277,-835q286 -851Q283 -843q277 -835);"/>
+                    <Edge cubics="!272 -830(;267,-825 263,-822 257,-819q272 -830Q265 -823q257 -819);"/>
+                    <Edge cubics="!254 -817(;249,-816 244,-814 240,-813q254 -817Q247 -815q240 -813);"/>
+                    <Edge cubics="!173 -871(;173,-871 173,-872 173,-873q173 -871Q173 -872q173 -873);"/>
+                    <Edge cubics="!289 -873(;289,-872 289,-871 289,-871q289 -873Q289 -872q289 -871);"/>
+                    <Edge cubics="!283 -895(;287,-889 288,-881 289,-873q283 -895Q288 -886q289 -873);"/>
+                    <Edge cubics="!287 -856(;287,-855 287,-853 286,-851q287 -856Q287 -854q286 -851);"/>
+                    <Edge cubics="!257 -819(;256,-819 254,-818 254,-817q257 -819Q255 -819q254 -817);"/>
+                    <Edge cubics="!231 -929(;232,-929 234,-929 235,-929q231 -929Q233 -929q235 -929);"/>
+                    <Edge cubics="!235 -929(;237,-929 238,-929 241,-928q235 -929Q238 -929q241 -928);"/>
+                    <Edge cubics="!282 -899(;283,-898 283,-897 283,-895q282 -899Q283 -897q283 -895);"/>
+                    <Edge cubics="!277 -906(;279,-903 280,-901 282,-899q277 -906Q280 -903q282 -899);"/>
+                    <Edge cubics="!241 -928(;252,-926 263,-921 272,-912q241 -928Q258 -926q272 -912);"/>
+                    <Edge cubics="!173 -873(;173,-877 174,-880 175,-883q173 -873Q173 -878q175 -883);"/>
+                    <Edge cubics="!175 -883(;175,-884 175,-886 176,-887q175 -883Q175 -885q176 -887);"/>
+                    <Edge cubics="!288 -858(;287,-857 287,-857 287,-856q288 -858Q287 -857q287 -856);"/>
+                    <Edge cubics="!225 -813(;223,-813 221,-813 219,-814q225 -813Q222 -813q219 -814);"/>
+                    <Edge cubics="!219 -814(;211,-816 204,-819 197,-824q219 -814Q207 -817q197 -824);"/>
+                    <Edge cubics="!274 -1998(;274,-1998 307,-1998 307,-1998q274 -1998 307 -1998);"/>
+                    <Edge cubics="!275 -2010(;275,-2006 275,-2002 274,-1998q275 -2010Q275 -2004q274 -1998);"/>
+                    <Edge cubics="!274 -1998(;272,-1985 267,-1974 260,-1964q274 -1998Q271 -1979q260 -1964);"/>
+                    <Edge cubics="!32 -1626(;32,-1626 72,-1580 72,-1580q32 -1626 72 -1580);"/>
+                    <Edge cubics="!284 -1785(;284,-1785 245,-1849 245,-1849q284 -1785 245 -1849);"/>
+                    <Edge cubics="!307 -1998(;307,-1998 245,-1849 245,-1849q307 -1998 245 -1849);"/>
+                    <Edge cubics="!72 -1580(;72,-1580 59,-1513 59,-1513q72 -1580 59 -1513);"/>
+                    <Edge cubics="!127 -1471(;127,-1471 59,-1513 59,-1513q127 -1471 59 -1513);"/>
+                    <Edge cubics="!76 -1183(;76,-1183 135,-1163 135,-1163q76 -1183 135 -1163);"/>
+                    <Edge cubics="!-19 -1216(;-19,-1216 76,-1183 76,-1183q-19 -1216 76 -1183);"/>
+                    <Edge cubics="!51 -1219(;25,-1221 2,-1220 -19,-1216q51 -1219Q12 -1222q-19 -1216);"/>
+                    <Edge cubics="!76 -1183(;76,-1183 147,-1244 147,-1244q76 -1183 147 -1244);"/>
+                    <Edge cubics="!-19 -1216(;-36,-1213 -51,-1208 -65,-1201q-19 -1216Q-44 -1212q-65 -1201);"/>
+                    <Edge cubics="!67 -1135(;67,-1134 67,-1133 68,-1131q67 -1135Q67 -1134q68 -1131);"/>
+                    <Edge cubics="!66 -1136(;66,-1136 67,-1135 67,-1135q66 -1136 67 -1135);"/>
+                    <Edge cubics="!135 -1163(;135,-1163 67,-1135 67,-1135q135 -1163 67 -1135);"/>
+                    <Edge cubics="!-77 -1078(;-78,-1083 -79,-1088 -79,-1093q-77 -1078Q-79 -1085q-79 -1093);"/>
+                    <Edge cubics="!-70 -1068(;-71,-1071 -73,-1075 -74,-1079q-70 -1068Q-72 -1073q-74 -1079);"/>
+                    <Edge cubics="!-74 -1079(;-75,-1086 -76,-1092 -76,-1099q-74 -1079Q-76 -1089q-76 -1099);"/>
+                    <Edge cubics="!-73 -1062(;-75,-1067 -76,-1073 -77,-1078q-73 -1062Q-76 -1070q-77 -1078);"/>
+                    <Edge cubics="!-112 -1164(;-112,-1164 -155,-1051 -155,-1051q-112 -1164 -155 -1051);"/>
+                    <Edge cubics="!85 -819(;85,-819 181,-790 181,-790q85 -819 181 -790);"/>
+                    <Edge cubics="!181 -790(;82,-727 -18,-666 -119,-606q181 -790Q32 -696q-119 -606);"/>
+                    <Edge cubics="!85 -819(;85,-819 -119,-606 -119,-606q85 -819 -119 -606);"/>
+                    <Edge cubics="!282 -960(;282,-960 334,-888 334,-888q282 -960 334 -888);"/>
+                    <Edge cubics="!190 -830(;190,-830 -57,-838 -57,-838q190 -830 -57 -838);"/>
+                    <Edge cubics="!200 -2086(;215,-2086 228,-2082 240,-2075q200 -2086Q222 -2086q240 -2075);"/>
+                    <Edge cubics="!144 -1959(;143,-1960 142,-1962 141,-1963q144 -1959Q142 -1961q141 -1963);"/>
+                    <Edge cubics="!240 -2075(;245,-1994 212,-1957 141,-1963q240 -2075Q248 -1954q141 -1963);"/>
+                    <Edge cubics="!240 -2075(;245,-2072 249,-2068 253,-2064q240 -2075Q247 -2070q253 -2064);"/>
+                    <Edge cubics="!141 -1963(;138,-1966 136,-1970 134,-1973q141 -1963Q137 -1968q134 -1973);"/>
+                    <Edge cubics="!213 -2188(;230,-2161 248,-2134 267,-2105q213 -2188Q239 -2148q267 -2105);"/>
+                    <Edge cubics="!267 -2105(;296,-2060 326,-2013 357,-1965q267 -2105Q311 -2037q357 -1965);"/>
+                    <Edge cubics="!633 -2082(;634,-2083 636,-2085 638,-2086q633 -2082Q635 -2084q638 -2086);"/>
+                    <Edge cubics="!638 -2086(;647,-2095 658,-2100 670,-2102q638 -2086Q652 -2099q670 -2102);"/>
+                    <Edge cubics="!795 -1995(;785,-1971 775,-1947 764,-1922q795 -1995Q780 -1959q764 -1922);"/>
+                    <Edge cubics="!761 -2015(;759,-2003 754,-1992 747,-1982q761 -2015Q758 -1997q747 -1982);"/>
+                    <Edge cubics="!762 -2028(;762,-2023 762,-2019 761,-2015q762 -2028Q762 -2021q761 -2015);"/>
+                    <Edge cubics="!638 -2086(;666,-1995 707,-1971 761,-2015q638 -2086Q680 -1949q761 -2015);"/>
+                    <Edge cubics="!925 -2346(;886,-2227 842,-2110 795,-1995q925 -2346Q866 -2168q795 -1995);"/>
+                    <Edge cubics="!-97 -1683(;-96,-1684 -94,-1685 -93,-1686q-97 -1683Q-95 -1685q-93 -1686);"/>
+                    <Edge cubics="!-97 -1677(;-95,-1679 -93,-1681 -90,-1683q-97 -1677Q-94 -1680q-90 -1683);"/>
+                    <Edge cubics="!-90 -1683(;-81,-1690 -71,-1695 -60,-1697q-90 -1683Q-77 -1694q-60 -1697);"/>
+                    <Edge cubics="!22 -1585(;21,-1582 19,-1580 17,-1577q22 -1585Q20 -1581q17 -1577);"/>
+                    <Edge cubics="!28 -1598(;27,-1593 25,-1589 22,-1585q28 -1598Q26 -1591q22 -1585);"/>
+                    <Edge cubics="!-90 -1683(;-81,-1591 -43,-1558 22,-1585q-90 -1683Q-76 -1545q22 -1585);"/>
+                    <Edge cubics="!-52 -1155(;-42,-1164 -30,-1170 -17,-1173q-52 -1155Q-37 -1169q-17 -1173);"/>
+                    <Edge cubics="!-54 -1153(;-53,-1154 -53,-1154 -52,-1155q-54 -1153Q-53 -1154q-52 -1155);"/>
+                    <Edge cubics="!-86 -1189(;-95,-1182 -104,-1173 -112,-1164q-86 -1189Q-100 -1178q-112 -1164);"/>
+                    <Edge cubics="!-65 -1201(;-72,-1198 -79,-1194 -86,-1189q-65 -1201Q-76 -1196q-86 -1189);"/>
+                    <Edge cubics="!56 -1048(;55,-1047 54,-1047 53,-1046q56 -1048Q54 -1047q53 -1046);"/>
+                    <Edge cubics="!60 -1053(;59,-1052 57,-1050 56,-1048q60 -1053Q58 -1051q56 -1048);"/>
+                    <Edge cubics="!-52 -1155(;-65,-1109 -29,-1073 56,-1048q-52 -1155Q-72 -1086q56 -1048);"/>
+                    <Edge cubics="!178 -894(;179,-895 179,-897 180,-898q178 -894Q179 -896q180 -898);"/>
+                    <Edge cubics="!176 -887(;177,-890 177,-892 178,-894q176 -887Q177 -891q178 -894);"/>
+                    <Edge cubics="!288 -860(;288,-859 288,-859 288,-858q288 -860Q288 -859q288 -858);"/>
+                    <Edge cubics="!289 -871(;289,-868 289,-864 288,-860q289 -871Q289 -866q288 -860);"/>
+                    <Edge cubics="!178 -894(;215,-837 251,-826 288,-860q178 -894Q233 -809q288 -860);"/>
+                    <Edge cubics="!-155 -883(;-155,-883 -367,-813 -367,-813q-155 -883 -367 -813);"/>
+                    <Edge cubics="!-367 -813(;-367,-813 -467,-713 -467,-713q-367 -813 -467 -713);"/>
+                    <Edge cubics="!-467 -713(;-467,-713 -607,-712 -607,-712q-467 -713 -607 -712);"/>
+                    <Edge cubics="!-607 -712(;-659,-675 -711,-639 -763,-603q-607 -712Q-685 -657q-763 -603);"/>
+                    <Edge cubics="!916 -4826(;916,-4826 1063,-4444 1063,-4444q916 -4826 1063 -4444);"/>
+                    <Edge cubics="!1063 -4444(;1063,-4444 1063,-4274 1063,-4274q1063 -4444 1063 -4274);"/>
+                    <Edge cubics="!1063 -4274(;1063,-4274 969,-3903 969,-3903q1063 -4274 969 -3903);"/>
+                    <Edge cubics="!969 -3903(;969,-3877 969,-3851 969,-3824q969 -3903Q969 -3864q969 -3824);"/>
+                    <Edge cubics="!969 -3824(;969,-3824 969,-3273 969,-3273q969 -3824 969 -3273);"/>
+                    <Edge cubics="!1088 -4664(;1088,-4664 1088,-3924 1088,-3924q1088 -4664 1088 -3924);"/>
+                    <Edge cubics="!1088 -3924(;1088,-3924 1127,-3804 1127,-3804q1088 -3924 1127 -3804);"/>
+                    <Edge cubics="!1127 -3804(;1111,-3624 1088,-3447 1058,-3273q1127 -3804Q1103 -3534q1058 -3273);"/>
+                    <Edge cubics="!816 -1514(;819,-1493 822,-1472 824,-1449q816 -1514Q821 -1483q824 -1449);"/>
+                    <Edge cubics="!866 -1620(;871,-1605 875,-1590 878,-1575q866 -1620Q873 -1598q878 -1575);"/>
+                    <Edge cubics="!866 -1620(;866,-1620 919,-1674 919,-1674q866 -1620 919 -1674);"/>
+                    <Edge cubics="!841 -1567(;853,-1496 859,-1442 859,-1405q841 -1567Q859 -1461q859 -1405);"/>
+                    <Edge cubics="!788 -1575(;806,-1546 815,-1526 816,-1514q788 -1575Q815 -1532q816 -1514);"/>
+                    <Edge cubics="!841 -1567(;841,-1567 816,-1514 816,-1514q841 -1567 816 -1514);"/>
+                    <Edge cubics="!753 -1680(;758,-1639 770,-1604 788,-1575q753 -1680Q761 -1619q788 -1575);"/>
+                    <Edge cubics="!866 -1620(;866,-1620 841,-1567 841,-1567q866 -1620 841 -1567);"/>
+                    <Edge cubics="!813 -1841(;812,-1819 806,-1797 795,-1774q813 -1841Q812 -1808q795 -1774);"/>
+                    <Edge cubics="!922 -1819(;936,-1815 946,-1806 951,-1792q922 -1819Q942 -1814q951 -1792);"/>
+                    <Edge cubics="!865 -1719(;864,-1720 863,-1723 861,-1725q865 -1719Q863 -1722q861 -1725);"/>
+                    <Edge cubics="!873 -1798(;876,-1803 880,-1807 884,-1810q873 -1798Q878 -1805q884 -1810);"/>
+                    <Edge cubics="!859 -1771(;862,-1783 867,-1790 873,-1798q859 -1771Q863 -1787q873 -1798);"/>
+                    <Edge cubics="!934 -1711(;933,-1710 931,-1708 928,-1707q934 -1711Q931 -1709q928 -1707);"/>
+                    <Edge cubics="!858 -1740(;857,-1740 857,-1740 857,-1740q858 -1740Q857 -1740q857 -1740);"/>
+                    <Edge cubics="!954 -1785(;955,-1781 956,-1777 957,-1771q954 -1785Q956 -1779q957 -1771);"/>
+                    <Edge cubics="!856 -1746(;855,-1753 856,-1762 859,-1771q856 -1746Q855 -1757q859 -1771);"/>
+                    <Edge cubics="!857 -1740(;857,-1742 857,-1744 856,-1746q857 -1740Q857 -1743q856 -1746);"/>
+                    <Edge cubics="!865 -1717(;865,-1717 865,-1717 865,-1719q865 -1717Q865 -1717q865 -1719);"/>
+                    <Edge cubics="!898 -1696(;898,-1696 897,-1696 897,-1696q898 -1696 897 -1696);"/>
+                    <Edge cubics="!912 -1820(;916,-1820 919,-1820 922,-1819q912 -1820Q918 -1820q922 -1819);"/>
+                    <Edge cubics="!951 -1792(;951,-1792 951,-1792 952,-1791q951 -1792Q951 -1792q952 -1791);"/>
+                    <Edge cubics="!860 -1727(;859,-1731 859,-1734 858,-1737q860 -1727Q859 -1733q858 -1737);"/>
+                    <Edge cubics="!889 -1698(;888,-1699 887,-1699 886,-1699q889 -1698Q887 -1699q886 -1699);"/>
+                    <Edge cubics="!890 -1698(;890,-1698 890,-1698 889,-1698q890 -1698Q890 -1698q889 -1698);"/>
+                    <Edge cubics="!886 -1699(;877,-1703 870,-1709 865,-1717q886 -1699Q873 -1705q865 -1717);"/>
+                    <Edge cubics="!858 -1737(;858,-1738 858,-1739 858,-1740q858 -1737Q858 -1738q858 -1740);"/>
+                    <Edge cubics="!952 -1791(;952,-1788 954,-1787 954,-1785q952 -1791Q953 -1787q954 -1785);"/>
+                    <Edge cubics="!884 -1810(;885,-1810 887,-1811 889,-1812q884 -1810Q887 -1810q889 -1812);"/>
+                    <Edge cubics="!889 -1812(;895,-1818 904,-1820 912,-1820q889 -1812Q900 -1821q912 -1820);"/>
+                    <Edge cubics="!954 -1745(;953,-1741 952,-1738 950,-1734q954 -1745Q952 -1739q950 -1734);"/>
+                    <Edge cubics="!861 -1725(;861,-1725 860,-1727 860,-1727q861 -1725 860 -1727);"/>
+                    <Edge cubics="!935 -1711(;935,-1711 934,-1711 934,-1711q935 -1711 934 -1711);"/>
+                    <Edge cubics="!889 -1812(;887,-1740 905,-1712 942,-1729q889 -1812Q886 -1704q942 -1729);"/>
+                    <Edge cubics="!957 -1767(;957,-1760 956,-1753 954,-1745q957 -1767Q957 -1757q954 -1745);"/>
+                    <Edge cubics="!957 -1771(;957,-1770 957,-1768 957,-1767q957 -1771Q957 -1769q957 -1767);"/>
+                    <Edge cubics="!942 -1729(;945,-1731 947,-1733 950,-1734q942 -1729Q946 -1732q950 -1734);"/>
+                    <Edge cubics="!950 -1734(;946,-1726 941,-1718 935,-1711q950 -1734Q944 -1722q935 -1711);"/>
+                    <Edge cubics="!-93 -1686(;-88,-1691 -83,-1694 -78,-1697q-93 -1686Q-86 -1693q-78 -1697);"/>
+                    <Edge cubics="!-9 -1697(;-2,-1694 4,-1689 10,-1683q-9 -1697Q1 -1692q10 -1683);"/>
+                    <Edge cubics="!-43 -1699(;-37,-1699 -31,-1698 -25,-1697q-43 -1699Q-34 -1699q-25 -1697);"/>
+                    <Edge cubics="!-43 -1705(;-30,-1705 -19,-1702 -9,-1697q-43 -1705Q-24 -1705q-9 -1697);"/>
+                    <Edge cubics="!-25 -1697(;-12,-1694 0,-1687 10,-1677q-25 -1697Q-5 -1692q10 -1677);"/>
+                    <Edge cubics="!73 -1683(;74,-1688 76,-1692 79,-1697q73 -1683Q75 -1690q79 -1697);"/>
+                    <Edge cubics="!206 -1697(;208,-1700 210,-1704 213,-1707q206 -1697Q209 -1702q213 -1707);"/>
+                    <Edge cubics="!142 -1697(;155,-1722 171,-1745 188,-1767q142 -1697Q162 -1734q188 -1767);"/>
+                    <Edge cubics="!79 -1697(;98,-1739 121,-1779 150,-1816q79 -1697Q107 -1760q150 -1816);"/>
+                    <Edge cubics="!109 -1624(;118,-1649 129,-1674 142,-1697q109 -1624Q123 -1662q142 -1697);"/>
+                    <Edge cubics="!-78 -1697(;-72,-1700 -66,-1702 -60,-1703q-78 -1697Q-69 -1701q-60 -1703);"/>
+                    <Edge cubics="!722 -1725(;729,-1716 736,-1706 742,-1697q722 -1725Q733 -1711q742 -1697);"/>
+                    <Edge cubics="!761 -1697(;758,-1692 756,-1686 753,-1680q761 -1697Q757 -1689q753 -1680);"/>
+                    <Edge cubics="!773 -1725(;769,-1716 765,-1706 761,-1697q773 -1725Q767 -1711q761 -1697);"/>
+                    <Edge cubics="!928 -1707(;921,-1702 915,-1698 908,-1697q928 -1707Q918 -1699q908 -1697);"/>
+                    <Edge cubics="!935 -1711(;933,-1706 931,-1702 929,-1697q935 -1711Q932 -1704q929 -1697);"/>
+                    <Edge cubics="!894 -1697(;893,-1697 891,-1697 890,-1698q894 -1697Q892 -1697q890 -1698);"/>
+                    <Edge cubics="!897 -1696(;896,-1696 895,-1696 894,-1697q897 -1696Q896 -1696q894 -1697);"/>
+                    <Edge cubics="!908 -1697(;905,-1696 901,-1696 898,-1696q908 -1697Q903 -1696q898 -1696);"/>
+                    <Edge cubics="!929 -1697(;926,-1690 922,-1682 919,-1674q929 -1697Q924 -1686q919 -1674);"/>
+                    <Edge cubics="!838 -1697(;849,-1672 858,-1647 866,-1620q838 -1697Q854 -1660q866 -1620);"/>
+                    <Edge cubics="!795 -1774(;811,-1749 825,-1724 838,-1697q795 -1774Q819 -1737q838 -1697);"/>
+                    <Edge cubics="!742 -1697(;746,-1692 750,-1686 753,-1680q742 -1697Q748 -1689q753 -1680);"/>
+                    <Edge cubics="!-236 -1697(;-709,-2281 -1110,-2837 -1441,-3364q-236 -1697Q-945 -2573q-1441 -3364);"/>
+                    <Edge cubics="!-867 -156(;-890,-145 -912,-134 -935,-123q-867 -156Q-901 -140q-935 -123);"/>
+                    <Edge cubics="!299 -813(;-32,-591 -421,-372 -867,-156q299 -813Q-198 -480q-867 -156);"/>
+                    <Edge cubics="!153 -1589(;166,-1628 183,-1664 206,-1697q153 -1589Q172 -1647q206 -1697);"/>
+                    <Edge cubics="!-48 -1467(;-112,-1544 -175,-1621 -236,-1697q-48 -1467Q-144 -1583q-236 -1697);"/>
+                    <Edge cubics="!866 -1222(;869,-1218 873,-1214 877,-1209q866 -1222Q871 -1216q877 -1209);"/>
+                    <Edge cubics="!865 -1222(;865,-1222 866,-1222 866,-1222q865 -1222 866 -1222);"/>
+                    <Edge cubics="!944 -1182(;944,-1182 1124,-975 1124,-975q944 -1182 1124 -975);"/>
+                    <Edge cubics="!1124 -975(;1124,-975 1164,-942 1164,-942q1124 -975 1164 -942);"/>
+                    <Edge cubics="!540 -967(;540,-967 584,-889 584,-889q540 -967 584 -889);"/>
+                    <Edge cubics="!722 -1092(;669,-1025 609,-983 540,-967q722 -1092Q643 -991q540 -967);"/>
+                    <Edge cubics="!1103 -523(;1082,-536 1062,-548 1042,-561q1103 -523Q1072 -542q1042 -561);"/>
+                    <Edge cubics="!1111 -582(;1111,-582 1103,-523 1103,-523q1111 -582 1103 -523);"/>
+                    <Edge cubics="!870 -742(;870,-742 1111,-582 1111,-582q870 -742 1111 -582);"/>
+                    <Edge cubics="!257 -944(;257,-944 282,-960 282,-960q257 -944 282 -960);"/>
+                    <Edge cubics="!67 -1135(;68,-1133 68,-1131 69,-1130q67 -1135Q68 -1132q69 -1130);"/>
+                    <Edge cubics="!68 -1131(;68,-1130 68,-1130 69,-1130q68 -1131Q68 -1130q69 -1130);"/>
+                    <Edge cubics="!74 -1113(;75,-1110 75,-1106 75,-1102q74 -1113Q75 -1108q75 -1102);"/>
+                    <Edge cubics="!74 -1113(;110,-997 145,-924 178,-894q74 -1113Q128 -939q178 -894);"/>
+                    <Edge cubics="!69 -1130(;71,-1125 73,-1119 74,-1113q69 -1130Q72 -1122q74 -1113);"/>
+                    <Edge cubics="!67 -1135(;151,-1028 214,-965 257,-944q67 -1135Q193 -975q257 -944);"/>
+                    <Edge cubics="!877 -1209(;884,-1200 892,-1192 899,-1184q877 -1209Q888 -1196q899 -1184);"/>
+                    <Edge cubics="!866 -1222(;866,-1222 944,-1182 944,-1182q866 -1222 944 -1182);"/>
+                    <Edge cubics="!813 -1286(;788,-1279 772,-1269 766,-1254q813 -1286Q775 -1276q766 -1254);"/>
+                    <Edge cubics="!622 -1038(;571,-1008 543,-984 540,-967q622 -1038Q545 -993q540 -967);"/>
+                    <Edge cubics="!766 -1254(;721,-1141 673,-1069 622,-1038q766 -1254Q699 -1084q622 -1038);"/>
+                    <Edge cubics="!695 -830(;694,-832 694,-832 694,-832q695 -830Q694 -832q694 -832);"/>
+                    <Edge cubics="!701 -825(;699,-826 697,-829 695,-830q701 -825Q697 -828q695 -830);"/>
+                    <Edge cubics="!685 -898(;688,-903 691,-908 695,-912q685 -898Q689 -906q695 -912);"/>
+                    <Edge cubics="!782 -835(;781,-834 779,-832 777,-830q782 -835Q780 -833q777 -830);"/>
+                    <Edge cubics="!686 -842(;685,-843 685,-843 685,-843q686 -842Q685 -843q685 -843);"/>
+                    <Edge cubics="!694 -832(;691,-835 688,-839 686,-842q694 -832Q689 -838q686 -842);"/>
+                    <Edge cubics="!777 -912(;779,-910 781,-908 782,-906q777 -912Q780 -909q782 -906);"/>
+                    <Edge cubics="!685 -843(;684,-845 684,-846 683,-847q685 -843Q684 -845q683 -847);"/>
+                    <Edge cubics="!702 -824(;701,-824 701,-824 701,-825q702 -824Q701 -824q701 -825);"/>
+                    <Edge cubics="!745 -813(;745,-813 744,-813 744,-813q745 -813 744 -813);"/>
+                    <Edge cubics="!744 -813(;742,-813 739,-813 736,-813q744 -813Q740 -813q736 -813);"/>
+                    <Edge cubics="!736 -813(;734,-813 733,-813 730,-813q736 -813Q733 -813q730 -813);"/>
+                    <Edge cubics="!695 -912(;704,-920 713,-925 723,-927q695 -912Q707 -924q723 -927);"/>
+                    <Edge cubics="!723 -927(;727,-928 732,-929 736,-929q723 -927Q730 -929q736 -929);"/>
+                    <Edge cubics="!791 -851(;788,-846 786,-841 782,-835q791 -851Q788 -843q782 -835);"/>
+                    <Edge cubics="!777 -830(;772,-825 768,-822 762,-819q777 -830Q770 -823q762 -819);"/>
+                    <Edge cubics="!759 -817(;754,-816 749,-814 745,-813q759 -817Q752 -815q745 -813);"/>
+                    <Edge cubics="!678 -871(;678,-871 678,-872 678,-873q678 -871Q678 -872q678 -873);"/>
+                    <Edge cubics="!794 -873(;794,-872 794,-871 794,-871q794 -873Q794 -872q794 -871);"/>
+                    <Edge cubics="!788 -895(;792,-889 793,-881 794,-873q788 -895Q793 -886q794 -873);"/>
+                    <Edge cubics="!792 -856(;792,-855 792,-853 791,-851q792 -856Q792 -854q791 -851);"/>
+                    <Edge cubics="!762 -819(;761,-819 759,-818 759,-817q762 -819Q760 -819q759 -817);"/>
+                    <Edge cubics="!736 -929(;737,-929 739,-929 740,-929q736 -929Q738 -929q740 -929);"/>
+                    <Edge cubics="!740 -929(;742,-929 743,-929 746,-928q740 -929Q743 -929q746 -928);"/>
+                    <Edge cubics="!787 -899(;788,-898 788,-897 788,-895q787 -899Q788 -897q788 -895);"/>
+                    <Edge cubics="!782 -906(;784,-903 785,-901 787,-899q782 -906Q785 -903q787 -899);"/>
+                    <Edge cubics="!678 -873(;678,-877 679,-880 680,-883q678 -873Q678 -878q680 -883);"/>
+                    <Edge cubics="!680 -883(;680,-884 680,-886 681,-887q680 -883Q680 -885q681 -887);"/>
+                    <Edge cubics="!793 -858(;792,-857 792,-857 792,-856q793 -858Q792 -857q792 -856);"/>
+                    <Edge cubics="!730 -813(;728,-813 726,-813 724,-814q730 -813Q727 -813q724 -814);"/>
+                    <Edge cubics="!724 -814(;716,-816 709,-819 702,-824q724 -814Q712 -817q702 -824);"/>
+                    <Edge cubics="!683 -894(;684,-895 684,-897 685,-898q683 -894Q684 -896q685 -898);"/>
+                    <Edge cubics="!681 -887(;682,-890 682,-892 683,-894q681 -887Q682 -891q683 -894);"/>
+                    <Edge cubics="!793 -860(;793,-859 793,-859 793,-858q793 -860Q793 -859q793 -858);"/>
+                    <Edge cubics="!794 -871(;794,-868 794,-864 793,-860q794 -871Q794 -866q793 -860);"/>
+                    <Edge cubics="!679 -864(;678,-867 678,-869 678,-871q679 -864Q678 -868q678 -871);"/>
+                    <Edge cubics="!683 -847(;680,-852 679,-858 679,-864q683 -847Q679 -855q679 -864);"/>
+                    <Edge cubics="!683 -894(;688,-887 693,-880 698,-874q683 -894Q690 -883q698 -874);"/>
+                    <Edge cubics="!761 -923(;767,-920 772,-917 777,-912q761 -923Q770 -919q777 -912);"/>
+                    <Edge cubics="!843 -1025(;816,-984 788,-950 761,-923q843 -1025Q802 -964q761 -923);"/>
+                    <Edge cubics="!698 -874(;729,-835 761,-831 793,-860q698 -874Q745 -816q793 -860);"/>
+                    <Edge cubics="!746 -928(;751,-927 756,-926 761,-923q746 -928Q754 -927q761 -923);"/>
+                    <Edge cubics="!873 -1064(;872,-1066 872,-1066 872,-1066q873 -1064Q872 -1066q872 -1066);"/>
+                    <Edge cubics="!879 -1059(;877,-1060 875,-1063 873,-1064q879 -1059Q875 -1062q873 -1064);"/>
+                    <Edge cubics="!863 -1132(;866,-1137 869,-1142 873,-1146q863 -1132Q867 -1140q873 -1146);"/>
+                    <Edge cubics="!960 -1069(;959,-1068 957,-1066 955,-1064q960 -1069Q958 -1067q955 -1064);"/>
+                    <Edge cubics="!864 -1076(;863,-1077 863,-1077 863,-1077q864 -1076Q863 -1077q863 -1077);"/>
+                    <Edge cubics="!872 -1066(;869,-1069 866,-1073 864,-1076q872 -1066Q867 -1072q864 -1076);"/>
+                    <Edge cubics="!955 -1146(;957,-1144 959,-1142 960,-1140q955 -1146Q958 -1143q960 -1140);"/>
+                    <Edge cubics="!880 -1058(;879,-1058 879,-1058 879,-1059q880 -1058Q879 -1058q879 -1059);"/>
+                    <Edge cubics="!923 -1047(;923,-1047 922,-1047 922,-1047q923 -1047 922 -1047);"/>
+                    <Edge cubics="!922 -1047(;920,-1047 917,-1047 914,-1047q922 -1047Q918 -1047q914 -1047);"/>
+                    <Edge cubics="!914 -1047(;912,-1047 911,-1047 908,-1047q914 -1047Q911 -1047q908 -1047);"/>
+                    <Edge cubics="!901 -1161(;905,-1162 910,-1163 914,-1163q901 -1161Q908 -1163q914 -1163);"/>
+                    <Edge cubics="!969 -1085(;966,-1080 964,-1075 960,-1069q969 -1085Q966 -1077q960 -1069);"/>
+                    <Edge cubics="!955 -1064(;950,-1059 946,-1056 940,-1053q955 -1064Q948 -1057q940 -1053);"/>
+                    <Edge cubics="!937 -1051(;932,-1050 927,-1048 923,-1047q937 -1051Q930 -1049q923 -1047);"/>
+                    <Edge cubics="!856 -1105(;856,-1105 856,-1106 856,-1107q856 -1105Q856 -1106q856 -1107);"/>
+                    <Edge cubics="!972 -1107(;972,-1106 972,-1105 972,-1105q972 -1107Q972 -1106q972 -1105);"/>
+                    <Edge cubics="!970 -1090(;970,-1089 970,-1087 969,-1085q970 -1090Q970 -1088q969 -1085);"/>
+                    <Edge cubics="!940 -1053(;939,-1053 937,-1052 937,-1051q940 -1053Q938 -1053q937 -1051);"/>
+                    <Edge cubics="!914 -1163(;915,-1163 917,-1163 918,-1163q914 -1163Q916 -1163q918 -1163);"/>
+                    <Edge cubics="!965 -1133(;966,-1132 966,-1131 966,-1129q965 -1133Q966 -1131q966 -1129);"/>
+                    <Edge cubics="!960 -1140(;962,-1137 963,-1135 965,-1133q960 -1140Q963 -1137q965 -1133);"/>
+                    <Edge cubics="!856 -1107(;856,-1111 857,-1114 858,-1117q856 -1107Q856 -1112q858 -1117);"/>
+                    <Edge cubics="!858 -1117(;858,-1118 858,-1120 859,-1121q858 -1117Q858 -1119q859 -1121);"/>
+                    <Edge cubics="!971 -1092(;970,-1091 970,-1091 970,-1090q971 -1092Q970 -1091q970 -1090);"/>
+                    <Edge cubics="!908 -1047(;906,-1047 904,-1047 902,-1048q908 -1047Q905 -1047q902 -1048);"/>
+                    <Edge cubics="!902 -1048(;894,-1050 887,-1053 880,-1058q902 -1048Q890 -1051q880 -1058);"/>
+                    <Edge cubics="!861 -1128(;862,-1129 862,-1131 863,-1132q861 -1128Q862 -1130q863 -1132);"/>
+                    <Edge cubics="!859 -1121(;860,-1124 860,-1126 861,-1128q859 -1121Q860 -1125q861 -1128);"/>
+                    <Edge cubics="!971 -1094(;971,-1093 971,-1093 971,-1092q971 -1094Q971 -1093q971 -1092);"/>
+                    <Edge cubics="!972 -1105(;972,-1102 972,-1098 971,-1094q972 -1105Q972 -1100q971 -1094);"/>
+                    <Edge cubics="!857 -1098(;856,-1101 856,-1103 856,-1105q857 -1098Q856 -1102q856 -1105);"/>
+                    <Edge cubics="!861 -1081(;858,-1086 857,-1092 857,-1098q861 -1081Q857 -1089q857 -1098);"/>
+                    <Edge cubics="!939 -1157(;945,-1154 950,-1151 955,-1146q939 -1157Q948 -1153q955 -1146);"/>
+                    <Edge cubics="!876 -1108(;907,-1069 939,-1065 971,-1094q876 -1108Q923 -1050q971 -1094);"/>
+                    <Edge cubics="!924 -1162(;929,-1161 934,-1160 939,-1157q924 -1162Q932 -1161q939 -1157);"/>
+                    <Edge cubics="!873 -1146(;878,-1151 883,-1154 890,-1157q873 -1146Q880 -1153q890 -1157);"/>
+                    <Edge cubics="!899 -1184(;906,-1177 912,-1170 919,-1163q899 -1184Q909 -1173q919 -1163);"/>
+                    <Edge cubics="!918 -1163(;918,-1163 919,-1163 919,-1163q918 -1163 919 -1163);"/>
+                    <Edge cubics="!919 -1163(;920,-1163 922,-1163 924,-1162q919 -1163Q921 -1163q924 -1162);"/>
+                    <Edge cubics="!890 -1157(;893,-1159 897,-1160 901,-1161q890 -1157Q895 -1160q901 -1161);"/>
+                    <Edge cubics="!899 -1184(;899,-1184 890,-1157 890,-1157q899 -1184 890 -1157);"/>
+                    <Edge cubics="!972 -1110(;972,-1109 972,-1108 972,-1107q972 -1110Q972 -1108q972 -1107);"/>
+                    <Edge cubics="!862 -1079(;861,-1080 861,-1080 861,-1081q862 -1079Q861 -1080q861 -1081);"/>
+                    <Edge cubics="!863 -1077(;862,-1078 862,-1078 862,-1079q863 -1077Q862 -1078q862 -1079);"/>
+                    <Edge cubics="!874 -1111(;875,-1110 875,-1109 876,-1108q874 -1111Q875 -1110q876 -1108);"/>
+                    <Edge cubics="!862 -1079(;862,-1079 843,-1025 843,-1025q862 -1079 843 -1025);"/>
+                    <Edge cubics="!966 -1129(;969,-1124 971,-1117 972,-1110q966 -1129Q970 -1121q972 -1110);"/>
+                    <Edge cubics="!861 -1128(;865,-1122 869,-1116 874,-1111q861 -1128Q867 -1119q874 -1111);"/>
+                    <Edge cubics="!-1051 -3678(;-1051,-3678 -1205,-3613 -1205,-3613q-1051 -3678 -1205 -3613);"/>
+                    <Edge cubics="!-1051 -3678(;-690,-3007 -305,-2395 104,-1843q-1051 -3678Q-509 -2671q104 -1843);"/>
+                    <Edge cubics="!793 -860(;793,-860 867,-790 867,-790q793 -860 867 -790);"/>
+                    <Edge cubics="!867 -790(;867,-790 870,-742 870,-742q867 -790 870 -742);"/>
+                    <Edge cubics="!1164 -942(;1164,-942 1157,-891 1157,-891q1164 -942 1157 -891);"/>
+                    <Edge cubics="!843 -1025(;843,-1025 940,-1012 940,-1012q843 -1025 940 -1012);"/>
+                    <Edge cubics="!940 -1012(;940,-1012 1000,-1072 1000,-1072q940 -1012 1000 -1072);"/>
+                    <Edge cubics="!1000 -1072(;1000,-1072 1157,-891 1157,-891q1000 -1072 1157 -891);"/>
+                    <Edge cubics="!1157 -891(;1157,-891 1111,-582 1111,-582q1157 -891 1111 -582);"/>
+                    <Edge cubics="!1305 -2775(;1228,-2484 1112,-2148 957,-1767q1305 -2775Q1189 -2338q957 -1767);"/>
+                    <Edge cubics="!-1791 99(;-1791,99 -1748,251 -1748,251q-1791 99 -1748 251);"/>
+                    <Edge cubics="!-1791 -58(;-1791,-58 -1737,-117 -1737,-117q-1791 -58 -1737 -117);"/>
+                    <Edge cubics="!-1791 99(;-1817,20 -1817,-32 -1791,-58q-1791 99Q-1830 -19q-1791 -58);"/>
+                    <Edge cubics="!-1724 240(;-1732,244 -1740,248 -1748,251q-1724 240Q-1736 246q-1748 251);"/>
+                    <Edge cubics="!1403 -3264(;1385,-3118 1352,-2955 1305,-2775q1403 -3264Q1376 -3045q1305 -2775);"/>
+                    <Edge cubics="!1415 -3389(;1412,-3349 1408,-3307 1403,-3264q1415 -3389Q1411 -3329q1403 -3264);"/>
+                    <Edge cubics="!996 -2581(;974,-2502 950,-2424 925,-2346q996 -2581Q963 -2463q925 -2346);"/>
+                    <Edge cubics="!1002 -2603(;999,-2596 997,-2588 996,-2581q1002 -2603Q998 -2592q996 -2581);"/>
+                    <Edge cubics="!1379 -3904(;1379,-3904 1262,-3500 1262,-3500q1379 -3904 1262 -3500);"/>
+                    <Edge cubics="!1262 -3500(;1212,-2889 1062,-2336 813,-1841q1262 -3500Q1187 -2584q813 -1841);"/>
+                    <Edge cubics="!1279 -4097(;1283,-3892 1277,-3693 1262,-3500q1279 -4097Q1285 -3790q1262 -3500);"/>
+                    <Edge cubics="!1186 -4097(;1190,-3572 1129,-3074 1002,-2603q1186 -4097Q1192 -3310q1002 -2603);"/>
+                    <Edge cubics="!-1396 -288(;-1507,-229 -1620,-172 -1737,-117q-1396 -288Q-1562 -200q-1737 -117);"/>
+                    <Edge cubics="!-1230 -275(;-1230,-275 -1396,-288 -1396,-288q-1230 -275 -1396 -288);"/>
+                    <Edge cubics="!-162 -1046(;-161,-1046 -159,-1046 -157,-1046q-162 -1046Q-160 -1046q-157 -1046);"/>
+                    <Edge cubics="!-162 -1046(;-160,-1048 -158,-1050 -155,-1051q-162 -1046Q-159 -1049q-155 -1051);"/>
+                    <Edge cubics="!-77 -1078(;-77,-1078 -157,-1046 -157,-1046q-77 -1078 -157 -1046);"/>
+                    <Edge cubics="!-157 -1046(;-157,-1046 -155,-883 -155,-883q-157 -1046 -155 -883);"/>
+                    <Edge cubics="!-138 -1141(;-177,-1108 -215,-1076 -254,-1044q-138 -1141Q-196 -1092q-254 -1044);"/>
+                    <Edge cubics="!-481 -866(;-512,-843 -543,-820 -574,-797q-481 -866Q-527 -831q-574 -797);"/>
+                    <Edge cubics="!-574 -797(;-669,-729 -767,-663 -867,-598q-574 -797Q-717 -695q-867 -598);"/>
+                    <Edge cubics="!-254 -1044(;-328,-983 -404,-924 -481,-866q-254 -1044Q-365 -953q-481 -866);"/>
+                    <Edge cubics="!-1311 -333(;-1340,-318 -1368,-303 -1396,-288q-1311 -333Q-1354 -311q-1396 -288);"/>
+                    <Edge cubics="!-763 -603(;-763,-603 -1053,-399 -1053,-399q-763 -603 -1053 -399);"/>
+                    <Edge cubics="!-927 -423(;-927,-423 -227,-678 -227,-678q-927 -423 -227 -678);"/>
+                    <Edge cubics="!-1051 -3678(;-1052,-3709 -1051,-3737 -1048,-3762q-1051 -3678Q-1052 -3725q-1048 -3762);"/>
+                    <Edge cubics="!-873 -4744(;-866,-4728 -860,-4712 -853,-4697q-873 -4744Q-863 -4720q-853 -4697);"/>
+                    <Edge cubics="!537 -2045(;558,-2093 579,-2141 599,-2189q537 -2045Q569 -2117q599 -2189);"/>
+                    <Edge cubics="!599 -2189(;842,-2789 952,-3425 928,-4097q599 -2189Q964 -3089q928 -4097);"/>
+                    <Edge cubics="!639 -4765(;626,-4754 610,-4743 592,-4732q639 -4765Q619 -4748q592 -4732);"/>
+                    <Edge cubics="!686 -4826(;676,-4803 660,-4783 639,-4765q686 -4826Q671 -4792q639 -4765);"/>
+                    <Edge cubics="!-623 -4837(;-624,-4837 -624,-4837 -625,-4838q-623 -4837Q-624 -4837q-625 -4838);"/>
+                    <Edge cubics="!-264 -4697(;-399,-4729 -519,-4776 -623,-4837q-264 -4697Q-467 -4745q-623 -4837);"/>
+                    <Edge cubics="!57 -3153(;57,-3153 207,-2968 207,-2968q57 -3153 207 -2968);"/>
+                    <Edge cubics="!207 -2968(;207,-2968 207,-2622 207,-2622q207 -2968 207 -2622);"/>
+                    <Edge cubics="!358 -2292(;359,-2215 358,-2138 357,-2062q358 -2292Q359 -2176q357 -2062);"/>
+                    <Edge cubics="!174 -4379(;293,-3654 354,-2958 358,-2292q174 -4379Q352 -3291q358 -2292);"/>
+                    <Edge cubics="!-1061 -5006(;-1061,-5006 -722,-4174 -722,-4174q-1061 -5006 -722 -4174);"/>
+                    <Edge cubics="!373 -4299(;373,-4299 506,-4450 506,-4450q373 -4299 506 -4450);"/>
+                    <Edge cubics="!174 -4379(;174,-4379 373,-4299 373,-4299q174 -4379 373 -4299);"/>
+                    <Edge cubics="!506 -4450(;575,-4521 619,-4626 639,-4765q506 -4450Q609 -4557q639 -4765);"/>
+                    <Edge cubics="!57 -3288(;57,-3288 57,-3153 57,-3153q57 -3288 57 -3153);"/>
+                    <Edge cubics="!-623 -4837(;-530,-4724 -352,-4610 -91,-4495q-623 -4837Q-483 -4667q-91 -4495);"/>
+                    <Edge cubics="!90 -4416(;90,-4416 174,-4379 174,-4379q90 -4416 174 -4379);"/>
+                    <Edge cubics="!-91 -4495(;-91,-4495 90,-4416 90,-4416q-91 -4495 90 -4416);"/>
+                    <Edge cubics="!263 -2511(;263,-2507 263,-2503 263,-2499q263 -2511Q263 -2505q263 -2499);"/>
+                    <Edge cubics="!207 -2622(;207,-2622 263,-2499 263,-2499q207 -2622 263 -2499);"/>
+                    <Edge cubics="!90 -4416(;195,-3757 252,-3122 263,-2511q90 -4416Q247 -3427q263 -2511);"/>
+                    <Edge cubics="!808 -4896(;808,-4896 809,-4896 809,-4896q808 -4896 809 -4896);"/>
+                    <Edge cubics="!808 -4896(;808,-4896 858,-3984 858,-3984q808 -4896 858 -3984);"/>
+                    <Edge cubics="!858 -3984(;858,-3984 783,-3754 783,-3754q858 -3984 783 -3754);"/>
+                    <Edge cubics="!783 -3754(;783,-3754 853,-3554 853,-3554q783 -3754 853 -3554);"/>
+                    <Edge cubics="!853 -3554(;853,-3554 773,-2918 773,-2918q853 -3554 773 -2918);"/>
+                    <Edge cubics="!620 -2507(;615,-2402 608,-2296 599,-2189q620 -2507Q612 -2349q599 -2189);"/>
+                    <Edge cubics="!773 -2918(;773,-2918 620,-2507 620,-2507q773 -2918 620 -2507);"/>
+                    <Edge cubics="!506 -4450(;613,-3801 651,-3153 620,-2507q506 -4450Q667 -3476q620 -2507);"/>
+                    <Edge cubics="!602 -1788(;609,-1784 615,-1779 620,-1774q602 -1788Q612 -1782q620 -1774);"/>
+                    <Edge cubics="!509 -1816(;549,-1811 580,-1802 602,-1788q509 -1816Q569 -1809q602 -1788);"/>
+                    <Edge cubics="!515 -897(;499,-895 483,-894 466,-894q515 -897Q491 -894q466 -894);"/>
+                    <Edge cubics="!522 -963(;513,-962 504,-961 495,-960q522 -963Q508 -961q495 -960);"/>
+                    <Edge cubics="!540 -967(;534,-966 528,-964 522,-963q540 -967Q531 -965q522 -963);"/>
+                    <Edge cubics="!513 -871(;495,-868 477,-867 458,-867q513 -871Q486 -867q458 -867);"/>
+                    <Edge cubics="!560 -908(;545,-903 530,-900 515,-897q560 -908Q538 -901q515 -897);"/>
+                    <Edge cubics="!584 -889(;561,-880 537,-874 513,-871q584 -889Q549 -876q513 -871);"/>
+                    <Edge cubics="!584 -845(;584,-845 1042,-561 1042,-561q584 -845 1042 -561);"/>
+                    <Edge cubics="!513 -871(;513,-871 408,984 408,984q513 -871 408 984);"/>
+                    <Edge cubics="!602 -1788(;602,-1788 522,-963 522,-963q602 -1788 522 -963);"/>
+                    <Edge cubics="!-1763 -2824(;-1766,-2819 -1769,-2814 -1772,-2809q-1763 -2824Q-1768 -2817q-1772 -2809);"/>
+                    <Edge cubics="!-967 -1677(;-967,-1677 -967,-1427 -967,-1427q-967 -1677 -967 -1427);"/>
+                    <Edge cubics="!-1502 -1520(;-1502,-1520 -1147,-1057 -1147,-1057q-1502 -1520 -1147 -1057);"/>
+                    <Edge cubics="!-967 -1427(;-967,-1427 -1502,-1520 -1502,-1520q-967 -1427 -1502 -1520);"/>
+                    <Edge cubics="!-1147 -1057(;-1147,-1057 -937,-957 -937,-957q-1147 -1057 -937 -957);"/>
+                    <Edge cubics="!-937 -957(;-937,-957 -1246,-647 -1246,-647q-937 -957 -1246 -647);"/>
+                    <Edge cubics="!-935 -123(;-976,-104 -1017,-85 -1060,-64q-935 -123Q-996 -95q-1060 -64);"/>
+                    <Edge cubics="!-867 -598(;-966,-535 -1068,-473 -1171,-412q-867 -598Q-1016 -503q-1171 -412);"/>
+                    <Edge cubics="!-1060 -64(;-1257,28 -1478,129 -1724,240q-1060 -64Q-1355 74q-1724 240);"/>
+                    <Edge cubics="!-1246 -647(;-1246,-647 -1171,-412 -1171,-412q-1246 -647 -1171 -412);"/>
+                    <Edge cubics="!-1171 -412(;-1218,-385 -1264,-359 -1311,-333q-1171 -412Q-1241 -372q-1311 -333);"/>
+                    <Edge cubics="!-1060 -64(;-1060,-64 -948,288 -948,288q-1060 -64 -948 288);"/>
+                    <Edge cubics="!-948 288(;-948,288 -287,643 -287,643q-948 288 -287 643);"/>
+                    <Edge cubics="!-287 643(;-287,643 -26,991 -26,991q-287 643 -26 991);"/>
+                    <Edge cubics="!-26 991(;-26,991 408,984 408,984q-26 991 408 984);"/>
+                    <Edge cubics="!-1230 -275(;-1230,-275 -927,-423 -927,-423q-1230 -275 -927 -423);"/>
+                    <Edge cubics="!-1053 -399(;-1053,-399 -1311,-333 -1311,-333q-1053 -399 -1311 -333);"/>
+                    <Edge cubics="!419 -4189(;423,-4190 427,-4190 432,-4190q419 -4189Q425 -4190q432 -4190);"/>
+                    <Edge cubics="!446 -4189(;464,-4186 480,-4178 494,-4164q446 -4189Q473 -4185q494 -4164);"/>
+                    <Edge cubics="!432 -4190(;437,-4190 441,-4190 446,-4189q432 -4190Q439 -4190q446 -4189);"/>
+                    <Edge cubics="!370 -4040(;353,-4057 344,-4078 344,-4102q370 -4040Q344 -4066q344 -4102);"/>
+                    <Edge cubics="!494 -4040(;477,-4023 456,-4014 432,-4014q494 -4040Q468 -4014q432 -4014);"/>
+                    <Edge cubics="!520 -4102(;520,-4078 511,-4057 494,-4040q520 -4102Q520 -4066q494 -4040);"/>
+                    <Edge cubics="!432 -4014(;408,-4014 387,-4023 370,-4040q432 -4014Q396 -4014q370 -4040);"/>
+                    <Edge cubics="!370 -4164(;384,-4178 400,-4186 419,-4189q370 -4164Q391 -4185q419 -4189);"/>
+                    <Edge cubics="!494 -4164(;511,-4147 520,-4126 520,-4102q494 -4164Q520 -4138q520 -4102);"/>
+                    <Edge cubics="!344 -4102(;344,-4126 353,-4147 370,-4164q344 -4102Q344 -4138q370 -4164);"/>
+                    <Edge cubics="!491 -3258(;495,-3259 499,-3259 504,-3259q491 -3258Q497 -3259q504 -3259);"/>
+                    <Edge cubics="!518 -3258(;536,-3255 552,-3247 566,-3233q518 -3258Q545 -3254q566 -3233);"/>
+                    <Edge cubics="!504 -3259(;509,-3259 513,-3259 518,-3258q504 -3259Q511 -3259q518 -3258);"/>
+                    <Edge cubics="!442 -3109(;425,-3126 416,-3147 416,-3171q442 -3109Q416 -3135q416 -3171);"/>
+                    <Edge cubics="!566 -3109(;549,-3092 528,-3083 504,-3083q566 -3109Q540 -3083q504 -3083);"/>
+                    <Edge cubics="!592 -3171(;592,-3147 583,-3126 566,-3109q592 -3171Q592 -3135q566 -3109);"/>
+                    <Edge cubics="!504 -3083(;480,-3083 459,-3092 442,-3109q504 -3083Q468 -3083q442 -3109);"/>
+                    <Edge cubics="!442 -3233(;456,-3247 472,-3255 491,-3258q442 -3233Q463 -3254q491 -3258);"/>
+                    <Edge cubics="!566 -3233(;583,-3216 592,-3195 592,-3171q566 -3233Q592 -3207q592 -3171);"/>
+                    <Edge cubics="!416 -3171(;416,-3195 425,-3216 442,-3233q416 -3171Q416 -3207q442 -3233);"/>
+                    <Edge cubics="!491 -2356(;495,-2357 499,-2357 504,-2357q491 -2356Q497 -2357q504 -2357);"/>
+                    <Edge cubics="!518 -2356(;536,-2353 552,-2345 566,-2331q518 -2356Q545 -2352q566 -2331);"/>
+                    <Edge cubics="!504 -2357(;509,-2357 513,-2357 518,-2356q504 -2357Q511 -2357q518 -2356);"/>
+                    <Edge cubics="!442 -2207(;425,-2224 416,-2245 416,-2269q442 -2207Q416 -2233q416 -2269);"/>
+                    <Edge cubics="!566 -2207(;549,-2190 528,-2181 504,-2181q566 -2207Q540 -2181q504 -2181);"/>
+                    <Edge cubics="!592 -2269(;592,-2245 583,-2224 566,-2207q592 -2269Q592 -2233q566 -2207);"/>
+                    <Edge cubics="!504 -2181(;480,-2181 459,-2190 442,-2207q504 -2181Q468 -2181q442 -2207);"/>
+                    <Edge cubics="!442 -2331(;456,-2345 472,-2353 491,-2356q442 -2331Q463 -2352q491 -2356);"/>
+                    <Edge cubics="!566 -2331(;583,-2314 592,-2293 592,-2269q566 -2331Q592 -2305q592 -2269);"/>
+                    <Edge cubics="!416 -2269(;416,-2293 425,-2314 442,-2331q416 -2269Q416 -2305q442 -2331);"/>
+                    <Edge cubics="!419 -1470(;423,-1471 427,-1471 432,-1471q419 -1470Q425 -1471q432 -1471);"/>
+                    <Edge cubics="!446 -1470(;464,-1467 480,-1459 494,-1445q446 -1470Q473 -1466q494 -1445);"/>
+                    <Edge cubics="!432 -1471(;437,-1471 441,-1471 446,-1470q432 -1471Q439 -1471q446 -1470);"/>
+                    <Edge cubics="!370 -1321(;353,-1338 344,-1359 344,-1383q370 -1321Q344 -1347q344 -1383);"/>
+                    <Edge cubics="!494 -1321(;477,-1304 456,-1295 432,-1295q494 -1321Q468 -1295q432 -1295);"/>
+                    <Edge cubics="!520 -1383(;520,-1359 511,-1338 494,-1321q520 -1383Q520 -1347q494 -1321);"/>
+                    <Edge cubics="!432 -1295(;408,-1295 387,-1304 370,-1321q432 -1295Q396 -1295q370 -1321);"/>
+                    <Edge cubics="!370 -1445(;384,-1459 400,-1467 419,-1470q370 -1445Q391 -1466q419 -1470);"/>
+                    <Edge cubics="!494 -1445(;511,-1428 520,-1407 520,-1383q494 -1445Q520 -1419q520 -1383);"/>
+                    <Edge cubics="!344 -1383(;344,-1407 353,-1428 370,-1445q344 -1383Q344 -1419q370 -1445);"/>
+                    <Edge cubics="!350 -560(;354,-561 358,-561 363,-561q350 -560Q356 -561q363 -561);"/>
+                    <Edge cubics="!377 -560(;395,-557 411,-549 425,-535q377 -560Q404 -556q425 -535);"/>
+                    <Edge cubics="!363 -561(;368,-561 372,-561 377,-560q363 -561Q370 -561q377 -560);"/>
+                    <Edge cubics="!301 -411(;284,-428 275,-449 275,-473q301 -411Q275 -437q275 -473);"/>
+                    <Edge cubics="!425 -411(;408,-394 387,-385 363,-385q425 -411Q399 -385q363 -385);"/>
+                    <Edge cubics="!451 -473(;451,-449 442,-428 425,-411q451 -473Q451 -437q425 -411);"/>
+                    <Edge cubics="!363 -385(;339,-385 318,-394 301,-411q363 -385Q327 -385q301 -411);"/>
+                    <Edge cubics="!301 -535(;315,-549 331,-557 350,-560q301 -535Q322 -556q350 -560);"/>
+                    <Edge cubics="!425 -535(;442,-518 451,-497 451,-473q425 -535Q451 -509q451 -473);"/>
+                    <Edge cubics="!275 -473(;275,-497 284,-518 301,-535q275 -473Q275 -509q301 -535);"/>
+                    <Edge cubics="!287 490(;291,489 295,489 300,489q287 490Q293 489q300 489);"/>
+                    <Edge cubics="!314 490(;332,493 348,501 362,515q314 490Q341 494q362 515);"/>
+                    <Edge cubics="!300 489(;305,489 309,489 314,490q300 489Q307 489q314 490);"/>
+                    <Edge cubics="!238 639(;221,622 212,601 212,577q238 639Q212 613q212 577);"/>
+                    <Edge cubics="!362 639(;345,656 324,665 300,665q362 639Q336 665q300 665);"/>
+                    <Edge cubics="!388 577(;388,601 379,622 362,639q388 577Q388 613q362 639);"/>
+                    <Edge cubics="!300 665(;276,665 255,656 238,639q300 665Q264 665q238 639);"/>
+                    <Edge cubics="!238 515(;252,501 268,493 287,490q238 515Q259 494q287 490);"/>
+                    <Edge cubics="!362 515(;379,532 388,553 388,577q362 515Q388 541q388 577);"/>
+                    <Edge cubics="!212 577(;212,553 221,532 238,515q212 577Q212 541q238 515);"/>
+                    <Edge cubics="!-1061 -5006(;-1010,-5003 -982,-4997 -977,-4986q-1061 -5006Q-984 -5002q-977 -4986);"/>
+                    <Edge cubics="!-842 -5010(;-851,-5020 -859,-5030 -866,-5039q-842 -5010Q-855 -5025q-866 -5039);"/>
+                    <Edge cubics="!-761 -4933(;-792,-4959 -819,-4985 -842,-5010q-761 -4933Q-808 -4972q-842 -5010);"/>
+                    <Edge cubics="!-977 -4986(;-940,-4900 -905,-4819 -873,-4744q-977 -4986Q-921 -4857q-873 -4744);"/>
+                    <Edge cubics="!-866 -5039(;-913,-5031 -978,-5020 -1061,-5006q-866 -5039Q-937 -5027q-1061 -5006);"/>
+                    <Edge cubics="!-977 -4986(;-977,-4986 -842,-5010 -842,-5010q-977 -4986 -842 -5010);"/>
+                    <Edge cubics="!-718 -3901(;-718,-3901 -651,-3955 -651,-3955q-718 -3901 -651 -3955);"/>
+                    <Edge cubics="!-651 -3955(;-613,-4011 -613,-4080 -651,-4161q-651 -3955Q-594 -4039q-651 -4161);"/>
+                    <Edge cubics="!-651 -3955(;-651,-3955 57,-3288 57,-3288q-651 -3955 57 -3288);"/>
+                    <Edge cubics="!-945 -6030(;-972,-5829 -1025,-5633 -1105,-5442q-945 -6030Q-985 -5729q-1105 -5442);"/>
+                    <Edge cubics="!-764 -4124(;-724,-4029 -722,-3971 -759,-3951q-764 -4124Q-704 -3981q-759 -3951);"/>
+                    <Edge cubics="!-1126 -4995(;-1141,-4993 -1156,-4990 -1171,-4987q-1126 -4995Q-1149 -4992q-1171 -4987);"/>
+                    <Edge cubics="!-1061 -5006(;-1083,-5003 -1105,-4999 -1126,-4995q-1061 -5006Q-1094 -5001q-1126 -4995);"/>
+                    <Edge cubics="!-790 -3902(;-790,-3902 -790,-3901 -790,-3901q-790 -3902 -790 -3901);"/>
+                    <Edge cubics="!-779 -3938(;-779,-3938 -790,-3902 -790,-3902q-779 -3938 -790 -3902);"/>
+                    <Edge cubics="!-759 -3951(;-759,-3951 -758,-3948 -758,-3948q-759 -3951 -758 -3948);"/>
+                    <Edge cubics="!-754 -3929(;-741,-3922 -729,-3913 -718,-3901q-754 -3929Q-735 -3919q-718 -3901);"/>
+                    <Edge cubics="!-758 -3948(;-765,-3945 -772,-3941 -779,-3938q-758 -3948Q-768 -3943q-779 -3938);"/>
+                    <Edge cubics="!-779 -3938(;-770,-3936 -762,-3933 -754,-3929q-779 -3938Q-766 -3935q-754 -3929);"/>
+                    <Edge cubics="!-722 -4174(;-681,-4062 -693,-3987 -758,-3948q-722 -4174Q-661 -4006q-758 -3948);"/>
+                    <Edge cubics="!-1126 -4995(;-1126,-4995 -764,-4124 -764,-4124q-1126 -4995 -764 -4124);"/>
+                    <Edge cubics="!-785 -3940(;-783,-3939 -781,-3939 -779,-3938q-785 -3940Q-782 -3939q-779 -3938);"/>
+                    <Edge cubics="!-799 -3941(;-794,-3941 -790,-3941 -785,-3940q-799 -3941Q-792 -3941q-785 -3940);"/>
+                    <Edge cubics="!-727 -5098(;-729,-5099 -731,-5101 -732,-5102q-727 -5098Q-730 -5100q-732 -5102);"/>
+                    <Edge cubics="!-721 -5093(;-723,-5095 -725,-5097 -727,-5098q-721 -5093Q-724 -5096q-727 -5098);"/>
+                    <Edge cubics="!-647 -5037(;-650,-5039 -654,-5041 -657,-5044q-647 -5037Q-652 -5040q-657 -5044);"/>
+                    <Edge cubics="!-625 -4838(;-632,-4842 -640,-4846 -647,-4851q-625 -4838Q-636 -4844q-647 -4851);"/>
+                    <Edge cubics="!-647 -4851(;-682,-4872 -715,-4896 -746,-4921q-647 -4851Q-699 -4883q-746 -4921);"/>
+                    <Edge cubics="!-1406 -5134(;-1413,-5121 -1419,-5109 -1426,-5098q-1406 -5134Q-1416 -5115q-1426 -5098);"/>
+                    <Edge cubics="!-692 -4288(;-676,-4241 -662,-4198 -651,-4161q-692 -4288Q-668 -4217q-651 -4161);"/>
+                    <Edge cubics="!-1242 -5167(;-1256,-5144 -1270,-5121 -1284,-5098q-1242 -5167Q-1263 -5132q-1284 -5098);"/>
+                    <Edge cubics="!-853 -4697(;-784,-4534 -731,-4397 -692,-4288q-853 -4697Q-750 -4452q-692 -4288);"/>
+                    <Edge cubics="!-273 -4858(;-418,-4905 -542,-4964 -647,-5037q-273 -4858Q-490 -4928q-647 -5037);"/>
+                    <Edge cubics="!-2185 -4706(;-2185,-4706 -2251,-4785 -2251,-4785q-2185 -4706 -2251 -4785);"/>
+                    <Edge cubics="!-3288 -4429(;-3288,-4429 -3060,-4303 -3060,-4303q-3288 -4429 -3060 -4303);"/>
+                    <Edge cubics="!-3131 -4500(;-3131,-4500 -2993,-4368 -2993,-4368q-3131 -4500 -2993 -4368);"/>
+                    <Edge cubics="!-3131 -4500(;-3185,-4477 -3237,-4453 -3288,-4429q-3131 -4500Q-3212 -4465q-3288 -4429);"/>
+                    <Edge cubics="!-1048 -3762(;-1049,-3773 -1042,-3784 -1028,-3796q-1048 -3762Q-1049 -3778q-1028 -3796);"/>
+                    <Edge cubics="!-1507 -3878(;-1507,-3878 -2185,-4706 -2185,-4706q-1507 -3878 -2185 -4706);"/>
+                    <Edge cubics="!-1028 -3886(;-1031,-3907 -1036,-3931 -1042,-3959q-1028 -3886Q-1033 -3917q-1042 -3959);"/>
+                    <Edge cubics="!-841 -3972(;-841,-3972 -780,-4001 -780,-4001q-841 -3972 -780 -4001);"/>
+                    <Edge cubics="!-886 -4018(;-886,-4018 -788,-4053 -788,-4053q-886 -4018 -788 -4053);"/>
+                    <Edge cubics="!-886 -4018(;-869,-3999 -854,-3984 -841,-3972q-886 -4018Q-860 -3990q-841 -3972);"/>
+                    <Edge cubics="!-1023 -4010(;-1023,-4010 -939,-4046 -939,-4046q-1023 -4010 -939 -4046);"/>
+                    <Edge cubics="!-939 -4046(;-912,-4036 -895,-4027 -886,-4018q-939 -4046Q-899 -4031q-886 -4018);"/>
+                    <Edge cubics="!-1042 -3959(;-1045,-3971 -1038,-3988 -1023,-4010q-1042 -3959Q-1046 -3977q-1023 -4010);"/>
+                    <Edge cubics="!-788 -4053(;-759,-4042 -757,-4025 -780,-4001q-788 -4053Q-745 -4037q-780 -4001);"/>
+                    <Edge cubics="!-807 -3944(;-804,-3943 -801,-3942 -799,-3941q-807 -3944Q-802 -3942q-799 -3941);"/>
+                    <Edge cubics="!-841 -3972(;-826,-3958 -815,-3949 -807,-3944q-841 -3972Q-819 -3951q-807 -3944);"/>
+                    <Edge cubics="!-922 -3944(;-922,-3944 -955,-3828 -955,-3828q-922 -3944 -955 -3828);"/>
+                    <Edge cubics="!-828 -3778(;-828,-3778 -843,-3731 -843,-3731q-828 -3778 -843 -3731);"/>
+                    <Edge cubics="!-955 -3828(;-955,-3828 -843,-3731 -843,-3731q-955 -3828 -843 -3731);"/>
+                    <Edge cubics="!-1542 -3753(;-1542,-3753 -1542,-3752 -1542,-3752q-1542 -3753 -1542 -3752);"/>
+                    <Edge cubics="!-1338 -3758(;-1338,-3758 -1364,-3826 -1364,-3826q-1338 -3758 -1364 -3826);"/>
+                    <Edge cubics="!-1028 -3796(;-1025,-3799 -1023,-3803 -1022,-3810q-1028 -3796Q-1024 -3800q-1022 -3810);"/>
+                    <Edge cubics="!-1022 -3810(;-1020,-3825 -1022,-3851 -1028,-3886q-1022 -3810Q-1019 -3833q-1028 -3886);"/>
+                    <Edge cubics="!-860 -3677(;-860,-3677 -1022,-3810 -1022,-3810q-860 -3677 -1022 -3810);"/>
+                    <Edge cubics="!-860 -3677(;-860,-3677 -877,-3622 -877,-3622q-860 -3677 -877 -3622);"/>
+                    <Edge cubics="!-1042 -3959(;-1042,-3959 -1364,-3826 -1364,-3826q-1042 -3959 -1364 -3826);"/>
+                    <Edge cubics="!-1338 -3758(;-1338,-3758 -1028,-3886 -1028,-3886q-1338 -3758 -1028 -3886);"/>
+                    <Edge cubics="!-1498 -3823(;-1529,-3794 -1543,-3771 -1542,-3753q-1498 -3823Q-1544 -3780q-1542 -3753);"/>
+                    <Edge cubics="!-1364 -3826(;-1361,-3840 -1375,-3850 -1406,-3855q-1364 -3826Q-1360 -3847q-1406 -3855);"/>
+                    <Edge cubics="!-1406 -3855(;-1406,-3855 -1498,-3823 -1498,-3823q-1406 -3855 -1498 -3823);"/>
+                    <Edge cubics="!-1205 -3613(;-1205,-3613 -1236,-3679 -1236,-3679q-1205 -3613 -1236 -3679);"/>
+                    <Edge cubics="!-1048 -3762(;-1048,-3762 -1236,-3679 -1236,-3679q-1048 -3762 -1236 -3679);"/>
+                    <Edge cubics="!-1236 -3679(;-1236,-3679 -1338,-3758 -1338,-3758q-1236 -3679 -1338 -3758);"/>
+                    <Edge cubics="!-1508 -3538(;-1508,-3538 -1441,-3364 -1441,-3364q-1508 -3538 -1441 -3364);"/>
+                    <Edge cubics="!-1305 -3594(;-1320,-3586 -1336,-3585 -1354,-3592q-1305 -3594Q-1327 -3582q-1354 -3592);"/>
+                    <Edge cubics="!-1407 -3683(;-1404,-3702 -1395,-3715 -1380,-3723q-1407 -3683Q-1402 -3711q-1380 -3723);"/>
+                    <Edge cubics="!-1340 -3729(;-1337,-3728 -1334,-3727 -1331,-3726q-1340 -3729Q-1336 -3728q-1331 -3726);"/>
+                    <Edge cubics="!-1293 -3695(;-1292,-3694 -1291,-3692 -1290,-3690q-1293 -3695Q-1292 -3693q-1290 -3690);"/>
+                    <Edge cubics="!-1331 -3726(;-1316,-3720 -1303,-3710 -1293,-3695q-1331 -3726Q-1308 -3717q-1293 -3695);"/>
+                    <Edge cubics="!-1354 -3592(;-1363,-3595 -1371,-3600 -1378,-3606q-1354 -3592Q-1368 -3597q-1378 -3606);"/>
+                    <Edge cubics="!-1290 -3690(;-1287,-3684 -1284,-3678 -1281,-3671q-1290 -3690Q-1285 -3681q-1281 -3671);"/>
+                    <Edge cubics="!-1353 -3730(;-1349,-3731 -1345,-3730 -1340,-3729q-1353 -3730Q-1347 -3731q-1340 -3729);"/>
+                    <Edge cubics="!-1281 -3671(;-1281,-3670 -1281,-3669 -1280,-3668q-1281 -3671Q-1281 -3670q-1280 -3668);"/>
+                    <Edge cubics="!-1380 -3723(;-1372,-3728 -1363,-3730 -1353,-3730q-1380 -3723Q-1368 -3730q-1353 -3730);"/>
+                    <Edge cubics="!-1278 -3660(;-1277,-3652 -1277,-3644 -1278,-3635q-1278 -3660Q-1276 -3648q-1278 -3635);"/>
+                    <Edge cubics="!-1277 -3666(;-1277,-3666 -1278,-3660 -1278,-3660q-1277 -3666 -1278 -3660);"/>
+                    <Edge cubics="!-1278 -3635(;-1280,-3624 -1284,-3615 -1289,-3608q-1278 -3635Q-1281 -3619q-1289 -3608);"/>
+                    <Edge cubics="!-1280 -3668(;-1279,-3666 -1279,-3663 -1278,-3660q-1280 -3668Q-1279 -3665q-1278 -3660);"/>
+                    <Edge cubics="!-1277 -3666(;-1277,-3666 -1280,-3668 -1280,-3668q-1277 -3666 -1280 -3668);"/>
+                    <Edge cubics="!-1289 -3608(;-1293,-3603 -1298,-3598 -1305,-3594q-1289 -3608Q-1295 -3600q-1305 -3594);"/>
+                    <Edge cubics="!-1289 -3608(;-1289,-3608 -1295,-3580 -1295,-3580q-1289 -3608 -1295 -3580);"/>
+                    <Edge cubics="!-1421 -3800(;-1421,-3800 -1542,-3753 -1542,-3753q-1421 -3800 -1542 -3753);"/>
+                    <Edge cubics="!-1516 -3703(;-1516,-3703 -1508,-3688 -1508,-3688q-1516 -3703 -1508 -3688);"/>
+                    <Edge cubics="!-1542 -3753(;-1542,-3753 -1516,-3703 -1516,-3703q-1542 -3753 -1516 -3703);"/>
+                    <Edge cubics="!-1542 -3752(;-1580,-3700 -1569,-3679 -1508,-3688q-1542 -3752Q-1599 -3674q-1508 -3688);"/>
+                    <Edge cubics="!-1408 -3666(;-1409,-3671 -1408,-3677 -1407,-3683q-1408 -3666Q-1409 -3674q-1407 -3683);"/>
+                    <Edge cubics="!-1397 -3629(;-1404,-3641 -1407,-3653 -1408,-3666q-1397 -3629Q-1407 -3647q-1408 -3666);"/>
+                    <Edge cubics="!-1516 -3703(;-1516,-3703 -1408,-3666 -1408,-3666q-1516 -3703 -1408 -3666);"/>
+                    <Edge cubics="!-1575 -2839(;-1575,-2839 -1655,-2643 -1655,-2643q-1575 -2839 -1655 -2643);"/>
+                    <Edge cubics="!-1655 -2643(;-1655,-2643 -967,-1677 -967,-1677q-1655 -2643 -967 -1677);"/>
+                    <Edge cubics="!-2214 -1290(;-2214,-1290 -1791,-58 -1791,-58q-2214 -1290 -1791 -58);"/>
+                    <Edge cubics="!-1655 -2643(;-1655,-2643 -2214,-1290 -2214,-1290q-1655 -2643 -2214 -1290);"/>
+                    <Edge cubics="!-2289 -1367(;-2289,-1367 -2238,-1233 -2238,-1233q-2289 -1367 -2238 -1233);"/>
+                    <Edge cubics="!-2214 -1290(;-2214,-1290 -2238,-1233 -2238,-1233q-2214 -1290 -2238 -1233);"/>
+                    <Edge cubics="!-2262 -1430(;-2262,-1430 -2289,-1367 -2289,-1367q-2262 -1430 -2289 -1367);"/>
+                    <Edge cubics="!-1507 -3878(;-1507,-3878 -832,-4123 -832,-4123q-1507 -3878 -832 -4123);"/>
+                    <Edge cubics="!-1171 -4987(;-1179,-4986 -1187,-4984 -1195,-4983q-1171 -4987Q-1183 -4985q-1195 -4983);"/>
+                    <Edge cubics="!-1177 -4941(;-1177,-4941 -1195,-4983 -1195,-4983q-1177 -4941 -1195 -4983);"/>
+                    <Edge cubics="!-832 -4123(;-832,-4123 -1177,-4941 -1177,-4941q-832 -4123 -1177 -4941);"/>
+                    <Edge cubics="!-1177 -4941(;-1529,-4888 -1865,-4809 -2185,-4706q-1177 -4941Q-1705 -4861q-2185 -4706);"/>
+                    <Edge cubics="!-1712 -3681(;-1611,-3748 -1554,-3771 -1542,-3752q-1712 -3681Q-1560 -3781q-1542 -3752);"/>
+                    <Edge cubics="!-2251 -4785(;-2264,-4782 -2277,-4778 -2290,-4775q-2251 -4785Q-2271 -4780q-2290 -4775);"/>
+                    <Edge cubics="!-1647 -3964(;-1647,-3964 -1507,-3878 -1507,-3878q-1647 -3964 -1507 -3878);"/>
+                    <Edge cubics="!-2290 -4775(;-2290,-4775 -1647,-3964 -1647,-3964q-2290 -4775 -1647 -3964);"/>
+                    <Edge cubics="!-875 -7292(;-890,-7267 -903,-7243 -913,-7218q-875 -7292Q-898 -7255q-913 -7218);"/>
+                    <Edge cubics="!-1081 -7314(;-1094,-7284 -1104,-7252 -1109,-7218q-1081 -7314Q-1101 -7269q-1109 -7218);"/>
+                    <Edge cubics="!-913 -7218(;-934,-7167 -946,-7115 -948,-7062q-913 -7218Q-945 -7141q-948 -7062);"/>
+                    <Edge cubics="!-1109 -7218(;-1118,-7165 -1117,-7107 -1106,-7044q-1109 -7218Q-1122 -7139q-1106 -7044);"/>
+                    <Edge cubics="!-1389 -7229(;-1389,-7226 -1388,-7222 -1387,-7218q-1389 -7229Q-1389 -7224q-1387 -7218);"/>
+                    <Edge cubics="!-1538 -7218(;-1539,-7221 -1539,-7224 -1539,-7227q-1538 -7218Q-1539 -7223q-1539 -7227);"/>
+                    <Edge cubics="!-1397 -6798(;-1478,-6962 -1525,-7102 -1538,-7218q-1397 -6798Q-1519 -7044q-1538 -7218);"/>
+                    <Edge cubics="!-1387 -7218(;-1367,-7097 -1329,-6971 -1272,-6842q-1387 -7218Q-1357 -7036q-1272 -6842);"/>
+                    <Edge cubics="!-653 -5130(;-680,-5152 -703,-5173 -724,-5193q-653 -5130Q-693 -5163q-724 -5193);"/>
+                    <Edge cubics="!552 -4907(;509,-4888 457,-4873 396,-4862q552 -4907Q488 -4879q396 -4862);"/>
+                    <Edge cubics="!-149 -4897(;-154,-4898 -158,-4900 -162,-4901q-149 -4897Q-156 -4899q-162 -4901);"/>
+                    <Edge cubics="!316 -4851(;176,-4839 21,-4854 -149,-4897q316 -4851Q106 -4833q-149 -4897);"/>
+                    <Edge cubics="!396 -4862(;370,-4857 343,-4854 316,-4851q396 -4862Q357 -4855q316 -4851);"/>
+                    <Edge cubics="!-161 -4790(;-161,-4790 -173,-4677 -173,-4677q-161 -4790 -173 -4677);"/>
+                    <Edge cubics="!-173 -4677(;-195,-4682 -217,-4686 -238,-4691q-173 -4677Q-206 -4684q-238 -4691);"/>
+                    <Edge cubics="!297 -4655(;148,-4639 -8,-4646 -173,-4677q297 -4655Q74 -4631q-173 -4677);"/>
+                    <Edge cubics="!1249 -1759(;1249,-1759 1124,-975 1124,-975q1249 -1759 1124 -975);"/>
+                    <Edge cubics="!-1385 -3613(;-1390,-3618 -1394,-3624 -1397,-3629q-1385 -3613Q-1392 -3621q-1397 -3629);"/>
+                    <Edge cubics="!-1378 -3606(;-1381,-3608 -1383,-3610 -1385,-3613q-1378 -3606Q-1382 -3609q-1385 -3613);"/>
+                    <Edge cubics="!-1508 -3559(;-1508,-3559 -1629,-3506 -1629,-3506q-1508 -3559 -1629 -3506);"/>
+                    <Edge cubics="!-1508 -3559(;-1508,-3559 -1508,-3538 -1508,-3538q-1508 -3559 -1508 -3538);"/>
+                    <Edge cubics="!-1629 -3506(;-1629,-3506 -1522,-3256 -1522,-3256q-1629 -3506 -1522 -3256);"/>
+                    <Edge cubics="!-1528 -2981(;-1558,-2889 -1574,-2842 -1575,-2839q-1528 -2981Q-1573 -2843q-1575 -2839);"/>
+                    <Edge cubics="!-1522 -3256(;-1496,-3165 -1498,-3073 -1528,-2981q-1522 -3256Q-1483 -3119q-1528 -2981);"/>
+                    <Edge cubics="!-1712 -3681(;-1712,-3681 -1629,-3506 -1629,-3506q-1712 -3681 -1629 -3506);"/>
+                    <Edge cubics="!-1508 -3688(;-1508,-3688 -1508,-3559 -1508,-3559q-1508 -3688 -1508 -3559);"/>
+                    <Edge cubics="!-1635 -3169(;-1660,-3032 -1703,-2917 -1763,-2824q-1635 -3169Q-1673 -2964q-1763 -2824);"/>
+                    <Edge cubics="!-1421 -3800(;-1421,-3800 -1387,-3800 -1387,-3800q-1421 -3800 -1387 -3800);"/>
+                    <Edge cubics="!-1387 -3800(;-1387,-3800 -1353,-3730 -1353,-3730q-1387 -3800 -1353 -3730);"/>
+                    <Edge cubics="!-1387 -3800(;-1387,-3800 -1516,-3703 -1516,-3703q-1387 -3800 -1516 -3703);"/>
+                    <Edge cubics="!-929 -4002(;-929,-4002 -1042,-3959 -1042,-3959q-929 -4002 -1042 -3959);"/>
+                    <Edge cubics="!-807 -3944(;-807,-3944 -865,-3944 -865,-3944q-807 -3944 -865 -3944);"/>
+                    <Edge cubics="!-929 -4002(;-929,-4002 -865,-3944 -865,-3944q-929 -4002 -865 -3944);"/>
+                    <Edge cubics="!-865 -3944(;-865,-3944 -922,-3944 -922,-3944q-865 -3944 -922 -3944);"/>
+                    <Edge cubics="!-2588 -4183(;-2463,-4169 -2347,-4112 -2233,-4012q-2588 -4183Q-2405 -4165q-2233 -4012);"/>
+                    <Edge cubics="!-2307 -2383(;-2323,-2379 -2344,-2373 -2365,-2369q-2307 -2383 -2365 -2369);"/>
+                    <Edge cubics="!-2233 -4012(;-2066,-3863 -1956,-3663 -1902,-3414q-2233 -4012Q-1983 -3788q-1902 -3414);"/>
+                    <Edge cubics="!-3220 -3129(;-3274,-3378 -3257,-3605 -3166,-3809q-3220 -3129Q-3301 -3503q-3166 -3809);"/>
+                    <Edge cubics="!-1902 -3414(;-1848,-3164 -1865,-2938 -1956,-2734q-1902 -3414Q-1820 -3039q-1956 -2734);"/>
+                    <Edge cubics="!-2723 -4181(;-2677,-4188 -2633,-4189 -2588,-4183q-2723 -4181Q-2655 -4191q-2588 -4183);"/>
+                    <Edge cubics="!-2431 -2358(;-2431,-2358 -2307,-2383 -2307,-2383q-2431 -2358 -2307 -2383);"/>
+                    <Edge cubics="!-2116 -4037(;-1949,-3888 -1839,-3689 -1785,-3440q-2116 -4037Q-1866 -3814q-1785 -3440);"/>
+                    <Edge cubics="!-1785 -3440(;-1731,-3190 -1748,-2963 -1839,-2759q-1785 -3440Q-1703 -3065q-1839 -2759);"/>
+                    <Edge cubics="!-2611 -4205(;-2455,-4230 -2305,-4188 -2165,-4078q-2611 -4205Q-2378 -4243q-2165 -4078);"/>
+                    <Edge cubics="!-2165 -4078(;-2146,-4062 -2130,-4050 -2116,-4037q-2165 -4078 -2116 -4037);"/>
+                    <Edge cubics="!-2723 -4181(;-2723,-4181 -2611,-4205 -2611,-4205q-2723 -4181 -2611 -4205);"/>
+                    <Edge cubics="!-3166 -3809(;-3151,-3844 -3134,-3876 -3115,-3906q-3166 -3809Q-3143 -3861q-3115 -3906);"/>
+                    <Edge cubics="!-2763 -4173(;-2763,-4173 -2758,-4174 -2758,-4174q-2763 -4173 -2758 -4174);"/>
+                    <Edge cubics="!-2748 -4176(;-2748,-4176 -2723,-4181 -2723,-4181q-2748 -4176 -2723 -4181);"/>
+                    <Edge cubics="!-2756 -4175(;-2753,-4176 -2751,-4176 -2748,-4176q-2756 -4175Q-2752 -4176q-2748 -4176);"/>
+                    <Edge cubics="!-2765 -4172(;-2764,-4173 -2764,-4173 -2763,-4173q-2765 -4172Q-2764 -4173q-2763 -4173);"/>
+                    <Edge cubics="!-2767 -4172(;-2767,-4172 -2765,-4172 -2765,-4172q-2767 -4172 -2765 -4172);"/>
+                    <Edge cubics="!-2758 -4174(;-2757,-4175 -2757,-4175 -2756,-4175q-2758 -4174Q-2757 -4175q-2756 -4175);"/>
+                    <Edge cubics="!-2242 -4168(;-2371,-4234 -2520,-4275 -2688,-4290q-2242 -4168Q-2436 -4267q-2688 -4290);"/>
+                    <Edge cubics="!-2688 -4290(;-2857,-4306 -2981,-4310 -3060,-4303q-2688 -4290Q-2941 -4314q-3060 -4303);"/>
+                    <Edge cubics="!-2993 -4368(;-2636,-4371 -2369,-4320 -2192,-4217q-2993 -4368Q-2457 -4372q-2192 -4217);"/>
+                    <Edge cubics="!-2247 -2396(;-2247,-2396 -2195,-2407 -2195,-2407q-2247 -2396 -2195 -2407);"/>
+                    <Edge cubics="!-2244 -2409(;-2244,-2409 -2247,-2396 -2247,-2396q-2244 -2409 -2247 -2396);"/>
+                    <Edge cubics="!-2207 -2429(;-2219,-2422 -2231,-2415 -2244,-2409q-2207 -2429Q-2225 -2418q-2244 -2409);"/>
+                    <Edge cubics="!-2244 -2409(;-2265,-2399 -2286,-2390 -2307,-2383q-2244 -2409Q-2275 -2394q-2307 -2383);"/>
+                    <Edge cubics="!-2307 -2383(;-2307,-2383 -2247,-2396 -2247,-2396q-2307 -2383 -2247 -2396);"/>
+                    <Edge cubics="!-2889 -2531(;-2904,-2544 -2918,-2558 -2931,-2571q-2889 -2531Q-2911 -2551q-2931 -2571);"/>
+                    <Edge cubics="!-1839 -2759(;-1850,-2734 -1862,-2709 -1875,-2686q-1839 -2759Q-1856 -2721q-1875 -2686);"/>
+                    <Edge cubics="!-1772 -2809(;-1802,-2766 -1836,-2725 -1875,-2686q-1772 -2809Q-1817 -2744q-1875 -2686);"/>
+                    <Edge cubics="!-1956 -2734(;-1992,-2654 -2035,-2586 -2084,-2531q-1956 -2734Q-2010 -2614q-2084 -2531);"/>
+                    <Edge cubics="!-2084 -2531(;-2121,-2490 -2162,-2456 -2207,-2429q-2084 -2531Q-2140 -2470q-2207 -2429);"/>
+                    <Edge cubics="!-1875 -2686(;-1954,-2543 -2060,-2450 -2195,-2407q-1875 -2686Q-1993 -2472q-2195 -2407);"/>
+                    <Edge cubics="!-1635 -3169(;-1629,-3290 -1696,-3471 -1837,-3710q-1635 -3169Q-1626 -3351q-1837 -3710);"/>
+                    <Edge cubics="!-1837 -3710(;-1978,-3949 -2113,-4102 -2242,-4168q-1837 -3710Q-2049 -4069q-2242 -4168);"/>
+                    <Edge cubics="!-2192 -4217(;-2015,-4114 -1855,-3936 -1712,-3681q-2192 -4217Q-1927 -4063q-1712 -3681);"/>
+                    <Edge cubics="!-2365 -2369(;-2376,-2366 -2388,-2364 -2399,-2362q-2365 -2369Q-2382 -2365q-2399 -2362);"/>
+                    <Edge cubics="!-2399 -2362(;-2410,-2360 -2420,-2359 -2431,-2358q-2399 -2362Q-2415 -2359q-2431 -2358);"/>
+                    <Edge cubics="!-2598 -2370(;-2598,-2370 -2601,-2370 -2601,-2370q-2598 -2370 -2601 -2370);"/>
+                    <Edge cubics="!-2598 -2370(;-2697,-2393 -2794,-2447 -2889,-2531q-2598 -2370Q-2747 -2405q-2889 -2531);"/>
+                    <Edge cubics="!-2431 -2358(;-2487,-2353 -2543,-2357 -2598,-2370q-2431 -2358Q-2515 -2350q-2598 -2370);"/>
+                    <Edge cubics="!-1664 -2859(;-1664,-2859 -2262,-1430 -2262,-1430q-1664 -2859 -2262 -1430);"/>
+                    <Edge cubics="!-2601 -2370(;-2601,-2370 -2262,-1430 -2262,-1430q-2601 -2370 -2262 -1430);"/>
+                    <Edge cubics="!-1635 -3169(;-1620,-3060 -1630,-2956 -1664,-2859q-1635 -3169Q-1613 -3005q-1664 -2859);"/>
+                    <Edge cubics="!-3288 -4429(;-3288,-4429 -3152,-4249 -3152,-4249q-3288 -4429 -3152 -4249);"/>
+                    <Edge cubics="!-3152 -4249(;-3152,-4249 -3012,-4186 -3012,-4186q-3152 -4249 -3012 -4186);"/>
+                    <Edge cubics="!-3012 -4186(;-3012,-4186 -2956,-4086 -2956,-4086q-3012 -4186 -2956 -4086);"/>
+                    <Edge cubics="!-2956 -4086(;-2900,-4127 -2837,-4156 -2767,-4172q-2956 -4086Q-2872 -4148q-2767 -4172);"/>
+                    <Edge cubics="!-2729 -4085(;-2564,-4120 -2408,-4070 -2258,-3935q-2729 -4085Q-2483 -4137q-2258 -3935);"/>
+                    <Edge cubics="!-1959 -3392(;-1910,-3166 -1928,-2959 -2010,-2775q-1959 -3392Q-1886 -3052q-2010 -2775);"/>
+                    <Edge cubics="!-2378 -2444(;-2543,-2409 -2701,-2460 -2851,-2595q-2378 -2444Q-2625 -2391q-2851 -2595);"/>
+                    <Edge cubics="!-2010 -2775(;-2092,-2590 -2213,-2479 -2378,-2444q-2010 -2775Q-2132 -2496q-2378 -2444);"/>
+                    <Edge cubics="!-2258 -3935(;-2107,-3799 -2007,-3618 -1959,-3392q-2258 -3935Q-2031 -3732q-1959 -3392);"/>
+                    <Edge cubics="!-3149 -3138(;-3197,-3364 -3181,-3570 -3099,-3755q-3149 -3138Q-3221 -3478q-3099 -3755);"/>
+                    <Edge cubics="!-873 -5240(;-870,-5234 -867,-5228 -864,-5221q-873 -5240Q-869 -5231q-864 -5221);"/>
+                    <Edge cubics="!-843 -5222(;-848,-5229 -852,-5235 -855,-5241q-843 -5222Q-850 -5232q-855 -5241);"/>
+                    <Edge cubics="!-767 -5098(;-762,-5094 -758,-5090 -753,-5085q-767 -5098Q-760 -5092q-753 -5085);"/>
+                    <Edge cubics="!-713 -5086(;-716,-5089 -718,-5091 -721,-5093q-713 -5086Q-717 -5090q-721 -5093);"/>
+                    <Edge cubics="!-732 -5102(;-779,-5143 -816,-5183 -843,-5222q-732 -5102Q-803 -5163q-843 -5222);"/>
+                    <Edge cubics="!-864 -5221(;-843,-5181 -810,-5140 -767,-5098q-864 -5221Q-832 -5161q-767 -5098);"/>
+                    <Edge cubics="!-724 -5193(;-736,-5204 -747,-5215 -757,-5225q-724 -5193Q-742 -5210q-757 -5225);"/>
+                    <Edge cubics="!-757 -5225(;-763,-5232 -769,-5238 -774,-5244q-757 -5225Q-766 -5235q-774 -5244);"/>
+                    <Edge cubics="!-598 -5088(;-617,-5101 -636,-5115 -653,-5130q-598 -5088Q-627 -5108q-653 -5130);"/>
+                    <Edge cubics="!-774 -5244(;-816,-5292 -840,-5333 -845,-5368q-774 -5244Q-837 -5316q-845 -5368);"/>
+                    <Edge cubics="!-1228 -5191(;-1224,-5198 -1220,-5205 -1216,-5212q-1228 -5191Q-1222 -5202q-1216 -5212);"/>
+                    <Edge cubics="!-1242 -5167(;-1238,-5175 -1233,-5183 -1228,-5191q-1242 -5167Q-1236 -5179q-1228 -5191);"/>
+                    <Edge cubics="!-931 -5237(;-932,-5238 -932,-5238 -931,-5238q-931 -5237Q-932 -5238q-931 -5238);"/>
+                    <Edge cubics="!-932 -5236(;-932,-5237 -932,-5237 -931,-5237q-932 -5236Q-932 -5237q-931 -5237);"/>
+                    <Edge cubics="!-934 -5217(;-933,-5224 -933,-5230 -932,-5236q-934 -5217Q-933 -5227q-932 -5236);"/>
+                    <Edge cubics="!-997 -5212(;-995,-5219 -993,-5226 -991,-5232q-997 -5212Q-994 -5223q-991 -5232);"/>
+                    <Edge cubics="!-904 -5098(;-925,-5139 -935,-5178 -934,-5217q-904 -5098Q-936 -5159q-934 -5217);"/>
+                    <Edge cubics="!-1032 -5098(;-1019,-5138 -1008,-5176 -997,-5212q-1032 -5098Q-1013 -5158q-997 -5212);"/>
+                    <Edge cubics="!-1216 -5212(;-1175,-5286 -1138,-5363 -1105,-5442q-1216 -5212Q-1155 -5323q-1105 -5442);"/>
+                    <Edge cubics="!-873 -5048(;-876,-5053 -879,-5057 -882,-5060q-873 -5048Q-878 -5055q-882 -5060);"/>
+                    <Edge cubics="!-882 -5060(;-886,-5067 -890,-5073 -894,-5079q-882 -5060Q-888 -5070q-894 -5079);"/>
+                    <Edge cubics="!-1061 -5006(;-1056,-5021 -1052,-5035 -1047,-5049q-1061 -5006Q-1054 -5028q-1047 -5049);"/>
+                    <Edge cubics="!-1047 -5049(;-1045,-5056 -1043,-5062 -1041,-5069q-1047 -5049Q-1044 -5059q-1041 -5069);"/>
+                    <Edge cubics="!-734 -5066(;-734,-5066 -746,-4921 -746,-4921q-734 -5066 -746 -4921);"/>
+                    <Edge cubics="!-734 -5068(;-734,-5068 -734,-5066 -734,-5066q-734 -5068 -734 -5066);"/>
+                    <Edge cubics="!-657 -5044(;-668,-5052 -678,-5060 -689,-5067q-657 -5044Q-673 -5056q-689 -5067);"/>
+                    <Edge cubics="!-753 -5085(;-747,-5080 -741,-5074 -734,-5068q-753 -5085Q-744 -5077q-734 -5068);"/>
+                    <Edge cubics="!-890 -5295(;-887,-5277 -881,-5259 -873,-5240q-890 -5295Q-885 -5268q-873 -5240);"/>
+                    <Edge cubics="!-894 -5079(;-898,-5086 -901,-5092 -904,-5098q-894 -5079Q-900 -5089q-904 -5098);"/>
+                    <Edge cubics="!-1041 -5069(;-1038,-5079 -1035,-5089 -1032,-5098q-1041 -5069Q-1036 -5084q-1032 -5098);"/>
+                    <Edge cubics="!-569 -5068(;-579,-5075 -589,-5081 -598,-5088q-569 -5068Q-584 -5078q-598 -5088);"/>
+                    <Edge cubics="!-689 -5067(;-697,-5074 -705,-5080 -713,-5086q-689 -5067Q-701 -5077q-713 -5086);"/>
+                    <Edge cubics="!-855 -5241(;-873,-5272 -885,-5302 -890,-5331q-855 -5241Q-882 -5287q-890 -5331);"/>
+                    <Edge cubics="!-1374 -5192(;-1378,-5185 -1382,-5178 -1386,-5171q-1374 -5192Q-1380 -5182q-1386 -5171);"/>
+                    <Edge cubics="!-1386 -5171(;-1393,-5158 -1399,-5146 -1406,-5134q-1386 -5171Q-1396 -5152q-1406 -5134);"/>
+                    <Edge cubics="!-1394 -4940(;-1375,-4965 -1356,-4991 -1338,-5017q-1394 -4940Q-1365 -4978q-1338 -5017);"/>
+                    <Edge cubics="!-1338 -5017(;-1333,-5024 -1328,-5032 -1323,-5039q-1338 -5017Q-1331 -5028q-1323 -5039);"/>
+                    <Edge cubics="!-1497 -4994(;-1514,-4973 -1541,-4939 -1580,-4892q-1497 -4994Q-1522 -4962q-1580 -4892);"/>
+                    <Edge cubics="!-1486 -5008(;-1489,-5004 -1492,-4999 -1497,-4994q-1486 -5008Q-1490 -5002q-1497 -4994);"/>
+                    <Edge cubics="!-1479 -5017(;-1482,-5014 -1484,-5011 -1486,-5008q-1479 -5017Q-1483 -5012q-1486 -5008);"/>
+                    <Edge cubics="!-1323 -5039(;-1310,-5058 -1297,-5078 -1284,-5098q-1323 -5039Q-1303 -5068q-1284 -5098);"/>
+                    <Edge cubics="!-1426 -5098(;-1445,-5066 -1462,-5039 -1479,-5017q-1426 -5098Q-1454 -5050q-1479 -5017);"/>
+                    <Edge cubics="!624 -5153(;641,-5132 654,-5114 663,-5097q624 -5153Q649 -5122q663 -5097);"/>
+                    <Edge cubics="!732 -5060(;731,-5067 729,-5074 728,-5081q732 -5060Q730 -5070q728 -5081);"/>
+                    <Edge cubics="!728 -4992(;733,-5015 734,-5037 732,-5060q728 -4992Q735 -5026q732 -5060);"/>
+                    <Edge cubics="!673 -5075(;677,-5063 679,-5053 678,-5045q673 -5075Q679 -5057q678 -5045);"/>
+                    <Edge cubics="!673 -5076(;673,-5076 673,-5075 673,-5075q673 -5076 673 -5075);"/>
+                    <Edge cubics="!617 -4948(;610,-4943 604,-4938 597,-4933q617 -4948Q607 -4941q597 -4933);"/>
+                    <Edge cubics="!597 -4933(;584,-4924 569,-4915 552,-4907q597 -4933Q577 -4919q552 -4907);"/>
+                    <Edge cubics="!705 -4901(;710,-4902 714,-4903 719,-4903q705 -4901Q712 -4903q719 -4903);"/>
+                    <Edge cubics="!690 -4915(;689,-4914 688,-4912 687,-4911q690 -4915Q689 -4913q687 -4911);"/>
+                    <Edge cubics="!700 -4928(;697,-4923 693,-4919 690,-4915q700 -4928Q695 -4921q690 -4915);"/>
+                    <Edge cubics="!649 -4981(;640,-4970 629,-4959 617,-4948q649 -4981Q635 -4964q617 -4948);"/>
+                    <Edge cubics="!726 -4987(;721,-4966 712,-4946 700,-4928q726 -4987Q718 -4955q700 -4928);"/>
+                    <Edge cubics="!687 -4911(;670,-4890 648,-4872 621,-4855q687 -4911Q661 -4880q621 -4855);"/>
+                    <Edge cubics="!840 -4887(;842,-4888 845,-4888 848,-4887q840 -4887Q843 -4888q848 -4887);"/>
+                    <Edge cubics="!843 -4869(;842,-4875 841,-4881 840,-4887q843 -4869Q842 -4878q840 -4887);"/>
+                    <Edge cubics="!910 -4870(;911,-4863 912,-4856 913,-4849q910 -4870Q911 -4860q913 -4849);"/>
+                    <Edge cubics="!908 -4880(;909,-4877 909,-4873 910,-4870q908 -4880Q909 -4875q910 -4870);"/>
+                    <Edge cubics="!848 -4887(;862,-4888 882,-4886 908,-4880q848 -4887Q869 -4889q908 -4880);"/>
+                    <Edge cubics="!1144 -4793(;1145,-4786 1146,-4779 1147,-4772q1144 -4793Q1145 -4783q1147 -4772);"/>
+                    <Edge cubics="!1143 -4803(;1144,-4800 1144,-4796 1144,-4793q1143 -4803Q1144 -4798q1144 -4793);"/>
+                    <Edge cubics="!872 -4697(;863,-4754 854,-4812 843,-4869q872 -4697Q859 -4783q843 -4869);"/>
+                    <Edge cubics="!913 -4849(;914,-4842 915,-4834 916,-4826q913 -4849Q914 -4838q916 -4826);"/>
+                    <Edge cubics="!663 -5097(;667,-5090 670,-5083 673,-5076q663 -5097Q669 -5086q673 -5076);"/>
+                    <Edge cubics="!728 -5081(;720,-5121 700,-5161 669,-5202q728 -5081Q716 -5141q669 -5202);"/>
+                    <Edge cubics="!719 -4903(;746,-4906 776,-4903 808,-4896q719 -4903Q760 -4907q808 -4896);"/>
+                    <Edge cubics="!-1086 -5902(;-1156,-5657 -1252,-5421 -1374,-5192q-1086 -5902Q-1191 -5535q-1374 -5192);"/>
+                    <Edge cubics="!-991 -5232(;-926,-5454 -891,-5610 -888,-5699q-991 -5232Q-893 -5565q-888 -5699);"/>
+                    <Edge cubics="!-162 -4901(;-325,-4943 -461,-4999 -569,-5068q-162 -4901Q-407 -4964q-569 -5068);"/>
+                    <Edge cubics="!705 -4901(;705,-4901 728,-4992 728,-4992q705 -4901 728 -4992);"/>
+                    <Edge cubics="!908 -4880(;908,-4880 1088,-4664 1088,-4664q908 -4880 1088 -4664);"/>
+                    <Edge cubics="!633 -1975(;633,-1975 630,-1978 630,-1978q633 -1975 630 -1978);"/>
+                    <Edge cubics="!969 -3273(;969,-3273 661,-2114 661,-2114q969 -3273 661 -2114);"/>
+                    <Edge cubics="!584 -889(;584,-889 584,-845 584,-845q584 -889 584 -845);"/>
+                    <Edge cubics="!-3068 -4526(;-3089,-4517 -3110,-4509 -3131,-4500q-3068 -4526Q-3100 -4513q-3131 -4500);"/>
+                    <Edge cubics="!-3099 -3755(;-3089,-3777 -3079,-3798 -3068,-3817q-3099 -3755Q-3084 -3788q-3068 -3817);"/>
+                    <Edge cubics="!-3115 -3906(;-3100,-3931 -3085,-3954 -3068,-3975q-3115 -3906Q-3093 -3943q-3068 -3975);"/>
+                    <Edge cubics="!-3068 -3817(;-2987,-3964 -2874,-4054 -2729,-4085q-3068 -3817Q-2947 -4038q-2729 -4085);"/>
+                    <Edge cubics="!-3068 -3975(;-3035,-4019 -2997,-4056 -2956,-4086q-3068 -3975Q-3018 -4041q-2956 -4086);"/>
+                    <Edge cubics="!-2290 -4775(;-2578,-4704 -2837,-4621 -3068,-4526q-2290 -4775Q-2722 -4668q-3068 -4526);"/>
+                    <Edge cubics="!-3068 -2891(;-3103,-2966 -3130,-3049 -3149,-3138q-3068 -2891Q-3120 -3004q-3149 -3138);"/>
+                    <Edge cubics="!-3068 -2744(;-3137,-2855 -3188,-2984 -3220,-3129q-3068 -2744Q-3172 -2911q-3220 -3129);"/>
+                    <Edge cubics="!-2851 -2595(;-2942,-2677 -3014,-2776 -3068,-2891q-2851 -2595Q-2987 -2718q-3068 -2891);"/>
+                    <Edge cubics="!-2931 -2571(;-2983,-2623 -3029,-2681 -3068,-2744q-2931 -2571Q-3009 -2649q-3068 -2744);"/>
+                    <Edge cubics="!408 984(;408,984 952,984 952,984q408 984 952 984);"/>
+                    <Edge cubics="!1042 -561(;1042,-561 952,984 952,984q1042 -561 952 984);"/>
+                    <Edge cubics="!-1637 991(;-1637,991 -26,991 -26,991q-1637 991 -26 991);"/>
+                    <Edge cubics="!-1637 991(;-1637,991 -1724,240 -1724,240q-1637 991 -1724 240);"/>
+                    <Edge cubics="!1588 -4073(;1694,-3911 1741,-3722 1731,-3503q1588 -4073Q1747 -3832q1731 -3503);"/>
+                    <Edge cubics="!1731 -3503(;1720,-3284 1656,-3097 1533,-2948q1731 -3503Q1715 -3173q1533 -2948);"/>
+                    <Edge cubics="!1557 -4117(;1569,-4100 1580,-4086 1588,-4073q1557 -4117 1588 -4073);"/>
+                    <Edge cubics="!1533 -2948(;1520,-2930 1504,-2912 1487,-2896q1533 -2948Q1512 -2920q1487 -2896);"/>
+                    <Edge cubics="!1512 -2961(;1585,-3090 1625,-3268 1634,-3494q1512 -2961Q1622 -3156q1634 -3494);"/>
+                    <Edge cubics="!1545 -4132(;1549,-4127 1553,-4122 1557,-4117q1545 -4132Q1551 -4125q1557 -4117);"/>
+                    <Edge cubics="!1435 -2845(;1437,-2847 1439,-2849 1441,-2852q1435 -2845Q1438 -2848q1441 -2852);"/>
+                    <Edge cubics="!1441 -2852(;1464,-2881 1488,-2917 1512,-2961q1441 -2852Q1476 -2895q1512 -2961);"/>
+                    <Edge cubics="!1539 -3964(;1539,-3964 1538,-3949 1538,-3949q1539 -3964 1538 -3949);"/>
+                    <Edge cubics="!1545 -4132(;1545,-4132 1539,-3964 1539,-3964q1545 -4132 1539 -3964);"/>
+                    <Edge cubics="!1539 -3964(;1539,-3959 1539,-3953 1539,-3948q1539 -3964Q1539 -3956q1539 -3948);"/>
+                    <Edge cubics="!1539 -3948(;1538,-3949 1538,-3949 1538,-3949q1539 -3948Q1538 -3949q1538 -3949);"/>
+                    <Edge cubics="!1487 -2896(;1472,-2879 1454,-2862 1435,-2845q1487 -2896Q1464 -2870q1435 -2845);"/>
+                    <Edge cubics="!1435 -2845(;1435,-2845 1249,-1759 1249,-1759q1435 -2845 1249 -1759);"/>
+                    <Edge cubics="!1241 -4697(;1241,-4697 1242,-4680 1242,-4680q1241 -4697 1242 -4680);"/>
+                    <Edge cubics="!1412 -4564(;1503,-4506 1548,-4466 1545,-4444q1412 -4564Q1549 -4477q1545 -4444);"/>
+                    <Edge cubics="!1149 -4741(;1150,-4736 1152,-4722 1154,-4697q1149 -4741Q1151 -4734q1154 -4697);"/>
+                    <Edge cubics="!1147 -4772(;1146,-4772 1147,-4762 1149,-4741q1147 -4772Q1146 -4772q1149 -4741);"/>
+                    <Edge cubics="!1539 -3948(;1539,-3948 1539,-3947 1539,-3947q1539 -3948 1539 -3947);"/>
+                    <Edge cubics="!1545 -4444(;1542,-4295 1540,-4135 1539,-3964q1545 -4444Q1540 -4221q1539 -3964);"/>
+                    <Edge cubics="!1412 -4564(;1424,-4451 1432,-4295 1435,-4098q1412 -4564Q1430 -4394q1435 -4098);"/>
+                    <Edge cubics="!1149 -4741(;1149,-4741 1242,-4680 1242,-4680q1149 -4741 1242 -4680);"/>
+                    <Edge cubics="!1539 -3947(;1574,-3576 1542,-3211 1441,-2852q1539 -3947Q1592 -3391q1441 -2852);"/>
+                    <Edge cubics="!1634 -3494(;1639,-3673 1607,-3824 1539,-3947q1634 -3494Q1641 -3763q1539 -3947);"/>
+                    <Edge cubics="!1391 -4613(;1402,-4608 1409,-4591 1412,-4564q1391 -4613Q1408 -4605q1412 -4564);"/>
+                    <Edge cubics="!1350 -4667(;1350,-4667 1391,-4613 1391,-4613q1350 -4667 1391 -4613);"/>
+                    <Edge cubics="!1242 -4680(;1241,-4695 1240,-4706 1239,-4711q1242 -4680Q1240 -4703q1239 -4711);"/>
+                    <Edge cubics="!1239 -4711(;1239,-4711 1237,-4712 1237,-4712q1239 -4711 1237 -4712);"/>
+                    <Edge cubics="!1237 -4712(;1237,-4718 1238,-4718 1239,-4711q1237 -4712Q1237 -4721q1239 -4711);"/>
+                    <Edge cubics="!1239 -4711(;1244,-4722 1281,-4708 1350,-4667q1239 -4711Q1246 -4728q1350 -4667);"/>
+                    <Edge cubics="!1350 -4667(;1350,-4667 1379,-3904 1379,-3904q1350 -4667 1379 -3904);"/>
+                    <Edge cubics="!-119 -1632(;-119,-1639 -118,-1646 -116,-1651q-119 -1632Q-119 -1643q-116 -1651);"/>
+                    <Edge cubics="!-119 -1632(;-119,-1637 -118,-1641 -116,-1645q-119 -1632Q-119 -1639q-116 -1645);"/>
+                    <Edge cubics="!-119 -1629(;-119,-1629 -119,-1632 -119,-1632q-119 -1629 -119 -1632);"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

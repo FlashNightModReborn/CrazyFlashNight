@@ -1,0 +1,18 @@
+﻿import org.flashNight.arki.component.Buff.*;
+import org.flashNight.arki.unit.Action.Regeneration.*;
+import org.flashNight.arki.unit.Action.Shoot.*;
+import org.flashNight.arki.unit.UnitComponent.Initializer.*;
+import org.flashNight.neur.ScheduleTimer.*;
+
+_root.主角函数 = {};
+_root.敌人函数 = {};
+#include "逻辑/单位函数/单位函数_lsy_主角射击函数.as"
+#include "逻辑/单位函数/单位函数_lsy_敌人特殊函数.as"
+#include "逻辑/单位函数/单位函数_fs_装备生命周期配置.as"
+#include "逻辑/装备函数/M249.as"
+
+_root.enemyDualGunTestsComplete = function():Void {
+    trace("FocusedTestRunId enemy-dual-gun Complete: __FOCUSED_RUN_ID__");
+};
+trace("FocusedTestRunId enemy-dual-gun Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest.runAllTests();

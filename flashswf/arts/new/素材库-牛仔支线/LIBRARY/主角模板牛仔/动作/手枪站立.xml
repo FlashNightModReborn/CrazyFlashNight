@@ -1,0 +1,355 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/手枪站立" itemID="64d33762-0000024d" lastModified="1728136066" lastUniqueIdentifier="3">
+  <timeline>
+    <DOMTimeline name="手枪站立">
+      <layers>
+        <DOMLayer name="Script Layer" color="#A77BAF">
+          <frames>
+            <DOMFrame index="0" duration="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if(躲闪 == true)
+{
+   _parent.动画完毕();
+}
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="anchor" color="#9933CC" outline="true" useOutlineView="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="15" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="75">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/controller" name="anchor" centerPoint3DX="10" centerPoint3DY="10">
+                  <transformationPoint>
+                    <Point x="10" y="10"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" duration="12" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-75">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/controller" name="anchor" centerPoint3DX="10" centerPoint3DY="9.5">
+                  <matrix>
+                    <Matrix ty="-0.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="10" y="10"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" duration="15" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="75">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/controller" name="anchor" centerPoint3DX="10" centerPoint3DY="9">
+                  <matrix>
+                    <Matrix ty="-1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="10" y="10"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" duration="11" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-75">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/controller" name="anchor" centerPoint3DX="10" centerPoint3DY="9.5">
+                  <matrix>
+                    <Matrix ty="-0.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="10" y="10"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="53" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/controller" name="anchor" centerPoint3DX="10" centerPoint3DY="10">
+                  <transformationPoint>
+                    <Point x="10" y="10"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 5" color="#22AAB8">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 443" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.494110107421875" d="0.494110107421875" tx="22.6" ty="-11.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 7" color="#2FC6EE">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 442" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.488983154296875" b="-0.0670928955078125" c="-0.0670928955078125" d="0.488983154296875" tx="12.85" ty="4.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 8" color="#AE6394">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 441" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.476516723632813" b="-0.128707885742188" c="-0.128707885742188" d="0.476516723632813" tx="-0.9" ty="37.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 9" color="#EEE1B9">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 431" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.494110107421875" d="0.494110107421875" tx="-2.55" ty="59.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 10" color="#33D4B0">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 440" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.494110107421875" d="0.494110107421875" tx="23.6" ty="-15.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 13" color="#8DF616" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" duration="15" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 437" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.481277465820313" b="0.106460571289063" c="0.106460571289063" d="0.481277465820313" tx="21.8" ty="-26.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" duration="12" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 437" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.481277465820313" b="0.106460571289063" c="0.106460571289063" d="0.481277465820313" tx="21.8" ty="-26.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" duration="15" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="99">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 437" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.481277465820313" b="0.106460571289063" c="0.106460571289063" d="0.481277465820313" tx="21.8" ty="-27"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" duration="11" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 437" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.481277465820313" b="0.106460571289063" c="0.106460571289063" d="0.481277465820313" tx="21.8" ty="-26.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="53" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 437" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.481246948242188" b="0.10504150390625" c="0.10504150390625" d="0.481246948242188" tx="21.8" ty="-26.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 14" color="#87F392">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 436" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.481277465820313" b="0.106460571289063" c="0.106460571289063" d="0.481277465820313" tx="15.2" ty="-19"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 15" color="#FB1FD9">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 435" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.494110107421875" d="0.494110107421875" tx="12.05" ty="-18.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 16" color="#A850C3">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 434" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.437332153320313" b="0.228240966796875" c="0.228240966796875" d="0.437332153320313" tx="36.85" ty="-0.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 18" color="#9402F9">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 432" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.475616455078125" b="-0.129989624023438" c="-0.129989624023438" d="0.475616455078125" tx="38.3" ty="29.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 19" color="#9A9657">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 431" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.4931640625" b="0.017822265625" c="0.017822265625" d="0.4931640625" tx="37.8" ty="49.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 2" color="#9933CC">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" centerPoint3DX="28.8" centerPoint3DY="-33.35">
+                  <matrix>
+                    <Matrix a="-0.188644409179688" b="0.26824951171875" c="0.26824951171875" d="0.188644409179688" tx="17.9" ty="-18.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 24" color="#4CF16E">
+          <frames>
+            <DOMFrame index="0" duration="54" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 2" centerPoint3DX="102.2" centerPoint3DY="144.15">
+                  <matrix>
+                    <Matrix a="0.319610595703125" d="0.130126953125" tx="15.55" ty="57.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   if(_root.是否阴影 == true)
+   {
+      this._visible = 1;
+   }
+   else
+   {
+      this._visible = 0;
+   }
+}
+]]></script>
+                  </Actionscript>
+                  <filters>
+                    <AdjustColorFilter/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

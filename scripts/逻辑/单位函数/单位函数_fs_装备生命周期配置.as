@@ -9,6 +9,7 @@
     var 装备种类 = this[装备类型 + "数据"].use;
     var 战技种类 = _root.主角函数.获取装备主动战技种类(装备类型, 装备种类);
     var 威力基数;
+    var 当前枪械属性 = this[装备类型 + "属性"];
 
     switch(装备种类){
         case "刀": 
@@ -16,11 +17,11 @@
             break;
 
         case "长枪": 
-            威力基数 = this.长枪属性.power
+            威力基数 = 当前枪械属性.power != undefined ? 当前枪械属性.power
+                : (this.长枪属性.power != undefined ? this.长枪属性.power : this.空手攻击力);
             break;
 
         case "手枪":
-            var 当前枪械属性 = this[装备类型 + "属性"];
             威力基数 = 当前枪械属性 && 当前枪械属性.power != undefined ? 当前枪械属性.power : this.空手攻击力;
             break;
 

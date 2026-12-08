@@ -954,17 +954,22 @@ _root.敌人函数.重装拾荒者随机兵器表 = [
 
 _root.敌人函数.获取拾荒者随机装扮 = function(target, type:String){
 	target.hasDressup = true;
-	enableShoot = true;
+	target.enableShoot = true;
 	if(!target.性别){
 		target.性别 = random(2) === 0 ? "男" : "女";
 	}
 
-	if(type === "重装拾荒者" & (!target.手枪 || !target.手枪2)){
-		target.手枪 = this.重装拾荒者随机兵器表[random(this.重装拾荒者随机兵器表.length)];
-		if(random(2) === 0){
-			target.手枪2 = target.手枪;
-		}else{
-			target.手枪2 = this.重装拾荒者随机兵器表[random(this.重装拾荒者随机兵器表.length)];
+	if(type === "重装拾荒者"){
+		org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService.prepareUnit(target);
+		if(!target.手枪 || !target.手枪2){
+			var pool:Array = this.重装拾荒者随机兵器表;
+			if(!target.手枪){
+				target.手枪 = target.手枪2 && random(2) === 0
+					? target.手枪2 : pool[random(pool.length)];
+			}
+			if(!target.手枪2){
+				target.手枪2 = random(2) === 0 ? target.手枪 : pool[random(pool.length)];
+			}
 		}
 	}
 	

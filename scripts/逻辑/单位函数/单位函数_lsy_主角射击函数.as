@@ -234,14 +234,22 @@ _root.主角函数.开始混合手枪换弹 = function(slot:String):Void {
 
 
 // 临时放置的初始化敌人射击函数
+_root.敌人函数.双枪停帧校验 = org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService.handleHoldFrame;
+_root.敌人函数.双枪换弹入口校验 = org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService.checkReloadEntry;
+_root.敌人函数.双枪攻击收尾 = org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService.finishFromTimeline;
+
 _root.敌人函数.初始化并开始射击 = function(最大射击时长:Number):Void {
-    var 自机 = _parent;
-    var 攻击对象 = _root.gameworld[_parent.攻击目标];
+    var 自机 = this._parent;
+    if (自机.攻击模式 == "双枪") {
+        org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService.initAndStartDualShoot(this, 自机, 最大射击时长);
+        return;
+    }
+    var 攻击对象 = _root.gameworld[自机.攻击目标];
 
     var maxShootTime = 最大射击时长 > 1 ? 最大射击时长 : 90;
 
     自机.长枪射击 = WeaponFireCore.LONG_GUN_SHOOT;
-    ShootInitCore.initLongGun(this, _parent);
+    ShootInitCore.initLongGun(this, 自机);
 
     自机.上行 = false;
     自机.下行 = false;

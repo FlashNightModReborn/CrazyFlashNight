@@ -1,0 +1,1037 @@
+<DOMDocument xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" backgroundColor="#666666" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" majorVersion="12" buildNumber="481" nextSceneIdentifier="2" playOptionsPlayLoop="false" playOptionsPlayPages="false" playOptionsPlayFrameActions="false" autoSaveEnabled="true" autoSaveHasPrompted="true">
+
+     <folders>
+
+          <DOMFolderItem name="EDAPT objects" itemID="67014664-000003ec"/>
+
+          <DOMFolderItem name="怪物通用模板" itemID="693fca8b-0000ee0f"/>
+
+          <DOMFolderItem name="怪物通用模板/area框" itemID="693fca8b-0000ee12"/>
+
+          <DOMFolderItem name="怪物通用模板/通用ai元件" itemID="693fca8b-0000ee10"/>
+
+          <DOMFolderItem name="怪物通用模板/血条与名称" itemID="693fca8b-0000ee11"/>
+
+          <DOMFolderItem name="旧版血条" itemID="65f489bc-0000023f" isExpanded="true"/>
+
+          <DOMFolderItem name="临时" itemID="66cc541c-00000262"/>
+
+          <DOMFolderItem name="属性标签标志元件" itemID="6ac3a41c-000016ab"/>
+
+          <DOMFolderItem name="新版血条" itemID="66c8ce8c-00000633"/>
+
+          <DOMFolderItem name="虚拟向导" itemID="66c8ce6f-00000610"/>
+
+          <DOMFolderItem name="虚拟向导/动作" itemID="66c8ce96-00000638" isExpanded="true"/>
+
+          <DOMFolderItem name="虚拟向导/逻辑" itemID="66cb77db-0000183d"/>
+
+          <DOMFolderItem name="虚拟向导/素材" itemID="66c8cf2a-0000063f"/>
+
+          <DOMFolderItem name="重装拾荒者" itemID="6ac3bf38-000002ab" isExpanded="true"/>
+
+          <DOMFolderItem name="重装拾荒者/身体部件" itemID="6ac37952-0000020f"/>
+
+          <DOMFolderItem name="重装拾荒者/身体部件/主角肢体素材" itemID="6ac36040-00001683"/>
+
+          <DOMFolderItem name="主角模板牛仔" itemID="66c8ce3e-00000609"/>
+
+          <DOMFolderItem name="主角模板牛仔/动作" itemID="64d33667-0000021e"/>
+
+          <DOMFolderItem name="主角模板牛仔/牛仔素材" itemID="65f4895c-00000230"/>
+
+          <DOMFolderItem name="主角模板牛仔/牛仔素材-骨骼" itemID="67014715-000004e1"/>
+
+     </folders>
+
+     <media>
+
+          <DOMSoundItem name="主角模板牛仔/sound220.mp3" itemID="64cd34a5-00000211" sourceLastImported="1691169957" href="主角模板牛仔/sound220.mp3" soundDataHRef="M 5 1691170482.dat" format="11kHz 16bit Mono" sampleCount="6912" exportFormat="5" exportBits="7" dataLength="1248" exportNative="true" cachedSampleCount="3456"/>
+
+          <DOMSoundItem name="主角模板牛仔/sound457.mp3" itemID="64cd34a5-00000221" sourceLastImported="1691169957" href="主角模板牛仔/sound457.mp3" soundDataHRef="M 1 1691170482.dat" format="11kHz 16bit Mono" sampleCount="6336" exportFormat="5" exportBits="7" dataLength="1144" exportNative="true" cachedSampleCount="3168"/>
+
+          <DOMSoundItem name="主角模板牛仔/sound461.mp3" itemID="64cd34a5-0000022d" sourceLastImported="1691169957" href="主角模板牛仔/sound461.mp3" soundDataHRef="M 4 1691170482.dat" format="11kHz 16bit Mono" sampleCount="4608" exportFormat="5" exportBits="7" dataLength="832" exportNative="true" cachedSampleCount="2304"/>
+
+          <DOMSoundItem name="主角模板牛仔/sound466.mp3" itemID="64cd34a5-00000231" sourceLastImported="1691169957" href="主角模板牛仔/sound466.mp3" soundDataHRef="M 6 1691170482.dat" format="11kHz 16bit Mono" sampleCount="10368" exportFormat="5" exportBits="7" dataLength="1872" exportNative="true" cachedSampleCount="5184"/>
+
+     </media>
+
+     <symbols>
+
+          <Include href="EDAPT objects/Center Marker.xml" itemIcon="1" loadImmediate="false" itemID="6ac36857-0000034c" lastModified="1791194242"/>
+
+          <Include href="EDAPT objects/Magnet Target.xml" itemIcon="1" loadImmediate="false" itemID="6ac36857-00000343" lastModified="1791194242"/>
+
+          <Include href="shootlines.xml" loadImmediate="false" itemID="64d24d8e-00000acc" lastModified="1728136047"/>
+
+          <Include href="怪物通用模板/area框/hitbox-area框载体.xml" loadImmediate="false" itemID="693fca8b-0000ee3e" lastModified="1791206735"/>
+
+          <Include href="怪物通用模板/area框/索敌框载体.xml" loadImmediate="false" itemID="693fca8b-0000ee40" lastModified="1705929009"/>
+
+          <Include href="怪物通用模板/通用ai元件/行走ai载体.xml" loadImmediate="false" itemID="693fca8b-0000ee42" lastModified="1705928955"/>
+
+          <Include href="怪物通用模板/通用ai元件/思考标签.xml" loadImmediate="false" itemID="693fca8b-0000ee41" lastModified="1746165689"/>
+
+          <Include href="怪物通用模板/血条与名称/新版血条位置示意.xml" loadImmediate="false" itemID="693fca8b-0000ee34" lastModified="1714404428"/>
+
+          <Include href="旧版血条/Symbol 46.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000025f" lastModified="1728136047"/>
+
+          <Include href="旧版血条/Symbol 48.xml" loadImmediate="false" itemID="64cd34a5-00000260" lastModified="1728136047"/>
+
+          <Include href="旧版血条/Symbol 49.xml" loadImmediate="false" itemID="64cd34a5-00000261" lastModified="1728136047"/>
+
+          <Include href="旧版血条/Symbol 51.xml" loadImmediate="false" itemID="64cd34a5-00000262" lastModified="1728136047"/>
+
+          <Include href="旧版血条/Symbol 57.xml" loadImmediate="false" itemID="64cd34a5-00000263" lastModified="1728136047"/>
+
+          <Include href="临时/临时演出-电子战1.xml" itemID="66cc5432-00000265" lastModified="1746458321"/>
+
+          <Include href="临时/临时演出-电子战2.xml" itemID="66cc6b13-000002ef" lastModified="1728136047"/>
+
+          <Include href="射击线.xml" loadImmediate="false" itemID="64d2453c-00000a08" lastModified="1728136047"/>
+
+          <Include href="属性标签标志元件/换弹标签.xml" loadImmediate="false" itemID="66d6ef20-000006cf" lastModified="1725362072"/>
+
+          <Include href="属性标签标志元件/射击许可标签.xml" loadImmediate="false" itemID="66d6edb0-000006ba" lastModified="1725362080"/>
+
+          <Include href="素材库-牛仔支线.xml" itemID="65f488ad-00000223" lastModified="1791206725"/>
+
+          <Include href="透明控件.xml" loadImmediate="false" itemID="65d37a2c-00000455" lastModified="1728136048"/>
+
+          <Include href="新版血条/新版血条位置示意.xml" loadImmediate="false" itemID="662fbc4c-0000294f" lastModified="1728136048"/>
+
+          <Include href="虚拟向导/敌人-虚拟向导.xml" itemID="66c81c9d-000005be" lastModified="1791206704"/>
+
+          <Include href="虚拟向导/动作/被击.xml" loadImmediate="false" itemID="66c77ae7-000006b8" lastModified="1728136053"/>
+
+          <Include href="虚拟向导/动作/变身.xml" loadImmediate="false" itemID="66cb7817-00001868" lastModified="1746458124"/>
+
+          <Include href="虚拟向导/动作/登场.xml" loadImmediate="false" itemID="66cb7492-000017c0" lastModified="1728136049"/>
+
+          <Include href="虚拟向导/动作/行走.xml" loadImmediate="false" itemID="66c8ceab-0000063a" lastModified="1728136050"/>
+
+          <Include href="虚拟向导/动作/击倒.xml" loadImmediate="false" itemID="66c809af-000002e2" lastModified="1728136054"/>
+
+          <Include href="虚拟向导/动作/近战.xml" loadImmediate="false" itemID="66c80dff-00000373" lastModified="1746457971"/>
+
+          <Include href="虚拟向导/动作/空手攻击.xml" loadImmediate="false" itemID="66c8c9b4-00000304" lastModified="1728136052"/>
+
+          <Include href="虚拟向导/动作/血腥死.xml" loadImmediate="false" itemID="66c8cfa1-00000658" lastModified="1728136056"/>
+
+          <Include href="虚拟向导/动作/站立.xml" loadImmediate="false" itemID="66c8cea1-00000639" lastModified="1728136049"/>
+
+          <Include href="虚拟向导/乱码.xml" loadImmediate="false" itemID="66cb5702-00000bf0" lastModified="1728136056"/>
+
+          <Include href="虚拟向导/乱码 副本.xml" itemIcon="1" loadImmediate="false" itemID="66cb5d2a-00000c66" lastModified="1728136056"/>
+
+          <Include href="虚拟向导/乱码子弹.xml" itemID="66cb582c-00000bff" lastModified="1746458308"/>
+
+          <Include href="虚拟向导/逻辑/Symbol 35.xml" loadImmediate="false" itemID="6577f221-00000969" lastModified="1728136049"/>
+
+          <Include href="虚拟向导/逻辑/Symbol 38.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-0000096b" lastModified="1728136056"/>
+
+          <Include href="虚拟向导/逻辑/Symbol 43.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-0000096e" lastModified="1728136056"/>
+
+          <Include href="虚拟向导/逻辑/Symbol 44.xml" loadImmediate="false" itemID="6577f221-0000096f" lastModified="1728136048"/>
+
+          <Include href="虚拟向导/逻辑/思考块（标记三个攻击目标）.xml" loadImmediate="false" itemID="66cb5f19-00000c88" lastModified="1746456500"/>
+
+          <Include href="虚拟向导/逻辑/长达2帧的蜜汁索敌块.xml" loadImmediate="false" itemID="66c8bfcb-0000025e" lastModified="1728136048"/>
+
+          <Include href="虚拟向导/素材/Symbol 641.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-00000b15" lastModified="1728136056"/>
+
+          <Include href="虚拟向导/素材/Symbol 642.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-00000b16" lastModified="1728136055"/>
+
+          <Include href="虚拟向导/素材/Symbol 643.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-00000b17" lastModified="1728136055"/>
+
+          <Include href="虚拟向导/素材/Symbol 645.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-00000b19" lastModified="1728136055"/>
+
+          <Include href="虚拟向导/素材/Symbol 646.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-00000b1a" lastModified="1728136055"/>
+
+          <Include href="虚拟向导/素材/Symbol 648.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-00000b1c" lastModified="1728136055"/>
+
+          <Include href="虚拟向导/素材/Symbol 649.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-00000b1d" lastModified="1728136055"/>
+
+          <Include href="虚拟向导/素材/Symbol 650.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-00000b1e" lastModified="1728136055"/>
+
+          <Include href="虚拟向导/素材/Symbol 651.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-00000b1f" lastModified="1728136055"/>
+
+          <Include href="虚拟向导/素材/Symbol 653.xml" itemIcon="1" loadImmediate="false" itemID="6577f221-00000b21" lastModified="1728136055"/>
+
+          <Include href="虚拟向导/素材/光圈阴影.xml" itemIcon="1" loadImmediate="false" itemID="66c8cf34-00000640" lastModified="1728136056"/>
+
+          <Include href="虚拟向导/素材/效果1.xml" itemIcon="1" loadImmediate="false" itemID="66cb77eb-0000183e" lastModified="1728136056"/>
+
+          <Include href="虚拟向导/元件 2.xml" itemIcon="1" loadImmediate="false" itemID="66c835cd-000005c8" lastModified="1728136056"/>
+
+          <Include href="虚拟向导/元件 3.xml" loadImmediate="false" itemID="66c843c0-000009df" lastModified="1728136056"/>
+
+          <Include href="重装拾荒者/被击.xml" loadImmediate="false" itemID="6ac3a94f-00001a53" lastModified="1791207759"/>
+
+          <Include href="重装拾荒者/敌人-重装拾荒者.xml" itemID="6ac3bf34-000002aa" lastModified="1791214271"/>
+
+          <Include href="重装拾荒者/骨骼模板.xml" loadImmediate="false" itemID="6ac38cf2-000003a5" lastModified="1791200593"/>
+
+          <Include href="重装拾荒者/击倒.xml" loadImmediate="false" itemID="6ac39954-00000588" lastModified="1791205066"/>
+
+          <Include href="重装拾荒者/身体部件/面具 黄铜.xml" itemIcon="1" loadImmediate="false" itemID="69340848-00000167" lastModified="1791194242"/>
+
+          <Include href="重装拾荒者/身体部件/屁股.xml" itemIcon="1" loadImmediate="false" itemID="6ac24a03-00000139" lastModified="1791199777"/>
+
+          <Include href="重装拾荒者/身体部件/身体.xml" loadImmediate="false" itemID="6ac35cf9-00001648" lastModified="1791205165"/>
+
+          <Include href="重装拾荒者/身体部件/手枪.xml" loadImmediate="false" itemID="697b650c-00002e6b" lastModified="1791194243"/>
+
+          <Include href="重装拾荒者/身体部件/手枪2.xml" loadImmediate="false" itemID="697b650c-00002e89" lastModified="1791194285"/>
+
+          <Include href="重装拾荒者/身体部件/头.xml" loadImmediate="false" itemID="697b6508-00002815" lastModified="1791195545"/>
+
+          <Include href="重装拾荒者/身体部件/下臂.xml" itemIcon="1" loadImmediate="false" itemID="6ac3664b-0000026b" lastModified="1791199797"/>
+
+          <Include href="重装拾荒者/身体部件/下臂外骨骼.xml" itemIcon="1" loadImmediate="false" itemID="6ac37bed-00000261" lastModified="1791199802"/>
+
+          <Include href="重装拾荒者/身体部件/小腿.xml" itemIcon="1" loadImmediate="false" itemID="6ac2571d-00000159" lastModified="1791199781"/>
+
+          <Include href="重装拾荒者/身体部件/鞋子.xml" itemIcon="1" loadImmediate="false" itemID="6ac35e1c-00001664" lastModified="1791194243"/>
+
+          <Include href="重装拾荒者/身体部件/右大腿.xml" itemIcon="1" loadImmediate="false" itemID="6ac24cfa-00000141" lastModified="1791199779"/>
+
+          <Include href="重装拾荒者/身体部件/右上臂.xml" loadImmediate="false" itemID="6ac36675-000002e0" lastModified="1791199793"/>
+
+          <Include href="重装拾荒者/身体部件/右上臂外骨骼.xml" itemIcon="1" loadImmediate="false" itemID="6ac24136-00000126" lastModified="1791199801"/>
+
+          <Include href="重装拾荒者/身体部件/右手.xml" itemIcon="1" loadImmediate="false" itemID="6ac36637-00000268" lastModified="1791194243"/>
+
+          <Include href="重装拾荒者/身体部件/主角肢体素材/Symbol 28.xml" loadImmediate="false" itemID="697b650c-00002e8a" lastModified="1791195698"/>
+
+          <Include href="重装拾荒者/身体部件/主角肢体素材/Symbol 45.xml" loadImmediate="false" itemID="697b6508-00002816" lastModified="1791195580"/>
+
+          <Include href="重装拾荒者/身体部件/主角肢体素材/男变装-基本脸型.xml" loadImmediate="false" itemID="697b6508-00002817" lastModified="1791195572"/>
+
+          <Include href="重装拾荒者/身体部件/主角肢体素材/枪-手枪-m9（模型）.xml" loadImmediate="false" itemID="697b650c-00002e8b" lastModified="1791195671"/>
+
+          <Include href="重装拾荒者/身体部件/左大腿.xml" itemIcon="1" loadImmediate="false" itemID="6ac24f17-0000014a" lastModified="1791199780"/>
+
+          <Include href="重装拾荒者/身体部件/左上臂.xml" loadImmediate="false" itemID="6ac360bb-000016a1" lastModified="1791199796"/>
+
+          <Include href="重装拾荒者/身体部件/左上臂外骨骼.xml" itemIcon="1" loadImmediate="false" itemID="6ac37455-0000041a" lastModified="1791199805"/>
+
+          <Include href="重装拾荒者/身体部件/左手.xml" itemIcon="1" loadImmediate="false" itemID="6ac36641-0000026a" lastModified="1791194396"/>
+
+          <Include href="重装拾荒者/双枪攻击.xml" loadImmediate="false" itemID="6ac393e0-0000046a" lastModified="1796728681"/>
+
+          <Include href="重装拾荒者/双枪行走.xml" loadImmediate="false" itemID="6ac38d0a-000003d1" lastModified="1791205475"/>
+
+          <Include href="重装拾荒者/双枪跑.xml" loadImmediate="false" itemID="6ac39184-0000041e" lastModified="1791205542"/>
+
+          <Include href="重装拾荒者/双枪站立.xml" loadImmediate="false" itemID="6ac38cf4-000003a6" lastModified="1791213166"/>
+
+          <Include href="重装拾荒者/血腥死.xml" loadImmediate="false" itemID="6ac3bf34-000009f1" lastModified="1796700000"/>
+
+          <Include href="主角模板牛仔/controller.xml" loadImmediate="false" itemID="64ce81ea-00001023" lastModified="1728136056"/>
+
+          <Include href="主角模板牛仔/Symbol 35.xml" loadImmediate="false" itemID="64cd34a5-00000257" lastModified="1728136056"/>
+
+          <Include href="主角模板牛仔/Symbol 37.xml" loadImmediate="false" itemID="64cd34a5-00000258" lastModified="1728136057"/>
+
+          <Include href="主角模板牛仔/Symbol 38.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000259" lastModified="1728136057"/>
+
+          <Include href="主角模板牛仔/Symbol 43.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000025c" lastModified="1728136057"/>
+
+          <Include href="主角模板牛仔/Symbol 44.xml" loadImmediate="false" itemID="64cd34a5-0000025d" lastModified="1728136057"/>
+
+          <Include href="主角模板牛仔/Symbol 140.xml" loadImmediate="false" itemID="64cd34a5-0000029d" lastModified="1728136057"/>
+
+          <Include href="主角模板牛仔/Symbol 173.xml" loadImmediate="false" itemID="64cd34a5-000002a0" lastModified="1728136057"/>
+
+          <Include href="主角模板牛仔/动作/被击.xml" loadImmediate="false" itemID="65f4897b-00000235" lastModified="1728136057"/>
+
+          <Include href="主角模板牛仔/动作/倒地.xml" loadImmediate="false" itemID="65f48972-00000233" lastModified="1728136059"/>
+
+          <Include href="主角模板牛仔/动作/骨骼动作模板.xml" loadImmediate="false" itemID="6701477d-00000709" lastModified="1728137485"/>
+
+          <Include href="主角模板牛仔/动作/击倒.xml" loadImmediate="false" itemID="65f48975-00000234" lastModified="1728136059"/>
+
+          <Include href="主角模板牛仔/动作/空手行走.xml" loadImmediate="false" itemID="64d336f8-00000225" lastModified="1791200602"/>
+
+          <Include href="主角模板牛仔/动作/空手跑.xml" loadImmediate="false" itemID="64cf36a3-00000255" lastModified="1728136061"/>
+
+          <Include href="主角模板牛仔/动作/空手站立.xml" loadImmediate="false" itemID="64d336c0-00000224" lastModified="1791199962"/>
+
+          <Include href="主角模板牛仔/动作/切换攻击.xml" loadImmediate="false" itemID="64d06025-000002b5" lastModified="1728136062"/>
+
+          <Include href="主角模板牛仔/动作/手枪蹲.xml" loadImmediate="false" itemID="64d9892f-00000244" lastModified="1728136063"/>
+
+          <Include href="主角模板牛仔/动作/手枪行走.xml" loadImmediate="false" itemID="64d91381-00000246" lastModified="1728136063"/>
+
+          <Include href="主角模板牛仔/动作/手枪跑.xml" loadImmediate="false" itemID="64d9e9dc-000009fc" lastModified="1728136064"/>
+
+          <Include href="主角模板牛仔/动作/手枪上身.xml" loadImmediate="false" itemID="64d33791-00000270" lastModified="1728136065"/>
+
+          <Include href="主角模板牛仔/动作/手枪站立.xml" loadImmediate="false" itemID="64d33762-0000024d" lastModified="1728136066"/>
+
+          <Include href="主角模板牛仔/动作/血腥死.xml" loadImmediate="false" itemID="65f489a5-00000239" lastModified="1728136067"/>
+
+          <Include href="主角模板牛仔/动作/原版手枪跑.xml" loadImmediate="false" itemID="65f49a25-000005e8" lastModified="1728136068"/>
+
+          <Include href="主角模板牛仔/动作/长枪奔跑.xml" loadImmediate="false" itemID="64d3369e-00000221" lastModified="1728136070"/>
+
+          <Include href="主角模板牛仔/动作/长枪蹲.xml" loadImmediate="false" itemID="64d33688-0000021f" lastModified="1728136070"/>
+
+          <Include href="主角模板牛仔/动作/长枪行走.xml" loadImmediate="false" itemID="64d336ab-00000222" lastModified="1728136071"/>
+
+          <Include href="主角模板牛仔/动作/长枪上身.xml" loadImmediate="false" itemID="64cf5e30-00001900" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/动作/长枪站立.xml" loadImmediate="false" itemID="64d33698-00000220" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/基本款.xml" loadImmediate="false" itemID="64d9ec06-00000a0a" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 427.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-0000071a" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 428.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-00000719" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 429.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-00000718" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 431.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-00000717" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 432.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-00000716" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 434.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-00000715" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 437.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-00000714" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 438.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-00000713" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 439.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-00000712" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 440.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-00000711" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 441.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-0000070f" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 442.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-0000070e" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 443.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-0000070d" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 444.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-0000070c" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 445.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-0000070b" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材-骨骼/Symbol 446.xml" itemIcon="1" loadImmediate="false" itemID="6701477d-0000070a" lastModified="1791196785"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000236" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 2.xml" loadImmediate="false" itemID="64cd34a5-00000237" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 427.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000037a" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 428.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000037b" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 429.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000037c" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 431.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000037e" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 432.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000037f" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 433.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000380" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 434.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000381" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 435.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000382" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 436.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000383" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 437.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000384" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 438.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000385" lastModified="1728136072"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 439.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000386" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 440.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000387" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 441.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000388" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 442.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000389" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 443.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000038a" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 444.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000038b" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 445.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000038c" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 446.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000038d" lastModified="1728136046"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 448.xml" loadImmediate="false" itemID="64cd34a5-0000038f" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 449.xml" itemIcon="0" loadImmediate="false" itemID="64cd34a5-00000390" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 451.xml" loadImmediate="false" itemID="64cd34a5-00000392" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 452.xml" loadImmediate="false" itemID="64cd34a5-00000393" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 453.xml" loadImmediate="false" itemID="64cd34a5-00000394" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 454.xml" loadImmediate="false" itemID="64cd34a5-00000395" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 455.xml" loadImmediate="false" itemID="64cd34a5-00000396" lastModified="1728136073"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 459.xml" loadImmediate="false" itemID="64cd34a5-00000398" lastModified="1728136076"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 462.xml" loadImmediate="false" itemID="64cd34a5-00000399" lastModified="1728136082"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 467.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000039d" lastModified="1728136082"/>
+
+          <Include href="主角模板牛仔/牛仔素材/Symbol 482.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000039e" lastModified="1728136082"/>
+
+          <Include href="主角模板牛仔/牛仔素材/上臂2.xml" itemIcon="1" loadImmediate="false" itemID="64d5d476-00000240" lastModified="1728136082"/>
+
+          <Include href="主角模板牛仔/牛仔素材/左轮弹匣.xml" itemIcon="1" loadImmediate="false" itemID="664ba901-0000042f" lastModified="1728136082"/>
+
+          <Include href="主角模板牛仔/透明控件.xml" loadImmediate="false" itemID="65f48901-0000022d" lastModified="1728136082"/>
+
+          <Include href="主角模板牛仔/温彻斯特步枪.xml" loadImmediate="false" itemID="64cfe222-000018b4" lastModified="1728136082"/>
+
+          <Include href="主角模板牛仔/又套一层的长枪.xml" loadImmediate="false" itemID="6641991b-00000223" lastModified="1728136082"/>
+
+          <Include href="主角模板牛仔/长枪.xml" loadImmediate="false" itemID="64cfd639-000010b4" lastModified="1728136082"/>
+
+          <Include href="主角模板牛仔/主角-牛仔.xml" itemID="64ce80fe-00000ffb" lastModified="1728136048"/>
+
+     </symbols>
+
+     <timelines>
+
+          <DOMTimeline name="场景 1">
+
+               <layers>
+
+                    <DOMLayer name="图层 1" color="#4FFF4F" current="true" isSelected="true">
+
+                         <frames>
+
+                              <DOMFrame index="0" keyMode="9728">
+
+                                   <elements>
+
+                                        <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/骨骼动作模板" centerPoint3DX="275.6" centerPoint3DY="194.75">
+
+                                             <matrix>
+
+                                                  <Matrix tx="257.6" ty="205.4"/>
+
+                                             </matrix>
+
+                                             <transformationPoint>
+
+                                                  <Point x="18" y="-10.75"/>
+
+                                             </transformationPoint>
+
+                                        </DOMSymbolInstance>
+
+                                        <DOMSymbolInstance libraryItemName="重装拾荒者/双枪站立" centerPoint3DX="437.7" centerPoint3DY="174.85">
+
+                                             <matrix>
+
+                                                  <Matrix tx="401.7" ty="257.55"/>
+
+                                             </matrix>
+
+                                             <transformationPoint>
+
+                                                  <Point/>
+
+                                             </transformationPoint>
+
+                                        </DOMSymbolInstance>
+
+                                   </elements>
+
+                              </DOMFrame>
+
+                         </frames>
+
+                    </DOMLayer>
+
+               </layers>
+
+          </DOMTimeline>
+
+     </timelines>
+
+     <swatchLists>
+
+          <swatchList>
+
+               <swatches>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#003300" hue="80" saturation="239" brightness="24"/>
+
+                    <SolidSwatchItem color="#006600" hue="80" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#009900" hue="80" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#00CC00" hue="80" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#00FF00" hue="80" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#330000" saturation="239" brightness="24"/>
+
+                    <SolidSwatchItem color="#333300" hue="40" saturation="239" brightness="24"/>
+
+                    <SolidSwatchItem color="#336600" hue="60" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#339900" hue="67" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#33CC00" hue="70" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#33FF00" hue="72" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#660000" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#663300" hue="20" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#666600" hue="40" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#669900" hue="53" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#66CC00" hue="60" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#66FF00" hue="64" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#333333" brightness="48"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#000033" hue="160" saturation="239" brightness="24"/>
+
+                    <SolidSwatchItem color="#003333" hue="120" saturation="239" brightness="24"/>
+
+                    <SolidSwatchItem color="#006633" hue="100" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#009933" hue="93" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#00CC33" hue="90" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#00FF33" hue="88" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#330033" hue="200" saturation="239" brightness="24"/>
+
+                    <SolidSwatchItem color="#333333" brightness="48"/>
+
+                    <SolidSwatchItem color="#336633" hue="80" saturation="80" brightness="72"/>
+
+                    <SolidSwatchItem color="#339933" hue="80" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#33CC33" hue="80" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#33FF33" hue="80" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#660033" hue="220" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#663333" saturation="80" brightness="72"/>
+
+                    <SolidSwatchItem color="#666633" hue="40" saturation="80" brightness="72"/>
+
+                    <SolidSwatchItem color="#669933" hue="60" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#66CC33" hue="67" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#66FF33" hue="70" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#666666" brightness="96"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#000066" hue="160" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#003366" hue="140" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#006666" hue="120" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#009966" hue="107" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#00CC66" hue="100" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#00FF66" hue="96" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#330066" hue="180" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#333366" hue="160" saturation="80" brightness="72"/>
+
+                    <SolidSwatchItem color="#336666" hue="120" saturation="80" brightness="72"/>
+
+                    <SolidSwatchItem color="#339966" hue="100" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#33CC66" hue="93" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#33FF66" hue="90" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#660066" hue="200" saturation="239" brightness="48"/>
+
+                    <SolidSwatchItem color="#663366" hue="200" saturation="80" brightness="72"/>
+
+                    <SolidSwatchItem color="#666666" brightness="96"/>
+
+                    <SolidSwatchItem color="#669966" hue="80" saturation="48" brightness="120"/>
+
+                    <SolidSwatchItem color="#66CC66" hue="80" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#66FF66" hue="80" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#999999" brightness="144"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#000099" hue="160" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#003399" hue="147" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#006699" hue="133" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#009999" hue="120" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#00CC99" hue="110" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#00FF99" hue="104" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#330099" hue="173" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#333399" hue="160" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#336699" hue="140" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#339999" hue="120" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#33CC99" hue="107" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#33FF99" hue="100" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#660099" hue="187" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#663399" hue="180" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#666699" hue="160" saturation="48" brightness="120"/>
+
+                    <SolidSwatchItem color="#669999" hue="120" saturation="48" brightness="120"/>
+
+                    <SolidSwatchItem color="#66CC99" hue="100" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#66FF99" hue="93" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#CCCCCC" brightness="192"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#0000CC" hue="160" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#0033CC" hue="150" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#0066CC" hue="140" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#0099CC" hue="130" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#00CCCC" hue="120" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#00FFCC" hue="112" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#3300CC" hue="170" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#3333CC" hue="160" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#3366CC" hue="147" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#3399CC" hue="133" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#33CCCC" hue="120" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#33FFCC" hue="110" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#6600CC" hue="180" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#6633CC" hue="173" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#6666CC" hue="160" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#6699CC" hue="140" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#66CCCC" hue="120" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#66FFCC" hue="107" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#FFFFFF" brightness="240"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#0000FF" hue="160" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#0033FF" hue="152" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#0066FF" hue="144" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#0099FF" hue="136" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#00CCFF" hue="128" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#00FFFF" hue="120" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#3300FF" hue="168" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#3333FF" hue="160" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#3366FF" hue="150" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#3399FF" hue="140" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#33CCFF" hue="130" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#33FFFF" hue="120" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#6600FF" hue="176" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#6633FF" hue="170" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#6666FF" hue="160" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#6699FF" hue="147" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#66CCFF" hue="133" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#66FFFF" hue="120" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#FF0000" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#990000" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#993300" hue="13" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#996600" hue="27" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#999900" hue="40" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#99CC00" hue="50" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#99FF00" hue="56" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#CC0000" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#CC3300" hue="10" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#CC6600" hue="20" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#CC9900" hue="30" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#CCCC00" hue="40" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#CCFF00" hue="48" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#FF0000" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#FF3300" hue="8" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#FF6600" hue="16" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#FF9900" hue="24" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#FFCC00" hue="32" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#FFFF00" hue="40" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#00FF00" hue="80" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#990033" hue="227" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#993333" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#996633" hue="20" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#999933" hue="40" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#99CC33" hue="53" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#99FF33" hue="60" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#CC0033" hue="230" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#CC3333" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#CC6633" hue="13" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#CC9933" hue="27" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#CCCC33" hue="40" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#CCFF33" hue="50" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#FF0033" hue="232" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#FF3333" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#FF6633" hue="10" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#FF9933" hue="20" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#FFCC33" hue="30" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#FFFF33" hue="40" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#0000FF" hue="160" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#990066" hue="213" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#993366" hue="220" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#996666" saturation="48" brightness="120"/>
+
+                    <SolidSwatchItem color="#999966" hue="40" saturation="48" brightness="120"/>
+
+                    <SolidSwatchItem color="#99CC66" hue="60" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#99FF66" hue="67" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#CC0066" hue="220" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#CC3366" hue="227" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#CC6666" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#CC9966" hue="20" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#CCCC66" hue="40" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#CCFF66" hue="53" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#FF0066" hue="224" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#FF3366" hue="230" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#FF6666" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#FF9966" hue="13" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#FFCC66" hue="27" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#FFFF66" hue="40" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#FFFF00" hue="40" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#990099" hue="200" saturation="239" brightness="72"/>
+
+                    <SolidSwatchItem color="#993399" hue="200" saturation="120" brightness="96"/>
+
+                    <SolidSwatchItem color="#996699" hue="200" saturation="48" brightness="120"/>
+
+                    <SolidSwatchItem color="#999999" brightness="144"/>
+
+                    <SolidSwatchItem color="#99CC99" hue="80" saturation="80" brightness="168"/>
+
+                    <SolidSwatchItem color="#99FF99" hue="80" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem color="#CC0099" hue="210" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#CC3399" hue="213" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#CC6699" hue="220" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#CC9999" saturation="80" brightness="168"/>
+
+                    <SolidSwatchItem color="#CCCC99" hue="40" saturation="80" brightness="168"/>
+
+                    <SolidSwatchItem color="#CCFF99" hue="60" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem color="#FF0099" hue="216" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#FF3399" hue="220" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#FF6699" hue="227" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#FF9999" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem color="#FFCC99" hue="20" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem color="#FFFF99" hue="40" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#00FFFF" hue="120" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#9900CC" hue="190" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#9933CC" hue="187" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#9966CC" hue="180" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#9999CC" hue="160" saturation="80" brightness="168"/>
+
+                    <SolidSwatchItem color="#99CCCC" hue="120" saturation="80" brightness="168"/>
+
+                    <SolidSwatchItem color="#99FFCC" hue="100" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem color="#CC00CC" hue="200" saturation="239" brightness="96"/>
+
+                    <SolidSwatchItem color="#CC33CC" hue="200" saturation="144" brightness="120"/>
+
+                    <SolidSwatchItem color="#CC66CC" hue="200" saturation="120" brightness="144"/>
+
+                    <SolidSwatchItem color="#CC99CC" hue="200" saturation="80" brightness="168"/>
+
+                    <SolidSwatchItem color="#CCCCCC" brightness="192"/>
+
+                    <SolidSwatchItem color="#CCFFCC" hue="80" saturation="239" brightness="216"/>
+
+                    <SolidSwatchItem color="#FF00CC" hue="208" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#FF33CC" hue="210" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#FF66CC" hue="213" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#FF99CC" hue="220" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem color="#FFCCCC" saturation="239" brightness="216"/>
+
+                    <SolidSwatchItem color="#FFFFCC" hue="40" saturation="239" brightness="216"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#FF00FF" hue="200" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem/>
+
+                    <SolidSwatchItem color="#9900FF" hue="184" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#9933FF" hue="180" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#9966FF" hue="173" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#9999FF" hue="160" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem color="#99CCFF" hue="140" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem color="#99FFFF" hue="120" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem color="#CC00FF" hue="192" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#CC33FF" hue="190" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#CC66FF" hue="187" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#CC99FF" hue="180" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem color="#CCCCFF" hue="160" saturation="239" brightness="216"/>
+
+                    <SolidSwatchItem color="#CCFFFF" hue="120" saturation="239" brightness="216"/>
+
+                    <SolidSwatchItem color="#FF00FF" hue="200" saturation="239" brightness="120"/>
+
+                    <SolidSwatchItem color="#FF33FF" hue="200" saturation="239" brightness="144"/>
+
+                    <SolidSwatchItem color="#FF66FF" hue="200" saturation="239" brightness="168"/>
+
+                    <SolidSwatchItem color="#FF99FF" hue="200" saturation="239" brightness="192"/>
+
+                    <SolidSwatchItem color="#FFCCFF" hue="200" saturation="239" brightness="216"/>
+
+                    <SolidSwatchItem color="#FFFFFF" brightness="240"/>
+
+                    <SolidSwatchItem color="#522829" hue="239" saturation="81" brightness="58"/>
+
+                    <SolidSwatchItem color="#824242" saturation="78" brightness="92"/>
+
+                    <SolidSwatchItem color="#7D7D7D" brightness="118"/>
+
+                    <SolidSwatchItem color="#BFBFBF" brightness="180"/>
+
+               </swatches>
+
+          </swatchList>
+
+     </swatchLists>
+
+     <persistentData>
+
+          <PD n="TestMovieChecked" v="FlashPro"/>
+
+     </persistentData>
+
+     <PrinterSettings/>
+
+     <publishHistory>
+
+          <PublishItem publishSize="254102" publishTime="1791206554"/>
+
+          <PublishItem publishSize="230689" publishTime="1746458197"/>
+
+          <PublishItem publishSize="230689" publishTime="1746458134"/>
+
+          <PublishItem publishSize="230768" publishTime="1746456512"/>
+
+          <PublishItem publishSize="222498" publishTime="1724846184"/>
+
+          <PublishItem publishSize="222498" publishTime="1724845528"/>
+
+          <PublishItem publishSize="222384" publishTime="1724767929"/>
+
+          <PublishItem publishSize="222405" publishTime="1724679862"/>
+
+          <PublishItem publishSize="222437" publishTime="1724679738"/>
+
+          <PublishItem publishSize="222400" publishTime="1724679499"/>
+
+          <PublishItem publishSize="222403" publishTime="1724679206"/>
+
+          <PublishItem publishSize="222424" publishTime="1724679006"/>
+
+          <PublishItem publishSize="222404" publishTime="1724678426"/>
+
+          <PublishItem publishSize="222404" publishTime="1724678277"/>
+
+          <PublishItem publishSize="222451" publishTime="1724677631"/>
+
+          <PublishItem publishSize="222452" publishTime="1724677597"/>
+
+          <PublishItem publishSize="222509" publishTime="1724677279"/>
+
+          <PublishItem publishSize="222418" publishTime="1724673677"/>
+
+          <PublishItem publishSize="222059" publishTime="1724672491"/>
+
+          <PublishItem publishSize="222039" publishTime="1724671062"/>
+
+     </publishHistory>
+
+</DOMDocument>

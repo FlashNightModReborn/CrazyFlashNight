@@ -1,0 +1,1497 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="虚拟向导/动作/击倒" itemID="66c809af-000002e2" lastModified="1728136054" lastUniqueIdentifier="6">
+  <timeline>
+    <DOMTimeline name="击倒" currentFrame="35">
+      <layers>
+        <DOMLayer name="labels" color="#FF800A" locked="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="12" name="复活" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" name="复活等待" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="as" color="#FF4FFF" current="true" isSelected="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[固定角度移动 = _root.敌人二级函数.固定角度移动;]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (_parent.hp == 0)
+{
+	固定角度移动(25,random(360));
+}]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (_parent.hp == 0)
+{
+	固定角度移动(25,random(360));
+}]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" duration="9" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (_parent.hp == 0)
+{
+	固定角度移动(25,random(360));
+}]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" duration="4" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (_parent.hp > 0)
+{
+	var 子弹属性 = _root.子弹属性初始化(this.攻击点);
+
+	子弹属性.声音 = "";
+	子弹属性.霰弹值 = 1;
+	子弹属性.子弹散射度 = 0;
+	子弹属性.发射效果 = "";
+	子弹属性.子弹种类 = "大地裂纹";
+	子弹属性.子弹威力 = _parent.空手攻击力 * 10;
+	子弹属性.子弹速度 = 0;
+	子弹属性.击中地图效果 = "";
+	子弹属性.Z轴攻击范围 = 60;
+	子弹属性.击倒率 = 1;
+	子弹属性.击中后子弹的效果 = "空手攻击火花";
+	子弹属性.子弹敌我属性 = !_parent.是否为敌人;
+
+	_root.子弹区域shoot传递(子弹属性);
+}]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_parent._visible = false;
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[角度 = random(360);
+固定角度移动(40,角度);]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[固定角度移动(40,角度);]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[固定角度移动(40,角度);]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (_parent.hp == 0)
+{
+	if (_parent.是否为敌人 == false)
+	{
+		gotoAndPlay("复活等待");
+	}
+	else
+	{
+		_parent.死亡检测();
+	}
+}]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="11" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_parent._visible = true;]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="35" duration="61" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_parent.动画完毕();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="96" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[var 控制对象 = _root.gameworld[_root.控制目标];
+if (控制对象.hp > 0)
+{
+	_parent._visible = true;
+	_parent.hp = _parent.hp满血值;
+	_root.加血动作.失效治疗显示(_parent);
+	gotoAndPlay("复活");
+	_root.效果("紫金增幅",_parent._x,_parent._y,100);
+}
+else
+{
+	gotoAndPlay("复活等待");
+}]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 2" color="#9933CC" outline="true" useOutlineView="true">
+          <frames>
+            <DOMFrame index="0" duration="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="透明控件" name="攻击点" centerPoint3DX="16" centerPoint3DY="56">
+                  <matrix>
+                    <Matrix tx="16" ty="56"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="81" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="遮罩层" color="#FF800A" locked="true" outline="true" useOutlineView="true" autoNamed="false" layerType="mask">
+          <frames>
+            <DOMFrame index="0" duration="36" keyMode="9728">
+              <elements>
+                <DOMShape>
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle1="1" edges="!1627 -2476|1238 1104!1238 1104[#3FD.F #4C5.84 794.5 1279!794.5 1279[#2BB.BB #516.F7 603 1316.5!603 1316.5[#C.57 #577.6 -652 1094!-652 1094|-902 -2476!-902 -2476|1627 -2476"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 12" color="#8BB8B9" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 653" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.287933349609375" b="-0.128158569335938" c="-0.128158569335938" d="0.287933349609375" tx="0.05" ty="-12.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 653" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.032989501953125" b="-0.313430786132813" c="-0.313430786132813" d="0.032989501953125" tx="-30.45" ty="-49.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 653" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.032989501953125" b="-0.313430786132813" c="-0.313430786132813" d="0.032989501953125" tx="-30.45" ty="-49.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 653" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.3033447265625" b="-0.0854949951171875" c="-0.0854949951171875" d="0.3033447265625" tx="10.45" ty="155"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 653" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.315139770507813" b="-0.0040740966796875" c="-0.0040740966796875" d="0.315139770507813" tx="20.45" ty="155.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 653" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.311294555664063" b="-0.0492706298828125" c="-0.0492706298828125" d="0.311294555664063" tx="5.85" ty="-11.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 13" color="#C6899C" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.287933349609375" b="-0.128158569335938" c="-0.128158569335938" d="0.287933349609375" tx="3.55" ty="-26.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.032989501953125" b="-0.313430786132813" c="-0.313430786132813" d="0.032989501953125" tx="-16.55" ty="-53.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.032989501953125" b="-0.313430786132813" c="-0.313430786132813" d="0.032989501953125" tx="-16.55" ty="-53.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.3033447265625" b="-0.0854949951171875" c="-0.0854949951171875" d="0.3033447265625" tx="11.85" ty="140.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.315139770507813" b="-0.0040740966796875" c="-0.0040740966796875" d="0.315139770507813" tx="18.1" ty="141.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.311294555664063" b="-0.0492706298828125" c="-0.0492706298828125" d="0.311294555664063" tx="5.6" ty="-25.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 15" color="#AE876D" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.311294555664063" b="-0.0492706298828125" c="-0.0492706298828125" d="0.311294555664063" tx="11.25" ty="-44.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.185287475585938" b="-0.25494384765625" c="-0.25494384765625" d="0.185287475585938" tx="3.35" ty="-59.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.185287475585938" b="-0.25494384765625" c="-0.25494384765625" d="0.185287475585938" tx="3.35" ty="-59.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.305450439453125" b="0.0776214599609375" c="0.0776214599609375" d="0.305450439453125" tx="13.7" ty="119.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.274948120117188" b="0.154037475585938" c="0.154037475585938" d="0.274948120117188" tx="14.55" ty="121"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.311294555664063" b="-0.0492706298828125" c="-0.0492706298828125" d="0.311294555664063" tx="11.25" ty="-44.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 17" color="#EA62EE" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.304428100585938" b="-0.081573486328125" c="-0.081573486328125" d="0.304428100585938" tx="22.3" ty="-7.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.304428100585938" b="-0.081573486328125" c="-0.081573486328125" d="0.304428100585938" tx="20.3" ty="-18.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.304428100585938" b="-0.081573486328125" c="-0.081573486328125" d="0.304428100585938" tx="20.3" ty="-18.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.304428100585938" b="-0.081573486328125" c="-0.081573486328125" d="0.304428100585938" tx="20.3" ty="157.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.304428100585938" b="-0.081573486328125" c="-0.081573486328125" d="0.304428100585938" tx="20.3" ty="157.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.304428100585938" b="-0.081573486328125" c="-0.081573486328125" d="0.304428100585938" tx="22.3" ty="-7.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 16" color="#AFE9DD" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 651" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="25.65" ty="-32.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 651" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="23.65" ty="-44.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 651" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="23.65" ty="-44.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 651" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="23.65" ty="131.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 651" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="23.65" ty="131.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 651" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="25.65" ty="-32.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 19" color="#17D999" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.315093994140625" b="-0.0013580322265625" c="-0.0013580322265625" d="0.315093994140625" tx="7.1" ty="42.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.29071044921875" b="0.121551513671875" c="0.121551513671875" d="0.29071044921875" tx="18.2" ty="35.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.29071044921875" b="0.121551513671875" c="0.121551513671875" d="0.29071044921875" tx="18.2" ty="35.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.29071044921875" b="0.121551513671875" c="0.121551513671875" d="0.29071044921875" tx="18.2" ty="211.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.29071044921875" b="0.121551513671875" c="0.121551513671875" d="0.29071044921875" tx="18.2" ty="211.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.315093994140625" b="-0.0013580322265625" c="-0.0013580322265625" d="0.315093994140625" tx="7.1" ty="42.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 20" color="#C990E2" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.31494140625" b="-0.005645751953125" c="-0.005645751953125" d="0.31494140625" tx="17.05" ty="25.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.292236328125" b="0.1175537109375" c="0.1175537109375" d="0.292236328125" tx="20.45" ty="15.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.292236328125" b="0.1175537109375" c="0.1175537109375" d="0.292236328125" tx="20.45" ty="15.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.292236328125" b="0.1175537109375" c="0.1175537109375" d="0.292236328125" tx="20.45" ty="191.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.292236328125" b="0.1175537109375" c="0.1175537109375" d="0.292236328125" tx="20.45" ty="191.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.31494140625" b="-0.005645751953125" c="-0.005645751953125" d="0.31494140625" tx="17.05" ty="25.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 18" color="#DDB110" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.302947998046875" b="-0.084503173828125" c="-0.084503173828125" d="0.302947998046875" tx="26.4" ty="-9.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.302947998046875" b="-0.084503173828125" c="-0.084503173828125" d="0.302947998046875" tx="24.4" ty="-20.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.302947998046875" b="-0.084503173828125" c="-0.084503173828125" d="0.302947998046875" tx="24.4" ty="-20.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.302947998046875" b="-0.084503173828125" c="-0.084503173828125" d="0.302947998046875" tx="24.4" ty="155.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.302947998046875" b="-0.084503173828125" c="-0.084503173828125" d="0.302947998046875" tx="24.4" ty="155.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 650" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.302947998046875" b="-0.084503173828125" c="-0.084503173828125" d="0.302947998046875" tx="26.4" ty="-9.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 21" color="#CFC080" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.314285278320313" b="0.01788330078125" c="0.01788330078125" d="0.314285278320313" tx="15.7" ty="41.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.307632446289063" b="0.066802978515625" c="0.066802978515625" d="0.307632446289063" tx="18.9" ty="32.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.307632446289063" b="0.066802978515625" c="0.066802978515625" d="0.307632446289063" tx="18.9" ty="32.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.307632446289063" b="0.066802978515625" c="0.066802978515625" d="0.307632446289063" tx="18.9" ty="208.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.307632446289063" b="0.066802978515625" c="0.066802978515625" d="0.307632446289063" tx="18.9" ty="208.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 649" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.314285278320313" b="0.01788330078125" c="0.01788330078125" d="0.314285278320313" tx="15.7" ty="41.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 22" color="#45FAD3" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.311813354492188" b="0.04254150390625" c="0.04254150390625" d="0.311813354492188" tx="23.2" ty="23.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.30133056640625" b="0.0907745361328125" c="0.0907745361328125" d="0.30133056640625" tx="23.4" ty="13.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.30133056640625" b="0.0907745361328125" c="0.0907745361328125" d="0.30133056640625" tx="23.4" ty="13.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.30133056640625" b="0.0907745361328125" c="0.0907745361328125" d="0.30133056640625" tx="23.4" ty="189.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.30133056640625" b="0.0907745361328125" c="0.0907745361328125" d="0.30133056640625" tx="23.4" ty="189.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 648" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.311813354492188" b="0.04254150390625" c="0.04254150390625" d="0.311813354492188" tx="23.2" ty="23.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 24" color="#C452B2" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 646" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.315170288085938" d="0.315170288085938" tx="19.2" ty="-71.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 646" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.310623168945313" b="0.0533599853515625" c="0.0533599853515625" d="0.310623168945313" tx="16.35" ty="-82.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 646" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.310623168945313" b="0.0533599853515625" c="0.0533599853515625" d="0.310623168945313" tx="16.35" ty="-82.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 646" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.310623168945313" b="0.0533599853515625" c="0.0533599853515625" d="0.310623168945313" tx="16.35" ty="93.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 646" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.181915283203125" b="0.257369995117188" c="0.257369995117188" d="0.181915283203125" tx="12.85" ty="96.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 646" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.315170288085938" d="0.315170288085938" tx="19.2" ty="-71.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 25" color="#6ED445" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 645" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="22.7" ty="-52.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 645" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="20.7" ty="-63.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 645" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="20.7" ty="-63.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 645" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="20.7" ty="112.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 645" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="20.7" ty="112.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 645" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312667846679688" b="-0.0396575927734375" c="-0.0396575927734375" d="0.312667846679688" tx="22.7" ty="-52.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 27" color="#AC795D" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.224090576171875" b="0.207168579101563" c="0.207168579101563" d="0.224090576171875" tx="43.3" ty="-31"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0119781494140625" b="0.304931640625" c="0.304931640625" d="0.0119781494140625" tx="52.4" ty="-60.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0119781494140625" b="0.304931640625" c="0.304931640625" d="0.0119781494140625" tx="52.4" ty="-60.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.297637939453125" b="0.067352294921875" c="0.067352294921875" d="0.297637939453125" tx="27.55" ty="137.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.304916381835938" b="-0.011962890625" c="-0.011962890625" d="0.304916381835938" tx="20.25" ty="136.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 643" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.30072021484375" b="0.0519256591796875" c="0.0519256591796875" d="0.30072021484375" tx="33.7" ty="-26"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 28" color="#B1FCB1" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.287857055664063" b="-0.10028076171875" c="0.10028076171875" d="0.287857055664063" tx="31.45" ty="-44.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.132644653320313" b="-0.274444580078125" c="0.274444580078125" d="0.132644653320313" tx="34.2" ty="-62.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.132644653320313" b="-0.274444580078125" c="0.274444580078125" d="0.132644653320313" tx="34.2" ty="-62.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.299423217773438" b="0.057098388671875" c="-0.057098388671875" d="0.299423217773438" tx="24.35" ty="119.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.274444580078125" b="0.132644653320313" c="-0.132644653320313" d="0.274444580078125" tx="21.8" ty="118.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 642" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.30474853515625" b="-0.00665283203125" c="0.00665283203125" d="0.30474853515625" tx="28.35" ty="-44.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 29" color="#31C697" parentLayerIndex="3" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="9" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 641" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.282241821289063" b="0.138641357421875" c="0.138641357421875" d="0.282241821289063" tx="54.65" ty="-22.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 641" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.101531982421875" b="0.297607421875" c="0.297607421875" d="0.101531982421875" tx="66.15" ty="-63.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="50">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 641" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.101531982421875" b="0.297607421875" c="0.297607421875" d="0.101531982421875" tx="66.15" ty="-63.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 641" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.313735961914063" b="-0.02105712890625" c="-0.02105712890625" d="0.313735961914063" tx="33.45" ty="150.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" duration="7" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 641" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.297592163085938" b="-0.101531982421875" c="-0.101531982421875" d="0.297592163085938" tx="22.65" ty="150.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="34" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/Symbol 641" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.312240600585938" b="-0.0372161865234375" c="-0.0372161865234375" d="0.312240600585938" tx="38.8" ty="-13.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 35" color="#57DFD9" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/光圈阴影" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.319610595703125" d="0.130126953125" tx="15.55" ty="57.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" duration="6" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/光圈阴影" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.319610595703125" d="0.130126953125" tx="15.55" ty="57.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/光圈阴影" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0099945068359375" d="0.0050201416015625" tx="15.55" ty="57.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="6" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/光圈阴影" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0099945068359375" d="0.0050201416015625" tx="15.55" ty="57.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="30" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="虚拟向导/素材/光圈阴影" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.319610595703125" d="0.130126953125" tx="15.55" ty="57.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="36" duration="61" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

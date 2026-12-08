@@ -1,0 +1,24 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/又套一层的长枪" itemID="6641991b-00000223" lastModified="1728136082" lastUniqueIdentifier="1">
+  <timeline>
+    <DOMTimeline name="又套一层的长枪">
+      <layers>
+        <DOMLayer name="图层 1" color="#4FFF4F" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/基本款" name="基本款" centerPoint3DX="-56.25" centerPoint3DY="1">
+                  <matrix>
+                    <Matrix tx="-216.15" ty="-38.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="159.9" y="39.35"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

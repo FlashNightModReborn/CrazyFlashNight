@@ -8067,5 +8067,22 @@
       "gender": "男"
     },
     "key": "联合军.Pig.地铁站NPC"
+  },
+  {
+    "id": 485,
+    "spritename": "敌人-重装拾荒者",
+    "level": 22,
+    "name": "重装拾荒者",
+    "is_hostile": true,
+    "height": 175,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null,
+      "hairstyle": null,
+      "gender": null
+    },
+    "key": "盗贼.重装拾荒者"
   }
 ]

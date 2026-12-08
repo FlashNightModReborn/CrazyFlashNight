@@ -1,0 +1,24 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/Symbol 44" itemID="64cd34a5-0000025d" lastModified="1728136057">
+  <timeline>
+    <DOMTimeline name="Symbol 44">
+      <layers>
+        <DOMLayer name="Layer 1" color="#9562A0" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/Symbol 43" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix tx="12.5" ty="23.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

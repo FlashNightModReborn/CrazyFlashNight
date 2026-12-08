@@ -1,0 +1,1245 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="重装拾荒者/双枪站立" itemID="6ac38cf4-000003a6" lastModified="1791213166" lastUniqueIdentifier="21">
+  <timeline>
+    <DOMTimeline name="双枪站立" currentFrame="59">
+      <layers>
+        <DOMLayer name="右手" color="#4F80FF" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017" acceleration="-100">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3103"/>
+                  <Point x="0.6983" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右手" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0734405517578125" b="0.118362426757813" c="-0.118362426757813" d="0.0734405517578125" tx="-17.65" ty="-62.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":13,"parent":12,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_54_913"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右手" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.04638671875" b="0.131332397460938" c="-0.131332397460938" d="0.04638671875" tx="-18.85" ty="-61.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":13,"parent":12,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_54_913"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右手" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0734405517578125" b="0.118362426757813" c="-0.118362426757813" d="0.0734405517578125" tx="-17.65" ty="-62.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":13,"parent":12,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_54_913"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="右下臂" color="#FF4F4F" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.137664794921875" b="-0.0224761962890625" c="0.0224761962890625" d="0.137664794921875" tx="-20.75" ty="-82.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":12,"parent":8,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_53_682"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.137664794921875" b="-0.0224761962890625" c="0.0224761962890625" d="0.137664794921875" tx="-21.95" ty="-81.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":12,"parent":8,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_53_682"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.137664794921875" b="-0.0224761962890625" c="0.0224761962890625" d="0.137664794921875" tx="-20.75" ty="-82.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":12,"parent":8,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_53_682"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="右上臂" color="#4FFF4F" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右上臂" centerPoint3DX="-18.3" centerPoint3DY="-96.65">
+                  <matrix>
+                    <Matrix a="0.132278442382813" b="0.0444488525390625" c="-0.0444488525390625" d="0.132278442382813" tx="-13.55" ty="-104.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":8,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_46_736"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右上臂" centerPoint3DX="-18.3" centerPoint3DY="-95.4">
+                  <matrix>
+                    <Matrix a="0.129592895507813" b="0.051727294921875" c="-0.051727294921875" d="0.129592895507813" tx="-13.55" ty="-103.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":8,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_46_736"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右上臂" centerPoint3DX="-18.3" centerPoint3DY="-96.65">
+                  <matrix>
+                    <Matrix a="0.132278442382813" b="0.0444488525390625" c="-0.0444488525390625" d="0.132278442382813" tx="-13.55" ty="-104.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":8,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_46_736"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="右下臂外骨骼" color="#FF4F4F" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.070220947265625" b="0.120559692382813" c="-0.120559692382813" d="0.070220947265625" tx="-34.15" ty="-80.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":16,"parent":10,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_1_390"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.063812255859375" b="0.124053955078125" c="-0.124053955078125" d="0.063812255859375" tx="-36.25" ty="-80.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":16,"parent":10,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_1_390"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.070220947265625" b="0.120559692382813" c="-0.120559692382813" d="0.070220947265625" tx="-34.15" ty="-80.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":16,"parent":10,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_1_390"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="手枪" color="#FF4FFF" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/手枪" name="枪" centerPoint3DX="-23.4" centerPoint3DY="-72.25">
+                  <matrix>
+                    <Matrix a="0.149551391601563" b="0.242813110351563" c="-0.242813110351563" d="0.149551391601563" tx="-40.75" ty="-69.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":17,"parent":16,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_2_965"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/手枪" name="枪" centerPoint3DX="-23.4" centerPoint3DY="-71">
+                  <matrix>
+                    <Matrix a="0.138442993164063" b="0.249298095703125" c="-0.249298095703125" d="0.138442993164063" tx="-43.4" ty="-69.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":17,"parent":16,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_2_965"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/手枪" name="枪" centerPoint3DX="-23.4" centerPoint3DY="-72.25">
+                  <matrix>
+                    <Matrix a="0.149551391601563" b="0.242813110351563" c="-0.242813110351563" d="0.149551391601563" tx="-40.75" ty="-69.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":17,"parent":16,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_2_965"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="屁股" color="#4FFFFF" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/屁股" referenceID="D414B653-BD4F-B24F-ADA6-F145C157FA42" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="-0.2" ty="-73.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":"R1791228574152","parent":"","rig":"R1791228574152","version":6}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/屁股" referenceID="D5E85429-0E79-3746-B203-41887B2B6223" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="-0.2" ty="-73.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":"R1791228574152","parent":"","rig":"R1791228574152","version":6}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/屁股" referenceID="D3F3161A-A7DD-CD43-A608-B990DF36E03A" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="-0.2" ty="-73.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":"R1791228574152","parent":"","rig":"R1791228574152","version":6}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="右脚" color="#9933CC" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/鞋子" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="-19.55" ty="-2.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":6,"parent":4,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_41_739"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/鞋子" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="-19.55" ty="-2.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":6,"parent":4,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_41_739"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/鞋子" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="-19.55" ty="-2.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":6,"parent":4,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_41_739"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="右大腿" color="#FF800A" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右大腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.137969970703125" b="0.02093505859375" c="-0.02093505859375" d="0.137969970703125" tx="-8.8" ty="-72.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":3,"parent":"R1791228574152","rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_37_784"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右大腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.137969970703125" b="0.02093505859375" c="-0.02093505859375" d="0.137969970703125" tx="-8.8" ty="-72.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":3,"parent":"R1791228574152","rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_37_784"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右大腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.137969970703125" b="0.02093505859375" c="-0.02093505859375" d="0.137969970703125" tx="-8.8" ty="-72.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":3,"parent":"R1791228574152","rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_37_784"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="右小腿" color="#FF4FFF" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/小腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.1361083984375" b="0.030731201171875" c="-0.030731201171875" d="0.1361083984375" tx="-10.35" ty="-35.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":4,"parent":3,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_39_127"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/小腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.1361083984375" b="0.030731201171875" c="-0.030731201171875" d="0.1361083984375" tx="-10.35" ty="-35.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":4,"parent":3,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_39_127"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/小腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.1361083984375" b="0.030731201171875" c="-0.030731201171875" d="0.1361083984375" tx="-10.35" ty="-35.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":4,"parent":3,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_39_127"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="头" color="#4FFFFF" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/头" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.265289306640625" b="0.017364501953125" c="-0.017364501953125" d="0.265289306640625" tx="2.1" ty="-121.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":20,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_31_43_688"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/头" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.265289306640625" b="0.017364501953125" c="-0.017364501953125" d="0.265289306640625" tx="2.1" ty="-120.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":20,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_31_43_688"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/头" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.265289306640625" b="0.017364501953125" c="-0.017364501953125" d="0.265289306640625" tx="2.1" ty="-121.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":20,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_31_43_688"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="身体" color="#808080" current="true" isSelected="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/身体" centerPoint3DX="-2.6" centerPoint3DY="-105.35">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="2.85" ty="-81.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":1,"parent":"R1791228574152","rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_34_116"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/身体" centerPoint3DX="-2.6" centerPoint3DY="-104.1">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="2.85" ty="-80.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":1,"parent":"R1791228574152","rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_34_116"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/身体" centerPoint3DX="-2.6" centerPoint3DY="-105.35">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="2.85" ty="-81.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":1,"parent":"R1791228574152","rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_34_116"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="左脚" color="#808080" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/鞋子" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="13.8" ty="-3.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":7,"parent":5,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_41_739"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/鞋子" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="13.8" ty="-3.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":7,"parent":5,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_41_739"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/鞋子" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="13.8" ty="-3.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":7,"parent":5,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_41_739"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="左大腿" color="#FF800A" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左大腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13653564453125" b="-0.0288238525390625" c="0.0288238525390625" d="0.13653564453125" tx="7" ty="-73.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":2,"parent":"R1791228574152","rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_36_656"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左大腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13653564453125" b="-0.0288238525390625" c="0.0288238525390625" d="0.13653564453125" tx="7" ty="-73.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":2,"parent":"R1791228574152","rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_36_656"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左大腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13653564453125" b="-0.0288238525390625" c="0.0288238525390625" d="0.13653564453125" tx="7" ty="-73.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":2,"parent":"R1791228574152","rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_36_656"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="左小腿" color="#4FFFFF" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/小腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="15.55" ty="-38.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":5,"parent":2,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_40_331"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/小腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="15.55" ty="-38.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":5,"parent":2,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_40_331"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/小腿" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.13958740234375" d="0.13958740234375" tx="15.55" ty="-38.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":5,"parent":2,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_40_331"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="手枪2" color="#9933CC" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/手枪2" name="枪2" centerPoint3DX="45.1" centerPoint3DY="-85.65">
+                  <matrix>
+                    <Matrix a="0.195724487304688" b="0.20745849609375" c="-0.20745849609375" d="0.195724487304688" tx="-0.8" ty="-64.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":19,"parent":18,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_2_965"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/手枪2" name="枪2" centerPoint3DX="45.1" centerPoint3DY="-84.4">
+                  <matrix>
+                    <Matrix a="0.195724487304688" b="0.20745849609375" c="-0.20745849609375" d="0.195724487304688" tx="0.45" ty="-63.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":19,"parent":18,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_2_965"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/手枪2" name="枪2" centerPoint3DX="45.1" centerPoint3DY="-85.65">
+                  <matrix>
+                    <Matrix a="0.195724487304688" b="0.20745849609375" c="-0.20745849609375" d="0.195724487304688" tx="-0.8" ty="-64.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":19,"parent":18,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_2_965"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="左手" color="#808080" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左手" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.10205078125" b="0.095184326171875" c="-0.095184326171875" d="0.10205078125" tx="23.35" ty="-63.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":15,"parent":14,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_57_980"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左手" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.10205078125" b="0.095184326171875" c="-0.095184326171875" d="0.10205078125" tx="24.4" ty="-62.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":15,"parent":14,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_57_980"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左手" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.10205078125" b="0.095184326171875" c="-0.095184326171875" d="0.10205078125" tx="23.35" ty="-63.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":15,"parent":14,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_57_980"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="左下臂" color="#9933CC" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.121673583984375" b="-0.0664520263671875" c="0.0664520263671875" d="0.121673583984375" tx="14.8" ty="-80.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":14,"parent":9,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_56_466"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.121673583984375" b="-0.0664520263671875" c="0.0664520263671875" d="0.121673583984375" tx="15.85" ty="-79.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":14,"parent":9,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_56_466"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.121673583984375" b="-0.0664520263671875" c="0.0664520263671875" d="0.121673583984375" tx="14.8" ty="-80.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":14,"parent":9,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_56_466"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="左上臂" color="#4F80FF" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左上臂" centerPoint3DX="12.35" centerPoint3DY="-96.35">
+                  <matrix>
+                    <Matrix a="0.139419555664063" b="-0.005950927734375" c="0.005950927734375" d="0.139419555664063" tx="11.75" ty="-104.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":9,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_48_450"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左上臂" centerPoint3DX="12.35" centerPoint3DY="-95.1">
+                  <matrix>
+                    <Matrix a="0.139022827148438" b="-0.0120697021484375" c="0.0120697021484375" d="0.139022827148438" tx="11.75" ty="-103.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":9,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_48_450"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左上臂" centerPoint3DX="12.35" centerPoint3DY="-96.35">
+                  <matrix>
+                    <Matrix a="0.139419555664063" b="-0.005950927734375" c="0.005950927734375" d="0.139419555664063" tx="11.75" ty="-104.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":9,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_48_450"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="左下臂外骨骼" color="#FF800A" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.09295654296875" b="0.10211181640625" c="-0.10211181640625" d="0.09295654296875" tx="3.45" ty="-77.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":18,"parent":11,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_5_669"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.09295654296875" b="0.10211181640625" c="-0.10211181640625" d="0.09295654296875" tx="4.7" ty="-75.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":18,"parent":11,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_5_669"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/下臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.09295654296875" b="0.10211181640625" c="-0.10211181640625" d="0.09295654296875" tx="3.45" ty="-77.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":18,"parent":11,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_30_5_669"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="右上臂外骨骼" color="#9933CC" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右上臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.129562377929688" b="0.051788330078125" c="-0.051788330078125" d="0.129562377929688" tx="-18" ty="-110.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":10,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_49_852"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右上臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.12548828125" b="0.060943603515625" c="-0.060943603515625" d="0.12548828125" tx="-18" ty="-109.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":10,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_49_852"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/右上臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.129562377929688" b="0.051788330078125" c="-0.051788330078125" d="0.129562377929688" tx="-18" ty="-110.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":10,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_49_852"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="左上臂外骨骼" color="#4FFF4F" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左上臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.134445190429688" b="0.0373077392578125" c="-0.0373077392578125" d="0.134445190429688" tx="12.95" ty="-111"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":11,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_51_266"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="30" tweenType="motion" motionTweenSnap="true" hasCustomEase="true" keyMode="22017">
+              <tweens>
+                <CustomEase target="all">
+                  <Point/>
+                  <Point x="0.3333"/>
+                  <Point x="0.6667" y="1"/>
+                  <Point x="1" y="1"/>
+                </CustomEase>
+              </tweens>
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左上臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.135772705078125" b="0.0321044921875" c="-0.0321044921875" d="0.135772705078125" tx="12.95" ty="-109.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":11,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_51_266"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="59" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/左上臂外骨骼" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.134445190429688" b="0.0373077392578125" c="-0.0373077392578125" d="0.134445190429688" tx="12.95" ty="-111"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="rigData" v='{"id":11,"parent":1,"rig":"R1791228574152","version":6,"snapTo":"2026_9_5_19_29_51_266"}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="阴影" color="#9933CC" locked="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="60" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 2" centerPoint3DX="87.15" centerPoint3DY="86.6">
+                  <matrix>
+                    <Matrix a="0.319610595703125" d="0.130126953125" tx="0.5" ty="-0.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   if(_root.是否阴影 == true)
+   {
+      this._visible = 1;
+   }
+   else
+   {
+      this._visible = 0;
+   }
+}
+]]></script>
+                  </Actionscript>
+                  <filters>
+                    <AdjustColorFilter/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

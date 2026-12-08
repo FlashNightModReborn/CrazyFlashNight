@@ -1,0 +1,114 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/牛仔素材-骨骼/Symbol 445" itemID="6701477d-0000070b" symbolType="graphic" lastModified="1791196785">
+  <timeline>
+    <DOMTimeline name="Symbol 445">
+      <layers>
+        <DOMLayer name="MagnetTargets" color="#FF0000" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false" layerType="guide">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="EDAPT objects/Magnet Target" selected="true" symbolType="graphic" loop="single frame">
+                  <matrix>
+                    <Matrix tx="18" ty="51.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <persistentData>
+                    <PD n="MT" v='{"id":"2024_9_5_22_6_44_466","version":6}'/>
+                  </persistentData>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="CenterMarker" color="#0000FF" outline="true" useOutlineView="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="EDAPT objects/Center Marker" locked="true" symbolType="graphic" loop="loop">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 1" color="#4F4FFF">
+          <frames>
+            <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
+              <elements>
+                <DOMShape>
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#D1C0A6"/>
+                    </FillStyle>
+                    <FillStyle index="2">
+                      <SolidColor color="#A5947A"/>
+                    </FillStyle>
+                    <FillStyle index="3">
+                      <SolidColor color="#F9D7BB"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke scaleMode="normal">
+                        <fill>
+                          <SolidColor/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="!117 -91|185 -71!185 -71[250 -50 282 -25!282 -25|286 -14"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="!286 -14|287 -4!287 -4[274 47 274 73!274 73[274 88 285 100!285 100[297 112 289 136!289 136[280 161 292 233!292 233[323 349 366 441!366 441[391 492 391 533!391 533|391 539!391 539|425 537!425 537|440 664!440 664|502 723!502 723[498 759
+ 477 807"/>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="
+!477 807|451 858"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!451 858|487 1013"/>
+                    <Edge fillStyle1="3" edges="
+!487 1013[503 1042 477 1080!477 1080[451 1117 421 1130!421 1130|373 1140!373 1140|341 1141!341 1141[291 1139 268 1124!268 1124|236 1088"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="
+!236 1088|199 1003"/>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="
+!199 1003|137 977!137 977|131 972"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="
+!131 972|55 902!55 902|69 876!69 876|72 844!72 844|72 841!72 841|37 778!37 778|59 723!59 723|34 699!34 699[3 677 4 654!4 654[4 627 -18 592!-18 592|-69 506"/>
+                    <Edge fillStyle1="2" edges="
+!-69 506[-108 439 -116 377!-116 377|-125 312!-125 312|-120 279"/>
+                    <Edge fillStyle1="1" edges="
+!-120 279|-97 182!-97 182[-77 111 -36 41!-36 41[17 -48 107 -94!107 -94|117 -91"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!-120 279|-47 363!-47 363[22 460 44 567!44 567[41 617 50 631!50 631|74 677!74 677[84 688 125 703!125 703|128 705!128 705[171 721 198 721!198 721[227 721 260 687!260 687[294 654 302 629!302 629[302 600 290 578!290 578|280 562!280 562|115
+ 401!115 401|247 461!247 461[322 497 334 497!334 497[343 497 343 491!343 491|284 339!284 339[245 226 245 194!245 194[245 177 260 163!260 163[275 150 275 137!275 137[275 119 254 112!254 112[233 105 233 95!233 95[233 80 286 -14"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="
+!375 603[392 569 391 539"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!375 603[385 633 387 677!387 677|386 733!386 733[384 761 415 779!415 779|477 807"/>
+                    <Edge fillStyle0="2" fillStyle1="1" strokeStyle="1" edges="
+!296 703|312 687!312 687[356 641 375 603"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="
+!59 723[67 735 69 746!69 746|98 755"/>
+                    <Edge fillStyle0="2" fillStyle1="1" strokeStyle="1" edges="
+!98 755|162 758"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="
+!162 758|232 759!232 759|296 703"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!98 755|92 784!92 784|107 807!107 807|173 883!173 883[133 942 131 972"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="
+!72 841|95 879"/>
+                    <Edge fillStyle0="1" fillStyle1="3" strokeStyle="1" edges="
+!199 1003[232 1015 250 1015!250 1015[267 1015 372 963!372 963|391 954!391 954|451 858"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!162 758|270 807!270 807[280 789 296 703"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -1,0 +1,41 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/长枪" itemID="64cfd639-000010b4" lastModified="1728136082" lastUniqueIdentifier="4">
+  <timeline>
+    <DOMTimeline name="长枪">
+      <layers>
+        <DOMLayer name="as" color="#9933CC" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 1" color="#4F4FFF" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/又套一层的长枪" name="枪" centerPoint3DX="159.9" centerPoint3DY="39.35">
+                  <transformationPoint>
+                    <Point x="159.9" y="39.35"/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent (load) {
+	this.attachMovie(_parent._parent._parent.长枪_装扮,"装扮",this.getNextHighestDepth());
+	if (装扮._x != undefined)
+	{
+		var scale = 80;
+		装扮._xscale = -scale;
+		装扮._yscale = scale;
+		//_parent.装扮._y += 3;
+		this.基本款._visible = false;
+	}
+}]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>
