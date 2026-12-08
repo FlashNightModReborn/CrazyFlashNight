@@ -217,7 +217,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunslingerDualCadenceTest {
         }
         finish();
     }
-    public static function runAllTests(captureNative:Boolean):Void {
+    public static function runAllTests():Void {
         passed=failed=serial=0;
         var saved:Object={world:_root.gameworld,control:_root.控制目标,pause:_root.暂停,clock:_root.帧计时器,server:_root.server,save:_root.存档系统,
             ui:_root.玩家信息界面,sound:_root.soundEffectManager,bullet:_root.子弹区域shoot传递,inventory:_root.物品栏,
@@ -241,7 +241,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunslingerDualCadenceTest {
             testHeldHandoff(levels[2], 0); testHeldHandoff(levels[2], 1);
             testLateReleasePollSameMovieClipPath(0);testLateReleasePollSameMovieClipPath(1);
             testDisabled();
-            if(captureNative===true)testNativeCapture();
+            testNativeCapture();
         }catch(error){check(false,"unexpected exception: "+error);if(active!=null)finish();}
         EnhancedCooldownWheel.I().reset();
         _root.gameworld=saved.world;_root.控制目标=saved.control;_root.暂停=saved.pause;_root.帧计时器=saved.clock;_root.server=saved.server;_root.存档系统=saved.save;

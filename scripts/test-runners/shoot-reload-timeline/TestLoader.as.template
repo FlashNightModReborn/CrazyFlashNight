@@ -104,7 +104,7 @@ org.flashNight.arki.unit.Action.Shoot.DualGunReloadTimelineTest.runAllTests();
 };
 _root.dualGunReloadTimelineComplete=function():Void {
 org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest.runAllTests();
-org.flashNight.arki.unit.Action.Shoot.GunslingerDualCadenceTest.runAllTests(true);
+org.flashNight.arki.unit.Action.Shoot.GunslingerDualCadenceTest.runAllTests();
 org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest.runAllTests();
 org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest.runAllTests();
 org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest.runAllTests();

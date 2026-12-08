@@ -140,7 +140,16 @@ if (!$Awp) {
     $focusedRun.AdditionalAsRelativePaths += @($bulletPath, $parentPath,
         'scripts/逻辑/单位函数/单位函数_雾人_手枪搓招指令.as')
 }
+$startedUtc = [DateTime]::UtcNow
 & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') @focusedRun
+if (!$Hunter -and !$Awp -and !$SkipCompile) {
+    $trace = Get-Item -LiteralPath (Join-Path $PSScriptRoot 'flashlog.txt')
+    if ($trace.LastWriteTimeUtc -lt $startedUtc) { throw 'The cadence oracle requires this run''s fresh Flash trace.' }
+    $oracle = Join-Path $projectDir 'tools/fire-cadence/check-native-trace.js'
+    $expected = Join-Path $PSScriptRoot 'test-runners/shoot-reload-timeline/cadence-expectations.json'
+    & node $oracle --input $trace.FullName --expected $expected
+    if ($LASTEXITCODE -ne 0) { throw 'The native trace does not satisfy the expected cadence cases.' }
+}
 } finally {
     $prepareMutex.ReleaseMutex()
     $prepareMutex.Dispose()
