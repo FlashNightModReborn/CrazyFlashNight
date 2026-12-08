@@ -6,6 +6,7 @@ import org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEventComponent;
 import org.flashNight.gesh.xml.LoadXml.*;
 import org.flashNight.neur.Event.EventDispatcher;
+import org.flashNight.neur.Event.EventBus;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 
 class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
@@ -58,7 +59,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
 
     private static function runWithItems(items:Object):Void {
         var previous:Object = {
-            pause:_root.暂停, world:_root.gameworld, control:_root.控制目标, clock:_root.帧计时器,
+            pause:_root.暂停, world:_root.gameworld, control:_root.控制目标, clock:_root.帧计时器, server:_root.server,
             hud:_root.玩家信息界面, sink:_root.子弹区域shoot传递, input:_root.GameInput,
             stock:ItemUtil.getTotal, contain:ItemUtil.singleContain, submit:ItemUtil.singleSubmit
         };
@@ -72,6 +73,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
             testCadence("MP510", "ZUX197");
             testCadence("M4A1", "MK48");
             testCadence("M249", "MP5A3");
+            testFractionalCadence();
             testReload();
             testExitAndPause();
             testClockAndGuards();
@@ -94,6 +96,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
             _root.gameworld = previous.world;
             _root.控制目标 = previous.control;
             _root.帧计时器 = previous.clock;
+            _root.server = previous.server;
             _root.玩家信息界面 = previous.hud;
             _root.子弹区域shoot传递 = previous.sink;
             _root.GameInput = previous.input;
@@ -113,6 +116,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
         resetVictim();
         _root.暂停 = false;
         _root.GameInput = {pressSerial:0};
+        _root.server = {gameFrame:0, gameFrameAdvanced:false};
         _root.玩家信息界面 = {玩家必要信息界面:{子弹数:11, 子弹数_2:22, 弹夹数:33, 弹夹数_2:44}};
         _root.帧计时器 = {
             当前帧数:0, taskManager:{addLifecycleTask:addLifecycleTask},
@@ -309,8 +313,8 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
         var target:Object = _root.gameworld[unit.攻击目标];
         var angle:Number = ShootingAngleCalculator.calculate({角度偏移:props.角度偏移,
             子弹速度:props.子弹速度, fixedRotation:props.fixedRotation}, unit);
-        unit.testShots.push({slot:slot, frame:_root.帧计时器.当前帧数,
-            interval:props.发射间隔毫秒, x:props.shootX, ammoCost:props.ammoCost,
+        unit.testShots.push({slot:slot, frame:_root.server.gameFrame,
+            interval:props.发射间隔毫秒, plannedFrames:props.发射计划帧数, x:props.shootX, ammoCost:props.ammoCost,
             z:props.shootZ, shot:unit[slot].value.shot, angle:angle, targetDx:target._x - unit._x});
     }
 
@@ -321,11 +325,18 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
 
     private static function tick(unit:MovieClip, count:Number):Void {
         for (var i:Number = 0; i < count; i++) {
-            _root.帧计时器.当前帧数++;
+            advanceClock();
             var clock:Object = unit.__enemyDualGunSession.clock;
             if (typeof clock.onEnterFrame == "function") clock.onEnterFrame();
             if (_root.暂停 !== true) EnhancedCooldownWheel.I().tick();
         }
+    }
+
+    private static function advanceClock():Void {
+        _root.帧计时器.当前帧数++;
+        _root.server.gameFrameAdvanced = _root.暂停 !== true;
+        if (_root.server.gameFrameAdvanced) _root.server.gameFrame++;
+        EventBus.getInstance().publish("frameUpdate", _root.帧计时器.当前帧数);
     }
 
     private static function cadenceFrames(interval:Number):Number {
@@ -340,7 +351,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
         startedByTimeline(unit, frames + 2);
         tick(unit, frames);
         check(unit.动作A && unit.动作B && unit.man.主手剩余弹匣数 == 1 && unit.man.副手剩余弹匣数 == 1
-            && laneMatches(unit, "手枪", 12, left) && laneMatches(unit, "手枪2", 47, right),
+            && laneMatches(unit, "手枪", 12) && laneMatches(unit, "手枪2", 47),
             main + " + " + sub + " 各自枪口、实际提交与独立间隔");
         if (sub == "MP5A3") {
             check(unit.man.子弹属性2.ammoCost > 1
@@ -350,19 +361,56 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
         dispose(unit);
     }
 
-    private static function laneMatches(unit:Object, slot:String, muzzleX:Number, cadence:Number):Boolean {
+    private static function laneMatches(unit:Object, slot:String, muzzleX:Number):Boolean {
         var prev:Object = null;
+        var firstFrame:Number = -1;
         var count:Number = 0;
+        var idealFrames:Number = Math.max(1, unit[slot + "属性"].interval / EnhancedCooldownWheel.I().每帧毫秒);
         var shots:Array = unit.testShots;
         for (var i:Number = 0; i < shots.length; i++) {
             var shot:Object = shots[i];
             if (shot.slot != slot) continue;
+            if (firstFrame < 0) firstFrame = shot.frame;
+            var expectedFrame:Number = firstFrame + Math.ceil(count * idealFrames);
             count++;
             if (shot.x != muzzleX || shot.z != unit.Z轴坐标 || shot.interval != unit[slot + "属性"].interval
-                    || shot.shot != count || (prev != null && shot.frame - prev.frame != cadence)) return false;
+                    || shot.shot != count || shot.frame != expectedFrame
+                    || (prev != null && (shot.frame <= prev.frame || shot.frame - prev.frame != prev.plannedFrames))) return false;
             prev = shot;
         }
         return count >= 2 && unit[slot].value.shot == count;
+    }
+
+    private static function testFractionalCadence():Void {
+        var unit:MovieClip = newUnit("双枪", "MP510", "MP510");
+        unit.手枪属性.interval = 75;
+        unit.手枪2属性.interval = 80;
+        unit.手枪弹匣容量 = unit.手枪2弹匣容量 = 200;
+        startedByTimeline(unit, 122);
+        var session:Object = unit.__enemyDualGunSession;
+        var before:Number = unit.testShots.length;
+        session.clock.onEnterFrame();
+        check(unit.testShots.length == before, "同游戏帧重复AI心跳不重复提交");
+        tick(unit, 120);
+        check(laneMatches(unit, "手枪", 12) && laneMatches(unit, "手枪2", 47),
+            "75ms与80ms双通道120帧遵守各自全局Never-Early期限及计划帧戳");
+        check(unit.手枪.value.shot == 54 && unit.手枪2.value.shot == 51,
+            "75ms与80ms有限120帧窗口精确提交54及51发");
+        check(session.main.due == undefined && session.main.cadence == undefined
+            && session.sub.due == undefined && session.sub.cadence == undefined,
+            "AI会话不再保存第二份周期期限");
+        var mainCadence:Object = ShootCore.getCadence(unit, ShootCore.primaryParams);
+        var due:Number = mainCadence.due;
+        var manualDue:Number = mainCadence.manualDue;
+        before = unit.testShots.length;
+        EnemyDualGunService.stopForUnit(unit);
+        check(ShootCore.getCadence(unit, ShootCore.primaryParams) === mainCadence
+            && mainCadence.due == due && mainCadence.manualDue == manualDue
+            && ShootCore.isRateLimited(unit, "keepshooting", false),
+            "退休AI窗口保留同一通道尚未结束的连续与独立点射预算");
+        EnemyDualGunService.initAndStartDualShoot(unit.man, unit, 10);
+        check(unit.testShots.length == before, "同帧重建AI窗口不逃逸正冷却预算");
+        dispose(unit);
     }
 
     private static function testReload():Void {
@@ -423,11 +471,13 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
     }
 
     private static function clean(unit:Object):Boolean {
-        return unit.__enemyDualGunSession == undefined && unit.man.__enemyDualGunSession == undefined
+        var main:Object = ShootCore.getCadence(unit, ShootCore.primaryParams);
+        var sub:Object = ShootCore.getCadence(unit, ShootCore.secondaryParams);
+        return !main.busy && !sub.busy && !main.chain && !sub.chain
+            && main.context == null && sub.context == null && unit.__pendingFireCadence == undefined
+            && unit.__enemyDualGunSession == undefined && unit.man.__enemyDualGunSession == undefined
             && !unit.man.换弹标签 && !unit.动作A && !unit.动作B && !ShootCore.isAnyShooting(unit)
-            && !unit.射击最大后摇中 && unit.keepshooting == undefined && unit.keepshooting2 == undefined
-            && ShootCore._lastShotTimes[unit._name + "_keepshooting"] == undefined
-            && ShootCore._lastShotTimes[unit._name + "_keepshooting2"] == undefined;
+            && !unit.射击最大后摇中 && unit.keepshooting == undefined && unit.keepshooting2 == undefined;
     }
 
     private static function testExitAndPause():Void {
@@ -661,7 +711,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
         assetEffects = 0;
         assetCases = [];
         assetSaved = {
-            pause:_root.暂停, world:_root.gameworld, control:_root.控制目标, clock:_root.帧计时器,
+            pause:_root.暂停, world:_root.gameworld, control:_root.控制目标, clock:_root.帧计时器, server:_root.server,
             hud:_root.玩家信息界面, sink:_root.子弹区域shoot传递, input:_root.GameInput,
             initEnemy:_root.初始化敌人模板, initThink:_root.初始化思考标签, equipRef:_root.装备引用配置,
             effect:_root.效果, shadow:_root.是否阴影, sound:_root.敌人函数.配置音效,
@@ -697,6 +747,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
         _root.暂停 = false;
         _root.是否阴影 = true;
         _root.GameInput = {pressSerial:0};
+        _root.server = {gameFrame:0, gameFrameAdvanced:false};
         _root.玩家信息界面 = {玩家必要信息界面:{子弹数:11, 子弹数_2:22, 弹夹数:33, 弹夹数_2:44}};
         _root.帧计时器 = {
             当前帧数:0, taskManager:{addLifecycleTask:addLifecycleTask},
@@ -843,7 +894,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
     private static function stepRealAssets():Void {
         if (assetFinished) return;
         assetTicks++;
-        _root.帧计时器.当前帧数++;
+        advanceClock();
         if (_root.暂停 !== true) EnhancedCooldownWheel.I().tick();
 
         if (assetTicks == 2) {
@@ -1053,7 +1104,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
             startNextBoundary();
             return;
         }
-        _root.帧计时器.当前帧数++;
+        advanceClock();
         if (_root.暂停 !== true) EnhancedCooldownWheel.I().tick();
         var unit:MovieClip = c.unit;
         if (c.ticks == 2) {
@@ -1158,7 +1209,9 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
             c.exitSub = unit.手枪2.value.shot;
             c.phase = 1;
         } else if (c.phase == 1) {
-            if (session != null && session.elapsed > session.main.cadence) c.sawDueShotWhileOut = true;
+            if (session != null && _root.server.gameFrame > ShootCore.getCadence(unit, ShootCore.primaryParams).due) {
+                c.sawDueShotWhileOut = true;
+            }
             if (unit.状态 == "双枪站立") {
                 return boundaryResult(c, c.goodAtLimit && c.sawDueShotWhileOut && unit.testShots.length == c.beforeExit
                     && unit.手枪.value.shot == c.exitMain && unit.手枪2.value.shot == c.exitSub
@@ -1240,6 +1293,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
             _root.gameworld = assetSaved.world;
             _root.控制目标 = assetSaved.control;
             _root.帧计时器 = assetSaved.clock;
+            _root.server = assetSaved.server;
             _root.玩家信息界面 = assetSaved.hud;
             _root.子弹区域shoot传递 = assetSaved.sink;
             _root.GameInput = assetSaved.input;

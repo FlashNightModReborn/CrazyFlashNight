@@ -66,6 +66,7 @@ $focusedRun=@{
         'scripts/类定义/org/flashNight/arki/scene/Cf6TutorialTurretService.as',
         'scripts/类定义/org/flashNight/arki/scene/BookRunClock.as',
         'scripts/类定义/org/flashNight/arki/scene/StageRunSession.as')
+    # LongGun: frozen514 + 2*(1+120+1+54+51+1+1+1)=974; added race case has fixed successful counts.
     ExpectedTracePatterns=@(
         '(?m)^AirHandoffTest: 38 passed, 0 failed\r?$',
         '(?m)^--- ShootReloadTimelineTest: (?<native>[1-9][0-9]*)/\k<native> passed, 0 failed ---\r?$',
@@ -75,7 +76,7 @@ $focusedRun=@{
         '(?m)^--- DualGunReloadTimelineTest: (?<dual>[1-9][0-9]*)/\k<dual> passed, 0 failed ---\r?$',
         '(?m)^--- GunslingerDualCadenceTest: (?<gunslinger>[1-9][0-9]*)/\k<gunslinger> passed, 0 failed ---\r?$',
         '(?m)^--- WeaponAmmoRuntimeTest: (?<ammo>[1-9][0-9]*)/\k<ammo> passed, 0 failed ---\r?$',
-        '(?m)^--- LongGunSubWeaponCoreTest: 514/514 passed, 0 failed ---\r?$',
+        '(?m)^--- LongGunSubWeaponCoreTest: 974/974 passed, 0 failed ---\r?$',
         '(?m)^--- PistolRecoilCoreTest: (?<pistol>[1-9][0-9]*)/\k<pistol> passed, 0 failed ---\r?$',
         '(?m)^--- ManualCooldownServiceTest: 57/57 passed, 0 failed ---\r?$',
         '(?m)^--- DrugInputServiceTest: 58/58 passed, 0 failed ---\r?$',

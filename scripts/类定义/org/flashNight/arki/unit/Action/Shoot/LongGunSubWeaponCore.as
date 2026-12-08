@@ -29,8 +29,7 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore {
             capacity: config.capacity,
             reserveName: config.reserveName,
             reloadCount: reloadCount,
-            groupPaid: config.consumeMode != "onLoadGroup" || config.initialLoaded > 0,
-            nextFireTime: 0
+            groupPaid: config.consumeMode != "onLoadGroup" || config.initialLoaded > 0
         };
 
         unit.长枪副武器配置 = config;
@@ -216,7 +215,6 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore {
             return false;
         }
 
-        state.nextFireTime = getTimer() + config.cd;
         syncSnapshots(unit);
         ensureRuntimeStatsFresh(unit);
         updateAmmoDisplay(unit);
@@ -272,8 +270,8 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore {
             return false;
         }
 
-        var now:Number = getTimer();
-        if (state.nextFireTime > now) {
+        if (org.flashNight.arki.unit.Action.Shoot.ShootCore.isRateLimited(unit,
+                org.flashNight.arki.unit.Action.Shoot.ShootCore.subweaponParams.taskName, false)) {
             return false;
         }
         if (!canPayFireCosts(unit, config, state)) {
@@ -973,7 +971,9 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore {
             return false;
         }
 
-        installVirtualWeapon(unit, config, state, getFiredCount(unit));
+        // configure/clear 拥有虚拟武器身份；重复输入不能重建正在连射的装备，
+        // 否则同拍先采样输入会令已到期回调误判为换装，并额外分配物件/闭包。
+        if (unit.长枪副武器 == null) installVirtualWeapon(unit, config, state, getFiredCount(unit));
         unit.__subweaponShootingMan = man;
         prepareManBulletProps(unit, man);
         var context:Object = buildShootContext(unit);

@@ -1,0 +1,77 @@
+{
+  "suite": "source-fire-cadence-warmup",
+  "status": "passed",
+  "checks": 345,
+  "cases": [
+    {
+      "name": "logic-time warmup reaches 300..600RPM with integer heat and global phase",
+      "checks": 171,
+      "status": "passed"
+    },
+    {
+      "name": "dormant equipment does not warm before its first successful shot",
+      "checks": 14,
+      "status": "passed"
+    },
+    {
+      "name": "successful-shot warmup uses five post-first successful increments; evaluation stays pure",
+      "checks": 61,
+      "status": "passed"
+    },
+    {
+      "name": "failure preserves heat/count/phase and does not create catch-up debt",
+      "checks": 22,
+      "status": "passed"
+    },
+    {
+      "name": "pause freezes warmup and lazy idle decay; resume inherits remaining heat",
+      "checks": 12,
+      "status": "passed"
+    },
+    {
+      "name": "reload interruption preserves positive cadence and only decays equipment heat",
+      "checks": 7,
+      "status": "passed"
+    },
+    {
+      "name": "live base/form change composes before warmup; replacement equipment resets heat but not gate",
+      "checks": 12,
+      "status": "passed"
+    },
+    {
+      "name": "gunslinger skill multiplies the equipment warmup period after evaluation",
+      "checks": 10,
+      "status": "passed"
+    },
+    {
+      "name": "provider identities reject wrong hand, same-path replacement and old clock epoch",
+      "checks": 6,
+      "status": "passed"
+    },
+    {
+      "name": "committed stop cannot be resurrected by the outer firing stack",
+      "checks": 7,
+      "status": "passed"
+    },
+    {
+      "name": "invalid inputs cannot mutate sample progress or persistent attributes",
+      "checks": 23,
+      "status": "passed"
+    }
+  ],
+  "contract": {
+    "baseIntervalMs": 200,
+    "rpm": [
+      300,
+      600
+    ],
+    "heatRange": [
+      0,
+      60
+    ],
+    "warmupGameFrames": 60,
+    "postFirstSuccessfulShots": 5,
+    "idleDecayGameFrames": 60
+  },
+  "evidence": "Actual AS2 equipment provider, ShootCore, WeaponFireCore and timer source methods in Node. Not CS6/AVM1 execution or performance evidence."
+}

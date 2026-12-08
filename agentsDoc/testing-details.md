@@ -1038,6 +1038,9 @@ AS2 只发送逐段结算事实，C# `HitNumberRuntime` / `HitNumberOverlay` 是
 
 按 [Flash 编译核心](#flash-core) 三层先选 `-Target publish|test|main`。
 
+<a id="fire-cadence"></a>
+- 分数射击周期、有效游戏帧时间轮与动态周期：先运行 `node tools/fire-cadence/cloud-verify.js --output <证据目录>`，它只签源码/数学证据；原生追加 `scripts/run-fire-cadence-timer-tests.ps1`、`scripts/run-fire-cadence-warmup-tests.ps1`，再运行下列装填/射击时间轴与受影响的扩散、联弹、装备 runner。单持手枪2、hold/tap切换、旧owner回调和副武器输入/timer先后顺序必须保留竞争断言；不可用Node耗时代签AVM1性能。合同与原生采集见 [射击周期候选及交接](../docs/research/fire-cadence-pro-r0r6/README.md)。
+
 - 装填打断与射速生命周期：`scripts/run-shoot-reload-timeline-tests.ps1` 从现役 `things0.swf` 附加角色，读取逐发装填 53 式与整匣战术巴雷特数据，通过生产射击/换弹绑定驱动真实换弹标签与时间轮，并串行执行精确时序、枪械师 1／5／10 级双枪按法切换、弹药、双持后摇和手动输入 suite。输入标志与库存/弹体出口为隔离夹具，不能代签物理键盘、标准游戏入口与手感。单独逻辑入口为 `scripts/run-shoot-reload-cadence-tests.ps1`；RSL 相对路径、临时宿主与恢复约束见 [runner 说明](../scripts/test-runners/shoot-reload-timeline/README.md)。
 
 - 托管长枪/装扮引用：`scripts/run-managed-longgun-tests.ps1`（机器钉死 ManagedLongGun 126/126；并须同时取得 DressupReferenceManager 70/70（待核）、EventBus `All tests completed`、fresh trace/output/errors、Compiler 0/0、32K retry 0）。新增 attach 相位合同固定真实 loader 返回栈只校验 placement/exact registration/initObject 槽身份，资源计划在 Dressup/Extra/Buff 后消费；

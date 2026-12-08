@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateRange(1, 3600)]
     [int]$TimeoutSeconds = 240,
@@ -39,14 +39,15 @@ $focusedRun = @{
         'org.flashNight.arki.key.KeyManagerTest'
     )
     AdditionalAsRelativePaths = @('scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as','scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as')
+    # LongGun: frozen514 + 2*(1+120+1+54+51+1+1+1)=974; added race case has fixed successful counts.
     ExpectedTracePatterns = @(
-        '(?m)^--- LongGunSubWeaponCoreTest: 514/514 passed, 0 failed ---\r?$'
+        '(?m)^--- LongGunSubWeaponCoreTest: 974/974 passed, 0 failed ---\r?$'
         '(?m)^--- PistolRecoilCoreTest: (?<pistol>[1-9][0-9]*)/\k<pistol> passed, 0 failed ---\r?$'
         '(?m)^--- ManualCooldownServiceTest: 57/57 passed, 0 failed ---\r?$'
         '(?m)^--- DrugInputServiceTest: 58/58 passed, 0 failed ---\r?$'
         '(?m)^--- KeyManagerMigrationTest: 14/14 passed, 0 failed ---\r?$'
     )
-    SuccessSummary = 'PistolRecoil all passed, LongGun 514/514, ManualCooldown 57/57, DrugInput 58/58, KeyManagerMigration 14/14'
+    SuccessSummary = 'PistolRecoil all passed, LongGun 974/974, ManualCooldown 57/57, DrugInput 58/58, KeyManagerMigration 14/14'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

@@ -868,33 +868,37 @@ _root.联弹系统.纵向联弹组装 = function(group:ChainGroup):Void {
     var 散射倍率:Number = b.武器扩散倍率;
     group.武器扩散倍率 = (散射倍率 > 0 && !(散射倍率 > 3)) ? 散射倍率 : 1;
 
-    // 补弹率（分数 分子/分母，整数 Bresenham 误差累加）：显式推参（每帧补弹数）优先；
-    // 其次由实际发射间隔（发射间隔毫秒，WeaponFireCore.executeShot 对全武器盖戳，
-    // 含枪械师点按/连按修正与配件改装后的运行时射速）推导 (霰弹值-1)/间隔帧数：
-    // 高射速（间隔<1帧，如 XM214）一帧补完；低射速（如磁稳贯穿弹改装后 interval 300ms+）
-    // 隔帧补弹，弹链节奏与调度器有效射击间隔对齐。技能等无间隔戳的直调路径 → 回退每帧 1 发旧行为。
-    // ⚠ 必须整数化、禁用浮点率累加（复审发现）：如 4/6 在 double 下累加 6 次可停在
-    //   3.999…，|0 截断使最后一发延至下一射击周期之后（split5/interval200ms 等
-    //   209 组合扫描中 65 组复现）。整数分子/分母的误差累加精确无漂移；
-    //   分母取 Math.ceil(间隔帧数)，与 EnhancedCooldownWheel 的 Never-Early 向上取整
-    //   同源同式——在该有效调度间隔的第 D 个更新 tick 补完；同 tick 内事件先后不作保证。
-    // ⚠ 守卫必须用 !(x>0) 而非 >=：AVM1 中 undefined>=1 恒为 true（>= 实现为 !(<)，NaN 比较返回 undefined）
+    // 整数 Bresenham：显式正数 fillrate 优先；迁移生产者的本次计划帧数其次。
+    // 无计划戳的旧生产者按 ceil(理想毫秒/帧毫秒) 回退；无有效周期则仍每帧补一发。
+    // 计划帧数由同一射击事务盖戳，不能在此再次独立量化理想周期，否则 2/3 帧交错失配。
+    // 一组只读自己的分母和累计值，新组同 tick 出生不会取消或重置旧组剩余补弹。
+    // 仍在本组第 D 次有效更新补完；两个系统的同 tick 可见顺序需真实 AVM1 证据。
+    // 守卫用正向 > 与有限性检查，避免 AVM1 的 undefined >= 1 陷阱。
     var fillN:Number = 0;
     var fillD:Number = 1;
     var rate:Number = b.每帧补弹数;
-    if (rate > 0) {
-        // 显式推参（可小数）：向上定点化 N/4096；最小有效正数 1/4096，低于该值仍按 1/4096 执行
+    if (rate > 0 && (rate - rate) == 0) {
+        // 显式推参（可小数）：向上定点化 N/4096；最小有效正数 1/4096。
         fillN = Math.ceil(rate * 4096);
         fillD = 4096;
     } else {
-        var 发射间隔毫秒:Number = b.发射间隔毫秒;
-        if (发射间隔毫秒 > 0) {
-            fillD = Math.ceil(发射间隔毫秒 / EnhancedCooldownWheel.I().每帧毫秒);
-            if (fillD < 1) fillD = 1;
+        var plannedFrames:Number = b.发射计划帧数;
+        if (typeof plannedFrames == "number" && plannedFrames > 0 && plannedFrames < 60001 && (plannedFrames - plannedFrames) == 0
+                && plannedFrames == Math.floor(plannedFrames)) {
+            fillD = plannedFrames;
             fillN = b.霰弹值 - 1;
+        } else {
+            var 发射间隔毫秒:Number = b.发射间隔毫秒;
+            var frameMs:Number = EnhancedCooldownWheel.I().每帧毫秒;
+            if (发射间隔毫秒 > 0 && (发射间隔毫秒 - 发射间隔毫秒) == 0
+                    && frameMs > 0 && (frameMs - frameMs) == 0) {
+                fillD = Math.ceil(发射间隔毫秒 / frameMs);
+                if (fillD < 1) fillD = 1;
+                fillN = b.霰弹值 - 1;
+            }
         }
     }
-    if (!(fillN > 0)) { fillN = 1; fillD = 1; }   // 无戳/异常值 → 每帧 1 发旧行为
+    if (!(fillN > 0) || (fillN - fillN) != 0 || (fillD - fillD) != 0) { fillN = 1; fillD = 1; }   // 无戳/异常值 → 每帧 1 发旧行为
     group.补弹分子 = fillN;
     group.补弹分母 = fillD;
     group.补弹累计 = 0;

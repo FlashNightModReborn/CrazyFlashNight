@@ -3,6 +3,8 @@ import org.flashNight.arki.item.PlayerAssetTransaction;
 import org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore;
 import org.flashNight.arki.unit.Action.Shoot.ReloadManager;
 import org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
+import org.flashNight.arki.unit.Action.Shoot.ShootCore;
+import org.flashNight.arki.unit.Action.Shoot.WeaponFireCore;
 import org.flashNight.arki.unit.Action.Skill.SkillReloadCore;
 import org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService;
 import org.flashNight.arki.unit.Action.Skill.QuickSkillInputService;
@@ -12,6 +14,7 @@ import org.flashNight.arki.unit.Action.Input.UnitActionIntentService;
 import org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle;
 import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.neur.Event.EventDispatcher;
+import org.flashNight.neur.Event.EventBus;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEventComponent;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent;
@@ -31,6 +34,14 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         testsRun = testsPassed = testsFailed = 0;
         trace("--- LongGunSubWeaponCoreTest ---");
 
+        var savedClock:Object=_root.帧计时器;
+        var savedServer:Object=_root.server;
+        var savedPause=_root.暂停;
+        _root.帧计时器={当前帧数:0};
+        _root.server={currentFrame:0,gameFrame:0,gameFrameAdvanced:false};
+        _root.暂停=false;
+        EnhancedCooldownWheel.I().reset();
+        try {
         testSubweaponNormalization();
         testPrepaidAmmoConsumption();
         testEquipmentFireGuard();
@@ -74,6 +85,7 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         testFireFromManUsesPassedCurrentMan();
         testShootInitSubweaponBindingRequestsCurrentMan();
         testSubweaponContinuousShootRefreshesManEachTick();
+        testSubweaponInputAndTimerIdentityRace();
         testLongCooldownSubweaponRecoilEndsBeforeFireGate();
         testSubweaponEventIsolationAndInterval();
         testEquipmentFireIntentMainLongGunGate();
@@ -101,8 +113,26 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         testNonHeroRollReloadRefillsSubweaponWithoutInventory();
         testHeroRollReloadRefillsSubweaponWhenMainFull();
         testSubweaponProjectionData();
+        } catch(error) {
+            assert(false,"unexpected suite exception: "+error);
+        } finally {
+            EnhancedCooldownWheel.I().reset();
+            _root.帧计时器=savedClock;
+            _root.server=savedServer;
+            _root.暂停=savedPause;
+        }
 
         trace("--- LongGunSubWeaponCoreTest: " + testsPassed + "/" + testsRun + " passed, " + testsFailed + " failed ---");
+    }
+
+    /** One effective combat tick plus the existing legacy animation/recoil wheel. */
+    private static function tick():Void {
+        _root.server.currentFrame++;
+        _root.帧计时器.当前帧数=_root.server.currentFrame;
+        _root.server.gameFrameAdvanced=(_root.暂停 !== true);
+        if(_root.server.gameFrameAdvanced) _root.server.gameFrame++;
+        EventBus.getInstance().publish1("frameUpdate",_root.server.currentFrame);
+        EnhancedCooldownWheel.I().tick();
     }
 
     private static function testPrepaidAmmoConsumption():Void {
@@ -1076,7 +1106,7 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         var secondMan:Object = makeActionClip(unit, 100, 200, 3, 4);
         unit.man = secondMan;
         for (var i:Number = 0; i < 4; i++) {
-            EnhancedCooldownWheel.I().tick();
+            tick();
         }
 
         assert(ok, "subweapon continuous shoot starts from current man");
@@ -1093,6 +1123,71 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         _root.控制目标 = oldControlTarget;
         _root.gameworld = previousGameworld;
         EnhancedCooldownWheel.I().reset();
+    }
+
+    private static function testSubweaponInputAndTimerIdentityRace():Void {
+        var oldShoot:Function=_root.子弹区域shoot传递;
+        var oldControlTarget:String=_root.控制目标;
+        var previousGameworld:Object=_root.gameworld;
+        _root.控制目标="testUnit";
+        _root.gameworld={};_root.gameworld.globalToLocal=function(point:Object):Void {};
+        for(var order:Number=0;order<2;order++) {
+            EnhancedCooldownWheel.I().reset();
+            var primary:Array=[];var secondary:Array=[];
+            _root.子弹区域shoot传递=function(props:Object):Void {
+                (props.子弹种类=="primary-race"?primary:secondary).push(_root.server.gameFrame);
+            };
+            var unit:Object=makeUnit();unit.man=makeActionClip(unit,10,20,1,2);
+            unit.长枪属性={capacity:1000,interval:75,singleshoot:false};unit.长枪弹匣容量=1000;
+            unit.长枪射击=WeaponFireCore.LONG_GUN_SHOOT;
+            unit.man.射击速度=75;
+            unit.man.子弹属性={子弹种类:"primary-race",霰弹值:1,ammoCost:1,子弹速度:30,
+                站立子弹散射度:1,移动子弹散射度:2};
+            var sub:Object=makeSubweapon(false);
+            sub.cd=80;sub.capacity=sub.initialLoaded=1000;sub.mp=0;
+            LongGunSubWeaponCore.configureUnit(unit,{weapontype:"突击步枪",subweapon:sub});
+            var identity:Object=unit.长枪副武器;
+            var base:Number=_root.server.gameFrame;
+            unit.动作A=unit.动作B=true;
+            ShootCore.startShooting(unit,unit.man,ShootCore.primaryParams);
+            assert(LongGunSubWeaponCore.fire(unit),"race fixture submits initial subweapon shot "+order);
+            for(var i:Number=0;i<120;i++) {
+                if(order==0) {
+                    // Current gameFrame has advanced, but its timer subscriber has not executed yet.
+                    _root.server.currentFrame++;_root.帧计时器.当前帧数=_root.server.currentFrame;
+                    _root.server.gameFrameAdvanced=true;_root.server.gameFrame++;
+                    ShootCore.startShooting(unit,unit.man,ShootCore.primaryParams);
+                    LongGunSubWeaponCore.fire(unit);
+                    EventBus.getInstance().publish1("frameUpdate",_root.server.currentFrame);
+                    EnhancedCooldownWheel.I().tick();
+                } else {
+                    tick();
+                    ShootCore.startShooting(unit,unit.man,ShootCore.primaryParams);
+                    LongGunSubWeaponCore.fire(unit);
+                }
+                assert(unit.长枪副武器===identity,"repeated input preserves configured virtual-item identity "+order+"/"+i);
+            }
+            assert(primary.length==54&&secondary.length==51,"75ms main and80ms subweapon retain independent120-frame counts "+order);
+            for(i=0;i<primary.length;i++) {
+                assert(primary[i]==base+Math.ceil(i*2250000/1000000)
+                    && (i==0||primary[i]>primary[i-1]),"primary cumulative deadline and same-frame cap "+order+"/"+i);
+            }
+            for(i=0;i<secondary.length;i++) {
+                assert(secondary[i]==base+Math.ceil(i*2400000/1000000)
+                    && (i==0||secondary[i]>secondary[i-1]),"subweapon cumulative deadline and same-frame cap "+order+"/"+i);
+            }
+            var lane:Object=ShootCore.getCadence(unit,ShootCore.subweaponParams);
+            assert(lane.lastFrame==base+120&&lane.manualDue==base+123
+                && ShootCore.isRateLimited(unit,ShootCore.subweaponParams.taskName,false),
+                "last subweapon commit retains exact independent manual deadline "+order);
+            ShootCore.startShooting(unit,unit.man,ShootCore.primaryParams);
+            assert(!LongGunSubWeaponCore.fire(unit)&&primary.length==54&&secondary.length==51,
+                "same-tick repeated requests cannot double-submit either lane "+order);
+            assert(unit.长枪.value.shot==54&&unit.长枪副武器.value.shot==51&&unit.长枪.value.subweaponShot==51,
+                "race emits and charges each channel exactly once per accepted shot "+order);
+            ShootCore.cleanup(unit);EnhancedCooldownWheel.I().reset();
+        }
+        _root.子弹区域shoot传递=oldShoot;_root.控制目标=oldControlTarget;_root.gameworld=previousGameworld;
     }
 
     private static function testLongCooldownSubweaponRecoilEndsBeforeFireGate():Void {
@@ -1121,10 +1216,14 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         assert(ok && shotCount == 1, "long-cooldown subweapon commits its first shot");
         assert(unit.副武器射击中 === true && unit.射击最大后摇中 === true, "long-cooldown subweapon initially enters shooting recoil state");
         for (var i:Number = 0; i < 10; i++) {
-            EnhancedCooldownWheel.I().tick();
+            tick();
         }
         assert(unit.副武器射击中 === false && unit.射击最大后摇中 === false, "subweapon movement recoil ends at the 300ms cap");
-        assert(unit.长枪副武器状态.nextFireTime > getTimer(), "full subweapon fire-rate gate remains active after movement recoil ends");
+        var cadence:Object=ShootCore.getCadence(unit,ShootCore.subweaponParams);
+        assert(cadence.lastFrame>=0 && cadence.manualDue==cadence.lastFrame+90
+                && _root.server.gameFrame<cadence.manualDue
+                && ShootCore.isRateLimited(unit,ShootCore.subweaponParams.taskName,false),
+            "full 90-game-frame subweapon deadline remains active after movement recoil ends");
         assert(!LongGunSubWeaponCore.fire(unit) && shotCount == 1, "recoil release cannot bypass the remaining subweapon fire-rate gate");
         org.flashNight.arki.unit.Action.Shoot.ShootCore.cleanup(unit);
         EnhancedCooldownWheel.I().reset();
@@ -1137,9 +1236,9 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         LongGunSubWeaponCore.configureUnit(unit, {weapontype:"突击步枪", subweapon:sub});
         assert(LongGunSubWeaponCore.fire(unit) && shotCount == 2 && LongGunSubWeaponCore.getLoadedCount(unit) == 0,
             "M7 220ms lane accepts its last loaded round");
-        for (i = 0; i < 6; i++) EnhancedCooldownWheel.I().tick();
+        for (i = 0; i < 6; i++) tick();
         assert(unit.射击最大后摇中 === true, "M7 final recoil remains active through 200ms");
-        for (i = 0; i < 2; i++) EnhancedCooldownWheel.I().tick();
+        for (i = 0; i < 2; i++) tick();
         assert(unit.射击最大后摇中 === false && !LongGunSubWeaponCore.fire(unit) && shotCount == 2,
             "M7 220ms final recoil expires without another shot");
 
@@ -1275,7 +1374,7 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
 
         var ok:Boolean = LongGunSubWeaponCore.fire(unit);
         for (var i:Number = 0; i < 12; i++) {
-            EnhancedCooldownWheel.I().tick();
+            tick();
         }
 
         assert(ok, "deferred subweapon fire is accepted before pose callback resolves");
@@ -1285,7 +1384,11 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         assert(ItemUtil.getTotal("火焰喷射器燃料罐") == 1
                 && _root.存档系统.dirtyMark === false,
             "deferred abort neither consumes onFire reserve nor marks persistence dirty");
-        assert(unit.长枪副武器状态.nextFireTime == 0, "deferred abort does not create a cooldown");
+        var abortedCadence:Object=ShootCore.getCadence(unit,ShootCore.subweaponParams);
+        assert(abortedCadence.lastFrame==-1 && abortedCadence.manualDue==0 && abortedCadence.due==0
+                && !abortedCadence.busy && !abortedCadence.phase.candidateValid
+                && !ShootCore.isRateLimited(unit,ShootCore.subweaponParams.taskName,false),
+            "deferred abort does not create a cooldown or leave a candidate");
         assert(unit.长枪副武器状态.pendingFire == undefined, "deferred abort retires its pending action");
 
         shot = null;
@@ -1348,7 +1451,11 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         assert(ItemUtil.getTotal("火焰喷射器燃料罐") == 1
                 && _root.存档系统.dirtyMark === false,
             "invalidated deferred fire neither consumes reserve nor marks persistence dirty");
-        assert(unit.长枪副武器状态.nextFireTime == 0, "invalidated deferred fire does not create a cooldown");
+        var invalidatedCadence:Object=ShootCore.getCadence(unit,ShootCore.subweaponParams);
+        assert(invalidatedCadence.lastFrame==-1 && invalidatedCadence.manualDue==0 && invalidatedCadence.due==0
+                && !invalidatedCadence.busy && !invalidatedCadence.phase.candidateValid
+                && !ShootCore.isRateLimited(unit,ShootCore.subweaponParams.taskName,false),
+            "invalidated deferred fire does not create a cooldown or leave a candidate");
         assert(unit.长枪副武器状态.pendingFire == undefined, "invalidated deferred fire retires its action");
 
         _root.子弹区域shoot传递 = oldShoot;
@@ -1378,7 +1485,7 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         LongGunSubWeaponCore.clearUnit(unit);
         unit.man = readyMan;
         for (var i:Number = 0; i < 8; i++) {
-            EnhancedCooldownWheel.I().tick();
+            tick();
         }
 
         assert(!ok, "subweapon manual reload fails closed when refreshed current man cannot play reload animation");

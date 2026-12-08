@@ -3,6 +3,7 @@ import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.unit.UnitComponent.Routing.StateTransition;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEventComponent;
 import org.flashNight.neur.Event.EventDispatcher;
+import org.flashNight.neur.Event.EventBus;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.neur.ScheduleTimer.CooldownWheel;
 
@@ -137,14 +138,19 @@ class org.flashNight.arki.unit.Action.Shoot.DualGunReloadTimelineTest {
         cases.push({name:"hunter-full-no-prior", hunter:true}, {name:"hunter-last-main-queued-off", hunter:true, prior:true},
             {name:"ordinary-last-main-queued-off", hunter:true, prior:true, control:true});
         if (_root.__hunterTimelineOnly) cases = cases.slice(cases.length - 3);
-        saved={world:_root.gameworld,control:_root.控制目标,pause:_root.暂停,clock:_root.帧计时器,
+        saved={world:_root.gameworld,control:_root.控制目标,pause:_root.暂停,clock:_root.帧计时器,server:_root.server,
             save:_root.存档系统,ui:_root.玩家信息界面,sound:_root.soundEffectManager,bullet:_root.子弹区域shoot传递,
             initHero:_root.初始化主角模板,functions:_root.主角函数,playSound:_root.播放音效,
             contain:ItemUtil.singleContain,total:ItemUtil.getTotal,submit:ItemUtil.singleSubmit};
         oldTick=CooldownWheel.I().tick;CooldownWheel.I().tick=function():Void {
             DualGunReloadTimelineTest.frame++;_root.帧计时器.当前帧数=DualGunReloadTimelineTest.frame;
+            _root.server.currentFrame=DualGunReloadTimelineTest.frame;
+            _root.server.gameFrameAdvanced=(_root.暂停 !== true);
+            if(_root.server.gameFrameAdvanced) _root.server.gameFrame++;
+            EventBus.getInstance().publish1("frameUpdate",DualGunReloadTimelineTest.frame);
             DualGunReloadTimelineTest.oldTick.call(CooldownWheel.I());
         };
+        _root.server={currentFrame:0,gameFrame:0,gameFrameAdvanced:false};
         _root.暂停=false;_root.帧计时器={当前帧数:0};_root.存档系统={};_root.玩家信息界面={玩家必要信息界面:{}};
         _root.soundEffectManager={playSound:function():Void {}};_root.播放音效=function():Void {};
         _root.子弹区域shoot传递=capture;
@@ -163,7 +169,7 @@ class org.flashNight.arki.unit.Action.Shoot.DualGunReloadTimelineTest {
     }
     private static function nextCase():Void {
         restoreProbePause();
-        if(unit){ShootCore.cleanup(unit);unit.removeMovieClip();}EnhancedCooldownWheel.I().reset();ShootCore._lastShotTimes={};
+        if(unit){ShootCore.cleanup(unit);unit.removeMovieClip();}EnhancedCooldownWheel.I().reset();
         index++;if(index>=cases.length){finish();return;}
         current=cases[index];shots=[[],[]];reloads=[0,0];age=0;stage="attach";
         reloadProbe={progressed:false, skillShots:0, maxFrame:0};
@@ -298,7 +304,7 @@ class org.flashNight.arki.unit.Action.Shoot.DualGunReloadTimelineTest {
         trace("--- DualGunReloadTimelineTest: "+passed+"/"+(passed+failed)+" passed, "+failed+" failed ---");
         CooldownWheel.I().tick=oldTick;
         ItemUtil.singleContain=saved.contain;ItemUtil.getTotal=saved.total;ItemUtil.singleSubmit=saved.submit;
-        _root.gameworld=saved.world;_root.控制目标=saved.control;_root.暂停=saved.pause;_root.帧计时器=saved.clock;
+        _root.gameworld=saved.world;_root.控制目标=saved.control;_root.暂停=saved.pause;_root.帧计时器=saved.clock;_root.server=saved.server;
         _root.存档系统=saved.save;_root.玩家信息界面=saved.ui;_root.soundEffectManager=saved.sound;
         _root.子弹区域shoot传递=saved.bullet;_root.初始化主角模板=saved.initHero;_root.主角函数=saved.functions;_root.播放音效=saved.playSound;
         library.removeMovieClip();_root.dualGunReloadTimelineComplete();

@@ -1,5 +1,4 @@
 ﻿import org.flashNight.arki.unit.Action.Shoot.*;
-import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 
 /** 常驻双枪敌人的攻击窗口。武器提交与换弹仍使用标准枪械核心。 */
 class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService {
@@ -347,21 +346,18 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService {
     }
 
     private static function createLane(man:MovieClip, slot:String, params:Object, interval:Number):Object {
-        var msPerFrame:Number = EnhancedCooldownWheel.I().每帧毫秒;
-        var rawCadence:Number = (interval > 0 && msPerFrame > 0) ? Math.ceil(interval / msPerFrame) : 1;
         return {
             man:man, weaponType:slot, params:params, interval:interval,
             fireMethodName:slot + "射击", preFireEventName:slot + "射击",
-            recoilPolicy:"aggregate", useGlobalRecoilTask:false,
-            due:0, cadence:rawCadence > 1 ? rawCadence : 1
+            recoilPolicy:"aggregate", useGlobalRecoilTask:false
         };
     }
 
     private static function fireHand(unit:Object, session:Object, lane:Object):Void {
         var action:String = lane.params.actionFlagName;
-        if (!unit[action] || session.elapsed < lane.due) return;
+        if (!unit[action]) return;
+        // 沿用现有 AI 心跳；射击期限只由标准通道的有效游戏帧相位裁决。
         if (!ShootCore.continuousShootAs(unit, lane, lane.interval, true)) return;
-        lane.due = session.elapsed + lane.cadence;
         if (ownsAttack(unit, session) && !hasAmmo(unit, lane.weaponType)) {
             unit[action] = false;
             ShootCore.cleanupLane(unit, lane.params, false);
@@ -543,7 +539,7 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService {
                 delete unit.__enemyDualGunSession;
                 unit.动作A = false;
                 unit.动作B = false;
-                // 连同射速锁和后摇一起退休，下一轮攻击拥有独立的调度预算。
+                // 退休攻击任务和后摇；标准通道保留尚未结束的射速预算，重入不能提前射击。
                 ShootCore.cleanup(unit, false);
                 var man:Object = session.man;
                 if (man != null && man.__enemyDualGunSession === session) {

@@ -1,0 +1,4 @@
+﻿import org.flashNight.arki.unit.Action.Shoot.*;
+trace("FocusedTestRunId fire-cadence-timer Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.unit.Action.Shoot.FireCadenceStateTest.runAllTests();
+trace("FocusedTestRunId fire-cadence-timer Complete: __FOCUSED_RUN_ID__");

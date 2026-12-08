@@ -2,6 +2,7 @@
 import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEventComponent;
 import org.flashNight.neur.Event.EventDispatcher;
+import org.flashNight.neur.Event.EventBus;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 
 /** 隔离真实 AVM1/时间轮/生产射击与弹药提交；子弹出口不生成战场对象，不读写存档。 */
@@ -13,10 +14,18 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest {
     private static function check(ok:Boolean, label:String):Void {
         if(ok) passed++; else {failed++; trace("[TEST_FAIL] ShootReloadCadenceTest: " + label);}
     }
-    private static function capture(props:Object):Void {shots.push(frame); dispatchInterval=props.发射间隔毫秒;}
-    private static function ticks():Void {frame++; _root.帧计时器.当前帧数=frame; EnhancedCooldownWheel.I().tick();}
+    private static function capture(props:Object):Void {shots.push(_root.server.gameFrame); dispatchInterval=props.发射间隔毫秒;}
+    private static function ticks():Void {
+        frame++; _root.帧计时器.当前帧数=frame;
+        _root.server.currentFrame=frame;
+        _root.server.gameFrameAdvanced=(_root.暂停 !== true);
+        if(_root.server.gameFrameAdvanced) _root.server.gameFrame++;
+        EventBus.getInstance().publish1("frameUpdate",frame);
+        EnhancedCooldownWheel.I().tick();
+    }
     private static function fixture(semi:Boolean, gs:Boolean):MovieClip {
-        EnhancedCooldownWheel.I().reset(); ShootCore._lastShotTimes={}; frame=0; shots=[]; packs=10;
+        _root.server={currentFrame:0,gameFrame:0,gameFrameAdvanced:false};
+        EnhancedCooldownWheel.I().reset(); frame=0; shots=[]; packs=10;
         var u:MovieClip=_root.createEmptyMovieClip("__cadence"+(++serial),_root.getNextHighestDepth());
         _root.控制目标=u._name;
         u.攻击模式="长枪";u.状态="长枪站立";u.hp=100;u.Z轴坐标=0;
@@ -70,31 +79,54 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest {
         for(var mode:Number=0;mode<2;mode++) {
             caseName="no-stock-"+mode;var u:MovieClip=fixture(mode==1,false);var m:MovieClip=u.man;
             u.动作A=true;m.开始射击();var key:String=u._name+"_keepshooting";
-            var rate:Object=ShootCore._lastShotTimes[key];var before:Number=u.长枪.value.shot;packs=0;
+            var rate:Object=ShootCore.getCadence(u,ShootCore.primaryParams);
+            var due:Number=rate.manualDue;var before:Number=u.长枪.value.shot;packs=0;
             m.开始换弹();
-            check(ShootCore._lastShotTimes[key]===rate,"rejected reload preserves rate owner");
+            check(rate!=null && ShootCore.getCadence(u,ShootCore.primaryParams)===rate
+                && rate.lastFrame==0 && rate.manualDue==due && due==12
+                && ShootCore.isRateLimited(u,"keepshooting",false),"rejected reload preserves the exact accepted-shot deadline");
             check(u.主手射击中&&m.lastLabel=="射击","rejected reload preserves active shot and pose");
             check(u.长枪.value.shot==before&&!m.换弹标签,"rejected reload cannot mutate ammo or enter reload");
             u.动作A=false;for(var t:Number=0;t<15;t++)ticks();finishCase(u);
         }
         caseName="stale-owners";u=fixture(true,false);m=u.man;u.动作A=true;m.开始射击();
-        key=u._name+"_keepshooting";var oldRate:Object=ShootCore._lastShotTimes[key];
+        key=u._name+"_keepshooting";var oldRate:Object=ShootCore.getCadence(u,ShootCore.primaryParams);
         var oldSemi:Object=u._semiLock_keepshooting_owner;
         var oldUnit:MovieClip=u;
         removeMovieClip(u);serial--;u=fixture(true,false);m=u.man;u.动作A=true;m.开始射击();
         check(oldUnit===u,"stale callbacks exercise actual same-path MovieClip rebinding");
-        var fresh:Object=ShootCore._lastShotTimes[key];
+        var fresh:Object=ShootCore.getCadence(u,ShootCore.primaryParams);
+        check(fresh!=null && fresh!==oldRate && fresh.lastFrame==0 && fresh.manualDue==12,
+            "replacement owns a distinct accepted-shot cadence identity");
         ShootCore._clearRateLimit(key,oldRate);
         ShootCore._onSemiCooldownDone(oldUnit,"_semiLock_keepshooting","动作A",oldSemi);
         ShootCore._pollRelease(oldUnit,"_semiLock_keepshooting","动作A",oldSemi);
-        check(ShootCore._lastShotTimes[key]===fresh,"late prior shot cannot clear replacement cooldown");
+        check(ShootCore.getCadence(u,ShootCore.primaryParams)===fresh && fresh.lastFrame==0
+            && fresh.manualDue==12 && ShootCore.isRateLimited(u,"keepshooting",false),
+            "late prior shot cannot clear replacement cooldown");
         check(u._semiLock_keepshooting===true,"late prior semi callback cannot replace the new press lock");
-        ShootCore.cleanup(u);check(EnhancedCooldownWheel.I().getActiveTaskCount()==0,"teardown cancels rate, pending unlock and polling tasks");
+        ShootCore.cleanup(u);check(EnhancedCooldownWheel.I().getActiveTaskCount()==0,"teardown cancels continuation, pending unlock and polling tasks");
         finishCase(u);
         caseName="pause";u=fixture(false,false);m=u.man;u.动作A=true;_root.暂停=true;m.开始射击();m.开始换弹();
         check(shots.length==0&&!m.换弹标签,"pause rejects both fire and reload before commit");
-        check(!ShootCore._lastShotTimes[u._name+"_keepshooting"],"failed paused shot does not spend a fire interval");
-        _root.暂停=false;m.开始射击();check(shots.length==1,"resume accepts a real shot");finishCase(u);
+        var pausedLane:Object=ShootCore.getCadence(u,ShootCore.primaryParams);
+        check(pausedLane.lastFrame==-1 && pausedLane.manualDue==0 && pausedLane.due==0
+            && !pausedLane.busy && !pausedLane.phase.candidateValid,
+            "failed paused shot does not spend a fire interval or retain a candidate");
+        _root.暂停=false;m.开始射击();check(shots.length==1,"resume accepts a real shot");
+        var runningLane:Object=ShootCore.getCadence(u,ShootCore.primaryParams);
+        _root.暂停=true;
+        for(var pauseTick:Number=0;pauseTick<30;pauseTick++){ticks();m.开始射击();}
+        check(_root.server.gameFrame==0 && shots.length==1 && runningLane.lastFrame==0
+            && runningLane.due==12 && runningLane.manualDue==12,
+            "raw ticks during pause cannot spend or release the active game-frame budget");
+        _root.暂停=false;
+        for(var resumeTick:Number=0;resumeTick<11;resumeTick++)ticks();
+        check(shots.length==1 && ShootCore.isRateLimited(u,"keepshooting",false),
+            "resume retains the full remaining game-frame interval");
+        ticks();check(shots.length==2 && shots[1]==12,
+            "resumed continuation commits exactly at game frame 12 without wall-clock catch-up");
+        finishCase(u);
     }
     private static function lastRoundAndHandoff():Void {
         for (var index:Number = 0; index < 2; index++) {
@@ -105,7 +137,10 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest {
             u.man.射击速度 = ms; u.长枪.value.shot = u.长枪弹匣容量 - 1; u.动作A = true;
             u.man.开始射击();
             check(shots.length == 1 && u.长枪.value.shot == 80 && !u.主手射击中, "last projectile commits and empty subscriber stops loop " + ms);
-            check(u.射击最大后摇中 && u._semiLock_keepshooting && ShootCore._lastShotTimes[u._name + "_keepshooting"] != null,
+            check(u.射击最大后摇中 && u._semiLock_keepshooting
+                && ShootCore.getCadence(u,ShootCore.primaryParams).lastFrame==0
+                && ShootCore.getCadence(u,ShootCore.primaryParams).manualDue==Math.ceil(ms*.03)
+                && ShootCore.isRateLimited(u,"keepshooting",false),
                 "last semi round retains recoil, rate and press gates " + ms);
             var bound:Number = Math.ceil(Math.min(ms, 300) * .03);
             for (var j:Number = 0; j < bound + 1; j++) ticks();
@@ -120,7 +155,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest {
             for (j = 0; j < 27; j++) ticks();
             var oldMan:MovieClip = u.man;
             org.flashNight.arki.unit.UnitComponent.Routing.StateTransition.apply(u, "技能");
-            check(!u.射击最大后摇中 && u._gunslingerChain_keepshooting_handoff === true,
+            check(!u.射击最大后摇中 && ShootCore.getCadence(u,ShootCore.primaryParams).handoff === true,
                 "accepted skill transition immediately retires recoil while holding cadence");
             if (index == 0) {
                 for (j = 27; j < 37; j++) { oldMan.开始射击(); ticks(); }
@@ -291,7 +326,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest {
 
     public static function runAllTests():Void {
         passed=failed=serial=0;
-        var saved:Object={world:_root.gameworld,control:_root.控制目标,pause:_root.暂停,clock:_root.帧计时器,save:_root.存档系统,
+        var saved:Object={world:_root.gameworld,control:_root.控制目标,pause:_root.暂停,clock:_root.帧计时器,server:_root.server,save:_root.存档系统,
             ui:_root.玩家信息界面,sound:_root.soundEffectManager,bullet:_root.子弹区域shoot传递,
             inventory:_root.物品栏,refresh:_root.刷新人物装扮,contain:ItemUtil.singleContain,total:ItemUtil.getTotal,submit:ItemUtil.singleSubmit};
         _root.gameworld=_root;_root.暂停=false;_root.帧计时器={当前帧数:0};_root.存档系统={};
@@ -305,7 +340,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest {
             lastRoundAndHandoff(); borrowedSkills(); chargedRifleEffects(); borrowedCadence(); equippedGrenadeCases();
             for(var mode:Number=0;mode<3;mode++)for(var prior:Number=0;prior<2;prior++)for(var held:Number=0;held<2;held++)scenario(mode>0,mode==2,prior==1,held==1);
         }catch(error){check(false,"unexpected exception: "+error);}
-        _root.gameworld=saved.world;_root.控制目标=saved.control;_root.暂停=saved.pause;_root.帧计时器=saved.clock;
+        _root.gameworld=saved.world;_root.控制目标=saved.control;_root.暂停=saved.pause;_root.帧计时器=saved.clock;_root.server=saved.server;
         _root.物品栏=saved.inventory;_root.刷新人物装扮=saved.refresh;
         _root.存档系统=saved.save;_root.玩家信息界面=saved.ui;_root.soundEffectManager=saved.sound;_root.子弹区域shoot传递=saved.bullet;
         ItemUtil.singleContain=saved.contain;ItemUtil.getTotal=saved.total;ItemUtil.singleSubmit=saved.submit;

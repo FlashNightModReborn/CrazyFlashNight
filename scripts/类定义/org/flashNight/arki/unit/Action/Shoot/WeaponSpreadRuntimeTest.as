@@ -34,6 +34,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntimeTest {
     private static function actor():MovieClip {
         var unit:MovieClip = _root.gameworld.createEmptyMovieClip("spreadActor" + (++actorId), _root.gameworld.getNextHighestDepth());
         unit.状态 = "站立";
+        unit.hp = 100;
         unit.Z轴坐标 = 0;
         unit.长枪 = {name:"测试枪", value:{shot:0}};
         unit.手枪 = {name:"同型号手枪", value:{shot:0}};
@@ -56,12 +57,19 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntimeTest {
     private static function tick(count:Number):Void {
         for (var i:Number = 0; i < count; i++) {
             _root.帧计时器.当前帧数 = ++clock;
+            if (!_root.暂停) _root.server.gameFrame++;
             bus.publish("frameUpdate", clock);
         }
     }
     private static function fire(unit:MovieClip, slot:String, p:Object, interval:Number):Boolean {
         unit.__pendingFireInterval = interval;
         return WeaponFireCore.executeShot(unit, slot, unit.man, p);
+    }
+    /** 纯观察者统计夹具：不发射、不消费弹药，不绕过共享射速门禁。 */
+    private static function observe(unit:MovieClip, slot:String, p:Object, interval:Number):Number {
+        p.发射间隔毫秒 = interval;
+        delete p.发射计划帧数;
+        return org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime.applyShot(unit, slot, unit[slot], p);
     }
     private static function density():Void {
         var unit:MovieClip = actor();
@@ -109,31 +117,31 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntimeTest {
     private static function identityAndPause():Void {
         var unit:MovieClip = actor(); var p:Object = props(10, 20, "普通子弹");
         var a:Object = unit.长枪; var b:Object = {name:a.name, value:{shot:0}};
-        fire(unit, "长枪", p, 100); tick(1);
-        unit.长枪 = b; fire(unit, "长枪", p, 100);
+        observe(unit, "长枪", p, 100); tick(1);
+        unit.长枪 = b; observe(unit, "长枪", p, 100);
         close(p.武器扩散倍率, 0.6, "同型号不同实际武器独立");
-        unit.长枪 = a; fire(unit, "长枪", p, 100);
+        unit.长枪 = a; observe(unit, "长枪", p, 100);
         close(p.武器扩散倍率, 0.7, "切回旧武器不刷新精度");
-        unit.长枪 = {name:a.name, value:a.value}; fire(unit, "长枪", p, 100);
+        unit.长枪 = {name:a.name, value:a.value}; observe(unit, "长枪", p, 100);
         close(p.武器扩散倍率, 0.8, "同value的包装重建保留身份");
-        unit.手枪 = unit.长枪; fire(unit, "手枪", p, 100);
+        unit.手枪 = unit.长枪; observe(unit, "手枪", p, 100);
         close(p.武器扩散倍率, 0.9, "同实际武器换手仍保留历史");
         check(a.value.__weaponSpreadStates == undefined && a.__weaponSpreadStates == undefined,
             "物品和value不承接运行态记录");
 
         unit = actor(); p = props(10, 20, "普通子弹");
-        fire(unit, "手枪", p, 100); fire(unit, "手枪", p, 100);
+        observe(unit, "手枪", p, 100); observe(unit, "手枪", p, 100);
         close(p.武器扩散倍率, 0.7, "主手第二发");
-        fire(unit, "手枪2", p, 100); close(p.武器扩散倍率, 0.6, "副手首发独立");
-        fire(unit, "手枪2", p, 100); close(p.武器扩散倍率, 0.7, "副手第二发独立");
+        observe(unit, "手枪2", p, 100); close(p.武器扩散倍率, 0.6, "副手首发独立");
+        observe(unit, "手枪2", p, 100); close(p.武器扩散倍率, 0.7, "副手第二发独立");
         _root.暂停 = true;
         var count:Number = unit.手枪.value.shot;
         check(!fire(unit, "手枪", p, 100), "暂停拒绝开火");
         check(unit.手枪.value.shot == count, "暂停不扣弹");
         tick(60); _root.暂停 = false;
-        fire(unit, "手枪", p, 100); close(p.武器扩散倍率, 0.8, "暂停不恢复窗口");
-        tick(15); fire(unit, "手枪", p, 100); close(p.武器扩散倍率, 0.6, "恢复后按活动游戏帧恢复");
-        for (var i:Number = 0; i < 100; i++) fire(unit, "手枪2", p, 100);
+        observe(unit, "手枪", p, 100); close(p.武器扩散倍率, 0.8, "暂停不恢复窗口");
+        tick(15); observe(unit, "手枪", p, 100); close(p.武器扩散倍率, 0.6, "恢复后按活动游戏帧恢复");
+        for (var i:Number = 0; i < 100; i++) observe(unit, "手枪2", p, 100);
         var states:Array = unit.__weaponSpreadStates;
         check(states[states.length - 1].buckets == 1 && states[states.length - 1].ticks.length == 15,
             "同帧大量提交合桶且存储有界");
@@ -144,14 +152,20 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntimeTest {
         fire(unit, "长枪", p, 100);
         var shot:Number = unit.长枪.value.shot;
         unit.长枪弹匣容量 = shot;
-        check(!fire(unit, "长枪", p, 100), "空仓拒绝");
+        tick(3);
+        check(!fire(unit, "长枪", p, 100), "冷却已到期后空仓拒绝");
         unit.长枪弹匣容量 = 200;
         unit.__pendingFireInterval = 100;
-        check(!WeaponFireCore.executeShot(unit, "长枪", unit.man, p, function():Boolean { return false; }), "提交守卫拒绝");
+        var guardReached:Boolean = false;
+        check(!WeaponFireCore.executeShot(unit, "长枪", unit.man, p, function():Boolean {
+            guardReached = true;
+            return false;
+        }), "提交守卫拒绝");
+        check(guardReached, "失败未推进预算，随后请求真实到达commitGuard");
         check(unit.长枪.value.shot == shot, "拒绝不扣弹");
         fire(unit, "长枪", p, 100); close(p.武器扩散倍率, 0.7, "失败不增加密度");
-        p.子弹威力 = NaN; fire(unit, "长枪", p, 100);
-        p.子弹威力 = 1; fire(unit, "长枪", p, 100); close(p.武器扩散倍率, 0.8, "无效弹道不增加密度");
+        tick(3); p.子弹威力 = NaN; fire(unit, "长枪", p, 100);
+        tick(3); p.子弹威力 = 1; fire(unit, "长枪", p, 100); close(p.武器扩散倍率, 0.8, "无效弹道不增加密度");
 
         unit = actor(); p = props(10, 20, "普通子弹"); unit.状态 = "行走";
         fire(unit, "长枪", p, 100); close(p.子弹散射度, 20, "原移动散射字段不变");
@@ -176,6 +190,33 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntimeTest {
         fire(unit, "长枪", p, 100); close(p.武器扩散倍率, 1, "NPC保持原散布");
         check(unit.__weaponSpreadStates == undefined, "NPC不维护窗口");
     }
+    /** 分数周期只改归一化单位；窗口中的旧发保留各自有效周期。 */
+    private static function fractionalHistory():Void {
+        var unit:MovieClip = actor();
+        var p:Object = props(10, 20, "普通子弹");
+        p.发射间隔毫秒 = 200; p.发射计划帧数 = 6;
+        close(org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime.applyShot(unit, "长枪", unit.长枪, p),
+            0.7, "分数合同首发按六帧理想周期记质量");
+        tick(3); p.发射间隔毫秒 = 40; p.发射计划帧数 = 1;
+        close(org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime.applyShot(unit, "长枪", unit.长枪, p),
+            0.74, "变速不重解释先前200ms射击");
+        tick(12); p.发射计划帧数 = 2;
+        close(org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime.applyShot(unit, "长枪", unit.长枪, p),
+            0.58, "500ms左边界逐桶移除周期质量");
+        check(unit.__weaponSpreadStates[0].total == 2, "权重记录仍保留原始次数语义");
+        unit = actor(); p = props(10, 20, "普通子弹");
+        p.发射间隔毫秒 = 75; p.发射计划帧数 = 3;
+        close(org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime.applyShot(unit, "长枪", unit.长枪, p),
+            0.575, "75ms首发不再按100ms归一化");
+        tick(3); p.发射计划帧数 = 2;
+        close(org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime.applyShot(unit, "长枪", unit.长枪, p),
+            0.65, "实际计划2帧与3帧不抖动密度权重");
+        unit = actor(); p = props(10, 20, "普通子弹");
+        p.发射间隔毫秒 = 15; p.发射计划帧数 = 1;
+        close(org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime.applyShot(unit, "长枪", unit.长枪, p),
+            0.5 + 1/30, "超帧频按完整提交上限饱和，联弹数量不参与密度");
+    }
+
     private static function sampling():Void {
         var rng:LinearCongruentialEngine = LinearCongruentialEngine.getInstance();
         var originalSeed:Number = rng.captureState();
@@ -234,6 +275,26 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntimeTest {
                 close(spans[i], 7, "角度仍按原整数半径抽样 " + i);
                 close(spans[i + 1], 13 + (i - 1) / 2, "纵向间距随机半径保留 " + i);
             }
+            var plans:Array = [3, 2, 2, 2, 3];
+            for (var j:Number = 0; j < plans.length; j++) {
+                var planned:Number = plans[j];
+                var nextBullet:Object = copy(b);
+                nextBullet.霰弹值 = 7;
+                nextBullet.发射间隔毫秒 = 75;
+                nextBullet.发射计划帧数 = planned;
+                var nextGroup:ChainGroup = new ChainGroup(null, nextBullet, null, null);
+                nextGroup.盒x = 7; nextGroup.盒y = -5; nextGroup.盒宽 = nextGroup.盒高 = 10;
+                nextGroup.render = _root.联弹系统.渲染组;
+                _root.联弹系统.纵向联弹组装(nextGroup);
+                check(nextGroup.补弹分母 == planned && nextGroup.补弹分子 == 6,
+                    "75ms计划帧逐发覆盖旧ceil分母 " + j);
+                for (var k:Number = 1; k <= planned; k++) {
+                    nextBullet._x += 10;
+                    _root.联弹系统.纵向联弹更新(nextGroup);
+                    check(nextGroup.count == 1 + Math.floor(k * 6 / planned), "分数周期整数补弹序列 " + j + "/" + k);
+                }
+                check(group.count == 5, "新组不重置前组补弹状态 " + j);
+            }
         } finally {
             _root.随机偏移 = oldRandom;
             _root.联弹系统.生成单元体 = oldCreate;
@@ -253,13 +314,13 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntimeTest {
         var first:Object = submitted[submitted.length-1];
         close(first.武器扩散倍率,1.5,"first ghost spread snapshots count before the committed round is consumed");
         close(unit.长枪.value.ammoState.ghost,1,"production processShot consumes one ghost source");
-        fire(unit,"长枪",p,100);
+        tick(3); fire(unit,"长枪",p,100);
         close(submitted[submitted.length-1].武器扩散倍率,1.25,"second ghost uses remaining ratio");
-        fire(unit,"长枪",p,100);
+        tick(3); fire(unit,"长枪",p,100);
         close(p.武器扩散倍率,1,"reused bullet template does not retain ghost spread");
         close(first.武器扩散倍率,1.5,"in-flight snapshot remains frozen");
         unit.长枪.value.shot=-1;unit.长枪.value.ammoState.ghost=1;unit.状态="行走";
-        fire(unit,"长枪",p,100);
+        tick(3); fire(unit,"长枪",p,100);
         close(p.子弹散射度*p.武器扩散倍率,22.5,"ghost scales base spread while existing movement addition remains ten");
         var b:Object=copy(first);b._x=b._y=b._rotation=0;b.xmov=20;
         var group:ChainGroup=new ChainGroup(null,b,null,null);
@@ -288,21 +349,24 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntimeTest {
         passed = failed = clock = actorId = 0; actors = []; submitted = [];
         var oldWorld:MovieClip = _root.gameworld; var oldClock:Object = _root.帧计时器;
         var oldTarget:String = _root.控制目标; var oldPaused = _root.暂停;
+        var oldServer:Object = _root.server;
         var oldShoot:Function = _root.子弹区域shoot传递;
         var wheel:EnhancedCooldownWheel = EnhancedCooldownWheel.I(); var oldFrameMs:Number = wheel.每帧毫秒;
         var world:MovieClip = _root.createEmptyMovieClip("spreadTestWorld", _root.getNextHighestDepth());
         bus = new EventDispatcher();
         try {
             _root.gameworld = world; _root.帧计时器 = {eventBus:bus, 当前帧数:0};
+            _root.server = {gameFrame:0};
             _root.暂停 = false; wheel.每帧毫秒 = 1000 / 30;
             _root.子弹区域shoot传递 = function(p:Object):Void { WeaponSpreadRuntimeTest.submitted.push(WeaponSpreadRuntimeTest.copy(p)); };
-            density(); identityAndPause(); failuresAndScope(); sampling(); vertical(); ghostCommitAndHorizontal();
+            density(); identityAndPause(); failuresAndScope(); fractionalHistory(); sampling(); vertical(); ghostCommitAndHorizontal();
         } catch (error:Error) {
             failed++; trace("[TEST_FAIL] WeaponSpreadRuntimeTest exception: " + error);
         } finally {
             for (var i:Number = 0; i < actors.length; i++) actors[i].dispatcher.destroy();
             bus.destroy(); world.removeMovieClip();
             _root.gameworld = oldWorld; _root.帧计时器 = oldClock; _root.控制目标 = oldTarget;
+            _root.server = oldServer;
             _root.暂停 = oldPaused; _root.子弹区域shoot传递 = oldShoot; wheel.每帧毫秒 = oldFrameMs;
         }
         trace("WeaponSpreadRuntimeTest Tests Passed: " + passed);

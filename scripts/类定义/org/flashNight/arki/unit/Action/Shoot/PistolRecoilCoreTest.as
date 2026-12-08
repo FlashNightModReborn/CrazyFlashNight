@@ -2,6 +2,7 @@
 import org.flashNight.arki.unit.Action.Shoot.ShootCore;
 import org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
+import org.flashNight.neur.Event.EventBus;
 
 /** 真实 AVM1 + 时间轮回归；射击出口和库存是隔离桩，不操作玩家槽位。 */
 class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
@@ -13,6 +14,10 @@ class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
         var oldWorld:Object = _root.gameworld;
         var oldControl:String = _root.控制目标;
         var oldInventory:Object = _root.物品栏;
+        var oldServer:Object = _root.server;
+        var oldPause:Boolean = _root.暂停;
+        _root.server = {gameFrame:0, gameFrameAdvanced:false};
+        _root.暂停 = false;
         _root.gameworld = {};
         _root.物品栏 = {背包: {getIndexes: function():Array { return []; }}};
         testInterleaved(false);
@@ -27,6 +32,8 @@ class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
         _root.gameworld = oldWorld;
         _root.控制目标 = oldControl;
         _root.物品栏 = oldInventory;
+        _root.server = oldServer;
+        _root.暂停 = oldPause;
         trace("--- PistolRecoilCoreTest: " + passed + "/" + (passed + failed) + " passed, " + failed + " failed ---");
     }
 
@@ -36,7 +43,12 @@ class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
     }
 
     private static function ticks(count:Number):Void {
-        while (count-- > 0) EnhancedCooldownWheel.I().tick();
+        while (count-- > 0) {
+            _root.server.gameFrameAdvanced = !_root.暂停;
+            if (_root.server.gameFrameAdvanced) _root.server.gameFrame++;
+            EventBus.getInstance().publish("frameUpdate");
+            EnhancedCooldownWheel.I().tick();
+        }
     }
 
     private static function fixture(semi:Boolean, gunslinger:Boolean, interval:Number):MovieClip {
@@ -44,6 +56,7 @@ class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
         _root.gameworld[unit._name] = unit;
         _root.控制目标 = unit._name;
         unit.攻击模式 = "双枪";
+        unit.hp = 100;
         unit.主手射击中 = unit.副手射击中 = false;
         unit.动作A = unit.动作B = false;
         unit.mainFired = unit.offFired = 0;
@@ -77,11 +90,18 @@ class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
         EnhancedCooldownWheel.I().reset();
     }
 
-    private static function chain(unit:MovieClip, off:Boolean, interval:Number):Void {
-        ShootCore._gunslingerDualGunContinuousShoot(unit, unit.man, off ? "手枪2" : "手枪", interval,
-            off ? "副手持续射击" : "主手持续射击", off ? "副手射击中" : "主手射击中",
-            off ? "动作B" : "动作A", off ? "keepshooting2" : "keepshooting",
-            off ? "_gunslingerChain_keepshooting2" : "_gunslingerChain_keepshooting");
+    /** 聚合后摇夹具：通过现役提交方法开火，后摇按既有枪械师倍率排程。 */
+    private static function chain(unit:MovieClip, off:Boolean, interval:Number):Boolean {
+        var params:Object = off ? ShootCore.secondaryParams : ShootCore.primaryParams;
+        var lane:Object = ShootCore.getCadence(unit, params);
+        lane.mode = "hold";
+        lane.manual = false;
+        var level:Number = unit.被动技能.枪械师.等级;
+        var accepted:Boolean = ShootCore.continuousShoot(unit, off ? "手枪2" : "手枪", interval,
+            params, interval * ShootCore.calcGunslingerHoldMultiplier(level), true);
+        if (accepted) ShootCore.scheduleRecoil(unit, params.taskName,
+            Math.min(interval, 300) * ShootCore.calcGunslingerRecoilMultiplier(level), params.shootingStateName);
+        return accepted;
     }
 
     private static function testPresentationOwnership():Void {
@@ -141,19 +161,26 @@ class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
             "ending main-hand recoil preserves the longer off-hand recoil");
         ticks(3);
         check(!ShootCore.isAnyShooting(unit) && !unit.射击最大后摇中, "last hand releases the aggregate state");
+        // 前一轮副手的 750ms 连射期限尚未到；必须在真实合法时间重新构造两手后摇。
+        ticks(Math.max(ShootCore.getCadence(unit, ShootCore.primaryParams).due,
+            ShootCore.getCadence(unit, ShootCore.secondaryParams).due) - _root.server.gameFrame);
         unit.动作A = unit.动作B = true;
-        chain(unit, false, 200); chain(unit, true, 600);
+        check(chain(unit, false, 200) && chain(unit, true, 600), "both lanes actually commit the second recoil round");
         unit.man.射击许可标签 = false;
         ShootCore.continuousShoot(unit, "手枪", 200, ShootCore.primaryParams);
         check(!unit.主手射击中 && unit.副手射击中 && unit.射击最大后摇中,
             "one denied lane cannot unlock the other lane");
         unit.man.射击许可标签 = true;
-        unit.手枪射击 = function():Boolean { return false; };
+        ticks(ShootCore.getCadence(unit, ShootCore.primaryParams).due - _root.server.gameFrame);
+        unit.failedAttempts = 0;
+        unit.手枪射击 = function():Boolean { this.failedAttempts++; return false; };
         ShootCore.continuousShoot(unit, "手枪", 600, ShootCore.primaryParams);
+        check(unit.failedAttempts == 1, "legacy failure reaches the actual shot method after the positive budget");
         check(!unit._shootRecoil_keepshooting.active && unit._shootRecoil_keepshooting.taskLabel.结束射击后摇 == undefined,
             "failed legacy shot does not create a phantom recoil or delayed task");
         ShootCore.continuousShootAs(unit, {params: ShootCore.primaryParams, weaponType: "手枪",
             fireMethodName: "手枪射击", interval: 600, useGlobalRecoilTask: true, recoilPolicy: "aggregate"}, 600);
+        check(unit.failedAttempts == 2, "context failure reaches the actual shot method without advancing failed cadence");
         check(!unit._shootRecoil_keepshooting.active && unit._shootRecoil_keepshooting.taskLabel.结束射击后摇 == undefined,
             "failed context shot does not create a phantom recoil or delayed task");
         unit.动作A = unit.动作B = false; ticks(8);
@@ -200,7 +227,14 @@ class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
         check(!unit.主手射击中 && unit.副手射击中 && unit.射击最大后摇中,
             "lane cleanup preserves the other hand's recoil");
         check(staleLane.taskLabel.结束射击后摇 == undefined, "lane cleanup cancels its owner-bound task");
-        chain(unit, false, 600);
+        var cadence:Object = ShootCore.getCadence(unit, ShootCore.primaryParams);
+        var deadline:Number = cadence.manualDue;
+        var fired:Number = unit.mainFired;
+        check(!chain(unit, false, 600) && unit.mainFired == fired
+            && cadence.manualDue == deadline && ShootCore.isRateLimited(unit, "keepshooting", false),
+            "cleanup cannot permit same-frame fire or erase the positive manual budget");
+        ticks(Math.max(cadence.due, deadline) - _root.server.gameFrame);
+        check(chain(unit, false, 600), "replacement recoil begins only after the retained cadence deadline");
         ShootCore._endSemiRecoil(unit, "主手射击中", staleLane);
         check(unit.主手射击中 && unit.射击最大后摇中, "late recoil cannot clear a replacement lane");
         ShootCore.cleanup(unit);

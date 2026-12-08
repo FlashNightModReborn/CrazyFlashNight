@@ -1,4 +1,5 @@
 ﻿import org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime;
+import org.flashNight.arki.unit.Action.Shoot.FireCadenceState;
 // 文件路径：org/flashNight/arki/unit/Action/Shoot/ShootCore.as
 
 import org.flashNight.naki.DataStructures.*;
@@ -61,8 +62,10 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
     /** 半自动锁属性名前缀，拼接 taskName 后存储在 core 上 */
     private static var SEMI_LOCK_PREFIX:String = "_semiLock_";
 
-    /** 射速锁（单位名/通道 → 独立回调身份）；换弹只停调度，不删除尚未结束的射速预算。 */
+    /** 旧测试/扩展引用的空兼容表；生产不写全局强引用，期限只在单位通道。 */
     public static var _lastShotTimes:Object = {};
+
+    private static var CADENCE_PREFIX:String = "_fireCadence_";
 
     /** 枪械师半自动：按键释放轮询任务属性名前缀（存储在 core 上） */
     private static var GUNSLINGER_RELEASE_POLL_PREFIX:String = "_gunslingerReleasePoll_";
@@ -163,11 +166,10 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
     }
 
     private static function updateAggregateRecoil(core:Object):Void {
-        core.射击最大后摇中 = !!(
-            core[RECOIL_LANE_PREFIX + primaryParams.taskName].active ||
-            core[RECOIL_LANE_PREFIX + secondaryParams.taskName].active ||
-            core[RECOIL_LANE_PREFIX + subweaponParams.taskName].active
-        );
+        var primary:Object = core[RECOIL_LANE_PREFIX + primaryParams.taskName];
+        var secondary:Object = core[RECOIL_LANE_PREFIX + secondaryParams.taskName];
+        var sub:Object = core[RECOIL_LANE_PREFIX + subweaponParams.taskName];
+        core.射击最大后摇中 = !!(primary && primary.active || secondary && secondary.active || sub && sub.active);
     }
 
     private static function setLaneRecoil(core:Object, taskName:String, active:Boolean):Void {
@@ -248,17 +250,17 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
      */
     public static function continuousShoot(core:Object, attackMode:String, shootSpeed:Number, params:Object, effectiveInterval:Number, reportAccepted:Boolean, request:Object):Boolean {
         if(ShootCore.isPresentationControlled(core)) {ShootCore.cleanupLane(core,params,true);return false;}
+        if (_root.暂停 || core.hp <= 0) return false;
         // 缓存常用全局对象和属性引用
         var root:Object = _root;
         var man:Object  = core.man;
-
-        // 防御：换弹期间不允许射击任务抢时间轴
-        if (man.换弹标签) {
-            core[params.shootingStateName] = false;
-            ShootCore.setLaneRecoil(core, params.taskName, false);
-            ShootCore.removeStoredTask(core, params.taskName);
+        // 动作准入撤销须先结束本通道表现，不能被“尚在冷却”早退吞掉；正预算保留。
+        if (man.换弹标签 || !man.射击许可标签) {
+            ShootCore.cleanupLane(core, params, true);
             return false;
         }
+        var cadence:Object = ShootCore.getCadence(core, params);
+        if (!ShootCore.prepareCadence(core, cadence, attackMode, shootSpeed, effectiveInterval)) return false;
 
         var controlTarget:Object = root.控制目标;
 
@@ -288,14 +290,6 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
 
         // 只重置当前通道，不能释放另一只手的后摇。
         ShootCore.setLaneRecoil(core, config.taskName, false);
-        if (!man.射击许可标签) {
-            // _root.发布消息("主角函数.射击许可", "不允许射击");
-            core[shootStateName] = false;
-            // 移除现有射击任务
-            ShootCore.removeStoredTask(core, config.taskName);
-            return false;
-        }
-
         // 根据当前状态预设角度偏移和动画帧名称
         var offset:Number = 0;
         var jumpFrameName:String = config.baseShootFrame;
@@ -343,34 +337,23 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             var shootBulletAttrKey:String = config.shootBulletAttrKey;
             var bulletAttr:Object = man[shootBulletAttrKey];
             // _root.发布消息(bulletAttr.子弹种类, bulletAttr.击中地图)
-            // 预置本次射击的精确间隔（毫秒），由 WeaponFireCore.executeShot 同步消费并盖戳到子弹属性，
-            // 供纵向联弹按实际射速自适应推导补弹率（含枪械师点按/连按修正）。
-            // 全武器普及（原 fillrate=auto opt-in 已默认化）：每次射击仅一次属性写，
-            // 低射速武器（如磁稳贯穿弹改装后 interval 300ms+）由此获得 <1发/帧 的隔帧补弹节奏
-            core.__pendingFireInterval = (effectiveInterval > 0) ? effectiveInterval : shootSpeed;
+            ShootCore.exposeCadence(core, cadence);
             fired = core[shootMethodName](gunRef, bulletAttr);
-            core[shootStateName] = fired;
-
-            // 射击成功时设置后摇状态
-            if (core[shootStateName]) {
-                ShootCore.setLaneRecoil(core, config.taskName, true);
-                var semi:Boolean = core.攻击模式 == "双枪"
-                    ? man[params.prefix == "2" ? "副手是否单发" : "主手是否单发"] : man.是否单发;
-                if (!semi || TargetCacheManager.findHero() !== core) {
-                    ShootCore.armRateLimit(core, config.taskName, shootSpeed);
-                }
-            }
+            ShootCore.finishCadence(core, cadence, fired);
+            core[shootStateName] = fired && !cadence.stopAfterCommit;
+            if (fired && !cadence.stopAfterCommit) ShootCore.setLaneRecoil(core, config.taskName, true);
 
             // 更新弹匣剩余子弹数量
             var magazineRemaining:Number = bulletAttr.ammoCost * (core[magazineCapName] - core[attackMode].value.shot);
             dispatcher.publish("updateBullet", core, shootStateName, magazineRemaining, config.playerBulletField, attackMode);
-            if (fired && !core[shootStateName]) {
+            if (fired && !cadence.stopAfterCommit && !core[shootStateName]) {
                 ShootCore.scheduleRecoil(core, config.taskName, Math.min(shootSpeed, 300), null);
             } else if (core[shootStateName] && shootSpeed > 300) {
                 ShootCore.scheduleRecoil(core, config.taskName, 300, null);
             }
         }
 
+        if (!fired) ShootCore.finishCadence(core, cadence, false);
         // 根据当前状态返回是否仍在持续射击中，并清理任务
         if (core[shootStateName]) {
             return true;
@@ -398,22 +381,14 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         var actionFlagName:String = config.actionFlagName;
         var weaponType:String = context.weaponType;
         var interval:Number = (context.interval > 0) ? context.interval : effectiveInterval;
-
-        if (man.换弹标签) {
-            core[shootStateName] = false;
-            ShootCore.removeStoredTask(core, config.taskName);
-            ShootCore.setLaneRecoil(core, config.taskName, false);
+        if (_root.暂停 || core.hp <= 0) return false;
+        if (man.换弹标签 || !man.射击许可标签) {
+            ShootCore.cleanupLane(core, params, true);
             return false;
         }
-
+        var cadence:Object = ShootCore.getCadence(core, params);
+        if (!ShootCore.prepareCadence(core, cadence, weaponType, interval, effectiveInterval)) return false;
         ShootCore.setLaneRecoil(core, config.taskName, false);
-
-        if (!man.射击许可标签) {
-            core[shootStateName] = false;
-            ShootCore.removeStoredTask(core, config.taskName);
-            if (context.recoilPolicy == "aggregate") ShootCore.updateAggregateRecoil(core);
-            return false;
-        }
 
         var offset:Number = 0;
         var jumpFrameName:String = config.baseShootFrame;
@@ -454,9 +429,10 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             }
 
             var bulletAttr:Object = ShootCore.resolveBulletAttr(core, man, config, context);
-            core.__pendingFireInterval = (effectiveInterval > 0) ? effectiveInterval : interval;
+            ShootCore.exposeCadence(core, cadence);
             fired = core[context.fireMethodName](gunRef, bulletAttr);
-            core[shootStateName] = fired;
+            ShootCore.finishCadence(core, cadence, fired);
+            core[shootStateName] = fired && !cadence.stopAfterCommit;
 
             if (core[shootStateName]) {
                 ShootCore.setLaneRecoil(core, config.taskName, true);
@@ -464,7 +440,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
                     dispatcher.publish(context.postShotEventName, core, weaponType, bulletAttr, context);
                 }
                 // 单发/长间隔 lane 的动作状态不能跟完整射击间隔同寿命。
-                // 射速门禁由业务层 nextFireTime/调度任务继续持有；这里只在上限到达时
+                // 射速门禁由同通道 due/manualDue 继续持有；这里只在上限到达时
                 // 清 shootingState，让移动射击转向与最大后摇恢复。
                 var shootingStateCapMs:Number = Number(context.shootingStateCapMs);
                 if (!isNaN(shootingStateCapMs) && shootingStateCapMs > 0 && interval > shootingStateCapMs) {
@@ -474,13 +450,14 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
 
             var magazineRemaining:Number = ShootCore.resolveMagazineRemaining(core, weaponType, bulletAttr, context);
             dispatcher.publish("updateBullet", core, shootStateName, magazineRemaining, config.playerBulletField, weaponType);
-            if (fired && !core[shootStateName]) {
+            if (fired && !cadence.stopAfterCommit && !core[shootStateName]) {
                 ShootCore.scheduleRecoil(core, config.taskName, Math.min(interval, context.shootingStateCapMs > 0 ? Math.min(300, context.shootingStateCapMs) : 300), null);
             } else if (core[shootStateName] && context.useGlobalRecoilTask && interval > 300) {
                 ShootCore.scheduleRecoil(core, config.taskName, 300, null);
             }
         }
 
+        if (!fired) ShootCore.finishCadence(core, cadence, false);
         if (core[shootStateName]) {
             return true;
         }
@@ -566,116 +543,8 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             return;
         }
 
-        // 半自动射速间隔防御：即使 core 重建导致锁标记丢失，轮定时器仍可保障最小间隔
-        // 仅对玩家控制的单位启用半自动逻辑，AI 统一走全自动分支
-        var isSemiAuto:Boolean = protagonist.是否单发 && (TargetCacheManager.findHero() === core);
-        var rateKey:String = core._name + "_" + params.taskName;
-        if (_lastShotTimes[rateKey]) return;
-
-        // 枪械师技能半自动优化：半自动支持"按住=1.25x自动连射 / 点按=0.85x更快间隔"
-        // 实现方式：
-        // - 连按（按住不放）：由 _gunslingerContinuousShoot 以 1.25x 间隔调度下一发，startShooting 每帧调用时直接返回，避免叠加
-        // - 点按（每发都松开）：以 0.85x 作为最小间隔解锁下一次 startShooting
-        var hasGunslingerSkill:Boolean = isSemiAuto && core.被动技能 && core.被动技能.枪械师 && core.被动技能.枪械师.启用;
-        var chainProp:String = hasGunslingerSkill ? (GUNSLINGER_CHAIN_PREFIX + params.taskName) : null;
-        var gunslingerLevel:Number = hasGunslingerSkill ? (core.被动技能.枪械师.等级 || 1) : 1;
-        var tapInterval:Number = hasGunslingerSkill ? (interval * calcGunslingerTapMultiplier(gunslingerLevel)) : interval;
-        var holdInterval:Number = hasGunslingerSkill ? (interval * calcGunslingerHoldMultiplier(gunslingerLevel)) : interval;
-
-        // 枪械师半自动：当连射链存在时，交由链任务驱动下一发，避免"清锁帧"与 startShooting 同帧触发导致叠加
-        if (hasGunslingerSkill && core[chainProp] != null) {
-            return;
-        }
-
-        var dispatchInterval:Number = hasGunslingerSkill && core[chainProp + "_handoff"] === "held" ? holdInterval : tapInterval;
-        if (request != null) {
-            // 借射的订阅者仍读取当前上身的模板。所有技能投影/瞄准字段只写这一发。
-            request.man = protagonist;
-            request.template = protagonist.子弹属性;
-            if (request.template == null) return;
-            var projectile:Object = {};
-            for (var field:String in request.template) projectile[field] = request.template[field];
-            request.projectile = projectile;
-            protagonist.子弹属性 = projectile;
-        }
-        if (ShootCore.continuousShoot(core, attackMode, interval, params, dispatchInterval, true, request)) {
-            if (hasGunslingerSkill) {
-                delete core[chainProp + "_handoff"];
-                // 枪械师技能：半自动武器连射
-                // 1) 点按收益：以 0.85x 作为最小射击间隔（解锁下一次 startShooting）
-                ShootCore.armRateLimit(core, params.taskName, tapInterval);
-                // 不立即清除射击状态，保持后摇期间的移动限制
-
-                // 枪械师后摇控制：后摇时间根据等级折扣（1级100%，10级85%）
-                var recoilMultiplier:Number = calcGunslingerRecoilMultiplier(gunslingerLevel);
-                var recoilTime:Number = Math.min(interval, 300) * recoilMultiplier;
-                ShootCore.scheduleRecoil(core, params.taskName, recoilTime, params.shootingStateName);
-
-                // 技能借射只继承按键对应的期限。到期回调无权开火。
-                if (request != null) {
-                    if (!core[params.actionFlagName]) return;
-                    core[chainProp + "_handoff"] = true;
-                    core[chainProp] = EnhancedCooldownWheel.I().addTask(
-                        ShootCore.retireHandedOffChain, holdInterval, false, core, chainProp, params.actionFlagName, false);
-                } else {
-                    core[chainProp] = EnhancedCooldownWheel.I().addTask(
-                        ShootCore._gunslingerContinuousShoot,
-                        holdInterval,
-                        false, // 一次性：由回调自行决定是否继续
-                        core,
-                        attackMode,
-                        interval, // 基础间隔
-                        params,
-                        chainProp
-                    );
-                }
-
-                // 3) 轮询检测按键释放：释放时取消连射链，避免挂起任务干扰点按节奏
-                var pollProp:String = GUNSLINGER_RELEASE_POLL_PREFIX + params.taskName;
-                var existingPoll = core[pollProp];
-                if (existingPoll != null) {
-                    EnhancedCooldownWheel.I().removeTask(existingPoll);
-                    delete core[pollProp];
-                }
-                core[pollProp] = EnhancedCooldownWheel.I().addTask(
-                    ShootCore._pollGunslingerRelease,
-                    33,
-                    true,
-                    core,
-                    pollProp,
-                    chainProp,
-                    params.actionFlagName
-                );
-            } else if (isSemiAuto) {
-                // 普通半自动模式：仅射击一发，需要释放按键才能继续
-                ShootCore.armRateLimit(core, params.taskName, interval);
-                // 不立即清除射击状态，保持后摇期间的移动限制
-                ShootCore.armSemiLock(core, params.taskName, interval, params.actionFlagName);
-
-                // 普通半自动后摇控制：与全自动对等
-                var semiRecoilTime:Number = Math.min(interval, 300);
-                ShootCore.scheduleRecoil(core, params.taskName, semiRecoilTime, params.shootingStateName);
-            } else if (request != null) {
-                ShootCore.scheduleRecoil(core, params.taskName, Math.min(interval, 300), params.shootingStateName);
-            } else if (core[params.shootingStateName]) {
-                // 全自动模式：注册持续射击循环任务
-                ShootCore.removeStoredTask(core, params.taskName);
-                core[params.taskName] = EnhancedCooldownWheel.I().addTask(
-                    ShootCore.continuousShoot,
-                    interval,
-                    true,
-                    core,
-                    attackMode,
-                    interval,
-                    params
-                );
-
-                // 全自动后摇控制：若射击间隔较长，添加后摇解除任务
-                if (interval > 300) {
-                    ShootCore.scheduleRecoil(core, params.taskName, 300, null);
-                }
-            }
-        }
+        ShootCore.startChannel(core, protagonist, params, attackMode, interval,
+            protagonist.是否单发 && TargetCacheManager.findHero() === core, request);
     }
 
     public static function startShootingAs(
@@ -721,47 +590,42 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             return false;
         }
 
-        if (ShootCore.continuousShootAs(core, context, interval, true)) {
-            if (!core[params.shootingStateName]) return true;
-            ShootCore.removeStoredTask(core, params.taskName);
-            core[params.taskName] = EnhancedCooldownWheel.I().addTask(
-                ShootCore.continuousShootAs,
-                interval,
-                true,
-                core,
-                context,
-                interval
-            );
-            return true;
-        }
-        return false;
+        var cadence:Object = ShootCore.getCadence(core, params);
+        if (ShootCore.isRateLimited(core, params.taskName, false) || core[params.taskName] != null) return false;
+        cadence.mode = "auto";
+        cadence.manual = true;
+        cadence.context = context;
+        cadence.weaponType = context.weaponType;
+        if (!ShootCore.continuousShootAs(core, context, interval, true)) return false;
+        if (core[params.shootingStateName] && !cadence.stopAfterCommit) ShootCore.scheduleCadence(core, cadence);
+        return true;
     }
+
+    /** 旧回调兼容入口：已经不再注册此回调，迟到调用无权清除新期限。 */
+    public static function _clearRateLimit(key:String, owner:Object):Void {}
 
     /**
-     * 半自动射速间隔冷却回调：由 EnhancedCooldownWheel 在 interval 后触发，清除射速锁
-     * @param key 射速间隔锁的键（格式: "单位名_任务名"）
+     * 栈外兼容 API：显式最小冷却归入同一通道，没有解锁任务，也不缩短既有预算。
+     * 射击提交栈内的请求明确拒绝，不能覆盖该发尚未结算的 phase 候选。
      */
-    public static function _clearRateLimit(key:String, owner:Object):Void {
-        if (_lastShotTimes[key] !== owner) return;
-        delete _lastShotTimes[key];
-    }
-
-    /** 替换冷却时取消旧任务，迟到回调只能释放注册时的那一代。 */
     public static function armRateLimit(core:Object, taskName:String, interval:Number):Void {
-        var key:String = core._name + "_" + taskName;
-        var previous:Object = _lastShotTimes[key];
-        var wheel:EnhancedCooldownWheel = EnhancedCooldownWheel.I();
-        if (previous.taskId != null) wheel.removeTask(previous.taskId);
-        var owner:Object = {};
-        _lastShotTimes[key] = owner;
-        owner.taskId = wheel.addTask(ShootCore._clearRateLimit, interval, false, key, owner);
+        var params:Object = taskName == secondaryParams.taskName ? secondaryParams :
+            (taskName == subweaponParams.taskName ? subweaponParams : primaryParams);
+        var lane:Object = ShootCore.getCadence(core, params);
+        var now:Number = EnhancedCooldownWheel.nowGameFrame();
+        if (lane.busy || !ShootCore.validFrame(now) || !lane.phase.prepare(interval, false)) return;
+        var due:Number = now + lane.phase.candidateFrames;
+        lane.phase.discard();
+        if (due > lane.manualDue) lane.manualDue = due;
+        if (due > lane.due) lane.due = due;
     }
 
     private static function retireRateLimit(core:Object, taskName:String):Void {
-        var key:String = core._name + "_" + taskName;
-        var owner:Object = _lastShotTimes[key];
-        if (owner.taskId != null) EnhancedCooldownWheel.I().removeTask(owner.taskId);
-        delete _lastShotTimes[key];
+        var prop:String = CADENCE_PREFIX + taskName;
+        var lane:Object = core[prop];
+        if (lane == null) return;
+        lane.retired = true;
+        delete core[prop];
     }
 
     /** 最小间隔与松键两阶段共用一个普通对象身份，覆盖延迟回调和轮询。 */
@@ -856,9 +720,20 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         core:Object,
         pollProp:String,
         chainTaskProp:String,
-        actionFlagName:String
+        actionFlagName:String,
+        owner:Object
     ):Void {
+        var taskName:String = chainTaskProp.substr(length(GUNSLINGER_CHAIN_PREFIX));
+        // MovieClip 同路径重建会重绑定 core；旧 poll 只能退休自己，不能取消新单位的链。
+        if (owner == null) return;
+        if (core[CADENCE_PREFIX + taskName] !== owner || owner.retired) {
+            if (owner.releasePollId != null) EnhancedCooldownWheel.I().removeTask(owner.releasePollId);
+            owner.releasePollId = null;
+            return;
+        }
         if (core[actionFlagName]) return;
+        var lane:Object = core[CADENCE_PREFIX + taskName];
+        if (lane != null) { lane.chain = false; lane.handoff = false; lane.phase.resetPhase(); }
 
         var wheel:EnhancedCooldownWheel = EnhancedCooldownWheel.I();
 
@@ -868,6 +743,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         if (pollTaskId != null && typeof pollTaskId == "number") {
             wheel.removeTask(pollTaskId);
         }
+        owner.releasePollId = null;
 
         // 2) 取消连射链（若仍挂起）
         var chainTaskId = core[chainTaskProp];
@@ -878,143 +754,238 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         }
     }
 
-    // 到期旧回调只能归还射击权。按键仍按住时，新动作的第一发也使用连发间隔。
-    private static function retireHandedOffChain(core:Object, chainProp:String, action:String, reloading:Boolean):Boolean {
-        var handoff:String = chainProp + "_handoff";
-        if (core[handoff] !== true && !reloading) return false;
-        if (core[handoff] === true && core[action]) core[handoff] = "held";
-        else delete core[handoff];
-        delete core[chainProp];
+    /** One bounded state per legal actor/channel; it is also the callback identity. */
+    public static function getCadence(core:Object, params:Object):Object {
+        var prop:String = CADENCE_PREFIX + params.taskName;
+        var lane:Object = core[prop];
+        if (lane == null || lane.clock !== _root.server) {
+            if (lane != null) {
+                ShootCore.removeStoredTask(core, params.taskName);
+                ShootCore.retireRateLimit(core, params.taskName);
+            }
+            lane = {params:params, phase:new FireCadenceState(), clock:_root.server,
+                due:0, manualDue:0, lastFrame:-1, count:0, busy:false, chain:false,
+                mode:"auto", manual:false, retired:false};
+            core[prop] = lane;
+        }
+        return lane;
+    }
+
+    private static function validFrame(frame:Number):Boolean {
+        return typeof frame == "number" && (frame - frame) == 0 && frame >= 0 && frame < 9007199254680000;
+    }
+
+    /** continuous=true is reserved for the already-owned continuation, never a fresh manual press. */
+    public static function isRateLimited(core:Object, taskName:String, continuous:Boolean):Boolean {
+        var now:Number = EnhancedCooldownWheel.nowGameFrame();
+        if (!ShootCore.validFrame(now)) return true;
+        var lane:Object = core[CADENCE_PREFIX + taskName];
+        if (lane == null || lane.clock !== _root.server) return false;
+        return lane.busy || lane.lastFrame == now || now < (continuous ? lane.due : lane.manualDue);
+    }
+
+    /**
+     * Equipment owns provider/state. evaluate is pure; committed runs only after actual dispatch.
+     * Provider installation/removal is stack-external: an in-flight candidate retains its original owner.
+     * committed runs after busy is released and may install the next provider without rescheduling this period.
+     */
+    public static function setIntervalProvider(core:Object, params:Object, weapon:Object, provider:Object):Boolean {
+        if (weapon == null || typeof provider.evaluate != "function") return false;
+        var lane:Object = ShootCore.getCadence(core, params);
+        if (lane.busy) return false;
+        if (lane.provider !== provider || lane.providerWeapon !== weapon) lane.count = 0;
+        lane.provider = provider;
+        lane.providerWeapon = weapon;
         return true;
     }
 
-    /**
-     * 枪械师技能连射回调：半自动武器的连射支持
-     * 每次射击后检测按键状态，动态调整下次射击间隔
-     *
-     * @param core           自机对象引用
-     * @param attackMode     攻击模式
-     * @param baseInterval   基础射击间隔
-     * @param params         射击参数对象
-     * @param chainProp      连射链任务ID存储属性名（存储在 core 上）
-     */
-    public static function _gunslingerContinuousShoot(
-        core:Object,
-        attackMode:String,
-        baseInterval:Number,
-        params:Object,
-        chainProp:String
-    ):Void {
-        if (ShootCore.retireHandedOffChain(core, chainProp, params.actionFlagName, core.man.换弹标签)) return;
-        // 检查按键是否仍被按住
-        if (!core[params.actionFlagName]) {
-            // 按键已释放，停止连射
-            delete core[chainProp];
-            return;
-        }
-
-        var gunslingerLevel:Number = core.被动技能.枪械师.等级 || 1;
-        var holdInterval:Number = baseInterval * calcGunslingerHoldMultiplier(gunslingerLevel);
-        var tapInterval:Number = baseInterval * calcGunslingerTapMultiplier(gunslingerLevel);
-
-        // 尝试射击（连按链以 holdInterval 作为实际生效间隔传入）
-        if (ShootCore.continuousShoot(core, attackMode, baseInterval, params, holdInterval, true)) {
-            // 射击成功：点按收益最小间隔（用于下一次 startShooting）
-            var rateKey:String = core._name + "_" + params.taskName;
-            ShootCore.armRateLimit(core, params.taskName, tapInterval);
-            // 不立即清除射击状态，保持后摇期间的移动限制
-
-            // 枪械师连射后摇控制：后摇时间根据等级折扣
-            var recoilMultiplier:Number = calcGunslingerRecoilMultiplier(gunslingerLevel);
-            var recoilTime:Number = Math.min(baseInterval, 300) * recoilMultiplier;
-            ShootCore.scheduleRecoil(core, params.taskName, recoilTime, params.shootingStateName);
-
-            // 连射链：固定 1.25x 间隔
-            core[chainProp] = EnhancedCooldownWheel.I().addTask(
-                ShootCore._gunslingerContinuousShoot,
-                holdInterval,
-                false,
-                core,
-                attackMode,
-                baseInterval,
-                params,
-                chainProp
-            );
-        } else {
-            // 射击失败：结束连射链，交回 startShooting 处理（如触发换弹）
-            delete core[chainProp];
+    public static function clearIntervalProvider(core:Object, params:Object, provider:Object):Void {
+        var lane:Object = core[CADENCE_PREFIX + params.taskName];
+        if (lane != null && !lane.busy && lane.provider === provider) {
+            delete lane.provider; delete lane.providerWeapon;
         }
     }
 
-    /**
-     * 枪械师技能连射回调（双枪系统专用）
-     * 与 _gunslingerContinuousShoot 类似，但使用双枪系统的参数结构
-     *
-     * @param core              自机对象引用（parentRef）
-     * @param target            主角函数对象（self/that）
-     * @param weaponType        武器类型（攻击模式）
-     * @param baseInterval      基础射击间隔
-     * @param continueMethodName 持续射击方法名
-     * @param shootingFlagProp  射击状态属性名
-     * @param actionFlagName    动作标志属性名
-     * @param timerProp         定时器任务属性名
-     * @param chainProp         连射链任务ID存储属性名
-     */
-    public static function _gunslingerDualGunContinuousShoot(
-        core:Object,
-        target:Object,
-        weaponType:String,
-        baseInterval:Number,
-        continueMethodName:String,
-        shootingFlagProp:String,
-        actionFlagName:String,
-        timerProp:String,
-        chainProp:String
-    ):Void {
-        if (ShootCore.retireHandedOffChain(core, chainProp, actionFlagName, target.换弹标签)) return;
-        // 检查按键是否仍被按住
-        if (!core[actionFlagName]) {
-            // 按键已释放，停止连射
-            delete core[chainProp];
+    private static function prepareCadence(core:Object, lane:Object, weaponType:String, base:Number, effective:Number):Boolean {
+        var now:Number = EnhancedCooldownWheel.nowGameFrame();
+        if (!ShootCore.validFrame(now) || lane.retired || lane.busy || lane.lastFrame == now) return false;
+        var manual:Boolean = lane.manual === true;
+        if (now < (manual ? lane.manualDue : lane.due)) return false;
+        var weapon:Object = core[weaponType];
+        if (weapon == null) return false;
+        var sameWeapon:Boolean = lane.weapon === weapon;
+        var value:Number = base;
+        var provider:Object = lane.provider;
+        if (provider != null && lane.providerWeapon !== weapon) {
+            delete lane.provider; delete lane.providerWeapon; provider = null;
+        }
+        var count:Number = sameWeapon ? lane.count + 1 : 1;
+        if (provider != null) value = provider.evaluate(core, weaponType, base, now, count);
+        if (typeof value != "number" || (value-value) != 0 || !(value > 0) || !(base > 0)) return false;
+        var stamp:Number = effective > 0 ? value * (effective / base) : value;
+        var tap:Number = stamp;
+        var next:Number = stamp;
+        if (lane.mode == "hold") {
+            var level:Number = core.被动技能.枪械师.等级 || 1;
+            tap = value * calcGunslingerTapMultiplier(level);
+            next = value * calcGunslingerHoldMultiplier(level);
+        }
+        var phase:FireCadenceState = lane.phase;
+        // A late/blocked chain starts from this accepted frame: no catch-up debt.
+        if (!phase.prepare(next, !manual && sameWeapon && lane.chain && now == lane.due)) return false;
+        // 独立点按沿用旧毫秒→帧转换；动作脚本传入 n*1000/30 时不得多等一帧。
+        var manualFrames:Number = Math.ceil(tap / (1000 / 30)) || 1;
+        if (!(manualFrames > 0) || manualFrames > FireCadenceState.MAX_DELAY_FRAMES || (manualFrames-manualFrames)!=0) {
+            phase.discard(); return false;
+        }
+        if (lane.mode == "tap") {
+            phase.candidateFrames = manualFrames;
+            phase.candidateRemainder = 0;
+        }
+        lane.weaponType = weaponType; lane.candidateWeapon = weapon; lane.candidateCount = count;
+        lane.stopAfterCommit = false;
+        lane.candidateFrame = now; lane.candidateManual = manualFrames;
+        lane.candidateStamp = stamp; lane.busy = true; lane.consumed = false;
+        return true;
+    }
+
+    private static function exposeCadence(core:Object, lane:Object):Void {
+        core.__pendingFireCadence = lane;
+        // Legacy equipment hooks may inspect this synchronous quote. It is always cleared on return.
+        core.__pendingFireInterval = lane.candidateStamp;
+    }
+
+    /** Called by the emitter before any debit; an in-flight lane cannot be claimed twice. */
+    public static function claimCadence(core:Object, weaponType:String):Object {
+        var lane:Object = core.__pendingFireCadence;
+        if (lane != null) {
+            if (!lane.busy || lane.consumed || lane.stopAfterCommit || lane.weaponType != weaponType || lane.candidateWeapon !== core[weaponType]
+                || core[CADENCE_PREFIX + lane.params.taskName] !== lane) return null;
+            lane.consumed = true;
+            delete core.__pendingFireCadence;
+            return lane;
+        }
+        return null;
+    }
+
+    /** Authored actions retain the old integer conversion and join the same positive channel budget. */
+    public static function claimDirectCadence(core:Object, weaponType:String, interval:Number):Object {
+        // 单持手枪2由 _bindCoreFunctions 使用 primaryParams；只有双枪副手使用 secondary。
+        var params:Object = weaponType == "手枪2" && core.攻击模式 == "双枪" ? secondaryParams :
+            (weaponType == "长枪副武器" ? subweaponParams : primaryParams);
+        var lane:Object = ShootCore.getCadence(core, params);
+        var now:Number = EnhancedCooldownWheel.nowGameFrame();
+        if (!ShootCore.validFrame(now) || lane.busy || lane.lastFrame == now || now < lane.manualDue
+                || core.hp <= 0 || core[weaponType] == null) return null;
+        if (!lane.phase.prepare(interval, false)) return null;
+        var legacyFrames:Number = Math.ceil(interval / (1000 / 30)) || 1;
+        // 不迁移旁路生产者的相位；如 Sheriff 的 8*1000/30 仍是 8 帧，不做 epsilon 吸附。
+        lane.phase.candidateFrames = legacyFrames;
+        lane.phase.candidateRemainder = 0;
+        lane.weaponType = weaponType; lane.candidateWeapon = core[weaponType];
+        lane.candidateCount = lane.weapon === lane.candidateWeapon ? lane.count + 1 : 1;
+        lane.stopAfterCommit = false;
+        lane.candidateFrame = now; lane.candidateManual = legacyFrames;
+        lane.candidateStamp = interval; lane.busy = true; lane.consumed = true; lane.direct = true;
+        return lane;
+    }
+
+    public static function finishCadence(core:Object, lane:Object, fired:Boolean):Void {
+        if (lane == null || !lane.busy) return;
+        if (core.__pendingFireCadence === lane) delete core.__pendingFireCadence;
+        core.__pendingFireInterval = 0;
+        var direct:Boolean = lane.direct === true;
+        lane.busy = false; lane.direct = false; lane.manual = false;
+        if (!fired || core[CADENCE_PREFIX + lane.params.taskName] !== lane || lane.retired) {
+            lane.phase.discard(); lane.chain = false; return;
+        }
+        lane.phase.commit();
+        lane.lastFrame = lane.candidateFrame;
+        lane.due = lane.lastFrame + lane.phase.plannedFrames;
+        lane.manualDue = lane.lastFrame + lane.candidateManual;
+        lane.chain = !direct && !lane.stopAfterCommit && lane.mode != "tap";
+        lane.weapon = lane.candidateWeapon;
+        lane.count = lane.candidateCount;
+        if (lane.provider != null && typeof lane.provider.committed == "function") {
+            lane.provider.committed(core, lane.weaponType, lane.lastFrame, lane.count, lane.phase.intervalMs);
+        }
+    }
+
+    public static function startChannel(core:Object, man:Object, params:Object, weaponType:String,
+            interval:Number, semi:Boolean, request:Object):Void {
+        var lane:Object = ShootCore.getCadence(core, params);
+        var gs:Boolean = semi && core.被动技能.枪械师 && core.被动技能.枪械师.启用;
+        var held:Boolean = lane.handoff && core[params.actionFlagName];
+        if (core[params.taskName] != null || core[GUNSLINGER_CHAIN_PREFIX + params.taskName] != null
+            || ShootCore.isRateLimited(core, params.taskName, held)) return;
+        lane.mode = gs ? "hold" : (semi ? "tap" : "auto");
+        lane.manual = !held; lane.handoff = false; lane.context = null;
+        lane.weaponType = weaponType;
+        var level:Number = gs ? (core.被动技能.枪械师.等级 || 1) : 1;
+        var stamp:Number = interval * (gs ? (held ? calcGunslingerHoldMultiplier(level) : calcGunslingerTapMultiplier(level)) : 1);
+        if (request != null) {
+            request.man = man; request.template = man.子弹属性;
+            if (request.template == null) return;
+            var projectile:Object = {};
+            for (var field:String in request.template) projectile[field] = request.template[field];
+            request.projectile = projectile; man.子弹属性 = projectile;
+        }
+        if (!ShootCore.continuousShoot(core, weaponType, interval, params, stamp, true, request) || lane.stopAfterCommit) return;
+        if (semi) {
+            ShootCore.scheduleRecoil(core, params.taskName, Math.min(interval, 300) * (gs ? calcGunslingerRecoilMultiplier(level) : 1), params.shootingStateName);
+            if (!gs) ShootCore.armSemiLock(core, params.taskName, interval, params.actionFlagName);
+        }
+        if (request != null) {
+            lane.chain = false;
+            lane.handoff = gs && core[params.actionFlagName];
+            if (lane.handoff) ShootCore.ensureHoldReleasePoll(core, params);
+            ShootCore.scheduleRecoil(core, params.taskName, Math.min(interval,300), params.shootingStateName);
             return;
         }
+        if (gs || !semi && core[params.shootingStateName]) ShootCore.scheduleCadence(core, lane);
+    }
 
-        var gunslingerLevel:Number = core.被动技能.枪械师.等级 || 1;
-        var holdInterval:Number = baseInterval * calcGunslingerHoldMultiplier(gunslingerLevel);
-        var tapInterval:Number = baseInterval * calcGunslingerTapMultiplier(gunslingerLevel);
+    private static function scheduleCadence(core:Object, lane:Object):Void {
+        var params:Object = lane.params;
+        var prop:String = lane.mode == "hold" ? GUNSLINGER_CHAIN_PREFIX + params.taskName : params.taskName;
+        lane.taskProp = prop;
+        if (core[prop] != null) EnhancedCooldownWheel.I().removeTask(core[prop]);
+        core[prop] = EnhancedCooldownWheel.I().addGameFrameTask(ShootCore.cadenceTick,
+            lane.due - EnhancedCooldownWheel.nowGameFrame(), [core, lane]);
+        if (lane.mode == "hold") ShootCore.ensureHoldReleasePoll(core, params);
+    }
 
-        // 尝试射击（连按链以 holdInterval 作为实际生效间隔传入）
-        var continueShooting:Boolean = target[continueMethodName](core, weaponType, baseInterval, target, holdInterval, true);
-        if (continueShooting) {
-            // 射击成功：点按收益最小间隔（用于下一次 startShooting）
-            var rateKey:String = core._name + "_" + timerProp;
-            ShootCore.armRateLimit(core, timerProp, tapInterval);
-            // 不立即清除射击状态，保持后摇期间的移动限制
-
-            // 枪械师双枪连射后摇控制：后摇时间根据等级折扣
-            var recoilMultiplier:Number = calcGunslingerRecoilMultiplier(gunslingerLevel);
-            var recoilTime:Number = Math.min(baseInterval, 300) * recoilMultiplier;
-            ShootCore.scheduleRecoil(core, timerProp, recoilTime, shootingFlagProp);
-
-            // 连射链：固定 hold 间隔
-            core[chainProp] = EnhancedCooldownWheel.I().addTask(
-                ShootCore._gunslingerDualGunContinuousShoot,
-                holdInterval,
-                false,
-                core,
-                target,
-                weaponType,
-                baseInterval,
-                continueMethodName,
-                shootingFlagProp,
-                actionFlagName,
-                timerProp,
-                chainProp
-            );
-        } else {
-            // 射击失败：结束连射链，交回开始射击函数处理（如触发换弹）
-            delete core[chainProp];
+    private static function ensureHoldReleasePoll(core:Object, params:Object):Void {
+        var poll:String = GUNSLINGER_RELEASE_POLL_PREFIX + params.taskName;
+        if (core[poll] == null) {
+            var owner:Object = core[CADENCE_PREFIX + params.taskName];
+            core[poll] = EnhancedCooldownWheel.I().addTask(ShootCore._pollGunslingerRelease,
+                33, true, core, poll, GUNSLINGER_CHAIN_PREFIX + params.taskName, params.actionFlagName, owner);
+            owner.releasePollId = core[poll];
         }
+    }
+
+    /** One reusable event-driven task; return its next integer delay only after successful emission. */
+    public static function cadenceTick(core:Object, lane:Object):Number {
+        var params:Object = lane.params;
+        if (core[CADENCE_PREFIX + params.taskName] !== lane || lane.retired || lane.clock !== _root.server) return 0;
+        var man:Object = core.man;
+        if (core.hp <= 0 || !core[params.actionFlagName] || ShootCore.isPresentationControlled(core)
+                || lane.weapon !== core[lane.weaponType] || man.换弹标签 || !man.射击许可标签) {
+            ShootCore.cleanupLane(core, params, true); return 0;
+        }
+        if (lane.mode == "hold" && !core.被动技能.枪械师.启用) {
+            ShootCore.cleanupLane(core, params, true); return 0;
+        }
+        lane.manual = false;
+        var interval:Number = core.攻击模式 == "双枪" ? man[params.prefix == "2" ? "副手射击速度" : "主手射击速度"] : man.射击速度;
+        var effective:Number = lane.mode == "hold" ? interval * calcGunslingerHoldMultiplier(core.被动技能.枪械师.等级 || 1) : interval;
+        var ok:Boolean = lane.context != null ? ShootCore.continuousShootAs(core, lane.context, lane.context.interval, true) :
+            ShootCore.continuousShoot(core, lane.weaponType, interval, params, effective, true);
+        if (!ok || lane.stopAfterCommit) { ShootCore.cleanupLane(core, params, true); return 0; }
+        if (lane.mode == "hold") ShootCore.scheduleRecoil(core, params.taskName,
+            Math.min(interval,300) * calcGunslingerRecoilMultiplier(core.被动技能.枪械师.等级 || 1), params.shootingStateName);
+        return lane.phase.plannedFrames;
     }
 
     /**
@@ -1026,8 +997,10 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
      */
     private static function _cleanupSemiLock(core:Object, wheel:EnhancedCooldownWheel, lockProp:String):Void {
         var owner:Object = core[lockProp + "_owner"];
-        if (owner.pendingId != null) wheel.removeTask(owner.pendingId);
-        if (owner.pollId != null) wheel.removeTask(owner.pollId);
+        if (owner != null) {
+            if (owner.pendingId != null) wheel.removeTask(owner.pendingId);
+            if (owner.pollId != null) wheel.removeTask(owner.pollId);
+        }
         delete core[lockProp + "_owner"];
         var val = core[lockProp];
         if (val != null) {
@@ -1060,27 +1033,35 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         var wheel:EnhancedCooldownWheel = EnhancedCooldownWheel.I();
 
         ShootCore.removeStoredTask(core, params.taskName);
-        if (!preserveCooldown) {
-            _cleanupSemiLock(core, wheel, SEMI_LOCK_PREFIX + params.taskName);
-            ShootCore.retireRateLimit(core, params.taskName);
-        } else if (!core[params.actionFlagName]) {
-            // 换弹入场已观察到松键，可以重新武装按压锁；射速预算仍保留。
+        var cadence:Object = core[CADENCE_PREFIX + params.taskName];
+        if (cadence != null) {
+            cadence.chain = false;
+            // committed/post-fire 回调也可能停止射击；外层不得在回调返回后复活此链。
+            cadence.stopAfterCommit = true;
+            if (!cadence.busy) cadence.phase.resetPhase();
+            cadence.handoff = preserveCooldown && core[params.actionFlagName] && cadence.mode == "hold";
+            cadence.context = null;
+            if (!cadence.busy && core.__pendingFireCadence === cadence) {
+                delete core.__pendingFireCadence;
+                core.__pendingFireInterval = 0;
+            }
+            // 活单位换姿/换形态不能清空尚有效的正预算；死亡/卸载身份另行退休。
+            if (core.hp <= 0 || !ShootCore.validFrame(EnhancedCooldownWheel.nowGameFrame())) {
+                ShootCore.retireRateLimit(core, params.taskName);
+            }
+        }
+        if (!preserveCooldown || !core[params.actionFlagName]) {
             _cleanupSemiLock(core, wheel, SEMI_LOCK_PREFIX + params.taskName);
         }
-
         var pollProp:String = GUNSLINGER_RELEASE_POLL_PREFIX + params.taskName;
         var chainProp:String = GUNSLINGER_CHAIN_PREFIX + params.taskName;
-        // 按住时保留原连发截止；接管后的回调只能解锁，不再代旧动作射击。
-        if (preserveCooldown && core[params.actionFlagName] &&
-                (core[chainProp] != null || core[chainProp + "_handoff"] === "held")) {
-            if (core[chainProp] != null) core[chainProp + "_handoff"] = true;
-        } else {
-            if (core[pollProp] != null) wheel.removeTask(core[pollProp]);
-            if (core[chainProp] != null) wheel.removeTask(core[chainProp]);
-            delete core[pollProp];
-            delete core[chainProp];
-            delete core[chainProp + "_handoff"];
-        }
+        if (core[pollProp] != null) wheel.removeTask(core[pollProp]);
+        if (core[chainProp] != null) wheel.removeTask(core[chainProp]);
+        delete core[pollProp];
+        delete core[chainProp];
+        delete core[chainProp + "_handoff"];
+        if (cadence != null) cadence.releasePollId = null;
+        if (cadence != null && cadence.handoff) ShootCore.ensureHoldReleasePoll(core, params);
         core[params.shootingStateName] = false;
         ShootCore.setLaneRecoil(core, params.taskName, false);
         delete core[RECOIL_LANE_PREFIX + params.taskName];

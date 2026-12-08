@@ -1,0 +1,32 @@
+{
+  "suite": "fire-cadence-enemy-adapter",
+  "evidence": "source-backed Node; real EnemyDualGunService/FireCadenceState bodies, ShootCore boundary stub; not AVM1",
+  "checks": 17,
+  "cases": [
+    {
+      "name": "AI lane owns no duplicate period/deadline; delegates every authorized heartbeat",
+      "checks": 5,
+      "status": "passed"
+    },
+    {
+      "name": "existing AI advance preserves dual-channel phase, pause, finite window and ammo rules",
+      "checks": 8,
+      "status": "passed"
+    },
+    {
+      "name": "existing range and lifecycle guard precede all firing",
+      "checks": 4,
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "source": {
+    "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/EnemyDualGunService.as",
+    "sha256": "dd89b369302a768337d065d000ab6c76518c6ed7de304cd37364b46f684e2707"
+  },
+  "pending": [
+    "integrated ShootCore source suite",
+    "Flash CS6 compiler",
+    "native heavy scavenger timeline and event ordering"
+  ]
+}

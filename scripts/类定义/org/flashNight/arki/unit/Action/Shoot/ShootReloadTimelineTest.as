@@ -8,6 +8,7 @@ import org.flashNight.arki.unit.UnitComponent.Routing.StateTransition;
 import org.flashNight.gesh.xml.XMLParser;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEventComponent;
 import org.flashNight.neur.Event.EventDispatcher;
+import org.flashNight.neur.Event.EventBus;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.neur.ScheduleTimer.CooldownWheel;
 
@@ -16,7 +17,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
     private static var passed:Number, failed:Number, frame:Number, age:Number, index:Number, stage:String;
     private static var driver:MovieClip, library:MovieClip, unit:MovieClip, loader:MovieClipLoader;
     private static var shots:Array, cases:Array, current:Object, readyAt:Number;
-    private static var weapon:Object, weapons:Object, loadingWeapon:String, sourceXml:XML, oldRateClear:Function, oldWheelTick:Function;
+    private static var weapon:Object, weapons:Object, loadingWeapon:String, sourceXml:XML, oldWheelTick:Function;
     private static var saved:Object, reloadProbe:Object;
     private static var coupled:Object, coupledItem:Object;
     // SOURCE CANDIDATE ONLY: test-local AWP phase observer; no product probe or repair.
@@ -57,7 +58,6 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
         }
         shots.push(frame);trace("[TIMELINE_SHOT] case="+current.name+" frame="+frame+" man="+unit.man._currentframe+" task="+unit.keepshooting+" chain="+unit._gunslingerChain_keepshooting+" reload="+!!unit.man.换弹标签);
     }
-    private static function observeRateClear(key:String, owner:Object):Void {trace("[RATE_UNLOCK] frame="+frame+" lastShot="+shots[shots.length-1]+" key="+key);oldRateClear(key,owner);}
     public static function runAllTests():Void {
         passed=failed=frame=0;index=-1;stage="loading";shots=[];cases=[];unit=null;reloadProbe=null;
         cases=[{name:"type53-tapR-heldFire",semi:true,gs:false,hold:false},{name:"type53-priorShot-tapR-tapFire",semi:true,gs:false,hold:false,tap:true,prior:true},{name:"type53-priorShot-tapR-heldFire",semi:true,gs:false,hold:false,prior:true},{name:"type53-holdR-heldFire",semi:true,gs:false,hold:true},{name:"type53-gunslinger",semi:true,gs:true,hold:false},{name:"auto-control",semi:false,gs:false,hold:false}];
@@ -80,18 +80,22 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
         }
         if(_root.__cadenceAwpOnly)cases=buildAwpCases();
         awp=null;coupled=null;coupledItem=null;weapons={};
-        saved={world:_root.gameworld,control:_root.控制目标,pause:_root.暂停,clock:_root.帧计时器,
+        saved={world:_root.gameworld,control:_root.控制目标,pause:_root.暂停,clock:_root.帧计时器,server:_root.server,
             save:_root.存档系统,ui:_root.玩家信息界面,sound:_root.soundEffectManager,bullet:_root.子弹区域shoot传递,
             initHero:_root.初始化主角模板,functions:_root.主角函数,playSound:_root.播放音效,
             contain:ItemUtil.singleContain,total:ItemUtil.getTotal,submit:ItemUtil.singleSubmit};
         _root.主角函数={};
-        oldRateClear=ShootCore._clearRateLimit;ShootCore._clearRateLimit=observeRateClear;
         oldWheelTick=CooldownWheel.I().tick;CooldownWheel.I().tick=function():Void {
             ShootReloadTimelineTest.frame++;_root.帧计时器.当前帧数=ShootReloadTimelineTest.frame;
+            _root.server.currentFrame=ShootReloadTimelineTest.frame;
+            _root.server.gameFrameAdvanced=(_root.暂停 !== true);
+            if(_root.server.gameFrameAdvanced) _root.server.gameFrame++;
+            EventBus.getInstance().publish1("frameUpdate",ShootReloadTimelineTest.frame);
             ShootReloadTimelineTest.awpPhase("wheel-before");
             ShootReloadTimelineTest.oldWheelTick.call(CooldownWheel.I());
             ShootReloadTimelineTest.awpPhase("wheel-after");
         };
+        _root.server={currentFrame:0,gameFrame:0,gameFrameAdvanced:false};
         _root.暂停=false;_root.帧计时器={当前帧数:0};_root.存档系统={};_root.玩家信息界面={玩家必要信息界面:{}};
         _root.soundEffectManager={playSound:function():Void {}};_root.播放音效=function():Void {};
         _root.子弹区域shoot传递=capture;
@@ -161,7 +165,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
     }
     private static function nextCase():Void {
         restoreProbePause();
-        if(unit){ShootCore.cleanup(unit);unit.removeMovieClip();}EnhancedCooldownWheel.I().reset();ShootCore._lastShotTimes={};
+        if(unit){ShootCore.cleanup(unit);unit.removeMovieClip();}EnhancedCooldownWheel.I().reset();
         index++;if(index>=cases.length){finish();return;}current=cases[index];weapon=weapons[current.weaponName||"53式步骑枪"];shots=[];age=0;stage="attach";
         reloadProbe={progressed:false};
         awp=null;coupled=null;
@@ -316,7 +320,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
 
     private static function awpSnapshot(phase:String):String {
         var m:MovieClip=unit.man;
-        var rate:Object=ShootCore._lastShotTimes[unit._name+"_keepshooting"];
+        var rate:Object=ShootCore.getCadence(unit,ShootCore.primaryParams);
         var ammo:Object=unit.长枪.value.ammoState;
         return "seq="+(++awp.sequence)+" phase="+phase+" tick="+frame+" age="+awp.age
             +" mode="+awp.mode+" state="+unit.状态+" parentFrame="+unit._currentframe
@@ -327,7 +331,9 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
             +" startFrame="+m.reloadStartFrame+" gateFrame="+m.reloadGateFrame+" endFrame="+m.reloadEndFrame
             +" A="+unit.动作A+" B="+unit.动作B+" C="+unit.动作C+" shooting="+unit.主手射击中+" recoil="+unit.射击最大后摇中
             +" semi="+unit._semiLock_keepshooting+" loop="+unit.keepshooting+" chain="+unit._gunslingerChain_keepshooting
-            +" semiOwner="+(unit._semiLock_keepshooting_owner!=null)+" rateOwner="+(rate!=null)+" rateTask="+rate.taskId
+            +" semiOwner="+(unit._semiLock_keepshooting_owner!=null)+" rateOwner="+(rate!=null)
+            +" rateDue="+rate.due+" manualDue="+rate.manualDue+" lastShotFrame="+rate.lastFrame
+            +" gameFrame="+_root.server.gameFrame+" rateBlocked="+ShootCore.isRateLimited(unit,"keepshooting",false)
             +" permit="+!!m.射击许可标签+" pause="+_root.暂停+" control="+_root.控制目标+" cooldown="+unit.行走冷却帧
             +" poll="+unit._gunslingerReleasePoll_keepshooting+" shot="+unit.长枪.value.shot
             +" cap="+unit.长枪弹匣容量+" chamber="+ammo.chamber+" ghost="+ammo.ghost+" reserve="+ammo.reserve
@@ -617,9 +623,9 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
         restoreProbePause();
         if(unit){ShootCore.cleanup(unit);unit.removeMovieClip();}EnhancedCooldownWheel.I().reset();
         trace("--- ShootReloadTimelineTest: "+passed+"/"+(passed+failed)+" passed, "+failed+" failed ---");
-        CooldownWheel.I().tick=oldWheelTick;ShootCore._clearRateLimit=oldRateClear;
+        CooldownWheel.I().tick=oldWheelTick;
         ItemUtil.singleContain=saved.contain;ItemUtil.getTotal=saved.total;ItemUtil.singleSubmit=saved.submit;
-        _root.gameworld=saved.world;_root.控制目标=saved.control;_root.暂停=saved.pause;_root.帧计时器=saved.clock;
+        _root.gameworld=saved.world;_root.控制目标=saved.control;_root.暂停=saved.pause;_root.帧计时器=saved.clock;_root.server=saved.server;
         _root.存档系统=saved.save;_root.玩家信息界面=saved.ui;_root.soundEffectManager=saved.sound;
         _root.子弹区域shoot传递=saved.bullet;_root.初始化主角模板=saved.initHero;_root.主角函数=saved.functions;_root.播放音效=saved.playSound;
         // 当前调用可能来自 driver.onEnterFrame；先保留无回调的空 driver，避免中断 Complete 链。

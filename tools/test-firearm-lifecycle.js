@@ -8,6 +8,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const cp = require('node:child_process');
 const {loadStaticClass,eraseTypes} = require('./cf6-soldier-assets/offline/as2-source');
+const {loadClass} = require('./fire-cadence/timer-source');
 const root = path.resolve(__dirname, '..');
 const folder = 'scripts/类定义/org/flashNight/arki/unit/Action/Shoot';
 const sourceFiles=Object.fromEntries(['ShootCore','ShootInitCore','ReloadManager','LongGunSubWeaponCore']
@@ -34,16 +35,16 @@ function environment() {
   const bag = {revision:0, getMutationRevision(){return this.revision;}};
   const drugs = {revision:0, getMutationRevision(){return this.revision;}};
   const c = vm.createContext({
-    _root:{暂停:false,控制目标:'hero',gameworld:{},物品栏:{背包:bag,药剂栏:drugs},
+    _root:{暂停:false,控制目标:'hero',GameInput:{passiveActive:false},server:{gameFrame:0,gameFrameAdvanced:false},gameworld:{},物品栏:{背包:bag,药剂栏:drugs},
       帧计时器:{当前帧数:0},玩家信息界面:{玩家必要信息界面:{}},存档系统:{},发布消息(){}},
     ItemUtil:{singleContain(){queries++;singleContainQueries++;return stock>0?{}:null;},
       getTotal(){queries++;getTotalQueries++;return stock;},
       singleSubmit(){submits++;if(stock<1)return false;stock--;bag.revision++;return true;},
       isMaterial(){return false;},isInformation(){return false;}},
     TargetCacheManager:{findHero(){return c.hero;}},
-    EnhancedCooldownWheel:{I(){return wheel;}},
+    EnhancedCooldownWheel:{I(){return wheel;},nowGameFrame(){return c._root.server.gameFrame;}},
     Dictionary:{getStaticUID(){return 1;}},
-    getTimer(){return 10000;},
+    getTimer(){return 10000;},length(value){return value.length;},
     WeaponAmmoRuntime:{canReload(){return true;},reserve(){return 0;},beginReload(){},
       ensure(){return null;},supplyValue(v){v.shot=0;}},
     org:{flashNight:{arki:{
@@ -51,18 +52,19 @@ function environment() {
       scene:{Cf6SoldierSignals:{reloadCommitted(){}}}
     }}},
   });
+  loadClass(c,path.join(root,folder,'FireCadenceState.as'),'FireCadenceState');
   for (const name of Object.keys(sourceFiles)) {
     const sourcePath=sourceRef?path.join(sourceDir,name+'.as'):path.join(root,sourceFiles[name]);
     // Whole class shape check catches orphan statements that method extraction
     // alone could skip. This JS grammar check is still not a CS6 compile.
     const shape=eraseTypes(fs.readFileSync(sourcePath,'utf8'),
-      ['EnhancedCooldownWheel','EventDispatcher','WeaponStateManager'])
+      ['EnhancedCooldownWheel','EventDispatcher','WeaponStateManager','FireCadenceState'])
       .replace(/^\uFEFF/,'').replace(/^import [^;]+;\s*/gm,'')
       .replace(/class org\.flashNight\.[\w.]+/,'class '+name)
       .replace(/\b(public|private)\s+/g,'').replace(/\bstatic var /g,'static ')
       .replace(/\bstatic function /g,'static ');
     new vm.Script(shape,{filename:name+'.shape.js'});
-    loadStaticClass(c,sourcePath,name,['EnhancedCooldownWheel','EventDispatcher','WeaponStateManager']);
+    loadStaticClass(c,sourcePath,name,['EnhancedCooldownWheel','EventDispatcher','WeaponStateManager','FireCadenceState']);
     if(name!=='StateTransition')c.org.flashNight.arki.unit.Action.Shoot[name]=c[name];
   }
   // These two collaborators are outside the reload-input proof. The cadence and
@@ -172,15 +174,27 @@ test('261 empty K from run waits for the new body initialization',()=>{
 },true);
 test('164 late rate owner cannot clear replacement budget',()=>{
   const e=environment(),{u}=e.fixture();
-  // AS2 permits undefined.taskId. Make that optional record explicit in JS.
-  e.c.ShootCore._lastShotTimes.hero_keepshooting={};
-  e.c.ShootCore.armRateLimit(u,'keepshooting',1000);
-  const old=e.c.ShootCore._lastShotTimes.hero_keepshooting;
-  e.c.ShootCore.armRateLimit(u,'keepshooting',1000);
-  const fresh=e.c.ShootCore._lastShotTimes.hero_keepshooting;
-  e.c.ShootCore._clearRateLimit('hero_keepshooting',old);
-  assert.equal(e.c.ShootCore._lastShotTimes.hero_keepshooting,fresh);
-  assert.equal(e.tasks.size,1);
+  if(sourceRef){
+    e.c.ShootCore._lastShotTimes.hero_keepshooting={};
+    e.c.ShootCore.armRateLimit(u,'keepshooting',1000);
+    const old=e.c.ShootCore._lastShotTimes.hero_keepshooting;
+    e.c.ShootCore.armRateLimit(u,'keepshooting',1000);
+    const fresh=e.c.ShootCore._lastShotTimes.hero_keepshooting;
+    e.c.ShootCore._clearRateLimit('hero_keepshooting',old);
+    assert.equal(e.c.ShootCore._lastShotTimes.hero_keepshooting,fresh);
+    assert.equal(e.tasks.size,1);
+  }else{
+    e.c.ShootCore.armRateLimit(u,'keepshooting',1000);
+    const old=e.c.ShootCore.getCadence(u,e.c.ShootCore.primaryParams);
+    delete u._fireCadence_keepshooting;
+    e.c.ShootCore.armRateLimit(u,'keepshooting',1000);
+    const fresh=e.c.ShootCore.getCadence(u,e.c.ShootCore.primaryParams);
+    assert.notEqual(old,fresh);
+    e.c.ShootCore._clearRateLimit('hero_keepshooting',old);
+    assert.equal(fresh.manualDue,30);
+    assert.equal(e.c.ShootCore.isRateLimited(u,'keepshooting',false),true);
+    assert.equal(e.tasks.size,0,'absolute game deadline needs no unlock callback');
+  }
 });
 test('265 competing hypothesis: R bypasses semi press and shooting flag',()=>{
   const e=environment(),{u,m}=e.fixture(0,0);
@@ -200,7 +214,11 @@ test('gunslinger dual release retires its polling task',()=>{
   const poll='_gunslingerReleasePoll_keepshooting',chain='_gunslingerChain_keepshooting';
   u[poll]=e.wheel.addTask(()=>{},33,true);u[chain]=e.wheel.addTask(()=>{},1000,false);
   if(e.c.ShootCore._gunslingerReleasePoll)e.c.ShootCore._gunslingerReleasePoll(u,'动作A',chain,'_semiReleased_keepshooting');
-  else e.c.ShootCore._pollGunslingerRelease(u,poll,chain,'动作A');
+  else {
+    const owner=e.c.ShootCore.getCadence ? e.c.ShootCore.getCadence(u,e.c.ShootCore.primaryParams) : null;
+    if(owner)owner.releasePollId=u[poll];
+    e.c.ShootCore._pollGunslingerRelease(u,poll,chain,'动作A',owner);
+  }
   observations.gunslingerRelease={remainingTasks:e.tasks.size};
   assert.equal(e.tasks.size,0,'release must stop the repeating poll as well as the chain');
 },true);
@@ -303,6 +321,14 @@ test('261 both-empty sequence commits each paid magazine exactly once', () => {
   assert.equal(e.submits,2,'late commit after sequence completion is inert');
 });
 
+function armSecondaryBudget(d) {
+  if(sourceRef)d.u.长枪副武器状态.nextFireTime=10500;
+  else d.e.c.ShootCore.armRateLimit(d.u,'keepshootingSubweapon',500);
+}
+function secondaryBudget(d) {
+  return sourceRef?d.u.长枪副武器状态.nextFireTime:
+    d.e.c.ShootCore.getCadence(d.u,d.e.c.ShootCore.subweaponParams).manualDue;
+}
 function deferredFixture() {
   const e=environment(), {u,m}=e.fixture(4,2);
   prepareB1ResourceAdapters(e,u);
@@ -342,16 +368,16 @@ test('deferred pause retires the pending action before shoot admission',()=>{
   assert.equal(d.u.长枪副武器状态.pendingFire,undefined);
 },true);
 test('deferred readiness rechecks a renewed secondary cooldown',()=>{
-  const d=deferredFixture();d.u.长枪副武器状态.nextFireTime=10500;d.ready();d.run();
+  const d=deferredFixture();armSecondaryBudget(d);d.ready();d.run();
   assert.equal(d.accepted,0,'readiness does not grant a stale cooldown quote');
-  assert.equal(d.u.长枪副武器状态.nextFireTime,10500);
+  assert.equal(secondaryBudget(d),sourceRef?10500:15);
 },true);
 test('deferred missing muzzle has a bounded retry count',()=>{
   const d=deferredFixture();let callbacks=0;
   while(d.e.tasks.size && callbacks<12){const [id,t]=[...d.e.tasks][0];d.run(t,id);callbacks++;}
   assert.equal(d.accepted,0);assert.equal(callbacks,4);assert.equal(d.e.tasks.size,0);
   assert.equal(d.u.长枪副武器状态.pendingFire,undefined);
-  assert.equal(d.u.长枪副武器状态.nextFireTime,0);
+  assert.equal(secondaryBudget(d),0);
 });
 test('accepted state replacement cancels deferred fire before goto',()=>{
   const d=deferredFixture();
@@ -372,12 +398,12 @@ test('real reload cleanup retires secondary readiness without refunding cooldown
   // This test executes real stopForReload/cleanup/cleanupLane and cancellation.
   // Only the unrelated aggregate presentation projection is isolated.
   d.e.c.ShootCore.updateAggregateRecoil=()=>{};
-  d.u.长枪副武器状态.nextFireTime=10500;
+  armSecondaryBudget(d);
   d.e.c.ReloadManager.startReload(d.m,d.u,d.e.c._root);
   assert.ok(d.m.换弹标签);
   assert.equal(d.e.tasks.size,0,'reload must cancel the pending wheel task immediately');
   assert.equal(d.u.长枪副武器状态.pendingFire,undefined);
-  assert.equal(d.u.长枪副武器状态.nextFireTime,10500,'cancellation does not release fire cadence');
+  assert.equal(secondaryBudget(d),sourceRef?10500:15,'cancellation does not release fire cadence');
 },true);
 
 let failed=0, unexpected=0;

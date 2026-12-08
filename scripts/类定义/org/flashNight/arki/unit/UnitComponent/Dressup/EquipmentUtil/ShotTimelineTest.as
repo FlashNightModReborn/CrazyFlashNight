@@ -20,7 +20,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.ShotTimelineT
     }
 
     private static function actor():Object {
-        var result:Object = {version:1, 攻击模式:"长枪", syncRefs:{},
+        var result:Object = {version:1, hp:100, 攻击模式:"长枪", syncRefs:{},
             长枪:{name:"测试后坐枪", value:{shot:0}}, 长枪弹匣容量:60,
             长枪属性:{interval:240}, dispatcher:new EventDispatcher()};
         result.长枪_引用 = {_parent:result, 动画:animation()};
@@ -29,12 +29,16 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.ShotTimelineT
 
     private static function tick(ref:Object, frame:Number):Void {
         _root.帧计时器.当前帧数 = frame;
+        _root.server.gameFrame = frame;
         _root.装备生命周期函数.长枪射击动画周期(ref);
     }
 
     public static function runAllTests():Void {
         passed = 0; failed = 0;
         var oldClock:Object = _root.帧计时器;
+        var oldServer:Object = _root.server;
+        var oldPause:Boolean = _root.暂停;
+        var muzzle:MovieClip = _root.createEmptyMovieClip("__shotTimelineMuzzle",_root.getNextHighestDepth());
         var oldCleanup:Function = _root.装备生命周期函数.移除异常周期函数;
         var oldShoot:Function = _root.子弹区域shoot传递;
         var unit:Object = actor();
@@ -43,6 +47,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.ShotTimelineT
         var visual:Function = _root.装备生命周期函数.长枪射击动画视觉更新;
         var unload:Function = _root.装备生命周期函数.长枪射击动画卸载;
         _root.帧计时器 = {当前帧数:0};
+        _root.server = {gameFrame:0,gameFrameAdvanced:false};
+        _root.暂停 = false;
         _root.装备生命周期函数.移除异常周期函数 = function(value:Object):Void {};
         var submitted:Number = 0;
         _root.子弹区域shoot传递 = function(props:Object):Void { submitted++; };
@@ -108,13 +114,14 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.ShotTimelineT
 
             unit.长枪.value.shot = 60;
             var props:Object = {shootX:101, shootY:202, 子弹威力:888};
-            check(!WeaponFireCore.executeShot(unit, "长枪", null, props), "真实射击核心拒绝空弹匣");
+            check(!WeaponFireCore.executeShot(unit, "长枪", muzzle, props), "真实射击核心拒绝空弹匣");
             check(ref.animationFrame == 1 && submitted == 0, "空弹匣不触发动画或子弹提交");
             unit.长枪.value.shot = 0;
-            var guard:Function = function(owner:Object, type:String, bullet:Object):Boolean { return false; };
-            check(!WeaponFireCore.executeShot(unit, "长枪", null, props, guard), "真实射击核心拒绝失败 commit guard");
-            check(ref.animationFrame == 1 && submitted == 0, "失败提交没有视觉副作用");
-            check(WeaponFireCore.executeShot(unit, "长枪", null, props), "真实成功发射进入 processShot");
+            var guardReached:Boolean = false;
+            var guard:Function = function(owner:Object, type:String, bullet:Object):Boolean { guardReached = true; return false; };
+            check(!WeaponFireCore.executeShot(unit, "长枪", muzzle, props, guard), "真实射击核心拒绝失败 commit guard");
+            check(guardReached && ref.animationFrame == 1 && submitted == 0, "实际到达失败提交且没有视觉副作用");
+            check(WeaponFireCore.executeShot(unit, "长枪", muzzle, props), "真实成功发射进入 processShot");
             check(ref.animationFrame == 2 && submitted == 1, "成功射击同时触发动画和一次子弹提交");
             check(props.shootX == 101 && props.shootY == 202 && props.子弹威力 == 888,
                 "视觉驱动不改弹道起点或威力");
@@ -162,6 +169,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.ShotTimelineT
             unload(ref);
             unit.dispatcher.destroy();
             _root.帧计时器 = oldClock;
+            _root.server = oldServer;_root.暂停 = oldPause;
+            muzzle.removeMovieClip();
             _root.装备生命周期函数.移除异常周期函数 = oldCleanup;
             _root.子弹区域shoot传递 = oldShoot;
         }

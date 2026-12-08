@@ -1,4 +1,5 @@
 ﻿import org.flashNight.neur.ScheduleTimer.CooldownWheel;
+import org.flashNight.neur.Event.EventBus;
 
 /**
  * @class org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel
@@ -8,23 +9,26 @@
  * 保持对既有 EnhancedCooldownWheel API 的 100% 向前兼容：
  *   - addTask(callback, intervalMs, repeatCount, ...args): Number
  *   - addDelayedTask(delay, callback, ...args): Number
+ *   - addGameFrameTask(callback, delayFrames, args): Number // 现役 gameFrame 动态帧期限
  *   - removeTask(taskId): Void
  *   - add(delay, callback): Void              // 直通底层（帧为单位）
  *   - reset(): Void
  *   - getActiveTaskCount(): Number
  *
  * 说明：
- *   - 所有计时由 CooldownWheel.I() 驱动；本类仅做任务ID管理、重复次数控制与取消逻辑。
+ *   - 旧毫秒 API 由 CooldownWheel.I() 的 raw 帧驱动，原有调用者合同不变。
+ *   - 新 gameFrame API 复用被动 CooldownWheel；只由 ServerManager 的现役有效帧驱动。
  *   - repeatCount === true 视为"无限重复"；repeatCount > 0 表示总执行次数（含本次）。
  *   - [FIX v1.4] 统一与重型框架 TaskManager 的语义：true=无限，Number=有限次数。
  *   - 所有回调以 apply(null, args) 形式调用，支持可变参数。
  *
  * ========== 重要限制 ==========
- * 【最大延迟/间隔限制】: 由于底层使用 CooldownWheel（128槽位时间轮），
+ * 【旧毫秒 API 的最大延迟/间隔限制】: 由于底层使用 CooldownWheel（128槽位时间轮），
  * intervalMs 和 delay 转换为帧数后必须 ≤ 127 帧（约4.2秒@30FPS）。
  * 超过此限制的任务会因位运算回环而执行时间不可预测。
  *
- * 如果需要更长的延迟，请使用 TaskManager + CerberusScheduler。
+ * 旧时间域的更长延迟请使用 TaskManager + CerberusScheduler。
+ * addGameFrameTask 支持 1..60000 帧，复用同一节点按最多127帧分段，不改变旧 API 合同。
  *
  * 【契约】: 回调函数不得抛出异常。AS2 本身对 null/undefined 已是静默失败；
  * 真正 throw 的回调应当被视为逻辑错误，由调用方保证。
@@ -83,6 +87,10 @@ class org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel {
      */
     private var fastWheel:CooldownWheel;
 
+    // 与 UI/raw 帧轮共享实现；只由现役 ServerManager.gameFrame 驱动。
+    private var gameWheel:CooldownWheel;
+    private var lastGameFrame:Number = -1;
+
     // =====================================================================
     // 构造与内部结构
     // =====================================================================
@@ -98,7 +106,77 @@ class org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel {
             this.addDelayedTask = org.flashNight.arki.input.IsolatedInputPolicy.rejectLegacyTask;
             this.add = org.flashNight.arki.input.IsolatedInputPolicy.rejectLegacyTask;
             this.addOrUpdateTask = org.flashNight.arki.input.IsolatedInputPolicy.rejectLegacyTask;
+            this.addGameFrameTask = org.flashNight.arki.input.IsolatedInputPolicy.rejectLegacyTask;
         }
+    }
+
+    /** 读取既有有效战斗帧；没有独立累加器、墙钟或 raw-frame 回退。 */
+    public static function nowGameFrame():Number {
+        return _root.server.gameFrame;
+    }
+
+    /**
+     * 首次使用时才创建被动轮/订阅。绝对期限入槽消除同拍注册的顺序依赖。
+     * 128 槽只保存最多 127 帧的一段，长周期复用同一 node/trigger 分段。
+     * 回调返回 1..60000 的整数延迟继续；0/无效返回退休。
+     */
+    public function addGameFrameTask(callback:Function, delayFrames:Number, args:Array):Number {
+        var frame:Number = EnhancedCooldownWheel.nowGameFrame();
+        if (typeof callback != "function" || typeof delayFrames != "number"
+                || (delayFrames - delayFrames) != 0 || !(delayFrames > 0)
+                || delayFrames > 60000 || delayFrames != (delayFrames >> 0)
+                || typeof frame != "number" || (frame - frame) != 0 || frame < 0
+                || frame > 9007199254680991 || frame != Math.floor(frame)) return null;
+        if (gameWheel == null) {
+            gameWheel = CooldownWheel.createDriven();
+            lastGameFrame = frame;
+            EventBus.getInstance().subscribe("frameUpdate", this.onGameFrame, this);
+        }
+        var taskId:Number = nextTaskId++;
+        var task:Object = {};
+        task.id = taskId;
+        task.callback = callback;
+        task.args = args || [];
+        task.isActive = true;
+        task.deadline = frame + delayFrames;
+        var self:EnhancedCooldownWheel = this;
+        var nodeRef:Object = task;
+        task.trigger = function():Void {
+            if (!nodeRef.isActive) return;
+            self.executeGameTrigger(nodeRef);
+        };
+        activeTasks[taskId] = task;
+        gameWheel.addAt(frame + (delayFrames > 127 ? 127 : delayFrames), task.trigger);
+        return taskId;
+    }
+
+    /** 只观察 ServerManager 本拍已经采样过的有效帧，不重新采样暂停。 */
+    private function onGameFrame():Void {
+        var server:Object = _root.server;
+        var frame:Number = server.gameFrame;
+        if (!server.gameFrameAdvanced || frame == lastGameFrame) return;
+        lastGameFrame = frame;
+        gameWheel.tickAt(frame);
+    }
+
+    private function executeGameTrigger(node:Object):Void {
+        var frame:Number = EnhancedCooldownWheel.nowGameFrame();
+        var remaining:Number = node.deadline - frame;
+        if (remaining > 0) {
+            gameWheel.addAt(frame + (remaining > 127 ? 127 : remaining), node.trigger);
+            return;
+        }
+        var delayFrames:Number = node.callback.apply(null, node.args);
+        // 回调可取消自己、切图失活全部任务或 reset 后创建同 ID 的新任务。
+        if (!node.isActive) return;
+        if (typeof delayFrames != "number" || (delayFrames - delayFrames) != 0
+                || !(delayFrames > 0) || delayFrames > 60000
+                || delayFrames != (delayFrames >> 0) || frame > 9007199254680991) {
+            cleanupTask(node, node.id);
+            return;
+        }
+        node.deadline = frame + delayFrames;
+        gameWheel.addAt(frame + (delayFrames > 127 ? 127 : delayFrames), node.trigger);
     }
 
     /**
@@ -189,10 +267,10 @@ class org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel {
      */
     private function cleanupTask(task:Object, taskId:Number):Void {
         task.isActive = false;
-        delete activeTasks[taskId];
+        if (activeTasks[taskId] === task) delete activeTasks[taskId];
 
         // [v1.3] 清理 taskLabel 映射
-        if (task.labelObj && task.labelName) {
+        if (task.labelObj && task.labelName && task.labelObj.taskLabel[task.labelName] === taskId) {
             delete task.labelObj.taskLabel[task.labelName];
         }
     }
@@ -273,10 +351,7 @@ class org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel {
      */
     public function removeTask(taskId:Number):Void {
         var task:Object = activeTasks[taskId];
-        if (task) {
-            task.isActive = false;
-            delete activeTasks[taskId];
-        }
+        if (task) cleanupTask(task, taskId);
     }
 
     /**
@@ -293,8 +368,11 @@ class org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel {
      * 重置：清空所有任务并复位内核。
      */
     public function reset():Void {
+        // 先退休闭包持有的节点；reset 在回调内部也不得复活旧任务。
+        deactivateAll();
         fastWheel.reset();
-        activeTasks = {};
+        if (gameWheel != null) gameWheel.reset();
+        lastGameFrame = EnhancedCooldownWheel.nowGameFrame();
         nextTaskId = 1;
     }
 
@@ -314,7 +392,12 @@ class org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel {
      */
     public function deactivateAll():Void {
         for (var k:String in activeTasks) {
-            activeTasks[k].isActive = false;
+            var task:Object = activeTasks[k];
+            task.isActive = false;
+            // reset 会重用 ID；旧标签不得取消后来注册的同 ID 任务。
+            if (task.labelObj && task.labelName && task.labelObj.taskLabel[task.labelName] === task.id) {
+                delete task.labelObj.taskLabel[task.labelName];
+            }
         }
         activeTasks = {};
     }
