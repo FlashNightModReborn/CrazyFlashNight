@@ -678,8 +678,10 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             if(record.unbuffed.__modeWeaponWrites[slot]!=undefined) {
                 for(k=0;k<modeKeys.length;k++) current[modeKeys[k]]=fresh[modeKeys[k]];
             }
-            var speedKey:String=mode=="双枪" ? (i==1 ? "副手射击速度" : "主手射击速度") : "射击速度";
-            target.man[speedKey]=target[slot+"属性"].interval;
+            var handPrefix:String=mode=="双枪" ? (i==1 ? "副手" : "主手") : "";
+            var weapon:Object=target[slot+"属性"];
+            target.man[handPrefix+"射击速度"]=weapon.interval;
+            target.man[handPrefix+"是否单发"]=weapon.singleshoot;
         }
         refreshKnownModeCaches(target,record);
         if(typeof target.shield.refreshStanceResistance=="function") target.shield.refreshStanceResistance();
