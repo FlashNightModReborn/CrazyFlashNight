@@ -415,7 +415,7 @@ function verifyLifecycleReview(repo, input, registry) {
       }
     }
   }
-  const verifiedSourceSha256 = {};
+  const verifiedSourceSha256 = {}, checkoutLineEndings = {};
   for (const rel of [...bindings].sort()) {
     if (path.isAbsolute(rel) || rel.split(/[\\/]/).includes('..')) throw new Error('Invalid lifecycle review source path: ' + rel);
     let frozen, current;
@@ -424,13 +424,23 @@ function verifyLifecycleReview(repo, input, registry) {
     } catch (_) { throw new Error('Lifecycle review frozen source unavailable: ' + baseline + ':' + rel); }
     try { current = fs.readFileSync(path.join(repo, rel)); }
     catch (_) { throw new Error('Lifecycle review current source unavailable: ' + rel); }
-    const expected = hash(frozen);
-    if (hash(current) !== expected) throw new Error('Lifecycle review binding changed since frozen baseline: ' + rel);
-    verifiedSourceSha256[rel] = expected;
+    const currentSha256 = hash(current);
+    if (!current.equals(frozen)) {
+      // An ordinary Windows checkout can expand LF into CRLF in reviewed AS2.
+      // Require both identical bytes after EOL folding and Git's exact checkout result.
+      const foldEol = bytes => bytes.toString('latin1').replace(/\r\n/g, '\n');
+      const matchesEol = foldEol(current) === foldEol(frozen);
+      if (!matchesEol || !current.equals(cp.execFileSync('git', ['cat-file', '--filters', baseline + ':' + rel],
+        { cwd: repo, stdio: 'pipe', maxBuffer: 4 * 1024 * 1024 }))) {
+        throw new Error('Lifecycle review binding changed since frozen baseline: ' + rel);
+      }
+      checkoutLineEndings[rel] = { frozenSha256: hash(frozen), checkoutSha256: currentSha256 };
+    }
+    verifiedSourceSha256[rel] = currentSha256;
   }
   return { reviewedBaseline: baseline, currentHead: input.head,
-    policy: 'Exact frozen Git blob bytes for reviewed AS2, actual callback registrations/static aliases, and reviewed item XML; current HEAD may be a candidate commit.',
-    verifiedSourceSha256, registrations };
+    policy: 'Exact frozen Git blob or Git checkout bytes with EOL conversion only. Both raw hashes are recorded when they differ.',
+    verifiedSourceSha256, checkoutLineEndings, registrations };
 }
 
 async function scan(repo, out) {

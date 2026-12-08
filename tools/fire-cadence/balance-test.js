@@ -169,6 +169,7 @@ async function main() {
         env: { ...process.env, GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2000-01-01T00:00:00Z' },
       });
       git(['update-ref', 'HEAD', head]);
+      fs.copyFileSync(path.join(repo, '.gitattributes'), path.join(scratch, '.gitattributes'));
       for (const rel of Object.keys(proof.verifiedSourceSha256)) {
         const target = path.join(scratch, rel); fs.mkdirSync(path.dirname(target), { recursive: true });
         fs.copyFileSync(path.join(repo, rel), target);
@@ -186,6 +187,23 @@ async function main() {
       assert.deepEqual(proof.verifiedSourceSha256, original.verifiedSourceSha256);
       assert.ok(proof.registrations['M249初始化'].targetSource.endsWith('/M249BeltAnimation.as'));
       assert.equal(proof.registrations['打桩机M7初始化'].source, 'scripts/逻辑/装备函数/打桩机M7.as');
+    });
+  });
+  test('production lifecycle binding verifies Git checkout EOL conversion without admitting changed bytes', () => {
+    withDescendantReviewRepo((candidate, candidateInput, original, git) => {
+      const rel = Object.keys(original.verifiedSourceSha256).find(p => p.endsWith('/Dual870Controller.as'));
+      assert.ok(rel);
+      git(['config', 'core.autocrlf', 'true']);
+      const blob = registry.reviewedBaseline + ':' + rel;
+      const checkoutBytes = cp.execFileSync('git', ['cat-file', '--filters', blob], { cwd: candidate });
+      assert.ok(checkoutBytes.includes(Buffer.from('\r\n')));
+      const source = path.join(candidate, rel);
+      fs.writeFileSync(source, checkoutBytes);
+      const verified = audit.verifyLifecycleReview(candidate, candidateInput, registry);
+      assert.ok(verified.checkoutLineEndings[rel]);
+      assert.equal(verified.verifiedSourceSha256[rel], verified.checkoutLineEndings[rel].checkoutSha256);
+      fs.appendFileSync(source, '\r\n// different source\r\n');
+      assert.throws(() => audit.verifyLifecycleReview(candidate, candidateInput, registry), /binding changed since frozen baseline/);
     });
   });
   test('production lifecycle binding rejects changed static alias source, XML callbacks and absent baseline', () => {
@@ -219,7 +237,7 @@ async function main() {
       const stdout = cp.execFileSync(process.execPath, [path.join(candidate, 'tools/fire-cadence/balance-scan.js'),
         '--repo', candidate, '--out', output], { cwd: os.tmpdir(), encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
       const receipt = JSON.parse(stdout), summary = JSON.parse(fs.readFileSync(path.join(output, 'summary.json')));
-      assert.equal(receipt.head, candidateInput.head); assert.equal(receipt.rows, 170438);
+      assert.equal(receipt.head, candidateInput.head); assert.equal(receipt.rows, 171082);
       assert.equal(summary.lifecycleReviewBinding.reviewedBaseline, registry.reviewedBaseline);
       assert.equal(summary.lifecycleReviewBinding.currentHead, candidateInput.head);
       candidateCliReceipt = { head: receipt.head, reviewedBaseline: registry.reviewedBaseline,

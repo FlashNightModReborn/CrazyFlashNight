@@ -33,7 +33,7 @@ class org.flashNight.arki.unit.Action.Shoot.FireCadenceState {
         if (scaled > 60000000000) return false;
         // 普通枪械走 Int32 快路径；慢周期仍在精确整数范围内。
         var whole:Number = scaled < 2147483648 ? (scaled >> 0) : Math.floor(scaled);
-        var units:Number = whole + (scaled > whole);
+        var units:Number = whole + (scaled > whole ? 1 : 0);
         candidateIntervalMs = value;
         candidateUnits = units;
         if (units < 1000000) {
@@ -45,7 +45,7 @@ class org.flashNight.arki.unit.Action.Shoot.FireCadenceState {
             var pending:Number = units - lag;
             var ratio:Number = pending / 1000000;
             var frames:Number = ratio >> 0;
-            frames += ratio > frames;
+            if (ratio > frames) frames++;
             candidateFrames = frames;
             candidateRemainder = lag + frames * 1000000 - units;
         }
