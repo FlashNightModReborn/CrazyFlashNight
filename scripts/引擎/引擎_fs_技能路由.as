@@ -18,6 +18,13 @@
 
 _root.技能路由 = {};
 
+// 与拳刀路由共用状态作业：回调由 StateTransition 的 class activation 在 goto 后执行。
+_root.技能路由.__job_载入后跳转 = function(unit:MovieClip):Void {
+    RoutingLifecycle.preparePoseAndBonus(unit);
+    if (unit.dispatcher != null) unit.dispatcher.publish("skillStart", unit, unit.技能名);
+    _root.技能路由.载入后跳转技能容器(unit.container, unit);
+};
+
 /**
  * 技能标签跳转（旧实现）
  * 用于外部代码触发技能时调用，如释放行为、AI释放等场景
@@ -26,6 +33,7 @@ _root.技能路由 = {};
  * @param skillName:String 技能名称（对应man时间轴上的帧标签）
  */
 _root.技能路由.技能标签跳转_旧 = function(unit:MovieClip, skillName:String):Void {
+    if (!org.flashNight.arki.unit.Action.Skill.ComboExecution.routeStarted(unit, skillName)) return;
     unit.技能名 = skillName;
     RoutingLifecycle.applyMovementSkillFacing(unit, skillName);
     // issue #7 bug3：位移技能（闪现/小跳/一瞬千击）开一个短时「位移锁向」窗口，期间 HitUpdater
@@ -37,20 +45,15 @@ _root.技能路由.技能标签跳转_旧 = function(unit:MovieClip, skillName:S
     }
     RoutingLifecycle.ensureTempY(unit);
 
-    // 进入技能状态（主角-男会在状态改变中映射到"容器"帧）
-    unit.状态改变("技能");
-    RoutingLifecycle.preparePoseAndBonus(unit);
-
-    // AI 事件：技能释放开始（供日志/分析/未来响应式系统）
-    if (unit.dispatcher != undefined && unit.dispatcher != null) {
-        unit.dispatcher.publish("skillStart", unit, skillName);
-    }
-
-    // 主角-男使用技能容器（attachMovie 动态man）
+    // 主角容器的开始事务必须由 goto 后作业接手，旧 man 的调用链可以在跳帧时终止。
     if (unit.兵种 === "主角-男") {
-        _root.技能路由.载入后跳转技能容器(unit.container, unit);
+        RoutingIntent.triggerStateTransitionJob(unit, "技能", RoutingIntent.LABEL_CONTAINER,
+            _root.技能路由.__job_载入后跳转, RoutingIntent.LABEL_CONTAINER);
         return;
     }
+    unit.状态改变("技能");
+    RoutingLifecycle.preparePoseAndBonus(unit);
+    if (unit.dispatcher != null) unit.dispatcher.publish("skillStart", unit, skillName);
 
     // 其他单位维持旧 man 跳帧
     var man:MovieClip = unit.man;

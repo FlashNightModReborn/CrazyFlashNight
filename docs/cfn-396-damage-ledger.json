@@ -1,0 +1,1606 @@
+{
+  "baseline": "90e8e6d73e8b457ee11891cf3861e0168062e0f1",
+  "evidence": "source and XML closure; no compiled SWF/AVM1 claim",
+  "multiplier": "execution.fistMultiplier (snapshot of 1 + owned FistCombo.count * 0.01); full skill power once",
+  "skills": [
+    {
+      "skill": "一瞬千击",
+      "id": 4,
+      "source": "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-一瞬千击.xml",
+      "linkage": "技能容器-一瞬千击",
+      "reachable": "ContainerSpec.KIND_SKILL -> 技能容器-一瞬千击; DOMDocument Include + asset_source_map",
+      "sourceSha256": "37a772118a3ad61efd1b69767b826797e933e4cce5a56045cf44675006e042df",
+      "transitiveSymbolCount": 76,
+      "missingSymbolReferences": [],
+      "damageSites": [
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 0,
+          "nativeFrame": 1,
+          "kind": "projectile_producer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹属性.子弹威力 = 1 * _parent._parent.内力 + _parent._parent.空手攻击力 * 0.1 + 1 * _parent._parent.内力 * ( _parent._parent.技能等级 * 1);",
+            "子弹属性.子弹威力 += _parent._parent.mp攻击加成;",
+            "子弹属性.子弹威力 *= _root.技能函数.连携技能倍率(_parent, \"一瞬千击\");"
+          ],
+          "multiplierCalls": 1
+        },
+        {
+          "layer": "攻击点",
+          "xflIndex": 1,
+          "nativeFrame": 2,
+          "kind": "projectile_producer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹属性.子弹威力 = 1 *  _parent._parent.内力 + _parent._parent.空手攻击力* 0.1 + 1 *  _parent._parent.内力 * ( _parent._parent.技能等级 * 1);",
+            "子弹属性.子弹威力 += _parent._parent.mp攻击加成;",
+            "子弹属性.子弹威力 *= _root.技能函数.连携技能倍率(_parent, \"一瞬千击\");"
+          ],
+          "multiplierCalls": 1
+        },
+        {
+          "layer": "图层 13",
+          "xflIndex": 1,
+          "nativeFrame": 2,
+          "kind": "projectile_producer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = (_parent._parent.空手攻击力* 0.1 + 100) * (1 + _parent._parent.技能等级 * 1);",
+            "子弹威力 += _parent._parent.mp攻击加成;",
+            "子弹威力 *= _root.技能函数.连携技能倍率(_parent, \"一瞬千击\");"
+          ],
+          "multiplierCalls": 1
+        }
+      ]
+    },
+    {
+      "skill": "龟派气功",
+      "id": 45,
+      "source": "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-龟派气功.xml",
+      "linkage": "技能容器-龟派气功",
+      "reachable": "ContainerSpec.KIND_SKILL -> 技能容器-龟派气功; DOMDocument Include + asset_source_map",
+      "sourceSha256": "655cb069b4d23cdf66855ae5ad1885101e6b194c26e285a6e367e537dc139855",
+      "transitiveSymbolCount": 320,
+      "missingSymbolReferences": [],
+      "damageSites": [
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 17,
+          "nativeFrame": 18,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 24,
+          "nativeFrame": 25,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 31,
+          "nativeFrame": 32,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 39,
+          "nativeFrame": 40,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 53,
+          "nativeFrame": 54,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 55,
+          "nativeFrame": 56,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 59,
+          "nativeFrame": 60,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 61,
+          "nativeFrame": 62,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 66,
+          "nativeFrame": 67,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 68,
+          "nativeFrame": 69,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 73,
+          "nativeFrame": 74,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 75,
+          "nativeFrame": 76,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        }
+      ]
+    },
+    {
+      "skill": "径庭拳/黑闪",
+      "id": 55,
+      "source": "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-径庭拳-黑闪.xml",
+      "linkage": "技能容器-径庭拳/黑闪",
+      "reachable": "ContainerSpec.KIND_SKILL -> 技能容器-径庭拳/黑闪; DOMDocument Include + asset_source_map",
+      "sourceSha256": "15d43a44511889efd4d867a422c1f4d070071689d699d5f341be3cee983818d2",
+      "transitiveSymbolCount": 79,
+      "missingSymbolReferences": [],
+      "damageSites": [
+        {
+          "layer": "攻击点",
+          "xflIndex": 0,
+          "nativeFrame": 1,
+          "kind": "projectile_producer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹属性.子弹威力 =  (_parent._parent.空手攻击力 + _parent._parent.内力) * (3 + _parent._parent.技能等级 * 1);",
+            "子弹属性.子弹威力 += _parent._parent.mp攻击加成;",
+            "子弹属性.子弹威力 *= _root.技能函数.连携技能倍率(_parent, \"径庭拳/黑闪\");"
+          ],
+          "multiplierCalls": 1
+        },
+        {
+          "layer": "攻击点",
+          "xflIndex": 3,
+          "nativeFrame": 4,
+          "kind": "projectile_producer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹属性.子弹威力 =  (_parent._parent.空手攻击力 + _parent._parent.内力) * (3 + _parent._parent.技能等级 * 1);",
+            "子弹属性.子弹威力 += _parent._parent.mp攻击加成;",
+            "子弹属性.子弹威力 *= _root.技能函数.连携技能倍率(_parent, \"径庭拳/黑闪\");"
+          ],
+          "multiplierCalls": 1
+        },
+        {
+          "layer": "攻击点",
+          "xflIndex": 6,
+          "nativeFrame": 7,
+          "kind": "projectile_producer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹属性.子弹威力 = 1.2 * (_parent._parent.空手攻击力  + _parent._parent.内力) * (3 + _parent._parent.技能等级 * 1);",
+            "子弹属性.子弹威力 += 1.2 * _parent._parent.mp攻击加成;",
+            "子弹属性.子弹威力 *= _root.技能函数.连携技能倍率(_parent, \"径庭拳/黑闪\");"
+          ],
+          "multiplierCalls": 1
+        },
+        {
+          "layer": "攻击时移动",
+          "xflIndex": 8,
+          "nativeFrame": 9,
+          "kind": "projectile_producer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹属性.子弹威力 = 1.2 * (_parent._parent.空手攻击力  + _parent._parent.内力) * (3 + _parent._parent.技能等级 * 1);",
+            "子弹属性.子弹威力 += 1.2 * _parent._parent.mp攻击加成;",
+            "子弹属性.子弹威力 *= _root.技能函数.连携技能倍率(_parent, \"径庭拳/黑闪\");",
+            "子弹属性.子弹威力 = Math.pow(_parent._parent.内力,2.5);",
+            "子弹属性.子弹威力 *= _root.技能函数.连携技能倍率(_parent, \"径庭拳/黑闪\");"
+          ],
+          "multiplierCalls": 2
+        }
+      ]
+    },
+    {
+      "skill": "觉醒震地",
+      "id": 26,
+      "source": "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-觉醒震地.xml",
+      "linkage": "技能容器-觉醒震地",
+      "reachable": "ContainerSpec.KIND_SKILL -> 技能容器-觉醒震地; DOMDocument Include + asset_source_map",
+      "sourceSha256": "b49355fa3591bf46381050d6f568b0ffd62ecc3d22a1d40959f582488a17b63a",
+      "transitiveSymbolCount": 138,
+      "missingSymbolReferences": [],
+      "damageSites": [
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 0,
+          "nativeFrame": 1,
+          "kind": "cache_producer",
+          "sampling": "timeline frame",
+          "powerStatements": [
+            "觉醒地震子弹威力 = 10 * _parent.内力 + _parent.空手攻击力 * 0.2 + 7 * _parent.内力 * (1 + _parent.技能等级 * 0.7);",
+            "觉醒地震子弹威力 += _parent.hp攻击加成;",
+            "觉醒地震子弹威力 += _parent.mp攻击加成;",
+            "觉醒地震子弹威力 *= _root.技能函数.连携技能倍率(this, \"觉醒震地\");"
+          ],
+          "multiplierCalls": 1
+        },
+        {
+          "layer": "攻击点",
+          "xflIndex": 14,
+          "nativeFrame": 15,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "攻击点",
+          "xflIndex": 24,
+          "nativeFrame": 25,
+          "kind": "shared_function_call",
+          "sampling": "timeline frame",
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 378",
+          "xflIndex": 8,
+          "nativeFrame": 9,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 378",
+          "xflIndex": 12,
+          "nativeFrame": 13,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 378",
+          "xflIndex": 18,
+          "nativeFrame": 19,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 378",
+          "xflIndex": 21,
+          "nativeFrame": 22,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 378",
+          "xflIndex": 27,
+          "nativeFrame": 28,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 =_parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 378",
+          "xflIndex": 33,
+          "nativeFrame": 34,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 =_parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 379",
+          "xflIndex": 8,
+          "nativeFrame": 9,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 379",
+          "xflIndex": 12,
+          "nativeFrame": 13,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 379",
+          "xflIndex": 18,
+          "nativeFrame": 19,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 379",
+          "xflIndex": 21,
+          "nativeFrame": 22,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 379",
+          "xflIndex": 27,
+          "nativeFrame": 28,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 =_parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 379",
+          "xflIndex": 33,
+          "nativeFrame": 34,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 =_parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 375",
+          "xflIndex": 12,
+          "nativeFrame": 13,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 375",
+          "xflIndex": 18,
+          "nativeFrame": 19,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 375",
+          "xflIndex": 21,
+          "nativeFrame": 22,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 375",
+          "xflIndex": 27,
+          "nativeFrame": 28,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 =_parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 375",
+          "xflIndex": 33,
+          "nativeFrame": 34,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 =_parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 376",
+          "xflIndex": 8,
+          "nativeFrame": 9,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 376",
+          "xflIndex": 12,
+          "nativeFrame": 13,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 376",
+          "xflIndex": 18,
+          "nativeFrame": 19,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 376",
+          "xflIndex": 21,
+          "nativeFrame": 22,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 376",
+          "xflIndex": 27,
+          "nativeFrame": 28,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 =_parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 376",
+          "xflIndex": 33,
+          "nativeFrame": 34,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 =_parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 377",
+          "xflIndex": 12,
+          "nativeFrame": 13,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 377",
+          "xflIndex": 18,
+          "nativeFrame": 19,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹威力 = _parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 377",
+          "xflIndex": 21,
+          "nativeFrame": 22,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹属性.子弹威力 =_parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 377",
+          "xflIndex": 27,
+          "nativeFrame": 28,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹属性.子弹威力 =_parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 377",
+          "xflIndex": 33,
+          "nativeFrame": 34,
+          "kind": "cache_consumer",
+          "sampling": "onClipEvent(load)",
+          "powerStatements": [
+            "子弹属性.子弹威力 =_parent.觉醒地震子弹威力;"
+          ],
+          "multiplierCalls": 0
+        }
+      ]
+    }
+  ],
+  "externalProjectileAssets": [
+    {
+      "id": "一瞬千击多次",
+      "swf": "flashswf/arts/new/瓦巴杰克.swf",
+      "decision": "unchanged; receives already-scaled projectile power, no second scalar or attacker-power sampling in inspected source"
+    },
+    {
+      "id": "径庭拳",
+      "swf": "flashswf/arts/new/瓦巴杰克.swf",
+      "decision": "unchanged; receives already-scaled projectile power, no second scalar or attacker-power sampling in inspected source"
+    },
+    {
+      "id": "黑闪",
+      "swf": "flashswf/arts/new/瓦巴杰克.swf",
+      "decision": "unchanged; receives already-scaled projectile power, no second scalar or attacker-power sampling in inspected source"
+    },
+    {
+      "id": "震血",
+      "swf": "flashswf/arts/new/瓦巴杰克.swf",
+      "decision": "unchanged; receives already-scaled projectile power, no second scalar or attacker-power sampling in inspected source"
+    }
+  ],
+  "bladeSkills": [
+    {
+      "skill": "龙斩",
+      "id": 20,
+      "source": "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-龙斩.xml",
+      "linkage": "技能容器-龙斩",
+      "sourceSha256": "260910d10e4a3dc4713993b869ae6aff1a7fafaccb71997ba5d778e096b9c900",
+      "decision": "unchanged formulas; existing 刀属性.power input stays owned by BuffManager",
+      "damageSites": [
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 10,
+          "nativeFrame": 11,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 12,
+          "nativeFrame": 13,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 14,
+          "nativeFrame": 15,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 16,
+          "nativeFrame": 17,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 18,
+          "nativeFrame": 19,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 20,
+          "nativeFrame": 21,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 22,
+          "nativeFrame": 23,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 24,
+          "nativeFrame": 25,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 26,
+          "nativeFrame": 27,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 28,
+          "nativeFrame": 29,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 30,
+          "nativeFrame": 31,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 32,
+          "nativeFrame": 33,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 34,
+          "nativeFrame": 35,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 36,
+          "nativeFrame": 37,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 38,
+          "nativeFrame": 39,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 40,
+          "nativeFrame": 41,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 42,
+          "nativeFrame": 43,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 44,
+          "nativeFrame": 45,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 46,
+          "nativeFrame": 47,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 48,
+          "nativeFrame": 49,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 50,
+          "nativeFrame": 51,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 52,
+          "nativeFrame": 53,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 54,
+          "nativeFrame": 55,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 56,
+          "nativeFrame": 57,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 58,
+          "nativeFrame": 59,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 61,
+          "nativeFrame": 62,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 63,
+          "nativeFrame": 64,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 65,
+          "nativeFrame": 66,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 67,
+          "nativeFrame": 68,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 69,
+          "nativeFrame": 70,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 71,
+          "nativeFrame": 72,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 73,
+          "nativeFrame": 74,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 75,
+          "nativeFrame": 76,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 77,
+          "nativeFrame": 78,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 79,
+          "nativeFrame": 80,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 81,
+          "nativeFrame": 82,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩刀伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 83,
+          "nativeFrame": 84,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "龙斩气伤"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        }
+      ],
+      "unlockLevel": 30
+    },
+    {
+      "skill": "六连",
+      "id": 21,
+      "source": "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-六连.xml",
+      "linkage": "技能容器-六连",
+      "sourceSha256": "8c86fb1a7c51e8b6749b4305b2a708fd25f05bab47223c3acb77b272782d7631",
+      "decision": "unchanged formulas; existing 刀属性.power input stays owned by BuffManager",
+      "damageSites": [
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 13,
+          "nativeFrame": 14,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 14,
+          "nativeFrame": 15,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 15,
+          "nativeFrame": 16,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 16,
+          "nativeFrame": 17,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 17,
+          "nativeFrame": 18,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 18,
+          "nativeFrame": 19,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 19,
+          "nativeFrame": 20,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 20,
+          "nativeFrame": 21,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 21,
+          "nativeFrame": 22,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 22,
+          "nativeFrame": 23,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 23,
+          "nativeFrame": 24,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 24,
+          "nativeFrame": 25,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 25,
+          "nativeFrame": 26,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 26,
+          "nativeFrame": 27,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 27,
+          "nativeFrame": 28,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 28,
+          "nativeFrame": 29,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 29,
+          "nativeFrame": 30,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 30,
+          "nativeFrame": 31,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 31,
+          "nativeFrame": 32,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 32,
+          "nativeFrame": 33,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 33,
+          "nativeFrame": 34,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 34,
+          "nativeFrame": 35,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 35,
+          "nativeFrame": 36,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 36,
+          "nativeFrame": 37,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "子弹控制as",
+          "xflIndex": 38,
+          "nativeFrame": 39,
+          "sampling": "timeline frame",
+          "sharedFunctionCalls": [
+            "六连攻击"
+          ],
+          "powerStatements": [],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 23",
+          "xflIndex": 16,
+          "nativeFrame": 17,
+          "sampling": "onClipEvent(load)",
+          "sharedFunctionCalls": [],
+          "powerStatements": [
+            "子弹威力 = _parent._parent.空手攻击力 / 2 * (1 + _parent._parent.技能等级 * 1 * temp) + _parent._parent.刀属性.power + _parent._parent.mp * 2;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 23",
+          "xflIndex": 20,
+          "nativeFrame": 21,
+          "sampling": "onClipEvent(load)",
+          "sharedFunctionCalls": [],
+          "powerStatements": [
+            "子弹威力 = _parent._parent.空手攻击力 / 2 * (1 + _parent._parent.技能等级 * 1 * temp) + _parent._parent.刀属性.power + _parent._parent.mp * 2;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 23",
+          "xflIndex": 24,
+          "nativeFrame": 25,
+          "sampling": "onClipEvent(load)",
+          "sharedFunctionCalls": [],
+          "powerStatements": [
+            "子弹威力 = _parent._parent.空手攻击力 / 2 * (1 + _parent._parent.技能等级 * 1 * temp) + _parent._parent.刀属性.power + _parent._parent.mp * 2;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 23",
+          "xflIndex": 28,
+          "nativeFrame": 29,
+          "sampling": "onClipEvent(load)",
+          "sharedFunctionCalls": [],
+          "powerStatements": [
+            "子弹威力 = _parent._parent.空手攻击力 / 2 * (1 + _parent._parent.技能等级 * 1 * temp) + _parent._parent.刀属性.power + _parent._parent.mp * 2;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 23",
+          "xflIndex": 32,
+          "nativeFrame": 33,
+          "sampling": "onClipEvent(load)",
+          "sharedFunctionCalls": [],
+          "powerStatements": [
+            "子弹威力 = _parent._parent.空手攻击力 / 2 * (1 + _parent._parent.技能等级 * 1 * temp) + _parent._parent.刀属性.power + _parent._parent.mp * 2;"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "图层 23",
+          "xflIndex": 38,
+          "nativeFrame": 39,
+          "sampling": "onClipEvent(load)",
+          "sharedFunctionCalls": [],
+          "powerStatements": [
+            "子弹威力 = _parent._parent.空手攻击力 / 2 * (1 + _parent._parent.技能等级 * 1 * temp) + _parent._parent.刀属性.power + _parent._parent.mp * 2;"
+          ],
+          "multiplierCalls": 0
+        }
+      ],
+      "unlockLevel": 35
+    },
+    {
+      "skill": "空间斩",
+      "id": 22,
+      "source": "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-空间斩.xml",
+      "linkage": "技能容器-空间斩",
+      "sourceSha256": "29cd6b9d12112b8e3f8d75c2355e589c1f191e8197003c2a55d986f117a4dc80",
+      "decision": "unchanged formulas; existing 刀属性.power input stays owned by BuffManager",
+      "damageSites": [
+        {
+          "layer": "攻击点",
+          "xflIndex": 27,
+          "nativeFrame": 28,
+          "sampling": "onClipEvent(load)",
+          "sharedFunctionCalls": [],
+          "powerStatements": [
+            "子弹属性.子弹威力 = _parent.蓄力次数 * (10 * _parent._parent.内力 + (300 + 3 * _parent._parent.内力) * (_parent._parent.技能等级 * 0.5) + _parent._parent.刀属性.power* 3 * (10 + _parent._parent.技能等级) /10);",
+            "子弹属性.子弹威力 = _parent.蓄力次数 * (10 * _parent._parent.内力 + (300 + 3.5 * _parent._parent.内力) * (_parent._parent.技能等级 * 0.5));"
+          ],
+          "multiplierCalls": 0
+        },
+        {
+          "layer": "攻击点",
+          "xflIndex": 36,
+          "nativeFrame": 37,
+          "sampling": "onClipEvent(load)",
+          "sharedFunctionCalls": [],
+          "powerStatements": [
+            "子弹属性.子弹威力 = _parent.蓄力次数 * (10 * _parent._parent.内力 + (300 + 3 * _parent._parent.内力) * (_parent._parent.技能等级 * 0.5) + _parent._parent.刀属性.power* 3 * (10 + _parent._parent.技能等级) /10);",
+            "子弹属性.子弹威力 = _parent.蓄力次数 * (10 * _parent._parent.内力 + (300 + 3.5 * _parent._parent.内力) * (_parent._parent.技能等级 * 0.5));"
+          ],
+          "multiplierCalls": 0
+        }
+      ],
+      "unlockLevel": 50
+    }
+  ],
+  "sharedDamageFunctions": [
+    {
+      "name": "龟派气功攻击",
+      "skill": "龟派气功",
+      "path": "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as",
+      "sampling": "each of 12 timeline calls, including loop repeats",
+      "multiplierContainer": "this (skill man)",
+      "power": "(I*(10+3.5*L)+0.2*F+H+M+cycleExtra)*magicConversion*(1+count*0.01)",
+      "cycleExtra": "cycle>0 ? min(ceil(mpMax*0.01),200)*(20+3*L+(passiveEnabled?2*P:0)) : 0",
+      "magicConversion": "L>=10 && stage!=2 ? 0.8 : 1"
+    },
+    {
+      "name": "震血攻击",
+      "skill": "觉醒震地",
+      "path": "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as",
+      "sampling": "awake timeline index 14 and 24; other quake skills use same helper without combo multiplier",
+      "multiplierContainer": "this (skill man), expectedSkill=觉醒震地",
+      "power": "(min(floor(hp*0.1),3000)*(1+0.15*P)+0.35*I*P+0.5*H+M)*(1+count*0.01)",
+      "caveat": "requires 内力爆发 enabled; historical 子弹属性 versus emitted 子弹 mismatch is preserved and listed separately"
+    },
+    {
+      "name": "龙斩气伤",
+      "skill": "龙斩",
+      "path": "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as",
+      "power": "I*(12+1.6*L)+0.3*F+0.5*M",
+      "decision": "no blade term; does not receive a whole-formula multiplier"
+    },
+    {
+      "name": "龙斩刀伤",
+      "skill": "龙斩",
+      "path": "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as",
+      "power": "12*I+0.1*F+0.5*L*(I+0.2*B)+B*T*0.12*(10+L)+0.5*M",
+      "decision": "B=existing 刀属性.power including normal/detonation MULTIPLY contribution"
+    },
+    {
+      "name": "六连攻击",
+      "skill": "六连",
+      "path": "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as",
+      "power": "0.1*F+(0.5*I+0.1*B)*(4+L)+0.1*B*(10+L)+0.5*M",
+      "decision": "preserve existing no-blade fallback and input power sampling"
+    }
+  ],
+  "notation": {
+    "I": "内力",
+    "F": "空手攻击力",
+    "L": "技能等级",
+    "H": "hp攻击加成",
+    "M": "mp攻击加成",
+    "P": "内力爆发等级",
+    "B": "刀属性.power after existing BuffManager aggregation",
+    "T": "existing per-skill weapon multiplier"
+  },
+  "logicSourceSha256": "d2d8a2256f3f9976c90d270066a6bfe3afd52ea532fba9a608097432df51c56f",
+  "publicationClosure": {
+    "sourceProjects": [
+      "scripts/asLoaderBootstrap/asLoaderBootstrap.xfl",
+      "scripts/asLoader/asLoader.xfl",
+      "scripts/asLoaderShared/asLoaderShared.xfl",
+      "flashswf/arts/things0/things0.xfl"
+    ],
+    "runtimeOutputs": [
+      "scripts/asLoader.swf",
+      "scripts/asLoaderLogic.swf",
+      "scripts/asLoaderShared.swf",
+      "flashswf/arts/things0.swf"
+    ],
+    "externalUnchanged": [
+      "flashswf/arts/new/瓦巴杰克.swf",
+      "flashswf/arts/things-new.swf"
+    ],
+    "reason": "existing linkages unchanged; CDATA adds only _root bridge calls, no class embedding in things0; no main XFL change; asLoader 3-module publishing is atomic per project tooling",
+    "nativeStatus": "NOT RUN in cloud"
+  },
+  "sourceAudit": {
+    "allThings0ExitCode": 1,
+    "candidateEqualsBaseline": true,
+    "existingDuplicateLinkages": 1,
+    "existingBrokenLibraryReferences": 65,
+    "missingIncludes": 0,
+    "includeItemIdMismatches": 0,
+    "decision": "do not repair unrelated legacy assets in #396; verify native compile separately"
+  },
+  "huofengCompatibility": {
+    "formula": "(270 * EquipmentConfigManager.getLevelMultiplier(handLevel) + equipmentBladeBonus) * ownedBladeComboPodValue",
+    "bridge": "_root.技能函数.冷兵器连携倍率 = BladeCombo.virtualPowerMultiplier",
+    "authority": "existing active BladeCombo Meta child Pod value; no duplicated count/rate formula",
+    "source": "scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengRules.as",
+    "sourceSha256": "670e20f1a4bad499300a5008cbdf3508d33090072bd82056d95154b488b9ae07",
+    "sampling": "liveBladePower applies once; HuofengNative.snapshot captures it once; bladePower(snapshot) does not reapply",
+    "preserved": "real blade and unrelated physical-weapon buffs are not projected; no combo/expired/finished/destroyed returns old virtual base; inactive profile keeps physical blade path",
+    "moduleBoundary": "HuofengRules shared -> fixed root bridge -> BladeCombo boot; no new shared static dependency on boot class",
+    "test": "57 checks using actual production BuffManager/Pod/BladeCombo/EquipmentConfigManager/HuofengRules/HuofengNative bodies; unrelated non-power attribute projection is an explicit adapter",
+    "nativeStatus": "NOT RUN; validate real attach ordering and cross-SWF bridge installation",
+    "excludedRetuning": "龙斩/六连/空间斩 retain existing actual 刀属性.power formulas, not new virtual blade formulas",
+    "ordinaryActionCommitBoundary": "snapshot freezes already-committed BladeCombo at attach time; ordinary active records after successful attach, passive records after legal route success; newly gained layers affect later action snapshots, not the already-captured action",
+    "decision": "preserve existing Huofeng action snapshot; no post-record snapshot refresh, no speculative second stack authority, no retroactive projectile writeback; D6 first-sample guarantee applies to detonation, which remains on physical blade path",
+    "ordinaryDamageFirstSites": [
+      {
+        "name": "迅斩",
+        "source": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/火凤套装/冷兵器复用/容器/技能容器/技能容器-迅斩.xml",
+        "sourceSha256": "b205bf4aeeb31d9f44ea0c91ba594e0ae954500dc9a6d000f48254c390fdf8c1",
+        "xflIndex": 3,
+        "nativeFrame": 4,
+        "sampling": "shared function",
+        "status": "source-inspected; native timing NOT RUN; source asset unchanged"
+      },
+      {
+        "name": "瞬步斩",
+        "source": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/火凤套装/冷兵器复用/容器/技能容器/技能容器-瞬步斩.xml",
+        "sourceSha256": "277c13e0afda6db56c9b36ad16e135e80aa9c7781aaa63bbed1f8aa8654c3cf0",
+        "xflIndex": 5,
+        "nativeFrame": 6,
+        "sampling": "shared function",
+        "status": "source-inspected; native timing NOT RUN; source asset unchanged"
+      },
+      {
+        "name": "凶斩",
+        "source": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/火凤套装/冷兵器复用/容器/技能容器/技能容器-凶斩.xml",
+        "sourceSha256": "e862f3567617cfdbecc372d9e04dca4a79ec9e66106d8af3d816e1fa920f6448",
+        "xflIndex": 19,
+        "nativeFrame": 20,
+        "sampling": "shared function",
+        "status": "source-inspected; native timing NOT RUN; source asset unchanged"
+      },
+      {
+        "name": "火舞旋风",
+        "source": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/火凤套装/冷兵器复用/容器/技能容器/技能容器-火舞旋风.xml",
+        "sourceSha256": "1ddb0e689587912f278c058d7406656ba95eaaf37b9204a1cbe80df21842c20e",
+        "xflIndex": 14,
+        "nativeFrame": 15,
+        "sampling": "shared function",
+        "status": "source-inspected; native timing NOT RUN; source asset unchanged"
+      },
+      {
+        "name": "拔刀术",
+        "source": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/火凤套装/冷兵器复用/容器/技能容器/技能容器-拔刀术.xml",
+        "sourceSha256": "001f9fb2846155f7caeba0f20362f6f9eb3a91ce17182aa77defdd2de4118837",
+        "xflIndex": 19,
+        "nativeFrame": 20,
+        "sampling": "shared function",
+        "status": "source-inspected; native timing NOT RUN; source asset unchanged"
+      },
+      {
+        "name": "剑气释放",
+        "source": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/火凤套装/冷兵器复用/容器/兵器攻击容器/兵器攻击容器-剑气释放.xml",
+        "sourceSha256": "5f64321b4840f9486c70e12002ea62d3232abe65029c05e0831f4a3f1969ecf5",
+        "xflIndex": 5,
+        "nativeFrame": 6,
+        "sampling": "child onClipEvent(load)",
+        "status": "source-inspected; native timing NOT RUN; source asset unchanged"
+      },
+      {
+        "name": "贯穿突刺",
+        "source": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/火凤套装/冷兵器复用/容器/兵器攻击容器/兵器攻击容器-贯穿突刺.xml",
+        "sourceSha256": "11e058c6ba456bdd4c90bb5c1f3ec1b0ffe3e4488a8be04a0cb52fcff890b918",
+        "xflIndex": 0,
+        "nativeFrame": 1,
+        "sampling": "child onClipEvent(load); layer 虚空子弹",
+        "status": "source-inspected; native timing NOT RUN; source asset unchanged"
+      },
+      {
+        "name": "月光斩",
+        "source": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/火凤套装/冷兵器复用/容器/兵器攻击容器/兵器攻击容器-月光斩.xml",
+        "sourceSha256": "f5983b2740aec9fcd393b7ccbe935c34697cdffbcb2fa58d20a181e3a50b7888",
+        "xflIndex": 6,
+        "nativeFrame": 7,
+        "sampling": "child onClipEvent(load)",
+        "status": "source-inspected; native timing NOT RUN; source asset unchanged"
+      },
+      {
+        "name": "蓄力重劈",
+        "source": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/火凤套装/冷兵器复用/容器/兵器攻击容器/兵器攻击容器-蓄力重劈.xml",
+        "sourceSha256": "344cc2d4c5e5d749ba8890e89074c855b770240cbed9209dd9bd3fc08cec6199",
+        "xflIndex": 34,
+        "nativeFrame": 35,
+        "sampling": "timeline frame and charged child load",
+        "status": "source-inspected; native timing NOT RUN; source asset unchanged"
+      }
+    ],
+    "firstFrameCaveat": "贯穿突刺 index 0 reads frozen 锋利度 and produces a bullet in child load; successful-record new layers cannot retroactively alter a synchronous first sample. Validate fixed pre-existing 0/1/20 layers and actual beforeAttach/load/afterRecord order."
+  }
+}

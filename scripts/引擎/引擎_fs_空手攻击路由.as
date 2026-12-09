@@ -34,7 +34,9 @@ _root.空手攻击路由 = {};
  * 由 主角普攻连招开始 / 空手攻击标签跳转 共用
  */
 _root.空手攻击路由.__job_载入后跳转 = function(u:MovieClip):Void {
-    _root.空手攻击路由.载入后跳转空手攻击容器(u.container, u);
+    var fromCommand:Boolean = u.__stateTransitionJob.arg_comboCommand === true;
+    u.__stateTransitionJob.arg_comboCommand = false;
+    _root.空手攻击路由.载入后跳转空手攻击容器(u.container, u, fromCommand);
 };
 
 /**
@@ -112,7 +114,8 @@ _root.空手攻击路由.主角普攻连招开始 = function(unit:MovieClip):Voi
  * @param unit:MovieClip 执行空手攻击的单位
  * @param actionName:String 招式名（对应man时间轴上的帧标签）
  */
-_root.空手攻击路由.空手攻击标签跳转 = function(unit:MovieClip, actionName:String):Void {
+_root.空手攻击路由.空手攻击标签跳转 = function(unit:MovieClip, actionName:String, fromCommand:Boolean):Void {
+    if (!org.flashNight.arki.unit.Action.Skill.ComboExecution.canRelease(unit)) return;
     unit.空手攻击名 = actionName;
 
     // 标记：本帧由搓招逻辑触发了空手攻击容器跳转
@@ -132,13 +135,12 @@ _root.空手攻击路由.空手攻击标签跳转 = function(unit:MovieClip, act
     // 切换阶段屏蔽卸载回调（真正结束由新容器man卸载时统一处理）
     RoutingIntent.suppressOldManUnload(unit);
 
-    RoutingIntent.triggerStateTransitionJob(
-        unit,
-        RoutingIntent.STATE_BAREHAND,
-        RoutingIntent.LABEL_CONTAINER,
-        _root.空手攻击路由.__job_载入后跳转,
-        RoutingIntent.LABEL_CONTAINER
-    );
+    // 只有实际搓招入口显式携带资格；受身/AI/脚本同名路由默认不计层。
+    var job:Object = RoutingIntent.createStateTransitionJob(
+        unit, RoutingIntent.LABEL_CONTAINER, _root.空手攻击路由.__job_载入后跳转);
+    job.arg_comboCommand = fromCommand === true;
+    RoutingIntent.submitStateTransitionJob(
+        unit, RoutingIntent.STATE_BAREHAND, RoutingIntent.LABEL_CONTAINER);
 };
 
 /**
@@ -361,7 +363,7 @@ _root.空手攻击路由.构建空手攻击容器初始化对象 = function(cont
  * @param container:MovieClip "容器"帧上的占位容器
  * @param unit:MovieClip 执行空手攻击的单位
  */
-_root.空手攻击路由.载入后跳转空手攻击容器 = function(container:MovieClip, unit:MovieClip):MovieClip {
+_root.空手攻击路由.载入后跳转空手攻击容器 = function(container:MovieClip, unit:MovieClip, fromCommand:Boolean):MovieClip {
     var actionName:String = unit.空手攻击名;
     var initObj:Object = _root.空手攻击路由.构建空手攻击容器初始化对象(container);
     var attachResult = ContainerAttachAction.attach(unit, ContainerSpec.KIND_UNARMED, actionName, initObj);
@@ -382,6 +384,7 @@ _root.空手攻击路由.载入后跳转空手攻击容器 = function(container:
 
     RoutingIntent.bindContainerEndState(man, unit, RoutingIntent.SMALL_END_BAREHAND);
 
+    org.flashNight.arki.unit.Action.Skill.ComboExecution.recordPassive(unit, actionName, fromCommand);
     man.gotoAndPlay(actionName);
     return man;
 };

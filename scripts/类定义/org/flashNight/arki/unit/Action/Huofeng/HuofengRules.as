@@ -62,7 +62,9 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengRules {
         if (!profileActive(unit)) return unit.刀属性.power;
         var level:Number=Number(unit.手部装备.value.level);
         if (!finite(level) || level != Math.floor(level) || level < 1 || level > EquipmentConfigManager.getMaxLevel()) level=1;
-        return 270 * EquipmentConfigManager.getLevelMultiplier(level) + numberOrZero(unit.装备刀锋利度加成);
+        var power:Number=270 * EquipmentConfigManager.getLevelMultiplier(level) + numberOrZero(unit.装备刀锋利度加成);
+        // #396：仅投影同一连携实例的刀威力乘区，动作快照已含倍率，不在消费者再次乘算。
+        return power * (typeof _root.技能函数.冷兵器连携倍率 == "function" ? _root.技能函数.冷兵器连携倍率(unit) : 1);
     }
     public static function unarmedTerm(unit:Object):Number {
         return profileActive(unit) ? 0 : unit.空手攻击力;

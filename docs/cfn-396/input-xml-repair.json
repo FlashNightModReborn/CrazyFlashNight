@@ -1,0 +1,17 @@
+{
+  "baseline": "90e8e6d73e8b457ee11891cf3861e0168062e0f1",
+  "path": "data/inputCommand/light_weapon.xml",
+  "baselineSha256": "42e348542d87a4f271f20b8ba2a5b35d7e73d12d8cbf81655e794d68f629be62",
+  "baselineParseError": "mismatched tag: line 389, column 6",
+  "baselineMisplacedCloseLines": [
+    373,
+    389
+  ],
+  "candidateSha256": "350cb5e633200eeb503404e16d17168e2b8a9cf9c5420fb2cf05aa0d60c267d4",
+  "candidateXMLValid": true,
+  "candidateCommandCount": 25,
+  "commandElementContentAndOrderUnchanged": true,
+  "commandElementsSha256": "2bba4a5adf277132bafecc9651704b8781ea092f18cf01f0f172b593659a57f5",
+  "change": "Remove two misplaced Commands closing tags; close exactly once after the final 交叠 Command. No command content/order/parameter or heavyWeapon registration change.",
+  "nativeFlashXMLExecution": "not_run"
+}

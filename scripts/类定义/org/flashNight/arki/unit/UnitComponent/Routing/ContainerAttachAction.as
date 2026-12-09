@@ -1,4 +1,5 @@
 ﻿import org.flashNight.arki.unit.UnitComponent.Routing.*;
+import org.flashNight.arki.unit.Action.Skill.ComboExecution;
 
 /**
  * ContainerAttachAction — 容器化 attachMovie 5 调用点的高层 adapter
@@ -46,21 +47,32 @@ class org.flashNight.arki.unit.UnitComponent.Routing.ContainerAttachAction {
      * @return :Object              { man, linkage, status }
      */
     public static function attach(unit, kind:String, actionName:String, initObj:Object):Object {
+        if (initObj == undefined) initObj = {};
+        // 同状态替换也先清旧执行，再采集火凤等动作快照；不能把旧引爆带入新动作。
+        var execution:Object = ComboExecution.beforeAttach(unit, kind, actionName, initObj);
         var linkage:String = ContainerSpec.buildLinkageName(kind, actionName);
         var originalLinkage:String = linkage;
         linkage = org.flashNight.arki.unit.Action.Huofeng.HuofengNative.linkage(unit, kind, actionName, linkage);
         if (linkage !== originalLinkage) {
-            if (initObj == undefined) initObj = {};
             initObj.__huofengColdSnapshot = org.flashNight.arki.unit.Action.Huofeng.HuofengNative.snapshot(unit);
         }
-        var man:MovieClip = RoutingRuntime.attachMovie(unit, linkage, "man", 0, initObj);
-        if (linkage !== originalLinkage) delete initObj.__huofengColdSnapshot;
+        var man:MovieClip;
+        try {
+            if (execution == null || !execution.failed) {
+                man = RoutingRuntime.attachMovie(unit, linkage, "man", 0, initObj);
+            }
+        } finally {
+            // initObject 是复用 scratch；异常也不得把本次身份/快照带进下次挂载。
+            delete initObj.__comboExecution;
+            if (linkage !== originalLinkage) delete initObj.__huofengColdSnapshot;
+        }
+        ComboExecution.afterAttach(unit, execution, man);
 
         var result:Object = {};
         result.man = man;
         result.linkage = linkage;
 
-        if (man != undefined) {
+        if (man != undefined && (execution == null || !execution.failed)) {
             result.status = STATUS_OK;
             org.flashNight.arki.scene.Cf6SoldierSignals.playerContainer(unit,kind,actionName,man);
             return result;

@@ -81,6 +81,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.BuffManagerInitializer 
 
         var oldManager:Object = target.buffManager;
         if (oldManager && typeof oldManager.destroy == "function") {
+            org.flashNight.arki.unit.Action.Skill.ComboExecution.finishCurrent(target);
             target.buffManager = null;
             oldManager.destroy();
         }
