@@ -1,0 +1,3 @@
+﻿trace("FocusedTestRunId stance-crush Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.bullet.BulletComponent.Init.StanceCrushInheritanceTest.runAllTests();
+trace("FocusedTestRunId stance-crush Complete: __FOCUSED_RUN_ID__");

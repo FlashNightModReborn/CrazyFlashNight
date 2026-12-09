@@ -39,7 +39,7 @@
     <record itemName="战术黑刀" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="电感切割刃" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="古制砍刀" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
-    <record itemName="忍者佩剑" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
+    <record itemName="忍者佩剑" sourceFile="data/items/武器_刀_刀剑.xml" weightLayers="0.5" damageTypeFactor="1" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="神秘忍者 Boss 掉落 +1，立场破击 -0.5，净 +0.5。苍紫爆炸消耗 MP，10 MP 折入后等效锋利度 203.33，推荐 204.25。现役金币标价偏离公式带。" />
     <record itemName="血刀" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="曲孔刃" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="龍一文字" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
@@ -48,7 +48,7 @@
     <record itemName="龍劍" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="魔刀千刃" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="夜刃青霓刀" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
-    <record itemName="忍者执剑" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
+    <record itemName="忍者执剑" sourceFile="data/items/武器_刀_刀剑.xml" weightLayers="0.5" damageTypeFactor="1" balanceMode="formula" status="proposed" note="按计划的 Boss 掉落 +2，0.15% 击溃 -1，立场破击 -0.5，净 +0.5。锋利度 450，折入 10 MP 后等效 453.33，推荐 450.21。后续核对 Boss 掉落配表与现役获取渠道。" />
     <record itemName="血能源刃" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="死者之手" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="绝地武士佩剑" sourceFile="data/items/武器_刀_刀剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
@@ -125,7 +125,7 @@
     <record itemName="金蛇剑" sourceFile="data/items/武器_刀_直剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="血色光剑天秤" sourceFile="data/items/武器_刀_直剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="鼎纹阔剑" sourceFile="data/items/武器_刀_直剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
-    <record itemName="黑铁的剑" sourceFile="data/items/武器_刀_直剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
+    <record itemName="黑铁的剑" sourceFile="data/items/武器_刀_直剑.xml" weightLayers="0.5" damageTypeFactor="1" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="Boss 掉落 +2，免费刀口剑气 -1，立场破击 -0.5，净 +0.5。按刀页将 20 HP 与 100 MP 换算为 40 攻，等效锋利度 340，推荐 341.41。现役金币标价偏离公式带。" />
     <record itemName="光玉的剑" sourceFile="data/items/武器_刀_直剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="龙型环首唐刀" sourceFile="data/items/武器_刀_直剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />
     <record itemName="超合金战刀刃" sourceFile="data/items/武器_刀_直剑.xml" balanceMode="exception" status="unresolved" exceptionCode="legacy-off-formula" note="存量数值偏离近战公式基线，待裁定改值或改层数口径" />

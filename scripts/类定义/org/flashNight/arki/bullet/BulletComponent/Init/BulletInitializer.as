@@ -271,10 +271,20 @@ class org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer {
             if (Obj.damageTypeAuthoritative !== true) {
                 var objDmgType:Object = Obj.伤害类型;
                 var shooterDmgType:Object = shooter.伤害类型;
-                Obj.伤害类型 = (!objDmgType && shooterDmgType) ? shooterDmgType : objDmgType;
+                var damageType:Object = (!objDmgType && shooterDmgType) ? shooterDmgType : objDmgType;
                 var objMagicDmg:Object = Obj.魔法伤害属性;
                 var shooterMagicDmg:Object = shooter.魔法伤害属性;
-                Obj.魔法伤害属性 = (!objMagicDmg && shooterMagicDmg) ? shooterMagicDmg : objMagicDmg;
+                var magicType:Object = (!objMagicDmg && shooterMagicDmg) ? shooterMagicDmg : objMagicDmg;
+                // 模板默认值成对生效，只有伤害类型与属性都空缺时才读取。
+                if (!damageType && !magicType) {
+                    var defaults:Object = shooter.固有攻击属性;
+                    if (defaults) {
+                        damageType = defaults.伤害类型;
+                        magicType = defaults.魔法伤害属性;
+                    }
+                }
+                Obj.伤害类型 = damageType;
+                Obj.魔法伤害属性 = magicType;
             }
             if (Obj.吸血 || shooter.吸血) {
                 Obj.吸血 = Math.max(Obj.吸血 > 0 ? Obj.吸血 : 0, shooter.吸血 > 0 ? shooter.吸血 : 0);

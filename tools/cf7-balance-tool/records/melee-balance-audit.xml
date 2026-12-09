@@ -169,21 +169,21 @@
       <auditRef>melee:忍者佩剑</auditRef>
       <itemName>忍者佩剑</itemName>
       <sourceFile>data/items/武器_刀_刀剑.xml</sourceFile>
-      <weightLayers>0</weightLayers>
+      <weightLayers>0.5</weightLayers>
       <damageTypeFactor>1</damageTypeFactor>
       <categoryFactor>1</categoryFactor>
       <balanceMode>exception</balanceMode>
       <status>unresolved</status>
       <marketPrice>65000</marketPrice>
-      <recommendedSharpness>183</recommendedSharpness>
-      <sharpnessResidual>0.092896</sharpnessResidual>
-      <recommendedGoldPrice>70200</recommendedGoldPrice>
-      <recommendedKPointPrice>2160</recommendedKPointPrice>
+      <recommendedSharpness>204.246118</recommendedSharpness>
+      <sharpnessResidual>-0.020789</sharpnessResidual>
+      <recommendedGoldPrice>88796.756698</recommendedGoldPrice>
+      <recommendedKPointPrice>2645.448922</recommendedKPointPrice>
       <inputs level="18" weight="1" sharpness="200" />
-      <inputDigest>fnv1a32:54d2752b</inputDigest>
-      <sourceDigest>sha256:2bb09b5e18950914193835ccc973d7d984ad81ddde73a6fefe5dead4dbecae73</sourceDigest>
+      <inputDigest>fnv1a32:bf7a7816</inputDigest>
+      <sourceDigest>sha256:5163770325a3904139ca6e4aed2b50751bd76ebfcb0a14e1ddeb47ccf63da83f</sourceDigest>
       <exceptionCode>legacy-off-formula</exceptionCode>
-      <note>存量数值偏离近战公式基线，待裁定改值或改层数口径</note>
+      <note>神秘忍者 Boss 掉落 +1，立场破击 -0.5，净 +0.5。苍紫爆炸消耗 MP，10 MP 折入后等效锋利度 203.33，推荐 204.25。现役金币标价偏离公式带。</note>
     </record>
     <record>
       <auditRef>melee:血刀</auditRef>
@@ -349,21 +349,20 @@
       <auditRef>melee:忍者执剑</auditRef>
       <itemName>忍者执剑</itemName>
       <sourceFile>data/items/武器_刀_刀剑.xml</sourceFile>
-      <weightLayers>0</weightLayers>
+      <weightLayers>0.5</weightLayers>
       <damageTypeFactor>1</damageTypeFactor>
       <categoryFactor>1</categoryFactor>
-      <balanceMode>exception</balanceMode>
-      <status>unresolved</status>
+      <balanceMode>formula</balanceMode>
+      <status>proposed</status>
       <marketPrice>160000</marketPrice>
-      <recommendedSharpness>403</recommendedSharpness>
-      <sharpnessResidual>0.240695</sharpnessResidual>
-      <recommendedGoldPrice>156000</recommendedGoldPrice>
-      <recommendedKPointPrice>4800</recommendedKPointPrice>
-      <inputs level="40" weight="1" sharpness="500" />
-      <inputDigest>fnv1a32:6d76f5c7</inputDigest>
-      <sourceDigest>sha256:e89227c603a77ffaae8f45e1ccce8b8b930c616e80d8b2ea5ebe6396db2bdd2a</sourceDigest>
-      <exceptionCode>legacy-off-formula</exceptionCode>
-      <note>存量数值偏离近战公式基线，待裁定改值或改层数口径</note>
+      <recommendedSharpness>450.213595</recommendedSharpness>
+      <sharpnessResidual>-0.000474</sharpnessResidual>
+      <recommendedGoldPrice>197326.125995</recommendedGoldPrice>
+      <recommendedKPointPrice>5878.775383</recommendedKPointPrice>
+      <inputs level="40" weight="1" sharpness="450" />
+      <inputDigest>fnv1a32:7d26f7e1</inputDigest>
+      <sourceDigest>sha256:95d96b173fd1b8ff5c96e6700ed4ec377f4a6a4ae5104930a7930e9df3260926</sourceDigest>
+      <note>按计划的 Boss 掉落 +2，0.15% 击溃 -1，立场破击 -0.5，净 +0.5。锋利度 450，折入 10 MP 后等效 453.33，推荐 450.21。后续核对 Boss 掉落配表与现役获取渠道。</note>
     </record>
     <record>
       <auditRef>melee:血能源刃</auditRef>
@@ -1789,21 +1788,21 @@
       <auditRef>melee:黑铁的剑</auditRef>
       <itemName>黑铁的剑</itemName>
       <sourceFile>data/items/武器_刀_直剑.xml</sourceFile>
-      <weightLayers>0</weightLayers>
+      <weightLayers>0.5</weightLayers>
       <damageTypeFactor>1</damageTypeFactor>
       <categoryFactor>1</categoryFactor>
       <balanceMode>exception</balanceMode>
       <status>unresolved</status>
       <marketPrice>100000</marketPrice>
-      <recommendedSharpness>306</recommendedSharpness>
-      <sharpnessResidual>-0.019608</sharpnessResidual>
-      <recommendedGoldPrice>117000</recommendedGoldPrice>
-      <recommendedKPointPrice>3600</recommendedKPointPrice>
+      <recommendedSharpness>341.410197</recommendedSharpness>
+      <sharpnessResidual>-0.121292</sharpnessResidual>
+      <recommendedGoldPrice>147994.594496</recommendedGoldPrice>
+      <recommendedKPointPrice>4409.081537</recommendedKPointPrice>
       <inputs level="30" weight="2" sharpness="300" />
-      <inputDigest>fnv1a32:dbc71434</inputDigest>
-      <sourceDigest>sha256:387ae38daa7890fefa327367d7594f36033a3df3985207bdba2b3964b93c1ac5</sourceDigest>
+      <inputDigest>fnv1a32:0a481b23</inputDigest>
+      <sourceDigest>sha256:306d29238ef7d8c062614eaef3240fd0582168847dc827e92b5c6e704eb04815</sourceDigest>
       <exceptionCode>legacy-off-formula</exceptionCode>
-      <note>存量数值偏离近战公式基线，待裁定改值或改层数口径</note>
+      <note>Boss 掉落 +2，免费刀口剑气 -1，立场破击 -0.5，净 +0.5。按刀页将 20 HP 与 100 MP 换算为 40 攻，等效锋利度 340，推荐 341.41。现役金币标价偏离公式带。</note>
     </record>
     <record>
       <auditRef>melee:光玉的剑</auditRef>

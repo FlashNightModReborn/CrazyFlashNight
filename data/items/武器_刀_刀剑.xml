@@ -399,6 +399,8 @@
         <weight>1</weight>
         <dressup>刀-忍者佩剑</dressup>
         <power>200</power>
+        <damagetype>破击</damagetype>
+        <magictype>立场</magictype>
         <hp>0</hp>
         <mp>10</mp>
         <defence>0</defence>
@@ -409,17 +411,17 @@
         <schemaVersion>1</schemaVersion>
         <formulaVersion>1</formulaVersion>
         <workbookVersion>1</workbookVersion>
-        <weightLayers>0</weightLayers>
+        <weightLayers>0.5</weightLayers>
         <damageTypeFactor>1</damageTypeFactor>
         <categoryFactor>1</categoryFactor>
         <balanceMode>exception</balanceMode>
-        <recommendedSharpness>183</recommendedSharpness>
-        <recommendedGoldPrice>70200</recommendedGoldPrice>
-        <recommendedKPointPrice>2160</recommendedKPointPrice>
+        <recommendedSharpness>204.246118</recommendedSharpness>
+        <recommendedGoldPrice>88796.756698</recommendedGoldPrice>
+        <recommendedKPointPrice>2645.448922</recommendedKPointPrice>
         <marketPrice>65000</marketPrice>
         <status>unresolved</status>
-        <inputDigest>fnv1a32:54d2752b</inputDigest>
-        <sourceDigest>sha256:2bb09b5e18950914193835ccc973d7d984ad81ddde73a6fefe5dead4dbecae73</sourceDigest>
+        <inputDigest>fnv1a32:bf7a7816</inputDigest>
+        <sourceDigest>sha256:5163770325a3904139ca6e4aed2b50751bd76ebfcb0a14e1ddeb47ccf63da83f</sourceDigest>
         <auditRef>melee:忍者佩剑</auditRef>
       </balance>
     </item>
@@ -809,7 +811,9 @@
         <level>40</level>
         <weight>1</weight>
         <dressup>刀-忍者执剑</dressup>
-        <power>500</power>
+        <power>450</power>
+        <damagetype>破击</damagetype>
+        <magictype>立场</magictype>
         <hp>0</hp>
         <mp>10</mp>
         <defence>0</defence>
@@ -821,17 +825,17 @@
         <schemaVersion>1</schemaVersion>
         <formulaVersion>1</formulaVersion>
         <workbookVersion>1</workbookVersion>
-        <weightLayers>0</weightLayers>
+        <weightLayers>0.5</weightLayers>
         <damageTypeFactor>1</damageTypeFactor>
         <categoryFactor>1</categoryFactor>
-        <balanceMode>exception</balanceMode>
-        <recommendedSharpness>403</recommendedSharpness>
-        <recommendedGoldPrice>156000</recommendedGoldPrice>
-        <recommendedKPointPrice>4800</recommendedKPointPrice>
+        <balanceMode>formula</balanceMode>
+        <recommendedSharpness>450.213595</recommendedSharpness>
+        <recommendedGoldPrice>197326.125995</recommendedGoldPrice>
+        <recommendedKPointPrice>5878.775383</recommendedKPointPrice>
         <marketPrice>160000</marketPrice>
-        <status>unresolved</status>
-        <inputDigest>fnv1a32:6d76f5c7</inputDigest>
-        <sourceDigest>sha256:e89227c603a77ffaae8f45e1ccce8b8b930c616e80d8b2ea5ebe6396db2bdd2a</sourceDigest>
+        <status>proposed</status>
+        <inputDigest>fnv1a32:7d26f7e1</inputDigest>
+        <sourceDigest>sha256:95d96b173fd1b8ff5c96e6700ed4ec377f4a6a4ae5104930a7930e9df3260926</sourceDigest>
         <auditRef>melee:忍者执剑</auditRef>
       </balance>
     </item>
