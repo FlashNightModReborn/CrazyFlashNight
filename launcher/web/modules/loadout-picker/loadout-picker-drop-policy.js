@@ -42,7 +42,7 @@
     }
 
     var DEFAULT_TEXTS = {
-        write_locked:'构筑正在处理写入，当前拖拽已取消。',
+        write_locked:'上一项更换还在进行，这次拖拽已取消。',
         target_blocked:'当前目标不可装备此候选，现有装备保持不变。',
         item_blocked:'该物品当前不可装备（如等级不足），现有装备保持不变。',
         target_mismatch:'该物品与这个槽位不兼容；请拖到高亮的兼容槽位。'

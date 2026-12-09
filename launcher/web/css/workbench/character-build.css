@@ -788,8 +788,18 @@
     text-overflow:ellipsis;
     white-space:nowrap;
 }
+.character-build-notice-row {
+    display:flex;
+    align-items:center;
+    gap:4px;
+}
+.character-build-notice-row .workbench-status-ref {
+    pointer-events:auto;
+}
 .character-build-inline-notice {
     display:block;
+    flex:1 1 auto;
+    min-width:0;
     min-height:26px;
     margin-top:0;
     padding:5px 8px;
@@ -808,8 +818,14 @@
     border-color:var(--wb-danger);
 }
 .character-build-inline-notice[data-notice-kind="error"] {
+    white-space:normal;
+    overflow-wrap:anywhere;
     color:color-mix(in srgb,var(--wb-danger) 70%,var(--wb-text));
     border-color:color-mix(in srgb,var(--wb-danger) 70%,var(--wb-line));
+}
+.character-build-inline-notice[data-notice-kind="success"] {
+    color:color-mix(in srgb,var(--wb-semantic-success) 74%,var(--wb-text));
+    border-color:color-mix(in srgb,var(--wb-semantic-success) 56%,var(--wb-line));
 }
 .character-build-inline-notice[data-notice-kind="pending"],
 .character-build-inline-notice[data-notice-kind="write"],

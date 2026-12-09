@@ -80,8 +80,8 @@
         }
         if (S._customRun.batchId) html += buildCustomStatusChip('批次', S._customRun.batchId, 'mono');
         if (S._customRun.resultPath && customRunTerminal()) html += buildCustomStatusChip('日志', S._customRun.resultPath, 'mono');
-        if (S._customRun.lastError) html += buildCustomStatusChip('错误', S._customRun.lastError, 'error');
-        if (S._customRun.error && !S._customRun.success) html += buildCustomStatusChip('错误', S._customRun.error, 'error');
+        if (S._customRun.lastError) html += buildCustomStatusChip('错误', ArenaCore.errorMessage(S._customRun.lastError, '委托失败'), 'error');
+        if (S._customRun.error && !S._customRun.success) html += buildCustomStatusChip('错误', ArenaCore.errorMessage(S._customRun.error, '委托失败'), 'error');
         return html;
     }
 
@@ -134,6 +134,8 @@
             escapeHtml: ArenaCore.escapeHtml,
             summarizeCustomRoster: ArenaCustomEditor.summarizeCustomRoster
         });
+        var resultHeader = S._customResultViewEl.querySelector('.arena-custom-result-header');
+        if (resultHeader) resultHeader.setAttribute('data-feedback-anchor', '');
         cueCustomResultOutcome();
     }
 
@@ -178,7 +180,7 @@
         S._customUndo = null;
         clearCustomPoll();
         ArenaChallengeBrowser.rebuildForMode('custom');
-        ArenaCore.showToast('已回到定制赛面板，可再次确认开赛');
+        ArenaCore.showToast('已回到定制赛面板，可再次确认开赛', 'info');
     }
 
     function applyCustomRunStatus(data) {

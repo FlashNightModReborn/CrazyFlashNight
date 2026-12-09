@@ -81,12 +81,12 @@ var InventoryStorageWorkbench = (function() {
             toast(messages[reason] || '库存正在处理另一项操作。', 'warning', {silent:true});
         },
         onError:function(result) {
-            var error = result && result.error;
+            var error = result && result.error, opts = error ? {code:error, domain:'inventory'} : undefined;
             if (error === 'stash_blocked') return;
-            if (error === 'target_full') toast('目标容器已满，快速转移已停止。', 'error');
-            else if (error === 'slot_locked') toast('目标容器尚未解锁，快速转移已停止。', 'error');
-            else if (result && result.reconciled) toast('库存状态已变化；已重新同步并停止队列。', 'warning');
-            else toast(errorMessage(error), 'error');
+            if (error === 'target_full') toast('目标容器已满，快速转移已停止。', 'error', opts);
+            else if (error === 'slot_locked') toast('目标容器尚未解锁，快速转移已停止。', 'error', opts);
+            else if (result && result.reconciled) toast('库存状态已变化；已重新同步并停止队列。', 'warning', opts);
+            else toast(errorMessage(error), 'error', opts);
         }
     });
     var _tutorialPage = null;
@@ -207,7 +207,7 @@ var InventoryStorageWorkbench = (function() {
             createView:createInventoryView, layoutMode:_layoutMode, source:_sources,
             shortcutEnabled:shortcutsEnabled,
             beforeChange:function() { exitQuickMode(); clearSelection(); hideTooltip(); },
-            onResult:function(result) { renderInventories(); if (!result || !result.success) toast(errorMessage(result && result.error)); }
+            onResult:function(result) { renderInventories(); if (!result || !result.success) toast(errorMessage(result && result.error), 'error', result && result.error ? {code:result.error, domain:'inventory'} : undefined); }
         });
         _rightView = built.view; _pager = built.pager;
         _rightView.chrome.setToolbar(createInventoryToolbar(_rightContainerId, _pager));
@@ -243,7 +243,7 @@ var InventoryStorageWorkbench = (function() {
             if (callback) callback(true);
         });
     }
-    function reportStashResult(r) { var b = r && r.success && ((r.data && r.data.blocked) || r.blocked); toast(InventoryWorkbenchOwnedView.stashResultMessage(r), !r || !r.success ? 'error' : b && b.length ? 'warning' : 'success'); }
+    function reportStashResult(r) { var b = r && r.success && ((r.data && r.data.blocked) || r.blocked); toast(InventoryWorkbenchOwnedView.stashResultMessage(r), !r || !r.success ? 'error' : b && b.length ? 'warning' : 'success', (!r || !r.success) && r && r.error ? {code:r.error, domain:'inventory'} : undefined); }
     function switchView(nextView, preferredSlot, callback) {
         var onComplete = typeof callback === 'function' ? callback : function() {};
         var completed = false;
@@ -253,17 +253,17 @@ var InventoryStorageWorkbench = (function() {
         if (!_tuningOrigin || !_shell || !_rightView
                 || (nextView !== 'storage' && nextView !== 'tuning')) return false;
         if (nextView === 'tuning' && !ensureTuningFeature()) {
-            toast('装备调制资源尚未就绪。');
+            toast('装备调制资源尚未就绪。', 'warning');
             complete(false);
             return false;
         }
         if (_state.busyOwner || _quickTransfer.isBusy()) {
-            toast('库存或调制写入尚未完成，请稍候切换。');
+            toast('库存或装备调制还在进行，请稍候切换。', 'warning');
             complete(false);
             return false;
         }
         if (_viewMode === 'tuning' && (!_tuningView.canClose() || _loadoutTuning && !_loadoutTuning.canClose())) {
-            toast('调制请求或结果确认尚未完成，请稍候切换。');
+            toast('装备调制还在确认结果，请稍候切换。', 'warning');
             complete(false);
             return false;
         }
@@ -273,14 +273,14 @@ var InventoryStorageWorkbench = (function() {
             var ready = nextView === 'storage'
                 || tuningState && tuningState.mux && tuningState.mux.active
                 || scopeState && scopeState.hasReturnState && finishViewSwitch('tuning');
-            if (!ready) toast('无法恢复背包装备调制会话。');
+            if (!ready) toast('无法恢复背包装备调制，请重新打开。', 'error');
             complete(ready);
             return !!ready;
         }
         if (_viewMode === 'tuning' && nextView === 'storage') {
             var started = _tuningView.detachSession(function(detached) {
                 if (!detached) {
-                    toast('未能结束调制状态，仍停留在调制视图。');
+                    toast('未能结束调制状态，仍停留在调制视图。', 'warning');
                     complete(false);
                     return;
                 }
@@ -292,23 +292,23 @@ var InventoryStorageWorkbench = (function() {
                     }
                     _tuningView.openSession(_panelInstanceId);
                     if (result && result.success) _tuningScope.resume();
-                    toast('背包视图恢复失败；保持调制安全态，请重新同步后重试。');
+                    toast('背包视图恢复失败，当前装备保持安全；请刷新后重试。', 'warning');
                     complete(false);
                 })) {
                     _tuningView.openSession(_panelInstanceId);
-                    toast('当前无法恢复背包视图，请稍候重试。');
+                    toast('当前无法恢复背包视图，请稍候重试。', 'warning');
                     complete(false);
                 }
             });
             if (!started) {
-                toast('当前无法结束调制状态，请稍候重试。');
+                toast('当前无法结束调制状态，请稍候重试。', 'warning');
                 complete(false);
             }
             return started;
         }
         var entering = _tuningScope.enter(function(result) {
             if (!result || !result.success) {
-                toast('无法载入可调制装备；仍停留在库存视图。');
+                toast('无法载入可调制装备；仍停留在库存视图。', 'error');
                 complete(false);
                 return;
             }
@@ -322,7 +322,7 @@ var InventoryStorageWorkbench = (function() {
             }
         });
         if (!entering) {
-            toast('当前无法切换装备调制，请稍候重试。');
+            toast('当前无法切换装备调制，请稍候重试。', 'warning');
             complete(false);
         }
         return entering;
@@ -335,7 +335,7 @@ var InventoryStorageWorkbench = (function() {
         if (nextView === 'tuning') {
             if (!_tuningView.openSession(_panelInstanceId) || !_shell.moveView('R', _tuningView)) {
                 _tuningView.closeSession();
-                toast('无法建立装备调制会话。');
+                toast('无法打开装备调制，请重试。', 'error');
                 return false;
             }
         } else {
@@ -565,7 +565,7 @@ var InventoryStorageWorkbench = (function() {
                     renderInventories();
                     if (result.success) toast(result.operation === 'merge' ? '物品已合并。'
                         : result.operation === 'swap' ? '物品已交换。' : '物品已移动。', 'success');
-                    else toast(errorMessage(result.error) + (result.reconciled ? '（库存已刷新）' : ''), 'error');
+                    else toast(errorMessage(result.error) + (result.reconciled ? '（库存已刷新）' : ''), 'error', result.error ? {code:result.error, domain:'inventory'} : undefined);
                 })) toast('库存正在处理另一项操作。', 'warning');
             },
             onReject:function(result) {
@@ -758,7 +758,7 @@ var InventoryStorageWorkbench = (function() {
                 || !/^[A-Za-z0-9._~-]{1,128}$/.test(panelInstanceId)) return false;
         _ownerPanel = ownerPanel; _panelInstanceId = panelInstanceId;
         if (requestedView === 'tuning' && !EquipmentTuningRuntime.safeToken(_panelInstanceId)) {
-            toast('装备调制缺少面板会话，请重新打开。');
+            toast('界面内容已过期，请重新打开装备调制。', 'warning');
             return false;
         }
         // battlebox 就是玩家正常装备调制入口，不接受 Host/debug capability 制造无调制分支。
@@ -785,7 +785,7 @@ var InventoryStorageWorkbench = (function() {
         _coordinator.open(function(result) {
             if (generation !== _openGeneration || !isOpen()) return;
             renderInventories();
-            if (!result.success) toast(errorMessage(result.error));
+            if (!result.success) toast(errorMessage(result.error), 'error', result.error ? {code:result.error, domain:'inventory'} : undefined);
             else maybeSelectFirstTunable();
         });
     }
@@ -831,24 +831,24 @@ var InventoryStorageWorkbench = (function() {
         callback = typeof callback === 'function' ? callback : function() {};
         if (typeof GuidanceTutorials !== 'undefined' && GuidanceTutorials.consumeEscape(_tutorialPage,reason,callback)) return false;
         if (_state.busyOwner || _quickTransfer.isBusy()) {
-            toast(_viewMode === 'tuning' ? '调制写入与结果确认尚未完成，请稍候关闭。' : '库存写入尚未完成，请稍候关闭。');
+            toast(_viewMode === 'tuning' ? '装备调制还在确认结果，请稍候关闭。' : '物品操作尚未完成，请稍候关闭。', 'warning');
             callback(false, 'blocked'); return false;
         }
         if (_viewMode === 'tuning' && (_tuningView && !_tuningView.canClose() || _loadoutTuning && !_loadoutTuning.canClose())) {
-            toast('调制请求或结果确认尚未完成，请稍候关闭。');
+            toast('装备调制还在确认结果，请稍候关闭。', 'warning');
             callback(false, 'blocked'); return false;
         }
         if (reason === 'escape' && exitQuickMode()) { callback(false, 'consumed'); return true; }
         exitQuickMode();
         if (_viewMode === 'tuning' && _tuningView) {
             if (reason !== 'switch' && _ports.canFinalizeClose && !_ports.canFinalizeClose()) {
-                toast('装备修改仍在确认，请稍候关闭。'); callback(false, 'blocked'); return false;
+                toast('装备修改仍在确认，请稍候关闭。', 'warning'); callback(false, 'blocked'); return false;
             }
             var started = _tuningView.detachSession(function(detached) {
                 if (detached) callback(true, 'ready');
-                else { toast('未能结束调制状态，面板保持打开。'); callback(false, 'blocked'); }
+                else { toast('未能结束调制状态，面板保持打开。', 'warning'); callback(false, 'blocked'); }
             });
-            if (!started) { toast('当前无法结束调制状态，请稍候重试。'); callback(false, 'blocked'); }
+            if (!started) { toast('当前无法结束调制状态，请稍候重试。', 'warning'); callback(false, 'blocked'); }
             return started;
         }
         callback(true, 'ready'); return true;
@@ -862,8 +862,8 @@ var InventoryStorageWorkbench = (function() {
         if (_tuningView && _tuningView.retryInventoryRefresh()) return;
         if (!_coordinator.retryRefresh(function(result) {
             renderInventories();
-            if (!result.success) toast(errorMessage(result.error));
-        })) toast('当前无法重试同步。');
+            if (!result.success) toast(errorMessage(result.error), 'error', result.error ? {code:result.error, domain:'inventory'} : undefined);
+        })) toast('当前无法重试同步。', 'warning');
     }
     function beginExternalWrite(owner) {
         return _coordinator.beginExternalWrite(owner);

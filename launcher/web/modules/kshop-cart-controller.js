@@ -227,13 +227,13 @@
     CartController.prototype.onCartSinkClick = function() {
         var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
         if (!this._state.canEdit()) {
-            this._intent.toast('商城正在处理写入，请稍后再加购。');
+            this._intent.toast('上一项操作还在进行，请稍后再加购。', 'warning', {silent:true});
             if (A && typeof A.cue === 'function') A.cue('illegal');
             return;
         }
         var result = this._intent.activateSelected();
         if (!result.accepted && result.reason === 'nothing_selected') {
-            this._intent.toast('请先从左栏选择商品。');
+            this._intent.toast('请先从左栏选择商品。', 'warning', {silent:true});
             if (A && typeof A.cue === 'function') A.cue('illegal');
         }
     };
@@ -252,16 +252,16 @@
         var maximum = quantityLimit(item, stackable);
         var result = addItem(this._cart(), idx, qty, stackable, maximum);
         if (!result.changed) {
-            if (result.error === 'duplicate_single') this._intent.toast('该装备已在购物车中');
-            else if (result.error === 'cart_line_limit') this._intent.toast('单次最多' + protocol.MAX_CART_LINES + '种商品，请先移除一项。');
-            else if (result.error === 'sold_out') this._intent.toast('该商品当前已达持有上限。');
-            else if (result.error === 'limit_reached') this._intent.toast('已达到当前可购买上限 ' + maximum + '。');
+            if (result.error === 'duplicate_single') this._intent.toast('该装备已在购物车中', 'warning', {silent:true});
+            else if (result.error === 'cart_line_limit') this._intent.toast('单次最多' + protocol.MAX_CART_LINES + '种商品，请先移除一项。', 'warning', {silent:true});
+            else if (result.error === 'sold_out') this._intent.toast('该商品当前已达持有上限。', 'warning', {silent:true});
+            else if (result.error === 'limit_reached') this._intent.toast('已达到当前可购买上限 ' + maximum + '。', 'warning', {silent:true});
             var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
             if (A && typeof A.cue === 'function') A.cue('illegal');
             return false;
         }
         this._commitCart(result.cart);
-        if (result.error === 'limit_reached') this._intent.toast('数量已调整为当前可购买上限 ' + maximum + '。');
+        if (result.error === 'limit_reached') this._intent.toast('数量已调整为当前可购买上限 ' + maximum + '。', 'warning', {silent:true});
         var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
         if (A && typeof A.cue === 'function') A.cue('activate');
         return true;
@@ -270,7 +270,7 @@
     CartController.prototype.onAddFromButton = function(event) {
         event.stopPropagation();
         if (!this._state.canEdit()) {
-            this._intent.toast('商城正在处理写入，请稍后再编辑购物车。');
+            this._intent.toast('上一项操作还在进行，请稍后再编辑购物车。', 'warning', {silent:true});
             var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
             if (A && typeof A.cue === 'function') A.cue('illegal');
             return;
@@ -279,7 +279,7 @@
         var item = this._state.findCatalogItem(idx);
         if (!item) return;
         if (this._state.isLocked(item)) {
-            this._intent.toast('等级不足，无法购买！');
+            this._intent.toast('等级不足，无法购买！', 'warning', {silent:true});
             var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
             if (A && typeof A.cue === 'function') A.cue('illegal');
             return;
@@ -304,8 +304,8 @@
         var maximum = quantityLimit(item, item && this._state.isStackable(item));
         var result = adjustItem(this._cart(), idx, delta, removeAll, maximum);
         if (result.changed) this._commitCart(result.cart);
-        if (result.error === 'limit_reached') this._intent.toast('已达到当前可购买上限 ' + maximum + '。');
-        else if (result.error === 'sold_out') this._intent.toast('该商品已达持有上限，已从购物车移除。');
+        if (result.error === 'limit_reached') this._intent.toast('已达到当前可购买上限 ' + maximum + '。', 'warning');
+        else if (result.error === 'sold_out') this._intent.toast('该商品已达持有上限，已从购物车移除。', 'warning');
         return result.changed;
     };
 

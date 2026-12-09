@@ -322,7 +322,7 @@ function(EquipmentTuningView, EquipmentTuningModel, LoadoutPickerActionView,
         options = options || {};
         if (!this._active) { callback(true); return true; }
         if (this._writeHandle || !this._tuningView || !this._tuningView.canClose()) {
-            if (this._ports.toast) this._ports.toast('调制写入或结果确认尚未完成，请稍候返回。');
+            if (this._ports.toast) this._ports.toast('装备调制或结果确认尚未完成，请稍候返回。', 'warning');
             callback(false);
             return false;
         }

@@ -58,12 +58,13 @@
     function equipIntent(target, candidate) {
         var source = sourceForCandidate(candidate);
         if (!target || !source || candidate.blocked === true) return null;
+        var itemName = String((candidate.presentation && candidate.presentation.displayName) || candidate.name || '');
         if (target.kind === 'equipment' && String(target.slotKey || '')) {
-            return {cmd:'equipEquipment', slotKey:String(target.slotKey), source:source};
+            return {cmd:'equipEquipment', slotKey:String(target.slotKey), source:source, itemName:itemName};
         }
         var drugSlot = integer(target.drugSlot, 0, 7);
         return target.kind === 'drug' && drugSlot !== null
-            ? {cmd:'equipDrug', drugSlot:drugSlot, source:source} : null;
+            ? {cmd:'equipDrug', drugSlot:drugSlot, source:source, itemName:itemName} : null;
     }
     function unequipIntent(target) {
         if (!target) return null;
@@ -171,13 +172,16 @@
     MutationCoordinator.prototype._result = function(response, accepted, unknown) {
         if (!this._pending) return;
         if (accepted) {
+            var intent = this._pending.intent;
             this._completeInventory(response.inventorySnapshots);
             this._pending = null;
-            this._onApplied(response);
+            this._onApplied(response, intent);
             this._notifySettled(response, true);
-            if (this._ports.toast) this._ports.toast(response.cmd === 'snapshot'
-                ? '角色构筑写入结果已确认。'
-                : response.changed ? '角色构筑已更新。' : '当前构筑已是目标状态。', 'success');
+            if (response.cmd === 'snapshot') {
+                if (this._ports.toast) this._ports.toast('已确认上次装备改动的结果。', 'success', {sourceKey:'character-build.mutation', domain:'character-build'});
+            } else if (response.changed && typeof window !== 'undefined' && window.BootstrapAudio && typeof window.BootstrapAudio.cue === 'function') {
+                window.BootstrapAudio.cue('success');
+            }
             return;
         }
         if (unknown) {
@@ -185,7 +189,7 @@
                 this._pending.reconcileAttempted = true;
                 this._session.reconcileMutation(this._result.bind(this));
             } else if (this._ports.toast) {
-                this._ports.toast('写入结果仍未确认，请使用“重新确认结果”。', 'warning');
+                this._ports.toast('还不确定这次更换是否完成，请点“重新确认结果”，不会重复扣除。', 'warning', {sourceKey:'character-build.mutation', domain:'character-build'});
             }
             return;
         }
@@ -198,11 +202,11 @@
         var operation = this._ports.beginExternalWrite
             ? this._ports.beginExternalWrite('character-build.' + intent.cmd) : {local:true};
         if (!operation) {
-            if (this._ports.toast) this._ports.toast('背包正在处理另一项操作。', 'warning');
+            if (this._ports.toast) this._ports.toast('上一项操作还在进行，请稍等。', 'warning', {sourceKey:'character-build.mutation', domain:'character-build'});
             return false;
         }
         this._inventoryWrite = operation;
-        this._pending = {reconcileAttempted:false};
+        this._pending = {reconcileAttempted:false, intent:intent};
         var done = this._result.bind(this), callId = null;
         if (intent.cmd === 'equipEquipment') {
             callId = this._session.equipEquipment(intent.slotKey, intent.source, done);

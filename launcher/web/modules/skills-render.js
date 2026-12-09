@@ -23,10 +23,16 @@
             max_level:'技能已满级。',initial_level_must_be_one:'未学技能只能先学习 1 级。',skill_table_full:'技能表已满。',
             slot_empty:'源快捷槽为空。',
             already_equipped:'普通模式下该技能已经装备。',not_equippable:'该技能不可装备。',corrupt_skill_state:'技能数据异常，暂时无法修改。',
-            service_not_ready:'技能功能尚未准备好，请稍后重试。',reconcile_required:'上次操作结果尚未确认。',busy:'技能功能正忙，请稍后重试。',
+            service_not_ready:'技能功能尚未准备好，请稍后重试。',reconcile_required:'还不确定上次操作是否完成，不会重复扣除；请先确认结果。',busy:'技能功能正忙，请稍后重试。',
             commit_pending:'奖励正在保存，请稍后再试。',commit_failed:'本次技能修改未完成，请重试。',
-            malformed_response:'技能数据异常，请重试。',timeout:'技能请求超时。',client_timeout:'技能请求超时。',disconnect:'连接已断开。'};
-        return messages[error] || '技能操作失败。';
+            malformed_response:'技能数据异常，请重试。',timeout:'技能响应超时，还不确定是否完成；请先查看结果，不要重复操作。',
+            client_timeout:'技能响应超时，还不确定是否完成；请先查看结果，不要重复操作。',disconnect:'连接已断开。'};
+        var key = String(error || '');
+        if (Object.prototype.hasOwnProperty.call(messages, key)) return messages[key];
+        if (typeof PlayerCopy !== 'undefined' && PlayerCopy && PlayerCopy.isKnown(key)) {
+            return PlayerCopy.text(key, {domain:'skills', fallback:'技能操作失败。'});
+        }
+        return '技能操作失败。';
     }
 
     function updateShellHeader(shell, trainer) {

@@ -36,6 +36,7 @@ const OVERLAY_STARTUP_WEB = Object.freeze([
   "launcher/web/generated/font-catalog.js",
   "launcher/web/modules/bridge.js",
   "launcher/web/modules/uidata.js",
+  "launcher/web/modules/player-feedback-copy.js",
   "launcher/web/modules/toast.js",
   "launcher/web/modules/cursor-feedback.js",
   "launcher/web/modules/lazy-loader.js",

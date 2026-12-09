@@ -683,6 +683,11 @@ var Panels = (function() {
         rejectActiveMount: rejectActiveMount,
         isOpen: function() { return _active !== null; },
         getActive: function() { return _active; },
+        // 当前活跃面板根节点；缓存面板只以 display:none 隐藏，共享反馈层必须从这里取承载范围。
+        getActiveElement: function() {
+            var panel = _active ? _registry[_active] : null;
+            return panel && panel._el ? panel._el : null;
+        },
         requiredAssetsReady: function() { return _requiredAssetsState === 'ready'; },
         getHitRects: function(pushRect) {
             if (_active && _container && _container.style.display !== 'none') pushRect(_container);

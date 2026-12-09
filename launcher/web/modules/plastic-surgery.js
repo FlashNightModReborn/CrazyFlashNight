@@ -8,14 +8,14 @@
     var snapshot, draft, submitted, phase = 'closed', busy = false, composing = false, generation = 0, instance = '', errorText = '';
     var disposers = [], needsSnapshot = false, recoveryToken = '';
     var errors = {
-        disconnected:'游戏连接已断开，请恢复连接后重试。', timeout:'提交结果尚未确认，请先核对上次结果。',
-        client_timeout:'提交结果尚未确认，请先核对上次结果。', not_sent:'请求未能发送，请重试。',
+        disconnected:'游戏连接已断开，请恢复连接后重试。', timeout:'整形结果尚未确认，请先核对上次结果；不会重复扣费。',
+        client_timeout:'整形结果尚未确认，请先核对上次结果；不会重复扣费。', not_sent:'没有连上游戏，这次整形没有发出，请重试。',
         insufficient_funds:'K 点不足，整形需要 5 K 点。', stale_state:'角色资料已变化，请重新读取。',
         stale_token:'本次操作已失效，请重新读取角色资料。', context_changed:'角色或场景已变化，请关闭后重新打开整形。',
         refresh_failed:'外观刷新失败，本次未扣费，请稍后重试。', no_change:'请先修改姓名、性别或身高。',
         save_pending:'整形已生效，保存尚未成功。重试保存不会再次扣费。',
         actor_unavailable:'角色尚未准备好，请关闭后重新打开。', invalid_payload:'角色资料不完整，请重新读取。',
-        malformed_response:'暂时无法确认操作结果，请核对上次结果。', reconcile_required:'请先核对上次提交结果。',
+        malformed_response:'游戏没有正确回应，请核对上次结果；不会重复扣费。', reconcile_required:'请先核对上次整形结果；不会重复扣费。',
         save_unavailable:'保存功能暂时不可用，本次未扣费。', surgery_unavailable:'整形服务尚未准备好，请稍后重试。'
     };
     function byId(id) { return element.querySelector('#surgery-' + id); }
@@ -35,13 +35,18 @@
         stage.classList.add('appearance-service-swap-flash');
     }
     function same(a, b) { return a && b && a.characterName === b.characterName && a.gender === b.gender && a.height === b.height; }
-    function create() { shell = document.createElement('div'); shell.className = 'panel-scale-shell surgery-scale-shell appearance-service-shell'; return shell; }
+    function create() {
+        shell = document.createElement('div');
+        shell.className = 'panel-scale-shell surgery-scale-shell appearance-service-shell';
+        shell.setAttribute('data-feedback-host', '');
+        return shell;
+    }
     function onOpen(host, data) {
         cleanup();
         instance = data && data.panelInstanceId || '';
         phase = 'loading'; busy = false;
         element = document.createElement('section'); element.className = 'surgery-panel appearance-service-panel'; element.setAttribute('aria-labelledby', 'surgery-title');
-        element.innerHTML = '<header class="appearance-service-header"><div class="appearance-service-heading">'
+        element.innerHTML = '<header class="appearance-service-header" data-feedback-anchor><div class="appearance-service-heading">'
             + '<span class="appearance-service-kicker">医务室 / 角色整形</span><h1 id="surgery-title">整形手术</h1>'
             + '<p class="appearance-service-current" id="surgery-current">正在读取角色资料…</p></div>'
             + '<div class="appearance-service-status surgery-balance">持有 <strong id="surgery-balance">—</strong> K 点</div>'
@@ -189,8 +194,10 @@
         else if (snapshot) phase = 'editing';
         else { phase = 'error'; needsSnapshot = true; }
         if (/^(stale_state|stale_token|context_changed|invalid_payload)$/.test(code)) needsSnapshot = true;
-        setError(errors[code] || '暂时无法完成操作，请重试或重新打开整形。');
-        setStatus(phase === 'unknown' ? '核对上次提交结果前不会重复扣费。'
+        setError(errors[code] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(code, {domain:'plastic-surgery', fallback:'暂时无法完成整形，请重试或重新打开。'})
+            : '暂时无法完成整形，请重试或重新打开。'));
+        setStatus(phase === 'unknown' ? '核对上次整形结果前不会重复扣费。'
             : needsSnapshot ? '请重新读取角色资料。' : '编辑和取消不扣费；确认后立即生效。');
         if (fromWrite) cue(unknown ? 'unknown' : code === 'not_sent' ? 'illegal' : 'rejected');
     }

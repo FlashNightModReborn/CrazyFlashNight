@@ -476,7 +476,7 @@ window.Panels=(function(){
     ok('failed reconcile snapshot preserves the write barrier and exposes retry',
       state.reconcileExpected===__catalog[40].identifier
       &&document.querySelector('.hairdresser-retry').hidden===false
-      &&document.querySelector('.hairdresser-retry').textContent==='重新对账'
+      &&document.querySelector('.hairdresser-retry').textContent==='查看结果'
       &&writes().length===retryReconcileWrites+1&&reads().length===retryReconcileReads+1,
       JSON.stringify(state));
     document.querySelector('.hairdresser-retry').click();

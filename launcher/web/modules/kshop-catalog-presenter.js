@@ -360,7 +360,7 @@
             : isAtLimit(item) ? '该商品已达持有上限，暂时无法继续购买。'
             : this.isLocked(item) ? '需要达到 Lv.' + item.level + ' 才能购买“' + displayName(item) + '”。'
             : '';
-        if (reason && this._intent.toast) this._intent.toast(reason, 'warning');
+        if (reason && this._intent.toast) this._intent.toast(reason, 'warning', {silent:true});
         var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
         if (A && typeof A.cue === 'function') A.cue('illegal');
     };

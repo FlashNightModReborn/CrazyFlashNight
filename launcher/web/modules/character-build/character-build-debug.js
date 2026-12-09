@@ -19,7 +19,7 @@
             candidateScope:this._candidateScope,
             candidateFailureCode:this._candidateFailureCode,
             liveRefreshDirty:this._liveRefreshDirty,
-            unknown:this._unknown ? {kind:this._unknown.kind, callId:this._unknown.callId} : null,
+            unknown:this._unknown ? {kind:this._unknown.kind, callId:this._unknown.callId, code:this._unknown.code} : null,
             openingAttempts:this._openingAttempts,
             hasSnapshot:!!this._snapshot,
             mux:this._mux && this._mux.debugState ? this._mux.debugState() : null

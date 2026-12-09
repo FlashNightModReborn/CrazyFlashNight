@@ -148,9 +148,9 @@
         _el.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:0;';
 
         _el.innerHTML = '' +
-            '<div class="task-panel-scale-shell">' +
+            '<div class="task-panel-scale-shell" data-feedback-host>' +
                 '<div class="task-panel-container" data-tab="mine">' +
-                    '<div class="task-panel-header">' +
+                    '<div class="task-panel-header" data-feedback-anchor>' +
                         '<div class="task-panel-tabs">' +
                             '<button class="task-tab active" data-tab="mine" type="button">' +
                                 '<span class="task-tab-emblem"></span><span class="task-tab-label">我的任务</span>' +

@@ -510,7 +510,7 @@
         if (!_shell || !_reconcileRequired) return;
         var root = _shell.getRoot && _shell.getRoot();
         if (root) root.setAttribute('data-team-reconcile', 'true');
-        _shell.setStatus('上一次操作结果未知，正在核对；写入已锁定',
+        _shell.setStatus('还不确定上次操作是否完成，正在核对；暂不可操作',
             Workbench.WorkbenchState.WARNING);
     }
 
@@ -522,7 +522,7 @@
         _reconcileMutationCmd = cmd;
         _reconcileHireCandidate = cmd === 'world_adopt' ? _hireCandidate : null;
         projectReconcileState();
-        TeamShared.toast('上一次操作可能已生效，正在重新同步状态；不会自动重试。', 'error');
+        TeamShared.toast('还不确定上次操作是否完成，不会重复扣除；正在重新核对。', 'warning', { code: 'delivery_unknown', domain: 'pet' });
         return _reconcileEpoch;
     }
 
@@ -610,7 +610,7 @@
                 if (_snapshot) renderAfterDataReady();
             } else {
                 _petLib = [];
-                TeamShared.toast('宠物分类目录不可用，未知项已归入战宠');
+                TeamShared.toast('宠物分类目录不可用，未知项已归入战宠', 'warning');
                 if (_snapshot) renderAfterDataReady();
             }
         });
@@ -636,11 +636,12 @@
                     || snapRequest !== _latestSnapshotRequest) return;
             if (!isValidSnapshotResponse(data)) {
                 var reconcilePrefix = _reconcileRequired
-                    ? '写入状态仍锁定；' : '';
+                    ? '上次操作尚未核对完成，暂不可操作；' : '';
+                var snapCode = data && data.error ? data.error : 'malformed_response';
                 _loadError = reconcilePrefix + '获取' + meta().noun + '数据失败：'
-                    + (data && data.error || '响应格式无效');
-                if (_shell) _shell.setStatus('读取失败', Workbench.WorkbenchState.ERROR);
-                TeamShared.toast(_loadError, 'error');
+                    + petErrorText(data && data.error ? data : { error: 'malformed_response' }, '游戏没有正确回应，请刷新后重试');
+                if (_shell) _shell.setStatus('读取失败', Workbench.WorkbenchState.ERROR, { code: snapCode, domain: 'pet' });
+                TeamShared.toast(_loadError, 'error', { code: snapCode, domain: 'pet' });
                 renderRosterGrid();
                 return;
             }
@@ -698,7 +699,7 @@
             if (reqSession !== _session || reqRoster !== _rosterType) return;
             if (reqAdoptSeq !== _adoptListSeq) return;   // 已有更新的请求 / 缓存命中接管
             if (!data.success) {
-                TeamShared.toast('获取领养列表失败：' + (data.error || '超时'), 'error');
+                TeamShared.toast('获取领养列表失败：' + petErrorText(data, '响应超时，请稍后重试'), 'error', data.error ? { code: data.error, domain: 'pet' } : undefined);
                 if (cb) cb(false);
                 return;
             }
@@ -1741,7 +1742,7 @@
         var item = findStoreItem(_adoptPetId);
         if (!item) return;
         var gate = adoptGate(item);
-        if (gate) { TeamShared.toast(gate); renderStorePreview(); return; }
+        if (gate) { TeamShared.toast(gate, 'warning'); renderStorePreview(); return; }
         beginOp(null);   // 与其他操作同锁：data-team-busy 投影同样覆盖领养 commit 飞行期
         _commitBar.update({ busy: true, status: '领养确认中', state: 'busy' });
         sendPanelMsg('adopt', { petId: _adoptPetId }, function(data) {
@@ -1763,9 +1764,9 @@
                     renderStoreContent();
                 }
             } else {
-                var msg = '领养失败：' + (data.reason || data.error || '未知错误');
+                var msg = '领养失败：' + petErrorText(data, '领养未完成，请重试');
                 _commitError = msg;   // error 投影保留到用户改选 / 重新提交
-                TeamShared.toast(msg, 'error');
+                TeamShared.toast(msg, 'error', data.error ? { code: data.error, domain: 'pet' } : undefined);
                 // 先只呈现失败原因；「数据已重新同步」后缀由对账 snapshot 回包后再补，文案不抢跑
                 if (_commitBar) _commitBar.update({ busy: false, state: 'error', status: msg });
                 requestSnapshot();   // 对账重拉
@@ -2155,7 +2156,7 @@
             combatSection.appendChild(combatGrid);
             var note = document.createElement('div');
             note.className = 'team-stat-sub';
-            note.textContent = '当前出战实例实时读数（随场景难度与当前状态变化）；空手攻击力不含持枪/兵器实际伤害。';
+            note.textContent = '当前出战实体实时读数（随场景难度与当前状态变化）；空手攻击力不含持枪/兵器实际伤害。';
             combatSection.appendChild(note);
         } else {
             combatSection.appendChild(buildLiveCombatPlaceholder(liveState, false));
@@ -2514,7 +2515,7 @@
                 TeamShared.toast(pet.deployed ? '已出战' : '已休息', 'success');
                 if (data.deployed) requestSnapshot();
             } else {
-                TeamShared.toast('操作失败：' + (data.error || '未知错误'), 'error');
+                TeamShared.toast('操作失败：' + petErrorText(data, '切换出战状态未完成，请重试'), 'error', data && data.error ? { code: data.error, domain: 'pet' } : undefined);
             }
         });
     }
@@ -2537,13 +2538,11 @@
                 renderAdvance();
                 TeamShared.toast('体力已恢复至 ' + data.stamina, 'success');
             } else {
-                var msg = '恢复失败，请重试';
-                if (data.error === 'insufficient_gold') msg = '金币不足，需要1000金币';
-                else if (data.error === 'stamina_full') msg = '体力已满';
-                else if (data.error === 'in_combat') msg = '战斗中无法恢复体力';
-                else if (data.error === 'disconnected') msg = '连接已断开';
-                else if (data.error === 'timeout' || data.error === 'client_timeout') msg = '响应超时，请重试';
-                TeamShared.toast(msg, 'error');
+                var msg = data.error === 'insufficient_gold' ? '金币不足，需要1000金币'
+                    : data.error === 'stamina_full' ? '体力已满'
+                    : data.error === 'in_combat' ? '战斗中无法恢复体力'
+                    : petErrorText(data, '恢复失败，请重试');
+                TeamShared.toast(msg, 'error', data && data.error ? { code: data.error, domain: 'pet' } : undefined);
             }
         });
     }
@@ -2574,7 +2573,7 @@
                     : (meta().noun + '升级！战宠灵石 -' + data.stoneCost);
                 TeamShared.toast(lead + levelSuffix, 'success');
             } else {
-                var msg = '升级失败，请重试';
+                var msg;
                 if (data.error === 'stale_level_quote') {
                     msg = '战宠或强化费用已变化，请核对刷新后的报价。';
                     _awaitingPostWriteSnapshot = true;
@@ -2584,9 +2583,8 @@
                 else if (data.error === 'insufficient_stones') msg = '战宠灵石不足，需要' + (data.cost || '?') + '个';
                 else if (data.error === 'invalid_count' || data.error === 'invalid_target_level') msg = '目标等级超出范围';
                 else if (data.error === 'in_combat') msg = '战斗中无法升级';
-                else if (data.error === 'disconnected') msg = '连接已断开';
-                else if (data.error === 'timeout' || data.error === 'client_timeout') msg = '响应超时，请重试';
-                TeamShared.toast(msg, 'error');
+                else msg = petErrorText(data, '升级失败，请重试');
+                TeamShared.toast(msg, 'error', data && data.error ? { code: data.error, domain: 'pet' } : undefined);
             }
         });
     }
@@ -2603,7 +2601,7 @@
                 var suffix = data.refreshDeferred ? '；出战实体将在下次重建时生效' : '';
                 TeamShared.toast('武器已交付，弹量、强化与插件已冻结' + suffix, 'success');
             } else {
-                TeamShared.toast('交付失败：' + managedGunErrorText(data), 'error');
+                TeamShared.toast('交付失败：' + managedGunErrorText(data), 'error', data && data.error ? { code: data.error, domain: 'pet' } : undefined);
             }
             // 成功会改变所有背包 lease；失败也可能由 stale_state 引起，统一重拉权威快照。
             requestSnapshot();
@@ -2619,14 +2617,65 @@
                 var suffix = data.refreshDeferred ? '；出战实体将在下次重建时切回预设武器' : '';
                 TeamShared.toast('托管武器已按交付状态放回背包' + suffix, 'success');
             } else {
-                TeamShared.toast('取回失败：' + managedGunErrorText(data), 'error');
+                TeamShared.toast('取回失败：' + managedGunErrorText(data), 'error', data && data.error ? { code: data.error, domain: 'pet' } : undefined);
             }
             requestSnapshot();
         });
     }
 
+    function isSafePlayerReason(value) {
+        if (typeof value !== 'string' || !value.trim()) return false;
+        if (!/[\u3400-\u9fff]/.test(value)) return false;
+        if (typeof PlayerCopy !== 'undefined' && PlayerCopy && PlayerCopy.lint(value).length > 0) return false;
+        return true;
+    }
+
+    function petErrorText(data, fallback) {
+        var reason = data && data.reason;
+        if (isSafePlayerReason(reason)) return reason;
+        var code = String((data && data.error) || (typeof data === 'string' ? data : '') || '');
+        var map = {
+            invalid_pet_id: '目标信息已失效，请刷新后重试',
+            pet_not_found: '找不到该目标，请刷新后重试',
+            invalid_slot: '目标栏位已变化，请刷新后重试',
+            invalid_pet: '目标状态已变化，请刷新后重试',
+            empty_slot: '该栏位已为空',
+            slots_full: '栏位已满，请先扩充或清理栏位',
+            already_owned: '已经拥有该目标',
+            insufficient_gold: '金币不足',
+            insufficient_kpoint: 'K 点不足',
+            level_locked: '等级不足',
+            task_locked: '主线进度尚未满足条件',
+            deploy_limit_reached: '出战名额已满，请先让其他成员休息',
+            stamina_depleted: '体力不足，请先恢复体力',
+            cannot_deploy_in_combat: '战斗中无法调整出战状态',
+            deploy_failed: '切换出战状态未完成，请重试',
+            invalid_scheme: '进阶方案不可用，请刷新后重试',
+            scheme_not_found: '找不到该进阶方案',
+            scheme_not_allowed: '当前不支持该进阶方案',
+            already_completed: '已完成该进阶',
+            condition_failed: '尚未满足进阶条件',
+            max_slots_reached: '已达最大栏位数',
+            stamina_full: '体力已满',
+            in_combat: '战斗中无法执行此操作',
+            level_maxed: '已达等级上限',
+            insufficient_stones: '战宠灵石不足',
+            npc_gone: 'NPC 已离开，招募取消',
+            disconnected: '连接已断开',
+            timeout: '游戏响应超时，还不确定操作是否完成；正在重新核对，不会重复扣费',
+            client_timeout: '等待游戏响应超时，还不确定操作是否完成；正在重新核对，不会重复扣费',
+            delivery_unknown: '还不确定操作是否完成，正在重新核对；不会重复扣费'
+        };
+        if (Object.prototype.hasOwnProperty.call(map, code)) return map[code];
+        var fb = fallback || '操作未完成，请重试';
+        if (typeof PlayerCopy !== 'undefined' && PlayerCopy && PlayerCopy.isKnown(code)) {
+            return PlayerCopy.text(code, { domain: 'pet', fallback: fb });
+        }
+        return fb;
+    }
+
     function managedGunErrorText(data) {
-        var code = data && data.error;
+        var code = String(data && data.error || '');
         var map = {
             combat_locked: '战斗地图中无法调整武器',
             inventory_full: '背包没有空位',
@@ -2639,14 +2688,15 @@
             invalid_weapon: '武器状态无法保存，请重试',
             custody_corrupt: '托管武器数据异常，已暂停修改',
             inventory_unavailable: '背包尚未就绪',
-            commit_failed: '库存提交失败，未改变所有权',
-            rollback_failed: '库存回滚异常，已失败关闭，请保留存档并反馈',
+            commit_failed: '装备变更未完成，原有武器保持不变',
+            rollback_failed: '装备恢复异常，已暂停修改，请保留存档并反馈',
             busy: '上一项武器操作尚未结束',
-            timeout: '请求结果未知，正在重新同步',
-            delivery_unknown: '请求投递结果未知，正在重新同步',
-            client_timeout: '等待响应超时，正在重新同步'
+            timeout: '游戏响应超时，还不确定操作是否完成；正在重新核对，物品不会丢失',
+            delivery_unknown: '还不确定操作是否完成，正在重新核对；物品不会丢失',
+            client_timeout: '等待游戏响应超时，还不确定操作是否完成；正在重新核对，物品不会丢失'
         };
-        return map[code] || code || '未知错误';
+        if (Object.prototype.hasOwnProperty.call(map, code)) return map[code];
+        return petErrorText(data, '操作未完成，请重试');
     }
 
     function confirmDelete(pet) {
@@ -2689,7 +2739,7 @@
                 TeamShared.toast('已删除' + meta().noun + refundText + deleteSuffix, 'success');
                 requestSnapshot();
             } else {
-                TeamShared.toast('删除失败：' + managedGunErrorText(data), 'error');
+                TeamShared.toast('删除失败：' + managedGunErrorText(data), 'error', data && data.error ? { code: data.error, domain: 'pet' } : undefined);
                 if (data.weaponReturned) requestSnapshot();
             }
         });
@@ -2711,7 +2761,7 @@
                 var advanceSuffix = data.refreshDeferred ? '；出战实体将在下次重建时更新进阶属性' : '';
                 TeamShared.toast((okMsg || '进阶成功！') + advanceSuffix, 'success');
             } else {
-                TeamShared.toast('进阶失败：' + (data.reason || data.error || '未知错误'), 'error');
+                TeamShared.toast('进阶失败：' + petErrorText(data, '进阶未完成，请重试'), 'error', data && data.error ? { code: data.error, domain: 'pet' } : undefined);
             }
         });
     }
@@ -2731,13 +2781,17 @@
                 requestClose();
                 return;
             }
-            var err = (data && data.error) || 'unknown';
-            TeamShared.toast(({
+            var err = String((data && data.error) || '');
+            var adoptMap = {
                 insufficient_gold: '金币不足',
                 slots_full: '战宠栏位已满，请先删除部分战宠',
                 npc_gone: 'NPC 已离开，招募取消',
                 disconnected: '连接已断开'
-            })[err] || ('招募失败：' + err), 'error');
+            };
+            var msg = Object.prototype.hasOwnProperty.call(adoptMap, err)
+                ? adoptMap[err]
+                : ('招募失败：' + petErrorText(data, '招募未完成，请重试'));
+            TeamShared.toast(msg, 'error', err ? { code: err, domain: 'pet' } : undefined);
         });
     }
 
@@ -2745,7 +2799,7 @@
         if (guardMutation()) return;
         if (_snapshot && (_snapshot.gold || 0) < 50000) {
             cue('illegal');
-            TeamShared.toast('金币不足，扩充共用栏位需要 50,000 金币', 'error');
+            TeamShared.toast('金币不足，扩充共用栏位需要 50,000 金币', 'warning', { silent: true });
             return;
         }
         if (!_shell) { doExpandSlot(btn); return; }
@@ -2778,11 +2832,11 @@
                 renderDetail();   // 扩容解除「栏位已满」blocked：右栏（含候选招募门控）同步重渲
                 TeamShared.toast('共用栏位已扩充至 ' + data.maxSlots, 'success');
             } else {
-                var msg = '扩充失败';
+                var msg = '扩充失败，请重试';
                 if (data.error === 'max_slots_reached') msg = '已达最大格子数（' + (data.maxSlots || '') + '）';
                 else if (data.error === 'insufficient_gold' || data.error === '金币不足') msg = '金币不足，无法开格子';
-                else if (data.error) msg = '扩充失败：' + data.error;
-                TeamShared.toast(msg, 'error');
+                else if (data.error) msg = '扩充失败：' + petErrorText(data, '扩充未完成，请重试');
+                TeamShared.toast(msg, 'error', data.error ? { code: data.error, domain: 'pet' } : undefined);
             }
         });
     }
@@ -2829,7 +2883,7 @@
         if (!data || data.petReconcileRequired !== true) return false;
         if (_commitBar && _view === 'store') {
             _commitBar.update({ busy: false, state: 'error',
-                status: '上次领养结果未知，写入已锁定，正在重新同步' });
+                status: '还不确定上次领养是否完成，暂不可操作，正在重新核对' });
         }
         projectReconcileState();
         return true;
@@ -2839,7 +2893,7 @@
         if (guardBusy()) return true;
         if (!_reconcileRequired) return false;
         projectReconcileState();
-        TeamShared.toast('正在确认上次操作结果，请稍候再试。');
+        TeamShared.toast('正在确认上次操作结果，请稍候再试。', 'warning');
         return true;
     }
 
@@ -3034,7 +3088,7 @@
         if (state.status === 'not_deployed') {
             return {
                 title: '未出战 · 暂无实时属性',
-                detail: '出战并加载完成后将读取当前场景实例的真实 HP、空手攻击力、防御力与速度。',
+                detail: '出战并加载完成后将读取当前出战实体的真实 HP、空手攻击力、防御力与速度。',
                 canRefresh: false
             };
         }
@@ -3042,19 +3096,19 @@
             if (state.reason === 'refresh_deferred') {
                 return {
                     title: '属性待刷新',
-                    detail: '最新升级/进阶/装备变更尚未同步到场景实例，下次重建或换图后更新。',
+                    detail: '最新升级/进阶/装备变更尚未同步到出战实体，下次重建或换图后更新。',
                     canRefresh: true
                 };
             }
             return {
                 title: '正在刷新实时属性',
-                detail: '出战实例正在初始化，可稍候点击刷新读取最终属性。',
+                detail: '出战实体正在初始化，可稍候点击刷新读取最终属性。',
                 canRefresh: true
             };
         }
         return {
             title: '暂无实时属性',
-            detail: '当前场景未找到已就绪的出战实例（可能尚未生成、已退场或本场景限制同行）。',
+            detail: '当前场景未找到已就绪的出战实体（可能尚未生成、已退场或本场景限制同行）。',
             canRefresh: true
         };
     }

@@ -104,9 +104,11 @@ var ChemistryPanel = (function() {
     function buildDOM() {
         _el = document.createElement('div');
         _el.className = 'chem-panel';
+        _el.setAttribute('data-feedback-host', '');
 
         var header = document.createElement('header');
         header.className = 'chem-header';
+        header.setAttribute('data-feedback-anchor', '');
         var brand = document.createElement('div');
         brand.className = 'chem-brand';
         brand.innerHTML = '<span class="chem-kicker">基地工坊</span><h1>化学生产</h1>';
@@ -214,7 +216,7 @@ var ChemistryPanel = (function() {
             if (generation !== _generation || !_el) return;
             if (!response || !response.success) {
                 setStatus('读取失败', 'error');
-                toast(errorMessage(response && response.error));
+                toast(errorMessage(response && response.error), 'error', {code:response && response.error, domain:'chemistry'});
                 renderBlueprint(); return;
             }
             _snapshot = response;
@@ -259,7 +261,7 @@ var ChemistryPanel = (function() {
         });
         if (!callId) {
             setStatus('发送失败', 'error');
-            toast('合成通道不可用，请关闭后重试。');
+            toast('合成通道不可用，请关闭后重试。', 'error', {code:'not_sent', domain:'chemistry'});
         }
     }
 
@@ -425,7 +427,7 @@ var ChemistryPanel = (function() {
                 var errMsg = errorMessage(response && response.error);
                 _preview = null;
                 _commitFeedback = errMsg;
-                toast(errMsg, 'error');
+                toast(errMsg, 'error', {code:response && response.error, domain:'chemistry'});
             } else {
                 _preview = response;
             }
@@ -475,7 +477,7 @@ var ChemistryPanel = (function() {
             }
             var errMsg = errorMessage(response && response.error);
             cue('rejected');
-            toast(errMsg, 'error', {silent:true});
+            toast(errMsg, 'error', {silent:true, code:response && response.error, domain:'chemistry'});
             _commitFeedback = errMsg;
             _preview = null;
             renderBlueprint();
@@ -1023,15 +1025,12 @@ var ChemistryPanel = (function() {
         var messages = {category_not_found:'未找到化学生产分类。', recipe_not_found:'配方已变化。',
             item_not_found:'未找到该材料或产物。', level_locked:'角色等级与逆向等级不足。',
             infrastructure_locked:'设备未就绪，需要先在基地建造。',
-            material_missing:'所需材料不足。', insufficient_money:'金币不足。',
-            insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
-            stale_state:'物品状态已变化，请重新核对。', batch_not_supported:'该产物只能逐份合成。',
+            batch_not_supported:'该产物只能逐份合成。',
             mod_return_failed:'已装插件无法安全返还。请换用未装插件的装备，或在战备箱备好后启用直扣。',
-            busy:'工坊正在处理另一项合成。', reconcile_required:'上次提交结果需要重新核对。',
-            stale_snapshot:'配方目录已更新，请重新同步。',
-            malformed_response:'回包不完整。', timeout:'合成响应超时。',
-            client_timeout:'合成响应超时。', disconnected:'连接已断开。'};
-        return messages[error] || '合成操作失败，请重试。';
+            stale_snapshot:'配方目录已更新，请重新同步。'};
+        return messages[error] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(error, {domain:'chemistry', fallback:'合成操作失败，请重试。'})
+            : '合成操作失败，请重试。');
     }
 
     function toast(message, severity, opts) { if (_host && _host.toast) _host.toast(message, severity, opts); }

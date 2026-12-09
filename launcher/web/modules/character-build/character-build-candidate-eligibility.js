@@ -57,14 +57,14 @@
         stale_state:'背包或装备状态已变化，请重新选择后再试。',
         stale_container:'背包内容已变化，请重新选择后再试。',
         stale_drug_revision:'药剂栏状态已变化，请重新选择后再试。',
-        stale_session:'角色构筑会话已更新，请重试。',
-        stale_panel_instance:'面板会话已失效，请重新打开角色构筑。',
+        stale_session:'角色构筑状态已更新，请重试。',
+        stale_panel_instance:'界面内容已过期，请重新打开角色构筑。',
         write_busy:'背包或构筑正在处理另一项操作，请稍候再试。',
         invalid_slot:'目标槽位状态已变化，无法完成操作。',
         invalid_loadout:'当前装备数据异常，操作已取消。',
         service_not_ready:'角色数据尚未就绪，请稍后重试。',
         live_unavailable:'角色状态尚未就绪，请稍后重试。',
-        write_failed:'装备写入未完成，原装备保持不变，请重试。',
+        write_failed:'装备更换未完成，原装备保持不变，请重试。',
         not_sent:'角色构筑连接不可用。'
     };
     var ITEM_USE_ERRORS = {
@@ -93,7 +93,8 @@
         if (error === 'backpack_full' && command === 'unequipDrug') {
             return '背包已满（50/50），无法卸下药剂；请先整理背包或清理空位。';
         }
-        return MUTATION_ERRORS[error] || '角色构筑同步失败，请重试。';
+        return MUTATION_ERRORS[error] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(error, {domain:'character-build', fallback:'角色构筑操作失败，请重试。'}) : '角色构筑操作失败，请重试。');
     }
     function itemUseErrorCopy(error) {
         return ITEM_USE_ERRORS[String(error || '')] || '物品使用失败，请重试。';

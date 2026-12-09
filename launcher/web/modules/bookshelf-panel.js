@@ -35,7 +35,7 @@
         }
     };
     var ERROR_MESSAGES = {
-        busy: '仍有操作尚未完成，请稍后重试。',
+        busy: '上一项操作还在进行，请稍等。',
         locked: '请先完成地铁站主线，或处理上一次旅程。',
         config_unavailable: '关卡配置未能载入。请检查配置，稍后重新打开书架。',
         checkpoint_unavailable: '所选入场存档无法读取，请刷新书架或选择其他地图。',
@@ -43,9 +43,9 @@
         slot_needs_migration: '请先从启动入口读取一次这个旧档案。',
         slot_repairable: '这个档案需要在启动入口确认修复。',
         invalid_target: '档案状态已变化，请重新打开书架。',
-        client_timeout: '暂未收到结果，请核对原操作。',
-        not_sent: '请求未能发送，请稍后重试。',
-        timeout: '暂未收到结果，请核对原操作。',
+        client_timeout: '游戏响应超时，还不确定操作是否完成；请先查看结果，不要重复操作。',
+        not_sent: '没有连上游戏，这次操作没有发出，请稍后重试。',
+        timeout: '游戏响应超时，还不确定操作是否完成；请先查看结果，不要重复操作。',
         disconnected: '游戏连接暂时不可用。',
         save_unavailable: '档案暂时不可读取。'
     };
@@ -85,9 +85,11 @@
     function el(id) { return host ? host.querySelector('#bookshelf-' + id) : null; }
     function q(sel) { return host ? host.querySelector(sel) : null; }
 
-    function notify(text, type) {
+    function notify(text, type, opts) {
         if (window.Toast && typeof window.Toast.add === 'function' && text) {
-            try { window.Toast.add(text, type || 'info'); } catch (_) {}
+            var options = opts && typeof opts === 'object' ? Object.assign({}, opts) : {};
+            if (!options.domain) options.domain = 'bookshelf';
+            try { window.Toast.add(text, type || 'info', options); } catch (_) {}
         }
     }
 
@@ -243,8 +245,8 @@
         currentVm = null;
         refreshReadingProgress();
 
-        host.innerHTML = '<section class="bookshelf-panel corner-brackets">'
-            + '<header class="bs-header term-heading-rule">'
+        host.innerHTML = '<section class="bookshelf-panel corner-brackets" data-feedback-host>'
+            + '<header class="bs-header term-heading-rule" data-feedback-anchor>'
             + '<div class="bs-brand"><span class="term-kicker" id="bookshelf-eyebrow">CF7 // BASE ARCHIVE</span>'
             + '<h1 id="bookshelf-title">基地收藏室</h1></div>'
             + '<div class="bs-tabs" id="bookshelf-tabs" role="tablist" aria-label="基地收藏室分区"></div>'
@@ -263,7 +265,7 @@
             + '<section class="bs-stage" id="bookshelf-stage" aria-label="收藏内容"></section>'
             + '<aside class="bs-inspector" id="bookshelf-inspector" aria-label="详情与操作"></aside>'
             + '</div>'
-            + '<div id="bookshelf-reader" hidden></div>'
+            + '<div id="bookshelf-reader" data-feedback-host hidden></div>'
             + '<div id="bookshelf-original" hidden></div>'
             + '<div class="bs-isolated-stage" id="bookshelf-isolated" hidden></div>'
             + '</div>'
@@ -529,7 +531,7 @@
                 render();
                 pollReturn();
             } else {
-                notify('正在翻开另一段人生…', 'info');
+                notify('正在翻开另一段人生…', 'info', { persistAfterClose: true });
                 close(true);
             }
             return;
@@ -540,8 +542,16 @@
             errorMessage = '';
             if (result.phase === 'applied') recovery = '';
         } else {
-            errorMessage = ERROR_MESSAGES[result.error] || '操作未完成，请重新读取或核对结果。';
-            notify(errorMessage, 'error');
+            var code = result.error || '';
+            errorMessage = ERROR_MESSAGES[code]
+                || (typeof PlayerCopy !== 'undefined' && PlayerCopy && typeof PlayerCopy.text === 'function'
+                    ? PlayerCopy.text(code, { domain: 'bookshelf', fallback: '操作未完成，请重新读取或核对结果。' })
+                    : '操作未完成，请重新读取或核对结果。');
+            var severity = (code === 'timeout' || code === 'client_timeout' || code === 'busy' || code === 'locked')
+                ? 'warning'
+                : (typeof PlayerCopy !== 'undefined' && PlayerCopy && code && PlayerCopy.isKnown(code)
+                    ? PlayerCopy.severity(code, 'error') : 'error');
+            notify(errorMessage, severity, code ? { code: code } : undefined);
         }
 
         render();

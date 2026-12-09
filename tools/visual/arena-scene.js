@@ -19,6 +19,8 @@
     // panel-scale/lifecycle/focus/primitives/profile/workbench.js，此处只补差集）。
     var SCRIPT_CLOSURE = [
         'bridge.js',
+        'player-feedback-copy.js',
+        'toast.js',
         'panels.js',
         'workbench-components.js',
         'tooltip.js',

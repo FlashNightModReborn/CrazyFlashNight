@@ -28,7 +28,7 @@
 
         if (state.detaching) {
             phase = 'detaching';
-            reason = '正在结束调制会话，完成后才能继续操作。';
+            reason = '正在结束当前调制，完成后才能继续操作。';
         } else if (state.refreshRetryPending
                 && (state.refreshRetryRequired || !state.loadoutBarrier)) {
             phase = 'retry_pending';
@@ -48,7 +48,7 @@
             reason = '正在核对调制结果，完成后才能继续操作。';
         } else if (state.busy || state.inventoryWritePending) {
             phase = 'write_pending';
-            reason = '调制写入尚未完成，完成后才能继续操作。';
+            reason = '装备调制尚未完成，完成后才能继续操作。';
         } else if (state.conversionLoading) {
             phase = 'conversion_loading';
             reason = '正在读取可交换装备，请等待结果。';

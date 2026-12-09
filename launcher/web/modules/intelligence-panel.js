@@ -75,8 +75,8 @@ var IntelligencePanel = (function() {
         // T3：以 archive skin 身份注册进双栏工作台皮肤家族（档案金独立 accent，见 panels.css token 块）
         _el.setAttribute('data-workbench-skin', 'archive');
         _el.innerHTML =
-            '<div class="intel-shell">' +
-                '<header class="intel-header">' +
+            '<div class="intel-shell" data-feedback-host data-feedback-theme="paper">' +
+                '<header class="intel-header" data-feedback-anchor>' +
                     '<div class="intel-icon-wrap"><img class="intel-icon" alt=""><span class="intel-icon-placeholder">?</span></div>' +
                     '<div class="intel-heading">' +
                         '<div class="intel-name">未选择</div>' +
@@ -402,7 +402,7 @@ var IntelligencePanel = (function() {
         if (_catalogTab === 'bestiary') showLoading('正在读取怪物图集…');
         sendRequest('bestiary_catalog', {}, function(resp) {
             if (!resp.success) {
-                if (_catalogTab === 'bestiary') showError('怪物图集加载失败：' + (resp.error || 'unknown'));
+                if (_catalogTab === 'bestiary') showError('怪物图集加载失败：' + friendlyIntelError(resp.error));
                 return;
             }
             _bestiaryCatalog = resp.items || [];
@@ -1470,17 +1470,19 @@ var IntelligencePanel = (function() {
 
     function friendlyIntelError(code) {
         var map = {
-            timeout: '响应超时，请重试',
-            client_timeout: '响应超时，请重试',
-            disconnected: '连接已断开',
             not_ready: '档案数据尚未就绪，请稍候',
             not_found: '未找到对应情报条目',
-            invalid_session: '会话已更新，请重新打开档案',
+            invalid_session: '界面内容已过期，请重新打开档案',
             busy: '正在处理另一项读取，请稍候'
         };
         var key = String(code || '');
-        if (/[\u4e00-\u9fa5]/.test(key)) return key;
-        return map[key] || '请重试';
+        if (/[\u4e00-\u9fa5]/.test(key) && (typeof PlayerCopy === 'undefined' || !PlayerCopy || !PlayerCopy.lint(key).length)) {
+            return key;
+        }
+        if (Object.prototype.hasOwnProperty.call(map, key)) return map[key];
+        return (typeof PlayerCopy !== 'undefined' && PlayerCopy)
+            ? PlayerCopy.text(key, { domain: 'intelligence', fallback: '加载失败，请重试' })
+            : '请重试';
     }
 
     function doClose(accepted) {

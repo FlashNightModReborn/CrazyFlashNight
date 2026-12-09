@@ -571,7 +571,7 @@ var MeridiansPanel = (function() {
                     _selectedNode = autoSelectNode(current);
                 }
                 if (resp.savePending === true) {
-                    showError('已贯通，存档写入结果未确认；请勿重复点亮，稍后重开面板核对。');
+                    showError('已贯通，存档保存结果尚未确认；请勿重复点亮，稍后重开面板查看。');
                 } else if (needsProjectionRecovery()) {
                     showError('已贯通，角色属性尚未更新；请重试属性更新。不会再次扣除材料或药剂。');
                 } else {
@@ -612,10 +612,12 @@ var MeridiansPanel = (function() {
             return bonusLabelOf(stat) + '预算已满（' + formatNumber(_used[stat] || 0)
                 + ' / ' + formatNumber(_caps[stat] || 0) + '），无需再贯注。';
         }
-        if (code === 'save_pending') return '已贯通并扣除物资，落盘结果待确认；请勿重复点击。';
+        if (code === 'save_pending') return '已贯通并扣除物资，保存结果尚未确认；请勿重复点击。';
         if (code === 'save_unavailable') return '存档系统暂不可用，本次贯注未生效。';
         if (code === 'config_unavailable' || code === 'node_unknown') return '经脉数据暂不可用。';
-        return '贯注失败，请稍后重试。';
+        return (typeof PlayerCopy !== 'undefined' && PlayerCopy)
+            ? PlayerCopy.text(code, { domain: 'meridians', verb: '贯注经脉', fallback: '贯注失败，请稍后重试。' })
+            : '贯注失败，请稍后重试。';
     }
 
     // ========== 渲染 ==========

@@ -127,7 +127,7 @@
     if (!msg || msg.slot !== _slot) return;
     if (!msg.ok) {
       var d = document.getElementById('rc-decisions');
-      d.innerHTML = '<p class="rc-error">扫描失败: ' + esc(msg.error || '') + ' — ' + esc(msg.msg || '') + '</p>';
+      d.innerHTML = '<p class="rc-error">扫描失败：' + esc(repairErrorMessage(msg, '无法扫描该存档，请返回重试。')) + '</p>';
       return;
     }
     _plan = msg.plan || null;
@@ -319,13 +319,13 @@
     if (!msg.ok) {
       setBusy(false);
       window.BootstrapApp.playUiCue('playError');
-      alert('修复应用失败: ' + (msg.error || '') + '\n' + (msg.msg || ''));
+      alert('修复应用失败：' + repairErrorMessage(msg, '请检查修复项后重试。'));
       return;
     }
     // 写盘成功 + push 已发. 但游戏端是否真的应用了 cleanedSnapshot 还得看 AS2 跑 loadAll 完成,
     // 状态机过到 Ready 才算闭合. 切到 awaiting 态, 等 onLaunchState(Ready) 回调关卡片.
     window.BootstrapApp.playUiCue('playSuccess');
-    enterAwaitingFlashState('修复已写入存档 (' + (msg.applied || 0) + ' 项), 正在等待游戏加载…');
+    enterAwaitingFlashState('修复已保存到存档 (' + (msg.applied || 0) + ' 项), 正在等待游戏加载…');
   }
 
   function onForce() {
@@ -344,7 +344,7 @@
     if (!msg.ok) {
       setBusy(false);
       window.BootstrapApp.playUiCue('playError');
-      alert('强制继续失败: ' + (msg.error || '') + '\n' + (msg.msg || ''));
+      alert('强制继续失败：' + repairErrorMessage(msg, '请返回启动器重试。'));
       return;
     }
     window.BootstrapApp.playUiCue('playSuccess');
@@ -480,8 +480,18 @@
     } else if (msg && msg.state === 'Error') {
       // AS2 卡死或 game_ready_timeout: 让用户看到原因; canClose 已 true, 用户可手动关.
       var ftr = document.querySelector('.rc-footer .rc-await-text');
-      if (ftr) ftr.textContent = '游戏加载失败 (' + esc(msg.msg || 'Error') + ') — 可关闭后重试。';
+      if (ftr) ftr.textContent = '游戏加载失败（' + repairErrorMessage(msg, '请关闭后重试') + '）— 可关闭后重试。';
     }
+  }
+
+  function repairErrorMessage(msg, fallback) {
+    var detail = msg && typeof msg.msg === 'string' ? msg.msg.trim() : '';
+    if (detail && /[\u3400-\u9fff]/.test(detail)) return detail;
+    var code = msg && msg.error ? String(msg.error) : '';
+    if (typeof PlayerCopy !== 'undefined' && PlayerCopy && code) {
+      return PlayerCopy.text(code, { domain: 'save', verb: '修复存档', fallback: fallback });
+    }
+    return fallback;
   }
 
   function setBusy(busy) {

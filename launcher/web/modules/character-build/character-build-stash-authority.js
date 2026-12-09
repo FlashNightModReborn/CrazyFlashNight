@@ -73,8 +73,8 @@ function(SessionModule, ItemUseModule, Transport) {
                 onState:function(state, reason) { status('session_' + reason, state); },
                 onError:function(response, command) {
                     notice(command === 'finalize'
-                        ? '暂存会话尚未完成结算，请重试关闭。'
-                        : '暂存会话同步失败，请重试。');
+                        ? '暂存区尚未完成结算，请重试关闭。'
+                        : '暂存区状态刷新失败，请重试。');
                 }
             });
             _itemUse = new ItemUseModule.Controller({

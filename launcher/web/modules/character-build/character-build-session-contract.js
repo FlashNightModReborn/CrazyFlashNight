@@ -197,11 +197,17 @@
             .test(String(response.error || ''));
     }
 
+    function unknownOutcome(kind, entry, response) {
+        var code = response && response.success === true ? 'malformed_response'
+            : response && response.error || 'delivery_unknown';
+        return {kind:kind, callId:entry.callId, code:code};
+    }
+
     return {
         commands:COMMANDS.slice(), noop:noop, integer:integer, positive:positive,
         token:token, copy:copy, targetKey:targetKey, candidateScope:candidateScope,
         candidateValidationError:candidateValidationError,
-        definitiveOpenFailure:definitiveOpenFailure,
+        definitiveOpenFailure:definitiveOpenFailure, unknownOutcome:unknownOutcome,
         validators:{projection:validProjection, candidates:validCandidates,
             tooltip:validTooltip, stats:validStats},
         drugLayout:{bankCount:DrugLayout.bankCount, laneCount:DrugLayout.laneCount,

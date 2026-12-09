@@ -319,17 +319,19 @@ test("panel keeps cheat bridge internal and exposes only agreed rescue controls"
   assert(panel.includes("sendTool('return_base', {v: 1}, true)"));
   assert(!panel.includes("confirmThen('return_base'"));
   assert(!panel.includes("Panels.close()"));
-  assert(panel.includes("正在等待 Host 确认关闭"));
+  assert(panel.includes("正在等待游戏确认关闭"));
   assert(panel.includes("function reconcileUnknownWrite(message, preserveDrafts)"));
   assert(panel.includes("_requiresReconcile = true"));
-  assert(panel.includes("写入状态等待权威核对"));
-  assert(panel.includes("权威状态读取失败，写入仍保持锁定"));
-  assert(panel.includes("该权威快照早于未决写入终态，写入仍保持锁定；请重新读取。"));
+  assert(panel.includes("上次保存结果待确认"));
+  assert(panel.includes("游戏设置读取失败，修改仍保持锁定"));
+  assert(panel.includes("刚读到的设置可能早于上次保存结果，修改仍保持锁定；请重新读取。"));
   assert(panel.includes("_mux.closeSession()"));
   assert(!panel.includes("_generation"));
-  assert(panel.includes("保存结果未知，正在重新读取游戏权威状态；不会自动重试。"));
-  assert(panel.includes("关闭前试听恢复结果未知，正在重新读取权威状态；面板保持打开。"));
-  assert(panel.includes("本机偏好结果未知，正在重新读取权威状态；不会自动重试。"));
+  assert(panel.includes("设置可能还没保存完成，正在重新读取游戏设置；不会自动重试。"));
+  assert(panel.includes("关闭前试听恢复结果还不确定，正在重新读取游戏设置；面板保持打开。"));
+  assert(panel.includes("还不确定本机偏好是否保存完成，正在重新读取设置；不会自动重试。"));
+  assert(panel.includes("Toast.add(message, severity || 'info', opts)"));
+  assert(panel.includes("api.diagnosticsMode()") && panel.includes("api.setDiagnosticsMode(checked)"));
   const tokens = fs.readFileSync(path.join(root, "launcher/web/css/workbench/tokens.css"), "utf8");
   const welcome = fs.readFileSync(path.join(root, "launcher/web/css/welcome.css"), "utf8");
   const settingsCss = fs.readFileSync(path.join(root, "launcher/web/css/settings-panel.css"), "utf8");
@@ -377,6 +379,7 @@ test("visual and prefs pages expose five damage modes, live sandbox, and keyless
   assert(!common.includes("tutorialsAutoOpen"));
   assert(prefs.includes("点歌器设置"));
   assert(prefs.includes("cf7-jukebox-theme"));
+  assert(prefs.includes("diagnosticsModeSwitch()"));
   assert(prefs.includes("applyBatchDensity"));
   assert(visual.includes("打击伤害数字 · 实时弹幕预览"));
   assert(visual.includes("Andy Law 对话立绘风格"));
@@ -384,7 +387,7 @@ test("visual and prefs pages expose five damage modes, live sandbox, and keyless
   assert(visual.includes("hitNumberWorldRowLimit"));
   ['off','balanced','total','classic','detail'].forEach(mode =>
     assert(panel.includes("value: '" + mode + "'"), "missing damage mode " + mode));
-  assert(visual.includes("打开伤害对账日志"));
+  assert(visual.includes("打开伤害记录日志"));
   assert(visual.includes("不占用任何战斗键"));
   assert(!visual.includes("Alt"));
   assert(panel.includes("_mux.request('hit_number_ledger'"));

@@ -102,7 +102,7 @@
                 self.render();
                 if (!result.success) {
                     if (typeof console !== 'undefined' && console.warn) console.warn('[KShop inventory page]', result.error || 'inventory_refresh_failed');
-                    self._intent.toast('战备箱翻页失败，请重试。');
+                    self._intent.toast('战备箱翻页失败，请重试。', 'warning', {code:result && result.error, domain:'inventory'});
                 }
             }
         });
@@ -125,7 +125,7 @@
                     if (!result.success) {
                         var request = self._state.getRequest(containerId);
                         controls.setFilterKey(request ? request.filterKey : 'all');
-                        self._intent.toast(containerId + '筛选失败，请重试。');
+                        self._intent.toast(containerId + '筛选失败，请重试。', 'warning', {code:result && result.error, domain:'inventory'});
                     }
                 })) {
                     var request = self._state.getRequest(containerId);
@@ -138,7 +138,7 @@
                     self.render();
                     if (!result.success) {
                         controls.rejectFilterChange(self._state.getWindow(containerId));
-                        self._intent.toast(containerId + '筛选失败，请重试。');
+                        self._intent.toast(containerId + '筛选失败，请重试。', 'warning', {code:result && result.error, domain:'inventory'});
                     }
                 })) controls.rejectFilterChange(self._state.getWindow(containerId));
             },
@@ -226,8 +226,10 @@
                 : errCode === 'slot_locked' ? '目标栏位尚未解锁，请先扩容或切换栏位。'
                 : errCode === 'stale_state' || errCode === 'stale_lease' ? '库存状态已变化，请重试。'
                 : errCode === 'client_timeout' || errCode === 'timeout' ? '库存响应超时，请重试。'
-                : '移动失败，请重试。';
-            this._intent.toast(errText + (result && result.reconciled ? '（库存已刷新）' : ''), 'error', {silent:true});
+                : (typeof PlayerCopy !== 'undefined' && PlayerCopy
+                    ? PlayerCopy.text(errCode, {domain:'inventory', verb:'移动物品', fallback:'移动失败，请重试。'})
+                    : '移动失败，请重试。');
+            this._intent.toast(errText + (result && result.reconciled ? '（库存已刷新）' : ''), 'error', {silent:true, code:errCode, domain:'inventory'});
             var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
             if (A && typeof A.cue === 'function') A.cue('rejected');
         }
@@ -259,7 +261,7 @@
                     if (!self._intent.autoTransfer(ownedSlotRef(containerId, slot), targetId, function(result) {
                         self._handleTransferResult(result);
                     })) {
-                        self._intent.toast('库存正在处理另一笔写入。', 'warning');
+                        self._intent.toast('库存正在处理另一项操作。', 'warning');
                     }
                     return;
                 }
@@ -275,7 +277,7 @@
             discardButton.addEventListener('click', function(event) {
                 event.stopPropagation();
                 if (!self._interaction.actionable) {
-                    self._intent.toast(self._interaction.reason);
+                    self._intent.toast(self._interaction.reason, 'warning');
                     return;
                 }
                 self.showDiscardConfirm(containerId, slot);
@@ -329,16 +331,16 @@
         self._clearSelection();
         if (!self._intent.sortAndMerge(containerId, methodName, function(result) {
             self.render();
-            if (result.success) self._intent.toast(containerId + '已按' + label + '整理并合并。');
-            else self._intent.toast(containerId + '整理失败，请重试。');
-        })) self._intent.toast('库存正在处理另一笔写入。');
+            if (result.success) self._intent.toast(containerId + '已按' + label + '整理并合并。', 'success');
+            else self._intent.toast(containerId + '整理失败，请重试。', 'error', {code:result && result.error, domain:'inventory'});
+        })) self._intent.toast('库存正在处理另一项操作。', 'warning');
     };
 
     OwnedInventoryPresenter.prototype.showDiscardConfirm = function(containerId, slot) {
         var self = this;
         var interaction = interactionForStatus(this._state.getStatus());
         if (containerId !== '背包' || !slot.occupied || !interaction.actionable) {
-            if (interaction.reason) this._intent.toast(interaction.reason);
+            if (interaction.reason) this._intent.toast(interaction.reason, 'warning');
             return;
         }
         var projection = slot.confirmProjection || slot.item || {};
@@ -350,14 +352,15 @@
                 {id:'cancel', label:'取消', audioCue:'back'},
                 {id:'discard', label:'确认丢弃', danger:true, audioCue:'destructive', onSelect:function() {
                     var current = interactionForStatus(self._state.getStatus());
-                    if (!current.actionable) { self._intent.toast(current.reason); return; }
+                    if (!current.actionable) { self._intent.toast(current.reason, 'warning'); return; }
                     if (!self._intent.discard(ownedSlotRef(containerId, slot), function(result) {
                         self.render();
                         self._intent.toast(result.success
                             ? (result.discarded && result.discarded.displayIssue === 'balance_summary_invalid'
                                 ? '物品已丢弃。平衡摘要暂不可用。' : '物品已丢弃。')
-                            : '丢弃失败，请重试。');
-                    })) self._intent.toast('库存正在处理另一笔写入。');
+                            : '丢弃失败，请重试。', result.success ? 'success' : 'error',
+                            result.success ? undefined : {code:result && result.error, domain:'inventory'});
+                    })) self._intent.toast('库存正在处理另一项操作。', 'warning');
                 }}
             ]
         });

@@ -115,7 +115,7 @@
                     detail:'已持有的情报和解锁资格保留。清理不折算金币，确认后无法撤销。',
                     actions:[{id:'cancel',label:'取消',audioCue:'back'},
                         {id:'clear',label:'确认清理',danger:true,audioCue:'destructive',onSelect:function() {
-                            if (!writable() || !options.clearOverflow(ref)) options.toast('暂存状态已变化，请重新选择。');
+                            if (!writable() || !options.clearOverflow(ref)) options.toast('暂存状态已变化，请重新选择。', 'warning');
                         }}]});
                 return true;
             }
@@ -238,8 +238,10 @@
                             options.toast(result.success
                                 ? (result.discarded && result.discarded.displayIssue === 'balance_summary_invalid'
                                     ? '物品已丢弃。平衡摘要暂不可用。' : '物品已丢弃。')
-                                : options.error(result.error));
-                        })) options.toast('库存正在处理另一项操作。');
+                                : options.error(result.error),
+                                result.success ? 'success' : 'error',
+                                result.success || !result.error ? undefined : {code:result.error, domain:'inventory'});
+                        })) options.toast('库存正在处理另一项操作。', 'warning');
                     }}]
             });
         }
@@ -251,8 +253,10 @@
                 options.render();
                 options.toast(result.success
                     ? containerId + '已按' + label + '整理并合并。'
-                    : containerId + '整理失败，请重试。');
-            })) options.toast('库存正在处理另一项操作。');
+                    : containerId + '整理失败，请重试。',
+                    result.success ? 'success' : 'error',
+                    result.success || !(result && result.error) ? undefined : {code:result.error, domain:'inventory'});
+            })) options.toast('库存正在处理另一项操作。', 'warning');
         }
         return {attach:attach, update:update, setSelection:setSelection, onPageSearch:onPageSearch,
             quantityFor:function(id,row) { return same(row,id) ? selectedQuantity() : undefined; },

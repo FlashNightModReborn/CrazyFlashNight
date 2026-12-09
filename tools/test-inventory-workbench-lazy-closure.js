@@ -134,6 +134,7 @@ async function main() {
     assert(calls[1].indexOf('modules/character-build/character-build-candidate-discard.js')
         < calls[1].indexOf('modules/character-build.js'));
     assert(calls[1].includes('modules/character-build/character-build-loadout-presenter.js'));
+    assert(calls[1].includes('modules/character-build/character-build-feedback.js'));
     assert(calls[1].includes('modules/loadout-picker/loadout-picker-candidate-pane.js'));
     assert(calls[1].includes('modules/character-build/character-build-transport.js'));
     assert(calls[1].includes('modules/character-build/character-build-candidate-channel.js'));
@@ -172,6 +173,7 @@ async function main() {
     ], 'stash cold-open closure must stay session/transport-only and keep load order');
     [
         'modules/character-build.js',
+        'modules/character-build/character-build-feedback.js',
         'modules/character-build-view.js',
         'modules/character-appearance-preview.js',
         'modules/dressup-doll-renderer.js',

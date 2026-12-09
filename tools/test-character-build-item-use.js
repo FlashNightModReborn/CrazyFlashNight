@@ -425,14 +425,14 @@ check('inline success survives the automatic candidate refresh until the next us
         setAttribute:function(name, value) { this.attributes[name] = String(value); }
     };
     const selections = [];
-    const view = {
+    const view = Object.assign(Object.create(CharacterBuildView.prototype), {
         _destroyed:false,
         _notice:notice,
         _itemUseResultNotice:'',
         _interactionState:'idle',
-        _showStatusNotice:CharacterBuildView.prototype._showStatusNotice,
+        _confirmTimer:null,
         _selectSlot:function(key) { selections.push(key); return true; }
-    };
+    });
     assert.strictEqual(CharacterBuildView.prototype.showItemUseResult.call(
         view, '已服用「加强抗生素药剂」。'), true);
     CharacterBuildView.prototype._showBrowsingNotice.call(view, '候选与数量已同步。');
