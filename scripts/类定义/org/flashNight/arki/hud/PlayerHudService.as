@@ -51,6 +51,7 @@ class org.flashNight.arki.hud.PlayerHudService {
     private static var focusUnitInfoEnabled:Boolean = false;
     private static var focusTargetCapacity:Number = 4;
     private static var buffDetailsEnabled:Boolean = false;
+    private static var buffVisualsEnabled:Boolean = false;
     private static var lastFull:Number = 0;
     private static var lastProjectionError:Number = -10000;
     private static var profileEnabled:Boolean = false;
@@ -298,12 +299,13 @@ class org.flashNight.arki.hud.PlayerHudService {
         }
         if (p.focusUnitInfo === true) focusUnitInfoEnabled = true;
         if (p.buffDetails === true) { buffDetailsEnabled = true; buffProjection.setDetailsEnabled(true); }
+        if (p.buffVisuals === true) { buffVisualsEnabled = true; buffProjection.setVisualsEnabled(true); }
         forceFull = true;
     }
     public static function tick():Void {
         if (org.flashNight.arki.render.WorkerProjectionPolicy.isNone("playerHud")) return;
         var online:Boolean = _root.server.isSocketConnected === true;
-        if (!online) { connected = false; deckDetailsEnabled = false; buffProjection.setDeckDetails(false); allyRosterEnabled = false; unitHotEnabled = false; weaponVisualsEnabled = false; ammoDetailsEnabled = false; resourceHintsEnabled = false; poiseDetailsEnabled = false; shieldDetailsEnabled = false; poiseVisualsEnabled = false; coldSkillsEnabled = false; focusTargetEnabled = false; focusTargetsEnabled = false; focusUnitInfoEnabled = false; focusTargetCapacity = 4; buffDetailsEnabled = false; buffProjection.setDetailsEnabled(false); forceFull = true; FrameBroadcaster.setPlayerHudPayload(null); return; }
+        if (!online) { connected = false; deckDetailsEnabled = false; buffProjection.setDeckDetails(false); allyRosterEnabled = false; unitHotEnabled = false; weaponVisualsEnabled = false; ammoDetailsEnabled = false; resourceHintsEnabled = false; poiseDetailsEnabled = false; shieldDetailsEnabled = false; poiseVisualsEnabled = false; coldSkillsEnabled = false; focusTargetEnabled = false; focusTargetsEnabled = false; focusUnitInfoEnabled = false; focusTargetCapacity = 4; buffDetailsEnabled = false; buffProjection.setDetailsEnabled(false); buffVisualsEnabled = false; buffProjection.setVisualsEnabled(false); forceFull = true; FrameBroadcaster.setPlayerHudPayload(null); return; }
         if (!connected) { connected = true; forceFull = true; }
         var unit:Object = hero();
         // 热路径只观察外层屏障；重算仍由领域冷路及显式读取负责。

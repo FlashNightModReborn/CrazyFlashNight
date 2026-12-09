@@ -55,7 +55,7 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillPower {
     private static function timed(manager:BuffManager, id:String, label:String, type:String, value:Number, frames:Number):Void {
         var modifier:PodBuff = new PodBuff("长枪属性.power", type, value);
         var effect:MetaBuff = new MetaBuff([modifier], [new TimeLimitComponent(frames)], 0);
-        effect.hudInfo = {name:label, polarity:"benefit", description:"长枪威力" + (type == BuffCalculationType.ADD ? " +" : " ×") + value};
+        effect.hudInfo = {name:label, polarity:"benefit", icon:"buff_atk_weapon_power", description:"长枪威力" + (type == BuffCalculationType.ADD ? " +" : " ×") + value};
         manager.addBuffImmediate(effect, id);
     }
 }

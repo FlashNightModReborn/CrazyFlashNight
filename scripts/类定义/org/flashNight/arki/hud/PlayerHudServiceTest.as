@@ -20,6 +20,7 @@ class org.flashNight.arki.hud.PlayerHudServiceTest {
         testVitalsAndWire();
         testBuffOwnership();
         testBuffDetailsCapability();
+        testBuffVisualsCapability();
         testDrugTooltipProjection();
         testDrugUnequip();
         testRealMovieClipGeneration();
@@ -47,6 +48,20 @@ class org.flashNight.arki.hud.PlayerHudServiceTest {
             "Host negotiation enables the optional Buff detail projection");
         service.buffProjection = oldProjection;
         service.buffDetailsEnabled = oldEnabled;
+        service.forceFull = oldFull;
+    }
+    private static function testBuffVisualsCapability():Void {
+        var service:Object = org.flashNight.arki.hud.PlayerHudService;
+        var oldProjection:Object = service.buffProjection;
+        var oldEnabled:Boolean = service.buffVisualsEnabled;
+        var oldFull:Boolean = service.forceFull;
+        var calls:Array = [];
+        service.buffProjection = {setVisualsEnabled:function(value:Boolean):Void { calls.push(value); }};
+        PlayerHudService.testOnlyConfigure({buffVisuals:true});
+        check(service.buffVisualsEnabled === true && calls.length == 1 && calls[0] === true,
+            "Host negotiation enables the optional Buff icon projection");
+        service.buffProjection = oldProjection;
+        service.buffVisualsEnabled = oldEnabled;
         service.forceFull = oldFull;
     }
     private static function testDrugTooltipProjection():Void {

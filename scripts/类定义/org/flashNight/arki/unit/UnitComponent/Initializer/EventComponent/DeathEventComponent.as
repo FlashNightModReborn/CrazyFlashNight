@@ -109,7 +109,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.DeathEve
                 new PodBuff("空手攻击力", BuffCalculationType.MULTIPLY, 2),
                 new PodBuff("防御力", BuffCalculationType.MULTIPLY, 2)
             ], [], 0);
-            rage.hudInfo = {name:"暴怒", description:"尸母死亡带来的永久增益；每层提高100%攻击与防御。", polarity:"benefit", stacks:1};
+            rage.hudInfo = {name:"暴怒", description:"尸母死亡带来的永久增益；每层提高100%攻击与防御。", polarity:"benefit", stacks:1, icon:"buff_enemy_rage"};
             if (ally.buffManager.addBuffStack(rage, "尸母暴怒") != null) {
                 ally.buffManager.update(0);
                 affected++;

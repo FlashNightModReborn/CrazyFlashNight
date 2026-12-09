@@ -417,6 +417,7 @@ function Get-Cf7ProductionChecks {
         'assets\dialogue-ui\buttons\drag-over.svg', 'assets\dialogue-ui\buttons\drag-down.svg',
         'generated\font-catalog.json', 'generated\font-catalog.css', 'generated\font-catalog.js',
         'assets\fonts\font-pack-manifest.json',
+        'assets\buff-icons\manifest.json',
         'assets\sleep\manifest.json', 'assets\sleep\day-face.svg', 'assets\sleep\night-face.svg',
         'assets\sleep\day-card.svg', 'assets\sleep\night-card.svg', 'assets\sleep\palette.js', 'css\sleep\tokens.css'
     )
@@ -441,6 +442,8 @@ function Get-Cf7ProductionChecks {
         -Arguments @((Join-Path $ProjectRoot 'tools\audit-map-scale-experience.js')) -WorkingDirectory $ProjectRoot
     $checks += New-Cf7CommandCheck -Name 'native-cursor-contract' -FilePath $node `
         -Arguments @((Join-Path $ProjectRoot 'tools\audit-native-cursor-assets.js')) -WorkingDirectory $ProjectRoot
+    $checks += New-Cf7CommandCheck -Name 'buff-icons-assets-current' -FilePath $python `
+        -Arguments @((Join-Path $ProjectRoot 'tools\import-buff-icons.py'), '--check') -WorkingDirectory $ProjectRoot
     $checks += New-Cf7RequiredPathsCheck -Name 'required-launcher-data-assets' `
         -Root (Join-Path $ProjectRoot 'launcher\data') `
         -Paths @('save_repair_dict.json', 'save_schema.json', 'guidance-catalog.json', 'tutorial-journeys.json', 'scene-transition\catalog.manifest.json')

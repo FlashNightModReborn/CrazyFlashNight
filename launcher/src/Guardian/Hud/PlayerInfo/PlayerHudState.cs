@@ -58,6 +58,7 @@ internal sealed record PlayerHudBuff(string Id, bool Timed, double Total, double
 {
     internal PlayerHudEffectSource? Source { get; init; }
     internal string Role { get; init; } = "";
+    internal string Icon { get; init; } = "";
 }
 internal sealed record PlayerHudFocusTarget(long Id, string Role, string Name, double Hp, double HpMax,
     string Icon = "", IReadOnlyDictionary<string, string>? Doll = null, string PortraitKey = "", int Hits = 0, bool Compact = false,
@@ -468,7 +469,7 @@ internal sealed partial class PlayerHudState
         var ids = new HashSet<string>(StringComparer.Ordinal);
         return rows.Select(t =>
         {
-            var b = Object(t); Keys(b, "id", "timed", "total", "remaining", "info", "incarnation", "group", "activation", "mods", "source", "role");
+            var b = Object(t); Keys(b, "id", "timed", "total", "remaining", "info", "incarnation", "group", "activation", "mods", "source", "role", "icon");
             var id = Text(b["id"], 96); if (id.Length == 0 || !ids.Add(id)) throw new FormatException("buff_id");
             var total = Number(b["total"]); var remain = Number(b["remaining"]);
             if (total < 0 || remain < 0) throw new FormatException("buff_timer");
@@ -482,7 +483,7 @@ internal sealed partial class PlayerHudState
             }
             return new PlayerHudBuff(id, Boolean(b["timed"]), total, remain, name, description, polarity, stacks,
                 OptionalText(b["incarnation"], 96), ReadBuffGroup(b["group"]), ReadBuffActivation(b["activation"]), ReadBuffMods(b["mods"]))
-                { Source = ReadEffectSource(b["source"]), Role = OptionalText(b["role"], 32) };
+                { Source = ReadEffectSource(b["source"]), Role = OptionalText(b["role"], 32), Icon = OptionalText(b["icon"], 64) };
         }).ToArray();
     }
 

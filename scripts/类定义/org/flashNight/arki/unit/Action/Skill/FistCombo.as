@@ -42,10 +42,10 @@ class org.flashNight.arki.unit.Action.Skill.FistCombo extends MetaBuff {
         count = stacks;
         detonated = isDetonate;
         if (isDetonate) {
-            hudInfo = {name:"空手连携·爆发", polarity:"benefit", stacks:stacks,
+            hudInfo = {name:"空手连携·爆发", polarity:"benefit", stacks:stacks, icon:"buff_combo_fist_burst",
                 description:"空手威力 +" + (stacks * RATE * 100) + "%（" + stacks + " 层，每层 1%）。技能结束后层数清空。"};
         } else {
-            hudInfo = {name:"空手连携", polarity:"benefit", stacks:stacks,
+            hudInfo = {name:"空手连携", polarity:"benefit", stacks:stacks, icon:"buff_combo_fist",
                 description:"常态无加成（" + stacks + " 层，上限 20 层）。释放空手强力技时按层数增伤（每层 1%），技能结束后清空。连续换招叠层，同招只续时不加层。"};
         }
     }

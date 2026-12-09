@@ -1,0 +1,482 @@
+{
+  "_meta": {
+    "schema": "cf7-buff-icons.v1",
+    "generator": "tools/import-buff-icons.py",
+    "sourcePack": "CF7_Buff_Icons_Pack_v1",
+    "count": 47,
+    "format": "webp-lossless",
+    "width": 128,
+    "height": 128,
+    "totalBytes": 707824
+  },
+  "buff_atk_damage": {
+    "f1": "buff_atk_damage.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 13658,
+    "sha256": "F01E60968463EA9819CC9AC3DE4218C7814D27EB6D3153F33D60AE93700EC0F5",
+    "name": "伤害加成",
+    "category": "火力与输出类",
+    "polarity": "benefit"
+  },
+  "buff_atk_unarmed": {
+    "f1": "buff_atk_unarmed.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 13904,
+    "sha256": "F34C9A60FA70DBF8E6F81DFF3B5644B0070D0DA71789EFF88C1424D6B9F9CFFB",
+    "name": "空手攻击强化",
+    "category": "火力与输出类",
+    "polarity": "benefit"
+  },
+  "buff_atk_weapon_power": {
+    "f1": "buff_atk_weapon_power.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 13858,
+    "sha256": "7910030D26D9EC1722DA2D02D0C82ADE46B4B359C0AADAEACBD25B2DC4B58382",
+    "name": "武器威力强化",
+    "category": "火力与输出类",
+    "polarity": "benefit"
+  },
+  "buff_crit_rate": {
+    "f1": "buff_crit_rate.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 13880,
+    "sha256": "E6D8A2D65A8A5988F03A58192673CF53FC0C341E9729AF7C344C19F50380D0F4",
+    "name": "暴击率提升",
+    "category": "火力与输出类",
+    "polarity": "benefit"
+  },
+  "buff_combo_blade": {
+    "f1": "buff_combo_blade.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 14180,
+    "sha256": "A42ADEBD20107D2EB6DFF0E3E7F868F6D68CDEF72CE9A77090825335E8ECC90D",
+    "name": "冷兵器连携",
+    "category": "火力与输出类",
+    "polarity": "benefit"
+  },
+  "buff_combo_blade_detonate": {
+    "f1": "buff_combo_blade_detonate.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 15664,
+    "sha256": "378F955D6F433B0752547CF7106D655FF2F39E5ADCB3405A9CAE90475660CA85",
+    "name": "冷兵器连携·引爆",
+    "category": "火力与输出类",
+    "polarity": "benefit"
+  },
+  "buff_combo_fist": {
+    "f1": "buff_combo_fist.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 14858,
+    "sha256": "FA63C6B9A49AA2F9C04DB078F407D00D6D03D9D0E0BEAC76DDEB3981DDF7D696",
+    "name": "空手连携",
+    "category": "火力与输出类",
+    "polarity": "benefit"
+  },
+  "buff_combo_fist_burst": {
+    "f1": "buff_combo_fist_burst.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 15642,
+    "sha256": "8FB44D911C4CD09A6C809D49427B45087568BD12B802790B17E904F6329EE85F",
+    "name": "空手连携·爆发",
+    "category": "火力与输出类",
+    "polarity": "benefit"
+  },
+  "buff_weapon_deadhand_overload": {
+    "f1": "buff_weapon_deadhand_overload.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 14760,
+    "sha256": "1AA435AB6177013C63008F63955CA5AB31F2BC8478DB3F97BDD6879F418DEBE0",
+    "name": "死者之手·超载",
+    "category": "火力与输出类",
+    "polarity": "benefit"
+  },
+  "buff_weapon_poison_coat": {
+    "f1": "buff_weapon_poison_coat.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 12776,
+    "sha256": "5AB6F4959C163FEF88155CADE95F5A7C3E202C3E5234F1621036E071A173188A",
+    "name": "武器淬毒强化",
+    "category": "火力与输出类",
+    "polarity": "benefit"
+  },
+  "buff_def_armor": {
+    "f1": "buff_def_armor.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 14682,
+    "sha256": "54A7267722778E0C6338D95CDB048E5DD348A4E0DDDFDCE98DFAFF0080D1550C",
+    "name": "防御力提升",
+    "category": "防御与承伤类",
+    "polarity": "benefit"
+  },
+  "buff_def_toughness": {
+    "f1": "buff_def_toughness.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 18940,
+    "sha256": "3A72D413BB7567218D4A8786A1A8055C79EC7753995B679FC45EB6469FA98AD4",
+    "name": "韧性 / 抗打断",
+    "category": "防御与承伤类",
+    "polarity": "benefit"
+  },
+  "buff_def_superarmor": {
+    "f1": "buff_def_superarmor.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 19258,
+    "sha256": "986DFC389EA915F2BDEB7636B814B0C2E5116FFC396EE582AC665A298C3C51C4",
+    "name": "霸体减伤",
+    "category": "防御与承伤类",
+    "polarity": "benefit"
+  },
+  "buff_shield_energy": {
+    "f1": "buff_shield_energy.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 17042,
+    "sha256": "4A33A467F3F845E42B97A3E503797340E4B6F49C73C0BECCBEF604A01D1ED116",
+    "name": "能量护盾 / 承伤屏障",
+    "category": "防御与承伤类",
+    "polarity": "benefit"
+  },
+  "buff_set_unified61_shield": {
+    "f1": "buff_set_unified61_shield.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 16844,
+    "sha256": "3B3A27547085CC8E7C1AE4D3B6F55559CCD0782F89B0A6610824A46A0507B260",
+    "name": "统合61 · 缓冲护盾",
+    "category": "防御与承伤类",
+    "polarity": "benefit"
+  },
+  "buff_set_unified61_assist": {
+    "f1": "buff_set_unified61_assist.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 16236,
+    "sha256": "81956C47403F187F66E1BC1D07FE549BE84934BD4D99AB524DB99386DAB99F0C",
+    "name": "统合61 · 全装助力",
+    "category": "防御与承伤类",
+    "polarity": "neutral"
+  },
+  "buff_set_blademaster_wrist": {
+    "f1": "buff_set_blademaster_wrist.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 13958,
+    "sha256": "3039B35FB13827F48C12B41477E31E47CC6FA6F5CE9B3E1E488FE5E64AF51651",
+    "name": "剑圣腕刃强化",
+    "category": "防御与承伤类",
+    "polarity": "benefit"
+  },
+  "buff_regen_hp": {
+    "f1": "buff_regen_hp.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 10290,
+    "sha256": "FE67D66DB3D0E75BA86AB4D5280FB652C38F822A09921F498FA2C853B207FE21",
+    "name": "生命持续回复",
+    "category": "续航与机动类",
+    "polarity": "benefit"
+  },
+  "buff_regen_mp": {
+    "f1": "buff_regen_mp.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 14116,
+    "sha256": "CF183EB2C4C774A4B4DBBD2E6D2054C27B6FE253E432A9EA1BD489877809DDCA",
+    "name": "魔力/内力持续回复",
+    "category": "续航与机动类",
+    "polarity": "benefit"
+  },
+  "buff_speed_move": {
+    "f1": "buff_speed_move.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 16764,
+    "sha256": "1E67BF9CDA5F3A2676E0AC7EFEA45F68F5E8CE07913D0F3A8983019D0C915E72",
+    "name": "移动速度提升",
+    "category": "续航与机动类",
+    "polarity": "benefit"
+  },
+  "buff_evasion": {
+    "f1": "buff_evasion.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 13860,
+    "sha256": "EE0EB4D98C5C80DF43148C081735418ADC614C28438C30CA0979E0864E6A8BB1",
+    "name": "闪避 / 机动躲闪",
+    "category": "续航与机动类",
+    "polarity": "benefit"
+  },
+  "buff_stealth_aim": {
+    "f1": "buff_stealth_aim.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 15962,
+    "sha256": "9BA09B677FD5FAF2C6806E1FCB818BEAA64F950073F2693D27755FBFFD8C1052",
+    "name": "潜行狙击 / 战术瞄准",
+    "category": "续航与机动类",
+    "polarity": "benefit"
+  },
+  "buff_generic_compound": {
+    "f1": "buff_generic_compound.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 13622,
+    "sha256": "D89706A5333391EDF0CCCDC3CA54F54E68FC4A7E30451FE34E973952DDF7DE16",
+    "name": "复合 / 未命名状态兜底",
+    "category": "续航与机动类",
+    "polarity": "neutral"
+  },
+  "buff_res_all": {
+    "f1": "buff_res_all.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 15286,
+    "sha256": "470A2C3E30DEF0373E5631735DBDE8842816F9AB3AE98EE11E861E45F1CC87FF",
+    "name": "全属性抗性提升",
+    "category": "抗性防护类",
+    "polarity": "neutral"
+  },
+  "buff_res_energy": {
+    "f1": "buff_res_energy.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 14932,
+    "sha256": "65CDEB1D3885CC840A040AEBADED00F836C7EF906B94F88ED1B85AE6B11C61BB",
+    "name": "能量抗性提升",
+    "category": "抗性防护类",
+    "polarity": "neutral"
+  },
+  "buff_res_electric": {
+    "f1": "buff_res_electric.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 11082,
+    "sha256": "CED21772B3200E0F79A556D799A9511A7BD122234FA0CAAF070D31AAAD253768",
+    "name": "电抗性提升",
+    "category": "抗性防护类",
+    "polarity": "neutral"
+  },
+  "buff_res_heat": {
+    "f1": "buff_res_heat.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 12008,
+    "sha256": "44B928AEEAFFBD372A3656AE7D27022419B9FBB2336FA205007B7BC38D88BC1C",
+    "name": "热抗性提升",
+    "category": "抗性防护类",
+    "polarity": "neutral"
+  },
+  "buff_res_cold": {
+    "f1": "buff_res_cold.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 13788,
+    "sha256": "5E416321A358222A3096DD570270157E95B1C98485800161E2439F415B923EA4",
+    "name": "冷抗性提升",
+    "category": "抗性防护类",
+    "polarity": "neutral"
+  },
+  "buff_res_wave": {
+    "f1": "buff_res_wave.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 12590,
+    "sha256": "AC625ECAD392EDB1BECFAA3E576728D4FB69233389F5CAA6B4CB0B53C8D4A420",
+    "name": "波抗性提升",
+    "category": "抗性防护类",
+    "polarity": "neutral"
+  },
+  "buff_res_erosion": {
+    "f1": "buff_res_erosion.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 14198,
+    "sha256": "5ED62BE6FF764ADE8E4C73C015037094553113DE6A5CD1A7C70BD88E19A454DB",
+    "name": "蚀抗性提升",
+    "category": "抗性防护类",
+    "polarity": "neutral"
+  },
+  "buff_res_poison": {
+    "f1": "buff_res_poison.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 11488,
+    "sha256": "BB87C8A36C2230CF6EBCDFB67B80C7BD0F58F8FC00B9ED4D8CCA1184A04A93EF",
+    "name": "毒抗性提升",
+    "category": "抗性防护类",
+    "polarity": "neutral"
+  },
+  "buff_res_impact": {
+    "f1": "buff_res_impact.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 11666,
+    "sha256": "131A93BF504D5F0743B907341AEFAE881A602A9160884A60B4CB117FF1B80FF6",
+    "name": "冲抗性提升",
+    "category": "抗性防护类",
+    "polarity": "neutral"
+  },
+  "debuff_def_down": {
+    "f1": "debuff_def_down.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 13728,
+    "sha256": "EAEF493505BE69BD253BCC833A9016D5E21BE248A22E0AFCFDCA43F588BFCF3C",
+    "name": "防御力降低",
+    "category": "减益与控场类",
+    "polarity": "harm"
+  },
+  "debuff_vulnerable": {
+    "f1": "debuff_vulnerable.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 17070,
+    "sha256": "99A6835BE6D3B36ADBBA2B68579D403B3793B31967A591AE0583DED51535A61B",
+    "name": "易伤 / 承伤增加",
+    "category": "减益与控场类",
+    "polarity": "harm"
+  },
+  "debuff_slow_root": {
+    "f1": "debuff_slow_root.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 18520,
+    "sha256": "24CD4E475575E24A6141077AED67C1002FFE1666F5AE9B37D0D28592B6AF17DD",
+    "name": "减速 / 行动受限",
+    "category": "减益与控场类",
+    "polarity": "harm"
+  },
+  "debuff_scan_mark": {
+    "f1": "debuff_scan_mark.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 16214,
+    "sha256": "F697BC32FD43A4FCC4C0051F35775C83CCD361E03664F50A20DC50103A89343A",
+    "name": "扫描标记 / 弱点锁定",
+    "category": "减益与控场类",
+    "polarity": "harm"
+  },
+  "debuff_poison": {
+    "f1": "debuff_poison.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 15066,
+    "sha256": "B4717F034DEA0CC06F9B8904B5A2C611D91774773BC1D90625C4170F14D950A5",
+    "name": "剧毒侵蚀 / 中毒",
+    "category": "减益与控场类",
+    "polarity": "harm"
+  },
+  "debuff_etch_bomb": {
+    "f1": "debuff_etch_bomb.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 16484,
+    "sha256": "8331E5BEE1CC8B26AE555142668D3AF4039F638EE4246E870754FF4972C1B35B",
+    "name": "蚀刻延迟引爆",
+    "category": "减益与控场类",
+    "polarity": "harm"
+  },
+  "debuff_res_down": {
+    "f1": "debuff_res_down.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 15878,
+    "sha256": "0AFA37F2C844BD32F1C6729FA6A0653B7B53E227E8B9F6F5D265DBACF5322D77",
+    "name": "抗性削弱 / 脆化",
+    "category": "减益与控场类",
+    "polarity": "harm"
+  },
+  "debuff_paralysis": {
+    "f1": "debuff_paralysis.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 17038,
+    "sha256": "4909ACA94EEF05E4948F9BB5FF1C6592C0A5F0888546C7CE7FEA523AFDEF9237",
+    "name": "麻痹 / 感电滞涩",
+    "category": "减益与控场类",
+    "polarity": "harm"
+  },
+  "debuff_burn": {
+    "f1": "debuff_burn.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 15192,
+    "sha256": "24BBCCC5C1288B342492A9D6DDF2589C1B46B46D10CC45E45889348F5013A9C3",
+    "name": "灼烧 / 过热",
+    "category": "减益与控场类",
+    "polarity": "harm"
+  },
+  "buff_set_huofeng_flail": {
+    "f1": "buff_set_huofeng_flail.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 16644,
+    "sha256": "6560F9BA6F3BB3877A9A990A40EAD377416E31C54373AB33B37E636F2B4EDF98",
+    "name": "火凤链锤形态",
+    "category": "特殊形态与机制类",
+    "polarity": "neutral"
+  },
+  "buff_set_huofeng_nirvana": {
+    "f1": "buff_set_huofeng_nirvana.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 17556,
+    "sha256": "183BDCFB0F907362EF5FF723C41AA2C80E53143D371E1F0E3353D474D489E7D1",
+    "name": "涅槃 / 涅槃复苏",
+    "category": "特殊形态与机制类",
+    "polarity": "neutral"
+  },
+  "buff_skill_lion_might": {
+    "f1": "buff_skill_lion_might.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 17822,
+    "sha256": "AC535E480F1C1969429EA3A2C4D4A764753FE7A38D4BEA11AD50B3F98473B959",
+    "name": "狮子之力",
+    "category": "特殊形态与机制类",
+    "polarity": "benefit"
+  },
+  "buff_music_rhythm": {
+    "f1": "buff_music_rhythm.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 16044,
+    "sha256": "BFD9D521C1C3CC675311962C74BD5B50C18DD402EF73CD9C01A69D3DBFD73C7E",
+    "name": "音律 / 摇滚增幅",
+    "category": "特殊形态与机制类",
+    "polarity": "benefit"
+  },
+  "buff_enemy_rage": {
+    "f1": "buff_enemy_rage.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 15946,
+    "sha256": "8AA01B8E554BDC1F02EACD0E801FBFA5255B07413DA6B6DA4AB15483589B2776",
+    "name": "暴怒 / 狂暴",
+    "category": "特殊形态与机制类",
+    "polarity": "benefit"
+  },
+  "debuff_freeze": {
+    "f1": "debuff_freeze.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 16830,
+    "sha256": "C363457552CFA5CB9C33798328FF841E3A2E9864837CE01060AE6110291B6D93",
+    "name": "冻结 / 极寒迟缓",
+    "category": "特殊形态与机制类",
+    "polarity": "harm"
+  }
+}

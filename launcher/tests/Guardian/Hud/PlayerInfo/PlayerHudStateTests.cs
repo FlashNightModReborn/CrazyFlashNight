@@ -118,7 +118,9 @@ public sealed class PlayerHudStateTests
             row => row["activation"] = new JObject { ["active"] = false, ["remaining"] = 1, ["total"] = 90 },
             row => row["mods"] = new JArray(Enumerable.Range(0, 9).Select(_ => row["mods"][0]!.DeepClone())),
             row => row["mods"][0]["value"] = double.NaN,
-            row => row["mods"][0]["calc"] = ""
+            row => row["mods"][0]["calc"] = "",
+            row => row["icon"] = new string('x', 65),
+            row => row["icon"] = 123
         };
         foreach (var change in invalid)
         {
@@ -127,6 +129,38 @@ public sealed class PlayerHudStateTests
             packet["groups"]["buffs"] = rows; change((JObject)rows[1]);
             Assert.False(state.Receive(Encode(packet), 2)); Assert.Same(accepted, state.Snapshot);
         }
+    }
+
+    [Fact]
+    public void BuffIconWireAdoptionAndLegacyCompatibility()
+    {
+        var state = new PlayerHudState();
+        Assert.True(state.Receive(Encode(Full()), 1));
+        Assert.Equal("", state.Snapshot.Buffs[0].Icon);
+        Assert.Equal("", Assert.Single(state.Snapshot.BuffCards).Icon);
+
+        var packet = Full(1, 2);
+        var primary = DetailedBuff("controller", primary: true, active: true);
+        primary["icon"] = "buff_set_blademaster_wrist";
+        var secondary = DetailedBuff("effect", active: true);
+        var standalone = new JObject
+        {
+            ["id"] = "1:combo", ["timed"] = true, ["total"] = 600, ["remaining"] = 500,
+            ["icon"] = "buff_combo_blade",
+            ["info"] = new JObject { ["name"] = "冷兵器连携", ["description"] = "层数增益", ["polarity"] = "benefit", ["stacks"] = 5 }
+        };
+        packet["groups"]["buffs"] = new JArray(primary, secondary, standalone);
+        Assert.True(state.Receive(Encode(packet), 2));
+        Assert.Equal("buff_set_blademaster_wrist", state.Snapshot.Buffs[0].Icon);
+        Assert.Equal("buff_combo_blade", state.Snapshot.Buffs[2].Icon);
+        Assert.Equal(2, state.Snapshot.BuffCards.Length);
+
+        var groupedCard = state.Snapshot.BuffCards.Single(c => c.Id == "controller");
+        var comboCard = state.Snapshot.BuffCards.Single(c => c.Id == "1:combo");
+        Assert.Equal("buff_set_blademaster_wrist", groupedCard.Icon);
+        Assert.Equal("buff_combo_blade", comboCard.Icon);
+        Assert.True(PlayerHudBuffCard.SameDisplay(comboCard, comboCard with { }));
+        Assert.False(PlayerHudBuffCard.SameDisplay(comboCard, comboCard with { Icon = "buff_combo_blade_detonate" }));
     }
 
     [Fact]

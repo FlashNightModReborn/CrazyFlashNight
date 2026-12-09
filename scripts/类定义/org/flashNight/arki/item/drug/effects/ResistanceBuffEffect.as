@@ -133,8 +133,20 @@ class org.flashNight.arki.item.drug.effects.ResistanceBuffEffect implements IDru
         var components:Array = [];
         if (duration > 0) components.push(new TimeLimitComponent(duration));
 
+        var isResDebuff:Boolean = (isNaN(value) || value < 0) && (isNaN(mult) || mult < 1);
+        var resIcon:String = isResDebuff ? "debuff_res_down" : "buff_res_all";
+        if (!isResDebuff && property && property.length > 0) {
+            if (property == "基础") resIcon = "buff_res_energy";
+            else if (property == "电") resIcon = "buff_res_electric";
+            else if (property == "热") resIcon = "buff_res_heat";
+            else if (property == "冷") resIcon = "buff_res_cold";
+            else if (property == "波") resIcon = "buff_res_wave";
+            else if (property == "蚀") resIcon = "buff_res_erosion";
+            else if (property == "毒") resIcon = "buff_res_poison";
+            else if (property == "冲") resIcon = "buff_res_impact";
+        }
         var metaBuff:MetaBuff = new MetaBuff(childBuffs, components, 0);
-        metaBuff.hudInfo = {name:ctx.itemName, description:"药剂效果，调整元素抗性；实际强度以角色属性为准。", polarity:"neutral", stacks:0};
+        metaBuff.hudInfo = {name:ctx.itemName, description:"药剂效果，调整元素抗性；实际强度以角色属性为准。", polarity:"neutral", stacks:0, icon:resIcon};
         if (ctx.hudSource != null) metaBuff.hudInfo.source = ctx.hudSource;
         if (property == "基础") metaBuff.hudInfo.role = "eres";
         var registeredId:String = target.buffManager.addBuff(metaBuff, buffId);

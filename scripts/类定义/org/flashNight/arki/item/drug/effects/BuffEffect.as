@@ -118,13 +118,41 @@ class org.flashNight.arki.item.drug.effects.BuffEffect implements IDrugEffect {
         var metaBuff:MetaBuff = new MetaBuff(childBuffs, components, 0);
 
         var polarity:String = (buffId != null && String(buffId).indexOf("debuff_") == 0) ? "harm" : "neutral";
-        metaBuff.hudInfo = {name:ctx.itemName, description:"药剂效果，影响属性：" + property, polarity:polarity, stacks:0};
+        metaBuff.hudInfo = {name:ctx.itemName, description:"药剂效果，影响属性：" + property, polarity:polarity, stacks:0,
+            icon:resolveIcon(property, calcType, value, polarity)};
         if (ctx.hudSource != null) metaBuff.hudInfo.source = ctx.hudSource;
         var registeredId:String = buffManager.addBuff(metaBuff, buffId);
         ctx.registerDomainBuffId(registeredId);
         buffManager.update(0); // 立即生效
 
         return true;
+    }
+
+    private function resolveIcon(property:String, calcType:String, value:Number, polarity:String):String {
+        var isNeg:Boolean = (calcType == BuffCalculationType.MULTIPLY ||
+            calcType == BuffCalculationType.MULT_POSITIVE ||
+            calcType == BuffCalculationType.MULT_NEGATIVE) ? (value < 1) : (value < 0);
+        if (property == "空手攻击力") return "buff_atk_unarmed";
+        if (property == "刀属性.power" || property == "长枪属性.power" || property == "手枪属性.power" || property == "手枪2属性.power") {
+            return "buff_atk_weapon_power";
+        }
+        if (property == "暴击率") return "buff_crit_rate";
+        if (property == "防御力") return (isNeg || polarity == "harm") ? "debuff_def_down" : "buff_def_armor";
+        if (property == "韧性系数" || property == "韧性加成") return "buff_def_toughness";
+        if (property == "damageTakenMultiplier") {
+            var isVuln:Boolean = (calcType == BuffCalculationType.ADD ||
+                calcType == BuffCalculationType.PERCENT ||
+                calcType == BuffCalculationType.ADD_POSITIVE) ? (value > 0) : (value > 1);
+            return isVuln ? "debuff_vulnerable" : "buff_def_superarmor";
+        }
+        if (property == "行走X速度" || property == "移动速度" || property == "速度" || property == "起跳速度") {
+            return (isNeg || polarity == "harm") ? "debuff_slow_root" : "buff_speed_move";
+        }
+        if (property == "躲闪率" || property == "闪避加成") return "buff_evasion";
+        if (property == "伤害加成" || property == "攻击力" || property == "攻击") {
+            return polarity == "harm" ? "debuff_vulnerable" : "buff_atk_damage";
+        }
+        return polarity == "harm" ? "debuff_vulnerable" : "buff_generic_compound";
     }
 
     /**

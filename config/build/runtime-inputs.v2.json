@@ -287,6 +287,7 @@
         "tools/audit-map-webp-assets.js",
         "tools/audit-main-branch-admission.ps1",
         "tools/audit-native-cursor-assets.js",
+        "tools/import-buff-icons.py",
         "tools/audit-pet-roster-types.ps1",
         "tools/audit-workbench-ui.js",
         "tools/audit-web-icon-render-entrypoints.js",
@@ -773,6 +774,12 @@
         {
           "path": "tools/steamdeck-locale",
           "includeExtensions": [".c"],
+          "excludePaths": [],
+          "excludePrefixes": []
+        },
+        {
+          "path": "launcher/web/assets/buff-icons",
+          "includeExtensions": [".json", ".webp"],
           "excludePaths": [],
           "excludePrefixes": []
         }

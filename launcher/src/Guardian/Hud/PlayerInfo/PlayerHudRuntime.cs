@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.IO;
 using System.Windows.Forms;
 using CF7Launcher.Guardian.Hud.Loot;
 using CF7Launcher.Guardian.InputOwnership;
@@ -60,7 +61,9 @@ internal sealed class PlayerHudRuntime : IPanelHudCompanion, IDisposable
             _sharedInput=new PlayerHudPointerInput(_bottomWidget,()=>_sharedActive && _bottom.SharedInputAvailable);
             _mainInput=shareMainHud?existingHud.CreateWorldInput(anchor):null;
             _bottom.AddWidget(_bottomWidget);
-            _bottom.AddWidget(new PlayerHudBuffWidget(anchor, controller));
+            var buffIconsRoot = string.IsNullOrWhiteSpace(iconsRoot) ? null
+                : Path.GetFullPath(Path.Combine(iconsRoot, "..", "assets", "buff-icons"));
+            _bottom.AddWidget(new PlayerHudBuffWidget(anchor, controller, buffIconsRoot));
             _bottom.AddWidget(_resourceTooltip.Widget);
             _focusTargetWidget = new PlayerHudFocusTargetWidget(anchor, controller, portraitCatalog);
             _buffs.AddWidget(_focusTargetWidget);

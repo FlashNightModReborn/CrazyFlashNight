@@ -43,10 +43,10 @@ class org.flashNight.arki.unit.Action.Skill.BladeCombo extends MetaBuff {
         count = stacks;
         detonated = isDetonate;
         if (isDetonate) {
-            hudInfo = {name:"冷兵器连携·引爆", polarity:"benefit", stacks:stacks,
+            hudInfo = {name:"冷兵器连携·引爆", polarity:"benefit", stacks:stacks, icon:"buff_combo_blade_detonate",
                 description:"引爆！本技能冷兵器威力 +" + (stacks * DETONATE_RATE * 100) + "%（" + stacks + " 层增伤×2，每层 4%）。技能结束后层数清空。"};
         } else {
-            hudInfo = {name:"冷兵器连携", polarity:"benefit", stacks:stacks,
+            hudInfo = {name:"冷兵器连携", polarity:"benefit", stacks:stacks, icon:"buff_combo_blade",
                 description:"冷兵器威力 +" + (stacks * RATE * 100) + "%（" + stacks + " 层，每层 2%，上限 20 层）。连续换招叠层，同招只续时不加层。"};
         }
     }

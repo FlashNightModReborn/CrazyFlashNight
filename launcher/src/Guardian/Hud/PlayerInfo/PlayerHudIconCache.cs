@@ -6,6 +6,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace CF7Launcher.Guardian.Hud.PlayerInfo;
@@ -22,6 +23,27 @@ internal sealed class PlayerHudIconCache : IDisposable
     {
         _root = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
         _manifest = JObject.Parse(File.ReadAllText(Path.Combine(root, "manifest.json")));
+    }
+    internal static PlayerHudIconCache? TryCreate(string? root)
+    {
+        if (string.IsNullOrWhiteSpace(root)) return null;
+        var manifest = Path.Combine(root, "manifest.json");
+        if (!File.Exists(manifest)) return null;
+        try { return new PlayerHudIconCache(root); }
+        catch (Exception e) when (e is ArgumentException or IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null;
+        }
+    }
+    internal Bitmap? TryGet(string key, int pixels)
+    {
+        if (key.Length == 0) return null;
+        try { return Get(key, pixels); }
+        catch (Exception e) when (e is ArgumentException or IOException or ExternalException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _cache[(key, Math.Clamp(pixels, 16, 256))] = null;
+            return null;
+        }
     }
     internal Bitmap? Get(string key, int pixels)
     {
