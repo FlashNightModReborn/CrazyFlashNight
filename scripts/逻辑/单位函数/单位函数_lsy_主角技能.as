@@ -1,5 +1,7 @@
 ﻿
 _root.技能函数 = new Object();
+_root.技能函数.连携技能倍率 = org.flashNight.arki.unit.Action.Skill.ComboExecution.fistMultiplier;
+_root.技能函数.冷兵器连携倍率 = org.flashNight.arki.unit.Action.Skill.BladeCombo.virtualPowerMultiplier;
 _root.技能函数.演奏属性 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.perform;
 _root.技能函数.暴走速度 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.rageSpeed;
 _root.技能函数.聚气内力 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.concentrate;
@@ -511,6 +513,8 @@ _root.技能函数.震血攻击 = function(当前攻击点, Z轴攻击范围, �
 		if(_parent.mp攻击加成){
 			子弹.子弹威力 += _parent.mp攻击加成;
 		}
+		// #396：只放大本次执行的技能威力，资源、破韧、控制与护盾保持原语义。
+		子弹.子弹威力 *= _root.技能函数.连携技能倍率(this, "觉醒震地");
 		子弹.子弹速度 = 0;
 		子弹.击中地图效果 = "";
 		子弹.Z轴攻击范围 = Z轴攻击范围;
@@ -758,6 +762,8 @@ _root.技能函数.龟派气功攻击 = function(当前攻击点, 段数类型, 
 		}
 	}
 
+	// #396：只放大本次执行的技能威力，资源、破韧、控制与护盾保持原语义。
+	子弹.子弹威力 *= _root.技能函数.连携技能倍率(this, "龟派气功");
 	_root.子弹区域shoot传递(子弹);
 }
 

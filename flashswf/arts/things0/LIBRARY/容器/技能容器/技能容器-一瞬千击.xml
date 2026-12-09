@@ -72,6 +72,7 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
 	if(_parent._parent.mp攻击加成){
 		子弹属性.子弹威力 += _parent._parent.mp攻击加成;
 	}
+	子弹属性.子弹威力 *= _root.技能函数.连携技能倍率(_parent, "一瞬千击");
 	子弹属性.子弹速度 = 0;
 	子弹属性.Z轴攻击范围 = 60;
 	子弹属性.击倒率 = 10;
@@ -139,6 +140,7 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
 	if(_parent._parent.mp攻击加成){
 		子弹属性.子弹威力 += _parent._parent.mp攻击加成;
 	}
+	子弹属性.子弹威力 *= _root.技能函数.连携技能倍率(_parent, "一瞬千击");
 	子弹属性.子弹速度 = 0;
 	子弹属性.Z轴攻击范围 = 80;
 	子弹属性.击倒率 = 10;
@@ -268,6 +270,7 @@ _root.技能路由.动画完毕(this,_parent);]]></script>
 	if(_parent._parent.mp攻击加成){
 		子弹威力 += _parent._parent.mp攻击加成;
 	}
+   子弹威力 *= _root.技能函数.连携技能倍率(_parent, "一瞬千击");
    子弹速度 = 0;
    击中地图效果 = "";
    Z轴攻击范围 = 60;

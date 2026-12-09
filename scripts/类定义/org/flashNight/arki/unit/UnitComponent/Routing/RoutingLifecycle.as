@@ -86,7 +86,10 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle {
         var excluded:String = excludeState;
         var endState:String = endBigState;
         var flag:String = floatFlag;
+        // 捕获普通 Object 身份；迟到卸载不得读取同路径新 man 的身份。
+        var execution:Object = clip.__comboExecution;
         clip.onUnload = function() {
+            org.flashNight.arki.unit.Action.Skill.ComboExecution.finish(targetUnit, execution);
             if (prevOnUnload != undefined) {
                 prevOnUnload.apply(this);
             }

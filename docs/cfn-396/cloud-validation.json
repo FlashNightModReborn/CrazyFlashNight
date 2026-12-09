@@ -1,0 +1,540 @@
+{
+  "schema": "cfn396.cloud-validation.v1",
+  "frozenMain": "90e8e6d73e8b457ee11891cf3861e0168062e0f1",
+  "candidateBranch": "codex/cfn-396-pro-r0r6",
+  "verifiedAtUtc": "2026-12-09T15:17:15.776531+00:00",
+  "environment": {
+    "node": "v24.22.3",
+    "python": "Python 3.12.16",
+    "platform": "posix"
+  },
+  "allTaskSpecificExecutableChecksPassed": true,
+  "commands": [
+    {
+      "name": "combo",
+      "command": [
+        "node",
+        "tools/cfn-396/test-combo.js",
+        "--output",
+        "tmp/cfn-396-final/combo.json"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 23.414,
+      "stdoutSha256": "ccf4ce405e8943bb205d406a54374dbf149322ac062e68b3405ca74fcda05fb9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {
+        "checks": 446517,
+        "events": 156988,
+        "sequences": 25338,
+        "nativeAVM1": false,
+        "nativeAssetsExecuted": false
+      }
+    },
+    {
+      "name": "eligibility",
+      "command": [
+        "node",
+        "tools/cfn-396/test-eligibility.js",
+        "--output",
+        "tmp/cfn-396-final/eligibility.json"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.625,
+      "stdoutSha256": "2252ad93430d6429efe41336b024b13ffa7f1706106cf00841ea74fef2bb3e9a",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {
+        "checks": 491,
+        "commands": 102,
+        "styles": {
+          "fist": 14,
+          "excluded": 13,
+          "blade": 75
+        },
+        "nativeAVM1": false
+      }
+    },
+    {
+      "name": "execution",
+      "command": [
+        "node",
+        "tools/cfn-396/test-execution.js",
+        "--output",
+        "tmp/cfn-396-final/execution.json"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.486,
+      "stdoutSha256": "4714850b8f46ea7db014b736d33d549136d30c561964ace9e329e46489fea9bd",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {
+        "passed": true,
+        "assertions": 585,
+        "nativeExecuted": false
+      }
+    },
+    {
+      "name": "focused-source",
+      "command": [
+        "node",
+        "tools/cfn-396/test-focused-source.js",
+        "--output",
+        "tmp/cfn-396-final/focused-source.json"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.472,
+      "stdoutSha256": "25ef48d095573e2233630f3befc87202438c8576cb85684b980502eba50f6076",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {
+        "passed": true,
+        "assertions": 494,
+        "failed": 0,
+        "nativeExecuted": false,
+        "timelineClassParsed": true
+      }
+    },
+    {
+      "name": "damage",
+      "command": [
+        "node",
+        "tools/test-combo-damage-source.js",
+        "--baseline",
+        "90e8e6d73e8b457ee11891cf3861e0168062e0f1",
+        "--json"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 2.716,
+      "stdoutSha256": "dfacb5269bbefe5b89aebb5b680714e2867772ad7c88f00dc48ef7e8eefb005e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {
+        "passed": true,
+        "damageChecks": 417,
+        "bladeChecks": 165,
+        "huofengChecks": 57
+      }
+    },
+    {
+      "name": "inventory",
+      "command": [
+        "python",
+        "tools/cfn-396/audit-eligibility.py",
+        "--output",
+        "tmp/cfn-396-final/inventory.json",
+        "--csv-output",
+        "tmp/cfn-396-final/inventory.csv"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 3.466,
+      "stdoutSha256": "8abead96393054d14c4b48cafa8d6a18cd3a58704361c415da1db5f38fc26d7a",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {
+        "catalogCount": 93,
+        "rowCount": 122,
+        "errors": []
+      }
+    },
+    {
+      "name": "assets",
+      "command": [
+        "python",
+        "tools/cfn-396/audit-damage-assets.py",
+        "--baseline",
+        "90e8e6d73e8b457ee11891cf3861e0168062e0f1",
+        "--output",
+        "tmp/cfn-396-final/assets"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 3.458,
+      "stdoutSha256": "1c95b73e54fec4d6ba17174a55cd58e600f3c71eabf473ba19cbc1922e2cd4f5",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {
+        "baselineExit": 1,
+        "candidateExit": 1,
+        "identical": true,
+        "closures": [
+          {
+            "symbol": "容器/技能容器/技能容器-一瞬千击",
+            "linkage": "技能容器-一瞬千击",
+            "transitiveSymbolCount": 76,
+            "missing": [],
+            "sha256": "37a772118a3ad61efd1b69767b826797e933e4cce5a56045cf44675006e042df"
+          },
+          {
+            "symbol": "容器/技能容器/技能容器-龟派气功",
+            "linkage": "技能容器-龟派气功",
+            "transitiveSymbolCount": 320,
+            "missing": [],
+            "sha256": "655cb069b4d23cdf66855ae5ad1885101e6b194c26e285a6e367e537dc139855"
+          },
+          {
+            "symbol": "容器/技能容器/技能容器-径庭拳-黑闪",
+            "linkage": "技能容器-径庭拳/黑闪",
+            "transitiveSymbolCount": 79,
+            "missing": [],
+            "sha256": "15d43a44511889efd4d867a422c1f4d070071689d699d5f341be3cee983818d2"
+          },
+          {
+            "symbol": "容器/技能容器/技能容器-觉醒震地",
+            "linkage": "技能容器-觉醒震地",
+            "transitiveSymbolCount": 138,
+            "missing": [],
+            "sha256": "b49355fa3591bf46381050d6f568b0ffd62ecc3d22a1d40959f582488a17b63a"
+          }
+        ],
+        "nativeCompiled": false
+      }
+    },
+    {
+      "name": "assemble-check",
+      "command": [
+        "node",
+        "tools/assemble-collapsed-frame.js",
+        "--check"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.287,
+      "stdoutSha256": "98fe87c888cb70b2b176c6c22a420441638e792de8cf7c61cc92274d6787b9bc",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "[OK] boot 母版、11 个定义帧及符号引用可由唯一 BOOT_SOURCES 字节级重建\n  联合头 82 包 + 具体类 9 | live 29 (staged 13 + loader-fire 16) | stages 6\n  源闭包度量仅供调查（非 hard gate），最大项 f36_2=141285B；>=70000B: f36_2=141285B, f3_1=140609B, f10=106631B, f2_3=102051B, f41_1=99830B, f36_6=89948B, f39_1=83136B, f37_7=78059B, f37_8=77829B, f36_7=74977B, f40=71429B"
+    },
+    {
+      "name": "module-check",
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/build-asloader-modules.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 3.11,
+      "stdoutSha256": "94fadcb901e89731508f56be6c9f4806f6348fe703bbd3b835eebaebc2b49b34",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {
+        "ok": true,
+        "updated": 0,
+        "classes": {
+          "resident": 1,
+          "shared": 358,
+          "boot": 453
+        },
+        "sourceFiles": 2372
+      },
+      "preparation": {
+        "command": [
+          "python",
+          "-B",
+          "-X",
+          "utf8",
+          "tools/build-asloader-modules.py"
+        ],
+        "reason": "Final native fixture edit invalidated three temporary type mirrors and manifest; regenerated with the existing builder before this successful check.",
+        "previousCheck": {
+          "exitCode": 1,
+          "stderr": "Stale module outputs: tmp/asloader-modules/resident/types/org/flashNight/arki/unit/UnitComponent/Routing/ComboTimelineContractTest.as, tmp/asloader-modules/shared/types/org/flashNight/arki/unit/UnitComponent/Routing/ComboTimelineContractTest.as, tmp/asloader-modules/boot/types/org/flashNight/arki/unit/UnitComponent/Routing/ComboTimelineContractTest.as, tmp/asloader-modules/manifest.json"
+        }
+      }
+    },
+    {
+      "name": "bom",
+      "command": [
+        "node",
+        "tools/check-bom.js",
+        "--module-scope",
+        "--dir",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Skill",
+        "--dir",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing",
+        "--file",
+        "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+        "--file",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengRules.as"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.25,
+      "stdoutSha256": "3312bd3f029b9ec2625a399dfa3a4b16d3c0de4fc14fc1243bd5481ca7192a4b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "[OK] check-bom: 534 个 .as 全部带 UTF-8 BOM"
+    },
+    {
+      "name": "tooltip",
+      "command": [
+        "node",
+        "tools/tooltip-catalog.cjs",
+        "--check"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 1.562,
+      "stdoutSha256": "7291244e9f2c3e873316bfe73448d94dbffba9f1e54cbc2218c736bcece092c7",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {
+        "ok": true,
+        "filesWritten": 0,
+        "contentVersion": "sha256:e74338a66c5a60ba71a8e99b4642e15fd4af7bbb56e698cf527266670f496e74"
+      }
+    },
+    {
+      "name": "doc-governance",
+      "command": [
+        "node",
+        "tools/validate-doc-governance.js",
+        "--doc-only"
+      ],
+      "exitCode": 1,
+      "elapsedSeconds": 5.83,
+      "stdoutSha256": "cabead855ea90f67598fa8aa21bc805a0474b0b66949e6689097a7b9eafd7e82",
+      "stderrSha256": "68e8b3ea6d33182396251deaba2afe54aa3b8ded81d09b2e9a0673bd2ed007fd",
+      "knownBaselineDebt": true,
+      "evidence": "agentsDoc/workbench-ui-system.md is byte-identical to frozen baseline; overlong lines/paragraph are pre-existing, not waived as pass.",
+      "output": "[doc-governance] notice: --doc-only skips Launcher source/manifest reconciliation; run without flags for the full gate\n[doc-governance] notice: --doc-only skips validate-equip-fn-coverage.js; run without flags for equipment coverage",
+      "stderr": "[doc-governance] warn: repo-wide markdown link debt: 271 defects in 34 files (non-blocking, historical); per-file top: scripts/类定义/org/flashNight/aven/Coordinator/EventCoordinator.md: 115; scripts/类定义/org/flashNight/neur/Event/LifecycleEventDispatcher.md: 79; scripts/优化随笔/运算符性能测试评估.md: 9; scripts/优化随笔/对降低abs取绝对值操作开销的探索.md: 8; docs/map-hotspot-拓扑收束-施工方案-2026-06-03.md: 7; docs/子弹与全量射线原生迁移-施工-2026-09-28.md: 6; tools/xfl_duplicate_detector/README.md: 6; docs/reports/worldbuilding-治理诊断-2026-06-27.md: 5; docs/斗兽测试场-工程备忘-2026-07-03.md: 4; docs/诊断设施与首轮基线-2026-05-24.md: 4; docs/U12过场Web迁移与人力验收-2026-10-01.md: 2; docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md: 2; docs/子弹命中-伤害双管线拆分-架构设计-2026-06-22.md: 2; scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/BaseMissileMovement.md: 2; agentsDoc/as2-load-timing.md: 1; docs/QJZ171-独立物品与Flash资产流程标定-2026-09-05.md: 1; docs/issue7-诊断与修复-2026-06-20.md: 1; docs/testing-guide-history-2026-09-17.md: 1; docs/worldbuilding/15-一诺成：人才中介巨企与据点网络.md: 1; docs/主线34基地崩溃重写-剧情编排与设定体系-设计讨论稿-2026-09-14.md: 1; ... and 14 more files\n[doc-governance] warn: link debt example: broken local markdown link: ../logs/launcher.log [agentsDoc/as2-load-timing.md:268]\n[doc-governance] warn: link debt example: broken local markdown link: ../scripts/类定义/org/flashNight/gesh/tooltip/builder/GunStatsBuilder.as [docs/QJZ171-独立物品与Flash资产流程标定-2026-09-05.md:27]\n[doc-governance] warn: link debt example: broken local markdown link: ../tmp/u12-scene-transition/surface-no-exposure-candidate-03/error.png [docs/U12过场Web迁移与人力验收-2026-10-01.md:50]\n[doc-governance] warn: link debt example: broken local markdown link: ../tmp/u12-shared-return-stall-20261002/native-after/parallel-report-loading.png [docs/U12过场Web迁移与人力验收-2026-10-01.md:191]\n[doc-governance] warn: link debt example: broken local markdown link: ../launcher/src/Guardian/NotchOverlay.cs [docs/issue7-诊断与修复-2026-06-20.md:101]\n[doc-governance] warn: link debt example: broken local markdown link: ../scripts/类定义/org/flashNight/gesh/xml/LoadXml/MapPanelLoader.as [docs/map-hotspot-拓扑收束-施工方案-2026-06-03.md:16]\n[doc-governance] warn: link debt example: broken local markdown link: ../data/map/map_panel.xml [docs/map-hotspot-拓扑收束-施工方案-2026-06-03.md:38]\n[doc-governance] warn: link debt example: broken local markdown link: ../data/map/map_panel.xml [docs/map-hotspot-拓扑收束-施工方案-2026-06-03.md:50]\n[doc-governance] warn: link debt example: broken local markdown link: ../scripts/类定义/org/flashNight/arki/map/MapPanelCatalog.as [docs/map-hotspot-拓扑收束-施工方案-2026-06-03.md:51]\n[doc-governance] warn: link debt example: broken local markdown link: ../data/map/map_panel.xml [docs/map-hotspot-拓扑收束-施工方案-2026-06-03.md:65]\n[doc-governance] failed\n - readability line over 320 chars: agentsDoc/workbench-ui-system.md:323 (actual 402)\n - readability line over 320 chars: agentsDoc/workbench-ui-system.md:325 (actual 335)\n - readability line over 320 chars: agentsDoc/workbench-ui-system.md:327 (actual 398)\n - readability paragraph over 2048 bytes: agentsDoc/workbench-ui-system.md:321 (actual 3853)"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.243,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": ""
+    }
+  ],
+  "candidateSourceFiles": [
+    {
+      "path": "data/inputCommand/light_weapon.xml",
+      "bytes": 23980,
+      "sha256": "350cb5e633200eeb503404e16d17168e2b8a9cf9c5420fb2cf05aa0d60c267d4"
+    },
+    {
+      "path": "data/skills/skills.xml",
+      "bytes": 64026,
+      "sha256": "e8c8990da097058e371d2dd82359f7421f56da6e4886c5616359d75a28ea65d8"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-一瞬千击.xml",
+      "bytes": 115194,
+      "sha256": "37a772118a3ad61efd1b69767b826797e933e4cce5a56045cf44675006e042df"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-径庭拳-黑闪.xml",
+      "bytes": 75284,
+      "sha256": "15d43a44511889efd4d867a422c1f4d070071689d699d5f341be3cee983818d2"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-觉醒震地.xml",
+      "bytes": 525012,
+      "sha256": "b49355fa3591bf46381050d6f568b0ffd62ecc3d22a1d40959f582488a17b63a"
+    },
+    {
+      "path": "scripts/asLoaderBootstrap/asLoaderBootstrap_exclude.xml",
+      "bytes": 59020,
+      "sha256": "ddee1fc93aa41d47720813d645a762d09d1a875c2c3a66eaeb4c64c3832b1b4b"
+    },
+    {
+      "path": "scripts/asLoaderModuleRoots/boot.as",
+      "bytes": 27029,
+      "sha256": "d2a7dd2244309ff3f3fd73357cc8b9fdfff95ede4a717721a1d9882f2e983712"
+    },
+    {
+      "path": "scripts/asLoaderShared/asLoaderShared_exclude.xml",
+      "bytes": 34555,
+      "sha256": "ccae1958e581894811577a1bf193911116b777aa71bee90fd837d16d6e7f6379"
+    },
+    {
+      "path": "scripts/run-cfn396-combo-tests.ps1",
+      "bytes": 1650,
+      "sha256": "449c4aceec3f5d962363148edb6e8da2f0dc6f488d6d225f69c279c6f421cb30"
+    },
+    {
+      "path": "scripts/run-skill-container-transition-tests.ps1",
+      "bytes": 5787,
+      "sha256": "ee8eaa4e8ad775e233101eddd6e901b8faaed4bf98c9c8716c8fdb0c91f652f5"
+    },
+    {
+      "path": "scripts/test-runners/cfn396-combo/TestLoader.as.template",
+      "bytes": 209,
+      "sha256": "f0484e3fb3ea88d31520c1d73de3b9ea651b768386dbeedd022dd5149fbd661b"
+    },
+    {
+      "path": "scripts/test-runners/skill-container-transition/TestLoader.as.template",
+      "bytes": 1638,
+      "sha256": "ab417152c518828d2c2b682ca9717fc601b6615b603b9815bb27cd271b597dc5"
+    },
+    {
+      "path": "scripts/引擎/引擎_fs_兵器攻击路由.as",
+      "bytes": 9133,
+      "sha256": "4d86d48ed44b0eaa3ab36cf4c59ba3f1d559001f44e659643d67ad25de435788"
+    },
+    {
+      "path": "scripts/引擎/引擎_fs_技能路由.as",
+      "bytes": 5102,
+      "sha256": "df69100be33df111f831751d650289a1f7ce6d861feb76a36e40586d4069c236"
+    },
+    {
+      "path": "scripts/引擎/引擎_fs_空手攻击路由.as",
+      "bytes": 16100,
+      "sha256": "62d09a12f4b977969d17f807b79f65c2ca5bc26ae78e46d31770c62b1a5c22c9"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+      "bytes": 89760,
+      "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengRules.as",
+      "bytes": 4810,
+      "sha256": "670e20f1a4bad499300a5008cbdf3508d33090072bd82056d95154b488b9ae07"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/BladeCombo.as",
+      "bytes": 8005,
+      "sha256": "7a358140a4351c892a73882c501c2f9cb3192a83b05933da43a3f94f654e2c26"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboContractTest.as",
+      "bytes": 14392,
+      "sha256": "7c5e925a8b497b0335d6b89201a8cbd651625ae433a179268b27379954b2323e"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+      "bytes": 3397,
+      "sha256": "dc694f555d900e1e991e84fa23c36746348a0498206cc8b8fe3fafde95384644"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboExecution.as",
+      "bytes": 9592,
+      "sha256": "adb8249f4f9ce64341732d2d908dcc8e5d4025a51799cab35fc55a2287cb0523"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/FistCombo.as",
+      "bytes": 5897,
+      "sha256": "2b6ad824b262034b9f7d9da504daaee22cfd1bb34a182b049c15caf1bd3b32f4"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/QuickSkillInputService.as",
+      "bytes": 14777,
+      "sha256": "7dc5ba66a01d3a251441529384be82801ba5ce76ee1c967adb9ae609c6ec2d36"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Deinitializer/StaticDeinitializer.as",
+      "bytes": 2967,
+      "sha256": "05406f71c71c1de9bf2503ae2ca2e7b3df205506abc4e776d1c40fa3c8c8028b"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/BuffManagerInitializer.as",
+      "bytes": 4858,
+      "sha256": "049f71f91af4f3e2b618fa8a6ac33222be418d9f7164a6a9a8b07ef0f04c48f3"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ComboTimelineContractTest.as",
+      "bytes": 14701,
+      "sha256": "b040172bd1a72ecfca3722149574a5a298efcc6863bb0020770302b0a8c6ca06"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+      "bytes": 4752,
+      "sha256": "a79629a3ebea4ad9719f41c3c7549182cb2901eb3e725e213d48adf1b6e6fd06"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as",
+      "bytes": 7046,
+      "sha256": "9cba144533d23d76c3d9c201db75388b3015e63195311d9508b668ad7d3c96a2"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+      "bytes": 10897,
+      "sha256": "bc00b3f48ef9dc291d0df02958095bd7ab99af267b21ffea0da5b000522e056e"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+      "bytes": 3968,
+      "sha256": "7c241d322bcd4dbe89849315093ebbedff4b501c42bec4ff69075cd80baada45"
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+      "bytes": 141204,
+      "sha256": "d1b673d906c800c9c056324de03084f346b61af17462c34dc00699834a37b7c3"
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as",
+      "bytes": 74797,
+      "sha256": "d2d8a2256f3f9976c90d270066a6bfe3afd52ea532fba9a608097432df51c56f"
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_雾人_兵器搓招指令.as",
+      "bytes": 55526,
+      "sha256": "70f18687fd52d57256918c4355ffadb5941bf8cb0298cd9aae7515abec37ffa6"
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_雾人_空手搓招指令.as",
+      "bytes": 32070,
+      "sha256": "06689b34d65678088c393658b5b2cbd6ce3d762a7455a5107fdd7c257f537383"
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_黑猫_技能搓招指令.as",
+      "bytes": 41021,
+      "sha256": "ebe88ab31db7eb19543deb3132b1680bf7029077d77cdb91133af2140bae205e"
+    },
+    {
+      "path": "tools/asloader-modules.json",
+      "bytes": 52263,
+      "sha256": "f984894bf5876e23ba40c4080b6f9092070e25dc44972618e659c92c8406ca3c"
+    },
+    {
+      "path": "tools/cfn-396/as2-source-runtime.js",
+      "bytes": 9595,
+      "sha256": "d342b4a2fdfc784678ab4a03948292ae24ddd419a0f0dbc1cc09aec53047eda7"
+    },
+    {
+      "path": "tools/cfn-396/audit-damage-assets.py",
+      "bytes": 5473,
+      "sha256": "353aeff9800d6999fd5b40671b50a20e412704319b88ec7adb4be721e66a5bc9"
+    },
+    {
+      "path": "tools/cfn-396/audit-eligibility.py",
+      "bytes": 23140,
+      "sha256": "a6b70c6b8a8316bb706e36ba03395e76f944ebef6ff3ccda01a8f1c3286e1847"
+    },
+    {
+      "path": "tools/cfn-396/test-combo.js",
+      "bytes": 15694,
+      "sha256": "fc01b0f90be0b1c98e2b8862303512c9ebdb1bc9a445169fbf48e7998492d3a2"
+    },
+    {
+      "path": "tools/cfn-396/test-eligibility.js",
+      "bytes": 4858,
+      "sha256": "7949939a5dec330aa13b17e4a89e26f789d5938dad60a7ef75f47b25e610a384"
+    },
+    {
+      "path": "tools/cfn-396/test-execution.js",
+      "bytes": 30683,
+      "sha256": "dc22393e2e7af2a5a37a5787c28ad2477956fd3553513d5433f97d3f929a7ede"
+    },
+    {
+      "path": "tools/cfn-396/test-focused-source.js",
+      "bytes": 1991,
+      "sha256": "e2618a479fe47d77c16211f173f25dfc45172dccea9c1cf584d1dc2f9410d9d8"
+    },
+    {
+      "path": "tools/test-combo-damage-source.js",
+      "bytes": 23507,
+      "sha256": "e592984ff8d8c959fcdc79bb22a45c1847450c1e4402f0a6929e9b9b46bf1a06"
+    }
+  ],
+  "baselineDocByteIdentical": true,
+  "nativeExecuted": false,
+  "swfModified": false,
+  "notRun": [
+    "CS6 compile",
+    "FP20/AVM1 execution",
+    "real attachMovie/load order",
+    "same-path MovieClip rebinding",
+    "SWF rebuild/freshness/ownership for candidate",
+    "native HUD and actual input",
+    "real-game hit/damage pipeline"
+  ],
+  "finalRecheckReason": "After the final H1 route assertions and explicit native fixture inputs, reran execution, focused-source, module-check, BOM and documentation/diff gates; other production/test sources were byte-identical to their recorded successful run."
+}
