@@ -32,6 +32,15 @@
  */
 class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.BladeFireSpinController {
 
+    public static function listen(ref:Object):Void {
+        org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.onPreFire(ref, markFiring);
+        org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.onProcessShot(ref, markFiring);
+    }
+
+    private static function markFiring(ref:Object):Void {
+        ref.isFiring = true;
+    }
+
     public static function tick(ref:Object, gunAnim:MovieClip):Void {
         // 1. 短路升降 fireCount
         (ref.isFiring && (ref.fireCount = Math.min(ref.fireCount + ref.spinUpAmount, ref.maxSpinCount))) ||

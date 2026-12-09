@@ -94,15 +94,32 @@
 
     public static function initDevastator(ref:Object, param:Object):Void {
         var unit:MovieClip = ref.自机;
-        if (unit.__sam4A24 != null) disposeDevastator(unit.__sam4A24);
-        ref.item = unit.长枪;
+        ref.devastatorSlot = ref.装备类型 || "长枪";
+        ref.item = unit[ref.devastatorSlot];
         ref.pierceLimit = param.pierceLimit !== undefined ? Number(param.pierceLimit) : 3;
         ref.kickUntil = 0;
+        if (ref.devastatorSlot != "长枪") {
+            org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, prepareDualDevastator, commitDualDevastator);
+            return;
+        }
+        if (unit.__sam4A24 != null) disposeDevastator(unit.__sam4A24);
         ref.originalFire = unit.长枪射击;
         ref.fire = createDevastatorFire(ref);
         unit.__sam4A24 = ref;
         unit.长枪射击 = ref.fire;
         ref.生命周期函数列表.push({动作:disposeDevastator, 额外参数:ref});
+    }
+
+    private static function prepareDualDevastator(ref:Object, muzzle:MovieClip, props:Object):Object {
+        if (props.子弹种类 != DEVASTATOR_BULLET) return null;
+        var shot:Object = _root.对象浅拷贝(props);
+        attachToProps(shot, ref.pierceLimit, 0, 1);
+        return {props:shot};
+    }
+
+    private static function commitDualDevastator(ref:Object, shot:Object):Void {
+        ref.kickUntil = _root.帧计时器.当前帧数 + 2;
+        tickDevastator(ref);
     }
 
     private static function createDevastatorFire(ref:Object):Function {
@@ -123,6 +140,7 @@
 
     private static function ownsDevastator(ref:Object):Boolean {
         var unit:MovieClip = ref.自机;
+        if (ref.devastatorSlot != "长枪") return org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.isLive(ref.gunBinding);
         return unit.__sam4A24 === ref && unit.长枪 === ref.item && unit.version === ref.版本号;
     }
 
@@ -132,12 +150,12 @@
             return;
         }
         var unit:MovieClip = ref.自机;
-        if (_root.暂停 || !(unit.hp > 0) || unit.攻击模式 != "长枪") ref.kickUntil = 0;
-        poseDevastator(unit, _root.帧计时器.当前帧数 < ref.kickUntil ? 2 : 1);
+        if (_root.暂停 || !(unit.hp > 0) || !org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent.isHeld(unit, ref.devastatorSlot)) ref.kickUntil = 0;
+        poseDevastator(ref, _root.帧计时器.当前帧数 < ref.kickUntil ? 2 : 1);
     }
 
-    private static function poseDevastator(unit:MovieClip, frame:Number):Void {
-        var animation:MovieClip = unit.长枪_引用.动画;
+    private static function poseDevastator(ref:Object, frame:Number):Void {
+        var animation:MovieClip = ref.自机[ref.devastatorSlot + "_引用"].动画;
         if (animation && animation._currentframe != frame) animation.gotoAndStop(frame);
     }
 
@@ -146,7 +164,7 @@
         ref.kickUntil = 0;
         if (unit.__sam4A24 !== ref) return;
         if (unit.长枪射击 === ref.fire) unit.长枪射击 = ref.originalFire;
-        if (unit.长枪 === ref.item) poseDevastator(unit, 1);
+        if (unit.长枪 === ref.item) poseDevastator(ref, 1);
         delete unit.__sam4A24;
     }
 }

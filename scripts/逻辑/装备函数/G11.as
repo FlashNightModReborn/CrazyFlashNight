@@ -1,11 +1,7 @@
 ﻿_root.装备生命周期函数.G11初始化 = function(ref:Object, param:Object) {
-    var target:MovieClip = ref.自机;
-    
-    // 订阅射击事件
-    target.dispatcher.subscribe("长枪射击", function() {
-        var gun:MovieClip = target.长枪_引用;
-        gun.gotoAndPlay(2);
+    ref.gunString = ref.装备类型 + "_引用";
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.onPreFire(ref, function(current:Object):Void {
+        var gun:MovieClip = current.自机[current.gunString];
+        if (gun != null) gun.gotoAndPlay(2);
     });
-
-    ref.capacity = target["长枪弹匣容量"];
 };

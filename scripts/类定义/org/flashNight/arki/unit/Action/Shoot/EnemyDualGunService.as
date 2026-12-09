@@ -521,6 +521,30 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService {
         }
     }
 
+    public static function reloadEquipment(unit:MovieClip):Void {
+        var man:MovieClip = unit.man;
+        var session:Object = unit.__enemyDualGunSession;
+        var reuse:Boolean = session != null && man.__enemyDualGunSession === session && ownsAttack(unit, session);
+        if (session != null && !reuse) stopForUnit(unit);
+        if (reuse) clearMobileRecoil(session);
+        ShootCore.cleanup(unit, false);
+        if (man.换弹标签 === true) ReloadManager.cancelReload(man, false);
+        ShootInitCore.initDualGun(man, unit);
+        if (!reuse) return;
+
+        // 同一动作保留射击窗口与冷却预算，双手的弹匣、弹体和换弹回调重建。
+        man.开始射击 = ignoreTimelineFire;
+        man.主手开始射击 = ignoreTimelineFire;
+        man.副手开始射击 = ignoreTimelineFire;
+        session.main = createLane(man, "手枪", ShootCore.primaryParams, man.主手射击速度);
+        session.sub = createLane(man, "手枪2", ShootCore.secondaryParams, man.副手射击速度);
+        session.reloadActions = man.重装换弹回调;
+        session.reloading = false;
+        session.reloadTicks = 0;
+        session.lastReloadFrame = -1;
+        session.reloadStallTicks = 0;
+    }
+
     public static function stopForUnit(unit:Object):Void {
         if (unit == null || unit.__enemyDualGunSession == null) return;
         retire(unit, unit.__enemyDualGunSession, false);

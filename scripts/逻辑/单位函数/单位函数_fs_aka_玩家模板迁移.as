@@ -1877,7 +1877,7 @@ _root.主角函数.获取装备主动战技种类 = function(装备类型, 装�
         case "刀":
             return "兵器";
         case "长枪":
-            return "长枪";
+            return 装备类型 == "长枪" ? "长枪" : null;
         case "手部装备":
             return "空手";
         case "手枪":

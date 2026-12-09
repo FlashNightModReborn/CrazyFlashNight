@@ -39,6 +39,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     private var forwardingReload:Boolean;
 
     public static function initialize(ref:Object, param:Object):Void {
+        if (ref.gunBinding != null && ref.装备类型 != "长枪") {
+            ref.sbcStageOne = makeStage(param || {}, 1, 1, 18, 3, 900, 1);
+            org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, prepareDualStage);
+            return;
+        }
         var previous:Sam4SbcCannonController = ref.自机.__sam4SbcCannon;
         if (previous != null) previous.dispose();
         ref.sbcCannonController = new Sam4SbcCannonController(ref, param || {});
@@ -276,6 +281,19 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         }
     }
 
+    private static function prepareDualStage(ref:Object, muzzle:MovieClip, props:Object):Object {
+        return props.子弹种类 == CANNONBALL ? {props:stagePayload(props, ref.sbcStageOne)} : null;
+    }
+
+    private static function stagePayload(props:Object, stage:Object):Object {
+        var shot:Object = _root.对象浅拷贝(props);
+        shot.子弹威力 = Math.round(shot.子弹威力 * stage.powerMult);
+        shot.子弹速度 = stage.velocity;
+        if (stage.knockbackMult != 1 && isFinite(shot.水平击退速度)) shot.水平击退速度 *= stage.knockbackMult;
+        Sam4PierceDetonate.attachToProps(shot, stage.pierceLimit, stage.timeoutMs, stage.stage);
+        return shot;
+    }
+
     private function processShot(receiver:Object, original:Function, muzzle:MovieClip, props:Object):Boolean {
         if (!ownsEquipment() || unit.__borrowedLongGunShot != null) return original.call(receiver, muzzle, props);
         var stage:Object = stages[1];
@@ -293,12 +311,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
             }
         }
         if (props.子弹种类 != CANNONBALL) return original.call(receiver, muzzle, props);
-        var shot:Object = _root.对象浅拷贝(props);
-        shot.子弹威力 = Math.round(shot.子弹威力 * stage.powerMult);
-        shot.子弹速度 = stage.velocity;
-        if (stage.knockbackMult != 1 && isFinite(shot.水平击退速度)) shot.水平击退速度 *= stage.knockbackMult;
-        Sam4PierceDetonate.attachToProps(shot, stage.pierceLimit, stage.timeoutMs, stage.stage);
-        return original.call(receiver, muzzle, shot);
+        return original.call(receiver, muzzle, stagePayload(props, stage));
     }
 
     private function onPlacement():Void {

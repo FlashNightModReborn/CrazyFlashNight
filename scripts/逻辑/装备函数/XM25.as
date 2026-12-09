@@ -3,6 +3,7 @@
  * --------------------------------------------------------- */
 _root.装备生命周期函数.XM25初始化 = function (ref:Object, param:Object)
 {
+    ref.gunString = ref.装备类型 + "_引用";
     // 激光当前的角度
     ref.laserRotation = 0;
     
@@ -52,7 +53,7 @@ _root.装备生命周期函数.XM25周期 = function (ref:Object, param:Object)
 
     var RAD_TO_DEG:Number = 180 / Math.PI;
     var target:MovieClip = ref.自机;
-    var gun:MovieClip = target.长枪_引用;
+    var gun:MovieClip = target[ref.gunString];
     
     if (gun == undefined) { return; }
     var laser:MovieClip = gun.激光模组;
@@ -61,7 +62,7 @@ _root.装备生命周期函数.XM25周期 = function (ref:Object, param:Object)
     // --- 1. 按键检测：实现锁定与解锁逻辑 ---
     // 调用后 ref.wasTransformKeyDown 持当前帧按下状态（既是 hold check 用，
     // 又是下一帧 edge 检测的 prev-frame slot）
-    var isRise:Boolean = KeyEdgeTrigger.onRise(ref, target, _root.武器变形键, "wasTransformKeyDown");
+    var isRise:Boolean = ref.装备类型 == "长枪" && KeyEdgeTrigger.onRise(ref, target, _root.武器变形键, "wasTransformKeyDown");
 
     if (isRise) {
         // 如果当前已经锁定了目标，则这次按下是"解锁"

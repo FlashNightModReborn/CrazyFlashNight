@@ -38,9 +38,10 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEven
      * @param muzzlePosition 枪口位置的MovieClip对象
      * @param bulletProps 子弹属性对象
      */
-    public static function processShot(target:MovieClip, weaponType:String, muzzlePosition:MovieClip, bulletProps:Object):Void {
-        // 增加射击计数
-        WeaponAmmoRuntime.consume(target, weaponType);
+    public static function processShot(target:MovieClip, weaponType:String, muzzlePosition:MovieClip,
+                                       bulletProps:Object, firedWeapon:Object, preparedShot:Object):Void {
+        // 特殊武器按实际生成量结算；其余武器沿用原来的单发扣弹。
+        if (preparedShot == null) WeaponAmmoRuntime.consume(target, weaponType);
         
         // 更新枪口位置
         WeaponFireCore.updateMuzzlePosition(target, muzzlePosition, bulletProps);

@@ -19,11 +19,12 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
 
     public static function init(ref:Object, param:Object):Void {
         var unit:MovieClip = ref.自机;
-        ref.item = unit.长枪;
+        ref.xpmlSlot = ref.装备类型 || "长枪";
+        ref.item = unit[ref.xpmlSlot];
         ref.guidedUpgrade = param.guidedUpgrade === true || param.guidedUpgrade === "true";
         var range:Number = Number(param.targetRange);
         ref.targetRange = range > 0 && isFinite(range) ? range : 900;
-        unit.__sam4Xpml21 = ref;
+        if (ref.xpmlSlot == "长枪") unit.__sam4Xpml21 = ref;
         ref.生命周期函数列表.push({动作:dispose, 额外参数:ref});
         tick(ref);
     }
@@ -35,14 +36,15 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
     }
 
     public static function tick(ref:Object):Void {
-        if (!owns(ref)) {
+        var unit:MovieClip = ref.自机;
+        var slot:String = ref.xpmlSlot;
+        if (slot == "长枪" ? !owns(ref) : !org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.isLive(ref.gunBinding)) {
             dispose(ref);
             return;
         }
-        var unit:MovieClip = ref.自机;
-        var cap:Number = WeaponAmmoRuntime.capacity(unit, "长枪");
-        var reloading:Boolean = unit.攻击模式 == "长枪" && !!unit.man.换弹标签;
-        var animation:MovieClip = unit.长枪_引用.动画;
+        var cap:Number = WeaponAmmoRuntime.capacity(unit, slot);
+        var reloading:Boolean = EquipmentFireIntent.isHeld(unit, slot) && !!unit.man.换弹标签;
+        var animation:MovieClip = unit[slot + "_引用"].动画;
         var frame:Number = !reloading && cap > 0 && cap - Number(ref.item.value.shot || 0) > 0 ? 1 : 2;
         if (animation && animation._currentframe != frame) animation.gotoAndStop(frame);
     }

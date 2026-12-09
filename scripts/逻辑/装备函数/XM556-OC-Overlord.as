@@ -1,7 +1,7 @@
 ﻿/* ============ 初始化 ============ */
 _root.装备生命周期函数.XM556_OC_Overlord初始化 = function (ref:Object, param:Object) {
     var target:MovieClip = ref.自机;
-    var evtType:String   = ref.装备类型 + "射击";
+    ref.gunString = ref.装备类型 + "_引用";
 
     /* --- 运行时状态 --- */
     ref.currentFrame = 1;      // 展开/收拢帧
@@ -9,16 +9,7 @@ _root.装备生命周期函数.XM556_OC_Overlord初始化 = function (ref:Object
     ref.shootPlaying = false;  // 是否正在播放射击循环
     ref.shootFrame   = 0;      // 当前射击循环帧
 
-    /* --- 战斗模式白名单 --- */
-    ref.modeObject = { 双枪:true, 手枪:true, 手枪2:true };
-
-    /* --- 动画实例引用 --- */
-    
-
-    /* --- 订阅射击事件 --- */
-    target.dispatcher.subscribe(evtType, function ():Void {
-        ref.isFiring = true;   // 标记收到射击指令，稍后在周期函数里消费
-    });
+    BladeFireSpinController.listen(ref);
 
     PlacementVisual.hookVisualUpdate(target, ref.gunString, ref, _root.装备生命周期函数.XM556_OC_Overlord视觉更新);
 };
@@ -52,7 +43,7 @@ _root.装备生命周期函数.XM556_OC_Overlord周期 = function (ref:Object, p
     }
 
     /* ---------- 3. 展开 / 收拢 ---------- */
-    var inCombat:Boolean   = ref.modeObject[target.攻击模式];
+    var inCombat:Boolean = EquipmentFireIntent.isHeld(target, ref.装备类型);
     var targetFrame:Number = inCombat ? 15 : 1;
 
     if (ref.currentFrame < targetFrame) {

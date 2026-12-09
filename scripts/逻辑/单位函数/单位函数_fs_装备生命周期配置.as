@@ -7,6 +7,8 @@
     var 是否为主角 = this._name === _root.控制目标
     var 装备名称 = this[装备类型].name;
     var 装备种类 = this[装备类型 + "数据"].use;
+    var 枪械生命周期:Boolean = (装备种类 == "长枪" || 装备种类 == "手枪")
+        && org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent.isGunSlot(装备类型);
     var 战技种类 = _root.主角函数.获取装备主动战技种类(装备类型, 装备种类);
     var 威力基数;
     var 当前枪械属性 = this[装备类型 + "属性"];
@@ -145,6 +147,10 @@
                 反射对象.data = data;
             }
 
+            if (枪械生命周期 && !isGated) {
+                org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.begin(反射对象);
+            }
+
             var initResult;
             var initFunc:Function;
             if(init)
@@ -170,6 +176,11 @@
                 continue;
             }
             
+            if (反射对象.gunBinding != null) {
+                if (cycleFunc != null) org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.startCycle(反射对象, cycleFunc);
+                continue;
+            }
+
             if(cycle)
             {
                 if(cycleFunc)
@@ -209,15 +220,11 @@ _root.装备生命周期函数 = {};
 
 _root.装备生命周期函数.移除周期函数 = function(反射对象)
 {
-    // [FIX v1.6] 使用 removeLifecycleTask API 替代手动删除
-    // 优点：1. API 内部会同时清理 taskLabel，避免幽灵 ID
-    //       2. 不需要手动 delete 任务标识
-    //       3. 对于已删除的任务安全（返回 false 但不报错）
-    _root.帧计时器.添加单次任务(function()
-    {
-        _root.帧计时器.移除生命周期任务(反射对象.自机, 反射对象.标签名);
-    }, 0);//延迟一帧执行
-    //_root.服务器.发布服务器消息(arguments.caller + " 卸载 " + 反射对象.生命周期任务ID + " " + 反射对象.标签名);
+    if (反射对象.gunBinding != null) {
+        org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.stopCycle(反射对象.gunBinding);
+        return;
+    }
+    _root.帧计时器.移除生命周期任务(反射对象.自机, 反射对象.标签名);
 };
 
 _root.装备生命周期函数.移除周期函数.toString = function(){return "_root.装备生命周期函数.移除周期函数";}
@@ -233,6 +240,9 @@ _root.装备生命周期函数.移除非主角周期函数.toString = function()
 
 _root.装备生命周期函数.移除异常周期函数 = function(反射对象)
 {
+    // 枪械周期经 GunLifecycleBinding.runCycle 检查归属后执行。
+    if (反射对象.gunBinding != null) return;
+
     /*
     if((反射对象.是否为主角 ? _root[反射对象.装备类型] : 反射对象.自机[反射对象.装备类型]) !== 反射对象.装备名称)
     {

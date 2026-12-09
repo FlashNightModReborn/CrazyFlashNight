@@ -12,6 +12,7 @@
 _root.装备生命周期函数.wa90变形款初始化 = function(ref:Object, param:Object) {
     var target:MovieClip = ref.自机;
     param = param || {};
+    ref.gunString = ref.装备类型 + "_引用";
 
     /* ---------- 1. 配置参数 ---------- */
     ref.animDuration = param.animationDuration || 15;
@@ -25,13 +26,14 @@ _root.装备生命周期函数.wa90变形款初始化 = function(ref:Object, par
     ref.wa90变形 = _rv(wv, "wa90变形", false);
     ref.weaponValue = wv;
     wv.wa90变形 = ref.wa90变形;
-    target.wa90变形 = ref.wa90变形;
+    if (ref.装备类型 == "长枪") target.wa90变形 = ref.wa90变形;
 
     // 初始帧定位到对应形态终态，避免重播变形动画
     ref.currentFrame = ref.wa90变形 ? ref.animDuration : 1;
 
     /* ---------- 3. placement 触发首次视觉同步 ---------- */
-    PlacementVisual.hookVisualUpdate(target, "长枪_引用", ref, _root.装备生命周期函数.wa90变形款视觉更新);
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, _root.装备生命周期函数.wa90准备射击);
+    PlacementVisual.hookVisualUpdate(target, ref.gunString, ref, _root.装备生命周期函数.wa90变形款视觉更新);
 };
 
 _root.装备生命周期函数.wa90变形款周期 = function(ref:Object, param:Object) {
@@ -40,12 +42,12 @@ _root.装备生命周期函数.wa90变形款周期 = function(ref:Object, param:
     var target:MovieClip = ref.自机;
 
     /* ---------- 1. 变形键触发（长枪模式 + edge-trigger） ---------- */
-    if (target.攻击模式 == "长枪" && KeyEdgeTrigger.onRise(ref, target, _root.武器变形键, "wasTransformKeyDown")) {
+    if (ref.装备类型 == "长枪" && target.攻击模式 == "长枪" && KeyEdgeTrigger.onRise(ref, target, _root.武器变形键, "wasTransformKeyDown")) {
         _root.装备生命周期函数.wa90变形款切换形态(ref);
     }
 
     /* ---------- 2. 推帧：长枪 + 变形 → 推至 animDuration；否则回 1 ---------- */
-    var shouldExpand:Boolean = (target.攻击模式 == "长枪" && ref.wa90变形);
+    var shouldExpand:Boolean = (EquipmentFireIntent.isHeld(target, ref.装备类型) && ref.wa90变形);
     if (shouldExpand) {
         if (ref.currentFrame < ref.animDuration) ref.currentFrame++;
     } else {
@@ -69,7 +71,7 @@ _root.装备生命周期函数.wa90变形款切换形态 = function(ref:Object) 
  */
 _root.装备生命周期函数.wa90变形款视觉更新 = function(ref:Object) {
     var target:MovieClip = ref.自机;
-    var gun:MovieClip = target.长枪_引用;
+    var gun:MovieClip = target[ref.gunString];
     if (!gun || !gun.动画) return;
 
     // 形态过渡动画
@@ -78,9 +80,13 @@ _root.装备生命周期函数.wa90变形款视觉更新 = function(ref:Object) 
     // 枪口位置切换：影响子弹射出点（Six12 风格）
     gun.枪口位置 = ref.wa90变形 ? gun.枪口位置1 : gun.枪口位置0;
 
-    // 激光部件可见性（兼容旧 模板组件切换 行为；部件缺失则为 no-op）
-    gun.动画.激光._visible = (target.攻击模式 == "长枪");
+    // 激光与弹匣跟随当前持用槽。
+    gun.动画.激光._visible = EquipmentFireIntent.isHeld(target, ref.装备类型);
+    gun.动画.弹匣.gotoAndStop(ref.inputItem.value.shot + 1);
+};
 
-    // 弹匣帧 = 剩余弹药 + 1
-    gun.动画.弹匣.gotoAndStop(target.长枪.value.shot + 1);
+_root.装备生命周期函数.wa90准备射击 = function(ref:Object, muzzle:MovieClip, props:Object):Object {
+    var gun:MovieClip = muzzle._parent;
+    var tip:MovieClip = ref.wa90变形 ? gun.枪口位置1 : gun.枪口位置0;
+    return tip != null && tip._parent != undefined ? {muzzle:tip} : null;
 };

@@ -81,6 +81,13 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
             testBelt("双枪", "M249", "M249");
             testBelt("双枪", "M249", "PKM机枪");
             testLegacyLongGun();
+            testMixedLifecycle("手枪");
+            testMixedLifecycle("手枪2");
+            testSameNameLifecycle();
+            testDualP90Lifecycle();
+            testLiveLoadoutSwap();
+            testXm214Lifecycle();
+            testSix12MuzzleReceipt();
             check(inventoryCalls == 0, "AI 初始化、开火与换弹不读取或扣除玩家库存");
             var hud:Object = _root.玩家信息界面.玩家必要信息界面;
             check(hud.子弹数 == 11 && hud.子弹数_2 == 22 && hud.弹夹数 == 33 && hud.弹夹数_2 == 44,
@@ -144,10 +151,12 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
         return unit.testLifecycleTasks.push({label:label, callback:callback, args:args});
     }
 
-    private static function removeLifecycleTask(unit:Object, label:String):Void {
+    private static function removeLifecycleTask(unit:Object, label:String, expectedParameters:Array):Void {
         var tasks:Array = unit.testLifecycleTasks;
         for (var i:Number = tasks.length - 1; i >= 0; i--) {
-            if (tasks[i].label == label) tasks.splice(i, 1);
+            if (tasks[i].label == label && (expectedParameters == null || tasks[i].args === expectedParameters)) {
+                tasks.splice(i, 1);
+            }
         }
     }
 
@@ -307,15 +316,20 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
             && bullet.子弹威力 == stats.power;
     }
 
-    private static function recordShot(props:Object):Void {
+    private static function recordShot(props:Object, receipt:Object):Void {
         var unit:Object = _root.gameworld[props.发射者];
+        if (receipt != null) {
+            if (unit.testRejectProjectile === true) return;
+            receipt.rounds = props.霰弹值;
+        }
         var slot:String = unit.攻击模式 == "长枪" ? "长枪" : (props === unit.man.子弹属性2 ? "手枪2" : "手枪");
         var target:Object = _root.gameworld[unit.攻击目标];
         var angle:Number = ShootingAngleCalculator.calculate({角度偏移:props.角度偏移,
             子弹速度:props.子弹速度, fixedRotation:props.fixedRotation}, unit);
         unit.testShots.push({slot:slot, frame:_root.server.gameFrame,
             interval:props.发射间隔毫秒, plannedFrames:props.发射计划帧数, x:props.shootX, ammoCost:props.ammoCost,
-            z:props.shootZ, shot:unit[slot].value.shot, angle:angle, targetDx:target._x - unit._x});
+            z:props.shootZ, shot:unit[slot].value.shot, angle:angle,
+            split:props.霰弹值, targetDx:target._x - unit._x});
     }
 
     private static function startedByTimeline(unit:MovieClip, frames:Number):Void {
@@ -591,10 +605,10 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
         }
         _root.装备生命周期函数.M249初始化(mainRef, {});
         unit.dispatcher.publish(slot + "射击");
-        unit.dispatcher.publish("processShot", unit, slot, null, {});
+        unit.dispatcher.publish("processShot", unit, slot, null, {}, unit[slot]);
         check(primary.动画.plays == 1 && secondary.动画.plays == 0, "主手双事件只驱动该手一次");
         if (sub != null) {
-            unit.dispatcher.publish("processShot", unit, "手枪2", null, {});
+            unit.dispatcher.publish("processShot", unit, "手枪2", null, {}, unit.手枪2);
             check(primary.动画.plays == 1 && secondary.动画.plays == 1, "副手提交只驱动自身");
         }
 
@@ -610,10 +624,10 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
 
         DressupInitializer.teardownLifeCycles(unit);
         unit.dispatcher.publish(slot + "射击");
-        unit.dispatcher.publish("processShot", unit, slot, null, {});
+        unit.dispatcher.publish("processShot", unit, slot, null, {}, unit[slot]);
         if (sub != null) {
             unit.dispatcher.publish("手枪2射击");
-            unit.dispatcher.publish("processShot", unit, "手枪2", null, {});
+            unit.dispatcher.publish("processShot", unit, "手枪2", null, {}, unit.手枪2);
         }
         check(primary.动画.plays == 1 && secondary.动画.plays == expected - 1 && tasks.length == 0,
             "teardown 精准退订两个事件并移除周期");
@@ -622,6 +636,219 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
 
     private static function runCycles(tasks:Array):Void {
         for (var i:Number = 0; i < tasks.length; i++) tasks[i].callback.apply(null, tasks[i].args);
+    }
+
+    private static function spinGun():Object {
+        return {动画:{_totalFrames:36, _currentFrame:1, gotoAndStop:function(frame:Number):Void {
+            this._currentFrame = frame;
+        }}};
+    }
+
+    private static function lifecycleTask(unit:MovieClip, slot:String, routine:String):Object {
+        var tasks:Array = unit.testLifecycleTasks;
+        for (var i:Number = 0; i < tasks.length; i++) {
+            var ref:Object = tasks[i].args[0];
+            if (ref.装备类型 == slot && ref.生命周期函数 == routine) return tasks[i];
+        }
+        return null;
+    }
+
+    private static function fireLifecycleHand(unit:MovieClip, slot:String):Boolean {
+        var man:MovieClip = unit.man;
+        if (slot == "手枪2") {
+            return WeaponFireCore.executeShot(unit, slot, man.枪2.枪.装扮.枪口位置, man.子弹属性2);
+        }
+        return WeaponFireCore.executeShot(unit, slot, man.枪.枪.装扮.枪口位置, man.子弹属性);
+    }
+
+    private static function testMixedLifecycle(spinSlot:String):Void {
+        var spinPrimary:Boolean = spinSlot == "手枪";
+        var energySlot:String = spinPrimary ? "手枪2" : "手枪";
+        var unit:MovieClip = newUnit("双枪", spinPrimary ? "M134" : "钛合金P90",
+            spinPrimary ? "钛合金P90" : "M134");
+        unit.mp = 10;
+        unit.mp满血值 = 100;
+        unit[spinSlot + "_引用"] = spinGun();
+        DressupInitializer.updateLifeCycles(unit);
+        ShootInitCore.initDualGun(unit.man, unit);
+        var spinTask:Object = lifecycleTask(unit, spinSlot, "M134周期");
+        check(spinTask != null, spinSlot + " 安装 M134 生命周期");
+        if (spinTask == null) {
+            dispose(unit);
+            return;
+        }
+        var ref:Object = spinTask.args[0];
+        var spinFired:Boolean = fireLifecycleHand(unit, spinSlot);
+        runCycles(unit.testLifecycleTasks);
+        check(spinFired && ref.fireCount > 0 && unit.mp == 10
+            && unit[spinSlot].value.shot == 1 && unit[energySlot].value.shot == 0,
+            spinSlot + " 的 M134 只加速自己且只扣该槽弹药");
+        var energyFired:Boolean = fireLifecycleHand(unit, energySlot);
+        advanceClock();
+        var previousCount:Number = ref.fireCount;
+        runCycles(unit.testLifecycleTasks);
+        check(energyFired && ref.fireCount < previousCount && unit.mp == 13 && unit[energySlot].value.shot == 1,
+            energySlot + " 的 P90 只给本发返蓝且不加速另一手枪管");
+        var shots:Array = unit.testShots;
+        check(shots.length == 2 && shots[0].slot == spinSlot && shots[1].slot == energySlot
+            && shots[0].frame == shots[1].frame && Math.abs(shots[0].x - shots[1].x) == 35,
+            "M134/P90 同帧独立提交枪口和弹药");
+
+        for (var i:Number = 0; i < 30; i++) advanceClock();
+        _root.暂停 = true;
+        var rejected:Boolean = fireLifecycleHand(unit, energySlot);
+        _root.暂停 = false;
+        check(!rejected && unit.mp == 13 && unit[energySlot].value.shot == 1 && shots.length == 2,
+            "暂停拒发不触发 P90 回蓝");
+        dispose(unit);
+    }
+
+    private static function testSameNameLifecycle():Void {
+        var unit:MovieClip = newUnit("双枪", "M134", "M134");
+        unit.手枪_引用 = spinGun();
+        unit.手枪2_引用 = spinGun();
+        DressupInitializer.updateLifeCycles(unit);
+        ShootInitCore.initDualGun(unit.man, unit);
+        var first:Object = lifecycleTask(unit, "手枪", "M134周期");
+        var second:Object = lifecycleTask(unit, "手枪2", "M134周期");
+        check(first != null && second != null && first.args[0].inputItem !== second.args[0].inputItem,
+            "两个同名 M134 持有独立装备与周期");
+        if (first == null || second == null) {
+            dispose(unit);
+            return;
+        }
+
+        unit.dispatcher.publish("手枪射击", unit, "手枪");
+        var fired:Boolean = fireLifecycleHand(unit, "手枪");
+        runCycles(unit.testLifecycleTasks);
+        var ref:Object = first.args[0];
+        var secondRef:Object = second.args[0];
+        check(fired && ref.fireCount == ref.spinUpAmount && secondRef.fireCount == 0,
+            "同帧预射与实际提交只推进所属 M134 一次");
+        advanceClock();
+
+        var oldItem:Object = unit.手枪;
+        DressupInitializer.teardownLifeCycles(unit);
+        unit.手枪 = "M134";
+        loadSlot(unit, "手枪");
+        DressupInitializer.updateLifeCycles(unit);
+        var replacement:Object = lifecycleTask(unit, "手枪", "M134周期");
+        first.callback.apply(null, first.args);
+        _root.装备生命周期函数.移除周期函数(ref);
+        check(unit.手枪 !== oldItem && replacement != null && first !== replacement
+            && lifecycleTask(unit, "手枪", "M134周期") === replacement
+            && ref.fireCount == ref.spinUpAmount,
+            "同名重装后迟到的旧周期不执行，也不移除新周期");
+        unit.dispatcher.publish("手枪射击", unit, "手枪");
+        runCycles(unit.testLifecycleTasks);
+        check(replacement != null && replacement.args[0].fireCount == replacement.args[0].spinUpAmount,
+            "重装后的新枪仍接收预射");
+        dispose(unit);
+    }
+
+    private static function testDualP90Lifecycle():Void {
+        var unit:MovieClip = newUnit("双枪", "钛合金P90", "钛合金P90");
+        unit.mp = 10;
+        unit.mp满血值 = 100;
+        DressupInitializer.updateLifeCycles(unit);
+        ShootInitCore.initDualGun(unit.man, unit);
+        var first:Boolean = fireLifecycleHand(unit, "手枪");
+        var second:Boolean = fireLifecycleHand(unit, "手枪2");
+        check(first && second && unit.mp == 16 && unit.手枪.value.shot == 1 && unit.手枪2.value.shot == 1,
+            "两把钛合金 P90 同帧各自返蓝三点");
+        dispose(unit);
+    }
+
+    private static function testLiveLoadoutSwap():Void {
+        var unit:MovieClip = newUnit("双枪", "M134", "钛合金P90");
+        unit.mp = 10;
+        unit.mp满血值 = 100;
+        unit.手枪_引用 = spinGun();
+        DressupInitializer.updateLifeCycles(unit);
+        startedByTimeline(unit, 65);
+        var session:Object = unit.__enemyDualGunSession;
+        var previousLane:Object = session.main;
+        var previousSub:Object = session.sub;
+        var before:Number = unit.testShots.length;
+        var first:Object = unit.手枪;
+        var second:Object = unit.手枪2;
+        first.value.shot = 12;
+        second.value.shot = 4;
+        DressupInitializer.teardownLifeCycles(unit);
+        unit.手枪 = second;
+        unit.手枪2 = first;
+        loadSlot(unit, "手枪");
+        loadSlot(unit, "手枪2");
+        var dressup:Object = DressupInitializer;
+        dressup.initializeEquipmentProperties(unit);
+        EnemyDualGunService.reloadEquipment(unit);
+        DressupInitializer.updateLifeCycles(unit);
+        if (session.clock != null) session.clock.onEnterFrame();
+        check(unit.__enemyDualGunSession === session && session.main !== previousLane && session.sub !== previousSub
+            && unit.手枪 === second && unit.手枪.value.shot == 4 && unit.手枪2 === first && unit.手枪2.value.shot == 12
+            && unit.testShots.length == before,
+            "同姿态互换两手实例，重建双通道且不重置已用弹量或绕过同帧预算");
+        dispose(unit);
+    }
+
+    private static function testXm214Lifecycle():Void {
+        var slot:String = "手枪2";
+        var unit:MovieClip = newUnit("双枪", "M4A1", "XM214-CageFrame");
+        var otherInterval:Number = unit.手枪属性.interval;
+        DressupInitializer.updateLifeCycles(unit);
+        ShootInitCore.initDualGun(unit.man, unit);
+        var running:Object = lifecycleTask(unit, slot, "XM214周期");
+        check(running != null, "副手 XM214 安装独立周期");
+        if (running == null) {
+            dispose(unit);
+            return;
+        }
+        var ref:Object = running.args[0];
+        var expected:Number = Math.min(ref.MAX_SHOTGUN_VAL, ref.shotgunValue + ref.shotgunIncrement);
+        var cap:Number = unit.手枪2弹匣容量;
+        unit.dispatcher.publish("updateBullet", unit, "手枪2射击中", cap, "子弹数_2", slot);
+        check(unit.手枪2.value.shot == 0, "单独弹量通知不扣 XM214 子弹");
+        check(unit.手枪属性.interval == otherInterval && unit.手枪2属性.interval == ref.weaponAttributeValue,
+            "副手 XM214 只改本槽射速");
+        var fired:Boolean = fireLifecycleHand(unit, slot);
+        check(fired && unit.手枪2.value.shot == expected && unit.手枪.value.shot == 0
+            && unit.testShots[0].slot == slot && unit.testShots[0].split == expected
+            && unit.testShots[0].interval == ref.weaponAttributeValue,
+            "XM214 只改本发分弹与本槽实耗，发射间隔来自本枪");
+        for (var i:Number = 0; i < 20; i++) advanceClock();
+        var previousValue:Number = ref.shotgunValue;
+        unit.testRejectProjectile = true;
+        var refused:Boolean = fireLifecycleHand(unit, slot);
+        check(!refused && unit.手枪2.value.shot == expected && ref.shotgunValue == previousValue,
+            "工厂零产出不扣弹，不增加 XM214 连发状态");
+        unit.testRejectProjectile = false;
+        unit.手枪2.value.shot = cap - 2;
+        fired = fireLifecycleHand(unit, slot);
+        check(fired && unit.手枪2.value.shot == cap && unit.testShots[1].split == 2,
+            "XM214 临近空仓只生成并扣除余下两发");
+        dispose(unit);
+    }
+
+    private static function testSix12MuzzleReceipt():Void {
+        var unit:MovieClip = newUnit("双枪", "M4A1", "Six12-Matryoshka");
+        var gun:MovieClip = unit.man.枪2.枪.装扮;
+        gun.createEmptyMovieClip("枪口位置0", gun.getNextHighestDepth())._x = 55;
+        gun.createEmptyMovieClip("枪口位置1", gun.getNextHighestDepth())._x = 65;
+        var openingX:Number = unit._x;
+        DressupInitializer.updateLifeCycles(unit);
+        ShootInitCore.initDualGun(unit.man, unit);
+        var first:Boolean = fireLifecycleHand(unit, "手枪2");
+        for (var i:Number = 0; i < 90; i++) advanceClock();
+        unit.testRejectProjectile = true;
+        var rejected:Boolean = fireLifecycleHand(unit, "手枪2");
+        unit.testRejectProjectile = false;
+        var second:Boolean = fireLifecycleHand(unit, "手枪2");
+        var shots:Array = unit.testShots;
+        check(first && !rejected && second && shots.length == 2
+            && Math.abs(shots[0].x - openingX - 55) < 0.001 && Math.abs(shots[1].x - openingX - 65) < 0.001
+            && unit.手枪2.value.shot == 2 && unit.手枪.value.shot == 0,
+            "Six12 副手使用当次姿态的两个枪口，零产出不消耗枪口轮次或弹药");
+        dispose(unit);
     }
 
     private static function testLegacyLongGun():Void {

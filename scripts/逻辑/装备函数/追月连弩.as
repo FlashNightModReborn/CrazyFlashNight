@@ -49,8 +49,8 @@ _root.装备生命周期函数.追月连弩初始化 = function(ref:Object, para
     ref.箭筒低弹阈值 = param.quiverLowThreshold || 5;  // 进入逐档显示的剩余发数阈值
 
     // ---- 运行状态 ----
-    ref.capacity = target["长枪弹匣容量"];                  // 弹匣容量（发）
-    var remaining:Number = ref.capacity - target.长枪.value.shot;
+    ref.gunString = ref.装备类型 + "_引用";
+    var remaining:Number = MagazineFrameSync.remaining(ref);
     ref.上次剩余 = remaining;                               // 增量检测基准
 
     ref.动画播放中 = false;
@@ -66,19 +66,14 @@ _root.装备生命周期函数.追月连弩初始化 = function(ref:Object, para
 _root.装备生命周期函数.追月连弩周期 = function(ref:Object, param:Object) {
     if (!EquipmentTick.open(ref)) return;   // 异常清理 + 同帧去重
     var target:MovieClip = ref.自机;
-    var gun:MovieClip = target.长枪_引用;
+    var gun:MovieClip = target[ref.gunString];
     if (gun == undefined) return;
     var anim:MovieClip = gun.动画;
     if (anim == undefined) return;
 
-    // 自愈：若 初始化 早于弹匣容量就绪，capacity 为 NaN，这里补读
-    if (isNaN(ref.capacity)) {
-        ref.capacity = target["长枪弹匣容量"];
-        ref.上次剩余 = ref.capacity - target.长枪.value.shot;
-    }
+    var remaining:Number = MagazineFrameSync.remaining(ref);
+    if (isNaN(ref.上次剩余)) ref.上次剩余 = remaining;
 
-    // ---- 1. 增量检测：射击(剩余减) / 换弹(剩余增) ----
-    var remaining:Number = ref.capacity - target.长枪.value.shot;
     if (remaining < ref.上次剩余) {
         // 射击：启动 动画 后坐 + 箭筒 当前档位播放
         ref.动画播放中 = true;

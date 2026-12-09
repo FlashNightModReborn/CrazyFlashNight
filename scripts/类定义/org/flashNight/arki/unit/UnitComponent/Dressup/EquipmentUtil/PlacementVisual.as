@@ -27,6 +27,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PlacementVisu
         var handler:Function = function() {
             updateFn(ref);
         };
+        if (ref.gunBinding != null) {
+            target.syncRefs[refName] = true;
+            return org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.subscribe(
+                ref, refName, handler, scope != undefined ? scope : target);
+        }
         DressupSubscriber.onPlacement(target, refName, handler,
             scope != undefined ? scope : target);
         return handler;

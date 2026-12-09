@@ -5,6 +5,9 @@
 _root.装备生命周期函数.G1111初始化 = function (ref, param)
 {
     var target:MovieClip = ref.自机;
+    var slot:String = ref.装备类型;
+    ref.gunString = slot + "_引用";
+    ref.longGunAction = slot == "长枪";
 
     /* ---------- 1. 帧常量 ---------- */
     ref.RIFLE_START      = param.rifleStart  ||  1;
@@ -44,12 +47,15 @@ _root.装备生命周期函数.G1111初始化 = function (ref, param)
     ref.currentFrame = ref.isRocketMode ? ref.ROCKET_START : ref.RIFLE_START;
     ref.weaponValue  = wv;
     wv.isRocketMode  = ref.isRocketMode;
-    ref.cf6FixedNpc=typeof target.cf6UnitIdentity=="string" && typeof target.cf6G1111FixedMode=="boolean";
+    ref.cf6FixedNpc=ref.longGunAction && typeof target.cf6UnitIdentity=="string" && typeof target.cf6G1111FixedMode=="boolean";
     if(ref.cf6FixedNpc){
         ref.isRocketMode=target.cf6G1111FixedMode;wv.isRocketMode=ref.isRocketMode;
         ref.currentFrame=ref.isRocketMode?ref.ROCKET_START:ref.RIFLE_START;
         ref.cf6Weapon=target[ref.装备类型];ref.cf6Version=target.version;
         target.__cf6G1111=ref;target.铁枪之锋许可=false;
+        ref.生命周期函数列表.push({动作:function(captured:Object):Void {
+            if (captured.自机.__cf6G1111 === captured) delete captured.自机.__cf6G1111;
+        }, 额外参数:ref});
     }
 
     /* ---------- 5. 射击事件监听 ---------- */
@@ -64,10 +70,10 @@ _root.装备生命周期函数.G1111初始化 = function (ref, param)
                 param.focusEaseSpeed || 5, 0, 0, 0, param.focusMinZoom || 3.0);
         }
     };
-    target.dispatcher.subscribe("长枪射击", function () {
-        if(ref.cf6FixedNpc)return;
-        if(target.攻击模式 !== "长枪") return;
-        var prop:Object = target.man.子弹属性;
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.onPreFire(ref, function () {
+        if (ref.cf6FixedNpc) return;
+        var prop:Object = slot == "手枪2" && target.攻击模式 == "双枪"
+            ? target.man.子弹属性2 : target.man.子弹属性;
 
         // 根据当前帧判断子弹类型，处理变形阶段
         var isRocketMode;
@@ -79,7 +85,7 @@ _root.装备生命周期函数.G1111初始化 = function (ref, param)
             isRocketMode = ref.isRocketMode;
         }
 
-        var isCharged = target.铁枪之锋许可;
+        var isCharged:Boolean = ref.longGunAction && target.铁枪之锋许可;
         if(isCharged) {
             if(isRocketMode) {
                 prop.子弹种类 = param.rocketBulletType || "横向拖尾追踪联弹-普通无壳子弹";
@@ -114,13 +120,14 @@ _root.装备生命周期函数.G1111初始化 = function (ref, param)
                 prop.子弹种类 = param.rifleBulletType || "铁枪磁轨弹";
                 prop.伤害类型 = param.rifleDamageType || "魔法";
                 prop.魔法伤害属性 = param.rifleMagicType || "能";
-                //prop.霰弹值 = param.riflePellets || 1;
-                prop.霰弹值 =  Math.ceil((param.chargedRiflePellets || 1.5) * target.铁枪之锋倍率);
+                prop.霰弹值 = ref.longGunAction
+                    ? Math.ceil((param.chargedRiflePellets || 1.5) * target.铁枪之锋倍率)
+                    : param.riflePellets || 1;
             }
         }
 
         // 铁枪磁轨弹自瞄算法（充能和非充能模式均适用）
-        if (prop.子弹种类 == "铁枪磁轨弹") {
+        if (ref.longGunAction && prop.子弹种类 == "铁枪磁轨弹") {
             var aimTarget = ref.autoTarget;
             if (aimTarget && aimTarget.hp > 0) {
                 // 计算到目标的轨迹
@@ -148,11 +155,10 @@ _root.装备生命周期函数.G1111初始化 = function (ref, param)
         }
     });
 
-    target.dispatcher.subscribe
-    ("processShot", function (owner:MovieClip, weaponType:String) {
-        if(ref.cf6FixedNpc)return;
-        if(!EquipmentFireIntent.isMainLongGunProcessShot(target, weaponType)) return;
-        var prop:Object = target.man.子弹属性;
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.onProcessShot(ref, function (current:Object, muzzle:MovieClip, prop:Object):Void {
+        if (ref.cf6FixedNpc) return;
+        ref.fireRequest = true;
+        if (!ref.longGunAction) return;
         if(prop.子弹种类 != "铁枪磁轨弹") return;
         var aimTarget = ref.autoTarget;
         if (!(aimTarget && aimTarget.hp > 0)) return;
@@ -179,14 +185,7 @@ _root.装备生命周期函数.G1111初始化 = function (ref, param)
     });
 
 
-    target.dispatcher.subscribe
-    ("updateBullet", function (owner:MovieClip, shootStateName:String, magazineRemaining:Number, playerBulletField:String, weaponType:String) {
-        if(ref.cf6FixedNpc)return;
-        if(!EquipmentFireIntent.isMainLongGunUpdateBullet(target, playerBulletField, weaponType)) return;
-        ref.fireRequest = true;
-    });
-
-    PlacementVisual.hookVisualUpdate(target, "长枪_引用", ref, _root.装备生命周期函数.G1111视觉更新);
+    PlacementVisual.hookVisualUpdate(target, ref.gunString, ref, _root.装备生命周期函数.G1111视觉更新);
     if(ref.cf6FixedNpc)_root.装备生命周期函数.G1111视觉更新(ref);
 };
 
@@ -198,13 +197,13 @@ _root.装备生命周期函数.G1111周期 = function (ref)
     if (!EquipmentTick.open(ref)) return;
 
     var 自机  = ref.自机;
-    var 长枪  = 自机.长枪_引用;
+    var 长枪  = 自机[ref.gunString];
     if(ref.cf6FixedNpc && (自机.__cf6G1111!==ref || ref.cf6Version!==自机.version
         || ref.cf6Weapon!==自机.长枪 || ref.weaponValue!==自机.长枪.value))return;
 
     /* ===== 0. 武器激活检测 ===== */
     var prevActive = ref.isWeaponActive;
-    ref.isWeaponActive = (自机.攻击模式 === "长枪");
+    ref.isWeaponActive = EquipmentFireIntent.isHeld(自机, ref.装备类型);
 
 
     if (!ref.isWeaponActive) {
@@ -220,7 +219,7 @@ _root.装备生命周期函数.G1111周期 = function (ref)
     ref.fireRequest = false;
 
     /* ===== 2. 变形键触发（edge） ===== */
-    if (!ref.cf6FixedNpc && !ref.isTransforming) {
+    if (ref.longGunAction && !ref.cf6FixedNpc && !ref.isTransforming) {
         if (KeyEdgeTrigger.onRise(ref, 自机, _root.武器变形键, "wasTransformKeyDown")) {
             ref.isTransforming   = true;
             ref.transformToRock  = !ref.isRocketMode;          // 目标形态
@@ -302,7 +301,7 @@ _root.装备生命周期函数.G1111周期 = function (ref)
     /* ===== 6. 激光模组自动锁定 ===== */
     if (ref.isWeaponActive) {
         var laser = 长枪.激光模组;
-        if (laser != undefined && !ref.cf6FixedNpc) {
+        if (laser != undefined && ref.longGunAction && !ref.cf6FixedNpc) {
             var RAD_TO_DEG = 180 / Math.PI;
             var targetRotation = 0; // 默认归位到0度
             
@@ -382,7 +381,7 @@ _root.装备生命周期函数.G1111周期 = function (ref)
 _root.装备生命周期函数.G1111视觉更新 = function (ref:Object) {
     if(ref.cf6FixedNpc && (ref.自机.__cf6G1111!==ref || ref.cf6Version!==ref.自机.version
         || ref.cf6Weapon!==ref.自机.长枪 || ref.weaponValue!==ref.自机.长枪.value))return;
-    var 长枪:MovieClip = ref.自机.长枪_引用;
+    var 长枪:MovieClip = ref.自机[ref.gunString];
     if (!长枪) return;
 
     长枪.gotoAndStop(ref.currentFrame);

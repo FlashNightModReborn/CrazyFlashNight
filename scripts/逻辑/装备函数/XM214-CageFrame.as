@@ -16,8 +16,6 @@ _root.装备生命周期函数.XM214初始化 = function(ref:Object, param:Objec
     // 射击增量参数
     ref.shotgunIncrement = param.shotgunIncrement || 1; // 每次射击霰弹值增量
 
-    // 弹药系统参数 - 从装备动态读取弹匣容量(支持扩容弹匣等插件)
-    ref.maxBulletCapacity = target["长枪弹匣容量"] || param.maxBulletCapacity || 360; // 最大子弹容量
     
     // 武器属性配置
     ref.weaponAttributeValue = param.weaponAttributeValue || 150; // 武器属性值
@@ -33,40 +31,36 @@ _root.装备生命周期函数.XM214初始化 = function(ref:Object, param:Objec
     ref.lastFireFrame = 0; // 最后一次射击的游戏帧
     ref.currentFrame = 0; // 当前游戏帧计数器
 
-    /* ========== ③ 事件订阅 (逻辑简化) ========== */
-    var evtType:String = ref.装备类型 + "射击";
-    target.dispatcher.subscribe(evtType, function() {
-        // 标记射击帧，用于后续的衰减判断
-        ref.lastFireFrame = ref.currentFrame;
+    var slot:String = ref.装备类型;
+    ref.gunString = slot + "_引用";
+    target[slot + "属性"].interval = ref.weaponAttributeValue;
 
-        // 每次射击，霰弹值增加配置的增量，并确保不超过上限
-        ref.shotgunValue = Math.min(ref.shotgunValue + ref.shotgunIncrement, ref.MAX_SHOTGUN_VAL);
-
-        // 子弹属性设置 (原逻辑)
-        var prop:Object = target.man.子弹属性;
-        var bulletCount:Number = target.长枪.value.shot;
-        prop.霰弹值 = Math.min(ref.shotgunValue, ref.maxBulletCapacity - bulletCount);
-
-        // _root.服务器.发布服务器消息("fire:" + prop.霰弹值);
-    });
-
-    target.dispatcher.subscribe("updateBullet", function(owner:MovieClip, shootStateName:String, magazineRemaining:Number, playerBulletField:String, weaponType:String) {
-        if (!EquipmentFireIntent.isMainLongGunUpdateBullet(target, playerBulletField, weaponType)) return;
-        var prop:Object = target.man.子弹属性;
-        var bulletCount:Number = target.长枪.value.shot;
-        var bulletDisplay:Number = target.长枪.value.shot = Math.min(ref.maxBulletCapacity, bulletCount + prop.霰弹值 - 1);
-        if (ref.是否为主角) {
-            _root.玩家信息界面.玩家必要信息界面["子弹数"] = ref.maxBulletCapacity - bulletDisplay;
-        }
-
-        // _root.服务器.发布服务器消息("bulletCount:" + bulletDisplay);
-    });
-
-    ref.gunString = ref.装备类型 + "_引用"; // target[gunString]
-
-    target.长枪属性.interval = ref.weaponAttributeValue;
-
+    // 标准双枪会话可能已缓存过 interval，按装备实例给该通道提供当前报价。
+    var params:Object = slot == "手枪2" && target.攻击模式 == "双枪" ? org.flashNight.arki.unit.Action.Shoot.ShootCore.secondaryParams
+        : org.flashNight.arki.unit.Action.Shoot.ShootCore.primaryParams;
+    var provider:Object = {evaluate:function():Number { return ref.weaponAttributeValue; }};
+    if (org.flashNight.arki.unit.Action.Shoot.ShootCore.setIntervalProvider(target, params, ref.inputItem, provider)) {
+        ref.生命周期函数列表.push({动作:_root.装备生命周期函数.XM214卸载射速,
+            额外参数:{actor:target, params:params, provider:provider}});
+    }
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(
+        ref, _root.装备生命周期函数.XM214准备射击, _root.装备生命周期函数.XM214提交射击);
     PlacementVisual.hookVisualUpdate(target, ref.gunString, ref, _root.装备生命周期函数.XM214视觉更新);
+};
+
+_root.装备生命周期函数.XM214卸载射速 = function(data:Object):Void {
+    org.flashNight.arki.unit.Action.Shoot.ShootCore.clearIntervalProvider(data.actor, data.params, data.provider);
+};
+
+_root.装备生命周期函数.XM214准备射击 = function(ref:Object, muzzle:MovieClip, props:Object):Object {
+    var next:Number = Math.min(ref.shotgunValue + ref.shotgunIncrement, ref.MAX_SHOTGUN_VAL);
+    props.霰弹值 = Math.max(1, Math.floor(Math.min(next, MagazineFrameSync.remaining(ref))));
+    return {perRound:true, next:next};
+};
+
+_root.装备生命周期函数.XM214提交射击 = function(ref:Object, shot:Object):Void {
+    ref.lastFireFrame = ref.currentFrame;
+    ref.shotgunValue = shot.next;
 };
 
 /* ---------------------------------------------------------

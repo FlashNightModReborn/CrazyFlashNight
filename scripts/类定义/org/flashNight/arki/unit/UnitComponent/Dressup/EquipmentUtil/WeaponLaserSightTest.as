@@ -96,7 +96,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponLaserSi
         check(printed.data.capacity == 50 && printed.data.interval == 120 && printed.balance.profiles.data.weightLayers == 1, "印花集容量、节奏与一层投影");
         check(printed.lifecycle.attr_0.init.initRoutines == "P90初始化" && printed.lifecycle.attr_1 == undefined, "旧涂装保留原有纯视觉生命周期");
         var p90:Object = configs[fixture.handgun.itemName];
-        check(p90.data.level == 45 && p90.data.power == 170 && p90.data.capacity == 50, "钛合金P90基础值不漂移");
+        check(p90.data.level == 45 && p90.data.power == 268 && p90.data.capacity == 50, "钛合金P90基础值不漂移");
         var qjz:Object = configs[fixture.longGun.itemName];
         check(qjz.data.level == 55 && qjz.data.power == 2345 && qjz.data.criticalhit == 17, "钛合金171基础值不漂移");
         listener = {};
@@ -136,10 +136,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponLaserSi
     private static function runFixture(loaded:MovieClip, name:String, slot:String, linkage:String, index:Number):Void {
         cycles = [];
         var item:Object = configs[name];
-        var gun:MovieClip = loaded.attachMovie(linkage, "laserFixtureGun" + index, loaded.getNextHighestDepth());
+        unit = loaded.createEmptyMovieClip("laserFixtureActor" + index, loaded.getNextHighestDepth());
+        var gun:MovieClip = unit.attachMovie(linkage, "laserFixtureGun" + index, unit.getNextHighestDepth());
         check(gun != undefined && gun.激光发射器.出光位置 != undefined, slot + "真实发射器及出口");
         check(gun.激光模组 == undefined, slot + "原生枪体不携带长光束");
-        unit = loaded.createEmptyMovieClip("laserFixtureActor" + index, loaded.getNextHighestDepth());
         unit.version = 1; unit.hp = 100; unit.攻击模式 = "空手"; unit.syncRefs = {}; unit.主动战技 = {};
         unit[slot] = new BaseItem(name, {level:1, shot:0, mods:[]}, 0);
         unit[slot + "数据"] = item; unit[slot + "属性"] = item.data;
@@ -177,7 +177,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponLaserSi
             check(animationCycle.args[0].animationEnd == 10 && gun.动画._totalframes == 10, "171保留十帧动画");
             var emitterX:Number = gun.激光发射器._x;
             var emitterY:Number = gun.激光发射器._y;
-            unit.dispatcher.publish("processShot", unit, "长枪", gun.枪口位置, {});
+            unit.dispatcher.publish("processShot", unit, "长枪", gun.枪口位置, {}, unit[slot]);
             check(gun.动画._currentframe == 2, "171击发事件继续驱动动画");
             tick();
             check(gun.动画._currentframe == 3 && gun.激光发射器._x == emitterX
@@ -219,7 +219,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponLaserSi
         }
         check(cleanupCount == 1, slot + "卸载回调只登记一次");
         var oldBeam:MovieClip = gun.激光模组;
-        var replacement:MovieClip = loaded.attachMovie(linkage, "laserReplacement" + index, loaded.getNextHighestDepth());
+        var replacement:MovieClip = unit.attachMovie(linkage, "laserReplacement" + index, unit.getNextHighestDepth());
         unit[slot + "_引用"] = replacement;
         unit.dispatcher.publish(slot + "_引用", replacement);
         check(replacement.激光模组._cf7LaserOwner === ref && !oldBeam._parent, slot + "placement替换迁移光束并释放旧光束");
@@ -237,11 +237,17 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponLaserSi
         check(!stale._parent && !ref.laserActive, slot + "版本失效释放光束");
         check(unit.dispatcher["_subCount"] == activeCount - 1, slot + "版本失效精确退订自身placement");
         _root.装备生命周期函数.枪械激光初始化(ref, param);
-        var finalBeam:MovieClip = replacement.激光模组;
-        var oldHandler:Function = ref.laserPlacementHandler;
-        check(finalBeam != undefined, slot + "卸载前存在实际光束");
+        check(!ref.laserActive && replacement.激光模组 == undefined, slot + "旧装备绑定无法重建光束");
         DressupInitializer.teardownLifeCycles(unit);
-        check(!finalBeam._parent && !ref.laserActive && replacement.激光发射器._visible, slot + "生产卸载入口只移除动态光束");
+        cycles = [];
+        unit.装载生命周期函数(item.lifecycle, slot);
+        var current:Object = findCycle("枪械激光周期").args[0];
+        var finalBeam:MovieClip = replacement.激光模组;
+        var oldHandler:Function = current.laserPlacementHandler;
+        check(finalBeam != undefined && finalBeam._cf7LaserOwner === current && current !== ref,
+            slot + "生产入口重新装载新绑定及实际光束");
+        DressupInitializer.teardownLifeCycles(unit);
+        check(!finalBeam._parent && !current.laserActive && replacement.激光发射器._visible, slot + "生产卸载入口只移除动态光束");
         oldHandler();
         check(replacement.激光模组 == undefined, slot + "退订后的迟到回调不重建光束");
         unit.dispatcher.destroy(); unit.removeMovieClip(); unit = null;

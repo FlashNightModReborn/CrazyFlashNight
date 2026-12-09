@@ -1006,8 +1006,8 @@ _root.帧计时器.移除任务 = function(taskID:Number):Void {
 
 // 【移除生命周期任务】[NEW v1.6]（通过 obj + labelName 移除生命周期任务）
 // 适用于不跟踪 taskID 的场景，会同时清理 obj.taskLabel[labelName]
-_root.帧计时器.移除生命周期任务 = function(obj:Object, labelName:String):Boolean {
-    return this.taskManager.removeLifecycleTask(obj, labelName);
+_root.帧计时器.移除生命周期任务 = function(obj:Object, labelName:String, expectedParameters:Array):Boolean {
+    return this.taskManager.removeLifecycleTask(obj, labelName, expectedParameters);
 };
 
 // 【定位任务】（根据任务ID获取 Task 对象，用于检查或后续操作）

@@ -373,7 +373,6 @@ org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EffectFunctionResol
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandController;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandTuning;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandVisual;
-org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.BladeSlot;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.SheriffBatonController;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Controller;

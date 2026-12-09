@@ -228,6 +228,8 @@ org.flashNight.arki.unit.Action.Shoot.ReloadManager;
 org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore;
 org.flashNight.arki.unit.Action.Input.UnitActionIntentService;
 org.flashNight.arki.unit.Action.Shoot.WeaponFireCore;
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent;
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding;
 org.flashNight.arki.unit.Action.Shoot.BorrowedLongGunShot;
 org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime;
 org.flashNight.arki.unit.Action.Shoot.WeaponStateManager;

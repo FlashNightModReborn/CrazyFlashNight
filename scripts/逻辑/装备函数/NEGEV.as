@@ -1,25 +1,19 @@
 ﻿_root.装备生命周期函数.NEGEV初始化 = function(ref:Object, param:Object) {
-    var target:MovieClip = ref.自机;
-    
-    // 订阅射击事件
-    target.dispatcher.subscribe("长枪射击", function() {
-        
-        var gun:MovieClip = target.长枪_引用;
-        var gunAnim:MovieClip = gun.动画;
-        gunAnim.play();
+    ref.gunString = ref.装备类型 + "_引用";
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.onPreFire(ref, function(current:Object):Void {
+        var animation:MovieClip = current.自机[current.gunString].动画;
+        if (animation != null) animation.play();
     });
-
-    ref.capacity = target["长枪弹匣容量"];
 };
 
 _root.装备生命周期函数.NEGEV周期 = function(ref:Object, param:Object) {
     EquipmentTick.cleanup(ref);
-    
     var target:MovieClip = ref.自机;
-    var gun:MovieClip = target.长枪_引用;
-    var gunAnim:MovieClip = gun.动画;
-    var laser:MovieClip = gun.激光模组;
-
-    gunAnim._visible = !(target.长枪.value.shot == ref.capacity);
-    laser._visible = (target.攻击模式 === "长枪" && gunAnim._visible);
+    var gun:MovieClip = target[ref.gunString];
+    if (gun == null) return;
+    var hasAmmo:Boolean = MagazineFrameSync.remaining(ref) > 0;
+    if (gun.动画 != null) gun.动画._visible = hasAmmo;
+    if (gun.激光模组 != null) {
+        gun.激光模组._visible = hasAmmo && EquipmentFireIntent.isHeld(target, ref.装备类型);
+    }
 };

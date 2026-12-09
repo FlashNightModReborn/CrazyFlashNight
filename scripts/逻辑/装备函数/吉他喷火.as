@@ -1,6 +1,7 @@
 ﻿_root.装备生命周期函数.吉他喷火初始化 = function(ref:Object, param:Object)
 {
     var target:MovieClip = ref.自机;
+    if (!org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.requireLongGunAction(ref)) return;
     target.__statGuitarRef = ref;
     ref.属性投影身体 = target.__playerStatBody;
     ref.初始化参数 = param;

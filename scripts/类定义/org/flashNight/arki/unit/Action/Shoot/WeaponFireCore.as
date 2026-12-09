@@ -7,6 +7,8 @@ import org.flashNight.sara.util.*;
 import org.flashNight.neur.Event.*;
 import org.flashNight.arki.render.RayVisualBridge;
 import org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent;
 
 /**
  * @class WeaponFireCore
@@ -137,7 +139,25 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         }
 
         var ghostSpread:Number = WeaponAmmoRuntime.ghostMultiplier(owner, weaponType);
-        dispatcher.publish("processShot", owner, weaponType, muzzlePosition, bulletProps, firedWeapon);
+        var shotBinding:Object = owner.__gunShotBindings[weaponType];
+        var shot:Object = null;
+        if (shotBinding != null) {
+            if (shotBinding.item === firedWeapon && GunLifecycleBinding.isLive(shotBinding)
+                    && EquipmentFireIntent.isHeld(owner, weaponType)) {
+                // 固定火力动作按先扣一发的原生回执验收，再核定发射预算。
+                if (shotBinding.prepareShot != null && (!fixedActor || shotBinding.commitShot == null)) {
+                    shot = shotBinding.prepareShot(shotBinding.ref, muzzlePosition, bulletProps);
+                    if (shot != null) {
+                        if (shot.muzzle != null) muzzlePosition = shot.muzzle;
+                        if (shot.props != null) bulletProps = shot.props;
+                    }
+                }
+            } else shotBinding = null;
+        }
+
+        var receipt:Object = shot != null && shotBinding.commitShot != null ? shot : null;
+        if (receipt == null) dispatcher.publish("processShot", owner, weaponType, muzzlePosition, bulletProps, firedWeapon);
+        else dispatcher.publish("processShot", owner, weaponType, muzzlePosition, bulletProps, firedWeapon, receipt);
         WeaponSpreadRuntime.applyShot(owner, weaponType, firedWeapon, bulletProps);
         // 只扩大本发弹群角度，不修改原始散射或旧远距衰减参照；移动额外散射不重复放大。
         if (ghostSpread > 1 && bulletProps.子弹散射度 > 0) {
@@ -151,11 +171,38 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         if(fixedActor && !owner.cf6FixedFinalizeShot(weaponType,bulletProps)) {
             ShootCore.finishCadence(owner,cadence,false); return false;
         }
+        if (shot != null && !GunLifecycleBinding.isLive(shotBinding)) {
+            ShootCore.finishCadence(owner, cadence, false);
+            return false;
+        }
         // 只冻结真实发射槽/枪口/物件的表现身份；不更改命中、弹药或随机数。
         RayVisualBridge.captureShot(owner, weaponType, muzzlePosition, bulletProps, firedWeapon);
 
-        // 发射子弹
-        _root.子弹区域shoot传递(bulletProps);
+        // 只为需要击杀归属的枪盖戳。可复用的发射模板在派发后还原。
+        var trackKills:Boolean = shotBinding != null && shotBinding.killStamp != null && GunLifecycleBinding.isLive(shotBinding);
+        var previousSource:Object;
+        if (trackKills) {
+            previousSource = bulletProps.gunLifecycleSource;
+            bulletProps.gunLifecycleSource = shotBinding.killStamp;
+        }
+        if (receipt != null) {
+            receipt.rounds = 0;
+            _root.子弹区域shoot传递(bulletProps, receipt);
+        } else _root.子弹区域shoot传递(bulletProps);
+        if (trackKills) {
+            if (previousSource == undefined) delete bulletProps.gunLifecycleSource;
+            else bulletProps.gunLifecycleSource = previousSource;
+        }
+        if (receipt != null) {
+            if (!(receipt.rounds > 0)) {
+                if (fixedActor) owner.cf6PendingShot = null;
+                ShootCore.finishCadence(owner, cadence, false);
+                return false;
+            }
+            var cost:Number = receipt.perRound ? receipt.rounds : (receipt.roundCost || 1);
+            for (var i:Number = 0; i < cost; i++) WeaponAmmoRuntime.consume(owner, weaponType, firedWeapon);
+            if (GunLifecycleBinding.isLive(shotBinding)) shotBinding.commitShot(shotBinding.ref, shot);
+        }
         ShootCore.finishCadence(owner,cadence,true);
         if (borrow != null) BorrowedLongGunShot.dispatched(owner, borrow);
         if(fixedActor)owner.cf6FixedShotDispatched(weaponType,bulletProps);

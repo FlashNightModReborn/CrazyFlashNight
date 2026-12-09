@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.unit.Action.Shoot.*;
+﻿import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding;
+import org.flashNight.arki.unit.Action.Shoot.*;
 import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEventComponent;
 import org.flashNight.neur.Event.EventDispatcher;
@@ -229,7 +230,9 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest {
                 u.攻击=function(request:Object):Void { this.man.开始射击(request); };
                 var skill:Object=_root.主动战技函数.长枪.铁枪之锋;
                 skill.初始化(u);
-                var ref:Object={自机:u,装备类型:"长枪",是否为主角:true};
+                var ref:Object={自机:u,装备类型:"长枪",装备名称:u.长枪.name,是否为主角:true,
+                    inputItem:u.长枪,版本号:u.version,标签名:"cadence-G1111",生命周期函数列表:[]};
+                GunLifecycleBinding.begin(ref);
                 functions.G1111初始化(ref,{});
                 var locked:MovieClip=u.createEmptyMovieClip("locked",u.getNextHighestDepth());
                 locked.hp=90; ref.autoTarget=locked;
@@ -244,6 +247,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest {
                 check(fired==Boolean(allow) && shots.length==allow && effects.length==allow
                     && (allow ? effects[0]===true && packs==9 : packs==(scenario==0?0:10)),
                     caseName+" direct hit / camera callback runs once only after accepted emission");
+                GunLifecycleBinding.retire(ref.gunBinding);
                 finishCase(u);
             }
         } finally { functions.读取持久值=savedRead; _root.按键输入检测=savedInput; }
