@@ -63,6 +63,9 @@ async function runViewport(browser,address,viewport){
     check(await page.evaluate(()=>document.querySelector('.subway-station.is-name-visible').getAttribute('data-station'))==='环线东北站','selected station shows only its own name');
     await page.locator('.subway-route[data-route="8"]').focus();
     check(await page.evaluate(()=>document.querySelectorAll('.subway-station.is-name-visible').length===4),'route focus reveals every station touching that route');
+    const preview=page.locator('#subway-entries .stage-door-entry').filter({hasText:'环线东北站探索'});
+    check((await preview.locator('.stage-door-entry-description').textContent()).includes('开放测试'),'northeast station identifies its preview content');
+    check(await preview.locator('.subway-entry-enter').isEnabled(),'northeast preview remains enterable');
     const card=page.locator('#subway-entries .stage-door-entry').first();
     check(await card.evaluate(node=>node.tagName==='ARTICLE'&&node.getAttribute('role')==='listitem'),'destination card is information content, not a button');
     check(await page.locator('#subway-confirm').count()===0,'direct entry has no secondary confirmation surface');
@@ -81,6 +84,7 @@ async function runViewport(browser,address,viewport){
     await page.waitForFunction(()=>document.querySelector('.subway-station[data-station="新市场站"] img').complete);
     check(await page.locator('.subway-station[data-station="新市场站"]').getAttribute('data-frame')==='3','snapshot refresh selects the unlocked station frame');
     check((await page.locator('.subway-station[data-station="新市场站"] img').getAttribute('src'))==='assets/subway/station-3.svg','unlocked frame swaps the original SVG');
+    await page.waitForFunction(()=>document.querySelectorAll('.subway-route').length===17);
     const unlockedRoutes=await page.evaluate(()=>Array.from(document.querySelectorAll('.subway-route[data-unlocked="true"]'))
         .map(route=>route.getAttribute('data-route')).sort((a,b)=>Number(a)-Number(b)));
     check(JSON.stringify(unlockedRoutes)===JSON.stringify(['2','4','6','7','8','17']),'all associated routes regain authored colors after required stations unlock');

@@ -3,7 +3,15 @@
         <Type>无限过图</Type>
         <Name>电子战接入设备间</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
-        <UnlockCondition>97</UnlockCondition>
+        <UnlockRule version="1">
+            <any>
+                <chain key="主线" min="97"/>
+                <all label="主线到达终章并交付上一项情报任务">
+                    <chain key="主线" min="77"/>
+                    <task id="90015" state="finished" stageObjective="试炼场深处入口#简单"/>
+                </all>
+            </any>
+        </UnlockRule>
         <Description>接入电子战的区域</Description>
     </StageInfo>
     <StageInfo>
