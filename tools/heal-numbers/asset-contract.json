@@ -14,11 +14,11 @@
       ]
     },
     {
-      "source": "flashswf/arts/new/素材库-牛仔支线.fla",
+      "source": "flashswf/arts/new/素材库-牛仔支线/素材库-牛仔支线.xfl",
       "swf": "flashswf/arts/new/素材库-牛仔支线.swf",
       "members": [
         {
-          "path": "LIBRARY/虚拟向导/动作/近战.xml",
+          "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/虚拟向导/动作/近战.xml",
           "calls": 1,
           "bridge": "单位HP_capped"
         }
@@ -224,8 +224,8 @@
   ],
   "displayResets": [
     {
-      "source": "flashswf/arts/new/素材库-牛仔支线.fla",
-      "member": "LIBRARY/虚拟向导/动作/击倒.xml",
+      "source": "flashswf/arts/new/素材库-牛仔支线/素材库-牛仔支线.xfl",
+      "member": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/虚拟向导/动作/击倒.xml",
       "calls": 1
     },
     {
