@@ -5,7 +5,7 @@
   <!-- orphan="true" = XML present in LIBRARY/ but not in DOMDocument <Include>; 
        Flash IDE library panel cannot see it but .swf compile may still expose linkage -->
 
-  <!-- 6033 unique assets -->
+  <!-- 6040 unique assets -->
   <asset id="(劣质)蓝色刀光" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="尚未整理/(劣质)蓝色刀光/(劣质)蓝色刀光" />
   <asset id="0" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器/武器部分/mk23/MK23手枪" />
   <asset id="1" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器1/武器本体/PKM战术版/元件 16" />
@@ -44,6 +44,7 @@
   <asset id="Codex大头机器人素材" swf="flashswf/arts/new/Codex大头机器人素材.swf" />
   <asset id="Codex大机器人素材" swf="flashswf/arts/new/Codex大机器人素材.swf" />
   <asset id="Codex特种兵素材" swf="flashswf/arts/new/Codex特种兵素材.swf" />
+  <asset id="Codex终结者素材" swf="flashswf/arts/new/Codex终结者素材.swf" />
   <asset id="Codex老头素材" swf="flashswf/arts/new/Codex老头素材.swf" />
   <asset id="Codex蛮蛮素材" swf="flashswf/arts/new/Codex蛮蛮素材.swf" />
   <asset id="Codex黑仔素材" swf="flashswf/arts/new/Codex黑仔素材.swf" />
@@ -3868,6 +3869,12 @@
   <asset id="敌人-精英战术少女" swf="flashswf/arts/new/公共素材位0.swf" symbolName="精英战术少女/敌人-精英战术少女" />
   <asset id="敌人-红水晶" swf="flashswf/arts/things4.swf" />
   <asset id="敌人-红色铁血战士" swf="flashswf/arts/things2.swf" />
+  <asset id="敌人-终结者T600橡胶头" swf="flashswf/arts/new/Codex终结者素材.swf" />
+  <asset id="敌人-终结者T600橡胶头半截" swf="flashswf/arts/new/Codex终结者素材.swf" />
+  <asset id="敌人-终结者T600纯钢骨" swf="flashswf/arts/new/Codex终结者素材.swf" />
+  <asset id="敌人-终结者T600纯钢骨半截" swf="flashswf/arts/new/Codex终结者素材.swf" />
+  <asset id="敌人-终结者T600织物伪装" swf="flashswf/arts/new/Codex终结者素材.swf" />
+  <asset id="敌人-终结者T600织物伪装半截" swf="flashswf/arts/new/Codex终结者素材.swf" />
   <asset id="敌人-终结者T800" swf="flashswf/arts/things1.swf" />
   <asset id="敌人-终结者T800上半身完整mc" swf="flashswf/arts/things1.swf" />
   <asset id="敌人-美洲狮异形" swf="flashswf/arts/new/3XD做的npc.swf" symbolName="美洲狮异形/敌人-美洲狮异形" />

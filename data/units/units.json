@@ -8084,5 +8084,95 @@
       "gender": null
     },
     "key": "盗贼.重装拾荒者"
+  },
+  {
+    "id": 486,
+    "key": "终结者.T600.纯钢骨",
+    "spritename": "敌人-终结者T600纯钢骨",
+    "level": 60,
+    "name": "终结者T600·纯钢骨",
+    "is_hostile": true,
+    "height": 180,
+    "data": {
+      "primary": "G36",
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 487,
+    "key": "终结者.T600.纯钢骨.半截",
+    "spritename": "敌人-终结者T600纯钢骨半截",
+    "level": 60,
+    "name": "损毁终结者T600·纯钢骨",
+    "is_hostile": true,
+    "height": 180,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 488,
+    "key": "终结者.T600.橡胶头",
+    "spritename": "敌人-终结者T600橡胶头",
+    "level": 60,
+    "name": "终结者T600·橡胶头",
+    "is_hostile": true,
+    "height": 180,
+    "data": {
+      "primary": null,
+      "secondary": "M1911",
+      "secondary2": "M1911",
+      "melee": null
+    }
+  },
+  {
+    "id": 489,
+    "key": "终结者.T600.橡胶头.半截",
+    "spritename": "敌人-终结者T600橡胶头半截",
+    "level": 60,
+    "name": "损毁终结者T600·橡胶头",
+    "is_hostile": true,
+    "height": 180,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 490,
+    "key": "终结者.T600.织物伪装",
+    "spritename": "敌人-终结者T600织物伪装",
+    "level": 60,
+    "name": "终结者T600·织物伪装",
+    "is_hostile": true,
+    "height": 180,
+    "data": {
+      "primary": null,
+      "secondary": "M134",
+      "secondary2": "G36",
+      "melee": null
+    }
+  },
+  {
+    "id": 491,
+    "key": "终结者.T600.织物伪装.半截",
+    "spritename": "敌人-终结者T600织物伪装半截",
+    "level": 60,
+    "name": "损毁终结者T600·织物伪装",
+    "is_hostile": true,
+    "height": 180,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
   }
 ]
