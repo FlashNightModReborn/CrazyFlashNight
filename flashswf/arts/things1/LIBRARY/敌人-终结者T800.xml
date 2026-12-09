@@ -49,6 +49,24 @@
             <DOMFrame index="130" name="消失" labelType="name" keyMode="9728">
               <elements/>
             </DOMFrame>
+            <DOMFrame index="131" duration="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="137" keyMode="9728" name="双枪站立" labelType="name">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="138" keyMode="9728" name="双枪行走" labelType="name">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="139" keyMode="9728" name="双枪跑" labelType="name">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="140" keyMode="9728" name="双枪跳" labelType="name">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="141" keyMode="9728" name="双枪攻击" labelType="name">
+              <elements/>
+            </DOMFrame>
           </frames>
         </DOMLayer>
         <DOMLayer name="Empty Hand Labels" color="#8FC5FF">
@@ -80,12 +98,27 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-<script><![CDATA[hasDressup = true;
+                <script><![CDATA[hasDressup = true;
 
 // 宠物托管快照在此克隆为单位运行态；战宠无托管数据时回退 L85A1，
 // 普通 T800 仅在外部明确配置长枪时射击，否则保持空手近战。
 // 运行态射击/换弹不会写回冻结权威。
 org.flashNight.arki.merc.ManagedLongGunService.prepareUnit(this);
+
+// 两个有效枪槽显式启用双持。战宠继续由其托管策略选择装备。
+if (手枪 && 手枪2 && !(是否为敌人 == false && Number(宠物属性.宠物库数组号) == 66)) {
+    var isT800Gun = function(item) {
+        var data = typeof item == "string"
+            ? org.flashNight.arki.item.ItemUtil.getRawItemData(item.split("#")[0])
+            : item.getData();
+        return data.use == "长枪" || data.use == "手枪";
+    };
+    if (isT800Gun(手枪) && isT800Gun(手枪2)) {
+        org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService.prepareUnit(this);
+        攻击模式 = "双枪";
+    }
+    delete this.isT800Gun;
+}
 
 x轴攻击范围 = 500;
 y轴攻击范围 = 20;
@@ -115,6 +148,15 @@ x轴保持距离 = 100;
               </Actionscript>
               <elements/>
             </DOMFrame>
+            <DOMFrame index="131" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="136" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[gotoAndPlay(1);]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
           </frames>
         </DOMLayer>
         <DOMLayer name="Layer 3" color="#BCE5CF" locked="true">
@@ -133,6 +175,18 @@ x轴保持距离 = 100;
             </DOMFrame>
             <DOMFrame index="130" duration="7" keyMode="9728">
               <elements/>
+            </DOMFrame>
+            <DOMFrame index="137" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 32" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-159.4">
+                  <matrix>
+                    <Matrix tx="1" ty="-188.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>
@@ -175,6 +229,41 @@ on(rollOut){
             </DOMFrame>
             <DOMFrame index="130" duration="7" keyMode="9728">
               <elements/>
+            </DOMFrame>
+            <DOMFrame index="137" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 151" symbolType="button">
+                  <matrix>
+                    <Matrix a="2.11715698242188" d="6.9327392578125" tx="-26.45" ty="-162.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[on(press){
+   if(_root.控制目标 == this._name and this.hp > 0)
+   {
+      gotoAndStop("被击");
+   }
+   if(是否为敌人 == true and _root.全鼠标控制 == true and this.hp > 0)
+   {
+      _root.gameworld[_root.控制目标].攻击目标 = this._name;
+      _root.控制目标全自动 = true;
+   }
+}
+on(press, release, rollOver){
+   if(是否为敌人 == true and _root.全鼠标控制 == true and this.hp > 0)
+   {
+      _root.鼠标.gotoAndStop("手型攻击");
+   }
+}
+on(rollOut){
+   _root.鼠标.gotoAndStop("手型普通");
+}
+]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>
@@ -219,6 +308,18 @@ on(rollOut){
             <DOMFrame index="114" duration="23" keyMode="9728">
               <elements/>
             </DOMFrame>
+            <DOMFrame index="137" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 19" name="area" centerPoint3DX="-13.95" centerPoint3DY="-140.6">
+                  <matrix>
+                    <Matrix a="2.11715698242188" d="6.54815673828125" tx="-26.45" ty="-153.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
           </frames>
         </DOMLayer>
         <DOMLayer name="Layer 6" color="#C5B0AA" outline="true" useOutlineView="true">
@@ -250,6 +351,33 @@ on(rollOut){
             <DOMFrame index="29" duration="108" keyMode="9728">
               <elements/>
             </DOMFrame>
+            <DOMFrame index="137" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 150" centerPoint3DX="59.95" centerPoint3DY="-72.05">
+                  <matrix>
+                    <Matrix a="1.08331298828125" tx="29.95" ty="-153.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(enterFrame){
+   if(this.hitTest(_root.gameworld[_parent.攻击目标].area) and Math.abs(_parent._y - _root.gameworld[_parent.攻击目标].Z轴坐标) <= _parent.y轴攻击范围)
+   {
+      _parent.状态改变("近战");
+   }
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="140" keyMode="9728" duration="2">
+              <elements/>
+            </DOMFrame>
           </frames>
         </DOMLayer>
         <DOMLayer name="Layer 7" color="#82A2A5" outline="true" useOutlineView="true">
@@ -267,6 +395,21 @@ on(rollOut){
               </elements>
             </DOMFrame>
             <DOMFrame index="29" duration="108" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="137" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="思考标签 短" centerPoint3DX="-33.7" centerPoint3DY="15.6">
+                  <matrix>
+                    <Matrix tx="-36.2" ty="13.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="140" keyMode="9728" duration="2">
               <elements/>
             </DOMFrame>
           </frames>
@@ -295,6 +438,30 @@ on(rollOut){
               </elements>
             </DOMFrame>
             <DOMFrame index="29" duration="108" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="137" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 15" name="控制块" centerPoint3DX="120" centerPoint3DY="130.5">
+                  <matrix>
+                    <Matrix a="0.01446533203125" d="0.0158538818359375" tx="-31.5" ty="-21"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(enterFrame){
+   _parent.行走();
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="140" keyMode="9728" duration="2">
               <elements/>
             </DOMFrame>
           </frames>
@@ -502,6 +669,66 @@ onClipEvent(unload){
             <DOMFrame index="105" duration="32" keyMode="9728">
               <elements/>
             </DOMFrame>
+            <DOMFrame index="137" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="终结者双持/站立" name="man">
+                  <matrix>
+                    <Matrix a="-0.9702" b="0" c="0" d="0.9702" tx="85.75" ty="-166.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="138" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="终结者双持/行走" name="man">
+                  <matrix>
+                    <Matrix a="-0.9702" b="0" c="0" d="0.9702" tx="85.75" ty="-166.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="139" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="终结者双持/跑" name="man">
+                  <matrix>
+                    <Matrix a="-0.9702" b="0" c="0" d="0.9702" tx="85.75" ty="-166.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="140" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="终结者双持/站立" name="man">
+                  <matrix>
+                    <Matrix a="-0.9702" b="0" c="0" d="0.9702" tx="85.75" ty="-166.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="141" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="终结者双持/攻击" name="man">
+                  <matrix>
+                    <Matrix a="-0.9702" b="0" c="0" d="0.9702" tx="85.75" ty="-166.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
           </frames>
         </DOMLayer>
         <DOMLayer name="Layer 10" color="#87BFD1">
@@ -578,6 +805,34 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="130" duration="7" keyMode="9728">
               <elements/>
+            </DOMFrame>
+            <DOMFrame index="137" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 2" centerPoint3DX="87.9" centerPoint3DY="89.2">
+                  <matrix>
+                    <Matrix a="0.319610595703125" d="0.130126953125" tx="1.25" ty="2.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   if(_root.是否阴影 == true)
+   {
+      this._visible = 1;
+   }
+   else
+   {
+      this._visible = 0;
+   }
+}
+]]></script>
+                  </Actionscript>
+                  <filters>
+                    <AdjustColorFilter/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>
