@@ -48,6 +48,7 @@ jobs:
             /sounds/export/特效/
             /sounds/PTXOA馆长/主菜单.mp3
             /flashswf/portraits/profiles/
+            /flashswf/portraits/icons/
             /tools/*.js
             /tools/*.ps1
             /tools/*.py
@@ -60,9 +61,16 @@ jobs:
             /0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx
             /flashswf/arts/原版素材库-子弹/LIBRARY/子弹-普通与穿刺组/普通弩箭.xml
             /flashswf/arts/new/3XD的素材/LIBRARY/5武器特效和子弹/高爆子弹/Symbol 585.xml
+            /flashswf/arts/新版人物文字信息/LIBRARY/素材-新版人物文字信息/盾槽条.xml
+            /flashswf/arts/新版人物文字信息/LIBRARY/素材-新版人物文字信息/韧性条.xml
+            /flashswf/UI/玩家信息界面/LIBRARY/sprite/Symbol 1859.xml
             !*.dll
             !*.exe
             !*.swf
+            /flashswf/arts/原版素材库-子弹.swf
+            /flashswf/arts/new/雾人整合特效.swf
+            /flashswf/arts/new/fs配置素材.swf
+            /flashswf/arts/new/lady.swf
       - name: Check out frozen failing baseline
         uses: actions/checkout@v4
         with:
@@ -90,6 +98,7 @@ jobs:
             /launcher/web/*.html
             /launcher/web/*.js
             /launcher/web/modules/
+            /launcher/web/assets/tablet/contacts.json
             /data/
             /config/
             /docs/
@@ -102,12 +111,101 @@ jobs:
             !*.png
             !*.jpg
             !*.webp
+            /flashswf/portraits/icons/
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - name: Set and verify the isolated runner display
+        shell: pwsh
+        run: |
+          chcp.com 65001 > $null
+          New-Item -ItemType Directory -Force tmp/issue432-tests | Out-Null
+          # These existing owned-window tests require room for a 1372x743 form.
+          # Change the runner's real display; never substitute test Screen values.
+          # https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-changedisplaysettingsexw
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class CfnCiDisplay {
+              [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+              public struct Mode {
+                  [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string DeviceName;
+                  public ushort SpecVersion, DriverVersion, Size, DriverExtra;
+                  public uint Fields;
+                  public int PositionX, PositionY;
+                  public uint Orientation, FixedOutput;
+                  public short Color, Duplex, YResolution, TTOption, Collate;
+                  [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string FormName;
+                  public ushort LogPixels;
+                  public uint BitsPerPel, Width, Height, Flags, Frequency;
+                  public uint IcmMethod, IcmIntent, MediaType, DitherType, Reserved1, Reserved2;
+                  public uint PanningWidth, PanningHeight;
+              }
+              [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+              [return: MarshalAs(UnmanagedType.Bool)]
+              private static extern bool EnumDisplaySettingsW(string device, int mode, ref Mode value);
+              [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+              private static extern int ChangeDisplaySettingsExW(string device, ref Mode value,
+                  IntPtr window, uint flags, IntPtr parameter);
+              public static Mode Current() {
+                  var value = new Mode { Size = (ushort)Marshal.SizeOf(typeof(Mode)) };
+                  if (!EnumDisplaySettingsW(null, -1, ref value))
+                      throw new InvalidOperationException("Cannot read the runner display mode.");
+                  return value;
+              }
+              public static int Resize(uint width, uint height) {
+                  var value = Current();
+                  value.Width = width;
+                  value.Height = height;
+                  value.Fields = 0x00080000 | 0x00100000; // DM_PELSWIDTH | DM_PELSHEIGHT
+                  return ChangeDisplaySettingsExW(null, ref value, IntPtr.Zero, 0, IntPtr.Zero);
+              }
+          }
+          '@
+          $before = [CfnCiDisplay]::Current()
+          $change = [CfnCiDisplay]::Resize(1920, 1080)
+          $after = [CfnCiDisplay]::Current()
+          Add-Type -AssemblyName System.Windows.Forms
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $virtual = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $maxTrack = [System.Windows.Forms.SystemInformation]::MaxWindowTrackSize
+          $probe = New-Object System.Windows.Forms.Form
+          try {
+            $probe.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::None
+            $probe.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
+            $probe.Location = [System.Drawing.Point]::new(20, 20)
+            $probe.ClientSize = [System.Drawing.Size]::new(1372, 743)
+            $probe.Show()
+            [System.Windows.Forms.Application]::DoEvents()
+            $client = $probe.ClientSize
+            $window = $probe.Bounds
+          } finally {
+            $probe.Dispose()
+          }
+          [ordered]@{
+            runner = $env:RUNNER_NAME
+            sessionId = [Diagnostics.Process]::GetCurrentProcess().SessionId
+            before = @{ width = $before.Width; height = $before.Height }
+            requested = @{ width = 1920; height = 1080 }
+            changeDisplaySettingsResult = $change
+            after = @{ width = $after.Width; height = $after.Height }
+            screenBounds = @{ x = $bounds.X; y = $bounds.Y; width = $bounds.Width; height = $bounds.Height }
+            virtualScreen = @{ x = $virtual.X; y = $virtual.Y; width = $virtual.Width; height = $virtual.Height }
+            maxWindowTrackSize = @{ width = $maxTrack.Width; height = $maxTrack.Height }
+            ownedForm = @{
+              requestedClient = @{ width = 1372; height = 743 }
+              actualClient = @{ width = $client.Width; height = $client.Height }
+              actualBounds = @{ x = $window.X; y = $window.Y; width = $window.Width; height = $window.Height }
+            }
+          } | ConvertTo-Json -Depth 4 | Tee-Object -FilePath tmp/issue432-tests/display.json
+          if ($change -ne 0 -or $after.Width -ne 1920 -or $after.Height -ne 1080 -or
+              $bounds.Width -ne 1920 -or $bounds.Height -ne 1080 -or
+              $client.Width -ne 1372 -or $client.Height -ne 743) {
+            throw 'The real CI display cannot host the required 1372x743 owned-window fixture.'
+          }
       - name: Verify shared production transaction on Linux-compatible host
         shell: pwsh
         run: |
@@ -154,6 +252,33 @@ jobs:
             }
           }
           'Baseline: three executed assertion counterexamples confirmed.'
+          exit 0
+      - name: Record the frozen baseline NPC policy counterprobe
+        shell: pwsh
+        run: |
+          chcp.com 65001 > $null
+          $name = 'CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput'
+          $results = Join-Path $env:GITHUB_WORKSPACE 'tmp/issue432-tests/baseline-npc-policy'
+          & powershell -NoProfile -File baseline/launcher/tests/run_tests.ps1 -NoBuild `
+            -Filter "FullyQualifiedName=$name" -ResultsDirectory $results `
+            *> tmp/issue432-tests/baseline-npc-policy.log
+          $baselineExit = $LASTEXITCODE
+          Get-Content tmp/issue432-tests/baseline-npc-policy.log
+          $trx = Join-Path $results 'recheck.trx'
+          if ($baselineExit -eq 0 -or -not (Test-Path $trx)) {
+            throw 'The frozen NPC policy counterprobe did not reproduce its existing failure.'
+          }
+          [xml]$report = Get-Content -Raw $trx
+          $cases = @($report.TestRun.Results.UnitTestResult)
+          if ($cases.Count -ne 1 -or $cases[0].testName -ne $name -or $cases[0].outcome -ne 'Failed') {
+            throw 'The frozen NPC policy counterprobe did not execute the exact original test.'
+          }
+          $failure = [string]$cases[0].Output.ErrorInfo.Message
+          if ($failure -notmatch '^Assert\.Equal\(' -or
+              $failure -notmatch 'Expected:\s+36\b' -or $failure -notmatch 'Actual:\s+37\b') {
+            throw 'The frozen NPC policy counterprobe failed for a different reason.'
+          }
+          'Frozen baseline reproduces the NPC policy/data mismatch; candidate full regression still enforces its original assertion.'
           exit 0
       - name: Run candidate Host and shared safety regressions
         shell: pwsh
