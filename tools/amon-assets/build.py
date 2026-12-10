@@ -29,6 +29,16 @@ HEAD_ART = {
     '二阶段头': ROOT / 'tools/amon-assets/art/amon-head-p2.svg',
 }
 HEADS = {'一阶段': '阿蒙/一阶段/分件/头部', '二阶段': '阿蒙/二阶段/Symbol 252'}
+# Art saved by hand in CS6 wins over the traced SVG for that phase; the whole
+# symbol timeline is copied verbatim so manual transforms/edits survive rebuilds.
+ADJUSTED_HEAD_ART = {
+    '二阶段头': ROOT / 'tools/amon-assets/art/amon-head-p2-adjusted.xml',
+}
+# Redrawn parts: symbol name -> (SVG, top-level group ids, uniform fit).
+PART_ART = {
+    '阿蒙/二阶段/Symbol 253': (ROOT / 'tools/amon-assets/art/amon-claw-p2-253.svg', ('c253',), None),
+    '阿蒙/二阶段/Symbol 254': (ROOT / 'tools/amon-assets/art/amon-claw-p2-254.svg', ('c254',), None),
+}
 JAW = '阿蒙/二阶段/Symbol 251'
 HEAD_GROUPS = {
     '一阶段': ('p1',),
@@ -64,6 +74,15 @@ PALETTES = {
     },
 }
 EYE_PALETTE = {'#FFFFFF': '#FFD24A', '#990000': '#FF6A00'}
+# Phase-1 talons keep the donor geometry but switch from the mapped fire tones
+# to Amon's bone palette; the mapping is scoped to the claw symbols so the
+# flame mane elsewhere keeps its fire colors.
+CLAW_SYMBOLS = {
+    '阿蒙/一阶段/分件/正向爪手',
+    '阿蒙/一阶段/分件/侧向爪手',
+    '阿蒙/一阶段/分件/脚掌',
+}
+CLAW_PALETTE = {'#F2F2F2': '#F2EEE0', '#B2B2B2': '#E8C9A3'}
 
 SOURCES = (
     {
@@ -165,19 +184,17 @@ def load_symbols(spec):
     return symbols, mapping
 
 
-def head_shapes(key):
+def svg_shapes(path, group_ids, fit=None, wrap=None):
     spec = importlib.util.spec_from_file_location(
         'amon_svg_native', ROOT / 'tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py')
     svgx = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(svgx)
-    root = ET.parse(str(HEAD_ART[key])).getroot()
+    root = ET.parse(str(path)).getroot()
     groups = [child for child in list(root)
-              if child.tag.rsplit('}', 1)[-1] == 'g' and child.get('id') in HEAD_GROUPS[key]]
-    if len(groups) != len(HEAD_GROUPS[key]):
-        raise SystemExit('missing head groups for ' + key)
+              if child.tag.rsplit('}', 1)[-1] == 'g' and child.get('id') in group_ids]
+    if len(groups) != len(group_ids):
+        raise SystemExit('missing svg groups %s in %s' % (group_ids, path))
     root[:] = groups
-    wrap = HEAD_XFORM.get(key)
-    fit = HEAD_FIT.get(key)
     transforms = []
     if fit:
         transforms.append('scale(%s)' % fit)
@@ -188,7 +205,7 @@ def head_shapes(key):
         wrapper.extend(list(root))
         root[:] = [wrapper]
     with tempfile.TemporaryDirectory() as folder:
-        svg_path = Path(folder) / 'head.svg'
+        svg_path = Path(folder) / 'part.svg'
         ET.ElementTree(root).write(svg_path, encoding='utf-8', xml_declaration=True)
         writer = svgx.Writer(str(svg_path))
         shapes = []
@@ -201,6 +218,10 @@ def head_shapes(key):
     return [E.fromstring(ET.tostring(shape, encoding='unicode')) for shape in shapes]
 
 
+def head_shapes(key):
+    return svg_shapes(HEAD_ART[key], HEAD_GROUPS[key], HEAD_FIT.get(key), HEAD_XFORM.get(key))
+
+
 def set_symbol_art(symbol, layer_name, shapes):
     timeline = symbol.find('x:timeline/x:DOMTimeline', NS)
     for child in list(timeline):
@@ -210,12 +231,33 @@ def set_symbol_art(symbol, layer_name, shapes):
     layers.append(layer(layer_name, [frame(elements=shapes)]))
 
 
+def copy_adjusted_head(symbol, source):
+    src = E.parse(str(source), PARSER).getroot()
+    timeline = src.find('x:timeline/x:DOMTimeline', NS)
+    if timeline is None:
+        raise SystemExit('missing timeline in adjusted head: ' + str(source))
+    old = symbol.find('x:timeline/x:DOMTimeline', NS)
+    if old is None:
+        raise SystemExit('missing timeline in head symbol')
+    old.getparent().replace(old, copy.deepcopy(timeline))
+
+
+def apply_parts(symbols):
+    for name, (path, groups, fit) in PART_ART.items():
+        if name not in symbols:
+            raise SystemExit('missing part symbol: ' + name)
+        set_symbol_art(symbols[name], '阿蒙爪', svg_shapes(path, groups, fit))
+
+
 def apply_heads(symbols):
     for key in ('一阶段', '二阶段'):
         if HEADS[key] not in symbols:
             raise SystemExit('missing head symbol: ' + HEADS[key])
     set_symbol_art(symbols[HEADS['一阶段']], '阿蒙头', head_shapes('一阶段'))
-    set_symbol_art(symbols[HEADS['二阶段']], '阿蒙头', head_shapes('二阶段头'))
+    if '二阶段头' in ADJUSTED_HEAD_ART:
+        copy_adjusted_head(symbols[HEADS['二阶段']], ADJUSTED_HEAD_ART['二阶段头'])
+    else:
+        set_symbol_art(symbols[HEADS['二阶段']], '阿蒙头', head_shapes('二阶段头'))
     if JAW not in symbols:
         raise SystemExit('missing jaw symbol: ' + JAW)
     set_symbol_art(symbols[JAW], '阿蒙下颌', [])
@@ -233,6 +275,8 @@ def paint(symbols):
             continue
         if name.endswith('头部-遮罩1'):
             mapping.update(EYE_PALETTE)
+        if name in CLAW_SYMBOLS:
+            mapping.update(CLAW_PALETTE)
         for element in tree.iter():
             if element.tag == '{%s}SolidColor' % XFL_NS or element.tag == '{%s}GradientEntry' % XFL_NS:
                 color = element.get('color')
@@ -378,6 +422,7 @@ def build():
         })
     paint(symbols)
     apply_heads(symbols)
+    apply_parts(symbols)
     stats = verify(symbols)
     write_workspace(symbols)
     stats = verify(symbols, check_includes=True)
@@ -386,8 +431,12 @@ def build():
         'owner': OWNER.relative_to(ROOT).as_posix(),
         'sources': report,
         'paint': {'heads': {key: path.relative_to(ROOT).as_posix() for key, path in HEAD_ART.items()},
+                  'adjustedHeads': {key: path.relative_to(ROOT).as_posix() for key, path in ADJUSTED_HEAD_ART.items()},
                   'headTransform': HEAD_XFORM, 'headFit': HEAD_FIT,
-                  'palettes': PALETTES, 'eyePalette': EYE_PALETTE},
+                  'palettes': PALETTES, 'eyePalette': EYE_PALETTE,
+                  'clawPalette': CLAW_PALETTE, 'clawSymbols': sorted(CLAW_SYMBOLS),
+                  'parts': {name: {'svg': path.relative_to(ROOT).as_posix(), 'groups': list(groups), 'fit': fit}
+                            for name, (path, groups, fit) in PART_ART.items()}},
         'stats': stats,
         'outputs': [
             {'path': p.relative_to(ROOT).as_posix(), 'sha256': sha(p), 'bytes': p.stat().st_size}

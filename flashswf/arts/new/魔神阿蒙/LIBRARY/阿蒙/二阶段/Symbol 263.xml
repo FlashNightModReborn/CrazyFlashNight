@@ -1,6 +1,7 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 263" itemID="6b1ac3ba-000004f5" lastModified="1701332846" lastUniqueIdentifier="1">
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 263" itemID="6b0a0000-fd2598bf" lastModified="1701332846" lastUniqueIdentifier="1">
   <timeline>
-    <DOMTimeline name="Symbol 263" currentFrame="2">
+    <DOMTimeline name="Symbol 263">
       <layers>
         <DOMLayer name="Script Layer" color="#64CF6D">
           <frames>
@@ -483,7 +484,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 10" color="#9FA8CB" current="true" isSelected="true">
+        <DOMLayer name="Layer 10" color="#9FA8CB">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -1878,7 +1879,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 40" color="#955FC2">
+        <DOMLayer name="Layer 40" color="#955FC2" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="53" keyMode="9728">
               <elements>

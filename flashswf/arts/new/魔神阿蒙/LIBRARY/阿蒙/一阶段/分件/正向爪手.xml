@@ -1,10 +1,11 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/一阶段/分件/正向爪手" itemID="6b1ac3ba-000004d1" symbolType="graphic">
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/一阶段/分件/正向爪手" itemID="6b0a0000-e28834c0" symbolType="graphic">
   <timeline>
     <DOMTimeline name="正向爪手">
       <layers>
-        <DOMLayer name="R3原生矢量" color="#9A5E59" current="true" isSelected="true">
+        <DOMLayer name="R3原生矢量" color="#9A5E59">
           <frames>
-            <DOMFrame index="0" keyMode="9728">
+            <DOMFrame index="0" duration="1" keyMode="9728">
               <elements>
                 <DOMShape isDrawingObject="true">
                   <fills>
@@ -13,17 +14,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge fillStyle0="1" edges="!24 -193[0 -194 -16 -193!-16 -193[-32 -192 -58 -187!-58 -187[-83 -182 -106 -173!-106 -173[-132 -162 -181 -137!-181 -137[-231 -111 -256 -93!-256 -93[-278 -75 -303 -43!-303 -43[-328 -12 -336 7!-336 7[-341 26 -335 53!-335 53[-329 81 -321
- 97!-321 97[-312 113 -291 135!-291 135[-270 157 -261 172!-261 172[-254 188 -250 215!-250 215[-246 242 -241 257!-241 257[-234 269 -219 283!-219 283[-204 296 -201 312!-201 312[-199 331 -205 371!-205 371[-210 411 -221 437!-221 437[-235 463
- -271 504!-271 504[-306 545 -316 567!-316 567[-320 587 -308 609!-308 609[-295 632 -291 652!-291 652[-290 678 -293 729!-293 729[-295 781 -296 787!-296 787[-295 788 -289 788!-289 788[-284 787 -281 772!-281 772[-280 763 -279 737!-279 737
-[-278 711 -278 681!-278 681[-277 651 -276 630!-276 630[-276 608 -276 607!-276 607[-273 607 -216 607!-216 607[-159 606 -81 606!-81 606[-2 606 65 606!65 606[131 606 154 607!154 607[189 611 179 621!179 621[168 631 164 632!164 632[163 631
- 165 620!165 620[167 610 184 607!184 607[194 606 218 607!218 607[242 609 271 610!271 610[300 612 325 613!325 613[349 614 359 612!359 612[375 607 375 590!375 590[376 573 384 567!384 567[397 563 429 563!429 563[461 563 474 567!474 567[485
- 573 492 592!492 592[499 610 499 612!499 612[499 611 495 592!495 592[490 572 483 546!483 546[477 519 469 495!469 495[461 471 454 462!454 462[437 446 400 440!400 440[363 433 344 422!344 422[328 408 309 377!309 377[291 346 284 327!284 327
-[278 309 277 282!277 282[276 255 279 232!279 232[284 207 299 161!299 161[314 115 314 87!314 87[310 59 290 17!290 17[270 -24 254 -48!254 -48[238 -71 208 -102!208 -102[178 -133 159 -148!159 -148[140 -161 111 -172!111 -172[82 -184 64 -188
-!64 -188[47 -192 24 -193"/>
+                    <Edge edges="!-16 -193[-32 -192 -58 -187[-83 -182 -106 -173[-132 -162 -181 -137[-231 -111 -256 -93[-278 -75 -303 -43[-328 -12 -336 7[-341 26 -335 53[-329 81 -321 97[-312 113 -291 135[-270 157 -261 172[-254 188 -250 215[-246 242 -241 257[-234 269 -219 283[-204 296 -201 312[-199 331 -205 371[-210 411 -221 437[-235 463 -271 504[-306 545 -316 567[-320 587 -308 609[-295 632 -291 652[-290 678 -293 729[-295 781 -296 787[-295 788 -289 788[-284 787 -281 772[-280 763 -279 737[-278 711 -278 681[-277 651 -276 630[-276 608 -276 607[-273 607 -216 607[-159 606 -81 606[-2 606 65 606[131 606 154 607[189 611 179 621[168 631 164 632[163 631 165 620[167 610 184 607[194 606 218 607[242 609 271 610[300 612 325 613[349 614 359 612[375 607 375 590[376 573 384 567[397 563 429 563[461 563 474 567[485 573 492 592[499 610 499 612[499 611 495 592[490 572 483 546[477 519 469 495[461 471 454 462[437 446 400 440[363 433 344 422[328 408 309 377[291 346 284 327[278 309 277 282[276 255 279 232[284 207 299 161[314 115 314 87[310 59 290 17[270 -24 254 -48[238 -71 208 -102[178 -133 159 -148[140 -161 111 -172[82 -184 64 -188[47 -192 24 -193[0 -194 -16 -193" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/正向爪手-遮罩0" symbolType="graphic" loop="single frame">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/正向爪手-遮罩0" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
+                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -31,7 +28,7 @@
                 <DOMShape isDrawingObject="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke scaleMode="normal" caps="none" weight="1.05">
+                      <SolidStroke weight="1.05" scaleMode="normal" caps="none" joints="round">
                         <fill>
                           <SolidColor color="#121010"/>
                         </fill>
@@ -39,43 +36,33 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge strokeStyle="1" edges="
-!254 -48[270 -24 290 17!290 17[310 59 314 87!314 87[314 115 299 161!299 161[284 207 279 232!279 232[276 255 277 282!277 282[278 309 284 327!284 327[291 346 309 377!309 377[328 408 344 422!344 422[363 433 400 440!400 440[437 446 454 462
-!454 462[461 471 469 495!469 495[477 519 483 546!483 546[490 572 495 592!495 592[499 611 499 612!499 612[499 610 492 592!492 592[485 573 474 567!474 567[461 563 429 563!429 563[397 563 384 567!384 567[376 573 375 590!375 590[375 607 359
- 612!359 612[349 614 325 613!325 613[300 612 271 610!271 610[242 609 218 607!218 607[194 606 184 607!184 607[167 610 165 620!165 620[163 631 164 632!164 632[168 631 179 621!179 621[189 611 154 607!154 607[131 606 65 606!65 606[-2 606
- -81 606!-81 606[-159 606 -216 607!-216 607[-273 607 -276 607!-276 607[-276 608 -276 630!-276 630[-277 651 -278 681!-278 681[-278 711 -279 737!-279 737[-280 763 -281 772!-281 772[-284 787 -289 788!-289 788[-295 788 -296 787!-296 787[-295
- 781 -293 729!-293 729[-290 678 -291 652!-291 652[-295 632 -308 609!-308 609[-320 587 -316 567!-316 567[-306 545 -271 504!-271 504[-235 463 -221 437!-221 437[-210 411 -205 371!-205 371[-199 331 -201 312!-201 312[-204 296 -219 283!-219
- 283[-234 269 -241 257!-241 257[-246 242 -250 215!-250 215[-254 188 -261 172!-261 172[-270 157 -291 135!-291 135[-312 113 -321 97!-321 97[-329 81 -335 53!-335 53[-341 26 -336 7!-336 7[-328 -12 -303 -43!-303 -43[-278 -75 -256 -93!-256
- -93[-231 -111 -181 -137!-181 -137[-132 -162 -106 -173!-106 -173[-83 -182 -58 -187!-58 -187[-32 -192 -16 -193!-16 -193[0 -194 24 -193!24 -193[47 -192 64 -188!64 -188[82 -184 111 -172!111 -172[140 -161 159 -148!159 -148[178 -133 208 -102
-!208 -102[238 -71 254 -48"/>
+                    <Edge edges="!-16 -193[0 -194 24 -193[47 -192 64 -188[82 -184 111 -172[140 -161 159 -148[178 -133 208 -102[238 -71 254 -48[270 -24 290 17[310 59 314 87[314 115 299 161[284 207 279 232[276 255 277 282[278 309 284 327[291 346 309 377[328 408 344 422[363 433 400 440[437 446 454 462[461 471 469 495[477 519 483 546[490 572 495 592[499 611 499 612[499 610 492 592[485 573 474 567[461 563 429 563[397 563 384 567[376 573 375 590[375 607 359 612[349 614 325 613[300 612 271 610[242 609 218 607[194 606 184 607[167 610 165 620[163 631 164 632[168 631 179 621[189 611 154 607[131 606 65 606[-2 606 -81 606[-159 606 -216 607[-273 607 -276 607[-276 608 -276 630[-277 651 -278 681[-278 711 -279 737[-280 763 -281 772[-284 787 -289 788[-295 788 -296 787[-295 781 -293 729[-290 678 -291 652[-295 632 -308 609[-320 587 -316 567[-306 545 -271 504[-235 463 -221 437[-210 411 -205 371[-199 331 -201 312[-204 296 -219 283[-234 269 -241 257[-246 242 -250 215[-254 188 -261 172[-270 157 -291 135[-312 113 -321 97[-329 81 -335 53[-341 26 -336 7[-328 -12 -303 -43[-278 -75 -256 -93[-231 -111 -181 -137[-132 -162 -106 -173[-83 -182 -58 -187[-32 -192 -16 -193" strokeStyle="1"/>
                   </edges>
                 </DOMShape>
-                <DOMShape isDrawingObject="true">
+                <DOMShape isFloating="true" isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
                       <SolidColor color="#5A1826"/>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge fillStyle0="1" edges="
-!59 527[-121 547 -301 507!-301 507|-281 687!-281 687|-41 687!-41 687|179 707!179 707|339 727!339 727|479 707!479 707|499 627!499 627|439 527!439 527[279 507 59 527"/>
+                    <Edge edges="!-301 507|-281 687|-41 687|179 707|339 727|479 707|499 627|439 527[279 507 59 527[-121 547 -301 507" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
-                <DOMShape isDrawingObject="true">
+                <DOMShape isFloating="true" isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
                       <SolidColor color="#8B4E4C"/>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge fillStyle0="1" edges="
-!59 567[-81 567 -241 547!-241 547|-241 607!-241 607|-41 627!-41 627|159 607!159 607|379 627!379 627|419 587!419 587|319 547!319 547|59 567"/>
+                    <Edge edges="!-241 547|-241 607|-41 627|159 607|379 627|419 587|319 547|59 567[-81 567 -241 547" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
-                <DOMShape isDrawingObject="true">
+                <DOMShape isFloating="true" isDrawingObject="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke scaleMode="normal" caps="none" weight="0.85" joints="miter">
+                      <SolidStroke weight="0.85" scaleMode="normal" caps="none" joints="miter">
                         <fill>
                           <SolidColor color="#191616"/>
                         </fill>
@@ -83,26 +70,29 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge strokeStyle="1" edges="
-!479 587|499 687!379 587|379 687!179 587|179 687!-41 587|-41 667!-301 547|-301 687"/>
+                    <Edge edges="!-301 547|-301 687" strokeStyle="1"/>
+                    <Edge edges="!-41 587|-41 667" strokeStyle="1"/>
+                    <Edge edges="!179 587|179 687" strokeStyle="1"/>
+                    <Edge edges="!379 587|379 687" strokeStyle="1"/>
+                    <Edge edges="!479 587|499 687" strokeStyle="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <LinearGradient>
+                      <LinearGradient spreadMethod="pad">
                         <matrix>
-                          <Matrix a="0.013427734375" b="0.02294921875" c="-0.0120697021484375" d="0.0254974365234375" tx="-14.05" ty="49.35"/>
+                          <Matrix a="0.0134277344" b="0.0229614258" c="-0.0120849609" d="0.0255126953" tx="-14.05" ty="49.36"/>
                         </matrix>
-                        <GradientEntry color="#FFB32B" ratio="0"/>
-                        <GradientEntry color="#FFB32B" ratio="0.650980392156863"/>
-                        <GradientEntry color="#E8480C" ratio="1"/>
+                        <GradientEntry color="#F2EEE0" ratio="0"/>
+                        <GradientEntry color="#F2EEE0" ratio="0.65"/>
+                        <GradientEntry color="#E8C9A3" ratio="1"/>
                       </LinearGradient>
                     </FillStyle>
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke scaleMode="normal" caps="none" weight="0.8">
+                      <SolidStroke weight="0.8" scaleMode="normal" caps="none" joints="round">
                         <fill>
                           <SolidColor color="#171818"/>
                         </fill>
@@ -110,26 +100,25 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle0="1" strokeStyle="1" edges="
-!-281 627[-280 793 -331 1000!-331 1000[-382 1206 -501 1447!-501 1447[-410 1379 -331 1285!-331 1285[-252 1192 -191 1084!-191 1084[-130 977 -96 865!-96 865[-62 753 -61 647!-61 647[-141 587 -281 627"/>
+                    <Edge edges="!-281 627[-280 793 -331 1000[-382 1206 -501 1447[-410 1379 -331 1285[-252 1192 -191 1084[-130 977 -96 865[-62 753 -61 647[-141 587 -281 627" fillStyle0="1" strokeStyle="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <LinearGradient>
+                      <LinearGradient spreadMethod="pad">
                         <matrix>
-                          <Matrix a="0.0121917724609375" b="0.0264892578125" c="-0.0109710693359375" d="0.029449462890625" tx="-2.05" ty="52.8"/>
+                          <Matrix a="0.0122070312" b="0.0265045166" c="-0.0109863281" d="0.0294494629" tx="-2.05" ty="52.8125"/>
                         </matrix>
-                        <GradientEntry color="#FFB32B" ratio="0"/>
-                        <GradientEntry color="#FFB32B" ratio="0.650980392156863"/>
-                        <GradientEntry color="#E8480C" ratio="1"/>
+                        <GradientEntry color="#F2EEE0" ratio="0"/>
+                        <GradientEntry color="#F2EEE0" ratio="0.65"/>
+                        <GradientEntry color="#E8C9A3" ratio="1"/>
                       </LinearGradient>
                     </FillStyle>
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke scaleMode="normal" caps="none" weight="0.8">
+                      <SolidStroke weight="0.8" scaleMode="normal" caps="none" joints="round">
                         <fill>
                           <SolidColor color="#171818"/>
                         </fill>
@@ -137,26 +126,25 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle0="1" strokeStyle="1" edges="
-!159 667[79 607 -41 627!-41 627[-96 1077 -241 1587!-241 1587[-173 1496 -105 1387!-105 1387[-38 1278 19 1157!19 1157[76 1036 113 912!113 912[151 788 159 667"/>
+                    <Edge edges="!-41 627[-96 1077 -241 1587[-173 1496 -105 1387[-38 1278 19 1157[76 1036 113 912[151 788 159 667[79 607 -41 627" fillStyle0="1" strokeStyle="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <LinearGradient>
+                      <LinearGradient spreadMethod="pad">
                         <matrix>
-                          <Matrix a="0.0081024169921875" b="0.02239990234375" c="-0.007293701171875" d="0.02490234375" tx="11.6" ty="50.9"/>
+                          <Matrix a="0.00811622256" b="0.0224121094" c="-0.00730460031" d="0.0249023438" tx="11.5988095" ty="50.91"/>
                         </matrix>
-                        <GradientEntry color="#FFB32B" ratio="0"/>
-                        <GradientEntry color="#FFB32B" ratio="0.650980392156863"/>
-                        <GradientEntry color="#E8480C" ratio="1"/>
+                        <GradientEntry color="#F2EEE0" ratio="0"/>
+                        <GradientEntry color="#F2EEE0" ratio="0.65"/>
+                        <GradientEntry color="#E8C9A3" ratio="1"/>
                       </LinearGradient>
                     </FillStyle>
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke scaleMode="normal" caps="none" weight="0.8">
+                      <SolidStroke weight="0.8" scaleMode="normal" caps="none" joints="round">
                         <fill>
                           <SolidColor color="#171818"/>
                         </fill>
@@ -164,26 +152,25 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle0="1" strokeStyle="1" edges="
-!199 667[200 805 179 1014!179 1014[158 1224 99 1467!99 1467[224 1313 304 1107!304 1107[384 901 359 687!359 687[299 627 199 667"/>
+                    <Edge edges="!199 667[200 805 179 1014[158 1224 99 1467[224 1313 304 1107[384 901 359 687[299 627 199 667" fillStyle0="1" strokeStyle="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <LinearGradient>
+                      <LinearGradient spreadMethod="pad">
                         <matrix>
-                          <Matrix a="0.00555419921875" b="0.0115203857421875" c="-0.0049896240234375" d="0.0128021240234375" tx="21.5" ty="41.8"/>
+                          <Matrix a="0.0055609809" b="0.0115356445" c="-0.00500488281" d="0.0128173828" tx="21.5055556" ty="41.8"/>
                         </matrix>
-                        <GradientEntry color="#FFB32B" ratio="0"/>
-                        <GradientEntry color="#FFB32B" ratio="0.650980392156863"/>
-                        <GradientEntry color="#E8480C" ratio="1"/>
+                        <GradientEntry color="#F2EEE0" ratio="0"/>
+                        <GradientEntry color="#F2EEE0" ratio="0.65"/>
+                        <GradientEntry color="#E8C9A3" ratio="1"/>
                       </LinearGradient>
                     </FillStyle>
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke scaleMode="normal" caps="none" weight="0.8">
+                      <SolidStroke weight="0.8" scaleMode="normal" caps="none" joints="round">
                         <fill>
                           <SolidColor color="#171818"/>
                         </fill>
@@ -191,8 +178,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle0="1" strokeStyle="1" edges="
-!379 647[399 847 339 1067!339 1067[479 967 519 847!519 847[539 647 379 647"/>
+                    <Edge edges="!379 647[399 847 339 1067[479 967 519 847[539 647 379 647" fillStyle0="1" strokeStyle="1"/>
                   </edges>
                 </DOMShape>
               </elements>

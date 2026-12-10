@@ -22,6 +22,9 @@
       "一阶段": "tools/amon-assets/art/amon-head-p1.svg",
       "二阶段头": "tools/amon-assets/art/amon-head-p2.svg"
     },
+    "adjustedHeads": {
+      "二阶段头": "tools/amon-assets/art/amon-head-p2-adjusted.xml"
+    },
     "headTransform": {},
     "headFit": {
       "一阶段": 1.335,
@@ -49,6 +52,31 @@
     "eyePalette": {
       "#FFFFFF": "#FFD24A",
       "#990000": "#FF6A00"
+    },
+    "clawPalette": {
+      "#F2F2F2": "#F2EEE0",
+      "#B2B2B2": "#E8C9A3"
+    },
+    "clawSymbols": [
+      "阿蒙/一阶段/分件/侧向爪手",
+      "阿蒙/一阶段/分件/正向爪手",
+      "阿蒙/一阶段/分件/脚掌"
+    ],
+    "parts": {
+      "阿蒙/二阶段/Symbol 253": {
+        "svg": "tools/amon-assets/art/amon-claw-p2-253.svg",
+        "groups": [
+          "c253"
+        ],
+        "fit": null
+      },
+      "阿蒙/二阶段/Symbol 254": {
+        "svg": "tools/amon-assets/art/amon-claw-p2-254.svg",
+        "groups": [
+          "c254"
+        ],
+        "fit": null
+      }
     }
   },
   "stats": {
@@ -56,6 +84,11 @@
     "includes": 273
   },
   "outputs": [
+    {
+      "path": "flashswf/arts/new/魔神阿蒙/bin/SymDepend.cache",
+      "sha256": "7458ed20f59e5db752888fa8f965ad4eccc2a16a0bf79d3d5fd1abd2eda9ffea",
+      "bytes": 12152
+    },
     {
       "path": "flashswf/arts/new/魔神阿蒙/DOMDocument.xml",
       "sha256": "c614fa5aa782c22ead4101f4ec424959c8a15e239308c343fa7d50fe01f6d6d3",
@@ -103,7 +136,7 @@
     },
     {
       "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/一阶段/分件/侧向爪手.xml",
-      "sha256": "42eaa16717a773e1bd2dda42d9f9b0291b64c4538db191a2a38f4bb94e839e7c",
+      "sha256": "f92cb1061c618041d689a943d6c0920bb8c58c241e2d5b26f6546bd1abce9017",
       "bytes": 10893
     },
     {
@@ -183,7 +216,7 @@
     },
     {
       "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/一阶段/分件/正向爪手.xml",
-      "sha256": "9a4ef97ea5d3b3586caf59f8b93202a32064133eb1704862c781c54fd30478de",
+      "sha256": "8b870d07547e49c7f03a53045b46e4561e0f77ce2b30a6222590614c18a9dc7a",
       "bytes": 11254
     },
     {
@@ -198,7 +231,7 @@
     },
     {
       "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/一阶段/分件/脚掌.xml",
-      "sha256": "684a7b8c30a6abfdf0762b9f396e9478846e06eaa953481b52c2336be4626f38",
+      "sha256": "fa775da6cae53d7685dbcb42ef48883fc04ba04e1b509ab801e5434624d595ad",
       "bytes": 11010
     },
     {
@@ -493,18 +526,18 @@
     },
     {
       "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/二阶段/Symbol 252.xml",
-      "sha256": "58cad59cabfc19299b96602c43b561b935b66cbe0d42afd501fe6367f81a0de4",
-      "bytes": 121855
+      "sha256": "f2c360b092536f00d480777ebae36fdf15d5c2b2246733169c08d578b6dd5143",
+      "bytes": 75582
     },
     {
       "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/二阶段/Symbol 253.xml",
-      "sha256": "08d4eaf46e07c24dd324e33b8c2e572db686333ea0839de96147f58cb40bdc3d",
-      "bytes": 2365
+      "sha256": "485223eab079ba9d3ff94b289a5b65fe4cfd7c7d7ae1ec76bf80552b0a98f907",
+      "bytes": 45861
     },
     {
       "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/二阶段/Symbol 254.xml",
-      "sha256": "cf04f859c6e8de960aa9fab12acb669bedafa02590d3fe4382ea3a9dad98db22",
-      "bytes": 3243
+      "sha256": "f260158ca15d4d751f6c630b0cff7d1ac278c25b83cbfc1722504041664cd13c",
+      "bytes": 71911
     },
     {
       "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/二阶段/Symbol 255.xml",
@@ -1425,6 +1458,11 @@
       "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/敌人-阿蒙-二阶段.xml",
       "sha256": "7af5b8d272866fccb382bc827a7e8476610abf1de3e3e4fbf06bc770656d755d",
       "bytes": 25799
+    },
+    {
+      "path": "flashswf/arts/new/魔神阿蒙/META-INF/metadata.xml",
+      "sha256": "3a07aa889190fbd747493f6b660e052a265ec98a1e58cb65a5a36ec52688ecb4",
+      "bytes": 3722
     },
     {
       "path": "flashswf/arts/new/魔神阿蒙/MobileSettings.xml",
