@@ -1,0 +1,64 @@
+[
+  {
+    "role": "redacted_full_log",
+    "name": "launcher.redacted.log",
+    "size_bytes": 2897288,
+    "line_count": 12665,
+    "sha256": "4053c5abe25a2b0ef21337eb4a173273705fd9b71535441450ace3bbe7f7da23",
+    "path": "extracted/launcher.redacted.log",
+    "actual_sha256": "4053c5abe25a2b0ef21337eb4a173273705fd9b71535441450ace3bbe7f7da23",
+    "actual_size": 2897288,
+    "actual_line_count": 12665,
+    "verified": true
+  },
+  {
+    "role": "fault_window_verbatim",
+    "name": "fault_window_verbatim.txt",
+    "size_bytes": 232526,
+    "line_count": 1043,
+    "sha256": "627e4ac132cc5836ce1654b321236464dd79c6c62620a3bfc79c2e9c0a847f94",
+    "path": "cf7-evidence/test-evidence/issue-432/file-6500-launcher.log/fault_window_verbatim.txt",
+    "actual_sha256": "627e4ac132cc5836ce1654b321236464dd79c6c62620a3bfc79c2e9c0a847f94",
+    "actual_size": 232526,
+    "actual_line_count": 1043,
+    "verified": true
+  },
+  {
+    "role": "redacted_full_log",
+    "name": "bootstrap.redacted.log",
+    "size_bytes": 4849791,
+    "line_count": 34758,
+    "sha256": "a444017870cf8b527192c9c277fc7abb1455a07941ec76463e539879dddcbd55",
+    "path": "extracted/bootstrap.redacted.log",
+    "actual_sha256": "a444017870cf8b527192c9c277fc7abb1455a07941ec76463e539879dddcbd55",
+    "actual_size": 4849791,
+    "actual_line_count": 34758,
+    "verified": true
+  },
+  {
+    "role": "fault_window_verbatim",
+    "name": "fault_window_verbatim.txt",
+    "size_bytes": 73459,
+    "line_count": 504,
+    "sha256": "37d88abe1b022dd0e52c0fa97851b7ee2dab1a90005088765f8e0c8cb1e35bf1",
+    "path": "cf7-evidence/test-evidence/issue-432/file-6499-bootstrap.log/fault_window_verbatim.txt",
+    "actual_sha256": "37d88abe1b022dd0e52c0fa97851b7ee2dab1a90005088765f8e0c8cb1e35bf1",
+    "actual_size": 73459,
+    "actual_line_count": 504,
+    "verified": true
+  },
+  {
+    "role": "retrieved_zip",
+    "name": "issue432-file6500-launcher.log-evidence.zip",
+    "sha256": "054eba3b8ce5c2a21691a20dbe197909f59d6de17d11120287ac9bf0d67917f9",
+    "size_bytes": 322692,
+    "path": "cf7-evidence/test-evidence/issue-432/file-6500-launcher.log/issue432-file6500-launcher.log-evidence.zip"
+  },
+  {
+    "role": "retrieved_zip",
+    "name": "issue432-file6499-bootstrap.log-evidence.zip",
+    "sha256": "278e0278a6c6557266b0f46950e0759bb2cfe9890be6d64b93ba2e8308f349e8",
+    "size_bytes": 318661,
+    "path": "cf7-evidence/test-evidence/issue-432/file-6499-bootstrap.log/issue432-file6499-bootstrap.log-evidence.zip"
+  }
+]
