@@ -19,14 +19,14 @@ class org.flashNight.arki.skill.SkillFeatureRegistry {
             {id:"sword.shadow",skillKey:"剑气释放",minLevel:1,label:"疾影剑气",description:"疾影兵器的下前攻击可派生疾影剑气。"},
             // 空手搓招开关：每个可搓招技能一个子能力，关掉后该指令不再搓招释放。
             {id:"fistcombo.cunquan",skillKey:"空手搓招开关",minLevel:1,label:"寸拳 →K",description:"空手攻击后摇期间 →+K 搓招释放寸拳。"},
-            {id:"fistcombo.zhendi",skillKey:"空手搓招开关",minLevel:1,label:"震地 ↓K",description:"空手攻击后摇期间 ↓+K 搓招释放震地。"},
-            {id:"fistcombo.qidongbo",skillKey:"空手搓招开关",minLevel:1,label:"气动波 ↓→K",description:"空手攻击后摇期间 ↓→+K 搓招释放气动波（俗称气功波）。"},
-            {id:"fistcombo.cairen",skillKey:"空手搓招开关",minLevel:1,label:"踩人 ↓←K",description:"空手攻击后摇期间 ↓←+K 搓招释放踩人。"},
+            {id:"fistcombo.zhendi",skillKey:"空手搓招开关",minLevel:1,label:"震地 Shift+↓K",description:"空手攻击后摇期间 Shift+↓+K 搓招释放震地。"},
+            {id:"fistcombo.qidongbo",skillKey:"空手搓招开关",minLevel:1,label:"气动波 Shift+↓→K",description:"空手攻击后摇期间 Shift+↓→+K 搓招释放气动波（俗称气功波）。"},
+            {id:"fistcombo.cairen",skillKey:"空手搓招开关",minLevel:1,label:"踩人 ↓K",description:"空手攻击后摇期间 ↓+K 搓招释放踩人。"},
             {id:"fistcombo.rizichongquan",skillKey:"空手搓招开关",minLevel:1,label:"日字冲拳 Shift+→K",description:"空手攻击后摇期间 Shift+→+K 搓招释放日字冲拳。"},
             {id:"fistcombo.zuhequan",skillKey:"空手搓招开关",minLevel:1,label:"组合拳 ↑→K",description:"空手攻击后摇期间 ↑→+K 搓招释放组合拳。"},
             {id:"fistcombo.shouwangbengquan",skillKey:"空手搓招开关",minLevel:1,label:"兽王崩拳 ←K",description:"空手攻击后摇期间 ←+K 搓招释放兽王崩拳。"},
             {id:"fistcombo.huquan",skillKey:"空手搓招开关",minLevel:1,label:"虎拳 ↑K",description:"空手攻击后摇期间 ↑+K 搓招释放虎拳。"},
-            {id:"fistcombo.xuanfengtui",skillKey:"空手搓招开关",minLevel:1,label:"旋风腿 ↑←K",description:"空手攻击后摇期间 ↑←+K 搓招释放旋风腿。"},
+            {id:"fistcombo.xuanfengtui",skillKey:"空手搓招开关",minLevel:1,label:"旋风腿 ↓→K",description:"空手攻击后摇期间 ↓→+K 搓招释放旋风腿。"},
             // 冷兵器搓招开关：每个可搓招技能一个子能力。
             {id:"bladecombo.xunzhan",skillKey:"冷兵器搓招开关",minLevel:1,label:"迅斩 ↑K",description:"冷兵器攻击后摇期间 ↑+K 搓招释放迅斩。"},
             {id:"bladecombo.shunbuzhan",skillKey:"冷兵器搓招开关",minLevel:1,label:"瞬步斩 →K",description:"冷兵器攻击后摇期间 →+K 搓招释放瞬步斩。"},

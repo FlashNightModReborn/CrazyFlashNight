@@ -177,6 +177,7 @@ class org.flashNight.neur.InputCommand.InputSampler {
             }
             if (down) {
                 events.push(InputEvent.SHIFT_DOWN);
+                if (holdForward) events.push(InputEvent.SHIFT_DOWN_FORWARD);
             }
             if (up && holdForward) {
                 events.push(InputEvent.SHIFT_UP_FORWARD);

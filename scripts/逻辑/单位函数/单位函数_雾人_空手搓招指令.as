@@ -429,12 +429,12 @@ _root.技能函数.回旋踢可派生搓招 = function():Number {
 //
 //   指令表（K = 动作B，默认面朝右，前 = 朝向）：
 //     寸拳     →K（前+B）
-//     震地     ↓K（下+B）
-//     气动波   ↓→K（下前+B）   —— 数据名「气动波」（skills.xml id=9），俗称气功波
-//     踩人     ↓←K（下后+B）   —— skills.xml id=10
+//     震地     Shift+↓K（Shift下+B）
+//     气动波   Shift+↓→K（Shift下前+B） —— 数据名「气动波」（skills.xml id=9），俗称气功波
+//     踩人     ↓K（下+B）        —— skills.xml id=10
 //     日字冲拳 Shift+→K（Shift前+B）
 //     组合拳   ↑→K（上前+B）
-//     旋风腿   ↑←K（上后+B）   —— skills.xml id=13
+//     旋风腿   ↓→K（下前+B）     —— skills.xml id=13
 //     兽王崩拳 ←K（后+B）
 //     虎拳     ↑K（上+B）
 //
@@ -455,13 +455,13 @@ _root.技能函数.回旋踢可派生搓招 = function():Number {
 // feature = 空手搓招开关 父技能下的子能力 id，派发前用 SkillFeaturePolicy.isEnabled 门控
 _root.技能函数.空手主动技能表 = [
 	{技能: "日字冲拳", 键: "shift前", feature: "fistcombo.rizichongquan"},
+	{技能: "气动波",   键: "shift下前", feature: "fistcombo.qidongbo"},
+	{技能: "震地",     键: "shift下", feature: "fistcombo.zhendi"},
 	{技能: "组合拳",   键: "上前",   feature: "fistcombo.zuhequan"},
-	{技能: "气动波",   键: "下前",   feature: "fistcombo.qidongbo"},
-	{技能: "踩人",     键: "下后",   feature: "fistcombo.cairen"},
-	{技能: "旋风腿",   键: "上后",   feature: "fistcombo.xuanfengtui"},
+	{技能: "旋风腿",   键: "下前",   feature: "fistcombo.xuanfengtui"},
 	{技能: "虎拳",     键: "上",     feature: "fistcombo.huquan"},
 	{技能: "寸拳",     键: "前",     feature: "fistcombo.cunquan"},
-	{技能: "震地",     键: "下",     feature: "fistcombo.zhendi"},
+	{技能: "踩人",     键: "下",     feature: "fistcombo.cairen"},
 	{技能: "兽王崩拳", 键: "后",     feature: "fistcombo.shouwangbengquan"}
 ];
 
@@ -483,13 +483,16 @@ _root.技能函数._空手按后 = function(自机:MovieClip):Boolean {
 };
 
 /**
- * 电平兜底方向判定。键取值：shift前 / 上前 / 下前 / 下后 / 上后 / 上 / 前 / 下 / 后。
+ * 电平兜底方向判定。键取值：shift前 / shift下 / shift下前 / 上前 / 下前 / 上后 / 上 / 前 / 下 / 后。
  */
 _root.技能函数._空手方向命中 = function(自机:MovieClip, 键:String):Boolean {
-	if (键 == "shift前") {
+	if (键 == "shift前" || 键 == "shift下" || 键 == "shift下前") {
 		var ordered:Object = _root.帧计时器.readBattleDoorAttackRun(自机, false);
 		var run:Boolean = ordered == null ? 自机.按住奔跑键 === true : ordered === true;
-		return run && _root.技能函数._空手按前(自机);
+		if (!run) return false;
+		if (键 == "shift前") return _root.技能函数._空手按前(自机);
+		if (!自机.下行) return false;
+		return 键 == "shift下" || _root.技能函数._空手按前(自机);
 	}
 	if (键 == "上前") return (自机.上行 && _root.技能函数._空手按前(自机)) ? true : false;
 	if (键 == "下前") return (自机.下行 && _root.技能函数._空手按前(自机)) ? true : false;
@@ -582,14 +585,16 @@ _root.技能函数.空手主动技能搓招 = function(自机:MovieClip, 窗口�
 	}
 
 	var 表:Array = _root.技能函数.空手主动技能表;
-	var shift技能:String = "日字冲拳";
 
-	// ⓪ Shift 修饰变招抢在名字通道之前判（事件序列 [FORWARD, SHIFT_HOLD, SHIFT_FORWARD]
-	//   会先落进 寸拳 的 FORWARD 分支，B_PRESS 落在寸拳接受态上 —— 与冷兵器拔刀术同款问题）
-	if (自机.动作B && _root.技能函数._空手搓招可释放(自机, shift技能)
-		&& _root.技能函数._空手方向命中(自机, "shift前")) {
-		_root.技能函数._清预输入(自机);
-		return _root.技能函数._空手技能释放(自机, shift技能, 2, 0);
+	// ⓪ Shift 修饰变招抢在名字通道之前判，复合方向必须先于单方向。
+	//   避免普通方向先落进 DFA 接受态后抢放（如 ↓ 先命中踩人、↓→ 先命中旋风腿）。
+	for (var s:Number = 0; s < 表.length; s++) {
+		if (表[s].键.indexOf("shift") != 0) continue;
+		if (自机.动作B && _root.技能函数._空手搓招可释放(自机, 表[s].技能)
+			&& _root.技能函数._空手方向命中(自机, 表[s].键)) {
+			_root.技能函数._清预输入(自机);
+			return _root.技能函数._空手技能释放(自机, 表[s].技能, 2, 0);
+		}
 	}
 
 	// ① DFA 名字优先：当前搓招名（≈6 帧寿命）→ 搓招缓冲名 + 末帧窗口长缓冲
@@ -608,10 +613,13 @@ _root.技能函数.空手主动技能搓招 = function(自机:MovieClip, 窗口�
 	}
 
 	if (候选名 != "") {
-		// Shift 修饰预输入纠正：搓 Shift+→+B 时 DFA 记的是「寸拳」，用修饰键标记换回
-		if (自机.搓招缓冲修饰键 === true && 候选名 != shift技能) {
+		// Shift 修饰预输入纠正：按当前方向选对应 Shift 招，避免所有修饰输入都改成日字冲拳。
+		if (自机.搓招缓冲修饰键 === true) {
 			for (var t:Number = 0; t < 表.length; t++) {
-				if (表[t].技能 == 候选名) { 候选名 = shift技能; break; }
+				if (表[t].键.indexOf("shift") == 0 && _root.技能函数._空手方向命中(自机, 表[t].键)) {
+					候选名 = 表[t].技能;
+					break;
+				}
 			}
 		}
 		for (var i:Number = 0; i < 表.length; i++) {
@@ -719,7 +727,8 @@ if (_root.技能路由 != undefined && typeof _root.技能路由.动画完毕 ==
 // 指令键 → 提示文本（与冷兵器同列，K = B键）
 _root.技能函数.空手技能键位 = {
 	上: "↑K", 下: "↓K", 前: "→K", 后: "←K",
-	下前: "↓↘K", 上前: "↑↗K", 下后: "↓↙K", 上后: "↑↙K", shift前: "⇧→K"
+	下前: "↓↘K", 上前: "↑↗K", 下后: "↓↙K", 上后: "↑↙K",
+	shift前: "⇧→K", shift下: "⇧↓K", shift下前: "⇧↓↘K"
 };
 
 // 复用缓冲：每帧不新建这几个数组
