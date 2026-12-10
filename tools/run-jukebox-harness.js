@@ -41,12 +41,16 @@ function parseArgs(argv) {
 
 function printHelp(exitCode, error) {
     if (error) console.error(error);
-    console.error('usage: node tools/run-jukebox-harness.js [--browser edge|chrome] [--viewport 1366x768] [--case <id>] [--headed]');
+    console.error('usage: node tools/run-jukebox-harness.js [--browser edge|chrome|chromium] [--viewport 1366x768] [--case <id>] [--headed]');
     process.exit(exitCode);
 }
 
 function findBrowser(name) {
-    const candidates = (name === 'chrome' ? [
+    const candidates = (name === 'chromium' ? [
+        process.env.CF7_CHROMIUM_PATH,
+        '/usr/bin/chromium',
+        '/usr/bin/chromium-browser'
+    ] : name === 'chrome' ? [
         path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Google', 'Chrome', 'Application', 'chrome.exe'),
         path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Google', 'Chrome', 'Application', 'chrome.exe')
     ] : [
@@ -71,10 +75,8 @@ function parseViewport(value) {
 async function main() {
     const args = parseArgs(process.argv.slice(2));
     if (!args) return;
-    if (!fs.existsSync(playwrightModule)) {
-        throw new Error('Missing Playwright dependency. Run: npm --prefix launcher/perf ci --ignore-scripts');
-    }
-    const { chromium } = require(playwrightModule);
+    // 本地仍优先使用 perf 锁定依赖；云端可经 Node 标准解析（例如 NODE_PATH）复用预装 Playwright。
+    const { chromium } = require(fs.existsSync(playwrightModule) ? playwrightModule : 'playwright');
     const executablePath = findBrowser(args.browser);
     const viewport = parseViewport(args.viewport);
     const harnessPath = path.join(projectRoot, 'launcher', 'web', 'modules', 'jukebox', 'dev', 'harness.html');
