@@ -1,0 +1,134 @@
+{
+  "baselineCommit": "674ea5d7213d72da167f55bb6ee930c4975fe793",
+  "proposalCommit": "307ee8d2df3dfbf21ceb4f8b53bc91541eb3cc9c",
+  "evidenceScope": "Cloud source/static and fixture tests only; no Windows candidate, Flash CS6/AVM1, physical endpoint, H1/H2 or runtime promotion acceptance.",
+  "checks": [
+    {
+      "name": "contract",
+      "status": "baseline_failed",
+      "reason": "All 34 frozen paths compared; only .gitattributes differs from proposal, identical to baseline HEAD. Baseline CLI reproduces the same failure. Proposal commit exists.",
+      "logs": [
+        "contract-recheck.log",
+        "contract-baseline.log",
+        "frozen-contract-path-differences.json"
+      ]
+    },
+    {
+      "name": "contract-tests",
+      "status": "baseline_failed",
+      "reason": "Exact baseline blobs reproduce sounds/zero.wav EOF codec mismatch: fixture labels pcm_or_ieee_float while the current sniffer derives pcm_s16le. No historical contract or test was changed.",
+      "logs": [
+        "contract-tests.log",
+        "contract-tests-baseline.log",
+        "baseline-inputs.json"
+      ]
+    },
+    {
+      "name": "decoder-lock",
+      "status": "passed",
+      "logs": [
+        "decoder-lock.log"
+      ]
+    },
+    {
+      "name": "native-inputs",
+      "status": "passed",
+      "logs": [
+        "native-inputs.log"
+      ]
+    },
+    {
+      "name": "shipped-assets-generated/check/tests",
+      "status": "environment_blocked",
+      "reason": "Tracked item XML was materialized. All three now stop at absent ignored_source sounds/恢复_音效-武器/DOMDocument.xml, which Git cannot supply. The generator also requires the full audio corpus; no bulk asset checkout or evidence reconstruction was attempted.",
+      "logs": [
+        "shipped-assets-generated-recheck.log",
+        "shipped-assets-check-recheck.log",
+        "shipped-assets-tests-recheck.log"
+      ]
+    },
+    {
+      "name": "qualification-dependencies",
+      "status": "passed_after_source_manifest_update",
+      "reason": "Exact tracked SWF and 19 omitted C# source dependencies were materialized; the existing generator was extended with the new AS2 suite, lifecycle oracle and its direct source-parser dependency. The source dependency manifest was regenerated, then checked. Actual SWF bytes remain identical to baseline; no runtime manifest or acceptance receipt was modified.",
+      "logs": [
+        "qualification-dependencies-update.log",
+        "qualification-dependencies-final.log",
+        "qualification-dependency-update-diff.json",
+        "sparse-source-dependencies-added.json"
+      ]
+    },
+    {
+      "name": "qualification-runner-tests",
+      "status": "windows_prerequisite_blocked",
+      "passedBeforeBlock": 22,
+      "reason": "The next case constructs the native Windows PowerShell path from process.env.SystemRoot. Linux has no such environment or executable; execution stops at line 770 with ERR_INVALID_ARG_TYPE. No SystemRoot or PowerShell was fabricated and no tests were skipped to claim a pass.",
+      "logs": [
+        "qualification-runner-tests.log"
+      ]
+    },
+    {
+      "name": "qualification-observer-tests",
+      "status": "passed",
+      "passed": 26,
+      "logs": [
+        "qualification-observer-tests.log"
+      ]
+    },
+    {
+      "name": "materialize-qualification-fixtures-tests",
+      "status": "passed",
+      "passed": 8,
+      "logs": [
+        "materialize-qualification-fixtures-tests.log"
+      ]
+    },
+    {
+      "name": "qualification-operator-tests",
+      "status": "passed",
+      "passed": 12,
+      "logs": [
+        "qualification-operator-tests.log"
+      ]
+    },
+    {
+      "name": "assemble-a6-evidence-tests",
+      "status": "passed",
+      "passed": 6,
+      "logs": [
+        "assemble-a6-evidence-tests.log"
+      ]
+    },
+    {
+      "name": "update-qualification-dependencies-tests",
+      "status": "passed",
+      "passed": 5,
+      "logs": [
+        "update-qualification-dependencies-tests-final.log"
+      ]
+    },
+    {
+      "name": "doc-governance-doc-only",
+      "status": "baseline_failed",
+      "reason": "The newly enlarged architecture paragraph was split semantically and no longer fails. Remaining four errors are three long lines and one long paragraph in workbench-ui-system.md; exact bytes match the frozen baseline.",
+      "logs": [
+        "doc-governance-final.log",
+        "doc-governance-baseline-readability.json"
+      ]
+    }
+  ],
+  "nativeCandidateBoundary": "audio_bridge_v2.h is not in the 34 frozen contract paths. The candidate 256-to-264-byte source snapshot extension is a real change in this task and still requires coordinated native/managed Windows build and runtime qualification. An unchanged frozen-path list or old H1 receipt does not certify this new binary or endpoint behavior.",
+  "finalRecheckRequired": "After the parent finishes edits and stages the complete source set, run node tools/audio-v2/update-qualification-dependencies.js and then --check once more, since source hashes may change.",
+  "sourceManifestDeltaClassification": {
+    "addedTotal": 150,
+    "addedPathAlreadyInBaseline": 146,
+    "addedPathNewInTask": 4,
+    "removedTotal": 8,
+    "removedPathStillInBaseline": 0,
+    "changedTotal": 360,
+    "changedWorkingMatchesBaseline": 336,
+    "changedWorkingDiffersFromBaseline": 24,
+    "changedPriorBindingAlreadyStale": 347
+  },
+  "sourceManifestDeltaClassificationFile": "qualification-dependency-baseline-classification.json"
+}

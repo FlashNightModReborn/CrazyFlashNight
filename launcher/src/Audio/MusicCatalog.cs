@@ -111,18 +111,21 @@ namespace CF7Launcher.Audio
             MusicCatalogProbeOutcomeV2 outcome,
             string cacheKey,
             string capabilityDigest,
-            bool capabilityMatched)
+            bool capabilityMatched,
+            AudioNativeCallResultV2 nativeResult = null)
         {
             Outcome = outcome;
             CacheKey = cacheKey;
             CapabilityDigest = capabilityDigest;
             CapabilityMatched = capabilityMatched;
+            NativeResult = nativeResult;
         }
 
         public MusicCatalogProbeOutcomeV2 Outcome { get; private set; }
         public string CacheKey { get; private set; }
         public string CapabilityDigest { get; private set; }
         public bool CapabilityMatched { get; private set; }
+        internal AudioNativeCallResultV2 NativeResult { get; private set; }
 
         internal static MusicCatalogProbeResultV2 CompatibleSignalPresent(
             MusicCatalogProbeInputV2 input)
@@ -226,30 +229,6 @@ namespace CF7Launcher.Audio
             get;
             private set;
         }
-    }
-
-    internal enum MusicCatalogReadyBarrierPhaseV2
-    {
-        Started,
-        Completed,
-        Failed
-    }
-
-    internal sealed class MusicCatalogReadyBarrierChangeV2
-    {
-        internal MusicCatalogReadyBarrierChangeV2(
-            int revision,
-            string capabilityDigest,
-            MusicCatalogReadyBarrierPhaseV2 phase)
-        {
-            Revision = revision;
-            CapabilityDigest = capabilityDigest;
-            Phase = phase;
-        }
-
-        public int Revision { get; private set; }
-        public string CapabilityDigest { get; private set; }
-        public MusicCatalogReadyBarrierPhaseV2 Phase { get; private set; }
     }
 
     /// <summary>
@@ -514,15 +493,6 @@ namespace CF7Launcher.Audio
         internal event Action<MusicCatalogQualificationSnapshotV2>
             QualificationChangedV2;
 
-        /// <summary>
-        /// Hot filesystem/catalog rebuild boundary.  Coordinator-requested initial or
-        /// capability requalification already owns a ready epoch and is deliberately
-        /// excluded; watcher/test refreshes use this event to revoke and later restore
-        /// admission around their exact revision.
-        /// </summary>
-        internal event Action<MusicCatalogReadyBarrierChangeV2>
-            ReadyBarrierChangedV2;
-
         public MusicCatalog(string projectRoot)
             : this(
                 projectRoot,
@@ -572,7 +542,7 @@ namespace CF7Launcher.Audio
                 " tracks, " + _snapshot.Albums.Count + " albums");
 
             if (startWatcher) StartWatcher();
-            _latestRefresh = ScheduleRefresh(false, null, true, false);
+            _latestRefresh = ScheduleRefresh(false, null, true);
         }
 
         internal static string[] GetAudioHintExtensionsForTests()
@@ -592,7 +562,7 @@ namespace CF7Launcher.Audio
 
         internal Task RequalifyForCapabilityChangeAsync()
         {
-            return ScheduleRefresh(true, null, true, false);
+            return ScheduleRefresh(true, null, true);
         }
 
         internal MusicCatalogQualificationSnapshotV2 QualificationSnapshotV2
@@ -605,7 +575,7 @@ namespace CF7Launcher.Audio
 
         internal Task RefreshForTestsAsync()
         {
-            return ScheduleRefresh(true, null, true, true);
+            return ScheduleRefresh(true, null, true);
         }
 
         internal static string BuildProbeCacheKey(
@@ -642,8 +612,9 @@ namespace CF7Launcher.Audio
 
         /// <summary>
         /// Authoritative Jukebox admission check.  Individual track state is not enough:
-        /// while a hot refresh owns the ready barrier the prior snapshot can still carry
-        /// "available", so the whole qualification snapshot must also be complete.
+        /// a hot refresh only closes catalog admission, leaving the native audio epoch
+        /// and active playback intact. The prior snapshot can still carry "available",
+        /// so the whole qualification snapshot must also be complete.
         /// </summary>
         internal bool IsTrackAvailableForPlayback(string title)
         {
@@ -675,8 +646,7 @@ namespace CF7Launcher.Audio
         private Task ScheduleRefresh(
             bool notify,
             ISet<string> dirtyPaths,
-            bool forceFull,
-            bool ownsReadyBarrier)
+            bool forceFull)
         {
             HashSet<string> dirtyCopy = dirtyPaths == null
                 ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -698,7 +668,6 @@ namespace CF7Launcher.Audio
                         notify,
                         dirtyCopy,
                         forceFull,
-                        ownsReadyBarrier,
                         refresh.Token),
                     refresh.Token);
                 _latestRefresh = task;
@@ -717,25 +686,16 @@ namespace CF7Launcher.Audio
             bool notify,
             ISet<string> dirtyPaths,
             bool forceFull,
-            bool ownsReadyBarrier,
             CancellationToken cancellationToken)
         {
-            bool readyBarrierStarted = false;
             string capabilityDigest = null;
             await _refreshSerial.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 CatalogSnapshot previous;
                 lock (_sync) previous = _snapshot;
                 capabilityDigest = ReadCapabilityDigest();
-                if (ownsReadyBarrier)
-                {
-                    FireReadyBarrierChanged(new MusicCatalogReadyBarrierChangeV2(
-                        revision,
-                        capabilityDigest,
-                        MusicCatalogReadyBarrierPhaseV2.Started));
-                    readyBarrierStarted = true;
-                }
                 bool rebuildAll = forceFull || !string.Equals(
                     previous.CapabilityDigest,
                     capabilityDigest,
@@ -754,37 +714,16 @@ namespace CF7Launcher.Audio
                     capabilityDigest,
                     cancellationToken).ConfigureAwait(false);
                 PublishSnapshot(qualified, revision, notify);
-                if (readyBarrierStarted && IsCurrentRefresh(revision))
-                {
-                    FireReadyBarrierChanged(new MusicCatalogReadyBarrierChangeV2(
-                        revision,
-                        capabilityDigest,
-                        MusicCatalogReadyBarrierPhaseV2.Completed));
-                }
             }
             catch (OperationCanceledException)
             {
                 // Newer hot reload or Dispose owns the next state.
-                if (readyBarrierStarted && IsCurrentRefresh(revision))
-                {
-                    FireReadyBarrierChanged(new MusicCatalogReadyBarrierChangeV2(
-                        revision,
-                        capabilityDigest,
-                        MusicCatalogReadyBarrierPhaseV2.Failed));
-                }
             }
             catch (Exception ex)
             {
                 LogManager.Log(
                     "[MusicCatalog] Background refresh failed: " +
                     ex.GetType().Name);
-                if (readyBarrierStarted && IsCurrentRefresh(revision))
-                {
-                    FireReadyBarrierChanged(new MusicCatalogReadyBarrierChangeV2(
-                        revision,
-                        capabilityDigest,
-                        MusicCatalogReadyBarrierPhaseV2.Failed));
-                }
             }
             finally
             {
@@ -966,7 +905,7 @@ namespace CF7Launcher.Audio
                 string.Equals(prior.FullPath, fullPath, StringComparison.OrdinalIgnoreCase) &&
                 prior.ObservedSize == observation.Size &&
                 prior.ObservedMtimeUtcTicks == observation.MtimeUtcTicks &&
-                prior.Availability != AvailabilityProbing)
+                IsReusableQualification(prior.Availability, prior.Reason))
             {
                 return new TrackInfo(
                     title, url, album, fade, volume, weight, registered, fullPath,
@@ -1095,6 +1034,7 @@ namespace CF7Launcher.Audio
                         second,
                         probeSlots,
                         capabilityDigest,
+                        discovered.Revision,
                         cancellationToken).ContinueWith(
                             completed =>
                             {
@@ -1126,6 +1066,7 @@ namespace CF7Launcher.Audio
             FileObservation observation,
             SemaphoreSlim probeSlots,
             string capabilityDigest,
+            int revision,
             CancellationToken cancellationToken)
         {
             FilePrefixEvidence prefix;
@@ -1193,7 +1134,11 @@ namespace CF7Launcher.Audio
                 contentFailure = ProbeProjection.Unavailable("unsupported_codec");
             if (contentFailure != null)
             {
-                lock (_sync) _probeCache[cacheKey] = contentFailure;
+                lock (_sync)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    _probeCache[cacheKey] = contentFailure;
+                }
                 return track.WithProbeProjection(
                     contentFailure.Availability,
                     contentFailure.Reason,
@@ -1234,6 +1179,7 @@ namespace CF7Launcher.Audio
             {
                 projection = await InvokeProbeAsync(
                     input,
+                    revision,
                     cancellationToken).ConfigureAwait(false);
             }
             finally
@@ -1241,9 +1187,14 @@ namespace CF7Launcher.Audio
                 probeSlots.Release();
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             if (projection.Cacheable)
             {
-                lock (_sync) _probeCache[cacheKey] = projection;
+                lock (_sync)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    _probeCache[cacheKey] = projection;
+                }
             }
             return track.WithProbeProjection(
                 projection.Availability,
@@ -1255,6 +1206,7 @@ namespace CF7Launcher.Audio
 
         private async Task<ProbeProjection> InvokeProbeAsync(
             MusicCatalogProbeInputV2 input,
+            int revision,
             CancellationToken cancellationToken)
         {
             using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(
@@ -1297,6 +1249,19 @@ namespace CF7Launcher.Audio
                 }
                 if (result == null)
                     return ProbeProjection.Unavailable("probe_unavailable");
+                AudioNativeCallResultV2 native = result.NativeResult;
+                LogManager.Log("[MusicCatalog] Probe " + new JObject(
+                    new JProperty("revision", revision),
+                    new JProperty("path", input.NormalizedPath),
+                    new JProperty("cacheKey", input.CacheKey),
+                    new JProperty("capabilityDigest", input.CapabilityDigest),
+                    new JProperty("outcome", result.Outcome.ToString()),
+                    new JProperty("category", native == null ? (uint?)null : native.Category),
+                    new JProperty("messageKey", native == null ? null : native.MessageKey),
+                    new JProperty("audioSessionId", native == null ? null : native.AudioSessionId),
+                    new JProperty("audioReadyGeneration", native == null ? (ulong?)null : native.AudioReadyGeneration),
+                    new JProperty("deviceGeneration", native == null ? (ulong?)null : native.DeviceGeneration))
+                    .ToString(Newtonsoft.Json.Formatting.None));
                 return MapProbeResult(input, result);
             }
         }
@@ -1404,29 +1369,6 @@ namespace CF7Launcher.Audio
             {
                 LogManager.Log(
                     "[MusicCatalog] QualificationChangedV2 error: " +
-                    ex.GetType().Name);
-            }
-        }
-
-        private bool IsCurrentRefresh(int revision)
-        {
-            lock (_sync)
-            {
-                return !_disposed && revision == _refreshRevision;
-            }
-        }
-
-        private void FireReadyBarrierChanged(
-            MusicCatalogReadyBarrierChangeV2 change)
-        {
-            Action<MusicCatalogReadyBarrierChangeV2> handler =
-                ReadyBarrierChangedV2;
-            if (handler == null || change == null) return;
-            try { handler(change); }
-            catch (Exception ex)
-            {
-                LogManager.Log(
-                    "[MusicCatalog] ReadyBarrierChangedV2 error: " +
                     ex.GetType().Name);
             }
         }
@@ -1613,7 +1555,7 @@ namespace CF7Launcher.Audio
                 forceFull = _forceFullWatchRefresh;
                 _forceFullWatchRefresh = false;
             }
-            ScheduleRefresh(true, dirty, forceFull, true);
+            ScheduleRefresh(true, dirty, forceFull);
         }
 
         private string ResolveCatalogPath(string url)
@@ -2068,6 +2010,25 @@ namespace CF7Launcher.Audio
             }
         }
 
+        // Only evidence about the frozen file/decoder tuple survives a refresh.
+        // Runtime/device/admission failures must be retried on the next existing
+        // refresh trigger; this deliberately introduces no timer or retry loop.
+        private static bool IsReusableQualification(string availability, string reason)
+        {
+            if (availability == AvailabilityAvailable)
+            {
+                return reason == ReasonCompatibleSignalPresent ||
+                    reason == ReasonCompatibleSignalUnknown ||
+                    reason == ReasonExtensionMismatch;
+            }
+            if (availability != AvailabilityUnavailable) return false;
+            return reason == "unsupported_container" ||
+                reason == "unsupported_codec" ||
+                reason == "malformed" ||
+                reason == "truncated" ||
+                reason == "file_too_large";
+        }
+
         private sealed class ProbeProjection
         {
             private ProbeProjection(
@@ -2105,7 +2066,7 @@ namespace CF7Launcher.Audio
                 return new ProbeProjection(
                     AvailabilityUnavailable,
                     reason,
-                    true);
+                    IsReusableQualification(AvailabilityUnavailable, reason));
             }
         }
 

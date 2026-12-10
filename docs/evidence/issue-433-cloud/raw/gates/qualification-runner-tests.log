@@ -1,0 +1,41 @@
+ok 1 - frozen matrix is exactly nine reports and forty-four cases
+ok 2 - canonical JSON recursively sorts keys and terminates with one LF
+ok 3 - dependency replay accepts exact root global.json
+ok 4 - dependency replay rejects every other root file
+ok 5 - runtime payload closure matches the independent .NET ordinal oracle
+ok 6 - qualification toolchain binds exact Node path hash version and PATH-free child environment
+ok 7 - checked-in decoder fixtures are canonical, byte-bound, and semantically fixed
+ok 8 - a relabelled malformed fixture cannot redefine the expected native category
+ok 9 - AS2 source probe derives the complete named assertion inventory
+ok 10 - reviewed source probe derives every measurement from recomputed evidence
+ok 11 - noncanonical report bytes fail before the live gate
+ok 12 - fixed case matrix rejects a shortened all-green report
+ok 13 - typed measurements reject a string disguised as a counter
+ok 14 - input closure tampering is rejected
+ok 15 - candidate artifact byte drift is rejected
+ok 16 - a dummy non-PE producer DLL is rejected before any claimed check
+ok 17 - forged all-green booleans cannot replace recomputed digest measurements
+ok 18 - pre-written passed verdicts are forbidden in raw live facts
+ok 19 - a forged source-probe summary changes every bound measurement and is rejected
+ok 20 - silent PCM is measurable as zero and cannot satisfy the endpoint threshold
+ok 21 - RIFF/WAVE content sniff derives the exact shipped PCM16 codec from fmt
+ok 22 - ISO BMFF content sniff requires a bounded mp4a sample entry
+node:internal/errors:543
+      throw error;
+      ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined
+    at Object.join (node:path:1336:7)
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/qualification-runner.test.js:770:33
+    at withFixture (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/qualification-runner.test.js:387:9)
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/qualification-runner.test.js:769:5
+    at test (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/qualification-runner.test.js:395:5)
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/qualification-runner.test.js:768:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12) {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v24.22.3

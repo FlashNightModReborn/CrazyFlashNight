@@ -1,0 +1,82 @@
+[
+  {
+    "name": "contract",
+    "command": [
+      "node",
+      "tools/audio-v2/validate-contract.js",
+      "--proposal-commit",
+      "307ee8d2df3dfbf21ceb4f8b53bc91541eb3cc9c",
+      "--h1-receipt",
+      "docs/evidence/audio-v2/h1-implementation-acceptance-r7.json"
+    ],
+    "code": 1,
+    "tail": "audio-v2 contract validation failed: frozen contract path differs from proposal P; raise revision and obtain a new H1: .gitattributes\n"
+  },
+  {
+    "name": "contract-tests",
+    "command": [
+      "node",
+      "tools/audio-v2/contract.test.js"
+    ],
+    "code": 1,
+    "tail": "Error: asset EOF content-sniff classification mismatch: sounds/zero.wav\n    at fail (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/validate-contract.js:415:11)\n    at expect (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/validate-contract.js:419:21)\n    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/validate-contract.js:1922:9\n    at Array.forEach (<anonymous>)\n    at validateAssetEofResults (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/validate-contract.js:1911:26)\n    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/validate-contract.js:2164:17\n    at Array.forEach (<anonymous>)\n    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/validate-contract.js:2154:32\n    at Array.forEach (<anonymous>)\n    at Object.resolveEvidence (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/validate-contract.js:2128:31)\n"
+  },
+  {
+    "name": "decoder-lock",
+    "command": [
+      "node",
+      "tools/audio-v2/generate-decoder-lock.js",
+      "--check"
+    ],
+    "code": 0,
+    "tail": "decoder lock PASS sha256=5FFC6EBF0785537D0148BA288C2124086D8B51C28C59424B45B8E030C53E9F05\n"
+  },
+  {
+    "name": "native-inputs",
+    "command": [
+      "node",
+      "tools/audio-v2/generate-native-build-inputs.js",
+      "--check"
+    ],
+    "code": 0,
+    "tail": "Audio v2 build inputs PASS sha256=28E683A82B1E919120EAC4C60EBAD20259FA36FD18B993696707D7C50D7AA0D8\n"
+  },
+  {
+    "name": "shipped-assets-generated",
+    "command": [
+      "node",
+      "tools/audio-v2/generate-shipped-audio-assets.js",
+      "--check"
+    ],
+    "code": 1,
+    "tail": "shipped audio inventory failed: ENOENT: no such file or directory, lstat '/workspace/scratch/ed1c0d924bba/cfn-433/data/items/武器_长枪_特殊.xml'\n"
+  },
+  {
+    "name": "shipped-assets-check",
+    "command": [
+      "node",
+      "tools/audio-v2/check-shipped-audio-assets.js"
+    ],
+    "code": 1,
+    "tail": "shipped audio inventory check failed: ENOENT: no such file or directory, lstat '/workspace/scratch/ed1c0d924bba/cfn-433/data/items/武器_长枪_特殊.xml'\n"
+  },
+  {
+    "name": "shipped-assets-tests",
+    "command": [
+      "node",
+      "tools/audio-v2/shipped-audio-assets.test.js"
+    ],
+    "code": 1,
+    "tail": "0d924bba/cfn-433/tools/audio-v2/generate-shipped-audio-assets.js:112:21)\n    at sourceDescriptor (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/generate-shipped-audio-assets.js:324:17)\n    at Object.buildInventory (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/generate-shipped-audio-assets.js:398:9)\n    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/shipped-audio-assets.test.js:13:29)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '/workspace/scratch/ed1c0d924bba/cfn-433/data/items/武器_长枪_特殊.xml'\n}\n\nNode.js v24.22.3\n"
+  },
+  {
+    "name": "qualification-dependencies",
+    "command": [
+      "node",
+      "tools/audio-v2/update-qualification-dependencies.js",
+      "--check"
+    ],
+    "code": 1,
+    "tail": "audio-v2 dependency update failed: missing qualification dependency: scripts/asLoader.swf\n"
+  }
+]

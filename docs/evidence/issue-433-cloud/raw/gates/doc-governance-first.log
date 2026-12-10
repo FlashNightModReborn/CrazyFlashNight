@@ -1,0 +1,22 @@
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/workspace/scratch/ed1c0d924bba/cfn-433/scripts/FlashCS6自动化编译.md'
+    at Object.readFileSync (node:fs:483:20)
+    at read (/workspace/scratch/ed1c0d924bba/cfn-433/tools/validate-doc-governance.js:19:15)
+    at expectContains (/workspace/scratch/ed1c0d924bba/cfn-433/tools/validate-doc-governance.js:39:16)
+    at main (/workspace/scratch/ed1c0d924bba/cfn-433/tools/validate-doc-governance.js:936:5)
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/validate-doc-governance.js:1546:5)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/workspace/scratch/ed1c0d924bba/cfn-433/scripts/FlashCS6自动化编译.md'
+}
+
+Node.js v24.22.3

@@ -62,6 +62,10 @@ class org.flashNight.arki.audio.AudioBridge {
         "task", "wireRevision", "audioSessionId", "audioReadyGeneration",
         "deviceGeneration", "category", "messageKey"
     ];
+    private static var JUKEBOX_END_KEYS:Array = [
+        "task", "action", "requestId", "audioSessionId",
+        "audioReadyGeneration", "deviceGeneration"
+    ];
     private static var OPERATIONS:Array = [
         "play", "stop", "pause", "resume", "seek", "set_loop", "set_gain"
     ];
@@ -146,6 +150,10 @@ class org.flashNight.arki.audio.AudioBridge {
         _audioSessionId = message.audioSessionId;
         _audioReadyGeneration = message.audioReadyGeneration;
         _deviceGeneration = message.deviceGeneration;
+        if (!sameTuple && _root.soundEffectManager != undefined
+                && typeof _root.soundEffectManager.onAudioBridgeReady == "function") {
+            _root.soundEffectManager.onAudioBridgeReady(_audioSessionId);
+        }
         return true;
     }
 
@@ -453,6 +461,20 @@ class org.flashNight.arki.audio.AudioBridge {
         }
         invokeResultCallback(pending.callback, message, isLatest);
         return true;
+    }
+
+    /** 原生自然曲终须绑定已确认的播放请求和当前 Ready tuple。 */
+    public static function isCurrentJukeboxTrackEnd(
+            message:Object, playbackRequestId:String):Boolean {
+        return isReady()
+            && isCanonicalRequestId(playbackRequestId)
+            && hasExactOwnKeys(message, JUKEBOX_END_KEYS)
+            && message.task === "cmd"
+            && message.action === "jukeboxTrackEnd"
+            && message.requestId === playbackRequestId
+            && message.audioSessionId === _audioSessionId
+            && message.audioReadyGeneration === _audioReadyGeneration
+            && message.deviceGeneration === _deviceGeneration;
     }
 
     private static function sendBgm(

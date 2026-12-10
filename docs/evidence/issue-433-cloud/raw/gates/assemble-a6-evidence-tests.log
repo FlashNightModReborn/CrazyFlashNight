@@ -1,0 +1,14 @@
+✔ CLI is explicit, fail-closed, and separates prepare-only inputs (1.86147ms)
+✔ assembler accepts the hard-coded .NET ordinal closure and rejects locale-ordered manifest rows (499.467253ms)
+✔ toolchain requires exact Node path hash and version (1078.083181ms)
+✔ prepare atomically creates nine source/candidate-bound configurations and HUMAN_REQUIRED drafts (3116.747302ms)
+✔ a failure after staging publishes no evidence residue (1101.65144ms)
+✔ stale AS2 trace and candidate byte drift fail before publication (786.091509ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6592.274482

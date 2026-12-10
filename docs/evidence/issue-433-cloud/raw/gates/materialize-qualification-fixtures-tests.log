@@ -1,0 +1,9 @@
+[PASS] materializes exact three positive fixtures
+[PASS] second materialization is byte-identical
+[PASS] rejects tracked SFX source byte drift before trusting its inventory hash
+[PASS] rejects existing fixture byte drift
+[PASS] rejects noncanonical run id
+[PASS] rejects malformed non-MP3 truncated and trailing frame bytes
+[PASS] rejects an SFX set with no hash-bound sample of at least three seconds
+[PASS] long SFX selection is duration-first with bytes and linkage-id tie breaking
+materialize qualification fixtures tests passed: 8

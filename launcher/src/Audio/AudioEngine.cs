@@ -39,6 +39,12 @@ namespace CF7Launcher.Audio
             remove { Coordinator.SnapshotChanged -= value; }
         }
 
+        internal static event Action<AudioCoordinatorSnapshotV2> BgmNaturalEnded
+        {
+            add { Coordinator.BgmNaturalEnded += value; }
+            remove { Coordinator.BgmNaturalEnded -= value; }
+        }
+
         public static bool IsSfxPreloadComplete
         {
             get { return Coordinator.Snapshot.IsSfxPreloadComplete; }
@@ -134,13 +140,6 @@ namespace CF7Launcher.Audio
                 deviceGeneration,
                 capabilityDigest,
                 succeeded);
-        }
-
-        internal static bool BeginCatalogRefreshRebuild(
-            string capabilityDigest)
-        {
-            return Coordinator.BeginCatalogRefreshRebuild(
-                capabilityDigest);
         }
 
         internal static bool TryAcquireFrontdoorBgm(

@@ -168,6 +168,7 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         'infrastructure-debt' = 'org.flashNight.dev.InfrastructureDebtTest,org.flashNight.dev.InventorySortDebtTest,org.flashNight.dev.ProductionDomainDebtTest'
         'world-lighting' = 'org.flashNight.arki.weather.WorldLightingBridgeTest,org.flashNight.arki.weather.NightVisionUnitTintTest,org.flashNight.neur.Server.test.CaptureRecoveryPauseTest'
         'scheduler-debt' = 'org.flashNight.dev.SchedulerDebtTest'
+        'audio-v2' = 'org.flashNight.arki.audio.test.AudioBridgeV2Test,org.flashNight.arki.audio.test.JukeboxLifecycleTest'
         'scheduler-boundary' = 'org.flashNight.dev.SchedulerBoundaryTest'
         'settings-authority-model' = 'org.flashNight.neur.Server.test.SettingsAuthorityModelTest'
         'settings-components' = 'org.flashNight.arki.ui.GameSettingsPanelServiceTest,org.flashNight.arki.ui.GaragePurchasePanelServiceTest,org.flashNight.arki.ui.GymTrainingPanelServiceTest,org.flashNight.neur.Server.test.SettingsAuthorityComponentTest'
@@ -193,6 +194,14 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
     }
     # 这些 fixture 的附加源码也需要匹配已审阅的清单。
     $approvedAdditional = switch -CaseSensitive ($DomainId) {
+        'audio-v2' {
+            @(
+                'scripts\类定义\org\flashNight\arki\audio\AudioBridge.as'
+                'scripts\类定义\org\flashNight\arki\audio\AudioQualificationStimulus.as'
+                'scripts\类定义\org\flashNight\arki\audio\SoundEffectManager.as'
+                'scripts\类定义\org\flashNight\neur\Server\ServerManager.as'
+            ) -join ','
+        }
         'npc-native-perf' { 'scripts/逻辑系统分区/商店系统_兼容.as' }
         'world-lighting' { 'scripts/类定义/org/flashNight/arki/weather/WorldLightingBridge.as,scripts/类定义/org/flashNight/arki/weather/NightVisionUnitTint.as' }
         'skill-migration' {

@@ -1,0 +1,2602 @@
+{
+  "baselineCommit": "674ea5d7213d72da167f55bb6ee930c4975fe793",
+  "counts": {
+    "addedTotal": 150,
+    "addedPathAlreadyInBaseline": 146,
+    "addedPathNewInTask": 4,
+    "removedTotal": 8,
+    "removedPathStillInBaseline": 0,
+    "changedTotal": 360,
+    "changedWorkingMatchesBaseline": 336,
+    "changedWorkingDiffersFromBaseline": 24,
+    "changedPriorBindingAlreadyStale": 347
+  },
+  "added": [
+    {
+      "path": "launcher/perf/combat-fx/AuthorLightGallery.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/perf/tooltip-parity/native-fixture/FixtureLogManager.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentHarness/AgentHarnessController.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentHarness/AgentHarnessEventHub.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentHarness/AgentHarnessPanelOpener.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentHarness/AgentHarnessPipeServer.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentHarness/AgentHarnessPolicy.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentHarness/AgentHarnessWebBridge.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/Contracts/GameQualificationInput.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Bus/QualificationConsolePolicy.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Config/FlashLocalStorageSettings.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/StageAdmissionCatalog.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/StageTaskEntryPolicy.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/TaskRewardOverrideStore.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/BalanceSummaryProjection.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/BootstrapRevealCurtain.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/CharacterBuildTask.PersistedExit.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/CombatTelemetryStore.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/CompareStatsProjection.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/DressupRenderAssets.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Handlers/FlashStorageCommandHandler.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/CombatNumberLayout.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/CombatNumberValue.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/CombatNumberVisualEvent.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/HealNumberAccumulator.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/HitNumberBalancedAccumulator.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/HitNumberPreviewPresets.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/HitNumberPreviewSandbox.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/HitNumberPreviewWebResources.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/FlashTextLayout.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/HudZoneLayout.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Icons/IconTimeline.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Loot/LootFeedWidget.Playback.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Loot/LootIconCatalog.Playback.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/NativeTextElements.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudAllyLayout.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudAllyWidget.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudBottomWidget.Deck.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudBuffWidget.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudDeckArt.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudFocusTargetWidget.GpuFill.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudPortraitCache.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudReceiptWidget.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudUnitHotWire.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerInfoPaintTrace.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/UnitLife/FocusLifeState.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/UnitLife/UnitHealth.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/UnitLife/UnitLifeBarPainter.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/UnitLife/WorldLifeState.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/InputOwnership/PassiveFlashInputMode.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/InputOwnership/R1InputContracts.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/InputOwnership/SessionInputAuthority.BattleDoor.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/InputOwnership/SessionInputAuthority.Combo.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/InputOwnership/SessionInputAuthority.Pointer.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/InputOwnership/SessionInputAuthority.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/IntroPresentationHandoff.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Issue205Probe.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/JukeboxPlaybackFeed.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": false
+    },
+    {
+      "path": "launcher/src/Guardian/LootPanelCoordinator.Identity.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/ModifierArtCatalog.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/ModifierInputOverlay.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/ModifierNativeLayout.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/ModifierNativeSurface.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/SceneTransitionController.Intro.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WindowManager.PassiveBootstrap.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WindowManager.PassiveReveal.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/BulletVisualWireQ2.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/CaptureRecoveryPause.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/NativeCompositorSession.PresentationDiag.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/ProjectileFrameRejection.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/WorldCompositorController.GeometryRecovery.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/WorldLightSettings.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/WorldShakeCatalog.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/WorldShakeGrantGate.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Save/ArchiveEditHistory.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Save/Cf6CheckpointStore.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Save/SlotProfileReader.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/FrameTask.Telemetry.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/ModifierPanelCloseTracker.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/StageAdmissionTask.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Tooltips/TooltipCatalogSource.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Tooltips/TooltipResponseEnricher.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Tooltips/TooltipService.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/src/Tooltips/TooltipV8Engine.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/AgentRuntime/AgentHarnessTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/AgentRuntime/Integration/CombatTelemetryStoreTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/AgentRuntime/TrustedRunner/GameQualificationTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Audio.Portable/PlatformSurfaces.cs",
+      "existsInBaseline": false,
+      "workingMatchesBaseline": false
+    },
+    {
+      "path": "launcher/tests/Audio/AudioCatalogQualificationBinderV2Tests.cs",
+      "existsInBaseline": false,
+      "workingMatchesBaseline": false
+    },
+    {
+      "path": "launcher/tests/BalanceSummary.Portable/PlatformSurfaces.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Bus/QualificationConsolePolicyTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/BattleDoorInputTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/BootstrapRevealCurtainTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/BulletStyleCapacityGpuTests.Atlas.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/BulletStyleCapacityGpuTests.Slug.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/BulletStyleCapacityGpuTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/BulletVisualWireQ2Tests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/CapturePauseNativeReplayTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/CombatNumberUnifiedLayoutTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/FlashLocalStorageSettingsTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/GameLaunchFlowFrontdoorStartupCloseTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/HealNumberRuntimeTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/HitNumberPreviewSandboxTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/Loot/LootFeedAnimationTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/Loot/LootIconPlaybackMetricsTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/Loot/LootIconPlaybackTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudAllyLayoutTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudBuffIconTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudDeckDamageTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudDeckFactsTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudGroupNotificationTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudUnitWireTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/UnitLife/UnitLifePolicyTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/HudAnchorCompositeTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/HudBoundaryRegressionTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/HudZoneLayoutTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/IntroFocusRestoreTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Issue205ProbeTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/JukeboxPlaybackFeedTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": false
+    },
+    {
+      "path": "launcher/tests/Guardian/L0AdversarialTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/ModifierNativeLayoutTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/PanelHostSceneTransitionAdmissionTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/PerfSessionLogTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/PerfTelemetryFreshnessTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/PlayerHudOrderOneTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/PresentationAuditMatrixTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/R1AdversarialTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/R1UiAdapterTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/R2ProtocolAndReducerMutationTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/R3ConsumerCutoverTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/R4RetirementZeroCallTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/StageIntroHandoffTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Tooltip/NativeTooltipUnicodeTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WindowManagerPassiveRevealTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WorldShakeGpuTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WorldShakeProtocolTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Save/Cf6CheckpointStoreTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/BalanceSummaryConsumerTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/BalanceSummarySharedTaskTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/CraftingTaskBalanceSummaryTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/StageAdmissionTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/TabletTaskTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/TaskRewardOverrideTests.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/TooltipService.Host/EquipmentTuningIntegration.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/TooltipService.Host/FakeHostSurfaces.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/TooltipService.Host/ManagedTaskIntegration.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "launcher/tests/TooltipService.Host/Program.cs",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/audio/test/JukeboxLifecycleTest.as",
+      "existsInBaseline": false,
+      "workingMatchesBaseline": false
+    },
+    {
+      "path": "tools/cf6-soldier-assets/offline/as2-source.js",
+      "existsInBaseline": true,
+      "workingMatchesBaseline": true
+    },
+    {
+      "path": "tools/test-jukebox-lifecycle.js",
+      "existsInBaseline": false,
+      "workingMatchesBaseline": false
+    }
+  ],
+  "removed": [
+    {
+      "path": "launcher/src/Guardian/Dialogue/NativeDialogueSourceAssembler.cs",
+      "existsInBaseline": false
+    },
+    {
+      "path": "launcher/src/Guardian/HotkeyGuard.cs",
+      "existsInBaseline": false
+    },
+    {
+      "path": "launcher/src/Guardian/PanelFocusRestoreGate.cs",
+      "existsInBaseline": false
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/BulletVisualWireQ1.cs",
+      "existsInBaseline": false
+    },
+    {
+      "path": "launcher/tests/Guardian/BulletVisualWireQ1Tests.cs",
+      "existsInBaseline": false
+    },
+    {
+      "path": "launcher/tests/Guardian/Dialogue/NativeDialogueSourceAssemblerTests.cs",
+      "existsInBaseline": false
+    },
+    {
+      "path": "launcher/tests/Guardian/ForegroundVacuumWatchdogPolicyTests.cs",
+      "existsInBaseline": false
+    },
+    {
+      "path": "launcher/tests/Guardian/PanelFocusRestoreGateTests.cs",
+      "existsInBaseline": false
+    }
+  ],
+  "changed": [
+    {
+      "path": "automation/start.ps1",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/Directory.Packages.props",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/contracts/panel-contracts.v2.json",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/native/audio_bridge_v2.h",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/native/miniaudio_bridge.c",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/native/tests/audio_bridge_v2_runtime_contract.c",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/perf/combat-fx/PerformanceCacheGallery.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/perf/combat-fx/Program.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/perf/combat-fx/SceneLightingGallery.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/perf/combat-fx/StartupProbe.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/perf/flash-compositor/ContentViewportRegression.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/perf/flash-compositor/Program.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/perf/tooltip-parity/native-fixture/ParityFixture.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/Contracts/AgentJsonRpcV1.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/Contracts/AgentMethodParametersV1.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/Contracts/AgentProtocolV1.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/Gateway/AgentRuntimeActionPerformer.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/Gateway/AgentRuntimeMethodDispatcher.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/Integration/LauncherAgentRuntimeHost.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/Integration/LauncherUnattendedCredentialBootstrap.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/NativeInput/NativeInputExecutor.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/Security/PrincipalCredentialAuthority.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/Security/WriteLeaseBroker.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/TrustedRunner/TrustedRegressionSlots.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/TrustedRunner/TrustedUnattendedBootstrapProtocol.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/AgentRuntime/TrustedRunner/TrustedUnattendedStdioAdapter.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Audio/AudioCatalogQualificationBinderV2.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "launcher/src/Audio/AudioCoordinator.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Audio/AudioEngine.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Audio/AudioMusicCatalogProbePortV2.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "launcher/src/Audio/AudioNativeV2.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Audio/MusicCatalog.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "launcher/src/Bus/HttpApiServer.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Bus/MessageRouter.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Bus/TaskRegistry.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Bus/VisualWireNegotiator.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Bus/XmlSocketServer.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Config/FlashStorageEnvironment.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Config/UserPrefs.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapAssetCandidates.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapAuthoringStore.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapChangeJournal.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapDomainService.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapEditOperations.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapEndpointResolver.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapFlashSource.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapRuleEvaluator.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapRuntimeContent.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapRuntimeWorld.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapTaskCatalog.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/MapWorldCatalog.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Data/XmlDataLoader.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Diagnostic/FocusTrace.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Diagnostic/FocusWindowSnapshot.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/FixedWebViewRuntime.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/AppActivationState.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/AuthorityLogFormatter.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/BootstrapMessageHandler.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/BootstrapPanel.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/CharacterBuildProtocol.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/CharacterBuildTask.DetachRecovery.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/CharacterBuildTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/CompositionHelpSurface.Endpoint.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/CompositionHelpSurface.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/DesktopCursorOverlay.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Dialogue/DialoguePortraitService.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/FpsRingBuffer.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/GameLaunchFlow.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/GuardianForm.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Handlers/ArchiveCommandHandler.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Handlers/BootstrapCommandHelpers.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Handlers/DataEditCommandHandler.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumberOverlay.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/HitNumberLayoutEngine.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/HitNumberPainter.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/HitNumberRenderPlanner.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/HitNumberRuntime.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/HitNumberScenePainter.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/HitNumbers/HitNumberTotalAccumulator.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/ComboWidget.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Dialogue/DialogueInterjectConfigWindow.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Dialogue/DialogueInterjectInput.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Dialogue/NativeDialogueTextLayout.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Dialogue/NativeDialogueWidget.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/INativeHudWidget.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Loot/DollPortraitBakeService.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Loot/LootFeedWidget.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Loot/LootIconCatalog.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/NativeHudTheme.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/NativeInteractionSupport.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/NotchWidget.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/NpcMenuWidget.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudAmmoPainter.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudBuffCard.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudBuffLayout.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudController.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudFocusTargetWidget.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudHpMotion.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudIconCache.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudNumberFormat.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudNumberGlyphs.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudPointerInput.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudPoisePainter.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudProfiler.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudResourceHints.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudResourceLayout.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudResourceOverlay.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudResourceTooltip.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudRuntime.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudState.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudTextCache.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudWidgets.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerInfoFrameCompositor.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerInfoRasterPlan.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerInfoSplitSurface.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerInfoWidget.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PreparationNavigationCatalog.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/RightContextWidget.StageReturn.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/RightContextWidget.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/RightHudLayout.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/ToastWidget.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Tooltip/NativeTooltipDocument.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Tooltip/NativeTooltipLayout.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/Tooltip/NativeTooltipWidget.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/InputOwnership/PhysicalInputLedger.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/InputShieldForm.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/KeyboardHook.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/LauncherCommandRouter.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/LogManager.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/LootPanelCoordinator.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/ModifierOverlay.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/NativeHudOverlay.SharedPresentation.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/NativeHudOverlay.WorldInput.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/NativeHudOverlay.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/NativePanelBackdrop.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/OverlayBase.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/OwnedChildProcessJob.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/PanelCloseContracts.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/PanelHostController.CloseInputRelease.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/PanelHostController.CloseTransaction.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/PanelHostController.CompositionHelp.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/PanelHostController.InputOwner.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/PanelHostController.TransitionSettlement.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/PanelHostController.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/PerfDecisionEngine.Render.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/PerfDecisionEngine.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/ProcessManager.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/RenderSchedule.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/SceneTransitionController.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/SceneTransitionPresentationPolicy.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/SceneTransitionWindowOrder.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WebOverlayForm.Endpoint.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WebOverlayForm.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WindowManager.CloseFocus.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WindowManager.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/BulletVisualCatalog.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/BulletVisualFrame.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/ChainVisualEngine.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/ChainVisualFrame.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/CombatFxCatalog.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/CombatFxFrame.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/NativeCompositorSession.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/NativePointerBridge.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/RayLightingCatalog.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/RayVisualCatalog.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/RayVisualFrame.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/SceneLightCatalog.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/SceneLightEngine.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/SceneLightFrame.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/WorldCompositionSurface.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/WorldLightingFrame.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/WorldRasterPresentation.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Program.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/RagTerminal/RagTerminalService.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Save/DurableFileWriter.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Save/SaveFieldLayering.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Save/SaveMigrator.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Save/SaveSlotCatalog.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Save/SolFileLocator.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Save/SolResolver.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/AgentControlTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/ArchiveTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/ArenaTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/BlackMarketTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/BookComicTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/BookshelfTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/CraftingTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/DataQueryTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/DollBakeTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/EggStageSelectTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/EquipmentTuningTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/FrameTask.Projectiles.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/FrameTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/GymPreviewOpenData.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/GymTrainingTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/IntelligenceTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/InventoryTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/ItemUseTask.RewardStash.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/ItemUseTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/LootFeedTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/LootTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/MapDomainTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/MercTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/MeridiansTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/ModifierTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/NativeDialogueInterjectController.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/NativeDialogueTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/NativeInteractionTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/NpcShopTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/PetTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/SceneTransitionTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/SettingsTask.Authority.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/SettingsTask.ResponseParser.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/SettingsTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/SettingsV2Response.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/ShopTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/SkillTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/StageSelectTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/SubwaySelectTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/TabletTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/TaskTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/Tasks/WorldLightingTask.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/src/V8/V8Runtime.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/AgentRuntime/Contracts/AgentJsonRpcV1Tests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/AgentRuntime/Gateway/CompositeAgentRuntimeActionPerformerTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/AgentRuntime/Integration/ProgramAgentRuntimeCompositionTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Audio/AudioCoordinatorTests.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "launcher/tests/Audio/AudioMusicCatalogProbePortV2Tests.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "launcher/tests/Audio/AudioNativeV2LayoutTests.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Audio/FrontdoorBgmLeaseTests.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "launcher/tests/Audio/MusicCatalogV2Tests.cs",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "launcher/tests/Bus/HttpApiServerTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Bus/VisualWireNegotiatorTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Bus/XmlSocketProjectileReadLoopTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Bus/XmlSocketReadLoopTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/AudioHudStateTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/AuthorityLogFormatterDispatchReceiptTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/BattleSettlementTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/BulletVisualCatalogTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/ChainVisualEngineTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/CharacterBuildTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/CombatFxExtendedTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/CombatFxTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/ComboWidgetTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/CompositionRecheckTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/CursorControlThreadTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/DesktopCursorForegroundGuardTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Dialogue/NativeDialogueMarkupTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Dialogue/NativeDialogueWidgetTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/DialogueInterjectInputTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/FixedWebViewRuntimeTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/GameLaunchFlowCharacterCreateTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/GameLaunchFlowRevealWatchdogTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/GameLaunchFlowSocketGenerationTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Handlers/ArchiveCommandHandlerRenameTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/HitNumberLayoutEngineTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/HitNumberRuntimeTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/Loot/LootIconCatalogCacheTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/Loot/LootIconCatalogWebpTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/FocusTargetHudTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudBuffLayoutTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudPresentationTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudResourceVisualTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudSharedInputTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudSharedPresentationTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudStateTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudUsabilityTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudVisualTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerInfoB005RuntimeQualificationTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerInfoFrameCompositorTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/InputShieldObservationTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/InventoryOwnerEnvelopeTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/KeyboardHookStateTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/LauncherCommandRouterTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/MaterialShopNavigationCoordinatorTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/ModifierSurfaceTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/NativeHudDirtyRegionTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/NativeHudInterjectFocusTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/NativeHudTopologyProbeTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/NativePointerBridgeDiagnosticsTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/NightVisionTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/OpaqueHudGpuTests.Costs.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/OpaqueHudGpuTests.MainHud.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/OpaqueHudGpuTests.Postprocess.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/OpaqueHudGpuTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/OwnedChildProcessJobTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/PanelCloseTransactionTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/PanelGeometryLifecycleTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/PanelHostSettingsPreviewTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/PanelOrdinaryClosePauseTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/RayLightOverrideTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/RayLightingTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/RayVisualTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/RightContextWidgetDeliveryTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/RightContextWidgetTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/RightHudLayoutTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/SceneLightTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/SceneTransitionResumeTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/SceneTransitionWindowOrderTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Tooltip/NativeTooltipPointerFeedbackTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/Tooltip/NativeTooltipTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/TooltipInspectionFeedbackTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WebOverlayFormPanelCloseTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WindowManagerFocusRestoreTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WorkerProjectionTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WorldBulletPresentationGpuTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WorldCompositorTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WorldHudSurfaceRoutingTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WorldLutBakerTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WorldPointerBridgeBoundaryTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Guardian/WorldRasterPresentationTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Launcher.Tests.csproj",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/RagTerminal/RagTerminalServiceTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Save/LegacyPresetSlotSeederTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Save/RepairPolicyTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Save/SaveMigratorTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/ArchiveTaskListFilterTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/ArchiveTaskOrderingTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/ArchiveTaskShadowValidationTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/BookComicTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/BookshelfTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/CraftingTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/DataQueryTaskDialogueOverlayTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/DollBakeTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/EquipmentTuningTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/FrameTaskProjectileTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/GymPreviewOpenDataTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/IntelligenceTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/InventoryTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/ItemUseTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/LootFeedTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/LootTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/MapAuthoringContentTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/MapTaskCatalogOptionalSourceTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/MercTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/MeridiansProjectionTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/ModifierTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/NativeDialogueBookSessionTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/NativeDialogueInterjectControllerTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/NpcShopAccessPolicyTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/NpcShopTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/PetCatalogTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/PetTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/ProgramPanelTaskShutdownTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/SceneTransitionTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/SettingsTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/SettingsV2ResponseTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/ShopTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/SkillTaskTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "launcher/tests/Tasks/StashSharedContractTests.cs",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "scripts/asLoader.swf",
+      "workingDiffersFromBaseline": false,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "scripts/run-audio-v2-tests.ps1",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "scripts/test-runners/audio-v2/TestLoader.as.template",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "scripts/展现/UI交互/UI交互_lsy_UI管理.as",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/audio/AudioBridge.as",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/audio/SoundEffectManager.as",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Server/ServerManager.as",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": true
+    },
+    {
+      "path": "tools/audio-v2/update-qualification-dependencies.js",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    },
+    {
+      "path": "tools/audio-v2/update-qualification-dependencies.test.js",
+      "workingDiffersFromBaseline": true,
+      "priorBindingAlreadyDiffersFromBaseline": false
+    }
+  ]
+}

@@ -3482,7 +3482,7 @@ static uint32_t cf7_query_bgm_owner(
     uint32_t status;
     if (!cf7_audio_bridge_support_prefix_valid(
             snapshot,
-            (uint32_t)sizeof(*snapshot))) {
+            CF7_AUDIO_BRIDGE_V2_SOURCE_SNAPSHOT_BASE_SIZE)) {
         return cf7_result_current(
             result,
             CF7_AUDIO_BRIDGE_V2_RESULT_ABI_MISMATCH,
@@ -3521,6 +3521,13 @@ static uint32_t cf7_query_bgm_owner(
             &g_runtime.bgm[g_runtime.bgmActive])
             ? CF7_AUDIO_BRIDGE_V2_TRUE
             : CF7_AUDIO_BRIDGE_V2_FALSE;
+    }
+    if (snapshot->structSize >= (uint32_t)sizeof(*snapshot)) {
+        snapshot->endStateKnown = CF7_AUDIO_BRIDGE_V2_TRUE;
+        snapshot->atEnd = g_runtime.latestBgmPresent &&
+            g_runtime.bgmInitialized[g_runtime.bgmActive] &&
+            ma_sound_at_end(&g_runtime.bgm[g_runtime.bgmActive])
+            ? CF7_AUDIO_BRIDGE_V2_TRUE : CF7_AUDIO_BRIDGE_V2_FALSE;
     }
     snapshot->cursorFrames = cursorResult == MA_SUCCESS
         ? cursor
@@ -4243,7 +4250,7 @@ static int cf7_source_output_valid(
 {
     return cf7_audio_bridge_support_prefix_valid(
                snapshot,
-               (uint32_t)sizeof(*snapshot)) &&
+               CF7_AUDIO_BRIDGE_V2_SOURCE_SNAPSHOT_BASE_SIZE) &&
         cf7_output_utf8_valid(
             &snapshot->audioSessionId,
             CF7_AUDIO_BRIDGE_V2_UUID_V4_TEXT_CAPACITY) &&
