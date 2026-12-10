@@ -18,7 +18,7 @@ namespace CF7Launcher.Tests.Guardian
     /// Router 单测。panel 打开统一经 PanelHostController（用 pump/closedEventDispatcher
     /// 测试构造器驱动，不创建原生窗口）；PostToWeb fallback 路径已随 useNativeHud=false 分支拆除。
     /// </summary>
-    public class LauncherCommandRouterTests
+    public partial class LauncherCommandRouterTests
     {
         private class Capture
         {
@@ -3557,6 +3557,7 @@ namespace CF7Launcher.Tests.Guardian
                 Assert.True(
                     router.TryArmSkillsCharacterBuildNavigation(
                         skillsInstance));
+                Assert.True(harness.Host.HasPresentationHandoff);
                 Assert.False(
                     router.TryArmSkillsCharacterBuildNavigation(
                         skillsInstance));
@@ -3568,6 +3569,8 @@ namespace CF7Launcher.Tests.Guardian
                 harness.CloseCurrent();
                 Assert.False(
                     router.TryCompleteSkillsCharacterBuildNavigation());
+                Assert.True(harness.Host.HasPresentationHandoff);
+                Assert.False(harness.Host.GameOwnsInput);
 
                 JObject cleanup =
                     Assert.Single(
@@ -3591,6 +3594,8 @@ namespace CF7Launcher.Tests.Guardian
                     null);
                 Assert.True(
                     router.TryCompleteSkillsCharacterBuildNavigation());
+                Assert.True(harness.Host.HasPresentationHandoff);
+                Assert.False(harness.Host.GameOwnsInput);
                 Assert.Null(
                     router
                         .PendingSkillsCharacterBuildNavigationInstance);

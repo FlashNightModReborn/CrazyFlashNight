@@ -1,5 +1,5 @@
 {
-  "closureSha256": "9F0FEBC996E24715C4FBABCA3EC4D38684AAB7D8A9621C33F843E141225A4191",
+  "closureSha256": "51C680629B97A565D22E53E32A144F97C68BD148A45B0A37AE314A1EAA243B8D",
   "dependencies": [
     {
       "blobOid": "3444281d0fb7499848acdea1e2b11dc469de2bea",
@@ -2690,10 +2690,10 @@
       "sha256": "9D53339AEE602967974D9C510EB131AAED0B17A234AA618325E2356E002F85B4"
     },
     {
-      "blobOid": "4d28c65ef15f05b92b979d6ae187c3a74f1eb8cb",
-      "bytes": 322243,
+      "blobOid": "cbe4016db55908c4c3cde60a16cb339c8f0a5275",
+      "bytes": 324160,
       "path": "launcher/src/Guardian/LauncherCommandRouter.cs",
-      "sha256": "65BDAF1F15A8A008DE987B007AF7A4155059453D6C4BB6FAA1693134A4303590"
+      "sha256": "81D3AB88E635721E39E5AF8617C575242686DBA57BB78BC418B018BEC46517D2"
     },
     {
       "blobOid": "b299a5bf241dbbb901f31ba95eb6191713f41d43",
@@ -2822,10 +2822,10 @@
       "sha256": "F689C4B809847329F8CE90B4E51DEF8E954DC873AAADD76172DBFE97B681B8C9"
     },
     {
-      "blobOid": "ecf435f6a6f561907f8e338da874435a156c82b0",
-      "bytes": 10515,
+      "blobOid": "ac615b6cc22d17ef5ab75e02290a312a5b622c00",
+      "bytes": 11999,
       "path": "launcher/src/Guardian/PanelHostController.InputOwner.cs",
-      "sha256": "1872DF9C959B7C6D8C5A6895F986C9EE2F5B936001D78DD3A710A59E82DD9A92"
+      "sha256": "CB20EF5165A02FAD574EB9BB19EA9EB7667268CF9EEEBDF9F85C619A24329F23"
     },
     {
       "blobOid": "a31fe0612eda589f1b45e18c77f4dccccd0fa644",
@@ -2834,10 +2834,10 @@
       "sha256": "B10FDD07F34251E26E4155181CD7A42397FA636BCF7609F05DB6FD659B2620C1"
     },
     {
-      "blobOid": "5f57ba55826e1da36d0925eeb234da09b5f93ea4",
-      "bytes": 149386,
+      "blobOid": "2a065f51fb58200baebef6a88f066484885a754d",
+      "bytes": 154922,
       "path": "launcher/src/Guardian/PanelHostController.cs",
-      "sha256": "65409172F354B5297B637485A0BACB779A58E94001C1CA4CD35130F9F7F6195E"
+      "sha256": "4D25A6CC85556BF8AB9FC61CE7CDFE086AA3EE01D9BC34CECCC192CFC82A75A9"
     },
     {
       "blobOid": "3aa3e1e45b674bed8fa8bf0edaf440f8e31a778d",
@@ -3062,10 +3062,16 @@
       "sha256": "F11946C5D6405E7ABDAF9FAAB89515429657A3F7340DA1BA6B385C365776D817"
     },
     {
-      "blobOid": "2dc351c869b3fa972b7cb8ce2ea09729dc574453",
-      "bytes": 4872,
+      "blobOid": "023f1d4fc8c45877211450b9effe6653ed3d437e",
+      "bytes": 4999,
       "path": "launcher/src/Guardian/WorldCompositor/CaptureRecoveryPause.cs",
-      "sha256": "3C5E91A447DC95CD227324B0DB6B2EF043A3F9EF862303B95E63DAB0DA52AD57"
+      "sha256": "8602E2ADFE54B34566F184B72F7FC8A7BCDB31966B7DF1E6BDB9DD067B0E1F67"
+    },
+    {
+      "blobOid": "841418141db1aa2c7459b861538160671c2dc6c0",
+      "bytes": 2154,
+      "path": "launcher/src/Guardian/WorldCompositor/CaptureRecoveryTransaction.cs",
+      "sha256": "405A7EBF8EAABC2CD2FE66758C3C0BF0F127369D2766CCD63E799550AA804E8D"
     },
     {
       "blobOid": "adc7f081f688383c27590a8fbe919ba4380a5e92",
@@ -3206,10 +3212,10 @@
       "sha256": "1562FADD2480B725A7AF057EAC53F102BC01BB019018E69F30E33D06F39DC3AE"
     },
     {
-      "blobOid": "693318be7a0807737aca615bdbb28e610cf4e52a",
-      "bytes": 4988,
+      "blobOid": "62dbd9cf57629bb7b78e86a7a14d43f2fad1c869",
+      "bytes": 7267,
       "path": "launcher/src/Guardian/WorldCompositor/WorldCompositorController.GeometryRecovery.cs",
-      "sha256": "4E1A612CA7E8707489629D914781632E4323B1B4F78141E821D62269D7559772"
+      "sha256": "9F8EDA37CDE41AD532444631A454D555503DB90059A2CFC8A604290ABD1DBF2D"
     },
     {
       "blobOid": "0607ee935f2c05fea9d0897f68f94856938382ce",
@@ -3230,10 +3236,10 @@
       "sha256": "F89985257DC22B5A1610CFA8A71E4954309E3186B3884F73408290B081A173BB"
     },
     {
-      "blobOid": "42cfde3c7df957933cab2b3124f936cd3040f4e7",
-      "bytes": 125338,
+      "blobOid": "13a2bfa3157ed2b1a02b3f2ae1496c3e144765fc",
+      "bytes": 130204,
       "path": "launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs",
-      "sha256": "BC979EB8430E567A92147E8CE4749B0075040078F03500138B0C735B2039D999"
+      "sha256": "9E13960D04F711039131A02BF965A870414DEF2C7394AD06CEAC9E3B968E3C74"
     },
     {
       "blobOid": "6f96a5d7fa7059a760767f4f53e5f9073555c306",
@@ -3338,10 +3344,10 @@
       "sha256": "98BD80220BAAD330043A2B925A0AA82C72978B56EED731E9CD539635BD6C79D7"
     },
     {
-      "blobOid": "746ec3237c5d10ae6384b2f1a38e2c86d5f95765",
-      "bytes": 248131,
+      "blobOid": "55256bab7cf527f929ef303f04a4dd6bb000a1fc",
+      "bytes": 248550,
       "path": "launcher/src/Program.cs",
-      "sha256": "003DC784986F79B23381E75245B9A8B35CD2C4E616CB458BCA00F744578BC078"
+      "sha256": "18A4D397C39E2B6F515CD3D00423810F8BE78D848FA7AA35BBDF89E16365094B"
     },
     {
       "blobOid": "4413e3fc461b53bc23f5ee03697cb5787a5068c4",
@@ -5060,10 +5066,16 @@
       "sha256": "4148EA280759C31FB66A708BD606F35316E9B7ED8E1C1D1375F5DAFBC7B599C5"
     },
     {
-      "blobOid": "4d95059f9bedb722799ed52571240109d998ff81",
-      "bytes": 12766,
+      "blobOid": "153534f49e2085ce7dd155638bf0ea5fef439276",
+      "bytes": 12845,
       "path": "launcher/tests/Guardian/CapturePauseNativeReplayTests.cs",
-      "sha256": "FE1B258AC823B97C806F9BE3C493388D1E0ED1A65AC6D69B96ACA358202E5659"
+      "sha256": "4914D8FC78F0EBB12BF24E7089ADDDB931E1F31F52DB16E22C5C3D70ACAC3B63"
+    },
+    {
+      "blobOid": "b357cc84db74e15cbf22239470a71f7f299c1521",
+      "bytes": 8445,
+      "path": "launcher/tests/Guardian/CaptureRecoveryTransactionTests.cs",
+      "sha256": "BEC5153D4F03B8BEAF67BCFAF0C53E99736E3834ADC21269591716667EBC61CD"
     },
     {
       "blobOid": "cce016c66cee7940f9c9f956cb5915c854e6dfa3",
@@ -5306,10 +5318,10 @@
       "sha256": "4253897D2D3CF2501F45F380D27FF8153FD8D8A43F89F00A520BD8926B32A3B3"
     },
     {
-      "blobOid": "3125efb6edc8584934f66edee784280a68185ca6",
-      "bytes": 12790,
+      "blobOid": "23202c46335492159e8140b7fa71c703e854252a",
+      "bytes": 13008,
       "path": "launcher/tests/Guardian/GameLaunchFlowFrontdoorStartupCloseTests.cs",
-      "sha256": "4BA5D93E92EA77858E0F87022E356EC8B273766E13822C3FBE659F8DA74B86AC"
+      "sha256": "044061F26767040072AD61880305CA6E692B4CF13285C6657BA248D1BDAF349A"
     },
     {
       "blobOid": "2a71495411ae1a8ecc0d2b1e48091106c3cf06a2",
@@ -5738,6 +5750,12 @@
       "sha256": "3EACE6CCFF2569FF813BC4C44B17CFCB700320BF578D6DEB64AB9CB292D43460"
     },
     {
+      "blobOid": "f68d8b57d2bd04c464b354a55ed7a52a8eeaca24",
+      "bytes": 2448,
+      "path": "launcher/tests/Guardian/Issue432BaselineRegressionTests.cs",
+      "sha256": "5A5FDD19EE409F4A2FDB4CBB8E7BADE0DD635FEBFDE439B3E43627D179AFDB94"
+    },
+    {
       "blobOid": "a3fec640c15fdcd45cfaf44be64f2c3d4dcc98cf",
       "bytes": 6698,
       "path": "launcher/tests/Guardian/JukeboxPlaybackFeedTests.cs",
@@ -5756,16 +5774,22 @@
       "sha256": "81BDE1769A0C0A63FF705C32214075A179E70263D5FF61B316B7BE8414FDC8ED"
     },
     {
-      "blobOid": "bff8962efedc47ed71af9fb46d1c132a448b4f63",
-      "bytes": 5238,
+      "blobOid": "ecf0403f04737658da35345b1c7fa217318f4a40",
+      "bytes": 5394,
       "path": "launcher/tests/Guardian/L0AdversarialTests.cs",
-      "sha256": "2CD1262AC2416937983A61BF0DF0804CA6F16AC8DA7E2D3762581CFE1ECE882D"
+      "sha256": "0C5F572538DB322CFD7129C9DAF97C5E998E64710CEC8A6AA605FD885C3B6327"
     },
     {
-      "blobOid": "2c0403cdeec026796446c849fc5e4710c6e99edc",
-      "bytes": 374961,
+      "blobOid": "c7ae9a38e752b50752e72abea2e2e02134127941",
+      "bytes": 24163,
+      "path": "launcher/tests/Guardian/LauncherCommandRouterPresentationTests.cs",
+      "sha256": "753138B71797FAEB6D7AD65A0F1AD46B4D67AF25F1EEC7FC5BC6FE508407CEEF"
+    },
+    {
+      "blobOid": "731b57c4bf95a8490a705201272e262dfbe92b6f",
+      "bytes": 375283,
       "path": "launcher/tests/Guardian/LauncherCommandRouterTests.cs",
-      "sha256": "D8E2201ACD4306942CD6620CF4AD15E3138FF5C4F693EFF288EB933A40AC7EB2"
+      "sha256": "B01635123867A201F0C76EEF6107B1CB11C5A0244A680FC2A348E9047764C983"
     },
     {
       "blobOid": "16391e1d4c0a1e43f4017b55c97a68cf80911fa8",
@@ -6422,10 +6446,10 @@
       "sha256": "380242399CEE1011C46D19441B3C62F2814B3293ECBBFAAB23C313F0FA2B7F3B"
     },
     {
-      "blobOid": "98a0ca3a14b9b285d14cb9013db8b494e9197d6a",
-      "bytes": 63989,
+      "blobOid": "e91be3a2610e2147c77cc5a242142e04b82e95d1",
+      "bytes": 64198,
       "path": "launcher/tests/Guardian/WorldCompositorTests.cs",
-      "sha256": "38FC2D5564950935955E72D3B7C1B42A94A501B386F8F4E3353FC715B2FAF910"
+      "sha256": "A86FF45B3D42D350ED812253170E3DFC836E19F2FAC384322233F41578AF2851"
     },
     {
       "blobOid": "91cdbcd53f66df1d1aca45693d3117d3ed2e3dfc",
@@ -6482,6 +6506,12 @@
       "sha256": "8A63BF46A0AF1D3DCBCC285709DE356B0C03AD4B88A60EAEB485F9043A0DE023"
     },
     {
+      "blobOid": "da5859a87bfa5a35722fa0d0900e9e771bff7549",
+      "bytes": 8317,
+      "path": "launcher/tests/Guardian/WorldRecoveryLifecycleTests.cs",
+      "sha256": "DA606613BB2F6E9A4924C03C1D18B49D2EEA1445A8A937B21295A1D30F7615C1"
+    },
+    {
       "blobOid": "67a24ec2492a0a7a18b8d3f3cfd02650c2254c4d",
       "bytes": 20508,
       "path": "launcher/tests/Guardian/WorldShakeGpuTests.cs",
@@ -6506,10 +6536,10 @@
       "sha256": "547782D55D7880356096A5004274D4C246350475868C0DC9BC97FEF8C753C0D4"
     },
     {
-      "blobOid": "0a938028a641c31c19a69b1df14a6388abc988e4",
-      "bytes": 2157,
+      "blobOid": "73fbe2695c66bd152f76b3737ce5860aaa4142ca",
+      "bytes": 2188,
       "path": "launcher/tests/Launcher.Tests.csproj",
-      "sha256": "05F8671A502B2C2F0A90B632A00EDE2D3F0275459DB5596CA4E01C412EE0A37D"
+      "sha256": "4F00C8052F8EB71EE776C2B65061F4C2E21F70C3C5B5210A829166CE97A38B4A"
     },
     {
       "blobOid": "7db5350975f8d09d9221bcd6b97cabae414fbd93",

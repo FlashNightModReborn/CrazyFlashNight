@@ -65,7 +65,7 @@ public sealed class GameLaunchFlowFrontdoorStartupCloseTests
         using var compositor = WorldCompositorTests.RenderController(launch.Guardian);
         compositor.PerformanceUnavailable += () => throw new InvalidOperationException("Unexpected runtime fault route");
         Call(compositor, "EnterRenderFault", "fault queued before child exit", new InvalidOperationException("child closing"));
-        Assert.False(Get<bool>(compositor, "_faulted"));
+        Assert.False(RenderFaulted(compositor));
     });
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class GameLaunchFlowFrontdoorStartupCloseTests
         var reported = Assert.Throws<TargetInvocationException>(() =>
             Call(compositor, "EnterRenderFault", "real fault", new InvalidOperationException("render unavailable")));
         Assert.Same(sentinel, reported.InnerException);
-        Assert.True(Get<bool>(compositor, "_faulted"));
+        Assert.True(RenderFaulted(compositor));
     });
 
     [Theory]
@@ -126,6 +126,10 @@ public sealed class GameLaunchFlowFrontdoorStartupCloseTests
         Assert.False(launch.Guardian.IsDisposed);
         Assert.False(launch.Guardian.IsShutdownAdmissionClosed);
     });
+
+    private static bool RenderFaulted(WorldCompositorController compositor) =>
+        (bool)typeof(WorldCompositorController).GetProperty("_faulted",
+            BindingFlags.NonPublic | BindingFlags.Instance).GetValue(compositor);
 
     private sealed class LaunchFixture : IDisposable
     {

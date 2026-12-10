@@ -1131,6 +1131,13 @@ Web navigation/热重载、socket disconnect 与 shutdown 是 lifecycle cancella
 opener wait、queued command、reservation 与未绑定 init context；所有完成回调在创建下一段 wait 或调用 open 前都要复验该 epoch。相邻导航 intent 采用 latest-intent-wins：被更新意图取代的 callback 即使稍后到达，
 也只能 no-op，不能越过 barrier 重新排队或打开面板。
 
+**#432 候选呈现交接（最后核对代码基线：commit `a5ecde83ccfae95fce0769dc7276e772ec3f3152`）**：
+visual idle 不等于世界呈现权。Router 的 `HasPendingPresentationHandoff` 从既有 Armed/Returning、reverse intent、typed opener wait 派生，PanelHost 的 `HasPresentationHandoff` 继续覆盖 queued input owner；
+Program 在相同世界呈现 gate 消费该投影，保留 scene settlement / bookshelf loading 例外。业务未结算仍由 Character/Skill 真实权威阻止输入，取消/超时退役呈现抑制不替代 exact ACK。
+
+现役 `TryOpenPanelFromAdmission` 的普通 Open 携带已有 Router lifecycle epoch，Host 在执行/进入 deferred 前再次验证；CancelAll 在 Router 锁外精确退役该旧 epoch queue/deferred 与其 input stamp。
+tracked/exact 业务 open/replace/close 不受普通导航取消影响；新 epoch 后继不被旧清理夺取。队列和 deferred 丢弃路径必须精确清 pending owner，不保留幽灵抑制。范围、同族例外与原生接手见 [#432 交接报告](../docs/reports/issue432-cloud-handoff-2026-12-10.md)。
+
 Skills 与 workbench opener 现均要求 Host 发出的 exact `openRequestId`：`skillPanelOpen` 缺 token、`nativehud_equipment` build 缺 token、错 token 或非精确 tuple 都在 AS2 侧零发送，
 Host 继续按 nonce/source/view/baseline fail-closed。旧 Host 单向兼容分支、直接 `_root.openSkillPanel` 以及 `legacySkillLearnCommit/Equip/Unequip/SetPassive/Reorder` root
 bridge 已物理删除；常驻快捷技能 HUD 只保留窄 `quickSkillUnequip`，不恢复任何全屏技能管理入口。Host 与 asLoader 三包必须进入同一配对 candidate，不能以滚动部署为由重新引入无 nonce 路径。

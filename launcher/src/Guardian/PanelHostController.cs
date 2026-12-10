@@ -301,6 +301,7 @@ namespace CF7Launcher.Guardian
             public string ReturnInitDataJson;    // 可空；reopen returnTo 时用作 initData
             internal long TimingQueuedAt;
             internal long InputAdmissionStamp;
+            internal int? NavigationLifecycleEpoch;
             public bool IsTrackedOpen;
             public bool IsTrackedClose;
             public bool IsExactClose;
@@ -335,6 +336,7 @@ namespace CF7Launcher.Guardian
                 ReturnInitDataJson = returnInitDataJson;
                 TimingQueuedAt = 0;
                 InputAdmissionStamp = 0;
+                NavigationLifecycleEpoch = null;
                 IsTrackedOpen = false;
                 IsTrackedClose = false;
                 IsExactClose = false;
@@ -639,7 +641,8 @@ namespace CF7Launcher.Guardian
             string name,
             string initDataJson,
             string returnToName,
-            string returnInitDataJson)
+            string returnInitDataJson,
+            int? navigationLifecycleEpoch = null)
         {
             if (_disposed || string.IsNullOrEmpty(name)) return false;
             return EnqueueAndPump(
@@ -648,7 +651,8 @@ namespace CF7Launcher.Guardian
                     name,
                     initDataJson,
                     returnToName,
-                    returnInitDataJson),
+                    returnInitDataJson)
+                    { NavigationLifecycleEpoch = navigationLifecycleEpoch },
                 admissionEpoch,
                 expectedActivePanel,
                 expectedActiveInstance);
@@ -937,10 +941,14 @@ namespace CF7Launcher.Guardian
                 rebind = _deferredRebind;
                 _deferredBarrierOpen = null;
                 _deferredRebind = null;
+                if (open.HasValue || rebind.HasValue)
+                    ClearConsumedDeferredInputIntentLocked(Math.Max(
+                        open?.InputAdmissionStamp ?? 0, rebind?.InputAdmissionStamp ?? 0));
             }
             if (open.HasValue) RejectUnpostedOpen(open.Value.Name, "document_unavailable");
             if (rebind.HasValue && (!open.HasValue || open.Value.Name != rebind.Value.Name))
                 RejectUnpostedOpen(rebind.Value.Name, "document_unavailable");
+            if (open.HasValue || rebind.HasValue) FocusAdmissionChanged?.Invoke();
         }
 
         private void RejectUnpostedOpen(string name, string reason)
@@ -957,6 +965,7 @@ namespace CF7Launcher.Guardian
             PanelCommand? previous;
             lock (_queueLock)
             {
+                if (!IsNavigationOpenCurrent(command)) return;
                 previous = _deferredBarrierOpen;
                 _deferredBarrierOpen = command;
             }
@@ -1036,14 +1045,18 @@ namespace CF7Launcher.Guardian
         /// </summary>
         public bool DiscardDeferredBarrierOpen()
         {
+            bool discarded;
             lock (_queueLock)
             {
-                bool discarded =
+                discarded =
                     _deferredBarrierOpen.HasValue;
+                long retiredAdmission = _deferredBarrierOpen?.InputAdmissionStamp ?? 0;
                 _deferredBarrierOpen =
                     null;
-                return discarded;
+                if (discarded) ClearConsumedDeferredInputIntentLocked(retiredAdmission);
             }
+            if (discarded) FocusAdmissionChanged?.Invoke();
+            return discarded;
         }
 
         private bool IsStableOpenAdmissionLocked(
@@ -1114,16 +1127,73 @@ namespace CF7Launcher.Guardian
         public void ClearReturnStack()
         {
             if (_disposed) return;
+            bool retiredInput;
             lock (_queueLock)
             {
                 _returnStack.Clear();
+                long retiredAdmission = _deferredBarrierOpen?.InputAdmissionStamp ?? 0;
                 _deferredBarrierOpen = null;
+                retiredInput = retiredAdmission != 0
+                    && ClearConsumedDeferredInputIntentLocked(retiredAdmission);
             }
+            if (retiredInput) FocusAdmissionChanged?.Invoke();
         }
 
         #endregion
 
         #region Queue
+
+        private bool IsNavigationOpenCurrent(PanelCommand command) =>
+            !command.NavigationLifecycleEpoch.HasValue
+            || (_navigationLifecycleEpoch != null
+                && command.NavigationLifecycleEpoch.Value == _navigationLifecycleEpoch());
+
+        // The Router's existing lifecycle epoch remains the only cancellation authority.
+        // Retire exactly that epoch: a newer request admitted while cancellation callbacks
+        // run must survive. Tracked/exact business commands never carry this plain-open proof.
+        internal void RetireNavigationOpens(int retiredLifecycleEpoch)
+        {
+            long retiredAdmission = 0;
+            int retiredCount = 0;
+            bool retiredInput;
+            bool Retired(PanelCommand command) => command.Kind == PanelCommandKind.Open
+                && !command.IsTrackedOpen && !command.IsExactReplace
+                && command.NavigationLifecycleEpoch == retiredLifecycleEpoch;
+            void Observe(PanelCommand command)
+            {
+                retiredAdmission = Math.Max(retiredAdmission, command.InputAdmissionStamp);
+                ++retiredCount;
+            }
+            lock (_queueLock)
+            {
+                int count = _queue.Count;
+                for (int i = 0; i < count; ++i)
+                {
+                    PanelCommand command = _queue.Dequeue();
+                    if (Retired(command)) Observe(command);
+                    else _queue.Enqueue(command);
+                }
+                if (_deferredBarrierOpen.HasValue && Retired(_deferredBarrierOpen.Value))
+                {
+                    Observe(_deferredBarrierOpen.Value);
+                    _deferredBarrierOpen = null;
+                }
+                if (_deferredRebind.HasValue && Retired(_deferredRebind.Value))
+                {
+                    Observe(_deferredRebind.Value);
+                    _deferredRebind = null;
+                }
+                if (retiredCount != 0) ++_openAdmissionEpoch;
+                retiredInput = retiredAdmission != 0
+                    && ClearConsumedDeferredInputIntentLocked(retiredAdmission);
+            }
+            // These requests never executed or acquired a panel pause. Source retirement must
+            // not turn their cancellation into a name-only game close against the new source.
+            if (retiredCount != 0)
+                LogManager.Log("event=panel_navigation_open_retired count=" + retiredCount
+                    + " lifecycle=" + retiredLifecycleEpoch);
+            if (retiredInput) FocusAdmissionChanged?.Invoke();
+        }
 
         private bool EnqueueAndPump(PanelCommand cmd)
         {
@@ -1143,6 +1213,7 @@ namespace CF7Launcher.Guardian
             if (PerfTrace.PanelTimingEnabled && cmd.TimingQueuedAt == 0)
                 cmd.TimingQueuedAt = System.Diagnostics.Stopwatch.GetTimestamp();
             if (_disposed) return false;
+            bool dispatchPump;
             lock (_queueLock)
             {
                 if (_disposed) return false;
@@ -1213,9 +1284,19 @@ namespace CF7Launcher.Guardian
                 AdmitInputOwnerIntent(ref cmd);
                 _queue.Enqueue(cmd);
                 _openAdmissionEpoch++;
-                if (_processing) return true;
+                dispatchPump = !_processing;
                 _processing = true;
             }
+
+            // Publish the admitted owner before the pump can consume/cancel it. In particular,
+            // an open followed by a failed dispatch between render ticks must still retire old
+            // world recovery receipts. Never call Router/compositor observers under _queueLock.
+            if (cmd.InputAdmissionStamp != 0)
+            {
+                try { FocusAdmissionChanged?.Invoke(); }
+                catch (Exception ex) { LogManager.Log("[PanelHost] admission observer failed: " + ex.Message); }
+            }
+            if (!dispatchPump) return true;
 
             // guard: handle 未创建时 BeginInvoke 抛
             if (_testPumpDispatcher != null)
@@ -1293,6 +1374,9 @@ namespace CF7Launcher.Guardian
             for (int i = 0; i < failed.Count; i++)
             {
                 PanelCommand command = failed[i];
+                // Dispatch failure retires input/presentation ownership even when the caller
+                // receives the first rejection synchronously. A newer/deferred stamp survives.
+                FinishInputOwnerIntent(command);
                 if (skipFirstCallback && i == 0
                     && !command.IsVisualRetire
                     && !command.IsExactReplace) continue;
@@ -1434,6 +1518,7 @@ namespace CF7Launcher.Guardian
             }
             if (cmd.Kind == PanelCommandKind.Open)
             {
+                if (!IsNavigationOpenCurrent(cmd)) return;
                 if (_documentUnavailable != null && _documentUnavailable())
                 {
                     RejectUnpostedOpen(cmd.Name, "document_unavailable");
@@ -1463,16 +1548,22 @@ namespace CF7Launcher.Guardian
                     Func<string, bool> gate = _rebindGate;
                     if (gate != null && !gate(cmd.Name))
                     {
-                        lock (_queueLock) { _deferredRebind = cmd; }
+                        lock (_queueLock)
+                        {
+                            if (!IsNavigationOpenCurrent(cmd)) return;
+                            _deferredRebind = cmd;
+                        }
                         LogManager.Log("[PanelHost] rebind deferred: " + cmd.Name);
                         _consecutiveFailures = 0;
                         return;
                     }
+                    if (!IsNavigationOpenCurrent(cmd)) return;
                     DoRebind(cmd);
                     _consecutiveFailures = 0;
                     return;
                 }
                 if (_activePanel != null) DoClose();
+                if (!IsNavigationOpenCurrent(cmd)) return;
                 if (!DoOpen(cmd.Name, cmd.InitDataJson))
                 {
                     RejectUnpostedOpen(cmd.Name, "open_failed");
@@ -1929,6 +2020,7 @@ namespace CF7Launcher.Guardian
                         _returnStack.Clear();
                         _deferredRebind = null;
                         _deferredBarrierOpen = null;
+                        ClearConsumedDeferredInputIntentLocked();
                     }
                     DoClose();
                     if (trackedLeaseMatches)
@@ -3001,6 +3093,7 @@ namespace CF7Launcher.Guardian
         private void ClearDeferredRebindAfterCommit(
             string panelName)
         {
+            bool retiredInput = false;
             lock (_queueLock)
             {
                 if (_deferredRebind.HasValue
@@ -3009,9 +3102,12 @@ namespace CF7Launcher.Guardian
                         panelName,
                         StringComparison.Ordinal))
                 {
+                    long retiredAdmission = _deferredRebind.Value.InputAdmissionStamp;
                     _deferredRebind = null;
+                    retiredInput = ClearConsumedDeferredInputIntentLocked(retiredAdmission);
                 }
             }
+            if (retiredInput) FocusAdmissionChanged?.Invoke();
         }
 
         private string ApplyInitDataEnrichers(
@@ -3603,17 +3699,22 @@ namespace CF7Launcher.Guardian
             }
             _trackedLeasePanelName=null; _trackedLeaseInstanceId=null;
             // 异常路径不应触发 returnTo reopen：清栈避免在已经混乱的状态上叠加新 panel 命令。
-            _returnStack.Clear();
-            _deferredBarrierOpen = null;
-
-            _consecutiveFailures++;
-            if (_consecutiveFailures >= FAILURE_CIRCUIT_BREAKER)
+            bool retiredInput;
+            lock (_queueLock)
             {
-                lock (_queueLock) { _queue.Clear(); }
-                LogManager.Log("[PanelHost] CIRCUIT BREAKER triggered after " + _consecutiveFailures
-                    + " consecutive failures; queue cleared.");
-                _consecutiveFailures = 0;
+                _returnStack.Clear();
+                _deferredBarrierOpen = null;
+                _consecutiveFailures++;
+                if (_consecutiveFailures >= FAILURE_CIRCUIT_BREAKER)
+                {
+                    _queue.Clear();
+                    LogManager.Log("[PanelHost] CIRCUIT BREAKER triggered after " + _consecutiveFailures
+                        + " consecutive failures; queue cleared.");
+                    _consecutiveFailures = 0;
+                }
+                retiredInput = ClearConsumedDeferredInputIntentLocked();
             }
+            if (retiredInput) FocusAdmissionChanged?.Invoke();
         }
 
         #endregion

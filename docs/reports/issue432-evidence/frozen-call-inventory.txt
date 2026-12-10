@@ -1,0 +1,65 @@
+launcher/src/Guardian/WorldCompositor/WorldLightingTransition.cs:99:        internal bool ShouldPresent(bool viewportAdmitted) => viewportAdmitted && HasValidState;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:107:        internal bool CaptureInputBlocked => _waitReason!=CaptureWaitReason.None;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:108:        internal bool KeyboardBlockRequested => _waitReason is not (CaptureWaitReason.None or CaptureWaitReason.RenderRefresh);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:141:            BeginCaptureWait(CaptureWaitReason.RenderRefresh,false);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:144:            EndCaptureWait();
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:156:            if (_waitReason == CaptureWaitReason.RenderRefresh && _gameBusinessAdmitted?.Invoke() == false) {
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:450:            SetWaitReason(CaptureWaitReason.TerminalFault);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:648:            SetWaitReason(CaptureWaitReason.SourceRebuilt);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:670:                    if(_waitReason==CaptureWaitReason.RenderRefresh && _native!=null)
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:710:                    if (!_canPresent() || _getFlash()==IntPtr.Zero) return;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:717:                    if (_disposed || !_canPresent()) return;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:735:                    BeginCaptureWait(_waitReason==CaptureWaitReason.SourceRebuilt
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:736:                        ? CaptureWaitReason.SourceRebuilt : CaptureWaitReason.Initial,true);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:772:                    _crop=Rectangle.Empty; _lastClientOffset=Point.Empty; _lastFullClientSize=Size.Empty; _lastCaptureSize=Size.Empty; _lastAnchorClientSize=_anchor.ClientSize; _geometryChangedAtMs=double.NaN; _startedMs=NowMs(); _lastSettings=null; _active=true; _appliedSharpness=float.NaN;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:791:                bool show=_lighting.ShouldPresent(CanShow());
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:798:                    _active=show; _native.Active(show); _requiredFrameMs=NowMs();
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:800:                    if (show) BeginCaptureWait(CaptureWaitReason.Initial,true);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:819:                if(RecoveryHost!=null && (_expiredWhileInactive || DeadlineElapsed(NowMs()))) CheckGeometryRecoveryTimeout(NowMs());
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:820:                if(!PrepareRecoveryLayout()) return;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:838:                    if(_waitReason==CaptureWaitReason.RenderRefresh) ObservePendingRefresh(_native.ReadCaptureStatus());
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:849:                    if (!CanShow()) { InvalidatePresentedView(); _native.Active(false); _active=false; _surface.Hide(); RefreshHudPresentations(); return; }
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:873:                    BeginCaptureWait(PendingPresentationReason(geometryUnverified:true),true);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:876:                    CheckGeometryRecoveryTimeout(NowMs());
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:892:                    BeginCaptureWait(PendingPresentationReason(),false);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:893:                    CheckGeometryRecoveryTimeout(NowMs());
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:942:                            EndCaptureWait();
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1163:                _waitReason=CaptureWaitReason.None;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1201:        private bool CanShow() => !_owner.IsDisposed && _owner.Visible && _owner.WindowState!=FormWindowState.Minimized && _anchor.Visible && _canPresent();
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1230:                BeginCaptureWait(CaptureWaitReason.GeometryInvalid,true);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1354:                double painted=await bridge.RepaintAsync(after,CaptureDeadline(),target.Token);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1359:        private double CaptureDeadline() => (double.IsNaN(_geometryWaitStartedMs) ? NowMs() : _geometryWaitStartedMs)+CaptureRecoveryTimeoutMs;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1372:            if(last is not {} previous || previous.Scene!=current.Scene || current.Scene<=0) return CaptureWaitReason.Initial;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1374:                || current.Generation==0 || previous.Generation!=current.Generation) return CaptureWaitReason.SourceRebuilt;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1375:            return admitted && previous==current && current.Extent!=0 ? CaptureWaitReason.RenderRefresh : CaptureWaitReason.GeometryInvalid;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1382:            BeginCaptureWait(reason,true);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1389:            if(_waitReason is not (CaptureWaitReason.None or CaptureWaitReason.ScenePresentation)) return _waitReason;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1391:                && _frame?.Scene==_transitionRequestedScene ? CaptureWaitReason.ScenePresentation : CaptureWaitReason.GeometryInvalid;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1395:            if(_waitReason!=CaptureWaitReason.RenderRefresh) return;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1399:            ObserveRefreshDeadline(identity,owesFrame,NowMs());
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1401:        internal void ObserveRefreshDeadline(CaptureWaitReason identity,bool owesFrame,double now)
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1403:            if(_waitReason!=CaptureWaitReason.RenderRefresh) return;
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1404:            if(identity!=CaptureWaitReason.RenderRefresh) SetWaitReason(identity);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1414:            if(_waitReason==CaptureWaitReason.RenderRefresh) SetWaitReason(CaptureWaitReason.GeometryInvalid);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1418:            BeginCaptureWait(CaptureWaitReason.GeometryInvalid,true);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1428:        internal void BeginCaptureWait(CaptureWaitReason reason,bool hold)
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1433:            if(_waitReason is CaptureWaitReason.None or CaptureWaitReason.RenderRefresh ||
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1434:                (_waitReason==CaptureWaitReason.ScenePresentation && reason!=CaptureWaitReason.RenderRefresh) ||
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1435:                reason is CaptureWaitReason.SourceRebuilt or CaptureWaitReason.TerminalFault)
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1443:        internal void EndCaptureWait()
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1448:            SetWaitReason(CaptureWaitReason.None);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1450:        private void CheckGeometryRecoveryTimeout(double now)
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1529:                    if(_waitReason==CaptureWaitReason.RenderRefresh) ObservePendingRefresh(_native.ReadCaptureStatus());
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1530:                    BeginCaptureWait(PendingPresentationReason(geometryUnverified:true),true);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1610:                    BeginCaptureWait(CaptureWaitReason.GeometryInvalid,true);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1615:            if (!CanShow()) { InvalidatePresentedView(); _captureRepaint?.Cancel(); _surface.Hide(); RefreshHudPresentations(); return; }
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs:1919:            _waitReason=_faulted ? CaptureWaitReason.TerminalFault : _disposed ? CaptureWaitReason.None : CaptureWaitReason.SourceRebuilt;
+launcher/src/Guardian/WorldCompositor/NativeCompositorSession.cs:94:                _matrix=Export<MatrixDelegate>("ProbeSetMatrix"); _active=Export<ActiveDelegate>("ProbeSetActive");
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.GeometryRecovery.cs:35:            && _waitReason!=CaptureWaitReason.ScenePresentation && _frame?.Ready==true)
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.GeometryRecovery.cs:39:    private bool PrepareRecoveryLayout()
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.GeometryRecovery.cs:44:            if(!double.IsNaN(_geometryWaitStartedMs)) CheckGeometryRecoveryTimeout(now);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.GeometryRecovery.cs:82:        if(enabled && !_surface.Visible && CanShow()) {
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.GeometryRecovery.cs:102:        if(!CanShow()) {
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.GeometryRecovery.cs:109:            SetWaitReason(CaptureWaitReason.GeometryInvalid);
+launcher/src/Guardian/WorldCompositor/WorldCompositorController.GeometryRecovery.cs:111:        } else BeginCaptureWait(CaptureWaitReason.GeometryInvalid,true);
+launcher/src/Guardian/WorldCompositor/WorldOverlayOrder.cs:54:                || _owner.WindowState == FormWindowState.Minimized || !_canPresent()
