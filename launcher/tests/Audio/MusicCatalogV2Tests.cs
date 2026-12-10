@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -687,52 +688,28 @@ namespace CF7Launcher.Tests.Audio
         }
 
         [Fact]
-        public async Task HotRefresh_EmitsOneReadyBarrierAroundPublishedCompleteRevision()
+        public async Task HotRefresh_ClosesOnlyCatalogAdmissionUntilCurrentRevisionCompletes()
         {
             using (var tree = new TempTree())
             {
-                string album = tree.CreateAlbum("ready-barrier");
+                string album = tree.CreateAlbum("catalog-barrier");
                 WriteBytes(Path.Combine(album, "track.mp3"), 72);
-                var port = FakeProbePort.CompatiblePresent();
-
-                using (var catalog = CreateCatalog(tree.Root, port))
+                using (var catalog = CreateCatalog(tree.Root, FakeProbePort.CompatiblePresent()))
                 {
                     await catalog.WaitForCurrentQualificationAsync();
-                    var changes = new List<MusicCatalogReadyBarrierChangeV2>();
-                    bool completeWasPublishedBeforeTerminal = false;
-                    catalog.ReadyBarrierChangedV2 += change =>
+                    var states = new List<MusicCatalogQualificationSnapshotV2>();
+                    catalog.QualificationChangedV2 += state =>
                     {
-                        changes.Add(change);
-                        if (change.Phase ==
-                            MusicCatalogReadyBarrierPhaseV2.Completed)
-                        {
-                            MusicCatalogProjectionV2 projection =
-                                catalog.GetProjectionV2();
-                            completeWasPublishedBeforeTerminal =
-                                projection.Qualification.Revision ==
-                                    change.Revision &&
-                                projection.Qualification.IsCompleteForCapability(
-                                    change.CapabilityDigest);
-                        }
+                        states.Add(state);
+                        Assert.Equal(state.IsComplete,
+                            catalog.IsTrackAvailableForPlayback("track"));
                     };
-
                     await catalog.RefreshForTestsAsync();
-
-                    Assert.Equal(2, changes.Count);
-                    Assert.Equal(
-                        MusicCatalogReadyBarrierPhaseV2.Started,
-                        changes[0].Phase);
-                    Assert.Equal(
-                        MusicCatalogReadyBarrierPhaseV2.Completed,
-                        changes[1].Phase);
-                    Assert.Equal(changes[0].Revision, changes[1].Revision);
-                    Assert.Equal(CapabilityA, changes[0].CapabilityDigest);
-                    Assert.Equal(CapabilityA, changes[1].CapabilityDigest);
-                    Assert.True(completeWasPublishedBeforeTerminal);
-
-                    changes.Clear();
-                    await catalog.RequalifyForCapabilityChangeAsync();
-                    Assert.Empty(changes);
+                    Assert.Equal(2, states.Count);
+                    Assert.False(states[0].IsComplete);
+                    Assert.True(states[1].IsComplete);
+                    Assert.Equal(states[0].Revision, states[1].Revision);
+                    Assert.True(states[1].IsCompleteForCapability(CapabilityA));
                 }
             }
         }
@@ -801,6 +778,199 @@ namespace CF7Launcher.Tests.Audio
                     Assert.True(port.AllCacheKeysValid);
                 }
             }
+        }
+
+        [Theory]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.NotReady)]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.Throttled)]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.InternalError)]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.IoError)]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.AbiMismatch)]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.Missing)]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.InconclusiveTimeout)]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.UnstableInput)]
+        public async Task TransientProbe_RequalifiesUnchangedFileAfterRecovery(int outcome)
+        {
+            using (var tree = new TempTree())
+            {
+                string album = tree.CreateAlbum("transient-recovery");
+                WriteBytes(Path.Combine(album, "retry.wav"), 37);
+                WriteBytes(Path.Combine(album, "working.wav"), 38);
+                int retryCalls = 0;
+                var port = new FakeProbePort(CapabilityA, (input, token) =>
+                    Task.FromResult(
+                        Path.GetFileName(input.NormalizedPath) == "retry.wav" &&
+                        Interlocked.Increment(ref retryCalls) == 1
+                            ? new MusicCatalogProbeResultV2(
+                                (MusicCatalogProbeOutcomeV2)outcome,
+                                input.CacheKey, input.CapabilityDigest, false)
+                            : MusicCatalogProbeResultV2.CompatibleSignalPresent(input)));
+                using (var catalog = CreateCatalog(tree.Root, port))
+                {
+                    await catalog.WaitForIdleForTestsAsync();
+                    Assert.False(catalog.IsTrackAvailableForPlayback("retry"));
+                    Assert.True(catalog.IsTrackAvailableForPlayback("working"));
+                    Assert.Equal(2, port.ProbeCount);
+
+                    await catalog.RequalifyForCapabilityChangeAsync();
+
+                    Assert.Equal(3, port.ProbeCount);
+                    Assert.True(catalog.IsTrackAvailableForPlayback("retry"));
+                    Assert.True(catalog.IsTrackAvailableForPlayback("working"));
+                    MusicCatalogProbeInputV2[] retries = port.Inputs
+                        .Where(input => Path.GetFileName(input.NormalizedPath) == "retry.wav")
+                        .ToArray();
+                    Assert.Equal(2, retries.Length);
+                    Assert.Equal(retries[0].CacheKey, retries[1].CacheKey);
+                }
+            }
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task IncrementalRefresh_DoesNotInheritTransientRejection(bool clearProbeCache)
+        {
+            using (var tree = new TempTree())
+            {
+                string album = tree.CreateAlbum("incremental-recovery");
+                WriteBytes(Path.Combine(album, "retry.mp3"), 37);
+                int calls = 0;
+                var port = new FakeProbePort(CapabilityA, (input, token) =>
+                    Task.FromResult(Interlocked.Increment(ref calls) == 1
+                        ? new MusicCatalogProbeResultV2(
+                            MusicCatalogProbeOutcomeV2.NotReady,
+                            input.CacheKey, input.CapabilityDigest, false)
+                        : MusicCatalogProbeResultV2.CompatibleSignalPresent(input)));
+                using (var catalog = CreateCatalog(tree.Root, port))
+                {
+                    await catalog.WaitForIdleForTestsAsync();
+                    Assert.False(catalog.IsTrackAvailableForPlayback("retry"));
+                    if (clearProbeCache)
+                    {
+                        // Isolate the snapshot inheritance bug from the raw probe cache.
+                        var cache = (System.Collections.IDictionary)typeof(MusicCatalog)
+                            .GetField("_probeCache", BindingFlags.Instance | BindingFlags.NonPublic)
+                            .GetValue(catalog);
+                        cache.Clear();
+                    }
+
+                    await RefreshIncrementally(catalog);
+
+                    Assert.Equal(2, port.ProbeCount);
+                    Assert.True(catalog.IsTrackAvailableForPlayback("retry"));
+                }
+            }
+        }
+
+        [Theory]
+        [InlineData(0)] // null task
+        [InlineData(1)] // null result
+        [InlineData(2)] // synchronous failure
+        [InlineData(3)] // asynchronous failure
+        public async Task UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(int failure)
+        {
+            using (var tree = new TempTree())
+            {
+                string album = tree.CreateAlbum("port-recovery");
+                WriteBytes(Path.Combine(album, "retry.mp3"), 37);
+                int calls = 0;
+                var port = new FakeProbePort(CapabilityA, (input, token) =>
+                {
+                    if (Interlocked.Increment(ref calls) > 1)
+                        return Task.FromResult(MusicCatalogProbeResultV2.CompatibleSignalPresent(input));
+                    if (failure == 0) return null;
+                    if (failure == 1) return Task.FromResult<MusicCatalogProbeResultV2>(null);
+                    if (failure == 2) throw new IOException("temporary probe failure");
+                    return Task.FromException<MusicCatalogProbeResultV2>(
+                        new IOException("temporary probe failure"));
+                });
+                using (var catalog = CreateCatalog(tree.Root, port))
+                {
+                    await catalog.WaitForIdleForTestsAsync();
+                    Assert.False(catalog.IsTrackAvailableForPlayback("retry"));
+                    await catalog.RefreshForTestsAsync();
+                    Assert.Equal(2, port.ProbeCount);
+                    Assert.True(catalog.IsTrackAvailableForPlayback("retry"));
+                }
+            }
+        }
+
+        [Theory]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.UnsupportedContainer)]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.UnsupportedCodec)]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.Malformed)]
+        [InlineData((int)MusicCatalogProbeOutcomeV2.Truncated)]
+        public async Task StableIncompatibility_RemainsCachedAcrossBothRefreshPaths(int outcome)
+        {
+            using (var tree = new TempTree())
+            {
+                string album = tree.CreateAlbum("stable-incompatibility");
+                WriteBytes(Path.Combine(album, "rejected.wav"), 37);
+                var port = new FakeProbePort(CapabilityA, (input, token) =>
+                    Task.FromResult(new MusicCatalogProbeResultV2(
+                        (MusicCatalogProbeOutcomeV2)outcome,
+                        input.CacheKey, input.CapabilityDigest, false)));
+                using (var catalog = CreateCatalog(tree.Root, port))
+                {
+                    await catalog.WaitForIdleForTestsAsync();
+                    await RefreshIncrementally(catalog);
+                    await catalog.RefreshForTestsAsync();
+                    Assert.Equal(1, port.ProbeCount);
+                    Assert.False(catalog.IsTrackAvailableForPlayback("rejected"));
+                }
+            }
+        }
+
+        [Fact]
+        public async Task SupersededProbe_CannotPoisonCacheOrPublishLateRejection()
+        {
+            using (var tree = new TempTree())
+            {
+                string album = tree.CreateAlbum("superseded");
+                WriteBytes(Path.Combine(album, "current.wav"), 37);
+                var started = new TaskCompletionSource<MusicCatalogProbeInputV2>(
+                    TaskCreationOptions.RunContinuationsAsynchronously);
+                var release = new TaskCompletionSource<MusicCatalogProbeResultV2>(
+                    TaskCreationOptions.RunContinuationsAsynchronously);
+                int calls = 0;
+                var port = new FakeProbePort(CapabilityA, (input, token) =>
+                {
+                    if (Interlocked.Increment(ref calls) != 1)
+                        return Task.FromResult(MusicCatalogProbeResultV2.CompatibleSignalPresent(input));
+                    started.SetResult(input);
+                    return release.Task; // Simulates a native probe ignoring managed cancellation.
+                });
+                using (var catalog = CreateCatalog(tree.Root, port))
+                {
+                    MusicCatalogProbeInputV2 oldInput = await started.Task;
+                    Task currentRefresh = catalog.RequalifyForCapabilityChangeAsync();
+                    release.SetResult(new MusicCatalogProbeResultV2(
+                        MusicCatalogProbeOutcomeV2.UnsupportedCodec,
+                        oldInput.CacheKey, oldInput.CapabilityDigest, false));
+                    await currentRefresh;
+                    Assert.Equal(2, port.ProbeCount);
+                    Assert.True(catalog.IsTrackAvailableForPlayback("current"));
+                    await catalog.RefreshForTestsAsync();
+                    Assert.Equal(2, port.ProbeCount);
+                    Assert.True(catalog.IsTrackAvailableForPlayback("current"));
+                }
+            }
+        }
+
+        private static Task RefreshIncrementally(MusicCatalog catalog)
+        {
+            // Exercise the watcher's incremental path without OS watcher scheduling.
+            MethodInfo refresh = typeof(MusicCatalog)
+                .GetMethod("ScheduleRefresh", BindingFlags.Instance | BindingFlags.NonPublic);
+            var arguments = new List<object>
+            {
+                true, new HashSet<string>(StringComparer.OrdinalIgnoreCase), false
+            };
+            // The frozen #433 baseline additionally owns an audio Ready barrier.
+            // Preserve that original signature in the red/green source comparison.
+            if (refresh.GetParameters().Length == 4) arguments.Add(true);
+            return (Task)refresh.Invoke(catalog, arguments.ToArray());
         }
 
         [Fact]

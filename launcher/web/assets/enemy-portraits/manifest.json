@@ -1,7 +1,7 @@
 {
   "schema": "cf7.enemy-portrait-manifest.v1",
   "status": "human_accepted_portraits_promoted",
-  "generatedAt": "2026-10-24T16:04:32.851290Z",
+  "generatedAt": "2026-12-10T13:54:49Z",
   "consumerContract": {
     "identityKey": "portraitRef + variantKey",
     "primaryFormat": "per-variant subject.preferredFormat; PNG is primary for embedded raster images or convolution filters; convolution SVG runtime loading is prohibited",
@@ -12,10 +12,10 @@
     "arenaCompatible": true
   },
   "counts": {
-    "identityCount": 245,
-    "variantCount": 246,
-    "humanAcceptedIdentityCount": 240,
-    "humanAcceptedVariantCount": 241,
+    "identityCount": 251,
+    "variantCount": 252,
+    "humanAcceptedIdentityCount": 246,
+    "humanAcceptedVariantCount": 247,
     "pendingHumanReviewIdentityCount": 2,
     "excludedUnimplementedIdentityCount": 1,
     "aliasedIdentityCount": 2,
@@ -25,7 +25,8 @@
     "arenaCatalogIdentityCount": 214,
     "directSupplementalIdentityCount": 2,
     "nativeDogSupplementalIdentityCount": 3,
-    "cf6SupplementalIdentityCount": 14
+    "cf6SupplementalIdentityCount": 14,
+    "t600SupplementalIdentityCount": 6
   },
   "sourceEnvelope": {
     "inputs": [
@@ -23751,6 +23752,432 @@
           }
         }
       }
+    },
+    "敌人-终结者T600纯钢骨": {
+      "portraitRef": "敌人-终结者T600纯钢骨",
+      "petIds": [],
+      "enemyIds": [
+        "敌人-终结者T600纯钢骨"
+      ],
+      "status": "ready",
+      "defaultVariant": "default",
+      "variants": {
+        "default": {
+          "status": "human_accepted",
+          "subject": {
+            "preferredFormat": "svg",
+            "svg": {
+              "bytes": 63892,
+              "sha256": "2AA9CE79FF276006E24A8603D05B71E8DA9F1C99163B65285C2B0FE43134222E",
+              "url": "assets/enemy-portraits/subjects/2aa9ce79ff276006e24a8603.svg",
+              "viewBox": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "flipX": false,
+              "embeddedRasterCount": 0,
+              "isRasterHeavy": false,
+              "runtimeAllowed": true,
+              "convolutionFilterCount": 0
+            },
+            "pngFallback": {
+              "bytes": 121268,
+              "sha256": "DDDBCD9D036319CD8ED9783D3D13AEC4CF13B67FC96780E164E540D4571CA723",
+              "url": "assets/enemy-portraits/subjects/dddbcd9d036319cd8ed9783d.png",
+              "size": [
+                512,
+                512
+              ],
+              "alphaExtrema": [
+                0,
+                255
+              ],
+              "visibleBounds": [
+                0,
+                28,
+                490,
+                512
+              ]
+            }
+          },
+          "provenance": {
+            "reviewKey": "敌人-终结者T600纯钢骨::default",
+            "resolution": "vector_parts_composition",
+            "decisionStatus": "explicitly_accepted_in_portrait_review",
+            "orientationAction": "keep",
+            "orientationSource": "approved_portrait",
+            "rasterOrientationTransform": "none",
+            "reviewDigest": "8EA2CCD7FDA81389E4F527920E81E6987F42B83431DDB15949B426EC5179005D",
+            "humanReceipt": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/approval.json",
+              "bytes": 780,
+              "sha256": "1C4547BCB52CA6FA637CEA06036F89AEAC9DDFFACE33C10045AD5C97C86C3304"
+            },
+            "sourceEvidence": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/review.json",
+              "bytes": 11263,
+              "sha256": "F5566F4D4FAE763C135A158705221021C2B90D3820F5447967C6F55FE747311A"
+            }
+          }
+        }
+      }
+    },
+    "敌人-终结者T600纯钢骨半截": {
+      "portraitRef": "敌人-终结者T600纯钢骨半截",
+      "petIds": [],
+      "enemyIds": [
+        "敌人-终结者T600纯钢骨半截"
+      ],
+      "status": "ready",
+      "defaultVariant": "default",
+      "variants": {
+        "default": {
+          "status": "human_accepted",
+          "subject": {
+            "preferredFormat": "svg",
+            "svg": {
+              "bytes": 105350,
+              "sha256": "5056F0ECBB1C601D0170528B4D6551C22C85EAA9741D13E822081C7D2537F280",
+              "url": "assets/enemy-portraits/subjects/5056f0ecbb1c601d0170528b.svg",
+              "viewBox": [
+                944,
+                48,
+                704,
+                704
+              ],
+              "flipX": false,
+              "embeddedRasterCount": 0,
+              "isRasterHeavy": false,
+              "runtimeAllowed": true,
+              "convolutionFilterCount": 0
+            },
+            "pngFallback": {
+              "bytes": 120723,
+              "sha256": "8A40C25C75F1D0FE36474ED05527998EBFA0F34837D34CF1ADC9BB85A48B3F52",
+              "url": "assets/enemy-portraits/subjects/8a40c25c75f1d0fe36474ed0.png",
+              "size": [
+                512,
+                512
+              ],
+              "alphaExtrema": [
+                0,
+                255
+              ],
+              "visibleBounds": [
+                0,
+                0,
+                512,
+                462
+              ]
+            }
+          },
+          "provenance": {
+            "reviewKey": "敌人-终结者T600纯钢骨半截::default",
+            "resolution": "exact_pose_crop",
+            "decisionStatus": "explicitly_accepted_in_portrait_review",
+            "orientationAction": "keep",
+            "orientationSource": "approved_portrait",
+            "rasterOrientationTransform": "none",
+            "reviewDigest": "8EA2CCD7FDA81389E4F527920E81E6987F42B83431DDB15949B426EC5179005D",
+            "humanReceipt": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/approval.json",
+              "bytes": 780,
+              "sha256": "1C4547BCB52CA6FA637CEA06036F89AEAC9DDFFACE33C10045AD5C97C86C3304"
+            },
+            "sourceEvidence": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/review.json",
+              "bytes": 11263,
+              "sha256": "F5566F4D4FAE763C135A158705221021C2B90D3820F5447967C6F55FE747311A"
+            }
+          }
+        }
+      }
+    },
+    "敌人-终结者T600橡胶头": {
+      "portraitRef": "敌人-终结者T600橡胶头",
+      "petIds": [],
+      "enemyIds": [
+        "敌人-终结者T600橡胶头"
+      ],
+      "status": "ready",
+      "defaultVariant": "default",
+      "variants": {
+        "default": {
+          "status": "human_accepted",
+          "subject": {
+            "preferredFormat": "svg",
+            "svg": {
+              "bytes": 71234,
+              "sha256": "76048C5B8AD3165E331A5664C0AF7740152ED3E894FD96C1C291FB2BF126AAF2",
+              "url": "assets/enemy-portraits/subjects/76048c5b8ad3165e331a5664.svg",
+              "viewBox": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "flipX": false,
+              "embeddedRasterCount": 0,
+              "isRasterHeavy": false,
+              "runtimeAllowed": true,
+              "convolutionFilterCount": 0
+            },
+            "pngFallback": {
+              "bytes": 123144,
+              "sha256": "254F7BA716C45D18D401E0D774E774A1FAEEEC66A55CFF785AFEE72FC62F9206",
+              "url": "assets/enemy-portraits/subjects/254f7ba716c45d18d401e0d7.png",
+              "size": [
+                512,
+                512
+              ],
+              "alphaExtrema": [
+                0,
+                255
+              ],
+              "visibleBounds": [
+                0,
+                21,
+                490,
+                512
+              ]
+            }
+          },
+          "provenance": {
+            "reviewKey": "敌人-终结者T600橡胶头::default",
+            "resolution": "vector_parts_composition",
+            "decisionStatus": "explicitly_accepted_in_portrait_review",
+            "orientationAction": "keep",
+            "orientationSource": "approved_portrait",
+            "rasterOrientationTransform": "none",
+            "reviewDigest": "8EA2CCD7FDA81389E4F527920E81E6987F42B83431DDB15949B426EC5179005D",
+            "humanReceipt": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/approval.json",
+              "bytes": 780,
+              "sha256": "1C4547BCB52CA6FA637CEA06036F89AEAC9DDFFACE33C10045AD5C97C86C3304"
+            },
+            "sourceEvidence": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/review.json",
+              "bytes": 11263,
+              "sha256": "F5566F4D4FAE763C135A158705221021C2B90D3820F5447967C6F55FE747311A"
+            }
+          }
+        }
+      }
+    },
+    "敌人-终结者T600橡胶头半截": {
+      "portraitRef": "敌人-终结者T600橡胶头半截",
+      "petIds": [],
+      "enemyIds": [
+        "敌人-终结者T600橡胶头半截"
+      ],
+      "status": "ready",
+      "defaultVariant": "default",
+      "variants": {
+        "default": {
+          "status": "human_accepted",
+          "subject": {
+            "preferredFormat": "svg",
+            "svg": {
+              "bytes": 112948,
+              "sha256": "E7EE2D80655DAD42B0EF109B2B22A8E5AB5D0DB5C098046ECC48D87CDA13B188",
+              "url": "assets/enemy-portraits/subjects/e7ee2d80655dad42b0ef109b.svg",
+              "viewBox": [
+                944,
+                48,
+                704,
+                704
+              ],
+              "flipX": false,
+              "embeddedRasterCount": 0,
+              "isRasterHeavy": false,
+              "runtimeAllowed": true,
+              "convolutionFilterCount": 0
+            },
+            "pngFallback": {
+              "bytes": 121811,
+              "sha256": "71D7CE99133414C090A8071E81937A01E377FA4E307E96E8097C1379C80BB221",
+              "url": "assets/enemy-portraits/subjects/71d7ce99133414c090a8071e.png",
+              "size": [
+                512,
+                512
+              ],
+              "alphaExtrema": [
+                0,
+                255
+              ],
+              "visibleBounds": [
+                0,
+                0,
+                512,
+                462
+              ]
+            }
+          },
+          "provenance": {
+            "reviewKey": "敌人-终结者T600橡胶头半截::default",
+            "resolution": "exact_pose_crop",
+            "decisionStatus": "explicitly_accepted_in_portrait_review",
+            "orientationAction": "keep",
+            "orientationSource": "approved_portrait",
+            "rasterOrientationTransform": "none",
+            "reviewDigest": "8EA2CCD7FDA81389E4F527920E81E6987F42B83431DDB15949B426EC5179005D",
+            "humanReceipt": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/approval.json",
+              "bytes": 780,
+              "sha256": "1C4547BCB52CA6FA637CEA06036F89AEAC9DDFFACE33C10045AD5C97C86C3304"
+            },
+            "sourceEvidence": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/review.json",
+              "bytes": 11263,
+              "sha256": "F5566F4D4FAE763C135A158705221021C2B90D3820F5447967C6F55FE747311A"
+            }
+          }
+        }
+      }
+    },
+    "敌人-终结者T600织物伪装": {
+      "portraitRef": "敌人-终结者T600织物伪装",
+      "petIds": [],
+      "enemyIds": [
+        "敌人-终结者T600织物伪装"
+      ],
+      "status": "ready",
+      "defaultVariant": "default",
+      "variants": {
+        "default": {
+          "status": "human_accepted",
+          "subject": {
+            "preferredFormat": "svg",
+            "svg": {
+              "bytes": 105738,
+              "sha256": "567C8955D79CF2C07BE7470FF44C9AD7060287657D01503AE4C0F575D64CFBB2",
+              "url": "assets/enemy-portraits/subjects/567c8955d79cf2c07be7470f.svg",
+              "viewBox": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "flipX": false,
+              "embeddedRasterCount": 0,
+              "isRasterHeavy": false,
+              "runtimeAllowed": true,
+              "convolutionFilterCount": 0
+            },
+            "pngFallback": {
+              "bytes": 110398,
+              "sha256": "B25B0D24B4CF4C3036DE96E8E588F1EF88644640B8B35B2BE9123B5FA7674374",
+              "url": "assets/enemy-portraits/subjects/b25b0d24b4cf4c3036de96e8.png",
+              "size": [
+                512,
+                512
+              ],
+              "alphaExtrema": [
+                0,
+                255
+              ],
+              "visibleBounds": [
+                0,
+                21,
+                498,
+                512
+              ]
+            }
+          },
+          "provenance": {
+            "reviewKey": "敌人-终结者T600织物伪装::default",
+            "resolution": "vector_parts_composition",
+            "decisionStatus": "explicitly_accepted_in_portrait_review",
+            "orientationAction": "keep",
+            "orientationSource": "approved_portrait",
+            "rasterOrientationTransform": "none",
+            "reviewDigest": "8EA2CCD7FDA81389E4F527920E81E6987F42B83431DDB15949B426EC5179005D",
+            "humanReceipt": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/approval.json",
+              "bytes": 780,
+              "sha256": "1C4547BCB52CA6FA637CEA06036F89AEAC9DDFFACE33C10045AD5C97C86C3304"
+            },
+            "sourceEvidence": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/review.json",
+              "bytes": 11263,
+              "sha256": "F5566F4D4FAE763C135A158705221021C2B90D3820F5447967C6F55FE747311A"
+            }
+          }
+        }
+      }
+    },
+    "敌人-终结者T600织物伪装半截": {
+      "portraitRef": "敌人-终结者T600织物伪装半截",
+      "petIds": [],
+      "enemyIds": [
+        "敌人-终结者T600织物伪装半截"
+      ],
+      "status": "ready",
+      "defaultVariant": "default",
+      "variants": {
+        "default": {
+          "status": "human_accepted",
+          "subject": {
+            "preferredFormat": "svg",
+            "svg": {
+              "bytes": 142125,
+              "sha256": "D9D1F82336AC9B1708E2194B375B312136BD49C890A17F044095C5980EDE839B",
+              "url": "assets/enemy-portraits/subjects/d9d1f82336ac9b1708e2194b.svg",
+              "viewBox": [
+                944,
+                56,
+                704,
+                704
+              ],
+              "flipX": false,
+              "embeddedRasterCount": 0,
+              "isRasterHeavy": false,
+              "runtimeAllowed": true,
+              "convolutionFilterCount": 0
+            },
+            "pngFallback": {
+              "bytes": 124415,
+              "sha256": "3B6CD851834F22001A58FB4C213C741841AA9813C31572D0D6BBEBB4B9C21FFE",
+              "url": "assets/enemy-portraits/subjects/3b6cd851834f22001a58fb4c.png",
+              "size": [
+                512,
+                512
+              ],
+              "alphaExtrema": [
+                0,
+                255
+              ],
+              "visibleBounds": [
+                0,
+                0,
+                512,
+                462
+              ]
+            }
+          },
+          "provenance": {
+            "reviewKey": "敌人-终结者T600织物伪装半截::default",
+            "resolution": "exact_pose_crop",
+            "decisionStatus": "explicitly_accepted_in_portrait_review",
+            "orientationAction": "keep",
+            "orientationSource": "approved_portrait",
+            "rasterOrientationTransform": "none",
+            "reviewDigest": "8EA2CCD7FDA81389E4F527920E81E6987F42B83431DDB15949B426EC5179005D",
+            "humanReceipt": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/approval.json",
+              "bytes": 780,
+              "sha256": "1C4547BCB52CA6FA637CEA06036F89AEAC9DDFFACE33C10045AD5C97C86C3304"
+            },
+            "sourceEvidence": {
+              "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/review.json",
+              "bytes": 11263,
+              "sha256": "F5566F4D4FAE763C135A158705221021C2B90D3820F5447967C6F55FE747311A"
+            }
+          }
+        }
+      }
     }
   },
   "supplementalPromotion": {
@@ -23982,5 +24409,45 @@
     "historicalCampaignEvidence": "preserved_without_recertification",
     "closureDigest": "D9DACD3023002E945AA592659D2E9EC76C8F46D87D3715C4F91163A34CC32337"
   },
-  "manifestDigest": "3F0380217E3DC21393F643C703DEB081D7C7621107415F8D843860DD0505B981"
+  "manifestDigest": "E45006BF379D139067E773725177D03C5A29374AD3ED0EF7AA6FFF55DB09EBAA",
+  "t600SupplementalPromotion": {
+    "schema": "cf7.t600-portrait-supplement.v1",
+    "baseManifestDigest": "3F0380217E3DC21393F643C703DEB081D7C7621107415F8D843860DD0505B981",
+    "preservedSubjectClosure": {
+      "count": 496,
+      "digest": "6BC62A51D3961BBDBCDE851E7E0035491E4C028CC9F7185EB25793F00DFB2F8C"
+    },
+    "portraitRefs": [
+      "敌人-终结者T600橡胶头",
+      "敌人-终结者T600橡胶头半截",
+      "敌人-终结者T600纯钢骨",
+      "敌人-终结者T600纯钢骨半截",
+      "敌人-终结者T600织物伪装",
+      "敌人-终结者T600织物伪装半截"
+    ],
+    "reviewDigest": "8EA2CCD7FDA81389E4F527920E81E6987F42B83431DDB15949B426EC5179005D",
+    "inputs": {
+      "base.json": {
+        "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/base.json",
+        "bytes": 638,
+        "sha256": "26012488281FC3713B8824F16F6A28066C440DFBF4603118B791E6C5CA3BBB53"
+      },
+      "review.json": {
+        "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/review.json",
+        "bytes": 11263,
+        "sha256": "F5566F4D4FAE763C135A158705221021C2B90D3820F5447967C6F55FE747311A"
+      },
+      "approval.json": {
+        "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/approval.json",
+        "bytes": 780,
+        "sha256": "1C4547BCB52CA6FA637CEA06036F89AEAC9DDFFACE33C10045AD5C97C86C3304"
+      },
+      "source-vectors.zip": {
+        "path": "tools/portrait-pilot/evidence/t600-portraits-20261210/source-vectors.zip",
+        "bytes": 171236,
+        "sha256": "01A92651C1DD8B8A43322DDF735B5F472F53566AD2E29967CA8008A9A2C9CC10"
+      }
+    },
+    "closureDigest": "96CF801825F9FCF5F79D22854A65880D92345EEEE6A24131958EDE926B3C3A4C"
+  }
 }

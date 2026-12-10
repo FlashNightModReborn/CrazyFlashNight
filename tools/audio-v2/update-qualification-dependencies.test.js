@@ -138,6 +138,7 @@ test("CLI is closed and fixed replay paths cover the complete qualification chai
         "scripts/test-runners/audio-v2/TestLoader.as.template",
         "scripts/展现/UI交互/UI交互_lsy_UI管理.as",
         "scripts/类定义/org/flashNight/arki/audio/AudioQualificationStimulus.as",
+        "scripts/类定义/org/flashNight/arki/audio/test/JukeboxLifecycleTest.as",
         "tools/audio-v2/assemble-a6-evidence.js",
         "tools/audio-v2/assemble-a6-evidence.test.js",
         "tools/audio-v2/capture-endpoint.ps1",
@@ -156,7 +157,9 @@ test("CLI is closed and fixed replay paths cover the complete qualification chai
         "tools/audio-v2/update-qualification-dependencies.js",
         "tools/audio-v2/update-qualification-dependencies.test.js",
         "tools/audio-v2/write-qualification-toolchain.ps1",
-        "tools/audio-v2/write-qualification-toolchain.tests.ps1"
+        "tools/audio-v2/write-qualification-toolchain.tests.ps1",
+        "tools/cf6-soldier-assets/offline/as2-source.js",
+        "tools/test-jukebox-lifecycle.js"
     ];
     required.forEach((relative) => assert.ok(
         updater.FIXED_DEPENDENCIES.includes(relative),

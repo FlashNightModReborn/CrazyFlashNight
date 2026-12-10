@@ -1,0 +1,44 @@
+[
+  {
+    "name": "qualification-dependencies-update",
+    "command": [
+      "node",
+      "tools/audio-v2/update-qualification-dependencies.js"
+    ],
+    "code": 0,
+    "durationSeconds": 4.231,
+    "tail": "updated config/audio-v2/qualification-runner-dependencies.v1.json dependencies=1236 closure=656F882733B289FEBC1C1C771901A5136178EA8498CFEA19BAB95744B2962332"
+  },
+  {
+    "name": "qualification-dependencies-final",
+    "command": [
+      "node",
+      "tools/audio-v2/update-qualification-dependencies.js",
+      "--check"
+    ],
+    "code": 0,
+    "durationSeconds": 4.13,
+    "tail": "checked config/audio-v2/qualification-runner-dependencies.v1.json dependencies=1236 closure=656F882733B289FEBC1C1C771901A5136178EA8498CFEA19BAB95744B2962332"
+  },
+  {
+    "name": "update-qualification-dependencies-tests-final",
+    "command": [
+      "node",
+      "tools/audio-v2/update-qualification-dependencies.test.js"
+    ],
+    "code": 0,
+    "durationSeconds": 0.165,
+    "tail": "ℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 68.265007"
+  },
+  {
+    "name": "doc-governance-final",
+    "command": [
+      "node",
+      "tools/validate-doc-governance.js",
+      "--doc-only"
+    ],
+    "code": 1,
+    "durationSeconds": 14.024,
+    "tail": "[doc-governance] warn: broken same-file fragment #使用指南 [tools/xfl_duplicate_detector/README.md:12]\n[doc-governance] warn: broken same-file fragment #文件说明 [tools/xfl_duplicate_detector/README.md:13]\n[doc-governance] warn: broken same-file fragment #技术文档 [tools/xfl_duplicate_detector/README.md:14]\n[doc-governance] failed\n - readability line over 320 chars: agentsDoc/workbench-ui-system.md:323 (actual 402)\n - readability line over 320 chars: agentsDoc/workbench-ui-system.md:325 (actual 335)\n - readability line over 320 chars: agentsDoc/workbench-ui-system.md:327 (actual 398)\n - readability paragraph over 2048 bytes: agentsDoc/workbench-ui-system.md:321 (actual 3853)"
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "browser": "chromium",
+  "executablePath": "/tmp/chromium",
+  "viewport": "1920x1080",
+  "qa": {
+    "results": [
+      {
+        "id": "pause-before-first-sample",
+        "title": "unknown pause state rejects input until the first authoritative sample",
+        "pass": false,
+        "detail": "mouse and keyboard cannot guess pause before host sample: expected 2, got 5",
+        "durationMs": 27.3
+      }
+    ],
+    "passed": 0,
+    "failed": 1,
+    "total": 1
+  },
+  "failedRequests": [],
+  "brokenImages": [],
+  "pageErrors": [],
+  "consoleLogs": [
+    "error: [Panels] required Icons loader is unavailable",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true"
+  ]
+}

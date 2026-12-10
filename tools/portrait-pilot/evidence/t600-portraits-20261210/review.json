@@ -1,0 +1,349 @@
+{
+  "schema": "cf7.t600-portrait-review-candidate.v1",
+  "sourceCommit": "674ea5d7213d72da167f55bb6ee930c4975fe793",
+  "reviewStatus": "awaiting_human_review",
+  "method": {
+    "full": "vector_parts_composition",
+    "half": "exact_pose_crop_C01_frame_1"
+  },
+  "revision": 3,
+  "replacesReviewDigest": "122DA58F22E19E0BCE6317863BB5073ABD92082F2C356E8F3713E2628263BE3A",
+  "orientation": {
+    "full": "right",
+    "half": "left"
+  },
+  "sheetSha256": "6710914013522D9549CAA1BA6F96FB258F9B972D0E0342602F1C6096489F4C50",
+  "subjects": [
+    {
+      "id": "steel",
+      "portraitRef": "敌人-终结者T600纯钢骨",
+      "name": "纯钢骨 · 全身",
+      "parts": [
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L0_iron/s004.svg",
+          "sourceSha256": "ad06131953e9c09d636fd1bb764261a7fb9f2ce0aa9a6213b9e49edf5a40b4e8",
+          "placement": "translate(69 467) rotate(13) scale(-3.78 3.78) translate(-20.400 -49.775)"
+        },
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L0_iron/s004.svg",
+          "sourceSha256": "ad06131953e9c09d636fd1bb764261a7fb9f2ce0aa9a6213b9e49edf5a40b4e8",
+          "placement": "translate(425 476) rotate(-9) scale(3.15 3.15) translate(-20.400 -49.775)"
+        },
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L0_iron/s009.svg",
+          "sourceSha256": "52b071cdcf1ec9212df8f7e030eb5f42f121a4d88062461c92a6c6ccd200c6cf",
+          "placement": "translate(264 461) rotate(-8) scale(-3.66 3.66) translate(-41.225 -64.375)"
+        },
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L0_iron/s010.svg",
+          "sourceSha256": "427c6e82f79d0da2e965e874803f40ac581f48efca06fc809ba948ecfbd976a7",
+          "placement": "translate(321 170) rotate(4) scale(-4.12 4.12) translate(-24.075 -32.575)"
+        }
+      ],
+      "drawingSha256": "2aa9ce79ff276006e24a8603d05b71e8da9f1c99163b65285c2b0fe43134222e",
+      "method": "vector_parts_composition",
+      "viewBox": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "png": {
+        "path": "subjects/steel.png",
+        "sha256": "DDDBCD9D036319CD8ED9783D3D13AEC4CF13B67FC96780E164E540D4571CA723",
+        "bytes": 121268,
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          0,
+          28,
+          490,
+          512
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "svg": {
+        "path": "subjects/steel.svg",
+        "sha256": "2AA9CE79FF276006E24A8603D05B71E8DA9F1C99163B65285C2B0FE43134222E",
+        "bytes": 63892
+      }
+    },
+    {
+      "id": "steel-broken",
+      "portraitRef": "敌人-终结者T600纯钢骨半截",
+      "name": "纯钢骨 · 半截",
+      "drawingSha256": "5056F0ECBB1C601D0170528B4D6551C22C85EAA9741D13E822081C7D2537F280",
+      "method": "exact_pose_crop",
+      "viewBox": [
+        944,
+        48,
+        704,
+        704
+      ],
+      "nativeFrame": {
+        "source": {
+          "path": "flashswf/arts/new/Codex终结者素材.swf",
+          "sha256": "C9545B7CE51852921F988F2B107EFCAF4E3872270BF11D8409810FCFDE462A55",
+          "bytes": 630403
+        },
+        "spriteId": 516,
+        "frame": 1,
+        "exportZoom": 16,
+        "frameSvgSha256": "B96A801863D9B9F50F794339AF0DF8943ABA82029A95836C26D7CFB6EF6A617C",
+        "frameSvgBytes": 106707,
+        "transform": "crop_only",
+        "floorShadowRemoved": true
+      },
+      "png": {
+        "path": "subjects/steel-broken.png",
+        "sha256": "8A40C25C75F1D0FE36474ED05527998EBFA0F34837D34CF1ADC9BB85A48B3F52",
+        "bytes": 120723,
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          0,
+          0,
+          512,
+          462
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "svg": {
+        "path": "subjects/steel-broken.svg",
+        "sha256": "5056F0ECBB1C601D0170528B4D6551C22C85EAA9741D13E822081C7D2537F280",
+        "bytes": 105350
+      }
+    },
+    {
+      "id": "rubber",
+      "portraitRef": "敌人-终结者T600橡胶头",
+      "name": "橡胶头 · 全身",
+      "parts": [
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L0_iron/s004.svg",
+          "sourceSha256": "ad06131953e9c09d636fd1bb764261a7fb9f2ce0aa9a6213b9e49edf5a40b4e8",
+          "placement": "translate(69 467) rotate(13) scale(-3.78 3.78) translate(-20.400 -49.775)"
+        },
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L0_iron/s004.svg",
+          "sourceSha256": "ad06131953e9c09d636fd1bb764261a7fb9f2ce0aa9a6213b9e49edf5a40b4e8",
+          "placement": "translate(425 476) rotate(-9) scale(3.15 3.15) translate(-20.400 -49.775)"
+        },
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L1_rubber/s009.svg",
+          "sourceSha256": "f20a675c24240f829de5ad579201ed69dcf16a80b75c65f595ca649a31a1520b",
+          "placement": "translate(264 461) rotate(-8) scale(-3.66 3.66) translate(-41.225 -64.375)"
+        },
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L1_rubber/s010.svg",
+          "sourceSha256": "c947f6c891f4dc427688bd6e820d7dc1ebd771784bc2cc501786cd1d360fe049",
+          "placement": "translate(321 170) rotate(4) scale(-4.12 4.12) translate(-26.300 -28.975)"
+        }
+      ],
+      "drawingSha256": "76048c5b8ad3165e331a5664c0af7740152ed3e894fd96c1c291fb2bf126aaf2",
+      "method": "vector_parts_composition",
+      "viewBox": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "png": {
+        "path": "subjects/rubber.png",
+        "sha256": "254F7BA716C45D18D401E0D774E774A1FAEEEC66A55CFF785AFEE72FC62F9206",
+        "bytes": 123144,
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          0,
+          21,
+          490,
+          512
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "svg": {
+        "path": "subjects/rubber.svg",
+        "sha256": "76048C5B8AD3165E331A5664C0AF7740152ED3E894FD96C1C291FB2BF126AAF2",
+        "bytes": 71234
+      }
+    },
+    {
+      "id": "rubber-broken",
+      "portraitRef": "敌人-终结者T600橡胶头半截",
+      "name": "橡胶头 · 半截",
+      "drawingSha256": "E7EE2D80655DAD42B0EF109B2B22A8E5AB5D0DB5C098046ECC48D87CDA13B188",
+      "method": "exact_pose_crop",
+      "viewBox": [
+        944,
+        48,
+        704,
+        704
+      ],
+      "nativeFrame": {
+        "source": {
+          "path": "flashswf/arts/new/Codex终结者素材.swf",
+          "sha256": "C9545B7CE51852921F988F2B107EFCAF4E3872270BF11D8409810FCFDE462A55",
+          "bytes": 630403
+        },
+        "spriteId": 352,
+        "frame": 1,
+        "exportZoom": 16,
+        "frameSvgSha256": "D60696126DFB4BEA14F8BF258D79F32EB2999F3D1FE438F7C5A6A51B1D3DBF53",
+        "frameSvgBytes": 114305,
+        "transform": "crop_only",
+        "floorShadowRemoved": true
+      },
+      "png": {
+        "path": "subjects/rubber-broken.png",
+        "sha256": "71D7CE99133414C090A8071E81937A01E377FA4E307E96E8097C1379C80BB221",
+        "bytes": 121811,
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          0,
+          0,
+          512,
+          462
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "svg": {
+        "path": "subjects/rubber-broken.svg",
+        "sha256": "E7EE2D80655DAD42B0EF109B2B22A8E5AB5D0DB5C098046ECC48D87CDA13B188",
+        "bytes": 112948
+      }
+    },
+    {
+      "id": "disguise",
+      "portraitRef": "敌人-终结者T600织物伪装",
+      "name": "织物伪装 · 全身",
+      "parts": [
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L2_ragged/s004.svg",
+          "sourceSha256": "adb24db498159e293a384e588fff53087aca6d90d459e29d10950abdefafaa36",
+          "placement": "translate(69 467) rotate(13) scale(-3.78 3.78) translate(-19.325 -52.500)"
+        },
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L2_ragged/s004.svg",
+          "sourceSha256": "adb24db498159e293a384e588fff53087aca6d90d459e29d10950abdefafaa36",
+          "placement": "translate(425 476) rotate(-9) scale(3.15 3.15) translate(-19.325 -52.500)"
+        },
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L2_ragged/s009.svg",
+          "sourceSha256": "888644a86d8f5895a615fbc59de02be108cf9fb8a2b5012d7de748a1e5a904af",
+          "placement": "translate(264 461) rotate(-8) scale(-3.66 3.66) translate(-42.875 -69.825)"
+        },
+        {
+          "part": "flashswf/arts/new/Codex素材源稿/T600-R02/L1_rubber/s010.svg",
+          "sourceSha256": "c947f6c891f4dc427688bd6e820d7dc1ebd771784bc2cc501786cd1d360fe049",
+          "placement": "translate(321 170) rotate(4) scale(-4.12 4.12) translate(-26.300 -28.975)"
+        }
+      ],
+      "drawingSha256": "567c8955d79cf2c07be7470ff44c9ad7060287657d01503ae4c0f575d64cfbb2",
+      "method": "vector_parts_composition",
+      "viewBox": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "png": {
+        "path": "subjects/disguise.png",
+        "sha256": "B25B0D24B4CF4C3036DE96E8E588F1EF88644640B8B35B2BE9123B5FA7674374",
+        "bytes": 110398,
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          0,
+          21,
+          498,
+          512
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "svg": {
+        "path": "subjects/disguise.svg",
+        "sha256": "567C8955D79CF2C07BE7470FF44C9AD7060287657D01503AE4C0F575D64CFBB2",
+        "bytes": 105738
+      }
+    },
+    {
+      "id": "disguise-broken",
+      "portraitRef": "敌人-终结者T600织物伪装半截",
+      "name": "织物伪装 · 半截",
+      "drawingSha256": "D9D1F82336AC9B1708E2194B375B312136BD49C890A17F044095C5980EDE839B",
+      "method": "exact_pose_crop",
+      "viewBox": [
+        944,
+        56,
+        704,
+        704
+      ],
+      "nativeFrame": {
+        "source": {
+          "path": "flashswf/arts/new/Codex终结者素材.swf",
+          "sha256": "C9545B7CE51852921F988F2B107EFCAF4E3872270BF11D8409810FCFDE462A55",
+          "bytes": 630403
+        },
+        "spriteId": 13,
+        "frame": 1,
+        "exportZoom": 16,
+        "frameSvgSha256": "F8573387AFDA5DA901C3AD5C33351D2A46ED10B1E8932C8AFBEAAE7666002CC3",
+        "frameSvgBytes": 143482,
+        "transform": "crop_only",
+        "floorShadowRemoved": true
+      },
+      "png": {
+        "path": "subjects/disguise-broken.png",
+        "sha256": "3B6CD851834F22001A58FB4C213C741841AA9813C31572D0D6BBEBB4B9C21FFE",
+        "bytes": 124415,
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          0,
+          0,
+          512,
+          462
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "svg": {
+        "path": "subjects/disguise-broken.svg",
+        "sha256": "D9D1F82336AC9B1708E2194B375B312136BD49C890A17F044095C5980EDE839B",
+        "bytes": 142125
+      }
+    }
+  ],
+  "reviewDigest": "8EA2CCD7FDA81389E4F527920E81E6987F42B83431DDB15949B426EC5179005D"
+}

@@ -1,18 +1,18 @@
 {
   "schema": "cf7.enemy-portrait-promotion-receipt.v1",
   "status": "enemy_portrait_pack_promoted",
-  "generatedAt": "2026-10-24T16:04:32.851290Z",
+  "generatedAt": "2026-12-10T13:54:49Z",
   "manifest": {
     "path": "launcher/web/assets/enemy-portraits/manifest.json",
-    "bytes": 1147965,
-    "sha256": "714CA8605C47C1ED3538223AE0747D5E58240C00F4F5FEBA9480FEF8E26F9307"
+    "bytes": 1164866,
+    "sha256": "891725BD4C5B87571DE15D6D282F5DEABE5C3E70317BE2B811057D2707DB84C0"
   },
-  "manifestDigest": "3F0380217E3DC21393F643C703DEB081D7C7621107415F8D843860DD0505B981",
+  "manifestDigest": "E45006BF379D139067E773725177D03C5A29374AD3ED0EF7AA6FFF55DB09EBAA",
   "counts": {
-    "identityCount": 245,
-    "variantCount": 246,
-    "humanAcceptedIdentityCount": 240,
-    "humanAcceptedVariantCount": 241,
+    "identityCount": 251,
+    "variantCount": 252,
+    "humanAcceptedIdentityCount": 246,
+    "humanAcceptedVariantCount": 247,
     "pendingHumanReviewIdentityCount": 2,
     "excludedUnimplementedIdentityCount": 1,
     "aliasedIdentityCount": 2,
@@ -22,7 +22,8 @@
     "arenaCatalogIdentityCount": 214,
     "directSupplementalIdentityCount": 2,
     "nativeDogSupplementalIdentityCount": 3,
-    "cf6SupplementalIdentityCount": 14
+    "cf6SupplementalIdentityCount": 14,
+    "t600SupplementalIdentityCount": 6
   },
   "orientationAudit": {
     "schema": "cf7.production-portrait-orientation-closure.v1",
@@ -89,5 +90,6 @@
   "directSupplementalClosureDigest": "6A387C5AAF78894B7114CEB9FE99FAA65B1EB686A9DB8E49D1023D7818A5EE6D",
   "nativeDogSupplementalClosureDigest": "5C38A7C349E613EDB97D5CA68130154AC4372D7EEA716D279F15BC72F3F9E8CC",
   "cf6SupplementalClosureDigest": "D9DACD3023002E945AA592659D2E9EC76C8F46D87D3715C4F91163A34CC32337",
-  "receiptDigest": "EBE48F32ED8E019F06945BFC887D3511191902A23081083808A7186BB45FC4E6"
+  "receiptDigest": "28A8594872104816274BBB89757C3AE71EAADA986FED9E97517737BAE1FC383C",
+  "t600SupplementalClosureDigest": "96CF801825F9FCF5F79D22854A65880D92345EEEE6A24131958EDE926B3C3A4C"
 }

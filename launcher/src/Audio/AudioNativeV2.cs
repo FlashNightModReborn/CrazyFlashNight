@@ -358,6 +358,9 @@ namespace CF7Launcher.Audio
             internal uint playing;
             internal float sourceGroupMasterGain;
             internal Result startResult;
+            // Optional v2.0 tail; zero from an older DLL means no EOF evidence.
+            internal uint endStateKnown;
+            internal uint atEnd;
         }
 
         [StructLayout(LayoutKind.Sequential, Pack = 8)]

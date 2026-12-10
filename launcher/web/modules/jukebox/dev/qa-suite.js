@@ -63,6 +63,46 @@ var JukeboxHarnessQA = (function() {
         el.dispatchEvent(new KeyboardEvent('keydown', init));
     }
 
+    function verifyScaledActiveScroll(api, host, viewport) {
+        var shell = document.getElementById('viewport-shell');
+        var originalViewport = shell.style.width.replace('px', '') + 'x' + shell.style.height.replace('px', '');
+        var tracks = [];
+        for (var i = 0; i < 80; i++) {
+            tracks.push({ title: 'Scroll ' + i, album: 'Scroll', availability: 'available', reason: '' });
+        }
+        host.setViewport(viewport);
+        return openWithCatalog(api, host, tracks).then(function() {
+            return api.waitFor(function() {
+                return getComputedStyle(document.querySelector('.jbp-panel')).transform === 'none';
+            }, 1500, 'CRT animation settles before scaled scroll');
+        }).then(function() {
+            UiData.dispatch('bgm:Scroll 40');
+            document.getElementById('jbp-track-list').scrollTop = 0;
+            // 目录增量重绘是生产自动定位入口，目标在入场动画的前 12 项之外。
+            host.dispatchCatalogUpdate([tracks[79]], []);
+            return new Promise(function(resolve) { setTimeout(resolve, 80); });
+        }).then(function() {
+            var list = document.getElementById('jbp-track-list');
+            var listRect = list.getBoundingClientRect();
+            var itemRect = findTrack('Scroll 40').getBoundingClientRect();
+            var scale = listRect.height / list.offsetHeight;
+            api.assert(Math.abs(scale - 1) > 0.1, 'fixture exercises non-unit panel scale: ' + scale);
+            api.assert(itemRect.top >= listRect.top && itemRect.bottom <= listRect.bottom,
+                'active track visible after scaled scroll at ' + viewport + ': list=' + listRect.top + '..' + listRect.bottom
+                    + ', item=' + itemRect.top + '..' + itemRect.bottom + ', scrollTop=' + list.scrollTop + ', scale=' + scale);
+            var centerDelta = (itemRect.top + itemRect.bottom - listRect.top - listRect.bottom) / 2;
+            api.assert(Math.abs(centerDelta) < 2,
+                'active track centered in visual coordinates at ' + viewport + ': delta=' + centerDelta);
+            return 'scaled active scroll ok: ' + viewport;
+        }).then(function(detail) {
+            host.setViewport(originalViewport);
+            return detail;
+        }, function(error) {
+            host.setViewport(originalViewport);
+            throw error;
+        });
+    }
+
     // 生产路径：C# 捕获 ESC → bridge panel_esc → panels.js onRequestClose（web 侧刻意无 DOM Esc 监听）
     function dispatchEsc() {
         window.chrome.webview.__dispatch({ type: 'panel_esc' });
@@ -207,6 +247,47 @@ var JukeboxHarnessQA = (function() {
                     return 'availability rendering ok';
                 });
             }],
+            ['availability-reason-codes', 'actual probe failures are localized and raw reasons remain inspectable', function() {
+                var reasons = {
+                    invalid_path: '路径无效', file_too_large: '文件过大',
+                    probe_unavailable: '检测服务暂不可用', unsupported_container: '文件格式暂不支持',
+                    malformed: '文件内容损坏', truncated: '文件不完整', io_error: '读取音频文件失败',
+                    abi_mismatch: '组件版本不匹配', not_ready: '音频尚未就绪',
+                    throttled: '检测繁忙', internal_error: '检测发生错误',
+                    probe_evidence_invalid: '检测结果无效', capability_mismatch: '播放环境已改变'
+                };
+                var tracks = Object.keys(reasons).map(function(reason) {
+                    return { title: reason, album: 'Reasons', availability: 'unavailable', reason: reason };
+                });
+                tracks.push({ title: 'Raw Reason', album: 'Reasons', availability: 'unavailable', reason: ' not_ready ' });
+                tracks.push({ title: 'Invalid State', album: 'Reasons', availability: 'unknown', reason: 'unexpected_state' });
+                return openWithCatalog(api, host, tracks).then(function() {
+                    Object.keys(reasons).forEach(function(reason) {
+                        var item = findTrack(reason);
+                        api.assertEqual(item.getAttribute('data-reason'), reason, 'raw reason retained: ' + reason);
+                        api.assert(item.querySelector('.jbp-track-reason').textContent.indexOf(reasons[reason]) >= 0,
+                            'failure explained: ' + reason);
+                    });
+                    api.assertEqual(findTrack('Raw Reason').getAttribute('data-reason'), ' not_ready ', 'raw reason preserves exact payload');
+                    api.assertEqual(findTrack('Invalid State').getAttribute('data-reason'), 'unexpected_state', 'invalid availability retains original reason');
+                    return 'probe failure reasons projected';
+                });
+            }],
+            ['availability-success-reasons', 'successful qualification reasons never appear as playback errors', function() {
+                var reasons = ['compatible_signal_present', 'compatible_signal_unknown', 'extension_mismatch'];
+                var tracks = reasons.map(function(reason) {
+                    return { title: reason, album: 'Success', availability: 'available', reason: reason };
+                });
+                return openWithCatalog(api, host, tracks).then(function() {
+                    reasons.forEach(function(reason) {
+                        var item = findTrack(reason);
+                        api.assertEqual(item.getAttribute('data-reason'), reason, 'success raw reason retained');
+                        api.assertEqual(item.getAttribute('aria-disabled'), 'false', 'success remains selectable');
+                        api.assert(!item.querySelector('.jbp-track-reason'), 'success has no error text');
+                    });
+                    return 'success reasons remain informational';
+                });
+            }],
             ['availability-click-guard', 'synthetic and forged clicks cannot play non-available tracks', function() {
                 return openWithCatalog(api, host, availabilityFixture()).then(function() {
                     var before = playMessageCount(host);
@@ -296,6 +377,10 @@ var JukeboxHarnessQA = (function() {
             ['pause-resume', 'pause and resume buttons toggle', function() {
                 host.open();
                 return waitReady(api).then(function() {
+                    return api.waitFor(function() {
+                        return document.getElementById('jbp-pause-btn').getAttribute('aria-disabled') !== 'true';
+                    }, 1000, 'host pause state received');
+                }).then(function() {
                     var pauseBtn = document.getElementById('jbp-pause-btn');
                     api.assertEqual(pauseBtn.getAttribute('data-icon'), 'pause', 'initial pause icon');
                     click(pauseBtn);
@@ -309,6 +394,78 @@ var JukeboxHarnessQA = (function() {
                     api.assert(!!resumeMsg, 'resume message sent');
                     return 'pause resume ok';
                 });
+            }],
+            ['pause-close-reopen', 'host pause survives panel closure and one click resumes', function() {
+                host.open();
+                return new Promise(function(resolve) { setTimeout(resolve, 60); }).then(function() {
+                    click(document.getElementById('jbp-pause-btn'));
+                    host.close();
+                    // 只重开 UI；音频宿主的播放请求和暂停状态跨面板存活。
+                    Panels.open('jukebox');
+                    return new Promise(function(resolve) { setTimeout(resolve, 60); });
+                }).then(function() {
+                    var pauseBtn = document.getElementById('jbp-pause-btn');
+                    api.assertEqual(pauseBtn.getAttribute('data-icon'), 'play', 'reopened paused track shows resume');
+                    api.assert(document.getElementById('jbp-led').classList.contains('is-paused'), 'reopened LED reflects host pause');
+                    var before = host.sentMessages.length;
+                    click(pauseBtn);
+                    var commands = host.sentMessages.slice(before).filter(function(m) { return m.type === 'jukebox'; });
+                    api.assertEqual(commands.length, 1, 'one click emits one command');
+                    api.assertEqual(commands[0].cmd, 'resume', 'first click resumes');
+                    api.assertEqual(host.paused, false, 'host resumed');
+                    return 'pause survives close and reopen';
+                });
+            }],
+            ['pause-before-first-sample', 'unknown pause state rejects input until the first authoritative sample', function() {
+                host.open();
+                host.paused = true;
+                host.close();
+                Panels.open('jukebox');
+                // 整段同步执行：两个 requestCatalog 的异步音频包都尚未到达。
+                var pauseBtn = document.getElementById('jbp-pause-btn');
+                var before = host.sentMessages.length;
+                click(pauseBtn);
+                key(pauseBtn, 'Enter');
+                key(pauseBtn, ' ');
+                api.assertEqual(host.sentMessages.length, before, 'mouse and keyboard cannot guess pause before host sample');
+                api.assertEqual(pauseBtn.getAttribute('aria-disabled'), 'true', 'unknown pause state is accessibly disabled');
+                api.assertEqual(pauseBtn.getAttribute('aria-label'), '正在读取播放状态', 'disabled control explains pending state');
+                api.assertEqual(pauseBtn.tabIndex, 0, 'pending state explanation stays keyboard reachable');
+                api.assert(parseFloat(getComputedStyle(pauseBtn).opacity) < 1, 'pending control is visibly disabled');
+                window.chrome.webview.__dispatch({ type: 'audio', p: 0, l: 0, r: 0, c: 8, d: 178 });
+                api.assertEqual(pauseBtn.getAttribute('aria-disabled'), 'true', 'ambiguous legacy p=0 does not unlock intent');
+                host.dispatchAudio();
+                api.assertEqual(pauseBtn.getAttribute('aria-disabled'), 'false', 'authoritative paused sample enables control');
+                api.assertEqual(pauseBtn.getAttribute('data-icon'), 'play', 'authoritative paused sample shows resume');
+                click(pauseBtn);
+                api.assertEqual(host.sentMessages.length, before + 1, 'first enabled click emits exactly one command');
+                api.assertEqual(host.sentMessages[before].cmd, 'resume', 'first enabled click resumes');
+                return 'first sample admission ok';
+            }],
+            ['pause-host-projection', 'host distinguishes paused from stopped and corrects rejected local intent', function() {
+                host.open();
+                return new Promise(function(resolve) { setTimeout(resolve, 60); }).then(function() {
+                    var pauseBtn = document.getElementById('jbp-pause-btn');
+                    host.paused = true;
+                    host.dispatchAudio();
+                    api.assertEqual(pauseBtn.getAttribute('data-icon'), 'play', 'external host pause projected');
+                    host.playing = false;
+                    host.paused = false;
+                    host.dispatchAudio();
+                    api.assertEqual(pauseBtn.getAttribute('data-icon'), 'pause', 'stopped p=0 does not imply paused');
+                    api.assert(!document.getElementById('jbp-led').classList.contains('is-paused'), 'stopped LED is not paused');
+                    click(pauseBtn);
+                    host.paused = false;
+                    host.dispatchAudio();
+                    api.assertEqual(pauseBtn.getAttribute('data-icon'), 'pause', 'authoritative host state corrects local optimistic pause');
+                    return 'host pause projection ok';
+                });
+            }],
+            ['active-scroll-upscaled', 'active track centers with enlarged PanelScale', function() {
+                return verifyScaledActiveScroll(api, host, '1536x864');
+            }],
+            ['active-scroll-downscaled', 'active track centers with reduced PanelScale', function() {
+                return verifyScaledActiveScroll(api, host, '819x576');
             }],
             ['stop', 'stop button sends stop command', function() {
                 host.open();

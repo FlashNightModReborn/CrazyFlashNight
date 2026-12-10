@@ -104,6 +104,39 @@ namespace CF7Launcher.Tests.Guardian.Hud.Loot
             }
         }
 
+        [Theory]
+        [InlineData("敌人-终结者T600纯钢骨")]
+        [InlineData("敌人-终结者T600纯钢骨半截")]
+        [InlineData("敌人-终结者T600橡胶头")]
+        [InlineData("敌人-终结者T600橡胶头半截")]
+        [InlineData("敌人-终结者T600织物伪装")]
+        [InlineData("敌人-终结者T600织物伪装半截")]
+        public void TryGet_T600Portrait_RendersRedEyeAndTransparentBackground(string portraitRef)
+        {
+            using (LootIconCatalog catalog = NewCatalog())
+            {
+                Assert.True(catalog.TryGet(portraitRef, out LootIconCatalog.LootIconFrames frames));
+                Assert.False(frames.Animated);
+                Assert.Equal(LootIconCatalog.ThumbSize, frames.First.Width);
+                Assert.Equal(LootIconCatalog.ThumbSize, frames.First.Height);
+
+                int redPixels = 0;
+                int transparentPixels = 0;
+                for (int y = 0; y < frames.First.Height; y++)
+                {
+                    for (int x = 0; x < frames.First.Width; x++)
+                    {
+                        Color pixel = frames.First.GetPixel(x, y);
+                        if (pixel.A == 0) transparentPixels++;
+                        if (pixel.A >= 192 && pixel.R > pixel.G + 64 && pixel.R > pixel.B + 64) redPixels++;
+                    }
+                }
+
+                Assert.True(redPixels > 0, "The eye was lost in the Native viewport.");
+                Assert.True(transparentPixels > 128, "Portrait transparency was lost.");
+            }
+        }
+
         [Fact]
         public void TryGet_ShieldCommando_NeutralArmorRendersVisibleDetail()
         {
