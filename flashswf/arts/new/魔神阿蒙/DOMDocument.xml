@@ -41,7 +41,7 @@
           <Include href="阿蒙/部件/Symbol 312.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-4062f38b"/>
           <Include href="阿蒙/部件/Symbol 313.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6245d99e"/>
           <Include href="阿蒙/部件/Symbol 314.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0e533c5f"/>
-          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1770133797"/>
+          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1796922845"/>
           <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b0a0000-af83cade"/>
           <Include href="阿蒙/二阶段/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-db271db8" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 35.xml" loadImmediate="false" itemID="6b0a0000-e0d67922" lastModified="1701332846"/>
@@ -145,7 +145,7 @@
           <Include href="阿蒙/二阶段/Symbol 331.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-f12d5870" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 332.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-d5410da1" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 333.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-b8b53985" lastModified="1701332846"/>
-          <Include href="阿蒙/二阶段/Symbol 334.xml" loadImmediate="false" itemID="6b0a0000-8e3244aa" lastModified="1796921432"/>
+          <Include href="阿蒙/二阶段/Symbol 334.xml" loadImmediate="false" itemID="6b0a0000-8e3244aa" lastModified="1796922536"/>
           <Include href="阿蒙/二阶段/Symbol 335.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-724ca1a7" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 336.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6a185158" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 337.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-ea49ac74" lastModified="1701332846"/>
@@ -176,7 +176,7 @@
           <Include href="阿蒙/二阶段/Symbol 366.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-f67d8dc6" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 367.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-29e752fe" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 368.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-a5fcfc2f" lastModified="1701332846"/>
-          <Include href="阿蒙/二阶段/Symbol 369.xml" loadImmediate="false" itemID="6b0a0000-54d6a669" lastModified="1722532999"/>
+          <Include href="阿蒙/二阶段/Symbol 369.xml" loadImmediate="false" itemID="6b0a0000-54d6a669" lastModified="1796922757"/>
           <Include href="阿蒙/二阶段/Symbol 370.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0e0385f6" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 371.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-730b726e" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 372.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-f42349b9" lastModified="1701332846"/>
@@ -310,7 +310,7 @@
                          <frames>
                               <DOMFrame index="0" keyMode="9728">
                                    <elements>
-                                        <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-一阶段" selected="true" centerPoint3DX="313" centerPoint3DY="158.4">
+                                        <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-一阶段" centerPoint3DX="313" centerPoint3DY="158.4">
                                              <matrix>
                                                   <Matrix tx="150" ty="240"/>
                                              </matrix>
@@ -318,7 +318,7 @@
                                                   <Point/>
                                              </transformationPoint>
                                         </DOMSymbolInstance>
-                                        <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-二阶段" centerPoint3DX="599.6" centerPoint3DY="151.8">
+                                        <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-二阶段" selected="true" centerPoint3DX="599.6" centerPoint3DY="151.8">
                                              <matrix>
                                                   <Matrix tx="400" ty="240"/>
                                              </matrix>
