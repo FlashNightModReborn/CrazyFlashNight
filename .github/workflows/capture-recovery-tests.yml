@@ -154,6 +154,7 @@ jobs:
             }
           }
           'Baseline: three executed assertion counterexamples confirmed.'
+          exit 0
       - name: Run candidate Host and shared safety regressions
         shell: pwsh
         run: |
