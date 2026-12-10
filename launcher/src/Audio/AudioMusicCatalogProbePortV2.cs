@@ -111,14 +111,16 @@ namespace CF7Launcher.Audio
                     return CreateResult(
                         input,
                         MusicCatalogProbeOutcomeV2.CompatibleSignalPresent,
-                        capabilityMatched);
+                        capabilityMatched,
+                        native.Result);
                 }
                 if (native.Outcome == AudioNativeV2.ProbeCompatibleSignalUnknown)
                 {
                     return CreateResult(
                         input,
                         MusicCatalogProbeOutcomeV2.CompatibleSignalUnknown,
-                        capabilityMatched);
+                        capabilityMatched,
+                        native.Result);
                 }
                 if (native.Outcome ==
                     AudioNativeV2.ProbeInconclusiveTimeoutNotUnsupported)
@@ -126,14 +128,16 @@ namespace CF7Launcher.Audio
                     return CreateResult(
                         input,
                         MusicCatalogProbeOutcomeV2.InconclusiveTimeout,
-                        capabilityMatched);
+                        capabilityMatched,
+                        native.Result);
                 }
             }
 
             return CreateResult(
                 input,
                 MapFailure(native.Result),
-                false);
+                false,
+                native.Result);
         }
 
         private static MusicCatalogProbeOutcomeV2 MapFailure(
@@ -182,13 +186,15 @@ namespace CF7Launcher.Audio
         private static MusicCatalogProbeResultV2 CreateResult(
             MusicCatalogProbeInputV2 input,
             MusicCatalogProbeOutcomeV2 outcome,
-            bool capabilityMatched)
+            bool capabilityMatched,
+            AudioNativeCallResultV2 nativeResult = null)
         {
             return new MusicCatalogProbeResultV2(
                 outcome,
                 input.CacheKey,
                 input.CapabilityDigest,
-                capabilityMatched);
+                capabilityMatched,
+                nativeResult);
         }
 
         private static bool IsUpperSha256(string value)

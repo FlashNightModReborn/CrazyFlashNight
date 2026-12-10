@@ -54,6 +54,29 @@ namespace CF7Launcher.Tests.Audio
             Assert.Equal(input.CacheKey, mapped.CacheKey);
             Assert.Equal(input.CapabilityDigest, mapped.CapabilityDigest);
             Assert.True(mapped.CapabilityMatched);
+            Assert.Same(native.Result, mapped.NativeResult);
+        }
+
+        [Theory]
+        [InlineData(AudioNativeV2.ResultNotReady)]
+        [InlineData(AudioNativeV2.ResultStaleGeneration)]
+        [InlineData(AudioNativeV2.ResultDeviceUnavailable)]
+        [InlineData(AudioNativeV2.ResultDeviceLost)]
+        public void TransientMapping_RetainsRawFailureAndRuntimeTuple(uint category)
+        {
+            AudioRuntimeProbeResultV2 native = NativeResult(
+                false, AudioNativeV2.ProbeOutcomeNone, category,
+                "audio.probe.runtime.original_message");
+            MusicCatalogProbeResultV2 mapped =
+                AudioMusicCatalogProbePortV2.MapNativeResult(ExactInput(), native);
+
+            Assert.Equal(MusicCatalogProbeOutcomeV2.NotReady, mapped.Outcome);
+            Assert.Same(native.Result, mapped.NativeResult);
+            Assert.Equal(category, mapped.NativeResult.Category);
+            Assert.Equal("audio.probe.runtime.original_message", mapped.NativeResult.MessageKey);
+            Assert.Equal("00000000-0000-4000-8000-000000000001", mapped.NativeResult.AudioSessionId);
+            Assert.Equal(1UL, mapped.NativeResult.AudioReadyGeneration);
+            Assert.Equal(1UL, mapped.NativeResult.DeviceGeneration);
         }
 
         [Theory]

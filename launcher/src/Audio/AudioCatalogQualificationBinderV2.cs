@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 using CF7Launcher.Guardian;
 
@@ -14,19 +13,35 @@ namespace CF7Launcher.Audio
     {
         internal static bool Configure(MusicCatalog catalog)
         {
+            return Configure(
+                catalog,
+                AudioEngine.ConfigureCatalogQualificationHook,
+                (request, accepted) => AudioEngine.CompleteCatalogQualification(
+                    request.AudioSessionId,
+                    request.AudioReadyGeneration,
+                    request.DeviceGeneration,
+                    request.CapabilityDigest,
+                    accepted));
+        }
+
+        internal static bool Configure(
+            MusicCatalog catalog,
+            Func<AudioCatalogQualificationHookV2, bool> configure,
+            Action<AudioCatalogQualificationRequestV2, bool> complete)
+        {
             if (catalog == null) throw new ArgumentNullException("catalog");
-            var binding = new Binding(catalog);
-            catalog.ReadyBarrierChangedV2 += binding.OnReadyBarrierChanged;
-            bool configured = AudioEngine.ConfigureCatalogQualificationHook(
-                binding.BeginCoordinatorQualification);
-            if (!configured)
-                catalog.ReadyBarrierChangedV2 -= binding.OnReadyBarrierChanged;
-            return configured;
+            if (configure == null) throw new ArgumentNullException("configure");
+            if (complete == null) throw new ArgumentNullException("complete");
+            // Ordinary file changes own only MusicCatalog's revision/admission
+            // barrier. Rebuilding audio here interrupts healthy BGM and resets the
+            // AS2 source identity. Initial/device recovery still uses this hook.
+            return configure(request => BeginQualification(catalog, request, complete));
         }
 
         private static void BeginQualification(
             MusicCatalog catalog,
-            AudioCatalogQualificationRequestV2 request)
+            AudioCatalogQualificationRequestV2 request,
+            Action<AudioCatalogQualificationRequestV2, bool> complete)
         {
             Task refresh;
             try
@@ -37,60 +52,70 @@ namespace CF7Launcher.Audio
             catch (Exception ex)
             {
                 LogFailure(ex);
-                Complete(request, false);
+                Complete(request, false, complete);
                 return;
             }
 
             if (refresh == null)
             {
-                Complete(request, false);
+                Complete(request, false, complete);
                 return;
             }
 
-            refresh.ContinueWith(
-                delegate(Task completed)
+            _ = CompleteWhenCurrentAsync(catalog, request, refresh, complete);
+        }
+
+        private static async Task CompleteWhenCurrentAsync(
+            MusicCatalog catalog,
+            AudioCatalogQualificationRequestV2 request,
+            Task refresh,
+            Action<AudioCatalogQualificationRequestV2, bool> complete)
+        {
+            bool accepted = false;
+            try
+            {
+                while (true)
                 {
-                    bool accepted = false;
-                    try
+                    Exception failure = null;
+                    try { await refresh.ConfigureAwait(false); }
+                    catch (Exception ex) { failure = ex; }
+                    request.CancellationToken.ThrowIfCancellationRequested();
+                    Task current = catalog.WaitForCurrentQualificationAsync();
+                    if (!ReferenceEquals(current, refresh))
                     {
-                        request.CancellationToken.ThrowIfCancellationRequested();
-                        if (!completed.IsCanceled && !completed.IsFaulted)
-                        {
-                            MusicCatalogProjectionV2 projection =
-                                catalog.GetProjectionV2();
-                            accepted = projection != null &&
-                                projection.Qualification != null &&
-                                projection.Qualification.IsCompleteForCapability(
-                                    request.CapabilityDigest);
-                        }
-                        else if (completed.Exception != null)
-                        {
-                            LogFailure(completed.Exception);
-                        }
+                        // A watcher refresh may supersede initial/recovery work.
+                        // Follow that existing pass; never start a retry or let an
+                        // obsolete cancellation fail the current native tuple.
+                        refresh = current;
+                        continue;
                     }
-                    catch (Exception ex)
+                    if (failure != null) throw failure;
+                    MusicCatalogProjectionV2 projection = catalog.GetProjectionV2();
+                    current = catalog.WaitForCurrentQualificationAsync();
+                    if (!ReferenceEquals(current, refresh))
                     {
-                        LogFailure(ex);
+                        refresh = current;
+                        continue;
                     }
-                    Complete(request, accepted);
-                },
-                CancellationToken.None,
-                TaskContinuationOptions.ExecuteSynchronously,
-                TaskScheduler.Default);
+                    accepted = projection != null &&
+                        projection.Qualification != null &&
+                        projection.Qualification.IsCompleteForCapability(
+                            request.CapabilityDigest);
+                    break;
+                }
+            }
+            catch (Exception ex) { LogFailure(ex); }
+            Complete(request, accepted, complete);
         }
 
         private static void Complete(
             AudioCatalogQualificationRequestV2 request,
-            bool accepted)
+            bool accepted,
+            Action<AudioCatalogQualificationRequestV2, bool> complete)
         {
             try
             {
-                AudioEngine.CompleteCatalogQualification(
-                    request.AudioSessionId,
-                    request.AudioReadyGeneration,
-                    request.DeviceGeneration,
-                    request.CapabilityDigest,
-                    accepted);
+                complete(request, accepted);
             }
             catch (Exception ex)
             {
@@ -103,46 +128,6 @@ namespace CF7Launcher.Audio
             LogManager.Log(
                 "[AudioV2] catalog qualification barrier failed: " +
                 (ex == null ? "unknown" : ex.GetType().Name));
-        }
-
-        private sealed class Binding
-        {
-            private readonly MusicCatalog _catalog;
-
-            internal Binding(MusicCatalog catalog)
-            {
-                _catalog = catalog;
-            }
-
-            internal void BeginCoordinatorQualification(
-                AudioCatalogQualificationRequestV2 request)
-            {
-                BeginQualification(_catalog, request);
-            }
-
-            internal void OnReadyBarrierChanged(
-                MusicCatalogReadyBarrierChangeV2 change)
-            {
-                if (change == null ||
-                    change.Phase != MusicCatalogReadyBarrierPhaseV2.Started)
-                {
-                    return;
-                }
-
-                try
-                {
-                    // The rebuild publishes a new native/managed tuple and queues the
-                    // existing coordinator-owned qualification hook.  That hook also
-                    // supersedes this hot refresh, so terminal notifications here must
-                    // never complete admission independently.
-                    AudioEngine.BeginCatalogRefreshRebuild(
-                        change.CapabilityDigest);
-                }
-                catch (Exception ex)
-                {
-                    LogFailure(ex);
-                }
-            }
         }
     }
 }
