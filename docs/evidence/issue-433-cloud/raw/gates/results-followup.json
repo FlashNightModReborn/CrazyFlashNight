@@ -1,0 +1,129 @@
+[
+  {
+    "name": "qualification-runner-tests",
+    "command": [
+      "node",
+      "tools/audio-v2/qualification-runner.test.js"
+    ],
+    "code": 1,
+    "durationSeconds": 7.873,
+    "tail": "    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12) {\n  code: 'ERR_INVALID_ARG_TYPE'\n}\n\nNode.js v24.22.3"
+  },
+  {
+    "name": "qualification-observer-tests",
+    "command": [
+      "node",
+      "tools/audio-v2/qualification-observer.test.js"
+    ],
+    "code": 0,
+    "durationSeconds": 1.12,
+    "tail": "ok 20 - backward seek binds a started seek result to an elapsed cursor and meter window\nok 21 - format playback requires a started result and an advancing nonzero source meter\nok 22 - stale SFX facts bind exact arm, recovery order, generation drop and unchanged counters\nok 23 - physical route annotation observes the already-switched captured endpoint\nok 24 - requestPipe opens a fresh connection and rejects noncanonical stdout\nok 25 - collector carrier round-trips through the runner tracked argv decoder\nok 26 - tracked endpoint carrier archives the exact candidate journal and reconciles live replay\nqualification-observer tests passed: 26"
+  },
+  {
+    "name": "materialize-qualification-fixtures-tests",
+    "command": [
+      "node",
+      "tools/audio-v2/materialize-qualification-fixtures.test.js"
+    ],
+    "code": 0,
+    "durationSeconds": 0.265,
+    "tail": "[PASS] second materialization is byte-identical\n[PASS] rejects tracked SFX source byte drift before trusting its inventory hash\n[PASS] rejects existing fixture byte drift\n[PASS] rejects noncanonical run id\n[PASS] rejects malformed non-MP3 truncated and trailing frame bytes\n[PASS] rejects an SFX set with no hash-bound sample of at least three seconds\n[PASS] long SFX selection is duration-first with bytes and linkage-id tie breaking\nmaterialize qualification fixtures tests passed: 8"
+  },
+  {
+    "name": "qualification-operator-tests",
+    "command": [
+      "node",
+      "tools/audio-v2/qualification-operator.test.js"
+    ],
+    "code": 0,
+    "durationSeconds": 0.165,
+    "tail": "[PASS] automated capture binding consumes the real pretty configuration artifact\n[PASS] all ten automated cases use markers snapshots exact stimuli and three captures\n[PASS] mix refuses a residual-SFX baseline before capture or fresh dispatch\n[PASS] capture cases require readiness and exact runtime tuple binding\n[PASS] prepare and run-automated bind one exclusive canonical capture directory\n[PASS] qualified long SFX binding rejects plan tamper and all-short fixture sets\n[PASS] CLI keeps preparation separate from candidate execution and human gate\nqualification operator tests passed: 12"
+  },
+  {
+    "name": "assemble-a6-evidence-tests",
+    "command": [
+      "node",
+      "tools/audio-v2/assemble-a6-evidence.test.js"
+    ],
+    "code": 0,
+    "durationSeconds": 6.702,
+    "tail": "ℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6592.274482"
+  },
+  {
+    "name": "update-qualification-dependencies-tests",
+    "command": [
+      "node",
+      "tools/audio-v2/update-qualification-dependencies.test.js"
+    ],
+    "code": 0,
+    "durationSeconds": 0.165,
+    "tail": "ℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 79.91948"
+  },
+  {
+    "name": "contract-recheck",
+    "command": [
+      "node",
+      "tools/audio-v2/validate-contract.js",
+      "--proposal-commit",
+      "307ee8d2df3dfbf21ceb4f8b53bc91541eb3cc9c",
+      "--h1-receipt",
+      "docs/evidence/audio-v2/h1-implementation-acceptance-r7.json"
+    ],
+    "code": 1,
+    "durationSeconds": 0.517,
+    "tail": "audio-v2 contract validation failed: frozen contract path differs from proposal P; raise revision and obtain a new H1: .gitattributes"
+  },
+  {
+    "name": "shipped-assets-generated-recheck",
+    "command": [
+      "node",
+      "tools/audio-v2/generate-shipped-audio-assets.js",
+      "--check"
+    ],
+    "code": 1,
+    "durationSeconds": 0.115,
+    "tail": "shipped audio inventory failed: ENOENT: no such file or directory, lstat '/workspace/scratch/ed1c0d924bba/cfn-433/sounds/恢复_音效-武器/DOMDocument.xml'"
+  },
+  {
+    "name": "shipped-assets-check-recheck",
+    "command": [
+      "node",
+      "tools/audio-v2/check-shipped-audio-assets.js"
+    ],
+    "code": 1,
+    "durationSeconds": 0.115,
+    "tail": "shipped audio inventory check failed: ENOENT: no such file or directory, lstat '/workspace/scratch/ed1c0d924bba/cfn-433/sounds/恢复_音效-武器/DOMDocument.xml'"
+  },
+  {
+    "name": "shipped-assets-tests-recheck",
+    "command": [
+      "node",
+      "tools/audio-v2/shipped-audio-assets.test.js"
+    ],
+    "code": 1,
+    "durationSeconds": 0.114,
+    "tail": "    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '/workspace/scratch/ed1c0d924bba/cfn-433/sounds/恢复_音效-武器/DOMDocument.xml'\n}\n\nNode.js v24.22.3"
+  },
+  {
+    "name": "qualification-dependencies-recheck",
+    "command": [
+      "node",
+      "tools/audio-v2/update-qualification-dependencies.js",
+      "--check"
+    ],
+    "code": 1,
+    "durationSeconds": 4.133,
+    "tail": "audio-v2 dependency update failed: qualification dependency manifest is stale; run update-qualification-dependencies.js"
+  },
+  {
+    "name": "doc-governance-first",
+    "command": [
+      "node",
+      "tools/validate-doc-governance.js",
+      "--doc-only"
+    ],
+    "code": 1,
+    "durationSeconds": 0.116,
+    "tail": "    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/workspace/scratch/ed1c0d924bba/cfn-433/scripts/FlashCS6自动化编译.md'\n}\n\nNode.js v24.22.3"
+  }
+]

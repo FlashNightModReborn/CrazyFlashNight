@@ -1,0 +1,216 @@
+{
+  "baseline": "674ea5d7213d72da167f55bb6ee930c4975fe793",
+  "byteSemantics": "tested working tree bytes; AS2 includes UTF-8 BOM",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 10576,
+      "sha256": "9c76a9392354e0b8efc4f5d5d2be3943799c32f1a12f88544f2cb71554e60e40"
+    },
+    {
+      "path": "agentsDoc/architecture.md",
+      "bytes": 76722,
+      "sha256": "8721af5dde382160580c3526a1859306320e7f8317ccf5f8494849719dd83e4d"
+    },
+    {
+      "path": "config/audio-v2/qualification-runner-dependencies.v1.json",
+      "bytes": 308143,
+      "sha256": "bccb5276dd43e96e3999a8ae35a4bd0a11f16f9d465aa5b0f90ab9f9a59153a6"
+    },
+    {
+      "path": "docs/原生音频平台-v2-格式能力桥接契约与可观测性-ADR-2026-08-09.md",
+      "bytes": 115023,
+      "sha256": "cf4ffe3624aa94c75dab4fb0f069d9858ad07321eac06a387b6842048292de5c"
+    },
+    {
+      "path": "launcher/native/audio_bridge_v2.h",
+      "bytes": 26228,
+      "sha256": "ccb075a604b37fbaab0831c45215208b8004f12c542ebffe6dd3c096f305a85c"
+    },
+    {
+      "path": "launcher/native/miniaudio_bridge.c",
+      "bytes": 184020,
+      "sha256": "f762f113facc4b92c4cba0a99e75ece587ce27fcc10415d583bfc24758bf155c"
+    },
+    {
+      "path": "launcher/native/tests/audio_bridge_v2_contract.c",
+      "bytes": 19247,
+      "sha256": "a51466a596f2d1a26eb90d81dfa9e9a47c4666dad7e97d46f321cedd04fd64cb"
+    },
+    {
+      "path": "launcher/native/tests/audio_bridge_v2_runtime_contract.c",
+      "bytes": 66038,
+      "sha256": "bdd45b286d02f195d0ab80585b4b50c3efc46e5d2deeef11984534735d631942"
+    },
+    {
+      "path": "launcher/src/Audio/AudioCatalogQualificationBinderV2.cs",
+      "bytes": 5166,
+      "sha256": "6bbc2bf69f1b0b9dab60061214f298c0412c86f613b41a396bffd268e258e58e"
+    },
+    {
+      "path": "launcher/src/Audio/AudioCoordinator.cs",
+      "bytes": 222590,
+      "sha256": "03db77898cd3425c755c97be4ab3681940d8f049c38b80318df24dfaffb0fb38"
+    },
+    {
+      "path": "launcher/src/Audio/AudioEngine.cs",
+      "bytes": 10385,
+      "sha256": "66f3e08e04823511ad977375b53201511ddacf1aa0b749a1c0b19a6766f76902"
+    },
+    {
+      "path": "launcher/src/Audio/AudioMusicCatalogProbePortV2.cs",
+      "bytes": 8868,
+      "sha256": "bc5df90ddae22538561e21dbea148db6f66318c094817674c37326cf53e1ea80"
+    },
+    {
+      "path": "launcher/src/Audio/AudioNativeV2.cs",
+      "bytes": 42240,
+      "sha256": "d3344b18041ae69ab4759023cbb6db82b01d448556be8a8e17969a4b267a15ac"
+    },
+    {
+      "path": "launcher/src/Audio/MusicCatalog.cs",
+      "bytes": 81328,
+      "sha256": "f3bc02951240b332c33256bf304ee8360c258081588958d27e6d36616bbf973f"
+    },
+    {
+      "path": "launcher/src/Guardian/JukeboxPlaybackFeed.cs",
+      "bytes": 3520,
+      "sha256": "02a83db7ec9845c36a0e8a502030a6eac2ab3179a37c310af41734bb856fc8c6"
+    },
+    {
+      "path": "launcher/src/Guardian/WebOverlayForm.cs",
+      "bytes": 453984,
+      "sha256": "70f87ff0d97761b42fe1fb54825ede4494fd42c58ef2b57156b9707338f4e576"
+    },
+    {
+      "path": "launcher/tests/Audio.Portable/Audio.Portable.csproj",
+      "bytes": 3026,
+      "sha256": "6d2aba79d25f11fca82f46979ef36b97d38f437607696940c770e90ae13c7747"
+    },
+    {
+      "path": "launcher/tests/Audio.Portable/PlatformSurfaces.cs",
+      "bytes": 960,
+      "sha256": "965f7f5dfa08fe9cf7569232a619843ed0d59f5d931a7710f752fb473a03fb87"
+    },
+    {
+      "path": "launcher/tests/Audio.Portable/README.md",
+      "bytes": 2596,
+      "sha256": "92de749fe2c9ce38f7d72ffb620396c820e4914033ac86e87142a7a763d10856"
+    },
+    {
+      "path": "launcher/tests/Audio.Portable/packages.lock.json",
+      "bytes": 3701,
+      "sha256": "39f6cd043c9ba565cae56fb918382dea86a01a3854aae25888716f73b267c1fb"
+    },
+    {
+      "path": "launcher/tests/Audio/AudioCatalogQualificationBinderV2Tests.cs",
+      "bytes": 13942,
+      "sha256": "4e2446e7dd0961ec924e9e3713460639704f96386d7fbc29dbb961c990c08286"
+    },
+    {
+      "path": "launcher/tests/Audio/AudioCoordinatorTests.cs",
+      "bytes": 125043,
+      "sha256": "7e0b800e7a0ae8bea0886045cf3f159c44e555441490d7647a829acbde76c1bb"
+    },
+    {
+      "path": "launcher/tests/Audio/AudioMusicCatalogProbePortV2Tests.cs",
+      "bytes": 9178,
+      "sha256": "8c7a69e0fa8000c80712478110f499caaa9918102aa4fda985d0ce9f79f2010d"
+    },
+    {
+      "path": "launcher/tests/Audio/AudioNativeV2LayoutTests.cs",
+      "bytes": 27432,
+      "sha256": "e68111035187a224a516c8c2577138a7a59657f3c20ebe6c59313aa6c9f01195"
+    },
+    {
+      "path": "launcher/tests/Audio/FrontdoorBgmLeaseTests.cs",
+      "bytes": 9714,
+      "sha256": "434bc1c169a3e73ba7fd4bda9ddca0ea5e75edb22e8b67a3b48fb677177dc613"
+    },
+    {
+      "path": "launcher/tests/Audio/MusicCatalogV2Tests.cs",
+      "bytes": 59411,
+      "sha256": "d01697be78d794ae0cb7a33670c232af93c63091d91e644ac77d5b838d747f21"
+    },
+    {
+      "path": "launcher/tests/Guardian/JukeboxPlaybackFeedTests.cs",
+      "bytes": 6422,
+      "sha256": "50c7580b6c9ac65dd5f92b5b8c86ec1a154b5b389de949ed725b1034f4fa6c6a"
+    },
+    {
+      "path": "launcher/tests/Launcher.Tests.csproj",
+      "bytes": 2157,
+      "sha256": "05f8671a502b2c2f0a90b632a00ede2d3f0275459db5596ca4e01c412ee0a37d"
+    },
+    {
+      "path": "launcher/web/modules/jukebox/dev/harness.html",
+      "bytes": 12581,
+      "sha256": "a492eeddd8a21883a58b3fe621a2f0d72f76a8dd7bc6d45ba9940ac7c2b4d4c4"
+    },
+    {
+      "path": "launcher/web/modules/jukebox/dev/qa-suite.js",
+      "bytes": 61387,
+      "sha256": "4d34132b013941cb9ca27dcc62f976903981b0103d4c742678b0b45940a3d7c2"
+    },
+    {
+      "path": "launcher/web/modules/jukebox/jukebox-panel.js",
+      "bytes": 74500,
+      "sha256": "84e174e349f09d07bf048ef1d9f99a7f9a83d8934ba121e0c6588ab1d6a5410c"
+    },
+    {
+      "path": "scripts/run-audio-v2-tests.ps1",
+      "bytes": 5706,
+      "sha256": "75b933cd288442ff0ead4fd9ee69c6a97e916d358aef84a9519be863a26fef55"
+    },
+    {
+      "path": "scripts/test-runners/audio-v2/TestLoader.as.template",
+      "bytes": 332,
+      "sha256": "f9b40ad159fd6f3913002cdb477189b058ae217de05c71c2ffe014f1c5874ddb"
+    },
+    {
+      "path": "scripts/展现/UI交互/UI交互_lsy_UI管理.as",
+      "bytes": 17705,
+      "sha256": "4b2c5a4e74c388c81481581076e78f8900c6bde5ab4888f096752e899870c631"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/audio/AudioBridge.as",
+      "bytes": 35089,
+      "sha256": "80b10fa594d90a0807efe2e11be971a9b4ee6f9d12224da86e3630f402ceb058"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/audio/SoundEffectManager.as",
+      "bytes": 45996,
+      "sha256": "2b7b0582f3de9c835981403c242a68562cf6f42342cc64ad5c1701947e7879fe"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/audio/test/JukeboxLifecycleTest.as",
+      "bytes": 13425,
+      "sha256": "9c5a11fd1f659ddf93155f6891bbc9d3d9b038b967984d5d8fa8057c4fb0d202"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Server/ServerManager.as",
+      "bytes": 87502,
+      "sha256": "5a61b58463ad4ec0880efc6a76a3f803a999258c331184f07a60270e2814b3e7"
+    },
+    {
+      "path": "tools/audio-v2/update-qualification-dependencies.js",
+      "bytes": 11447,
+      "sha256": "fb9a317bb50bee58606242c25bc0dc06642e7171dad7bba2c4d44c2a049e3ef1"
+    },
+    {
+      "path": "tools/audio-v2/update-qualification-dependencies.test.js",
+      "bytes": 7477,
+      "sha256": "02f8f92417f6f100cca7e9a91e2a46f1046c38de7423f83f05375c00feead528"
+    },
+    {
+      "path": "tools/run-jukebox-harness.js",
+      "bytes": 5501,
+      "sha256": "7298dc170716c08c5b7f3a65ec04f081eb9f7971dd4cb057ae0f1df7f04c1818"
+    },
+    {
+      "path": "tools/test-jukebox-lifecycle.js",
+      "bytes": 14895,
+      "sha256": "2e01c525a5cfab1426a8d5b3e2eee85dddc82b30143554497ea5dded16915881"
+    }
+  ]
+}

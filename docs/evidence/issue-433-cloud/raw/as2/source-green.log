@@ -1,0 +1,23 @@
+PASS albumLoop selects currently qualified rows only
+PASS all-grey album restores suppressed default BGM
+PASS qualification-only increment changes the next choice without rebuilding album metadata
+PASS playOnce returns to default even when both use the same URL
+PASS singleLoop ignores a natural-end notification
+PASS one available track may repeat with a new actual playback request
+PASS duplicate EOF cannot advance a pending replacement
+PASS late EOF cannot advance a newly started request
+PASS old and malformed runtime tuples cannot switch tracks
+PASS device recovery retains provenance and only current-tuple EOF can complete it
+PASS manual jukebox stop invalidates any later EOF
+PASS stage BGM that suppresses jukebox cannot advance its album
+PASS same-URL source handoff keeps playback identity and applies the new loop mode
+PASS pending same-URL scene play can be superseded by a jukebox request
+PASS mode changes after device recovery reach the restored native source
+PASS shared album index still contains unqualified metadata for scene callers
+PASS same-URL default restores its loop after a jukebox mode change
+PASS mode chosen while unavailable is applied once after same-session recovery
+PASS new audio session cannot apply a retained old-session mode
+PASS a delayed play acknowledgement cannot overwrite a newer loop mode
+{"source":"working-tree","evidence":"AS2 source-body oracle","total":20,"passed":20,"failed":0}
+JukeboxLifecycleTest Tests Passed: 29
+JukeboxLifecycleTest Tests Failed: 0

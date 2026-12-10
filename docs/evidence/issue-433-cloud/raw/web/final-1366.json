@@ -1,0 +1,318 @@
+{
+  "browser": "chromium",
+  "executablePath": "/tmp/chromium",
+  "viewport": "1366x768",
+  "qa": {
+    "results": [
+      {
+        "id": "open-close",
+        "title": "open and close lifecycle",
+        "pass": true,
+        "detail": "lifecycle ok",
+        "durationMs": 32.8
+      },
+      {
+        "id": "seed-state",
+        "title": "seed state renders after open",
+        "pass": true,
+        "detail": "seed state ok",
+        "durationMs": 76.2
+      },
+      {
+        "id": "album-chip-catalog-reconcile",
+        "title": "catalog arrival resolves seeded title album chip",
+        "pass": true,
+        "detail": "album chip reconciled",
+        "durationMs": 24.8
+      },
+      {
+        "id": "catalog-render",
+        "title": "album dropdown and track list render",
+        "pass": true,
+        "detail": "catalog render ok",
+        "durationMs": 7.5
+      },
+      {
+        "id": "track-active",
+        "title": "current track is highlighted",
+        "pass": true,
+        "detail": "active track ok",
+        "durationMs": 6.5
+      },
+      {
+        "id": "track-click",
+        "title": "clicking track sends play command",
+        "pass": true,
+        "detail": "track click ok",
+        "durationMs": 7.1
+      },
+      {
+        "id": "availability-render",
+        "title": "availability disables non-playable tracks and exposes reasons",
+        "pass": true,
+        "detail": "availability rendering ok",
+        "durationMs": 97.2
+      },
+      {
+        "id": "availability-reason-codes",
+        "title": "actual probe failures are localized and raw reasons remain inspectable",
+        "pass": true,
+        "detail": "probe failure reasons projected",
+        "durationMs": 100.3
+      },
+      {
+        "id": "availability-success-reasons",
+        "title": "successful qualification reasons never appear as playback errors",
+        "pass": true,
+        "detail": "success reasons remain informational",
+        "durationMs": 81
+      },
+      {
+        "id": "availability-click-guard",
+        "title": "synthetic and forged clicks cannot play non-available tracks",
+        "pass": true,
+        "detail": "availability click guard ok",
+        "durationMs": 66.9
+      },
+      {
+        "id": "availability-keyboard-guard",
+        "title": "keyboard activation and roving skip non-available tracks",
+        "pass": true,
+        "detail": "availability keyboard guard ok",
+        "durationMs": 76.7
+      },
+      {
+        "id": "catalog-update-availability",
+        "title": "catalogUpdate replaces and re-gates track availability",
+        "pass": true,
+        "detail": "catalog update availability ok",
+        "durationMs": 71.3
+      },
+      {
+        "id": "pause-resume",
+        "title": "pause and resume buttons toggle",
+        "pass": true,
+        "detail": "pause resume ok",
+        "durationMs": 44.5
+      },
+      {
+        "id": "pause-close-reopen",
+        "title": "host pause survives panel closure and one click resumes",
+        "pass": true,
+        "detail": "pause survives close and reopen",
+        "durationMs": 176.4
+      },
+      {
+        "id": "pause-before-first-sample",
+        "title": "unknown pause state rejects input until the first authoritative sample",
+        "pass": true,
+        "detail": "first sample admission ok",
+        "durationMs": 11.8
+      },
+      {
+        "id": "pause-host-projection",
+        "title": "host distinguishes paused from stopped and corrects rejected local intent",
+        "pass": true,
+        "detail": "host pause projection ok",
+        "durationMs": 111.1
+      },
+      {
+        "id": "active-scroll-upscaled",
+        "title": "active track centers with enlarged PanelScale",
+        "pass": true,
+        "detail": "scaled active scroll ok: 1536x864",
+        "durationMs": 1190.9
+      },
+      {
+        "id": "active-scroll-downscaled",
+        "title": "active track centers with reduced PanelScale",
+        "pass": true,
+        "detail": "scaled active scroll ok: 819x576",
+        "durationMs": 544.2
+      },
+      {
+        "id": "stop",
+        "title": "stop button sends stop command",
+        "pass": true,
+        "detail": "stop and standby ok",
+        "durationMs": 106.9
+      },
+      {
+        "id": "volume-sliders",
+        "title": "volume sliders send commands",
+        "pass": true,
+        "detail": "volume sliders ok",
+        "durationMs": 6.2
+      },
+      {
+        "id": "settings-toggle",
+        "title": "override and trueRandom toggle",
+        "pass": true,
+        "detail": "settings toggle ok",
+        "durationMs": 6.4
+      },
+      {
+        "id": "play-mode",
+        "title": "play mode radio switches",
+        "pass": true,
+        "detail": "play mode ok",
+        "durationMs": 6.7
+      },
+      {
+        "id": "help-modal",
+        "title": "help button opens modal and loads help",
+        "pass": true,
+        "detail": "help modal ok",
+        "durationMs": 85.1
+      },
+      {
+        "id": "no-settings-scroll",
+        "title": "settings panel fits without scrollbar",
+        "pass": false,
+        "detail": "settings has no overflow scrollHeight=352 clientHeight=348",
+        "durationMs": 6.7
+      },
+      {
+        "id": "album-scrollbar-styled",
+        "title": "album dropdown scrollbar is styled",
+        "pass": true,
+        "detail": "album scrollbar styled",
+        "durationMs": 7.3
+      },
+      {
+        "id": "track-pending",
+        "title": "clicked track shows pending until bgm confirms",
+        "pass": true,
+        "detail": "track pending ok",
+        "durationMs": 127.6
+      },
+      {
+        "id": "album-groups",
+        "title": "all view groups tracks by album with sticky headers",
+        "pass": true,
+        "detail": "album groups ok",
+        "durationMs": 7.8
+      },
+      {
+        "id": "theme-toggle",
+        "title": "phosphor theme radio switches and persists locally",
+        "pass": true,
+        "detail": "theme radio ok",
+        "durationMs": 18
+      },
+      {
+        "id": "led-state",
+        "title": "LED reflects playing and paused states",
+        "pass": true,
+        "detail": "led state ok",
+        "durationMs": 47.5
+      },
+      {
+        "id": "keyboard-track",
+        "title": "track list keyboard navigation and play",
+        "pass": true,
+        "detail": "keyboard track ok",
+        "durationMs": 97.9
+      },
+      {
+        "id": "keyboard-slider",
+        "title": "volume slider arrow keys adjust and send",
+        "pass": true,
+        "detail": "keyboard slider ok",
+        "durationMs": 6.3
+      },
+      {
+        "id": "keyboard-seek",
+        "title": "progress bar arrow keys seek",
+        "pass": true,
+        "detail": "keyboard seek ok",
+        "durationMs": 45.5
+      },
+      {
+        "id": "keyboard-settings",
+        "title": "settings rows activate via Enter/Space with aria-checked sync",
+        "pass": true,
+        "detail": "keyboard settings ok",
+        "durationMs": 11.7
+      },
+      {
+        "id": "keyboard-album-dropdown",
+        "title": "album dropdown keyboard open, navigate, select, esc close",
+        "pass": true,
+        "detail": "keyboard album dropdown ok",
+        "durationMs": 58.3
+      },
+      {
+        "id": "esc-layered",
+        "title": "esc closes help modal first, panel only when no overlay",
+        "pass": true,
+        "detail": "esc layered ok",
+        "durationMs": 6.7
+      },
+      {
+        "id": "help-focus",
+        "title": "help modal traps tab and restores focus on close",
+        "pass": true,
+        "detail": "help focus ok",
+        "durationMs": 179.3
+      },
+      {
+        "id": "help-markdown-styled",
+        "title": "help content uses themed markdown typography",
+        "pass": true,
+        "detail": "help markdown styled ok",
+        "durationMs": 81.2
+      }
+    ],
+    "passed": 36,
+    "failed": 1,
+    "total": 37
+  },
+  "failedRequests": [],
+  "brokenImages": [],
+  "pageErrors": [],
+  "consoleLogs": [
+    "error: [Panels] required Icons loader is unavailable",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true",
+    "log: [Panels] open called: id=jukebox, _active=null, registered=true"
+  ]
+}
