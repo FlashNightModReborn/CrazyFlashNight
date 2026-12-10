@@ -1,0 +1,123 @@
+﻿catalogId,unlockLevel,name,type,style,eligibility,pipeline,nativeSequences,commandFeature,parentSkill,cooldownMs,mpCost,linkages,runtimeReachability
+0,1,小跳,武术,,excluded_evasion_or_defense,shortcut_or_non_action,,,,1000,5,技能容器-小跳,source_linked_not_native_executed
+1,1,兴奋剂,内功,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,2000,20,技能容器-兴奋剂,source_linked_not_native_executed
+2,10,铁布衫,内功-内力,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,5000,30,技能容器-铁布衫,source_linked_not_native_executed
+3,15,闪现,武术-内力,,excluded_evasion_or_defense,shortcut_or_non_action,,,,2000,10,技能容器-闪现,source_linked_not_native_executed
+4,25,一瞬千击,神功-内力,fist,detonator_only,shortcut_or_non_action,,,,5000,50,技能容器-一瞬千击,source_linked_not_native_executed
+5,5,霸体,武术-内力,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,20000,40,技能容器-霸体,source_linked_not_native_executed
+6,30,觉醒霸体,神功-内力,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,20000,60,技能容器-觉醒霸体,source_linked_not_native_executed
+7,45,觉醒不坏金身,神功,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,30000,100,技能容器-觉醒不坏金身,source_linked_not_native_executed
+8,1,寸拳,武术-空手,fist,native_command_only,active_command,FORWARD+B_PRESS,fistcombo.cunquan,,5000,20,技能容器-寸拳,source_linked_not_native_executed
+9,1,气动波,武术-内力,fist,native_command_only,active_command,DOWN_FORWARD+B_PRESS,fistcombo.qidongbo,,5000,20,技能容器-气动波,source_linked_not_native_executed
+10,1,踩人,武术-空手&内力,fist,native_command_only,active_command,DOWN_BACK+B_PRESS,fistcombo.cairen,,5000,15,技能容器-踩人,source_linked_not_native_executed
+11,10,日字冲拳,武术-空手&内力,fist,native_command_only,active_command,SHIFT_FORWARD+B_PRESS,fistcombo.rizichongquan,,5000,20,技能容器-日字冲拳,source_linked_not_native_executed
+12,10,组合拳,武术-空手,fist,native_command_only,active_command,UP_FORWARD+B_PRESS,fistcombo.zuhequan,,5000,15,技能容器-组合拳,source_linked_not_native_executed
+13,20,旋风腿,武术-空手,fist,native_command_only,active_command,UP_BACK+B_PRESS,fistcombo.xuanfengtui,,6000,50,技能容器-旋风腿,source_linked_not_native_executed
+14,20,虎拳,武术-空手,fist,native_command_only,active_command,UP+B_PRESS,fistcombo.huquan,,8000,30,技能容器-虎拳,source_linked_not_native_executed
+15,30,兽王崩拳,武术-空手,fist,native_command_only,active_command,BACK+B_PRESS,fistcombo.shouwangbengquan,,10000,60,技能容器-兽王崩拳,source_linked_not_native_executed
+16,5,瞬步斩,剑术-锋利度&内力,blade,native_command_only,active_command,FORWARD+B_PRESS,bladecombo.shunbuzhan,,5000,20,技能容器-瞬步斩,source_linked_not_native_executed
+17,10,凶斩,剑术-锋利度&内力,blade,native_command_only,active_command,DOWN+B_PRESS,bladecombo.xiongzhan,,5000,20,技能容器-凶斩,source_linked_not_native_executed
+18,20,火舞旋风,剑术-锋利度&内力,blade,native_command_only,active_command,DOWN_FORWARD+B_PRESS,bladecombo.huwuxuanfeng,,8000,50,技能容器-火舞旋风,source_linked_not_native_executed
+19,25,拔刀术,剑术-锋利度&内力,blade,native_command_only,active_command,SHIFT_FORWARD+B_PRESS,bladecombo.badaoshu,,6000,40,技能容器-拔刀术,source_linked_not_native_executed
+20,30,龙斩,武术&剑术-内力&锋利度,blade,detonator_only,shortcut_or_non_action,,,,30000,80,技能容器-龙斩,source_linked_not_native_executed
+21,35,六连,剑术-锋利度&内力,blade,detonator_only,shortcut_or_non_action,,,,12000,120,技能容器-六连,source_linked_not_native_executed
+22,50,空间斩,剑术-锋利度&内力,blade,detonator_only,shortcut_or_non_action,,,,25000,200,技能容器-空间斩,source_linked_not_native_executed
+23,1,迅斩,剑术-锋利度,blade,native_command_only,active_command,UP+B_PRESS,bladecombo.xunzhan,,5000,20,技能容器-迅斩,source_linked_not_native_executed
+24,10,震地,武术-内力,fist,native_command_only,active_command,DOWN+B_PRESS,fistcombo.zhendi,,5000,30,技能容器-震地,source_linked_not_native_executed
+25,30,地震,武术-内力,fist,ordinary_shortcut,shortcut_or_non_action,,,,10000,60,技能容器-地震,source_linked_not_native_executed
+26,50,觉醒震地,神功-内力,fist,detonator_only,shortcut_or_non_action,,,,25000,150,技能容器-觉醒震地,source_linked_not_native_executed
+27,10,追猎射击,枪术-子弹威力,,excluded_gun_style,shortcut_or_non_action,,,,15000,50,技能容器-追猎射击,source_linked_not_native_executed
+28,15,翻滚换弹,枪术,,excluded_gun_style,shortcut_or_non_action,,,,12000,70,技能容器-翻滚换弹,source_linked_not_native_executed
+29,25,火力支援,枪术-轰炸,,excluded_gun_style,shortcut_or_non_action,,,,15000,40,技能容器-火力支援,source_linked_not_native_executed
+30,30,战术目镜,枪术-子弹威力,,excluded_gun_style,shortcut_or_non_action,,,,30000,100,技能容器-战术目镜,source_linked_not_native_executed
+31,50,上帝之杖,枪术-轰炸,,excluded_gun_style,shortcut_or_non_action,,,,20000,100,技能容器-上帝之杖,source_linked_not_native_executed
+32,35,死亡绽放,枪术-子弹威力,,excluded_gun_style,shortcut_or_non_action,,,,18000,80,技能容器-死亡绽放,source_linked_not_native_executed
+33,20,时间停止,超能力,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,50000,150,技能容器-时间停止,source_linked_not_native_executed
+34,5,波动拳,被动,fist,native_command_only,passive_command,DOWN_FORWARD+A_PRESS,,波动拳,0,0,空手攻击容器-波动拳,source_linked_not_native_executed
+35,15,不卸之力,龙吼-内力,,gray_excluded_pending_decision,shortcut_or_non_action,,,,5000,30,技能容器-不卸之力,source_linked_not_native_executed
+36,15,重力场,超能力,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,15000,30,技能容器-重力场,source_linked_not_native_executed
+37,25,重力井,超能力,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,36000,100,技能容器-重力井,source_linked_not_native_executed
+38,35,王之财宝,超能力,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,20000,120,技能容器-王之财宝,source_linked_not_native_executed
+39,15,扭转乾坤,内功-内力,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,20000,50,技能容器-扭转乾坤,source_linked_not_native_executed
+40,50,背摔,投技,,gray_excluded_pending_decision,shortcut_or_non_action,,,,10000,20,技能容器-背摔,source_linked_not_native_executed
+41,50,抱腿摔,投技,,gray_excluded_pending_decision,shortcut_or_non_action,,,,10000,25,技能容器-抱腿摔,source_linked_not_native_executed
+42,5,诛杀步,被动,,excluded_evasion_or_defense,passive_command,SHIFT_FORWARD,,诛杀步,0,0,空手攻击容器-诛杀步,source_linked_not_native_executed
+43,5,幻影剑舞,被动,blade,native_command_only,passive_command,SHIFT_UP_FORWARD+A_PRESS,,幻影剑舞,0,0,兵器攻击容器-幻影剑舞,source_linked_not_native_executed
+44,5,见切,被动,,excluded_evasion_or_defense,passive_command,SHIFT_BACK,,见切,0,0,兵器攻击容器-见切后撤,source_linked_not_native_executed
+45,35,龟派气功,武术-内力,fist,detonator_only,shortcut_or_non_action,,,,15000,100,技能容器-龟派气功,source_linked_not_native_executed
+46,5,猎影十字,被动,blade,native_command_only,passive_command,DOWN_BACK+A_PRESS,,猎影十字,0,0,兵器攻击容器-猎影十字,source_linked_not_native_executed
+47,5,百万突刺,被动,blade,native_command_only,passive_command,SHIFT_FORWARD+A_PRESS,,百万突刺,0,0,兵器攻击容器-百万突刺,source_linked_not_native_executed
+48,5,升龙拳,被动&主动,fist,ordinary_shortcut,shortcut_or_non_action,,,,3000,20,技能容器-升龙拳,source_linked_not_native_executed
+49,5,裂地拳,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+50,15,拳脚空中连招,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+51,5,上挑,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+52,5,下劈,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+53,15,刀剑空中连招,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+54,5,蓄力重劈,被动,blade,native_command_only,passive_command,SHIFT_DOWN+A_PRESS,,蓄力重劈,0,0,兵器攻击容器-蓄力重劈,source_linked_not_native_executed
+55,35,径庭拳/黑闪,武术-空手&内力,fist,detonator_only,shortcut_or_non_action,,,,5000,100,技能容器-径庭拳/黑闪,source_linked_not_native_executed
+56,5,移动射击,被动&主动,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,20000,20,技能容器-移动射击,source_linked_not_native_executed
+57,10,能量盾,科技,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,60000,100,技能容器-能量盾,source_linked_not_native_executed
+58,15,轰炸专家,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+59,15,枪械师,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+60,1,刀剑攻击,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+61,1,枪械攻击,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+62,1,拳脚攻击,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+63,1,口才,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+64,1,铁匠,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+65,1,炼金,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+66,1,聚气,武术-内力,,excluded_auxiliary_or_other_style,shortcut_or_non_action,,,,20000,0,技能容器-聚气,source_linked_not_native_executed
+67,1,独行者,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+68,1,解密,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+69,1,烹饪,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+70,1,逆向,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+71,10,驾驶,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+72,15,冲击连携,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+73,15,内力爆发,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+74,5,剑气释放,被动,blade,native_command_only,passive_command,DOWN_FORWARD+A_PRESS,,,0,0,兵器攻击容器-剑气释放,source_linked_not_native_executed
+75,5,贯穿突刺,被动,blade,native_command_only,passive_command,DOUBLE_TAP_FORWARD,,贯穿突刺,0,0,兵器攻击容器-贯穿突刺,source_linked_not_native_executed
+76,20,次元斩,被动,blade,native_command_only,passive_command,DOWN+C_PRESS,,次元斩,0,0,兵器攻击容器-次元斩,source_linked_not_native_executed
+77,5,月光斩,被动,blade,native_command_only,passive_command,UP+A_PRESS,,月光斩,0,0,兵器攻击容器-月光斩,source_linked_not_native_executed
+78,5,粉碎切割,被动,blade,native_command_only,passive_command,UP+C_PRESS,,粉碎切割,0,0,兵器攻击容器-粉碎切割,source_linked_not_native_executed
+79,5,十六夜月华,被动,blade,native_command_only,passive_command,UP_BACK+A_PRESS,,十六夜月华,0,0,兵器攻击容器-十六夜月华,source_linked_not_native_executed
+80,5,后撤步,被动,,excluded_evasion_or_defense,passive_command,SHIFT_BACK,,后撤步,0,0,空手攻击容器-后撤步,source_linked_not_native_executed
+81,5,燃烧指节,被动,fist,native_command_only,passive_command,UP_FORWARD+A_PRESS,,燃烧指节,0,0,空手攻击容器-燃烧指节,source_linked_not_native_executed
+82,5,能量喷泉,被动,fist,native_command_only,passive_command,SHIFT_DOWN+A_PRESS,,能量喷泉,0,0,空手攻击容器-能量喷泉,source_linked_not_native_executed
+83,5,连环踢,被动,fist,native_command_only,passive_command,UP+A_PRESS,,连环踢,0,0,空手攻击容器-连环踢,source_linked_not_native_executed
+84,5,回旋踢,被动,fist,native_command_only,passive_command,DOWN+A_PRESS,,回旋踢,0,0,空手攻击容器-回旋踢,source_linked_not_native_executed
+85,15,后射,被动,,excluded_gun_style,pistol_command_excluded,,,,0,0,手枪搓招容器-后射 | 手枪搓招容器-后射2,source_linked_not_native_executed
+86,15,多重打击,被动,,excluded_gun_style,pistol_command_excluded,,,,0,0,手枪搓招容器-多重打击 | 手枪搓招容器-多重打击2,source_linked_not_native_executed
+87,5,后跳射击,被动,,excluded_gun_style,pistol_command_excluded,,,,0,0,手枪搓招容器-后跳射击 | 手枪搓招容器-后跳射击2,source_linked_not_native_executed
+88,5,瞬踢追射,被动,,excluded_gun_style,pistol_command_excluded,,,,0,0,手枪搓招容器-瞬踢追射 | 手枪搓招容器-瞬踢追射2,source_linked_not_native_executed
+89,10,后撩上射,被动,,excluded_gun_style,pistol_command_excluded,,,,0,0,手枪搓招容器-后撩上射 | 手枪搓招容器-后撩上射2,source_linked_not_native_executed
+90,5,换弹打击,被动,,excluded_gun_style,pistol_command_excluded,,,,0,0,手枪搓招容器-换弹打击 | 手枪搓招容器-换弹打击2,source_linked_not_native_executed
+91,1,空手搓招开关,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+92,1,冷兵器搓招开关,被动,,excluded_passive_or_basic_derive,shortcut_or_non_action,,,,0,0,,non_container_or_not_resolved_in_this_scope
+,,交叉斩,weapon-module action variant,blade,native_command_only,passive_command,DOWN_BACK+A_PRESS,,猎影十字,,,兵器攻击容器-交叉斩,source_linked_not_native_executed
+,,交叠,weapon-module action variant,,excluded_evasion_or_defense,passive_command,SHIFT_BACK,,见切,,,兵器攻击容器-交叠,source_linked_not_native_executed
+,,全垒打,weapon-module action variant,blade,native_command_only,passive_command,UP+A_PRESS,,月光斩,,,兵器攻击容器-全垒打,source_linked_not_native_executed
+,,千山破晓钟,weapon-module action variant,blade,native_command_only,passive_command,,,十六夜月华,,,兵器攻击容器-千山破晓钟,source_linked_not_native_executed
+,,双剑气,weapon-module action variant,blade,native_command_only,passive_command,DOWN_FORWARD+A_PRESS,,,,,兵器攻击容器-双剑气,source_linked_not_native_executed
+,,双旋轮切,weapon-module action variant,blade,native_command_only,passive_command,UP+C_PRESS,,粉碎切割,,,兵器攻击容器-双旋轮切,source_linked_not_native_executed
+,,双龙连斩,weapon-module action variant,blade,native_command_only,passive_command,UP_BACK+A_PRESS,,十六夜月华,,,兵器攻击容器-双龙连斩,source_linked_not_native_executed
+,,回旋刃,weapon-module action variant,blade,native_command_only,passive_command,SHIFT_FORWARD+A_PRESS,,百万突刺,,,兵器攻击容器-回旋刃,source_linked_not_native_executed
+,,外斩劈裂,weapon-module action variant,blade,native_command_only,passive_command,UP+A_PRESS,,月光斩,,,兵器攻击容器-外斩劈裂,source_linked_not_native_executed
+,,微风拂柳,weapon-module action variant,,excluded_evasion_or_defense,passive_command,SHIFT_BACK,,见切,,,兵器攻击容器-微风拂柳,source_linked_not_native_executed
+,,无双击,weapon-module action variant,blade,native_command_only,passive_command,UP+A_PRESS,,月光斩,,,兵器攻击容器-无双击,source_linked_not_native_executed
+,,日曜三段突,weapon-module action variant,blade,native_command_only,passive_command,,,十六夜月华,,,兵器攻击容器-日曜三段突,source_linked_not_native_executed
+,,狂乱龙卷,weapon-module action variant,blade,native_command_only,passive_command,UP+C_PRESS,,粉碎切割,,,兵器攻击容器-狂乱龙卷,source_linked_not_native_executed
+,,狂暴切割,weapon-module action variant,blade,native_command_only,passive_command,SHIFT_UP_FORWARD+A_PRESS,,幻影剑舞,,,兵器攻击容器-狂暴切割,source_linked_not_native_executed
+,,疾影上挑,weapon-module action variant,blade,native_command_only,passive_command,UP+A_PRESS,,月光斩,,,兵器攻击容器-疾影上挑,source_linked_not_native_executed
+,,疾影剑气,weapon-module action variant,blade,native_command_only,passive_command,DOWN_FORWARD+A_PRESS,,,,,兵器攻击容器-疾影剑气,source_linked_not_native_executed
+,,疾影剑舞,weapon-module action variant,blade,native_command_only,passive_command,SHIFT_UP_FORWARD+A_PRESS,,幻影剑舞,,,兵器攻击容器-疾影剑舞,source_linked_not_native_executed
+,,疾影十字,weapon-module action variant,blade,native_command_only,passive_command,,,猎影十字,,,兵器攻击容器-疾影十字,source_linked_not_native_executed
+,,疾影后撤,weapon-module action variant,,excluded_evasion_or_defense,passive_command,SHIFT_BACK,,见切,,,兵器攻击容器-疾影后撤,source_linked_not_native_executed
+,,疾影突进,weapon-module action variant,blade,native_command_only,passive_command,DOUBLE_TAP_FORWARD,,贯穿突刺,,,兵器攻击容器-疾影突进,source_linked_not_native_executed
+,,疾空旋风破,weapon-module action variant,blade,native_command_only,passive_command,UP+C_PRESS,,粉碎切割,,,兵器攻击容器-疾空旋风破,source_linked_not_native_executed
+,,百裂刺,weapon-module action variant,blade,native_command_only,passive_command,SHIFT_FORWARD+A_PRESS,,百万突刺,,,兵器攻击容器-百裂刺,source_linked_not_native_executed
+,,空坠强袭,weapon-module action variant,blade,native_command_only,passive_command,DOWN_BACK+A_PRESS,,猎影十字,,,兵器攻击容器-空坠强袭,source_linked_not_native_executed
+,,迅捷连斩,weapon-module action variant,blade,native_command_only,passive_command,UP_BACK+A_PRESS,,十六夜月华,,,兵器攻击容器-迅捷连斩,source_linked_not_native_executed
+,,迷踪连刺,weapon-module action variant,blade,native_command_only,passive_command,SHIFT_FORWARD+A_PRESS,,百万突刺,,,兵器攻击容器-迷踪连刺,source_linked_not_native_executed
+,,追地祀,weapon-module action variant,blade,native_command_only,passive_command,DOWN+C_PRESS,,次元斩,,,兵器攻击容器-追地祀,source_linked_not_native_executed
+,,重架,weapon-module action variant,,excluded_evasion_or_defense,passive_command,SHIFT_BACK,,见切,,,兵器攻击容器-重架,source_linked_not_native_executed
+,,飞沙走石,weapon-module action variant,blade,native_command_only,passive_command,DOWN_FORWARD+A_PRESS,,,,,兵器攻击容器-飞沙走石,source_linked_not_native_executed
+,,飞跃砸击,weapon-module action variant,blade,native_command_only,passive_command,DOUBLE_TAP_FORWARD,,贯穿突刺,,,兵器攻击容器-飞跃砸击,source_linked_not_native_executed

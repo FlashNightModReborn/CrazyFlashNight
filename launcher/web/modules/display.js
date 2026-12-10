@@ -119,7 +119,7 @@
 
       if (!st) {
         if (storagePill) { storagePill.textContent = '待连接'; storagePill.dataset.tone = 'muted'; }
-        if (storageUsage) storageUsage.textContent = '正在读取本机 Flash 存储状态（需新版宿主支持）…';
+        if (storageUsage) storageUsage.textContent = '正在读取本机 Flash 存储状态（需新版启动器支持）…';
         if (storageFill) { storageFill.style.width = '0%'; storageFill.dataset.tone = 'muted'; }
         for (var k = 0; k < btns.length; k++) {
           btns[k].disabled = true;
@@ -131,7 +131,11 @@
 
       var fmtSize = app.formatFlashStorageSize || function (b) { return b + ' B'; };
       var fmtLimit = app.formatFlashStorageLimit || function (s) { return s.unlimited ? '无限制' : s.limitKb + ' KB'; };
-      var fmtErr = app.formatFlashStorageError || function (e) { return String(e || ''); };
+      var fmtErr = app.formatFlashStorageError || function (e) {
+        return (typeof PlayerCopy !== 'undefined' && PlayerCopy)
+          ? PlayerCopy.text(e, { domain: 'settings', verb: '更新存储上限', fallback: '存储上限更新失败，请稍后重试。' })
+          : '存储上限更新失败，请稍后重试。';
+      };
 
       var tone = st.status === 'ok'
         ? (st.unlimited ? 'ok' : 'ok')

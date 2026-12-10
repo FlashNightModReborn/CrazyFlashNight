@@ -291,7 +291,7 @@
             var missing = (requires === 'item' && !selectedItem) || (requires === 'unit' && !selectedUnit);
             button.disabled = !canWrite || missing || !!unresolved || writeBusy;
         });
-        if (state.challengeMode) setStatus('挑战模式中写操作不可用。', 'error');
+        if (state.challengeMode) setStatus('挑战模式下不可使用修改功能。', 'error');
         else if (!state.saveAvailable) setStatus('存档系统尚未就绪。', 'error');
     }
 
@@ -338,13 +338,13 @@
     function writeRequest(cmd, extra, closeOnSuccess) {
         if (!mux) return;
         if (unresolved) { setStatus('请先核对上次操作。', 'error'); return; }
-        if (writeBusy) { setStatus('上一项写操作仍在处理中。', 'warn'); return; }
+        if (writeBusy) { setStatus('上一项操作还在进行，请稍等。', 'warn'); return; }
         var operationId = makeOperationId();
         var payload = {v:1, token:token, operationId:operationId, expectedRevision:revision};
         for (var key in extra) if (Object.prototype.hasOwnProperty.call(extra, key)) payload[key] = extra[key];
         writeBusy = true; closeAfterWrite = closeOnSuccess === true;
         root.querySelectorAll('[data-write]').forEach(function(button) { button.disabled = true; });
-        setStatus('正在请求 AS2…', 'pending');
+        setStatus('正在执行修改…', 'pending');
         var issued = request(cmd, payload, function(result) {
             writeBusy = false;
             var normalized = Runtime.normalizeWrite(result, cmd, token, operationId);
@@ -366,7 +366,7 @@
                 loadSnapshot(false);
             } else if (normalized.requiresReconcile || normalized.error === 'apply_ambiguous') {
                 setUnresolved(token, operationId);
-                setStatus('写操作结果未确认，已冻结后续写。', 'error');
+                setStatus('上次修改结果未确认，已暂停后续修改，请先核对。', 'error');
             } else {
                 setStatus(messageFor(normalized.error), 'error');
                 if (snapshot) updateSnapshot();
@@ -706,19 +706,33 @@
 
     function messageFor(error) {
         var messages = {
-            unsupported_domain:'请求域无效。', unsupported_cmd:'命令不受支持。', unsupported_version:'协议版本不一致。',
-            invalid_payload:'参数无效。', invalid_owner:'面板实例已失效。', disconnected:'游戏连接不可用。',
-            timeout:'AS2 未在时限内确认。', not_sent:'请求未能发送。', client_timeout:'AS2 未在时限内确认。',
-            malformed_response:'回包无法验证。', reconcile_required:'请先核对上次操作。', apply_ambiguous:'结果未确认。',
-            stale_token:'会话已失效。', stale_revision:'状态已变化，请刷新。', context_changed:'场景或存档已切换。',
-            invalid_balance:'余额无法安全写入。', item_unavailable:'物品不可生产。', quantity_overflow:'数量超过上限。',
+            unsupported_domain:'当前版本不支持这项操作，请重启游戏后再试。',
+            unsupported_cmd:'当前版本不支持这项操作，请重启游戏后再试。',
+            unsupported_version:'界面与游戏版本不一致，请重启游戏后再试。',
+            invalid_payload:'输入参数无效，请检查后重试。',
+            invalid_owner:'界面内容已过期，请重新打开。',
+            disconnected:'与游戏的连接已断开，请稍后重试。',
+            timeout:'游戏响应超时，还不确定修改是否完成；请先核对结果。',
+            not_sent:'没有连上游戏，这次修改没有发出，请稍后重试。',
+            client_timeout:'游戏响应超时，还不确定修改是否完成；请先核对结果。',
+            malformed_response:'游戏没有正确回应，请刷新后重试。',
+            reconcile_required:'请先核对上次操作结果。',
+            apply_ambiguous:'还不确定修改是否完成，请先核对结果。',
+            stale_token:'界面内容已过期，请重新打开。',
+            stale_revision:'游戏数据已经变化，请刷新后重试。',
+            context_changed:'场景或存档已切换，请重新打开。',
+            invalid_balance:'金额数据异常，暂时无法修改余额。',
+            item_unavailable:'物品不可生产。', quantity_overflow:'数量超过上限。',
             pickup_unavailable:'拾取物系统未就绪。', actor_unavailable:'角色不在场景。', stage_unavailable:'没有可操作关卡。',
             wave_unavailable:'没有可完成波次。', task_unavailable:'任务系统不可用。', unit_unavailable:'兵种不可生成。',
             merc_pool_empty:'雇佣池为空。', merc_pool_invalid:'雇佣池结构异常。', spawn_unavailable:'生成函数未就绪。',
             spawn_failed:'生成失败。', navigation_unavailable:'场景转场未就绪。', not_allowed:'当前场景不允许。',
-            challenge_mode:'挑战模式不可写。', save_unavailable:'存档系统未就绪。', not_applied:'上次操作未执行。'
+            challenge_mode:'挑战模式下不可修改。', save_unavailable:'存档系统未就绪。', not_applied:'上次操作未执行。'
         };
-        return messages[error] || '操作未完成。';
+        if (Object.prototype.hasOwnProperty.call(messages, error)) return messages[error];
+        return (typeof PlayerCopy !== 'undefined' && PlayerCopy)
+            ? PlayerCopy.text(error, {domain:'modifier', fallback:'操作未完成。'})
+            : '操作未完成。';
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

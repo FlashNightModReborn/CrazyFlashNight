@@ -114,9 +114,12 @@ var CookingPanel = (function() {
     function buildDOM() {
         _el = document.createElement('div');
         _el.className = 'cooking-panel';
+        _el.setAttribute('data-feedback-host', '');
+        _el.setAttribute('data-feedback-theme', 'paper');
 
         var header = document.createElement('header');
         header.className = 'cooking-header';
+        header.setAttribute('data-feedback-anchor', '');
         var brand = document.createElement('div');
         brand.className = 'cooking-brand';
         brand.innerHTML = '<span class="cooking-kicker">基地厨房</span><h1>烹饪</h1>';
@@ -227,7 +230,7 @@ var CookingPanel = (function() {
             if (generation !== _generation || !_el) return;
             if (!response || !response.success) {
                 setStatus('读取失败', 'error');
-                toast(errorMessage(response && response.error));
+                toast(errorMessage(response && response.error), 'error', {code:response && response.error, domain:'cooking'});
                 renderRight(); return;
             }
             _snapshot = response;
@@ -286,7 +289,7 @@ var CookingPanel = (function() {
         });
         if (!callId) {
             setStatus('发送失败', 'error');
-            toast('合成通道不可用，请关闭后重试。');
+            toast('合成通道不可用，请关闭后重试。', 'error', {code:'not_sent', domain:'cooking'});
         }
     }
 
@@ -466,7 +469,7 @@ var CookingPanel = (function() {
                 var errMsg = errorMessage(response && response.error);
                 _preview = null;
                 _commitFeedback = errMsg;
-                toast(errMsg, 'error');
+                toast(errMsg, 'error', {code:response && response.error, domain:'cooking'});
             } else {
                 _preview = response;
             }
@@ -523,7 +526,7 @@ var CookingPanel = (function() {
             }
             var errMsg = errorMessage(response && response.error);
             cue('rejected');
-            toast(errMsg, 'error', {silent:true});
+            toast(errMsg, 'error', {silent:true, code:response && response.error, domain:'cooking'});
             _commitFeedback = errMsg;
             _preview = null;
             renderRight();
@@ -1064,15 +1067,12 @@ var CookingPanel = (function() {
         var messages = {category_not_found:'未找到烹饪分类。', recipe_not_found:'菜谱已变化。',
             item_not_found:'未找到该材料或菜品。', level_locked:'角色等级与逆向等级不足。',
             infrastructure_locked:'厨具未就绪，需要先在基地建造对应烹饪设备。',
-            material_missing:'所需材料不足。', insufficient_money:'金币不足。',
-            insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
-            stale_state:'物品状态已变化，请重新核对。', batch_not_supported:'该菜品只能逐份烹饪。',
+            batch_not_supported:'该菜品只能逐份烹饪。',
             mod_return_failed:'已装插件无法安全返还。请换用未装插件的装备，或在战备箱备好后启用直扣。',
-            busy:'厨房正在处理另一项烹饪。', reconcile_required:'上次提交结果需要重新核对。',
-            stale_snapshot:'菜谱目录已更新，请重新同步。',
-            malformed_response:'回包不完整。', timeout:'烹饪响应超时。',
-            client_timeout:'烹饪响应超时。', disconnected:'连接已断开。'};
-        return messages[error] || '烹饪操作失败，请重试。';
+            stale_snapshot:'菜谱目录已更新，请重新同步。'};
+        return messages[error] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(error, {domain:'cooking', fallback:'烹饪操作失败，请重试。'})
+            : '烹饪操作失败，请重试。');
     }
 
     function toast(message, severity, opts) { if (_host && _host.toast) _host.toast(message, severity, opts); }

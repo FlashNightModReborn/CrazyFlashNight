@@ -71,7 +71,7 @@
 2. **主线关卡**：该关卡对应的主线 id 落在 `mainlineBands` 哪个区间，就是哪个阶段。主线序号严格递增，分界明确。
 3. **支线关卡**：取该支线链上最近的**前置主线 id**（支线本身没要求主线 id 时，用它链上前一个任务的），按区间定档后 **+1**。
 4. **没有对应支线的关卡**：按关卡 `UnlockCondition` 反查最近主线 id，**+1**。
-5. 主线 id 超过 `mainlineCompletedUntil`（现为 77，诺亚前后与雪山尚未划分）→ 记 `deferred`，不给阶段。
+5. 主线链序号超过 `mainlineCompletedUntil`（当前为 77）时记 `deferred`。`completedMainlineStageExceptions` 按关卡名和实际主线链序号登记已完成的主线关卡。深入禁区匹配链序号 780，按章节配置判为阶段 5。回溯到 780 的后续支线仍标记为 `deferred`。
 6. 在纳入统计的关卡里查不到注册 → 记 `unresolved`。
 
 关卡目录到章节的归属写在配置的 `chapters` / `stageChapterOverrides` 里；

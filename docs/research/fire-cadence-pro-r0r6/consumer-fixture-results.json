@@ -1,0 +1,44 @@
+{
+  "suite": "consumer-native-fixture-preparation",
+  "status": "passed",
+  "evidence": "AS2 method-body syntax after explicit type erasure and UTF-8 BOM; methods were not executed. This is not CS6 compilation or AVM1 validation.",
+  "parsedMethods": 134,
+  "files": [
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PistolRecoilCoreTest.as",
+      "sha256": "4d0d79092c61b33420ec519659a36495bd8c8e245aeccc873358848fae38cc6d",
+      "bom": true,
+      "parsedMethods": 13
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntimeTest.as",
+      "sha256": "d0a0cf0067cd6a8053b633085811383547711bbd331ffd68febfb5e7d04a9252",
+      "bom": true,
+      "parsedMethods": 51
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonTest.as",
+      "sha256": "41707acb8d3cfe757b43ac7603ab6a0c097ec19d7170139491e50dd6bb33c03a",
+      "bom": true,
+      "parsedMethods": 28
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/PileBunkerM7Test.as",
+      "sha256": "4b178515e16903d72f941ffc8dc23d9a67230fbab8c097e829c29481d79fb69b",
+      "bom": true,
+      "parsedMethods": 27
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/ShotTimelineTest.as",
+      "sha256": "b7e48501bfbc817d629a1f13fadc42c93cb26c6fc098832159723d79c8a6afe8",
+      "bom": true,
+      "parsedMethods": 5
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Dual870Test.as",
+      "sha256": "628f0e906bdab530a21cb116dfe22df2b1d94fb5ceb515af62151b95689fa21e",
+      "bom": true,
+      "parsedMethods": 10
+    }
+  ]
+}

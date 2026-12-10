@@ -35,6 +35,8 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransition {
 
         var retiring:Object = self.man;
         var replacing:Boolean = (plan.transition && !plan.poseOnly) || plan.removeDynamicMan;
+        // 已接受的交接先消费旧执行，不依赖被抑制或延迟的旧 onUnload。
+        if (replacing) org.flashNight.arki.unit.Action.Skill.ComboExecution.finishCurrent(self);
         if (replacing && self.长枪副武器状态 != null && self.长枪副武器状态.pendingFire != null) {
             org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore.cancelPendingFire(self);
         }

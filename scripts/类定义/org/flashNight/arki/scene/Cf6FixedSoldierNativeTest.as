@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.scene.*;
+﻿import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding;
+import org.flashNight.arki.scene.*;
 import org.flashNight.arki.unit.Action.Melee.Cf6SoldierAssetTest;
 import org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer;
 import org.flashNight.arki.item.ItemUtil;
@@ -18,6 +19,7 @@ class org.flashNight.arki.scene.Cf6FixedSoldierNativeTest {
     private static var fileIndex:Number,spawned:Number,completed:Number,baseInitializer:Function;
     private static var finished:Boolean,currentScenario:Object,partner:MovieClip,externalActor:MovieClip;
     private static var preparedHandler:Function;
+    private static var fixtureServer:Object;
     private static var savedEnemyProperties:Object,poseLinks:Object;
     public static function prepareWorld(handler:Function):Void {preparedHandler=handler;runAllTests();}
     public static function preparationFailures():Number {return failed;}
@@ -75,6 +77,12 @@ class org.flashNight.arki.scene.Cf6FixedSoldierNativeTest {
             if(anchor!=null){anchor.swapDepths(_root.getNextHighestDepth());anchor.removeMovieClip();}
         }
         _root.按键输入检测=function():Boolean {return false;};
+        // The standalone host does not start ServerManager. Expose its driven frame to ShootCore.
+        if (_root.server == null) {
+            fixtureServer = {};
+            fixtureServer.addProperty("gameFrame", function():Number { return _root.帧计时器.当前帧数; }, null);
+            _root.server = fixtureServer;
+        }
         _root.帧计时器.taskManager={addLifecycleTask:function(unit:Object,label:String,fn:Function,delay:Number,args:Array):Number {
             Cf6FixedSoldierNativeTest.lifecycles.push({unit:unit,version:unit.version,label:label,fn:fn,args:args});
             return Cf6FixedSoldierNativeTest.lifecycles.length;
@@ -246,6 +254,7 @@ class org.flashNight.arki.scene.Cf6FixedSoldierNativeTest {
         scenarios.push({row:find("CF6-M-XVII"),label:"landing_watch",primary:2,dual:0,sub:0});
         scenarios.push({row:find("CF6-M-XIX"),label:"bright_burst",primary:2,dual:0,sub:0});
         scenarios.push({row:find("CF6-M-X"),label:"range_rotation",primary:3,dual:1,sub:0});
+        scenarios.push({row:find("CF6-M-X"),label:"range_rotation_authored",primary:3,dual:0,sub:0});
         scenarios.push({row:find("CF6-M-VIII"),label:"shield_counter",primary:0,dual:0,sub:1});
         scenarios.push({row:find("CF6-M-0"),label:"feint_retreat",primary:0,dual:0,sub:1});
         scenarios.push({row:find("CF6-M-XIV"),label:"alternating_fire",primary:3,dual:0,sub:1});
@@ -387,7 +396,13 @@ class org.flashNight.arki.scene.Cf6FixedSoldierNativeTest {
             if(label=="rear_crossfire"){current._x=1120;partner._x=110;target._x=350;target.方向="左";}
             if(label=="same_side_flank"){_root.控制目标="fixedTarget";current._x=250;partner._x=95;target._x=480;}
             if(currentScenario.flightMode!=undefined)target._x=650;
-            if(label=="range_rotation")target._x=550;
+            if(label=="range_rotation" || label=="range_rotation_authored")target._x=550;
+            if(label=="range_rotation"){
+                // Use a budget-compatible payload to exercise the real rifle-to-dual handoff.
+                current.手枪属性=ObjectUtil.clone(current.手枪属性);
+                current.手枪2属性=ObjectUtil.clone(current.手枪2属性);
+                current.手枪属性.split=1;current.手枪2属性.split=1;
+            }
             if(label=="shield_counter")Cf6SoldierSignals.event(current,"shield");
             if(label=="threshold_flush")target._x=650;
             if(label=="paired_windows"){target._x=530;partner._x=300;}
@@ -461,6 +476,10 @@ class org.flashNight.arki.scene.Cf6FixedSoldierNativeTest {
             if(currentScenario.label=="g1111_rifle_fallback")check(e.split==1 && e.type=="铁枪磁轨弹","fixed rifle one native payload");
             if(currentScenario.label=="g1111_rocket_fallback")check(e.split==6 && e.type=="横向拖尾追踪联弹-普通无壳子弹","fixed rocket six linked units in native payload");
         }
+        if(currentScenario.label=="range_rotation" || currentScenario.label=="range_rotation_authored")
+            check(current.cf6FirstPrimaryDistance>240,"range rotation fires its rifle before entering dual-fire range");
+        if(currentScenario.label=="range_rotation_authored")
+            check(currentScenario.overBudgetDual===true,"authored KRISS pair reaches dual pose and exceeds the fixed fire budget");
         if(currentScenario.label=="far_shotgun"){
             check(current.cf6FirstPrimaryDistance>650 && current.cf6FirstPrimaryDistance<900 && current._x>100,
                 "shotgun commits outside the preferred 180px band and keeps advancing");
@@ -581,6 +600,12 @@ class org.flashNight.arki.scene.Cf6FixedSoldierNativeTest {
                 check(world[current.攻击目标].hp>0,"post-birth target input "+currentScenario.label);
             }
             scenarioInputs();
+            if(currentScenario.label=="range_rotation_authored" && current.cf6Observation.readyMode=="dual"
+                && current.cf6Observation.modeReady && current.cf6ActionState.damageUnits==3){
+                var budget:Number=current.cf6Profile.budget.scriptedCycleDamageUnits;
+                var left:Number=current.man.子弹属性.霰弹值,right:Number=current.man.子弹属性2.霰弹值;
+                if(left==4 && right==4 && 3+left>budget && 3+right>budget)currentScenario.overBudgetDual=true;
+            }
             if(age==20 || age==75 || age==90){
                 var bounds:Object=current.man.getBounds(_root), areaBounds:Object=current.area.getBounds(_root);
                 trace("[CF6_FIXED_NATIVE_BOUNDS] "+currentScenario.label+" age="+age+" stage="+Stage.width+"x"+Stage.height
@@ -628,7 +653,9 @@ class org.flashNight.arki.scene.Cf6FixedSoldierNativeTest {
             unit.攻击模式="长枪";unit.长枪={value:{isRocketMode:mode==1}};unit.铁枪之锋倍率=2.3;
             unit.dispatcher=new EventDispatcher();unit.man=unit.createEmptyMovieClip("man",1);
             unit.man.子弹属性={霰弹值:1,子弹速度:50,shootX:0,shootY:0,shootZ:300};
-            var ref:Object={自机:unit,装备类型:"长枪",是否为主角:false};
+            var ref:Object={自机:unit,装备类型:"长枪",装备名称:"G1111",是否为主角:false,
+                inputItem:unit.长枪,版本号:unit.version,标签名:"ordinary-G1111",生命周期函数列表:[]};
+            GunLifecycleBinding.begin(ref);
             _root.装备生命周期函数.G1111初始化(ref,{});
             check(ref.cf6FixedNpc===false && ref.isRocketMode===(mode==1),"non-fixed G1111 preserves saved ordinary mode "+mode);
             unit.铁枪之锋许可=false;unit.dispatcher.publish("长枪射击",unit);
@@ -636,12 +663,15 @@ class org.flashNight.arki.scene.Cf6FixedSoldierNativeTest {
             unit.铁枪之锋许可=true;unit.dispatcher.publish("长枪射击",unit);
             check(mode==1?unit.man.子弹属性.霰弹值==37:unit.man.子弹属性.子弹种类=="铁枪聚束射线",
                 "ordinary charged G1111 path remains available "+mode);
+            GunLifecycleBinding.retire(ref.gunBinding);
             unit.dispatcher.destroy();unit.removeMovieClip();
         }
     }
     private static function finish():Void {
         if(finished)return;finished=true;
         ordinaryG1111Modes();
+        if (fixtureServer != null && _root.server === fixtureServer) delete _root.server;
+        fixtureServer = null;
         _root.敌人属性表=savedEnemyProperties;
         if(_root.cf6RealProjectile===true)Cf6FixedProjectileHarness.finish();
         if(driver!=null)driver.removeMovieClip();

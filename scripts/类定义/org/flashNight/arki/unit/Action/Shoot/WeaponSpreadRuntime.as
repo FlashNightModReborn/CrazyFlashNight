@@ -1,9 +1,8 @@
 ﻿/** 玩家枪械近期射击密度。仅角色运行态持有实际物件引用，不写物品/存档。 */
 class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime {
     private static var WINDOW_MS:Number = 500;
-    private static var _bus:Object;
+    private static var _clockSource:Object;
     private static var _clock:Number = 0;
-    private static var _lastFrame:Number;
     private static var _epoch:Number = 0;
 
     // 普通枪弹与三种纵向枪式模板。横向霰弹、拖尾、导弹、弓箭、喷火/技能不借共享工厂加入。
@@ -32,29 +31,22 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime {
             && GUN_UNITS[type.substr(separator + 1)] == true;
     }
 
-    /** 一个全局帧订阅；暂停帧不增长，未开火时无需遍历角色/武器。 */
-    private static function bindClock():Boolean {
-        var bus:Object = _root.帧计时器.eventBus;
-        if (!bus) return false;
-        if (_bus !== bus) {
-            if (_bus) _bus.unsubscribe("frameUpdate", onFrame);
-            _bus = bus;
-            _clock = 0;
-            _lastFrame = undefined;
+    /** 惰性读取现有有效战斗时钟；不再订阅 frameUpdate 或维护第二套自增时钟。 */
+    private static function sampleClock():Boolean {
+        var source:Object = _root.server;
+        var frame:Number = source.gameFrame;
+        if (typeof frame != "number" || !(frame > -1) || (frame - frame) != 0
+                || frame != Math.floor(frame)) return false;
+        if (_clockSource !== source || frame < _clock) {
+            _clockSource = source;
             _epoch++;
-            if (!_bus.subscribe("frameUpdate", onFrame)) { _bus = null; return false; }
         }
+        _clock = frame;
         return true;
     }
 
-    private static function onFrame(frame:Number):Void {
-        if (isNaN(frame) || frame === _lastFrame) return;
-        _lastFrame = frame;
-        if (!_root.暂停) _clock++;
-    }
-
     /** 包含本次提交。环形队列按帧合桶，连续射击和同帧多次提交均保持有界空间。 */
-    private static function record(owner:Object, weapon:Object, windowFrames:Number):Number {
+    private static function record(owner:Object, weapon:Object, windowFrames:Number, weight:Number):Object {
         var states:Array = owner.__weaponSpreadStates;
         if (!states) states = owner.__weaponSpreadStates = [];
         var cutoff:Number = _clock - windowFrames;
@@ -73,8 +65,8 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime {
         }
         if (!state) {
             state = {weapon:weapon, value:weapon.value, epoch:_epoch, size:windowFrames,
-                ticks:new Array(windowFrames), counts:new Array(windowFrames),
-                head:0, buckets:0, total:0, lastTick:_clock};
+                ticks:new Array(windowFrames), counts:new Array(windowFrames * 2),
+                head:0, buckets:0, total:0, weightTotal:0, lastTick:_clock};
             states[states.length] = state;
         }
         var ticks:Array = state.ticks;
@@ -82,24 +74,36 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime {
         var head:Number = state.head;
         var buckets:Number = state.buckets;
         var total:Number = state.total;
+        var weightTotal:Number = state.weightTotal;
+        var offset:Number;
         while (buckets > 0 && ticks[head] <= cutoff) {
-            total -= counts[head];
+            offset = head * 2;
+            total -= counts[offset];
+            weightTotal -= counts[offset + 1];
             head = (head + 1) % windowFrames;
             buckets--;
         }
         var tail:Number = (head + buckets - 1 + windowFrames) % windowFrames;
-        if (buckets > 0 && ticks[tail] == _clock) counts[tail]++;
+        // 单一扁平数组保存每桶 [次数, 周期质量]，不增加数组或逐发分配。
+        offset = tail * 2;
+        if (buckets > 0 && ticks[tail] == _clock) {
+            counts[offset]++;
+            counts[offset + 1] += weight;
+        }
         else {
             tail = (head + buckets) % windowFrames;
             ticks[tail] = _clock;
-            counts[tail] = 1;
+            offset = tail * 2;
+            counts[offset] = 1;
+            counts[offset + 1] = weight;
             buckets++;
         }
         state.head = head;
         state.buckets = buckets;
         state.total = total + 1;
+        state.weightTotal = weightTotal + weight;
         state.lastTick = _clock;
-        return state.total;
+        return state;
     }
 
     /** 在 processShot 选定原始散射后调用，只写本发角度倍率；射速戳须属于本次提交。 */
@@ -110,13 +114,19 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime {
         var frameMs:Number = org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel.I().每帧毫秒;
         var interval:Number = props.发射间隔毫秒;
         if (!(frameMs > 0) || !isFinite(frameMs) || !(interval > 0) || !isFinite(interval)
-                || !bindClock()) return 1;
+                || !sampleClock()) return 1;
         var windowFrames:Number = Math.ceil(WINDOW_MS / frameMs);
-        var intervalFrames:Number = Math.ceil(interval / frameMs);
+        var plannedFrames:Number = props.发射计划帧数;
+        var migrated:Boolean = typeof plannedFrames == "number" && plannedFrames > 0 && plannedFrames < 60001 && (plannedFrames - plannedFrames) == 0
+            && plannedFrames == Math.floor(plannedFrames);
+        // 新生产者按每次提交的理想有效周期记质量；旧路径继续按 ceil 周期归一化。
+        // 每帧最多一组的超帧频提交饱和为一帧，不将物理联弹数量误当完整提交频率。
+        var intervalFrames:Number = migrated ? interval / frameMs : Math.ceil(interval / frameMs);
         if (windowFrames < 1) windowFrames = 1;
         if (intervalFrames < 1) intervalFrames = 1;
-        var count:Number = record(owner, weapon, windowFrames);
-        var density:Number = count * intervalFrames / windowFrames;
+        var recent:Object = record(owner, weapon, windowFrames, intervalFrames);
+        // 动态射速不使用当前周期重解释历史窗口。无新戳路径保留原有归一化口径。
+        var density:Number = (migrated ? recent.weightTotal : recent.total * intervalFrames) / windowFrames;
         if (density > 1) density = 1;
         var multiplier:Number = 0.5 + 0.5 * density;
         var base:Number = props.站立子弹散射度;

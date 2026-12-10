@@ -347,6 +347,64 @@ class org.flashNight.arki.hud.PlayerHudSnapshotTest {
         manager.eventDispatcher.destroy();
         bulk.eventDispatcher.destroy();
     }
+    private static function testBuffIcons():Void {
+        var explicitBuff:Object = timerBuff("skill.weapon.bladeCombo", 600, 300);
+        explicitBuff.hudInfo = {name:"冷兵器连携", description:"连携增益", polarity:"benefit", stacks:2, icon:"buff_combo_blade"};
+        var spiderBuff:Object = timerBuff("debuff_蜘蛛网_1", 90, 90);
+        spiderBuff.hudInfo = {name:"蜘蛛网", description:"移动受限", polarity:"harm", stacks:0};
+        var wristBuff:Object = timerBuff("剑圣腕刃:proc", 120, 120);
+        var eresBuff:Object = timerBuff("自定义能量盾", 120, 120);
+        eresBuff.hudInfo = {name:"能量抗", description:"能量抗性", polarity:"benefit", stacks:0, role:"eres"};
+        var defDownPod:Object = {};
+        defDownPod.getTargetProperty = function():String { return "防御力"; };
+        defDownPod.getCalculationType = function():String { return "add_negative"; };
+        defDownPod.getValue = function():Number { return -20; };
+        var defDownBuff:Object = timerBuff("pod_def_down", 90, 90);
+        defDownBuff.getChildBuffCount = function():Number { return 1; };
+        defDownBuff.getChildBuff = function(index:Number):Object { return defDownPod; };
+        var unknownHarm:Object = timerBuff("mystery_harm", 60, 60);
+        unknownHarm.hudInfo = {name:"未知减益", description:"", polarity:"harm", stacks:0};
+        var unknownNeutral:Object = timerBuff("mystery_neutral", 60, 60);
+
+        var manager:Object = makeManager([explicitBuff, spiderBuff, wristBuff, eresBuff, defDownBuff, unknownHarm, unknownNeutral]);
+        var view:PlayerHudBuffProjection = new PlayerHudBuffProjection();
+        view.initialize(manager);
+
+        var legacy:Array = view.snapshot();
+        check(legacy[0].icon === undefined && legacy[1].icon === undefined,
+            "legacy buff projection omits icon without buffVisuals");
+
+        view.setVisualsEnabled(true);
+        var enabled:Array = view.snapshot();
+        check(enabled[0].icon == "buff_combo_blade", "explicit hudInfo.icon is emitted");
+        check(enabled[1].icon == "debuff_slow_root", "spiderweb debuff infers debuff_slow_root");
+        check(enabled[2].icon == "buff_set_blademaster_wrist", "wristblade infers buff_set_blademaster_wrist");
+        check(enabled[3].icon == "buff_res_energy", "eres role infers buff_res_energy");
+        check(enabled[4].icon == "debuff_def_down", "negative defense pod infers debuff_def_down");
+        check(enabled[5].icon == "debuff_vulnerable", "unknown harm buff falls back to debuff_vulnerable");
+        check(enabled[6].icon == "buff_generic_compound", "unknown neutral buff falls back to buff_generic_compound");
+
+        explicitBuff.hudInfo.icon = "buff_combo_blade_detonate";
+        var updated:Array = view.snapshot();
+        check(updated !== enabled && updated[0].icon == "buff_combo_blade_detonate" && enabled[0].icon == "buff_combo_blade",
+            "live icon change emits new immutable snapshot row");
+
+        var sword:Object = {name:"死者之手"};
+        var deadHandUnit:Object = {刀:sword, version:2, __deadHandOwner:{已卸载:false, 超载模式:true, 武器条目:sword, 版本号:2,
+            超载持续帧数:300, 超载结束帧:150, 超载能量:60, 超载上限:100}};
+        _root.帧计时器.当前帧数 = 50;
+        var withOverload:Array = view.snapshotFor(deadHandUnit);
+        check(withOverload.length == 8 && withOverload[7].icon == "buff_weapon_deadhand_overload",
+            "virtual deadhand overload row carries buff_weapon_deadhand_overload when visuals enabled");
+        view.setVisualsEnabled(false);
+        var legacyOverload:Array = view.snapshotFor(deadHandUnit);
+        check(legacyOverload.length == 8 && legacyOverload[7].icon === undefined,
+            "virtual deadhand overload row omits icon when visuals disabled");
+        delete _root.帧计时器.当前帧数;
+
+        view.deinitialize();
+        manager.eventDispatcher.destroy();
+    }
     private static function testPacketFragments():Void {
         var groups:Object = {vitals:{name:"护盾\"测试", hp:[19,27]}, focusTarget:{targets:[]}};
         var packet:Object = {v:1,epoch:9,seq:99,full:true,visible:true,groups:groups};
@@ -392,7 +450,7 @@ class org.flashNight.arki.hud.PlayerHudSnapshotTest {
             actor = {hp:50, hp满血值:100, mp:70, mp满血值:100, nonlinearMappingResilience:0.9,
                 韧性上限:100, impactStaggerBoundary:25, remainingImpactForce:0, man:{}, 攻击模式:"空手", 主动战技:{}, 手枪:{}, 手枪2:{}, 长枪:{}};
             actor.主动战技.空手 = {名字:"重拳", 消耗mp:2, 冷却时间:500};
-            api.wireGroups = {}; testPacketFragments(); testReadOrder(); testVitals(); testCombat(); testBuffs(); testBuffMetadata(); testBuffDetails(); benchBuffCadence(1); benchBuffCadence(4);
+            api.wireGroups = {}; testPacketFragments(); testReadOrder(); testVitals(); testCombat(); testBuffs(); testBuffMetadata(); testBuffDetails(); testBuffIcons(); benchBuffCadence(1); benchBuffCadence(4);
         } finally {
             for (i = 0; i < rootKeys.length; i++) _root[rootKeys[i]] = savedRoot[rootKeys[i]];
             for (i = 0; i < fields.length; i++) api[fields[i]] = savedApi[fields[i]];

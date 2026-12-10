@@ -1,0 +1,3 @@
+﻿trace("FocusedTestRunId cfn396-combo Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.unit.Action.Skill.ComboContractTest.runAllTests();
+trace("FocusedTestRunId cfn396-combo Complete: __FOCUSED_RUN_ID__");

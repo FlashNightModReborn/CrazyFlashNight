@@ -136,9 +136,18 @@ class org.flashNight.neur.ScheduleTimer.TaskManager {
         var task:Task=locateTask(taskID);if(task==null) return;
         detach(task);task.active=false;task.action=null;task.parameters=null;task.scope=null;task.ownerLabels=null;
     }
-    public function removeLifecycleTask(obj:Object, labelName:String):Boolean {
-        if(!obj||!obj.taskLabel||obj.taskLabel[labelName]==undefined) return false;
-        removeTask(String(obj.taskLabel[labelName]));delete obj.taskLabel[labelName];return true;
+    public function removeLifecycleTask(obj:Object, labelName:String, expectedParameters:Array):Boolean {
+        if (!obj || !obj.taskLabel || obj.taskLabel[labelName] == undefined) return false;
+        var id:String = String(obj.taskLabel[labelName]);
+        if (expectedParameters != null) {
+            var task:Task = locateTask(id);
+            if (task == null || task.ownerLabels !== obj.taskLabel || task.parameters !== expectedParameters) {
+                return false;
+            }
+        }
+        removeTask(id);
+        delete obj.taskLabel[labelName];
+        return true;
     }
     public function delayTask(taskID:String, delayTime):Boolean {
         var task:Task=locateTask(taskID);if(task==null) return false;

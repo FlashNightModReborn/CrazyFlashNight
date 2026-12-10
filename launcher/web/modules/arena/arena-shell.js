@@ -48,13 +48,12 @@
         // （title/money/close/tabs 迁入壳 header，detail 被右栏 preview 吸收）。
         S._el.innerHTML =
             '<div class="arena-grid-view" id="arena-grid-view">' +
-                '<div class="arena-custom-overview arena-xshell" id="arena-custom-overview" hidden>' +
+                '<div class="arena-custom-overview arena-xshell" id="arena-custom-overview" data-feedback-host hidden>' +
                     '<div class="arena-grid arena-grid-custom" id="arena-custom-grid"></div>' +
                 '</div>' +
             '</div>' +
             '<div class="arena-custom-result-view arena-xshell" id="arena-custom-result-view" hidden></div>' +
-            '<div class="arena-custom-editor-view arena-xshell" id="arena-custom-editor-view" hidden>' + ArenaCustomEditor.buildCustomEditorViewHtml() + '</div>' +
-            '<div class="arena-toast arena-xshell" id="arena-toast"></div>';
+            '<div class="arena-custom-editor-view arena-xshell" id="arena-custom-editor-view" hidden>' + ArenaCustomEditor.buildCustomEditorViewHtml() + '</div>';
 
         S._gridViewEl = S._el.querySelector('#arena-grid-view');
         S._customOverviewEl = S._el.querySelector('#arena-custom-overview');
@@ -462,6 +461,7 @@
         S._customResultViewEl.hidden = true;
         S._customEditorViewEl.hidden = true;
         PanelTooltip.hide();
+        ArenaCore.hideToast();
         if (editorWasActive) focusCustomEditorOpener();
     }
 
@@ -487,6 +487,7 @@
         S._customEditorViewEl.hidden = true;
         if (S._customResultScope) S._customResultScope.activate({ underlay: [] });
         PanelTooltip.hide();
+        ArenaCore.hideToast();
     }
 
     function showCustomEditorView() {
@@ -502,6 +503,7 @@
         ArenaCustomEditor.renderCustomEditor();
         ArenaCustomEditor.renderCustomUnitBrowser();
         PanelTooltip.hide();
+        ArenaCore.hideToast();
     }
 
     function showCustomEditorForSide(side) {

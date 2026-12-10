@@ -19,7 +19,7 @@
  * 例如: delay=200 会被计算为 (pos + 200) & 127，任务将在错误时间执行。
  *
  * 如果需要更长的延迟，请使用：
- * - EnhancedCooldownWheel（同样有128帧限制，但提供ID管理）
+ * - EnhancedCooldownWheel.addGameFrameTask（有效 gameFrame 时间域，原节点分段，最多60000帧）
  * - TaskManager + CerberusScheduler（支持任意延迟，最高可达60分钟）
  * ==============================
  *
@@ -135,6 +135,11 @@ class org.flashNight.neur.ScheduleTimer.CooldownWheel {
         return i;
     }
 
+    /** 复用同一槽位实现，由外部现役逻辑帧驱动；不创建第二个时钟。 */
+    public static function createDriven():CooldownWheel {
+        return new CooldownWheel(true);
+    }
+
 
     //================================================================================
     // 构造函数
@@ -145,12 +150,14 @@ class org.flashNight.neur.ScheduleTimer.CooldownWheel {
      * 构造函数。应通过 CooldownWheel.I() 调用，而不是直接 new。
      * 负责初始化时间轮的槽位，并创建驱动其运转的 onEnterFrame 事件。
      */
-    private function CooldownWheel() {
+    private function CooldownWheel(manuallyDriven:Boolean) {
         // 1. 初始化 slots 数组，为每个槽位分配一个空的子数组。
         slots = new Array(WHEEL_SIZE);
         for (var i:Number = 0; i < WHEEL_SIZE; ++i) {
             slots[i] = [];
         }
+
+        if (manuallyDriven === true) return;
 
         if (org.flashNight.arki.input.IsolatedInputPolicy.forbidsLegacyDrivers()) {
             this.add = org.flashNight.arki.input.IsolatedInputPolicy.rejectLegacyTask;
@@ -193,6 +200,30 @@ class org.flashNight.neur.ScheduleTimer.CooldownWheel {
 
         // 【性能优化】: 使用 array[array.length] 直接赋值，避免 array.push() 的函数调用开销。
         targetSlot[targetSlot.length] = callback;
+    }
+
+    /**
+     * 被动轮专用：调用方已经验证期限为 currentFrame 后 1..127 帧。
+     * 按绝对帧入槽，注册发生在本拍 tickAt 前或后时结果一致。
+     */
+    public function addAt(deadline:Number, callback:Function):Void {
+        var targetSlot:Array = slots[deadline & WHEEL_MASK];
+        targetSlot[targetSlot.length] = callback;
+    }
+
+    /**
+     * 被动轮专用：只消费既有逻辑时钟的一拍，不补墙钟或漏帧。
+     * 帧令牌去重、暂停准入和最大延迟由 EnhancedCooldownWheel 管理。
+     */
+    public function tickAt(frame:Number):Void {
+        var list:Array = slots[pos = frame & WHEEL_MASK];
+        var n:Number = list.length;
+        if (n > 0) {
+            do {
+                (list[--n])();
+            } while (n > 0 && list.length > 0); // 回调内 reset 已清空旧批次
+            list.length = 0;
+        }
     }
 
     /**

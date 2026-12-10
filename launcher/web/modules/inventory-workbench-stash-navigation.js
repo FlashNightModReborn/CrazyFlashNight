@@ -147,7 +147,7 @@
             _itemUse = null;
             _origin = '';
             if (_authority) _authority.release();
-            if (message) toast(message);
+            if (message) toast(message, 'warning');
             restoreFocus(opener);
         }
         function switchToStash(opener, epoch, attempts) {
@@ -193,7 +193,7 @@
                 var header = typeof st.getHeaderState === 'function'
                     ? st.getHeaderState() : null;
                 if (header && header.disabled) {
-                    toast(header.reason || '库存操作尚未完成，请稍候。');
+                    toast(header.reason || '库存操作尚未完成，请稍候。', 'warning');
                     return false;
                 }
             }
@@ -242,7 +242,7 @@
             var header = typeof st.getHeaderState === 'function'
                 ? st.getHeaderState() : null;
             if (header && header.disabled) {
-                toast(header.reason || '库存操作尚未完成，请稍候。');
+                toast(header.reason || '库存操作尚未完成，请稍候。', 'warning');
                 return false;
             }
             _switching = true;
@@ -256,7 +256,7 @@
                         if (_authority) _authority.release();
                         _itemUse = null;
                     } else {
-                        toast('未能返回本来源，请重试。');
+                        toast('未能返回本来源，请重试。', 'warning');
                     }
                 });
             } catch (error) {
@@ -273,7 +273,7 @@
                     && typeof c.navigation.rejectIfPending === 'function'
                     && c.navigation.rejectIfPending()) return false;
             if (sourceId === 'stash' && c.buildLockReason) {
-                toast(c.buildLockReason);
+                toast(c.buildLockReason, 'warning');
                 return false;
             }
             return sourceId === 'stash' ? enter(opts) : leave();
@@ -293,7 +293,7 @@
                 var started = _authority.finalize(function(accepted) {
                     _switching = false;
                     if (accepted && live(epoch)) proceed();
-                    else if (live(epoch)) toast('暂存会话尚未完成结算，请重试切换。');
+                    else if (live(epoch)) toast('暂存领取尚未结算完成，请稍后重试切换。', 'warning');
                 });
                 if (!started) _switching = false;
                 return !!started;
@@ -333,13 +333,13 @@
                 _itemUse = null;
                 _origin = '';
                 if (_authority) _authority.release();
-                toast('暂存打开已取消。');
+                toast('暂存打开已取消。', 'info');
             }
         }
         function finalizeClose(reason) {
             var build = context().build;
             if (_authority && !_authority.canClose()) {
-                toast(context().view === 'tuning' ? '装备修改仍在确认，请稍候关闭。' : '暂存领取仍在确认，请稍候关闭。');
+                toast(context().view === 'tuning' ? '装备修改仍在确认，请稍候关闭。' : '暂存领取仍在确认，请稍候关闭。', 'warning');
                 return false;
             }
             var owner = build || _authority;
@@ -353,7 +353,7 @@
             });
             if (!callId) {
                 options.setClosing(false);
-                toast('工作台仍在同步，请稍候关闭。');
+                toast('工作台仍在同步，请稍候关闭。', 'warning');
             }
             return !!callId;
         }
@@ -365,7 +365,7 @@
                 context().panelInstanceId, reason);
             if (root.Bridge.send(message) === false) {
                 _closeSent = false;
-                toast('启动器连接不可用，工作台保持打开。');
+                toast('启动器连接不可用，工作台保持打开。', 'error');
                 return false;
             }
             root.Panels.close();

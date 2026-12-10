@@ -27,7 +27,9 @@ _root.装备生命周期函数.MACSIII初始化 = function(ref:Object, param:Obj
     ref.state = "NORMAL"; // 初始状态为 "普通"
     ref.transitionCounter = 0; // 过渡动画播放计数器
 
-    var upgradeLevel:Number = target.长枪.value.level;
+    ref.gunString = ref.装备类型 + "_引用";
+    ref.overloadAction = ref.装备类型 == "长枪";
+    var upgradeLevel:Number = ref.inputItem.value.level;
 
     // 【可配置】解锁处决和吸血功能的强化等级要求
     var executeLevel:Number = param.executeLevel || 3;
@@ -86,58 +88,20 @@ _root.装备生命周期函数.MACSIII初始化 = function(ref:Object, param:Obj
     var execBonus:Number = (upgradeLevel >= executeLevel) ? 10 : 0;
     var lifeBonus:Number = (upgradeLevel >= lifeStealLevel) ? 18 : 0;
 
-    var combo:Number = (execBonus ? 1 : 0) | (lifeBonus ? 2 : 0);
+    if (execBonus) ref.executeValue = lifeBonus ? executeValueCombo : executeValueSingle;
+    if (lifeBonus) ref.lifeStealValue = execBonus ? lifeStealValueCombo : lifeStealValueSingle;
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.onPreFire(ref, function(current:Object):Void { current.isFiring = true; });
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, _root.装备生命周期函数.MACSIII准备射击);
+    PlacementVisual.hookVisualUpdate(target, ref.gunString, ref, _root.装备生命周期函数.MACSIII视觉更新);
+};
 
-    function mkHandler0(ref:Object):Function {
-        return function() {
-            ref.isFiring = true;
-            ref.自机.man.子弹属性.区域定位area = ref.自机.长枪_引用.枪口位置;
-        };
+_root.装备生命周期函数.MACSIII准备射击 = function(ref:Object, muzzle:MovieClip, props:Object) {
+    ref.isFiring = true;
+    props.区域定位area = muzzle;
+    if (ref.overloadAction && ref.自机.MACSIII超载打击许可) {
+        if (ref.executeValue != undefined) props.斩杀 = ref.executeValue;
+        if (ref.lifeStealValue != undefined) props.吸血 = ref.lifeStealValue;
     }
-    function mkHandlerE(ref:Object, executeVal:Number):Function {
-        return function() {
-            ref.isFiring = true;
-            var mc = ref.自机;
-            var prop = mc.man.子弹属性;
-            prop.区域定位area = mc.长枪_引用.枪口位置;
-            if (mc.MACSIII超载打击许可) {
-                prop.斩杀 = executeVal;
-            }
-        };
-    }
-    function mkHandlerL(ref:Object, lifeStealVal:Number):Function {
-        return function() {
-            ref.isFiring = true;
-            var mc = ref.自机;
-            var prop = mc.man.子弹属性;
-            prop.区域定位area = mc.长枪_引用.枪口位置;
-            if (mc.MACSIII超载打击许可) {
-                prop.吸血 = lifeStealVal;
-            }
-        };
-    }
-    function mkHandlerEL(ref:Object, executeVal:Number, lifeStealVal:Number):Function {
-        return function() {
-            ref.isFiring = true;
-            var mc = ref.自机;
-            var prop = mc.man.子弹属性;
-            prop.区域定位area = mc.长枪_引用.枪口位置;
-            if (mc.MACSIII超载打击许可) {
-                prop.斩杀 = executeVal;
-                prop.吸血 = lifeStealVal;
-            }
-        };
-    }
-
-    var handlerTable:Array = [
-        mkHandler0(ref),
-        mkHandlerE(ref, executeValueSingle),
-        mkHandlerL(ref, lifeStealValueSingle),
-        mkHandlerEL(ref, executeValueCombo, lifeStealValueCombo)
-    ];
-    target.dispatcher.subscribe("长枪射击", handlerTable[combo]);
-
-    PlacementVisual.hookVisualUpdate(target, "长枪_引用", ref, _root.装备生命周期函数.MACSIII视觉更新);
 };
 
 /**
@@ -191,7 +155,7 @@ _root.装备生命周期函数.MACSIII周期 = function(ref:Object, param:Object
     }
 
     // ========== 超载自伤机制 ==========
-    if (target.MACSIII超载打击许可 && target.MACSIII超载打击剩余时间 > 0) {
+    if (ref.overloadAction && target.MACSIII超载打击许可 && target.MACSIII超载打击剩余时间 > 0) {
         var selfDamage:Number = ref.selfDamagePerFrame;
 
         // 【可配置】停火时自伤减免（通过等级配置控制是否启用）
@@ -228,7 +192,7 @@ _root.装备生命周期函数.MACSIII周期 = function(ref:Object, param:Object
     switch (ref.state) {
         case "NORMAL":
             // 检查是否要启动超载
-            if (target.MACSIII超载打击许可 && target.MACSIII超载打击剩余时间 > 0) {
+            if (ref.overloadAction && target.MACSIII超载打击许可 && target.MACSIII超载打击剩余时间 > 0) {
                 ref.state = "TO_OVERLOAD";
                 ref.transitionCounter = 0;
             } else {
@@ -287,7 +251,7 @@ _root.装备生命周期函数.MACSIII周期 = function(ref:Object, param:Object
 };
 
 _root.装备生命周期函数.MACSIII视觉更新 = function(ref:Object) {
-    var gun:MovieClip = ref.自机.长枪_引用;
+    var gun:MovieClip = ref.自机[ref.gunString];
     if (!gun) return;
     if (ref.animFrame) {
         gun.gotoAndStop(Math.floor(ref.animFrame));

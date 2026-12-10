@@ -23,7 +23,7 @@
       描边移位」变为「共享 2px outline 环 + 既有柔光/描边」，为治理强制对齐点。
       P2 已完成归位：浏览面迁入 DualPaneShell 后壳内 focus 环由壳级规则提供，states.css
       / motion.css 的 .arena-panel 扩域收窄为 .arena-xshell 壳外残留钩子（定制赛总览/
-      编辑器/结算页/toast 四个壳外节点，createDOM 挂类，含 textarea），注记同步更新。
+      编辑器/结算页三个壳外节点，createDOM 挂类，含 textarea；toast 已收编至共享 L1 浮条），注记同步更新。
    ⑤ 不写本地 reduced-motion 块（WB104）：motion.css 根级关闭块覆盖 .workbench-shell 全域；
       P2 起 .arena-panel 整板扩域收窄为 .arena-xshell 壳外钩子（reduced-motion 行为不变）。
    ⑥ .arena-skill-level / .arena-equip-level 角标 9px → 10px（WB124：9px badge 豁免绑定
@@ -88,10 +88,10 @@
       结果页无缺项；焦点恢复/Esc（FocusScope 移入首焦点=返回基地、Tab trap、panel_esc
       逐层）P3 已闭环无缺口；reduced-motion：结果页零动效声明，且 .arena-xshell 钩子在
       motion.css 根级关闭块覆盖内。
-   ④ .arena-xshell 钩子保留理由：定制赛总览/编辑器/结算页/toast 四个节点按 D2/D3 裁决
-      不进 DualPaneShell（整页互斥视图），states.css（focus 环）与 motion.css
+   ④ .arena-xshell 钩子保留理由：定制赛总览/编辑器/结算页三个节点按 D2/D3 裁决
+      不进 DualPaneShell（整页互斥视图；toast 已收编至全局 #panel-feedback-banner），states.css（focus 环）与 motion.css
       （reduced-motion 关闭块）需要壳外作用域钩子；节点挂类在 arena/arena-shell.js
-      createDOM，钩子随四页存续而保留。
+      createDOM，钩子随三页存续而保留。
 
    治理约束（静态门守护，禁止回退）：
    - 只消费 --dls-* / --theta-* / --wb-semantic-* / --wb-role-* / --wb-motion-* /
@@ -1420,6 +1420,23 @@
     margin-top: 2px;
     color: var(--arena-text-mute);
     font-size: 11px;
+}
+.arena-custom-editor-feedback {
+    position: relative;
+    align-self: stretch;
+    flex: 0 1 300px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+.arena-custom-editor-feedback > .panel-feedback-banner {
+    position: relative;
+    top: auto;
+    left: auto;
+    max-width: 100%;
+    transform: translateY(var(--fb-rise));
 }
 .arena-custom-editor-actions {
     display: flex;
@@ -2958,33 +2975,6 @@
 .arena-card-opponents-error:hover {
     color: rgb(var(--arena-error-hover-rgb));
     text-decoration: underline;
-}
-
-/* ── Toast 提示（对齐 merc-toast：底部居中 + 左侧强调边；JS 切 display + visible 类）── */
-.arena-toast {
-    position: absolute;
-    bottom: 22px;
-    left: 50%;
-    transform: translateX(-50%) translateY(16px);
-    min-width: 180px; max-width: 460px;
-    padding: 9px 22px;
-    background: rgba(var(--arena-ink-6-rgb),0.94);
-    border: 1px solid rgba(var(--arena-white-rgb),0.14);
-    border-left: 3px solid var(--arena-danger);
-    color: rgb(var(--arena-white-rgb));
-    font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
-    text-align: center;
-    border-radius: 7px;
-    box-shadow: 0 6px 20px rgba(var(--arena-black-rgb),0.5);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--wb-motion-reject), transform var(--wb-motion-reject);
-    z-index: 100;
-}
-
-.arena-toast-visible {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
 }
 
 /* ══ 视图容器（P2：浏览面（壳）/ 结算页 / 定制赛编辑器三面互斥；detail 整页视图退役，

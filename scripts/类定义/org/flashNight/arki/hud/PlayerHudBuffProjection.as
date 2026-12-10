@@ -8,6 +8,7 @@ class org.flashNight.arki.hud.PlayerHudBuffProjection {
     private var snapshotRows:Array;
     private var metadataCost:Number = 0;
     private var detailsEnabled:Boolean = false;
+    private var visualsEnabled:Boolean = false;
     private var modsRemaining:Number = 0;
     public function PlayerHudBuffProjection() { entries = []; generation = 0; snapshotRows = []; }
     private var deckDetails:Boolean = false;
@@ -19,6 +20,15 @@ class org.flashNight.arki.hud.PlayerHudBuffProjection {
         if (detailsEnabled === value) return;
         detailsEnabled = value;
         snapshotRows = [];
+    }
+    public function setVisualsEnabled(value:Boolean):Void {
+        value = value === true;
+        if (visualsEnabled === value) return;
+        visualsEnabled = value;
+        snapshotRows = [];
+        overloadRows = null;
+        overloadBase = null;
+        overloadOwner = null;
     }
     public function initialize(value:Object):Void {
         if (value === manager) return;
@@ -37,10 +47,13 @@ class org.flashNight.arki.hud.PlayerHudBuffProjection {
             dispatcher.unsubscribe("add", addIcon, this);
             dispatcher.unsubscribe("remove", removeIcon, this);
         }
-           manager = null;
+        manager = null;
         entries.length = 0;
         metadataCost = 0;
         snapshotRows = [];
+        overloadRows = null;
+        overloadBase = null;
+        overloadOwner = null;
     }
     public function update():Void { }
     public function addIcon(id:String, buff:Object):Void {
@@ -49,6 +62,7 @@ class org.flashNight.arki.hud.PlayerHudBuffProjection {
         if (typeof buff.isPod == "function" && buff.isPod()) return;
         for (var i:Number = 0; i < entries.length; i++) if (entries[i].id == id) return;
         var info:Object = readInfo(buff);
+        var fallbackIcon:String = inferFallbackIcon(id, buff, info);
         var presentation:Object = readPresentation(buff);
         var cost:Number = (info == null ? 0 : info.name.length + info.description.length + 64) +
             presentation.activeLabel.length + presentation.inactiveLabel.length;
@@ -64,9 +78,117 @@ class org.flashNight.arki.hud.PlayerHudBuffProjection {
         var group:Object = null;
         if (presentation.groupId.length > 0)
             group = {id:generation + ":" + presentation.groupId, primary:presentation.primary};
-        entries.push({id:id, wireId:generation + ":" + id, buff:buff, info:info, cost:cost,
+        entries.push({id:id, wireId:generation + ":" + id, buff:buff, info:info, fallbackIcon:fallbackIcon, cost:cost,
             group:group, activation:presentation.activation, mods:presentation.mods,
             activeLabel:presentation.activeLabel, inactiveLabel:presentation.inactiveLabel});
+    }
+    private function readIcon(entry:Object):String {
+        var explicit:String = bounded(entry.buff.hudInfo.icon, 64);
+        return explicit.length > 0 ? explicit : entry.fallbackIcon;
+    }
+    private function inferFallbackIcon(id:String, buff:Object, info:Object):String {
+        var role:String = buff.hudInfo != null ? buff.hudInfo.role : null;
+        if (role == "poison") return "debuff_poison";
+        if (role == "eres") return "buff_res_energy";
+
+        if (id == "poison") return "debuff_poison";
+        if (id.indexOf("剑圣腕刃") >= 0) return "buff_set_blademaster_wrist";
+        if (id.indexOf("剑圣装甲鞋") >= 0) return "buff_speed_move";
+        if (id.indexOf("debuff_剑圣扫描标记") == 0) return "debuff_scan_mark";
+        if (id.indexOf("debuff_蜘蛛网") == 0 || id.indexOf("debuff_伸手及月") == 0) return "debuff_slow_root";
+        if (id.indexOf("狮子之力") >= 0) return "buff_skill_lion_might";
+        if (id.indexOf("灰蛊霰弹蚀刻_") == 0) return "debuff_etch_bomb";
+        if (id.indexOf("破韧易伤聚合器_") == 0 || id.indexOf("debuff_cf6Elder:") == 0 || id.indexOf("debuff_titanium61:") == 0) return "debuff_vulnerable";
+        if (id.indexOf("摇滚") >= 0 || id.indexOf("音符") >= 0) return "buff_music_rhythm";
+        if (id.indexOf("光剑天秤") >= 0) return "buff_atk_damage";
+        if (id.indexOf("skill.meleeBrace") == 0) return "buff_def_toughness";
+        if (id.indexOf("skill.crocStrike") == 0) return "buff_atk_unarmed";
+        if (id.indexOf("尸母暴怒") >= 0) return "buff_enemy_rage";
+        if (id.indexOf("unified61:core") == 0) return "buff_set_unified61_assist";
+        if (id.indexOf("unified61:buffer") == 0) return "buff_set_unified61_shield";
+        if (id.indexOf("技能_能量盾抗性") == 0) return "buff_res_energy";
+        if (id.indexOf("铁布衫") == 0) return "buff_def_armor";
+        if (id.indexOf("兴奋剂") == 0) return "buff_speed_move";
+        if (id.indexOf("霸体减伤") >= 0) return "buff_def_superarmor";
+        if (id.indexOf("debuff_麻痹") == 0) return "debuff_paralysis";
+        if (id.indexOf("debuff_灼烧") == 0) return "debuff_burn";
+        if (id.indexOf("debuff_冰冻") == 0) return "debuff_freeze";
+        if (id.indexOf("毒涂装") >= 0) return "buff_weapon_poison_coat";
+        if (id.indexOf("潜行") >= 0) return "buff_stealth_aim";
+
+        if (typeof buff.getChildBuffCount == "function" && typeof buff.getChildBuff == "function") {
+            var childCount:Number = Math.min(8, Number(buff.getChildBuffCount()));
+            var allRes:Boolean = childCount > 0;
+            var allResDown:Boolean = childCount > 0;
+            var firstResKey:String = "";
+            var multiRes:Boolean = false;
+            var firstProp:String = "";
+            var firstCalc:String = "";
+            var firstVal:Number = 0;
+
+            for (var i:Number = 0; i < childCount; i++) {
+                var child:Object = buff.getChildBuff(i);
+                if (child == null || typeof child.getTargetProperty != "function") {
+                    allRes = false;
+                    continue;
+                }
+                var prop:String = bounded(child.getTargetProperty(), 48);
+                var calc:String = typeof child.getCalculationType == "function" ? bounded(child.getCalculationType(), 24) : "";
+                var val:Number = typeof child.getValue == "function" ? Number(child.getValue()) : 0;
+                if (firstProp.length == 0 && prop.length > 0) {
+                    firstProp = prop;
+                    firstCalc = calc;
+                    firstVal = val;
+                }
+                if (prop.indexOf("魔法抗性.") == 0) {
+                    var suffix:String = prop.substr(5);
+                    if (firstResKey.length == 0) firstResKey = suffix;
+                    else if (firstResKey != suffix) multiRes = true;
+                    var isDown:Boolean = (calc == "multiply" || calc == "mult_negative" || calc == "mult_positive")
+                        ? (val < 1)
+                        : ((calc == "add" || calc == "percent" || calc == "add_negative" || calc == "add_positive") ? (val < 0) : false);
+                    if (!isDown) allResDown = false;
+                } else {
+                    allRes = false;
+                }
+            }
+
+            if (allRes) {
+                if (allResDown) return "debuff_res_down";
+                if (multiRes) return "buff_res_all";
+                if (firstResKey == "基础") return "buff_res_energy";
+                if (firstResKey == "电") return "buff_res_electric";
+                if (firstResKey == "热") return "buff_res_heat";
+                if (firstResKey == "冷") return "buff_res_cold";
+                if (firstResKey == "波") return "buff_res_wave";
+                if (firstResKey == "蚀") return "buff_res_erosion";
+                if (firstResKey == "毒") return "buff_res_poison";
+                if (firstResKey == "冲") return "buff_res_impact";
+                return "buff_res_all";
+            }
+
+            if (firstProp.length > 0) {
+                var isNeg:Boolean = (firstCalc == "multiply" || firstCalc == "mult_positive" || firstCalc == "mult_negative")
+                    ? (firstVal < 1)
+                    : (firstVal < 0);
+                if (firstProp == "伤害加成" || firstProp == "攻击力" || firstProp == "攻击") return "buff_atk_damage";
+                if (firstProp == "空手攻击力") return "buff_atk_unarmed";
+                if (firstProp == "刀属性.power" || firstProp == "长枪属性.power" || firstProp == "手枪属性.power" || firstProp == "手枪2属性.power") return "buff_atk_weapon_power";
+                if (firstProp == "暴击率") return "buff_crit_rate";
+                if (firstProp == "防御力") return isNeg ? "debuff_def_down" : "buff_def_armor";
+                if (firstProp == "韧性系数" || firstProp == "韧性加成") return "buff_def_toughness";
+                if (firstProp == "damageTakenMultiplier") {
+                    var isVuln:Boolean = (firstCalc == "add" || firstCalc == "percent" || firstCalc == "add_positive") ? (firstVal > 0) : (firstVal > 1);
+                    return isVuln ? "debuff_vulnerable" : "buff_def_superarmor";
+                }
+                if (firstProp == "行走X速度" || firstProp == "移动速度" || firstProp == "起跳速度") return isNeg ? "debuff_slow_root" : "buff_speed_move";
+                if (firstProp == "躲闪率" || firstProp == "闪避加成") return "buff_evasion";
+            }
+        }
+
+        var pol:String = (info != null) ? info.polarity : (buff.hudInfo != null ? buff.hudInfo.polarity : null);
+        if (pol == "harm" || id.indexOf("debuff_") == 0) return "debuff_vulnerable";
+        return "buff_generic_compound";
     }
     private function bounded(value, limit:Number):String {
         if (typeof value != "string") return "";
@@ -196,9 +318,11 @@ class org.flashNight.arki.hud.PlayerHudBuffProjection {
         if (!isFinite(left) || !isFinite(energy)) return base;
         if (overloadOwner === ref && overloadBase === base && overloadRemaining === left && overloadEnergy === energy) return overloadRows;
         overloadOwner = ref; overloadBase = base; overloadRemaining = left; overloadEnergy = energy;
-        overloadRows = base.concat([{id:"死者之手", timed:true, total:ref.超载持续帧数, remaining:left,
+        var overloadRow:Object = {id:"死者之手", timed:true, total:ref.超载持续帧数, remaining:left,
             info:{name:"死者之手 · 超载", description:"剩余能量 " + energy + "/" + ref.超载上限 + "。再次发动战技可释放终结雷电。",
-                polarity:"benefit", stacks:0}}]);
+                polarity:"benefit", stacks:0}};
+        if (visualsEnabled) overloadRow.icon = "buff_weapon_deadhand_overload";
+        overloadRows = base.concat([overloadRow]);
         return overloadRows;
     }
 
@@ -230,12 +354,16 @@ class org.flashNight.arki.hud.PlayerHudBuffProjection {
             var stacks:Number = entry.info == null ? 0 : readStacks(entry.buff);
             var stacksChanged:Boolean = entry.info != null && row != null &&
                 (row.info == null || row.info.stacks !== stacks);
+            var icon:String = visualsEnabled ? readIcon(entry) : "";
+            var prevIcon:String = row != null && row.icon != null ? row.icon : "";
+            var iconChanged:Boolean = visualsEnabled && row != null && prevIcon !== icon;
             if (row == null || row.id !== entry.wireId || row.timed !== timed ||
-                row.total !== total || row.remaining !== remain || detailsChanged || stacksChanged) {
+                row.total !== total || row.remaining !== remain || detailsChanged || stacksChanged || iconChanged) {
                 // Copy only after the first changed row. The old array and its rows
                 // stay immutable for pending packets and forced resynchronization.
                 if (rows == null) rows = previous.slice(0, i);
                 row = {id:entry.wireId, timed:timed, total:total, remaining:remain};
+                if (visualsEnabled && icon.length > 0) row.icon = icon;
                 if (entry.info != null) {
                     row.info = {name:entry.info.name, description:entry.info.description,
                         polarity:entry.info.polarity, stacks:stacks};

@@ -8,6 +8,8 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
     private static var man:MovieClip;
     private static var driver:MovieClip;
     private static var spareWorld:MovieClip;
+    private static var targetHost:MovieClip;
+    private static var enemies:Array;
     private static var saved:Object;
     private static var current:Object;
     private static var cases:Array;
@@ -33,7 +35,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
         var initializer:Object = BulletInitializer;
         saved = {world:_root.gameworld, owner:_root.控制目标, pause:_root.暂停, ui:_root.玩家信息界面,
             save:_root.存档系统, route:_root.技能路由, shoot:_root.子弹区域shoot传递, effect:_root.技能函数.手枪搓招武器特效,
-            find:_root.技能函数.手枪搓招范围索敌, sync:_root.技能函数.手枪搓招索敌准星同步,
+            timer:_root.帧计时器, sync:_root.技能函数.手枪搓招索敌准星同步,
             destroy:_root.技能函数.手枪搓招索敌准星销毁, getTotal:ItemUtil.getTotal, submit:ItemUtil.singleSubmit,
             item:_root.getItemData, bulletAttributes:initializer.attributeMap};
         initializer.attributeMap = {磁暴射线:{rayConfig:{}}};
@@ -45,7 +47,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
         _root.玩家信息界面 = {玩家必要信息界面:{子弹数:-1}};
         _root.技能路由 = {动画完毕:noop};
         _root.技能函数.手枪搓招武器特效 = noop;
-        _root.技能函数.手枪搓招范围索敌 = noTargets;
+        _root.帧计时器 = {获取敌人缓存:fixtureEnemies};
         _root.技能函数.手枪搓招索敌准星同步 = noop;
         _root.技能函数.手枪搓招索敌准星销毁 = noop;
         _root.子弹区域shoot传递 = recordShot;
@@ -54,6 +56,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
         ItemUtil.singleSubmit = purchase;
 
         checkSpaceAndRetirement();
+        checkRangeTargets();
         cases = [
             {name:"empty-magazine", skill:"后撩上射", spent:33, cost:5, rounds:2, clip:true},
             {name:"insufficient-offhand", skill:"后撩上射2", spent:31, cost:3, rounds:2, clip:true, offhand:true},
@@ -70,6 +73,18 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
             {name:"back-jump-shot-offhand", skill:"后跳射击2", spent:0, anyRounds:true, offhand:true},
             {name:"multi-hit", skill:"多重打击", spent:0, anyRounds:true},
             {name:"multi-hit-offhand", skill:"多重打击2", spent:0, anyRounds:true, offhand:true},
+            {name:"multi-hit-main-retry", skill:"多重打击", spent:0,
+                health:[40], order:[0,0], rejectAt:0},
+            {name:"multi-hit-offhand-retry", skill:"多重打击2", spent:0, offhand:true,
+                health:[40], order:[0,0], rejectAt:0},
+            {name:"multi-hit-dual-retry", skill:"多重打击", spent:0, dual:true,
+                health:[60,50], order:[0,0,1], rejectAt:0},
+            {name:"multi-hit-dual-cap", skill:"多重打击2", spent:0, dual:true,
+                health:[50,40,30,20,10], order:[0,1,2,3]},
+            {name:"multi-hit-dead-middle", skill:"多重打击", spent:0,
+                health:[30,20,10], order:[0,2], killAfterFirst:1},
+            {name:"multi-hit-dead-tail", skill:"多重打击2", spent:0, offhand:true,
+                health:[20,10], order:[0], killAfterFirst:1},
             {name:"hunter", skill:"追猎射击", spent:0, regular:true},
             {name:"blossom", skill:"死亡绽放", spent:0, regular:true, reloads:1}
         ];
@@ -80,7 +95,61 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
     }
 
     private static function noop():Void {}
-    private static function noTargets():Array { return []; }
+    private static function fixtureEnemies():Array { return enemies; }
+
+    private static function addEnemy(x:Number, y:Number, z:Number, hp:Number):MovieClip {
+        var target:MovieClip = targetHost.createEmptyMovieClip("target" + enemies.length, targetHost.getNextHighestDepth());
+        target._x = x;
+        target._y = y;
+        target.Z轴坐标 = z;
+        target.hp = hp;
+        target.身高 = 175;
+        enemies.push(target);
+        return target;
+    }
+
+    private static function checkRangeOrder(results:Array, order:Array, label:String):Void {
+        var matches:Boolean = results.length == order.length;
+        for (var i:Number = 0; i < order.length && matches; i++) matches = results[i].敌人 === enemies[order[i]];
+        check(matches, label);
+    }
+
+    private static function checkRangeTargets():Void {
+        current = {spent:0};
+        prepareActor(current);
+        var skills:Object = _root.技能函数;
+        var health:Array = [1,1,1,1,1,1,1,1,2,2,3,1];
+        for (var i:Number = 0; i < health.length; i++) addEnemy(10 + i, 0, 200, health[i]);
+        checkRangeOrder(skills.手枪搓招范围索敌(actor, 4, "前", 800), [10,8,9,3], "bounded top 4 keeps selection-swap ties");
+        checkRangeOrder(skills.手枪搓招范围索敌(actor, 2, "前", 800), [10,8], "bounded top 2 keeps the earliest suffix tie");
+        check(skills.手枪搓招范围索敌(actor, 0, "前", 800).length == health.length &&
+            skills.手枪搓招范围索敌(actor, -1, "前", 800).length == health.length, "nonpositive caps return all candidates");
+
+        enemies = [];
+        addEnemy(480, 0, 840, 3);
+        addEnemy(-480, 0, 840, 4);
+        addEnemy(481, 0, 840, 10);
+        addEnemy(0, 0, 200, 5);
+        addEnemy(20, 0, NaN, 100);
+        var front:Array = skills.手枪搓招范围索敌(actor, 4, "前", NaN);
+        checkRangeOrder(front, [3,0], "right front includes x and radius boundaries, rejects NaN depth");
+        check(front[1].距离 == 800 && front[0].距离 == 0, "returned distances are in pixels");
+        checkRangeOrder(skills.手枪搓招范围索敌(actor, 2, "后", 800), [3,1], "rear half-plane shares x boundary");
+        actor.方向 = "左";
+        checkRangeOrder(skills.手枪搓招范围索敌(actor, 4, "前", 800), [3,1], "front half-plane follows facing");
+        check(skills.手枪搓招范围索敌(actor, 4, "前", -1).length == 0, "negative radius admits no targets");
+
+        enemies = [];
+        addEnemy(0, -800, 1000, 12);
+        addEnemy(0, -800, 1001, 20);
+        addEnemy(0, 0, 200, 15);
+        addEnemy(0, 0, 200, 8).浮空高度 = 50;
+        addEnemy(0, -200, Infinity, 25);
+        addEnemy(100, -20, 200, 19).状态 = "倒地";
+        checkRangeOrder(skills.手枪搓招范围索敌(actor, 4, "上", 800), [0,3],
+            "upper half-plane includes airborne and both range boundaries, rejects invalid depth");
+        checkRangeOrder(skills.手枪搓招范围索敌(actor, 4, "下", 800), [5,2], "lower half-plane includes chest equality and prone height");
+    }
     private static function available():Number { return stock; }
     private static function itemData():Object { return {weapontype:"冲锋枪"}; }
 
@@ -101,9 +170,29 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
 
     private static function recordShot(properties:Object):Object {
         if (properties.子弹种类.indexOf("近战") == 0) return {};
-        shots.push({frame:man._currentframe, kind:properties.子弹种类, count:properties.霰弹值,
-            finite:isFinite(properties.shootX) && isFinite(properties.shootY) && isFinite(properties.shootZ)});
-        return current.reject ? null : {};
+        var rejected:Boolean = current.reject === true || shots.length === current.rejectAt;
+        var shot:Object = {frame:man._currentframe, kind:properties.子弹种类, count:properties.霰弹值, rejected:rejected,
+            finite:isFinite(properties.shootX) && isFinite(properties.shootY) && isFinite(properties.shootZ)};
+        if (current.order != undefined) {
+            shot.slot = properties.声音;
+            var point:MovieClip = shot.slot == "手枪2" ? man.攻击点2 : man.攻击点1;
+            var control:MovieClip = man.攻击代码;
+            shot.cursor = control.多重打击索敌顺序;
+            shot.done = control.多重打击轮次完毕;
+            shot.target = -1;
+            for (var i:Number = 0; i < enemies.length; i++) {
+                var aim:Object = _root.技能函数.手枪搓招锁定瞄准(point, enemies[i], properties.子弹速度, actor[shot.slot]);
+                if (aim != null && aim.角度 === properties.fixedRotation) { shot.target = i; break; }
+            }
+            // Use a local reticle if this test SWF has no crosshair linkage.
+            if (control.多重打击准星 == undefined) {
+                control.多重打击准星 = world.createEmptyMovieClip("__pistolReticle", world.getNextHighestDepth());
+            }
+            shot.reticleTarget = control.多重打击准星代理.攻击目标;
+            if (shots.length == 0 && current.killAfterFirst != undefined) enemies[current.killAfterFirst].hp = 0;
+        }
+        shots.push(shot);
+        return rejected ? null : {};
     }
 
     private static function prepareActor(test:Object):Void {
@@ -114,18 +203,27 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
         actor.身高 = 175;
         actor.方向 = "右";
         actor.Z轴坐标 = test.invalid ? NaN : 200;
-        actor.攻击模式 = test.offhand ? "手枪2" : "手枪";
+        actor.攻击模式 = test.dual ? "双枪" : (test.offhand ? "手枪2" : "手枪");
         actor.手枪 = {name:"Glock 18", value:{name:"Glock 18", shot:test.offhand ? 7 : test.spent}};
-        actor.手枪2 = {name:"Glock 18", value:{name:"Glock 18", shot:test.offhand ? test.spent : 7}};
+        actor.手枪2 = {name:"Glock 18", value:{name:"Glock 18", shot:test.offhand || test.dual ? test.spent : 7}};
         actor.手枪弹匣容量 = actor.手枪2弹匣容量 = 33;
         actor.__手枪搓招启用枪1 = !test.offhand;
-        actor.__手枪搓招启用枪2 = test.offhand === true;
+        actor.__手枪搓招启用枪2 = test.offhand === true || test.dual === true;
         actor.__手枪搓招发数1 = actor.__手枪搓招发数2 = test.capRounds;
         actor.被动技能 = {};
         actor.动画完毕 = noop;
-        var traits:Object = {capacity:33, reloadType:"magazine", clipname:"测试弹匣", interval:75, power:100,
-            bullet:test.ray ? "磁暴射线" : "普通子弹", split:1, velocity:70, diffusion:0, bulletsize:15, impact:10};
-        actor[actor.攻击模式 + "属性"] = traits;
+        var slots:Array = test.dual ? ["手枪", "手枪2"] : [actor.攻击模式];
+        for (var i:Number = 0; i < slots.length; i++) {
+            actor[slots[i] + "属性"] = {capacity:33, reloadType:"magazine", clipname:"测试弹匣", interval:75, power:100,
+                bullet:test.ray ? "磁暴射线" : "普通子弹", split:1, velocity:70, diffusion:0, bulletsize:15, impact:10,
+                sound:slots[i]};
+        }
+        if (targetHost != undefined) targetHost.removeMovieClip();
+        targetHost = world.createEmptyMovieClip("__pistolTargets", world.getNextHighestDepth());
+        enemies = [];
+        for (var j:Number = 0; test.health != undefined && j < test.health.length; j++) {
+            addEnemy(350, 100 + 90 * j, 200, test.health[j]);
+        }
         _root.控制目标 = actor._name;
         _root.玩家信息界面.玩家必要信息界面.子弹数 = -1;
         undoPurchase = "";
@@ -221,7 +319,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
     private static function checkResult():Void {
         var active:Object = current.offhand ? actor.手枪2 : actor.手枪;
         var inactive:Object = current.offhand ? actor.手枪 : actor.手枪2;
-        check(inactive.value.shot == 7, "inactive slot stays unchanged: " + current.name);
+        if (!current.dual) check(inactive.value.shot == 7, "inactive slot stays unchanged: " + current.name);
         for (var i:Number = 0; i < shots.length; i++)
             check(shots[i].finite, "finite emitted geometry: " + current.name + " frame=" + shots[i].frame);
         if (current.clip) {
@@ -234,6 +332,8 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
         if (current.reject) {
             check(shots.length > 0 && active.value.shot == 0 && _root.玩家信息界面.玩家必要信息界面.子弹数 == -1,
                 "factory rejection leaves the ammo and HUD untouched");
+        } else if (current.order != undefined) {
+            checkLockedShots();
         } else if (current.regular || current.anyRounds) {
             check(shots.length > 0 && active.value.shot > 0, "existing skill still fires and consumes ammo: " + current.name);
         } else if (current.ray) {
@@ -246,6 +346,33 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
         }
         trace("PistolSkillAdmission case=" + current.name + " submissions=" + shots.length + " purchases=" + purchases.length
             + " spent=" + active.value.shot + " pausedFrames=" + pausedFrames);
+    }
+
+    private static function checkLockedShots():Void {
+        var targets:Array = [];
+        var mainSpent:Number = current.offhand ? 7 : 0;
+        var offSpent:Number = current.offhand || current.dual ? 0 : 7;
+        for (var i:Number = 0; i < shots.length; i++) {
+            var shot:Object = shots[i];
+            targets.push(shot.target);
+            if (!shot.rejected) {
+                if (shot.slot == "手枪2") offSpent += shot.count;
+                else mainSpent += shot.count;
+            }
+        }
+        check(targets.join(",") == current.order.join(","), "one successful shot per remaining target: " + current.name);
+        check(actor.手枪.value.shot == mainSpent && actor.手枪2.value.shot == offSpent,
+            "only accepted shots charge each slot: " + current.name);
+        if (current.rejectAt === 0) {
+            check(shots.length > 1 && shots[0].rejected && !shots[1].rejected && shots[1].cursor == 0 &&
+                !shots[1].done && shots[1].reticleTarget == null, "first rejection keeps target and reticle pending: " + current.name);
+            if (current.dual) {
+                check(shots.length > 1 && shots[0].slot == "手枪" && shots[1].slot == "手枪2" &&
+                    shots[0].frame == shots[1].frame, "second slot retries the same target in the same frame");
+            }
+        }
+        check(world.__pistolReticle == undefined, "normal recovery unloads local reticle: " + current.name);
+        trace("PistolSkillAdmission lockOrder=" + targets.join(",") + " mainSpent=" + mainSpent + " offSpent=" + offSpent);
     }
 
     private static function finish():Void {
@@ -266,7 +393,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
         var initializer:Object = BulletInitializer;
         initializer.attributeMap = saved.bulletAttributes;
         _root.技能函数.手枪搓招武器特效 = saved.effect;
-        _root.技能函数.手枪搓招范围索敌 = saved.find;
+        _root.帧计时器 = saved.timer;
         _root.技能函数.手枪搓招索敌准星同步 = saved.sync;
         _root.技能函数.手枪搓招索敌准星销毁 = saved.destroy;
         trace("PistolSkillAdmissionTest Tests Passed: " + passed);

@@ -264,6 +264,8 @@
   <asset name="org.flashNight.arki.unit.Action.Skill.SkillAttributeCore"/>
   <asset name="org.flashNight.arki.unit.Action.Skill.WeaponSkillPower"/>
   <asset name="org.flashNight.arki.unit.Action.Skill.BladeCombo"/>
+  <asset name="org.flashNight.arki.unit.Action.Skill.ComboEligibility"/>
+  <asset name="org.flashNight.arki.unit.Action.Skill.ComboExecution"/>
   <asset name="org.flashNight.arki.unit.Action.Skill.FistCombo"/>
   <asset name="org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Routing.ContainerSpec"/>
@@ -377,7 +379,6 @@
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandController"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandTuning"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandVisual"/>
-  <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.BladeSlot"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.SheriffBatonController"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Controller"/>

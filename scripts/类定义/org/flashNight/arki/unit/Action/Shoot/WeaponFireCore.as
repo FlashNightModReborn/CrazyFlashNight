@@ -7,6 +7,8 @@ import org.flashNight.sara.util.*;
 import org.flashNight.neur.Event.*;
 import org.flashNight.arki.render.RayVisualBridge;
 import org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent;
 
 /**
  * @class WeaponFireCore
@@ -67,10 +69,26 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
     public static function executeShot(owner, weaponType:String, muzzlePosition:MovieClip, bulletProps:Object, commitGuard:Function):Boolean {
         if(ShootCore.isPresentationControlled(owner)) {owner.__pendingFireInterval=0;return false;}
         // 可复用模板不携带上一发倍率；暂停拒绝在弹药提交与密度记录之前。
-        bulletProps.武器扩散倍率 = 1;
+        if (bulletProps != null) bulletProps.武器扩散倍率 = 1;
         if (_root.暂停) {
             owner.__pendingFireInterval = 0;
             return false;
+        }
+        if (muzzlePosition == null || bulletProps == null || typeof _root.子弹区域shoot传递 != "function"
+                || (typeof muzzlePosition == "movieclip" && !isFinite(muzzlePosition._x))) {
+            owner.__pendingFireInterval = 0;
+            return false;
+        }
+        var cadence:Object = owner.__pendingFireCadence;
+        var migrated:Boolean = cadence != null;
+        if (migrated) {
+            cadence = ShootCore.claimCadence(owner, weaponType);
+            if (cadence == null) { owner.__pendingFireInterval = 0; return false; }
+        } else {
+            var directInterval:Number = owner.__pendingFireInterval;
+            if (!(directInterval > 0)) directInterval = owner[weaponType + "属性"].interval;
+            cadence = ShootCore.claimDirectCadence(owner, weaponType, directInterval);
+            if (cadence == null) { owner.__pendingFireInterval = 0; return false; }
         }
         // 获取当前武器的弹药信息
         WeaponAmmoRuntime.ensure(owner, weaponType);
@@ -80,22 +98,25 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         // 检查是否有足够的弹药
         if (currentShot >= maxAmmo) {
             owner.__pendingFireInterval = 0;
+            ShootCore.finishCadence(owner, cadence, false);
             return false;
         }
 
         var fixedActor:Boolean=typeof owner.cf6UnitIdentity=="string";
         if (fixedActor && (typeof owner.cf6FixedArmShot!="function" || !owner.cf6FixedArmShot(weaponType,bulletProps))) {
-            owner.__pendingFireInterval=0;return false;
+            owner.__pendingFireInterval=0;ShootCore.finishCadence(owner,cadence,false);return false;
         }
         if (commitGuard != null && !commitGuard(owner, weaponType, bulletProps)) {
             if(fixedActor)owner.cf6PendingShot=null;
             owner.__pendingFireInterval = 0;
+            ShootCore.finishCadence(owner, cadence, false);
             return false;
         }
         
         var borrow:Object = weaponType == "长枪" && commitGuard == null ? owner.__borrowedLongGunShot : null;
         if (borrow != null && (typeof _root.子弹区域shoot传递 != "function" || !BorrowedLongGunShot.commit(owner, borrow))) {
             owner.__pendingFireInterval = 0;
+            ShootCore.finishCadence(owner, cadence, false);
             return false;
         }
         var dispatcher:EventDispatcher = owner.dispatcher;
@@ -105,21 +126,38 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         if (owner.__titaniumType61) {
             bulletProps = owner.__titaniumType61.projectShot(owner, weaponType, firedWeapon, bulletProps);
         }
-        // 盖戳本次发射间隔（毫秒）：供纵向联弹生成整数分数补弹率（<1 即隔帧补弹），
-        // 使霰弹值在调度器有效射击间隔的末 tick 补完；同 tick 内事件先后不作保证。
-        // 全武器普及（原 fillrate=auto opt-in 已默认化；非纵向联弹该键为惰性属性，零消费）。
-        // 优先消费 ShootCore 预置的精确间隔（含枪械师点按/连按修正），消费后立即清零防止跨路径残留；
-        // 未预置时回退武器静态配置 interval（双枪等旁路路径的近似默认，含配件改装后的运行时值）
+        // Only an exact in-flight channel may publish a planned next delay.
+        // Old timeline/action emitters keep the scalar/static fallback, never a stale planned stamp.
         var pendingInterval:Number = owner.__pendingFireInterval;
-        if (pendingInterval > 0) {
-            bulletProps.发射间隔毫秒 = pendingInterval;
-            owner.__pendingFireInterval = 0;
+        owner.__pendingFireInterval = 0;
+        if (migrated) {
+            bulletProps.发射间隔毫秒 = cadence.candidateStamp;
+            bulletProps.发射计划帧数 = cadence.phase.candidateFrames;
         } else {
-            bulletProps.发射间隔毫秒 = owner[weaponType + "属性"].interval;
+            bulletProps.发射间隔毫秒 = pendingInterval > 0 ? pendingInterval : owner[weaponType + "属性"].interval;
+            delete bulletProps.发射计划帧数;
         }
 
         var ghostSpread:Number = WeaponAmmoRuntime.ghostMultiplier(owner, weaponType);
-        dispatcher.publish("processShot", owner, weaponType, muzzlePosition, bulletProps, firedWeapon);
+        var shotBinding:Object = owner.__gunShotBindings[weaponType];
+        var shot:Object = null;
+        if (shotBinding != null) {
+            if (shotBinding.item === firedWeapon && GunLifecycleBinding.isLive(shotBinding)
+                    && EquipmentFireIntent.isHeld(owner, weaponType)) {
+                // 固定火力动作按先扣一发的原生回执验收，再核定发射预算。
+                if (shotBinding.prepareShot != null && (!fixedActor || shotBinding.commitShot == null)) {
+                    shot = shotBinding.prepareShot(shotBinding.ref, muzzlePosition, bulletProps);
+                    if (shot != null) {
+                        if (shot.muzzle != null) muzzlePosition = shot.muzzle;
+                        if (shot.props != null) bulletProps = shot.props;
+                    }
+                }
+            } else shotBinding = null;
+        }
+
+        var receipt:Object = shot != null && shotBinding.commitShot != null ? shot : null;
+        if (receipt == null) dispatcher.publish("processShot", owner, weaponType, muzzlePosition, bulletProps, firedWeapon);
+        else dispatcher.publish("processShot", owner, weaponType, muzzlePosition, bulletProps, firedWeapon, receipt);
         WeaponSpreadRuntime.applyShot(owner, weaponType, firedWeapon, bulletProps);
         // 只扩大本发弹群角度，不修改原始散射或旧远距衰减参照；移动额外散射不重复放大。
         if (ghostSpread > 1 && bulletProps.子弹散射度 > 0) {
@@ -130,12 +168,42 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
                 ((rawSpread * bulletProps.武器扩散倍率 - moveSpread) * ghostSpread + moveSpread) / rawSpread);
         }
 
-        if(fixedActor && !owner.cf6FixedFinalizeShot(weaponType,bulletProps))return false;
+        if(fixedActor && !owner.cf6FixedFinalizeShot(weaponType,bulletProps)) {
+            ShootCore.finishCadence(owner,cadence,false); return false;
+        }
+        if (shot != null && !GunLifecycleBinding.isLive(shotBinding)) {
+            ShootCore.finishCadence(owner, cadence, false);
+            return false;
+        }
         // 只冻结真实发射槽/枪口/物件的表现身份；不更改命中、弹药或随机数。
         RayVisualBridge.captureShot(owner, weaponType, muzzlePosition, bulletProps, firedWeapon);
 
-        // 发射子弹
-        _root.子弹区域shoot传递(bulletProps);
+        // 只为需要击杀归属的枪盖戳。可复用的发射模板在派发后还原。
+        var trackKills:Boolean = shotBinding != null && shotBinding.killStamp != null && GunLifecycleBinding.isLive(shotBinding);
+        var previousSource:Object;
+        if (trackKills) {
+            previousSource = bulletProps.gunLifecycleSource;
+            bulletProps.gunLifecycleSource = shotBinding.killStamp;
+        }
+        if (receipt != null) {
+            receipt.rounds = 0;
+            _root.子弹区域shoot传递(bulletProps, receipt);
+        } else _root.子弹区域shoot传递(bulletProps);
+        if (trackKills) {
+            if (previousSource == undefined) delete bulletProps.gunLifecycleSource;
+            else bulletProps.gunLifecycleSource = previousSource;
+        }
+        if (receipt != null) {
+            if (!(receipt.rounds > 0)) {
+                if (fixedActor) owner.cf6PendingShot = null;
+                ShootCore.finishCadence(owner, cadence, false);
+                return false;
+            }
+            var cost:Number = receipt.perRound ? receipt.rounds : (receipt.roundCost || 1);
+            for (var i:Number = 0; i < cost; i++) WeaponAmmoRuntime.consume(owner, weaponType, firedWeapon);
+            if (GunLifecycleBinding.isLive(shotBinding)) shotBinding.commitShot(shotBinding.ref, shot);
+        }
+        ShootCore.finishCadence(owner,cadence,true);
         if (borrow != null) BorrowedLongGunShot.dispatched(owner, borrow);
         if(fixedActor)owner.cf6FixedShotDispatched(weaponType,bulletProps);
 
@@ -240,7 +308,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         bulletProps.Z偏移 = undefined;
     }
 
-    public static var position:Vector = new Vector(null)
+    public static var position:Vector = new Vector(null);
 
     /**
      * 更新枪口位置

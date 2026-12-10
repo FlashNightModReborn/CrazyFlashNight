@@ -43,7 +43,7 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
      * @param shootingAngle 发射角度
      * @return 创建的子弹实例
      */
-    public static function createBullet(Obj, shooter, shootingAngle){
+    public static function createBullet(Obj, shooter, shootingAngle, shotReceipt:Object){
         // === 宏展开 + 位掩码性能优化：联弹类型快速检测 ===
         //
         // 核心优化策略：编译时宏注入实现零属性索引开销的联弹检测
@@ -88,6 +88,16 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
         var fireCount:Number = isCombinedShot ? 1 : shotgunValue;
         Obj.联弹霰弹值 = isCombinedShot ? shotgunValue : 1;
         Obj.初始霰弹值 = (shotgunValue > 0) ? (shotgunValue >> 0) : 1;
+
+        // 只在请求实际耗弹回执时逐个累计。一个已创建的联弹代表其携带的全部发数。
+        if (shotReceipt != null) {
+            var created:Object;
+            do {
+                created = createBulletInstance(Obj, shooter, shootingAngle);
+                if (created != null) shotReceipt.rounds += isCombinedShot ? shotgunValue : 1;
+            } while (--fireCount > 0);
+            return created;
+        }
 
         // 3. 简化的快速通道 (核心优化)
         // 基于约定 fireCount >= 1，我们不再需要处理 <= 0 的情况。

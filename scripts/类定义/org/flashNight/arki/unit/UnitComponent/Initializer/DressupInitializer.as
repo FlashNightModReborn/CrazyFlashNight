@@ -678,8 +678,10 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             if(record.unbuffed.__modeWeaponWrites[slot]!=undefined) {
                 for(k=0;k<modeKeys.length;k++) current[modeKeys[k]]=fresh[modeKeys[k]];
             }
-            var speedKey:String=mode=="双枪" ? (i==1 ? "副手射击速度" : "主手射击速度") : "射击速度";
-            target.man[speedKey]=target[slot+"属性"].interval;
+            var handPrefix:String=mode=="双枪" ? (i==1 ? "副手" : "主手") : "";
+            var weapon:Object=target[slot+"属性"];
+            target.man[handPrefix+"射击速度"]=weapon.interval;
+            target.man[handPrefix+"是否单发"]=weapon.singleshoot;
         }
         refreshKnownModeCaches(target,record);
         if(typeof target.shield.refreshStanceResistance=="function") target.shield.refreshStanceResistance();
@@ -1463,10 +1465,16 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
 
 
 
+    private static function slotChanged(previous:Object, current:Object):Boolean {
+        return previous.item !== current.item || previous.signature !== current.signature;
+    }
+
     public static function initialize(target:MovieClip):Void{
         if(target.hasDressup !== true) return;
 
-        var previousGun:Object = target.__persistentEquipmentInputV1.slots.长枪;
+        var previousSlots:Object = target.__persistentEquipmentInputV1.slots;
+        var previousGun:Object = previousSlots.长枪;
+        var previousMode:String = target.攻击模式;
         target.__persistentEquipmentInputV1 = {slots:{}};
 
         var loadFunc:Function = target._name === _root.控制目标 ? loadHeroEquipment : loadEquipment;
@@ -1504,11 +1512,20 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
 
         // 同一长枪姿态换装时，时间轴可能保留 man，不会再次执行射击初始化帧。
         // 在新装备挂接射击回调前更新弹体、弹匣与射击方式。
-        var currentGun:Object = target.__persistentEquipmentInputV1.slots.长枪;
+        var currentSlots:Object = target.__persistentEquipmentInputV1.slots;
+        var currentGun:Object = currentSlots.长枪;
         if (target.攻击模式 == "长枪" && typeof target.man.开始射击 == "function"
                 && previousGun != null && currentGun.item != null
                 && (previousGun.item !== currentGun.item || previousGun.signature !== currentGun.signature)) {
             org.flashNight.arki.unit.Action.Shoot.ShootInitCore.initLongGun(target.man, target);
+        }
+
+        if (target.攻击模式 == "双枪" && previousMode == "双枪" && previousSlots != null
+                && typeof target.man.主手开始射击 == "function"
+                && currentSlots.手枪.item != null && currentSlots.手枪2.item != null
+                && (slotChanged(previousSlots.手枪, currentSlots.手枪)
+                    || slotChanged(previousSlots.手枪2, currentSlots.手枪2))) {
+            org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService.reloadEquipment(target);
         }
 
         // 装载生命周期函数

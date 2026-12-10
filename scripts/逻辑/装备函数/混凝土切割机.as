@@ -2,8 +2,7 @@
     var target:MovieClip = ref.自机;
 
     // --- 从武器数据读取伤害类型配置 ---
-    var weaponData:Object = target.长枪数据;
-    var skillData:Object = weaponData.skill;
+    var weaponData:Object = target[ref.装备类型 + "数据"];
 
     // 基础伤害类型（从 <data> 读取，用于常规模式）
     ref.基础伤害类型 = weaponData.data.damagetype || "破击";
@@ -24,24 +23,17 @@
     ref.fireCount = 0;             // 当前连射计数
     ref.isFiring = false;          // 是否正在射击
 
-    // 订阅射击事件
-    target.dispatcher.subscribe("长枪射击", function() {
-        ref.isFiring = true; // 标记本帧正在射击
-        var target:MovieClip = ref.自机;
-        var gun:MovieClip = target.长枪_引用;
-        var prop:Object = target.man.子弹属性;
-        var area:MovieClip = gun.枪口位置;
+    ref.gunString = ref.装备类型 + "_引用";
+    BladeFireSpinController.listen(ref);
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, _root.装备生命周期函数.混凝土切割机准备射击);
+    PlacementVisual.hookVisualUpdate(target, ref.gunString, ref, _root.装备生命周期函数.混凝土切割机视觉更新);
+};
 
-        var flag:Boolean = target.混凝土切割机超载打击许可;
-        spark._visible = true;
-        prop.区域定位area = area;
-
-        // 使用配置的伤害类型（而非硬编码）
-        prop.伤害类型 = flag ? ref.超载伤害类型 : ref.基础伤害类型;
-        prop.魔法伤害属性 = flag ? ref.超载魔法属性 : ref.基础魔法属性;
-    });
-
-    PlacementVisual.hookVisualUpdate(target, "长枪_引用", ref, _root.装备生命周期函数.混凝土切割机视觉更新);
+_root.装备生命周期函数.混凝土切割机准备射击 = function(ref:Object, muzzle:MovieClip, props:Object) {
+    var overloaded:Boolean = ref.装备类型 == "长枪" && ref.自机.混凝土切割机超载打击许可;
+    props.区域定位area = muzzle;
+    props.伤害类型 = overloaded ? ref.超载伤害类型 : ref.基础伤害类型;
+    props.魔法伤害属性 = overloaded ? ref.超载魔法属性 : ref.基础魔法属性;
 };
 
 _root.装备生命周期函数.混凝土切割机周期 = function(ref:Object, param:Object) {
@@ -49,10 +41,10 @@ _root.装备生命周期函数.混凝土切割机周期 = function(ref:Object, p
 
     var target:MovieClip = ref.自机;
 
-    BladeFireSpinController.tick(ref, target.长枪_引用);
+    BladeFireSpinController.tick(ref, target[ref.gunString]);
 
     // 超载剩余时间衰减
-    if (target.混凝土切割机超载打击许可) {
+    if (ref.装备类型 == "长枪" && target.混凝土切割机超载打击许可) {
         if (--target.混凝土切割机超载打击剩余时间 < 0) {
             target.混凝土切割机超载打击许可 = false;
         }
@@ -63,7 +55,7 @@ _root.装备生命周期函数.混凝土切割机周期 = function(ref:Object, p
 
 _root.装备生命周期函数.混凝土切割机视觉更新 = function(ref:Object) {
     var target:MovieClip = ref.自机;
-    var gun:MovieClip = target.长枪_引用;
+    var gun:MovieClip = target[ref.gunString];
     if (!gun) return;
     var spark:MovieClip = gun.火花;
 
@@ -74,7 +66,7 @@ _root.装备生命周期函数.混凝土切割机视觉更新 = function(ref:Obj
         gun.gotoAndStop(1);
     }
 
-    var flag:Boolean = target.混凝土切割机超载打击许可;
+    var flag:Boolean = ref.装备类型 == "长枪" && target.混凝土切割机超载打击许可;
     var clip:MovieClip = gun.锯片.晶片;
     var bigClip:MovieClip = gun.锯盘;
 

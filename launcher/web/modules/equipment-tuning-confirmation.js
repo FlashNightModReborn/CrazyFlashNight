@@ -30,7 +30,7 @@ function(InventoryWorkbenchConfig, global) {
         if (state.interaction && state.interaction.confirmation === false) {
             return String(state.interaction.reason || '当前调制状态不允许切换确认方式。');
         }
-        if (state.detaching) return '正在结束调制会话，完成后才能切换确认方式。';
+        if (state.detaching) return '正在结束当前调制，完成后才能切换确认方式。';
         if (state.loadoutBarrier) {
             return '正在核对调制结果，完成后才能切换确认方式。';
         }
@@ -40,7 +40,7 @@ function(InventoryWorkbenchConfig, global) {
             return '正在核对调制结果，完成后才能切换确认方式。';
         }
         if (state.busy || state.inventoryWritePending) {
-            return '调制写入尚未完成，完成后才能切换确认方式。';
+            return '装备调制尚未完成，完成后才能切换确认方式。';
         }
         if (state.readPending || state.conversionLoading
                 || state.mux && Number(state.mux.pendingCount) > 0) {

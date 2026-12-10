@@ -314,65 +314,101 @@ _root.技能函数.手枪搓招范围索敌 = function(自机:MovieClip, 数量:
 	var 结果:Array = [];
 	if (自机 == undefined || 自机 == null) return 结果;
 	var 索敌距离:Number = (距离 != undefined && 距离 != null && !isNaN(Number(距离))) ? Number(距离) : 800;
-	var 面右:Boolean = (自机.方向 != "左");   // 以默认朝向右为基准
+	if (索敌距离 < 0) return 结果;
+	var 半径平方:Number = 索敌距离 * 索敌距离;
+	// 极靠近边界时沿用 sqrt 的旧舍入结果，半径相等仍入选。
+	var 边界余量:Number = isFinite(半径平方) ? 半径平方 * 1e-15 : 0;
+	var 内边界平方:Number = 半径平方 - 边界余量;
+	var 外边界平方:Number = 半径平方 + 边界余量;
+	var 向上:Boolean = 弧线 == "上";
+	var 按屏幕:Boolean = 向上 || 弧线 == "下";
+	var 向后:Boolean = 弧线 == "后";
+	var 面右:Boolean = 自机.方向 != "左";
+	var 自机X:Number = Number(自机._x);
+	var 自机Z:Number = Number(自机.Z轴坐标);
+	if (弧线 != "下" && !isFinite(自机Z)) return 结果;
+	var 自机胸口Y:Number;
+	if (按屏幕) {
+		var 自机高度比例:Number = Number(自机.身高) / 175;
+		if (!isFinite(自机高度比例) || 自机高度比例 <= 0) 自机高度比例 = 1;
+		自机胸口Y = Number(自机._y) - (自机.中心高度 ? Number(自机.中心高度) * 自机高度比例 : 75);
+	}
+
+	// 保留前 K 个合格位置，再从余项保留血量最高的 K 个（同血先到者优先留在候选中）。
+	// 旧选择排序的前 K 步只会换出这段前缀；后段第 K+1 名之前始终还有未选中的更优项。
+	// 保留相对位置后再执行原来的 K 步交换，连同同血时的入选和顺序都保持一致。
+	var 有界:Boolean = 数量 > 0 && isFinite(数量) && 数量 == Math.floor(数量);
+	var 保留上限:Number = 数量 * 2;
+	var 后段最弱:Number = -1;
 	var 敌人列表:Array = _root.帧计时器.获取敌人缓存(自机, 30);
-	// 上方判定参考点（2026-12-04 后撩上射）：自机胸口高度，与瞄准口径一致
-	//（中心高度×身高系数，缺省 75）
-	var 自机高度比例:Number = Number(自机.身高) / 175;
-	if (!isFinite(自机高度比例) || 自机高度比例 <= 0) 自机高度比例 = 1;
-	var 自机胸口Y:Number = Number(自机._y)
-		- (自机.中心高度 ? Number(自机.中心高度) * 自机高度比例 : 75);
 	for (var i:Number = 0; i < 敌人列表.length; i++) {
-		var 敌人 = 敌人列表[i];
-		if (敌人 == undefined || 敌人 == null || !(敌人.hp > 0)) continue;
-		var dx:Number = Number(敌人._x) - 自机._x;
-		var 实际距离:Number;
-		if (弧线 == "上" || 弧线 == "下") {
-			// 目标参考点 = 敌人胸口/浮空点（与 锁定瞄准 的瞄准点同口径：
-			// 中心高度×身高系数 + 浮空高度×身高系数；倒地 35）
+		var 敌人:MovieClip = 敌人列表[i];
+		if (敌人 == undefined || 敌人 == null) continue;
+		var 血量:Number = Number(敌人.hp);
+		if (!(血量 > 0)) continue;
+		var dx:Number = Number(敌人._x) - 自机X;
+		var 另一轴差:Number;
+		if (按屏幕) {
+			// 与锁定瞄准一致：胸口高度随身高和浮空变化，倒地默认高度 35。
 			var 敌人高度比例:Number = Number(敌人.身高) / 175;
 			if (!isFinite(敌人高度比例) || 敌人高度比例 <= 0) 敌人高度比例 = 1;
 			var 敌人默认高度:Number = 敌人.中心高度 ? Number(敌人.中心高度) * 敌人高度比例
 				: (敌人.状态 == "倒地" ? 35 : 75);
 			if (敌人.浮空高度) 敌人默认高度 += Number(敌人.浮空高度) * 敌人高度比例;
-			var 参考Y:Number = Number(敌人._y) - 敌人默认高度;
-			var dy:Number = 参考Y - 自机胸口Y;
-			if (弧线 == "上") {
-				// 玩家上方（2026-12-04 二次裁定，修复 90 度锥不生效）：
-				//   ① 胸口参考点在自机胸口上方（dy<0）——浮空/跳跃/更远深度的敌人都算；
-				//   ② 玩家上方 Z 轴范围：敌人深度锚点（Z轴坐标）落在自机 ±索敌距离 内；
-				//   ③ 屏幕平面距离 ≤ 索敌距离（下方统一判）。
-				// 更近深度（屏幕更靠下）的敌人 dy>0 天然排除 —— 向上的子弹够不到。
-				if (dy >= 0) continue;
-				var 自机Z:Number = Number(自机.Z轴坐标);
+			另一轴差 = Number(敌人._y) - 敌人默认高度 - 自机胸口Y;
+			if (向上 ? 另一轴差 >= 0 : 另一轴差 < 0) continue;
+			if (向上) {
 				var 敌人Z:Number = Number(敌人.Z轴坐标);
-				if (isFinite(自机Z) && isFinite(敌人Z)
-					&& Math.abs(敌人Z - 自机Z) > 索敌距离) continue;
-			} else {
-				// 下半平面（保留旧 180 度口径，当前无调用方）
-				if (dy < 0) continue;
+				if (!isFinite(敌人Z) || Math.abs(敌人Z - 自机Z) > 索敌距离) continue;
 			}
-			实际距离 = Math.sqrt(dx * dx + dy * dy);
 		} else {
-			// 180 度弧线：前 = 与朝向同侧，后 = 背向侧；正背分界线上（dx==0）两侧均计入
-			if (弧线 == "后") { if (面右 ? dx > 0 : dx < 0) continue; }
-			else { if (面右 ? dx < 0 : dx > 0) continue; }
-			var dz:Number = Number(敌人.Z轴坐标) - Number(自机.Z轴坐标);
-			实际距离 = Math.sqrt(dx * dx + dz * dz);
+			// 前/后半场共用 dx==0 的边界。
+			if ((面右 != 向后) ? dx < 0 : dx > 0) continue;
+			另一轴差 = Number(敌人.Z轴坐标) - 自机Z;
 		}
-		if (实际距离 > 索敌距离) continue;
-		结果.push({敌人:敌人, 血量:Number(敌人.hp), 距离:实际距离});
+		var 距离平方:Number = dx * dx + 另一轴差 * 另一轴差;
+		if (!isFinite(距离平方) || 距离平方 > 外边界平方) continue;
+		if (距离平方 >= 内边界平方 && Math.sqrt(距离平方) > 索敌距离) continue;
+
+		var 记录:Object;
+		if (有界 && 结果.length == 保留上限) {
+			var 末位:Number = 保留上限 - 1;
+			if (后段最弱 < 0) {
+				// 相同血量淘汰后到者；普通落选沿用上次查得的最弱项。
+				后段最弱 = 末位;
+				for (var j:Number = 末位 - 1; j >= 数量; j--) {
+					if (结果[j].血量 < 结果[后段最弱].血量) 后段最弱 = j;
+				}
+			}
+			if (血量 <= 结果[后段最弱].血量) continue;
+			记录 = 结果[后段最弱];
+			for (var k:Number = 后段最弱; k < 末位; k++) 结果[k] = 结果[k + 1];
+			结果[末位] = 记录;
+			后段最弱 = -1;
+		} else {
+			记录 = {};
+			结果.push(记录);
+		}
+		记录.敌人 = 敌人;
+		记录.血量 = 血量;
+		记录.距离 = 距离平方;
 	}
-	// 按血量从高到低（选择排序；数量极小，不依赖通用排序的方向语义）
+
 	var n:Number = 结果.length;
-	for (var a:Number = 0; a < n - 1; a++) {
+	var 轮数:Number = 有界 ? Math.min(数量, n - 1) : n - 1;
+	for (var a:Number = 0; a < 轮数; a++) {
 		var 最大索引:Number = a;
 		for (var b:Number = a + 1; b < n; b++) {
-			if (Number(结果[b].血量) > Number(结果[最大索引].血量)) 最大索引 = b;
+			if (结果[b].血量 > 结果[最大索引].血量) 最大索引 = b;
 		}
-		if (最大索引 != a) { var 临时 = 结果[a]; 结果[a] = 结果[最大索引]; 结果[最大索引] = 临时; }
+		if (最大索引 != a) {
+			var 临时:Object = 结果[a];
+			结果[a] = 结果[最大索引];
+			结果[最大索引] = 临时;
+		}
 	}
 	if (数量 > 0 && 结果.length > 数量) 结果.length = 数量;
+	for (i = 0; i < 结果.length; i++) 结果[i].距离 = Math.sqrt(结果[i].距离);
 	return 结果;
 };
 

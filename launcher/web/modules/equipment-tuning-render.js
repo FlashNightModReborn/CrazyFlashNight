@@ -212,7 +212,7 @@ var EquipmentTuningRender = (function() {
         var ready = !!(this._preview && this._preview.tuningToken);
         var status = projection.reason || this._status;
         if (!status && this._preview) {
-            status = this._preview.noOp ? '当前预览无需写入。'
+            status = this._preview.noOp ? '当前装备无需改动。'
                 : ready ? '材料与结果已确认，可以提交。'
                     : '当前条件暂不满足提交。';
         }

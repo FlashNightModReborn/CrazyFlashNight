@@ -92,6 +92,7 @@ if (!_root.装备生命周期函数) _root.装备生命周期函数={};
 #include "逻辑/单位函数/单位函数_lsy_主角技能.as"
 #include "逻辑/单位函数/单位函数_雾人_手枪搓招指令.as"
 #include "引擎/引擎_fs_技能路由.as"
+#include "test-runners/fire-cadence-timer/native-commit-probe.as"
 __HUNTER_PRODUCTION_HELPERS__
 _root.__prodHeroFunctions=_root.主角函数;
 delete _root.初始化玩家模板;

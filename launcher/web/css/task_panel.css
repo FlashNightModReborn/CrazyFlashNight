@@ -47,6 +47,7 @@
     --task-ease-slide: cubic-bezier(0.25, 0.46, 0.45, 0.94);
     --task-shadow: 3px 3px 5px rgba(0, 0, 0, 0.35);
 
+    position: relative;
     width: 1024px;
     height: 576px;
     transform: scale(var(--task-scale, 1));
@@ -54,6 +55,7 @@
 }
 
 .task-panel-container {
+    position: relative;
     width: 1024px;
     height: 576px;
     box-sizing: border-box;

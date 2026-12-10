@@ -1,0 +1,428 @@
+{
+  "schema": "cfn-fire-cadence-producer-contracts.v1",
+  "baseline": "4ff9a888bc7e861e2417440c0b3d43a4e13ebe4d",
+  "meaning": "Source-reviewed producer families; lexical inventory carries every matched source line. Native reachability and compiled SWF closure remain distinct evidence.",
+  "families": [
+    {
+      "id": "player_auto",
+      "name": "玩家普通全自动长枪/手枪",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+        "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as"
+      ],
+      "rateSource": "装备属性interval→man缓存，配件提前合成",
+      "scheduler": "冻结重复EnhancedCooldownWheel ceil；候选有效gameFrame动态周期轮",
+      "rateAuthority": "冻结 _lastShotTimes+重复任务；候选共享通道due",
+      "commit": "ShootCore → owner.长枪/手枪/手枪2射击 → WeaponFireCore.executeShot → processShot → 区域shoot；Boolean以合法派发为成功",
+      "ammo": "FireEventComponent.processShot → WeaponAmmoRuntime.consume 每完整提交1次；附加机制另列",
+      "stamp": "冻结基线 __pendingFireInterval→发射间隔毫秒；候选为 scoped lane→理想毫秒+计划帧数",
+      "lifecycle": "动作标志/许可、换弹、身份、死亡、演出控制",
+      "migration": "迁移分数周期"
+    },
+    {
+      "id": "player_semi",
+      "name": "普通半自动独立点射",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as"
+      ],
+      "rateSource": "相同装备interval",
+      "scheduler": "按键/动作容器触发；不继承持续相位优惠",
+      "rateAuthority": "半自动锁+独立最小期限manualDue",
+      "commit": "ShootCore → owner.长枪/手枪/手枪2射击 → WeaponFireCore.executeShot → processShot → 区域shoot；Boolean以合法派发为成功",
+      "ammo": "FireEventComponent.processShot → WeaponAmmoRuntime.consume 每完整提交1次；附加机制另列",
+      "stamp": "冻结基线 __pendingFireInterval→发射间隔毫秒；候选为 scoped lane→理想毫秒+计划帧数",
+      "lifecycle": "松键重按、换弹打断、上身重建不得清正预算",
+      "migration": "保留D2向上取整最小间隔"
+    },
+    {
+      "id": "gunslinger",
+      "name": "枪械师点按与持续链",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as"
+      ],
+      "rateSource": "装备interval×枪械师因子",
+      "scheduler": "tap/hold分类与持续任务",
+      "rateAuthority": "与对应标准通道共用deadline；tap用manualDue",
+      "commit": "ShootCore → owner.长枪/手枪/手枪2射击 → WeaponFireCore.executeShot → processShot → 区域shoot；Boolean以合法派发为成功",
+      "ammo": "FireEventComponent.processShot → WeaponAmmoRuntime.consume 每完整提交1次；附加机制另列",
+      "stamp": "冻结基线 __pendingFireInterval→发射间隔毫秒；候选为 scoped lane→理想毫秒+计划帧数",
+      "lifecycle": "输入序列、持有状态、双枪独立、重入",
+      "migration": "hold迁移；tap保留D2"
+    },
+    {
+      "id": "dual_player",
+      "name": "玩家双枪主副手",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as"
+      ],
+      "rateSource": "手枪/手枪2独立属性及技能修正",
+      "scheduler": "primaryParams/secondaryParams各自任务",
+      "rateAuthority": "每通道独立；同通道同帧上限1",
+      "commit": "ShootCore → owner.长枪/手枪/手枪2射击 → WeaponFireCore.executeShot → processShot → 区域shoot；Boolean以合法派发为成功",
+      "ammo": "FireEventComponent.processShot → WeaponAmmoRuntime.consume 每完整提交1次；附加机制另列",
+      "stamp": "冻结基线 __pendingFireInterval→发射间隔毫秒；候选为 scoped lane→理想毫秒+计划帧数",
+      "lifecycle": "双手交错、单空/双空换弹、单手退休",
+      "migration": "两通道均迁移"
+    },
+    {
+      "id": "npc_standard",
+      "name": "标准NPC/佣兵/伙伴枪械入口",
+      "source": [
+        "scripts/逻辑/单位函数/单位函数_lsy_主角射击函数.as",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+        "scripts/逻辑/单位函数/单位函数_fs_佣兵ai.as"
+      ],
+      "rateSource": "NPC实际装配属性，非玩家也有动作预算；人形佣兵AI只置动作A/B，实际man共用标准绑定",
+      "scheduler": "初始化并开始射击→标准链；射击许可标签另有90帧默认窗口",
+      "rateAuthority": "标准射击门禁加行为窗口/目标距离",
+      "commit": "ShootCore → owner.长枪/手枪/手枪2射击 → WeaponFireCore.executeShot → processShot → 区域shoot；Boolean以合法派发为成功",
+      "ammo": "FireEventComponent.processShot → WeaponAmmoRuntime.consume 每完整提交1次；附加机制另列",
+      "stamp": "冻结基线 __pendingFireInterval→发射间隔毫秒；候选为 scoped lane→理想毫秒+计划帧数",
+      "lifecycle": "默认窗口、每10帧弹药/时长、每30帧距离检查可主动截断",
+      "migration": "抵达该入口者迁移；不能推定所有XFL单位都抵达"
+    },
+    {
+      "id": "npc_dual",
+      "name": "重装拾荒者等常驻双枪敌人",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/EnemyDualGunService.as",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/EnemyDualGunServiceTest.as"
+      ],
+      "rateSource": "每手man缓存interval",
+      "scheduler": "沿既有AI heartbeat；候选移除session lane固定ceil/due",
+      "rateAuthority": "候选完全由continuousShootAs共享gate判到期",
+      "commit": "ShootCore → owner.长枪/手枪/手枪2射击 → WeaponFireCore.executeShot → processShot → 区域shoot；Boolean以合法派发为成功",
+      "ammo": "FireEventComponent.processShot → WeaponAmmoRuntime.consume 每完整提交1次；附加机制另列",
+      "stamp": "冻结基线 __pendingFireInterval→发射间隔毫秒；候选为 scoped lane→理想毫秒+计划帧数",
+      "lifecycle": "有限攻击窗口、移动拉距、12帧范围检查、作者换弹、身份退休",
+      "migration": "迁移；未新增逐帧扫描"
+    },
+    {
+      "id": "longgun_subweapon",
+      "name": "长枪副武器独立通道",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/LongGunSubWeaponCore.as"
+      ],
+      "rateSource": "副武器合法配置/运行态context.interval",
+      "scheduler": "startShootingAs context，共享核心subweaponParams",
+      "rateAuthority": "subweapon专属通道deadline，与主副手分离",
+      "commit": "WeaponFireCore.executeShot加context/finalize守卫",
+      "ammo": "复用副武器ammo runtime/真实slot，不借主枪一次性戳",
+      "stamp": "冻结基线 __pendingFireInterval→发射间隔毫秒；候选为 scoped lane→理想毫秒+计划帧数",
+      "lifecycle": "挂接身份、owner/man、charge/reload、卸载",
+      "migration": "周期链迁移，特殊蓄力能力不重写"
+    },
+    {
+      "id": "borrowed_skill",
+      "name": "普通战技借主长枪射击",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/BorrowedLongGunShot.as"
+      ],
+      "rateSource": "请求合法主枪周期；不创建另一个rate domain",
+      "scheduler": "unit.攻击(scope)→ShootInitCore→标准链",
+      "rateAuthority": "原主枪通道预算",
+      "commit": "BorrowedLongGunShot.commit资源事务后标准executeShot",
+      "ammo": "原标准consume+scope约定额外资源",
+      "stamp": "冻结基线 __pendingFireInterval→发射间隔毫秒；候选为 scoped lane→理想毫秒+计划帧数",
+      "lifecycle": "scope try/finally恢复真实武器与动作，失败不泄漏",
+      "migration": "继承标准主通道/D2合同"
+    },
+    {
+      "id": "sbc_charge",
+      "name": "SBC大炮玩家蓄力松键",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as"
+      ],
+      "rateSource": "普通interval不改；蓄力stage影响威力/速度",
+      "scheduler": "controller tick采样按压，松键unit.攻击()，wrapper对标准提交投影",
+      "rateAuthority": "仍由ShootCore门禁；蓄力并非加速周期",
+      "commit": "pendingShot在合法wrapper提交点领取，originalFire转标准核心",
+      "ammo": "FireEventComponent.processShot → WeaponAmmoRuntime.consume 每完整提交1次；附加机制另列",
+      "stamp": "冻结基线 __pendingFireInterval→发射间隔毫秒；候选为 scoped lane→理想毫秒+计划帧数",
+      "lifecycle": "拥有者/gesture/换弹/借射，false wrapper须清候选相位",
+      "migration": "标准gate兼容；不自动套满速DPS"
+    },
+    {
+      "id": "xm214",
+      "name": "XM214-CageFrame",
+      "source": [
+        "scripts/逻辑/装备函数/XM214-CageFrame.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/DressupInitializer.as"
+      ],
+      "rateSource": "XML15ms，lifecycle属性改150ms；man缓存初始化先后路径相关",
+      "scheduler": "普通枪链；split热态不是可变周期",
+      "rateAuthority": "原共享主通道；需原生确认有效interval",
+      "commit": "ShootCore → owner.长枪/手枪/手枪2射击 → WeaponFireCore.executeShot → processShot → 区域shoot；Boolean以合法派发为成功",
+      "ammo": "标准1+updateBullet额外split−1，末匣clamp",
+      "stamp": "冻结基线 __pendingFireInterval→发射间隔毫秒；候选为 scoped lane→理想毫秒+计划帧数",
+      "lifecycle": "preFire事件split5→6..12；有效EquipmentTick停火衰减；placement视觉",
+      "migration": "保留特殊机制；数值仅条件模型/待原生"
+    },
+    {
+      "id": "guitar_rock",
+      "name": "吉他喷火器与摇滚女皇动作",
+      "source": [
+        "scripts/逻辑/装备函数/吉他喷火.as",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Skill/RockQueenBattleSkill.as"
+      ],
+      "rateSource": "模式属性interval/split；战技由cast动作帧",
+      "scheduler": "普通枪路径+技能cast direct executeShot/区域shoot",
+      "rateAuthority": "普通枪共享；技能另有合法cast身份",
+      "commit": "RockQueenBattleSkill.fire direct executeShot；爆破直区域shoot",
+      "ammo": "枪提交标准consume，技能资源另行验证",
+      "stamp": "无plan技能走明确旧毫秒回退，不能沿用上次模板plan",
+      "lifecycle": "切模式重init、cast取消、动作容器",
+      "migration": "普通链迁移；技能作者节奏保留"
+    },
+    {
+      "id": "sheriff",
+      "name": "前警长盾手枪8动作帧循环",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitAI/Custom/FormerSheriffController.as"
+      ],
+      "rateSource": "8*1000/30ms动作脚本",
+      "scheduler": "phaseTwoTick固定8动作帧",
+      "rateAuthority": "boss阶段/动作许可；候选direct gate需实机确认不增第二期限",
+      "commit": "WeaponFireCore.PISTOL_SHOOT.call",
+      "ammo": "FireEventComponent.processShot → WeaponAmmoRuntime.consume 每完整提交1次；附加机制另列",
+      "stamp": "显式__pendingFireInterval；无计划帧戳",
+      "lifecycle": "boss阶段转换/死亡、110帧NPC换弹重置",
+      "migration": "作者8帧合同保留；legacy direct及独立点按用旧ceil(ms/(1000/30))换算，共享manualDue与同帧门禁；已纳入核心源执行反证"
+    },
+    {
+      "id": "xpml_salvo",
+      "name": "XPML21制导主动战技齐射",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as"
+      ],
+      "rateSource": "技能本身一次最多5枚火箭，不是5次完整标准枪提交",
+      "scheduler": "主动战技触发tryFireSalvo",
+      "rateAuthority": "canFireSalvo技能许可与salvoInProgress身份",
+      "commit": "直接fireRockets→区域shoot，try/finally退出",
+      "ammo": "commitAmmo消费当前余弹或合法整夹资源，并扣MP",
+      "stamp": "独立技能模板不承接上次常规plan",
+      "lifecycle": "装备身份/owner/MP/库存/目标采样",
+      "migration": "保留技能合同，不做毫秒周期迁移"
+    },
+    {
+      "id": "lifecycle_wrappers",
+      "name": "XL2/A24等标准射击装备注入",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as"
+      ],
+      "rateSource": "普通interval不改；每发伤害/穿透/热态投影",
+      "scheduler": "originalFire仍调用标准核心",
+      "rateAuthority": "原共享通道",
+      "commit": "ShootCore → owner.长枪/手枪/手枪2射击 → WeaponFireCore.executeShot → processShot → 区域shoot；Boolean以合法派发为成功",
+      "ammo": "XL2 ray成功后另consume最多2；其他见生命周期清单",
+      "stamp": "浅拷贝传递当前提交戳，FireCore重新盖戳",
+      "lifecycle": "拥有者/version，卸载恢复wrapper",
+      "migration": "兼容迁移；特殊DPS分开"
+    },
+    {
+      "id": "authored_scene",
+      "name": "CF6炮台/剧情军火/救援/其他场景生产者",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/scene/Cf6TutorialTurretService.as",
+        "scripts/类定义/org/flashNight/arki/scene/LeeAssaultService.as",
+        "scripts/类定义/org/flashNight/arki/scene/NewcomerRescueController.as"
+      ],
+      "rateSource": "作者frame/cycle/scene state；不能等同item.interval",
+      "scheduler": "各场景controller.onEnterFrame或剧情阶段",
+      "rateAuthority": "场景准入、角色和场景身份",
+      "commit": "直接区域shoot；未走标准consume",
+      "ammo": "各剧情合同，不能套武器弹匣",
+      "stamp": "无周期plan；保留legacy/default消费者口径",
+      "lifecycle": "暂停门/剧情中止/场景身份，各服务独立",
+      "migration": "保留作者节奏"
+    },
+    {
+      "id": "custom_boss_pet",
+      "name": "自定义boss/战宠直接弹体",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitAI/Custom/WarlordDogController.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitAI/Custom/PhoenixPhaseController.as",
+        "data/merc/pets.xml",
+        "scripts/引擎/引擎_lsy_战宠系统.as",
+        "scripts/逻辑/关卡系统/关卡系统_lsy_非人形佣兵刷新系统.as"
+      ],
+      "rateSource": "阶段攻击参数/动作帧，而非枪械interval",
+      "scheduler": "controller phase/action tick",
+      "rateAuthority": "阶段/生命/目标/场景许可",
+      "commit": "direct 区域shoot/射线",
+      "ammo": "技能/阶段资源",
+      "stamp": "无标准射击周期戳",
+      "lifecycle": "死亡/阶段退休/目标无效；战宠按Identifier创建对应资产，仲裁/重建不统一改写其作者射击模型",
+      "migration": "保持特殊路径；全名单在lexical inventory逐源登记"
+    },
+    {
+      "id": "secondary_projectiles",
+      "name": "爆破散射/死亡被动/近战刀口次级弹体",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/ExplosionScatter.as",
+        "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/TimedDetonation.as",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Melee/BladeShootCore.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/DeadHandController.as"
+      ],
+      "rateSource": "命中/死亡/定时引爆/近战动作，是弹体生成频率",
+      "scheduler": "子弹生命周期或动作/事件",
+      "rateAuthority": "各自身份与命中语义",
+      "commit": "直接区域shoot，不视为常规完整枪提交",
+      "ammo": "原技能/弹体预算，不增加枪械consume",
+      "stamp": "应无plan或冻结原弹体snapshot，禁止继承为新射击权威",
+      "lifecycle": "弹体回收/命中预算/单位死亡",
+      "migration": "不迁移"
+    },
+    {
+      "id": "timeline_compiled",
+      "name": "其他XFL时间轴及已编译SWF生产者",
+      "source": [
+        "tools/fire-cadence/inventory-xfl.py",
+        "tools/fire-cadence/inventory-swf.js",
+        "tools/fire-cadence/inventory-roster.py"
+      ],
+      "rateSource": "以具体动作脚本为准",
+      "scheduler": "可能调用标准入口，也可能直接区域shoot",
+      "rateAuthority": "须逐调用链辨认",
+      "commit": "机器inventory标出入口，源码与SWF不等价",
+      "ammo": "待具体路径/原生证据",
+      "stamp": "无plan明确回退，不因词命中自动迁移",
+      "lifecycle": "同路径重建/旧回调需native验证",
+      "migration": "全XML/SWF静态普查已完成；完整源中按派发族归并。没有将字符串、定义或静态包含关系升级为真实运行可达性"
+    },
+    {
+      "id": "xfl_old_dual",
+      "name": "things0遗留双枪攻击",
+      "source": [
+        "flashswf/arts/things0/LIBRARY/主角动画层/双枪攻击.xml",
+        "flashswf/arts/things0/LIBRARY/主角-男.xml"
+      ],
+      "rateSource": "手枪属性/手枪2属性interval",
+      "scheduler": "真实未注释setInterval；每手独立墙钟任务",
+      "rateAuthority": "旧单发枪计时/触发器；不经ShootCore",
+      "commit": "直接子弹区域shoot旧位置参数API",
+      "ammo": "独立手枪射击次数++，旧物品栏扣夹",
+      "stamp": "无理想/计划周期戳",
+      "lifecycle": "onUnload clearInterval，Key检查；不证明当前standard入口可达",
+      "migration": "保留未迁移；现主角-男man引用的是移动射击动画层，不能将这个遗留symbol当标准链"
+    },
+    {
+      "id": "xfl_cowboy",
+      "name": "导出主角-牛仔模板独立枪链",
+      "source": [
+        "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/主角-牛仔.xml",
+        "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/手枪上身.xml",
+        "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/长枪上身.xml"
+      ],
+      "rateSource": "长枪属性数组[14][5]等旧数组配置",
+      "scheduler": "帧计时器.添加循环任务→射击",
+      "rateAuthority": "射击中、换弹夹中、Key、passiveManualShot press身份",
+      "commit": "直接子弹区域shoot传递",
+      "ammo": "长枪射击次数++，旧物品栏扣夹",
+      "stamp": "无共享周期戳",
+      "lifecycle": "新passive identity阻旧路径重建callback；正式加载此template未证实",
+      "migration": "独立旧链未迁移；asset_source_map注册和导出不等于当前玩家实际使用"
+    },
+    {
+      "id": "xfl_skill_frame",
+      "name": "后跳/追猎/绽放等动作技能枪弹",
+      "source": [
+        "flashswf/arts/things0/LIBRARY/容器/手枪搓招容器/手枪搓招容器-后跳射击.xml",
+        "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-追猎射击.xml",
+        "scripts/逻辑/单位函数/单位函数_雾人_手枪搓招指令.as"
+      ],
+      "rateSource": "后跳主手floor((interval+20)*.7*30/1000)，副手floor((interval+10)*.8*30/1000)；追猎ceil((interval+200)*.03/5)",
+      "scheduler": "动作容器enterFrame与onLoad；后跳快枪合批到5帧，压制机枪轮次×2",
+      "rateAuthority": "技能许可、动作实例/槽快照、弹药；非共享ShootCore",
+      "commit": "发射技能枪弹→区域shoot返回非空后消费",
+      "ammo": "WeaponAmmoRuntime逐发消费；后跳霰弹枪扳机1，其他依合批弹量消费",
+      "stamp": "投影技能枪槽仅投影traits，无新计划戳；明确默认补弹回退",
+      "lifecycle": "动作窗口/手枪发数上限、技能弹槽身份、换弹后点身份；暂停不发射但某容器计数先增",
+      "migration": "保留专属技能玩法；普通→技能→普通切换正预算闭包尚须 native/最小裁决，不能宣称全局无套利"
+    },
+    {
+      "id": "managed_t800",
+      "name": "T800托管长枪与机械战宠",
+      "source": [
+        "scripts/类定义/org/flashNight/arki/merc/ManagedLongGunService.as",
+        "flashswf/arts/things1/LIBRARY/敌人-终结者T800.xml",
+        "flashswf/arts/things1/LIBRARY/Symbol 248.xml",
+        "data/merc/pets.xml"
+      ],
+      "rateSource": "petId66托管快照深克隆至单位；无托管的合法战宠回退L85A1；配置interval经标准初始化",
+      "scheduler": "长枪攻击标签静态引用Symbol248，调用敌人函数.初始化并开始射击，进入标准持续枪链",
+      "rateAuthority": "标准主通道due/manualDue；动作窗口与AI许可仍上游控制",
+      "commit": "标准WeaponFireCore派发；近战动作保留作者直接近战弹体出口",
+      "ammo": "标准运行态item.value.shot；克隆不回写托管冻结快照，NPC原换弹合同保留",
+      "stamp": "标准通道理想毫秒与计划帧数；托管value不承载相位",
+      "lifecycle": "装备初始化桥接成熟生命周期；关闭复合枪械与自动抡枪能力；移除/重建退休旧运行态",
+      "migration": "标准枪链适合迁移；XM214的生命周期覆盖和弹量例外照旧，必须在T800实机专项验证"
+    },
+    {
+      "id": "cf6_authored_weapon_gates",
+      "name": "CF6特种兵/精英/教官作者周期与标准枪桥",
+      "source": [
+        "tools/cf6-soldier-assets/FixedActionWeapons.as",
+        "tools/cf6-soldier-assets/EliteAI.as",
+        "tools/cf6-soldier-assets/SoldierSubweapon.as",
+        "flashswf/arts/new/Codex特种兵素材/LIBRARY/Codex/特种兵/敌人-CF6特种精英.xml"
+      ],
+      "rateSource": "武器属性interval叠加CF6动作程序、每阶段/每动作射击与伤害预算；精英另有侧枪期限",
+      "scheduler": "cf6动作解释器/作者阶段主动调用body持续射击或continuousShootAs",
+      "rateAuthority": "cf6FixedSlotReady同时检查observation.frame>=cadence.frame与getTimer()>=cadence.time；eliteWeaponCooldowns使用soldierClock整数ceil",
+      "commit": "最终仍经WeaponFireCore及cf6FixedArmShot/FinalizeShot/ShotDispatched；通用成功门禁无法代替作者外层节奏",
+      "ammo": "标准事件消费并受固定动作预算；专属副武器commitCost及state快照",
+      "stamp": "上下文可走标准事务戳，但外层ceil/墙钟会阻断相位恢复，不能以有戳等同已迁移",
+      "lifecycle": "cf6 world/birth/cycle/stage、man/token、slot/item身份；保留作者动作清理",
+      "migration": "保留作者合同，不宣称达到分数平均射速。标准LongGunSubWeaponCore已不维护nextFireTime；此CF6扩展仍自行读写，首次getTimer()<undefined与旧<0同为false"
+    },
+    {
+      "id": "timeline_authored_projectiles",
+      "name": "NPC/怪物/炮台动作帧直接弹体族",
+      "source": [
+        "flashswf/arts/new/公共素材位0/LIBRARY/假小子机枪手/Symbol 1574.xml",
+        "flashswf/arts/new/收割者无人机/LIBRARY/sprite 31.xml",
+        "flashswf/arts/things1/LIBRARY/Symbol 230.xml"
+      ],
+      "rateSource": "作者DOMFrame、onClipEvent(load/enterFrame)和动作播放持续长度；无统一装备interval",
+      "scheduler": "影片剪辑时间轴或作者逐帧事件；例如MG42动作片在enterFrame直接发加强普通子弹",
+      "rateAuthority": "作者动作存在与状态控制；不能假定调用通用射速锁",
+      "commit": "位置参数子弹区域shoot或属性对象区域shoot；大量命中是近战/爆炸/技能物理弹体",
+      "ammo": "按各片脚本；代表性机枪手/无人机片无标准item.value.shot消费，不能套普通枪弹匣公式",
+      "stamp": "大多无周期戳，纵向联弹与观察者保留明确旧回退",
+      "lifecycle": "时间轴卸载/动作切换，暂停需核查其作者驱动；不能从onClipEvent文本推定全局有效tick",
+      "migration": "保持作者弹体模型；不自动转换成每秒30次标准完整枪提交，也不限制物理射弹数"
+    },
+    {
+      "id": "timeline_presentation_clock",
+      "name": "遗留子弹表演墙钟观察路径",
+      "source": [
+        "flashswf/arts/things0/LIBRARY/sprite/Symbol 940.xml",
+        "flashswf/arts/things0/LIBRARY/sprite/Symbol 945.xml",
+        "flashswf/arts/things0/LIBRARY/sprite/Symbol 959.xml"
+      ],
+      "rateSource": "装备interval与getTimer差值",
+      "scheduler": "onClipEvent enterFrame检查墙钟差值",
+      "rateAuthority": "局部表现计时开始/计时中；不是已证明的标准射击预算",
+      "commit": "调用子弹区域shoot表演；此名字与真实子弹区域shoot必须区分",
+      "ammo": "所审片未提交WeaponAmmoRuntime.consume；不得据字符串命中算额外实弹",
+      "stamp": "未见标准事务戳",
+      "lifecycle": "onUnload结束对应射击ing表现；当前标准入口可达性须按实际加载元件确认",
+      "migration": "不改表现；作为竞争假说排除样本，不引入墙钟追赶"
+    }
+  ],
+  "coverageAssets": [
+    "producer-consumer-hits.json",
+    "producer-consumer-hits.csv",
+    "inventory-corpus.json",
+    "xfl-scripts.json",
+    "xfl-script-groups.json",
+    "swf-static.json",
+    "roster-producer-contracts.json",
+    "roster-producer-contracts.csv"
+  ]
+}

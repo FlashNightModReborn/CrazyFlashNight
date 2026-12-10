@@ -60,6 +60,9 @@
   ],
   "estimatedTierTemplatesComment": "HEAD 里写了 <档次系数> 但那只是制作组当时预估的两行（2026-10-07 口径：阶段是准的、档次要重算真实值）：档次放回本次四元联立搜索、重算后照写回 <标识>。只豁免 档次系数 这一项，同一行其余已提交标识（含 阶段）照旧按 git HEAD 钉住；与 humanTierFactors 相反，那张表是「人工把档次钉死」。",
   "mainlineCompletedUntil": 77,
+  "completedMainlineStageExceptions": {
+    "深入禁区": 780
+  },
   "mainlineBands": [
     { "from": 1, "to": 22, "stage": 1, "label": "废城" },
     { "from": 23, "to": 29, "stage": 2, "label": "盗贼（堕落城/游寇/摇滚公园）" },
@@ -90,7 +93,7 @@
     { "from": 9, "to": 9, "label": "主线完结" },
     { "from": 10, "to": 15, "label": "主线后" }
   ],
-  "stageLabelsComment": "阶段数字 → 主线进度描述，给全量表的「主线进度」列用（制作组 2026-10-05 口径，与 Excel B19~C32 阶次表同源）。主线只推进到 77 关，6 以上按已公布的章节顺序预排，反查通道仍会把超上限的关卡标 deferred 交人工。",
+  "stageLabelsComment": "阶段数字 → 主线进度描述，给全量表的「主线进度」列用（制作组 2026-10-05 口径，与 Excel B19~C32 阶次表同源）。主线只推进到 77 关，6 以上按已公布的章节顺序预排。超过上限的关卡仍标 deferred，已完成主线关卡例外见 completedMainlineStageExceptions。",
   "tierLabels": [
     { "from": 1, "to": 1, "label": "小型小怪" },
     { "from": 1.5, "to": 1.5, "label": "中型小怪" },

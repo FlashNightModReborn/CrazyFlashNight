@@ -233,10 +233,13 @@
   <asset name="org.flashNight.arki.skill.SkillFeatureRegistry"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.ShootInitCore"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.ShootCore"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.FireCadenceState"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.ReloadManager"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore"/>
   <asset name="org.flashNight.arki.unit.Action.Input.UnitActionIntentService"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.WeaponFireCore"/>
+  <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent"/>
+  <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.BorrowedLongGunShot"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.WeaponStateManager"/>

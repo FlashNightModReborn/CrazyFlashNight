@@ -318,15 +318,13 @@ warning/error 必须使用可读玩家文案和恢复动作，不能只改变颜
 
 面板交互反馈按空间与生命周期收敛为三层，避免同类信息散落各处：
 
-1. **L1 瞬时操作回执（全局面板浮条）**：由 `launcher/web/modules/toast.js` 承载。
-   Web 面板打开期间 `NativeHudOverlay` 被 `SW_HIDE` 挂起，`Toast.add(msg, severity, opts)` 必须在当前面板顶部居中（紧贴顶栏下方、`#panel-feedback-banner`、`pointer-events:none`、单行 upser
-   t 覆盖、纯文本防 XSS、`prefers-reduced-motion` 静态呈现）即时展示 `error | warning | success | info` 四态，不得把面板内操作报错延迟堆积到关窗后的刘海；
-   关窗瞬间经 `Panels.close()` 自动清除。
-   无面板打开或显式声明 `opts.persistAfterClose === true`（关窗/强关回执）时继续经 `panel-toast` 上送刘海 `NotchWidget`。
-   音频严格遵循单响合同：`error → rejected`、`warning → illegal`、`success → success`、缺省或 `opts.silent === true` 静默；
-   已有显式 `cue()` 的阻断入口必须传 `silent: true` 保留视觉级别而不双响。
-   各面板本地 `toast(...)` 包装器不得吞掉 `severity` / `opts`，也不得预做 `escHtml` 导致原生刘海显示 HTML 实体。
-2. **L2 持续阻断原因（就地可见）**：主动作不可用或权威写失败的原因必须在决策区/状态条持久呈现，不得仅藏在 `title` 属性，也不得在写失败回弹 `idle` 或紧接的同对象快照刷新中被自动覆盖为隐藏/默认引导文案。
+1. **L1 瞬时操作回执（全局面板浮条）**：由 `launcher/web/modules/toast.js` 承载（样式位于 `components.css` 未分层区段，避免被 `overlay.css` 未分层 reset 清零留白）。
+   Web 面板打开期间 `NativeHudOverlay` 被 `SW_HIDE` 挂起，`Toast.add(msg, severity, opts)` 渲染唯一 `#panel-feedback-banner`（`pointer-events:none`、纯文本防 XSS、`prefers-reduced-motion` 静态呈现），不得把面板内操作报错延迟堆积到关窗后的刘海；关窗瞬间经 `Panels.close()` 自动清除。
+   - **承载与锚定**：默认挂入当前活跃面板（经 `Panels.getActiveElement()` 跳过已 `display:none` 的缓存面板）最后一个可见的 `[data-feedback-host]`（`DualPaneShell` 根自动声明），继承该面板皮肤 token 与 `PanelScale` 缩放，并紧贴 `[data-feedback-anchor]`（工作台顶栏及各非工作台顶栏）下沿呈“反馈刘海”形态；层级位于背景内容之上、`.workbench-modal-layer` 之下。无 `[data-feedback-host]` 的旧宿主或壳外视图回退挂到 `#panel-container` 并按活跃面板真实矩形与缩放定位。亮纸面板（烹饪、公社、情报档案、书架暖纸阅读）在承载根声明 `data-feedback-theme="paper"` 切为深墨纸签。
+   - **降噪与仲裁**：画面本身已直观可见结果的高频例行成功操作（如角色构筑普通换装/卸装、`changed=false`）不弹 L1 顶栏浮条，改走槽位就地确认（`.wb-commit-settled` 与短时内联回执）；L1 聚焦异常/阻断、未知结果恢复与离散交易/产出摘要。同文案同级别连续触发折叠为 `×N`；同 `sourceKey` 后到消息直接替换（恢复成功即清除旧错）；不同来源低级别消息在最短曝光期（`1200ms`）内不顶掉更高级别消息（排队且只保留最新一条）。
+   - **离场回执与单响音频**：无面板打开或显式声明 `opts.persistAfterClose === true`（直接交付 Host，非“先面板显示再离场显示”）时继续经 `panel-toast` 上送刘海 `NotchWidget`。音频严格遵循单响合同：`error → rejected`、`warning → illegal`、`success → success`、缺省或 `opts.silent === true` 静默；已有显式 `cue()` 的入口必须传 `silent: true` 保留视觉级别而不双响。各面板本地 `toast(...)` 包装器不得吞掉 `severity` / `opts`，也不得预做 `escHtml`。
+   - **显式例外**：竞技场 `#arena-toast` 与书架阅读器 `.bs-reader-hud-toast` 已收编进 `Toast.add`；任务面板的成就奖励浮卡 `.ach-toast` 继续承载多物品图标播报。竞技场定制赛编辑页在顶栏内预留浮条位置，避免覆盖下方模式按钮。
+2. **L2 持续阻断原因与诊断参考号（就地可见）**：主动作不可用或权威写失败的原因必须在决策区/状态条持久呈现，不得仅藏在 `title` 属性，也不得在写失败回弹 `idle` 或紧接的同对象快照刷新中被自动覆盖为隐藏/默认引导文案。`DualPaneShell.setStatus(text, 'warning'|'error', {code, domain})` 携带错误码时，由 `PlayerCopy.syncStatusRef` 在状态旁呈现稳定短参考号按钮（如 `CB-103`），点击复制脱敏诊断文本。角色构筑的明确失败在就地提示旁显示参考号，待确认状态从当前待确认的操作取得参考号。`settings-panel` 的本地开关「测试诊断模式」（`PlayerCopy.diagnosticsMode()`，默认关闭）开启时额外在参考号旁追加原始错误码，不触碰游戏设置协议。
 3. **L3 硬约束资源标尺（顶栏常驻 Metric）**：涉及背包写入/取回的工作台在顶栏 `workbench-metrics` 呈现真实物理占用 `已用 / 50`（不受局部筛选影响；
    近满使用 `warning`，满包 `50 / 50` 使用 `danger` 标明“已满”），让玩家事前可见硬约束。
 
@@ -451,6 +449,15 @@ Esc 域内顺序仍以 §6 焦点合同为准。
 - 购物车、批量待办等独立清单保留各自语义，不受上述筛选规则影响。
 - 数量编辑器、成本栏与主 CTA 在 preview 和回包期间保持节点稳定，只更新内容与状态并恢复字段焦点；不得以清空重建决策区实现刷新。
 - 主 CTA 的可见文案表达动作与目标数量（例如“合成 5 份”“学习至 Lv.10”），代价留在相邻账本。
+
+### 5.7 玩家反馈文案与错误码边界
+
+> **现役合同（已落地并由静态门与运行时守卫双层保护）**：中央词典与守卫位于 `launcher/web/modules/player-feedback-copy.js`（全局 `PlayerCopy`），静态门为 `node tools/lint-player-feedback-copy.js`。
+
+- **零内部词与零原始码直出**：玩家可见界面不得出现 `lease`、`token`、`revision`、`epoch`、`callId`、`wire`、`payload`、`schema`、`snapshot`、`reconcile`、`session`、`mount`、`Host`、`AS2`、`WebView`、`Bridge`、宿主、权威、快照、回包、协议、会话、挂载、实例、对账、落盘、未决、终态、写入、投递、送达未知、采信等内部架构词，也不得在错误码字典未命中时把原始 `snake_case` 错误码（如 `|| String(error)`、`+ data.error`）直接输出给玩家。
+- **领域字典与兜底**：错误码字典未命中时统一改走 `PlayerCopy.text(code, {domain, verb, fallback})` 返回玩家动作句；`Toast.add` 运行时经 `PlayerCopy.sanitize` 拦截误拼入正文的 `snake_case` 原始码，把原文替换为玩家文案并将原始码保留在诊断通道。
+- **异常三要素**：结果未知与异常阻断文案必须交代玩家动作、资产安全承诺（如不会重复扣除或物品保持原样）与明确的下一步动作；原始错误码仅通过 L2 参考号的脱敏“复制诊断信息”按钮或本地「测试诊断模式」暴露。
+- **白名单范围**：纯开发/作者工具（`dev/`、`lut-lab/`、`map/authoring/`、`map-workbench`、`asset-workbench`、`archive-editor`、评审页）在 `tools/lint-player-feedback-copy.js` 显式登记白名单；生产玩家模块须保持 `0` 违规。
 
 ## 6. 命中区、键盘与焦点
 
@@ -780,7 +787,13 @@ KShop categories 2px、NPC popover 6px 与 legacy 4px grid 保持各自已验证
 自动 runner：
 
 ```powershell
+node tools/test-panel-toast.js
+node tools/lint-player-feedback-copy.js
+node tools/run-panel-feedback-harness.js
 node tools/run-workbench-visual-atlas.js
+node tools/test-panel-toast.js
+node tools/lint-player-feedback-copy.js
+node tools/run-panel-feedback-harness.js
 node tools/run-workbench-visual-atlas.js --shot-dir=tmp/workbench-visual-atlas
 node tools/audit-workbench-ui.js --strict-warnings
 node tools/check-workbench-css-bundle.js

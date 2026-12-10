@@ -5,6 +5,7 @@
 _root.装备生命周期函数.铁枪初始化 = function(ref, param)
 {
     var 自机 = ref.自机;
+    ref.gunString = ref.装备类型 + "_引用";
 
     // 1. 创建状态机
     ref.fsm = new FSM_StateMachine(null, null, null);
@@ -154,21 +155,14 @@ _root.装备生命周期函数.铁枪初始化 = function(ref, param)
         });
 
     // 9. 启动状态机（构建期 ChangeState 仅移指针，start 统一触发首次 onEnter）
-    var init = (自机.攻击模式 === "长枪") ? "DEPLOYED" : "HOLSTERED";
+    var init = EquipmentFireIntent.isHeld(自机, ref.装备类型) ? "DEPLOYED" : "HOLSTERED";
     ref.fsm.ChangeState(init);
     ref.fsm.start();
 
     ref.energyLevel = 1;
 
-    // 订阅长枪射击事件
-    ref.自机.dispatcher.subscribe("长枪射击", function() {
-        ref.energyLevel = 10;
-        var fsm = ref.fsm;
-        var data = fsm.data;
-        var 自机 = data.target;
-        var 长枪 = 自机.man.枪.枪.装扮;
-        长枪.枪口位置 = 长枪["枪口位置" + (data.unmaykr化 ? "0" : "1")];
-    });
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.onPreFire(ref, function(current:Object):Void { current.energyLevel = 10; });
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, _root.装备生命周期函数.铁枪准备射击);
 
     ref.gunParts = ["欧米茄", "枪身", "轮盘", "枪托", "弹舱", "活塞杆", "枪管"];
 
@@ -178,7 +172,7 @@ _root.装备生命周期函数.铁枪初始化 = function(ref, param)
     // 变形键 edge-trigger seed：避免过图/复活/重装备时按着键被误判为新按下
     ref.wasTransformKeyDown = _root.按键输入检测(自机, _root.武器变形键) ? true : false;
 
-    PlacementVisual.hookVisualUpdate(自机, "长枪_引用", ref, _root.装备生命周期函数.铁枪视觉更新);
+    PlacementVisual.hookVisualUpdate(自机, ref.gunString, ref, _root.装备生命周期函数.铁枪视觉更新);
 };
 
 /*--------------------------------------------------------
@@ -194,7 +188,7 @@ _root.装备生命周期函数.铁枪周期 = function(ref, param)
 
     // 同步激活状态
     var prev = data.isWeaponActive;
-    data.isWeaponActive = (自机.攻击模式 === "长枪");
+    data.isWeaponActive = EquipmentFireIntent.isHeld(自机, ref.装备类型);
 
 
     if (prev !== data.isWeaponActive)
@@ -206,7 +200,7 @@ _root.装备生命周期函数.铁枪周期 = function(ref, param)
     // 触发变形（edge-trigger）
     if (data.isWeaponActive && !data.isTransforming)
     {
-        if (KeyEdgeTrigger.onRise(ref, 自机, _root.武器变形键, "wasTransformKeyDown"))
+        if (ref.装备类型 == "长枪" && KeyEdgeTrigger.onRise(ref, 自机, _root.武器变形键, "wasTransformKeyDown"))
         {
             data.isTransforming = true;
             data.transformTargetShape = !data.unmaykr化;
@@ -232,7 +226,7 @@ _root.装备生命周期函数.铁枪周期 = function(ref, param)
  */
 _root.装备生命周期函数.铁枪视觉更新 = function(ref)
 {
-    var 长枪:MovieClip = ref.自机.长枪_引用;
+    var 长枪:MovieClip = ref.自机[ref.gunString];
     if (!长枪 || !长枪.动画) return;
 
     var data = ref.fsm.data;
@@ -248,4 +242,10 @@ _root.装备生命周期函数.铁枪视觉更新 = function(ref)
     }
 
     gun["轮盘"]._rotation = ref.轮盘Rotation;
+};
+
+_root.装备生命周期函数.铁枪准备射击 = function(ref:Object, muzzle:MovieClip, props:Object):Object {
+    var gun:MovieClip = muzzle._parent;
+    var tip:MovieClip = ref.fsm.data.unmaykr化 ? gun.枪口位置0 : gun.枪口位置1;
+    return tip != null && tip._parent != undefined ? {muzzle:tip} : null;
 };

@@ -560,10 +560,24 @@ class org.flashNight.arki.unit.PlayerStatProjectionTest {
         delete slotsInput.手枪.data.criticalhit;
         var strippedRecord:Object = api.buildPersistentSnapshot(t);
         api.applyPersistentSnapshot(t, strippedRecord);
+        t.man.主手是否单发 = false;
+        t.man.副手是否单发 = true;
+        t.手枪属性.singleshoot = true;
+        t.手枪属性.interval = 200;
+        t.手枪2属性.singleshoot = false;
+        t.手枪2属性.interval = 90;
         api.refreshPersistentWeaponCaches(t, strippedRecord);
+        check(t.man.主手是否单发 === true && t.man.副手是否单发 === false &&
+            t.man.主手射击速度 == 200 && t.man.副手射击速度 == 90,
+            "hot refresh updates fire mode and interval independently for both hands");
         bulletApi.inheritShooterAttributes(t.man.子弹属性, t);
         check(t.手枪暴击 === null && Math.abs(t.man.子弹属性.击溃 - 0.2) < 0.0001 && t.man.子弹属性.暴击 == null,
             "unequipping main-hand rout and crit clears stale slot crit and bullet crumble cache");
+        t.攻击模式 = "手枪2";
+        t.man.是否单发 = true;
+        api.refreshPersistentWeaponCaches(t, strippedRecord);
+        check(t.man.是否单发 === false && t.man.射击速度 == 90,
+            "single off-hand pose refresh uses the same active item firing contract");
     }
 
     private static function testSkillShotProjection():Void {

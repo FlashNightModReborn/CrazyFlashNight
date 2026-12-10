@@ -44,6 +44,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerM7T
     private static var controller:PileBunkerM7Controller;
     private static var queued:Object;
     private static var oldClock:Object;
+    private static var oldServer:Object;
     private static var oldInput:Function;
     private static var oldKnife:Function;
     private static var oldShoot:Function;
@@ -96,7 +97,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerM7T
             PileBunkerM7Test.routedSkill = name; owner.技能名 = name; owner.状态 = "战技";
         }};
         check(NamedPoseDataStore.inspect(posePath).status == "absent","未装备时不读取或驻留姿态数据");
-        oldClock = _root.帧计时器; oldInput = _root.按键输入检测;
+        oldClock = _root.帧计时器; oldServer = _root.server; oldInput = _root.按键输入检测;
+        _root.server = {gameFrame:0,gameFrameAdvanced:false};
         oldKnife = _root.刀配置; oldShoot = _root.子弹区域shoot传递;
         oldCleanup = _root.装备生命周期函数.移除异常周期函数;
         oldWorld = _root.gameworld; oldControl = _root.控制目标;
@@ -342,6 +344,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerM7T
     }
     private static function tick():Void {
         _root.帧计时器.当前帧数 = ++time;
+        _root.server.gameFrameAdvanced = !_root.暂停;
+        if (_root.server.gameFrameAdvanced) _root.server.gameFrame++;
+        org.flashNight.neur.Event.EventBus.getInstance().publish("frameUpdate",time);
         queued.callback.apply(queued.owner,queued.args);
     }
     private static function ticks(count:Number):Void { for (var i:Number = 0; i < count; i++) tick(); }
@@ -937,7 +942,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerM7T
         if (fxLoader) fxLoader.removeListener(fxListener);
         if (fxLibrary) fxLibrary.removeMovieClip();
         _root.战技路由 = oldWeaponRoute;
-        _root.帧计时器 = oldClock; _root.按键输入检测 = oldInput; _root.刀配置 = oldKnife;
+        _root.帧计时器 = oldClock; _root.server = oldServer; _root.按键输入检测 = oldInput; _root.刀配置 = oldKnife;
         _root.子弹区域shoot传递 = oldShoot; _root.装备生命周期函数.移除异常周期函数 = oldCleanup;
         _root.gameworld = oldWorld; _root.控制目标 = oldControl;
         _root.攻击模式 = oldRootMode; _root.当前玩家总数 = oldPlayers; _root.暂停 = oldPaused;

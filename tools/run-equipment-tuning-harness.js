@@ -242,6 +242,7 @@ function audit(){
     "'modules/loadout-picker/loadout-picker-candidate-drag.js'",
     "'modules/loadout-picker/loadout-picker-candidate-pane.js'",
     "'modules/loadout-picker/loadout-picker.js'",
+    "'modules/character-build/character-build-feedback.js'",
     "'modules/character-build-view.js'",
     "'modules/character-build/character-build-tuning.js'",
     "'modules/character-build/character-build-slot-transition.js'",

@@ -12,29 +12,26 @@
     ref.fireCount = 0;             // 当前连射计数
     ref.isFiring = false;          // 是否正在射击 
 
-    // 订阅射击事件
-    target.dispatcher.subscribe("长枪射击", function() {
-        ref.isFiring = true; // 标记本帧正在射击
-        var target:MovieClip = ref.自机;
-        var gun:MovieClip = target.长枪_引用;
-        var prop:Object = target.man.子弹属性;
-        var area:MovieClip = gun.枪口位置;
-        prop.区域定位area = area;
-    });
+    ref.gunString = ref.装备类型 + "_引用";
+    BladeFireSpinController.listen(ref);
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, _root.装备生命周期函数.僵尸割草机准备射击);
+    PlacementVisual.hookVisualUpdate(target, ref.gunString, ref, _root.装备生命周期函数.僵尸割草机视觉更新);
+};
 
-    PlacementVisual.hookVisualUpdate(target, "长枪_引用", ref, _root.装备生命周期函数.僵尸割草机视觉更新);
+_root.装备生命周期函数.僵尸割草机准备射击 = function(ref:Object, muzzle:MovieClip, props:Object) {
+    props.区域定位area = muzzle;
 };
 
 _root.装备生命周期函数.僵尸割草机周期 = function(ref:Object, param:Object) {
     if (!EquipmentTick.open(ref)) return;
 
-    BladeFireSpinController.tick(ref, ref.自机.长枪_引用);
+    BladeFireSpinController.tick(ref, ref.自机[ref.gunString]);
 
     _root.装备生命周期函数.僵尸割草机视觉更新(ref);
 };
 
 _root.装备生命周期函数.僵尸割草机视觉更新 = function(ref:Object) {
-    var gun:MovieClip = ref.自机.长枪_引用;
+    var gun:MovieClip = ref.自机[ref.gunString];
     if (!gun) return;
 
     if (ref.fireCount > 0) {

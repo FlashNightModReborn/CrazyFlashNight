@@ -61,6 +61,7 @@
                     '<div class="arena-custom-editor-title">配置赛程与阵容</div>' +
                     '<div class="arena-custom-editor-meta">配置总览管理赛程与双方阵容，单方编辑页提供完整单位目录空间</div>' +
                 '</div>' +
+                    '<div class="arena-custom-editor-feedback" data-feedback-host></div>' +
                     '<div class="arena-custom-editor-actions">' +
                         '<button class="arena-custom-btn" type="button" id="arena-custom-undo" data-custom-editor-action="undo" data-audio-cue="back" disabled>撤销</button>' +
                         '<button class="arena-card-btn-enter" type="button" data-custom-editor-action="done" data-audio-cue="activate">完成</button>' +
@@ -291,7 +292,7 @@
     function saveCustomSavedRosters(list) {
         S._customSavedRosters = list || [];
         if (typeof window === 'undefined' || !window.localStorage) {
-            ArenaCore.showToast('保存失败：浏览器本地存储不可用');
+            ArenaCore.showToast('保存失败：浏览器本地存储不可用', 'error');
             return false;
         }
         try {
@@ -301,7 +302,7 @@
             }));
             return true;
         } catch (err) {
-            ArenaCore.showToast('保存失败：浏览器本地存储不可用');
+            ArenaCore.showToast('保存失败：浏览器本地存储不可用', 'error');
             return false;
         }
     }
@@ -578,7 +579,7 @@
 
     function restoreCustomUndo() {
         if (!S._customUndo) {
-            ArenaCore.showToast('暂无可撤销操作');
+            ArenaCore.showToast('暂无可撤销操作', 'warning');
             return;
         }
         var restored = ArenaCustomUndo.restore(S._customUndo, customUndoOptions());
@@ -590,7 +591,7 @@
         syncCustomCodeFromEditor();
         renderCustomEditor();
         renderCustomUnitBrowser();
-        ArenaCore.showToast('已撤销：' + restored.label);
+        ArenaCore.showToast('已撤销：' + restored.label, 'info');
     }
 
     function renderCustomUndoState() {
@@ -1326,7 +1327,7 @@
     function leaveCustomParamEditorDiscardingDraft() {
         var side = S._customParamEditor ? S._customParamEditor.side : S._customSelectedSide;
         var index = S._customParamEditor ? S._customParamEditor.index : -1;
-        if (customParamEditorDirty()) ArenaCore.showToast('已放弃未应用参数草稿');
+        if (customParamEditorDirty()) ArenaCore.showToast('已放弃未应用参数草稿', 'info');
         showCustomSideEditorPage(side);
         focusCustomParamOpener(side, index);
     }
@@ -1377,7 +1378,7 @@
         if (entry) {
             S._customParamEditor = buildCustomParamEditorState(side, index, mode, entry);
         }
-        ArenaCore.showToast(customSideLabel(side) + '单位参数已应用');
+        ArenaCore.showToast(customSideLabel(side) + '单位参数已应用', 'success');
         if (returnToSide) {
             showCustomSideEditorPage(side);
             focusCustomParamOpener(side, index);
@@ -1920,7 +1921,10 @@
             el.textContent = '配置有效 · ' + (parsed.mode === 'pve' ? '玩家 vs 怪物' : '怪物 vs 怪物') + ' · ' + left + ' vs ' + right + ' · ' + formatCustomBattleParams(parsed);
         } else {
             el.className = 'arena-custom-code-status arena-custom-code-status-error';
-            el.textContent = '实时解析失败 · ' + (S._customMatch.error || '赛程代码无效');
+            var issue = S._customMatch.details && S._customMatch.details[0];
+            el.textContent = issue && issue.field === 'code'
+                ? '请粘贴完整的赛程代码，或载入预设阵容。'
+                : '赛程代码无法读取。请重新复制完整代码，或载入预设阵容。';
         }
     }
 
@@ -1951,7 +1955,11 @@
             refreshCustomMatchCard();
             // 校验代码（import）：本地校验结果 —— 通过 = 动作成立播 activate，无效 = 本地拦截播 illegal（契约 §5.2）
             cue(S._customMatch.parsed ? 'activate' : 'illegal');
-            ArenaCore.showToast(S._customMatch.parsed ? '赛程代码已导入' : '赛程代码无效');
+            ArenaCore.showToast(
+                S._customMatch.parsed ? '赛程代码已导入' : '赛程代码无效',
+                S._customMatch.parsed ? 'success' : 'warning',
+                { silent: true, sourceKey: 'arena.custom-code-validation' }
+            );
         }
         return true;
     }
@@ -1976,14 +1984,14 @@
             }
         }
         syncCustomCodeFromEditor();
-        ArenaCore.showToast(mode === 'pve' ? '已切换为玩家 vs 怪物' : '已切换为怪物 vs 怪物');
+        ArenaCore.showToast(mode === 'pve' ? '已切换为玩家 vs 怪物' : '已切换为怪物 vs 怪物', 'info');
     }
 
     function applyRandomCustomPreset() {
         var presets = getCustomPresets();
         captureCustomUndo('随机整局');
         if (!presets.length) {
-            applyCustomMatchCode(getDefaultCustomMatchCode(), '已载入默认组合');
+            applyCustomMatchCode(getDefaultCustomMatchCode(), '已载入默认组合', 'info');
             return;
         }
         var nextIndex = Math.floor(Math.random() * presets.length);
@@ -1996,25 +2004,25 @@
             select.value = presets[S._customSampleIndex].id;
             syncCustomSelect(select);
         }
-        applyCustomPresetCodeForCurrentMode(presets[S._customSampleIndex].code, '已随机抽取预设对阵');
+        applyCustomPresetCodeForCurrentMode(presets[S._customSampleIndex].code, '已随机抽取预设对阵', 'info');
     }
 
     function applySelectedCustomPreset() {
         var select = S._el ? S._el.querySelector('#arena-custom-preset-select') : null;
         var preset = findCustomPresetById(select ? select.value : '');
         captureCustomUndo('载入整局');
-        applyCustomPresetCodeForCurrentMode((preset && preset.code) || getDefaultCustomMatchCode(), '已载入预设对阵');
+        applyCustomPresetCodeForCurrentMode((preset && preset.code) || getDefaultCustomMatchCode(), '已载入预设对阵', 'success');
     }
 
-    function applyCustomPresetCodeForCurrentMode(code, toast) {
+    function applyCustomPresetCodeForCurrentMode(code, toast, severity) {
         var editor = ensureCustomEditorState();
         if (editor.mode !== 'pve') {
-            applyCustomMatchCode(code, toast);
+            applyCustomMatchCode(code, toast, severity);
             return;
         }
         var parsed = parseCustomCodeForEditor(code);
         if (!parsed) {
-            ArenaCore.showToast('预设解析失败');
+            ArenaCore.showToast('预设解析失败', 'error');
             return;
         }
         var roster = parsed.mode === 'pve'
@@ -2022,7 +2030,7 @@
             : ((parsed.redRoster && parsed.redRoster.length) ? parsed.redRoster : parsed.blueRoster);
         editor.red = cloneCustomRoster(roster || []);
         syncCustomCodeFromEditor();
-        if (toast) ArenaCore.showToast(toast);
+        if (toast) ArenaCore.showToast(toast, severity || 'info');
     }
 
     function parseCustomCodeForEditor(code) {
@@ -2044,7 +2052,7 @@
         var preset = presets[Math.floor(Math.random() * presets.length)];
         var parsed = parseCustomPresetForRoster(preset);
         if (!parsed) {
-            ArenaCore.showToast('随机组合解析失败');
+            ArenaCore.showToast('随机组合解析失败', 'error');
             return;
         }
         var roster = parsed.mode === 'pve'
@@ -2052,7 +2060,7 @@
             : ((parsed.redRoster && parsed.redRoster.length) ? parsed.redRoster : parsed.blueRoster);
         captureCustomUndo(customSideLabel(side) + '随机组合');
         setCustomSideRoster(side, roster || []);
-        ArenaCore.showToast(customSideLabel(side) + '已随机抽取预设阵容');
+        ArenaCore.showToast(customSideLabel(side) + '已随机抽取预设阵容', 'info');
     }
 
     function parseCustomPresetForRoster(preset) {
@@ -2064,7 +2072,7 @@
         side = resolveCustomSide(side);
         var roster = cloneCustomRoster(getCustomSideRoster(side));
         if (!roster.length) {
-            ArenaCore.showToast(customSideLabel(side) + '为空，未保存');
+            ArenaCore.showToast(customSideLabel(side) + '为空，未保存', 'warning');
             return;
         }
         var summary = summarizeCustomRoster(roster);
@@ -2079,7 +2087,7 @@
         if (saved.length > CUSTOM_SAVED_ROSTER_LIMIT) saved.length = CUSTOM_SAVED_ROSTER_LIMIT;
         if (!saveCustomSavedRosters(saved)) return;
         renderCustomEditor();
-        ArenaCore.showToast(customSideLabel(side) + '配置已保存');
+        ArenaCore.showToast(customSideLabel(side) + '配置已保存', 'success');
     }
 
     function resolveSavedSelect(side) {
@@ -2094,19 +2102,19 @@
         var select = resolveSavedSelect(side);
         var saved = findCustomSavedRosterById(select ? select.value : '');
         if (!saved) {
-            ArenaCore.showToast('暂无可读取配置');
+            ArenaCore.showToast('暂无可读取配置', 'warning');
             return;
         }
         captureCustomUndo(customSideLabel(side) + '读取配置');
         setCustomSideRoster(side, saved.roster);
-        ArenaCore.showToast(customSideLabel(side) + '已读取配置');
+        ArenaCore.showToast(customSideLabel(side) + '已读取配置', 'success');
     }
 
     function renameCustomSavedConfig(side) {
         var select = resolveSavedSelect(side);
         var saved = findCustomSavedRosterById(select ? select.value : '');
         if (!saved) {
-            ArenaCore.showToast('暂无可重命名配置');
+            ArenaCore.showToast('暂无可重命名配置', 'warning');
             return;
         }
         if (!S._shell || typeof S._shell.openModal !== 'function') return;
@@ -2120,7 +2128,7 @@
         input.setAttribute('data-browser-native', '1');
         var commitRename = function() {
             var next = String(input.value || '').trim();
-            if (!next) { ArenaCore.showToast('名称不能为空'); input.focus(); return; }
+            if (!next) { ArenaCore.showToast('名称不能为空', 'warning'); input.focus(); return; }
             var list = getCustomSavedRosters().slice();
             for (var i = 0; i < list.length; i++) {
                 if (list[i].id === saved.id) { list[i].label = next.slice(0, 48); break; }
@@ -2128,7 +2136,7 @@
             if (saveCustomSavedRosters(list)) {
                 S._shell.closeModal('confirm');
                 renderCustomEditor();
-                ArenaCore.showToast('配置已重命名');
+                ArenaCore.showToast('配置已重命名', 'success');
             }
         };
         input.addEventListener('keydown', function(ev) {
@@ -2162,14 +2170,14 @@
         var select = resolveSavedSelect(side);
         var saved = findCustomSavedRosterById(select ? select.value : '');
         if (!saved) {
-            ArenaCore.showToast('暂无可删除配置');
+            ArenaCore.showToast('暂无可删除配置', 'warning');
             return;
         }
         var doDelete = function() {
             var list = getCustomSavedRosters().filter(function(item) { return item.id !== saved.id; });
             if (saveCustomSavedRosters(list)) {
                 renderCustomEditor();
-                ArenaCore.showToast('已删除配置');
+                ArenaCore.showToast('已删除配置', 'info');
             }
         };
         if (!S._shell || typeof S._shell.openModal !== 'function') { doDelete(); return; }
@@ -2195,14 +2203,14 @@
         editor.red = nextRed;
         S._customSelectedSide = S._customSelectedSide === 'red' ? 'blue' : 'red';
         syncCustomCodeFromEditor();
-        ArenaCore.showToast('红蓝配置已交换');
+        ArenaCore.showToast('红蓝配置已交换', 'info');
     }
 
     function handleCustomSideAction(action, side) {
         if (!action) return false;
         if (S._busy || ArenaResult.customRunActive()) return true;
         if ((S._customEditor && S._customEditor.mode === 'pve') && side === 'blue') {
-            ArenaCore.showToast('玩家使用当前存档，无需配置');
+            ArenaCore.showToast('玩家使用当前存档，无需配置', 'info');
             return true;
         }
         side = resolveCustomSide(side);
@@ -2234,12 +2242,12 @@
         return presets[0] || null;
     }
 
-    function applyCustomMatchCode(code, toast) {
+    function applyCustomMatchCode(code, toast, severity) {
         ensureCustomMatchState();
         S._customMatch.code = code || getDefaultCustomMatchCode();
         parseCustomMatchCode();
         refreshCustomMatchCard();
-        if (toast) ArenaCore.showToast(toast);
+        if (toast) ArenaCore.showToast(toast, severity || 'info');
     }
 
     function onCustomUnitSearchInput(e) {
@@ -2610,11 +2618,11 @@
         ensureCustomMatchState();
         if (S._customMatch.parsed) S._customMatch.code = S._customMatch.parsed.canonical;
         var text = S._customMatch.code || '';
-        var done = function() { ArenaCore.showToast('赛程代码已复制'); };
+        var done = function() { ArenaCore.showToast('赛程代码已复制', 'success'); };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done, function() { ArenaCore.showToast('复制失败，请手动复制'); });
+            navigator.clipboard.writeText(text).then(done, function() { ArenaCore.showToast('复制失败，请手动复制', 'error'); });
         } else {
-            ArenaCore.showToast('当前环境不支持自动复制');
+            ArenaCore.showToast('当前环境不支持自动复制', 'warning');
         }
         var input = S._el ? S._el.querySelector('#arena-custom-code-input') : null;
         if (input) input.value = text;
@@ -2627,7 +2635,7 @@
         refreshCustomMatchCard();
         if (!S._customMatch.parsed) {
             cue('illegal'); // 本地拦截：赛程代码无效，确认条不打开（契约 §5.2 按结果播音）
-            ArenaCore.showToast('赛程代码无效');
+            ArenaCore.showToast('赛程代码无效', 'warning', { silent: true });
             return;
         }
         // R1 免费 PvE 跳过多余二次确认条，一键直接开始挑战；收费 MvM 仍走确认条。
@@ -2651,7 +2659,7 @@
         if (keepConfirmOpen && S._customMatch.parsed) S._customConfirmOpen = true;
         refreshCustomMatchCard();
         if (!S._customMatch.parsed) {
-            ArenaCore.showToast('赛程代码无效');
+            ArenaCore.showToast('赛程代码无效', 'warning');
             return;
         }
         if (S._customMatch.parsed.mode === 'pve') {
@@ -2670,12 +2678,15 @@
             if (data.success === false) {
                 cue('rejected'); // 权威回包明确失败（契约 §2 结果音）
                 var errMsg = ArenaCore.errorMessage(data.message || data.error, '委托启动失败');
-                ArenaCore.showToast(errMsg);
+                ArenaCore.showToast(errMsg, 'error', { silent: true, code: data.error || '' });
                 setCustomConfirmError(errMsg);
                 return;
             }
             cue('success'); // 权威回包接受：定制赛委托已启动
-            ArenaCore.showToast('定制赛委托已开始');
+            ArenaCore.showToast('定制赛委托已开始', 'success', {
+                silent: true,
+                persistAfterClose: !!data.closePanel
+            });
             if (data.closePanel) {
                 ArenaShell.requestClose({ dismissReturnStack: true });
                 return;
@@ -2687,7 +2698,7 @@
     function startCustomPveMatch(parsed) {
         var payload = parsed && parsed.enterPayload;
         if (!payload || !payload.roster || !payload.roster.length) {
-            ArenaCore.showToast('怪物配置为空');
+            ArenaCore.showToast('怪物配置为空', 'warning');
             return;
         }
         S._busy = true;
@@ -2700,12 +2711,15 @@
             if (!data.success) {
                 cue('rejected'); // 权威回包明确失败（契约 §2 结果音）
                 var errMsg = ArenaCore.errorMessage(data.error, '挑战发起失败');
-                ArenaCore.showToast(errMsg);
+                ArenaCore.showToast(errMsg, 'error', { silent: true, code: data.error || '' });
                 setCustomConfirmError(errMsg);
                 return;
             }
             cue('success'); // 权威回包接受：玩家对怪物挑战已开始
-            ArenaCore.showToast('玩家对怪物挑战已开始');
+            ArenaCore.showToast('玩家对怪物挑战已开始', 'success', {
+                silent: true,
+                persistAfterClose: !!data.closePanel
+            });
             if (data.closePanel) ArenaShell.requestClose({ dismissReturnStack: true });
         };
 
@@ -2732,7 +2746,11 @@
             S._busy = false;
             ArenaResult.applyCustomRunStatus(data);
             cue(data.success === false ? 'rejected' : 'success'); // 中止请求的权威回包（契约 §2 结果音）
-            ArenaCore.showToast(data.success === false ? ArenaCore.errorMessage(data.message || data.error, '中止失败') : '已请求中止');
+            ArenaCore.showToast(
+                data.success === false ? ArenaCore.errorMessage(data.message || data.error, '中止失败') : '已请求中止',
+                data.success === false ? 'error' : 'success',
+                { silent: true, code: data.success === false ? (data.error || '') : '' }
+            );
             if (ArenaResult.customRunActive()) ArenaResult.scheduleCustomStatusPoll();
         });
     }

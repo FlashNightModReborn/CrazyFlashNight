@@ -3,6 +3,7 @@ import org.flashNight.arki.unit.Action.Shoot.*;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonController;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEventComponent;
 import org.flashNight.neur.Event.EventDispatcher;
+import org.flashNight.neur.Event.EventBus;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 
 /** Focused TestLoader suite. Real ShootCore, reload, ammo and dispatch with an isolated projectile sink. */
@@ -18,7 +19,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     public static function runAllTests():Void {
         passed = failed = serial = 0;
         var keys:Array = ["gameworld", "暂停", "控制目标", "帧计时器", "GameInput", "玩家信息界面",
-            "对象浅拷贝", "子弹区域shoot传递"];
+            "对象浅拷贝", "子弹区域shoot传递", "server"];
         var saved:Object = {};
         for (var i:Number = 0; i < keys.length; i++) saved[keys[i]] = _root[keys[i]];
         var savedContain:Function = ItemUtil.singleContain;
@@ -31,6 +32,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
             _root.gameworld = world;
             _root.暂停 = false;
             _root.帧计时器 = {当前帧数:0, 帧率:30};
+            _root.server = {gameFrame:0, gameFrameAdvanced:false};
             _root.玩家信息界面 = {玩家必要信息界面:{}};
             _root.对象浅拷贝 = shallowCopy;
             _root.子弹区域shoot传递 = captureProjectile;
@@ -157,6 +159,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         spending = 0;
         _root.暂停 = false;
         _root.帧计时器.当前帧数 = 0;
+        _root.server = {gameFrame:0, gameFrameAdvanced:false};
         _root.GameInput = {passiveActive:false};
         _root.gameworld.__combatAdmitted = true;
         _root.gameworld.__stageIntroExecutionHeld = false;
@@ -216,6 +219,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     private static function ticks(unit:MovieClip, count:Number):Void {
         for (var i:Number = 0; i < count; i++) {
             _root.帧计时器.当前帧数++;
+            _root.server.gameFrameAdvanced = !_root.暂停;
+            if (_root.server.gameFrameAdvanced) _root.server.gameFrame++;
+            EventBus.getInstance().publish("frameUpdate", _root.帧计时器.当前帧数);
             unit.__sam4SbcCannon.tick();
             EnhancedCooldownWheel.I().tick();
         }
@@ -436,6 +442,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         press(unit, false);
         unit.动作A = false;
         _root.帧计时器.当前帧数++;
+        _root.server.gameFrame++;
+        _root.server.gameFrameAdvanced = true;
         unit.__sam4SbcCannon.tick();
         // Run the next press before the cooldown wheel has sampled the released flag.
         press(unit, false);

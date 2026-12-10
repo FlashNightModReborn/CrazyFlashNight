@@ -433,18 +433,18 @@
                         });
                     }
                     if (options.toast) {
-                        options.toast('视图历史已重新同步；返回时将退出当前工作台。');
+                        options.toast('视图历史已重新同步；返回时将退出当前工作台。', 'info');
                     }
                 },
                 onPending:function() {
                     // 切换进行中再次请求属于本地拦截, 命令式播 illegal; 无音频层时静默。
                     if (typeof BootstrapAudio !== 'undefined' && BootstrapAudio
                             && typeof BootstrapAudio.cue === 'function') BootstrapAudio.cue('illegal');
-                    if (options.toast) options.toast('正在切换视图，请稍候。');
+                    if (options.toast) options.toast('正在切换视图，请稍候。', 'warning', {silent:true});
                 },
                 onTimeout:function() {
                     if (options.toast) {
-                        options.toast('视图切换超时，已恢复操作；请重试。');
+                        options.toast('视图切换超时，已恢复操作；请重试。', 'warning');
                     }
                 },
                 onSupersede:function(expected, reported) {
@@ -456,9 +456,9 @@
                 },
                 onError:options.onError || function(target) {
                     if (options.toast) options.toast(target === 'build'
-                        ? '角色构筑挂载失败，请重试。'
-                        : target === 'storage' ? '收纳视图挂载失败，请重试。'
-                            : '工作台视图切换失败，请重试。');
+                        ? '角色构筑加载失败，请重试。'
+                        : target === 'storage' ? '收纳视图加载失败，请重试。'
+                            : '工作台视图切换失败，请重试。', 'error');
                 }
             }
         });
@@ -475,7 +475,7 @@
                 if (build) build.suspend();
                 options.body.hidden = false;
                 options.buildHost.hidden = true;
-                if (options.toast) options.toast('角色构筑挂载失败，请重试。');
+                if (options.toast) options.toast('角色构筑加载失败，请重试。', 'error');
                 return false;
             }
         };

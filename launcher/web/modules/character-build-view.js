@@ -31,9 +31,11 @@
     var drugControls = typeof module !== 'undefined' && module.exports
         ? require('./character-build/character-build-drug-controls.js')
         : root && root.CharacterBuildDrugControls;
+    var feedback = typeof module !== 'undefined' && module.exports
+        ? require('./character-build/character-build-feedback.js') : root && root.CharacterBuildFeedback;
     var api = factory(
         focus, components, facetCounts,
-        stats, preview, template, loadoutPresenter, loadoutPicker, openManyView, drugControls);
+        stats, preview, template, loadoutPresenter, loadoutPicker, openManyView, drugControls, feedback);
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (root) {
         root.CF7 = root.CF7 || {};
@@ -43,7 +45,7 @@
 })(typeof window !== 'undefined' ? window : globalThis,
 function(WorkbenchFocus, WorkbenchComponents,
         FacetCountsModule, StatsViewModule, DollPreviewModule, TemplateModule,
-        LoadoutPresenterModule, LoadoutPickerModule, OpenManyViewModule, DrugControls) {
+        LoadoutPresenterModule, LoadoutPickerModule, OpenManyViewModule, DrugControls, FeedbackModule) {
     'use strict';
     if (!WorkbenchFocus || typeof WorkbenchFocus.RovingGridFocus !== 'function') throw new Error('character-build-view.js requires RovingGridFocus');
     if (!WorkbenchComponents || typeof WorkbenchComponents.SecondaryPage !== 'function' || typeof WorkbenchComponents.ChoiceGroup !== 'function') throw new Error('character-build-view.js requires SecondaryPage and ChoiceGroup');
@@ -138,6 +140,9 @@ function(WorkbenchFocus, WorkbenchComponents,
         this._selectedUseCandidate = null;
         this._inboxSummary = null;
         this._stickyNotice = null;
+        this._confirmTimer = null;
+        this._browsingNotice = '';
+        this._noticeRef = null;
         this._createDOM();
         this.exitButton = this.root.querySelector('[data-persist-and-exit]');
         if (this.exitButton && options.onPersistAndExit) this.exitButton.onclick = options.onPersistAndExit;
@@ -499,9 +504,9 @@ function(WorkbenchFocus, WorkbenchComponents,
         return this._syncItemUseActions();
     };
 
-    CharacterBuildView.prototype.showActionNotice = function(kind, message) {
+    CharacterBuildView.prototype.showActionNotice = function(kind, message, feedback) {
         if (this._destroyed || !message) return false;
-        this._stickyNotice = {kind:kind || 'error', message:String(message)};
+        this._stickyNotice = {kind:kind || 'error', message:String(message), feedback:feedback};
         this._showStatusNotice(this._stickyNotice.kind, this._stickyNotice.message);
         return true;
     };
@@ -577,22 +582,12 @@ function(WorkbenchFocus, WorkbenchComponents,
         }) !== false;
     };
 
-    CharacterBuildView.prototype._showStatusNotice = function(kind, message) {
-        if (kind !== 'success' && (!this._stickyNotice || this._stickyNotice.message !== message)) this._stickyNotice = null;
-        this._notice.textContent = message;
-        this._notice.setAttribute('data-notice-kind', kind || 'error');
-    };
-    CharacterBuildView.prototype._showBrowsingNotice = function(message) {
-        var sticky = this._stickyNotice;
-        this._notice.textContent = sticky ? sticky.message : message;
-        this._notice.setAttribute('data-notice-kind', sticky ? sticky.kind : 'browsing');
-    };
-
     CharacterBuildView.prototype.setSnapshot = function(snapshot) {
         if (this._destroyed) return false;
         this._loadoutTooltipEpoch++;
         this._loadoutTooltipCache = {};
         this._snapshot = snapshot || {};
+        this._clearSlotConfirmation();
         this._stickyNotice = null;
         this._facetCounts = FacetCountsModule.normalize(this._snapshot.candidateFacets);
         this.root.setAttribute('data-backpack-full',
@@ -630,10 +625,11 @@ function(WorkbenchFocus, WorkbenchComponents,
             this._snapshot.drugLayout);
         this._focusSlot(this._activeSlotKey);
         this._setCandidateState('unselected', [], '');
-        this._notice.textContent = this._snapshot.blocked
-            ? text(this._snapshot.blockedReason, '当前候选不满足装备条件。')
-            : '正在打开背包总览；选择槽位后会切换为该栏位的兼容候选。';
-        this._notice.setAttribute('data-notice-kind', this._snapshot.blocked ? 'blocked' : 'browsing');
+        if (this._snapshot.blocked) {
+            this._showStatusNotice('blocked', text(this._snapshot.blockedReason, '当前候选不满足装备条件。'));
+        } else {
+            this._showBrowsingNotice('正在打开背包总览；选择槽位后会切换为该栏位的兼容候选。');
+        }
         this._syncSlotSelection();
         this._syncCandidateSelection();
         return true;
@@ -700,6 +696,7 @@ function(WorkbenchFocus, WorkbenchComponents,
 
     CharacterBuildView.prototype.destroy = function() {
         if (this._destroyed) return false;
+        this._clearSlotConfirmation();
         if (this._stashClose) this._stashClose();
         this._destroyed = true;
         if (this._candidateDrag) this._candidateDrag.destroy();
@@ -726,6 +723,7 @@ function(WorkbenchFocus, WorkbenchComponents,
         this._mounted = false;
         return true;
     };
+    FeedbackModule.install(CharacterBuildView.prototype);
     LoadoutPresenterModule.install(CharacterBuildView.prototype);
     LoadoutPickerModule.install(CharacterBuildView.prototype, {
         slotGrid:LoadoutPresenterModule.slotGridHooks(),

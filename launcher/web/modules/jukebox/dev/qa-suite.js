@@ -188,18 +188,21 @@ var JukeboxHarnessQA = (function() {
                     api.assertEqual(probing.tabIndex, -1, 'probing row removed from tab order');
                     api.assert(probing.classList.contains('is-disabled'), 'probing row visibly disabled');
                     api.assert(parseFloat(getComputedStyle(probing).opacity) < 1, 'probing row dimmed');
+                    api.assertEqual(probing.getAttribute('data-reason'), 'probe_pending', 'probing raw reason retained in attribute');
                     var probingReason = probing.querySelector('.jbp-track-reason');
-                    api.assert(probingReason.textContent.indexOf('probe_pending') >= 0, 'probing reason retained');
+                    api.assert(probingReason.textContent.indexOf('正在检测音频文件') >= 0
+                        && probingReason.textContent.indexOf('probe_pending') < 0, 'probing reason localized for player');
                     api.assert(getComputedStyle(probingReason).display !== 'none'
                         && probingReason.getBoundingClientRect().height > 0, 'probing reason visibly laid out');
                     api.assertEqual(unavailable.getAttribute('data-reason'), 'unsupported_codec', 'unavailable reason retained');
                     api.assertEqual(getComputedStyle(unavailable).cursor, 'not-allowed', 'unavailable row has disabled cursor');
                     var unavailableReason = unavailable.querySelector('.jbp-track-reason');
-                    api.assert(unavailableReason.textContent.indexOf('unsupported_codec') >= 0, 'unavailable reason retained in text');
+                    api.assert(unavailableReason.textContent.indexOf('音频编码暂不支持') >= 0
+                        && unavailableReason.textContent.indexOf('unsupported_codec') < 0, 'unavailable reason localized in text');
                     api.assert(getComputedStyle(unavailableReason).display !== 'none'
                         && unavailableReason.getBoundingClientRect().height > 0, 'unavailable reason visibly laid out');
                     api.assertEqual(legacy.getAttribute('data-availability'), 'unavailable', 'missing availability fails closed');
-                    api.assert(legacy.querySelector('.jbp-track-reason').textContent.indexOf('availability') >= 0, 'missing availability explains failure');
+                    api.assert(legacy.querySelector('.jbp-track-reason').textContent.indexOf('曲目状态异常') >= 0, 'missing availability explains failure');
                     api.assertEqual(invalid.getAttribute('data-availability'), 'unavailable', 'unknown availability fails closed');
                     return 'availability rendering ok';
                 });
@@ -274,7 +277,9 @@ var JukeboxHarnessQA = (function() {
                     ], []);
                     var unavailable = findTrack('Mutable Track');
                     api.assertEqual(unavailable.getAttribute('aria-disabled'), 'true', 'unavailable update disables row');
-                    api.assert(unavailable.textContent.indexOf('decode_probe_failed') >= 0, 'update reason visible');
+                    api.assertEqual(unavailable.getAttribute('data-reason'), 'decode_probe_failed', 'update raw reason retained');
+                    api.assert(unavailable.textContent.indexOf('音频解码失败') >= 0
+                        && unavailable.textContent.indexOf('decode_probe_failed') < 0, 'update reason localized for player');
                     click(unavailable);
                     api.assertEqual(playMessageCount(host), before + 1, 'unavailable update blocks synthetic click');
 

@@ -202,7 +202,7 @@ async function runPerformanceControls(page, viewport, screenshotDir) {
     window.__settingsHarness.failNextSnapshot();
   });
   await page.locator('.settings-performance-apply').click();
-  await page.waitForFunction(() => document.querySelector('.settings-status').textContent.includes('写入仍保持锁定'));
+  await page.waitForFunction(() => document.querySelector('.settings-status').textContent.includes('修改仍保持锁定'));
   assert.strictEqual(await page.locator('.settings-performance').count(), 0);
   assert.strictEqual((await performanceWrites()).length, beforeTimeout + 1);
   await page.locator('.settings-empty button').click();
@@ -503,6 +503,16 @@ async function runViewport(browser, baseUrl, viewport, screenshotDir) {
   assert.strictEqual(await page.evaluate(() => localStorage.getItem('cf7.itemgrid.mode.kshop')), 'full');
   await page.getByRole('button', {name:'全部设为紧凑'}).click();
   assert.strictEqual(await page.evaluate(() => localStorage.getItem('cf7.itemgrid.mode.workbench')), 'compact');
+  const diagToggle = page.locator('[data-web-pref-key="cf7.feedback.diagnostics"]');
+  assert.strictEqual(await diagToggle.isChecked(), false);
+  const sentBeforeDiag = await page.evaluate(() => window.__settingsHarness.sent.length);
+  await diagToggle.click();
+  assert.strictEqual(await page.evaluate(() => localStorage.getItem('cf7.feedback.diagnostics')), '1');
+  assert.strictEqual(await page.evaluate(() => window.PlayerCopy.diagnosticsMode()), true);
+  assert.strictEqual(await page.evaluate(() => window.__settingsHarness.sent.length), sentBeforeDiag);
+  await diagToggle.click();
+  assert.strictEqual(await page.evaluate(() => localStorage.getItem('cf7.feedback.diagnostics')), null);
+  assert.strictEqual(await page.evaluate(() => window.PlayerCopy.diagnosticsMode()), false);
   if (screenshotDir) {
     await page.screenshot({path:path.join(screenshotDir, viewport.width + 'x' + viewport.height + '-prefs.png')});
     await page.locator('.settings-itemgrid-section').scrollIntoViewIfNeeded();
@@ -647,9 +657,9 @@ async function runViewport(browser, baseUrl, viewport, screenshotDir) {
   await page.locator('[data-host-key="introEnabled"]').click();
   await page.waitForFunction(() => {
     const status = document.querySelector('.settings-status');
-    return status && status.textContent.includes('写入仍保持锁定');
+    return status && status.textContent.includes('修改仍保持锁定');
   }, {timeout:4000});
-  assert.strictEqual(await page.locator('.settings-empty h2').textContent(), '写入状态等待权威核对');
+  assert.strictEqual(await page.locator('.settings-empty h2').textContent(), '上次保存结果待确认');
   await page.locator('.settings-empty button').click();
   await page.waitForFunction(() => document.querySelector('.settings-status[data-state="ready"]'));
 
@@ -702,7 +712,7 @@ async function runAuthorityViewport(browser,url,viewport,screenshotDir) {
     await page.waitForFunction(()=>document.querySelector('.settings-status[data-state="ready"]'));
     await page.evaluate(()=> {window.__settingsHarness.setDurable(false);window.__settingsHarness.dropNextResponse('apply');});
     await changeVolume(30);await page.getByRole('button',{name:'应用并保存',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('.settings-empty h2')?.textContent==='写入状态等待权威核对');
+    await page.waitForFunction(()=>document.querySelector('.settings-empty h2')?.textContent==='上次保存结果待确认');
     assert((await persist.textContent()).includes('尚未核对'));
     await page.getByRole('button',{name:'核对状态',exact:true}).click();
     await page.getByRole('button',{name:'只重试保存',exact:true}).waitFor({state:'visible'});

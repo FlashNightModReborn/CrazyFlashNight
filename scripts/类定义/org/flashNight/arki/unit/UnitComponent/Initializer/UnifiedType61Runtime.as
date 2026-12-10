@@ -149,13 +149,13 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.UnifiedType61Runtime {
     }
     /** 数值仍由真实注入 Pod 结算，Meta 统一拥有生命周期和冷/热 HUD 登记。 */
     private function addBuffGroup(group:String, keys:Array, properties:Array, calculations:Array, values:Array,
-            name:String, description:String, activation:Object):Boolean {
+            name:String, description:String, activation:Object, icon:String):Boolean {
         var children:Array = [];
         for (var i:Number = 0; i < keys.length; i++) {
             children.push(new PodBuff(properties[i], calculations[i], values[i]));
         }
         var meta:MetaBuff = new MetaBuff(children, [], 0);
-        meta.hudInfo = {name:name, description:description, polarity:"benefit", stacks:0};
+        meta.hudInfo = {name:name, description:description, polarity:"benefit", stacks:0, icon:icon};
         meta.hudPresentation = {mods:true, activation:activation, activeLabel:"护盾在线", inactiveLabel:"护盾离线"};
         var id:String = manager.addBuff(meta, "unified61:" + group);
         if (!id) return false;
@@ -195,7 +195,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.UnifiedType61Runtime {
                 [BuffCalculationType.ADD, BuffCalculationType.MULT_NEGATIVE, BuffCalculationType.ADD,
                     BuffCalculationType.ADD, BuffCalculationType.ADD, BuffCalculationType.ADD],
                 [-config.weightKg, config.damageTaken, 0, config.toughness, 0, 0],
-                "全装助力", "统合61五件系统：韧性+250、挡拆+35（星座授权+175）、同类取强减伤12%、抵消12kg负重并启用浅绿夜视。", null)) return false;
+                "全装助力", "统合61五件系统：韧性+250、挡拆+35（星座授权+175）、同类取强减伤12%、抵消12kg负重并启用浅绿夜视。", null, "buff_set_unified61_assist")) return false;
         var resistKeys:Array = [], resistProperties:Array = [], resistCalculations:Array = [], resistValues:Array = [];
         for (i = 0; i < RESISTS.length; i++) {
             resistKeys.push("resist" + i);
@@ -207,7 +207,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.UnifiedType61Runtime {
         var shieldPresentation:Object = {isActive:function():Boolean { return self.isBufferOnline(); },
             getRemaining:function():Number { return 0; }, getDuration:function():Number { return 0; }};
         if (!addBuffGroup("buffer", resistKeys, resistProperties, resistCalculations, resistValues,
-                "缓冲护盾", "统合61轻盾：容量为正常最大HP的5%，盾强取稳定防御；有盾时补足抗性，星座授权可抗真伤。破盾后普通5秒、星座3秒重建，战技可立即回满。", shieldPresentation)) return false;
+                "缓冲护盾", "统合61轻盾：容量为正常最大HP的5%，盾强取稳定防御；有盾时补足抗性，星座授权可抗真伤。破盾后普通5秒、星座3秒重建，战技可立即回满。", shieldPresentation, "buff_set_unified61_shield")) return false;
         dispatcher = target.dispatcher;
         if (!dispatcher || typeof dispatcher.subscribe != "function") return false;
         skillHandler = function(mode:String):Void { self.onWeaponSkill(); };

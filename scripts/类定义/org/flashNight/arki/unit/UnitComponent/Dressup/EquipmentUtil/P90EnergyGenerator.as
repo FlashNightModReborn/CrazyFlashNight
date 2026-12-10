@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.unit.Action.Regeneration.HealApplier;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding;
 
 /** 武器固有发电。独立于套装事务，装备卸载时精确取消自身订阅。 */
 class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.P90EnergyGenerator {
@@ -22,11 +23,17 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.P90EnergyGene
             if (!isFinite(target.mp) || target.mp < 0 || !isFinite(target.mp满血值) || !(target.mp满血值 > 0)) return;
             HealApplier.applyMpCapped(target, amount, target.mp满血值);
         };
-        if (!dispatcher.subscribe("processShot", handler, ref)) return;
+        var subscription:Function;
+        if (ref.gunBinding != null) {
+            subscription = GunLifecycleBinding.subscribe(ref, "processShot", handler, ref);
+        } else if (dispatcher.subscribe("processShot", handler, ref)) {
+            subscription = handler;
+        }
+        if (subscription == null) return;
         var cleanup:Function = function():Void {
             if (!active) return;
             active = false;
-            dispatcher.unsubscribe("processShot", handler, ref);
+            dispatcher.unsubscribe("processShot", subscription, ref);
             if (ref.__p90EnergyCleanup === cleanup) delete ref.__p90EnergyCleanup;
         };
         ref.__p90EnergyCleanup = cleanup;

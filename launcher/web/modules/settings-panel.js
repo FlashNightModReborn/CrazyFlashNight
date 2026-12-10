@@ -64,7 +64,7 @@
         {value: 'total', short: '总伤', label: '总伤 · 累计连段', desc: '每目标累计总伤，连段持续跳字并高亮当前属性'},
         {value: 'classic', short: '经典', label: '经典 · 逐段散开', desc: '经典 Flash 逐段散开飘字，保留原味反馈节奏'},
         {value: 'detail', short: '逐发', label: '逐发 · 完整矩阵', desc: '完整展示每发 Burst 逐段明细，配目标短距指向符'},
-        {value: 'off', short: '关闭', label: '关闭 · 隐藏飘字', desc: '彻底关闭战斗飘字（精确对账日志仍可在暂停时查看）'}
+        {value: 'off', short: '关闭', label: '关闭 · 隐藏飘字', desc: '彻底关闭战斗飘字（精确伤害记录仍可在暂停时查看）'}
     ];
 
     var PERF_PRESETS = [
@@ -89,7 +89,7 @@
         '性能方案与画面增强': 'RENDER PIPELINE',
         '游戏内画面与立绘': 'WORLD & PORTRAIT',
         '战斗信息动效': 'HUD MOTION',
-        '36 项权威键位': 'INPUT MAP',
+        '36 项游戏键位': 'INPUT MAP',
         '移动与操作': 'MOVEMENT',
         '攻击模式': 'COMBAT MODE',
         '快捷物品': 'QUICK ITEMS',
@@ -130,13 +130,15 @@
     }
     function createDOM() {
         _shell = node('div', 'panel-scale-shell settings-scale-shell');
+        _shell.setAttribute('data-feedback-host', '');
         return _shell;
     }
     function clear(el) { while (el && el.firstChild) el.removeChild(el.firstChild); }
     function cue(name) { if (window.BootstrapAudio) window.BootstrapAudio.cue(name); }
     function notifyToast(message, severity, silent) {
         if (typeof Toast !== 'undefined' && Toast && typeof Toast.add === 'function') {
-            Toast.add(message, {severity: severity || 'info', silent: silent === true});
+            var opts = silent && typeof silent === 'object' ? silent : {silent: silent === true};
+            Toast.add(message, severity || 'info', opts);
         }
     }
     function hideTooltips() {
@@ -222,7 +224,7 @@
             ? PanelScale.attach(_shell, DESIGN_W, DESIGN_H) : null;
         window.addEventListener('keydown', onCaptureKey, true);
         if (!_mux.openSession(_instance)) {
-            setStatus('面板实例无效，设置未加载。', 'error');
+            setStatus('界面内容已过期，请重新打开设置。', 'error');
             return;
         }
         requestSnapshot();
@@ -289,6 +291,7 @@
         _root.setAttribute('aria-labelledby', 'settings-title');
 
         var header = node('header', 'settings-terminal-header settings-header term-heading-rule');
+        header.setAttribute('data-feedback-anchor', '');
         header.appendChild(node('span', 'settings-brand-seal term-brand-seal', 'CF7:ME'));
         var heading = node('div', 'settings-heading');
         heading.appendChild(node('span', 'settings-kicker term-kicker', 'CONFIGURATION LINK'));
@@ -307,7 +310,7 @@
         });
         header.appendChild(tabs);
 
-        _status = node('p', 'settings-status', '正在读取游戏权威状态…');
+        _status = node('p', 'settings-status', '正在读取游戏设置…');
         _status.setAttribute('role', 'status');
         header.appendChild(_status);
         header.appendChild(annotate(
@@ -337,11 +340,11 @@
         actions.appendChild(_reconcileButton);
         _saveRetry = button('只重试保存', 'settings-button warning', retrySave);
         _saveRetry.hidden = true;
-        actions.appendChild(annotate(_saveRetry, '只重试上一次已经应用成功、但未能落盘的游戏设置。', 'top'));
+        actions.appendChild(annotate(_saveRetry, '只重试保存上一次已经生效、但尚未存好的游戏设置。', 'top'));
         _discard = button('放弃游戏改动', 'settings-button secondary', discardGameDraft);
         actions.appendChild(annotate(_discard, '恢复打开设置时的游戏设置与音量，不影响已即时保存的本机偏好。', 'top'));
         _apply = button('应用并保存', 'settings-button primary', applyGameDraft);
-        actions.appendChild(annotate(_apply, '应用当前游戏设置和键位，并写入玩家存档。', 'top'));
+        actions.appendChild(annotate(_apply, '应用当前游戏设置和键位，并保存到玩家存档。', 'top'));
         footer.appendChild(actions);
         _root.appendChild(footer);
         _shell.appendChild(_root);
@@ -352,19 +355,19 @@
     function requestSnapshot(reconcileMessage) {
         _busy = true;
         refreshFooter();
-        setStatus(reconcileMessage || '正在读取游戏权威状态…', 'loading');
+        setStatus(reconcileMessage || '正在读取游戏设置…', 'loading');
         var id = _mux.request('snapshot', {v: 1}, {}, function(response) {
             _busy = false;
             adoptAuthority(response);
             if (response && response.v === 1 && response.writeAdmission === 'blocked_by_context') _readOnlyProtocol = true;
             if (response && response.requiresReconcile === true) {
                 _requiresReconcile = true;
-                setStatus('该权威快照早于未决写入终态，写入仍保持锁定；请重新读取。', 'warning');
+                setStatus('刚读到的设置可能早于上次保存结果，修改仍保持锁定；请重新读取。', 'warning');
             }
             var model = SettingsRuntime.normalizeSnapshot(response);
             if (!model) {
                 setStatus(_requiresReconcile
-                    ? '权威状态读取失败，写入仍保持锁定：' + errorText(response && response.error)
+                    ? '游戏设置读取失败，修改仍保持锁定：' + errorText(response && response.error)
                     : '读取失败：' + errorText(response && response.error), 'error');
                 renderCurrentTab();
                 refreshFooter();
@@ -399,7 +402,7 @@
             _previewActive = model.previewActive;
             var keyState = SettingsRuntime.validateKeyDraft(model.keys, model.allowedKeyCodes);
             if (_requiresReconcile) {
-                setStatus('上次操作等待核对，写入保持锁定。', 'warning');
+                setStatus('上次保存等待确认，修改保持锁定。', 'warning');
             } else if (!keyState.valid) {
                 setStatus('检测到历史键位冲突或保留键；可逐项修复，全部有效后再应用。', 'warning');
             } else {
@@ -418,8 +421,8 @@
         if (!id) {
             _busy = false;
             setStatus(_requiresReconcile
-                ? '权威状态请求未发出，写入仍保持锁定。'
-                : '设置会话尚未就绪。', 'error');
+                ? '重新读取请求未发出，修改仍保持锁定。'
+                : '设置界面尚未就绪，请重新打开。', 'error');
             renderCurrentTab();
             refreshFooter();
         }
@@ -439,7 +442,7 @@
         _requiresReconcile = true;
         cue('unknown');
         renderCurrentTab();
-        requestSnapshot(message || '写入结果未知，正在重新读取游戏权威状态；不会自动重放。');
+        requestSnapshot(message || '还不确定设置是否保存完成，正在重新读取游戏设置；不会自动重放。');
     }
     function adoptAuthority(response) {
         _authority = SettingsRuntime.reduceAuthority(_authority, response);
@@ -500,11 +503,11 @@
         clear(_content);
         if (_requiresReconcile) {
             var reconcile = node('div', 'settings-empty');
-            reconcile.appendChild(node('h2', '', '写入状态等待权威核对'));
-            reconcile.appendChild(node('p', '', '上一次请求可能已经生效；只有核对原操作与保存尝试后，才能解除写入锁。'));
-            var retry = button('重新读取权威状态', 'settings-button primary', function() {
+            reconcile.appendChild(node('h2', '', '上次保存结果待确认'));
+            reconcile.appendChild(node('p', '', '设置可能还没保存完成，请重新读取并确认上次保存结果后再修改。'));
+            var retry = button('重新读取设置', 'settings-button primary', function() {
                 if (_authority) requestReconcile();
-                else requestSnapshot('正在重新核对游戏权威状态；不会自动重放写入。');
+                else requestSnapshot('正在重新读取并确认游戏设置；不会自动重复保存。');
             });
             retry.disabled = _busy;
             reconcile.appendChild(retry);
@@ -686,7 +689,7 @@
 
         var rescueRight = node('div', 'settings-rescue-right');
         rescueRight.appendChild(annotate(
-            button('打开伤害对账日志', 'settings-button secondary settings-damage-ledger-open', function(event) {
+            button('打开伤害记录日志', 'settings-button secondary settings-damage-ledger-open', function(event) {
                 openDamageLedger(event.currentTarget);
             }),
             '暂停查看本场景最近的精确逐段伤害记录（最多 32768 段），不占用任何战斗键。',
@@ -871,13 +874,13 @@
 
     function renderHitNumberSandboxSection() {
         var ledgerBtn = annotate(
-            button('打开伤害对账日志', 'settings-button secondary settings-damage-ledger-open', function(event) {
+            button('打开伤害记录日志', 'settings-button secondary settings-damage-ledger-open', function(event) {
                 openDamageLedger(event.currentTarget);
             }),
             '暂停查看本场景最近的精确逐段记录；最多保留 32768 段，溢出会明确标记。',
             'left');
         var box = section('打击伤害数字 · 实时弹幕预览',
-            '直接驱动 Host 生产伤害数字管线的隔离沙盒，实时对照 5 种模式、多种弹幕密度与世界行上限；不污染战斗对账日志，也不占用任何战斗键。',
+            '实时模拟游戏内伤害数字表现的预览沙盒，可对照 5 种模式、多种弹幕密度与世界行上限；不会影响战斗伤害记录，也不占用任何战斗键。',
             {scope: 'local', actions: [ledgerBtn]});
         box.classList.add('settings-hit-sandbox');
 
@@ -951,7 +954,7 @@
         limitInput.step = '1';
         limitInput.value = String(currentLimit);
         limitInput.setAttribute('data-host-key', 'hitNumberWorldRowLimit');
-        annotate(limitInput, '0 表示真正无限制；非零值同时限制全局攻击行，逐发模式每目标最多保留最新 6 行，不影响独立对账日志。', 'bottom');
+        annotate(limitInput, '0 表示真正无限制；非零值同时限制全局攻击行，逐发模式每目标最多保留最新 6 行，不影响独立伤害记录。', 'bottom');
 
         function syncLimitChips(val) {
             var nodes = limitChips.querySelectorAll('.settings-chip-btn');
@@ -1048,12 +1051,12 @@
             _hitPreviewCanvas = null;
             var fallback = node('div', 'settings-hit-fallback');
             fallback.appendChild(node('strong', '', '实时沙盒未就绪'));
-            fallback.appendChild(node('p', '', '当前运行宿主未开启实时伤害数字预览端点，已保留完整显示模式与世界行上限配置。'));
+            fallback.appendChild(node('p', '', '当前启动器环境未开启实时伤害数字预览，已保留完整显示模式与世界行上限配置。'));
             stage.appendChild(fallback);
         }
 
         _hitPreviewTelemetry = node('div', 'settings-hit-telemetry',
-            canLiveRender ? '正在连接 Host 生产沙盒…' : '降级模式 · 仅配置偏好');
+            canLiveRender ? '正在连接实时预览…' : '降级模式 · 仅配置偏好');
         stage.appendChild(_hitPreviewTelemetry);
         stageWrap.appendChild(stage);
         grid.appendChild(stageWrap);
@@ -1133,11 +1136,13 @@
         if (!_hitPreviewTelemetry || !_snapshot) return;
         var mode = _snapshot.hostPrefs.hitNumberMode || 'balanced';
         if (mode === 'off') {
-            _hitPreviewTelemetry.textContent = '已关闭战斗飘字 · 战斗对账日志仍可用';
+            _hitPreviewTelemetry.textContent = '已关闭战斗飘字 · 战斗伤害记录仍可用';
             return;
         }
         if (_hitPreviewState.error) {
-            _hitPreviewTelemetry.textContent = '预览暂不可用：' + _hitPreviewState.error;
+            _hitPreviewTelemetry.textContent = (typeof PlayerCopy !== 'undefined' && PlayerCopy)
+                ? PlayerCopy.text(_hitPreviewState.error, {domain: 'settings', verb: '加载预览', fallback: '实时预览暂时中断，请稍后重试。'})
+                : '实时预览暂时中断，请稍后重试。';
             return;
         }
         var label = hitModeMeta(mode).short;
@@ -1216,7 +1221,7 @@
             .catch(function(err) {
                 if (token !== _hitPreviewToken) return;
                 if (err && err.name === 'AbortError') return;
-                _hitPreviewState.error = '渲染中断';
+                _hitPreviewState.error = 'preview_interrupted';
                 updateHitPreviewTelemetry();
             })
             .finally(function() {
@@ -1293,7 +1298,7 @@
 
     function renderWorldAndPortraitSection() {
         var box = section('游戏内画面与立绘',
-            '以下设置归属角色存档，修改后点击右下角“应用并保存”生效并落盘。',
+            '以下设置归属角色存档，修改后点击右下角“应用并保存”即可生效并保存。',
             {scope: 'save'});
         box.classList.add('settings-visual-game');
 
@@ -1541,7 +1546,7 @@
             '把全部 36 项恢复为默认键位；药剂组切换恢复为 6，仍需点击“应用并保存”。',
             'left'));
 
-        var top = section('36 项权威键位',
+        var top = section('36 项游戏键位',
             '点击一个键位后按新键。重复键、Esc 与 F1–F12 会被拒绝，不自动交换。',
             {compact: true, scope: 'save', actions: actions});
         top.classList.add('settings-key-summary');
@@ -1760,6 +1765,7 @@
             [{value: 'on', label: '显示'}, {value: 'off', label: '隐藏'}]));
         hgrid.appendChild(webPrefSegmented('cf7.equipmentTuning.modConfirmationMode', '配件调制确认',
             [{value: 'safe', label: '逐步确认'}, {value: 'fast', label: '快捷确认'}]));
+        hgrid.appendChild(diagnosticsModeSwitch());
         habits.appendChild(hgrid);
         _content.appendChild(habits);
 
@@ -1804,6 +1810,26 @@
         });
         densitySec.appendChild(dgrid);
         _content.appendChild(densitySec);
+    }
+
+    function diagnosticsModeSwitch() {
+        var api = typeof PlayerCopy !== 'undefined' && PlayerCopy ? PlayerCopy : null;
+        var enabled = !!(api && typeof api.diagnosticsMode === 'function' && api.diagnosticsMode());
+        var input = toggleSwitchInput(enabled, function(checked, el) {
+            var ok = !!(api && typeof api.setDiagnosticsMode === 'function' && api.setDiagnosticsMode(checked));
+            if (ok) {
+                setStatus('测试诊断模式已' + (checked ? '开启' : '关闭') + '。', 'ready');
+                notifyToast('测试诊断模式已' + (checked ? '开启' : '关闭'), 'success', true);
+                cue('success');
+            } else {
+                el.checked = !!(api && typeof api.diagnosticsMode === 'function' && api.diagnosticsMode());
+                setStatus('本机存储不可用，偏好未保存。', 'error');
+                cue('rejected');
+            }
+        });
+        input.setAttribute('data-web-pref-key', 'cf7.feedback.diagnostics');
+        if (!api || typeof api.setDiagnosticsMode !== 'function') input.disabled = true;
+        return field('测试诊断模式', input, '', '开启后在异常状态旁额外显示原始错误码，供测试反馈使用；默认关闭');
     }
 
     function webPrefSegmented(key, label, options) {
@@ -1991,7 +2017,7 @@
     function setHostPreference(key, value, control, toastText, onSuccess) {
         if (_requiresReconcile) {
             applyHostControlValue(control, key, _snapshot.hostPrefs[key]);
-            setStatus('写入结果尚未核对，本机偏好保持锁定。', 'warning');
+            setStatus('上次保存尚未确认，本机偏好保持锁定。', 'warning');
             return;
         }
         var previous = _snapshot.hostPrefs[key];
@@ -2004,7 +2030,7 @@
             if (response && (response.requiresReconcile === true
                 || response.error === 'malformed_response'
                 || (response.success === true && (!hasAuthority || response.key !== key)))) {
-                reconcileUnknownWrite('本机偏好结果未知，正在重新读取权威状态；不会自动重试。', true);
+                reconcileUnknownWrite('还不确定本机偏好是否保存完成，正在重新读取设置；不会自动重试。', true);
                 return;
             }
             setHostControlDisabled(control, false);
@@ -2230,7 +2256,7 @@
         if (_cameraParityNote) {
             var parts = [];
             if (modalProjection.mode === 'as2_exact') {
-                parts.push('AS2 镜头同源构图');
+                parts.push('游戏镜头同源构图');
                 if (Math.abs(modalProjection.entryScale - 1) > 0.01 && Math.abs(modalProjection.entryScale - scale) > 0.01) {
                     parts.push('入口实景 ' + modalProjection.entryScale.toFixed(2) + '×');
                 }
@@ -2267,7 +2293,7 @@
         var help = button('?', 'settings-hint-trigger settings-camera-help', null);
         help.setAttribute('aria-label', '镜头预览说明');
         header.appendChild(annotate(help,
-            '按游戏真实卷屏构图规则模拟：跟随角色坐标与朝向偏置、扣除底部 64px 状态栏并受地图边界钳制。当倍率缩至地图小于视口时，游戏会将画面贴齐左上角；外围网格表示入口快照未记录的视野区域。',
+            '按游戏真实卷屏构图规则模拟：跟随角色坐标与朝向偏置、扣除底部 64px 状态栏并受地图边界钳制。当倍率缩至地图小于视口时，游戏会将画面贴齐左上角；外围网格表示进入设置时画面未记录的视野区域。',
             'left'));
         header.appendChild(annotate(
             button('×', 'settings-terminal-close settings-camera-modal-close', function() {
@@ -2401,7 +2427,7 @@
         content.appendChild(node('p', 'settings-help-loading', '正在加载作弊码文档…'));
         dialog.appendChild(content);
         dialog.appendChild(node('p', 'settings-cheat-modal-footnote',
-            '复制只写入剪贴板；不会自动执行。命令仍通过游戏内部 Bridge 交给 Flash 权威后端。'));
+            '复制只放入剪贴板，不会自动执行。命令仍由游戏内部通道直接执行。'));
         layer.appendChild(dialog);
         _root.appendChild(layer);
         _cheatModal = layer;
@@ -2445,7 +2471,7 @@
         var header = node('header', 'settings-damage-ledger-header');
         var identity = node('div', 'settings-damage-ledger-identity');
         identity.appendChild(node('span', 'settings-modal-kicker', 'EXACT DAMAGE RECONCILIATION'));
-        var title = node('h2', '', '伤害对账日志'); title.id = 'settings-damage-ledger-title';
+        var title = node('h2', '', '伤害记录日志'); title.id = 'settings-damage-ledger-title';
         identity.appendChild(title);
         header.appendChild(identity);
         header.appendChild(annotate(
@@ -2547,7 +2573,7 @@
         if (!body) return;
         clear(body);
         if (!ledger.bursts.length) {
-            body.appendChild(node('p', 'settings-empty', '本场景尚无可对账的伤害段。'));
+            body.appendChild(node('p', 'settings-empty', '本场景尚无已记录的伤害段。'));
             return;
         }
         ledger.bursts.forEach(function(burst) {
@@ -2622,7 +2648,7 @@
         if (dirtyGame) {
             reasons.push(dirtyCount > 0
                 ? '游戏存档设置与键位有 ' + dirtyCount + ' 项改动尚未保存。'
-                : '旧存档键位补齐尚未保存落盘。');
+                : '旧存档键位补齐尚未保存。');
         }
         if (dirtyPerformance) {
             reasons.push('高级性能方案草稿尚未点击“应用方案”。');
@@ -2680,7 +2706,7 @@
                     _previewActive = false;
                     closeExact();
                 } else if (response && response.requiresReconcile === true) {
-                    reconcileUnknownWrite('关闭前试听恢复结果未知，正在重新读取权威状态；面板保持打开。');
+                    reconcileUnknownWrite('关闭前试听恢复结果还不确定，正在重新读取游戏设置；面板保持打开。');
                 } else {
                     setStatus('关闭前恢复试听失败：' + errorText(response && response.error), 'error');
                     refreshFooter();
@@ -2848,7 +2874,7 @@
                 if (closeOnSuccess || response.closePanel === true) closeExact();
                 else renderCurrentTab();
             } else if (response && response.requiresReconcile === true) {
-                reconcileUnknownWrite('游戏端结果未知，正在重新读取权威状态；不会自动重复执行。');
+                reconcileUnknownWrite('还不确定游戏是否执行完成，正在重新读取设置；不会自动重复执行。');
                 return;
             } else {
                 cue('rejected');
@@ -2907,18 +2933,18 @@
                 _snapshot.keyMigrationNotice = String(response.keyMigrationNotice || '');
                 _saveRetry.hidden = response.durable === true;
                 savedCleanly = response.durable === true;
-                setStatus(savedCleanly ? '设置已应用并持久化。' : '设置已应用，但落盘失败；请重试保存。',
+                setStatus(savedCleanly ? '设置已应用并持久化。' : '设置已生效，但未能保存到存档；请重试保存。',
                     savedCleanly ? 'ready' : 'error');
                 if (savedCleanly) notifyToast('游戏设置已保存', 'success', true);
                 cue(savedCleanly ? 'success' : 'unknown');
             } else if (response && response.applied === true) {
-                setStatus('设置响应缺少 36 键协议确认，未采信回包。', 'error');
+                setStatus('游戏返回的设置不完整，已忽略，请重试。', 'error');
             } else if (response && response.error === 'stale_state') {
                 setStatus('状态已在别处变化，正在重新同步。', 'warning');
                 requestSnapshot();
                 return;
             } else if (response && (response.error === 'apply_ambiguous' || response.requiresReconcile === true)) {
-                reconcileUnknownWrite('应用结果未知，正在重新读取游戏权威状态；不会自动重放写入。');
+                reconcileUnknownWrite('还不确定设置是否生效，正在重新读取游戏设置；不会自动重复保存。');
                 return;
             } else {
                 setStatus('设置未应用：' + errorText(response && response.error), 'error');
@@ -2946,7 +2972,7 @@
                 setStatus('已放弃未应用改动并恢复试听音量。', 'ready');
                 notifyToast('已恢复打开设置时的游戏草稿', 'info', true);
             } else if (response && response.requiresReconcile === true) {
-                reconcileUnknownWrite('试听恢复结果未知，正在重新读取游戏权威状态；面板保持打开。');
+                reconcileUnknownWrite('还不确定试听音量是否恢复，正在重新读取游戏设置；面板保持打开。');
                 return;
             } else {
                 setStatus('恢复试听音量失败：' + errorText(response && response.error), 'error');
@@ -2970,7 +2996,7 @@
                 notifyToast('游戏设置已成功持久化', 'success', true);
             }
             if (!ok && response && response.requiresReconcile === true) {
-                reconcileUnknownWrite('保存结果未知，正在重新读取游戏权威状态；不会自动重试。');
+                reconcileUnknownWrite('设置可能还没保存完成，正在重新读取游戏设置；不会自动重试。');
                 return;
             }
             _saveRetry.hidden = ok;
@@ -3018,12 +3044,12 @@
             return;
         }
         _busy = true;
-        setStatus('正在等待 Host 确认关闭…', 'loading');
+        setStatus('正在等待游戏确认关闭…', 'loading');
         refreshFooter();
         _closeTimer = setTimeout(function() {
             _closeTimer = null;
             _busy = false;
-            setStatus('Host 尚未确认关闭，可再次尝试。', 'warning');
+            setStatus('游戏尚未确认关闭，可再次尝试。', 'warning');
             refreshFooter();
         }, 3000);
     }
@@ -3078,20 +3104,13 @@
     }
 
     function errorText(error) {
-        return {
-            reconcile_required: '必须先重新读取游戏权威状态',
-            disconnected: '游戏连接已断开',
-            timeout: '等待游戏响应超时',
-            client_timeout: '等待响应超时',
-            not_sent: '请求未发出',
-            delivery_unknown: '请求投递结果未知',
-            invalid_payload: '请求格式无效',
+        var known = {
+            reconcile_required: '请先重新读取游戏设置',
+            invalid_payload: '请求内容无效',
             invalid_settings: '设置值无效',
             invalid_keys: '键位表无效',
             key_conflict: '键位冲突',
             reserved_key: '按键被保留',
-            stale_state: '状态已变化',
-            save_failed: '保存失败',
             bad_value: '设置值无效',
             performance_undo_unavailable: '没有可撤销的性能方案',
             save_unavailable: '当前不可保存',
@@ -3109,10 +3128,12 @@
             settlement_prepare_failed: '关卡结算尚未准备完成，请稍后重试',
             return_base_failed: '返回基地失败，请稍后重试',
             unknown_command: '无法识别该作弊码',
-            apply_ambiguous: '应用结果未知，需要重新同步',
             key_refresh_failed: '键位缓存刷新失败，请重试同步',
-            hit_number_ledger_unavailable: '伤害对账日志暂不可用',
-            malformed_response: '游戏响应格式异常'
-        }[error] || String(error || '未知错误');
+            hit_number_ledger_unavailable: '伤害记录日志暂不可用'
+        };
+        if (Object.prototype.hasOwnProperty.call(known, error)) return known[error];
+        return (typeof PlayerCopy !== 'undefined' && PlayerCopy)
+            ? PlayerCopy.text(error, {domain: 'settings', fallback: '操作未完成，请重试'})
+            : '操作未完成，请重试';
     }
 })();

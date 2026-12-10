@@ -1,8 +1,9 @@
-﻿// 主长枪射击事件驱动的有限动画：状态只由射击/周期推进，placement 只同步画面。
+﻿// 武器槽射击事件驱动的有限动画：状态只由射击/周期推进，placement 只同步画面。
 _root.装备生命周期函数.长枪射击动画绑定有效 = function(ref:Object):Boolean {
     var actor:MovieClip = ref.自机;
     return ref.animationActive && actor.version === ref.animationVersion
-        && actor.长枪 === ref.animationEquipment;
+        && actor[ref.animationSlot] === ref.animationEquipment
+        && (ref.gunBinding == null || org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.isLive(ref.gunBinding));
 };
 
 _root.装备生命周期函数.长枪射击动画初始化 = function(ref:Object, param:Object):Boolean {
@@ -16,8 +17,11 @@ _root.装备生命周期函数.长枪射击动画初始化 = function(ref:Object
     ref.animationStart = param.fireStart != undefined ? Math.floor(Number(param.fireStart)) : 2;
     ref.animationEnd = param.fireEnd != undefined ? Math.floor(Number(param.fireEnd)) : 8;
     ref.animationTarget = param.animationTarget != undefined ? String(param.animationTarget) : "动画";
-    ref.animationContainer = param.instanceContainer ? String(param.instanceContainer) : "长枪_引用";
-    ref.animationEquipment = actor.长枪;
+    ref.animationSlot = ref.装备类型 || "长枪";
+    var container:String = param.instanceContainer ? String(param.instanceContainer) : "";
+    ref.animationContainer = container && container != "长枪_引用" ? container : ref.animationSlot + "_引用";
+    ref.animationEquipment = actor[ref.animationSlot];
+    ref.animationDispatcher = actor.dispatcher;
     ref.animationVersion = actor.version;
     ref.animationFrame = 1;
     ref.animationStartTick = -1;
@@ -30,11 +34,14 @@ _root.装备生命周期函数.长枪射击动画初始化 = function(ref:Object
     ref.animationActive = true;
     _root.装备生命周期函数.长枪射击动画日志(ref, "初始化", "");
 
-    ref.animationShotHandler = function(owner:MovieClip, weaponType:String):Void {
+    ref.animationShotHandler = function(owner:MovieClip, weaponType:String, muzzle:MovieClip,
+            props:Object, firedWeapon:Object):Void {
         _root.装备生命周期函数.长枪射击动画日志(ref, "射击回调",
             "owner相同=" + (owner === actor) + " 类型=" + weaponType);
-        if (owner !== actor || !_root.装备生命周期函数.长枪射击动画绑定有效(ref)
-            || !EquipmentFireIntent.isMainLongGunProcessShot(actor, weaponType)) return;
+        if (owner !== actor || weaponType !== ref.animationSlot
+            || !_root.装备生命周期函数.长枪射击动画绑定有效(ref)
+            || !EquipmentFireIntent.isHeld(actor, ref.animationSlot)
+            || (ref.gunBinding != null && firedWeapon !== ref.animationEquipment)) return;
         // 每次已提交的主枪射击重新对齐击发帧；不排队、不忽略连发，也不改变弹药/伤害。
         ref.animationStartTick = _root.帧计时器.当前帧数;
         ref.animationFrame = ref.animationStart;
@@ -67,7 +74,7 @@ _root.装备生命周期函数.长枪射击动画周期 = function(ref:Object):V
         _root.装备生命周期函数.长枪射击动画卸载(ref);
         return;
     }
-    if (ref.自机.攻击模式 != "长枪") {
+    if (!EquipmentFireIntent.isHeld(ref.自机, ref.animationSlot)) {
         ref.animationFrame = ref.animationIdle;
         ref.animationStartTick = -1;
     } else if (ref.animationStartTick >= 0) {
@@ -96,7 +103,7 @@ _root.装备生命周期函数.长枪射击动画视觉更新 = function(ref:Obj
         if (ref.animationStartTick >= 0) _root.装备生命周期函数.长枪射击动画日志(ref, "视觉跳过", "动画实例缺失");
         return;
     }
-    var frame:Number = ref.自机.攻击模式 == "长枪" ? ref.animationFrame : ref.animationIdle;
+    var frame:Number = EquipmentFireIntent.isHeld(ref.自机, ref.animationSlot) ? ref.animationFrame : ref.animationIdle;
     if (animation._totalframes < ref.animationEnd) frame = ref.animationIdle;
     animation.gotoAndStop(frame);
     if (ref.animationLogEnabled) {
@@ -115,11 +122,12 @@ _root.装备生命周期函数.长枪射击动画卸载 = function(ref:Object):V
     ref.animationStartTick = -1;
     _root.装备生命周期函数.长枪射击动画视觉更新(ref);
     ref.animationActive = false;
-    var dispatcher:Object = ref.自机.dispatcher;
+    var dispatcher:Object = ref.animationDispatcher;
     if (dispatcher) {
         if (ref.animationShotHandler) dispatcher.unsubscribe("processShot", ref.animationShotHandler, ref);
         if (ref.animationPlacementHandler) dispatcher.unsubscribe(ref.animationContainer, ref.animationPlacementHandler, ref);
     }
+    ref.animationDispatcher = null;
     ref.animationShotHandler = null;
     ref.animationPlacementHandler = null;
 };
@@ -136,7 +144,7 @@ _root.装备生命周期函数.长枪射击动画日志 = function(ref:Object, p
         + " 装备=" + ref.装备名称 + " 模式=" + actor.攻击模式
         + " 有效=" + _root.装备生命周期函数.长枪射击动画绑定有效(ref)
         + " 版本=" + ref.animationVersion + "/" + actor.version
-        + " 装备相同=" + (actor.长枪 === ref.animationEquipment)
+        + " 装备相同=" + (actor[ref.animationSlot] === ref.animationEquipment)
         + " 状态帧=" + ref.animationFrame + " 上次写入=" + ref.animationLastVisualFrame
         + " 实际帧=" + clip._currentframe + "/" + clip._totalframes
         + " 引用相同=" + (clip === ref.animationLastVisualClip)

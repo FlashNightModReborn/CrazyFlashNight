@@ -1302,7 +1302,7 @@ var MockHost = {
     assert('team-t800-3','T800 交付超时：不重放写入，fresh snapshot 对账后才恢复操作',
       !t800Workbench.hasAttribute('data-team-busy') && !MockHost.t800Managed &&
       window.PetPanel.getState().reconcileRequired===false &&
-      toastHas('上一次操作可能已生效') && managedSection.querySelector('.team-managed-gun-commit'));
+      toastHas('还不确定上次操作是否完成') && managedSection.querySelector('.team-managed-gun-commit'));
     managedSection.querySelector('.team-managed-gun-commit').click(); await wait(80);
     managedSection=t800Page.querySelector('.team-managed-gun-section');
     var withdrawManaged=managedSection&&managedSection.querySelector('.team-managed-gun-current .team-managed-gun-action');
@@ -1903,7 +1903,7 @@ var MockHost = {
       mLdTimeoutState==='custody' && mLdLockState==='locked' && mLdReplayBlocked &&
       !MercTeamController.isBusy() && !mercReconcileActive() &&
       mLdSlot('6').getAttribute('data-loadout-state')==='preset' &&
-      toastHas('已锁定写入并重新同步'),
+      toastHas('还不确定佣兵操作是否完成'),
       'timeoutState='+mLdTimeoutState+', lockState='+mLdLockState+', writeDelta='+((MockHost.mercRequestCounts.loadout_withdraw||0)-mLdWdBefore));
     // ── 解雇前置守卫：slot 15 损坏占位仍在 → 解雇前本地阻断并指引前往装备调配，零无效协议 ──
     var dismissBeforeGuard=MockHost.mercRequestCounts.dismiss||0;
@@ -3060,9 +3060,10 @@ var MockHost = {
     },3000);
     var rErrState=document.querySelector('.team-pet-grid .workbench-empty-state[data-empty-kind="error"]');
     var rErrStmt=rErrState && rErrState.querySelector('.workbench-empty-statement');
-    assert('team-r4a','snapshot 失败：roster error 空态（陈述含失败原因 + 重试钮 + toast）',
+    assert('team-r4a','snapshot 失败：roster error 空态（陈述含玩家原因、不透传原始错误 + 重试钮 + toast）',
       rErrReady && rErrStmt.textContent.indexOf('获取伙伴数据失败')>=0 &&
-      rErrStmt.textContent.indexOf('模拟快照故障')>=0 &&
+      rErrStmt.textContent.indexOf('游戏没有正确回应')>=0 &&
+      rErrStmt.textContent.indexOf('模拟快照故障')<0 &&
       !!rErrState.querySelector('.team-empty-retry') && toastHas('获取伙伴数据失败'),
       rErrStmt?rErrStmt.textContent:'no error state');
     MockHost.failSnapshot=false;

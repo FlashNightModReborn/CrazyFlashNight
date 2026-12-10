@@ -151,6 +151,42 @@ describe("monster stage index", () => {
     expect(resolveFirstAppearance("敌人-远期怪", index).resolution?.status).toBe("deferred");
   });
 
+  it("只给匹配关卡名及主线序号的已完成关卡恢复阶段", () => {
+    const repo = writeFixtureRepo();
+    write(repo, "data/stages/地下2层/__list__.xml", `<root>
+    <StageInfo><Name>深入禁区</Name><UnlockCondition>24</UnlockCondition></StageInfo>
+    <StageInfo><Name>试验场</Name><UnlockCondition>75</UnlockCondition></StageInfo>
+</root>`);
+    write(repo, "data/stages/地下2层/深入禁区.xml", stageXml([1, 5]));
+    write(repo, "data/task/tasks1.json", JSON.stringify({
+      tasks: [
+        { id: 77, chain: "主线#780", finish_requirements: ["深入禁区#简单", "诺亚前哨#简单"] },
+        { id: 150002, chain: "预览#2", get_requirements: [77], finish_requirements: ["试验场#简单"] },
+      ],
+    }));
+    const config: MonsterCensusConfig = {
+      ...CONFIG,
+      completedMainlineStageExceptions: { 深入禁区: 780 },
+      stageChapterOverrides: { 深入禁区: 5, 诺亚前哨: 6 },
+    };
+
+    const { resolutionByStage } = buildStageIndex(repo, config);
+    expect(resolutionByStage.get("深入禁区")).toMatchObject({ status: "mainline", stageNumber: 5, mainlineId: 780 });
+    expect(resolutionByStage.get("诺亚前哨")).toMatchObject({ status: "deferred", mainlineId: 780 });
+    expect(resolutionByStage.get("试验场")).toMatchObject({ status: "deferred", mainlineId: 780 });
+
+    const wrongChain = buildStageIndex(repo, { ...config, completedMainlineStageExceptions: { 深入禁区: 779 } });
+    expect(wrongChain.resolutionByStage.get("深入禁区")).toMatchObject({ status: "deferred", mainlineId: 780 });
+
+    const { rows } = censusMonsterFlags(repo, config, { skipFit: true });
+    expect(rows.find((row) => row.spritename === "敌人-主线怪")).toMatchObject({
+      stageNumber: 5, stageSource: "first-appearance", stageStatus: "mainline",
+    });
+    expect(rows.find((row) => row.spritename === "敌人-残缺怪")).toMatchObject({
+      stageNumber: 2, stageSource: "flag", stageStatus: "mainline",
+    });
+  });
+
   it("被排除关卡与从未登场的模板都拿不到阶段", () => {
     const index = buildStageIndex(writeFixtureRepo(), CONFIG);
 

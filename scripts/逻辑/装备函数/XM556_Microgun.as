@@ -26,10 +26,7 @@ _root.装备生命周期函数.XM556初始化 = function (ref:Object, param:Obje
     ref.isFiring  = false; // 本帧是否开火
 
     /* ========== ③ 事件订阅 ========== */
-    var evtType:String   = ref.装备类型 + "射击";
-    target.dispatcher.subscribe(evtType, function () {
-        ref.isFiring = true;
-    });
+    BladeFireSpinController.listen(ref);
 
 
     ref.gunString = ref.装备类型 + "_引用";   // target[gunString].动画

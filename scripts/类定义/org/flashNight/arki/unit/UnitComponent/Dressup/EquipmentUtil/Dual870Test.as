@@ -18,6 +18,8 @@ import org.flashNight.arki.bullet.BulletComponent.Type.BulletTypesetter;
 import org.flashNight.gesh.object.ObjectUtil;
 import org.flashNight.gesh.xml.XMLParser;
 import org.flashNight.neur.Event.EventDispatcher;
+import org.flashNight.neur.Event.EventBus;
+import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 
 class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
     private static var passed:Number = 0;
@@ -61,6 +63,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
         var oldMods:Array = ModRegistry.getModList();
         var oldItems:Object = ItemUtil.itemDataDict;
         var oldEquipment:Object = ItemUtil.equipmentDict;
+        var oldServer:Object = _root.server;
         var keys:Array = ["gameworld","帧计时器","暂停","按键输入检测","子弹区域shoot传递","控制目标",
             "全局健身HP加成","全局健身MP加成","全局健身空攻加成","全局健身防御加成","全局健身内力加成",
             "经脉HP加成","经脉MP加成","经脉防御加成","经脉内力加成","敌人函数"];
@@ -76,6 +79,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
             checkPanels();
             _root.gameworld = world;
             _root.帧计时器 = {当前帧数:10};
+            _root.server = {gameFrame:10,gameFrameAdvanced:false};
             _root.暂停 = false;
             _root.按键输入检测 = function():Boolean { return Dual870Test.pressed; };
             _root.控制目标 = "other";
@@ -90,6 +94,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
         } catch (error) { check(false, "exception " + error); }
         finally {
             ManualCooldownService.resetForTests();
+            _root.server = oldServer;
             ItemUtil.itemDataDict = oldItems;
             ItemUtil.equipmentDict = oldEquipment;
             ModRegistry.loadModData(oldMods || []);
@@ -189,6 +194,12 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
         check(rounds[0].split == 8 && (rounds[0].flags & 2) != 0 && gun.value.shot == 3, "scatter shot spends one");
         check(rounds[0].speed == 30, "buckshot fired at the original speed");
         check(ManualCooldownService.isReady(ManualCooldownService.WEAPON_SKILL_KEY), "F is initially ready");
+        var lane:Object = ShootCore.getCadence(u,ShootCore.primaryParams);
+        var firstDue:Number = lane.manualDue;
+        shot(u);
+        check(rounds.length == 1 && gun.value.shot == 3 && lane.manualDue == firstDue,
+            "same-frame input cannot repeat the complete shot or erase the first deadline");
+        tickForm(ref,firstDue - _root.server.gameFrame);
         var oldTemplate:Object = u.man.子弹属性;
         pressed = true;
         _root.装备生命周期函数.双态870周期(ref);
@@ -203,26 +214,55 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
         check(rounds[1].speed == 80 && u.长枪属性.velocity == 80, "live slug reaches 80 on the first shot");
         check(Math.abs(rounds[1].power - (1120 * 1.53 + 30)) < 0.01, "passive flat added once");
         check(ref.remaining == 0 && gun.value.shot == 4 && state.reserve == 4, "fire finishes transition and consumes one");
-        _root.帧计时器.当前帧数++;
-        _root.装备生命周期函数.双态870周期(ref);
+        tickForm(ref,1);
         check(gun.value.slugMode === true, "held Q does not toggle again");
         var restored:BaseItem = BaseItem.createFromObject({name:dual,value:ObjectUtil.clone(gun.value),lastUpdate:gun.lastUpdate});
         check(restored.getData().data.power == 1120 && restored.value.shot == 4, "saved mode and magazine restore");
-        pressed = false; _root.帧计时器.当前帧数++; Dual870Controller.tick(ref);
+        pressed = false; tickForm(ref,1);
         var f:Object = WeaponSkillInputService.updateUnit(u,true,true,null,_root.帧计时器.当前帧数);
         check(f.released && f.skill.名字 == "滑步" && releases == 1 && gun.value.slugMode === true,
             "F releases its own skill and preserves the slug form");
         check(!ManualCooldownService.isReady(ManualCooldownService.WEAPON_SKILL_KEY), "F has its normal cooldown");
-        pressed = true; _root.帧计时器.当前帧数++;
-        shot(u); // Q before next equipment tick
+        // 形态替换不能洗掉刚完成 slug 射击的正预算。
+        var secondDue:Number = lane.manualDue;
+        pressed = true; tickForm(ref,1);
+        check(gun.value.slugMode !== true && ref.remaining > 0,
+            "adversarial form switch occurs while the real shot budget is still positive");
+        shot(u);
+        check(rounds.length == 2 && gun.value.shot == 4 && lane.manualDue == secondDue
+            && ShootCore.getCadence(u,ShootCore.primaryParams) === lane
+            && ShootCore.isRateLimited(u,"keepshooting",false),
+            "form switch and early input preserve the channel deadline and consume no extra round");
+        // 不发射地结束此转换并切回 slug，再构造原本的合法同 tick 反向末发。
+        tickForm(ref,6); pressed = false; tickForm(ref,1);
+        pressed = true; tickForm(ref,1); tickForm(ref,6);
+        check(gun.value.slugMode === true && gun.value.shot == 4,
+            "preparing the later reverse shot changes form without spending ammunition");
+        pressed = false; tickForm(ref,1);
+        tickForm(ref,secondDue - 1 - _root.server.gameFrame);
+        pressed = true; advanceClock();
+        shot(u); // Q before next equipment tick, at the retained legal deadline
         check(rounds[2].bullet == "横向联弹-普通子弹" && rounds[2].split == 8 && gun.value.shot == 5, "same-frame reverse and last round");
         check(rounds[2].speed == 30 && releases == 1 && !ManualCooldownService.isReady(ManualCooldownService.WEAPON_SKILL_KEY),
             "Q restores scatter velocity while F is cooling down");
         check(gun.getData().data.power == 560 && u.长枪_装扮 == "枪-长枪-雷明登870警用型", "return restores panel and body");
+        tickForm(ref,lane.manualDue - _root.server.gameFrame);
         shot(u);
         check(rounds.length == 3 && state.reserve == 4, "empty tube rejects free shot");
         Dual870Controller.dispose(ref);
         check(!Dual870Controller.canSwitch(u), "disposed weapon cannot switch");
+    }
+
+    private static function advanceClock():Void {
+        _root.帧计时器.当前帧数++;
+        _root.server.gameFrameAdvanced = !_root.暂停;
+        if (_root.server.gameFrameAdvanced) _root.server.gameFrame++;
+        EventBus.getInstance().publish("frameUpdate",_root.帧计时器.当前帧数);
+        EnhancedCooldownWheel.I().tick();
+    }
+
+    private static function tickForm(ref:Object,count:Number):Void {
+        for(var i:Number=0;i<count;i++) { advanceClock(); Dual870Controller.tick(ref); }
     }
 
     private static function shot(u:MovieClip):Void {

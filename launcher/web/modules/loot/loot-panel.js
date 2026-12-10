@@ -49,7 +49,7 @@ var LootPanel = (function() {
         onRequestClose:requestClose,
         // Panels.close() already performed visual detach before this narrow notification hook.
         onForceClose:function() {
-            toast('连接已分离；箱内物品已保留，请重新打开战利品面板。');
+            toast('连接已分离；箱内物品已保留，请重新打开战利品面板。', 'error', {persistAfterClose:true});
         }
     });
 
@@ -88,7 +88,7 @@ var LootPanel = (function() {
         if (!_init) {
             emitDiagnostic({event:'init_received', outcome:'rejected',
                 error:'invalid_init'}, null, generation, null);
-            toast('战利品箱启动身份无效，未读取任何奖励。');
+            toast('战利品箱启动身份无效，未读取任何奖励。', 'error');
             _terminalCloseTimer = setTimeout(function() {
                 if (generation === _generation) finishVisualClose('invalid_init');
             }, 0);
@@ -205,7 +205,7 @@ var LootPanel = (function() {
                 error:'mount_failed'}, _identity, generation, _init && _init.report);
             cleanup();
             _transportInstanceId = failedInstanceId;
-            toast('战利品工作台无法装载；箱内物品已保留，请重新互动后打开战利品面板。');
+            toast('战利品工作台无法装载；箱内物品已保留，请重新互动后打开战利品面板。', 'error', {persistAfterClose:true});
             _terminalCloseTimer = setTimeout(function() { finishVisualClose('mount_failed'); }, 0);
         }
     }
@@ -239,7 +239,7 @@ var LootPanel = (function() {
                 error:ok?'':String(response&&response.error||'rejected'),
                 detail:'phase:'+adoptedPhase},
                 _identity, generation, _init && _init.report);
-            if (!ok) toast(LootView.errorMessage(response && response.error));
+            if (!ok) toast(LootView.errorMessage(response && response.error), 'error', response && response.error ? {code:response.error, domain:'loot'} : undefined);
             else if (_init.sourceKind==='reward_inbox'
                     &&_model.debugState().phase==='reconcile_required') reconcile();
             else requestMaterials();
@@ -316,7 +316,7 @@ var LootPanel = (function() {
             },
             onTransferResult:function(result) {
                 if (result && result.success) toast('物品已转移。','success');
-                else toast(inventoryErrorMessage(result),'error');
+                else toast(inventoryErrorMessage(result),'error', result && result.error ? {code:result.error, domain:'loot'} : undefined);
             },
             iconHtml:iconHtml,
             toast:toast
@@ -400,13 +400,13 @@ var LootPanel = (function() {
                 || _claimAll && !quiet) return false;
         if (_init && _init.sourceKind === 'reward_inbox'
                 && _init.rootAdmissionEnabled !== true) {
-            if (!quiet) toast('当前为兼容只读模式，暂不支持新的领取操作。');
+            if (!quiet) toast('当前为兼容只读模式，暂不支持新的领取操作。', 'warning');
             return false;
         }
         var retainedReason=_claimAllBlockedReason,retainedSlots=_claimAllBlockedSlots;
         resetClaimAllOutcome();
         var accepted=_model.claim(slot,function(success,response){
-            if (!success && !quiet) toast(writeFailureMessage(response),'error');
+            if (!success && !quiet) toast(writeFailureMessage(response),'error', response && response.error ? {code:response.error, domain:'loot'} : undefined);
             else if (success) {
                 if (!quiet) toast(_init&&_init.sourceKind==='stage_settlement'
                     ? '奖励已由游戏确认领取。' : '战利品已由游戏确认领取。','success');
@@ -416,7 +416,7 @@ var LootPanel = (function() {
         if (!accepted) {
             _claimAllBlockedReason=retainedReason;
             _claimAllBlockedSlots=retainedSlots;
-            if (!quiet) toast('当前无法领取，请先完成正在进行的操作。');
+            if (!quiet) toast('当前无法领取，请先完成正在进行的操作。', 'warning');
             render();
         }
         return accepted;
@@ -691,7 +691,7 @@ var LootPanel = (function() {
                 ||!_organizer||!_inventoryCoordinator) return false;
         if (_organizerActive) return true;
         if (!_organizer.open()) {
-            toast('整理背包页面无法打开。');
+            toast('整理背包页面无法打开。', 'error');
             return false;
         }
         _organizerActive=true;
@@ -718,19 +718,19 @@ var LootPanel = (function() {
     function requestOrganizerReturn(closePanel) {
         if (!_organizerActive||!_organizer||!_inventoryCoordinator) return false;
         if (_organizerReturning) {
-            toast('正在重新核对当前箱子，请稍候。');
+            toast('正在重新核对当前箱子，请稍候。', 'warning');
             return false;
         }
         if (_inventoryState.busyOwner) {
-            toast('库存操作或结果核对仍在进行，完成前不能返回战利品。');
+            toast('库存操作或结果核对仍在进行，完成前不能返回战利品。', 'warning');
             return false;
         }
         if (_inventoryState.refreshRequired) {
-            toast('库存状态尚未重新同步，请先重试。');
+            toast('库存状态尚未重新同步，请先重试。', 'warning');
             return false;
         }
         if (!_inventoryState.ready) {
-            toast('库存尚未同步完成，请稍候。');
+            toast('库存尚未同步完成，请稍候。', 'warning');
             return false;
         }
         _organizerReturning=true;
@@ -785,8 +785,8 @@ var LootPanel = (function() {
                 if (!_organizerActive) return;
                 renderOrganizer();
                 if (result&&result.success) toast('物品已丢弃。','success');
-                else toast(inventoryErrorMessage(result),'error');
-            })) toast('库存正在处理另一项操作。');
+                else toast(inventoryErrorMessage(result),'error', result && result.error ? {code:result.error, domain:'loot'} : undefined);
+            })) toast('库存正在处理另一项操作。', 'warning');
         });
     }
 
@@ -803,7 +803,7 @@ var LootPanel = (function() {
                 ||LootView.isInventoryCapacityBlock(_claimAllBlockedReason)) openOrganizer();
         else if (_init&&_init.sourceKind==='reward_inbox'
                 &&_init.rootAdmissionEnabled!==true)
-            toast('当前为兼容只读模式，暂不支持新的领取操作。');
+            toast('当前为兼容只读模式，暂不支持新的领取操作。', 'warning');
         else startClaimAll();
     }
 
@@ -816,15 +816,15 @@ var LootPanel = (function() {
         if (_organizerActive) { requestOrganizerReturn(reason === 'escape' ? undefined : true);return; } // 契约 §5.5：Esc 只返回战利品视图；×/backdrop/toggle 重同步后直接关面板
         var state=_model&&_model.debugState();
         if (!state||state.phase==='opening') {
-            toast('正在读取箱子内容，请稍候。');
+            toast('正在读取箱子内容，请稍候。', 'warning');
             return;
         }
         if (state.phase==='write_pending'||_claimAll) {
-            toast('领取或关闭正在由游戏确认，请稍候。');
+            toast('领取或关闭正在由游戏确认，请稍候。', 'warning');
             return;
         }
         if (state.phase==='reconcile_required') {
-            toast('上一次操作结果未知；请先重新核对，再安全返回游戏。');
+            toast('还不确定上一次操作是否完成，不会重复领取；请先重新核对，再安全返回游戏。', 'warning');
             return;
         }
         if (state.phase==='terminal') { finishVisualClose('terminal');return; }
@@ -837,13 +837,13 @@ var LootPanel = (function() {
     function requestAbandon() {
         if (_view&&_view.hasModal()) return;
         if (_init&&_init.sourceKind==='reward_inbox') {
-            toast('待领取恢复批次不能永久放弃；关闭会保留剩余内容。');
+            toast('待领取恢复批次不能永久放弃；关闭会保留剩余内容。', 'warning');
             return;
         }
         var state=_model&&_model.debugState();
         if (!state||state.phase!=='active'||state.remainingCount<=0||_claimAll
                 ||_organizerActive||_organizerReturning) {
-            toast('当前不能永久放弃；请先完成正在进行的操作或结果核对。');
+            toast('当前不能永久放弃；请先完成正在进行的操作或结果核对。', 'warning');
             return;
         }
         if (_view) _view.openAbandon(state.remainingCount,function(){commitClose(true);});
@@ -851,8 +851,8 @@ var LootPanel = (function() {
 
     function commitClose(abandon) {
         if (!_model||!_model.close(abandon,function(success,response){
-            if (!success) toast(writeFailureMessage(response),'error');
-        })) toast('当前无法结束箱子会话，请先完成结果核对。');
+            if (!success) toast(writeFailureMessage(response),'error', response && response.error ? {code:response.error, domain:'loot'} : undefined);
+        })) toast('当前无法关闭战利品界面，请先完成结果核对。', 'warning');
     }
     function writeFailureMessage(response) {
         var state=_model&&_model.debugState();
@@ -862,13 +862,13 @@ var LootPanel = (function() {
     }
     function reconcile() {
         if (_organizerActive||_organizerReturning) {
-            toast('请先完成库存整理与当前箱子重新同步。');
+            toast('请先完成库存整理与当前箱子重新同步。', 'warning');
             return;
         }
         if (!_model||!_model.query(function(success,response){
-            if (!success) toast(LootView.errorMessage(response&&response.error||'stale_reconcile'),'error');
+            if (!success) toast(LootView.errorMessage(response&&response.error||'stale_reconcile'),'error',{code:response&&response.error||'stale_reconcile',domain:'loot'});
             else toast('已取得包含上一次操作的最新状态。','success');
-        })) toast('当前没有可执行的结果查询，或查询仍在进行。');
+        })) toast('当前没有可执行的结果查询，或查询仍在进行。', 'warning');
     }
     function render() {
         if (!_view||!_model) return;
@@ -1015,11 +1015,14 @@ var LootPanel = (function() {
     }
     function inventoryErrorMessage(result) {
         var error=result&&result.error||'inventory_failed';
-        if (result&&result.refreshError) return '库存写入结果无法重新核对，请重试同步。';
+        if (result&&result.refreshError) return '库存整理结果无法重新核对，请重试同步。';
         if (error==='target_full'||error==='backpack_full'||error==='inventory_full') return '目标容器没有可用空间。';
         if (error==='slot_locked') return '目标栏位尚未解锁，请先扩容战备箱或切换容器。';
         if (error==='stale_lease'||error==='stale_state') return '物品状态已变化，请重新同步。';
-        if (error==='client_timeout'||error==='disconnected') return '库存操作结果未知，正在重新核对。';
+        if (error==='client_timeout'||error==='disconnected') return '还不确定整理是否完成，正在重新核对，不会重复操作。';
+        if (typeof PlayerCopy!=='undefined'&&PlayerCopy&&PlayerCopy.isKnown(error)) {
+            return PlayerCopy.text(error,{domain:'loot',fallback:'库存操作未完成，请重试。'});
+        }
         return '库存操作未完成，请重试。';
     }
 

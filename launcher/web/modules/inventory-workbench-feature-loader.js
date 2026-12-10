@@ -53,6 +53,7 @@
         'modules/loadout-picker/loadout-picker-candidate-pane.js',
         'modules/loadout-picker/loadout-picker.js',
         'modules/character-build/character-build-item-use-openmany-view.js',
+        'modules/character-build/character-build-feedback.js',
         'modules/character-build-view.js',
         'modules/character-build/character-build-tuning.js',
         'modules/character-build/character-build-slot-transition.js',
@@ -73,9 +74,8 @@
     }
 
     function buildReady() {
-        return tuningReady()
-            && !!(root.CharacterBuild
-                && typeof root.CharacterBuild.CharacterBuildController === 'function');
+        return tuningReady() && !!root.CharacterBuild
+            && typeof root.CharacterBuild.CharacterBuildController === 'function';
     }
 
     function loadFeature(feature) {

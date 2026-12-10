@@ -5,7 +5,7 @@
    色值消费 tokens.css 的 --wb-armory-* ，生产页与 harness 均先加载 tokens.css。 */
 
 .arm-panel {
-    display:flex; flex-direction:column; height:100%;
+    position:relative; display:flex; flex-direction:column; height:100%;
     color:var(--wb-armory-arm-panel-color);
     background:var(--wb-armory-arm-panel-background);
     font-family:"Microsoft YaHei","Segoe UI",sans-serif; overflow:hidden;

@@ -361,14 +361,14 @@
             if (draft.faceIdentifier !== snapshot.appearanceCatalog.faces[gender].identifier)
                 errors.faceIdentifier = '脸型与当前性别的固定目录不一致。';
             if (!contains(snapshot.appearanceCatalog.upper[gender], draft.upperIdentifier))
-                errors.upperIdentifier = '上装不在当前权威目录中。';
+                errors.upperIdentifier = '所选上装不在当前可选目录中。';
             if (!contains(snapshot.appearanceCatalog.lower[gender], draft.lowerIdentifier))
-                errors.lowerIdentifier = '下装不在当前权威目录中。';
+                errors.lowerIdentifier = '所选下装不在当前可选目录中。';
             if (!contains(snapshot.appearanceCatalog.footwear[gender], draft.footwearIdentifier))
-                errors.footwearIdentifier = '鞋子不在当前权威目录中。';
+                errors.footwearIdentifier = '所选鞋子不在当前可选目录中。';
         }
         if (!contains(snapshot.hairCatalog, draft.hairIdentifier))
-            errors.hairIdentifier = '发型不在当前权威目录中。';
+            errors.hairIdentifier = '所选发型不在当前可选目录中。';
         if (!contains(snapshot.difficulties, draft.difficulty))
             errors.difficulty = '请选择有效难度。';
         if (Object.keys(errors).length) return {valid:false, errors:errors};

@@ -2,6 +2,8 @@
     if (reflector.classicPileBunkerController) reflector.classicPileBunkerController.dispose();
     var target:MovieClip = reflector.自机;
 
+    var slot:String = reflector.装备类型 || "长枪";
+    reflector.gunString = slot + "_引用";
     // 创建状态机
     reflector.fsm = new FSM_StateMachine(null, null, null);
 
@@ -54,10 +56,14 @@
 
     // 订阅长枪射击事件
     reflector.classicShotHandler = function():Void { reflector.fsm.data.flag = true; };
-    target.dispatcher.subscribe("长枪射击",reflector.classicShotHandler,reflector);
-    reflector.classicGunPlacement = PlacementVisual.hookVisualUpdate(target,"长枪_引用",reflector,
-        _root.装备生命周期函数.火药燃气液压打桩机视觉更新,reflector);
-    reflector.classicPileBunkerController = new org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerClassicController(reflector,paramObj);
+    if (slot == "长枪") {
+        target.dispatcher.subscribe("长枪射击", reflector.classicShotHandler, reflector);
+        reflector.classicPileBunkerController = new org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerClassicController(reflector, paramObj);
+    } else {
+        org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.onPreFire(reflector, reflector.classicShotHandler);
+    }
+    reflector.classicGunPlacement = PlacementVisual.hookVisualUpdate(target, reflector.gunString, reflector,
+        _root.装备生命周期函数.火药燃气液压打桩机视觉更新, reflector);
 };
 
 /**
@@ -81,8 +87,8 @@ _root.装备生命周期函数.火药燃气液压打桩机周期 = function(refl
  * 视觉更新 - 纯写 mc 属性（幂等）
  */
 _root.装备生命周期函数.火药燃气液压打桩机视觉更新 = function(reflector:Object) {
-    var gun:MovieClip = reflector.自机.长枪_引用;
+    var gun:MovieClip = reflector.自机[reflector.gunString];
     if (!gun || !gun.动画) return;
     gun.动画.gotoAndStop(reflector.fsm.data.currentframe);
-    reflector.classicPileBunkerController.syncVisual();
+    if (reflector.classicPileBunkerController != null) reflector.classicPileBunkerController.syncVisual();
 };

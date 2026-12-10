@@ -232,10 +232,13 @@
   <asset name="org.flashNight.arki.skill.SkillFeatureRegistry"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.ShootInitCore"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.ShootCore"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.FireCadenceState"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.ReloadManager"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore"/>
   <asset name="org.flashNight.arki.unit.Action.Input.UnitActionIntentService"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.WeaponFireCore"/>
+  <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent"/>
+  <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.BorrowedLongGunShot"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.WeaponStateManager"/>
@@ -618,6 +621,8 @@
   <asset name="org.flashNight.arki.unit.Action.Skill.SkillAttributeCore"/>
   <asset name="org.flashNight.arki.unit.Action.Skill.WeaponSkillPower"/>
   <asset name="org.flashNight.arki.unit.Action.Skill.BladeCombo"/>
+  <asset name="org.flashNight.arki.unit.Action.Skill.ComboEligibility"/>
+  <asset name="org.flashNight.arki.unit.Action.Skill.ComboExecution"/>
   <asset name="org.flashNight.arki.unit.Action.Skill.FistCombo"/>
   <asset name="org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Routing.ContainerSpec"/>
@@ -731,7 +736,6 @@
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandController"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandTuning"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandVisual"/>
-  <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.BladeSlot"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.SheriffBatonController"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Controller"/>

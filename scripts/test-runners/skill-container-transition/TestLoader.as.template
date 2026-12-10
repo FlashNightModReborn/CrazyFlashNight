@@ -19,5 +19,8 @@ trace("FocusedTestRunId skill-container-transition Start: __FOCUSED_RUN_ID__");
 _root.skillContainerTransitionComplete=function():Void {
     org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest.runAllTests();
 };
-_root.pistolSkillAdmissionComplete=function():Void {trace("FocusedTestRunId skill-container-transition Complete: __FOCUSED_RUN_ID__");};
+_root.pistolSkillAdmissionComplete=function():Void {
+    org.flashNight.arki.unit.UnitComponent.Routing.ComboTimelineContractTest.runAllTests();
+};
+_root.comboTimelineComplete=function():Void {trace("FocusedTestRunId skill-container-transition Complete: __FOCUSED_RUN_ID__");};
 org.flashNight.arki.unit.UnitComponent.Routing.SkillContainerTransitionTest.runAllTests();

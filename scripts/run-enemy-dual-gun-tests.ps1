@@ -13,7 +13,11 @@ $focusedRun=@{
         'scripts/逻辑/单位函数/单位函数_lsy_主角射击函数.as',
         'scripts/逻辑/单位函数/单位函数_lsy_敌人特殊函数.as',
         'scripts/逻辑/单位函数/单位函数_fs_装备生命周期配置.as',
-        'scripts/逻辑/装备函数/M249.as'
+        'scripts/逻辑/装备函数/M249.as',
+        'scripts/逻辑/装备函数/M134.as',
+        'scripts/逻辑/装备函数/P90.as',
+        'scripts/逻辑/装备函数/Six12_Matryoshka.as',
+        'scripts/逻辑/装备函数/XM214-CageFrame.as'
     )
     ExpectedTracePatterns=@(
         '(?m)^--- EnemyDualGunServiceTest: (?<checks>[1-9][0-9]*)/\k<checks> passed, 0 failed ---\r?$',

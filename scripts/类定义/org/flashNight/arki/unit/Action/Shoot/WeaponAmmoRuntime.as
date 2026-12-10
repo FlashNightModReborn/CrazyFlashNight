@@ -259,8 +259,8 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime {
     }
 
     /** 真实发射一次：幽灵→奖励→留膛→普通。逐发惩罚必须在本调用之前快照。 */
-    public static function consume(unit:Object, slot:String):Void {
-        var value:Object = unit[slot].value;
+    public static function consume(unit:Object, slot:String, firedWeapon:Object):Void {
+        var value:Object = firedWeapon != null ? firedWeapon.value : unit[slot].value;
         var state:Object = value.ammoState;
         if (state) {
             if (state.ghost > 0) state.ghost--;

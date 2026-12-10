@@ -706,7 +706,7 @@
             S._activeCards = [];
             buildCards();
             ArenaPreviewAuthority.requestSnapshot();
-            ArenaCore.showToast('正在获取新的挑战批次');
+            ArenaCore.showToast('正在获取新的挑战批次', 'info');
             return;
         } else {
             resetCardRuntimeState();
@@ -715,7 +715,7 @@
             updateCardStates();
         }
         if (S._snapshot) ArenaPreviewAuthority.batchRequestPreview();
-        ArenaCore.showToast(S._activeMode === 'standard' ? '已重新抽取全部挑战' : '已重新抽取全部对手');
+        ArenaCore.showToast(S._activeMode === 'standard' ? '已重新抽取全部挑战' : '已重新抽取全部对手', 'info');
     }
 
     // 稳定卡 ID（三元组之一）：堕落/爬升卡带业务 id（fallen-势力 / esc-势力），
@@ -734,7 +734,7 @@
         if (S._busy || cardIdx < 0 || !card || !opponents || opponents.length === 0) return;
         if (S._snapshot && S._snapshot.money != null && S._snapshot.money < card.deposit) {
             cue('illegal'); // 本地拦截：金钱不足的越界提交（键盘路径可达，右栏 CTA 已禁用）
-            ArenaCore.showToast('金钱不足！');
+            ArenaCore.showToast('金钱不足！', 'warning', { silent: true, code: 'insufficient_money' });
             return;
         }
 
@@ -750,7 +750,11 @@
             updateCardStates();
             if (S._shell) S._shell.setStatus('接单中', Workbench.WorkbenchState.IDLE);
             cue('rejected');
-            ArenaCore.showToast(ArenaCore.errorMessage('client_timeout', '挑战发起超时'));
+            ArenaCore.showToast(ArenaCore.errorMessage('client_timeout', '挑战发起超时', '发起挑战'), 'warning', {
+                silent: true,
+                code: 'client_timeout',
+                verb: '发起挑战'
+            });
         }, 12000);
         S._pendingReq[reqId] = function(data) {
             clearTimeout(enterTimer);
@@ -759,8 +763,8 @@
             if (S._shell) S._shell.setStatus('接单中', Workbench.WorkbenchState.IDLE);
             if (!data.success) {
                 cue('rejected'); // 权威回包明确失败（契约 §2 结果音）
-                var errMsg = ArenaCore.errorMessage(data.error, '挑战发起失败');
-                ArenaCore.showToast(errMsg);
+                var errMsg = ArenaCore.errorMessage(data.error, '挑战发起失败', '发起挑战');
+                ArenaCore.showToast(errMsg, 'error', { silent: true, code: data.error || '' });
                 if (S._commitBar && typeof S._commitBar.update === 'function') {
                     S._commitBar.update({ status: errMsg, state: 'error' });
                 }

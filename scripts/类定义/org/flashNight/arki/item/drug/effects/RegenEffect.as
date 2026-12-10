@@ -237,7 +237,8 @@ class org.flashNight.arki.item.drug.effects.RegenEffect implements IDrugEffect {
         var regenMeta:MetaBuff = new MetaBuff([], [tickComp], 0);
 
         // 添加到BuffManager
-        regenMeta.hudInfo = {name:drugContext.itemName, description:"按固定间隔恢复生命或魔力，受该药剂的恢复上限约束。", polarity:"benefit", stacks:0};
+        var regenIcon:String = (!(hpPerTick > 0 || hpRemainder > 0) && (mpPerTick > 0 || mpRemainder > 0)) ? "buff_regen_mp" : "buff_regen_hp";
+        regenMeta.hudInfo = {name:drugContext.itemName, description:"按固定间隔恢复生命或魔力，受该药剂的恢复上限约束。", polarity:"benefit", stacks:0, icon:regenIcon};
         if (drugContext.hudSource != null) regenMeta.hudInfo.source = drugContext.hudSource;
         var registeredId:String = buffManager.addBuff(regenMeta, buffId);
         drugContext.registerDomainBuffId(registeredId);

@@ -117,17 +117,17 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengSetRuntime {
     }
 
     /** Existing MetaBuff/HUD registration only; numeric ownership stays with the contract. */
-    private function makeStatus(name:String,description:String):MetaBuff {
+    private function makeStatus(name:String,description:String,icon:String):MetaBuff {
         var self:HuofengSetRuntime=this;
         var meta:MetaBuff=new MetaBuff([], [new ConditionComponent(
             function():Boolean {return self.isActive();},30,false)],0);
-        meta.hudInfo={name:name,description:description,polarity:"neutral",stacks:0};
+        meta.hudInfo={name:name,description:description,polarity:"neutral",stacks:0,icon:icon};
         return meta;
     }
 
     private function synchronizeHud(tier:Number):Void {
         if (hudSet==undefined) {
-            hudSet=makeStatus("火凤链锤","五件齐备：空手改用流星锤，按冷兵器加成结算。普攻五段30击，跑攻12击。焰链回旋36/48MP、冷却8秒，挥击消弹。成功付费复活触发涅槃。五件防具强化均达到9时，恢复行动后获得相当于正常生命上限的护盾，3秒内衰减。");
+            hudSet=makeStatus("火凤链锤","五件齐备：空手改用流星锤，按冷兵器加成结算。普攻五段30击，跑攻12击。焰链回旋36/48MP、冷却8秒，挥击消弹。成功付费复活触发涅槃。五件防具强化均达到9时，恢复行动后获得相当于正常生命上限的护盾，3秒内衰减。","buff_set_huofeng_flail");
             var self:HuofengSetRuntime=this;
             hudSet.hudPresentation={activeLabel:"流星锤模式",inactiveLabel:"切换空手启用",activation:{
                 isActive:function():Boolean {return HuofengRules.profileActive(self.target);},
@@ -143,7 +143,7 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengSetRuntime {
         description+=tier==1
             ? "仅流星锤攻击转为热破击：附伤为破坏力10%，受热抗影响。跨图或卸下任一火凤防具清零。"
             : "仅流星锤主伤转为纯热属性，不再叠加热附伤。跨图或卸下任一火凤防具清零；后续付费复活仍播放完整涅槃。";
-        hudNirvana=makeStatus(tier==1 ? "初次涅槃" : "涅槃复苏",description);
+        hudNirvana=makeStatus(tier==1 ? "初次涅槃" : "涅槃复苏",description,"buff_set_huofeng_nirvana");
         hudNirvanaId=manager.addBuff(hudNirvana,null);
     }
 

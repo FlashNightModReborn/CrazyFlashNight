@@ -65,7 +65,10 @@ $focusedRun=@{
         'scripts/类定义/org/flashNight/arki/scene/Cf6BossEncounter.as',
         'scripts/类定义/org/flashNight/arki/scene/Cf6TutorialTurretService.as',
         'scripts/类定义/org/flashNight/arki/scene/BookRunClock.as',
-        'scripts/类定义/org/flashNight/arki/scene/StageRunSession.as')
+        'scripts/类定义/org/flashNight/arki/scene/StageRunSession.as',
+        'scripts/test-runners/fire-cadence-timer/native-commit-probe.as',
+        'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/tests/NativeTimelineMuzzle.as')
+    # LongGun: frozen514 + 2*(1+120+1+54+51+1+1+1)=974; added race case has fixed successful counts.
     ExpectedTracePatterns=@(
         '(?m)^AirHandoffTest: 38 passed, 0 failed\r?$',
         '(?m)^--- ShootReloadTimelineTest: (?<native>[1-9][0-9]*)/\k<native> passed, 0 failed ---\r?$',
@@ -75,7 +78,7 @@ $focusedRun=@{
         '(?m)^--- DualGunReloadTimelineTest: (?<dual>[1-9][0-9]*)/\k<dual> passed, 0 failed ---\r?$',
         '(?m)^--- GunslingerDualCadenceTest: (?<gunslinger>[1-9][0-9]*)/\k<gunslinger> passed, 0 failed ---\r?$',
         '(?m)^--- WeaponAmmoRuntimeTest: (?<ammo>[1-9][0-9]*)/\k<ammo> passed, 0 failed ---\r?$',
-        '(?m)^--- LongGunSubWeaponCoreTest: 514/514 passed, 0 failed ---\r?$',
+        '(?m)^--- LongGunSubWeaponCoreTest: 974/974 passed, 0 failed ---\r?$',
         '(?m)^--- PistolRecoilCoreTest: (?<pistol>[1-9][0-9]*)/\k<pistol> passed, 0 failed ---\r?$',
         '(?m)^--- ManualCooldownServiceTest: 57/57 passed, 0 failed ---\r?$',
         '(?m)^--- DrugInputServiceTest: 58/58 passed, 0 failed ---\r?$',
@@ -89,7 +92,7 @@ $focusedRun=@{
         '(?m)^Cf6TraversalLifecycleTest Tests Passed: [1-9][0-9]*\r?\nCf6TraversalLifecycleTest Tests Failed: 0\r?$', '(?m)^Issue205SourceProbeTest Tests Passed: 14\r?$', '(?m)^Issue205SourceProbeTest Tests Failed: 0\r?$')
     SuccessSummary='Real character reload cadence, ammo, dual-hand recoil, movement/state-transition admission, stage intro and CF6 book-run/traversal regression'
     TimeoutSeconds=$TimeoutSeconds
-    AsyncBehaviorTimeoutSeconds=180
+    AsyncBehaviorTimeoutSeconds=360
     SkipCompile=$SkipCompile
 }
 if ($Hunter) {
@@ -138,7 +141,16 @@ if (!$Awp) {
     $focusedRun.AdditionalAsRelativePaths += @($bulletPath, $parentPath,
         'scripts/逻辑/单位函数/单位函数_雾人_手枪搓招指令.as')
 }
+$startedUtc = [DateTime]::UtcNow
 & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') @focusedRun
+if (!$Hunter -and !$Awp -and !$SkipCompile) {
+    $trace = Get-Item -LiteralPath (Join-Path $PSScriptRoot 'flashlog.txt')
+    if ($trace.LastWriteTimeUtc -lt $startedUtc) { throw 'The cadence oracle requires this run''s fresh Flash trace.' }
+    $oracle = Join-Path $projectDir 'tools/fire-cadence/check-native-trace.js'
+    $expected = Join-Path $PSScriptRoot 'test-runners/shoot-reload-timeline/cadence-expectations.json'
+    & node $oracle --input $trace.FullName --expected $expected
+    if ($LASTEXITCODE -ne 0) { throw 'The native trace does not satisfy the expected cadence cases.' }
+}
 } finally {
     $prepareMutex.ReleaseMutex()
     $prepareMutex.Dispose()

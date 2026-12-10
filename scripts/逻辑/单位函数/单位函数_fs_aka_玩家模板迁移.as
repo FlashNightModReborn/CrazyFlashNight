@@ -1825,7 +1825,7 @@ _root.主角函数.跳转到招式 = function(target:MovieClip, key:String, coun
 _root.主角函数.刀口位置生成子弹 = BladeShootCore.shoot;
 
 //释放技能与战技
-_root.主角函数.释放技能 = function(技能名, 消耗mp, 技能按键值) {
+_root.主角函数.释放技能 = function(技能名, 消耗mp, 技能按键值, 搓招释放:Boolean) {
     if (_root.gameworld.__combatAdmitted === false) return false;
     if (org.flashNight.arki.unit.Action.Huofeng.HuofengInput.locked(this)) return false;
     if(!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(消耗mp))
@@ -1848,18 +1848,10 @@ _root.主角函数.释放技能 = function(技能名, 消耗mp, 技能按键值)
     if (释放许可) {
         if(!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.canPayMp(this,消耗mp)) return false;
         if(this.mp < 消耗mp) return org.flashNight.arki.skill.SkillResourceService.reject(this,"mp");
-        this.temp_y = (this.浮空 || this.倒地) ? this._y : 0; //记录临时y轴
-        this.mp -= 消耗mp;
-        //用函数托管技能的释放行为，配合buff系统实装后部分不需要进技能动画即可释放的技能
         var 释放行为函数 = _root.技能函数.释放行为[技能名] ? _root.技能函数.释放行为[技能名] : _root.技能函数.释放行为.默认;
-        释放行为函数.apply(this, [技能名, 技能等级]);
-        // 搓招连携释放钩子（2026-12-05）：35级以上冷兵器技能引爆层数、
-        // 空手强力技按空手连携层数增伤；skillEnd 统一清空。见 空手搓招指令.as。
-        if (typeof _root.技能函数.搓招连携释放钩子 == "function") {
-            _root.技能函数.搓招连携释放钩子(this, 技能名);
-        }
-        this.技能按键值 = 技能按键值;
-        return true;
+        // class 持有释放事务；挂载成功才计层，首帧前安装爆发，失败撤销本次成本。
+        return org.flashNight.arki.unit.Action.Skill.ComboExecution.release(
+            this, 技能名, 技能等级, 消耗mp, 技能按键值, 释放行为函数, 搓招释放);
     }
     return false;
 }
@@ -1877,7 +1869,7 @@ _root.主角函数.获取装备主动战技种类 = function(装备类型, 装�
         case "刀":
             return "兵器";
         case "长枪":
-            return "长枪";
+            return 装备类型 == "长枪" ? "长枪" : null;
         case "手部装备":
             return "空手";
         case "手枪":

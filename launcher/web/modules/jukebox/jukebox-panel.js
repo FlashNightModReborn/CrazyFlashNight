@@ -59,9 +59,40 @@
         probing: true,
         unavailable: true
     };
-    var INVALID_AVAILABILITY_REASON = '目录未提供有效 availability，已禁止播放';
+    var INVALID_AVAILABILITY_REASON = '曲目状态异常，暂不可播放';
     var PROBING_REASON_FALLBACK = '正在检测音频可播放性';
     var UNAVAILABLE_REASON_FALLBACK = '音频当前不可播放';
+    var TRACK_REASON_TEXT = {
+        pending_probe: '正在检测音频文件',
+        probe_pending: '正在检测音频文件',
+        missing: '找不到音频文件',
+        unstable_input: '音频文件仍在变动，请稍后重试',
+        inconclusive_timeout: '音频检测超时，请稍后重试',
+        compatible_signal_present: '音频格式与当前环境不兼容',
+        compatible_signal_unknown: '无法识别该音频格式',
+        extension_mismatch: '音频格式与文件扩展名不符',
+        unsupported_codec: '音频编码暂不支持',
+        decode_probe_failed: '音频解码失败，暂不可播放'
+    };
+
+    function formatTrackReason(track) {
+        var raw = track && typeof track.reason === 'string' ? track.reason : '';
+        if (Object.prototype.hasOwnProperty.call(TRACK_REASON_TEXT, raw)) {
+            return TRACK_REASON_TEXT[raw];
+        }
+        var fallback = track && track.availability === 'probing'
+            ? PROBING_REASON_FALLBACK
+            : UNAVAILABLE_REASON_FALLBACK;
+        if (raw && /[\u3400-\u9fff]/.test(raw) && !/[a-z][a-z0-9]*(?:_[a-z0-9]+)+/.test(raw)) {
+            if (typeof PlayerCopy === 'undefined' || !PlayerCopy || !PlayerCopy.lint(raw).length) {
+                return raw;
+            }
+        }
+        if (typeof PlayerCopy !== 'undefined' && PlayerCopy) {
+            return PlayerCopy.text(raw, { domain: 'jukebox', verb: '播放曲目', fallback: fallback });
+        }
+        return fallback;
+    }
 
     var settingsState = {
         override: false,
@@ -1008,9 +1039,10 @@
         div.style.opacity = track.availability === 'probing' ? '0.72' : '0.5';
         div.style.whiteSpace = 'normal';
 
+        var reasonText = formatTrackReason(track);
         var reason = document.createElement('span');
         reason.className = 'jbp-track-reason';
-        reason.textContent = (track.availability === 'probing' ? '检测中：' : '不可用：') + track.reason;
+        reason.textContent = (track.availability === 'probing' ? '检测中：' : '不可用：') + reasonText;
         reason.style.display = 'block';
         reason.style.marginTop = '2px';
         reason.style.fontSize = '9px';

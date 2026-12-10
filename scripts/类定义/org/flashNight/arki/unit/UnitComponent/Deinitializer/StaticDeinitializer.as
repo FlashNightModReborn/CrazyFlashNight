@@ -57,6 +57,7 @@ class org.flashNight.arki.unit.UnitComponent.Deinitializer.StaticDeinitializer
             // 需在 dispatcher 销毁前完成，以免回调打到已失效的 dispatcher。
             if(target.buffManager)
             {
+                org.flashNight.arki.unit.Action.Skill.ComboExecution.finishCurrent(target);
                 target.buffManager.destroy();
                 target.buffManager = null;
             }

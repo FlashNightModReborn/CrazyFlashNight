@@ -4,6 +4,7 @@
 
 _root.装备生命周期函数.等离子切割机初始化 = function(ref, param) {
     var target:MovieClip = ref.自机;
+    ref.gunString = ref.装备类型 + "_引用";
 
     /* ---------- 1. 帧常量 ---------- */
     ref.EXPAND_START  = (param.expandStart  != undefined) ? param.expandStart  : 1;
@@ -31,31 +32,23 @@ _root.装备生命周期函数.等离子切割机初始化 = function(ref, param
     ref.rewardMax  = (param.rewardMax != undefined) ? param.rewardMax :
                      (param.rewarMax != undefined) ? param.rewarMax : 25;
 
-    /* ---------- 3. 射击事件监听 ---------- */
-    target.dispatcher.subscribe("长枪射击", function() {
-        var prop:Object  = target.man.子弹属性;
-        var area:MovieClip = ref.自机.长枪_引用.枪口位置;
-
-        // 等离子切割机的子弹属性
-        prop.子弹种类 = "近战子弹";
-        prop.区域定位area = area;
-
-        ref.fireRequest = true;
-
-        var frame:Number = ref.currentFrame;
-        // FIX: 漏写 ref. 前缀
-        if (frame < ref.SHOOT_START || frame > ref.SHOOT_END) {
-            ref.currentFrame = ref.SHOOT_START;
-        } else if (frame > ref.TRIGGER_FRAME) {
-            ref.currentFrame = ref.TRIGGER_FRAME;
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, _root.装备生命周期函数.等离子切割机准备射击, null, true);
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.onProcessShot(ref, function(current:Object):Void {
+        current.fireRequest = true;
+        var frame:Number = current.currentFrame;
+        if (frame < current.SHOOT_START || frame > current.SHOOT_END) {
+            current.currentFrame = current.SHOOT_START;
+        } else if (frame > current.TRIGGER_FRAME) {
+            current.currentFrame = current.TRIGGER_FRAME;
         }
     });
 
     /* ---------- 4. 击杀事件：触发击杀动画 + 奖励 + 大穿刺子弹 ---------- */
-    target.dispatcher.subscribe("enemyKilled", function(hitTarget:MovieClip, bullet:MovieClip) {
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.subscribe(ref, "enemyKilled", function(hitTarget:MovieClip, bullet:Object) {
         var targetUnit:MovieClip = ref.自机;
-        // 仅在本武器近战子弹且处于长枪攻击模式时生效
-        if (bullet.子弹种类 === "近战子弹" && targetUnit.攻击模式 === "长枪") {
+        var slot:String = ref.装备类型;
+        if (bullet.gunLifecycleSource === ref.gunBinding.killStamp && bullet.子弹种类 === "近战子弹"
+                && EquipmentFireIntent.isHeld(targetUnit, slot)) {
             // —— 奖励回血（按百分比）
             var rewardBulletCount:Number = EliteTierReward.resolve(hitTarget, ref.basicReward, ref.eliteReward, ref.bossReward);
             RegenerationCore.executeRegeneration(
@@ -72,24 +65,26 @@ _root.装备生命周期函数.等离子切割机初始化 = function(ref, param
                 }
             );
 
-            // —— 追加发射“等离子大穿刺子弹”
-            var prop:Object = ObjectUtil.clone(targetUnit.man.子弹属性);
-            var muzzle:MovieClip = targetUnit.长枪_引用.枪口位置;
-            var myPoint:Object = {x: muzzle._x, y: muzzle._y + 20};
-            targetUnit.长枪_引用.localToGlobal(myPoint);
-            _root.gameworld.globalToLocal(myPoint);
-            // FIX: 自机 -> targetUnit
-            prop.声音 = targetUnit.副武器子弹声音;
-            prop.子弹种类 = "等离子大穿刺子弹";
-            prop.子弹威力 = prop.子弹威力 * 5;
-            prop.子弹速度 = 50;
-            prop.击中地图效果 = "";
-            prop.击中后子弹的效果 = "";
-            prop.shootX = myPoint.x;
-            prop.shootY = myPoint.y;
-            // FIX: 自机 -> targetUnit
-            prop.shootZ = targetUnit.Z轴坐标;
-            _root.子弹区域shoot传递(prop);
+            var gun:MovieClip = targetUnit[ref.gunString];
+            var muzzle:MovieClip = gun.枪口位置;
+            if (muzzle != null) {
+                var fireTemplate:Object = slot == "手枪2" && targetUnit.攻击模式 == "双枪"
+                    ? targetUnit.man.子弹属性2 : targetUnit.man.子弹属性;
+                var prop:Object = ObjectUtil.clone(fireTemplate);
+                var myPoint:Object = {x:muzzle._x, y:muzzle._y + 20};
+                gun.localToGlobal(myPoint);
+                _root.gameworld.globalToLocal(myPoint);
+                prop.声音 = targetUnit.副武器子弹声音;
+                prop.子弹种类 = "等离子大穿刺子弹";
+                prop.子弹威力 = prop.子弹威力 * 5;
+                prop.子弹速度 = 50;
+                prop.击中地图效果 = "";
+                prop.击中后子弹的效果 = "";
+                prop.shootX = myPoint.x;
+                prop.shootY = myPoint.y;
+                prop.shootZ = targetUnit.Z轴坐标;
+                _root.子弹区域shoot传递(prop);
+            }
 
             // —— 触发击杀动画（优先级最高）
             if (ref.isKilling) {
@@ -104,7 +99,12 @@ _root.装备生命周期函数.等离子切割机初始化 = function(ref, param
         }
     });
 
-    PlacementVisual.hookVisualUpdate(target, "长枪_引用", ref, _root.装备生命周期函数.等离子切割机视觉更新);
+    PlacementVisual.hookVisualUpdate(target, ref.gunString, ref, _root.装备生命周期函数.等离子切割机视觉更新);
+};
+
+_root.装备生命周期函数.等离子切割机准备射击 = function(ref:Object, muzzle:MovieClip, props:Object) {
+    props.子弹种类 = "近战子弹";
+    props.区域定位area = muzzle;
 };
 
 /*--------------------------------------------------------
@@ -116,7 +116,7 @@ _root.装备生命周期函数.等离子切割机周期 = function(ref) {
     var 自机:MovieClip = ref.自机;
 
     /* ===== 0. 武器激活检测 ===== */
-    ref.isWeaponActive = (自机.攻击模式 === "长枪");
+    ref.isWeaponActive = EquipmentFireIntent.isHeld(自机, ref.装备类型);
 
     if (!ref.isWeaponActive) {
         // 收枪：立即复位并清状态
@@ -205,7 +205,7 @@ _root.装备生命周期函数.等离子切割机周期 = function(ref) {
 };
 
 _root.装备生命周期函数.等离子切割机视觉更新 = function(ref:Object) {
-    var 长枪:MovieClip = ref.自机.长枪_引用;
+    var 长枪:MovieClip = ref.自机[ref.gunString];
     if (!长枪) return;
     长枪.gotoAndStop(ref.currentFrame);
 };

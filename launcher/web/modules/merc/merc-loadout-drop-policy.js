@@ -26,7 +26,7 @@
     }
 
     var TEXTS = {
-        write_locked:'正在处理托管写入，当前拖拽已取消。',
+        write_locked:'上一项装备调整还在进行，这次拖拽已取消。',
         target_blocked:'该槽位当前不可接收托管装备，现有装备保持不变。',
         item_blocked:'该装备当前不可交付（等级不足或全局不兼容），现有装备保持不变。',
         target_mismatch:'该装备与这个槽位不兼容；请拖到高亮的兼容槽位。'

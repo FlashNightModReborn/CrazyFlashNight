@@ -168,12 +168,14 @@
         this._root = makeElement('div', 'workbench-shell');
         this._root.setAttribute('data-workbench-version', '1');
         this._root.setAttribute('data-profile', profile);
+        this._root.setAttribute('data-feedback-host', ''); // L1 浮条承载（继承皮肤/缩放），顶栏为锚点
         if (!this._slotMarkers) this._root.setAttribute('data-slot-markers', 'off');
         if (typeof WorkbenchLifecycle !== 'undefined' && WorkbenchLifecycle && typeof WorkbenchLifecycle.triggerMotionClass === 'function') {
             WorkbenchLifecycle.triggerMotionClass(this._root, 'wb-entering');
         }
 
         this._header = makeElement('header', 'workbench-header');
+        this._header.setAttribute('data-feedback-anchor', '');
         var identity = makeElement('div', 'workbench-identity');
         this._eyebrow = makeElement('div', 'workbench-eyebrow');
         this._title = makeElement('div', 'workbench-title');
@@ -289,12 +291,13 @@
 
     DualPaneShell.prototype.setTitle = WorkbenchShellProfile.setTitle;
 
-    DualPaneShell.prototype.setStatus = function(text, state) {
+    DualPaneShell.prototype.setStatus = function(text, state, opts) {
         var label = text || '';
         var normalized = normalizeState(state);
         this._status.textContent = label;
         this._status.setAttribute('data-state', normalized);
         this._status.setAttribute('aria-label', label);
+        if (typeof PlayerCopy !== 'undefined' && PlayerCopy && PlayerCopy.syncStatusRef) this._statusRef = PlayerCopy.syncStatusRef(this._status, this._statusRef, normalized, label, opts);
         if (normalized === WorkbenchState.LOADING || normalized === WorkbenchState.PENDING
                 || normalized === WorkbenchState.BUSY) this.setFlowState('pending');
         else if (this._rail.getAttribute('data-state') === 'pending') this.setFlowState('idle');

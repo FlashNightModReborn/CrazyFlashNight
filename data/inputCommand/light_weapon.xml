@@ -370,7 +370,6 @@
                 <Skill name="上挑" minLevel="1"/>
             </Requirements>
         </Command>
-    </Commands>
 
         <!-- 疾影后撤: 后 + C，要求上挑 Lv1 -->
         <Command name="疾影后撤" action="疾影后撤" priority="7">
@@ -386,7 +385,6 @@
                 <Skill name="上挑" minLevel="1"/>
             </Requirements>
         </Command>
-    </Commands>
 
         <!-- 交叠: 后 + C，要求上挑 Lv1 -->
         <Command name="交叠" action="交叠" priority="7">
@@ -403,6 +401,8 @@
             </Requirements>
         </Command>
 
+
+    </Commands>
 
     <Derivations>
         <Derive from="剑气释放">

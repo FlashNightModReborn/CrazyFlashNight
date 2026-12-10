@@ -285,7 +285,7 @@ function Get-Cf7ProductionChecks {
         'assets\map\page-faction.webp', 'modules\audio.js', 'modules\game-ui-behavior.js',
         'modules\factions.js', 'modules\archive-schema.js', 'modules\archive-editor.js',
         'modules\diagnostic-log.js', 'modules\display.js', 'modules\about.js', 'modules\bridge.js',
-        'modules\uidata.js', 'modules\toast.js',
+        'modules\uidata.js', 'modules\player-feedback-copy.js', 'modules\toast.js',
         'modules\perf-frame-limiter.js', 'modules\cursor-feedback.js',
         'modules\lazy-loader.js', 'modules\panels.js',
         'modules\panel-scale.js', 'modules\panels-lazy-registry.js', 'modules\tooltip.js',
@@ -319,6 +319,7 @@ function Get-Cf7ProductionChecks {
         'modules\loadout-picker\loadout-picker-candidate-pane.js',
         'modules\loadout-picker\loadout-picker.js',
         'modules\character-build\character-build-item-use-openmany-view.js',
+        'modules\character-build\character-build-feedback.js',
         'modules\character-build-view.js', 'modules\character-build\character-build-tuning.js',
         'modules\character-build\character-build-slot-transition.js',
         'modules\character-build\character-build-pose.js',
@@ -417,6 +418,7 @@ function Get-Cf7ProductionChecks {
         'assets\dialogue-ui\buttons\drag-over.svg', 'assets\dialogue-ui\buttons\drag-down.svg',
         'generated\font-catalog.json', 'generated\font-catalog.css', 'generated\font-catalog.js',
         'assets\fonts\font-pack-manifest.json',
+        'assets\buff-icons\manifest.json',
         'assets\sleep\manifest.json', 'assets\sleep\day-face.svg', 'assets\sleep\night-face.svg',
         'assets\sleep\day-card.svg', 'assets\sleep\night-card.svg', 'assets\sleep\palette.js', 'css\sleep\tokens.css'
     )
@@ -441,6 +443,8 @@ function Get-Cf7ProductionChecks {
         -Arguments @((Join-Path $ProjectRoot 'tools\audit-map-scale-experience.js')) -WorkingDirectory $ProjectRoot
     $checks += New-Cf7CommandCheck -Name 'native-cursor-contract' -FilePath $node `
         -Arguments @((Join-Path $ProjectRoot 'tools\audit-native-cursor-assets.js')) -WorkingDirectory $ProjectRoot
+    $checks += New-Cf7CommandCheck -Name 'buff-icons-assets-current' -FilePath $python `
+        -Arguments @((Join-Path $ProjectRoot 'tools\import-buff-icons.py'), '--check') -WorkingDirectory $ProjectRoot
     $checks += New-Cf7RequiredPathsCheck -Name 'required-launcher-data-assets' `
         -Root (Join-Path $ProjectRoot 'launcher\data') `
         -Paths @('save_repair_dict.json', 'save_schema.json', 'guidance-catalog.json', 'tutorial-journeys.json', 'scene-transition\catalog.manifest.json')

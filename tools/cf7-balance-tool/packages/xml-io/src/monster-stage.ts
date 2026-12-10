@@ -6,7 +6,7 @@
  * - 主线关里首次出场的怪 → 该关所在章节的阶段数字。
  * - 非主线关：先找绑定该关的有序号支线，沿 get_requirements 回溯最近（最大）的前置主线序号，
  *   取那条主线所在章节 +1；没有支线任务时退回关卡 UnlockCondition，同样 +1。
- * - 主线序号大于配置上限（默认 77，诺亚前后与雪山尚未做完）→ 标记 deferred，等人工划分。
+ * - 主线序号超过配置上限时标记 deferred。已完成的主线关卡可按关卡名和实际主线序号配置例外。
  *
  * 数据真源：data/stages/<章节目录>/__list__.xml、data/stages/<章节目录>/<关卡>.xml、
  * data/units/units.json、data/task/list.xml 与其登记的任务 JSON。
@@ -32,10 +32,11 @@ export interface MonsterCensusConfig {
   excludedSourceFiles: string[];
   excludedStagePatterns: string[];
   mainlineCompletedUntil: number;
+  /** 已完成主线关卡名 → 实际主线序号。两者匹配时，该关可超过完成上限，阶段仍按区间与章节配置判定。 */
+  completedMainlineStageExceptions?: Record<string, number>;
   /**
    * 主线序号区间 → 阶段数字，对应工作表 B19~C32 的阶次表。
-   * 主线序号严格递增，区间边界即阶段分界；超出最后一个区间的序号按 mainlineCompletedUntil 之前
-   * 处理时退回章节目录，超过已完成上限则标记 deferred。
+   * 处于已完成范围的主线关卡若落在区间之外，按关卡所在章节判定。
    */
   mainlineBands: Array<{ from: number; to: number; stage: number; label: string }>;
   /** 关卡目录 → 阶段数字；未列出的目录（副本任务、异界战场等）视为待划分。 */
@@ -242,18 +243,20 @@ export function buildStageIndex(repoRoot: string, config: MonsterCensusConfig): 
     const mainlineId = mainlineIdByStage.get(stageName);
 
     if (mainlineId !== undefined) {
-      const chapter = bandOf(mainlineId)?.stage ?? chapterOfStageName(stageName);
-      if (mainlineId > config.mainlineCompletedUntil) {
+      const aboveCompletedLimit = mainlineId > config.mainlineCompletedUntil;
+      if (aboveCompletedLimit && config.completedMainlineStageExceptions?.[stageName] !== mainlineId) {
         return { status: "deferred", mainlineId, basis: `主线#${mainlineId} 超过已完成上限 ${config.mainlineCompletedUntil}` };
       }
+      const chapter = bandOf(mainlineId)?.stage ?? chapterOfStageName(stageName);
       if (chapter === undefined) {
         return { status: "unresolved", mainlineId, basis: `主线#${mainlineId} 既不在阶次表区间内，所在目录也未登记章节，需在配置里补` };
       }
+      const basis = `主线#${mainlineId} 所在关卡（${describeChapter(mainlineId, chapter)}）`;
       return {
         status: "mainline",
         stageNumber: chapter,
         mainlineId,
-        basis: `主线#${mainlineId} 所在关卡（${describeChapter(mainlineId, chapter)}）`,
+        basis: aboveCompletedLimit ? `${basis}，已完成关卡例外` : basis,
       };
     }
 

@@ -1,5 +1,6 @@
 ﻿// 原打桩机的重锤进阶；玩法、数值参数与完整姿态分层。
 _root.装备生命周期函数.打桩机M7初始化 = function(ref:Object, param:Object):Void {
+    if (!org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.requireLongGunAction(ref)) return;
     if (ref.pileBunkerController) ref.pileBunkerController.dispose();
     ref.pileBunkerController = new org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerM7Controller(ref, param);
 };

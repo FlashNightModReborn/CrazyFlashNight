@@ -161,7 +161,9 @@
             busy:'另一项面板导航正在进行，请稍后重试。',
             return_unavailable:'原合成配方返回入口已经失效。'
         };
-        return messages[String(error || '')] || '暂时无法返回合成界面，请重试。';
+        return messages[String(error || '')] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(error, {domain:'kshop', verb:'返回合成界面', fallback:'暂时无法返回合成界面，请重试。'})
+            : '暂时无法返回合成界面，请重试。');
     };
 
     Controller.prototype.requestReturn = function(event) {

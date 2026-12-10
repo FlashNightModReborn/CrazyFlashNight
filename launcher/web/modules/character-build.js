@@ -102,7 +102,12 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
         this._mutations = new Mutation.MutationCoordinator({
             session:this._session,
             ports:this._ports,
-            onApplied:function(response) { self._applySnapshot(response.payload, true); }
+            onApplied:function(response, intent) {
+                self._applySnapshot(response.payload, true);
+                if (response.changed && self._view && typeof self._view.flashSlotConfirmed === 'function') {
+                    self._view.flashSlotConfirmed(intent);
+                }
+            }
         });
         this._itemUse = new ItemUseModule.Controller({
             send:options.send,
@@ -169,22 +174,23 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
                 : itemUseState === 'query_pending' ? '正在确认物品使用结果'
                 : itemUseUnknown ? '物品使用结果待确认'
                 : tuningLocked ? '正在同步装备调制'
-                : reason === 'mutation_reconciled' ? '写入结果已确认'
-                : state === 'opening' || state === 'opening_reconcile' ? '正在确认构筑会话'
-                : state === 'write_pending' ? '正在写入构筑'
+                : reason === 'mutation_reconciled' ? '结果已确认'
+                : state === 'opening' || state === 'opening_reconcile' ? '正在读取构筑'
+                : state === 'write_pending' ? '正在更换装备'
                 : state === 'flush_pending' ? '正在应用并保存'
                 : state === 'needs_reconcile' ? '等待结果确认'
                 : state === 'exit_pending' ? '正在保存并退出'
                 : state === 'exit_query' ? '退出结果待确认'
                 : reason === 'exit_blocked' ? '尚有改动待确认，已保留整备暂停'
                 : state === 'flush_failed' ? '应用或保存失败'
-                : debug && debug.liveRefreshDirty ? '构筑待应用' : '已同步');
-            this._ports.setStatus(label, discardMeta.unknown || itemUseUnknown
-                || state === 'flush_failed' || state === 'needs_reconcile' || state === 'exit_query'
-                ? 'warning' : tuningLocked || discardMeta.pending || state === 'opening' || state === 'opening_reconcile'
-                    || state === 'write_pending' || state === 'flush_pending'
-                    || state === 'exit_pending' || itemUsePending ? 'busy'
-                    : debug && debug.liveRefreshDirty ? 'pending' : 'ready');
+                : debug && debug.liveRefreshDirty ? '属性待应用' : '已同步');
+            var statusState = discardMeta.unknown || itemUseUnknown || state === 'flush_failed' || state === 'needs_reconcile' || state === 'exit_query' ? 'warning'
+                : tuningLocked || discardMeta.pending || state === 'opening' || state === 'opening_reconcile' || state === 'write_pending' || state === 'flush_pending' || state === 'exit_pending' || itemUsePending ? 'busy'
+                : debug && debug.liveRefreshDirty ? 'pending' : 'ready';
+            var unknown = statusState === 'warning' && debug && debug.unknown;
+            var statusOpts = unknown && unknown.code ? {code:unknown.code, domain:'character-build'}
+                : statusState === 'pending' && debug && debug.liveRefreshDirty ? {title:'装备已调整；查看个人信息或离开整备时应用到角色属性'} : undefined;
+            this._ports.setStatus(label, statusState, statusOpts);
         }
         if (this._view) {
             this._view.setInteractionState(discardMeta.locked || itemUsePending ? 'write_pending'
@@ -209,8 +215,8 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
                 || (itemUseUnknown ? '物品使用结果尚待确认；只会查询结果，不会自动重放使用。'
                 : itemUsePending ? '物品使用正在处理，完成后才能切换整备目标。'
                 : tuningLocked ? this._tuning.lockReason()
-                : state === 'needs_reconcile' ? '上次写入结果尚待确认，完成后才能进入收纳。'
-                : state === 'write_pending' ? '构筑正在写入，完成后才能进入收纳。'
+                : state === 'needs_reconcile' ? '上次改动结果尚待确认，完成后才能进入收纳。'
+                : state === 'write_pending' ? '正在更换装备，完成后才能进入收纳。'
                     : locked ? '构筑正在结算，完成后才能进入收纳。' : ''));
         }
         this._onItemUseSessionState(state, reason);
@@ -220,14 +226,15 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
     CharacterBuildController.prototype._error = function(response, command) {
         if (command === 'candidates' || command === 'tooltip') return;
         var error = response && response.error;
-        var message = Eligibility && typeof Eligibility.mutationErrorCopy === 'function'
-            ? Eligibility.mutationErrorCopy(error, command)
-            : (command === 'finalize' ? '当前构筑尚未完成应用与保存，请重试关闭。'
-                : error === 'not_sent' ? '角色构筑连接不可用。' : '角色构筑同步失败，请重试。');
-        if (this._view && typeof this._view.showActionNotice === 'function') {
-            this._view.showActionNotice('error', message);
-        }
-        if (this._ports.toast) this._ports.toast(message, command, response);
+        var message = Eligibility && typeof Eligibility.mutationErrorCopy === 'function' ? Eligibility.mutationErrorCopy(error, command)
+            : (command === 'finalize' ? '当前构筑尚未完成应用与保存，请重试关闭。' : error === 'not_sent' ? '角色构筑连接不可用。' : '角色构筑操作失败，请重试。');
+        var feedback = error ? {code:error, domain:'character-build', sourceKey:'character-build.' + command} : undefined;
+        var view = this._view;
+        if (view && typeof view.showActionNotice === 'function') view.showActionNotice('error', message, feedback);
+        if (this._ports.onLoadoutError) this._ports.onLoadoutError(command);
+        if (!this._ports.toast) return;
+        var rejected = (response && response.success === false) || command === 'finalize' || command === 'snapshot';
+        this._ports.toast(message, rejected ? 'error' : undefined, feedback);
     };
     CharacterBuildController.prototype._loadManifest = function() {
         if (this._ports.loadManifest) return this._ports.loadManifest();
@@ -351,7 +358,7 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
             self._view.syncDollViewport('renderer');
         }).catch(function() {
             if (generation === self._mountGeneration && self._ports.toast) {
-                self._ports.toast('纸娃娃素材不可用；装备管理仍可继续，预览已降级。');
+                self._ports.toast('纸娃娃素材不可用；装备管理仍可继续，预览已降级。', 'warning');
             }
         });
     };

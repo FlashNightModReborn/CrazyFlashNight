@@ -106,7 +106,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Qjz171LiveAni
             var lastFrame:Number = animation._totalframes;
             check(ref.animationActive && ref.animationEnd == lastFrame, "生产入口初始化真实显示对象");
             check(animation._currentframe == 1, "真实待机帧停止");
-            unit.dispatcher.publish("processShot", unit, "长枪", gun.枪口位置, {});
+            var other:BaseItem = new BaseItem(fixture.itemName, {level:1, shot:0, mods:[]}, 0);
+            unit.dispatcher.publish("processShot", unit, "长枪", gun.枪口位置, {}, other);
+            check(animation._currentframe == 1, "同名的另一物品实例不驱动真实枪管");
+            unit.dispatcher.publish("processShot", unit, "长枪", gun.枪口位置, {}, unit.长枪);
             check(animation._currentframe == 2 && gun.枪口位置._x == muzzleX, "击发帧与枪口接口对齐");
             _root.帧计时器.当前帧数 = 1;
             queuedCycle.callback.apply(queuedCycle.owner, queuedCycle.args);
@@ -123,7 +126,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Qjz171LiveAni
             _root.帧计时器.当前帧数 = lastFrame - 1;
             queuedCycle.callback.apply(queuedCycle.owner, queuedCycle.args);
             check(animation._currentframe == 1, "真实单发周期结束回待机");
-            unit.dispatcher.publish("processShot", unit, "长枪", gun.枪口位置, {});
+            unit.dispatcher.publish("processShot", unit, "长枪", gun.枪口位置, {}, unit.长枪);
             unit.攻击模式 = "手枪";
             _root.装备生命周期函数.长枪射击动画视觉更新(ref);
             check(animation._currentframe == 1 && ref.animationFrame == 2, "真实姿态切换回位且视觉回调不推进状态");

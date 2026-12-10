@@ -11,6 +11,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Contro
         var actor:MovieClip = ref.自机;
         if (actor.__dual870) dispose(actor.__dual870);
         ref.item = actor.长枪;
+        ref.shotDispatcher = actor.dispatcher;
         ref.remaining = 0;
         ref.held = _root.按键输入检测(actor, _root.武器变形键) ? true : false;
         actor.__dual870 = ref;
@@ -23,13 +24,14 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Contro
                 pose(ref);
             }
         };
-        actor.dispatcher.subscribe("长枪射击", ref.shot, ref);
+        ref.shotDispatcher.subscribe("长枪射击", ref.shot, ref);
         ref.生命周期函数列表.push({动作:dispose, 额外参数:ref});
     }
 
     private static function owns(ref:Object):Boolean {
         return ref != undefined && ref.自机.__dual870 === ref &&
-            ref.自机.长枪 === ref.item && ref.自机.version === ref.版本号;
+            ref.自机.长枪 === ref.item && ref.自机.version === ref.版本号
+            && (ref.gunBinding == null || org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.isLive(ref.gunBinding));
     }
 
     public static function canSwitch(actor:MovieClip):Boolean {
@@ -82,7 +84,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Contro
 
     public static function dispose(ref:Object):Void {
         var actor:MovieClip = ref.自机;
-        actor.dispatcher.unsubscribe("长枪射击", ref.shot, ref);
+        ref.shotDispatcher.unsubscribe("长枪射击", ref.shot, ref);
         if (actor.__dual870 === ref) {
             if (actor.长枪 === ref.item && ref.remaining > 0) {
                 ref.remaining = 0;

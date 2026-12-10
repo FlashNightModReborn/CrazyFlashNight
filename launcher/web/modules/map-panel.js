@@ -112,8 +112,9 @@ var MapPanel = (function() {
     function createDOM() {
         _el = document.createElement('div');
         _el.className = 'map-panel';
+        _el.setAttribute('data-feedback-host', '');
         _el.innerHTML =
-            '<div class="map-panel-header">' +
+            '<div class="map-panel-header" data-feedback-anchor>' +
                 '<div class="map-page-tabs" id="map-page-tabs"></div>' +
                 '<div class="map-coordinate-readout" id="map-coordinate-readout" aria-label="地图坐标"></div>' +
                 '<div class="map-page-summary" id="map-page-summary"></div>' +
@@ -1068,7 +1069,7 @@ var MapPanel = (function() {
             if (currentSession !== _session) return;
             setHotspotBusy(hotspot.id, false);
             if (typeof Toast !== 'undefined' && Toast) {
-                Toast.add(normalizeError('timeout'), 'error');
+                Toast.add(normalizeError('timeout'), 'error', { code: 'timeout', domain: 'map' });
             }
         }, 10000);
         _pendingReq[reqId] = function(resp) {
@@ -1078,7 +1079,7 @@ var MapPanel = (function() {
 
             if (!resp.success) {
                 if (typeof Toast !== 'undefined') {
-                    Toast.add(normalizeError(resp.error), 'error');
+                    Toast.add(normalizeError(resp.error), 'error', { code: resp.error, domain: 'map' });
                 }
                 setHotspotBusy(hotspot.id, false);
                 return;
@@ -1105,7 +1106,7 @@ var MapPanel = (function() {
             delete _pendingReq[reqId];
             setHotspotBusy(hotspot.id, false);
             if (typeof Toast !== 'undefined' && Toast) {
-                Toast.add(normalizeError('disconnected'), 'error');
+                Toast.add(normalizeError('disconnected'), 'error', { code: 'disconnected', domain: 'map' });
             }
         }
     }
@@ -1150,7 +1151,7 @@ var MapPanel = (function() {
                 syncHotspotStates();
             }
             if (typeof Toast !== 'undefined' && Toast) {
-                Toast.add('打开选关超时，请重试。', 'error');
+                Toast.add('打开选关超时，请重试。', 'error', { code: 'timeout', domain: 'map' });
             }
         }, 5000);
         _pendingReq[reqId] = function(resp) {
@@ -1162,7 +1163,7 @@ var MapPanel = (function() {
             syncHotspotStates();
             if (!resp.success) {
                 if (typeof Toast !== 'undefined' && Toast) {
-                    Toast.add('打开选关失败：' + normalizeError(resp.error), 'error');
+                    Toast.add('打开选关失败：' + normalizeError(resp.error), 'error', { code: resp.error, domain: 'map' });
                 }
             }
         };
@@ -1220,7 +1221,7 @@ var MapPanel = (function() {
             _returnBusy = false;
             if (resp.success === true && resp.closePanel === true) { finishClose(true); return; }
             if (applyReturnBaseState(resp.returnBase)) return;
-            if (typeof Toast !== 'undefined' && Toast) Toast.add(normalizeError(resp.error || 'outcome_unknown'), 'error');
+            if (typeof Toast !== 'undefined' && Toast) Toast.add(normalizeError(resp.error || 'outcome_unknown'), 'error', { code: resp.error || 'outcome_unknown', domain: 'map' });
             syncNavigationLockNotice();
             // 超时只补一次只读查询；没有权威结果时保留查询入口，不自动重发撤退。
             if (_returnPendingToken) requestSnapshot('refresh');
@@ -1232,7 +1233,7 @@ var MapPanel = (function() {
                 _returnBusy = false;
                 _returnPendingToken = '';
                 syncNavigationLockNotice();
-                if (typeof Toast !== 'undefined' && Toast) Toast.add(normalizeError('disconnected'), 'error');
+                if (typeof Toast !== 'undefined' && Toast) Toast.add(normalizeError('disconnected'), 'error', { code: 'disconnected', domain: 'map' });
             }
         } catch (sendError) {
             if (_pendingReq[reqId]) _pendingReq[reqId]({success:false, error:'outcome_unknown'});
@@ -3205,7 +3206,7 @@ var MapPanel = (function() {
             case 'stage_run_active':
             case 'combat_active': return '当前仍在战斗流程中，请先按正常流程返回。';
             case 'pending_stage_settlement': return '上一关结算尚未完成，请关闭地图查看结算状态；若仍无响应，请导出诊断包反馈。';
-            case 'canvas_unavailable': return '当前 WebView2 不支持地图 Canvas 渲染。';
+            case 'canvas_unavailable': return '当前运行环境不支持地图画面渲染。';
             default: return '暂时无法取得地图状态，请刷新；若持续失败，请退出启动器后重新打开。';
         }
     }

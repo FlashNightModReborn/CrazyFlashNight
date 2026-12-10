@@ -1103,9 +1103,9 @@
     }
 
     var STATE_ERROR_MESSAGES = {
-        save_failed:'存档写入失败（可能是 Flash 存储已满），可取消回首页在「设置」设为无限制。',
+        save_failed:'存档保存失败（可能是 Flash 存储已满），可取消回首页在「设置」设为无限制。',
         settings_recovery_required:'检测到未完成的设置恢复，请先完成恢复后再建立角色。',
-        reward_commit_pending:'当前有尚未确认的奖励写入，请稍后重试。',
+        reward_commit_pending:'当前有尚未确认的奖励保存，请稍后重试。',
         transition_unavailable:'游戏场景正在切换中，请稍后重试。',
         stage_busy:'游戏场景正忙，请稍后重试。',
         initialization_failed:'角色初始化失败，请取消后重新开始。',
@@ -1120,8 +1120,15 @@
     function formatStateAlert(raw) {
         if (!raw) return '';
         var key = String(raw).replace(/^\s+|\s+$/g, '');
-        return Object.prototype.hasOwnProperty.call(STATE_ERROR_MESSAGES, key)
-            ? STATE_ERROR_MESSAGES[key] : key;
+        if (Object.prototype.hasOwnProperty.call(STATE_ERROR_MESSAGES, key)) {
+            return STATE_ERROR_MESSAGES[key];
+        }
+        if (/^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/i.test(key)) {
+            return (typeof PlayerCopy !== 'undefined' && PlayerCopy)
+                ? PlayerCopy.text(key, { domain: 'character-create', verb: '创建角色', fallback: '角色创建未能完成，请重试或取消。' })
+                : '角色创建未能完成，请重试或取消。';
+        }
+        return key;
     }
 
     function pulseRoll(node) {

@@ -8,6 +8,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerCla
     private var ref:Object;
     private var unit:MovieClip;
     private var equipment:Object;
+    private var dispatcher:Object;
     private var version:Number;
     private var active:Boolean;
     private var aliasActive:Boolean;
@@ -25,6 +26,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerCla
 
     public function PileBunkerClassicController(ownerRef:Object, param:Object) {
         ref = ownerRef; unit = ref.自机; equipment = unit.长枪; version = unit.version;
+        dispatcher = unit.dispatcher;
         tuning = param; active = true; aliasActive = false;
         bladeOwner = null; facePoint = null; unit.__pileBunkerClassic = this;
         configureAlias();
@@ -78,7 +80,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerCla
         melee.refresh();
     }
     public function isCurrent():Boolean {
-        return active && unit.__pileBunkerClassic === this && unit.version === version && unit.长枪 === equipment;
+        return active && unit.__pileBunkerClassic === this && unit.version === version && unit.长枪 === equipment
+            && (ref.gunBinding == null || GunLifecycleBinding.isLive(ref.gunBinding));
     }
     public function ownsBlade():Boolean {
         return aliasActive && unit.长枪 === equipment && unit.刀 === equipment && RuntimeEquipmentProjection.hasActiveAlias(unit,"刀","长枪");
@@ -157,9 +160,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerCla
             if (unit.长枪 === equipment && unit.长枪_引用.动画) unit.长枪_引用.动画._visible = true;
             delete unit.__pileBunkerClassic;
         }
-        unit.dispatcher.unsubscribe("刀_引用",placementHandler,ref);
-        if (ref.classicShotHandler) unit.dispatcher.unsubscribe("长枪射击",ref.classicShotHandler,ref);
-        if (ref.classicGunPlacement) unit.dispatcher.unsubscribe("长枪_引用",ref.classicGunPlacement,ref);
+        dispatcher.unsubscribe("刀_引用",placementHandler,ref);
+        if (ref.classicShotHandler) dispatcher.unsubscribe("长枪射击",ref.classicShotHandler,ref);
+        if (ref.classicGunPlacement) dispatcher.unsubscribe("长枪_引用",ref.classicGunPlacement,ref);
         releaseVisual(); active = false;
     }
     public function getSnapshot():Object {

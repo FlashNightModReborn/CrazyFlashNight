@@ -2,7 +2,8 @@
 _root.装备生命周期函数.枪械激光绑定有效 = function(ref:Object):Boolean {
     var actor:MovieClip = ref.自机;
     return ref.laserActive && actor.version === ref.laserVersion
-        && actor[ref.装备类型] === ref.laserEquipment;
+        && actor[ref.装备类型] === ref.laserEquipment
+        && (ref.gunBinding == null || org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.isLive(ref.gunBinding));
 };
 
 _root.装备生命周期函数.枪械激光初始化 = function(ref:Object, param:Object):Boolean {
@@ -12,6 +13,7 @@ _root.装备生命周期函数.枪械激光初始化 = function(ref:Object, para
     var actor:MovieClip = ref.自机;
     ref.laserEquipment = actor[ref.装备类型];
     ref.laserVersion = actor.version;
+    ref.laserDispatcher = actor.dispatcher;
     ref.laserContainer = ref.装备类型 + "_引用";
     ref.laserLinkage = param.beamLinkage != undefined ? String(param.beamLinkage) : "";
     ref.laserLength = param.length != undefined ? Number(param.length) : 750;
@@ -20,8 +22,7 @@ _root.装备生命周期函数.枪械激光初始化 = function(ref:Object, para
     if (!ref.laserEquipment || !ref.laserLinkage || !isFinite(ref.laserLength) || ref.laserLength <= 0) {
         return false;
     }
-    ref.laserModes = ref.装备类型 == "长枪"
-        ? {长枪:true} : {双枪:true, 手枪:true, 手枪2:true};
+
     ref.laserActive = true;
     org.flashNight.arki.render.EquipmentLightBridge.bind(ref, 2, param);
     ref.laserPlacementHandler = PlacementVisual.hookVisualUpdate(
@@ -65,7 +66,7 @@ _root.装备生命周期函数.枪械激光视觉更新 = function(ref:Object):V
     }
     var emitter:MovieClip = gun.激光发射器;
     var outlet:MovieClip = emitter.出光位置;
-    if (!ref.laserModes[actor.攻击模式] || !gun._parent || !outlet._parent) {
+    if (!EquipmentFireIntent.isHeld(actor, ref.装备类型) || !gun._parent || !outlet._parent) {
         if (ref.laserBeam._cf7LaserOwner === ref) ref.laserBeam._visible = false;
         return;
     }
@@ -119,7 +120,7 @@ _root.装备生命周期函数.枪械激光卸载 = function(ref:Object):Void {
     ref.laserActive = false;
     org.flashNight.arki.render.EquipmentLightBridge.release(ref);
     _root.装备生命周期函数.枪械激光移除光束(ref);
-    var dispatcher:Object = ref.自机.dispatcher;
+    var dispatcher:Object = ref.laserDispatcher;
     if (dispatcher && ref.laserPlacementHandler) {
         dispatcher.unsubscribe(ref.laserContainer, ref.laserPlacementHandler, ref);
     }

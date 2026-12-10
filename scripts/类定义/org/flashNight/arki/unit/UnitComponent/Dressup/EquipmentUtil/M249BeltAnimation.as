@@ -7,6 +7,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.M249BeltAnima
     private var slot:String;
     private var refKey:String;
     private var legacyEvent:String;
+    private var installedBinding:Object;
+    private var item:Object;
     private var lastLegacyFrame:Number;
     private var lastLegacyAnimation:MovieClip;
 
@@ -14,11 +16,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.M249BeltAnima
         this.ref = ref;
         var target:Object = ref.自机;
         var slot:String = (ref.装备类型 != undefined && ref.装备类型 != "") ? ref.装备类型 : "长枪";
-        var capKey:String = slot + "弹匣容量";
+        this.installedBinding = ref.gunBinding;
+        this.item = target[slot];
         this.slot = slot;
         this.refKey = slot + "_引用";
         this.legacyEvent = slot + "射击";
-        ref.capacity = target[capKey];
         this.dispatcher = target.dispatcher;
         this.dispatcher.subscribe(this.legacyEvent, handleLegacyShot, this);
         this.dispatcher.subscribe("processShot", handleProcessShot, this);
@@ -53,8 +55,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.M249BeltAnima
         return ref.自机[refKey].动画;
     }
 
-    private function handleLegacyShot():Void {
-        if (ref.M249弹链 !== this) return;
+    private function handleLegacyShot(owner:Object, weaponType:String):Void {
+        if (ref.M249弹链 !== this || (installedBinding != null && !org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.isLive(installedBinding))
+            || (owner != undefined && owner !== ref.自机) || (weaponType != undefined && weaponType !== slot)) return;
         var anim:MovieClip = animation();
         if (anim == null) return;
         lastLegacyAnimation = anim;
@@ -62,8 +65,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.M249BeltAnima
         anim.play();
     }
 
-    private function handleProcessShot(owner:Object, weaponType:String):Void {
-        if (ref.M249弹链 !== this || owner !== ref.自机 || weaponType !== slot) return;
+    private function handleProcessShot(owner:Object, weaponType:String, muzzle:MovieClip,
+                                      props:Object, firedWeapon:Object):Void {
+        if (ref.M249弹链 !== this || owner !== ref.自机 || weaponType !== slot
+            || (installedBinding != null && (!org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.isLive(installedBinding)
+                || firedWeapon !== item))) return;
         var anim:MovieClip = animation();
         if (anim == null) return;
         // 标准路径先发旧事件再提交；枪口姿势换了装扮实例时仍刷新新实例。
@@ -79,7 +85,6 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.M249BeltAnima
         var binding:M249BeltAnimation = ref.M249弹链;
         if (binding == null) return;
         var anim:MovieClip = binding.animation();
-        var value:Object = ref.自机[binding.slot].value;
-        if (anim != null && value != null) anim._visible = !(value.shot == ref.capacity);
+        if (anim != null) anim._visible = org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.MagazineFrameSync.remaining(ref) > 0;
     }
 }

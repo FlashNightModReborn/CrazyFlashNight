@@ -5,10 +5,6 @@ _root.装备生命周期函数.XM556_H_Stinger初始化 = function (ref:Object, 
 {
     /* --- ① 先完整复用 XM556 基础初始化 --- */
     _root.装备生命周期函数.XM556初始化(ref, param);
-
-    /* --- ② Stinger 专属初始化 --- */
-    // 战斗模式白名单：在以下模式才显示激光模组
-    ref.modeObject = { 双枪:true, 手枪:true, 手枪2:true };
 };
 
 /* ---------------------------------------------------------
@@ -28,6 +24,6 @@ _root.装备生命周期函数.XM556_H_Stinger周期 = function (ref:Object, par
     // 激光模组存在时，根据当前攻击模式决定可见性
     if (gun && gun.激光模组)
     {
-        gun.激光模组._visible = ref.modeObject[target.攻击模式];
+        gun.激光模组._visible = EquipmentFireIntent.isHeld(target, ref.装备类型);
     }
 };

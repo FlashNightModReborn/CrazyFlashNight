@@ -29,6 +29,7 @@ internal sealed class PlayerHudBuffWidget : PlayerHudWidgetBase, INativeHudPoint
     private PlayerHudTarget? _press, _hover;
     private bool _upMatches;
     private PlayerHudBuffCard[] _cards = Array.Empty<PlayerHudBuffCard>();
+    private readonly PlayerHudIconCache? _icons;
     internal const double BuffExpiringFrames = 90;
     internal static readonly Color BuffBenefitRail = Color.FromArgb(86,136,143), BuffHarmRail = NativeHudTheme.AnchorCoral, BuffNeutralRail = Color.FromArgb(150,154,152);
     protected override PlayerHudGroups ConsumedGroups => PlayerHudGroups.Buffs | PlayerHudGroups.ColdSkills | PlayerHudGroups.Loadout;
@@ -37,7 +38,7 @@ internal sealed class PlayerHudBuffWidget : PlayerHudWidgetBase, INativeHudPoint
     private int Shown => PlayerHudBuffLayout.RailCount(_cards.Length,_hasCold);
     internal int CurrentPage => _page;
     internal static RectangleF SlotRect(int index) => PlayerHudBuffLayout.SlotRect(index);
-    internal PlayerHudBuffWidget(Control anchor, PlayerHudController controller) : base(anchor,controller) { OnStateChanged(); }
+    internal PlayerHudBuffWidget(Control anchor, PlayerHudController controller, string? buffIconsRoot = null) : base(anchor,controller) { _icons=PlayerHudIconCache.TryCreate(buffIconsRoot); OnStateChanged(); }
 
     protected override void OnStateChanged()
     {
@@ -103,7 +104,7 @@ internal sealed class PlayerHudBuffWidget : PlayerHudWidgetBase, INativeHudPoint
     }
 
     private static bool SameCardInk(PlayerHudBuffCard a,PlayerHudBuffCard b) =>
-        a.Role==b.Role && a.Name==b.Name && a.Polarity==b.Polarity && a.Stacks==b.Stacks && a.Source==b.Source &&
+        a.Role==b.Role && a.Icon==b.Icon && a.Name==b.Name && a.Polarity==b.Polarity && a.Stacks==b.Stacks && a.Source==b.Source &&
         a.DisplayTimed==b.DisplayTimed && a.DisplayTotal==b.DisplayTotal && a.DisplayRemaining==b.DisplayRemaining &&
         a.Activation?.Active==b.Activation?.Active;
 
@@ -222,6 +223,9 @@ internal sealed class PlayerHudBuffWidget : PlayerHudWidgetBase, INativeHudPoint
         bool priority=role=="poison" || urgent && (harm || role=="eres");
         var rail=harm?BuffHarmRail:card.Polarity=="benefit"?BuffBenefitRail:BuffNeutralRail;
         PaintCardPlate(g,r,priority);
+        int iconPixels=Math.Clamp((int)Math.Ceiling((r.Width-2f)*Scale),16,256);
+        Bitmap? icon=_icons!=null && card.Icon.Length>0 ? _icons.TryGet(card.Icon,iconPixels) : null;
+        if(icon!=null) g.DrawImage(icon,r.X+1f,r.Y+1f,r.Width-2f,r.Height-2f);
         using var edge=new Pen(priority?BuffHarmRail:Color.FromArgb(93,150,158,156),.7f);
         g.DrawRectangle(edge,r.X,r.Y,r.Width,r.Height);
         if(timed && card.DisplayTotal>0)
@@ -229,24 +233,29 @@ internal sealed class PlayerHudBuffWidget : PlayerHudWidgetBase, INativeHudPoint
             float elapsed=(r.Height-4.2f)*(1-(float)Math.Clamp(card.DisplayRemaining/card.DisplayTotal,0,1));
             if(elapsed>.6f){using var veil=new SolidBrush(Color.FromArgb(128,0,0,0));g.FillRectangle(veil,r.X+1,r.Y+1.2f,r.Width-2,elapsed);}
         }
-        string name=string.IsNullOrEmpty(card.Name)?"状态":card.Name;
-        var chars=new StringInfo(name);
-        if(chars.LengthInTextElements>2)name=chars.SubstringByTextElements(0,2);
-        using var text=new SolidBrush(priority?Color.FromArgb(255,198,188):harm?Color.FromArgb(240,200,192):Color.FromArgb(226,231,229));
         string tag=card.Source is { Kind:"drug" } source && source.Slot/4!=_bank
             ? (source.Slot<4?"A":"B")+(7+source.Slot%4)%10 : card.Stacks>1?"×"+card.Stacks:"";
         if (tag.Length>0)
         {
-            g.FillRectangle(Brushes.Black,r.X+.9f,r.Y+.6f,11.1f,6.4f);
-            Outlined(g,tag,_tag,(SolidBrush)Brushes.Gainsboro,new RectangleF(r.X+1,r.Y+.1f,11,7));
+            float tagW=tag.Length<=2?11f:Math.Min(18f,11f+(tag.Length-2)*3.5f);
+            g.FillRectangle(Brushes.Black,r.X+.9f,r.Y+.6f,tagW+.1f,6.4f);
+            Outlined(g,tag,_tag,(SolidBrush)Brushes.Gainsboro,new RectangleF(r.X+1,r.Y+.1f,tagW,7));
             if (card.Stacks>1 && tag[0]!='×')
             {
                 g.FillRectangle(Brushes.Black,r.X+13.2f,r.Y+.8f,11.8f,6.2f);
                 Outlined(g,"×"+card.Stacks,_tag,(SolidBrush)Brushes.WhiteSmoke,new RectangleF(r.X+13,r.Y+.1f,11.6f,7),true);
             }
         }
-        var labelRect=new RectangleF(r.X+1,r.Y+(timed?(tag.Length>0?6.1f:3.5f):(tag.Length>0?7f:5f)),r.Width-2,10);
-        Outlined(g,name,_label,text,labelRect);
+        if(icon==null)
+        {
+            string name=string.IsNullOrEmpty(card.Name)?"状态":card.Name;
+            var chars=new StringInfo(name);
+            if(chars.LengthInTextElements>2)name=chars.SubstringByTextElements(0,2);
+            using var text=new SolidBrush(priority?Color.FromArgb(255,198,188):harm?Color.FromArgb(240,200,192):Color.FromArgb(226,231,229));
+            var labelRect=new RectangleF(r.X+1,r.Y+(timed?(tag.Length>0?6.1f:3.5f):(tag.Length>0?7f:5f)),r.Width-2,10);
+            Outlined(g,name,_label,text,labelRect);
+        }
+        if(timed || icon==null)
         {
             string time=timed?Countdown(card.DisplayRemaining):"常驻";
             using var ink=new SolidBrush(warning?Color.FromArgb(255,210,117):Color.FromArgb(205,212,210));
@@ -336,5 +345,5 @@ internal sealed class PlayerHudBuffWidget : PlayerHudWidgetBase, INativeHudPoint
     private void CancelPress(){_press=null;_upMatches=false;}
     private void ClearHover(){if(_hover==null)return;_hover=null;Controller.HideTooltip();Repaint();}
     public override void SetHostSuppressed(bool value){if(value){CancelPress();ClearHover();}base.SetHostSuppressed(value);}
-    public override void Dispose(){ClearHover();ClearOutlines();_stroke.Dispose();_neutralPlate?.Dispose();_priorityPlate?.Dispose();_tag.Dispose();_label.Dispose();_small.Dispose();_urgent.Dispose();_center.Dispose();_right.Dispose();base.Dispose();}
+    public override void Dispose(){ClearHover();ClearOutlines();_icons?.Dispose();_stroke.Dispose();_neutralPlate?.Dispose();_priorityPlate?.Dispose();_tag.Dispose();_label.Dispose();_small.Dispose();_urgent.Dispose();_center.Dispose();_right.Dispose();base.Dispose();}
 }

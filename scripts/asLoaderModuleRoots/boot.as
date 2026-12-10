@@ -260,6 +260,8 @@ org.flashNight.naki.RandomNumberEngine.MersenneTwister;
 org.flashNight.arki.unit.Action.Skill.SkillAttributeCore;
 org.flashNight.arki.unit.Action.Skill.WeaponSkillPower;
 org.flashNight.arki.unit.Action.Skill.BladeCombo;
+org.flashNight.arki.unit.Action.Skill.ComboEligibility;
+org.flashNight.arki.unit.Action.Skill.ComboExecution;
 org.flashNight.arki.unit.Action.Skill.FistCombo;
 org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects;
 org.flashNight.arki.unit.UnitComponent.Routing.ContainerSpec;
@@ -373,7 +375,6 @@ org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EffectFunctionResol
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandController;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandTuning;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandVisual;
-org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.BladeSlot;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.SheriffBatonController;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Controller;

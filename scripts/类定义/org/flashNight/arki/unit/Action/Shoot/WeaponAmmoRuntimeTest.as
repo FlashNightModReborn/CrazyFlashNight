@@ -5,6 +5,7 @@ import org.flashNight.arki.hud.WeaponAmmoHudProjection;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.Action.Input.UnitActionIntentService;
 import org.flashNight.arki.unit.Action.Skill.SkillReloadCore;
+import org.flashNight.neur.Event.EventBus;
 
 /** 隔离内存夹具：库存成功/失败、真实 MC 换弹门禁及 BaseItem 存档投影。 */
 class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
@@ -53,6 +54,10 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
         var oldSound = _root.soundEffectManager;
         var oldPause = _root.暂停;
         var oldBattle = _root.当前为战斗地图;
+        var oldServer:Object = _root.server;
+        var oldProjectile:Function = _root.子弹区域shoot传递;
+        _root.server = {gameFrame:0,gameFrameAdvanced:false};
+        _root.子弹区域shoot传递 = function(props:Object):Void {};
         _root.gameworld = _root;
         _root.暂停 = false;
         _root.当前为战斗地图 = true;
@@ -99,6 +104,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
         _root.gameworld=oldWorld; _root.控制目标=oldControl; _root.存档系统=oldSave;
         _root.玩家信息界面=oldUi; _root.soundEffectManager=oldSound; _root.暂停=oldPause;
         _root.当前为战斗地图=oldBattle;
+        _root.server=oldServer;_root.子弹区域shoot传递=oldProjectile;
         for (var i:Number=0; i<owners.length; i++) owners[i].removeMovieClip();
         trace("--- WeaponAmmoRuntimeTest: " + passed + "/" + (passed+failed) + " passed, " + failed + " failed ---");
     }
@@ -611,7 +617,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
             var saved:Object = fresh.toObject();
             check(saved.value.shot === undefined, slot + " fresh saved gun has no shot field");
             u[slot] = new BaseItem(saved.name, saved.value, saved.lastUpdate);
-            u[slot + "属性"] = {capacity:8, clipname:"测试弹匣"};
+            u[slot + "属性"] = {capacity:8, clipname:"测试弹匣", interval:100};
             u[slot + "弹匣容量"] = 8;
             check(WeaponAmmoRuntime.ensure(u,slot) == null, slot + " plain gun keeps legacy ammo contract");
             var value:Object = u[slot].value;
@@ -619,7 +625,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
             assertNumber(8,8-value.shot,slot + " fresh plain gun has finite full ammo");
             check(value.ammoState === undefined, slot + " initialization invents no typed overload state");
             u.__plainShotAdmitted = false;
-            WeaponFireCore.executeShot(u,slot,null,{},WeaponAmmoRuntimeTest.rejectPlainShot);
+            WeaponFireCore.executeShot(u,slot,u.man,{},WeaponAmmoRuntimeTest.rejectPlainShot);
             check(u.__plainShotAdmitted,slot + " fresh gun passes real fire-core ammo admission");
             assertNumber(0,value.shot,slot + " rejecting shot guard consumes no ammo");
             value.shot = 3;
@@ -633,7 +639,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
             assertNumber(3,value.shot,slot + " serialized partial magazine restores unchanged");
             value.shot = 8;
             u.__plainShotAdmitted = false;
-            WeaponFireCore.executeShot(u,slot,null,{},WeaponAmmoRuntimeTest.rejectPlainShot);
+            WeaponFireCore.executeShot(u,slot,u.man,{},WeaponAmmoRuntimeTest.rejectPlainShot);
             check(!u.__plainShotAdmitted,slot + " genuinely empty gun stays blocked");
             check(ReloadManager.commitMagazine(u,slot,"测试弹匣"),slot + " plain empty gun reloads through production commit");
             assertNumber(0,value.shot,slot + " plain reload resets real counter");
@@ -923,11 +929,11 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
             &&typeof functions.双枪行走状态机=="function"&&typeof _root.空中控制器._tick=="function",
             "CP1 loads production movement, action machines and landing controller");
         if(failed>0){trace("--- A1MovementAdmissionTest: prerequisites missing ---");return;}
-        var saved:Object={world:_root.gameworld,control:_root.控制目标,clock:_root.帧计时器,pause:_root.暂停,
+        var saved:Object={world:_root.gameworld,control:_root.控制目标,clock:_root.帧计时器,server:_root.server,pause:_root.暂停,
             collision:_root.collisionLayer,gravity:_root.重力加速度,effect:_root.效果,sound:_root.播放音效,
             auto:_root.控制目标全自动,mouse:_root.全鼠标控制};
         var world:MovieClip=_root.createEmptyMovieClip("__a1MovementWorld",_root.getNextHighestDepth());
-        _root.gameworld=world;_root.帧计时器={当前帧数:100};_root.暂停=false;
+        _root.gameworld=world;_root.帧计时器={当前帧数:100};_root.server={gameFrame:100,gameFrameAdvanced:false};_root.暂停=false;
         _root.控制目标全自动=false;_root.全鼠标控制=false;
         _root.collisionLayer={hitTest:function():Boolean {return false;}};
         if(!org.flashNight.arki.spatial.move.Mover.initTag)org.flashNight.arki.spatial.move.Mover.init();
@@ -940,7 +946,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
             testCombatAdmission(functions,world);
         } catch(error) {check(false,"movement/admission exception: "+error);}
         for(var i:Number=0;i<owners.length;i++)owners[i].removeMovieClip();world.removeMovieClip();
-        _root.gameworld=saved.world;_root.控制目标=saved.control;_root.帧计时器=saved.clock;_root.暂停=saved.pause;
+        _root.gameworld=saved.world;_root.控制目标=saved.control;_root.帧计时器=saved.clock;_root.server=saved.server;_root.暂停=saved.pause;
         _root.collisionLayer=saved.collision;_root.重力加速度=saved.gravity;_root.效果=saved.effect;_root.播放音效=saved.sound;
         _root.控制目标全自动=saved.auto;_root.全鼠标控制=saved.mouse;
         trace("--- A1MovementAdmissionTest: "+passed+"/"+(passed+failed)+" passed, "+failed+" failed ---");
@@ -1152,7 +1158,12 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
 
     private static function tickDeferred(count:Number):Void {
         var wheel:Object=org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel.I();
-        for(var i:Number=0;i<count;i++)wheel.tick();
+        for(var i:Number=0;i<count;i++){
+            _root.server.gameFrameAdvanced=!_root.暂停;
+            if(_root.server.gameFrameAdvanced)_root.server.gameFrame++;
+            EventBus.getInstance().publish("frameUpdate");
+            wheel.tick();
+        }
     }
 
     private static function recordDeferredShot(props:Object):Void {
@@ -1229,10 +1240,11 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
         check(u.长枪副武器状态!==state && state.pendingFire==undefined
             && wheel.getActiveTaskCount()==0,"reconfiguration retires old state and its real task");
         var replacement:Object=u.长枪副武器状态;
-        replacement.nextFireTime=getTimer()+5000;
-        var deadline:Number=replacement.nextFireTime;
+        var lane:Object=ShootCore.getCadence(u,ShootCore.subweaponParams);
+        lane.manualDue=_root.server.gameFrame+150;
+        var deadline:Number=lane.manualDue;
         deliverDeferred(oldDelivery);
-        check(u.长枪副武器状态===replacement && replacement.nextFireTime==deadline
+        check(u.长枪副武器状态===replacement && ShootCore.getCadence(u,ShootCore.subweaponParams)===lane && lane.manualDue==deadline
             && u.__deferredShots==0 && u.mp==500 && packs==10,
             "old equipment callback cannot mutate replacement ammunition or cooldown");
         ShootCore.cleanup(u);
@@ -1243,12 +1255,13 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
         var u:MovieClip=deferredUnit();LongGunSubWeaponCore.requestShoot(u);
         var oldDelivery:Object=u.__capturedDeferred;
         var state:Object=u.长枪副武器状态;
-        state.nextFireTime=getTimer()+5000;var deadline:Number=state.nextFireTime;
+        var lane:Object=ShootCore.getCadence(u,ShootCore.subweaponParams);
+        lane.manualDue=_root.server.gameFrame+150;var deadline:Number=lane.manualDue;
         ShootCore.cleanupLane(u,ShootCore.subweaponParams,true);
-        check(state.pendingFire==undefined && wheel.getActiveTaskCount()==0 && state.nextFireTime==deadline,
+        check(state.pendingFire==undefined && wheel.getActiveTaskCount()==0 && lane.manualDue==deadline,
             "real subweapon cleanupLane cancels pending while retaining the actual cooldown");
         deliverDeferred(oldDelivery);
-        check(u.__deferredShots==0 && state.nextFireTime==deadline,"late cleanup callback cannot reset cadence");
+        check(u.__deferredShots==0 && lane.manualDue==deadline,"late cleanup callback cannot reset cadence");
         ShootCore.cleanup(u);
 
         u=deferredUnit();LongGunSubWeaponCore.requestShoot(u);
@@ -1303,7 +1316,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
             else state.fireGuard=function():Boolean {return false;};
             tickDeferred(2);
             check(state.pendingFire==undefined && u.__deferredShots==0
-                && u.mp==500 && packs==10 && state.nextFireTime==0,
+                && u.mp==500 && packs==10 && ShootCore.getCadence(u,ShootCore.subweaponParams).manualDue==0,
                 "invalid action retires before readiness: "+kind+" missing="+missing);
             check(org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel.I().getActiveTaskCount()==0,
                 "invalid action leaves no real retry task: "+kind+" missing="+missing);
@@ -1334,11 +1347,12 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
         ShootCore.cleanup(u);
 
         u=deferredUnit();LongGunSubWeaponCore.requestShoot(u);
-        u.长枪副武器状态.nextFireTime=getTimer()+5000;
-        var deadline:Number=u.长枪副武器状态.nextFireTime;
+        var lane:Object=ShootCore.getCadence(u,ShootCore.subweaponParams);
+        lane.manualDue=_root.server.gameFrame+150;
+        var deadline:Number=lane.manualDue;
         deferredReadyMan(u,true);tickDeferred(2);
         check(u.长枪副武器状态.pendingFire==undefined && u.__deferredShots==0
-            && u.长枪副武器状态.nextFireTime==deadline && u.mp==500 && packs==10,
+            && ShootCore.getCadence(u,ShootCore.subweaponParams)===lane && lane.manualDue==deadline && u.mp==500 && packs==10,
             "ready callback retires but cannot bypass an intervening real cooldown");
         ShootCore.cleanup(u);
     }

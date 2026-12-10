@@ -5,7 +5,10 @@
 
 _root.装备生命周期函数.GM6_LYNX初始化 = function(ref, param) {
     var actor:MovieClip = ref.自机;
-    var rig:MovieClip = actor.长枪_引用;
+    var slot:String = ref.装备类型 || "长枪";
+    ref.装备类型 = slot;
+    ref.gunString = slot + "_引用";
+    var rig:MovieClip = actor[ref.gunString];
 
     ref.basicReward = (param.basicReward != undefined) ? param.basicReward : 1; // 基础奖励
     ref.eliteReward = (param.eliteReward != undefined) ? param.eliteReward : 3; // 精英奖励
@@ -34,7 +37,7 @@ _root.装备生命周期函数.GM6_LYNX初始化 = function(ref, param) {
     ref.pendingFire = false; // 展开完成后立刻射击
 
     // 初始根据姿态定状态
-    var isRifle = (actor.攻击模式 == "长枪");
+    var isRifle = EquipmentFireIntent.isHeld(actor, ref.装备类型);
     if (isRifle) {
         // 需要展开到 15
         ref.state = ref.STATE_EXPAND;
@@ -47,12 +50,10 @@ _root.装备生命周期函数.GM6_LYNX初始化 = function(ref, param) {
     if (rig)
         rig.gotoAndStop(ref.curFrame);
 
-    PlacementVisual.hookVisualUpdate(actor, "长枪_引用", ref, _root.装备生命周期函数.GM6_LYNX视觉更新);
+    PlacementVisual.hookVisualUpdate(actor, ref.gunString, ref, _root.装备生命周期函数.GM6_LYNX视觉更新);
 
-    // 订阅“长枪射击”
-    actor.dispatcher.subscribe("processShot", function(owner:MovieClip, weaponType:String) {
-        if (!EquipmentFireIntent.isMainLongGunProcessShot(actor, weaponType))
-            return;
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, null, null, true);
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.onProcessShot(ref, function(current:Object):Void {
 
         if (ref.state == ref.STATE_READY) {
             ref.state = ref.STATE_FIRE;
@@ -69,10 +70,9 @@ _root.装备生命周期函数.GM6_LYNX初始化 = function(ref, param) {
         }
     });
 
-    actor.dispatcher.subscribe("enemyKilled", function(hitTarget:MovieClip, bullet:MovieClip) {
-
-
-        if (bullet.子弹种类 === actor.长枪属性.bullet) {
+    var onKill:Function = function(hitTarget:MovieClip, bullet:Object):Void {
+        if (ref.gunBinding != null && bullet.gunLifecycleSource !== ref.gunBinding.killStamp) return;
+        if (bullet.子弹种类 === actor[slot + "属性"].bullet) {
             var level:Number = Math.max(0, UnitUtil.getEliteLevel(hitTarget));
             var rewardBulletCount:Number = EliteTierReward.resolve(hitTarget, ref.basicReward, ref.eliteReward, ref.bossReward);
 
@@ -81,16 +81,13 @@ _root.装备生命周期函数.GM6_LYNX初始化 = function(ref, param) {
 
             effect._xscale = effect._yscale = 20;
             effect.动画.gotoAndPlay(level + 1); // 根据精英等级播放不同动画
-            org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime.addReward(actor, "长枪", rewardBulletCount);
-            var fireCount:Number = actor.长枪.value.shot;
-            var cap:Number = actor["长枪弹匣容量"];
-            // 分来源上限由 WeaponAmmoRuntime 控制；奖励不挤占合法留膛/幽灵配额。
-            var bulletDisplayCount = cap - fireCount;
-            EquipmentFireIntent.publishMainLongGunUpdateBullet(actor.dispatcher, actor, "长枪射击中", bulletDisplayCount);
+            org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime.addReward(actor, slot, rewardBulletCount);
+            actor.dispatcher.publish("updateBullet", actor, slot + "射击中",
+                MagazineFrameSync.remaining(ref), slot == "手枪2" ? "子弹数_2" : "子弹数", slot);
         }
-
-
-    });
+    };
+    if (ref.gunBinding != null) org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.subscribe(ref, "enemyKilled", onKill);
+    else actor.dispatcher.subscribe("enemyKilled", onKill);
 };
 
 
@@ -101,11 +98,11 @@ _root.装备生命周期函数.GM6_LYNX周期 = function(ref) {
     if (!EquipmentTick.open(ref)) return;
 
     var actor:MovieClip = ref.自机;
-    var rig:MovieClip = actor.长枪_引用;
+    var rig:MovieClip = actor[ref.gunString];
     if (!rig)
         return;
 
-    var isRifle = (actor.攻击模式 == "长枪");
+    var isRifle = EquipmentFireIntent.isHeld(actor, ref.装备类型);
 
     // 顶层姿态守护：非长枪 -> 强制收起（互斥切换，清空待射）
     if (!isRifle && ref.state != ref.STATE_COLLAPSE) {
@@ -168,7 +165,7 @@ _root.装备生命周期函数.GM6_LYNX周期 = function(ref) {
 };
 
 _root.装备生命周期函数.GM6_LYNX视觉更新 = function(ref:Object) {
-    var rig:MovieClip = ref.自机.长枪_引用;
+    var rig:MovieClip = ref.自机[ref.gunString];
     if (!rig) return;
     rig.gotoAndStop(ref.curFrame);
 };

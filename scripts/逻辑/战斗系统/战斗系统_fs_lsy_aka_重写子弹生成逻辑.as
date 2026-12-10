@@ -81,7 +81,7 @@ _root.子弹区域shoot = function(声音, 霰弹值, 子弹散射度, 发射效
 	_root.子弹区域shoot传递(子弹属性);
 }
 
-_root.子弹区域shoot传递 = function(Obj){
+_root.子弹区域shoot传递 = function(Obj, shotReceipt:Object){
     //暂停判定
     if (_root.暂停 || isNaN(Obj.子弹威力)) return;
 
@@ -104,7 +104,7 @@ _root.子弹区域shoot传递 = function(Obj){
     BulletFactory.prepareBulletData(Obj, shooter);
 
     // 创建子弹
-    var bulletInstance = BulletFactory.createBullet(Obj, shooter, shootingAngle);
+    var bulletInstance = BulletFactory.createBullet(Obj, shooter, shootingAngle, shotReceipt);
     // _root.服务器.发布服务器消息(ObjectUtil.stringify(bulletInstance));
 
     // 创建发射效果和音效

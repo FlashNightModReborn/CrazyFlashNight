@@ -1,0 +1,559 @@
+{
+  "schema": "cfn-fire-cadence-lifecycle-review.v1",
+  "reviewedBaseline": "9df8d9c9aa1a2e1a413c7d346541ff1ec8a589d3",
+  "meaning": "Source-reviewed classifications, not a native runtime proof. Re-run inventory-lifecycle.py to bind current data and source hashes.",
+  "reviews": {
+    "P90": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/P90.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "P90战术版": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/P90.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "Kel-Tec-P50": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/P90.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "P90印花集": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/P90.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "钛合金P90": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/P90.as",
+        "scripts/逻辑/装备函数/枪械激光瞄准.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_special",
+      "note": "每成功processShot回3MP；新增提交数提高回能次数，资源收益异常项"
+    },
+    "XM556-OC-Overlord": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/XM556-OC-Overlord.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "XM556-H-Stinger": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/XM556_H_Stinger.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "战术版莫斯伯格590": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/装备光源.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "Origin12战术版": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/装备光源.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "Vepr12紧凑改装型": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/装备光源.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "AR57": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/AR57.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "XM556-Preview": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/XM556_Microgun.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "XM556-Microgun": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/XM556_Microgun.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "XM214-CageFrame": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/XM214-CageFrame.as"
+      ],
+      "normalCadence": "runtime_override",
+      "pelletBudget": "dynamic",
+      "status": "source_reviewed_special",
+      "note": "interval15→lifecycle150；man缓存初始化路径相关；每发split6..12；额外扣split−1；不得报单一精确DPS"
+    },
+    "M134": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/M134.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "M134暴力版": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/M134.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "M134暴力版的PIG版": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/M134.as",
+        "scripts/逻辑/装备函数/M134暴力版.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_special",
+      "note": "NPC周期自动抡枪中断持续开火；技能动作需排除于连续理论模型"
+    },
+    "等离子切割机": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/等离子切割机.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "special",
+      "status": "source_reviewed_special",
+      "note": "近战弹体、击杀奖励和旁路追加等离子弹；持续DPS非独立射击乘法"
+    },
+    "GM6_LYNX": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/GM6_LYNX.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_special",
+      "note": "击杀回弹，含换弹均值必须带击杀序列"
+    },
+    "战术巴雷特": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/通用装备函数.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "static",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "通用拖影只添加渲染trail，不写射击周期或弹药"
+    },
+    "RPG": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/RPG.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "RPG7V2": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/RPG.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "PF98A": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/PF98A.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "RPG28": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/RPG28.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "XM25": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/XM25.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "static",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "锁定等级、激光旋转与框选显示；本生命周期不改发射周期/弹量，命中与制导不由静态DPS覆盖"
+    },
+    "RShG4": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/RShG4.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "RShG4Я": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/RShG4Я.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "static",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "外露弹头与draw/fire/reload视觉状态机只读capacity/shot；不写弹药，不阻止射击"
+    },
+    "FSC7": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/RPG.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "XPML21 火箭发射器": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/萨姆武器组.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "static",
+      "status": "source_reviewed_special",
+      "note": "普通射击标准链；制导升级的专属salvo不可套普通DPS"
+    },
+    "XPML21 制导火箭发射器": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/萨姆武器组.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as"
+      ],
+      "normalCadence": "standard_plus_skill_salvo",
+      "pelletBudget": "skill_salvo_max5",
+      "status": "source_reviewed_special",
+      "note": "tryFireSalvo直接区域shoot最多5枚火箭，另行提交弹药与MP；技能合同不是普通借射"
+    },
+    "SBC 大炮": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/SBC大炮.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as"
+      ],
+      "normalCadence": "standard_gate_charge_release",
+      "pelletBudget": "stage_dependent_damage",
+      "status": "source_reviewed_special",
+      "note": "player按住蓄力、松键unit.攻击经标准门禁，分阶段弹速/威力/穿透/自爆；NPC沿标准首阶段"
+    },
+    "追月连弩": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/追月连弩.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "G1111": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/G1111.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "dynamic",
+      "status": "source_reviewed_special",
+      "note": "变形/铁枪之锋更换弹种、split与伤害；充能额外直伤"
+    },
+    "M249": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/M249.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "PKM机枪": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/M249.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "NEGEV": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/NEGEV.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "QJZ171": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/枪械射击动画.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "static",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "processShot仅重置有限击发动画；周期更新视觉，不改弹药/伤害/周期"
+    },
+    "钛合金QJZ171": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/枪械射击动画.as",
+        "scripts/逻辑/装备函数/枪械激光瞄准.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "static",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "有限击发动画与激光投影均不写战斗数值；激光引用同一火控观察口"
+    },
+    "PKM战术版": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/NEGEV.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "双面雷神": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/双面雷神.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "dynamic",
+      "status": "source_reviewed_special",
+      "note": "狙击模式预射击事件覆写split，枪械师/动作仍独立核"
+    },
+    "吉他喷火器": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/吉他喷火.as"
+      ],
+      "normalCadence": "runtime_override",
+      "pelletBudget": "dynamic",
+      "status": "source_reviewed_special",
+      "note": "模式覆写interval与split，原生战技演出有直调提交"
+    },
+    "铁枪": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/铁枪.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "muzzle_form_unverified",
+      "status": "source_reviewed_special",
+      "note": "生命周期不改interval或split；变形切枪口与持久形态，枪口下XFL弹种行为需原生取证"
+    },
+    "wa90变形款": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/wa90变形款.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_special",
+      "note": "变形切换枪口；已检出脚本无周期/弹量覆写，未证明所有SWF消费者"
+    },
+    "A-24 毁灭者": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/萨姆武器组.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "pierce_detonation",
+      "status": "source_reviewed_special",
+      "note": "标准射击wrapper按发注入穿透/爆破上下文，后坐纯视觉；伤害不能仅以直击预算代表"
+    },
+    "G11": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/G11.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "G111": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/G111.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "special",
+      "status": "source_reviewed_special",
+      "note": "充能状态由主动战技消费者使用，常规枪周期不改"
+    },
+    "XL2 激光枪": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/萨姆武器组.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "heat_damage",
+      "status": "source_reviewed_special",
+      "note": "标准射击成功后interval/2000积热，脉冲威力最高乘1.35；停火宽限ceil只控制散热，不决定射击"
+    },
+    "XL2 死亡激光枪": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/萨姆武器组.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "ray_or_heat_damage_extra_ammo",
+      "status": "source_reviewed_special",
+      "note": "普通脉冲积热；死亡射线split1威力×4且成功后额外最多consume2发，变形重置热态"
+    },
+    "僵尸割草机": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/僵尸割草机.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "special",
+      "status": "source_reviewed_special",
+      "note": "近战长枪区域判定，非普通弹体射速DPS"
+    },
+    "暴君收割机": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/僵尸割草机.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "special",
+      "status": "source_reviewed_special",
+      "note": "同僵尸割草机区域判定生命周期"
+    },
+    "混凝土切割机": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/混凝土切割机.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "special",
+      "status": "source_reviewed_special",
+      "note": "超载改伤害类型；区域判定及主动战技特殊"
+    },
+    "MACSIII": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/MACSIII.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "melee_area_overload",
+      "status": "source_reviewed_special",
+      "note": "主枪区域近战及超载斩杀/吸血/自伤，超载结束重新初始化射击；不直接改interval，但预算不是单弹DPS"
+    },
+    "火药燃气液压打桩机": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/火药燃气液压打桩机.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/PileBunkerClassicController.as"
+      ],
+      "normalCadence": "standard",
+      "pelletBudget": "melee_alias",
+      "status": "source_reviewed_special",
+      "note": "原枪链保留；额外空刀槽alias及狂野锤投影经刀口生产者，不是额外枪械提交"
+    },
+    "雷明登870双态型": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/双态870.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Dual870Controller.as"
+      ],
+      "normalCadence": "standard_shared_gate",
+      "pelletBudget": "shell_form",
+      "status": "source_reviewed_special",
+      "note": "同实际物品切slugForm，六帧抬枪仅视觉且可中断；立即投影目标弹型，冷却应留在原通道"
+    },
+    "XM1014战术版": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/装备光源.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "Six12-Matryoshka": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/Six12_Matryoshka.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_special",
+      "note": "每次预射击交替枪口；物理起点改变而周期不改"
+    },
+    "Jackhammer": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/Jackhammer.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "special",
+      "status": "source_reviewed_special",
+      "note": "充能换战技/借射，常规枪周期不改"
+    },
+    "AA12战术版": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/装备光源.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "特勤霰弹枪": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/装备光源.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    },
+    "Vepr12战术版": {
+      "sourceFiles": [
+        "scripts/逻辑/装备函数/装备光源.as"
+      ],
+      "normalCadence": "unchanged_base",
+      "pelletBudget": "unchanged",
+      "status": "source_reviewed_no_cadence_override",
+      "note": "生命周期只观察射击/弹药或维护表现；常规射速仍沿共享枪械链"
+    }
+  }
+}

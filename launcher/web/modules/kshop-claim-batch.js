@@ -21,7 +21,11 @@
         var _isOpen = options.isOpen || function() { return true; };
         var _canStartWrite = options.canStartWrite || function() { return true; };
         var _toast = options.toast || function() {};
-        var _messageForError = options.messageForError || function(scope, error) { return error; };
+        var _messageForError = options.messageForError || function(scope, error) {
+            return (typeof PlayerCopy !== 'undefined' && PlayerCopy)
+                ? PlayerCopy.text(error, {domain:'kshop', verb:'批量领取', fallback:'批量领取失败，请重试。'})
+                : '批量领取失败，请重试。';
+        };
         var _applyResult = options.applyResult || function() {};
         var _renderOwned = options.renderOwned || function() {};
         var _refreshControls = options.refreshControls || function() {};
@@ -140,7 +144,7 @@
             if (_button) _button.disabled = _blocked || _selectionSize < 2;
             syncCheckboxes();
             if (_hint && multiActive()) {
-                _hint.textContent = _blocked ? '当前有写入或同步进行中，暂不可批量领取' : selectionHint();
+                _hint.textContent = _blocked ? '正在同步或处理上一项操作，暂不可批量领取' : selectionHint();
             }
         }
 
@@ -177,7 +181,7 @@
             var operationId = nextOperationId();
             var inventoryWrite = _inventoryCoordinator.beginExternalWrite('shop.claimBatch');
             if (!inventoryWrite) {
-                _toast('背包尚未同步或正在处理另一笔写入。', 'warning');
+                _toast('背包仍在同步或处理上一项操作，请稍后再领取。', 'warning');
                 return;
             }
             if (!_coordinator.claimBatch(operationId, frozenRows, function(resp) {
@@ -202,13 +206,13 @@
                         _toast('批量领取已成功，但背包刷新失败；请点击“重试库存同步”。', 'warning', {silent:true});
                         _cue('success');
                     } else {
-                        _toast(_messageForError('claimBatch', resp.error), 'error', {silent:true});
+                        _toast(_messageForError('claimBatch', resp.error), 'error', {silent:true, code:resp.error, domain:'kshop'});
                         _cueForError(resp.error);
                     }
                 })) return;
             })) {
                 _inventoryCoordinator.completeExternalWrite(inventoryWrite, false);
-                _toast('商城正在处理另一笔写入，请稍后再领取。', 'warning');
+                _toast('商城正在处理上一项操作，请稍后再领取。', 'warning');
                 return;
             }
             // 仅在写入已正式接纳后消费本次已派发的条目，避免繁忙阻断或未发条目丢失。

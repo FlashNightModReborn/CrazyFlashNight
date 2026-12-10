@@ -4,6 +4,7 @@
 
 _root.装备生命周期函数.双面雷神初始化 = function(ref:Object, param:Object) {
     var target:MovieClip = ref.自机;
+    ref.gunString = ref.装备类型 + "_引用";
 
     /* ---------- 1. 帧常量定义 ---------- */
     ref.RIFLE_START = param.rifleStartFrame || 1;      // 步枪起始帧
@@ -34,31 +35,20 @@ _root.装备生命周期函数.双面雷神初始化 = function(ref:Object, para
     ref.weaponValue  = wv;
     wv.isSniperMode  = ref.isSniperMode;
 
-    /* ---------- 6. 射击事件监听 ---------- */
-    target.dispatcher.subscribe("长枪射击", function() {
-        if (target.攻击模式 !== "长枪") return;
-        var prop:Object = target.man.子弹属性;
+    org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, _root.装备生命周期函数.双面雷神准备射击);
+    PlacementVisual.hookVisualUpdate(target, ref.gunString, ref, _root.装备生命周期函数.双面雷神视觉更新);
+};
 
-        // 根据当前形态设置武器属性
-        if (ref.isSniperMode) {
-            // 狙击枪模式
-            prop.霰弹值 = ref.sniperSplit;
-        } else {
-            // 步枪模式 - 使用默认值
-        }
-
-        // 同步模式状态到自机
-        target.isSniperMode = ref.isSniperMode;
-    });
-
-    PlacementVisual.hookVisualUpdate(target, "长枪_引用", ref, _root.装备生命周期函数.双面雷神视觉更新);
+_root.装备生命周期函数.双面雷神准备射击 = function(ref:Object, muzzle:MovieClip, props:Object) {
+    if (ref.isSniperMode) props.霰弹值 = ref.sniperSplit;
+    if (ref.装备类型 == "长枪") ref.自机.isSniperMode = ref.isSniperMode;
 };
 
 /*--------------------------------------------------------
  * 视觉函数 - 纯写 mc 属性（幂等）
  *------------------------------------------------------*/
 _root.装备生命周期函数.双面雷神视觉更新 = function(ref:Object) {
-    var 长枪:MovieClip = ref.自机.长枪_引用;
+    var 长枪:MovieClip = ref.自机[ref.gunString];
     if (!长枪) return;
     长枪.gotoAndStop(ref.currentFrame);
 };
@@ -74,7 +64,7 @@ _root.装备生命周期函数.双面雷神周期 = function(ref:Object) {
 
     // 武器未激活：复位到对应形态的稳定帧（END 而非 START），清变形状态。
     // 用 END 避免 SNIPER_START 与 RIFLE_END 同帧导致 sniper 待机视觉看着像 rifle 终态。
-    if (自机.攻击模式 !== "长枪") {
+    if (ref.装备类型 != "长枪" || 自机.攻击模式 !== "长枪") {
         ref.isTransforming = false;
         ref.currentFrame = ref.isSniperMode ? ref.SNIPER_END : ref.RIFLE_END;
         _root.装备生命周期函数.双面雷神视觉更新(ref);

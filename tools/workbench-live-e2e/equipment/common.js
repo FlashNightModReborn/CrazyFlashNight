@@ -71,6 +71,7 @@ const PRODUCTION_SURFACE_FILES = Object.freeze([
   "launcher/web/modules/perf-frame-limiter.js",
   "launcher/web/modules/bridge.js",
   "launcher/web/modules/uidata.js",
+  "launcher/web/modules/player-feedback-copy.js",
   "launcher/web/modules/toast.js",
   "launcher/web/modules/cursor-feedback.js",
   "launcher/web/modules/lazy-loader.js",

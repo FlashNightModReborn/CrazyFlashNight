@@ -332,7 +332,7 @@ var EquipmentTuningView = (function() {
         if (announce !== false && projection.reason
                 && projection.reason !== this._interactionAnnouncement) {
             this._interactionAnnouncement = projection.reason;
-            this._toast(projection.reason);
+            this._toast(projection.reason, 'warning');
         }
         return false;
     };
@@ -359,7 +359,7 @@ var EquipmentTuningView = (function() {
         this._diagnosticSequence = 0;
         panelInstanceId = EquipmentTuningRuntime.safeToken(panelInstanceId);
         if (!panelInstanceId) {
-            this._status = '面板会话无效，请重新打开';
+            this._status = '界面内容已过期，请重新打开';
             this.render({preserveScroll:false});
             return false;
         }
@@ -368,7 +368,7 @@ var EquipmentTuningView = (function() {
             + Math.floor(Math.random() * 0x7fffffff).toString(36)).replace(/[^A-Za-z0-9._-]/g, '');
         this._createTooltipScope();
         var opened = this._mux.openSession(this._panelInstanceId, this._viewSessionId);
-        this._status = opened ? '请选择左侧背包装备' : '无法建立调制会话';
+        this._status = opened ? '请选择左侧背包装备' : '无法打开装备调制，请重新打开';
         this._emit();
         this.render({preserveScroll:false});
         return opened;
@@ -429,7 +429,7 @@ var EquipmentTuningView = (function() {
         this._modFilterPath = defaultModFilterPath(); this._modSearchQuery = ''; this._replaceCandidateKey = ''; this._replaceCandidateName = '';
         this._resetInfoPanel(); this._quickCommitIntent = this._modIntent = this._previewFocusIntent = this._detailScrollAnchor = null;
         this._interactionAnnouncement = ''; this._clearCustomizationMode();
-        this._status = '调制会话已关闭'; this._emit(); this.render({preserveScroll:false});
+        this._status = '已退出装备调制'; this._emit(); this.render({preserveScroll:false});
     };
 
     TuningView.prototype.destroy = function() {
@@ -898,7 +898,7 @@ var EquipmentTuningView = (function() {
                 self._resetReplacementAfterCommit(committedOperation);
                 self._lastCommitCallId = '';
                 self._setModIntentPhase('committed_syncing');
-                self._status = noOp ? '无变化，未写入存档'
+                self._status = noOp ? '装备无变化，未做改动'
                     : self._modIntent
                         ? self._modIntentStatus('committed_syncing')
                         : '提交成功，正在刷新背包';
@@ -912,7 +912,7 @@ var EquipmentTuningView = (function() {
                         committedSnapshot
                     );
                 })) return;
-                self._toast(noOp ? '两件装备强化度相同，无需写入。' : '装备调制已提交。', noOp ? 'info' : 'success');
+                self._toast(noOp ? '两件装备强化度相同，无需交换。' : '装备调制已提交。', noOp ? 'info' : 'success');
                 return;
             }
             self._preview = null;
@@ -929,7 +929,7 @@ var EquipmentTuningView = (function() {
             } else {
                 self._lastCommitCallId = '';
                 self._modIntent = null;
-                self._status = self._stickyErrorStatus = errorMessage(response && response.error, response); self._toast(self._status, 'error');
+                self._status = self._stickyErrorStatus = errorMessage(response && response.error, response); self._toast(self._status, 'error', response && response.error ? {code:response.error, domain:'equipment-tuning'} : undefined);
                 var staleLease = response && (response.error === 'stale_state' || response.error === 'stale_lease');
                 if (!self._finishInventoryWrite(inventoryWrite, !!staleLease, function(refreshResult) {
                     if (staleLease) self._afterInventoryRefresh('', false, refreshResult);

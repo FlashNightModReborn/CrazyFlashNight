@@ -312,84 +312,11 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
                 return;
             }
 
-            // 半自动射速间隔防御（仅玩家控制单位）
-            var isSemiAuto:Boolean = that[singleShotProp] && (TargetCacheManager.findHero() === parentRef);
             if (parentRef[semiLockProp]) return;
-            var rateKey:String = parentRef._name + "_" + timerProp;
-            if (ShootCore._lastShotTimes[rateKey]) return;
+            var params:Object = weaponType == "手枪2" ? ShootCore.secondaryParams : ShootCore.primaryParams;
+            ShootCore.startChannel(parentRef, that, params, weaponType, that[speedProp],
+                that[singleShotProp] && TargetCacheManager.findHero() === parentRef, null);
 
-            // 双枪入口与单武器、持续回调共用等级公式，首次续发和重新点按不能提前取得满级倍率。
-            var hasGunslingerSkill:Boolean = isSemiAuto && parentRef.被动技能 && parentRef.被动技能.枪械师 && parentRef.被动技能.枪械师.启用;
-            var interval:Number = that[speedProp];
-            var gunslingerLevel:Number = hasGunslingerSkill ? (parentRef.被动技能.枪械师.等级 || 1) : 1;
-            var tapInterval:Number = hasGunslingerSkill ? (interval * ShootCore.calcGunslingerTapMultiplier(gunslingerLevel)) : interval;
-            var holdInterval:Number = hasGunslingerSkill ? (interval * ShootCore.calcGunslingerHoldMultiplier(gunslingerLevel)) : interval;
-
-            // 枪械师半自动：当连射链存在时，交由链任务驱动下一发
-            if (hasGunslingerSkill && parentRef[gunslingerChainProp] != null) {
-                return;
-            }
-
-            var dispatchInterval:Number = hasGunslingerSkill && parentRef[gunslingerChainProp + "_handoff"] === "held" ? holdInterval : tapInterval;
-            var continueShooting:Boolean = that[continueMethodName](parentRef, weaponType, interval, that, dispatchInterval, true);
-            if (continueShooting) {
-                if (hasGunslingerSkill) {
-                    delete parentRef[gunslingerChainProp + "_handoff"];
-                    // 枪械师技能：半自动可连射
-                    // 1) 点按收益：以 tapInterval 作为最小射击间隔
-                    ShootCore.armRateLimit(parentRef, timerProp, tapInterval);
-                    parentRef[shootingFlagProp] = false;
-                    var recoilTime:Number = Math.min(interval, 300) * ShootCore.calcGunslingerRecoilMultiplier(gunslingerLevel);
-                    ShootCore.scheduleRecoil(parentRef, timerProp, recoilTime, shootingFlagProp);
-
-                    // 2) 按住自动：注册连射链（固定 holdInterval 间隔）
-                    parentRef[gunslingerChainProp] = EnhancedCooldownWheel.I().addTask(
-                        ShootCore._gunslingerDualGunContinuousShoot,
-                        holdInterval,
-                        false,
-                        parentRef,
-                        that,
-                        weaponType,
-                        interval,
-                        continueMethodName,
-                        shootingFlagProp,
-                        actionFlagName,
-                        timerProp,
-                        gunslingerChainProp
-                    );
-
-                    // 3) 轮询检测按键释放
-                    var existingPoll = parentRef[gunslingerReleasePollProp];
-                    if (existingPoll != null) {
-                        EnhancedCooldownWheel.I().removeTask(existingPoll);
-                        delete parentRef[gunslingerReleasePollProp];
-                    }
-                    parentRef[gunslingerReleasePollProp] = EnhancedCooldownWheel.I().addTask(
-                        ShootCore._pollGunslingerRelease,
-                        33,
-                        true,
-                        parentRef,
-                        gunslingerReleasePollProp,
-                        gunslingerChainProp,
-                        actionFlagName
-                    );
-                } else if (isSemiAuto) {
-                    // 普通半自动模式：仅射击一发，使用两阶段冷却防止连续触发
-                    ShootCore.armRateLimit(parentRef, timerProp, interval);
-                    parentRef[shootingFlagProp] = false;
-                    ShootCore.scheduleRecoil(parentRef, timerProp, Math.min(interval, 300), shootingFlagProp);
-                    ShootCore.armSemiLock(parentRef, timerProp, interval, actionFlagName);
-                } else if (parentRef[shootingFlagProp]) {
-                    // 全自动模式：注册持续射击循环任务
-                    ShootCore.removeStoredTask(parentRef, timerProp);
-                    parentRef[timerProp] = EnhancedCooldownWheel.I().addTask(
-                        that[continueMethodName],
-                        interval,
-                        true,
-                        parentRef, weaponType, interval
-                    );
-                }
-            }
         };
     }
     
