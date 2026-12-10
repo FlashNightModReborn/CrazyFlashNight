@@ -36,7 +36,6 @@ ADJUSTED_HEAD_ART = {
 }
 # Redrawn parts: symbol name -> (SVG, top-level group ids, uniform fit).
 PART_ART = {
-    '阿蒙/二阶段/Symbol 253': (ROOT / 'tools/amon-assets/art/amon-claw-p2-253.svg', ('c253',), None),
     '阿蒙/二阶段/Symbol 254': (ROOT / 'tools/amon-assets/art/amon-claw-p2-254.svg', ('c254',), None),
 }
 JAW = '阿蒙/二阶段/Symbol 251'
