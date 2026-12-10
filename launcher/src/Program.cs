@@ -2239,6 +2239,7 @@ class Program
             form, form.FlashHostPanel, form.GetFlashHwnd,
             () => !form.IsShutdownAdmissionClosed && launchFlow != null && launchFlow.CurrentState == "Ready"
                 && launchFlow.RevealPerformed
+                && (panelHost == null || !panelHost.HasPresentationHandoff)
                 && (panelHost == null || !panelHost.IsPanelOpen || panelHost.SceneSettlementLoading || panelHost.BookshelfReturnLoading),
             message => toastSink.AddMessage(message), projectRoot,
             () => launchFlow != null && (launchFlow.CurrentState == "Embedding"
@@ -2248,6 +2249,8 @@ class Program
             opaqueHudEnabled:workerPolicy==null && playerInfoFixtureCase==null,
             isAppActive:() => form.ActivationState.IsAppActive && !form.ActivationState.IsMinimized,
             shakeCatalog:worldShakeCatalog);
+        worldCompositor.PresentationContextRetired = reason => commandRouter.CancelAllPanelNavigationIntents(reason);
+        if(panelHost!=null) panelHost.PanelChanged += (_, _) => worldCompositor.SynchronizePresentationOwnership();
         windowManager.CaptureOwnsLayout = () => worldCompositor.OwnsFlashLayout;
         captureKeyboardReady = () => !worldCompositor.KeyboardBlockRequested;
         var physicalHook=form.GetPanelEscapeSource() as KeyboardHook;
@@ -2295,7 +2298,10 @@ class Program
             heartbeat.Tick+=delegate {refreshPassiveAdmission();r1.Heartbeat();};
             heartbeat.Start();
             form.FormClosed+=delegate {heartbeat.Stop();heartbeat.Dispose();windowManager.PassiveForegroundChanged-=refreshPassiveAdmission;r1.ObserveSourceLost("session_closed");windowManager.StopPassiveFocusAudit();};
-            if (panelHost != null) panelHost.FocusAdmissionChanged = worldCompositor.SynchronizeInputAdmission;
+            if (panelHost != null) panelHost.FocusAdmissionChanged = () => {
+                worldCompositor.SynchronizePresentationOwnership();
+                worldCompositor.SynchronizeInputAdmission();
+            };
             void observeActivation(bool active)
             {
                 if (!active)

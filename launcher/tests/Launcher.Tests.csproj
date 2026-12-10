@@ -17,7 +17,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="TooltipService.Host/**/*.cs;UnitLife.Portable/**/*.cs;BalanceSummary.Portable/**/*.cs" />
+    <Compile Remove="TooltipService.Host/**/*.cs;UnitLife.Portable/**/*.cs;BalanceSummary.Portable/**/*.cs;RecoveryLifecycle.Host/**/*.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="Xunit.SkippableFact" PrivateAssets="all" />

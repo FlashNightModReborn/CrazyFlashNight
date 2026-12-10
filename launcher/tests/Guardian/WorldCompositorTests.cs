@@ -36,7 +36,7 @@ namespace CF7Launcher.Tests.Guardian {
             Assert.False(bridge.Accept(wrong));
             Assert.True(bridge.Accept(old));
             epoch=0;
-            bridge.Release(2,source,4,160);
+            bridge.ReleaseOwned(160);
             epoch=2;
             bridge.Pump(300);
             Assert.Equal(2,(int)wire["connection"]);
@@ -90,7 +90,7 @@ namespace CF7Launcher.Tests.Guardian {
         }
 
         [Fact]
-        public void EndingWaitOnAnotherSourceCanLeaveThePreviousHoldWithoutARelease()
+        public void VerifiedRecoveryReleasesTheOwnedClaimEvenAfterSceneChanges()
         {
             using var owner=new GuardianForm();
             using var controller=RenderController(owner);
@@ -103,10 +103,12 @@ namespace CF7Launcher.Tests.Guardian {
             controller.BeginCaptureWait(CaptureWaitReason.GeometryInvalid,false);
             SetTransitionScene(controller,11);
             controller.EndCaptureWait();
-            Assert.True((bool)Assert.Single(sent)["hold"]);
+            Assert.Equal(2,sent.Count);
+            Assert.False((bool)sent[1]["hold"]);
+            Assert.Equal(10,(long)sent[1]["scene"]); // release original exact owner, not the new scene
             Assert.Equal("None",(string)JObject.FromObject(controller.PauseDiagnostics())["waitReason"]);
             bridge.Pump(double.MaxValue);
-            Assert.True(JToken.DeepEquals(sent[0],sent[1]));
+            Assert.True(JToken.DeepEquals(sent[1],sent[2]));
         }
 
         private static object TransitionPaint(WorldCompositorController controller) =>
@@ -192,7 +194,7 @@ namespace CF7Launcher.Tests.Guardian {
         [InlineData(482,"LOW",2)]
         public void ProvenRefreshKeepsKeyboardThroughCommonPresentationWait(int height,string quality,int effects)
         {
-            using var owner=new Form(); using var c=RenderController(owner);
+            using var owner=new Form(); using var c=RenderController(owner,()=>100d);
             var view=ProvenView();
             c.ApplyRenderSelection(new RenderSelection(3,height,quality,effects),0,_=>{});
             SetRenderField(c,"_appliedHeight",540);
@@ -200,7 +202,6 @@ namespace CF7Launcher.Tests.Guardian {
             c.BeginBudgetWait(view,true);
             var reason=CaptureWaitReason.RenderRefresh;
             Assert.True(c.CaptureInputBlocked); Assert.False(c.KeyboardBlockRequested);
-            SetRenderField(c,"_geometryWaitStartedMs",100d);
             c.BeginCaptureWait(reason,false);
             c.ObserveRefreshDeadline(reason,true,799.99);
             Assert.True(c.CaptureInputBlocked); Assert.False(c.KeyboardBlockRequested);
@@ -214,7 +215,7 @@ namespace CF7Launcher.Tests.Guardian {
         [InlineData("viewport")] [InlineData("dpi")] [InlineData("modal_or_transition")]
         public void RealIdentityLossImmediatelyEscalatesAndCannotBeDowngraded(string invalidated)
         {
-            using var owner=new Form(); using var c=RenderController(owner);
+            using var owner=new Form(); using var c=RenderController(owner,()=>10d);
             var view=ProvenView();
             var changed=invalidated switch {
                 "scene" => view with {Scene=4}, "flash" => view with {Source=new IntPtr(86)},
@@ -224,21 +225,19 @@ namespace CF7Launcher.Tests.Guardian {
                 "viewport" => view with {Output=new Rectangle(160,75,1600,900)}, "dpi" => view with {Dpi=96}, _=>view
             };
             c.BeginCaptureWait(CaptureWaitReason.RenderRefresh,true);
-            SetRenderField(c,"_geometryWaitStartedMs",10d);
             var reason=WorldCompositorController.ClassifyRefresh(invalidated=="no_current_P" ? null : view,
                 changed,invalidated!="modal_or_transition");
             Assert.NotEqual(CaptureWaitReason.RenderRefresh,reason);
             c.ObserveRefreshDeadline(reason,true,11);
             c.BeginCaptureWait(CaptureWaitReason.RenderRefresh,false);
             Assert.True(c.CaptureInputBlocked); Assert.True(c.KeyboardBlockRequested);
-            GeometryWait(c,10010);
-            Assert.IsType<TimeoutException>(Assert.Throws<TargetInvocationException>(()=>GeometryWait(c,10011)).InnerException);
+            GeometryWait(c,10009);
+            Assert.IsAssignableFrom<TimeoutException>(Assert.Throws<TargetInvocationException>(()=>GeometryWait(c,10010)).InnerException);
         }
         [Fact] public void OnlyAnOutstandingFreshReceiptEscalatesAtTheFrozenDeadline()
         {
-            using var owner=new Form(); using var c=RenderController(owner);
+            using var owner=new Form(); using var c=RenderController(owner,()=>300d);
             c.BeginCaptureWait(CaptureWaitReason.RenderRefresh,true);
-            SetRenderField(c,"_geometryWaitStartedMs",300d);
             c.ObserveRefreshDeadline(CaptureWaitReason.RenderRefresh,false,1000);
             Assert.False(c.KeyboardBlockRequested);
             c.ObserveRefreshDeadline(CaptureWaitReason.RenderRefresh,true,1000);
@@ -284,33 +283,33 @@ namespace CF7Launcher.Tests.Guardian {
             using var owner=new Form(); using var controller=RenderController(owner);
             SetRenderField(controller,"_startedMs",1d); SetRenderField(controller,"_requiredFrameMs",2d);
             GeometryWait(controller,100000);
-            GeometryWait(controller,110000); // preserve existing strictly-greater 10s limit
-            var error=Assert.Throws<TargetInvocationException>(()=>GeometryWait(controller,110001));
-            Assert.IsType<TimeoutException>(error.InnerException);
+            GeometryWait(controller,109999);
+            var error=Assert.Throws<TargetInvocationException>(()=>GeometryWait(controller,110000));
+            Assert.IsAssignableFrom<TimeoutException>(error.InnerException);
         }
         [Fact] public void RepeatedGeometryFailureDoesNotSlideRecoveryDeadline() {
             using var owner=new Form(); using var controller=RenderController(owner);
             GeometryWait(controller,1000);
-            for(int now=2000;now<=11000;now+=1000) GeometryWait(controller,now);
-            var error=Assert.Throws<TargetInvocationException>(()=>GeometryWait(controller,11001));
-            Assert.IsType<TimeoutException>(error.InnerException);
+            for(int now=2000;now<11000;now+=1000) GeometryWait(controller,now);
+            var error=Assert.Throws<TargetInvocationException>(()=>GeometryWait(controller,11000));
+            Assert.IsAssignableFrom<TimeoutException>(error.InnerException);
         }
         [Fact] public void OverlappingOwnerGeometryEventsCannotExtendRecoveryBudget() {
             using var owner=new Form(); using var controller=RenderController(owner);
+            owner.Show();
             GeometryWait(controller,1000);
             typeof(WorldCompositorController).GetMethod("OnGeometryChanged",BindingFlags.NonPublic|BindingFlags.Instance)
                 .Invoke(controller,new object[]{owner,EventArgs.Empty});
-            GeometryWait(controller,11000);
-            var error=Assert.Throws<TargetInvocationException>(()=>GeometryWait(controller,11001));
-            Assert.IsType<TimeoutException>(error.InnerException);
+            GeometryWait(controller,10999);
+            var error=Assert.Throws<TargetInvocationException>(()=>GeometryWait(controller,11000));
+            Assert.IsAssignableFrom<TimeoutException>(error.InnerException);
         }
-        [Fact] public void SourceResetDoesNotInheritGeometryWaitDeadline() {
+        [Fact] public void SourceResetPreservesTheContinuousDemandDeadline() {
             using var owner=new Form(); using var controller=RenderController(owner);
             GeometryWait(controller,1000); controller.ResetSource();
-            GeometryWait(controller,500000);
-            GeometryWait(controller,510000);
-            var error=Assert.Throws<TargetInvocationException>(()=>GeometryWait(controller,510001));
-            Assert.IsType<TimeoutException>(error.InnerException);
+            GeometryWait(controller,10999);
+            var error=Assert.Throws<TargetInvocationException>(()=>GeometryWait(controller,11000));
+            Assert.IsAssignableFrom<TimeoutException>(error.InnerException);
         }
 
         [Fact] public void CaptureFrameRejectsUnknownExtentRatherThanGuessingAnOrigin()
@@ -463,9 +462,11 @@ namespace CF7Launcher.Tests.Guardian {
             Assert.True(CompleteRender(controller,request,150));
             Assert.Equal(1,calls);
         }
-        internal static WorldCompositorController RenderController(Form owner) {
+        internal static WorldCompositorController RenderController(Form owner,Func<double> clock=null) {
             string root=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","..","..",".."));
-            return new WorldCompositorController(owner,owner,()=>IntPtr.Zero,()=>false,_=>{},root,()=>false,_=>{});
+            var controller=new WorldCompositorController(owner,owner,()=>IntPtr.Zero,()=>true,_=>{},root,()=>false,_=>{},monotonicMs:clock ?? (()=>0d));
+            controller.UpdatePresentationDemand(true,"fixture");
+            return controller;
         }
         private static object PendingRender(WorldCompositorController controller)=>
             typeof(WorldCompositorController).GetField("_renderCompletion",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(controller);
@@ -909,7 +910,7 @@ namespace CF7Launcher.Tests.Guardian {
                 if(Directory.Exists(tempRoot)) Directory.Delete(tempRoot,recursive:true);
             }
         }
-        [Fact] public void NativeSessionAcceptsResizeAndClippedClientHandoffsWhileRejectingInvalidGeometry() {
+        [SkippableFact] public void NativeSessionAcceptsResizeAndClippedClientHandoffsWhileRejectingInvalidGeometry() {
             string root=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","..","..",".."));
             string candidateEnv=Environment.GetEnvironmentVariable("CF7_TEST_SHARED_WORLD_CANDIDATE");
             string modulePath=ResolveNativeCompositorModuleForTest(root,candidateEnv);
@@ -917,7 +918,7 @@ namespace CF7Launcher.Tests.Guardian {
                 string expectedModule=Path.Combine(Path.GetFullPath(candidateEnv),"runtime",NativeCompositorSession.ModuleName);
                 Assert.Equal(expectedModule,modulePath,ignoreCase:true);
             }
-            if(modulePath==null) return;
+            Skip.If(modulePath==null,"Requires an identity-verified native compositor candidate; source-only CI is not WGC evidence.");
 
             using var source=new Form { FormBorderStyle=FormBorderStyle.None,ShowInTaskbar=false,ClientSize=new Size(1280,720) };
             using var output=new Form { FormBorderStyle=FormBorderStyle.None,ShowInTaskbar=false,ClientSize=new Size(1280,720) };

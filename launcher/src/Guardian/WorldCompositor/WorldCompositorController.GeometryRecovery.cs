@@ -10,7 +10,7 @@ internal sealed partial class WorldCompositorController
     private ulong _preparedLayoutRevision=ulong.MaxValue;
     private double _layoutStableAt;
     private Size _coverSize;
-    private bool _recoveryCover, _revealedWorld, _expiredWhileInactive, _retryingGeometry;
+    private bool _recoveryCover, _revealedWorld, _retryingGeometry;
     private RenderSelection _latestRenderSelection;
     private Action<Size> _latestRenderCompletion;
     private bool _hasPendingRenderSelection;
@@ -21,13 +21,81 @@ internal sealed partial class WorldCompositorController
 
     internal object PauseDiagnostics() => new {
         monotonicMs=NowMs(), scene=_frame?.Scene, waitReason=_waitReason.ToString(),
+        demand=_recovery.Demand, transaction=_recovery.Revision, recoveryWaiting=_recovery.Waiting,
+        recoveryElapsedMs=_recovery.Elapsed(NowMs()), recoveryFaulted=_recovery.Faulted,
         passiveKeyboardReady=PassiveKeyboardReady, transitionHeld=_transitionInputHeld,
         presentedScene=_presentedView?.Scene, presentedGeneration=_presentedView?.Generation,
         presentedExtent=_presentedView?.Extent, capture=_capturePause?.Diagnostics()
     };
 
-    private bool DeadlineElapsed(double now) => !double.IsNaN(_geometryWaitStartedMs)
-        && now-_geometryWaitStartedMs>=CaptureRecoveryTimeoutMs;
+    private bool SynchronizePresentationDemand()
+    {
+        bool demand=CanShow();
+        UpdatePresentationDemand(demand, _owner.IsDisposed ? "owner_retired"
+            : !_owner.Visible ? "owner_hidden" : _owner.WindowState==FormWindowState.Minimized ? "owner_minimized"
+            : !_anchor.Visible ? "anchor_hidden" : "presentation_owner");
+        return demand;
+    }
+
+    internal void SynchronizePresentationOwnership()
+    {
+        if(_disposed) return;
+        if(_owner.InvokeRequired) {
+            if(_owner.IsHandleCreated) _owner.BeginInvoke(new Action(SynchronizePresentationOwnership));
+            return;
+        }
+        try { SynchronizePresentationDemand(); }
+        catch(Exception error) { EnterRenderFault("presentation_owner",error); }
+    }
+
+    private void OnPresentationVisibilityChanged(object sender,EventArgs args) => SynchronizePresentationOwnership();
+
+    internal void UpdatePresentationDemand(bool demand,string reason)
+    {
+        double elapsed=_recovery.Elapsed(NowMs());
+        if(!_recovery.SetDemand(demand)) return;
+        _captureRepaint?.Cancel();
+        InvalidatePresentedView();
+        _schedulingAllowed=false;
+        if(!demand) {
+            // Retire timing only. Existing capture pause and business leases stay
+            // owned until a verified new presentation or their own exact teardown.
+            _pendingGeneration=0;
+            _freshItemRequested=false;
+            _wakeCommittedSource=false;
+            SetCaptureActive(false);
+        } else if(_native!=null || CaptureInputBlocked) {
+            BeginCaptureWait(PendingPresentationReason(),true);
+        }
+        LogManager.Log("event=world_compositor_demand phase="+(demand ? "requested" : "retired")
+            +" transaction="+_recovery.Revision+" reason="+reason+" elapsedMs="+elapsed.ToString("F1",System.Globalization.CultureInfo.InvariantCulture)
+            +" waitReason="+_waitReason+" scene="+(_frame?.Scene ?? 0));
+    }
+
+    private void SetCaptureActive(bool active)
+    {
+        if(active==_active) return;
+        if(!active) {
+            _captureRepaint?.Cancel();
+            lock(_weatherCameraLock) _worldShake.ResetCapture();
+        }
+        _native?.Active(active);
+        _active=active;
+        _requiredFrameMs=NowMs();
+        InvalidatePresentedView();
+        if(active) BeginCaptureWait(CaptureWaitReason.Initial,true);
+        else {
+            _revealedWorld=false;
+            _surface?.Hide();
+            RefreshHudPresentations();
+        }
+    }
+
+    private void InvalidateRecoveryReceipt()
+    {
+        _recovery.Invalidate();
+        _captureRepaint?.Cancel();
+    }
 
     private void HoldRecoveryPause()
     {
@@ -41,7 +109,7 @@ internal sealed partial class WorldCompositorController
         if(RecoveryHost==null) return true;
         double now=NowMs();
         if(RecoveryHost.NativeMoveSizeActive || now<_layoutStableAt) {
-            if(!double.IsNaN(_geometryWaitStartedMs)) CheckGeometryRecoveryTimeout(now);
+            CheckGeometryRecoveryTimeout(now);
             return false;
         }
         if(_preparedLayoutRevision==_layoutRevision) return true;
@@ -66,8 +134,8 @@ internal sealed partial class WorldCompositorController
     private void RetryGeometryRecovery()
     {
         if(_disposed || !_faulted || RecoveryHost==null || _getFlash()==IntPtr.Zero) return;
+        _recovery.Retry();
         _retryingGeometry=true;
-        _faulted=false;
         _timer.Start();
     }
 
@@ -92,23 +160,14 @@ internal sealed partial class WorldCompositorController
         var facts=(_owner.Bounds,output,_owner.DeviceDpi,_owner.WindowState,_owner.FormBorderStyle);
         if(_layoutFacts==facts) return;
         _layoutFacts=facts;
-        _captureRepaint?.Cancel();
+        InvalidateRecoveryReceipt();
         ++_layoutRevision;
         _presentedView=null;
         _geometryChangedAtMs=NowMs();
         _layoutStableAt=_geometryChangedAtMs+120;
         _schedulingAllowed=false;
-        if(_native==null || !_active || _surface==null) return;
-        if(!CanShow()) {
-            _revealedWorld=false;
-            _surface.Hide();
-            RefreshHudPresentations();
-            return;
-        }
-        if(RecoveryHost.NativeMoveSizeActive && double.IsNaN(_geometryWaitStartedMs)) {
-            SetWaitReason(CaptureWaitReason.GeometryInvalid);
-            if(!_viewportHeld) { _native.HoldViewport(); _viewportHeld=true; }
-        } else BeginCaptureWait(CaptureWaitReason.GeometryInvalid,true);
+        if(!SynchronizePresentationDemand() || _native==null || !_active || _surface==null) return;
+        BeginCaptureWait(CaptureWaitReason.GeometryInvalid,true);
         SetRecoveryCover(true,output);
         RefreshHudPresentations();
     }

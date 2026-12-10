@@ -285,12 +285,39 @@ namespace CF7Launcher.Guardian
                 && !object.ReferenceEquals(_panelHost, host))
             {
                 _panelHost.SetSecurityInitDataEnricher(null);
+                _panelHost.ConfigureNavigationAdmission(null, null);
             }
             _panelHost = host;
             if (host != null)
             {
                 host.SetSecurityInitDataEnricher(
                     EnrichPreparationChildReturnInitData);
+                host.ConfigureNavigationAdmission(
+                    () => HasPendingPresentationHandoff,
+                    () => _characterBuildTask?.RequiresDetachRecovery == true
+                        || _skillTask?.IsClosedAndSettled == false,
+                    () => System.Threading.Volatile.Read(ref _panelNavigationLifecycleEpoch));
+            }
+        }
+
+        // Presentation is a projection of the existing, bounded navigation authorities. A
+        // visually idle host is required by detach/settlement, but does not return the world
+        // while the exact intent or its typed opener still owns the handoff. In particular,
+        // RollbackAfterSettle is an expired navigation, not a new unbounded presentation lease;
+        // the business recovery authority continues to own its independent safety obligations.
+        internal bool HasPendingPresentationHandoff
+        {
+            get
+            {
+                lock (_panelNavigationLifecycleLock)
+                    return _characterBuildPreparationNavigation.Phase
+                            == CharacterBuildPreparationPhase.Armed
+                        || _pendingSkillsCharacterBuildNavigationInstance != null
+                        || _preparationChildReturn.Phase == PreparationChildReturnPhase.Returning
+                        || _skillOpenPending
+                        || _materialOpen.Pending
+                        || _nativeEquipmentBuildOpen.Pending
+                        || _nativeEquipmentTuningOpen.Pending;
             }
         }
         public void SetSkillTask(SkillTask task) { _skillTask = task; }
@@ -5340,7 +5367,8 @@ namespace CF7Launcher.Guardian
                         panelName,
                         initDataJson,
                         returnToPanel,
-                        returnToInitDataJson);
+                        returnToInitDataJson,
+                        System.Threading.Volatile.Read(ref _panelNavigationLifecycleEpoch));
                 }
                 else
                 {
@@ -6594,11 +6622,14 @@ namespace CF7Launcher.Guardian
                 null;
             MaterialShopCharacterCapsule materialShopCapsule =
                 null;
+            int retiredLifecycleEpoch;
+            PanelHostController navigationHost;
             lock (_panelNavigationLifecycleLock)
             {
                 // This increment is the linearization barrier: any delayed transition carrying an
                 // older epoch must fail rather than creating a fresh wait after cancellation.
-                _panelNavigationLifecycleEpoch++;
+                retiredLifecycleEpoch = _panelNavigationLifecycleEpoch++;
+                navigationHost = _panelHost;
                 if (_skillOpenPending)
                 {
                     skillOrigin =
@@ -6668,6 +6699,7 @@ namespace CF7Launcher.Guardian
                             MaterialShopCharacterCapsulePhase.Consumed;
                 }
             }
+            navigationHost?.RetireNavigationOpens(retiredLifecycleEpoch);
             if (skillTimer != null) skillTimer.Dispose();
             if (nativeTimer != null) nativeTimer.Dispose();
             if (tuningTimer != null) tuningTimer.Dispose();
