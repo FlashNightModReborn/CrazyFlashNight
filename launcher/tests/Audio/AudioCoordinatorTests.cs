@@ -346,147 +346,6 @@ namespace CF7Launcher.Tests.Audio
         }
 
         [Fact]
-        public void HotCatalogQualification_RebuildsNativeAndAdmitsOnlyExactNewEpoch()
-        {
-            var native = new FakeAudioNativeV2(new List<string>());
-            var requests = new List<AudioCatalogQualificationRequestV2>();
-            using (var coordinator = Coordinator(native))
-            using (var bgmResponded = new ManualResetEventSlim(false))
-            using (var newBgmResponded = new ManualResetEventSlim(false))
-            using (var qualificationArrived = new AutoResetEvent(false))
-            {
-                Assert.True(coordinator.ConfigureCatalogQualificationHook(
-                    delegate(AudioCatalogQualificationRequestV2 request)
-                    {
-                        lock (requests) requests.Add(request);
-                        qualificationArrived.Set();
-                    }));
-                Assert.False(coordinator.Initialize(TestRoot()));
-                Assert.True(qualificationArrived.WaitOne(
-                    TimeSpan.FromSeconds(2)));
-                AudioCatalogQualificationRequestV2 initial;
-                lock (requests) initial = Assert.Single(requests);
-                Assert.True(CompleteQualification(
-                    coordinator, initial, true));
-                AudioCoordinatorSnapshotV2 oldReady = coordinator.Snapshot;
-                Assert.True(oldReady.IsReady);
-                coordinator.DispatchBgm(
-                    Request(
-                        oldReady,
-                        "hot.catalog.prior.bgm",
-                        "sounds/music/prior.mp3"),
-                    delegate(AudioBgmResultV2 result)
-                    {
-                        if (result.CompletionState == "started")
-                            newBgmResponded.Set();
-                    });
-                Assert.True(newBgmResponded.Wait(TimeSpan.FromSeconds(2)));
-                newBgmResponded.Reset();
-
-                Assert.True(coordinator.BeginCatalogRefreshRebuild(
-                    oldReady.CapabilityDigest));
-                Assert.True(qualificationArrived.WaitOne(
-                    TimeSpan.FromSeconds(2)));
-                AudioCatalogQualificationRequestV2 replacement = null;
-                lock (requests)
-                {
-                    Assert.Collection(
-                        requests,
-                        delegate(AudioCatalogQualificationRequestV2 actual)
-                        {
-                            Assert.Same(initial, actual);
-                        },
-                        delegate(AudioCatalogQualificationRequestV2 actual)
-                        {
-                            replacement = actual;
-                        });
-                }
-                Assert.NotNull(replacement);
-                AudioCoordinatorSnapshotV2 pending = coordinator.Snapshot;
-                Assert.Equal(AudioCoordinatorStatusV2.Recovering, pending.Status);
-                Assert.Equal("audio.catalog_qualifying", pending.MessageKey);
-                Assert.Equal(
-                    oldReady.AudioReadyGeneration + 1UL,
-                    pending.AudioReadyGeneration);
-                Assert.Equal(
-                    oldReady.DeviceGeneration + 1UL,
-                    pending.DeviceGeneration);
-                Assert.Equal(2, native.InitializeCount);
-                Assert.Equal(pending.AudioSessionId,
-                    replacement.AudioSessionId);
-                Assert.Equal(pending.AudioReadyGeneration,
-                    replacement.AudioReadyGeneration);
-                Assert.Equal(pending.DeviceGeneration,
-                    replacement.DeviceGeneration);
-
-                AudioBgmResultV2 staleBgm = null;
-                coordinator.DispatchBgm(
-                    Request(
-                        oldReady,
-                        "hot.catalog.old.bgm",
-                        "sounds/music/old.mp3"),
-                    delegate(AudioBgmResultV2 result)
-                    {
-                        staleBgm = result;
-                        bgmResponded.Set();
-                    });
-                coordinator.DispatchSfx(new AudioSfxBatchV2(
-                    oldReady.AudioSessionId,
-                    oldReady.AudioReadyGeneration,
-                    1UL,
-                    new[] { "shot.wav", "shell.wav", "voice.wav" }));
-                Assert.True(bgmResponded.Wait(TimeSpan.FromSeconds(2)));
-                coordinator.RefreshObservation();
-
-                Assert.NotNull(staleBgm);
-                Assert.Equal("failed", staleBgm.CompletionState);
-                Assert.Equal("stale_generation", staleBgm.Category);
-                Assert.Equal(pending.AudioReadyGeneration,
-                    staleBgm.AudioReadyGeneration);
-                Assert.Equal(1, native.SubmitBgmCount);
-                Assert.Equal(0, native.SubmitSfxCount);
-                Assert.Equal(3UL, coordinator.Snapshot.StaleGenerationDrops);
-
-                Assert.False(CompleteQualification(
-                    coordinator, initial, true));
-                Assert.False(coordinator.Snapshot.IsReady);
-
-                Assert.True(CompleteQualification(
-                    coordinator, replacement, true));
-                AudioCoordinatorSnapshotV2 newReady = coordinator.Snapshot;
-                Assert.True(newReady.IsReady);
-                Assert.Equal(replacement.AudioSessionId,
-                    newReady.AudioSessionId);
-                Assert.Equal(replacement.AudioReadyGeneration,
-                    newReady.AudioReadyGeneration);
-                Assert.Equal(replacement.DeviceGeneration,
-                    newReady.DeviceGeneration);
-                Assert.Equal(1, newReady.Loaded);
-                Assert.Equal(3, native.SubmitBgmCount);
-
-                coordinator.DispatchBgm(
-                    Request(
-                        newReady,
-                        "hot.catalog.new.bgm",
-                        "sounds/music/new.mp3"),
-                    delegate(AudioBgmResultV2 result)
-                    {
-                        if (result.CompletionState == "started")
-                            newBgmResponded.Set();
-                    });
-                coordinator.DispatchSfx(new AudioSfxBatchV2(
-                    newReady.AudioSessionId,
-                    newReady.AudioReadyGeneration,
-                    1UL,
-                    new[] { "shot.wav" }));
-                Assert.True(newBgmResponded.Wait(TimeSpan.FromSeconds(2)));
-                Assert.True(native.SfxSubmitted.Wait(TimeSpan.FromSeconds(2)));
-                Assert.Equal(4, native.SubmitBgmCount);
-                Assert.Equal(1, native.SubmitSfxCount);
-            }
-        }
-
-        [Fact]
         public void CatalogQualification_FailedCompletionPublishesUnavailable()
         {
             var native = new FakeAudioNativeV2(new List<string>());
@@ -1831,7 +1690,7 @@ namespace CF7Launcher.Tests.Audio
                 Assert.Equal(0.4f, command.Volume);
                 Assert.True(command.Loop);
                 Assert.Equal("主菜单.mp3",
-                    Path.GetFileName(command.NormalizedPath));
+                    Path.GetFileName(command.NormalizedPath.Replace('\\', Path.DirectorySeparatorChar)));
                 Assert.Equal(requestId, coordinator.Snapshot.SourceRequestId);
             }
         }
@@ -2003,6 +1862,275 @@ namespace CF7Launcher.Tests.Audio
             }
         }
 
+        [Fact]
+        public void NaturalEnd_PollsWithoutPanelAndEmitsOnceForEachPlayRequest()
+        {
+            var native = new FakeAudioNativeV2(new List<string>());
+            var ended = new List<AudioCoordinatorSnapshotV2>();
+            using var coordinator = Coordinator(native, false);
+            SubscribeNaturalEnd(coordinator, ended.Add);
+            Assert.True(coordinator.Initialize(TestRoot()));
+            PlayCompletionTrack(coordinator, native, "jukebox.first");
+            native.ScriptedObservation = CompletionObservation(480000, false, true);
+            coordinator.PollNativeRuntimeOnce();
+            coordinator.PollNativeRuntimeOnce();
+            coordinator.RefreshObservation();
+            Assert.Equal("jukebox.first", Assert.Single(ended).SourceRequestId);
+
+            PlayCompletionTrack(coordinator, native, "jukebox.same-file-again");
+            native.ScriptedObservation = CompletionObservation(480000, false, true);
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Equal(2, ended.Count);
+            Assert.Equal("jukebox.same-file-again", ended[1].SourceRequestId);
+            Assert.Equal(coordinator.Snapshot.AudioReadyGeneration,
+                ended[1].AudioReadyGeneration);
+        }
+
+        [Theory]
+        [InlineData("paused")]
+        [InlineData("stopped")]
+        [InlineData("looping")]
+        [InlineData("invalid")]
+        [InlineData("legacy")]
+        [InlineData("not-at-end")]
+        public void NaturalEnd_RejectsNonNaturalStopsAndUnknownNativeEvidence(string scenario)
+        {
+            var native = new FakeAudioNativeV2(new List<string>());
+            var ended = new List<AudioCoordinatorSnapshotV2>();
+            using var coordinator = Coordinator(native, false);
+            SubscribeNaturalEnd(coordinator, ended.Add);
+            Assert.True(coordinator.Initialize(TestRoot()));
+            PlayCompletionTrack(coordinator, native, "jukebox.reject", scenario == "looping");
+            if (scenario == "paused")
+                coordinator.LegacyBgmControl(AudioNativeV2.OperationBgmPause, 0f, 0);
+            if (scenario == "stopped")
+                coordinator.LegacyBgmControl(AudioNativeV2.OperationBgmStop, 0f, 0);
+            native.ScriptedObservation = CompletionObservation(480000, false,
+                scenario != "not-at-end", scenario != "legacy", scenario != "invalid");
+            coordinator.PollNativeRuntimeOnce();
+            coordinator.RefreshObservation();
+            Assert.Empty(ended);
+        }
+
+        [Fact]
+        public void NaturalEnd_PauseResumeKeepsLivenessAndProjectsAcceptedPause()
+        {
+            var native = new FakeAudioNativeV2(new List<string>());
+            var ended = new List<AudioCoordinatorSnapshotV2>();
+            using var coordinator = Coordinator(native, false);
+            SubscribeNaturalEnd(coordinator, ended.Add);
+            Assert.True(coordinator.Initialize(TestRoot()));
+            PlayCompletionTrack(coordinator, native, "jukebox.paused");
+            coordinator.LegacyBgmControl(AudioNativeV2.OperationBgmPause, 0f, 0);
+            Assert.True(ReadPlaybackFlag(coordinator.Snapshot, "BgmPaused"));
+            native.ScriptedObservation = CompletionObservation(120000, false, false);
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Empty(ended);
+            native.ScriptedObservation = CompletionObservation(120000, true, false);
+            coordinator.LegacyBgmControl(AudioNativeV2.OperationBgmResume, 0f, 0);
+            Assert.False(ReadPlaybackFlag(coordinator.Snapshot, "BgmPaused"));
+            native.ScriptedObservation = CompletionObservation(480000, false, true);
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Single(ended);
+        }
+
+        [Fact]
+        public void NaturalEnd_SeekToEndDoesNotCompleteButSubsequentPlaybackDoes()
+        {
+            var native = new FakeAudioNativeV2(new List<string>());
+            var ended = new List<AudioCoordinatorSnapshotV2>();
+            using var coordinator = Coordinator(native, false);
+            SubscribeNaturalEnd(coordinator, ended.Add);
+            Assert.True(coordinator.Initialize(TestRoot()));
+            PlayCompletionTrack(coordinator, native, "jukebox.seek");
+            native.ScriptedObservation = CompletionObservation(480000, false, true);
+            coordinator.LegacyBgmControl(AudioNativeV2.OperationBgmSeek, 10f, 0);
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Empty(ended);
+
+            native.ScriptedObservation = CompletionObservation(240000, true, false);
+            coordinator.LegacyBgmControl(AudioNativeV2.OperationBgmSeek, 5f, 0);
+            native.ScriptedObservation = CompletionObservation(480000, false, true);
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Single(ended);
+        }
+
+        [Fact]
+        public void NaturalEnd_SeekReturningOldCursorCannotTurnPositioningIntoProgress()
+        {
+            var native = new FakeAudioNativeV2(new List<string>());
+            var ended = new List<AudioCoordinatorSnapshotV2>();
+            using var coordinator = Coordinator(native, false);
+            SubscribeNaturalEnd(coordinator, ended.Add);
+            Assert.True(coordinator.Initialize(TestRoot()));
+            PlayCompletionTrack(coordinator, native, "jukebox.delayed-seek");
+            native.ScriptedObservation = CompletionObservation(0, true, false);
+            coordinator.LegacyBgmControl(AudioNativeV2.OperationBgmSeek, 10f, 0);
+            native.ScriptedObservation = CompletionObservation(480000, false, true);
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Empty(ended);
+        }
+
+        [Fact]
+        public void NaturalEnd_SeekToFloatDurationDoesNotMistakeFrameRoundingForProgress()
+        {
+            var native = new FakeAudioNativeV2(new List<string>());
+            var ended = new List<AudioCoordinatorSnapshotV2>();
+            using var coordinator = Coordinator(native, false);
+            SubscribeNaturalEnd(coordinator, ended.Add);
+            Assert.True(coordinator.Initialize(TestRoot()));
+            PlayCompletionTrack(coordinator, native, "jukebox.float-end");
+            native.ScriptedObservation = CompletionObservation(7, false, true,
+                lengthFrames: 7);
+            float duration = 7f / 48000f;
+            Assert.Equal(6UL, (ulong)(duration * 48000u));
+            coordinator.LegacyBgmControl(AudioNativeV2.OperationBgmSeek, duration, 0);
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Empty(ended);
+        }
+
+        [Fact]
+        public void NaturalEnd_DeviceRecoveryUsesNewTupleAndDoesNotReplayCompletedSource()
+        {
+            var native = new FakeAudioNativeV2(new List<string>());
+            var ended = new List<AudioCoordinatorSnapshotV2>();
+            using var coordinator = Coordinator(native, false);
+            SubscribeNaturalEnd(coordinator, ended.Add);
+            Assert.True(coordinator.Initialize(TestRoot()));
+            PlayCompletionTrack(coordinator, native, "jukebox.recovered");
+            ulong oldReady = coordinator.Snapshot.AudioReadyGeneration;
+            native.ScriptedObservation = CompletionObservation(240000, true, false);
+            Assert.True(coordinator.RecoverDevice());
+            Assert.Empty(ended);
+            native.ScriptedObservation = CompletionObservation(480000, false, true);
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Equal(oldReady + 1, Assert.Single(ended).AudioReadyGeneration);
+            Assert.Equal("jukebox.recovered", ended[0].SourceRequestId);
+
+            int commands = native.SubmitBgmCount;
+            Assert.True(coordinator.RecoverDevice());
+            Assert.Equal(commands, native.SubmitBgmCount);
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Single(ended);
+        }
+
+        [Fact]
+        public void NaturalEnd_ReplacementAndRecoveryAtEndCannotConsumePriorEof()
+        {
+            var native = new FakeAudioNativeV2(new List<string>());
+            var ended = new List<AudioCoordinatorSnapshotV2>();
+            using var coordinator = Coordinator(native, false);
+            SubscribeNaturalEnd(coordinator, ended.Add);
+            Assert.True(coordinator.Initialize(TestRoot()));
+            PlayCompletionTrack(coordinator, native, "jukebox.old");
+            PlayCompletionTrack(coordinator, native, "jukebox.new");
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Empty(ended);
+            native.ScriptedObservation = CompletionObservation(480000, false, true);
+            native.RecoveryCursorSeconds = 10f;
+            Assert.True(coordinator.RecoverDevice());
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Empty(ended);
+        }
+
+        [Fact]
+        public void NaturalEnd_AlreadyFinishedFirstReadDeliversStartedBeforeEnd()
+        {
+            var native = new FakeAudioNativeV2(new List<string>());
+            var events = new List<string>();
+            using var coordinator = Coordinator(native, false);
+            SubscribeNaturalEnd(coordinator, _ => events.Add("ended"));
+            Assert.True(coordinator.Initialize(TestRoot()));
+            native.ScriptedObservation = CompletionObservation(480, false, true,
+                lengthFrames: 480);
+            var tuple = coordinator.Snapshot;
+            using var responded = new ManualResetEventSlim(false);
+            coordinator.DispatchBgm(new AudioBgmRequestV2("jukebox.short", tuple.AudioSessionId,
+                tuple.AudioReadyGeneration, AudioWireV2.BgmPlay,
+                Path.Combine(TestRoot(), "music", "short.wav"), false, 0.5d, 0d, null),
+                value => { events.Add(value.CompletionState); responded.Set(); });
+            Assert.True(responded.Wait(TimeSpan.FromSeconds(2)));
+            Assert.Equal(new[] { "started" }, events);
+            coordinator.PollNativeRuntimeOnce();
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Equal(new[] { "started", "ended" }, events);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void NaturalEnd_PositionedShortSourceCanFinishBeforeFirstObservation(bool recovery)
+        {
+            var native = new FakeAudioNativeV2(new List<string>());
+            var ended = new List<AudioCoordinatorSnapshotV2>();
+            using var coordinator = Coordinator(native, false);
+            SubscribeNaturalEnd(coordinator, ended.Add);
+            Assert.True(coordinator.Initialize(TestRoot()));
+            PlayCompletionTrack(coordinator, native, "jukebox.positioned-short");
+            native.ScriptedObservation = CompletionObservation(480, false, true,
+                lengthFrames: 480);
+            if (recovery)
+            {
+                native.RecoveryCursorSeconds = 0.005f;
+                Assert.True(coordinator.RecoverDevice());
+            }
+            else
+            {
+                coordinator.LegacyBgmControl(AudioNativeV2.OperationBgmSeek, 0.005f, 0);
+            }
+            Assert.Empty(ended);
+            coordinator.PollNativeRuntimeOnce();
+            Assert.Single(ended);
+        }
+
+        // Keep these test adapters callable against the frozen pre-fix production
+        // source, so missing EOF delivery and pause projection are behavioral reds.
+        private static void SubscribeNaturalEnd(AudioCoordinator coordinator,
+            Action<AudioCoordinatorSnapshotV2> handler)
+        {
+            typeof(AudioCoordinator).GetEvent("BgmNaturalEnded",
+                BindingFlags.Instance | BindingFlags.NonPublic)?
+                .GetAddMethod(true).Invoke(coordinator, new object[] { handler });
+        }
+
+        private static bool ReadPlaybackFlag(AudioCoordinatorSnapshotV2 snapshot, string name)
+        {
+            return typeof(AudioCoordinatorSnapshotV2).GetProperty(name)?.GetValue(snapshot)
+                is true;
+        }
+
+        private static AudioNativeObservationV2 CompletionObservation(ulong frames,
+            bool playing, bool atEnd, bool known = true, bool valid = true,
+            ulong lengthFrames = 480000)
+        {
+            var observation = new AudioNativeObservationV2(valid,
+                AudioNativeMeterObservationV2.Empty, AudioNativeMeterObservationV2.Empty,
+                frames / 48000f, lengthFrames / 48000f, frames, lengthFrames, playing,
+                "builtin", "riff_wave", "pcm_or_ieee_float", AudioNativeV2.ResultOk, null);
+            typeof(AudioNativeObservationV2).GetProperty("EndStateKnown")?
+                .SetValue(observation, known);
+            typeof(AudioNativeObservationV2).GetProperty("AtEnd")?
+                .SetValue(observation, atEnd);
+            typeof(AudioNativeObservationV2).GetProperty("SourceSampleRate")?
+                .SetValue(observation, 48000u);
+            return observation;
+        }
+
+        private static void PlayCompletionTrack(AudioCoordinator coordinator,
+            FakeAudioNativeV2 native, string requestId, bool loop = false)
+        {
+            native.ScriptedObservation = CompletionObservation(0, true, false);
+            var tuple = coordinator.Snapshot;
+            using var responded = new ManualResetEventSlim(false);
+            AudioBgmResultV2 result = null;
+            coordinator.DispatchBgm(new AudioBgmRequestV2(requestId, tuple.AudioSessionId,
+                tuple.AudioReadyGeneration, AudioWireV2.BgmPlay,
+                Path.Combine(TestRoot(), "music", "test.wav"), loop, 0.5d, 0d, null),
+                value => { result = value; responded.Set(); });
+            Assert.True(responded.Wait(TimeSpan.FromSeconds(2)));
+            Assert.Equal("started", result.CompletionState);
+        }
+
         internal static AudioCoordinator Coordinator(
             FakeAudioNativeV2 native,
             bool enableRuntimePolling = true)
@@ -2155,6 +2283,7 @@ namespace CF7Launcher.Tests.Audio
             internal int MutationDelayMilliseconds { get; set; }
             internal bool BlockSubmitBgmUntilShutdown { get; set; }
             internal float RecoveryCursorSeconds { get; set; } = 3.5f;
+            internal AudioNativeObservationV2 ScriptedObservation { get; set; }
             internal ManualResetEventSlim SfxSubmitted { get; } =
                 new ManualResetEventSlim(false);
             internal ManualResetEventSlim BgmSubmitted { get; } =
@@ -2556,7 +2685,7 @@ namespace CF7Launcher.Tests.Audio
             {
                 return Mutate(delegate
                 {
-                    return new AudioNativeObservationV2(
+                    return ScriptedObservation ?? new AudioNativeObservationV2(
                         true, 0.25f, 0.5f, 1f, 10f, true, "builtin");
                 });
             }

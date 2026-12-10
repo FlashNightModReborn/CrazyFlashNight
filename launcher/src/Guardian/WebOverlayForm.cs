@@ -1443,7 +1443,6 @@ namespace CF7Launcher.Guardian
         private string _cursorHookLastError;
         private long _cursorHookLastErrorFlush;
         private string _bgmTitle = ""; // 当前曲目标题（由 UiData bgm: 设置）
-        private bool _bgmPaused;        // 暂停标记
         private readonly JukeboxPlaybackFeed _jukeboxPlayback;
 
         // 音乐目录
@@ -1510,6 +1509,7 @@ namespace CF7Launcher.Guardian
             _disableVisualizers = disableVisualizers || lowEffectsMode;
             _jukeboxPlayback = new JukeboxPlaybackFeed(
                 _disableVisualizers, Audio.AudioEngine.ReadBgmPlayback, PostToWeb);
+            Audio.AudioEngine.BgmNaturalEnded += OnBgmNaturalEnded;
             _frameRateLimit = NormalizeFrameRateLimit(frameRateLimit);
             _webView2DisableGpu = webView2DisableGpu;
             _webView2AdditionalArgs = webView2AdditionalArgs ?? "";
@@ -4392,26 +4392,34 @@ namespace CF7Launcher.Guardian
         }
 
         /// <summary>
-        /// JukeboxTitlebarWidget 暂停按钮入口：翻转 _bgmPaused 镜像
-        /// 并直接调 AudioEngine pause/resume。返回最新 paused 状态。
+        /// JukeboxTitlebarWidget 暂停按钮入口：读取 coordinator 的已接受状态，
+        /// 调 AudioEngine pause/resume 后返回其最新状态。
         ///
         /// 与 HandleJukeboxMessage 的 "pause"/"resume" 分支等价（两条入口共享同一权威源）。
         /// </summary>
         public bool ToggleBgmPause()
         {
-            if (_bgmPaused)
+            if (Audio.AudioEngine.SnapshotV2.BgmPaused)
             {
-                _bgmPaused = false;
                 try { Audio.AudioEngine.ma_bridge_bgm_resume(); }
                 catch (Exception ex) { LogManager.Log("[Jukebox] ToggleBgmPause resume failed: " + ex.Message); }
             }
             else
             {
-                _bgmPaused = true;
                 try { Audio.AudioEngine.ma_bridge_bgm_pause(); }
                 catch (Exception ex) { LogManager.Log("[Jukebox] ToggleBgmPause pause failed: " + ex.Message); }
             }
-            return _bgmPaused;
+            return Audio.AudioEngine.SnapshotV2.BgmPaused;
+        }
+
+        private void OnBgmNaturalEnded(Audio.AudioCoordinatorSnapshotV2 completed)
+        {
+            // Called on the audio owner. Socket Send is thread-safe; do not queue
+            // this through panel visibility, Web readiness or the UI message loop.
+            string message;
+            if (!_disposed && JukeboxPlaybackFeed.TryCreateTrackEndMessage(
+                    completed, Audio.AudioEngine.SnapshotV2, out message))
+                _socketServer?.Send(message + "\0");
         }
 
         #endregion
@@ -4674,6 +4682,7 @@ namespace CF7Launcher.Guardian
                 _webReadinessDeadline?.Dispose();
                 _webReadinessDeadline = null;
                 _jukeboxPlayback.Dispose();
+                Audio.AudioEngine.BgmNaturalEnded -= OnBgmNaturalEnded;
                 _bookshelfOriginalContent?.Dispose();
                 _hitNumberPreviewSandbox?.Dispose();
                 _hitNumberPreviewSandbox = null;
@@ -9704,15 +9713,12 @@ namespace CF7Launcher.Guardian
                     }
                     break;
                 case "pause":
-                    _bgmPaused = true;
                     Audio.AudioEngine.ma_bridge_bgm_pause();
                     break;
                 case "resume":
-                    _bgmPaused = false;
                     Audio.AudioEngine.ma_bridge_bgm_resume();
                     break;
                 case "stop":
-                    _bgmPaused = false;
                     // 不 resume — 直接让 Flash 侧 stopBGM 处理
                     // （native 层 bgm_stop 对已暂停的 sound 同样有效）
                     SendGameCommand("jukeboxStop");

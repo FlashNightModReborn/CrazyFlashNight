@@ -95,9 +95,11 @@ $focusedRun = @{
     TemplateRelativePath = 'scripts\test-runners\audio-v2\TestLoader.as.template'
     SuiteRelativePaths = @(
         'scripts\类定义\org\flashNight\arki\audio\test\AudioBridgeV2Test.as'
+        'scripts\类定义\org\flashNight\arki\audio\test\JukeboxLifecycleTest.as'
     )
     SuiteFqns = @(
         'org.flashNight.arki.audio.test.AudioBridgeV2Test'
+        'org.flashNight.arki.audio.test.JukeboxLifecycleTest'
     )
     AdditionalAsRelativePaths = @(
         'scripts\类定义\org\flashNight\arki\audio\AudioBridge.as'
@@ -108,8 +110,10 @@ $focusedRun = @{
     ExpectedTracePatterns = @(
         '(?m)^AudioBridgeV2Test Tests Passed: 212\r?$'
         '(?m)^AudioBridgeV2Test Tests Failed: 0\r?$'
+        '(?m)^JukeboxLifecycleTest Tests Passed: 29\r?$'
+        '(?m)^JukeboxLifecycleTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'AudioBridgeV2Test 212/212'
+    SuccessSummary = 'AudioBridgeV2Test 212/212; JukeboxLifecycleTest 29/29'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

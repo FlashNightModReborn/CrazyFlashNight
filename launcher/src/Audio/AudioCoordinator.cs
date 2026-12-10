@@ -369,7 +369,10 @@ namespace CF7Launcher.Audio
             string container,
             string codec,
             uint startCategory,
-            AudioNativeSfxCountersV2 sfxCounters)
+            AudioNativeSfxCountersV2 sfxCounters,
+            bool endStateKnown = false,
+            bool atEnd = false,
+            uint sourceSampleRate = 0u)
         {
             Valid = valid;
             BgmMeter = bgmMeter ?? AudioNativeMeterObservationV2.Empty;
@@ -386,6 +389,9 @@ namespace CF7Launcher.Audio
             Codec = codec;
             StartCategory = startCategory;
             SfxCounters = sfxCounters;
+            EndStateKnown = endStateKnown;
+            AtEnd = atEnd;
+            SourceSampleRate = sourceSampleRate;
         }
 
         public bool Valid { get; private set; }
@@ -403,6 +409,9 @@ namespace CF7Launcher.Audio
         public AudioNativeMeterObservationV2 BgmMeter { get; private set; }
         public AudioNativeMeterObservationV2 SfxMeter { get; private set; }
         public AudioNativeSfxCountersV2 SfxCounters { get; private set; }
+        public bool EndStateKnown { get; private set; }
+        public bool AtEnd { get; private set; }
+        public uint SourceSampleRate { get; private set; }
     }
 
     internal sealed class AudioNativeRuntimeStateV2
@@ -653,6 +662,8 @@ namespace CF7Launcher.Audio
         internal uint Channels;
         internal uint SampleFormat;
         internal string SourceRequestId;
+        internal bool BgmPaused;
+        internal bool BgmEnded;
         internal AudioNativeObservationV2 Observation;
     }
 
@@ -733,6 +744,8 @@ namespace CF7Launcher.Audio
             SourceRequestId = qualification == null
                 ? null
                 : qualification.SourceRequestId;
+            BgmPaused = qualification != null && qualification.BgmPaused;
+            BgmEnded = qualification != null && qualification.BgmEnded;
             AudioNativeObservationV2 qualificationObservation =
                 qualification == null ? null : qualification.Observation;
             CursorFrames = qualificationObservation == null
@@ -793,6 +806,8 @@ namespace CF7Launcher.Audio
         public uint Channels { get; private set; }
         public uint SampleFormat { get; private set; }
         public string SourceRequestId { get; private set; }
+        public bool BgmPaused { get; private set; }
+        public bool BgmEnded { get; private set; }
         public ulong CursorFrames { get; private set; }
         public ulong LengthFrames { get; private set; }
         public string Container { get; private set; }
@@ -880,6 +895,11 @@ namespace CF7Launcher.Audio
         private PendingBgm _bootstrapPending;
         private AudioNativeBgmCommandV2 _latestBgmIntent;
         private bool _latestBgmPaused;
+        private bool _latestBgmEnded;
+        private bool _bgmCompletionArmed;
+        private bool _bgmCompletionBaselinePending;
+        private ulong _bgmCompletionBaselineFrames;
+        private float _bgmCompletionBaselineSeconds;
         private string _bgmLeaseId;
         private string _bgmLeaseIntentRequestId;
         private bool _bgmLeaseResumeOnRelease;
@@ -890,6 +910,7 @@ namespace CF7Launcher.Audio
         private float _initialMasterGain = 1f;
 
         internal event Action<AudioCoordinatorSnapshotV2> SnapshotChanged;
+        internal event Action<AudioCoordinatorSnapshotV2> BgmNaturalEnded;
 
         internal AudioCoordinator()
             : this(
@@ -994,48 +1015,6 @@ namespace CF7Launcher.Audio
                 _catalogQualificationHook = hook;
                 return true;
             }
-        }
-
-        internal bool BeginCatalogRefreshRebuild(string capabilityDigest)
-        {
-            return InvokeOwner(
-                delegate
-                {
-                    if (IsDeviceRecoveryActive()) return false;
-                    AudioCoordinatorSnapshotV2 current = Snapshot;
-                    bool maySupersedePending =
-                        _catalogQualificationPending &&
-                        (current.Status == AudioCoordinatorStatusV2.Initializing ||
-                         current.Status == AudioCoordinatorStatusV2.Recovering);
-                    if ((!current.IsReady && !maySupersedePending) ||
-                        string.IsNullOrEmpty(_normalizedBasePath) ||
-                        _deviceGeneration == 0uL ||
-                        string.IsNullOrEmpty(_capabilityDigest) ||
-                        !string.Equals(
-                            capabilityDigest,
-                            _capabilityDigest,
-                            StringComparison.OrdinalIgnoreCase))
-                    {
-                        return false;
-                    }
-
-                    // Native validates the ready generation as well as the managed
-                    // admission gate.  A hot catalog refresh therefore has to rebuild
-                    // the native epoch; advancing only the managed generation would
-                    // make every command in the new epoch stale at the ABI boundary.
-                    ulong previousReadyGeneration = _audioReadyGeneration;
-                    CaptureRecoveryCursor();
-                    BeginDeviceRecoverySequenceCore();
-                    AudioCoordinatorSnapshotV2 rebuilt = Snapshot;
-                    return _catalogQualificationPending &&
-                        rebuilt.AudioReadyGeneration != previousReadyGeneration &&
-                        rebuilt.Status == AudioCoordinatorStatusV2.Recovering &&
-                        string.Equals(
-                            rebuilt.MessageKey,
-                            "audio.catalog_qualifying",
-                            StringComparison.Ordinal);
-                },
-                false);
         }
 
         internal bool CompleteCatalogQualification(
@@ -1237,6 +1216,14 @@ namespace CF7Launcher.Audio
                         runtime.Result,
                         AudioNativeV2.ResultDeviceUnavailable,
                         "audio.native_not_ready");
+                }
+                else if (_latestBgmIntent != null && !_latestBgmEnded &&
+                    !_latestBgmPaused && !_latestBgmIntent.Loop)
+                {
+                    // The process-owned poll survives closing the jukebox panel.
+                    // Commands and observations share this owner queue, so the EOF
+                    // observation belongs to the currently accepted play request.
+                    RefreshObservation();
                 }
                 return false;
             }
@@ -2086,9 +2073,11 @@ namespace CF7Launcher.Audio
         {
             CancellationToken cancellationToken = _lifetime.Token;
             ulong previousDeviceGeneration = _deviceGeneration;
-            AudioNativeBgmCommandV2 recoveryIntent = recovery
+            AudioNativeBgmCommandV2 recoveryIntent = recovery && !_latestBgmEnded
                 ? _latestBgmIntent
                 : null;
+            if (recovery) ResetBgmCompletionBaseline(
+                recoveryIntent == null ? 0f : recoveryIntent.SeekSeconds);
             bool recoveryPaused = recovery && recoveryIntent != null &&
                 _latestBgmPaused;
             try
@@ -2778,7 +2767,9 @@ namespace CF7Launcher.Audio
                 }
                 if (observation != null && observation.Valid)
                 {
-                    PublishObservation(observation);
+                    // The correlated command response must precede EOF delivery,
+                    // including a source which already ended in this first read.
+                    PublishObservation(observation, false);
                 }
             }
             return result;
@@ -3188,12 +3179,21 @@ namespace CF7Launcher.Audio
             {
                 _latestBgmIntent = null;
                 _latestBgmPaused = false;
+                _latestBgmEnded = false;
+                ResetBgmCompletionBaseline();
                 return;
             }
             if (command.Operation == AudioNativeV2.OperationBgmPlay)
             {
                 _latestBgmIntent = command;
                 _latestBgmPaused = false;
+                _latestBgmEnded = false;
+                // A fresh unpositioned source may finish before the first sample.
+                // A positioned play, like seek/recovery, must first establish its
+                // new cursor baseline instead of treating the positioning as EOF.
+                ResetBgmCompletionBaseline(command.SeekSeconds);
+                _bgmCompletionArmed = command.SeekSeconds <= 0f;
+                _bgmCompletionBaselinePending = !_bgmCompletionArmed;
                 return;
             }
             if (_latestBgmIntent == null) return;
@@ -3205,6 +3205,10 @@ namespace CF7Launcher.Audio
             else if (command.Operation == AudioNativeV2.OperationBgmResume)
             {
                 _latestBgmPaused = false;
+            }
+            else if (command.Operation == AudioNativeV2.OperationBgmSeek)
+            {
+                ResetBgmCompletionBaseline(command.SeekSeconds);
             }
 
             bool loop = command.Operation == AudioNativeV2.OperationBgmSetLoop
@@ -3271,13 +3275,71 @@ namespace CF7Launcher.Audio
             return false;
         }
 
-        private void PublishObservation(AudioNativeObservationV2 observation)
+        private void PublishObservation(AudioNativeObservationV2 observation,
+            bool allowCompletion = true)
         {
-            Publish(CreateSnapshot(
+            bool ended = ObserveBgmCompletion(observation, allowCompletion);
+            AudioCoordinatorSnapshotV2 sample = CreateSnapshot(
                 Snapshot.Status,
                 Snapshot.FailureCategory,
                 Snapshot.MessageKey,
-                observation));
+                observation);
+            Publish(sample);
+            if (ended)
+            {
+                Action<AudioCoordinatorSnapshotV2> handler = BgmNaturalEnded;
+                if (handler != null)
+                {
+                    try { handler(sample); }
+                    catch { /* Transport/projection cannot break the audio owner. */ }
+                }
+            }
+        }
+
+        private void ResetBgmCompletionBaseline(float seekSeconds = 0f)
+        {
+            _bgmCompletionArmed = false;
+            _bgmCompletionBaselinePending = true;
+            _bgmCompletionBaselineFrames = 0uL;
+            _bgmCompletionBaselineSeconds = seekSeconds;
+        }
+
+        private bool ObserveBgmCompletion(AudioNativeObservationV2 observation,
+            bool allowCompletion)
+        {
+            if (observation == null || !observation.Valid ||
+                !observation.EndStateKnown ||
+                observation.StartCategory != AudioNativeV2.ResultOk ||
+                _latestBgmIntent == null ||
+                _latestBgmEnded)
+                return false;
+            if (_bgmCompletionBaselinePending)
+            {
+                // Match miniaudio's seek-to-second conversion exactly. The first
+                // read can already be EOF for a short positioned source; its EOF
+                // cursor must not replace the actual seek target as our baseline.
+                _bgmCompletionBaselineFrames = observation.SourceSampleRate != 0u
+                    ? (ulong)(_bgmCompletionBaselineSeconds * observation.SourceSampleRate)
+                    : observation.CursorFrames;
+                // The UI seeks using the same float duration. Converting that
+                // duration back to frames can truncate by one frame; an explicit
+                // seek to/past the reported end still has no natural progression.
+                if (observation.LengthFrames > 0uL &&
+                    _bgmCompletionBaselineSeconds >= observation.LengthSeconds)
+                    _bgmCompletionBaselineFrames = Math.Max(
+                        _bgmCompletionBaselineFrames, observation.LengthFrames);
+                _bgmCompletionBaselinePending = false;
+            }
+            if (!Snapshot.IsReady || IsDeviceRecoveryActive() ||
+                _latestBgmPaused || _latestBgmIntent.Loop)
+                return false;
+            if (observation.CursorFrames > _bgmCompletionBaselineFrames)
+                _bgmCompletionArmed = true;
+            if (!allowCompletion || !_bgmCompletionArmed || observation.Playing ||
+                !observation.AtEnd)
+                return false;
+            _latestBgmEnded = true;
+            return true;
         }
 
         private void PublishCountersOnly()
@@ -3344,6 +3406,8 @@ namespace CF7Launcher.Audio
                 SourceRequestId = _latestBgmIntent == null
                     ? null
                     : _latestBgmIntent.RequestId,
+                BgmPaused = _latestBgmIntent != null && _latestBgmPaused,
+                BgmEnded = _latestBgmIntent != null && _latestBgmEnded,
                 Observation = qualificationObservation
             };
             return new AudioCoordinatorSnapshotV2(
@@ -3436,6 +3500,8 @@ namespace CF7Launcher.Audio
             AbandonBgmLease();
             _latestBgmIntent = null;
             _latestBgmPaused = false;
+            _latestBgmEnded = false;
+            ResetBgmCompletionBaseline();
             _pendingRecoveryIntent = null;
             _pendingRecoveryPaused = false;
             SupersedeBootstrapPending();
@@ -4672,12 +4738,21 @@ namespace CF7Launcher.Audio
                 var (cursorSeconds, lengthSeconds) = GetSourceTimesInSeconds(in source, _sampleRate);
                 return new AudioNativeObservationV2(
                     valid,
-                    valid ? ClampMeter(meter.peakLeft) : 0f,
-                    valid ? ClampMeter(meter.peakRight) : 0f,
+                    valid ? MeterObservation(ref meter, true) : AudioNativeMeterObservationV2.Empty,
+                    AudioNativeMeterObservationV2.Empty,
                     valid ? cursorSeconds : 0f,
                     valid ? lengthSeconds : 0f,
+                    valid ? source.cursorFrames : 0uL,
+                    valid ? source.lengthFrames : 0uL,
                     valid && source.playing == AudioNativeV2.True,
-                    valid ? DecoderName(source.decoder) : "none");
+                    valid ? DecoderName(source.decoder) : "none",
+                    valid ? ContainerName(source.container) : "none",
+                    valid ? CodecName(source.codec) : "none",
+                    valid ? source.startResult.category : AudioNativeV2.ResultNotReady,
+                    null,
+                    valid && source.endStateKnown == AudioNativeV2.True,
+                    valid && source.atEnd == AudioNativeV2.True,
+                    valid ? source.sourceSampleRate : 0u);
             }
         }
 
@@ -4820,7 +4895,10 @@ namespace CF7Launcher.Audio
                             counters.throttledCount,
                             counters.startFailureCount,
                             counters.playedCount)
-                        : null);
+                        : null,
+                    valid && source.endStateKnown == AudioNativeV2.True,
+                    valid && source.atEnd == AudioNativeV2.True,
+                    valid ? source.sourceSampleRate : 0u);
             }
         }
 
@@ -5226,6 +5304,12 @@ namespace CF7Launcher.Audio
                 value.deviceGeneration == expectedDevice &&
                 (value.playing == AudioNativeV2.False ||
                     value.playing == AudioNativeV2.True) &&
+                (value.endStateKnown == AudioNativeV2.False ||
+                    value.endStateKnown == AudioNativeV2.True) &&
+                (value.atEnd == AudioNativeV2.False ||
+                    value.atEnd == AudioNativeV2.True) &&
+                (value.endStateKnown == AudioNativeV2.True ||
+                    value.atEnd == AudioNativeV2.False) &&
                 IsFiniteUnit(value.sourceGroupMasterGain) &&
                 AudioNativeV2.IsPrefixAccepted(
                     value.startResult.structSize,
@@ -5319,11 +5403,12 @@ namespace CF7Launcher.Audio
         }
 
         private static AudioNativeMeterObservationV2 MeterObservation(
-            ref AudioNativeV2.MeterSnapshot meter)
+            ref AudioNativeV2.MeterSnapshot meter,
+            bool clampPeaks = false)
         {
             return new AudioNativeMeterObservationV2(
-                meter.peakLeft,
-                meter.peakRight,
+                clampPeaks ? ClampMeter(meter.peakLeft) : meter.peakLeft,
+                clampPeaks ? ClampMeter(meter.peakRight) : meter.peakRight,
                 meter.rmsLeft,
                 meter.rmsRight,
                 meter.clipCount,

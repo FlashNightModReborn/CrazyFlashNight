@@ -260,8 +260,8 @@ _root.gameCommands["jukeboxStop"] = function() {
 _root.gameCommands["jukeboxOverride"] = function(params) {
     _root.soundEffectManager.setJukeboxOverride(params.value == true || params.value == "true");
 };
-_root.gameCommands["jukeboxTrackEnd"] = function() {
-    _root.soundEffectManager.jukeboxTrackEnd();
+_root.gameCommands["jukeboxTrackEnd"] = function(params) {
+    _root.soundEffectManager.jukeboxTrackEnd(params);
 };
 _root.gameCommands["jukeboxTrueRandom"] = function(params) {
     _root.soundEffectManager.setTrueRandom(params.value == true || params.value == "true");

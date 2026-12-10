@@ -46,11 +46,42 @@ namespace CF7Launcher.Guardian
                     l = sample.PeakLeft,
                     r = sample.PeakRight,
                     p = sample.BgmPlaying ? 1 : 0,
+                    paused = sample.BgmPaused,
                     c = sample.CursorSeconds,
                     d = sample.LengthSeconds
                 }));
             }
             finally { _reading = false; }
+        }
+
+        internal static bool TryCreateTrackEndMessage(
+            AudioCoordinatorSnapshotV2 completed,
+            AudioCoordinatorSnapshotV2 current,
+            out string message)
+        {
+            message = null;
+            if (completed == null || current == null ||
+                !completed.IsReady || !current.IsReady ||
+                !completed.BgmEnded || !current.BgmEnded ||
+                string.IsNullOrEmpty(completed.SourceRequestId) ||
+                !string.Equals(completed.SourceRequestId, current.SourceRequestId,
+                    StringComparison.Ordinal) ||
+                !string.Equals(completed.AudioSessionId, current.AudioSessionId,
+                    StringComparison.Ordinal) ||
+                completed.AudioReadyGeneration != current.AudioReadyGeneration ||
+                completed.DeviceGeneration != current.DeviceGeneration)
+                return false;
+
+            message = JsonConvert.SerializeObject(new
+            {
+                task = "cmd",
+                action = "jukeboxTrackEnd",
+                requestId = completed.SourceRequestId,
+                audioSessionId = completed.AudioSessionId,
+                audioReadyGeneration = completed.AudioReadyGeneration,
+                deviceGeneration = completed.DeviceGeneration
+            });
+            return true;
         }
 
         public void Dispose()
