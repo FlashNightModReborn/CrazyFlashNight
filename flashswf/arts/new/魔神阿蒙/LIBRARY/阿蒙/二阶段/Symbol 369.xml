@@ -1,7 +1,6 @@
-<?xml version='1.0' encoding='utf-8'?>
 <DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 369" itemID="6b0a0000-54d6a669" lastModified="1722532999">
   <timeline>
-    <DOMTimeline name="Symbol 369" currentFrame="51">
+    <DOMTimeline name="Symbol 369" currentFrame="9">
       <layers>
         <DOMLayer name="Script Layer" color="#7889E4">
           <frames>
@@ -422,7 +421,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#88BEB2">
+        <DOMLayer name="Layer 3" color="#88BEB2" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="7" keyMode="9728">
               <elements/>
@@ -478,7 +477,7 @@
             </DOMFrame>
             <DOMFrame index="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本" centerPoint3DX="97" centerPoint3DY="-0.05">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本" selected="true" centerPoint3DX="97" centerPoint3DY="-0.05">
                   <matrix>
                     <Matrix a="0.526702880859375" d="0.516220092773438" tx="84.5" ty="-12.55"/>
                   </matrix>
@@ -7558,15 +7557,12 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Sound Layer 0" color="#FA5396" current="true" isSelected="true">
+        <DOMLayer name="Sound Layer 0" color="#FA5396">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="1" duration="51" keyMode="9728">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
               <elements/>
             </DOMFrame>
           </frames>
@@ -7577,9 +7573,6 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="7" duration="45" keyMode="9728">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
               <elements/>
             </DOMFrame>
           </frames>
@@ -7590,9 +7583,6 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="16" duration="36" keyMode="9728">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
               <elements/>
             </DOMFrame>
           </frames>
@@ -7603,9 +7593,6 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="26" duration="26" keyMode="9728">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
               <elements/>
             </DOMFrame>
           </frames>
@@ -7616,9 +7603,6 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="33" duration="19" keyMode="9728">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
               <elements/>
             </DOMFrame>
           </frames>

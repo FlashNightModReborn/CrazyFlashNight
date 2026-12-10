@@ -1,340 +1,338 @@
-<?xml version='1.0' encoding='utf-8'?>
-<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" backgroundColor="#E5E3DF" width="550" height="400" frameRate="30" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" majorVersion="12" buildNumber="481" nextSceneIdentifier="2">
-  <folders>
-    <DOMFolderItem name="阿蒙" itemID="6b0a0000-cff7e7fe"/>
-    <DOMFolderItem name="阿蒙/一阶段" itemID="6b0a0000-1a1b704b"/>
-    <DOMFolderItem name="阿蒙/一阶段/分件" itemID="6b0a0000-13b79f27"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生" itemID="6b0a0000-3733320c"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/area框" itemID="6b0a0000-af657383"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/怪物通用模板" itemID="6b0a0000-fdb54e9d"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/怪物通用模板/新近战子弹定位元件" itemID="6b0a0000-bf6f8a31"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/怪物通用模板/新近战子弹定位元件/子弹素材" itemID="6b0a0000-6c40fc82"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/怪物通用模板/血条与名称" itemID="6b0a0000-c6ac174e"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/方舟指挥官" itemID="6b0a0000-e9c37c5e"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/诺亚克隆兽" itemID="6b0a0000-8b7f7cd7"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/诺亚克隆兽/动画合集" itemID="6b0a0000-c8ec9122"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/诺亚克隆兽/部件" itemID="6b0a0000-3a695a85"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/通用ai元件" itemID="6b0a0000-d466537f"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/黑铁人马" itemID="6b0a0000-73d3024c"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/黑铁人马/怪物通用模板" itemID="6b0a0000-5dff9035"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/黑铁人马/怪物通用模板/新近战子弹定位元件" itemID="6b0a0000-1ec7d01c"/>
-    <DOMFolderItem name="阿蒙/一阶段/原生/黑铁人马/怪物通用模板/新近战子弹定位元件/子弹素材" itemID="6b0a0000-12ec378d"/>
-    <DOMFolderItem name="阿蒙/一阶段/碎尸分件" itemID="6b0a0000-70e7a7e3"/>
-    <DOMFolderItem name="阿蒙/二阶段" itemID="6b0a0000-132886ae"/>
-    <DOMFolderItem name="阿蒙/二阶段/个人编辑单位" itemID="6b0a0000-0baeff9b"/>
-    <DOMFolderItem name="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关" itemID="6b0a0000-3f1fafa5"/>
-    <DOMFolderItem name="阿蒙/二阶段/属性标签标志元件" itemID="6b0a0000-4d17fdaa"/>
-    <DOMFolderItem name="阿蒙/二阶段/特效文件" itemID="6b0a0000-616f8526"/>
-    <DOMFolderItem name="阿蒙/二阶段/素材" itemID="6b0a0000-d607fc25"/>
-    <DOMFolderItem name="阿蒙/二阶段/素材/未命名文件夹 1" itemID="6b0a0000-0c92c912"/>
-    <DOMFolderItem name="阿蒙/二阶段/素材/重复项目文件夹" itemID="6b0a0000-01be192d"/>
-  </folders>
-  <symbols>
-    <Include href="阿蒙/一阶段/分件/上臂.xml" itemID="6b0a0000-0ae65fbd" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/上臂-遮罩0.xml" itemID="6b0a0000-d555329c" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/上臂-遮罩1.xml" itemID="6b0a0000-32713894" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/下颌.xml" itemID="6b0a0000-03566f5f" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/下颌-遮罩0.xml" itemID="6b0a0000-300ca286" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/下颌-遮罩1.xml" itemID="6b0a0000-f4e0cc45" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/侧向爪手.xml" itemID="6b0a0000-9511fc4f" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/侧向爪手-遮罩0.xml" itemID="6b0a0000-8b3b0bc2" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/侧向爪手-遮罩1.xml" itemID="6b0a0000-cce5121e" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/前臂一.xml" itemID="6b0a0000-08678483" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/前臂一-遮罩0.xml" itemID="6b0a0000-442ee14f" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/前臂一-遮罩1.xml" itemID="6b0a0000-f8e5c380" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/前臂二.xml" itemID="6b0a0000-0f0aaba2" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/前臂二-遮罩0.xml" itemID="6b0a0000-54a769d4" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/前臂二-遮罩1.xml" itemID="6b0a0000-16d054b3" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/大腿.xml" itemID="6b0a0000-f2957058" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/大腿-遮罩0.xml" itemID="6b0a0000-79370275" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/大腿-遮罩1.xml" itemID="6b0a0000-835b7866" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/头部.xml" itemID="6b0a0000-bc292323" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/头部-遮罩0.xml" itemID="6b0a0000-7c8d9e83" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/头部-遮罩1.xml" itemID="6b0a0000-c20cc3f8" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/小腿.xml" itemID="6b0a0000-96da4309" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/小腿-遮罩0.xml" itemID="6b0a0000-ba6bb2b7" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/小腿-遮罩1.xml" itemID="6b0a0000-d229bdd8" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/正向爪手.xml" itemID="6b0a0000-e28834c0" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/正向爪手-遮罩0.xml" itemID="6b0a0000-7caca2d5" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/正向爪手-遮罩1.xml" itemID="6b0a0000-e57584c4" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/脚掌.xml" itemID="6b0a0000-208600d6" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/脚掌-遮罩0.xml" itemID="6b0a0000-f1129bea" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/脚掌-遮罩1.xml" itemID="6b0a0000-572b9528" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/膝部尖刺护片.xml" itemID="6b0a0000-1c9f4b6f" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/膝部尖刺护片-遮罩0.xml" itemID="6b0a0000-d50356f6" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/膝部尖刺护片-遮罩1.xml" itemID="6b0a0000-687c7f70" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/躯干.xml" itemID="6b0a0000-38e70190" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/躯干-遮罩0.xml" itemID="6b0a0000-e1b0afab" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/躯干-遮罩1.xml" itemID="6b0a0000-1cf5332d" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/颈肩.xml" itemID="6b0a0000-72307b8a" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/颈肩-遮罩0.xml" itemID="6b0a0000-08522382" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/分件/颈肩-遮罩1.xml" itemID="6b0a0000-194b9036" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/area框/hitbox-area框载体.xml" itemID="6b0a0000-7bf5cd01" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/area框/索敌框载体.xml" itemID="6b0a0000-79141597" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/思考标签.xml" itemID="6b0a0000-fa7c685a" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 13.xml" itemID="6b0a0000-8f333703" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/怪物通用模板/新近战子弹定位元件/近战子弹定位用.xml" itemID="6b0a0000-e041ed1d" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/怪物通用模板/血条与名称/新版血条位置示意.xml" itemID="6b0a0000-649aa270" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/方舟指挥官/透明控件.xml" itemID="6b0a0000-2ad11bce" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/击飞.xml" itemID="6b0a0000-988dc7c2" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/攻击动作.xml" itemID="6b0a0000-c149bcdf" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/普通攻击动作.xml" itemID="6b0a0000-805fcaac" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/死亡.xml" itemID="6b0a0000-33ba1b6f" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/被击.xml" itemID="6b0a0000-67fe7e41" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/走路.xml" itemID="6b0a0000-446d1408" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/起身.xml" itemID="6b0a0000-55f825ae" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/跑步.xml" itemID="6b0a0000-2d7cb00a" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/静止动作.xml" itemID="6b0a0000-04b44000" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/部件/Symbol 270.xml" itemID="6b0a0000-c3bbe68f" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/部件/Symbol 283.xml" itemID="6b0a0000-8af14d8f" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/部件/Symbol 305.xml" itemID="6b0a0000-75230800" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/部件/Symbol 306.xml" itemID="6b0a0000-8c3015d6" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/部件/Symbol 307.xml" itemID="6b0a0000-e5a07f4c" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/部件/Symbol 308.xml" itemID="6b0a0000-24d36a80" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/部件/Symbol 309.xml" itemID="6b0a0000-91fca6ad" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/部件/Symbol 312.xml" itemID="6b0a0000-93208e24" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/部件/Symbol 313.xml" itemID="6b0a0000-6ccc3518" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/部件/Symbol 314.xml" itemID="6b0a0000-96a34778" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/诺亚克隆兽/阴影.xml" itemID="6b0a0000-294570b7" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/通用ai元件/行走ai载体.xml" itemID="6b0a0000-4a32fa01" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/黑铁人马/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 13.xml" itemID="6b0a0000-4c478e93" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/原生/黑铁人马/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 14.xml" itemID="6b0a0000-20bc6260" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/碎尸分件/大腿残段.xml" itemID="6b0a0000-c16140b5" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/碎尸分件/小腿断件.xml" itemID="6b0a0000-919ce4b5" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/碎尸分件/断臂上段.xml" itemID="6b0a0000-71c40f8c" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/碎尸分件/碎肉.xml" itemID="6b0a0000-eabc159c" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/碎尸分件/肩部裂口.xml" itemID="6b0a0000-86220326" loadImmediate="false"/>
-    <Include href="阿蒙/一阶段/碎尸分件/骨片.xml" itemID="6b0a0000-9146edd7" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 1.xml" itemID="6b0a0000-db271db8" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 140.xml" itemID="6b0a0000-3dc656e2" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 173.xml" itemID="6b0a0000-73f5ba50" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 242.xml" itemID="6b0a0000-3ce9d64d" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 243.xml" itemID="6b0a0000-d44e6889" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 244.xml" itemID="6b0a0000-61f75fd3" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 245.xml" itemID="6b0a0000-e7733086" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 246.xml" itemID="6b0a0000-ac31e266" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 247.xml" itemID="6b0a0000-81ddc1da" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 248.xml" itemID="6b0a0000-8a950dcd" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 249.xml" itemID="6b0a0000-9b66fd22" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 250.xml" itemID="6b0a0000-36109d57" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 251.xml" itemID="6b0a0000-9ced4d2d" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 252.xml" itemID="6b0a0000-7e8767f0" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 253.xml" itemID="6b0a0000-6690d40c" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 254.xml" itemID="6b0a0000-22f99c07" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 255.xml" itemID="6b0a0000-c7d42d08" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 256.xml" itemID="6b0a0000-3e1ec0a3" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 257.xml" itemID="6b0a0000-d8cc7dcd" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 258.xml" itemID="6b0a0000-06b35792" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 259.xml" itemID="6b0a0000-8fde5e95" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 260.xml" itemID="6b0a0000-09d0b488" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 261.xml" itemID="6b0a0000-b641c0a9" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 262.xml" itemID="6b0a0000-da476889" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 263.xml" itemID="6b0a0000-fd2598bf" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 265.xml" itemID="6b0a0000-9dc3b648" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 266.xml" itemID="6b0a0000-dd312863" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 267.xml" itemID="6b0a0000-98ca0975" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 268.xml" itemID="6b0a0000-52fa97f5" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 269.xml" itemID="6b0a0000-9bf95d53" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 270.xml" itemID="6b0a0000-98705cbf" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 271.xml" itemID="6b0a0000-552191ee" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 272.xml" itemID="6b0a0000-323f368d" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 273.xml" itemID="6b0a0000-481cd9f9" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 274.xml" itemID="6b0a0000-69a91376" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 275.xml" itemID="6b0a0000-ccbf4426" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 276.xml" itemID="6b0a0000-36e08aa7" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 278.xml" itemID="6b0a0000-3b9d17d0" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 279.xml" itemID="6b0a0000-efe96259" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 280.xml" itemID="6b0a0000-f873b8e2" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 281.xml" itemID="6b0a0000-bd466846" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 282.xml" itemID="6b0a0000-11632d35" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 283.xml" itemID="6b0a0000-591cce48" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 284.xml" itemID="6b0a0000-454f547d" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 285.xml" itemID="6b0a0000-cc48bf44" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 286.xml" itemID="6b0a0000-5dcabca0" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 287.xml" itemID="6b0a0000-695082fa" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 288.xml" itemID="6b0a0000-14d7f98d" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 289.xml" itemID="6b0a0000-03412361" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 290.xml" itemID="6b0a0000-8fc64ece" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 291.xml" itemID="6b0a0000-c3c4312f" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 292.xml" itemID="6b0a0000-9c66ce96" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 293.xml" itemID="6b0a0000-d642fad4" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 294.xml" itemID="6b0a0000-f344fabd" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 295.xml" itemID="6b0a0000-527f6889" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 296.xml" itemID="6b0a0000-83723acb" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 297.xml" itemID="6b0a0000-229ce26b" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 298.xml" itemID="6b0a0000-2b7ea10e" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 299.xml" itemID="6b0a0000-e5c076b4" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 300.xml" itemID="6b0a0000-db7c8dc6" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 301.xml" itemID="6b0a0000-1f726fd5" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 302.xml" itemID="6b0a0000-34efd640" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 303.xml" itemID="6b0a0000-f3a06fb1" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 304.xml" itemID="6b0a0000-d150a711" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 305.xml" itemID="6b0a0000-836bf0d8" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 307.xml" itemID="6b0a0000-618610e0" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 308.xml" itemID="6b0a0000-7bdb8409" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 309.xml" itemID="6b0a0000-a9467fcf" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 311.xml" itemID="6b0a0000-eff0e2e6" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 312.xml" itemID="6b0a0000-f3483cbb" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 313.xml" itemID="6b0a0000-dc588161" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 314.xml" itemID="6b0a0000-c3992c4a" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 315.xml" itemID="6b0a0000-3f19a81f" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 316.xml" itemID="6b0a0000-ac284bd4" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 317.xml" itemID="6b0a0000-b30fb2d8" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 318.xml" itemID="6b0a0000-d44a50e8" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 319.xml" itemID="6b0a0000-784faace" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 320.xml" itemID="6b0a0000-82869722" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 321.xml" itemID="6b0a0000-9c7dfabe" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 322.xml" itemID="6b0a0000-ff734cad" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 323.xml" itemID="6b0a0000-1040817a" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 324.xml" itemID="6b0a0000-db34313c" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 325.xml" itemID="6b0a0000-88dcfe81" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 326.xml" itemID="6b0a0000-89e06f32" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 327.xml" itemID="6b0a0000-b12450aa" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 328.xml" itemID="6b0a0000-e7215de2" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 329.xml" itemID="6b0a0000-702974a7" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 330.xml" itemID="6b0a0000-4fff7902" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 331.xml" itemID="6b0a0000-f12d5870" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 332.xml" itemID="6b0a0000-d5410da1" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 333.xml" itemID="6b0a0000-b8b53985" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 334.xml" itemID="6b0a0000-8e3244aa" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 335.xml" itemID="6b0a0000-724ca1a7" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 336.xml" itemID="6b0a0000-6a185158" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 337.xml" itemID="6b0a0000-ea49ac74" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 338.xml" itemID="6b0a0000-e316a396" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 339.xml" itemID="6b0a0000-d6928ca2" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 340.xml" itemID="6b0a0000-30365a48" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 341.xml" itemID="6b0a0000-400e7137" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 342.xml" itemID="6b0a0000-52cc7110" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 344.xml" itemID="6b0a0000-23891cf7" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 345.xml" itemID="6b0a0000-32cc20f0" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 346.xml" itemID="6b0a0000-d93b2e24" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 347.xml" itemID="6b0a0000-12652c13" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 348.xml" itemID="6b0a0000-b1469df3" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 349.xml" itemID="6b0a0000-54fcc09d" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 35.xml" itemID="6b0a0000-e0d67922" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 351.xml" itemID="6b0a0000-7dc3cbf9" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 352.xml" itemID="6b0a0000-0aced5aa" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 353.xml" itemID="6b0a0000-325e3543" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 354.xml" itemID="6b0a0000-943cd0d0" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 355.xml" itemID="6b0a0000-49665ddf" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 356.xml" itemID="6b0a0000-2aba0937" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 358.xml" itemID="6b0a0000-908d6e38" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 359.xml" itemID="6b0a0000-bfbfd8b1" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 360.xml" itemID="6b0a0000-078812dd" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 361.xml" itemID="6b0a0000-40118d25" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 362.xml" itemID="6b0a0000-cf5237eb" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 363.xml" itemID="6b0a0000-a5186682" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 365.xml" itemID="6b0a0000-3a977b81" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 366.xml" itemID="6b0a0000-f67d8dc6" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 367.xml" itemID="6b0a0000-29e752fe" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 368.xml" itemID="6b0a0000-a5fcfc2f" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 369.xml" itemID="6b0a0000-54d6a669" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 370.xml" itemID="6b0a0000-0e0385f6" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 371.xml" itemID="6b0a0000-730b726e" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 372.xml" itemID="6b0a0000-f42349b9" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 373.xml" itemID="6b0a0000-d628fda2" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 374.xml" itemID="6b0a0000-ee095bcb" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 375.xml" itemID="6b0a0000-2dc2e85d" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 376.xml" itemID="6b0a0000-06da961d" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 377.xml" itemID="6b0a0000-3849a402" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 378.xml" itemID="6b0a0000-83919194" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 379.xml" itemID="6b0a0000-6fea632e" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 38.xml" itemID="6b0a0000-3706eef8" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 380.xml" itemID="6b0a0000-f94582a3" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 381.xml" itemID="6b0a0000-a4d89bb0" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 382.xml" itemID="6b0a0000-6789bc3a" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 383.xml" itemID="6b0a0000-b75c77ae" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 384.xml" itemID="6b0a0000-fe832805" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 385.xml" itemID="6b0a0000-778578a6" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 386.xml" itemID="6b0a0000-30c0198a" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 387.xml" itemID="6b0a0000-2cc5e39a" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 388.xml" itemID="6b0a0000-3f653cae" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 389.xml" itemID="6b0a0000-29ca0555" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 39.xml" itemID="6b0a0000-2731ec8f" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 390.xml" itemID="6b0a0000-bf914967" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 391.xml" itemID="6b0a0000-328f5218" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 392.xml" itemID="6b0a0000-230113b4" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 393.xml" itemID="6b0a0000-664aabfc" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 394.xml" itemID="6b0a0000-44d40f1d" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 395.xml" itemID="6b0a0000-fe632df3" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 396.xml" itemID="6b0a0000-caffef07" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 397.xml" itemID="6b0a0000-784d60cc" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 398.xml" itemID="6b0a0000-8a154582" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 399.xml" itemID="6b0a0000-766aef0b" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 400.xml" itemID="6b0a0000-fd945993" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 401.xml" itemID="6b0a0000-348b8cb7" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 402.xml" itemID="6b0a0000-802dd06f" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 403.xml" itemID="6b0a0000-6dde6998" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 404.xml" itemID="6b0a0000-dd13d42f" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 405.xml" itemID="6b0a0000-98512d09" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 406.xml" itemID="6b0a0000-faaf7940" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 407.xml" itemID="6b0a0000-5cb912cb" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 408.xml" itemID="6b0a0000-77ad19f8" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 409.xml" itemID="6b0a0000-2c25b172" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 411.xml" itemID="6b0a0000-86f40ad7" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 413.xml" itemID="6b0a0000-33f6f7e8" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 415.xml" itemID="6b0a0000-9676168f" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 417.xml" itemID="6b0a0000-ee94cd05" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 42.xml" itemID="6b0a0000-f2651f27" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 420.xml" itemID="6b0a0000-ad99317c" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 421.xml" itemID="6b0a0000-1abb78d7" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 422.xml" itemID="6b0a0000-a295092c" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 424.xml" itemID="6b0a0000-75402295" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 425.xml" itemID="6b0a0000-af5e612f" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 43.xml" itemID="6b0a0000-3ea9d5b6" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 44.xml" itemID="6b0a0000-687361e6" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 46.xml" itemID="6b0a0000-094f922f" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 48.xml" itemID="6b0a0000-eb76f988" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 49.xml" itemID="6b0a0000-80dd7f55" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 51.xml" itemID="6b0a0000-20ae4def" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/Symbol 57.xml" itemID="6b0a0000-4ac983e0" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本.xml" itemID="6b0a0000-b2da4838" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/属性标签标志元件/刚体标签.xml" itemID="6b0a0000-e8188bb1" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/思考标签.xml" itemID="6b0a0000-b0644174" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/特效文件/圆状气爆.xml" itemID="6b0a0000-7426ff2d" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/素材/未命名文件夹 1/Symbol 13.xml" itemID="6b0a0000-a17238e6" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/素材/未命名文件夹 1/Symbol 5037.xml" itemID="6b0a0000-16eb8a1a" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/素材/未命名文件夹 1/Symbol 5038.xml" itemID="6b0a0000-4a4cadf5" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/素材/未命名文件夹 1/Symbol 5039.xml" itemID="6b0a0000-b0590adc" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/素材/未命名文件夹 1/Symbol 5041.xml" itemID="6b0a0000-abded6b1" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/素材/未命名文件夹 1/Symbol 5043.xml" itemID="6b0a0000-0f361c35" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/素材/未命名文件夹 1/Symbol 5045.xml" itemID="6b0a0000-24997523" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/素材/未命名文件夹 1/Symbol 5047.xml" itemID="6b0a0000-652075de" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/素材/未命名文件夹 1/Symbol 5049.xml" itemID="6b0a0000-737d7dd7" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/素材/未命名文件夹 1/Symbol 5051.xml" itemID="6b0a0000-43c9eda9" loadImmediate="false"/>
-    <Include href="阿蒙/二阶段/素材/重复项目文件夹/元件 1.xml" itemID="6b0a0000-2b56884f" loadImmediate="false"/>
-    <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b0a0000-af83cade" loadImmediate="false"/>
-    <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" loadImmediate="false"/>
-  </symbols>
-  <media/>
-  <timelines>
-    <DOMTimeline name="场景 1">
-      <layers>
-        <DOMLayer name="阶段预览" color="#4FFF4F">
-          <frames>
-            <DOMFrame index="0" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-一阶段" symbolType="movie clip">
-                  <matrix>
-                    <Matrix tx="150" ty="240"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-二阶段" symbolType="movie clip">
-                  <matrix>
-                    <Matrix tx="400" ty="240"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-          </frames>
-        </DOMLayer>
-      </layers>
-    </DOMTimeline>
-  </timelines>
+<DOMDocument xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" backgroundColor="#E5E3DF" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" majorVersion="12" buildNumber="481" nextSceneIdentifier="2">
+     <folders>
+          <DOMFolderItem name="阿蒙" itemID="6b0a0000-7fffffff"/>
+          <DOMFolderItem name="阿蒙/部件" itemID="6b0a0000-3a695a85"/>
+          <DOMFolderItem name="阿蒙/动画合集" itemID="6b1ac3ba-000004c2"/>
+          <DOMFolderItem name="阿蒙/二阶段" itemID="6b0a0000-132886ae"/>
+          <DOMFolderItem name="阿蒙/二阶段/个人编辑单位" itemID="6b0a0000-0baeff9b"/>
+          <DOMFolderItem name="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关" itemID="6b0a0000-3f1fafa5"/>
+          <DOMFolderItem name="阿蒙/二阶段/属性标签标志元件" itemID="6b0a0000-4d17fdaa"/>
+          <DOMFolderItem name="阿蒙/二阶段/素材" itemID="6b1ac3ba-000004c4"/>
+          <DOMFolderItem name="阿蒙/二阶段/特效文件" itemID="6b0a0000-616f8526"/>
+          <DOMFolderItem name="阿蒙/未命名文件夹 1" itemID="6b0a0000-0c92c912"/>
+          <DOMFolderItem name="阿蒙/新近战子弹定位元件" itemID="6b1ac3ba-000004be"/>
+          <DOMFolderItem name="阿蒙/血条与名称" itemID="6b1ac3ba-000004bf"/>
+          <DOMFolderItem name="阿蒙/一阶段" itemID="6b0a0000-1a1b704b"/>
+          <DOMFolderItem name="阿蒙/一阶段/分件" itemID="6b0a0000-13b79f27"/>
+          <DOMFolderItem name="阿蒙/一阶段/碎尸分件" itemID="6b0a0000-70e7a7e3"/>
+          <DOMFolderItem name="阿蒙/一阶段/原生" itemID="6b0a0000-3733320c"/>
+          <DOMFolderItem name="阿蒙/一阶段/原生/area框" itemID="6b1ac3ba-000004bc"/>
+          <DOMFolderItem name="阿蒙/一阶段/原生/方舟指挥官" itemID="6b1ac3ba-000004c0"/>
+          <DOMFolderItem name="阿蒙/一阶段/原生/怪物通用模板" itemID="6b1ac3ba-000004bd"/>
+          <DOMFolderItem name="阿蒙/一阶段/原生/黑铁人马" itemID="6b0a0000-73d3024c"/>
+          <DOMFolderItem name="阿蒙/一阶段/原生/黑铁人马/怪物通用模板" itemID="6b0a0000-5dff9035"/>
+          <DOMFolderItem name="阿蒙/一阶段/原生/黑铁人马/怪物通用模板/新近战子弹定位元件" itemID="6b0a0000-1ec7d01c"/>
+          <DOMFolderItem name="阿蒙/一阶段/原生/黑铁人马/怪物通用模板/新近战子弹定位元件/子弹素材" itemID="6b0a0000-12ec378d"/>
+          <DOMFolderItem name="阿蒙/一阶段/原生/诺亚克隆兽" itemID="6b1ac3ba-000004c1"/>
+          <DOMFolderItem name="阿蒙/一阶段/原生/通用ai元件" itemID="6b1ac3ba-000004c3"/>
+          <DOMFolderItem name="阿蒙/重复项目文件夹" itemID="6b0a0000-01be192d"/>
+          <DOMFolderItem name="阿蒙/子弹素材" itemID="6b0a0000-6c40fc82"/>
+     </folders>
+     <symbols>
+          <Include href="阿蒙/hitbox-area框载体.xml" loadImmediate="false" itemID="6b0a0000-7bf5cd01"/>
+          <Include href="阿蒙/被击.xml" loadImmediate="false" itemID="6b0a0000-67fe7e41"/>
+          <Include href="阿蒙/部件/Symbol 270.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004dc"/>
+          <Include href="阿蒙/部件/Symbol 283.xml" loadImmediate="false" itemID="6b1ac3ba-000004dd"/>
+          <Include href="阿蒙/部件/Symbol 305.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-75230800"/>
+          <Include href="阿蒙/部件/Symbol 306.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004de"/>
+          <Include href="阿蒙/部件/Symbol 307.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004df"/>
+          <Include href="阿蒙/部件/Symbol 308.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-24d36a80"/>
+          <Include href="阿蒙/部件/Symbol 309.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004e0"/>
+          <Include href="阿蒙/部件/Symbol 312.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004e1"/>
+          <Include href="阿蒙/部件/Symbol 313.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6ccc3518"/>
+          <Include href="阿蒙/部件/Symbol 314.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004e2"/>
+          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1770133797"/>
+          <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1ac3ba-0000054c"/>
+          <Include href="阿蒙/二阶段/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004e8" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 35.xml" loadImmediate="false" itemID="6b1ac3ba-00000524" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 38.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3706eef8" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 39.xml" loadImmediate="false" itemID="6b0a0000-2731ec8f" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 42.xml" loadImmediate="false" itemID="6b1ac3ba-00000540" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 43.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3ea9d5b6" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 44.xml" loadImmediate="false" itemID="6b0a0000-687361e6" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 46.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-094f922f" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 48.xml" loadImmediate="false" itemID="6b1ac3ba-00000544" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 49.xml" loadImmediate="false" itemID="6b1ac3ba-00000545" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 51.xml" loadImmediate="false" itemID="6b0a0000-20ae4def" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 57.xml" loadImmediate="false" itemID="6b0a0000-4ac983e0" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 140.xml" loadImmediate="false" itemID="6b0a0000-3dc656e2" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 173.xml" loadImmediate="false" itemID="6b0a0000-73f5ba50" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 242.xml" loadImmediate="false" itemID="6b0a0000-3ce9d64d" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 243.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004e9" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 244.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-61f75fd3" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 245.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004ea" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 246.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004eb" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 247.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004ec" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 248.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004ed" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 249.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004ee" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 250.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-36109d57" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 251.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004ef" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 252.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7e8767f0" lastModified="1796916688"/>
+          <Include href="阿蒙/二阶段/Symbol 253.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6690d40c" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 254.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-22f99c07" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 255.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004f0" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 256.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3e1ec0a3" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 257.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004f1" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 258.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-06b35792" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 259.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004f2" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 260.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-09d0b488" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 261.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004f3" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 262.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004f4" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 263.xml" loadImmediate="false" itemID="6b1ac3ba-000004f5" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 265.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004f6" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 266.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004f7" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 267.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004f8" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 268.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-52fa97f5" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 269.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004f9" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 270.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004fa" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 271.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-552191ee" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 272.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-323f368d" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 273.xml" loadImmediate="false" itemID="6b0a0000-481cd9f9" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 274.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-69a91376" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 275.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004fb" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 276.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-36e08aa7" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 278.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3b9d17d0" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 279.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004fc" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 280.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004fd" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 281.xml" loadImmediate="false" itemID="6b1ac3ba-000004fe" lastModified="1770389135"/>
+          <Include href="阿蒙/二阶段/Symbol 282.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-11632d35" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 283.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-591cce48" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 284.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-454f547d" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 285.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004ff" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 286.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-5dcabca0" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 287.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-695082fa" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 288.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-14d7f98d" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 289.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-03412361" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 290.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000500" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 291.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000501" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 292.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000502" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 293.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000503" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 294.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000504" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 295.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-527f6889" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 296.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000505" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 297.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-229ce26b" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 298.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-2b7ea10e" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 299.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000506" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 300.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000507" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 301.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-1f726fd5" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 302.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-34efd640" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 303.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000508" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 304.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000509" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 305.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000050a" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 307.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-618610e0" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 308.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7bdb8409" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 309.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000050b" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 311.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000050c" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 312.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000050d" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 313.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000050e" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 314.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000050f" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 315.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3f19a81f" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 316.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000510" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 317.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000511" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 318.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000512" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 319.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-784faace" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 320.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000513" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 321.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000514" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 322.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000515" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 323.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-1040817a" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 324.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000516" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 325.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000517" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 326.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000518" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 327.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000519" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 328.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000051a" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 329.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-702974a7" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 330.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-4fff7902" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 331.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000051b" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 332.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000051c" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 333.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000051d" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 334.xml" loadImmediate="false" itemID="6b1ac3ba-0000051e" lastModified="1770046943"/>
+          <Include href="阿蒙/二阶段/Symbol 335.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-724ca1a7" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 336.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6a185158" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 337.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000051f" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 338.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000520" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 339.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000521" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 340.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-30365a48" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 341.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-400e7137" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 342.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-52cc7110" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 344.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-23891cf7" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 345.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-32cc20f0" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 346.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000522" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 347.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-12652c13" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 348.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000523" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 349.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-54fcc09d" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 351.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7dc3cbf9" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 352.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0aced5aa" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 353.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-325e3543" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 354.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000525" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 355.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-49665ddf" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 356.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-2aba0937" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 358.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000526" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 359.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000527" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 360.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-078812dd" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 361.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-40118d25" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 362.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000528" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 363.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000529" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 365.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3a977b81" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 366.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000052a" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 367.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-29e752fe" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 368.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000052b" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 369.xml" loadImmediate="false" itemID="6b0a0000-54d6a669" lastModified="1722532999"/>
+          <Include href="阿蒙/二阶段/Symbol 370.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0e0385f6" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 371.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-730b726e" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 372.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000052c" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 373.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000052d" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 374.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000052e" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 375.xml" loadImmediate="false" itemID="6b0a0000-2dc2e85d" lastModified="1770042985"/>
+          <Include href="阿蒙/二阶段/Symbol 376.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-06da961d" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 377.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3849a402" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 378.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000052f" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 379.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6fea632e" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 380.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000530" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 381.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000531" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 382.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6789bc3a" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 383.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000532" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 384.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000533" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 385.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-778578a6" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 386.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-30c0198a" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 387.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-2cc5e39a" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 388.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3f653cae" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 389.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-29ca0555" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 390.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000534" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 391.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-328f5218" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 392.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-230113b4" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 393.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-664aabfc" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 394.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-44d40f1d" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 395.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000535" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 396.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000536" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 397.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-784d60cc" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 398.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000537" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 399.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-766aef0b" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 400.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000538" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 401.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-348b8cb7" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 402.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000539" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 403.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6dde6998" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 404.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000053a" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 405.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000053b" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 406.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000053c" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 407.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-5cb912cb" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 408.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-77ad19f8" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 409.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-2c25b172" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 411.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000053d" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 413.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-33f6f7e8" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 415.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000053e" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 417.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-0000053f" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 420.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000541" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 421.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-1abb78d7" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 422.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-00000542" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 424.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-75402295" lastModified="1701332846"/>
+          <Include href="阿蒙/二阶段/Symbol 425.xml" loadImmediate="false" itemID="6b1ac3ba-00000543" lastModified="1749523346"/>
+          <Include href="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本.xml" loadImmediate="false" itemID="6b1ac3ba-00000546" lastModified="1707308199"/>
+          <Include href="阿蒙/二阶段/属性标签标志元件/刚体标签.xml" loadImmediate="false" itemID="6b1ac3ba-00000547" lastModified="1724846848"/>
+          <Include href="阿蒙/二阶段/思考标签.xml" loadImmediate="false" itemID="6b1ac3ba-00000548" lastModified="1745151929"/>
+          <Include href="阿蒙/二阶段/特效文件/圆状气爆.xml" loadImmediate="false" itemID="6b0a0000-7426ff2d" lastModified="1729786145"/>
+          <Include href="阿蒙/攻击动作.xml" loadImmediate="false" itemID="6b1ac3ba-000004da"/>
+          <Include href="阿蒙/击飞.xml" loadImmediate="false" itemID="6b1ac3ba-000004d9"/>
+          <Include href="阿蒙/近战子弹定位用.xml" loadImmediate="false" itemID="6b1ac3ba-000004d8"/>
+          <Include href="阿蒙/静止动作.xml" loadImmediate="false" itemID="6b0a0000-04b44000"/>
+          <Include href="阿蒙/跑步.xml" loadImmediate="false" itemID="6b0a0000-2d7cb00a"/>
+          <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1ac3ba-000004db"/>
+          <Include href="阿蒙/起身.xml" loadImmediate="false" itemID="6b0a0000-55f825ae"/>
+          <Include href="阿蒙/死亡.xml" loadImmediate="false" itemID="6b0a0000-33ba1b6f"/>
+          <Include href="阿蒙/索敌框载体.xml" loadImmediate="false" itemID="6b0a0000-79141597"/>
+          <Include href="阿蒙/透明控件.xml" loadImmediate="false" itemID="6b0a0000-2ad11bce"/>
+          <Include href="阿蒙/未命名文件夹 1/Symbol 13.xml" loadImmediate="false" itemID="6b1ac3ba-00000549" lastModified="1698481640"/>
+          <Include href="阿蒙/未命名文件夹 1/Symbol 5037.xml" loadImmediate="false" itemID="6b0a0000-16eb8a1a" lastModified="1698481640"/>
+          <Include href="阿蒙/未命名文件夹 1/Symbol 5038.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-4a4cadf5" lastModified="1698481640"/>
+          <Include href="阿蒙/未命名文件夹 1/Symbol 5039.xml" loadImmediate="false" itemID="6b1ac3ba-0000054a" lastModified="1698481640"/>
+          <Include href="阿蒙/未命名文件夹 1/Symbol 5041.xml" loadImmediate="false" itemID="6b1ac3ba-0000054b" lastModified="1698481640"/>
+          <Include href="阿蒙/未命名文件夹 1/Symbol 5043.xml" loadImmediate="false" itemID="6b0a0000-0f361c35" lastModified="1698481640"/>
+          <Include href="阿蒙/未命名文件夹 1/Symbol 5045.xml" loadImmediate="false" itemID="6b0a0000-24997523" lastModified="1698481640"/>
+          <Include href="阿蒙/未命名文件夹 1/Symbol 5047.xml" loadImmediate="false" itemID="6b0a0000-652075de" lastModified="1698481640"/>
+          <Include href="阿蒙/未命名文件夹 1/Symbol 5049.xml" loadImmediate="false" itemID="6b0a0000-737d7dd7" lastModified="1698481640"/>
+          <Include href="阿蒙/未命名文件夹 1/Symbol 5051.xml" loadImmediate="false" itemID="6b0a0000-43c9eda9" lastModified="1698481640"/>
+          <Include href="阿蒙/新版血条位置示意.xml" loadImmediate="false" itemID="6b0a0000-649aa270"/>
+          <Include href="阿蒙/行走ai载体.xml" loadImmediate="false" itemID="6b0a0000-4a32fa01"/>
+          <Include href="阿蒙/一阶段/分件/侧向爪手.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004c7"/>
+          <Include href="阿蒙/一阶段/分件/侧向爪手-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004c8"/>
+          <Include href="阿蒙/一阶段/分件/侧向爪手-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004c9"/>
+          <Include href="阿蒙/一阶段/分件/大腿.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004cb"/>
+          <Include href="阿蒙/一阶段/分件/大腿-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-79370275"/>
+          <Include href="阿蒙/一阶段/分件/大腿-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004cc"/>
+          <Include href="阿蒙/一阶段/分件/脚掌.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-208600d6"/>
+          <Include href="阿蒙/一阶段/分件/脚掌-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004d3"/>
+          <Include href="阿蒙/一阶段/分件/脚掌-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-572b9528"/>
+          <Include href="阿蒙/一阶段/分件/颈肩.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-72307b8a"/>
+          <Include href="阿蒙/一阶段/分件/颈肩-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-08522382"/>
+          <Include href="阿蒙/一阶段/分件/颈肩-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-194b9036"/>
+          <Include href="阿蒙/一阶段/分件/前臂二.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0f0aaba2"/>
+          <Include href="阿蒙/一阶段/分件/前臂二-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-54a769d4"/>
+          <Include href="阿蒙/一阶段/分件/前臂二-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-16d054b3"/>
+          <Include href="阿蒙/一阶段/分件/前臂一.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-08678483"/>
+          <Include href="阿蒙/一阶段/分件/前臂一-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-442ee14f"/>
+          <Include href="阿蒙/一阶段/分件/前臂一-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004ca"/>
+          <Include href="阿蒙/一阶段/分件/躯干.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-38e70190"/>
+          <Include href="阿蒙/一阶段/分件/躯干-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004d5"/>
+          <Include href="阿蒙/一阶段/分件/躯干-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-1cf5332d"/>
+          <Include href="阿蒙/一阶段/分件/上臂.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0ae65fbd"/>
+          <Include href="阿蒙/一阶段/分件/上臂-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004c5"/>
+          <Include href="阿蒙/一阶段/分件/上臂-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-32713894"/>
+          <Include href="阿蒙/一阶段/分件/头部.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004cd"/>
+          <Include href="阿蒙/一阶段/分件/膝部尖刺护片.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-1c9f4b6f"/>
+          <Include href="阿蒙/一阶段/分件/膝部尖刺护片-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004d4"/>
+          <Include href="阿蒙/一阶段/分件/膝部尖刺护片-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-687c7f70"/>
+          <Include href="阿蒙/一阶段/分件/下颌.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-03566f5f"/>
+          <Include href="阿蒙/一阶段/分件/下颌-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-300ca286"/>
+          <Include href="阿蒙/一阶段/分件/下颌-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004c6"/>
+          <Include href="阿蒙/一阶段/分件/小腿.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004ce"/>
+          <Include href="阿蒙/一阶段/分件/小腿-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004cf"/>
+          <Include href="阿蒙/一阶段/分件/小腿-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004d0"/>
+          <Include href="阿蒙/一阶段/分件/正向爪手.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004d1"/>
+          <Include href="阿蒙/一阶段/分件/正向爪手-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7caca2d5"/>
+          <Include href="阿蒙/一阶段/分件/正向爪手-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004d2"/>
+          <Include href="阿蒙/一阶段/碎尸分件/大腿残段.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004e3"/>
+          <Include href="阿蒙/一阶段/碎尸分件/断臂上段.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-71c40f8c"/>
+          <Include href="阿蒙/一阶段/碎尸分件/骨片.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004e7"/>
+          <Include href="阿蒙/一阶段/碎尸分件/肩部裂口.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004e6"/>
+          <Include href="阿蒙/一阶段/碎尸分件/碎肉.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004e5"/>
+          <Include href="阿蒙/一阶段/碎尸分件/小腿断件.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004e4"/>
+          <Include href="阿蒙/一阶段/原生/黑铁人马/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-4c478e93"/>
+          <Include href="阿蒙/一阶段/原生/黑铁人马/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 14.xml" loadImmediate="false" itemID="6b0a0000-20bc6260"/>
+          <Include href="阿蒙/一阶段/原生/思考标签.xml" loadImmediate="false" itemID="6b1ac3ba-000004d6"/>
+          <Include href="阿蒙/阴影.xml" loadImmediate="false" itemID="6b0a0000-294570b7"/>
+          <Include href="阿蒙/重复项目文件夹/元件 1.xml" loadImmediate="false" itemID="6b0a0000-2b56884f" lastModified="1770046795"/>
+          <Include href="阿蒙/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="6b1ac3ba-000004d7"/>
+          <Include href="阿蒙/走路.xml" loadImmediate="false" itemID="6b0a0000-446d1408"/>
+     </symbols>
+     <timelines>
+          <DOMTimeline name="场景 1">
+               <layers>
+                    <DOMLayer name="阶段预览" color="#4FFF4F" current="true" isSelected="true">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-一阶段" selected="true" centerPoint3DX="313" centerPoint3DY="158.4">
+                                             <matrix>
+                                                  <Matrix tx="150" ty="240"/>
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point/>
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                        <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-二阶段" centerPoint3DX="599.6" centerPoint3DY="151.8">
+                                             <matrix>
+                                                  <Matrix tx="400" ty="240"/>
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point/>
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+               </layers>
+          </DOMTimeline>
+     </timelines>
+     <PrinterSettings/>
+     <publishHistory/>
 </DOMDocument>

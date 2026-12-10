@@ -1,11 +1,10 @@
-<?xml version='1.0' encoding='utf-8'?>
-<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/一阶段/碎尸分件/肩部裂口" itemID="6b0a0000-86220326" symbolType="graphic">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/一阶段/碎尸分件/肩部裂口" itemID="6b1ac3ba-000004e6" symbolType="graphic">
   <timeline>
     <DOMTimeline name="肩部裂口">
       <layers>
-        <DOMLayer name="破口与肌肉骨茬" color="#9A5E59">
+        <DOMLayer name="破口与肌肉骨茬" color="#9A5E59" current="true" isSelected="true">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMShape isFloating="true">
                   <fills>
@@ -15,7 +14,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1.8" scaleMode="normal" caps="none" joints="round">
+                      <SolidStroke scaleMode="normal" caps="none" weight="1.8">
                         <fill>
                           <SolidColor color="#311014"/>
                         </fill>
@@ -23,7 +22,8 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-911 -1880|-1011 -1720|-931 -1580|-1031 -1360|-911 -1240|-871 -1020|-731 -1100|-571 -1000|-471 -1180|-331 -1380|-451 -1540|-491 -1740|-611 -1900|-751 -1800|-911 -1880" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!-751 -1800|-911 -1880!-911 -1880|-1011 -1720!-1011 -1720|-931 -1580!-931 -1580|-1031 -1360!-1031 -1360|-911 -1240!-911 -1240|-871 -1020!-871 -1020|-731 -1100!-731 -1100|-571 -1000!-571 -1000|-471 -1180!-471 -1180|-331 -1380!-331 -1380
+|-451 -1540!-451 -1540|-491 -1740!-491 -1740|-611 -1900!-611 -1900|-751 -1800"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -34,7 +34,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1.8" scaleMode="normal" caps="none" joints="round">
+                      <SolidStroke scaleMode="normal" caps="none" weight="1.8">
                         <fill>
                           <SolidColor color="#311014"/>
                         </fill>
@@ -42,7 +42,8 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-791 -1700|-891 -1440|-791 -1240|-591 -1160|-471 -1400|-551 -1600[-611 -1780 -791 -1700" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="
+!-791 -1700|-891 -1440!-891 -1440|-791 -1240!-791 -1240|-591 -1160!-591 -1160|-471 -1400!-471 -1400|-551 -1600!-551 -1600[-611 -1780 -791 -1700"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -52,9 +53,9 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-911 -1720|-931 -1600|-931 -1420|-851 -1480|-791 -1640|-911 -1720" fillStyle0="1"/>
-                    <Edge edges="!-511 -1520|-571 -1300|-511 -1260|-411 -1380|-511 -1520" fillStyle0="1"/>
-                    <Edge edges="!-771 -1220|-731 -1160|-611 -1080|-631 -1180|-771 -1220" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="
+!-771 -1220|-731 -1160!-731 -1160|-611 -1080!-611 -1080|-631 -1180!-631 -1180|-771 -1220!-511 -1520|-571 -1300!-571 -1300|-511 -1260!-511 -1260|-411 -1380!-411 -1380|-511 -1520!-851 -1480|-791 -1640!-791 -1640|-911 -1720!-911 -1720|-931
+ -1600!-931 -1600|-931 -1420!-931 -1420|-851 -1480"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -65,7 +66,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1.8" scaleMode="normal" caps="none" joints="round">
+                      <SolidStroke scaleMode="normal" caps="none" weight="1.8">
                         <fill>
                           <SolidColor color="#311014"/>
                         </fill>
@@ -73,7 +74,8 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-751 -1640|-771 -1500|-711 -1420|-631 -1460|-591 -1600|-631 -1680|-711 -1740|-751 -1640" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="
+!-751 -1640|-771 -1500!-771 -1500|-711 -1420!-711 -1420|-631 -1460!-631 -1460|-591 -1600!-591 -1600|-631 -1680!-631 -1680|-711 -1740!-711 -1740|-751 -1640"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -83,13 +85,14 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-711 -1660|-731 -1520|-671 -1500|-631 -1580|-671 -1680|-711 -1660" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="
+!-711 -1660|-731 -1520!-731 -1520|-671 -1500!-671 -1500|-631 -1580!-631 -1580|-671 -1680!-671 -1680|-711 -1660"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1" scaleMode="normal" caps="none" joints="round">
+                      <SolidStroke scaleMode="normal" caps="none">
                         <fill>
                           <SolidColor color="#D38474"/>
                         </fill>
@@ -97,9 +100,8 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-851 -1620|-831 -1700" strokeStyle="1"/>
-                    <Edge edges="!-551 -1380|-491 -1380" strokeStyle="1"/>
-                    <Edge edges="!-811 -1340|-771 -1240" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="
+!-551 -1380|-491 -1380!-851 -1620|-831 -1700!-811 -1340|-771 -1240"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -110,7 +112,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1" scaleMode="normal" caps="none" joints="round">
+                      <SolidStroke scaleMode="normal" caps="none">
                         <fill>
                           <SolidColor color="#311014"/>
                         </fill>
@@ -118,8 +120,8 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-811 -1140[-751 -860 -831 -720|-751 -780|-711 -1020|-811 -1140" fillStyle0="1" strokeStyle="1"/>
-                    <Edge edges="!-611 -1060|-591 -840|-531 -760|-511 -820|-551 -1080|-611 -1060" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="
+!-611 -1060|-591 -840!-591 -840|-531 -760!-531 -760|-511 -820!-511 -820|-551 -1080!-551 -1080|-611 -1060!-811 -1140[-751 -860 -831 -720!-831 -720|-751 -780!-751 -780|-711 -1020!-711 -1020|-811 -1140"/>
                   </edges>
                 </DOMShape>
               </elements>
@@ -128,12 +130,9 @@
         </DOMLayer>
         <DOMLayer name="共用活体原生皮肤" color="#9A5E59">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/躯干" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/躯干" symbolType="graphic" loop="single frame">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>

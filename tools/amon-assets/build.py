@@ -24,17 +24,26 @@ NS = {'x': XFL_NS}
 PARSER = E.XMLParser(remove_blank_text=False, strip_cdata=False, resolve_entities=False)
 ITEM_PREFIX = '6b0a0000'
 
-HORNS = {
-    '一阶段': (
-        'M 28 -8 C 0 -58 -12 -82 -28 -100 C 4 -62 28 -30 52 -12 Z',
-        'M 54 -4 C 64 -58 72 -82 82 -104 C 74 -62 68 -30 72 -6 Z',
-    ),
-    '二阶段': (
-        'M 8 -5 C -16 -55 -26 -78 -38 -98 C -8 -60 16 -28 38 -4 Z',
-        'M 40 -8 C 50 -58 60 -80 72 -102 C 62 -60 56 -28 60 -6 Z',
-    ),
+HEAD_ART = {
+    '一阶段': ROOT / 'tools/amon-assets/art/amon-head-p1.svg',
+    '二阶段头': ROOT / 'tools/amon-assets/art/amon-head-p2.svg',
 }
 HEADS = {'一阶段': '阿蒙/一阶段/分件/头部', '二阶段': '阿蒙/二阶段/Symbol 252'}
+JAW = '阿蒙/二阶段/Symbol 251'
+HEAD_GROUPS = {
+    '一阶段': ('p1',),
+    '二阶段头': ('p2',),
+}
+# Each generated head is mapped into its own donor head element frame in the SVG;
+# the phase-2 map includes the mirror back to the symbol's native orientation.
+HEAD_XFORM = {}
+# Uniform fit around the symbol origin (the part's connection pivot), measured by
+# tools/amon-assets/part_fit.py against the donor head core width.
+HEAD_FIT = {
+    '一阶段': 1.335,
+    '二阶段头': 1.253,
+}
+RETIRED_SYMBOLS = ('阿蒙/一阶段/分件/头部-遮罩0', '阿蒙/一阶段/分件/头部-遮罩1')
 PALETTES = {
     '一阶段': {
         '#844A49': '#5A1826',
@@ -156,41 +165,65 @@ def load_symbols(spec):
     return symbols, mapping
 
 
-def horn_shapes(phase):
+def head_shapes(key):
     spec = importlib.util.spec_from_file_location(
         'amon_svg_native', ROOT / 'tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py')
     svgx = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(svgx)
-    paths = HORNS[phase]
-    source = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 200">' + ''.join(
-        '<path fill="#3A0F14" stroke="#8E2A1E" stroke-width="0.8" d="%s"/>' % path for path in paths) + '</svg>'
+    root = ET.parse(str(HEAD_ART[key])).getroot()
+    groups = [child for child in list(root)
+              if child.tag.rsplit('}', 1)[-1] == 'g' and child.get('id') in HEAD_GROUPS[key]]
+    if len(groups) != len(HEAD_GROUPS[key]):
+        raise SystemExit('missing head groups for ' + key)
+    root[:] = groups
+    wrap = HEAD_XFORM.get(key)
+    fit = HEAD_FIT.get(key)
+    transforms = []
+    if fit:
+        transforms.append('scale(%s)' % fit)
+    if wrap:
+        transforms.append(wrap)
+    if transforms:
+        wrapper = ET.Element('{http://www.w3.org/2000/svg}g', {'transform': ' '.join(transforms)})
+        wrapper.extend(list(root))
+        root[:] = [wrapper]
     with tempfile.TemporaryDirectory() as folder:
-        svg_path = Path(folder) / 'horns.svg'
-        svg_path.write_text(source, encoding='utf-8')
+        svg_path = Path(folder) / 'head.svg'
+        ET.ElementTree(root).write(svg_path, encoding='utf-8', xml_declaration=True)
         writer = svgx.Writer(str(svg_path))
         shapes = []
+        root_style = svgx.style(writer.root)
+        matrix = svgx.mul((1, 0, 0, 1, 0, 0), svgx.transform(writer.root.get('transform')))
         for element in writer.root:
-            if svgx.tag(element) != 'path':
+            if svgx.tag(element) in ('defs', 'metadata', 'title', 'desc'):
                 continue
-            shape = writer.shape(element, svgx.style(element), svgx.transform(element.get('transform')))
-            shapes.append(E.fromstring(ET.tostring(shape), PARSER))
-    return shapes
+            shapes += writer.walk(element, root_style, matrix)
+    return [E.fromstring(ET.tostring(shape, encoding='unicode')) for shape in shapes]
+
+
+def set_symbol_art(symbol, layer_name, shapes):
+    timeline = symbol.find('x:timeline/x:DOMTimeline', NS)
+    for child in list(timeline):
+        if child.tag == '{%s}layers' % XFL_NS:
+            timeline.remove(child)
+    layers = E.SubElement(timeline, '{%s}layers' % XFL_NS)
+    layers.append(layer(layer_name, [frame(elements=shapes)]))
+
+
+def apply_heads(symbols):
+    for key in ('一阶段', '二阶段'):
+        if HEADS[key] not in symbols:
+            raise SystemExit('missing head symbol: ' + HEADS[key])
+    set_symbol_art(symbols[HEADS['一阶段']], '阿蒙头', head_shapes('一阶段'))
+    set_symbol_art(symbols[HEADS['二阶段']], '阿蒙头', head_shapes('二阶段头'))
+    if JAW not in symbols:
+        raise SystemExit('missing jaw symbol: ' + JAW)
+    set_symbol_art(symbols[JAW], '阿蒙下颌', [])
+    for name in RETIRED_SYMBOLS:
+        symbols.pop(name, None)
 
 
 def paint(symbols):
-    for phase, head_name in HEADS.items():
-        if head_name not in symbols:
-            raise SystemExit('missing head symbol: ' + head_name)
-        head = symbols[head_name]
-        layers = head.find('x:timeline/x:DOMTimeline/x:layers', NS)
-        layer = E.Element('{%s}DOMLayer' % XFL_NS, name='阿蒙角', color='#B34A1E')
-        frames = E.SubElement(layer, '{%s}frames' % XFL_NS)
-        frame = E.SubElement(frames, '{%s}DOMFrame' % XFL_NS, index='0', keyMode='9728')
-        elements = E.SubElement(frame, '{%s}elements' % XFL_NS)
-        for shape in horn_shapes(phase):
-            elements.append(shape)
-        layers.append(layer)
-
     for name, tree in symbols.items():
         if name.startswith('阿蒙/一阶段/'):
             mapping = dict(PALETTES['一阶段'])
@@ -243,6 +276,13 @@ def write_workspace(symbols):
         path = lib_dir / (name + '.xml')
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(xml_bytes(tree))
+    expected = {lib_dir / (name + '.xml') for name in symbols}
+    for path in sorted(lib_dir.rglob('*.xml')):
+        if path not in expected:
+            path.unlink()
+    for path in sorted(lib_dir.rglob('*'), reverse=True):
+        if path.is_dir() and not any(path.iterdir()):
+            path.rmdir()
 
     folders = set()
     for name in symbols:
@@ -274,8 +314,11 @@ def write_workspace(symbols):
         instance(SOURCES[1]['top'], 400, 240),
     ])]))
     (OWNER / 'DOMDocument.xml').write_bytes(xml_bytes(doc))
-    (OWNER / (ANCHOR + '.xfl')).write_bytes(b'PROXY-CS5\n')
-    (OWNER / 'MobileSettings.xml').write_bytes(b'')
+    for name, payload in ((ANCHOR + '.xfl', b'PROXY-CS5\n'), ('MobileSettings.xml', b'')):
+        target = OWNER / name
+        if not target.exists() or target.read_bytes() != payload:
+            target.write_bytes(payload)
+    template = (ROOT / 'flashswf/arts/new/Codex黑仔素材/PublishSettings.xml').read_text(encoding='utf-8')
     template = (ROOT / 'flashswf/arts/new/Codex黑仔素材/PublishSettings.xml').read_text(encoding='utf-8')
     (OWNER / 'PublishSettings.xml').write_text(
         template.replace('Codex黑仔素材', ANCHOR).replace('Codex黑仔素材.swf', ANCHOR + '.swf'),
@@ -334,6 +377,7 @@ def build():
             'sourceSymbols': len(mapping),
         })
     paint(symbols)
+    apply_heads(symbols)
     stats = verify(symbols)
     write_workspace(symbols)
     stats = verify(symbols, check_includes=True)
@@ -341,7 +385,8 @@ def build():
         'schema': 'amon-native-import.v1',
         'owner': OWNER.relative_to(ROOT).as_posix(),
         'sources': report,
-        'paint': {'horns': {phase: len(paths) for phase, paths in HORNS.items()},
+        'paint': {'heads': {key: path.relative_to(ROOT).as_posix() for key, path in HEAD_ART.items()},
+                  'headTransform': HEAD_XFORM, 'headFit': HEAD_FIT,
                   'palettes': PALETTES, 'eyePalette': EYE_PALETTE},
         'stats': stats,
         'outputs': [
