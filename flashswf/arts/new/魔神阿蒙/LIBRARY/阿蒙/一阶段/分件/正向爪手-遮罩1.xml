@@ -1,11 +1,10 @@
-<?xml version='1.0' encoding='utf-8'?>
-<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/一阶段/分件/正向爪手-遮罩1" itemID="6b0a0000-e57584c4" symbolType="graphic">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/一阶段/分件/正向爪手-遮罩1" itemID="6b0a0000-e57584c4" symbolType="graphic">
   <timeline>
     <DOMTimeline name="正向爪手-遮罩1">
       <layers>
-        <DOMLayer name="轮廓遮罩" color="#9A5E59" layerType="mask" locked="true">
+        <DOMLayer name="轮廓遮罩" color="#9A5E59" locked="true" current="true" isSelected="true" layerType="mask">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMShape isDrawingObject="true">
                   <fills>
@@ -14,7 +13,14 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-16 -193[-32 -192 -58 -187[-83 -182 -106 -173[-132 -162 -181 -137[-231 -111 -256 -93[-278 -75 -303 -43[-328 -12 -336 7[-341 26 -335 53[-329 81 -321 97[-312 113 -291 135[-270 157 -261 172[-254 188 -250 215[-246 242 -241 257[-234 269 -219 283[-204 296 -201 312[-199 331 -205 371[-210 411 -221 437[-235 463 -271 504[-306 545 -316 567[-320 587 -308 609[-295 632 -291 652[-290 678 -293 729[-295 781 -296 787[-295 788 -289 788[-284 787 -281 772[-280 763 -279 737[-278 711 -278 681[-277 651 -276 630[-276 608 -276 607[-273 607 -216 607[-159 606 -81 606[-2 606 65 606[131 606 154 607[189 611 179 621[168 631 164 632[163 631 165 620[167 610 184 607[194 606 218 607[242 609 271 610[300 612 325 613[349 614 359 612[375 607 375 590[376 573 384 567[397 563 429 563[461 563 474 567[485 573 492 592[499 610 499 612[499 611 495 592[490 572 483 546[477 519 469 495[461 471 454 462[437 446 400 440[363 433 344 422[328 408 309 377[291 346 284 327[278 309 277 282[276 255 279 232[284 207 299 161[314 115 314 87[310 59 290 17[270 -24 254 -48[238 -71 208 -102[178 -133 159 -148[140 -161 111 -172[82 -184 64 -188[47 -192 24 -193[0 -194 -16 -193" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!24 -193[0 -194 -16 -193!-16 -193[-32 -192 -58 -187!-58 -187[-83 -182 -106 -173!-106 -173[-132 -162 -181 -137!-181 -137[-231 -111 -256 -93!-256 -93[-278 -75 -303 -43!-303 -43[-328 -12 -336 7!-336 7[-341 26 -335 53!-335 53[-329 81 -321
+ 97!-321 97[-312 113 -291 135!-291 135[-270 157 -261 172!-261 172[-254 188 -250 215!-250 215[-246 242 -241 257!-241 257[-234 269 -219 283!-219 283[-204 296 -201 312!-201 312[-199 331 -205 371!-205 371[-210 411 -221 437!-221 437[-235 463
+ -271 504!-271 504[-306 545 -316 567!-316 567[-320 587 -308 609!-308 609[-295 632 -291 652!-291 652[-290 678 -293 729!-293 729[-295 781 -296 787!-296 787[-295 788 -289 788!-289 788[-284 787 -281 772!-281 772[-280 763 -279 737!-279 737
+[-278 711 -278 681!-278 681[-277 651 -276 630!-276 630[-276 608 -276 607!-276 607[-273 607 -216 607!-216 607[-159 606 -81 606!-81 606[-2 606 65 606!65 606[131 606 154 607!154 607[189 611 179 621!179 621[168 631 164 632!164 632[163 631
+ 165 620!165 620[167 610 184 607!184 607[194 606 218 607!218 607[242 609 271 610!271 610[300 612 325 613!325 613[349 614 359 612!359 612[375 607 375 590!375 590[376 573 384 567!384 567[397 563 429 563!429 563[461 563 474 567!474 567[485
+ 573 492 592!492 592[499 610 499 612!499 612[499 611 495 592!495 592[490 572 483 546!483 546[477 519 469 495!469 495[461 471 454 462!454 462[437 446 400 440!400 440[363 433 344 422!344 422[328 408 309 377!309 377[291 346 284 327!284 327
+[278 309 277 282!277 282[276 255 279 232!279 232[284 207 299 161!299 161[314 115 314 87!314 87[310 59 290 17!290 17[270 -24 254 -48!254 -48[238 -71 208 -102!208 -102[178 -133 159 -148!159 -148[140 -161 111 -172!111 -172[82 -184 64 -188
+!64 -188[47 -192 24 -193"/>
                   </edges>
                 </DOMShape>
               </elements>
@@ -23,12 +29,12 @@
         </DOMLayer>
         <DOMLayer name="原生色块与线条" color="#9A5E59" parentLayerIndex="0" locked="true">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMShape isDrawingObject="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal">
                         <fill>
                           <SolidColor color="#191616"/>
                         </fill>
@@ -36,13 +42,14 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-181 7[-81 247 -121 547" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="
+!-181 7[-81 247 -121 547"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal">
                         <fill>
                           <SolidColor color="#191616"/>
                         </fill>
@@ -50,13 +57,14 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!59 -13[-21 287 79 547" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="
+!59 -13[-21 287 79 547"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#191616"/>
                         </fill>
@@ -64,13 +72,14 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!219 127[119 387 219 587" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="
+!219 127[119 387 219 587"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1.1" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="1.1">
                         <fill>
                           <SolidColor color="#191616"/>
                         </fill>
@@ -78,13 +87,14 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-241 627[-61 527 39 627[139 547 299 647" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="
+!-241 627[-61 527 39 627!39 627[139 547 299 647"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.55" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.55">
                         <fill>
                           <SolidColor color="#191616"/>
                         </fill>
@@ -92,9 +102,8 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-141 227|-161 347" strokeStyle="1"/>
-                    <Edge edges="!39 307|59 427" strokeStyle="1"/>
-                    <Edge edges="!-1 567|-1 647" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="
+!39 307|59 427!-1 567|-1 647!-141 227|-161 347"/>
                   </edges>
                 </DOMShape>
               </elements>

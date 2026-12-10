@@ -1,11 +1,10 @@
-<?xml version='1.0' encoding='utf-8'?>
-<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/一阶段/碎尸分件/骨片" itemID="6b0a0000-9146edd7" symbolType="graphic">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/一阶段/碎尸分件/骨片" itemID="6b0a0000-9146edd7" symbolType="graphic">
   <timeline>
     <DOMTimeline name="骨片">
       <layers>
-        <DOMLayer name="原生碎片绘制" color="#9A5E59">
+        <DOMLayer name="原生碎片绘制" color="#9A5E59" current="true" isSelected="true">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMShape isFloating="true">
                   <fills>
@@ -15,7 +14,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1.1" scaleMode="normal" caps="none" joints="round">
+                      <SolidStroke scaleMode="normal" caps="none" weight="1.1">
                         <fill>
                           <SolidColor color="#43352F"/>
                         </fill>
@@ -23,7 +22,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-300 40|-240 100|-140 140|0 60|140 100|200 0|300 -80|220 -160|80 -100|-120 -40|-220 -80|-300 40" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!-220 -80|-300 40!-300 40|-240 100!-240 100|-140 140!-140 140|0 60!0 60|140 100!140 100|200 0!200 0|300 -80!300 -80|220 -160!220 -160|80 -100!80 -100|-120 -40!-120 -40|-220 -80"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -33,7 +32,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-220 20|-120 80|20 20|160 -20|200 -100|140 -80|-60 0|-140 -20|-220 20" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!140 -80|-60 0!-60 0|-140 -20!-140 -20|-220 20!-220 20|-120 80!-120 80|20 20!20 20|160 -20!160 -20|200 -100!200 -100|140 -80"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -43,7 +42,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-300 40|-200 80|-160 -20|-220 -60|-300 40" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!-220 -60|-300 40!-300 40|-200 80!-200 80|-160 -20!-160 -20|-220 -60"/>
                   </edges>
                 </DOMShape>
               </elements>
