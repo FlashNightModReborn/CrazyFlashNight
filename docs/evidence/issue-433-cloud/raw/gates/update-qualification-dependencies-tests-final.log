@@ -1,0 +1,13 @@
+✔ Git clean-filter bytes, not raw Windows worktree bytes, define descriptors (24.606659ms)
+✔ manifest generation is canonical and byte-deterministic (17.083725ms)
+✔ missing and duplicate dependency paths fail closed (6.140138ms)
+✔ --check rejects stale or extra rows without rewriting output (13.885466ms)
+✔ CLI is closed and fixed replay paths cover the complete qualification chain (0.357349ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.265007

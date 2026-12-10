@@ -1,0 +1,80 @@
+PASS albumLoop selects currently qualified rows only
+PASS all-grey album restores suppressed default BGM
+PASS qualification-only increment changes the next choice without rebuilding album metadata
+PASS playOnce returns to default even when both use the same URL
+PASS singleLoop ignores a natural-end notification
+PASS one available track may repeat with a new actual playback request
+PASS duplicate EOF cannot advance a pending replacement
+PASS late EOF cannot advance a newly started request
+PASS old and malformed runtime tuples cannot switch tracks
+PASS device recovery retains provenance and only current-tuple EOF can complete it
+PASS manual jukebox stop invalidates any later EOF
+PASS stage BGM that suppresses jukebox cannot advance its album
+PASS same-URL source handoff keeps playback identity and applies the new loop mode
+PASS pending same-URL scene play can be superseded by a jukebox request
+PASS mode changes after device recovery reach the restored native source
+PASS shared album index still contains unqualified metadata for scene callers
+FAIL same-URL default restores its loop after a jukebox mode change
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:232:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL mode chosen while unavailable is applied once after same-session recovery
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'play' !== 'set_loop'
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:242:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL new audio session cannot apply a retained old-session mode
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   requestId: 'bgm.as2.01234567-89ab-4cde-8f01-23456789abcd.1',
++   source: 'jukebox'
++ }
+- null
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:254:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL a delayed play acknowledgement cannot overwrite a newer loop mode
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:261:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+{"source":"working-tree","evidence":"AS2 source-body oracle","total":20,"passed":16,"failed":4}
+JukeboxLifecycleTest Tests Passed: 24
+JukeboxLifecycleTest Tests Failed: 0

@@ -66,13 +66,26 @@
         pending_probe: '正在检测音频文件',
         probe_pending: '正在检测音频文件',
         missing: '找不到音频文件',
+        invalid_path: '音频文件路径无效',
+        file_too_large: '音频文件过大，暂不可检测',
         unstable_input: '音频文件仍在变动，请稍后重试',
         inconclusive_timeout: '音频检测超时，请稍后重试',
-        compatible_signal_present: '音频格式与当前环境不兼容',
-        compatible_signal_unknown: '无法识别该音频格式',
-        extension_mismatch: '音频格式与文件扩展名不符',
+        compatible_signal_present: '音频已通过播放检测',
+        compatible_signal_unknown: '音频已通过播放检测，音量信号尚未确定',
+        extension_mismatch: '音频可播放，文件扩展名与实际格式不符',
+        unsupported_container: '音频文件格式暂不支持',
         unsupported_codec: '音频编码暂不支持',
-        decode_probe_failed: '音频解码失败，暂不可播放'
+        decode_probe_failed: '音频解码失败，暂不可播放',
+        malformed: '音频文件内容损坏，暂不可播放',
+        truncated: '音频文件不完整，暂不可播放',
+        io_error: '读取音频文件失败，请稍后重试',
+        abi_mismatch: '音频组件版本不匹配，请更新后重试',
+        not_ready: '音频尚未就绪，请稍后重试',
+        throttled: '音频检测繁忙，请稍后重试',
+        probe_unavailable: '音频检测服务暂不可用，请稍后重试',
+        internal_error: '音频检测发生错误，请稍后重试',
+        probe_evidence_invalid: '音频检测结果无效，请重新检测',
+        capability_mismatch: '播放环境已改变，请重新检测'
     };
 
     function formatTrackReason(track) {
@@ -102,6 +115,7 @@
     };
     var sliders = {};
     var isPaused = false;
+    var _pauseStateKnown = false; // 首个 Host 样本到达前，按钮不能根据默认值猜命令。
     var seekRect = null;
 
     // ── 美化轮（2026-07-28）：内联 SVG 图标 / 磷光主题 / 点曲 pending ──
@@ -359,6 +373,7 @@
     function onOpen(el, initData) {
         _closePanelInstanceId = initData && typeof initData.panelInstanceId === 'string' ? initData.panelInstanceId : '';
         _opened = true;
+        setPauseStateKnown(false);
         applyTheme(loadTheme());
         // CRT 开机动画：class 重触发（元素常驻，每次 open 重放一次；perf-low-effects 全局禁用动画）
         _el.classList.remove('is-booting');
@@ -470,6 +485,7 @@
         currentCursor = 0;
         playing = false;
         isPaused = false;
+        setPauseStateKnown(false);
         _pendingTitle = '';
         clearTimeout(_pendingTimer);
         if (_refs.title) setupMarquee(_refs.title, '未播放', 18);
@@ -578,9 +594,13 @@
     function onAudioData(data) {
         var peakL = data.l || 0;
         var peakR = data.r || 0;
-        var wasPlaying = playing;
         playing = data.p === 1;
-        if (playing && !wasPlaying) syncPauseState(true);
+        // p=0 同时涵盖暂停、停止和未就绪，不能据此猜暂停意图。
+        // 关闭面板会清空本地投影，重开由 Host 的显式暂停状态恢复。
+        if (typeof data.paused === 'boolean' || playing) {
+            syncPauseState(typeof data.paused === 'boolean' ? data.paused : false);
+            if (!_pauseStateKnown) setPauseStateKnown(true);
+        } // 旧 Host 的 p=1 能确认正在播放；p=0 不能解开首包等待态。
         var cursor = data.c || 0;
         var duration = data.d || 0;
         currentDuration = duration;
@@ -816,6 +836,7 @@
         var availability = typeof raw.availability === 'string' ? raw.availability : '';
         var reason = typeof raw.reason === 'string'
             ? raw.reason.replace(/^\s+|\s+$/g, '') : '';
+        track._rawReason = typeof raw.reason === 'string' ? raw.reason : '';
         if (!Object.prototype.hasOwnProperty.call(TRACK_AVAILABILITY, availability)) {
             track.availability = 'unavailable';
             track.reason = INVALID_AVAILABILITY_REASON;
@@ -1029,6 +1050,7 @@
     function renderTrackAvailability(div, track) {
         var available = track.availability === 'available';
         div.setAttribute('data-availability', track.availability);
+        div.setAttribute('data-reason', track._rawReason);
         div.setAttribute('aria-disabled', available ? 'false' : 'true');
         div.setAttribute('role', 'button');
         div.tabIndex = available ? 0 : -1;
@@ -1052,7 +1074,6 @@
         reason.style.overflowWrap = 'anywhere';
         reason.style.pointerEvents = 'none';
         div.appendChild(reason);
-        div.setAttribute('data-reason', track.reason);
         div.setAttribute('title', reason.textContent);
     }
 
@@ -1155,36 +1176,51 @@
         var listR = _refs.trackList.getBoundingClientRect();
         var itemR = active.getBoundingClientRect();
         if (itemR.top < listR.top || itemR.bottom > listR.bottom) {
-            _refs.trackList.scrollTop += itemR.top - listR.top - (listR.height - itemR.height) / 2;
+            // 交给浏览器处理 PanelScale / CRT 变换及 content-visibility 的实际布局。
+            // rect 是屏幕像素，不能直接累加到布局像素 scrollTop。
+            active.scrollIntoView({ block: 'center', inline: 'nearest' });
+            // rAF 先于该帧布局；跨过一次绘制，让 content-visibility 将估算行高换成实测行高后只校正一次。
+            requestAnimationFrame(function() {
+                requestAnimationFrame(function() {
+                    if (_opened && _refs.trackList.contains(active) && active.classList.contains('active')) {
+                        active.scrollIntoView({ block: 'center', inline: 'nearest' });
+                    }
+                });
+            });
         }
     }
 
     function onPauseClick() {
-        isPaused = !isPaused;
-        _refs.pauseBtn.classList.toggle('paused', isPaused);
-        setIcon(_refs.pauseBtn, isPaused ? ICON_PLAY : ICON_PAUSE, isPaused ? 'play' : 'pause');
+        if (!_pauseStateKnown) return;
+        syncPauseState(!isPaused);
         updateLed();
         Bridge.send({type: 'jukebox', cmd: isPaused ? 'pause' : 'resume'});
     }
 
     function onStopClick() {
-        isPaused = false;
-        if (_refs.pauseBtn) {
-            _refs.pauseBtn.classList.remove('paused');
-            setIcon(_refs.pauseBtn, ICON_PAUSE, 'pause');
-        }
+        syncPauseState(false);
         updateLed();
         Bridge.send({type: 'jukebox', cmd: 'stop'});
     }
 
-    function syncPauseState(isPlayingNow) {
-        if (isPlayingNow && isPaused) {
-            isPaused = false;
-            if (_refs.pauseBtn) {
-                _refs.pauseBtn.classList.remove('paused');
-                setIcon(_refs.pauseBtn, ICON_PAUSE, 'pause');
-            }
+    function syncPauseState(paused) {
+        if (isPaused === paused) return;
+        isPaused = paused;
+        if (_refs.pauseBtn) {
+            _refs.pauseBtn.classList.toggle('paused', isPaused);
+            setIcon(_refs.pauseBtn, isPaused ? ICON_PLAY : ICON_PAUSE, isPaused ? 'play' : 'pause');
         }
+    }
+
+    function setPauseStateKnown(known) {
+        _pauseStateKnown = known;
+        if (!_refs.pauseBtn) return;
+        var label = known ? '暂停/继续' : '正在读取播放状态';
+        _refs.pauseBtn.setAttribute('aria-disabled', known ? 'false' : 'true');
+        _refs.pauseBtn.setAttribute('aria-label', label);
+        _refs.pauseBtn.title = label;
+        _refs.pauseBtn.style.opacity = known ? '' : '0.5';
+        _refs.pauseBtn.style.cursor = known ? '' : 'wait';
     }
 
     // ── 音量滑条 ──

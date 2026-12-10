@@ -24,7 +24,7 @@ namespace CF7Launcher.Tests.Audio
                 { typeof(AudioNativeV2.Capability), 216 },
                 { typeof(AudioNativeV2.RuntimeSnapshot), 312 },
                 { typeof(AudioNativeV2.MeterSnapshot), 112 },
-                { typeof(AudioNativeV2.SourceSnapshot), 256 },
+                { typeof(AudioNativeV2.SourceSnapshot), 264 },
                 { typeof(AudioNativeV2.SfxCounters), 120 },
                 { typeof(AudioNativeV2.InitializeCommand), 112 },
                 { typeof(AudioNativeV2.BgmCommand), 168 },
@@ -79,6 +79,8 @@ namespace CF7Launcher.Tests.Audio
         [InlineData(0u, 0u, 0u)]
         public void SourceFramesUseTheTrackSampleRate(uint sourceRate, uint deviceRate, uint expectedRate)
         {
+            Assert.Equal(256, Marshal.OffsetOf<AudioNativeV2.SourceSnapshot>("endStateKnown").ToInt32());
+            Assert.Equal(260, Marshal.OffsetOf<AudioNativeV2.SourceSnapshot>("atEnd").ToInt32());
             Assert.Equal(12, Marshal.OffsetOf<AudioNativeV2.SourceSnapshot>("sourceSampleRate").ToInt32());
             Assert.Equal(16, Marshal.OffsetOf<AudioNativeV2.SourceSnapshot>("audioSessionId").ToInt32());
             var source = new AudioNativeV2.SourceSnapshot

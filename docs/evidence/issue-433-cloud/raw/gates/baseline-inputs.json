@@ -1,0 +1,239 @@
+{
+  "baselineCommit": "674ea5d7213d72da167f55bb6ee930c4975fe793",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "blobOid": "e862224fca1a479128f8cf2c6726d0e5a2972b5f",
+      "bytes": 27595,
+      "sha256": "9F720F451D1E1BA4382AA8476C109F64915BF0221AC24F3691B0914FEAC17481"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.v2.json",
+      "blobOid": "0b42a3879ca629d0447dd141fb24a6f5d29d4eff",
+      "bytes": 35312,
+      "sha256": "518D1B5EA83960300B79D5C6DFB3CCDDAD3FFF1094C5950537E5C4FA9918469E"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.schema.v2.json",
+      "blobOid": "ccee047e67335f48fb2475ca88fd1db83726c174",
+      "bytes": 1991,
+      "sha256": "4A7D0E8DF147EF5D88740283A0DA8CE890C770F634709C5BBA2AEB8D43826D19"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-implementation-acceptance.schema.v2.json",
+      "blobOid": "d304135b0c3dbd93031c2ecbd857285de5689903",
+      "bytes": 3194,
+      "sha256": "51E965D3045C74CA5CAA1B13017690112F37D9718CFEBF214C5EEAD44008EF1F"
+    },
+    {
+      "path": "docs/contracts/audio-v2/automated-report-envelope.schema.v1.json",
+      "blobOid": "dbb941e379632df61888fbeef203d75ee56e20b6",
+      "bytes": 4546,
+      "sha256": "6CEFEAE3CF0DA061308C571F468A3E22285FB98C629EE3E2D0271574B6ACA089"
+    },
+    {
+      "path": "docs/contracts/audio-v2/automated-report-configuration.schema.v1.json",
+      "blobOid": "140ae21c8ea775ab44bf0a4d60bd43cc7f184141",
+      "bytes": 1125,
+      "sha256": "B297054F6930BB1C4348ABA99F13CEBE84C5F2B68805C7B7336E97B5EA5391B2"
+    },
+    {
+      "path": "docs/contracts/audio-v2/automated-report-input-manifest.schema.v1.json",
+      "blobOid": "d078fd498d1e9a9f1a6c66ea90b55ce4e8dc0c71",
+      "bytes": 2168,
+      "sha256": "4AE3495283D2612975AE70F1D429E4C9178660D9C190716D639B2D6F9DAC8829"
+    },
+    {
+      "path": "docs/contracts/audio-v2/automated-case-evidence.schema.v1.json",
+      "blobOid": "149a0c3320400027dcb9a98718c3f8111edc0014",
+      "bytes": 3330,
+      "sha256": "4E4586D003A9F125255A5796122CE6FDE3AED86859B44E6D82E126B56791EC39"
+    },
+    {
+      "path": "docs/contracts/audio-v2/asset-eof-results.schema.v1.json",
+      "blobOid": "6a4f6207ecefd351757e0fed9594a8fbd116ca37",
+      "bytes": 5443,
+      "sha256": "229CF6D62FA3E4A49861494690EEFFF6266C3BE4D96BD126AB836A27475D163B"
+    },
+    {
+      "path": "docs/contracts/audio-v2/asset-qualification-waivers.schema.v1.json",
+      "blobOid": "80dbc2ff13318921898906903acf7120bd0081d3",
+      "bytes": 1162,
+      "sha256": "7A8555DA905B93EAE3FE2D58879D65B129CEF13EFB4E3DD91A8E00F95E9C3079"
+    },
+    {
+      "path": "docs/contracts/audio-v2/candidate-verification.schema.v1.json",
+      "blobOid": "5e66f70ffc3571e9afe3f601d9d1946f6cf6889d",
+      "bytes": 1823,
+      "sha256": "66D3996FBEDEF25C390649EEEF15097AB8A95CF55B3A0F63497CFC701EE41798"
+    },
+    {
+      "path": "docs/contracts/audio-v2/endpoint-capture-configuration.schema.v1.json",
+      "blobOid": "7eb7cf67271a54885685807649ed4b9ee69fdc09",
+      "bytes": 2211,
+      "sha256": "13C686B0BA6A5821E4DB7ECA29D873C6164BC12E2F9BB3D0BEFC5C1B57B428A1"
+    },
+    {
+      "path": "docs/contracts/audio-v2/producer-verification.schema.v1.json",
+      "blobOid": "1c9b8afd14db99af501a32a7985eb24a872cdefe",
+      "bytes": 2189,
+      "sha256": "7A770F98E6C50D87E1916E2F4931A3D1961BA716BD1B6DB10A949112CFEC6C8D"
+    },
+    {
+      "path": "docs/contracts/audio-v2/qualification-runner-dependencies.schema.v1.json",
+      "blobOid": "2200567bc874bcc53e7e07d5f97297f2715acecd",
+      "bytes": 1262,
+      "sha256": "920318936CFBD2202C3F370965A5DBF6F0F965931AB265A953AE89173AED0E09"
+    },
+    {
+      "path": "docs/contracts/audio-v2/a6-evidence-manifest.schema.v1.json",
+      "blobOid": "ac3524f0d86717f1ab8d80aedf0d2e07cbff7dc4",
+      "bytes": 7969,
+      "sha256": "5A5C29FAC723FF35DF1D451E86A6841C9BCABCD1932A532E2E06697C4138C97F"
+    },
+    {
+      "path": "docs/contracts/audio-v2/human-listening-matrix.schema.v1.json",
+      "blobOid": "0005c96172651bcbf3d62310fa7580d96f64a7fa",
+      "bytes": 5283,
+      "sha256": "ED1B63D7C8856D0111E905E2A962E6B9F76728B614421AC83618F4B2EBAE00B6"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h2-promotion-acceptance.schema.v2.json",
+      "blobOid": "851688da4aa035c881dc6b2bdfccb9e882d11ad4",
+      "bytes": 3495,
+      "sha256": "5CE040F4A202289E9BA8E7C93683747D32D90B2B94D5A24833FD77A2EE83BF8F"
+    },
+    {
+      "path": "tools/audio-v2/validate-contract.js",
+      "blobOid": "af9faeb8ac62dc54026a3de7133d52fc974682d9",
+      "bytes": 207264,
+      "sha256": "5CA19EB1850389F15A723FB2B0CA83789F6C44B01009D6D04C81524EB12D6977"
+    },
+    {
+      "path": "tools/audio-v2/contract.test.js",
+      "blobOid": "e993eff2dcf5c5769644651ab6106dc22eda51ac",
+      "bytes": 104021,
+      "sha256": "01917A724F18D24682854F5B4501AA0ED580CBEF0EFCB31F2F66F53739B9F9F0"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.v3.json",
+      "blobOid": "2e3daf59a4d32b0d5be8d4cf1ef203b0975fc927",
+      "bytes": 37917,
+      "sha256": "403E9733B1FD89F64DC49BB6D8CDCEE04C99B2B9D0B2DCC04B10482C27CCEFD0"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.schema.v3.json",
+      "blobOid": "b24504be55c4ca2e573e7645d618a65adb49acf6",
+      "bytes": 1991,
+      "sha256": "8B359BBB6264396E094781FDCBF1A97303517A602FCB6EF0DDF6343C503643B6"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-implementation-acceptance.schema.v3.json",
+      "blobOid": "db2d48acc01b944629e3d934a75b4c9c86f462da",
+      "bytes": 3194,
+      "sha256": "6C423C4FC46CE494ACD8388C7A80F3C2D92021028A5657D1DB406E8840E1CBB2"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.v4.json",
+      "blobOid": "e1538705ce46c53c584301b4d2bd8682b0c96cc4",
+      "bytes": 41360,
+      "sha256": "9D0F358FE93D5A2BF3824C6DFD4A98A64FC731819174FCDD2C09324C96604DB7"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.schema.v4.json",
+      "blobOid": "d59a6e1317712ed6eab5b023a0260a696a4c76da",
+      "bytes": 1991,
+      "sha256": "71C7FE04AA512D50FD23965FD94440C1B80B237E6F22B65FC2370714FD9AA2D9"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-implementation-acceptance.schema.v4.json",
+      "blobOid": "6d94d24bf359c78c6aeaa3cdbf37826cd6f5da1a",
+      "bytes": 3194,
+      "sha256": "1428E2E20584B0C8C80F080C4BC16D02CC26EB43E4764DBAFFED7496F5C664D4"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.v5.json",
+      "blobOid": "b4aa6c6b9b55d5bc83d9c5cc17c22b98a7e3fd93",
+      "bytes": 44690,
+      "sha256": "192297BF8389172AF4A91DD4BD7D134D2C83FA2C67879F5A136C51D065746936"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.schema.v5.json",
+      "blobOid": "24b8a232a4b56d6e96f16ef1d509b0a5bb246799",
+      "bytes": 1991,
+      "sha256": "8F53A128A612F57302F1970350D063255DCC498DE760CF1552BE2FC861CF7D6D"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-implementation-acceptance.schema.v5.json",
+      "blobOid": "46f40a5d089b4b52f1780a662dcc7401e219126a",
+      "bytes": 3194,
+      "sha256": "305E369D9317B6CA902175E8CAF33A85C0D586F0F7A00F58A5CBA0D5BC0CDC98"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.v6.json",
+      "blobOid": "2eeecd166071295e215df3a9c8e3557cb3d584e1",
+      "bytes": 46244,
+      "sha256": "E825AC6050CE5C7A4040D755CF72568DEE951C02FC61D50989BFAEFFBE6B9209"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.schema.v6.json",
+      "blobOid": "286988229b04ee80503154ad6b08921b83ddc75c",
+      "bytes": 1991,
+      "sha256": "6F8261A2AB921D908186880CD31F5A705B5B0EF0E6463D1FA87226BD582A4632"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-implementation-acceptance.schema.v6.json",
+      "blobOid": "927a393e4dcf21f16fba0a522c19057fc3eecdc0",
+      "bytes": 3194,
+      "sha256": "246CBF9F95CA3834429331A1F2381F3325C7D3F1387FE5F3006196927187C1F3"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.v7.json",
+      "blobOid": "6ac1c81d6aa45363e54509082b01606f3c7cf04d",
+      "bytes": 49471,
+      "sha256": "8ABB0D7C46FDCE135107ECDB6CB9CD78522D7F2B74B63D6205A318099B393C80"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-decision-manifest.schema.v7.json",
+      "blobOid": "11a4b078e9ea788461541ce0a6e9b1c812afa4fd",
+      "bytes": 1991,
+      "sha256": "1AB042FBF5581AA8DAF4CE8FEAF23BAC4EFD710ABD5B5C6F3050519CB6F80662"
+    },
+    {
+      "path": "docs/contracts/audio-v2/h1-implementation-acceptance.schema.v7.json",
+      "blobOid": "30663f4c5b69232dcf31fec3ea72be72fa1bb738",
+      "bytes": 3194,
+      "sha256": "AA4CFF87DEE9386205D2202F03F2FE21578DD268654B2CA7AE7C176A96122FE9"
+    },
+    {
+      "path": "docs/原生音频平台-v2-格式能力桥接契约与可观测性-ADR-2026-08-09.md",
+      "blobOid": "6f83bfa75e03c1c1c6e7aec238b3ea77f5333825",
+      "bytes": 113271,
+      "sha256": "C8238C54C5B51E53C324CF2FD02A3740BA04798685FE7B11397FE776A0189097"
+    },
+    {
+      "path": "docs/原生音频引擎-资源兼容性与静音故障只读调研备忘-2026-08-09.md",
+      "blobOid": "0edab5df3797da4692b5c5a0bd63bb43097b3c10",
+      "bytes": 28733,
+      "sha256": "0589464DB457E1451881C08C1558AC085FA6BAA05949F11A851A84247133BFA1"
+    },
+    {
+      "path": "docs/evidence/audio-v2/h1-implementation-acceptance-r7.json",
+      "blobOid": "efeb1bddf13af78c4af6fb018aa9b44b521e083c",
+      "bytes": 1650,
+      "sha256": "651A828C4F0F8B0BE0991C5AED5CBDD63C9ED6C3128D1136833F7AE525B68E72"
+    },
+    {
+      "path": "tools/audio-v2/.gitattributes",
+      "blobOid": "b42d63805514eddbcd629999ec5e68fa99581a2d",
+      "bytes": 87,
+      "sha256": "639CCE127CE721D03B9CCEE1ADDE3950FC76DA3087D6C1292234BC7815B664C8"
+    },
+    {
+      "path": "config/audio-v2/.gitattributes",
+      "blobOid": "4ee01478dc02fb11454c5a3045376047ff65c756",
+      "bytes": 19,
+      "sha256": "5C0CCD4346D40A9A257042B8A485544D843749688AEE93ED1BCF52679A9A2441"
+    }
+  ]
+}

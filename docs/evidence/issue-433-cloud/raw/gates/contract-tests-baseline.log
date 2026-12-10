@@ -1,0 +1,11 @@
+Error: asset EOF content-sniff classification mismatch: sounds/zero.wav
+    at fail (/workspace/scratch/ed1c0d924bba/cfn433-gate-baseline/tools/audio-v2/validate-contract.js:415:11)
+    at expect (/workspace/scratch/ed1c0d924bba/cfn433-gate-baseline/tools/audio-v2/validate-contract.js:419:21)
+    at /workspace/scratch/ed1c0d924bba/cfn433-gate-baseline/tools/audio-v2/validate-contract.js:1922:9
+    at Array.forEach (<anonymous>)
+    at validateAssetEofResults (/workspace/scratch/ed1c0d924bba/cfn433-gate-baseline/tools/audio-v2/validate-contract.js:1911:26)
+    at /workspace/scratch/ed1c0d924bba/cfn433-gate-baseline/tools/audio-v2/validate-contract.js:2164:17
+    at Array.forEach (<anonymous>)
+    at /workspace/scratch/ed1c0d924bba/cfn433-gate-baseline/tools/audio-v2/validate-contract.js:2154:32
+    at Array.forEach (<anonymous>)
+    at Object.resolveEvidence (/workspace/scratch/ed1c0d924bba/cfn433-gate-baseline/tools/audio-v2/validate-contract.js:2128:31)

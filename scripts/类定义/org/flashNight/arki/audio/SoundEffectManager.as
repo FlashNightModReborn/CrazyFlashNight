@@ -39,6 +39,9 @@ class org.flashNight.arki.audio.SoundEffectManager {
     private var _lastRandomTitle:String;    // 上一次随机选取的曲目
     private var _playMode:String;           // "singleLoop" | "albumLoop" | "playOnce"
     private var _jukeboxAlbum:String;       // 点歌器当前曲目所属专辑（用于 albumLoop）
+    // 已确认播放请求的来源凭据；恢复期间保留，但不用于重放或宣称正在播放。
+    // 只有当前 AudioBridge tuple 下的原生 EOF 可以消费它。
+    private var _confirmedBgmPlayback:Object;
 
     // ── 专辑索引 ──
     private var _albumIndex:Object;         // album → [{title, weight}, ...]
@@ -76,6 +79,7 @@ class org.flashNight.arki.audio.SoundEffectManager {
         _lastRandomTitle = null;
         _playMode = "singleLoop";
         _jukeboxAlbum = null;
+        _confirmedBgmPlayback = null;
         _albumIndex = {};
         _sequences = {};
         _sequenceCursor = {};
@@ -386,6 +390,11 @@ class org.flashNight.arki.audio.SoundEffectManager {
                 + " result=requested requestId=" + requestId);
         } else if (bgm.url == currentBGMUrl) {
             // 同一曲目已在播放：更新 source/sequence 归属，避免重新起播。
+            if (_confirmedBgmPlayback != null) _confirmedBgmPlayback.source = source;
+            if (_currentLoop != loop) {
+                AudioBridge.setBGMLooping(loop);
+                _currentLoop = loop;
+            }
             if (sequenceId != null && sequenceId != "") {
                 _currentSequence = sequenceId;
             } else {
@@ -647,21 +656,29 @@ class org.flashNight.arki.audio.SoundEffectManager {
     public function jukeboxStop():Void {
         _jukeboxActive = false;
         _jukeboxTitle = null;
+        _confirmedBgmPlayback = null;
         restoreSuppressed();
     }
 
-    public function jukeboxTrackEnd():Void {
+    public function jukeboxTrackEnd(message:Object):Void {
         if (!_jukeboxActive) return;
         if (_jukeboxLoop) return; // 单曲循环不会自然结束
+        if (_pendingBGMRequestId != null || _confirmedBgmPlayback == null
+                || _confirmedBgmPlayback.source != "jukebox"
+                || !AudioBridge.isCurrentJukeboxTrackEnd(
+                    message, _confirmedBgmPlayback.requestId)) return;
+
+        // 消费在续播/恢复之前完成，重复和排队旧通知均不能再次换歌。
+        _confirmedBgmPlayback = null;
+        currentBGMUrl = null;
 
         if (_playMode == "albumLoop" && _jukeboxAlbum != null) {
-            // 专辑循环：从同专辑随机选下一首
-            var tracks:Array = _albumIndex[_jukeboxAlbum];
-            if (tracks != undefined && tracks.length > 0) {
+            // 索引也服务场景 BGM，保留其全量元数据；此处按最新资格筛选。
+            // 资格增量更新不一定重建索引，不能把旧 availability 缓存在索引里。
+            var tracks:Array = availableAlbumTracks(_jukeboxAlbum);
+            if (tracks.length > 0) {
                 var nextTitle:String = weightedRandom(tracks);
                 _jukeboxTitle = nextTitle;
-                // 清空 currentBGMUrl 以允许播放（doPlayBGM 有去重检查）
-                currentBGMUrl = null;
                 playBGMWithSource(nextTitle, "jukebox", false, null);
                 trace("[BGM] albumLoop: next=" + nextTitle);
                 return;
@@ -673,6 +690,19 @@ class org.flashNight.arki.audio.SoundEffectManager {
         _jukeboxTitle = null;
         _jukeboxAlbum = null;
         restoreSuppressed();
+    }
+
+    private function availableAlbumTracks(album:String):Array {
+        var result:Array = [];
+        var tracks:Array = _albumIndex[album];
+        if (tracks == undefined) return result;
+        for (var i:Number = 0; i < tracks.length; i++) {
+            var candidate:Object = tracks[i];
+            if (isCatalogTrackAvailable(bgmList[candidate.title])) {
+                result.push(candidate);
+            }
+        }
+        return result;
     }
 
     /**
@@ -712,9 +742,17 @@ class org.flashNight.arki.audio.SoundEffectManager {
         // 无条件更新 _jukeboxLoop（即使被 stage 压制，恢复时也用新值）
         if (_jukeboxActive) {
             _jukeboxLoop = (_playMode == "singleLoop");
-            // 仅在当前实际播放 jukebox 时才通知 native 层
-            if (_bgmSource == "jukebox") {
-                AudioBridge.setBGMLooping(_jukeboxLoop);
+            applyJukeboxLoop();
+        }
+    }
+
+    /** 同步当前点歌意图；unavailable 时保留模式，Ready 后发送新控制请求。 */
+    private function applyJukeboxLoop():Void {
+        if (_jukeboxActive && _currentLoop != _jukeboxLoop
+                && (_bgmSource == "jukebox" || (_confirmedBgmPlayback != null
+                    && _confirmedBgmPlayback.source == "jukebox"))) {
+            if (AudioBridge.setBGMLooping(_jukeboxLoop) != null) {
+                _currentLoop = _jukeboxLoop;
             }
         }
     }
@@ -806,7 +844,10 @@ class org.flashNight.arki.audio.SoundEffectManager {
             return null;
         }
 
-        if (currentBGMUrl == url || _pendingBGMUrl == url) return null;
+        if (currentBGMUrl == url && _pendingBGMUrl == null) return null;
+        // 同文件但 source/loop 已改变时是新的意图，必须取代在途旧请求。
+        // 同一意图的重复调用仍去重，避免场景帧持续重发。
+        if (_pendingBGMUrl == url && _bgmSource == source && _currentLoop == loop) return null;
 
         if (loop !== true) loop = false;
         if (isNaN(volume) || volume < 0) volume = bgm.baseVolume;
@@ -835,6 +876,7 @@ class org.flashNight.arki.audio.SoundEffectManager {
             });
         if (requestId == null) return null;
         context.requestId = requestId;
+        _confirmedBgmPlayback = null;
         _pendingBGMUrl = url;
         _pendingBGMRequestId = requestId;
         return requestId;
@@ -866,9 +908,12 @@ class org.flashNight.arki.audio.SoundEffectManager {
             currentBGMBaseVolume = context.baseVolume;
             currentFadeDuration = context.fadeDuration;
             currentBGMUrl = context.url;
+            _confirmedBgmPlayback = {requestId: result.requestId, source: context.source,
+                audioSessionId: result.audioSessionId};
             _bgmSource = context.source;
             _currentAlbum = context.album;
             _currentLoop = context.loop;
+            applyJukeboxLoop();
             _currentSequence = context.sequence != null && context.sequence != ""
                 ? context.sequence : null;
             if (_currentSequence == null) {
@@ -965,6 +1010,7 @@ class org.flashNight.arki.audio.SoundEffectManager {
             });
         _pendingBGMUrl = null;
         _pendingBGMRequestId = requestId;
+        _confirmedBgmPlayback = null;
         // Intent clears immediately so later priority decisions cannot revive it. The
         // UI stopped state waits for the correlated stopped result, except fail-closed
         // unavailable/disconnect reset below.
@@ -988,6 +1034,15 @@ class org.flashNight.arki.audio.SoundEffectManager {
         clearSequenceState();
         org.flashNight.arki.render.FrameBroadcaster.pushUiState("bgm:");
         trace("[BGM] bridge reset reason=" + reason);
+    }
+
+    /** 只更新同 session 恢复源的现行模式；不重发播放，也不恢复旧播放投影。 */
+    public function onAudioBridgeReady(audioSessionId:String):Void {
+        if (_confirmedBgmPlayback != null
+                && _confirmedBgmPlayback.audioSessionId != audioSessionId) {
+            _confirmedBgmPlayback = null;
+        }
+        applyJukeboxLoop();
     }
 
     /**

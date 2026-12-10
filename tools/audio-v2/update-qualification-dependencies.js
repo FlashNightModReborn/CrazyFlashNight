@@ -39,6 +39,7 @@ const FIXED_DEPENDENCIES = Object.freeze([
     "scripts/类定义/org/flashNight/arki/audio/AudioQualificationStimulus.as",
     "scripts/类定义/org/flashNight/arki/audio/SoundEffectManager.as",
     "scripts/类定义/org/flashNight/arki/audio/test/AudioBridgeV2Test.as",
+    "scripts/类定义/org/flashNight/arki/audio/test/JukeboxLifecycleTest.as",
     "scripts/类定义/org/flashNight/neur/Server/ServerManager.as",
     "tools/audio-v2/assemble-a6-evidence.js",
     "tools/audio-v2/assemble-a6-evidence.test.js",
@@ -63,7 +64,9 @@ const FIXED_DEPENDENCIES = Object.freeze([
     "tools/audio-v2/update-qualification-dependencies.js",
     "tools/audio-v2/update-qualification-dependencies.test.js",
     "tools/audio-v2/write-qualification-toolchain.ps1",
-    "tools/audio-v2/write-qualification-toolchain.tests.ps1"
+    "tools/audio-v2/write-qualification-toolchain.tests.ps1",
+    "tools/cf6-soldier-assets/offline/as2-source.js",
+    "tools/test-jukebox-lifecycle.js"
 ]);
 
 const DEFAULT_WALKS = Object.freeze([
