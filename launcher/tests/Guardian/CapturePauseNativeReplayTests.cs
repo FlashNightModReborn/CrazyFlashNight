@@ -125,6 +125,7 @@ public sealed class CapturePauseNativeReplayTests
             using var owner = new GuardianForm();
             using var controller = new WorldCompositorController(owner, owner, () => IntPtr.Zero, () => false,
                 _ => {}, project, () => false, _ => {});
+            controller.UpdatePresentationDemand(true, "native_pause_replay");
             var sent = new List<JObject>();
             int epoch = 1;
             var pause = new CaptureRecoveryPause(() => epoch, (message, _) => {

@@ -17,6 +17,7 @@ internal sealed class CaptureRecoveryPause(Func<int> connection,Func<string,int,
 
     internal object Diagnostics() => new { run=_run, request=_request, acknowledged=_acknowledged };
     internal bool AwaitsHoldAck => _request?.Hold==true && !_acknowledged;
+    internal int CurrentConnection => connection();
 
     private sealed record Request(int Connection,long Scene,string Source,long Embed,long Operation,int Revision,bool Hold);
 
@@ -32,11 +33,13 @@ internal sealed class CaptureRecoveryPause(Func<int> connection,Func<string,int,
         Pump(now);
     }
 
-    internal void Release(long scene,IntPtr flash,long embed,double now)
+    internal void ReleaseOwned(double now)
     {
-        if(_request==null || !_request.Hold || scene<=0 || flash==IntPtr.Zero) return;
+        if(_request==null || !_request.Hold) return;
         int epoch=connection();
-        if(scene!=_request.Scene || flash.ToString("X")!=_request.Source || embed!=_request.Embed) return;
+        // Only this object's exact run/operation/source/scene claim is retired.
+        // A scene transition does not authorize releasing another owner's pause,
+        // and must not strand our historical claim by substituting the new scene.
         Set(_request with { Connection=Math.Max(epoch,_request.Connection), Revision=2, Hold=false });
         Pump(now);
     }

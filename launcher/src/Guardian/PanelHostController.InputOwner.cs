@@ -22,6 +22,26 @@ namespace CF7Launcher.Guardian
         private EffectiveInputOwnerSnapshot _inputOwner = new EffectiveInputOwnerSnapshot(EffectiveInputOwnerKind.Game,null,0);
         private string _pendingInputOwner;
         private int _transitionInputHeld;
+        private Func<bool> _navigationPresentationPending;
+        private Func<bool> _navigationBusinessUnsettled;
+        private Func<int> _navigationLifecycleEpoch;
+        internal void ConfigureNavigationAdmission(Func<bool> pending, Func<bool> businessUnsettled,
+            Func<int> lifecycleEpoch = null)
+        {
+            _navigationPresentationPending = pending;
+            _navigationBusinessUnsettled = businessUnsettled;
+            _navigationLifecycleEpoch = lifecycleEpoch;
+        }
+        // Kept separate from IsIdleForTrackedOpen: navigation must still prove visual/lease
+        // settlement before target admission. A queued open takes over synchronously when its
+        // Router wait is consumed, so there is no world/input admission between the two owners.
+        internal bool HasPresentationHandoff => !_disposed &&
+            (Volatile.Read(ref _pendingInputOwner) != null
+                || _navigationPresentationPending?.Invoke() == true);
+        // Expiring/cancelling a visual navigation cannot acknowledge an unknown business write.
+        // Reuse the actual task authorities, including after the navigation timer is retired.
+        private bool NavigationBlocksInput => HasPresentationHandoff
+            || _navigationBusinessUnsettled?.Invoke() == true;
         // Only a blocking native interaction publishes NativeOwned. Non-modal
         // editors and HUD gestures use the authority's independent channels.
         internal Func<bool> NativeInputOwnerPresent;
@@ -48,7 +68,7 @@ namespace CF7Launcher.Guardian
             }
             return modal;
         }
-        internal bool GameOwnsInput => !_disposed && !NativeInputBlocksGame() && Volatile.Read(ref _pendingInputOwner)==null
+        internal bool GameOwnsInput => !_disposed && !NativeInputBlocksGame() && !NavigationBlocksInput
             && Volatile.Read(ref _inputOwner).Kind==EffectiveInputOwnerKind.Game && _activePanel==null
             && !AnyCompositionPanelSelected && !_transitionSettlementSelected && !BookshelfReturnLoading
             && Volatile.Read(ref _transitionInputHeld)==0 && !(_sceneSettlement?.OwnsCurtain ?? false);
@@ -69,23 +89,27 @@ namespace CF7Launcher.Guardian
         }
         private void FinishInputOwnerIntent(PanelCommand command)
         {
-            if(command.InputAdmissionStamp==0 || command.InputAdmissionStamp!=Interlocked.Read(ref _inputAdmissionStamp))return;
+            if(command.InputAdmissionStamp==0)return;
             lock(_queueLock) {
+                if(command.InputAdmissionStamp!=Interlocked.Read(ref _inputAdmissionStamp))return;
                 if(_deferredRebind?.InputAdmissionStamp==command.InputAdmissionStamp
                     || _deferredBarrierOpen?.InputAdmissionStamp==command.InputAdmissionStamp)return;
+                Volatile.Write(ref _pendingInputOwner,null);
             }
-            Volatile.Write(ref _pendingInputOwner,null);
             var current=EffectiveInputOwner;
             if(current.Kind is EffectiveInputOwnerKind.Closing or EffectiveInputOwnerKind.Unavailable)return;
             PublishInputOwner(_activePanel,_activePanelInstanceId);
             FocusAdmissionChanged?.Invoke();
         }
-        private void ClearConsumedDeferredInputIntentLocked()
+        private bool ClearConsumedDeferredInputIntentLocked(long retiredAdmission = 0)
         {
             long latest=Interlocked.Read(ref _inputAdmissionStamp);
-            foreach(var command in _queue) if(command.InputAdmissionStamp==latest)return;
-            if(_deferredRebind?.InputAdmissionStamp==latest || _deferredBarrierOpen?.InputAdmissionStamp==latest)return;
+            if(retiredAdmission!=0 && retiredAdmission!=latest)return false;
+            foreach(var command in _queue) if(command.InputAdmissionStamp==latest)return false;
+            if(_deferredRebind?.InputAdmissionStamp==latest || _deferredBarrierOpen?.InputAdmissionStamp==latest)return false;
+            if(Volatile.Read(ref _pendingInputOwner)==null)return false;
             Volatile.Write(ref _pendingInputOwner,null);
+            return true;
         }
         internal void SetTransitionInputHeld(bool held)
         {
@@ -107,7 +131,7 @@ namespace CF7Launcher.Guardian
             long admission=Interlocked.Read(ref _inputAdmissionStamp);
             var source=CloseSourceWindowIdentity.Capture(foreground);
             return manager != null && !_disposed && _focusLifetime() && _activePanel==null
-                && Volatile.Read(ref _pendingInputOwner)==null && admission==Interlocked.Read(ref _inputAdmissionStamp)
+                && !NavigationBlocksInput && admission==Interlocked.Read(ref _inputAdmissionStamp)
                 && ReferenceEquals(owner,EffectiveInputOwner) && source?.IsCurrent()==true
                 && manager.ReturnPassiveRoot(foreground);
         }
@@ -136,7 +160,7 @@ namespace CF7Launcher.Guardian
             && !_disposed && _focusLifetime() && !context.CleanupFailed && (context.SourceRetired ? _activePanel==null || OwnsClosingCleanup(context) : ExactCloseSource(context))
             && context.Plan==ClosePlanKind.ReturnGame && context.Authority!=AuthorityCommitState.Unknown
             && Interlocked.Read(ref _inputAdmissionStamp)==context.AdmissionStamp
-            && Volatile.Read(ref _pendingInputOwner)==null;
+            && !NavigationBlocksInput;
         private bool TryEnterClosing(HostCloseContext context)
         {
             if(!ExactCloseSource(context))return false;

@@ -186,6 +186,16 @@ P wire 保留五字段并要求显式 quality、正整数 command 和当前 scen
 
 原生 `suite-20260921-224610-819` 四组源/适配器路径及五个非法 CLI 均通过，新增约 3 秒冻结期间零 Present、恢复后采用新裁剪的检查。新增的帧率抖动/短暂回落测试与既有合成测试共 27 项通过；最终 Host 全量 5652 通过、4 项原有跳过、0 失败。汇总为根 `tmp/flash-compositor/drs-handoff-fix/acceptance.json`。测试游戏已正常关闭，正式 runtime 未部署，使用本文配套开发入口继续人验。
 
+## 连续呈现需求与恢复预算（#432 候选）
+
+最后核对代码基线：commit `a5ecde83ccfae95fce0769dc7276e772ec3f3152`。候选状态与实际执行证据见 [#432 云端交接](../../../docs/reports/issue432-cloud-handoff-2026-12-10.md)；不代表正式 Runtime 已发布或原生验收通过。
+
+恢复的唯一 10s 预算由 `CaptureRecoveryTransaction` 管理。Program 的现役呈现 gate（含 PanelHost 的导航/queued owner 投影）和 owner/anchor 可见性决定 demand；合法面板抑制、最小化、隐藏使旧计时事务退役，重新要求世界时建立新事务。Native Active、0×0、layout/DRS、generation 与 source rebuild 不构成需求撤销，不能滚动延期。精确 10000ms 时超时优先于成功；只有显式 retry 清除 fault。
+
+计时退役不释放业务/捕获暂停，也不授予输入。恢复继续要求原 generation/extent/mapping/output/freshness 与真实 Present；repaint 在 await 内外复验 demand、source/scene/layout/embed/connection/generation。输入桥初始化按既有 source revision 而非 repaint revision 归属；旧成功/异常退役，现役错误仍 fail closed。capture pause 只释放本对象保存的 exact claim，允许按现役 AS2 合同释放历史 scene 的原 claim，不引入通用 unpause。
+
+无 WinForms 的机器可运行 `dotnet test launcher/tests/RecoveryLifecycle.Host/RecoveryLifecycle.Host.csproj -c Release`，它直接链接生产组件及 Guardian 同一份测试。实际 Host 集成、冻结基线断言反例与全量串行回归见候选 CI；真实 WGC/Flash、无露帧与物理键鼠验收仍按交接矩阵执行。
+
 ## 颜色与预设
 
 参数表仍来自现有 `data/environment/color_engine_preset.xml`。C# 保留 `ColorEngine.composeColorMatrix` 的组合顺序、色相系数和 0–255 偏移单位，最终转换到 shader 的 0–1 偏移。使用颜色矩阵滤镜的设计语义，不拟合旧基础颜色变换。

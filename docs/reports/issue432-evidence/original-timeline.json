@@ -1,0 +1,676 @@
+{
+  "schema": "CFN-432-evidence-timeline-v1",
+  "main_sha": "674ea5d7213d72da167f55bb6ee930c4975fe793",
+  "evidence_sha": "3d89262a1a826bf64e1a75b53e546117826a680e",
+  "source_file": "launcher.redacted.log",
+  "source_sha256": "4053c5abe25a2b0ef21337eb4a173273705fd9b71535441450ace3bbe7f7da23",
+  "timezone_note": "日志原文时间；与报告者中国本地时间一致。未以执行容器 UTC 替换原始时间。",
+  "runtime_source_commit": null,
+  "traces": [
+    {
+      "name": "first_long_failure_and_retry",
+      "line_start": 9947,
+      "line_end": 10501,
+      "events": [
+        {
+          "line": 9947,
+          "time": "11:35:44.523",
+          "text": "[Panel] HandlePanelMessage: task=panel panel=workbench domain=other cmd=close callId=other payload=redacted len=128"
+        },
+        {
+          "line": 9948,
+          "time": "11:35:44.524",
+          "text": "event=character_build_preparation_navigation_armed target=skills panel_instance=panel_WGCzJnd_Eh7EciaLLqzCcKNC",
+          "event": "character_build_preparation_navigation_armed"
+        },
+        {
+          "line": 9949,
+          "time": "11:35:44.524",
+          "text": "[CharacterBuildTask] detach recovery required epoch=2 reason=normal_close closedGeneration=0"
+        },
+        {
+          "line": 9964,
+          "time": "11:35:44.725",
+          "text": "event=world_pointer_cancel epoch=92 reason=capture_recovery floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 9965,
+          "time": "11:35:44.725",
+          "text": "event=world_capture_pause_requested run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=9 rev=1 hold=True",
+          "event": "world_capture_pause_requested"
+        },
+        {
+          "line": 9966,
+          "time": "11:35:44.725",
+          "text": "event=world_compositor_capture_generation value=8 WGC={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056}",
+          "event": "world_compositor_capture_generation"
+        },
+        {
+          "line": 9970,
+          "time": "11:35:44.725",
+          "text": "event=world_compositor_geometry_pending waitMs=0.4 viewportHeld=True waitReason=Initial pointerBlocked=True keyboardBlockRequested=True reason=capture_bounds_pending content={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056} FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} P={X=0,Y=23,Width=1920,Height=1017} retainedCrop={X=0,Y=23,Width=1285,Height=681} generation=8 extentRevision=7 actual=0x0 item=0x0 pool=0x0 observed=11656 accepted=0 presented=7/7/18 serial=11392 fenceMs=2408881.6646 sourceMs=2406785.8579 output=1920x1017",
+          "event": "world_compositor_geometry_pending"
+        },
+        {
+          "line": 9972,
+          "time": "11:35:44.726",
+          "text": "[CharacterBuildTask] detach recovery proof consumed binding epoch=2"
+        },
+        {
+          "line": 9975,
+          "time": "11:35:44.750",
+          "text": "event=skill_panel_open_accepted view=manage source=character_build",
+          "event": "skill_panel_open_accepted"
+        },
+        {
+          "line": 9987,
+          "time": "11:35:44.900",
+          "text": "[PanelHost] opened: skills rect=1808x1017"
+        },
+        {
+          "line": 9988,
+          "time": "11:35:44.901",
+          "text": "event=world_pointer_cancel epoch=93 reason=grant_revoked floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 9989,
+          "time": "11:35:44.901",
+          "text": "event=world_capture_pause_ack run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=9 rev=1 hold=True claim=lease17 gameFrame=8222 paused=True",
+          "event": "world_capture_pause_ack"
+        },
+        {
+          "line": 9990,
+          "time": "11:35:44.905",
+          "text": "event=world_pointer_cancel epoch=94 reason=owner_deactivate floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 10072,
+          "time": "11:35:54.749",
+          "text": "event=world_compositor_recovery_blocked_inactive",
+          "event": "world_compositor_recovery_blocked_inactive"
+        },
+        {
+          "line": 10289,
+          "time": "11:36:27.974",
+          "text": "[Panel] HandlePanelMessage: task=panel panel=skills domain=other cmd=close callId=other payload=redacted len=98"
+        },
+        {
+          "line": 10299,
+          "time": "11:36:28.178",
+          "text": "event=panel_exact_close_completed panel=skills panelInstanceId=panel_kkp2ZL-qeoeb7fFzzdxQ5IOa",
+          "event": "panel_exact_close_completed"
+        },
+        {
+          "line": 10300,
+          "time": "11:36:28.187",
+          "text": "event=world_compositor_geometry_pending waitMs=43461.5 viewportHeld=True waitReason=Initial pointerBlocked=True keyboardBlockRequested=True reason=capture_bounds_pending content={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056} FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} P={X=0,Y=23,Width=1920,Height=1017} retainedCrop={X=0,Y=23,Width=1285,Height=681} generation=9 extentRevision=8 actual=0x0 item=0x0 pool=0x0 observed=11701 accepted=0 presented=7/7/18 serial=11392 fenceMs=2452343.1551 sourceMs=2406785.8579 output=1920x1017",
+          "event": "world_compositor_geometry_pending"
+        },
+        {
+          "line": 10305,
+          "time": "11:36:28.397",
+          "text": "event=world_pointer_cancel epoch=95 reason=explicit floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 10306,
+          "time": "11:36:28.561",
+          "text": "event=world_compositor_failed reason=tick CF7Launcher.Guardian.WorldCompositor.WorldCompositorController+GeometryRecoveryTimeout: 世界捕获几何没有恢复有效范围",
+          "event": "world_compositor_failed"
+        },
+        {
+          "line": 10474,
+          "time": "11:37:02.982",
+          "text": "event=world_pointer_cancel epoch=2 reason=capture_recovery floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 10486,
+          "time": "11:37:03.329",
+          "text": "event=world_compositor_geometry_pending waitMs=59.1 viewportHeld=True waitReason=TerminalFault pointerBlocked=True keyboardBlockRequested=True reason=capture_bounds_pending content={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056} FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} P={X=0,Y=23,Width=1920,Height=1017} retainedCrop={X=0,Y=0,Width=0,Height=0} generation=0 extentRevision=0 actual=0x0 item=0x0 pool=0x0 observed=0 accepted=0 presented=0/0/0 serial=0 fenceMs=2452343.1551 sourceMs=0 output=0x0",
+          "event": "world_compositor_geometry_pending"
+        },
+        {
+          "line": 10488,
+          "time": "11:37:03.733",
+          "text": "event=world_compositor_capture_generation value=1 WGC={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056}",
+          "event": "world_compositor_capture_generation"
+        },
+        {
+          "line": 10489,
+          "time": "11:37:03.779",
+          "text": "event=world_compositor_geometry FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} dwmFrame={X=0,Y=0,Width=1920,Height=1040} windowFrame={X=-8,Y=-8,Width=1936,Height=1056} WGC={Width=1920, Height=1040} crop={X=0,Y=23,Width=1285,Height=681} clientOffset={X=0,Y=0} generation=1 extentRevision=1 mapping=1 P={X=0,Y=23,Width=1920,Height=1017} frameFenceMs=2487485.8",
+          "event": "world_compositor_geometry"
+        },
+        {
+          "line": 10492,
+          "time": "11:37:03.889",
+          "text": "event=world_compositor_retry_verified",
+          "event": "world_compositor_retry_verified"
+        },
+        {
+          "line": 10494,
+          "time": "11:37:03.890",
+          "text": "event=world_compositor_geometry_recovered generation=1 extentRevision=1 mapping=1 present=2 frameQpcMs=2487964.9619 output={Width=1920, Height=1017} waitMs=619.3",
+          "event": "world_compositor_geometry_recovered"
+        },
+        {
+          "line": 10495,
+          "time": "11:37:03.890",
+          "text": "event=world_capture_pause_requested run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=9 rev=2 hold=False",
+          "event": "world_capture_pause_requested"
+        },
+        {
+          "line": 10501,
+          "time": "11:37:03.935",
+          "text": "event=world_capture_pause_ack run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=9 rev=2 hold=False claim= gameFrame=8223 paused=False",
+          "event": "world_capture_pause_ack"
+        }
+      ]
+    },
+    {
+      "name": "second_long_failure_and_retry",
+      "line_start": 11786,
+      "line_end": 12153,
+      "events": [
+        {
+          "line": 11786,
+          "time": "11:39:03.112",
+          "text": "[Panel] HandlePanelMessage: task=panel panel=workbench domain=other cmd=close callId=other payload=redacted len=128"
+        },
+        {
+          "line": 11787,
+          "time": "11:39:03.112",
+          "text": "event=character_build_preparation_navigation_armed target=skills panel_instance=panel_X0BM8xCYwqXlRt7cft5RAQSd",
+          "event": "character_build_preparation_navigation_armed"
+        },
+        {
+          "line": 11788,
+          "time": "11:39:03.112",
+          "text": "[CharacterBuildTask] detach recovery required epoch=3 reason=normal_close closedGeneration=0"
+        },
+        {
+          "line": 11799,
+          "time": "11:39:03.299",
+          "text": "event=world_pointer_cancel epoch=17 reason=capture_recovery floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 11800,
+          "time": "11:39:03.299",
+          "text": "event=world_capture_pause_requested run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=10 rev=1 hold=True",
+          "event": "world_capture_pause_requested"
+        },
+        {
+          "line": 11801,
+          "time": "11:39:03.299",
+          "text": "event=world_compositor_capture_generation value=2 WGC={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056}",
+          "event": "world_compositor_capture_generation"
+        },
+        {
+          "line": 11805,
+          "time": "11:39:03.299",
+          "text": "event=world_compositor_geometry_pending waitMs=0.5 viewportHeld=True waitReason=Initial pointerBlocked=True keyboardBlockRequested=True reason=capture_bounds_pending content={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056} FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} P={X=0,Y=23,Width=1920,Height=1017} retainedCrop={X=0,Y=23,Width=1285,Height=681} generation=2 extentRevision=1 actual=0x0 item=0x0 pool=0x0 observed=3495 accepted=0 presented=1/1/2 serial=3483 fenceMs=2607455.1872 sourceMs=2603647.4068 output=1920x1017",
+          "event": "world_compositor_geometry_pending"
+        },
+        {
+          "line": 11807,
+          "time": "11:39:03.336",
+          "text": "[CharacterBuildTask] detach recovery proof consumed binding epoch=3"
+        },
+        {
+          "line": 11809,
+          "time": "11:39:03.339",
+          "text": "event=world_pointer_cancel epoch=18 reason=grant_revoked floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 11810,
+          "time": "11:39:03.339",
+          "text": "event=world_compositor_geometry FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} dwmFrame={X=0,Y=0,Width=1920,Height=1040} windowFrame={X=-8,Y=-8,Width=1936,Height=1056} WGC={Width=1920, Height=1040} crop={X=0,Y=23,Width=1285,Height=681} clientOffset={X=0,Y=0} generation=2 extentRevision=2 mapping=3 P={X=0,Y=23,Width=1920,Height=1017} frameFenceMs=2607455.2",
+          "event": "world_compositor_geometry"
+        },
+        {
+          "line": 11813,
+          "time": "11:39:03.342",
+          "text": "event=skill_panel_open_accepted view=manage source=character_build",
+          "event": "skill_panel_open_accepted"
+        },
+        {
+          "line": 11827,
+          "time": "11:39:03.478",
+          "text": "[PanelHost] opened: skills rect=1808x1017"
+        },
+        {
+          "line": 11828,
+          "time": "11:39:03.478",
+          "text": "event=world_capture_pause_ack run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=10 rev=1 hold=True claim=lease20 gameFrame=11024 paused=True",
+          "event": "world_capture_pause_ack"
+        },
+        {
+          "line": 11829,
+          "time": "11:39:03.482",
+          "text": "event=world_pointer_cancel epoch=19 reason=owner_deactivate floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 11877,
+          "time": "11:39:07.748",
+          "text": "event=world_pointer_cancel epoch=20 reason=grant_revoked floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 11905,
+          "time": "11:39:11.248",
+          "text": "event=world_pointer_cancel epoch=21 reason=grant_revoked floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 11909,
+          "time": "11:39:11.298",
+          "text": "event=world_pointer_cancel epoch=22 reason=grant_revoked floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 11923,
+          "time": "11:39:13.316",
+          "text": "event=world_compositor_recovery_blocked_inactive",
+          "event": "world_compositor_recovery_blocked_inactive"
+        },
+        {
+          "line": 11979,
+          "time": "11:39:20.766",
+          "text": "event=world_pointer_cancel epoch=23 reason=grant_revoked floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 12082,
+          "time": "11:39:36.376",
+          "text": "event=world_pointer_cancel epoch=24 reason=owner_deactivate floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 12085,
+          "time": "11:39:36.439",
+          "text": "[Panel] HandlePanelMessage: task=panel panel=skills domain=other cmd=close callId=other payload=redacted len=98"
+        },
+        {
+          "line": 12095,
+          "time": "11:39:36.625",
+          "text": "event=panel_exact_close_completed panel=skills panelInstanceId=panel_uE8V1eIMbhz0kKYy8bLGlLbP",
+          "event": "panel_exact_close_completed"
+        },
+        {
+          "line": 12096,
+          "time": "11:39:36.641",
+          "text": "event=world_compositor_geometry_pending waitMs=33341.9 viewportHeld=True waitReason=Initial pointerBlocked=True keyboardBlockRequested=True reason=presentation_pending generation=3 extentRevision=2 actual=0x0 item=0x0 pool=0x0 observed=3505 accepted=0 presented=2/2/3 serial=3491 fenceMs=2640797.0571 sourceMs=2607709.515 output=1920x1017",
+          "event": "world_compositor_geometry_pending"
+        },
+        {
+          "line": 12102,
+          "time": "11:39:36.758",
+          "text": "event=world_pointer_cancel epoch=25 reason=explicit floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 12103,
+          "time": "11:39:36.761",
+          "text": "event=world_compositor_failed reason=tick CF7Launcher.Guardian.WorldCompositor.WorldCompositorController+GeometryRecoveryTimeout: 世界捕获几何没有恢复有效范围",
+          "event": "world_compositor_failed"
+        },
+        {
+          "line": 12128,
+          "time": "11:39:39.276",
+          "text": "event=world_pointer_cancel epoch=2 reason=capture_recovery floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 12138,
+          "time": "11:39:39.562",
+          "text": "event=world_compositor_geometry_pending waitMs=16.1 viewportHeld=True waitReason=TerminalFault pointerBlocked=True keyboardBlockRequested=True reason=capture_bounds_pending content={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056} FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} P={X=0,Y=23,Width=1920,Height=1017} retainedCrop={X=0,Y=0,Width=0,Height=0} generation=0 extentRevision=0 actual=0x0 item=0x0 pool=0x0 observed=0 accepted=0 presented=0/0/0 serial=0 fenceMs=2640797.0571 sourceMs=0 output=0x0",
+          "event": "world_compositor_geometry_pending"
+        },
+        {
+          "line": 12140,
+          "time": "11:39:40.006",
+          "text": "event=world_compositor_capture_generation value=1 WGC={Width=1920, Height=1040} window={X=-8,Y=-8,Width=1936,Height=1056}",
+          "event": "world_compositor_capture_generation"
+        },
+        {
+          "line": 12141,
+          "time": "11:39:40.006",
+          "text": "event=world_compositor_geometry FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} dwmFrame={X=0,Y=0,Width=1920,Height=1040} windowFrame={X=-8,Y=-8,Width=1936,Height=1056} WGC={Width=1920, Height=1040} crop={X=0,Y=23,Width=1285,Height=681} clientOffset={X=0,Y=0} generation=1 extentRevision=1 mapping=1 P={X=0,Y=23,Width=1920,Height=1017} frameFenceMs=2643717.9",
+          "event": "world_compositor_geometry"
+        },
+        {
+          "line": 12144,
+          "time": "11:39:40.149",
+          "text": "event=world_compositor_retry_verified",
+          "event": "world_compositor_retry_verified"
+        },
+        {
+          "line": 12146,
+          "time": "11:39:40.149",
+          "text": "event=world_compositor_geometry_recovered generation=1 extentRevision=1 mapping=1 present=3 frameQpcMs=2644275.1996 output={Width=1920, Height=1017} waitMs=603.6",
+          "event": "world_compositor_geometry_recovered"
+        },
+        {
+          "line": 12147,
+          "time": "11:39:40.149",
+          "text": "event=world_capture_pause_requested run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=10 rev=2 hold=False",
+          "event": "world_capture_pause_requested"
+        },
+        {
+          "line": 12153,
+          "time": "11:39:40.178",
+          "text": "event=world_capture_pause_ack run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=10 rev=2 hold=False claim= gameFrame=11025 paused=False",
+          "event": "world_capture_pause_ack"
+        }
+      ]
+    },
+    {
+      "name": "short_2s_success",
+      "line_start": 12295,
+      "line_end": 12384,
+      "events": [
+        {
+          "line": 12295,
+          "time": "11:39:49.043",
+          "text": "[Panel] HandlePanelMessage: task=panel panel=workbench domain=other cmd=close callId=other payload=redacted len=128"
+        },
+        {
+          "line": 12296,
+          "time": "11:39:49.043",
+          "text": "event=character_build_preparation_navigation_armed target=skills panel_instance=panel_Xr-c0OxOaU9vZflIkdGdLyY1",
+          "event": "character_build_preparation_navigation_armed"
+        },
+        {
+          "line": 12297,
+          "time": "11:39:49.043",
+          "text": "[CharacterBuildTask] detach recovery required epoch=4 reason=normal_close closedGeneration=0"
+        },
+        {
+          "line": 12305,
+          "time": "11:39:49.222",
+          "text": "event=world_pointer_cancel epoch=7 reason=capture_recovery floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 12306,
+          "time": "11:39:49.222",
+          "text": "event=world_capture_pause_requested run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=11 rev=1 hold=True",
+          "event": "world_capture_pause_requested"
+        },
+        {
+          "line": 12307,
+          "time": "11:39:49.222",
+          "text": "event=world_compositor_capture_generation value=2 WGC={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056}",
+          "event": "world_compositor_capture_generation"
+        },
+        {
+          "line": 12311,
+          "time": "11:39:49.223",
+          "text": "event=world_compositor_geometry_pending waitMs=0.4 viewportHeld=True waitReason=Initial pointerBlocked=True keyboardBlockRequested=True reason=capture_bounds_pending content={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056} FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} P={X=0,Y=23,Width=1920,Height=1017} retainedCrop={X=0,Y=23,Width=1285,Height=681} generation=2 extentRevision=1 actual=0x0 item=0x0 pool=0x0 observed=162 accepted=0 presented=1/1/2 serial=153 fenceMs=2653378.7691 sourceMs=2649295.4842 output=1920x1017",
+          "event": "world_compositor_geometry_pending"
+        },
+        {
+          "line": 12312,
+          "time": "11:39:49.230",
+          "text": "event=world_pointer_cancel epoch=8 reason=grant_revoked floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 12314,
+          "time": "11:39:49.262",
+          "text": "[CharacterBuildTask] detach recovery proof consumed binding epoch=4"
+        },
+        {
+          "line": 12317,
+          "time": "11:39:49.281",
+          "text": "event=skill_panel_open_accepted view=manage source=character_build",
+          "event": "skill_panel_open_accepted"
+        },
+        {
+          "line": 12329,
+          "time": "11:39:49.412",
+          "text": "[PanelHost] opened: skills rect=1808x1017"
+        },
+        {
+          "line": 12330,
+          "time": "11:39:49.412",
+          "text": "event=world_capture_pause_ack run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=11 rev=1 hold=True claim=lease23 gameFrame=11166 paused=True",
+          "event": "world_capture_pause_ack"
+        },
+        {
+          "line": 12331,
+          "time": "11:39:49.417",
+          "text": "event=world_pointer_cancel epoch=9 reason=owner_deactivate floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 12363,
+          "time": "11:39:51.295",
+          "text": "[Panel] HandlePanelMessage: task=panel panel=skills domain=other cmd=close callId=other payload=redacted len=98"
+        },
+        {
+          "line": 12372,
+          "time": "11:39:51.470",
+          "text": "event=panel_exact_close_completed panel=skills panelInstanceId=panel_oHO9VM80YWs9qTpPlEWdULCq",
+          "event": "panel_exact_close_completed"
+        },
+        {
+          "line": 12373,
+          "time": "11:39:51.482",
+          "text": "event=world_compositor_capture_generation value=3 WGC={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056}",
+          "event": "world_compositor_capture_generation"
+        },
+        {
+          "line": 12374,
+          "time": "11:39:51.482",
+          "text": "event=world_compositor_geometry_pending waitMs=2260.0 viewportHeld=True waitReason=Initial pointerBlocked=True keyboardBlockRequested=True reason=capture_bounds_pending content={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056} FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} P={X=0,Y=23,Width=1920,Height=1017} retainedCrop={X=0,Y=23,Width=1285,Height=681} generation=3 extentRevision=2 actual=0x0 item=0x0 pool=0x0 observed=202 accepted=0 presented=1/1/2 serial=153 fenceMs=2655638.6621 sourceMs=2649295.4842 output=1920x1017",
+          "event": "world_compositor_geometry_pending"
+        },
+        {
+          "line": 12376,
+          "time": "11:39:51.557",
+          "text": "event=world_compositor_geometry FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} dwmFrame={X=0,Y=0,Width=1920,Height=1040} windowFrame={X=-8,Y=-8,Width=1936,Height=1056} WGC={Width=1920, Height=1040} crop={X=0,Y=23,Width=1285,Height=681} clientOffset={X=0,Y=0} generation=3 extentRevision=3 mapping=3 P={X=0,Y=23,Width=1920,Height=1017} frameFenceMs=2655638.7",
+          "event": "world_compositor_geometry"
+        },
+        {
+          "line": 12380,
+          "time": "11:39:51.604",
+          "text": "event=world_compositor_geometry_recovered generation=3 extentRevision=3 mapping=3 present=155 frameQpcMs=2655732.32 output={Width=1920, Height=1017} waitMs=2381.8",
+          "event": "world_compositor_geometry_recovered"
+        },
+        {
+          "line": 12381,
+          "time": "11:39:51.604",
+          "text": "event=world_capture_pause_requested run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=11 rev=2 hold=False",
+          "event": "world_capture_pause_requested"
+        },
+        {
+          "line": 12384,
+          "time": "11:39:51.637",
+          "text": "event=world_capture_pause_ack run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=11 rev=2 hold=False claim= gameFrame=11167 paused=False",
+          "event": "world_capture_pause_ack"
+        }
+      ]
+    },
+    {
+      "name": "short_4s_success",
+      "line_start": 12454,
+      "line_end": 12556,
+      "events": [
+        {
+          "line": 12454,
+          "time": "11:39:55.253",
+          "text": "[Panel] HandlePanelMessage: task=panel panel=workbench domain=other cmd=close callId=other payload=redacted len=128"
+        },
+        {
+          "line": 12455,
+          "time": "11:39:55.254",
+          "text": "event=character_build_preparation_navigation_armed target=skills panel_instance=panel_vnLjhfh6bVnSkiSMra9ugJOi",
+          "event": "character_build_preparation_navigation_armed"
+        },
+        {
+          "line": 12456,
+          "time": "11:39:55.254",
+          "text": "[CharacterBuildTask] detach recovery required epoch=5 reason=normal_close closedGeneration=0"
+        },
+        {
+          "line": 12467,
+          "time": "11:39:55.436",
+          "text": "event=world_pointer_cancel epoch=13 reason=capture_recovery floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 12468,
+          "time": "11:39:55.437",
+          "text": "event=world_capture_pause_requested run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=12 rev=1 hold=True",
+          "event": "world_capture_pause_requested"
+        },
+        {
+          "line": 12469,
+          "time": "11:39:55.437",
+          "text": "event=world_compositor_capture_generation value=4 WGC={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056}",
+          "event": "world_compositor_capture_generation"
+        },
+        {
+          "line": 12473,
+          "time": "11:39:55.437",
+          "text": "event=world_compositor_geometry_pending waitMs=1.0 viewportHeld=True waitReason=Initial pointerBlocked=True keyboardBlockRequested=True reason=capture_bounds_pending content={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056} FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} P={X=0,Y=23,Width=1920,Height=1017} retainedCrop={X=0,Y=23,Width=1285,Height=681} generation=4 extentRevision=3 actual=0x0 item=0x0 pool=0x0 observed=260 accepted=0 presented=3/3/3 serial=203 fenceMs=2659592.5412 sourceMs=2657308.5547 output=1920x1017",
+          "event": "world_compositor_geometry_pending"
+        },
+        {
+          "line": 12475,
+          "time": "11:39:55.439",
+          "text": "[CharacterBuildTask] detach recovery proof consumed binding epoch=5"
+        },
+        {
+          "line": 12477,
+          "time": "11:39:55.451",
+          "text": "event=world_pointer_cancel epoch=14 reason=grant_revoked floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 12479,
+          "time": "11:39:55.454",
+          "text": "event=skill_panel_open_accepted view=manage source=character_build",
+          "event": "skill_panel_open_accepted"
+        },
+        {
+          "line": 12492,
+          "time": "11:39:55.595",
+          "text": "[PanelHost] opened: skills rect=1808x1017"
+        },
+        {
+          "line": 12493,
+          "time": "11:39:55.595",
+          "text": "event=world_capture_pause_ack run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=12 rev=1 hold=True claim=lease26 gameFrame=11206 paused=True",
+          "event": "world_capture_pause_ack"
+        },
+        {
+          "line": 12494,
+          "time": "11:39:55.599",
+          "text": "event=world_pointer_cancel epoch=15 reason=owner_deactivate floor=True post=none",
+          "event": "world_pointer_cancel"
+        },
+        {
+          "line": 12536,
+          "time": "11:39:59.438",
+          "text": "[Panel] HandlePanelMessage: task=panel panel=skills domain=other cmd=close callId=other payload=redacted len=98"
+        },
+        {
+          "line": 12545,
+          "time": "11:39:59.608",
+          "text": "event=panel_exact_close_completed panel=skills panelInstanceId=panel_x5lqvM2Z7uMK6f0J_aPYIqWG",
+          "event": "panel_exact_close_completed"
+        },
+        {
+          "line": 12547,
+          "time": "11:39:59.616",
+          "text": "event=world_compositor_capture_generation value=5 WGC={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056}",
+          "event": "world_compositor_capture_generation"
+        },
+        {
+          "line": 12548,
+          "time": "11:39:59.616",
+          "text": "event=world_compositor_geometry_pending waitMs=4180.1 viewportHeld=True waitReason=Initial pointerBlocked=True keyboardBlockRequested=True reason=capture_bounds_pending content={Width=0, Height=0} window={X=-8,Y=-8,Width=1936,Height=1056} FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} P={X=0,Y=23,Width=1920,Height=1017} retainedCrop={X=0,Y=23,Width=1285,Height=681} generation=5 extentRevision=4 actual=0x0 item=0x0 pool=0x0 observed=295 accepted=0 presented=3/3/3 serial=203 fenceMs=2663772.4856 sourceMs=2657308.5547 output=1920x1017",
+          "event": "world_compositor_geometry_pending"
+        },
+        {
+          "line": 12549,
+          "time": "11:39:59.681",
+          "text": "event=world_compositor_geometry FClient={X=0,Y=23,Width=1285,Height=681} captureFrame={X=0,Y=0,Width=1920,Height=1040} dwmFrame={X=0,Y=0,Width=1920,Height=1040} windowFrame={X=-8,Y=-8,Width=1936,Height=1056} WGC={Width=1920, Height=1040} crop={X=0,Y=23,Width=1285,Height=681} clientOffset={X=0,Y=0} generation=5 extentRevision=5 mapping=4 P={X=0,Y=23,Width=1920,Height=1017} frameFenceMs=2663772.5",
+          "event": "world_compositor_geometry"
+        },
+        {
+          "line": 12552,
+          "time": "11:39:59.715",
+          "text": "event=world_compositor_geometry_recovered generation=5 extentRevision=5 mapping=4 present=205 frameQpcMs=2663856.5346 output={Width=1920, Height=1017} waitMs=4278.9",
+          "event": "world_compositor_geometry_recovered"
+        },
+        {
+          "line": 12553,
+          "time": "11:39:59.715",
+          "text": "event=world_capture_pause_requested run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=12 rev=2 hold=False",
+          "event": "world_capture_pause_requested"
+        },
+        {
+          "line": 12556,
+          "time": "11:39:59.747",
+          "text": "event=world_capture_pause_ack run=8fc6ba5aa1594e4e83111cd639b9cd98 conn=1 scene=4 source=109B2 embed=4 op=12 rev=2 hold=False claim= gameFrame=11207 paused=False",
+          "event": "world_capture_pause_ack"
+        }
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "trace": "first_long_failure_and_retry",
+      "wait_before_fault_ms": 43461.5,
+      "inactive_timeout_marker_line": 10072,
+      "close_completed_line": 10299,
+      "pending_line": 10300,
+      "fault_line": 10306,
+      "close_to_first_check_ms": 9,
+      "close_to_fault_log_ms": 383,
+      "verified_retry_ms": 619.3,
+      "retry_verified_line": 10492,
+      "retry_release_ack_line": 10501
+    },
+    {
+      "trace": "second_long_failure_and_retry",
+      "wait_before_fault_ms": 33341.9,
+      "inactive_timeout_marker_line": 11923,
+      "close_completed_line": 12095,
+      "pending_line": 12096,
+      "fault_line": 12103,
+      "close_to_first_check_ms": 16,
+      "close_to_fault_log_ms": 136,
+      "geometry_admission_before_suppression_ms": 40,
+      "verified_retry_ms": 603.6,
+      "retry_verified_line": 12144,
+      "retry_release_ack_line": 12153
+    },
+    {
+      "trace": "short_2s_success",
+      "wait_until_verified_ms": 2381.8,
+      "close_completed_line": 12372,
+      "recovered_line": 12380,
+      "close_to_recovery_ms": 134,
+      "release_ack_line": 12384
+    },
+    {
+      "trace": "short_4s_success",
+      "wait_until_verified_ms": 4278.9,
+      "close_completed_line": 12545,
+      "recovered_line": 12552,
+      "close_to_recovery_ms": 107,
+      "release_ack_line": 12556
+    }
+  ]
+}
