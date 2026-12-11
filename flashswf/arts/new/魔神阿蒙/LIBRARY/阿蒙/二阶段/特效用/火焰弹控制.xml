@@ -1,0 +1,18 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/火焰弹控制" itemID="6b0a0000-18ba1cf0">
+  <timeline>
+    <DOMTimeline name="火焰弹控制">
+      <layers>
+        <DOMLayer name="Script" color="#D2678E" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

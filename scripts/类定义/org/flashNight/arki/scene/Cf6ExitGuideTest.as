@@ -1,11 +1,14 @@
-﻿import org.flashNight.arki.scene.*;
+﻿import flash.display.BitmapData;
+import org.flashNight.arki.scene.*;
 /** Disposable real MovieClip identity tests; guidance must never grant navigation. */
 class org.flashNight.arki.scene.Cf6ExitGuideTest {
     private static var passed:Number,failed:Number;
+    private static var fixtureSerial:Number=0;
     private static function check(ok:Boolean,label:String):Void {if(ok) passed++;else {failed++;trace("[FAIL] Cf6ExitGuide: "+label);}}
     private static function fixture():Object {
-        var world:MovieClip=_root.createEmptyMovieClip("__cf6GuideFixture",_root.getNextHighestDepth());
+        var world:MovieClip=_root.createEmptyMovieClip("__cf6GuideFixture"+(++fixtureSerial),_root.getNextHighestDepth());
         world.__stageReturnWorldIdentity={};world.允许通行=false;world.关卡结束=false;_root.gameworld=world;
+        SceneManager.getInstance().initGameWorld(world);
         var manager:Object={currentStage:0,isFailed:false,isFinished:false};var cls:Object=StageManager;cls.instance=manager;
         var room:Object={world:world,owner:world.__stageReturnWorldIdentity,stageManager:manager,stageIndex:0,clearRequested:false,
             departure:{spec:{gate:{x:120,z:230,radius:42}},rules:{phase:"waiting"}}};world.__cf6Mechanism=room;
@@ -61,9 +64,22 @@ class org.flashNight.arki.scene.Cf6ExitGuideTest {
     }
     public static function runAllTests():Void {
         passed=failed=0;var previousWorld=_root.gameworld,cls:Object=StageManager,previousManager=cls.instance;
+        var previousTimer:Object=_root.帧计时器;
+        _root.帧计时器={eventBus:org.flashNight.neur.Event.EventBus.getInstance(),server:{currentFrame:0}};
         var s:Object=fixture(),h:Object=Cf6ExitGuideService.begin(s,{x:900,z:900,direction:"右"});
         check(h!=null,"valid current-room guide");
         check(h.clip._x==120 && h.clip._y==230,"actual acquisition gate wins over optional point");
+        var scene:SceneManager=SceneManager.getInstance();
+        var pixels:BitmapData=new BitmapData(256,320,true,0);
+        pixels.draw(s.world);
+        var arrowPixel:Number=pixels.getPixel32(120,236);
+        var actor:MovieClip=scene.addInstance({x:120,y:250,DepthPolicy:"WorldY"},"guideOrderingActor");
+        actor.beginFill(0x2244AA,100);
+        actor.moveTo(-8,-22);actor.lineTo(8,-22);actor.lineTo(8,0);actor.lineTo(-8,0);actor.lineTo(-8,-22);
+        actor.endFill();pixels.fillRect(pixels.rectangle,0);pixels.draw(s.world);
+        check(h.clip.getDepth()>=1024 && h.clip.getDepth()<4095 && arrowPixel!=0
+            && pixels.getPixel(120,236)==0x2244AA,"guide renders below the overlapping actor");
+        scene.destroyWorldClip(actor,actor.__dmOwner);pixels.dispose();
         trace("Cf6ExitGuide AlphaReadback: requested=45 actual="+h.clip._alpha+" visible="+h.clip._visible);
         check(h.clip._visible && Math.abs(h.clip._alpha-45)<100/256,"locked exit is dim but findable before clear");
         s.clearRequested=true;Cf6ExitGuideService.tick(h);
@@ -81,11 +97,15 @@ class org.flashNight.arki.scene.Cf6ExitGuideTest {
         s.world.removeMovieClip();s=fixture();h=Cf6ExitGuideService.begin(s,null);
         s.stageManager.currentStage++;Cf6ExitGuideService.tick(h);check(h.closed,"stage identity change closes guide");
         s.world.removeMovieClip();s=fixture();h=Cf6ExitGuideService.begin(s,null);
-        var oldName:String=h.clip._name;s.world.removeMovieClip();var replacement:MovieClip=_root.createEmptyMovieClip("__cf6GuideFixture",_root.getNextHighestDepth());
+        var oldName:String=h.clip._name,worldName:String=s.world._name;
+        s.world.removeMovieClip();
+        var replacement:MovieClip=_root.createEmptyMovieClip(worldName,_root.getNextHighestDepth());
         _root.gameworld=replacement;replacement.__stageReturnWorldIdentity={};
+        SceneManager.getInstance().initGameWorld(replacement);
         var sameName:MovieClip=replacement.createEmptyMovieClip(oldName,1);sameName.__cf6ExitGuideOwner={};
         Cf6ExitGuideService.tick(h);check(h.closed && sameName._parent===replacement,"same-path world replacement stays untouched");
-        replacement.removeMovieClip();testClearCue();testAcquisitionGeometry();_root.gameworld=previousWorld;cls.instance=previousManager;
+        replacement.removeMovieClip();testClearCue();testAcquisitionGeometry();
+        _root.gameworld=previousWorld;_root.帧计时器=previousTimer;cls.instance=previousManager;
         trace("Cf6ExitGuideTest Tests Passed: "+passed);trace("Cf6ExitGuideTest Tests Failed: "+failed);
     }
 }

@@ -15,6 +15,7 @@ ARCHIVES = {key: ROOT/'flashswf/arts/new/Codex素材源稿'/name for key, name i
     [('human','CF6老头人形-R7'), ('robot','CF6老头机器人-R7'), ('phase','CF6老头变形-R2')]}
 OWNER = ROOT/'flashswf/arts/new/Codex老头素材'
 ANCHOR = 'Codex老头素材'
+SHELL_LINKAGE = 'CF6老头坠落轰炸弹'
 LINKS = {'human':'敌人-CF6老头人形', 'robot':'敌人-CF6老头机器人'}
 LINKAGE = LINKS['human']
 PREFIX = 'Codex/老头/'
@@ -339,7 +340,7 @@ onEnterFrame=updateElderShadow;updateElderShadow();stop();''',elements=[native.i
         native.make_sparse_layer('天降光束弹',35,shell_frames),
         native.make_sparse_layer('星座靶标图标',35,zodiac_target_frames),
         native.make_sparse_layer('地面预警靶标',35,lock_frames),
-    ],symbol_type='movie clip')
+    ],symbol_type='movie clip', linkage=SHELL_LINKAGE, export_first_frame=True)
     roots={}
     for form,spec in FORMS.items():
         timeline=timelines[form]

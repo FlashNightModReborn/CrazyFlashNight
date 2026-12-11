@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.spatial.move.Mover;
+﻿import org.flashNight.arki.scene.SceneManager;
+import org.flashNight.arki.spatial.move.Mover;
 import org.flashNight.arki.spatial.animation.FragmentAnimator;
 import org.flashNight.arki.spatial.animation.FragmentConfig;
 import org.flashNight.arki.unit.Action.Shoot.WeaponFireCore;
@@ -565,6 +566,12 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffController {
         startFall(u);
     }
 
+    private static function createFragmentCarrier(world:MovieClip, name:String, x:Number, groundY:Number):MovieClip {
+        var scene:SceneManager=SceneManager.getInstance();
+        if(scene.gameworld!==world)return undefined;
+        return scene.addInstance({x:x,y:groundY,DepthPolicy:"WorldY"},name);
+    }
+
     private static function flyHelmet(u:MovieClip):Void {
         var c:Object=u.__formerSheriff;
         if(c.helmetFlown)return;
@@ -575,9 +582,8 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffController {
         u.localToGlobal(point);c.world.globalToLocal(point);
         // Use the same fragment engine as map debris and humanoid weapon drops.
         // A separate carrier keeps the ground plane fixed while the NPC moves.
-        var carrier:MovieClip=c.world.createEmptyMovieClip(
-            "前治安官飞盔_"+u._name,c.world.getNextHighestDepth());
-        carrier._x=point.x;carrier._y=u.Z轴坐标;
+        var carrier:MovieClip=createFragmentCarrier(c.world,"前治安官飞盔_"+u._name,point.x,u.Z轴坐标);
+        if(carrier==undefined){c.head.gotoAndStop(2);return;}
         var fragments:MovieClip=carrier.createEmptyMovieClip("fragments",0);
         var prop:MovieClip=fragments.attachMovie("特勤飞盔","helmet1",0,
             {_x:0,_y:point.y-carrier._y,_xscale:100,_yscale:100});
@@ -598,16 +604,16 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffController {
             // The adapter only owns pause, scene retirement and visual lifetime.
             // Flight, rebound, friction and the final stop belong to the engine.
             carrier.onEnterFrame=function():Void {
-                if(_root.gameworld!==this.ownerWorld){this.removeMovieClip();return;}
+                if(_root.gameworld!==this.ownerWorld)return;
                 if(_root.暂停)return;
                 this.age++;
                 if(FragmentAnimator.isAnimationRunning(this.animationId))
                     this.advanceFragment.call(this.fragments);
                 if(this.age>180)this._alpha-=4;
-                if(this._alpha<=0)this.removeMovieClip();
+                if(this._alpha<=0)SceneManager.getInstance().destroyWorldClip(this,this.__dmOwner);
             };
             c.helmet=carrier;
-        } else carrier.removeMovieClip();
+        } else SceneManager.getInstance().destroyWorldClip(carrier,carrier.__dmOwner);
         // Both visual states are authored. No equipment refresh or attachment.
         c.head.gotoAndStop(2);
     }
@@ -870,10 +876,11 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffController {
 
     private static function dropFinalShield(u:MovieClip):Void {
         var c:Object=u.__formerSheriff,world:MovieClip=c.world;
-        var carrier:MovieClip=world.createEmptyMovieClip(u._name+"_finalShield",world.getNextHighestDepth());
-        carrier._x=u._x;carrier._y=u.Z轴坐标;
+        var carrier:MovieClip=createFragmentCarrier(world,u._name+"_finalShield",u._x,u.Z轴坐标);
+        if(carrier==undefined)return;
         var fragments:MovieClip=carrier.createEmptyMovieClip("fragments",0);
         var piece:MovieClip=fragments.attachMovie("前治安官落盾","shield1",0);
+        if(piece==undefined){SceneManager.getInstance().destroyWorldClip(carrier,carrier.__dmOwner);return;}
         var prop:MovieClip=u.man.盾具;
         var origin:Object={x:60,y:250},axisX:Object={x:61,y:250},axisY:Object={x:60,y:251};
         prop.localToGlobal(origin);prop.localToGlobal(axisX);prop.localToGlobal(axisY);
@@ -890,7 +897,7 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffController {
         carrier.engineStep=fragments.onEnterFrame;delete fragments.onEnterFrame;
         carrier.world=world;carrier.age=0;carrier.fold=c.deathFolded;
         carrier.onEnterFrame=function():Void {
-            if(_root.gameworld!==this.world){this.removeMovieClip();return;}
+            if(_root.gameworld!==this.world)return;
             if(_root.暂停)return;
             this.age++;
             if(this.fold && this.age<=15)this.fragments.shield1.gotoAndStop(this.age);
@@ -898,7 +905,10 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffController {
                 if(this.engineStep!=undefined)this.engineStep.call(this.fragments);
                 delete this.fragments.onEnterFrame;
             }
-            if(this.age>210){this._alpha-=4;if(this._alpha<=0)this.removeMovieClip();}
+            if(this.age>210) {
+                this._alpha-=4;
+                if(this._alpha<=0)SceneManager.getInstance().destroyWorldClip(this,this.__dmOwner);
+            }
         };
         carrier.onUnload=function():Void{FragmentAnimator.stopAnimation(this.animationId);};
         c.finalShield=carrier;

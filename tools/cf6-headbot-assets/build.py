@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 ARCHIVE = ROOT / 'flashswf/arts/new/Codex素材源稿/CF6大头机器人-R3'
 OWNER = ROOT / 'flashswf/arts/new/Codex大头机器人素材'
 ANCHOR = 'Codex大头机器人素材'
+SHELL_LINKAGE = 'CF6大头坠落轰炸弹'
 LINKAGE = '敌人-CF6大头机器人'
 PREFIX = 'Codex/大头机器人/'
 NS = {'x': 'http://ns.adobe.com/xfl/2008/'}
@@ -361,7 +362,7 @@ def build_symbols():
         native.make_sparse_layer('地面爆破冲击', 35, blast_frames),
         native.make_sparse_layer('天降光束弹', 35, shell_frames),
         native.make_sparse_layer('地面预警靶标', 35, lock_frames),
-    ], symbol_type='movie clip')
+    ], symbol_type='movie clip', linkage=SHELL_LINKAGE, export_first_frame=True)
     result[PREFIX+'接地阴影'] = native.symbol(PREFIX+'接地阴影', [native.layer('接地更新', [native.frame(script='''headbotGround={x:0,y:0};
 updateHeadbotShadow=function():Void {
     var body:MovieClip=this._parent,unit:MovieClip=body._parent;
