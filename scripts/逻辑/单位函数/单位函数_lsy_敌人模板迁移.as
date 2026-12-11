@@ -767,6 +767,8 @@ _root.初始化敌人模板 = function() {
 
     // 应用初始器
     this.根据等级初始数值(this.等级);
+    // 魔神图固定数值：仅在兵种属性带难度数值且关卡传入难度档时覆盖，普通单位不受影响
+    org.flashNight.arki.unit.MagamiFixedStats.apply(this, 敌人属性);
     this.宠物属性初始化();
     StaticInitializer.initializeUnit(this);
 

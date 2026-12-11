@@ -449,3 +449,4 @@ org.flashNight.arki.ui.SubwaySelectPanelService;
 org.flashNight.gesh.xml.LoadXml.StageEnvironmentLoader;
 org.flashNight.arki.ui.PlasticSurgeryPanelService;
 org.flashNight.gesh.tooltip.TooltipInputProjection;
+org.flashNight.arki.unit.MagamiFixedStats;
