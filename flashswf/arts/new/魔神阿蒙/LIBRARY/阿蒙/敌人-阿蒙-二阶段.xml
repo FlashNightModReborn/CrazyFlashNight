@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1797002857" lastUniqueIdentifier="11">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1797007381" lastUniqueIdentifier="11">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="41">
+    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="19">
       <layers>
         <DOMLayer name="Labels Layer" color="#9C2CF7" locked="true">
           <frames>
@@ -63,7 +63,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#D2678E" locked="true">
+        <DOMLayer name="Script Layer" color="#D2678E" locked="true" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -93,7 +93,13 @@ if(!身高){
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="2" duration="69" keyMode="9728">
+            <DOMFrame index="2" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" duration="52" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("行走");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="71" duration="49" keyMode="9728">
@@ -134,7 +140,7 @@ if(!身高){
           <frames>
             <DOMFrame index="0" duration="88" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 44" name="area" centerPoint3DX="-41.9" centerPoint3DY="-177">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 44" name="area" selected="true" centerPoint3DX="-41.9" centerPoint3DY="-177">
                   <matrix>
                     <Matrix a="5.59214782714844" d="8.28948974609375" tx="-58.65" ty="-193.35"/>
                   </matrix>
@@ -276,7 +282,7 @@ if(!身高){
       {
          var 距离X = Math.abs(_parent._x - 敌方目标._x);
          var 距离Z = Math.abs(_parent.Z轴坐标 - 敌方目标.Z轴坐标);
-         if(距离X < 390 and 距离Z <= 195)
+         if(距离X < 450 and 距离Z <= 300)
          {
             play();
             if(random(_parent.攻击欲望) == 0)
@@ -354,7 +360,7 @@ onClipEvent(enterFrame){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 14" color="#A0CC45" current="true" isSelected="true">
+        <DOMLayer name="Layer 14" color="#A0CC45">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
@@ -378,25 +384,9 @@ onClipEvent(enterFrame){
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="9" duration="10" keyMode="9728">
+            <DOMFrame index="9" duration="20" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 273" name="man" centerPoint3DX="91.35" centerPoint3DY="42">
-                  <matrix>
-                    <Matrix a="1.33097839355469" d="1.33097839355469" tx="-24.55" ty="-77.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <filters>
-                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
-                    <AdjustColorFilter/>
-                  </filters>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="19" duration="10" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 281" name="man" centerPoint3DX="125.5" centerPoint3DY="45.9">
                   <matrix>
                     <Matrix a="1.33097839355469" d="1.33097839355469" tx="-24.55" ty="-77.8"/>
                   </matrix>
@@ -441,7 +431,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="41" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 369" name="man" selected="true" centerPoint3DX="190.6" centerPoint3DY="121.65">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 369" name="man" centerPoint3DX="190.6" centerPoint3DY="121.65">
                   <matrix>
                     <Matrix a="1.33097839355469" d="1.33097839355469" tx="8.05" ty="-84.65"/>
                   </matrix>
