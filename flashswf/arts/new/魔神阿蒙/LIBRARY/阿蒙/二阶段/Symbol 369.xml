@@ -42,6 +42,15 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="1" duration="27" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[// 出招第二帧立刻面向攻击目标，避免背对玩家开火
+var 转向目标 = _root.gameworld[_parent.攻击目标];
+if(转向目标 != undefined){
+   if(转向目标._x > _parent._x + 1){ _parent.方向改变("右"); }
+   else if(转向目标._x < _parent._x - 1){ _parent.方向改变("左"); }
+}
+]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="28" duration="2" keyMode="9728">

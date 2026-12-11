@@ -58,40 +58,73 @@ this.removeMovieClip();
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   已初始化 = false;
-   已引爆 = false;
+   this.已初始化 = false;
+   this.已引爆 = false;
+   this.飞行帧 = 0;
+   this.上一帧水平距离 = 9999;
+   this.兜底剩余 = 300;
 }
 onClipEvent(enterFrame){
    var 弹 = this._parent;
-   if(!已初始化){
+   this.飞行帧++;
+
+   if(!this.已初始化){
       if(弹.发射者名 != undefined){
-         发射者 = _root.gameworld[弹.发射者名];
+         var 发射者 = _root.gameworld[弹.发射者名];
          if(发射者 != undefined){
-            目标 = _root.gameworld[发射者.攻击目标];
-            if(目标 != undefined){
-               爆炸距离 = Math.abs(目标._x - 弹._x);
-            } else {
-               爆炸距离 = 360;
+            this.目标 = _root.gameworld[发射者.攻击目标];
+            if(this.目标 != undefined){
+               this.兜底剩余 = Math.abs(this.目标._x - 弹._x);
             }
-            var 速度 = 弹.子弹速度;
-            if(!(速度 > 0)){ 速度 = 10; }
-            剩余帧 = Math.max(4, Math.round(爆炸距离 / 速度));
-            已初始化 = true;
+            this.已初始化 = true;
          }
       }
-   } else if(!已引爆){
-      if(目标 != undefined && 目标.hp > 0){
-         var 差Z = 目标.Z轴坐标 - 弹.Z轴坐标;
-         var 步Z = 差Z * 0.25;
-         if(步Z > 12){ 步Z = 12; }
-         if(步Z < -12){ 步Z = -12; }
-         弹.Z轴坐标 += 步Z;
+      if(!this.已初始化){ return; }
+   }
+   if(this.已引爆){ return; }
+
+   var 目标 = this.目标;
+   var 目标有效 = (目标 != undefined && typeof 目标.hp == "number" && 目标.hp > 0);
+   var 水平距离 = 9999;
+   var 差X = 0;
+   var 差Z = 0;
+   if(目标有效){
+      差X = 目标._x - 弹._x;
+      差Z = 目标.Z轴坐标 - 弹.Z轴坐标;
+      水平距离 = Math.abs(差X);
+   }
+
+   // 追踪：水平保持固定 30 弹速，Z 轴按目标斜率补齐；
+   // 速度固定、飞抵帧数随目标移动而变（区别于重弓骑士的固定追踪帧）。
+   if(目标有效){
+      var 速度Z = 30 * 差Z / Math.max(水平距离, 40);
+      if(速度Z > 12){ 速度Z = 12; }
+      else if(速度Z < -12){ 速度Z = -12; }
+      弹.Z轴坐标 += 速度Z;
+
+      // 弹体朝实际飞行方向偏转，形成可见的追踪弧线
+      var 水平符号 = (差X >= 0) ? 1 : -1;
+      弹._rotation = Math.atan2(速度Z, 30 * 水平符号) * (180 / Math.PI);
+   }
+
+   // 到期引爆：贴近目标 / 越过目标 / 目标消失后走完原距离 / 超时
+   var 该引爆 = false;
+   if(目标有效){
+      if(水平距离 <= 26){
+         该引爆 = true;
+      } else if(this.飞行帧 > 2 && 水平距离 > this.上一帧水平距离 + 6 && this.上一帧水平距离 < 90){
+         该引爆 = true;
       }
-      剩余帧--;
-      if(剩余帧 <= 0){
-         已引爆 = true;
-         弹.gotoAndPlay("消失");
-      }
+      this.上一帧水平距离 = 水平距离;
+   } else {
+      this.兜底剩余 -= 30;
+      if(this.兜底剩余 <= 30){ 该引爆 = true; }
+   }
+   if(this.飞行帧 > 96){ 该引爆 = true; }
+
+   if(该引爆){
+      this.已引爆 = true;
+      弹.gotoAndPlay("消失");
    }
 }]]></script>
                   </Actionscript>
