@@ -16,7 +16,15 @@
             </DOMFrame>
             <DOMFrame index="30" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.死亡检测();]]></script>
+                <script><![CDATA[if(_parent != undefined && _parent.hp <= 0 && _parent.已加经验值 != true)
+{
+   _parent.attachMovie("阿蒙变身特效", "变身特效", _parent.getNextHighestDepth(), {_x: 35.14, _y: -99.89, _xscale: 117.73, _yscale: 117.73, 本体名: _parent._name});
+}
+else
+{
+   _parent.死亡检测();
+}
+stop();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
