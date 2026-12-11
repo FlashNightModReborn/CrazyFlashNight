@@ -12,6 +12,7 @@
           <DOMFolderItem name="阿蒙/二阶段/特效用" itemID="6b0a0000-7cf4d599" isExpanded="true"/>
           <DOMFolderItem name="阿蒙/二阶段/特效用/变身" itemID="6b1bfacd-000017d3"/>
           <DOMFolderItem name="阿蒙/二阶段/特效用/火焰幕墙帧" itemID="6b1bedb8-0000087b"/>
+          <DOMFolderItem name="阿蒙/火焰背景素材" itemID="6b1c2fd1-000016ad"/>
           <DOMFolderItem name="阿蒙/未命名文件夹 1" itemID="6b0a0000-0c92c912"/>
           <DOMFolderItem name="阿蒙/新近战子弹定位元件" itemID="6b1ad6e3-00001125"/>
           <DOMFolderItem name="阿蒙/血条与名称" itemID="6b1ad6e3-00001126"/>
@@ -111,8 +112,8 @@
           <Include href="阿蒙/部件/Symbol 312.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-4062f38b"/>
           <Include href="阿蒙/部件/Symbol 313.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6245d99e"/>
           <Include href="阿蒙/部件/Symbol 314.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0e533c5f"/>
-          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797007381"/>
-          <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1bedb8-000009e2" lastModified="1797007384"/>
+          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797011141"/>
+          <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1bedb8-000009e2" lastModified="1797011181"/>
           <Include href="阿蒙/二阶段/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-000009ee" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 35.xml" loadImmediate="false" itemID="6b1bedb8-000009dd" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 38.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3706eef8" lastModified="1701332846"/>
@@ -295,7 +296,7 @@
           <Include href="阿蒙/二阶段/Symbol 421.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-1abb78d7" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 422.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-00000a45" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 424.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-75402295" lastModified="1701332846"/>
-          <Include href="阿蒙/二阶段/Symbol 425.xml" loadImmediate="false" itemID="6b1bedb8-000009e1" lastModified="1749523346"/>
+          <Include href="阿蒙/二阶段/Symbol 425.xml" loadImmediate="false" itemID="6b1bedb8-000009e1" lastModified="1797011081"/>
           <Include href="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本.xml" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1707308199"/>
           <Include href="阿蒙/二阶段/属性标签标志元件/刚体标签.xml" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1724846848"/>
           <Include href="阿蒙/二阶段/思考标签.xml" loadImmediate="false" itemID="6b1bedb8-000009dc" lastModified="1745151929"/>
@@ -334,13 +335,23 @@
           <Include href="阿蒙/二阶段/特效用/烈焰炮弹素材.xml" loadImmediate="false" itemID="6b0a0000-5390daa8"/>
           <Include href="阿蒙/二阶段/特效用/释放点.xml" loadImmediate="false" itemID="6b0a0000-0427d241"/>
           <Include href="阿蒙/攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e4"/>
+          <Include href="阿蒙/火焰背景.xml" loadImmediate="false" itemID="6b1c2fca-000016ac" lastModified="1797010233"/>
+          <Include href="阿蒙/火焰背景素材/特效6.fla_1_265_2014-02-24 17&amp;#05812&amp;#0580420557.xml" itemIcon="1" loadImmediate="false" itemID="7fffffff-7fffffff" lastModified="1393233133"/>
+          <Include href="阿蒙/火焰背景素材/特效6.fla_1_266_2014-02-24 17&amp;#05812&amp;#0580431263.xml" itemIcon="1" loadImmediate="false" itemID="7fffffff-53060359" lastModified="1393233133"/>
+          <Include href="阿蒙/火焰背景素材/特效6.fla_1_267_2014-02-24 17&amp;#05812&amp;#0580438899.xml" itemIcon="1" loadImmediate="false" itemID="6f61b94e-7fffffff" lastModified="1393233133"/>
+          <Include href="阿蒙/火焰背景素材/特效6.fla_1_268_2014-02-24 17&amp;#05812&amp;#0580488772.xml" itemIcon="1" loadImmediate="false" itemID="78ed40b9-7fffffff" lastModified="1393233133"/>
+          <Include href="阿蒙/火焰背景素材/特效6.fla_1_269_2014-02-24 17&amp;#05812&amp;#0580449826.xml" itemIcon="1" loadImmediate="false" itemID="6b1c2fb9-000016a9" lastModified="1393233133"/>
+          <Include href="阿蒙/火焰背景素材/特效6.fla_1_270_2014-02-24 17&amp;#05812&amp;#0580499464.xml" itemIcon="1" loadImmediate="false" itemID="16e472f3-7fffffff" lastModified="1393233133"/>
+          <Include href="阿蒙/火焰背景素材/特效6.fla_1_271_2014-02-24 17&amp;#05812&amp;#0580451445.xml" itemIcon="1" loadImmediate="false" itemID="3699b4dc-7fffffff" lastModified="1393233133"/>
+          <Include href="阿蒙/火焰背景素材/特效6.fla_1_272_2014-02-24 17&amp;#05812&amp;#0580491425.xml" itemIcon="1" loadImmediate="false" itemID="031ee497-77341fa8" lastModified="1393233133"/>
+          <Include href="阿蒙/火焰背景素材/中火燃.xml" loadImmediate="false" itemID="5da0963a-7fffffff" lastModified="1797010175"/>
           <Include href="阿蒙/击飞.xml" loadImmediate="false" itemID="6b1bedb8-000009eb"/>
           <Include href="阿蒙/近战子弹定位用.xml" loadImmediate="false" itemID="6b1bedb8-00000a48"/>
           <Include href="阿蒙/静止动作.xml" loadImmediate="false" itemID="6b0a0000-5b937142"/>
           <Include href="阿蒙/跑步.xml" loadImmediate="false" itemID="6b0a0000-2a291391"/>
-          <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e5" lastModified="1797001321"/>
+          <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e5" lastModified="1797010715"/>
           <Include href="阿蒙/起身.xml" loadImmediate="false" itemID="6b0a0000-387b0096"/>
-          <Include href="阿蒙/死亡.xml" loadImmediate="false" itemID="6b1bedb8-000009ec" lastModified="1797002427"/>
+          <Include href="阿蒙/死亡.xml" loadImmediate="false" itemID="6b1bedb8-000009ec" lastModified="1797011172"/>
           <Include href="阿蒙/索敌框载体.xml" loadImmediate="false" itemID="6b0a0000-1002759a"/>
           <Include href="阿蒙/透明控件.xml" loadImmediate="false" itemID="6b1bedb8-00000a49"/>
           <Include href="阿蒙/未命名文件夹 1/Symbol 13.xml" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1698481640"/>
@@ -706,6 +717,13 @@
      </swatchLists>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="1007076" publishTime="1797011177"/>
+          <PublishItem publishSize="1007863" publishTime="1797010538"/>
+          <PublishItem publishSize="1006991" publishTime="1797010012"/>
+          <PublishItem publishSize="1009548" publishTime="1797009927"/>
+          <PublishItem publishSize="1009548" publishTime="1797009898"/>
+          <PublishItem publishSize="1009542" publishTime="1797009835"/>
+          <PublishItem publishSize="1009522" publishTime="1797009711"/>
           <PublishItem publishSize="994915" publishTime="1797006727"/>
           <PublishItem publishSize="1000275" publishTime="1797006640"/>
           <PublishItem publishSize="1000284" publishTime="1797006628"/>
@@ -719,12 +737,5 @@
           <PublishItem publishSize="1009511" publishTime="1797002082"/>
           <PublishItem publishSize="1009506" publishTime="1797001828"/>
           <PublishItem publishSize="1009509" publishTime="1797001780"/>
-          <PublishItem publishSize="1009509" publishTime="1797001760"/>
-          <PublishItem publishSize="1009509" publishTime="1797001436"/>
-          <PublishItem publishSize="1009517" publishTime="1797001397"/>
-          <PublishItem publishSize="1009516" publishTime="1797001357"/>
-          <PublishItem publishSize="1009761" publishTime="1797001251"/>
-          <PublishItem publishSize="1009761" publishTime="1797001211"/>
-          <PublishItem publishSize="1060454" publishTime="1797000577"/>
      </publishHistory>
 </DOMDocument>

@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/普通攻击动作" itemID="6b1bedb8-000009e5" lastModified="1797001321">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/普通攻击动作" itemID="6b1bedb8-000009e5" lastModified="1797010715" lastUniqueIdentifier="1">
   <timeline>
-    <DOMTimeline name="普通攻击动作" currentFrame="9">
+    <DOMTimeline name="普通攻击动作">
       <layers>
         <DOMLayer name="图层 1" color="#4FFF4F" locked="true">
           <frames>
@@ -15,7 +15,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#9933CC" autoNamed="false">
+        <DOMLayer name="代码层" color="#9933CC" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="25" keyMode="9728">
               <Actionscript>
@@ -32,14 +32,14 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="子弹层" color="#FF800A" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="子弹层" color="#FF800A" locked="true" outline="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="9" duration="2" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/释放点" name="火焰幕墙释放点" selected="true">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/释放点" name="火焰幕墙释放点">
                   <matrix>
                     <Matrix tx="94.2" ty="75.9"/>
                   </matrix>
@@ -78,7 +78,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="运动层" color="#9933CC" outline="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="运动层" color="#9933CC" locked="true" outline="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="7" keyMode="9728">
               <elements/>
@@ -91,7 +91,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 2" color="#F9DC7F">
+        <DOMLayer name="Layer 2" color="#F9DC7F" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -110,7 +110,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#F95F49">
+        <DOMLayer name="Layer 3" color="#F95F49" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -144,7 +144,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 4" color="#21B8F4">
+        <DOMLayer name="Layer 4" color="#21B8F4" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -170,7 +170,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge fillStyle1="1" edges="!493 -1762[2002 -1599 2077 874!2077 874[1854 -1505 493 -1762!2115 308[2269 -801 1900 -1085!1900 -1085[2416 -852 2115 308"/>
+                    <Edge fillStyle1="1" edges="!2115 308[2269 -801 1900 -1085!1900 -1085[2416 -852 2115 308!493 -1762[2002 -1599 2077 874!2077 874[1854 -1505 493 -1762"/>
                   </edges>
                 </DOMShape>
               </elements>
@@ -180,7 +180,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 5" color="#A4C39C">
+        <DOMLayer name="Layer 5" color="#A4C39C" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -235,7 +235,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 6" color="#8E6A94">
+        <DOMLayer name="Layer 6" color="#8E6A94" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -254,7 +254,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 7" color="#35E4B7">
+        <DOMLayer name="Layer 7" color="#35E4B7" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -285,7 +285,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 8" color="#CFAEAC">
+        <DOMLayer name="Layer 8" color="#CFAEAC" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -316,7 +316,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 9" color="#5AC970">
+        <DOMLayer name="Layer 9" color="#5AC970" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -335,7 +335,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 10" color="#B0DFFB">
+        <DOMLayer name="Layer 10" color="#B0DFFB" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -366,7 +366,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 11" color="#4467EE">
+        <DOMLayer name="Layer 11" color="#4467EE" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -397,7 +397,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 12" color="#8DE1ED">
+        <DOMLayer name="Layer 12" color="#8DE1ED" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -428,7 +428,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 13" color="#489BE4">
+        <DOMLayer name="Layer 13" color="#489BE4" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -459,7 +459,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 14" color="#B380AC">
+        <DOMLayer name="Layer 14" color="#B380AC" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -490,7 +490,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 15" color="#35CDE9">
+        <DOMLayer name="Layer 15" color="#35CDE9" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -521,7 +521,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 16" color="#9F9AA1">
+        <DOMLayer name="Layer 16" color="#9F9AA1" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -564,7 +564,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 17" color="#F391E3">
+        <DOMLayer name="Layer 17" color="#F391E3" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -607,7 +607,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 18" color="#5CFFDF">
+        <DOMLayer name="Layer 18" color="#5CFFDF" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -674,7 +674,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 19" color="#C605E2">
+        <DOMLayer name="Layer 19" color="#C605E2" locked="true">
           <frames>
             <DOMFrame index="0" duration="15" keyMode="9728">
               <elements/>
@@ -708,7 +708,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 20" color="#E6DE2E">
+        <DOMLayer name="Layer 20" color="#E6DE2E" locked="true">
           <frames>
             <DOMFrame index="0" duration="15" keyMode="9728">
               <elements/>
@@ -742,7 +742,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 21" color="#FCD3F0">
+        <DOMLayer name="Layer 21" color="#FCD3F0" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -797,7 +797,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 22" color="#5D83E9">
+        <DOMLayer name="Layer 22" color="#5D83E9" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -867,7 +867,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 23" color="#A069B6">
+        <DOMLayer name="Layer 23" color="#A069B6" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -937,7 +937,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 24" color="#88BE4A">
+        <DOMLayer name="Layer 24" color="#88BE4A" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1007,7 +1007,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 25" color="#7ED976">
+        <DOMLayer name="Layer 25" color="#7ED976" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1077,7 +1077,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 26" color="#BB73B8">
+        <DOMLayer name="Layer 26" color="#BB73B8" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1147,7 +1147,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 27" color="#ADCD68">
+        <DOMLayer name="Layer 27" color="#ADCD68" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1217,7 +1217,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 28" color="#A3DC7A">
+        <DOMLayer name="Layer 28" color="#A3DC7A" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1287,7 +1287,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 29" color="#CB88CB">
+        <DOMLayer name="Layer 29" color="#CB88CB" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1309,7 +1309,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 30" color="#CBCF26">
+        <DOMLayer name="Layer 30" color="#CBCF26" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements/>
@@ -1343,7 +1343,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 31" color="#6540E7">
+        <DOMLayer name="Layer 31" color="#6540E7" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1410,7 +1410,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 32" color="#D6C3F3">
+        <DOMLayer name="Layer 32" color="#D6C3F3" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1477,7 +1477,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 33" color="#F96BF3">
+        <DOMLayer name="Layer 33" color="#F96BF3" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1496,7 +1496,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 34" color="#76C3AF">
+        <DOMLayer name="Layer 34" color="#76C3AF" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1563,7 +1563,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 35" color="#E0368C">
+        <DOMLayer name="Layer 35" color="#E0368C" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -1642,7 +1642,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 36" color="#CAD123">
+        <DOMLayer name="Layer 36" color="#CAD123" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1709,7 +1709,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 37" color="#65ECD5">
+        <DOMLayer name="Layer 37" color="#65ECD5" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1728,7 +1728,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 38" color="#EEA0F0">
+        <DOMLayer name="Layer 38" color="#EEA0F0" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1795,7 +1795,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 39" color="#E5953F">
+        <DOMLayer name="Layer 39" color="#E5953F" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1814,7 +1814,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 40" color="#58FD69">
+        <DOMLayer name="Layer 40" color="#58FD69" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1833,7 +1833,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 41" color="#BDAF9B">
+        <DOMLayer name="Layer 41" color="#BDAF9B" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1852,7 +1852,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 42" color="#9C709E">
+        <DOMLayer name="Layer 42" color="#9C709E" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1871,7 +1871,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 43" color="#CE457F">
+        <DOMLayer name="Layer 43" color="#CE457F" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1890,7 +1890,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 44" color="#266FF5">
+        <DOMLayer name="Layer 44" color="#266FF5" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1909,7 +1909,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 45" color="#A0C35E">
+        <DOMLayer name="Layer 45" color="#A0C35E" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1928,7 +1928,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 46" color="#D7F23B">
+        <DOMLayer name="Layer 46" color="#D7F23B" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1947,7 +1947,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 47" color="#FC2074">
+        <DOMLayer name="Layer 47" color="#FC2074" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1966,7 +1966,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 48" color="#F03DCB">
+        <DOMLayer name="Layer 48" color="#F03DCB" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1985,7 +1985,71 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 2" color="#9933CC">
+        <DOMLayer name="图层 4" color="#FF4FFF" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-10.3" centerPoint3DY="-9.2">
+                  <matrix>
+                    <Matrix a="0.321502685546875" d="0.503814697265625" tx="-10.3" ty="94.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-197.3"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-6.45" centerPoint3DY="-9.2">
+                  <matrix>
+                    <Matrix a="0.3377685546875" c="-0.221099853515625" d="0.503814697265625" tx="-8.3" ty="94.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-8.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-6.45" centerPoint3DY="-9.2">
+                  <matrix>
+                    <Matrix a="0.3377685546875" c="-0.153564453125" d="0.503814697265625" tx="-7.75" ty="94.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="0.2" y="-8.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-10.3" centerPoint3DY="-9.2">
+                  <matrix>
+                    <Matrix a="0.321502685546875" d="0.503814697265625" tx="-10.3" ty="94.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-197.3"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 2" color="#9933CC" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1998,7 +2062,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 3" color="#FF800A">
+        <DOMLayer name="图层 3" color="#FF800A" locked="true">
           <frames>
             <DOMFrame index="0" duration="4" keyMode="9728">
               <elements/>

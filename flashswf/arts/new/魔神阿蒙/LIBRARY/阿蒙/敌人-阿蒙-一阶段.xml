@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797007384">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797011181" lastUniqueIdentifier="4">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="19" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="104" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="Labels_Layer" color="#B5F5B0" locked="true" autoNamed="false" heightLiteral="24">
           <frames>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#A4EFED" locked="true" current="true" isSelected="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="代码层" color="#A4EFED" locked="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -489,7 +489,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
             <DOMFrame index="37" duration="14" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/普通攻击动作" name="man" selected="true" centerPoint3DX="126.3" centerPoint3DY="77.9">
+                <DOMSymbolInstance libraryItemName="阿蒙/普通攻击动作" name="man" centerPoint3DX="126.3" centerPoint3DY="77.9">
                   <matrix>
                     <Matrix a="1.16400146484375" d="1.16400146484375" tx="15.6" ty="-85.8"/>
                   </matrix>
@@ -651,6 +651,46 @@ onClipEvent(unload){
               </elements>
             </DOMFrame>
             <DOMFrame index="120" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 3" color="#FF800A" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" duration="37" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" centerPoint3DX="3.25" centerPoint3DY="-95.6">
+                  <matrix>
+                    <Matrix a="0.375930786132813" d="0.589111328125" tx="3.25" ty="24.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-197.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="61" duration="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" centerPoint3DX="3.25" centerPoint3DY="-95.6">
+                  <matrix>
+                    <Matrix a="0.375930786132813" d="0.589111328125" tx="3.25" ty="24.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-197.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="104" duration="25" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>

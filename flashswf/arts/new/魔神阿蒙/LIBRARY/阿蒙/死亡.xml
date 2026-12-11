@@ -1,15 +1,15 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/死亡" itemID="6b1bedb8-000009ec" lastModified="1797002427">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/死亡" itemID="6b1bedb8-000009ec" lastModified="1797011172" lastUniqueIdentifier="4">
   <timeline>
-    <DOMTimeline name="死亡" currentFrame="26" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;84&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="死亡" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;93&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
-        <DOMLayer name="Labels_Layer" color="#C894FC">
+        <DOMLayer name="Labels_Layer" color="#C894FC" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" name="a2" labelType="name" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#894DBE" autoNamed="false">
+        <DOMLayer name="代码层" color="#894DBE" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="20" keyMode="9728">
               <elements/>
@@ -35,77 +35,77 @@ else
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-1-4" color="#9A5E59">
+        <DOMLayer name="新增断面碎片-1-4" color="#9A5E59" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-1-3" color="#9A5E59">
+        <DOMLayer name="新增断面碎片-1-3" color="#9A5E59" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-1-2" color="#9A5E59" current="true" isSelected="true">
+        <DOMLayer name="新增断面碎片-1-2" color="#9A5E59" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-1-1" color="#9A5E59">
+        <DOMLayer name="新增断面碎片-1-1" color="#9A5E59" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-1-0" color="#9A5E59">
+        <DOMLayer name="新增断面碎片-1-0" color="#9A5E59" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-0-4" color="#9A5E59">
+        <DOMLayer name="新增断面碎片-0-4" color="#9A5E59" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-0-3" color="#9A5E59">
+        <DOMLayer name="新增断面碎片-0-3" color="#9A5E59" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-0-2" color="#9A5E59">
+        <DOMLayer name="新增断面碎片-0-2" color="#9A5E59" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-0-1" color="#9A5E59">
+        <DOMLayer name="新增断面碎片-0-1" color="#9A5E59" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-0-0" color="#9A5E59">
+        <DOMLayer name="新增断面碎片-0-0" color="#9A5E59" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="MergedLayer_1" color="#FF4F4F" autoNamed="false">
+        <DOMLayer name="MergedLayer_1" color="#FF4F4F" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -3809,9 +3809,99 @@ else
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="sound" color="#FF4FFF" autoNamed="false">
+        <DOMLayer name="sound" color="#FF4FFF" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
           <frames>
-            <DOMFrame index="0" duration="31" keyMode="9728">
+            <DOMFrame index="0" duration="10" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-0.5" centerPoint3DY="-18.3">
+                  <matrix>
+                    <Matrix a="0.321502685546875" d="0.503814697265625" tx="-0.5" ty="85.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-197.3"/>
+                  </transformationPoint>
+                  <color>
+                    <Color redMultiplier="0.69921875" blueMultiplier="0.69921875" greenMultiplier="0.69921875" redOffset="77"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-0.5" centerPoint3DY="-18.3">
+                  <matrix>
+                    <Matrix a="0.321502685546875" d="0.503814697265625" tx="-0.5" ty="85.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-197.3"/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.69921875" redMultiplier="0.69921875" blueMultiplier="0.69921875" greenMultiplier="0.69921875" redOffset="77"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-0.5" centerPoint3DY="-18.3">
+                  <matrix>
+                    <Matrix a="0.321502685546875" c="-0.098907470703125" d="0.503814697265625" tx="-1.3" ty="85.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="-0.1" y="-8.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.6015625" redMultiplier="0.69921875" blueMultiplier="0.69921875" greenMultiplier="0.69921875" redOffset="77"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-0.5" centerPoint3DY="-18.3">
+                  <matrix>
+                    <Matrix a="0.321502685546875" c="-0.153167724609375" d="0.503814697265625" tx="-1.75" ty="85.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="-0.1" y="-8.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.5" redMultiplier="0.69921875" blueMultiplier="0.69921875" greenMultiplier="0.69921875" redOffset="77"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-0.5" centerPoint3DY="-18.3">
+                  <matrix>
+                    <Matrix a="0.321502685546875" c="-0.198593139648438" d="0.503814697265625" tx="-2.15" ty="85.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="-0.35" y="-8.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.30078125" redMultiplier="0.69921875" blueMultiplier="0.69921875" greenMultiplier="0.69921875" redOffset="77"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-0.5" centerPoint3DY="-18.3">
+                  <matrix>
+                    <Matrix a="0.321502685546875" c="-0.228652954101563" d="0.503814697265625" tx="-2.4" ty="85.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="-0.35" y="-8.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.1015625" redMultiplier="0.69921875" blueMultiplier="0.69921875" greenMultiplier="0.69921875" redOffset="77"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" duration="16" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>

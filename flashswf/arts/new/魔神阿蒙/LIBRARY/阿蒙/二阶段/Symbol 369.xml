@@ -1,6 +1,6 @@
 <DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 369" itemID="6b0a0000-54d6a669" lastModified="1797002884">
   <timeline>
-    <DOMTimeline name="Symbol 369">
+    <DOMTimeline name="Symbol 369" currentFrame="2">
       <layers>
         <DOMLayer name="火焰幕墙释放点" color="#FF7F27" locked="true">
           <frames>
@@ -62,7 +62,7 @@ if(转向目标 != undefined){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 2" color="#4B6CE5">
+        <DOMLayer name="Layer 2" color="#4B6CE5" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements/>
@@ -951,11 +951,11 @@ if(转向目标 != undefined){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 41" color="#77BDF4" current="true" isSelected="true">
+        <DOMLayer name="Layer 41" color="#77BDF4">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 252" selected="true" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 252" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.36669921875" b="0.009674072265625" c="0.009674072265625" d="0.36669921875" tx="64.55" ty="-49.05"/>
                   </matrix>
