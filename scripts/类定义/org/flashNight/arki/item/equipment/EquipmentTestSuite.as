@@ -1947,20 +1947,28 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
         var mergedHigh:Object = EquipmentCalculator.calculatePure(
             {name: "原生40保底枪", use: "长枪", data: {criticalhit: 40}},
             {level: 1, mods: ["测试保底暴击弹药"]}, cfg, registry);
+        var mergedFloor:Object = EquipmentCalculator.calculatePure(
+            {name: "原生20保底枪", use: "长枪", data: {criticalhit: 20}},
+            {level: 1, mods: ["测试保底暴击弹药"]}, cfg, registry);
+        var flatDifference:Object = EquipmentCalculator.calculatePure(
+            {name: "原生20加算枪", use: "长枪", data: {criticalhit: 20}},
+            {level: 1, mods: ["测试加暴击瞄具"]}, cfg, registry);
 
         var passed:Boolean = (
             stacked.data.criticalhit === 60 &&
             capped.data.criticalhit === 70 &&
             fullHpGun.data.criticalhit === "满血暴击" &&
             nativeHigh.data.criticalhit === 80 &&
-            mergedHigh.data.criticalhit === 40
+            mergedHigh.data.criticalhit === 40 &&
+            mergedFloor.data.criticalhit === 30 && flatDifference.data.criticalhit === 40
         );
 
         return passed
-            ? "✓ 暴击加算与上限约束测试通过\n"
-            : "✗ 暴击加算与上限约束测试失败（60=" + stacked.data.criticalhit +
+            ? "✓ 暴击加算、merge保底与上限约束测试通过\n"
+            : "✗ 暴击加算、merge保底与上限约束测试失败（60=" + stacked.data.criticalhit +
               "，cap70=" + capped.data.criticalhit + "，fullHp=" + fullHpGun.data.criticalhit +
-              "，native80=" + nativeHigh.data.criticalhit + "，merge40=" + mergedHigh.data.criticalhit + "）\n";
+              "，native80=" + nativeHigh.data.criticalhit + "，merge40=" + mergedHigh.data.criticalhit +
+              "，mergeFloor30=" + mergedFloor.data.criticalhit + "，flat40=" + flatDifference.data.criticalhit + "）\n";
     }
 
     /** 切手技默认公式与挂环的重量/冲击配置回归。 */

@@ -74,7 +74,7 @@ class org.flashNight.arki.component.Damage.NanoToxicDamageHandle extends BaseDam
 
         // 护盾强度检查：子弹威力必须超过护盾强度才能触发纳米毒素
         var shield:IShield = target.shield;
-        if (shield && bullet.子弹威力 <= shield.getStrength()) {
+        if (shield && CritResolver.shieldPower(bullet) <= shield.getStrength()) {
             return; // 护盾强度足以阻挡，纳米毒素失败
         }
 

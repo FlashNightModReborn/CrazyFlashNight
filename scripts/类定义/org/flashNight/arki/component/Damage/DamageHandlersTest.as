@@ -89,6 +89,7 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         test_Crit_基础暴击();
         test_Crit_EF_CRIT标记与不暴击();
         test_Crit_canHandle();
+        test_Crit_盾强定向穿透();
         test_CritResolver_规范化与非连乘合成();
 
         test_DodgeState_默认路径();
@@ -175,6 +176,35 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         assertTrue(!h.canHandle({}), "Crit.canHandle: 无属性=false");
     }
 
+    private static function test_Crit_盾强定向穿透():Void {
+        var shield:Object = {strength:100, capacity:50,
+            getStrength:function():Number { return this.strength; },
+            getCapacity:function():Number { return this.capacity; },
+            consumeCapacity:function(value:Number):Void { this.capacity -= value; }};
+        var crit:Function = function(b:Object):Number { return 1.5; };
+        var bullet:Object = {破坏力:80, 子弹威力:80, 暴击:crit, nanoToxic:100, flags:0, additionalEffectDamage:0, nanoToxicDecay:0};
+        var result:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(bullet, null, null, null, result);
+        var target:Object = {损伤值:50, hp:300, shield:shield, 毒返:0};
+        NanoToxicDamageHandle.getInstance().handleBulletDamage(bullet, {淬毒:0}, target, null, result);
+        assertFloatEq(120, CritResolver.shieldPower(bullet), 0.01, "Crit盾强: 80*1.5=120仅用于盾强门槛");
+        assertFloatEq(80, target.损伤值, 0.01, "Crit盾强: 120>100允许纳米毒素，毒伤公式不变");
+
+        var weakBullet:Object = {破坏力:80, 子弹威力:80, 暴击:function(b:Object):Number { return 1; }, nanoToxic:100, flags:0};
+        var weakTarget:Object = {损伤值:50, hp:300, shield:shield, 毒返:0};
+        CritDamageHandle.getInstance().handleBulletDamage(weakBullet, null, null, null, freshResult());
+        NanoToxicDamageHandle.getInstance().handleBulletDamage(weakBullet, {淬毒:0}, weakTarget, null, freshResult());
+        assertFloatEq(50, weakTarget.损伤值, 0.01, "Crit盾强: 未暴击仍被100盾强阻挡");
+
+        var executeBullet:Object = {破坏力:80, 子弹威力:80, 暴击:crit, 斩杀:90, 是否为敌人:true};
+        var executeTarget:Object = {hp:300, hp满血值:300, 损伤值:50, shield:shield};
+        var executeResult:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(executeBullet, null, null, null, executeResult);
+        ExecuteDamageHandle.getInstance().handleBulletDamage(executeBullet, null, executeTarget, null, executeResult);
+        assertEq(0, executeTarget.hp, "Crit盾强: 暴击允许按原阈值处决");
+        assertEq(0, executeTarget.shield.capacity, "Crit盾强: 处决清空护盾容量的原合同不变");
+    }
+
     private static function test_CritResolver_规范化与非连乘合成():Void {
         var customFn:Function = function(b:Object):Number { return 1.8; };
         assertTrue(CritResolver.fromConfig(customFn) === customFn, "CritResolver: Function原样透传引用");
@@ -200,6 +230,8 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
             "CritResolver并发回补: 基础未暴击时按加成触发1.5");
         var composedCustom:Function = CritResolver.composeWithBonusRate(function():Number { return 2.5; }, 30);
         assertFloatEq(2.5, composedCustom({}), 0.01, "CritResolver兼容legacy高倍率: 保留2.5");
+        assertFloatEq(36, CritResolver.combinedRate(20, 20), 0.01, "CritResolver合成概率: 20%+20%=36%");
+        assertFloatEq(79.3, CritResolver.combinedRate(70, 31), 0.01, "CritResolver合成概率: 70%+30%*31%=79.3%");
         _root.成功率 = oldSuccessRate;
     }
 

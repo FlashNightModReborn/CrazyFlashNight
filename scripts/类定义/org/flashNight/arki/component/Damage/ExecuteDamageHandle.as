@@ -95,7 +95,7 @@ class org.flashNight.arki.component.Damage.ExecuteDamageHandle extends BaseDamag
 
         var shield:IShield = target.shield;
         var shieldStrength:Number = shield.getStrength();
-        if (bullet.子弹威力 <= shieldStrength) {
+        if (CritResolver.shieldPower(bullet) <= shieldStrength) {
             return;
         }
 

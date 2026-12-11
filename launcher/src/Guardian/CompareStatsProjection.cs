@@ -10,7 +10,7 @@ namespace CF7Launcher.Guardian
         private static readonly HashSet<string> Keys = new HashSet<string>(StringComparer.Ordinal)
         {
             "reqLevel", "power", "defence", "weight", "hp", "mp", "damage", "capacity",
-            "interval", "criticalhit", "evasion", "accuracy", "toughness", "vampirism",
+            "interval", "criticalhit", "criticalCombined", "criticalBonus", "evasion", "accuracy", "toughness", "vampirism",
             "force", "punch", "knifepower", "gunpower", "bullet"
         };
 

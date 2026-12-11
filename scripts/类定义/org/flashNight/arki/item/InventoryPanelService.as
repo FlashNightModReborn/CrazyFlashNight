@@ -6,6 +6,7 @@ import org.flashNight.arki.item.EquipmentUtil;
 import org.flashNight.arki.item.PlayerAssetTransaction;
 import org.flashNight.arki.item.equipment.EquipmentConfigManager;
 import org.flashNight.arki.item.equipment.TierSystem;
+import org.flashNight.arki.component.Damage.CritResolver;
 
 /**
  * Web 双栏工作台的 inventory-domain 权威服务。
@@ -1728,6 +1729,11 @@ class org.flashNight.arki.item.InventoryPanelService {
             if (key == "weight" && !isCompareStatNumber(value)) value = effective.weight;
             if (!isCompareStatNumber(value)) continue;
             stats[key] = value;
+            populated = true;
+        }
+        if (isCompareStatNumber(data.criticalhit) || Number(_root.暴击率) > 0) {
+            stats.criticalCombined = CritResolver.combinedRate(data.criticalhit, Number(_root.暴击率));
+            stats.criticalBonus = Number(_root.暴击率) || 0;
             populated = true;
         }
         return populated ? stats : null;

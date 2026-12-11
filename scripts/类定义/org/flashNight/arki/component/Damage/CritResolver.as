@@ -137,6 +137,22 @@ class org.flashNight.arki.component.Damage.CritResolver {
         return 1.0;
     }
 
+    /** 合成装备与外源概率：两者至少一个触发即可，不增加倍率。 */
+    public static function combinedRate(baseRate:Number, bonusRate:Number):Number {
+        var base:Number = boundedRate(baseRate), bonus:Number = boundedRate(bonusRate);
+        return 100 * (1 - (1 - base / 100) * (1 - bonus / 100));
+    }
+
+    /** 暴击仅放宽盾强门槛，不修改后置毒、击溃或斩杀数值。 */
+    public static function shieldPower(bullet:Object):Number {
+        var base:Number = Number(bullet.子弹威力), crit:Number = Number(bullet.__critShieldPower);
+        return isFinite(crit) && crit > base ? crit : base;
+    }
+
+    private static function boundedRate(value:Number):Number {
+        return !isFinite(value) || value < 0 ? 0 : (value > 100 ? 100 : value);
+    }
+
     private static function makeRateCrit(rate:Number, mult:Number):Function {
         return function(当前子弹:Object):Number {
             if (_root.成功率(rate)) {
