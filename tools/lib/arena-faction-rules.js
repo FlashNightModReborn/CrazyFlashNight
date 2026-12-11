@@ -23,6 +23,45 @@ const SKYNET_EXCLUDED_KEYS = new Set([
     '天网.旧型号机器人',
     '天网.旧型号机器人.友军',
 ]);
+const WANTED_ROSTER_KEYS = new Set([
+    '军阀.牛仔',
+    '通缉犯.浮士德兄弟',
+    '通缉犯.魔女',
+]);
+const WANTED_CATALOG_KEYS = new Set([
+    '军阀.牛仔',
+    '通缉犯.浮士德兄弟',
+    '通缉犯.魔女',
+    '通缉犯.远古魔女',
+    '通缉犯.史诗浮士德兄弟',
+]);
+const UNIVERSITY_ROSTER_KEYS = new Set([
+    '天网.旧型号机器人',
+    '大学.黑仔',
+    '大学.Tomboy',
+    '大学.体育老师',
+]);
+const SPECIAL_UNIQUE_KEYS = new Set([
+    '军阀.牛仔',
+    '通缉犯.浮士德兄弟',
+    '通缉犯.魔女',
+    '大学.黑仔',
+    '大学.Tomboy',
+    '大学.体育老师',
+]);
+const SPECIAL_UNIQUE_SPRITES = new Set([
+    '敌人-牛仔boss',
+    '敌人-黑白无常',
+    '敌人-雪女',
+    '敌人-Codex黑仔',
+    '敌人-Tomboy',
+    '敌人-体育老师',
+]);
+const COWBOY_EXCLUDED_KEYS = new Set([
+    '军阀.牛仔.友军',
+    '军阀.牛仔.试炼友军',
+    '军阀.远古牛仔.NPC',
+]);
 const SUPPLEMENTAL_ROSTER_UNITS = {
     '天网': [
         { type: '兵种361', minLevel: 50, maxLevel: 60, weight: 6 }, // 天网.EXUSIAI.指挥官
@@ -30,10 +69,22 @@ const SUPPLEMENTAL_ROSTER_UNITS = {
         { type: '兵种363', minLevel: 45, maxLevel: 60, weight: 6 }, // 天网.EXUSIAI.支援型
         { type: '兵种364', minLevel: 45, maxLevel: 60, weight: 6 }, // 天网.EXUSIAI.突击型
     ],
+    '军阀势力': [
+        { type: '兵种445', minLevel: 45, maxLevel: 60, weight: 8 }, // 军阀.闪流步兵
+    ],
+    '通缉犯': [
+        { type: '兵种58', minLevel: 20, maxLevel: 60, weight: 6, maxPerWave: 1 }, // 军阀.牛仔
+        { type: '兵种59', minLevel: 10, maxLevel: 60, weight: 6, maxPerWave: 1 }, // 通缉犯.浮士德兄弟
+        { type: '兵种60', minLevel: 20, maxLevel: 60, weight: 6, maxPerWave: 1 }, // 通缉犯.魔女
+    ],
+    '大学': [
+        { type: '兵种367', minLevel: 16, maxLevel: 30, weight: 18 },                 // 天网.旧型号机器人
+        { type: '兵种457', minLevel: 16, maxLevel: 30, weight: 6, maxPerWave: 1 }, // 大学.黑仔
+        { type: '兵种284', minLevel: 20, maxLevel: 30, weight: 6, maxPerWave: 1 }, // 大学.Tomboy
+        { type: '兵种455', minLevel: 20, maxLevel: 30, weight: 6, maxPerWave: 1 }, // 大学.体育老师
+    ],
 };
 const SNOW_MOUNTAIN_KEYS = new Set([
-    '通缉犯.魔女',
-    '通缉犯.远古魔女',
     '彩蛋.杰克霜精',
     '彩蛋.邪恶霜精',
     '彩蛋.王牌霜精',
@@ -46,18 +97,15 @@ const ZOMBIE_TEXT_FALLBACK_RE = /僵尸|瘦骨男尸|尸母/;
 const EXCLUDED_NOAH_ROSTER_FACTIONS = new Set([
     '天网',
     '异形',
-    '亡灵/僵尸',
+    '僵尸',
     '军阀势力',
     '狂野玫瑰',
     '堕落城',
     '黑铁会',
     '摇滚公园',
-    '日本军',
-    '波斯军',
-    '不死军团',
     '雪山',
-    '凤凰眷属',
-    '魔神',
+    '通缉犯',
+    '大学',
     '铁血',
 ]);
 
@@ -157,21 +205,17 @@ function factionForKey(key) {
     if (ARK_UNIVERSITY_KEY_RE.test(key)) return '方舟';
     if (key.startsWith('异形.')) return '异形';
     if (key.startsWith('铁血.')) return '铁血';
+    if (key === '天网.旧型号机器人') return '大学';
     if (SKYNET_EXCLUDED_KEYS.has(key)) return null;
+    if (UNIVERSITY_ROSTER_KEYS.has(key)) return '大学';
+    if (WANTED_CATALOG_KEYS.has(key)) return '通缉犯';
+    if (COWBOY_EXCLUDED_KEYS.has(key) || key.startsWith('通缉犯.')) return null;
     if (key.startsWith('终结者.') || key.startsWith('天网.') || SKYNET_BOT_KEYS.has(key)) {
         return '天网';
     }
-    if (key.startsWith('古战场.')) {
-        if (key.includes('波斯')) return '波斯军';
-        if (key.includes('不死')) return '不死军团';
-        return null;
-    }
-    if (key.startsWith('亡灵沙漠.旧日军.')) return '日本军';
-    if (key.startsWith('魔神.菲尼克斯.')) return '凤凰眷属';
-    if (key.startsWith('魔神.锡蒙利.') || key.startsWith('魔神.阿蒙.')) return '魔神';
-    if (key.startsWith('僵尸.') || key.startsWith('cf6.生化僵尸.')) return '亡灵/僵尸';
+    if (key.startsWith('僵尸.') || key.startsWith('cf6.生化僵尸.')) return '僵尸';
     if (key.startsWith('下水道.')) {
-        return key === '下水道.异变盗贼' ? '堕落城' : '亡灵/僵尸';
+        return key === '下水道.异变盗贼' ? '堕落城' : '僵尸';
     }
     if (key.startsWith('黑铁会.') || key.startsWith('大学.黑铁会派')) return '黑铁会';
     if (key.startsWith('摇滚公园.')) return '摇滚公园';
@@ -206,24 +250,38 @@ function factionForTextFallback(text) {
     if (NOAH_TEXT_FALLBACK_RE.test(text)) return '方舟';
     if (/异形|破胸虫|抱面虫/.test(text)) return '异形';
     if (/铁血|独狼/.test(text)) return '铁血';
+    if (/旧型号机器人|Codex黑仔|黑仔|Tomboy|体育老师/i.test(text)) return '大学';
     if (/终结者|天网|EXUSIAI|Archai|Malakim|Arius|原体融合生物|四脚蛇|家用机器人|二足机器人|玩具机器人/i.test(text)) {
         return '天网';
     }
-    if (/波斯/.test(text)) return '波斯军';
-    if (/不死亲卫|不死兽人/.test(text)) return '不死军团';
-    if (/旧日军|日本小兵|日本特战|日本军官/.test(text)) return '日本军';
-    if (/菲尼克斯|凤凰眷属/.test(text)) return '凤凰眷属';
-    if (/锡蒙利|恶魔骑士|重盾骑士|重弓骑士|重剑骑士|巨锤骑士|盾卫骑士|火焰骑士|黑炎骑士|阿蒙/.test(text)) {
-        return '魔神';
-    }
+    if (/牛仔|浮士德兄弟|黑白无常|魔女|雪女/.test(text)) return '通缉犯';
     if (/异变盗贼/.test(text)) return '堕落城';
-    if (/僵尸|血鼠|蛆狗|瘦骨男尸|人面蛛|鳄嘴兽人|防护服士兵/.test(text)) return '亡灵/僵尸';
+    if (/僵尸|血鼠|蛆狗|瘦骨男尸|人面蛛|鳄嘴兽人|防护服士兵/.test(text)) return '僵尸';
     if (/黑铁|翅虎|火凤|飞刀小子|粉红头发御姐|铠甲勇士|唐装剑侠/.test(text)) return '黑铁会';
     if (/摇滚公园|双喷少女|精英战术少女/.test(text)) return '摇滚公园';
     if (/狂野玫瑰|马尾姑娘|辫子姑娘|劫掠少女|刀狙少女|医疗女仆|狙击女仆/.test(text)) return '狂野玫瑰';
     if (/盗贼|前治安官|李小龙/.test(text)) return '堕落城';
-    if (/军阀|Surveyor|Gazer|Itinerant|闪流步兵|制式军警犬|牛仔/i.test(text)) return '军阀势力';
-    if (/雪女|霜精/.test(text)) return '雪山';
+    if (/军阀|Surveyor|Gazer|Itinerant|闪流步兵|制式军警犬/i.test(text)) return '军阀势力';
+    if (/霜精/.test(text)) return '雪山';
+    return null;
+}
+
+/**
+ * 判定单位单波最大出现上限（特殊单位一次最多出现 1 个）。
+ * @param {object} unit
+ * @param {string} faction
+ * @returns {number|null}
+ */
+function maxPerWaveForUnit(unit, faction) {
+    if (!unit || typeof unit !== 'object') return null;
+    const key = String(unit.key || '').trim();
+    if (key) {
+        return SPECIAL_UNIQUE_KEYS.has(key) ? 1 : null;
+    }
+    const spritename = String(unit.spritename || '').trim();
+    if (SPECIAL_UNIQUE_SPRITES.has(spritename)) {
+        return 1;
+    }
     return null;
 }
 
@@ -245,8 +303,14 @@ function memberAllowedInRoster(unit, teamFaction) {
         (isBanditUnit(unit) || isZombieUnit(unit))) {
         return false;
     }
-    if (teamFaction === '波斯军' || teamFaction === '不死军团') {
-        return key ? key.startsWith('古战场.') : (factionForUnit(unit) === teamFaction);
+    if (teamFaction === '通缉犯') {
+        return key ? WANTED_ROSTER_KEYS.has(key) : (factionForUnit(unit) === '通缉犯');
+    }
+    if (teamFaction === '大学') {
+        return key ? UNIVERSITY_ROSTER_KEYS.has(key) : (factionForUnit(unit) === '大学');
+    }
+    if (teamFaction === '军阀势力' && key && (key === '军阀.牛仔' || COWBOY_EXCLUDED_KEYS.has(key))) {
+        return false;
     }
 
     if (teamFaction === '天网' && isOldModelRobot(unit)) {
@@ -270,6 +334,7 @@ module.exports = {
     isBanditUnit,
     isZombieUnit,
     isOldModelRobot,
+    maxPerWaveForUnit,
     SUPPLEMENTAL_ROSTER_UNITS,
     factionForUnit,
     memberAllowedInRoster,

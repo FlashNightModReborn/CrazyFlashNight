@@ -152,21 +152,46 @@ _root.角斗场爬升初始化 = function(地点X, 地点Y){
 	_root.角斗场爬升刷波();
 }
 
-// 加权随机取一个池内单位（{type,minLevel,maxLevel,weight}）
-_root.角斗场爬升采样 = function(pool){
+// 按兵种名（spritename）去重计数：同一特殊单位的带参/基础变体共用单波上限
+_root.角斗场爬升单位计数键 = function(unit){
+	if(unit == undefined) return "";
+	var prop = _root.兵种库[unit.type];
+	if(prop != undefined && prop.兵种名 != undefined && prop.兵种名 != ""){
+		return String(prop.兵种名);
+	}
+	return String(unit.type);
+}
+
+// 加权随机取一个池内单位（{type,minLevel,maxLevel,weight,maxPerWave}）
+_root.角斗场爬升采样 = function(pool, waveCounts){
 	if(pool == undefined || pool.length == 0) return undefined;
 	var totalW = 0;
+	var lastEligible = undefined;
 	var i;
 	for(i = 0; i < pool.length; i++){
+		var cap = Number(pool[i].maxPerWave);
+		if(waveCounts != undefined && !isNaN(cap) && cap >= 1){
+			var ck = _root.角斗场爬升单位计数键(pool[i]);
+			var cur = Number(waveCounts[ck]);
+			if(!isNaN(cur) && cur >= cap) continue;
+		}
+		lastEligible = pool[i];
 		totalW += (pool[i].weight > 0 ? pool[i].weight : 1);
 	}
+	if(totalW <= 0 || lastEligible == undefined) return undefined;
 	var r = Math.random() * totalW;
 	var acc = 0;
 	for(i = 0; i < pool.length; i++){
+		var cap2 = Number(pool[i].maxPerWave);
+		if(waveCounts != undefined && !isNaN(cap2) && cap2 >= 1){
+			var ck2 = _root.角斗场爬升单位计数键(pool[i]);
+			var cur2 = Number(waveCounts[ck2]);
+			if(!isNaN(cur2) && cur2 >= cap2) continue;
+		}
 		acc += (pool[i].weight > 0 ? pool[i].weight : 1);
 		if(r <= acc) return pool[i];
 	}
-	return pool[pool.length - 1];
+	return lastEligible;
 }
 
 // 刷一个怪（复刻 加载角斗场怪物 单体逻辑，独立波号命名避免跨波重名覆盖）
@@ -213,24 +238,35 @@ _root.角斗场爬升刷波 = function(){
 	if(lvlBase < 1) lvlBase = 1;
 	var spawned = 0;
 	var idx = 0;
+	var waveCounts = {};
 	var i;
 	for(i = 0; i < count; i++){
-		var unit = _root.角斗场爬升采样(st.pool);
-		if(unit == undefined) continue;
+		var unit = _root.角斗场爬升采样(st.pool, waveCounts);
+		if(unit == undefined) break;
 		var lvl = lvlBase + random(5);
 		if(lvl > cfg.等级上限) lvl = cfg.等级上限;
 		if(lvl < 1) lvl = 1;
 		var 参数 = (typeof _root.角斗场读取单位参数 == "function") ? _root.角斗场读取单位参数(unit) : unit.Parameters;
-		if(_root.角斗场爬升刷一个(unit.type, lvl, st.enemyX, st.enemyY, idx, 参数)){ spawned++; idx++; }
+		if(_root.角斗场爬升刷一个(unit.type, lvl, st.enemyX, st.enemyY, idx, 参数)){
+			spawned++;
+			idx++;
+			var uk = _root.角斗场爬升单位计数键(unit);
+			waveCounts[uk] = (waveCounts[uk] == undefined) ? 1 : (waveCounts[uk] + 1);
+		}
 	}
 	var isElite = (cfg.精英周期 > 0 && (R % cfg.精英周期) == 0);
 	if(isElite){
-		var eu = _root.角斗场爬升采样(st.pool);
+		var eu = _root.角斗场爬升采样(st.pool, waveCounts);
 		if(eu != undefined){
 			var elvl = lvlBase + cfg.精英等级加成;
 			if(elvl > cfg.等级上限) elvl = cfg.等级上限;
 			var 精英参数 = (typeof _root.角斗场读取单位参数 == "function") ? _root.角斗场读取单位参数(eu) : eu.Parameters;
-			if(_root.角斗场爬升刷一个(eu.type, elvl, st.enemyX, st.enemyY, idx, 精英参数)){ spawned++; idx++; }
+			if(_root.角斗场爬升刷一个(eu.type, elvl, st.enemyX, st.enemyY, idx, 精英参数)){
+				spawned++;
+				idx++;
+				var euk = _root.角斗场爬升单位计数键(eu);
+				waveCounts[euk] = (waveCounts[euk] == undefined) ? 1 : (waveCounts[euk] + 1);
+			}
 		}
 	}
 	_root.gameworld.地图.僵尸型敌人总个数 += spawned;

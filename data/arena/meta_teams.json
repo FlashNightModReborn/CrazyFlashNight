@@ -7,114 +7,24 @@
   "teamCount": 2103,
   "mercenaryCount": 199,
   "factionBreakdown": {
-    "日本军": 126,
-    "unknown": 56,
-    "亡灵/僵尸": 130,
+    "unknown": 368,
+    "僵尸": 130,
     "天网": 130,
     "异形": 154,
+    "大学": 3,
     "黑铁会": 85,
     "铁血": 104,
-    "波斯军": 94,
-    "不死军团": 26,
     "虫群": 46,
-    "方舟": 899,
-    "军阀势力": 80,
+    "方舟": 900,
+    "通缉犯": 9,
+    "军阀势力": 69,
     "摇滚公园": 24,
     "狂野玫瑰": 33,
-    "雪山": 5,
-    "堕落城": 45,
-    "凤凰眷属": 38,
-    "魔神": 28
+    "雪山": 3,
+    "堕落城": 45
   },
   "rosters": {
-    "日本军": {
-      "teamCount": 126,
-      "units": [
-        {
-          "type": "兵种63",
-          "name": "少佐",
-          "spritename": "敌人-日本军官",
-          "isHostile": true,
-          "minLevel": 25,
-          "maxLevel": 60,
-          "weight": 244
-        },
-        {
-          "type": "兵种127",
-          "name": "暴走步兵",
-          "spritename": "敌人-小日本小兵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 60,
-          "weight": 198
-        },
-        {
-          "type": "兵种62",
-          "name": "特种兵",
-          "spritename": "敌人-日本特战",
-          "isHostile": true,
-          "minLevel": 15,
-          "maxLevel": 60,
-          "weight": 182
-        },
-        {
-          "type": "兵种61",
-          "name": "杂兵",
-          "spritename": "敌人-小日本小兵",
-          "isHostile": true,
-          "minLevel": 10,
-          "maxLevel": 60,
-          "weight": 168
-        },
-        {
-          "type": "兵种129",
-          "name": "暴走敢死队",
-          "spritename": "敌人-日本特战",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 60,
-          "weight": 83
-        },
-        {
-          "type": "兵种131",
-          "name": "暴走中佐",
-          "spritename": "敌人-日本军官",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 60,
-          "weight": 7
-        },
-        {
-          "type": "兵种132",
-          "name": "远古中佐",
-          "spritename": "敌人-日本军官",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 60,
-          "weight": 7
-        },
-        {
-          "type": "兵种130",
-          "name": "远古敢死队",
-          "spritename": "敌人-日本特战",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 60,
-          "weight": 7
-        },
-        {
-          "type": "兵种128",
-          "name": "远古步兵",
-          "spritename": "敌人-小日本小兵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 60,
-          "weight": 6
-        }
-      ],
-      "unitCount": 9
-    },
-    "亡灵/僵尸": {
+    "僵尸": {
       "teamCount": 130,
       "units": [
         {
@@ -1538,6 +1448,51 @@
       ],
       "unitCount": 32
     },
+    "大学": {
+      "teamCount": 3,
+      "units": [
+        {
+          "type": "兵种367",
+          "name": "旧型号机器人",
+          "spritename": "敌人-旧型号机器人",
+          "isHostile": true,
+          "minLevel": 16,
+          "maxLevel": 30,
+          "weight": 18
+        },
+        {
+          "type": "兵种284",
+          "name": "Tomboy",
+          "spritename": "敌人-Tomboy",
+          "isHostile": true,
+          "minLevel": 20,
+          "maxLevel": 30,
+          "weight": 6,
+          "maxPerWave": 1
+        },
+        {
+          "type": "兵种457",
+          "name": "黑仔",
+          "spritename": "敌人-Codex黑仔",
+          "isHostile": true,
+          "minLevel": 16,
+          "maxLevel": 30,
+          "weight": 6,
+          "maxPerWave": 1
+        },
+        {
+          "type": "兵种455",
+          "name": "体育老师",
+          "spritename": "敌人-体育老师",
+          "isHostile": true,
+          "minLevel": 20,
+          "maxLevel": 30,
+          "weight": 6,
+          "maxPerWave": 1
+        }
+      ],
+      "unitCount": 4
+    },
     "黑铁会": {
       "teamCount": 85,
       "units": [
@@ -2910,108 +2865,6 @@
       ],
       "unitCount": 30
     },
-    "波斯军": {
-      "teamCount": 94,
-      "units": [
-        {
-          "type": "兵种122",
-          "name": "波斯步兵",
-          "spritename": "敌人-波斯步兵",
-          "isHostile": true,
-          "minLevel": 30,
-          "maxLevel": 59,
-          "weight": 203
-        },
-        {
-          "type": "兵种123",
-          "name": "波斯弓兵",
-          "spritename": "敌人-波斯弓兵",
-          "isHostile": true,
-          "minLevel": 30,
-          "maxLevel": 58,
-          "weight": 130
-        },
-        {
-          "type": "兵种124",
-          "name": "不死亲卫队",
-          "spritename": "敌人-不死亲卫队",
-          "isHostile": true,
-          "minLevel": 30,
-          "maxLevel": 58,
-          "weight": 73
-        },
-        {
-          "type": "兵种125",
-          "name": "不死兽人",
-          "spritename": "敌人-不死兽人",
-          "isHostile": true,
-          "minLevel": 30,
-          "maxLevel": 58,
-          "weight": 46
-        },
-        {
-          "type": "兵种126",
-          "name": "斯巴达勇士",
-          "spritename": "敌人-斯巴达战士",
-          "isHostile": true,
-          "minLevel": 57,
-          "maxLevel": 59,
-          "weight": 22
-        }
-      ],
-      "unitCount": 5
-    },
-    "不死军团": {
-      "teamCount": 26,
-      "units": [
-        {
-          "type": "兵种124",
-          "name": "不死亲卫队",
-          "spritename": "敌人-不死亲卫队",
-          "isHostile": true,
-          "minLevel": 35,
-          "maxLevel": 58,
-          "weight": 49
-        },
-        {
-          "type": "兵种125",
-          "name": "不死兽人",
-          "spritename": "敌人-不死兽人",
-          "isHostile": true,
-          "minLevel": 35,
-          "maxLevel": 58,
-          "weight": 43
-        },
-        {
-          "type": "兵种122",
-          "name": "波斯步兵",
-          "spritename": "敌人-波斯步兵",
-          "isHostile": true,
-          "minLevel": 54,
-          "maxLevel": 58,
-          "weight": 25
-        },
-        {
-          "type": "兵种123",
-          "name": "波斯弓兵",
-          "spritename": "敌人-波斯弓兵",
-          "isHostile": true,
-          "minLevel": 57,
-          "maxLevel": 58,
-          "weight": 10
-        },
-        {
-          "type": "兵种126",
-          "name": "斯巴达勇士",
-          "spritename": "敌人-斯巴达战士",
-          "isHostile": true,
-          "minLevel": 58,
-          "maxLevel": 59,
-          "weight": 10
-        }
-      ],
-      "unitCount": 5
-    },
     "虫群": {
       "teamCount": 46,
       "units": [
@@ -3121,7 +2974,7 @@
       "unitCount": 10
     },
     "方舟": {
-      "teamCount": 899,
+      "teamCount": 900,
       "units": [
         {
           "type": "兵种72",
@@ -3908,6 +3761,15 @@
           "weight": 4
         },
         {
+          "type": "兵种121",
+          "name": "方舟妖姬",
+          "spritename": "敌人-方舟妖姬",
+          "isHostile": true,
+          "minLevel": 20,
+          "maxLevel": 60,
+          "weight": 4
+        },
+        {
           "type": "兵种70",
           "name": "重型改造僵尸",
           "spritename": "敌人-重型改造僵尸",
@@ -3937,15 +3799,6 @@
           "spritename": "敌人-方舟兽王",
           "isHostile": true,
           "minLevel": 45,
-          "maxLevel": 60,
-          "weight": 3
-        },
-        {
-          "type": "兵种121",
-          "name": "方舟妖姬",
-          "spritename": "敌人-方舟妖姬",
-          "isHostile": true,
-          "minLevel": 30,
           "maxLevel": 60,
           "weight": 3
         },
@@ -4245,8 +4098,75 @@
       ],
       "unitCount": 94
     },
+    "通缉犯": {
+      "teamCount": 9,
+      "units": [
+        {
+          "type": "兵种58",
+          "name": "牛仔",
+          "spritename": "敌人-牛仔boss",
+          "isHostile": true,
+          "minLevel": 20,
+          "maxLevel": 60,
+          "weight": 6,
+          "maxPerWave": 1
+        },
+        {
+          "type": "兵种60",
+          "name": "魔女",
+          "spritename": "敌人-雪女",
+          "isHostile": true,
+          "minLevel": 20,
+          "maxLevel": 60,
+          "weight": 6,
+          "maxPerWave": 1
+        },
+        {
+          "type": "兵种59",
+          "name": "浮士德兄弟",
+          "spritename": "敌人-黑白无常",
+          "isHostile": true,
+          "minLevel": 10,
+          "maxLevel": 60,
+          "weight": 6,
+          "maxPerWave": 1
+        },
+        {
+          "type": "兵种59",
+          "name": "浮士德兄弟",
+          "spritename": "敌人-黑白无常",
+          "isHostile": true,
+          "minLevel": 50,
+          "maxLevel": 50,
+          "weight": 1,
+          "maxPerWave": 1,
+          "Parameters": {
+            "宠物属性": {
+              "复仇者": true
+            },
+            "死亡动画": "a1"
+          }
+        },
+        {
+          "type": "兵种60",
+          "name": "魔女",
+          "spritename": "敌人-雪女",
+          "isHostile": true,
+          "minLevel": 50,
+          "maxLevel": 50,
+          "weight": 1,
+          "maxPerWave": 1,
+          "Parameters": {
+            "宠物属性": {
+              "晶能者": true
+            }
+          }
+        }
+      ],
+      "unitCount": 5
+    },
     "军阀势力": {
-      "teamCount": 80,
+      "teamCount": 69,
       "units": [
         {
           "type": "兵种56",
@@ -4387,22 +4307,13 @@
           }
         },
         {
-          "type": "兵种228",
-          "name": "牛仔",
-          "spritename": "敌人-牛仔boss",
-          "isHostile": false,
-          "minLevel": 60,
-          "maxLevel": 60,
-          "weight": 7
-        },
-        {
-          "type": "兵种58",
-          "name": "牛仔",
-          "spritename": "敌人-牛仔boss",
+          "type": "兵种445",
+          "name": "闪流步兵",
+          "spritename": "敌人-闪流步兵",
           "isHostile": true,
-          "minLevel": 20,
-          "maxLevel": 50,
-          "weight": 5
+          "minLevel": 45,
+          "maxLevel": 60,
+          "weight": 8
         },
         {
           "type": "兵种55",
@@ -4803,18 +4714,9 @@
             "threatThreshold": 15,
             "称号": "军阀"
           }
-        },
-        {
-          "type": "兵种239",
-          "name": "牛仔",
-          "spritename": "敌人-牛仔boss",
-          "isHostile": false,
-          "minLevel": 25,
-          "maxLevel": 25,
-          "weight": 1
         }
       ],
-      "unitCount": 37
+      "unitCount": 35
     },
     "摇滚公园": {
       "teamCount": 24,
@@ -5166,7 +5068,7 @@
       "unitCount": 12
     },
     "雪山": {
-      "teamCount": 5,
+      "teamCount": 3,
       "units": [
         {
           "type": "兵种296",
@@ -5187,15 +5089,6 @@
           "weight": 4
         },
         {
-          "type": "兵种60",
-          "name": "魔女",
-          "spritename": "敌人-雪女",
-          "isHostile": true,
-          "minLevel": 22,
-          "maxLevel": 55,
-          "weight": 2
-        },
-        {
           "type": "兵种296",
           "name": "杰克霜精",
           "spritename": "敌人-杰克霜精",
@@ -5206,23 +5099,9 @@
           "Parameters": {
             "可变身概率": 5
           }
-        },
-        {
-          "type": "兵种60",
-          "name": "魔女",
-          "spritename": "敌人-雪女",
-          "isHostile": true,
-          "minLevel": 50,
-          "maxLevel": 50,
-          "weight": 1,
-          "Parameters": {
-            "宠物属性": {
-              "晶能者": true
-            }
-          }
         }
       ],
-      "unitCount": 5
+      "unitCount": 3
     },
     "堕落城": {
       "teamCount": 45,
@@ -5419,408 +5298,6 @@
         }
       ],
       "unitCount": 17
-    },
-    "凤凰眷属": {
-      "teamCount": 38,
-      "units": [
-        {
-          "type": "兵种316",
-          "name": "小型飞行眷属",
-          "spritename": "敌人-凤凰眷属飞行小型",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 34
-        },
-        {
-          "type": "兵种324",
-          "name": "狗眷属",
-          "spritename": "敌人-凤凰眷属狗",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 34
-        },
-        {
-          "type": "兵种313",
-          "name": "大刀眷属",
-          "spritename": "敌人-凤凰眷属大刀兵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 26
-        },
-        {
-          "type": "兵种321",
-          "name": "刺客眷属",
-          "spritename": "敌人-凤凰眷属刺客",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 19
-        },
-        {
-          "type": "兵种325",
-          "name": "火狗眷属",
-          "spritename": "敌人-凤凰眷属火狗",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 15
-        },
-        {
-          "type": "兵种312",
-          "name": "刀兵眷属",
-          "spritename": "敌人-凤凰眷属刀兵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 13
-        },
-        {
-          "type": "兵种310",
-          "name": "射手眷属",
-          "spritename": "敌人-凤凰眷属连射兵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 10
-        },
-        {
-          "type": "兵种317",
-          "name": "火精灵眷属",
-          "spritename": "敌人-凤凰眷属火精灵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 10
-        },
-        {
-          "type": "兵种329",
-          "name": "武士眷属",
-          "spritename": "敌人-凤凰眷属武士",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 9
-        },
-        {
-          "type": "兵种314",
-          "name": "飞刀眷属",
-          "spritename": "敌人-凤凰眷属远程刀兵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 8
-        },
-        {
-          "type": "兵种319",
-          "name": "铁甲眷属",
-          "spritename": "敌人-凤凰眷属铁甲",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 8
-        },
-        {
-          "type": "兵种310",
-          "name": "射手眷属",
-          "spritename": "敌人-凤凰眷属连射兵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 4,
-          "Parameters": {
-            "待机": 26000
-          }
-        },
-        {
-          "type": "兵种311",
-          "name": "狙击眷属",
-          "spritename": "敌人-凤凰眷属狙击兵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 4,
-          "Parameters": {
-            "待机": 30000
-          }
-        },
-        {
-          "type": "兵种311",
-          "name": "狙击眷属",
-          "spritename": "敌人-凤凰眷属狙击兵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 4
-        },
-        {
-          "type": "兵种315",
-          "name": "魔法飞行眷属",
-          "spritename": "敌人-凤凰眷属飞行",
-          "isHostile": true,
-          "minLevel": 100,
-          "maxLevel": 100,
-          "weight": 4
-        },
-        {
-          "type": "兵种327",
-          "name": "盾兵眷属",
-          "spritename": "敌人-凤凰眷属盾兵",
-          "isHostile": true,
-          "minLevel": 100,
-          "maxLevel": 100,
-          "weight": 4
-        },
-        {
-          "type": "兵种326",
-          "name": "火炮兵眷属",
-          "spritename": "敌人-凤凰眷属火炮兵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 3,
-          "Parameters": {
-            "待机": 260000
-          }
-        },
-        {
-          "type": "兵种309",
-          "name": "菲尼克斯",
-          "spritename": "敌人-魔神菲尼克斯",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 2
-        },
-        {
-          "type": "兵种317",
-          "name": "火精灵眷属",
-          "spritename": "敌人-凤凰眷属火精灵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 2,
-          "Parameters": {
-            "待机": 27000
-          }
-        },
-        {
-          "type": "兵种317",
-          "name": "火精灵眷属",
-          "spritename": "敌人-凤凰眷属火精灵",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 2,
-          "Parameters": {
-            "待机": 27100
-          }
-        },
-        {
-          "type": "兵种323",
-          "name": "黑金眷属",
-          "spritename": "敌人-凤凰眷属黑金",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 2
-        },
-        {
-          "type": "兵种320",
-          "name": "金甲眷属",
-          "spritename": "敌人-凤凰眷属金甲",
-          "isHostile": true,
-          "minLevel": 100,
-          "maxLevel": 100,
-          "weight": 2
-        },
-        {
-          "type": "兵种326",
-          "name": "火炮兵眷属",
-          "spritename": "敌人-凤凰眷属火炮兵",
-          "isHostile": true,
-          "minLevel": 100,
-          "maxLevel": 100,
-          "weight": 1,
-          "Parameters": {
-            "待机": 270000
-          }
-        },
-        {
-          "type": "兵种318",
-          "name": "大火精灵眷属",
-          "spritename": "敌人-凤凰眷属大火精灵",
-          "isHostile": true,
-          "minLevel": 100,
-          "maxLevel": 100,
-          "weight": 1,
-          "Parameters": {
-            "待机": 250000
-          }
-        },
-        {
-          "type": "兵种315",
-          "name": "魔法飞行眷属",
-          "spritename": "敌人-凤凰眷属飞行",
-          "isHostile": true,
-          "minLevel": 100,
-          "maxLevel": 100,
-          "weight": 1,
-          "Parameters": {
-            "待机": 27200
-          }
-        },
-        {
-          "type": "兵种322",
-          "name": "赤焰眷属",
-          "spritename": "敌人-凤凰眷属赤焰",
-          "isHostile": true,
-          "minLevel": 100,
-          "maxLevel": 100,
-          "weight": 1
-        }
-      ],
-      "unitCount": 26
-    },
-    "魔神": {
-      "teamCount": 28,
-      "units": [
-        {
-          "type": "兵种341",
-          "name": "盾卫士兵",
-          "spritename": "敌人-盾卫骑士",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 38
-        },
-        {
-          "type": "兵种336",
-          "name": "恶魔骑士",
-          "spritename": "敌人-恶魔骑士",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 20
-        },
-        {
-          "type": "兵种340",
-          "name": "巨锤战士",
-          "spritename": "敌人-巨锤骑士",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 12
-        },
-        {
-          "type": "兵种342",
-          "name": "火焰骑士",
-          "spritename": "敌人-火焰骑士",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 10
-        },
-        {
-          "type": "兵种339",
-          "name": "重剑骑士",
-          "spritename": "敌人-重剑骑士",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 10
-        },
-        {
-          "type": "兵种338",
-          "name": "重弓骑士",
-          "spritename": "敌人-重弓骑士",
-          "isHostile": true,
-          "minLevel": 100,
-          "maxLevel": 100,
-          "weight": 10,
-          "Parameters": {
-            "待机": 150000
-          }
-        },
-        {
-          "type": "兵种343",
-          "name": "黑炎骑士",
-          "spritename": "敌人-黑炎骑士",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 9
-        },
-        {
-          "type": "兵种337",
-          "name": "重盾骑士",
-          "spritename": "敌人-重盾骑士",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 6,
-          "Parameters": {
-            "待机": 120000
-          }
-        },
-        {
-          "type": "兵种334",
-          "name": "锡蒙利范围光环发生器",
-          "spritename": "敌人-锡蒙利范围光环发生器",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 4
-        },
-        {
-          "type": "兵种335",
-          "name": "锡蒙利",
-          "spritename": "敌人-锡蒙利",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 2,
-          "Parameters": {
-            "待机": 180000
-          }
-        },
-        {
-          "type": "兵种336",
-          "name": "恶魔骑士",
-          "spritename": "敌人-恶魔骑士",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 2,
-          "Parameters": {
-            "待机": 180000
-          }
-        },
-        {
-          "type": "兵种339",
-          "name": "重剑骑士",
-          "spritename": "敌人-重剑骑士",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 2,
-          "Parameters": {
-            "待机": 150000
-          }
-        },
-        {
-          "type": "兵种337",
-          "name": "重盾骑士",
-          "spritename": "敌人-重盾骑士",
-          "isHostile": true,
-          "minLevel": 60,
-          "maxLevel": 100,
-          "weight": 2
-        }
-      ],
-      "unitCount": 13
     }
   },
   "mercenaries": [
@@ -13519,8 +12996,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "0.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -13568,8 +13045,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "0.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -13628,8 +13105,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "0.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -13688,8 +13165,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "1.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -13748,8 +13225,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "1.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -13797,8 +13274,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "1.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -13846,8 +13323,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "2.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -13906,8 +13383,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "2.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -13977,8 +13454,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "2.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -14037,8 +13514,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "3.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14097,8 +13574,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "3.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14157,8 +13634,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "3.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14217,8 +13694,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "4.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14288,8 +13765,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "4.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -14348,8 +13825,8 @@
       "sourceStage": "亡灵沙漠/一级防线.xml",
       "sourceName": "一级防线",
       "group": "4.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -14419,8 +13896,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "0.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14468,8 +13945,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "0.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14528,8 +14005,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "0.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14588,8 +14065,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "1.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14648,8 +14125,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "1.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14697,8 +14174,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "1.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14746,8 +14223,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "2.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14806,8 +14283,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "2.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14877,8 +14354,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "2.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -14937,8 +14414,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "3.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -14997,8 +14474,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "3.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15057,8 +14534,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "3.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15117,8 +14594,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "4.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15188,8 +14665,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "4.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -15248,8 +14725,8 @@
       "sourceStage": "亡灵沙漠/三级防线.xml",
       "sourceName": "三级防线",
       "group": "4.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -15319,8 +14796,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "0.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15368,8 +14845,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "0.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15428,8 +14905,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "0.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15488,8 +14965,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "1.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15548,8 +15025,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "1.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15597,8 +15074,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "1.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15646,8 +15123,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "2.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15706,8 +15183,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "2.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15777,8 +15254,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "2.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -15837,8 +15314,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "3.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15897,8 +15374,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "3.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -15957,8 +15434,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "3.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -16017,8 +15494,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "4.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -16088,8 +15565,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "4.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -16148,8 +15625,8 @@
       "sourceStage": "亡灵沙漠/二级防线.xml",
       "sourceName": "二级防线",
       "group": "4.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -16219,8 +15696,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "0.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -16279,8 +15756,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "0.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -16339,8 +15816,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "0.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种63",
@@ -16388,8 +15865,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "1.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -16459,8 +15936,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "1.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -16519,8 +15996,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "1.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -16579,8 +16056,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "2.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -16650,8 +16127,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "2.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -16710,8 +16187,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "2.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -16781,8 +16258,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "3.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -16852,8 +16329,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "3.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -16912,8 +16389,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "3.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -16983,8 +16460,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "4.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -17054,8 +16531,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "4.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -17114,8 +16591,8 @@
       "sourceStage": "亡灵沙漠/军队据点.xml",
       "sourceName": "军队据点",
       "group": "4.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -17185,8 +16662,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "0.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -17234,8 +16711,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "0.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -17294,8 +16771,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "0.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -17354,8 +16831,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "1.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -17414,8 +16891,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "1.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -17463,8 +16940,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "1.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -17512,8 +16989,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "2.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -17572,8 +17049,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "2.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -17643,8 +17120,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "2.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -17703,8 +17180,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "3.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -17774,8 +17251,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "3.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -17834,8 +17311,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "3.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -17894,8 +17371,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "4.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -17965,8 +17442,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "4.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -18025,8 +17502,8 @@
       "sourceStage": "亡灵沙漠/哨兵据点.xml",
       "sourceName": "哨兵据点",
       "group": "4.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18085,8 +17562,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "0.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18123,8 +17600,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "0.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18172,8 +17649,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "0.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18221,8 +17698,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "1.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18270,8 +17747,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "1.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18319,8 +17796,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "1.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -18357,8 +17834,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "2.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18406,8 +17883,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "2.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18466,8 +17943,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "2.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18526,8 +18003,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "3.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18586,8 +18063,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "3.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18646,8 +18123,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "3.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18706,8 +18183,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "4.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18766,8 +18243,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "4.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18826,8 +18303,8 @@
       "sourceStage": "亡灵沙漠/山洞入口.xml",
       "sourceName": "山洞入口",
       "group": "4.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种63",
@@ -18930,8 +18407,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "0.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -18979,8 +18456,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "0.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -19039,8 +18516,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "0.3",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -19154,8 +18631,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "1.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -19214,8 +18691,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "1.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -19263,8 +18740,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "1.3",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -19367,8 +18844,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "2.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -19438,8 +18915,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "2.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -19498,8 +18975,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "2.3",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -19613,8 +19090,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "3.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -19684,8 +19161,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "3.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -19744,8 +19221,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "3.3",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -19859,8 +19336,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "4.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -19919,8 +19396,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "4.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -19990,8 +19467,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "4.3",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -20105,8 +19582,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "5.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -20165,8 +19642,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "5.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -20225,8 +19702,8 @@
       "sourceStage": "亡灵沙漠/指挥营地.xml",
       "sourceName": "指挥营地",
       "group": "5.3",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种127",
@@ -20296,8 +19773,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "0.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -20356,8 +19833,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "0.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -20427,8 +19904,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "0.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -20487,8 +19964,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "1.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -20547,8 +20024,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "1.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -20607,8 +20084,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "1.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -20667,8 +20144,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "2.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -20727,8 +20204,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "2.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -20798,8 +20275,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "2.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种62",
@@ -20858,8 +20335,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "3.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -20918,8 +20395,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "3.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -20978,8 +20455,8 @@
       "sourceStage": "亡灵沙漠/补给仓库.xml",
       "sourceName": "补给仓库",
       "group": "3.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -21038,7 +20515,7 @@
       "sourceStage": "副本任务/92式装甲副本.xml",
       "sourceName": "92式装甲副本",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -21909,8 +21386,8 @@
       "sourceStage": "副本任务/与Tomboy切磋.xml",
       "sourceName": "与Tomboy切磋",
       "group": "0.0",
-      "faction": "unknown",
-      "factionConfidence": "unknown",
+      "faction": "大学",
+      "factionConfidence": "rule",
       "members": [
         {
           "type": "兵种284",
@@ -21958,8 +21435,8 @@
       "sourceStage": "副本任务/与体育老师切磋.xml",
       "sourceName": "与体育老师切磋",
       "group": "0.0",
-      "faction": "unknown",
-      "factionConfidence": "unknown",
+      "faction": "大学",
+      "factionConfidence": "rule",
       "members": [
         {
           "type": "兵种455",
@@ -22747,8 +22224,8 @@
       "sourceStage": "副本任务/二战亡灵.xml",
       "sourceName": "二战亡灵",
       "group": "0.0",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -22774,8 +22251,8 @@
       "sourceStage": "副本任务/二战亡灵.xml",
       "sourceName": "二战亡灵",
       "group": "0.1",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -22812,8 +22289,8 @@
       "sourceStage": "副本任务/二战亡灵.xml",
       "sourceName": "二战亡灵",
       "group": "0.2",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -22850,8 +22327,8 @@
       "sourceStage": "副本任务/二战亡灵.xml",
       "sourceName": "二战亡灵",
       "group": "0.3",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -22899,8 +22376,8 @@
       "sourceStage": "副本任务/二战亡灵.xml",
       "sourceName": "二战亡灵",
       "group": "0.4",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -22948,8 +22425,8 @@
       "sourceStage": "副本任务/二战亡灵.xml",
       "sourceName": "二战亡灵",
       "group": "0.5",
-      "faction": "日本军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种61",
@@ -22997,7 +22474,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -23123,7 +22600,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -23205,7 +22682,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.2",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -23309,7 +22786,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.3",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -23358,7 +22835,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.4",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -23440,7 +22917,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.5",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -23511,7 +22988,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.6",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -23549,7 +23026,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.7",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -23642,7 +23119,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.8",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -23746,7 +23223,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.9",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -23828,7 +23305,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.10",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -23888,7 +23365,7 @@
       "sourceStage": "副本任务/僵尸逆袭.xml",
       "sourceName": "僵尸逆袭",
       "group": "0.11",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -25547,8 +25024,8 @@
       "sourceStage": "副本任务/古战场.xml",
       "sourceName": "古战场",
       "group": "0.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -25607,8 +25084,8 @@
       "sourceStage": "副本任务/古战场.xml",
       "sourceName": "古战场",
       "group": "0.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -25667,8 +25144,8 @@
       "sourceStage": "副本任务/古战场.xml",
       "sourceName": "古战场",
       "group": "0.2",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -25732,8 +25209,8 @@
       "sourceStage": "副本任务/古战场.xml",
       "sourceName": "古战场",
       "group": "0.4",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -25917,8 +25394,8 @@
       "sourceStage": "副本任务/圣诞副本.xml",
       "sourceName": "圣诞副本",
       "group": "0.2",
-      "faction": "军阀势力",
-      "factionConfidence": "rule-weak",
+      "faction": "通缉犯",
+      "factionConfidence": "rule",
       "members": [
         {
           "type": "兵种58",
@@ -27431,8 +26908,8 @@
       "sourceStage": "副本任务/堕落城的骚动.xml",
       "sourceName": "堕落城的骚动",
       "group": "0.12",
-      "faction": "unknown",
-      "factionConfidence": "unknown",
+      "faction": "通缉犯",
+      "factionConfidence": "rule",
       "members": [
         {
           "type": "兵种59",
@@ -29380,7 +28857,7 @@
       "sourceStage": "副本任务/总备处站清理.xml",
       "sourceName": "总备处站清理",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -29440,7 +28917,7 @@
       "sourceStage": "副本任务/总备处站清理.xml",
       "sourceName": "总备处站清理",
       "group": "0.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -29525,7 +29002,7 @@
       "sourceStage": "副本任务/总备处站清理.xml",
       "sourceName": "总备处站清理",
       "group": "0.2",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -29621,7 +29098,7 @@
       "sourceStage": "副本任务/总备处站清理.xml",
       "sourceName": "总备处站清理",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -29648,7 +29125,7 @@
       "sourceStage": "副本任务/总备处站清理.xml",
       "sourceName": "总备处站清理",
       "group": "1.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -32316,7 +31793,7 @@
       "sourceStage": "副本任务/新人救援.xml",
       "sourceName": "新人救援",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -32376,7 +31853,7 @@
       "sourceStage": "副本任务/新人救援.xml",
       "sourceName": "新人救援",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -32447,7 +31924,7 @@
       "sourceStage": "副本任务/新人救援.xml",
       "sourceName": "新人救援",
       "group": "1.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -32507,7 +31984,7 @@
       "sourceStage": "副本任务/新人救援.xml",
       "sourceName": "新人救援",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -32578,7 +32055,7 @@
       "sourceStage": "副本任务/新人救援.xml",
       "sourceName": "新人救援",
       "group": "2.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -32638,7 +32115,7 @@
       "sourceStage": "副本任务/新人救援.xml",
       "sourceName": "新人救援",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -32698,7 +32175,7 @@
       "sourceStage": "副本任务/新人救援.xml",
       "sourceName": "新人救援",
       "group": "3.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -32824,7 +32301,7 @@
       "sourceStage": "副本任务/新人救援.xml",
       "sourceName": "新人救援",
       "group": "4.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -32895,7 +32372,7 @@
       "sourceStage": "副本任务/新人救援.xml",
       "sourceName": "新人救援",
       "group": "5.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -32966,7 +32443,7 @@
       "sourceStage": "副本任务/新人救援.xml",
       "sourceName": "新人救援",
       "group": "6.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -33195,7 +32672,7 @@
       "sourceStage": "副本任务/机器游荡区.xml",
       "sourceName": "机器游荡区",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule-weak",
       "members": [
         {
@@ -33260,7 +32737,7 @@
       "sourceStage": "副本任务/生存战 备份.xml",
       "sourceName": "生存战 备份",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -33341,7 +32818,7 @@
       "sourceStage": "副本任务/生存战 备份.xml",
       "sourceName": "生存战 备份",
       "group": "0.3",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule-weak",
       "members": [
         {
@@ -33417,8 +32894,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.0",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种309",
@@ -33486,8 +32963,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.1",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种317",
@@ -33530,8 +33007,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.2",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种312",
@@ -33557,8 +33034,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.3",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种310",
@@ -33631,8 +33108,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.4",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种319",
@@ -33669,8 +33146,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.5",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种316",
@@ -33696,8 +33173,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.6",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种321",
@@ -33745,8 +33222,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.7",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种321",
@@ -33783,8 +33260,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.8",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种321",
@@ -33832,8 +33309,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.9",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种324",
@@ -33859,8 +33336,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.10",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种324",
@@ -33897,8 +33374,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.11",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种325",
@@ -33935,8 +33412,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.12",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种314",
@@ -33962,8 +33439,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.13",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种316",
@@ -33989,8 +33466,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.14",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种323",
@@ -34016,8 +33493,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.15",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种325",
@@ -34054,8 +33531,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.16",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种312",
@@ -34114,8 +33591,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.17",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种317",
@@ -34141,8 +33618,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv10.xml",
       "sourceName": "菲尼克斯Lv10",
       "group": "0.18",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种310",
@@ -34179,8 +33656,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.0",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种309",
@@ -34262,8 +33739,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.1",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种317",
@@ -34320,8 +33797,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.2",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种312",
@@ -34347,8 +33824,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.3",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种310",
@@ -34421,8 +33898,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.4",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种319",
@@ -34459,8 +33936,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.5",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种315",
@@ -34497,8 +33974,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.6",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种321",
@@ -34546,8 +34023,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.7",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种321",
@@ -34584,8 +34061,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.8",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种321",
@@ -34633,8 +34110,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.9",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种324",
@@ -34660,8 +34137,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.10",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种324",
@@ -34698,8 +34175,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.11",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种325",
@@ -34736,8 +34213,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.12",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种327",
@@ -34774,8 +34251,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.13",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种316",
@@ -34801,8 +34278,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.14",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种323",
@@ -34839,8 +34316,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.15",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种325",
@@ -34877,8 +34354,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.16",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种327",
@@ -34937,8 +34414,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.17",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种317",
@@ -34975,8 +34452,8 @@
       "sourceStage": "副本任务/菲尼克斯Lv16.xml",
       "sourceName": "菲尼克斯Lv16",
       "group": "0.18",
-      "faction": "凤凰眷属",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种310",
@@ -36056,7 +35533,7 @@
       "sourceStage": "副本任务/调查雪女获强化石.xml",
       "sourceName": "调查雪女获强化石",
       "group": "6.3",
-      "faction": "雪山",
+      "faction": "通缉犯",
       "factionConfidence": "rule",
       "members": [
         {
@@ -36083,8 +35560,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "0.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36143,8 +35620,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "0.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36203,8 +35680,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "0.2",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36263,8 +35740,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "1.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36323,8 +35800,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "1.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36383,8 +35860,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "1.2",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36443,8 +35920,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "2.0",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36503,8 +35980,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "2.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36563,8 +36040,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "2.2",
-      "faction": "不死军团",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36634,8 +36111,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "3.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36694,8 +36171,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "3.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36765,8 +36242,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "3.2",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36836,8 +36313,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "4.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -36885,8 +36362,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "4.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -36934,8 +36411,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "4.2",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -36983,8 +36460,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "5.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -37054,8 +36531,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "5.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -37125,8 +36602,8 @@
       "sourceStage": "副本任务/迷路忍者-获强化石.xml",
       "sourceName": "迷路忍者-获强化石",
       "group": "5.2",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "方舟",
+      "factionConfidence": "rule-weak",
       "members": [
         {
           "type": "兵种122",
@@ -37813,8 +37290,8 @@
       "sourceStage": "副本任务/通缉任务之浮士德兄弟.xml",
       "sourceName": "通缉任务之浮士德兄弟",
       "group": "0.0",
-      "faction": "unknown",
-      "factionConfidence": "unknown",
+      "faction": "通缉犯",
+      "factionConfidence": "rule",
       "members": [
         {
           "type": "兵种59",
@@ -37857,7 +37334,7 @@
       "sourceStage": "副本任务/通缉任务之牛仔.xml",
       "sourceName": "通缉任务之牛仔",
       "group": "0.0",
-      "faction": "军阀势力",
+      "faction": "通缉犯",
       "factionConfidence": "rule",
       "members": [
         {
@@ -37895,7 +37372,7 @@
       "sourceStage": "副本任务/通缉任务之硬化僵尸.xml",
       "sourceName": "通缉任务之硬化僵尸",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -37933,7 +37410,7 @@
       "sourceStage": "副本任务/通缉任务之魔女.xml",
       "sourceName": "通缉任务之魔女",
       "group": "0.0",
-      "faction": "雪山",
+      "faction": "通缉犯",
       "factionConfidence": "rule",
       "members": [
         {
@@ -39304,8 +38781,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.0",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种335",
@@ -39398,8 +38875,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.1",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种340",
@@ -39425,8 +38902,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.2",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种336",
@@ -39463,8 +38940,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.3",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种342",
@@ -39490,8 +38967,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.4",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种336",
@@ -39528,8 +39005,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.5",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种342",
@@ -39555,8 +39032,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.6",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种341",
@@ -39604,8 +39081,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.7",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种342",
@@ -39642,8 +39119,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.8",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种341",
@@ -39669,8 +39146,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.9",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种343",
@@ -39707,8 +39184,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.10",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种341",
@@ -39734,8 +39211,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.11",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种342",
@@ -39772,8 +39249,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.12",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种340",
@@ -39810,8 +39287,8 @@
       "sourceStage": "副本任务/锡蒙利Lv10.xml",
       "sourceName": "锡蒙利Lv10",
       "group": "0.13",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种341",
@@ -39859,8 +39336,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.0",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种335",
@@ -39956,8 +39433,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.1",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种340",
@@ -39983,8 +39460,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.2",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种336",
@@ -40021,8 +39498,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.3",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种342",
@@ -40048,8 +39525,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.4",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种336",
@@ -40086,8 +39563,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.5",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种342",
@@ -40113,8 +39590,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.6",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种336",
@@ -40162,8 +39639,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.7",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种343",
@@ -40200,8 +39677,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.8",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种343",
@@ -40227,8 +39704,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.9",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种343",
@@ -40254,8 +39731,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.10",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种336",
@@ -40295,8 +39772,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.11",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种343",
@@ -40333,8 +39810,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.12",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种340",
@@ -40371,8 +39848,8 @@
       "sourceStage": "副本任务/锡蒙利Lv16.xml",
       "sourceName": "锡蒙利Lv16",
       "group": "0.13",
-      "faction": "魔神",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种341",
@@ -41685,7 +41162,7 @@
       "sourceStage": "地下2层/核电站.xml",
       "sourceName": "核电站",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -42294,7 +41771,7 @@
       "sourceStage": "地下2层/禁区边缘.xml",
       "sourceName": "禁区边缘",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -44763,7 +44240,7 @@
       "sourceStage": "地下2层/诺亚前线基地哨岗.xml",
       "sourceName": "诺亚前线基地哨岗",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -45259,7 +44736,7 @@
       "sourceStage": "地下2层/诺亚前线基地外围.xml",
       "sourceName": "诺亚前线基地外围",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -45385,7 +44862,7 @@
       "sourceStage": "地下2层/诺亚前线基地外围.xml",
       "sourceName": "诺亚前线基地外围",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -45511,7 +44988,7 @@
       "sourceStage": "地下2层/诺亚前线基地外围.xml",
       "sourceName": "诺亚前线基地外围",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule-weak",
       "members": [
         {
@@ -45648,7 +45125,7 @@
       "sourceStage": "地下2层/诺亚前线基地外围.xml",
       "sourceName": "诺亚前线基地外围",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -54308,7 +53785,7 @@
       "sourceStage": "基地房顶/军阀秘密基地.xml",
       "sourceName": "军阀秘密基地",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -54552,7 +54029,7 @@
       "sourceStage": "基地房顶/军阀秘密基地.xml",
       "sourceName": "军阀秘密基地",
       "group": "4.0",
-      "faction": "军阀势力",
+      "faction": "通缉犯",
       "factionConfidence": "rule",
       "members": [
         {
@@ -55841,8 +55318,8 @@
       "sourceStage": "基地房顶/虫洞外围.xml",
       "sourceName": "虫洞外围",
       "group": "0.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -55868,8 +55345,8 @@
       "sourceStage": "基地房顶/虫洞外围.xml",
       "sourceName": "虫洞外围",
       "group": "0.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -55895,8 +55372,8 @@
       "sourceStage": "基地房顶/虫洞外围.xml",
       "sourceName": "虫洞外围",
       "group": "1.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -55922,8 +55399,8 @@
       "sourceStage": "基地房顶/虫洞外围.xml",
       "sourceName": "虫洞外围",
       "group": "1.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -55949,8 +55426,8 @@
       "sourceStage": "基地房顶/虫洞外围.xml",
       "sourceName": "虫洞外围",
       "group": "2.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -55976,8 +55453,8 @@
       "sourceStage": "基地房顶/虫洞外围.xml",
       "sourceName": "虫洞外围",
       "group": "2.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -56003,8 +55480,8 @@
       "sourceStage": "基地房顶/虫洞外围.xml",
       "sourceName": "虫洞外围",
       "group": "3.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -56030,8 +55507,8 @@
       "sourceStage": "基地房顶/虫洞外围.xml",
       "sourceName": "虫洞外围",
       "group": "3.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -56057,8 +55534,8 @@
       "sourceStage": "基地房顶/虫洞外围.xml",
       "sourceName": "虫洞外围",
       "group": "4.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -56095,8 +55572,8 @@
       "sourceStage": "基地房顶/虫洞外围.xml",
       "sourceName": "虫洞外围",
       "group": "4.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -56133,8 +55610,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "0.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -56171,8 +55648,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "0.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -56209,8 +55686,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "1.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -56247,8 +55724,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "1.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -56285,8 +55762,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "2.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -56323,8 +55800,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "2.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -56361,8 +55838,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "3.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -56399,8 +55876,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "3.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -56437,8 +55914,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "4.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -56475,8 +55952,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "4.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -56513,8 +55990,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "5.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -56551,8 +56028,8 @@
       "sourceStage": "基地房顶/虫洞洞口.xml",
       "sourceName": "虫洞洞口",
       "group": "5.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -56589,7 +56066,7 @@
       "sourceStage": "基地房顶/袭杀与圈套.xml",
       "sourceName": "袭杀与圈套",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -56638,7 +56115,7 @@
       "sourceStage": "基地房顶/袭杀与圈套.xml",
       "sourceName": "袭杀与圈套",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -57164,7 +56641,7 @@
       "sourceStage": "基地车库/A兵团试炼场.xml",
       "sourceName": "A兵团试炼场",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -57303,7 +56780,7 @@
       "sourceStage": "基地车库/A兵团试炼场.xml",
       "sourceName": "A兵团试炼场",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule-weak",
       "members": [
         {
@@ -57725,7 +57202,7 @@
       "sourceStage": "基地车库/A兵团试炼场.xml",
       "sourceName": "A兵团试炼场",
       "group": "5.0",
-      "faction": "军阀势力",
+      "faction": "通缉犯",
       "factionConfidence": "rule-weak",
       "members": [
         {
@@ -58231,7 +57708,7 @@
       "sourceStage": "基地车库/堕落城下水道入口.xml",
       "sourceName": "堕落城下水道入口",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -58329,7 +57806,7 @@
       "sourceStage": "基地车库/堕落城下水道入口.xml",
       "sourceName": "堕落城下水道入口",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -58378,7 +57855,7 @@
       "sourceStage": "基地车库/堕落城下水道入口.xml",
       "sourceName": "堕落城下水道入口",
       "group": "1.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -58438,7 +57915,7 @@
       "sourceStage": "基地车库/堕落城下水道入口.xml",
       "sourceName": "堕落城下水道入口",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -58498,7 +57975,7 @@
       "sourceStage": "基地车库/堕落城下水道入口.xml",
       "sourceName": "堕落城下水道入口",
       "group": "2.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -60886,8 +60363,8 @@
       "sourceStage": "基地车库/堕落城深处.xml",
       "sourceName": "堕落城深处",
       "group": "4.0",
-      "faction": "unknown",
-      "factionConfidence": "unknown",
+      "faction": "通缉犯",
+      "factionConfidence": "rule",
       "members": [
         {
           "type": "兵种59",
@@ -62481,7 +61958,7 @@
       "sourceStage": "基地车库/据点M.xml",
       "sourceName": "据点M",
       "group": "3.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -62519,7 +61996,7 @@
       "sourceStage": "基地车库/据点M.xml",
       "sourceName": "据点M",
       "group": "3.2",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -62571,7 +62048,7 @@
       "sourceStage": "基地车库/据点M.xml",
       "sourceName": "据点M",
       "group": "3.3",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -62609,7 +62086,7 @@
       "sourceStage": "基地车库/据点M.xml",
       "sourceName": "据点M",
       "group": "3.4",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -62639,7 +62116,7 @@
       "sourceStage": "基地车库/据点M.xml",
       "sourceName": "据点M",
       "group": "3.5",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -62691,8 +62168,8 @@
       "sourceStage": "基地车库/据点M.xml",
       "sourceName": "据点M",
       "group": "4.1",
-      "faction": "unknown",
-      "factionConfidence": "unknown",
+      "faction": "大学",
+      "factionConfidence": "rule",
       "members": [
         {
           "type": "兵种367",
@@ -65422,7 +64899,7 @@
       "sourceStage": "基地门口/医院.xml",
       "sourceName": "医院",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -65504,7 +64981,7 @@
       "sourceStage": "基地门口/医院.xml",
       "sourceName": "医院",
       "group": "0.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -65582,7 +65059,7 @@
       "sourceStage": "基地门口/医院.xml",
       "sourceName": "医院",
       "group": "0.2",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -65660,7 +65137,7 @@
       "sourceStage": "基地门口/医院.xml",
       "sourceName": "医院",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -65753,7 +65230,7 @@
       "sourceStage": "基地门口/医院.xml",
       "sourceName": "医院",
       "group": "1.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -65846,7 +65323,7 @@
       "sourceStage": "基地门口/医院.xml",
       "sourceName": "医院",
       "group": "1.2",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -65895,7 +65372,7 @@
       "sourceStage": "基地门口/医院.xml",
       "sourceName": "医院",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -65966,7 +65443,7 @@
       "sourceStage": "基地门口/医院.xml",
       "sourceName": "医院",
       "group": "2.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66026,7 +65503,7 @@
       "sourceStage": "基地门口/医院.xml",
       "sourceName": "医院",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66059,7 +65536,7 @@
       "sourceStage": "基地门口/商业区.xml",
       "sourceName": "商业区",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66135,7 +65612,7 @@
       "sourceStage": "基地门口/商业区.xml",
       "sourceName": "商业区",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66184,7 +65661,7 @@
       "sourceStage": "基地门口/商业区.xml",
       "sourceName": "商业区",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66233,7 +65710,7 @@
       "sourceStage": "基地门口/商业区.xml",
       "sourceName": "商业区",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66271,7 +65748,7 @@
       "sourceStage": "基地门口/商业区.xml",
       "sourceName": "商业区",
       "group": "4.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66298,7 +65775,7 @@
       "sourceStage": "基地门口/地铁站.xml",
       "sourceName": "地铁站",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66435,7 +65912,7 @@
       "sourceStage": "基地门口/地铁站.xml",
       "sourceName": "地铁站",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66473,7 +65950,7 @@
       "sourceStage": "基地门口/地铁站.xml",
       "sourceName": "地铁站",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66511,7 +65988,7 @@
       "sourceStage": "基地门口/地铁站.xml",
       "sourceName": "地铁站",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66549,7 +66026,7 @@
       "sourceStage": "基地门口/地铁站隧道.xml",
       "sourceName": "地铁站隧道",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66655,7 +66132,7 @@
       "sourceStage": "基地门口/地铁站隧道.xml",
       "sourceName": "地铁站隧道",
       "group": "0.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66715,7 +66192,7 @@
       "sourceStage": "基地门口/地铁站隧道.xml",
       "sourceName": "地铁站隧道",
       "group": "0.2",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66775,7 +66252,7 @@
       "sourceStage": "基地门口/地铁站隧道.xml",
       "sourceName": "地铁站隧道",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66870,7 +66347,7 @@
       "sourceStage": "基地门口/地铁站隧道.xml",
       "sourceName": "地铁站隧道",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -66943,7 +66420,7 @@
       "sourceStage": "基地门口/地铁站隧道.xml",
       "sourceName": "地铁站隧道",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -67038,7 +66515,7 @@
       "sourceStage": "基地门口/地铁站隧道.xml",
       "sourceName": "地铁站隧道",
       "group": "4.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -67144,7 +66621,7 @@
       "sourceStage": "基地门口/地铁站隧道.xml",
       "sourceName": "地铁站隧道",
       "group": "4.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -67298,7 +66775,7 @@
       "sourceStage": "基地门口/地铁站隧道.xml",
       "sourceName": "地铁站隧道",
       "group": "4.2",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -67342,7 +66819,7 @@
       "sourceStage": "基地门口/地铁站隧道.xml",
       "sourceName": "地铁站隧道",
       "group": "6.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -67490,7 +66967,7 @@
       "sourceStage": "基地门口/地铁站隧道.xml",
       "sourceName": "地铁站隧道",
       "group": "6.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -67676,7 +67153,7 @@
       "sourceStage": "基地门口/废城环线.xml",
       "sourceName": "废城环线",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -67758,7 +67235,7 @@
       "sourceStage": "基地门口/废城环线.xml",
       "sourceName": "废城环线",
       "group": "0.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -67829,7 +67306,7 @@
       "sourceStage": "基地门口/废城环线.xml",
       "sourceName": "废城环线",
       "group": "0.2",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -67900,7 +67377,7 @@
       "sourceStage": "基地门口/废城环线.xml",
       "sourceName": "废城环线",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68004,7 +67481,7 @@
       "sourceStage": "基地门口/废城环线.xml",
       "sourceName": "废城环线",
       "group": "1.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68086,7 +67563,7 @@
       "sourceStage": "基地门口/废城环线.xml",
       "sourceName": "废城环线",
       "group": "1.2",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68179,7 +67656,7 @@
       "sourceStage": "基地门口/废城环线.xml",
       "sourceName": "废城环线",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68259,7 +67736,7 @@
       "sourceStage": "基地门口/废城环线.xml",
       "sourceName": "废城环线",
       "group": "2.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule-weak",
       "members": [
         {
@@ -68419,7 +67896,7 @@
       "sourceStage": "基地门口/废城环线.xml",
       "sourceName": "废城环线",
       "group": "2.3",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule-weak",
       "members": [
         {
@@ -68499,7 +67976,7 @@
       "sourceStage": "基地门口/废墟武器店.xml",
       "sourceName": "废墟武器店",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68548,7 +68025,7 @@
       "sourceStage": "基地门口/废墟武器店.xml",
       "sourceName": "废墟武器店",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68597,7 +68074,7 @@
       "sourceStage": "基地门口/废墟武器店.xml",
       "sourceName": "废墟武器店",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68657,7 +68134,7 @@
       "sourceStage": "基地门口/新手练习场.xml",
       "sourceName": "新手练习场",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68695,7 +68172,7 @@
       "sourceStage": "基地门口/新手练习场.xml",
       "sourceName": "新手练习场",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68733,7 +68210,7 @@
       "sourceStage": "基地门口/新手练习场.xml",
       "sourceName": "新手练习场",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68782,7 +68259,7 @@
       "sourceStage": "基地门口/新手练习场.xml",
       "sourceName": "新手练习场",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68831,7 +68308,7 @@
       "sourceStage": "基地门口/第一防线.xml",
       "sourceName": "第一防线",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68880,7 +68357,7 @@
       "sourceStage": "基地门口/第一防线.xml",
       "sourceName": "第一防线",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -68940,7 +68417,7 @@
       "sourceStage": "基地门口/第一防线.xml",
       "sourceName": "第一防线",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69011,7 +68488,7 @@
       "sourceStage": "基地门口/第一防线.xml",
       "sourceName": "第一防线",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69082,7 +68559,7 @@
       "sourceStage": "基地门口/第一防线.xml",
       "sourceName": "第一防线",
       "group": "4.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69120,7 +68597,7 @@
       "sourceStage": "基地门口/第三集结点.xml",
       "sourceName": "第三集结点",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69186,7 +68663,7 @@
       "sourceStage": "基地门口/第三集结点.xml",
       "sourceName": "第三集结点",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69339,7 +68816,7 @@
       "sourceStage": "基地门口/自来水厂.xml",
       "sourceName": "自来水厂",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69443,7 +68920,7 @@
       "sourceStage": "基地门口/自来水厂.xml",
       "sourceName": "自来水厂",
       "group": "0.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69525,7 +69002,7 @@
       "sourceStage": "基地门口/自来水厂.xml",
       "sourceName": "自来水厂",
       "group": "0.2",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69607,7 +69084,7 @@
       "sourceStage": "基地门口/自来水厂.xml",
       "sourceName": "自来水厂",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69700,7 +69177,7 @@
       "sourceStage": "基地门口/自来水厂.xml",
       "sourceName": "自来水厂",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69760,7 +69237,7 @@
       "sourceStage": "基地门口/自来水厂.xml",
       "sourceName": "自来水厂",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69798,7 +69275,7 @@
       "sourceStage": "基地门口/自来水厂.xml",
       "sourceName": "自来水厂",
       "group": "3.1",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69836,7 +69313,7 @@
       "sourceStage": "基地门口/贫民窟.xml",
       "sourceName": "贫民窟",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69907,7 +69384,7 @@
       "sourceStage": "基地门口/贫民窟.xml",
       "sourceName": "贫民窟",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69956,7 +69433,7 @@
       "sourceStage": "基地门口/贫民窟.xml",
       "sourceName": "贫民窟",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -69983,7 +69460,7 @@
       "sourceStage": "基地门口/贫民窟.xml",
       "sourceName": "贫民窟",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70021,7 +69498,7 @@
       "sourceStage": "基地门口/贫民窟.xml",
       "sourceName": "贫民窟",
       "group": "4.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70059,7 +69536,7 @@
       "sourceStage": "基地门口/贫民窟.xml",
       "sourceName": "贫民窟",
       "group": "5.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70097,7 +69574,7 @@
       "sourceStage": "基地门口/超市废墟.xml",
       "sourceName": "超市废墟",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70146,7 +69623,7 @@
       "sourceStage": "基地门口/郊区.xml",
       "sourceName": "郊区",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70239,7 +69716,7 @@
       "sourceStage": "基地门口/郊区.xml",
       "sourceName": "郊区",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70332,7 +69809,7 @@
       "sourceStage": "基地门口/郊区.xml",
       "sourceName": "郊区",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70414,7 +69891,7 @@
       "sourceStage": "基地门口/郊区.xml",
       "sourceName": "郊区",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70518,7 +69995,7 @@
       "sourceStage": "基地门口/郊区.xml",
       "sourceName": "郊区",
       "group": "4.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70600,7 +70077,7 @@
       "sourceStage": "基地门口/闹市区.xml",
       "sourceName": "闹市区",
       "group": "0.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70693,7 +70170,7 @@
       "sourceStage": "基地门口/闹市区.xml",
       "sourceName": "闹市区",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70731,7 +70208,7 @@
       "sourceStage": "基地门口/闹市区.xml",
       "sourceName": "闹市区",
       "group": "2.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -70791,7 +70268,7 @@
       "sourceStage": "基地门口/闹市区.xml",
       "sourceName": "闹市区",
       "group": "3.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -81523,8 +81000,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "0.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -81583,8 +81060,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "0.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -81643,8 +81120,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "0.2",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -81703,8 +81180,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "1.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -81763,8 +81240,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "1.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -81823,8 +81300,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "1.2",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -81883,8 +81360,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "2.0",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -81943,8 +81420,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "2.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82003,8 +81480,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "2.2",
-      "faction": "不死军团",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82074,8 +81551,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "3.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82134,8 +81611,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "3.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82205,8 +81682,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "3.2",
-      "faction": "不死军团",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82276,8 +81753,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "4.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82325,8 +81802,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "4.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -82374,8 +81851,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "4.2",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -82423,8 +81900,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "5.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82494,8 +81971,8 @@
       "sourceStage": "沙漠虫洞/交战热点.xml",
       "sourceName": "交战热点",
       "group": "5.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82592,8 +82069,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "0.0",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82630,8 +82107,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "0.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种125",
@@ -82679,8 +82156,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "1.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82717,8 +82194,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "1.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种125",
@@ -82744,8 +82221,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "2.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82782,8 +82259,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "2.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种125",
@@ -82831,8 +82308,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "3.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82869,8 +82346,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "3.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种125",
@@ -82918,8 +82395,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "4.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -82956,8 +82433,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "4.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种125",
@@ -83005,8 +82482,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "5.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -83043,8 +82520,8 @@
       "sourceStage": "沙漠虫洞/关口小道.xml",
       "sourceName": "关口小道",
       "group": "5.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种125",
@@ -83092,8 +82569,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "0.0",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -83130,8 +82607,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "0.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -83179,8 +82656,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "1.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -83217,8 +82694,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "1.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种125",
@@ -83244,8 +82721,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "2.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -83293,8 +82770,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "2.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -83342,8 +82819,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "3.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -83391,8 +82868,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "3.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -83440,8 +82917,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "4.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -83489,8 +82966,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "4.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -83538,8 +83015,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "5.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -83587,8 +83064,8 @@
       "sourceStage": "沙漠虫洞/军团驻地.xml",
       "sourceName": "军团驻地",
       "group": "5.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -83636,8 +83113,8 @@
       "sourceStage": "沙漠虫洞/温泉关口.xml",
       "sourceName": "温泉关口",
       "group": "0.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -83674,8 +83151,8 @@
       "sourceStage": "沙漠虫洞/温泉关口.xml",
       "sourceName": "温泉关口",
       "group": "0.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -83723,8 +83200,8 @@
       "sourceStage": "沙漠虫洞/温泉关口.xml",
       "sourceName": "温泉关口",
       "group": "1.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -83750,8 +83227,8 @@
       "sourceStage": "沙漠虫洞/温泉关口.xml",
       "sourceName": "温泉关口",
       "group": "1.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -83799,8 +83276,8 @@
       "sourceStage": "沙漠虫洞/温泉关口.xml",
       "sourceName": "温泉关口",
       "group": "2.0",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -83826,8 +83303,8 @@
       "sourceStage": "沙漠虫洞/温泉关口.xml",
       "sourceName": "温泉关口",
       "group": "2.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -83886,8 +83363,8 @@
       "sourceStage": "沙漠虫洞/温泉关口.xml",
       "sourceName": "温泉关口",
       "group": "3.0",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种125",
@@ -83913,8 +83390,8 @@
       "sourceStage": "沙漠虫洞/温泉关口.xml",
       "sourceName": "温泉关口",
       "group": "3.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84000,8 +83477,8 @@
       "sourceStage": "沙漠虫洞/温泉关口.xml",
       "sourceName": "温泉关口",
       "group": "4.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84071,8 +83548,8 @@
       "sourceStage": "沙漠虫洞/温泉关口.xml",
       "sourceName": "温泉关口",
       "group": "5.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84131,8 +83608,8 @@
       "sourceStage": "沙漠虫洞/温泉关口.xml",
       "sourceName": "温泉关口",
       "group": "5.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种125",
@@ -84169,8 +83646,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "0.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84207,8 +83684,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "0.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -84245,8 +83722,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "1.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84294,8 +83771,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "1.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -84332,8 +83809,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "2.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84381,8 +83858,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "2.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -84419,8 +83896,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "3.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84468,8 +83945,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "3.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -84506,8 +83983,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "4.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84555,8 +84032,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "4.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -84593,8 +84070,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "5.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84642,8 +84119,8 @@
       "sourceStage": "沙漠虫洞/虫洞入口.xml",
       "sourceName": "虫洞入口",
       "group": "5.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种123",
@@ -84691,8 +84168,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "0.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84729,8 +84206,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "0.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -84767,8 +84244,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "1.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84816,8 +84293,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "1.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -84854,8 +84331,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "2.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84903,8 +84380,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "2.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -84941,8 +84418,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "3.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -84990,8 +84467,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "3.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -85028,8 +84505,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "4.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -85077,8 +84554,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "4.1",
-      "faction": "不死军团",
-      "factionConfidence": "rule-weak",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -85115,8 +84592,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "5.0",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种122",
@@ -85164,8 +84641,8 @@
       "sourceStage": "沙漠虫洞/虫洞内部.xml",
       "sourceName": "虫洞内部",
       "group": "5.1",
-      "faction": "波斯军",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种124",
@@ -85213,7 +84690,7 @@
       "sourceStage": "特殊/教学关卡.xml",
       "sourceName": "教学关卡",
       "group": "1.0",
-      "faction": "亡灵/僵尸",
+      "faction": "僵尸",
       "factionConfidence": "rule",
       "members": [
         {
@@ -125406,8 +124883,8 @@
       "sourceStage": "雪山第二层/终结者占领的诺亚精英部队.xml",
       "sourceName": "终结者占领的诺亚精英部队",
       "group": "0.0",
-      "faction": "军阀势力",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种228",
@@ -125487,8 +124964,8 @@
       "sourceStage": "雪山第二层/终结者占领的诺亚精英部队.xml",
       "sourceName": "终结者占领的诺亚精英部队",
       "group": "1.0",
-      "faction": "军阀势力",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种228",
@@ -125568,8 +125045,8 @@
       "sourceStage": "雪山第二层/终结者占领的诺亚精英部队.xml",
       "sourceName": "终结者占领的诺亚精英部队",
       "group": "2.0",
-      "faction": "军阀势力",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种228",
@@ -125715,8 +125192,8 @@
       "sourceStage": "雪山第二层/终结者占领的诺亚精英部队.xml",
       "sourceName": "终结者占领的诺亚精英部队",
       "group": "3.0",
-      "faction": "军阀势力",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种228",
@@ -125840,8 +125317,8 @@
       "sourceStage": "雪山第二层/终结者占领的诺亚精英部队.xml",
       "sourceName": "终结者占领的诺亚精英部队",
       "group": "4.0",
-      "faction": "军阀势力",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种228",
@@ -125987,8 +125464,8 @@
       "sourceStage": "雪山第二层/终结者占领的诺亚精英部队.xml",
       "sourceName": "终结者占领的诺亚精英部队",
       "group": "5.0",
-      "faction": "军阀势力",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种228",
@@ -126123,8 +125600,8 @@
       "sourceStage": "雪山第二层/终结者占领的诺亚精英部队.xml",
       "sourceName": "终结者占领的诺亚精英部队",
       "group": "6.0",
-      "faction": "军阀势力",
-      "factionConfidence": "rule",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
       "members": [
         {
           "type": "兵种228",

@@ -233,7 +233,7 @@
         var id = (typeof mode === 'string') ? mode : mode.id;
         if (id === 'standard') return true;
         if (id === 'custom') return true;
-        if (!rostersAvailable() || S._knownEnemyCount <= 0) return false;
+        if (!rostersAvailable()) return false;
         return ArenaChallengeBrowser.buildFallenCards().length > 0;
     }
 
