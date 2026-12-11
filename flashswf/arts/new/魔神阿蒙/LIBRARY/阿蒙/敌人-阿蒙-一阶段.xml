@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797002670">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797002846">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="106" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="44" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="Labels_Layer" color="#B5F5B0" locked="true" autoNamed="false" heightLiteral="24">
           <frames>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#A4EFED" locked="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="代码层" color="#A4EFED" locked="true" current="true" isSelected="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -528,7 +528,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="人物层" color="#EECCB6" current="true" isSelected="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="人物层" color="#EECCB6" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
@@ -546,6 +546,7 @@ _parent.gammaEchoThink(this);
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -553,7 +554,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
             <DOMFrame index="9" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/走路" name="man" selected="true" centerPoint3DX="117.15" centerPoint3DY="-6.4">
+                <DOMSymbolInstance libraryItemName="阿蒙/走路" name="man" centerPoint3DX="117.15" centerPoint3DY="-6.4">
                   <matrix>
                     <Matrix a="1.16400146484375" d="1.16400146484375" tx="31" ty="-93.45"/>
                   </matrix>
@@ -561,6 +562,7 @@ _parent.gammaEchoThink(this);
                     <Point/>
                   </transformationPoint>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -568,7 +570,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
             <DOMFrame index="19" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/跑步" name="man" selected="true" centerPoint3DX="97.55" centerPoint3DY="27.05">
+                <DOMSymbolInstance libraryItemName="阿蒙/跑步" name="man" centerPoint3DX="97.55" centerPoint3DY="27.05">
                   <matrix>
                     <Matrix a="1.16400146484375" d="1.16400146484375" tx="11.2" ty="-62"/>
                   </matrix>
@@ -576,6 +578,7 @@ _parent.gammaEchoThink(this);
                     <Point/>
                   </transformationPoint>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -604,6 +607,7 @@ onClipEvent(unload){
 }]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -632,6 +636,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -653,6 +658,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -673,6 +679,7 @@ onClipEvent(unload){
 }]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -693,6 +700,7 @@ onClipEvent(unload){
 }]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -700,7 +708,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="95" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" selected="true" centerPoint3DX="81.7" centerPoint3DY="0.8">
+                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" centerPoint3DX="81.7" centerPoint3DY="0.8">
                   <matrix>
                     <Matrix a="1.16400146484375" d="1.16400146484375" tx="18.65" ty="-86.65"/>
                   </matrix>
@@ -714,6 +722,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -721,7 +730,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="104" duration="16" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/死亡" name="man" selected="true" centerPoint3DX="212" centerPoint3DY="100.4">
+                <DOMSymbolInstance libraryItemName="阿蒙/死亡" name="man" centerPoint3DX="212" centerPoint3DY="100.4">
                   <matrix>
                     <Matrix a="1.16400146484375" d="1.16400146484375" tx="3.45" ty="-75.15"/>
                   </matrix>
@@ -735,6 +744,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>

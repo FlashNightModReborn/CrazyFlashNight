@@ -1,8 +1,8 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1797000501" lastUniqueIdentifier="11">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1797002857" lastUniqueIdentifier="11">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="11">
+    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="41">
       <layers>
-        <DOMLayer name="Labels Layer" color="#9C2CF7">
+        <DOMLayer name="Labels Layer" color="#9C2CF7" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -63,7 +63,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#D2678E">
+        <DOMLayer name="Script Layer" color="#D2678E" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -111,7 +111,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#626AD1">
+        <DOMLayer name="Layer 3" color="#626AD1" locked="true">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
@@ -130,7 +130,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 5" color="#B5FEDB">
+        <DOMLayer name="Layer 5" color="#B5FEDB" locked="true">
           <frames>
             <DOMFrame index="0" duration="88" keyMode="9728">
               <elements>
@@ -179,7 +179,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 6" color="#6441F8">
+        <DOMLayer name="Layer 6" color="#6441F8" locked="true">
           <frames>
             <DOMFrame index="0" duration="127" keyMode="9728">
               <elements>
@@ -198,7 +198,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 7" color="#33D4B0" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 7" color="#33D4B0" locked="true" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -236,7 +236,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 8" color="#C3EC6B" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 8" color="#C3EC6B" locked="true" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements/>
@@ -246,7 +246,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 9" color="#87F392" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 9" color="#87F392" locked="true" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements/>
@@ -256,7 +256,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 10" color="#A850C3" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 10" color="#A850C3" locked="true" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -301,7 +301,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 11" color="#9402F9" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 11" color="#9402F9" locked="true" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -320,7 +320,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 12" color="#BBCD1A" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 12" color="#BBCD1A" locked="true" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -372,6 +372,7 @@ onClipEvent(enterFrame){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -387,6 +388,7 @@ onClipEvent(enterFrame){
                     <Point/>
                   </transformationPoint>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -402,6 +404,7 @@ onClipEvent(enterFrame){
                     <Point/>
                   </transformationPoint>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -430,6 +433,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -454,6 +458,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -482,6 +487,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -507,6 +513,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -531,6 +538,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -552,6 +560,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
