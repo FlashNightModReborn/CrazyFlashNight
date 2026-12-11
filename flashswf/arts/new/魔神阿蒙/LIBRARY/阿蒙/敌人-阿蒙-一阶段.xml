@@ -1,8 +1,8 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797000968">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797002670">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="16" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="106" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
-        <DOMLayer name="Labels_Layer" color="#B5F5B0" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="Labels_Layer" color="#B5F5B0" locked="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#A4EFED" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="代码层" color="#A4EFED" locked="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -163,8 +163,6 @@ gammaEchoChooseSkill = function(distanceX:Number, distanceZ:Number, targetHeight
     if (isNaN(distanceX) || isNaN(distanceZ) || isNaN(targetHeight)) return "none";
     if (distanceX < 0 || distanceZ < 0 || distanceZ > 24 || targetHeight > 65) return "none";
     if (distanceX <= 150) return "撕裂嘶吼";
-    if (distanceX <= 230) return "跳跃撕咬";
-    if (distanceX <= 430) return "跑动捕杀";
     return "none";
 };
 
@@ -274,7 +272,7 @@ if (_arenaCalibrationUnit === true) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer_2" color="#5AD2ED" heightLiteral="24">
+        <DOMLayer name="Layer_2" color="#5AD2ED" locked="true" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
@@ -293,7 +291,7 @@ if (_arenaCalibrationUnit === true) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer_4" color="#CDB6B4" outline="true" useOutlineView="true" heightLiteral="24">
+        <DOMLayer name="Layer_4" color="#CDB6B4" locked="true" outline="true" useOutlineView="true" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="88" keyMode="9728">
               <elements>
@@ -336,7 +334,7 @@ if (_arenaCalibrationUnit === true) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="索敌层" color="#AE8C5A" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="索敌层" color="#AE8C5A" locked="true" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -388,31 +386,9 @@ _parent.gammaEchoThink(this);
                     _parent.方向改变("右");
                 }
 
-                if (距离X < 150)
+                if (距离X < 180)
                 {
-                    if (_parent.近战技能随机数 > 0)
-                    {
-                        _parent.近战招式 = _parent.近战技能库[random(_parent.近战技能随机数)];
-                        _parent.状态改变("近战");
-                    }else{
-                        _parent.状态改变("空手攻击");
-                    }
-                }
-                else if (距离X < 230 and _parent.中程技能随机数 > 0)
-                {
-
-                    _parent.近战招式 = _parent.中程技能库[random(_parent.中程技能随机数)];
-                    _parent.状态改变("近战");
-                }
-                else if (_parent.远程技能随机数 > 0 and 距离X < 500 )
-                {
-                    _parent.近战招式 = _parent.远程技能库[random(_parent.远程技能随机数)];
-                    _parent.状态改变("近战");
-                }
-                else if (_parent.超远程技能随机数 > 0 and 距离X >= 500 )
-                {
-                    _parent.近战招式 = _parent.超远程技能库[random(_parent.超远程技能随机数)];
-                    _parent.状态改变("近战");
+                    _parent.状态改变("空手攻击");
                 }
             }
 
@@ -505,7 +481,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="逻辑ai层" color="#B2728A" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="逻辑ai层" color="#B2728A" locked="true" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -524,7 +500,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="行走ai层" color="#A5D8F2" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="行走ai层" color="#A5D8F2" locked="true" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -769,9 +745,9 @@ onClipEvent(unload){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 2" color="#9933CC" autoNamed="false">
+        <DOMLayer name="图层 2" color="#9933CC" locked="true" autoNamed="false">
           <frames>
-            <DOMFrame index="0" duration="79" keyMode="9728">
+            <DOMFrame index="0" duration="121" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/阴影" centerPoint3DX="120.7" centerPoint3DY="130.65">
                   <matrix>
@@ -793,9 +769,6 @@ onClipEvent(unload){
                   </filters>
                 </DOMSymbolInstance>
               </elements>
-            </DOMFrame>
-            <DOMFrame index="79" duration="42" keyMode="9728">
-              <elements/>
             </DOMFrame>
             <DOMFrame index="121" duration="8" keyMode="9728">
               <elements/>

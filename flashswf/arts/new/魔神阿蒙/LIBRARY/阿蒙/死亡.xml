@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/死亡" itemID="6b1bedb8-000009ec" lastModified="1796995920">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/死亡" itemID="6b1bedb8-000009ec" lastModified="1797002427">
   <timeline>
-    <DOMTimeline name="死亡" currentFrame="16" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;84&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="死亡" currentFrame="26" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;84&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="Labels_Layer" color="#C894FC">
           <frames>
@@ -9,16 +9,16 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#894DBE" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="代码层" color="#894DBE" autoNamed="false">
           <frames>
-            <DOMFrame index="0" duration="16" keyMode="9728">
+            <DOMFrame index="0" duration="20" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="16" duration="10" keyMode="9728">
+            <DOMFrame index="20" duration="6" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[if(_parent != undefined && _parent.hp <= 0 && _parent.已加经验值 != true)
 {
-   _parent.attachMovie("阿蒙变身特效", "变身特效", _parent.getNextHighestDepth(), {_x: 35.14, _y: -99.89, _xscale: 117.73, _yscale: 117.73, 本体名: _parent._name});
+   _parent.attachMovie("阿蒙变身特效", "变身特效", _parent.getNextHighestDepth(), {_x: -35.14, _y: -39.89, _xscale: 80, _yscale: 80, 本体名: _parent._name});
 }
 else
 {
@@ -49,7 +49,7 @@ else
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-1-2" color="#9A5E59">
+        <DOMLayer name="新增断面碎片-1-2" color="#9A5E59" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
@@ -3808,249 +3808,6 @@ else
               </elements>
             </DOMFrame>
           </frames>
-        </DOMLayer>
-        <DOMLayer name="图层 2" color="#9933CC">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 3" color="#FF800A">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 4" color="#FF4FFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 5" color="#4FFFFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 6" color="#808080">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 7" color="#4F80FF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 8" color="#FF4F4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 9" color="#4FFF4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 10" color="#9933CC">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 11" color="#FF800A">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 12" color="#FF4FFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 13" color="#4FFFFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 14" color="#808080">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 15" color="#4F80FF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 16" color="#FF4F4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 17" color="#4FFF4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 18" color="#9933CC">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 19" color="#FF800A">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 20" color="#FF4FFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 21" color="#4FFFFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 22" color="#808080">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 23" color="#4F80FF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 24" color="#FF4F4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 25" color="#4FFF4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 26" color="#9933CC">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 27" color="#FF800A">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 28" color="#FF4FFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 29" color="#4FFFFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 30" color="#808080">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 31" color="#4F80FF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 32" color="#FF4F4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 33" color="#4FFF4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 34" color="#9933CC">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 35" color="#FF800A">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 36" color="#FF4FFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 37" color="#4FFFFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 38" color="#808080">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 39" color="#4F80FF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 40" color="#FF4F4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 41" color="#4FFF4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 42" color="#9933CC">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 43" color="#FF800A">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 44" color="#FF4FFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 45" color="#4FFFFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 46" color="#808080">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 47" color="#4F80FF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 48" color="#FF4F4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 49" color="#4FFF4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 50" color="#9933CC">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 51" color="#FF800A">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 52" color="#FF4FFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 53" color="#4FFFFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 54" color="#808080">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 55" color="#4F80FF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 56" color="#FF4F4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 57" color="#4FFF4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 58" color="#9933CC">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 59" color="#FF800A">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 60" color="#FF4FFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 61" color="#4FFFFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 62" color="#808080">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 63" color="#4F80FF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 64" color="#FF4F4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 65" color="#4FFF4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 66" color="#9933CC">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 67" color="#FF800A">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 68" color="#FF4FFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 69" color="#4FFFFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 70" color="#808080">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 71" color="#4F80FF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 72" color="#FF4F4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 73" color="#4FFF4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 74" color="#9933CC">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 75" color="#FF800A">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 76" color="#FF4FFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 77" color="#4FFFFF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 78" color="#808080">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 79" color="#4F80FF">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 80" color="#FF4F4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 81" color="#4FFF4F">
-          <frames/>
-        </DOMLayer>
-        <DOMLayer name="图层 82" color="#9933CC">
-          <frames/>
         </DOMLayer>
         <DOMLayer name="sound" color="#FF4FFF" autoNamed="false">
           <frames>

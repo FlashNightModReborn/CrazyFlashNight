@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/普通攻击动作" itemID="6b1bedb8-000009e5" lastModified="1797001186">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/普通攻击动作" itemID="6b1bedb8-000009e5" lastModified="1797001321">
   <timeline>
-    <DOMTimeline name="普通攻击动作" currentFrame="9">
+    <DOMTimeline name="普通攻击动作" currentFrame="7">
       <layers>
         <DOMLayer name="图层 1" color="#4FFF4F" locked="true">
           <frames>
@@ -32,7 +32,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="子弹层" color="#FF800A" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="子弹层" color="#FF800A" outline="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements/>
@@ -78,34 +78,13 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="运动层" color="#9933CC" outline="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="运动层" color="#9933CC" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="7" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="7" duration="6" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/透明控件" centerPoint3DX="-24.8" centerPoint3DY="-95.9">
-                  <matrix>
-                    <Matrix a="0.399993896484375" d="0.4000244140625" tx="-29.8" ty="-100.9"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="12.5" y="12.5"/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent (load) {
-    速度 = 30;
-}
-onClipEvent (enterFrame) {
-    if (速度 > 0)
-    {
-        _parent.攻击时移动(速度);
-        速度 -= 5;
-    }
-}]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
             <DOMFrame index="13" duration="13" keyMode="9728">
               <elements/>
