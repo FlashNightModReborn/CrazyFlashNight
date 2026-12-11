@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/火焰弹" itemID="6b0a0000-0cc6ee65" linkageExportForAS="true" linkageIdentifier="阿蒙火焰弹">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/阿蒙火焰弹" itemID="6b0a0000-0cc6ee65" linkageExportForAS="true" linkageIdentifier="阿蒙火焰弹" lastModified="1796992463">
   <timeline>
-    <DOMTimeline name="阿蒙火焰弹" currentFrame="1">
+    <DOMTimeline name="阿蒙火焰弹" currentFrame="2">
       <layers>
         <DOMLayer name="Labels Layer" color="#F34485">
           <frames>
@@ -53,9 +53,6 @@ this.removeMovieClip();
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹控制" name="追踪控制">
-                  <matrix>
-                    <Matrix/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -107,12 +104,12 @@ onClipEvent(enterFrame){
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹判定40" name="area">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/area40X40" name="area">
                   <matrix>
-                    <Matrix tx="-20" ty="-20" />
+                    <Matrix tx="-20" ty="-20"/>
                   </matrix>
                   <transformationPoint>
-                    <Point x="20" y="20" />
+                    <Point x="20" y="20"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
               </elements>
@@ -123,12 +120,12 @@ onClipEvent(enterFrame){
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹素材" centerPoint3DX="78.25" centerPoint3DY="-0.2">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/烈焰炮弹素材" centerPoint3DX="78.25" centerPoint3DY="-0.2">
                   <matrix>
-                    <Matrix a="1.50247192382813" d="1.50247192382813" tx="-0.1" ty="-0.25" />
+                    <Matrix a="1.50247192382813" d="1.50247192382813" tx="-0.1" ty="-0.25"/>
                   </matrix>
                   <transformationPoint>
-                    <Point x="57.45" y="1.55" />
+                    <Point x="57.45" y="1.55"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
               </elements>

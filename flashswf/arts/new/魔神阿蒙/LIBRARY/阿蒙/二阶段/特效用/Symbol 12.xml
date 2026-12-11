@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/火焰弹光效12" itemID="6b0a0000-b4611ad3" symbolType="graphic">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/Symbol 12" itemID="6b0a0000-7fffffff" symbolType="graphic">
   <timeline>
     <DOMTimeline name="Symbol 12">
       <layers>
@@ -9,11 +9,11 @@
                 <DOMShape isFloating="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#FF0000" alpha="0" />
+                      <SolidColor color="#FF0000" alpha="0"/>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge fillStyle1="1" edges="!500 0|500 500!500 500|0 500!0 500|0 0!0 0|500 0" />
+                    <Edge fillStyle1="1" edges="!500 0|500 500!500 500|0 500!0 500|0 0!0 0|500 0"/>
                   </edges>
                 </DOMShape>
               </elements>
