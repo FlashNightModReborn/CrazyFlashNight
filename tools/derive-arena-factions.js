@@ -48,6 +48,9 @@ function readSource() {
         }
         if (!['small', 'large', 'coalition'].includes(item.scale)) fail(name + ': invalid scale');
         if (typeof item.enabled !== 'boolean') fail(name + ': enabled must be boolean');
+        if (item.defaultUnlocked !== undefined && typeof item.defaultUnlocked !== 'boolean') {
+            fail(name + ': defaultUnlocked must be boolean');
+        }
         if (item.units !== null) {
             if (!Array.isArray(item.units) || !item.units.length
                     || item.units.some(unit => typeof unit !== 'string' || !/^兵种\d+$/.test(unit))) {

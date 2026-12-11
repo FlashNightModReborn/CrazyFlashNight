@@ -174,6 +174,7 @@
             invalid_roster_level: '对手等级配置无效，请重新检查。',
             invalid_roster_parameters: '对手参数配置无效，请重新检查。',
             invalid_roster_count: '对手数量配置无效，请重新检查。',
+            exceeds_unit_max_per_wave: '阵容中特殊单位超过单波上限，请重新抽取。',
             invalid_mixed_roster: '混编阵容配置无效，请重新检查。',
             roster_required: '对手阵容尚未就绪，请重新抽取。',
             roster_empty: '对手阵容为空，请重新抽取。',

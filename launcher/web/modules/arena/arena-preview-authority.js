@@ -107,7 +107,7 @@
         //   - 标准卡：按 session 固定角色计划执行（7 merc / 2 monster / 1 mixed，位置随机）。
         if (S._cardKind[cardIdx] === undefined) {
             if (card.isFallen) {
-                var fsq = sampleFactionSquad(card.faction, card.levelMin, card.levelMax, card.opponentCount);
+                var fsq = sampleFactionSquad(card.faction, card.levelMin, card.levelMax, card.opponentCount, card.defaultUnlocked === true);
                 if (fsq) { S._cardKind[cardIdx] = 'monster'; S._monsterSquad[cardIdx] = fsq; }
                 else {
                     S._previewError[cardIdx] = '该势力暂无可用单位';
@@ -814,22 +814,37 @@
         return { faction: chosen.faction, opponents: weightedSample(chosen.pool, levelMin, levelMax, count) };
     }
 
+    function isDefaultUnlockedFaction(factionName) {
+        if (!factionName || typeof window === 'undefined' || !window.ArenaFactions || !window.ArenaFactions.factions) {
+            return false;
+        }
+        var meta = window.ArenaFactions.factions[factionName];
+        return !!(meta && meta.defaultUnlocked === true);
+    }
+
     // 堕落模式（Phase 2）：从指定势力采样（非随机势力）。faction 缺失 / 无等级带重叠单位 → null。
-    function sampleFactionSquad(factionName, levelMin, levelMax, count) {
+    function sampleFactionSquad(factionName, levelMin, levelMax, count, allowUnknownOverride) {
         var factions = ArenaShell.rostersAvailable() ? window.ArenaMetaRosters.factions : null;
         if (!factions || !factions[factionName]) return null;
-        var pool = poolForBand(factions[factionName].units, levelMin, levelMax);
+        var allowUnknown = (allowUnknownOverride === true) || isDefaultUnlockedFaction(factionName);
+        var pool = poolForBand(factions[factionName].units, levelMin, levelMax, allowUnknown);
         if (!pool.length) return null;
-        return { faction: factionName, opponents: weightedSample(pool, levelMin, levelMax, count) };
+        var opponents = weightedSample(pool, levelMin, levelMax, count);
+        if (!opponents.length) return null;
+        return { faction: factionName, opponents: opponents };
     }
 
     // 取势力单位中与 [levelMin,levelMax] 等级带重叠的子池。
-    function poolForBand(units, levelMin, levelMax) {
+    function poolForBand(units, levelMin, levelMax, allowUnknown) {
         units = units || [];
         var pool = [];
         for (var i = 0; i < units.length; i++) {
             var u = units[i];
-            if (!isKnownEnemyUnit(u)) continue;
+            if (allowUnknown === true) {
+                if (!u || !u.spritename || u.npc === true) continue;
+            } else {
+                if (!isKnownEnemyUnit(u)) continue;
+            }
             if (u.minLevel <= levelMax && u.maxLevel >= levelMin) pool.push(u);
         }
         return pool;
@@ -873,17 +888,29 @@
         return out;
     }
 
-    // 从单位池按 weight 加权采样 count 个（可重复），每个单位等级钳进 [levelMin,levelMax]。
+    // 从单位池按 weight 加权采样 count 个（可重复；带 maxPerWave 的特殊单位按 spritename 限制单波数量），每个单位等级钳进 [levelMin,levelMax]。
     function weightedSample(pool, levelMin, levelMax, count) {
-        var totalW = 0;
-        for (var k = 0; k < pool.length; k++) totalW += (pool[k].weight || 1);
         var opponents = [];
+        var spriteCounts = {};
         for (var n = 0; n < count; n++) {
-            var r = Math.random() * totalW, acc = 0, pick = pool[0];
-            for (var j = 0; j < pool.length; j++) {
-                acc += (pool[j].weight || 1);
-                if (r <= acc) { pick = pool[j]; break; }
+            var eligible = [];
+            var totalW = 0;
+            for (var k = 0; k < pool.length; k++) {
+                var cand = pool[k];
+                var cap = (cand && typeof cand.maxPerWave === 'number' && cand.maxPerWave >= 1) ? Math.floor(cand.maxPerWave) : 0;
+                var spriteKey = String((cand && (cand.spritename || cand.type)) || '');
+                if (cap > 0 && (spriteCounts[spriteKey] || 0) >= cap) continue;
+                eligible.push(cand);
+                totalW += (cand.weight || 1);
             }
+            if (!eligible.length || totalW <= 0) break;
+            var r = Math.random() * totalW, acc = 0, pick = eligible[eligible.length - 1];
+            for (var j = 0; j < eligible.length; j++) {
+                acc += (eligible[j].weight || 1);
+                if (r <= acc) { pick = eligible[j]; break; }
+            }
+            var pickKey = String((pick && (pick.spritename || pick.type)) || '');
+            spriteCounts[pickKey] = (spriteCounts[pickKey] || 0) + 1;
             var lo = Math.max(pick.minLevel, levelMin), hi = Math.min(pick.maxLevel, levelMax);
             if (hi < lo) hi = lo;
             var lvl = lo + Math.floor(Math.random() * (hi - lo + 1));

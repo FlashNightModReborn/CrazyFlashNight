@@ -38,6 +38,7 @@ const {
 const {
     factionForUnit,
     memberAllowedInRoster,
+    maxPerWaveForUnit,
     SUPPLEMENTAL_ROSTER_UNITS
 } = require('./lib/arena-faction-rules');
 
@@ -410,6 +411,8 @@ for (const t of teams) {
         const unitKey = m.type + (parameterSignature ? '#p' + parameterSignature : '');
         const u = rosters[t.faction].units[unitKey] ||
             (rosters[t.faction].units[unitKey] = { type: m.type, name: m.name, spritename: m.spritename, isHostile: m.isHostile, minLevel: Infinity, maxLevel: -Infinity, weight: 0 });
+        const cap = maxPerWaveForUnit(byType[m.type] || m, t.faction);
+        if (cap) u.maxPerWave = cap;
         if (parameterSignature) u.Parameters = m.parameters;
         if (m.level < u.minLevel) u.minLevel = m.level;
         if (m.level > u.maxLevel) u.maxLevel = m.level;
@@ -418,20 +421,22 @@ for (const t of teams) {
 }
 // 补充暂未全部出现在关卡 SubWave 中但明确隶属该势力的标准编成单位（如 EXUSIAI 指挥官等）
 for (const faction in SUPPLEMENTAL_ROSTER_UNITS) {
-    if (!rosters[faction]) continue;
+    if (!rosters[faction]) rosters[faction] = { teamCount: 0, units: {} };
     const specs = SUPPLEMENTAL_ROSTER_UNITS[faction] || [];
     for (const spec of specs) {
         const canon = byType[spec.type];
         if (!canon || canon.NPC || isHumanoidTemplate(canon.spritename) || !memberAllowedInRoster(canon, faction)) {
             continue;
         }
+        const cap = maxPerWaveForUnit(canon, faction) || spec.maxPerWave || null;
         const existing = rosters[faction].units[spec.type];
         if (existing) {
             existing.minLevel = Math.min(existing.minLevel, spec.minLevel);
             existing.maxLevel = Math.max(existing.maxLevel, spec.maxLevel);
             existing.weight = Math.max(existing.weight, spec.weight);
+            if (cap) existing.maxPerWave = cap;
         } else {
-            rosters[faction].units[spec.type] = {
+            const entry = {
                 type: spec.type,
                 name: cleanName(canon),
                 spritename: canon.spritename,
@@ -440,6 +445,8 @@ for (const faction in SUPPLEMENTAL_ROSTER_UNITS) {
                 maxLevel: spec.maxLevel,
                 weight: spec.weight
             };
+            if (cap) entry.maxPerWave = cap;
+            rosters[faction].units[spec.type] = entry;
         }
     }
 }

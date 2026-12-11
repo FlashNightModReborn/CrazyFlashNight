@@ -12,11 +12,11 @@
  *
  * 变体：
  *   all()              全量已知：全部势力 roster 的去重 spritename
- *                      → 堕落/爬升各出 17 张卡（已移除忍者组；联合大学/斯巴达总单位数 < FALLEN_MIN_UNITS=4 被滤）。
- *   partial()          部分已知：波斯军 roster 的 5 个古战场.* spritename。
- *                      按规范势力与古战场白名单约束，仅点亮共享古战场池的波斯军(5/5)与不死军团(5/5)共 2 张卡，
- *                      不再向方舟/亡灵/僵尸/天网扩散污染。
- *   none()             全未知：[] → _knownEnemyCount=0 → 堕落/爬升 tab 结构性缺席，
+ *                      → 堕落/爬升各出 14 张卡（新增通缉犯/大学，移除不死军团/凤凰眷属/魔神等）。
+ *   partial()          部分已知：摇滚公园 roster 的 spritename。
+ *                      按规范势力与雪山/通缉犯/大学隔离约束，叠加默认解锁的僵尸与堕落城，共点亮 3 张卡，
+ *                      不再向其他需击杀解锁的势力扩散污染。
+ *   none()             全未知：[] → _knownEnemyCount=0 → 仅默认解锁僵尸与堕落城 2 张卡可见，
  *                      标准模式回退全 merc（隐藏警报卡进「混编情报不足」失败态）。
  *   forFactions(names) 自定义：按势力名收集 spritename（用于定向覆盖）。
  */
@@ -51,7 +51,7 @@ window.ArenaQaKnownFixtures = (function() {
     }
 
     function partial() {
-        return forFactions(['波斯军']);
+        return forFactions(['摇滚公园']);
     }
 
     function none() {

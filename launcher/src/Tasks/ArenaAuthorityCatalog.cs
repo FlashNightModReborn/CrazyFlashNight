@@ -20,7 +20,7 @@ namespace CF7Launcher.Tasks
     {
         internal const string SourceDescription = "data/arena/arena_config.xml+meta_teams.json+arena_factions.json+arena_calibrated_rosters.json+data/units/units.json";
         private const int StandardOpponentCap = 4;
-        private const int FallenMinUnits = 4;
+        private const int FallenMinUnits = 3;
         private const int FallenBandWindow = 15;
         private const int MaximumCalibratedRosterEntries = 12;
 
@@ -175,7 +175,7 @@ namespace CF7Launcher.Tasks
                     : new HashSet<string>(meta.Units, StringComparer.Ordinal);
                 List<UnitDefinition> units = allUnits
                     .Where(unit => (whitelist == null || whitelist.Contains(unit.Type))
-                        && (unit.IsHumanoidTemplate || known.Contains(unit.SpriteName)))
+                        && (meta.DefaultUnlocked || unit.IsHumanoidTemplate || known.Contains(unit.SpriteName)))
                     .ToList();
                 if (units.Count == 0) continue;
 
@@ -183,9 +183,15 @@ namespace CF7Launcher.Tasks
                 int high = units.Max(unit => unit.MaxLevel);
                 int levelMin = Math.Max(low, high - FallenBandWindow);
                 int benchLevel = meta.BenchLevel ?? high;
-                int count = Math.Clamp(3 + (high / 25), 4, 6);
+                List<UnitDefinition> bandUnits = units
+                    .Where(unit => unit.MinLevel <= high && unit.MaxLevel >= levelMin)
+                    .ToList();
+                IReadOnlyList<UnitDefinition> capUnits = bandUnits.Count > 0 ? bandUnits : units;
+                int baseCount = Math.Clamp(3 + (high / 25), 4, 6);
+                int count = Math.Max(1, Math.Min(baseCount, ComputeWaveCapacity(capUnits)));
                 int maxWaves = WavesForScale(meta.Scale);
                 JArray pool = BuildPool(units);
+                Dictionary<string, int> maxPerWaveBySprite = ComputeMaxPerWaveBySprite(units);
 
                 cards.Add(ArenaAuthorityCard.CreateFaction(
                     "fallen-" + faction,
@@ -197,7 +203,9 @@ namespace CF7Launcher.Tasks
                     benchLevel,
                     count,
                     maxWaves,
-                    pool));
+                    pool,
+                    meta.DefaultUnlocked,
+                    maxPerWaveBySprite));
                 cards.Add(ArenaAuthorityCard.CreateFaction(
                     "esc-" + faction,
                     "escalation",
@@ -208,7 +216,9 @@ namespace CF7Launcher.Tasks
                     benchLevel,
                     count,
                     maxWaves,
-                    pool));
+                    pool,
+                    meta.DefaultUnlocked,
+                    maxPerWaveBySprite));
             }
 
             List<CalibratedRosterDefinition> calibratedRosters = _calibratedRosters
@@ -255,6 +265,54 @@ namespace CF7Launcher.Tasks
             };
         }
 
+        private static int ComputeWaveCapacity(IReadOnlyList<UnitDefinition> pool)
+        {
+            if (pool == null || pool.Count == 0) return 0;
+            var capsBySprite = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (UnitDefinition unit in pool)
+            {
+                if (!unit.MaxPerWave.HasValue) return int.MaxValue;
+                string key = string.IsNullOrEmpty(unit.SpriteName) ? unit.Type : unit.SpriteName;
+                if (!capsBySprite.TryGetValue(key, out int existing) || unit.MaxPerWave.Value > existing)
+                {
+                    capsBySprite[key] = unit.MaxPerWave.Value;
+                }
+            }
+            int total = 0;
+            foreach (int cap in capsBySprite.Values) total += cap;
+            return total;
+        }
+
+        private static Dictionary<string, int> ComputeMaxPerWaveBySprite(IReadOnlyList<UnitDefinition> pool)
+        {
+            var grouped = new Dictionary<string, (bool HasUnbounded, int MaxCap)>(StringComparer.Ordinal);
+            if (pool != null)
+            {
+                foreach (UnitDefinition unit in pool)
+                {
+                    string key = string.IsNullOrEmpty(unit.SpriteName) ? unit.Type : unit.SpriteName;
+                    grouped.TryGetValue(key, out var state);
+                    if (!unit.MaxPerWave.HasValue)
+                    {
+                        grouped[key] = (true, state.MaxCap);
+                    }
+                    else
+                    {
+                        grouped[key] = (state.HasUnbounded, Math.Max(state.MaxCap, unit.MaxPerWave.Value));
+                    }
+                }
+            }
+            var result = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, (bool HasUnbounded, int MaxCap)> entry in grouped)
+            {
+                if (!entry.Value.HasUnbounded && entry.Value.MaxCap > 0)
+                {
+                    result.Add(entry.Key, entry.Value.MaxCap);
+                }
+            }
+            return result;
+        }
+
         private static JArray BuildPool(IEnumerable<UnitDefinition> units)
         {
             var pool = new JArray();
@@ -267,6 +325,7 @@ namespace CF7Launcher.Tasks
                     ["maxLevel"] = unit.MaxLevel,
                     ["weight"] = unit.Weight
                 };
+                if (unit.MaxPerWave.HasValue) item["maxPerWave"] = unit.MaxPerWave.Value;
                 if (unit.Parameters != null) item["Parameters"] = unit.Parameters.DeepClone();
                 pool.Add(item);
             }
@@ -379,6 +438,10 @@ namespace CF7Launcher.Tasks
                 foreach (JToken token in units)
                 {
                     if (token is not JObject item) throw new InvalidDataException("Roster unit must be an object.");
+                    JToken maxPerWaveToken = item["maxPerWave"];
+                    int? maxPerWave = (maxPerWaveToken != null && maxPerWaveToken.Type != JTokenType.Null)
+                        ? PositiveInt(item, "maxPerWave")
+                        : null;
                     var unit = new UnitDefinition
                     {
                         Type = RequiredString(item, "type"),
@@ -386,6 +449,7 @@ namespace CF7Launcher.Tasks
                         MinLevel = PositiveInt(item, "minLevel"),
                         MaxLevel = PositiveInt(item, "maxLevel"),
                         Weight = NonNegativeInt(item, "weight"),
+                        MaxPerWave = maxPerWave,
                         Parameters = ReadParameters(item)
                     };
                     if (!unit.Type.StartsWith("兵种", StringComparison.Ordinal)
@@ -440,6 +504,13 @@ namespace CF7Launcher.Tasks
                 bool? enabled = item.Value<bool?>("enabled");
                 if (enabled == null || item["enabled"].Type != JTokenType.Boolean)
                     throw new InvalidDataException("Faction enabled must be boolean: " + property.Name);
+                bool defaultUnlocked = false;
+                if (item["defaultUnlocked"] != null && item["defaultUnlocked"].Type != JTokenType.Null)
+                {
+                    if (item["defaultUnlocked"].Type != JTokenType.Boolean)
+                        throw new InvalidDataException("Faction defaultUnlocked must be boolean: " + property.Name);
+                    defaultUnlocked = item.Value<bool>("defaultUnlocked");
+                }
                 string[] units = null;
                 if (item["units"]?.Type != JTokenType.Null)
                 {
@@ -459,6 +530,7 @@ namespace CF7Launcher.Tasks
                     BenchLevel = benchLevel,
                     Scale = scale,
                     Enabled = enabled.Value,
+                    DefaultUnlocked = defaultUnlocked,
                     Units = units
                 });
             }
@@ -817,6 +889,7 @@ namespace CF7Launcher.Tasks
             internal int? BenchLevel;
             internal string Scale;
             internal bool Enabled;
+            internal bool DefaultUnlocked;
             internal string[] Units;
         }
 
@@ -852,6 +925,7 @@ namespace CF7Launcher.Tasks
             internal int MinLevel;
             internal int MaxLevel;
             internal int Weight;
+            internal int? MaxPerWave;
             internal JObject Parameters;
             internal bool IsHumanoidTemplate => SpriteName?.Contains("主角", StringComparison.Ordinal) == true;
         }
@@ -991,6 +1065,8 @@ namespace CF7Launcher.Tasks
             var output = new JArray();
             int humanoidCount = 0;
             int nonHumanCount = 0;
+            bool allowUnknown = (card != null && card.Mode == "fallen" && card.DefaultUnlocked);
+            var spriteCounts = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (JToken token in source)
             {
                 if (token is not JObject item || item.ToString(Formatting.None).Length > 8192)
@@ -1043,7 +1119,7 @@ namespace CF7Launcher.Tasks
                     return false;
                 }
                 ArenaAuthorityCatalog.UnitDefinition matchedUnit = null;
-                if (!customPve && !TryResolveKnownUnit(type, level, parameters, out matchedUnit))
+                if (!customPve && !TryResolveKnownUnit(type, level, parameters, allowUnknown, out matchedUnit))
                 {
                     error = "unknown_or_out_of_band_roster_unit";
                     return false;
@@ -1052,6 +1128,25 @@ namespace CF7Launcher.Tasks
                 {
                     error = "wrong_faction_unit";
                     return false;
+                }
+                if (card != null && card.Mode == "fallen" && matchedUnit != null
+                        && card.MaxPerWaveBySprite != null)
+                {
+                    string spriteKey = string.IsNullOrEmpty(matchedUnit.SpriteName)
+                        ? matchedUnit.Type
+                        : matchedUnit.SpriteName;
+                    if (card.MaxPerWaveBySprite.TryGetValue(spriteKey, out int spriteCap))
+                    {
+                        int nextCount = spriteCounts.TryGetValue(spriteKey, out int prevCount)
+                            ? prevCount + 1
+                            : 1;
+                        if (nextCount > spriteCap)
+                        {
+                            error = "exceeds_unit_max_per_wave";
+                            return false;
+                        }
+                        spriteCounts[spriteKey] = nextCount;
+                    }
                 }
                 var clean = new JObject { ["type"] = type, ["level"] = level };
                 if (parameters != null)
@@ -1081,13 +1176,14 @@ namespace CF7Launcher.Tasks
             string type,
             int level,
             JToken parameters,
+            bool allowUnknown,
             out ArenaAuthorityCatalog.UnitDefinition matched)
         {
             matched = null;
             if (!_unitsByType.TryGetValue(type, out List<ArenaAuthorityCatalog.UnitDefinition> entries))
                 return false;
             matched = entries.FirstOrDefault(unit =>
-                (unit.IsHumanoidTemplate || _knownEnemies.Contains(unit.SpriteName))
+                (allowUnknown || unit.IsHumanoidTemplate || _knownEnemies.Contains(unit.SpriteName))
                 && level >= unit.MinLevel && level <= unit.MaxLevel
                 && ParametersEqual(unit.Parameters, parameters));
             return matched != null;
@@ -1134,11 +1230,13 @@ namespace CF7Launcher.Tasks
         internal string DisplayName { get; private set; }
         internal int BenchLevel { get; private set; }
         internal int MaxWaves { get; private set; }
+        internal bool DefaultUnlocked { get; private set; }
         internal long Deposit { get; private set; }
         internal long Reward { get; private set; }
         internal string Expression { get; private set; }
         internal JArray Pool { get; private set; }
         internal HashSet<string> AllowedTypes { get; private set; }
+        internal Dictionary<string, int> MaxPerWaveBySprite { get; private set; }
 
         internal static ArenaAuthorityCard CreateStandard(
             string id,
@@ -1188,7 +1286,9 @@ namespace CF7Launcher.Tasks
             int benchLevel,
             int opponentCount,
             int maxWaves,
-            JArray pool)
+            JArray pool,
+            bool defaultUnlocked,
+            Dictionary<string, int> maxPerWaveBySprite)
         {
             long reward;
             long deposit;
@@ -1215,6 +1315,7 @@ namespace CF7Launcher.Tasks
                 CountMin = opponentCount,
                 CountMax = opponentCount,
                 MaxWaves = maxWaves,
+                DefaultUnlocked = defaultUnlocked,
                 EconomyMultiplier = 1m,
                 Reward = reward,
                 Deposit = deposit,
@@ -1222,7 +1323,10 @@ namespace CF7Launcher.Tasks
                 Pool = (JArray)pool.DeepClone(),
                 AllowedTypes = new HashSet<string>(
                     pool.OfType<JObject>().Select(item => item.Value<string>("type")),
-                    StringComparer.Ordinal)
+                    StringComparer.Ordinal),
+                MaxPerWaveBySprite = maxPerWaveBySprite != null
+                    ? new Dictionary<string, int>(maxPerWaveBySprite, StringComparer.Ordinal)
+                    : new Dictionary<string, int>(StringComparer.Ordinal)
             };
         }
 
@@ -1259,6 +1363,7 @@ namespace CF7Launcher.Tasks
                 result["maxWaves"] = MaxWaves;
                 result["unitCount"] = Pool.Count;
                 result["isFallen"] = true;
+                if (DefaultUnlocked) result["defaultUnlocked"] = true;
                 if (Mode == "escalation") result["isEscalation"] = true;
             }
             return result;
@@ -1276,6 +1381,7 @@ namespace CF7Launcher.Tasks
             target["expr"] = Expression;
             target["deposit"] = Deposit;
             target["reward"] = Reward;
+            if (DefaultUnlocked) target["allowUnknownUnits"] = true;
         }
 
         private static string BuildExpression(int levelMin, int levelMax, int count)

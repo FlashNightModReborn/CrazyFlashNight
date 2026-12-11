@@ -105,24 +105,25 @@ test('combat sisters and existing nonhostile combat candidates remain available'
 
 // Execute the production sampler with deterministic randomness. Only rendering
 // and the transport are stubbed; team selection, expansion and filtering are real.
-function sampler(catalog) {
+function sampler(catalog, randomFn) {
     const state = {
         _knownEnemies: {}, _knownEnemyCount: 0,
         _snapshot: { arenaAuthority: { calibratedRosters: [] } },
         _activeCards: [{ id: 'eligibility-test', standardRole: 'monster', levelMin: 60, levelMax: 60, opponentCount: 1 }],
         _previewPending: {}, _pendingReq: {}, _cardKind: {}, _monsterSquad: {},
         _previewCache: {}, _previewError: {}, _cardEls: [], _selectedCardIdx: -1,
+        _detailOpponentsEl: { innerHTML: '' },
         _reqSeq: 0, _session: 1
     };
     const fixedMath = Object.create(Math);
-    fixedMath.random = () => 0;
+    fixedMath.random = randomFn || (() => 0);
     const context = {
         window: { ArenaCore: { state }, ArenaMetaRosters: catalog },
         ArenaCore: { state }, Math: fixedMath,
         ArenaShell: { rostersAvailable: () => true },
         ArenaChallengeBrowser: {
             STANDARD_OPPONENT_CAP: 6, HIDDEN_MIXED_TEAM_MAX_UNITS: 8,
-            renderCardSummary() {}, updateCardStates() {}
+            renderCardSummary() {}, updateCardStates() {}, renderDetailMeta() {}, renderOpponents() {}
         },
         ArenaCustomEditor: {
             customHasParameters: value => !!value && Object.keys(value).length > 0,
@@ -188,12 +189,23 @@ test('synthetic fallback cannot recycle a protected humanoid template', () => {
     assert.strictEqual(api.sampleSyntheticMixedSquadForTests({ levelMin: 60, levelMax: 60, opponentCount: 2 }), null);
 });
 
-test('faction rosters remove 忍者 and enforce Noah/bandit/zombie purity', () => {
-    assert(!('忍者' in meta.rosters), 'meta.rosters must not contain 忍者');
-    assert(!('忍者' in web.factions), 'web.factions must not contain 忍者');
-    assert(meta.teams.every(teamItem => teamItem.faction !== '忍者'), 'meta.teams must not classify teams into 忍者');
+test('faction rosters remove deprecated factions and enforce Noah/bandit/zombie/special-unit purity', () => {
+    for (const removed of ['忍者', '日本军', '波斯军', '亡灵/僵尸', '不死军团', '凤凰眷属', '魔神']) {
+        assert(!(removed in meta.rosters), 'meta.rosters must not contain ' + removed);
+        assert(!(removed in web.factions), 'web.factions must not contain ' + removed);
+        assert(meta.teams.every(teamItem => teamItem.faction !== removed), 'meta.teams must not classify teams into ' + removed);
+    }
 
-    for (const faction of ['天网', '异形', '亡灵/僵尸']) {
+    const factionsMeta = readJson('data/arena/arena_factions.json').factions;
+    const enabledFactions = Object.keys(factionsMeta).filter(name => factionsMeta[name].enabled);
+    assert.strictEqual(enabledFactions.length, 14, 'enabled factions must be exact 14');
+    assert.deepStrictEqual(
+        enabledFactions.filter(name => factionsMeta[name].defaultUnlocked === true).sort(),
+        ['僵尸', '堕落城'],
+        'only 僵尸 and 堕落城 may be defaultUnlocked'
+    );
+
+    for (const faction of ['天网', '异形', '僵尸']) {
         const pool = (meta.rosters[faction] && meta.rosters[faction].units) || [];
         assert(pool.length >= 4, faction + ' must retain >= 4 roster units');
         const noahUnits = pool.filter(unit => isNoahUnit(byType.get(unit.type) || unit));
@@ -208,6 +220,43 @@ test('faction rosters remove 忍者 and enforce Noah/bandit/zombie purity', () =
             return isBanditUnit(canon) || isZombieUnit(canon);
         });
         assert.deepStrictEqual(polluted, [], faction + ' must contain zero bandit/zombie units');
+    }
+
+    const warlordPool = meta.rosters['军阀势力'].units;
+    assert(warlordPool.some(unit => unit.type === '兵种445'), '军阀势力 must include 闪流步兵 (兵种445)');
+    assert.strictEqual(
+        warlordPool.filter(unit => ['兵种58', '兵种228', '兵种231', '兵种239'].includes(unit.type) || String(unit.spritename).includes('牛仔')).length,
+        0,
+        '军阀势力 must exclude 牛仔'
+    );
+
+    const snowPool = meta.rosters['雪山'].units;
+    assert.strictEqual(snowPool.length, 3, '雪山 must keep exact 3 frost entries without supplementation');
+    assert.strictEqual(
+        snowPool.filter(unit => ['兵种60', '兵种229'].includes(unit.type) || String(unit.spritename).includes('雪女')).length,
+        0,
+        '雪山 must exclude 魔女'
+    );
+
+    const wantedPool = meta.rosters['通缉犯'].units;
+    for (const reqType of ['兵种58', '兵种59', '兵种60']) {
+        assert(wantedPool.some(unit => unit.type === reqType), '通缉犯 must include ' + reqType);
+    }
+    assert(wantedPool.every(unit => ['兵种58', '兵种59', '兵种60'].includes(unit.type)), '通缉犯 must exclude friendly/ancient/epic variants');
+    assert(wantedPool.every(unit => unit.maxPerWave === 1), '通缉犯 units must all set maxPerWave=1');
+    assert.strictEqual(new Set(wantedPool.map(unit => unit.spritename)).size, 3, '通缉犯 must span 3 distinct spritenames');
+
+    const uniPool = meta.rosters['大学'].units;
+    assert.deepStrictEqual(
+        Array.from(uniPool, unit => unit.type).sort(),
+        ['兵种284', '兵种367', '兵种455', '兵种457'],
+        '大学 must contain exact 4 designated units'
+    );
+    const uniBot = uniPool.find(unit => unit.type === '兵种367');
+    assert(uniBot && !uniBot.maxPerWave, '大学 旧型号机器人 must stay repeatable (no maxPerWave)');
+    for (const specialType of ['兵种284', '兵种455', '兵种457']) {
+        const entry = uniPool.find(unit => unit.type === specialType);
+        assert(entry && entry.maxPerWave === 1, '大学 special unit ' + specialType + ' must set maxPerWave=1');
     }
 
     const expectedExusiaiTypes = ['兵种361', '兵种362', '兵种363', '兵种364'];
@@ -227,15 +276,17 @@ test('faction rosters remove 忍者 and enforce Noah/bandit/zombie purity', () =
     }
 });
 
-test('unit catalog removes 忍者 and enforces Noah/bandit/zombie purity', () => {
+test('unit catalog removes deprecated factions and enforces Noah/bandit/zombie purity', () => {
     const catalogSandbox = { window: {} };
     vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'launcher/web/modules/arena-unit-catalog.js'), 'utf8'), catalogSandbox);
     const catalogUnits = Array.from((catalogSandbox.window.ArenaUnitCatalog && catalogSandbox.window.ArenaUnitCatalog.units) || []);
     assert(catalogUnits.length > 0, 'unit catalog must not be empty');
-    const ninjaUnits = catalogUnits.filter(unit => unit.faction === '忍者');
-    assert.strictEqual(ninjaUnits.length, 0, 'catalog must not contain 忍者 faction: ' + JSON.stringify(ninjaUnits.map(u => u.type)));
+    for (const removed of ['忍者', '日本军', '波斯军', '亡灵/僵尸', '不死军团', '凤凰眷属', '魔神']) {
+        const leftover = catalogUnits.filter(unit => unit.faction === removed);
+        assert.strictEqual(leftover.length, 0, 'catalog must not contain ' + removed + ' faction: ' + JSON.stringify(leftover.map(u => u.type)));
+    }
 
-    for (const faction of ['天网', '异形', '亡灵/僵尸']) {
+    for (const faction of ['天网', '异形', '僵尸']) {
         const leakedNoah = catalogUnits.filter(unit => unit.faction === faction && isNoahUnit(byType.get(unit.type) || unit));
         assert.strictEqual(leakedNoah.length, 0, 'catalog ' + faction + ' must contain zero Noah units: ' + JSON.stringify(leakedNoah.map(u => u.type)));
     }
@@ -246,6 +297,17 @@ test('unit catalog removes 忍者 and enforces Noah/bandit/zombie purity', () =>
         const entry = catalogUnits.find(unit => unit.type === reqType);
         assert(entry && entry.faction === '天网', 'catalog must classify ' + reqType + ' under 天网');
     }
+    const warlord445 = catalogUnits.find(unit => unit.type === '兵种445');
+    assert(warlord445 && warlord445.faction === '军阀势力', 'catalog must classify 兵种445 under 军阀势力');
+    assert.strictEqual(catalogUnits.filter(unit => unit.faction === '雪山' && ['兵种60', '兵种229'].includes(unit.type)).length, 0, 'catalog 雪山 must exclude 魔女');
+    for (const reqType of ['兵种58', '兵种59', '兵种60']) {
+        const entry = catalogUnits.find(unit => unit.type === reqType);
+        assert(entry && entry.faction === '通缉犯', 'catalog must classify ' + reqType + ' under 通缉犯');
+    }
+    for (const reqType of ['兵种284', '兵种367', '兵种455', '兵种457']) {
+        const entry = catalogUnits.find(unit => unit.type === reqType);
+        assert(entry && entry.faction === '大学', 'catalog must classify ' + reqType + ' under 大学');
+    }
 
     for (const faction of ['军阀势力', '狂野玫瑰']) {
         const leaked = catalogUnits.filter(unit => {
@@ -255,6 +317,48 @@ test('unit catalog removes 忍者 and enforces Noah/bandit/zombie purity', () =>
         });
         assert.strictEqual(leaked.length, 0, 'catalog ' + faction + ' must contain zero bandit/zombie units: ' + JSON.stringify(leaked.map(u => u.type)));
     }
+});
+
+test('weighted faction sampling enforces maxPerWave per spritename and defaultUnlocked bypass', () => {
+    const draws = [0.6, 0.6, 0.75, 0.9, 0.1];
+    let drawIdx = 0;
+    const { api, state } = sampler(web, () => {
+        const val = draws[drawIdx % draws.length];
+        drawIdx++;
+        return val;
+    });
+    const runFallen = (idx, card) => {
+        delete state._cardKind[idx];
+        delete state._monsterSquad[idx];
+        delete state._previewError[idx];
+        state._activeCards[idx] = Object.assign({ isFallen: true }, card);
+        api.requestPreviewForCard(idx);
+        return state._monsterSquad[idx];
+    };
+
+    const wantedSquad = runFallen(0, { id: 'fallen-通缉犯', faction: '通缉犯', levelMin: 45, levelMax: 60, opponentCount: 5 });
+    assert(wantedSquad && wantedSquad.opponents.length === 3, '通缉犯 must clamp to 3 distinct opponents');
+    assert.strictEqual(new Set(wantedSquad.opponents.map(o => o.spritename)).size, 3, '通缉犯 must not duplicate spritename in one wave');
+
+    // Run repeated draws biased toward special units to prove each special sprite never exceeds 1 per wave.
+    for (let trial = 0; trial < 5; trial++) {
+        drawIdx = trial;
+        const uniSquad = runFallen(0, { id: 'fallen-大学', faction: '大学', levelMin: 16, levelMax: 30, opponentCount: 4 });
+        assert(uniSquad && uniSquad.opponents.length === 4, '大学 must sample 4 opponents');
+        const spCounts = {};
+        for (const opp of uniSquad.opponents) spCounts[opp.spritename] = (spCounts[opp.spritename] || 0) + 1;
+        for (const sp of ['敌人-Tomboy', '敌人-Codex黑仔', '敌人-体育老师']) {
+            assert((spCounts[sp] || 0) <= 1, '大学 special unit ' + sp + ' must appear at most once per wave');
+        }
+    }
+
+    api.setKnownEnemies([]);
+    assert(runFallen(0, { id: 'fallen-僵尸', faction: '僵尸', levelMin: 35, levelMax: 50, opponentCount: 5, defaultUnlocked: true }).opponents.length === 5,
+        '僵尸 must sample when knownEnemies=[] with defaultUnlocked');
+    assert(runFallen(0, { id: 'fallen-堕落城', faction: '堕落城', levelMin: 45, levelMax: 60, opponentCount: 5, defaultUnlocked: true }).opponents.length === 5,
+        '堕落城 must sample when knownEnemies=[] with defaultUnlocked');
+    assert.strictEqual(runFallen(0, { id: 'fallen-军阀势力', faction: '军阀势力', levelMin: 45, levelMax: 60, opponentCount: 5, defaultUnlocked: false }), undefined,
+        '军阀势力 must still require knownEnemies');
 });
 
 console.log(`Arena combat eligibility: ${passed} passed, ${failed} failed.`);
