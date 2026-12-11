@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1796993259">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797000561">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="107" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="37" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="Labels_Layer" color="#B5F5B0" autoNamed="false" heightLiteral="24">
           <frames>
@@ -233,7 +233,7 @@ if (_arenaCalibrationUnit === true) {
         damageMultiplier:1
     };
 }
-]]></script>
+刚体 = true;]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -244,7 +244,25 @@ if (_arenaCalibrationUnit === true) {
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="2" duration="118" keyMode="9728">
+            <DOMFrame index="2" duration="69" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="71" duration="8" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("空手站立");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="79" duration="9" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("空手站立");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="88" duration="32" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("空手站立");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="120" keyMode="9728">
@@ -291,7 +309,7 @@ if (_arenaCalibrationUnit === true) {
             </DOMFrame>
             <DOMFrame index="88" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/hitbox-area框载体" name="area" selected="true" centerPoint3DX="-91.8" centerPoint3DY="-37.85">
+                <DOMSymbolInstance libraryItemName="阿蒙/hitbox-area框载体" name="area" centerPoint3DX="-91.8" centerPoint3DY="-37.85">
                   <matrix>
                     <Matrix a="8.32830810546875" d="2.44584655761719" tx="-109.85" ty="-55.6"/>
                   </matrix>
@@ -604,7 +622,7 @@ _parent.gammaEchoThink(this);
     _parent.刚体 = true;
 }
 onClipEvent (unload) {
-    _parent.刚体 = false;
+    //_parent.刚体 = false;
 }]]></script>
                   </Actionscript>
                   <filters>
@@ -615,7 +633,7 @@ onClipEvent (unload) {
             </DOMFrame>
             <DOMFrame index="41" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/普通攻击动作" name="man" selected="true" centerPoint3DX="126.3" centerPoint3DY="77.9">
+                <DOMSymbolInstance libraryItemName="阿蒙/普通攻击动作" name="man" centerPoint3DX="126.3" centerPoint3DY="77.9">
                   <matrix>
                     <Matrix a="1.16400146484375" d="1.16400146484375" tx="15.6" ty="-85.8"/>
                   </matrix>
@@ -627,11 +645,9 @@ onClipEvent (unload) {
     if(_parent.等级>=65){
         _parent.刚体 = true;
     }
-   _parent.背枪 = true;
 }
 onClipEvent(unload){
-   _parent.刚体 = false;
-   _parent.背枪 = false;
+   //_parent.刚体 = false;
 }]]></script>
                   </Actionscript>
                   <filters>
@@ -645,7 +661,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="61" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" selected="true" centerPoint3DX="82" centerPoint3DY="0.95">
+                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" centerPoint3DX="82" centerPoint3DY="0.95">
                   <matrix>
                     <Matrix a="1.16400146484375" d="1.16400146484375" tx="19" ty="-86.65"/>
                   </matrix>
@@ -670,7 +686,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="71" duration="8" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/被击" name="man" selected="true" centerPoint3DX="110" centerPoint3DY="34.4">
+                <DOMSymbolInstance libraryItemName="阿蒙/被击" name="man" centerPoint3DX="110" centerPoint3DY="34.4">
                   <matrix>
                     <Matrix a="1.16400146484375" d="1.16400146484375" tx="24.55" ty="-72.4"/>
                   </matrix>
@@ -691,7 +707,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="79" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/击飞" name="man" selected="true" centerPoint3DX="102.8" centerPoint3DY="20.05">
+                <DOMSymbolInstance libraryItemName="阿蒙/击飞" name="man" centerPoint3DX="102.8" centerPoint3DY="20.05">
                   <matrix>
                     <Matrix a="1.16400146484375" d="1.16400146484375" tx="14.25" ty="-67.25"/>
                   </matrix>
@@ -711,7 +727,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="88" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/起身" name="man" selected="true" centerPoint3DX="134.3" centerPoint3DY="46.55">
+                <DOMSymbolInstance libraryItemName="阿蒙/起身" name="man" centerPoint3DX="134.3" centerPoint3DY="46.55">
                   <matrix>
                     <Matrix a="1.16400146484375" d="1.16400146484375" tx="31.15" ty="-65.05"/>
                   </matrix>
