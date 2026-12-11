@@ -1,0 +1,25 @@
+test_adobe_utf8_name_without_utf8_flag (__main__.FlaTests.test_adobe_utf8_name_without_utf8_flag) ... ok
+test_corrupt_payload_rejected (__main__.FlaTests.test_corrupt_payload_rejected) ... ok
+test_crc_and_raw_member_preservation (__main__.FlaTests.test_crc_and_raw_member_preservation) ... ok
+test_legacy_adobe_directory_size_bias_preserved (__main__.FlaTests.test_legacy_adobe_directory_size_bias_preserved) ... ok
+test_unknown_member_rejected (__main__.FlaTests.test_unknown_member_rejected) ... ok
+test_collision_area_is_not_button (__main__.InventoryTests.test_collision_area_is_not_button) ... ok
+test_effective_interaction_retained (__main__.InventoryTests.test_effective_interaction_retained) ... ok
+test_fixture_is_not_production (__main__.InventoryTests.test_fixture_is_not_production) ... ok
+test_implicit_button_resolved_from_definition (__main__.InventoryTests.test_implicit_button_resolved_from_definition) ... ok
+test_mixed_does_not_auto_delete (__main__.InventoryTests.test_mixed_does_not_auto_delete) ... ok
+test_nested_consumers (__main__.InventoryTests.test_nested_consumers) ... ok
+test_root_main_is_production (__main__.InventoryTests.test_root_main_is_production) ... ok
+test_upstream_production_source_not_excluded (__main__.InventoryTests.test_upstream_production_source_not_excluded) ... ok
+test_archived_same_script_is_never_written (__main__.RetirementTests.test_archived_same_script_is_never_written) ... ok
+test_longest_empty_span_preserves_animation_length (__main__.RetirementTests.test_longest_empty_span_preserves_animation_length) ... ok
+test_mixed_retains_native_button_and_self_hit (__main__.RetirementTests.test_mixed_retains_native_button_and_self_hit) ... ok
+test_pure_legacy_is_physically_removed_but_area_unchanged (__main__.RetirementTests.test_pure_legacy_is_physically_removed_but_area_unchanged) ... ok
+test_unknown_mixed_script_is_not_touched (__main__.RetirementTests.test_unknown_mixed_script_is_not_touched) ... ok
+test_unreviewed_production_legacy_script_blocks_before_writes (__main__.RetirementTests.test_unreviewed_production_legacy_script_blocks_before_writes) ... ok
+test_visible_button_cannot_be_deleted (__main__.RetirementTests.test_visible_button_cannot_be_deleted) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.014s
+
+OK

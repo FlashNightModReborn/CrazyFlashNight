@@ -213,65 +213,6 @@ else
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="按钮" color="#E1FF16" locked="true" autoNamed="false">
-          <frames>
-            <DOMFrame index="0" duration="480" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="sprite/Symbol 79" symbolType="button">
-                  <matrix>
-                    <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[/*on(press){
-   if(是否为敌人 == true and _root.全鼠标控制 == true and this.hp > 0)
-   {
-      _root.gameworld[_root.控制目标].攻击目标 = this._name;
-      _root.控制目标全自动 = true;
-   }
-}*/
-on(press, release, rollOver){
-   if(是否为敌人 == true and _root.全鼠标控制 == true and this.hp > 0)
-   {
-      _root.鼠标.gotoAndStop("手型攻击");
-   }
-}
-on(rollOut){
-   _root.鼠标.gotoAndStop("手型普通");
-}
-on(release){
-   if(是否为敌人 != true)
-   {
-      if(this._name == _root.控制目标)
-      {
-         _root.查看用户ID = 0;
-         _root.菜单MC对应名 = this._name;
-         _root.修改详细菜单._visible = 1;
-         _root.修改详细菜单._x = _root._xmouse;
-         _root.修改详细菜单._y = _root._ymouse;
-      }
-      else
-      {
-         _root.查看用户ID = this.用户ID;
-         _root.菜单MC对应名 = this._name;
-         _root.查看详细菜单._visible = 1;
-         _root.查看详细菜单._x = _root._xmouse;
-         _root.查看详细菜单._y = _root._ymouse;
-      }
-   }
-}
-]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="480" duration="26" keyMode="9728">
-              <elements/>
-            </DOMFrame>
-          </frames>
-        </DOMLayer>
         <DOMLayer name="area" color="#3CB9C0" locked="true" outline="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="480" keyMode="9728">

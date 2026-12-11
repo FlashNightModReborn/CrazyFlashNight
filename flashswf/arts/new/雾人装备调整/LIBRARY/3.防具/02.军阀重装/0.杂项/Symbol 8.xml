@@ -27,11 +27,7 @@
    if(_root.gameworld.允许通行 == true)
    {
       条件满足 = false;
-      if(this.hitTest(_root.gameworld[_root.控制目标].area) and Key.isDown(同时按键值2) and _root.全鼠标控制 == false and _root.gameworld[_root.控制目标].hp > 0)
-      {
-         条件满足 = true;
-      }
-      if(this.hitTest(_root.gameworld[_root.控制目标].area) and _root.全鼠标控制 == true and _root.鼠标代理.命中目标(this) == true and 被点击 == true and _root.gameworld[_root.控制目标].hp > 0)
+      if(this.hitTest(_root.gameworld[_root.控制目标].area) and Key.isDown(同时按键值2) and _root.gameworld[_root.控制目标].hp > 0)
       {
          条件满足 = true;
       }
@@ -57,10 +53,6 @@
             }
          }
       }
-      if(_root.全鼠标控制 == true and this.hitTest(_loc3_.x,_loc3_.y,true) == true and _root.鼠标代理.命中目标(this) == true)
-      {
-         _root.鼠标.gotoAndPlay("开门");
-      }
    }
 }
 function 是否从门加载角色()
@@ -78,17 +70,6 @@ function 是否从门加载角色()
       }
    }
 }
-this.onMouseDown = function()
-{
-   if(_root.鼠标代理.命中目标(this))
-   {
-      被点击 = true;
-   }
-};
-this.onMouseUp = function()
-{
-   被点击 = false;
-};
 是否从门加载角色();
 ]]></script>
               </Actionscript>

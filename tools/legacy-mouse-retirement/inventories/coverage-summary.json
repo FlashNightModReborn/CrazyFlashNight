@@ -1,0 +1,53 @@
+{
+  "schema": "cfn438.asset-summary.v1",
+  "baseline": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "baseline_counts": {
+    "xfl_projects": 219,
+    "fla_files": 434,
+    "fla_parsed": 430,
+    "button_instances": 1179,
+    "legacy_nonbutton_scripts": 423,
+    "button_categories": {
+      "A": 6,
+      "B": 103,
+      "C": 626,
+      "D": 47,
+      "E": 397
+    }
+  },
+  "candidate_counts": {
+    "xfl_projects": 219,
+    "fla_files": 434,
+    "fla_parsed": 430,
+    "button_instances": 1173,
+    "legacy_nonbutton_scripts": 418,
+    "button_categories": {
+      "C": 729,
+      "D": 47,
+      "E": 397
+    }
+  },
+  "mutations": {
+    "files": 70,
+    "xfl_xml": 45,
+    "fla": 25,
+    "buttons_removed": 6,
+    "mixed_buttons_split": 103,
+    "frame_scripts_retired": 28
+  },
+  "candidate_nonbutton_native_handler_sites": 718,
+  "nonbutton_handler_note": "Candidate pass additionally enumerates native press/release callbacks on MovieClips. Baseline did not record this separate field; no zero-baseline claim.",
+  "baseline_legacy_button_sites": 147,
+  "candidate_legacy_button_sites": 38,
+  "candidate_nonproduction_fullmouse_frame_scripts": 3,
+  "candidate_production_fullmouse_frame_scripts": 0,
+  "original_xml_parse_failures": 2,
+  "parse_failure_nonproduction_projects": [
+    "flashswf/arts/new/收割者无人机"
+  ],
+  "additional_nonproduction_buttons_observed_via_attribute_projection": 1,
+  "strict_button_count_note": "1179/1173 count successfully parsed XML only. One additional native legacy Button in an unchanged E damaged export is explicitly recorded in source-parse-exceptions.json, not silently counted as a strict parse success.",
+  "source_evidence_only": true,
+  "native_compiled": false,
+  "native_executed": false
+}

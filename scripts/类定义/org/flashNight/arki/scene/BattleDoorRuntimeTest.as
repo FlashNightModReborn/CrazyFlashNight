@@ -201,7 +201,10 @@ class org.flashNight.arki.scene.BattleDoorRuntimeTest {
             _root.savePath="battle_door_native_fixture";_root.控制目标="hero";_root.关卡标志="wuxianguotu_1";
             _root.奔跑键=16;_root.暂停=false;_root.全鼠标控制=false;
             journey(holder,false,true,false);
+            // #438：残留旧标志不能恢复全鼠标行为，也不能关闭现役键盘承接。
+            _root.全鼠标控制=true;
             journey(holder,true,true,false);
+            _root.全鼠标控制=false;
             journey(holder,true,false,false);
             journey(holder,true,false,true);
         } catch (error) {

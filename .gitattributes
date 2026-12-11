@@ -439,3 +439,14 @@ launcher/app.manifest text eol=lf
 /scripts/类定义/org/flashNight/arki/unit/Action/Melee/Cf2TankBoss*.as -text whitespace=cr-at-eol
 
 /flashswf/arts/new/Codex素材源稿/统合61式/R01/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol
+
+# Issue #438 guards and source/fixture evidence bind exact bytes on Windows too.
+/scripts/tools/xfl/legacy_mouse.py text eol=lf
+/tools/legacy-mouse-retirement/** -text whitespace=cr-at-eol
+/docs/reports/CFN-438/** text eol=lf
+# These exact AS2 source bytes are bound by the #438 native publish closure.
+/scripts/引擎/引擎_lsy_常数.as text eol=lf
+/scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as text eol=lf
+/scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as text eol=lf
+/scripts/类定义/org/flashNight/arki/scene/StageManager.as text eol=lf
+/scripts/类定义/org/flashNight/arki/scene/BattleDoorRuntimeTest.as text eol=lf

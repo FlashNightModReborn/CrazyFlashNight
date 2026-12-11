@@ -1,0 +1,310 @@
+{
+  "schema": "cfn438.cloud-checks.v1",
+  "baseline": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "worktree_head": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "observed_utc": "2026-12-11T09:35:52.824711+00:00",
+  "evidence_level": "source_and_cloud_execution",
+  "native_compiled": false,
+  "native_executed": false,
+  "e2e_verified": false,
+  "promoted": false,
+  "cases": [
+    {
+      "name": "asset-unit",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tools/legacy-mouse-retirement/test_assets.py"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "asset-unit.log",
+      "log_sha256": "f2b4aff8a49f617456cdad30a39f1505ea0d2ad73d66ef045eb68c227e5010f6"
+    },
+    {
+      "name": "generator-guard",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tools/legacy-mouse-retirement/test_generator_guard.py"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "generator-guard.log",
+      "log_sha256": "cf8d3a2572a7898fcf32a4c2dd1445509b3d59e66061853243c4627f80695068"
+    },
+    {
+      "name": "source-as2",
+      "command": [
+        "node",
+        "tools/legacy-mouse-retirement/tests_as2.js"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": "\"passed\":73,\"failed\":0",
+      "status": "passed",
+      "log": "source-as2.log",
+      "log_sha256": "58dc375cd81eb3d61bb929c6223acee69a8dbf34ba9c6f941e238b3d021f50a8"
+    },
+    {
+      "name": "source-as2-baseline-counterexample",
+      "command": [
+        "node",
+        "tools/legacy-mouse-retirement/tests_as2.js",
+        "--ref",
+        "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1"
+      ],
+      "exit_code": 1,
+      "expected_exit": 1,
+      "expected_text": "\"passed\":54,\"failed\":19",
+      "status": "passed",
+      "log": "source-as2-baseline-counterexample.log",
+      "log_sha256": "aa973fdc6212653d2b29a28f087101cce15fd5d5c1cb62254bbe5f61981c94df"
+    },
+    {
+      "name": "frame-as2",
+      "command": [
+        "node",
+        "tools/legacy-mouse-retirement/as2_frame_tests.js"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": "\"passed\":49,\"failed\":0",
+      "status": "passed",
+      "log": "frame-as2.log",
+      "log_sha256": "addef6e3cc6cc74c88e1e2f3f7c26967484909df1cec70b6ccf7cd604494fb67"
+    },
+    {
+      "name": "frame-as2-baseline-counterexample",
+      "command": [
+        "node",
+        "tools/legacy-mouse-retirement/as2_frame_tests.js",
+        "--baseline"
+      ],
+      "exit_code": 1,
+      "expected_exit": 1,
+      "expected_text": "\"passed\":19,\"failed\":30",
+      "status": "passed",
+      "log": "frame-as2-baseline-counterexample.log",
+      "log_sha256": "aafb7b34535558fc20bad5b4990bea1f84d43cdfb9770a511fd3fd6755f51a74"
+    },
+    {
+      "name": "frame-candidate-identity",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tools/legacy-mouse-retirement/as2_frame_rules.py",
+        "--verify-candidate"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "frame-candidate-identity.log",
+      "log_sha256": "e0d91028d4976da6b44a62bfef8f0b2e66413d2e28f8df30582018fef4335404"
+    },
+    {
+      "name": "existing-door-input",
+      "command": [
+        "node",
+        "tools/test-battle-door-input.js"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "existing-door-input.log",
+      "log_sha256": "0dcd7a33d15c71c01cf7cc3fd4588829b2644904dd2b159df1c6c80b2be6b4e9"
+    },
+    {
+      "name": "existing-resource-transfer",
+      "command": [
+        "node",
+        "tools/resource-transfer/run-source-tests.js"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "existing-resource-transfer.log",
+      "log_sha256": "5a1dd5837525a894f00264870818af12c078d3955b63085339101749c58d145a"
+    },
+    {
+      "name": "native-fixture-structure",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tools/legacy-mouse-retirement/native-fixture/build_fixture.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "native-fixture-structure.log",
+      "log_sha256": "1f69781a088f37a6905be6716efee41488170b7522511d762a8602121adbdfb3"
+    },
+    {
+      "name": "asset-frozen-replay",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tools/legacy-mouse-retirement/retire_assets.py",
+        "--inventory",
+        "tools/legacy-mouse-retirement/inventories/asset-inventory.json.gz",
+        "--verify-base",
+        "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+        "--output",
+        "/workspace/scratch/9b54daac2b18/source/docs/reports/CFN-438/cloud-checks/asset-replay.json"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "asset-frozen-replay.log",
+      "log_sha256": "64b5d1d626e40a3eebdfe5e017139354f56e1596ebc5514d1c20a138c81349d1"
+    },
+    {
+      "name": "generator-determinism",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tools/legacy-mouse-retirement/verify_generators.py"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "generator-determinism.log",
+      "log_sha256": "870121e5ab993b9c24eeebecde32c26f01ab1f874487ed7e977dcb27f67ae9b4"
+    },
+    {
+      "name": "swf-closure-reachability",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "docs/reports/CFN-438/swf-closure-reachability.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "swf-closure-reachability.log",
+      "log_sha256": "378358ede7c45207f976306e0c1bb8e96424e3cca3cfe5d399a128058169705d"
+    },
+    {
+      "name": "swf-closure-source-less",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "docs/reports/CFN-438/swf-closure-source-less.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "swf-closure-source-less.log",
+      "log_sha256": "bfeea53e1aef44a8a5174513bac0a85c15752bc794d6bbe745ecfadf4c119aa0"
+    },
+    {
+      "name": "swf-closure",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "docs/reports/CFN-438/swf-closure.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "swf-closure.log",
+      "log_sha256": "8b09190be51e9ed46221dc6658474ebc9e73c541e2211c07f2f878d10831190b"
+    },
+    {
+      "name": "asloader-generate",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tools/build-asloader-modules.py"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "asloader-generate.log",
+      "log_sha256": "3185daaeda2e0688dfe1a909af10c81c4a4bd8d99d67ed2ce45157387fcfe9cd"
+    },
+    {
+      "name": "asloader-check",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tools/build-asloader-modules.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "asloader-check.log",
+      "log_sha256": "f80eb17e4de6e158f56c6a9816bec6c92610d038e8047760ed834c9f3539719c"
+    },
+    {
+      "name": "asloader-projects",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tools/build-asloader-modules.py",
+        "--check-projects"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "asloader-projects.log",
+      "log_sha256": "f80eb17e4de6e158f56c6a9816bec6c92610d038e8047760ed834c9f3539719c"
+    },
+    {
+      "name": "diff-whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expected_text": null,
+      "status": "passed",
+      "log": "diff-whitespace.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "source-boundaries",
+      "status": "passed",
+      "changed_as_files_with_BOM": [
+        "scripts/引擎/引擎_lsy_常数.as",
+        "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+        "scripts/类定义/org/flashNight/arki/scene/BattleDoorRuntimeTest.as",
+        "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+        "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+        "tools/legacy-mouse-retirement/native-fixture/movie/Probe.as"
+      ],
+      "BOM_failures": [],
+      "reviewed_asset_files": 70,
+      "changed_asset_files": 70,
+      "protected_path_changes": [],
+      "swf_written": false,
+      "boundary": "No .swf, Host source or listed pickup/transaction/input-owner implementation changed."
+    }
+  ],
+  "passed": 20,
+  "failed": 0
+}
