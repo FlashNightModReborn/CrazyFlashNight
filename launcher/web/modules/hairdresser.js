@@ -79,7 +79,7 @@ var HairdresserPanel = (function() {
         onRequestClose: requestClose,
         onForceClose: function() {
             cleanup();
-            toast('连接已断开，理发店已关闭。');
+            toast('连接已断开，理发店已关闭。', 'error', {persistAfterClose:true});
         }
     });
 
@@ -99,6 +99,7 @@ var HairdresserPanel = (function() {
 
     function createDOM() {
         _shellEl = makeNode('div', 'panel-scale-shell hairdresser-scale-shell appearance-service-shell');
+        _shellEl.setAttribute('data-feedback-host', '');
         return _shellEl;
     }
 
@@ -110,6 +111,7 @@ var HairdresserPanel = (function() {
         _rootEl.setAttribute('data-state', 'loading');
 
         var header = makeNode('header', 'hairdresser-header appearance-service-header');
+        header.setAttribute('data-feedback-anchor', '');
         var heading = makeNode('div', 'hairdresser-heading appearance-service-heading');
         heading.appendChild(makeNode('span', 'hairdresser-kicker appearance-service-kicker', '基地服务 / 免费造型'));
         var title = makeNode('h1', '', '理发店');
@@ -157,7 +159,7 @@ var HairdresserPanel = (function() {
         // portrait 到达前一律隐藏；旧 asLoader 不回传 portrait 时永远不出现。
         _previewModeEl.hidden = true;
         titleRow.appendChild(_previewModeEl);
-        titleRow.appendChild(makeNode('span', 'hairdresser-local-badge appearance-service-badge', '不会写入存档'));
+        titleRow.appendChild(makeNode('span', 'hairdresser-local-badge appearance-service-badge', '仅本地试戴'));
         pane.appendChild(titleRow);
 
         var stage = makeNode('div', 'hairdresser-preview-stage appearance-service-preview-stage');
@@ -231,7 +233,7 @@ var HairdresserPanel = (function() {
 
         _catalogEl = makeNode('div', 'hairdresser-catalog');
         _catalogEl.setAttribute('role', 'listbox');
-        _catalogEl.setAttribute('aria-label', 'AS2 权威发型目录');
+        _catalogEl.setAttribute('aria-label', '可选发型目录');
         _catalogEl.setAttribute('aria-busy', 'true');
         _catalogEl.setAttribute('data-density', _density);
         _catalogEl.addEventListener('click', onCatalogClick);
@@ -259,7 +261,7 @@ var HairdresserPanel = (function() {
         _summaryEl = makeNode('p', 'hairdresser-summary', NEUTRAL_SUMMARY);
         messages.appendChild(_summaryEl);
         var hint = makeNode('p', 'hairdresser-hint appearance-service-hint',
-            '目录点击只在浏览器中试戴；确认后才会提交当前选择。');
+            '点击目录仅预览效果；点击确认后才会更换发型。');
         messages.appendChild(hint);
         footer.appendChild(messages);
 
@@ -442,7 +444,7 @@ var HairdresserPanel = (function() {
                 _needsRefresh = true;
                 _errorText = errorMessage(error);
                 setStatus(reconciling
-                    ? '对账未完成，请重新同步。'
+                    ? '还没确认上次更换结果，请先查看结果。'
                     : '目录同步失败，请重试。', 'error');
                 refreshControls();
                 return;
@@ -467,8 +469,8 @@ var HairdresserPanel = (function() {
                 _reconcileExpected = '';
                 _selectedIndex = firstCatalogIndex(snapshot.currentHair);
                 setStatus(applied
-                    ? '已从最新存档状态确认更换成功。'
-                    : '最新状态显示更换未生效，未自动重试。',
+                    ? '已确认发型更换成功。'
+                    : '刚才的更换没有生效，发型保持原样，可重新选择。',
                     applied ? 'ready' : 'warning');
             } else {
                 _selectedIndex = firstCatalogIndex(snapshot.currentHair);
@@ -484,7 +486,7 @@ var HairdresserPanel = (function() {
         if (!callId && !callbackRan) {
             _snapshotBusy = false;
             _needsRefresh = true;
-            _errorText = '理发店会话尚未就绪。';
+            _errorText = '理发店尚未准备就绪，请稍后重试。';
             setStatus('目录同步失败，请重试。', 'error');
         }
         refreshControls();
@@ -902,7 +904,7 @@ var HairdresserPanel = (function() {
         _errorText = '';
         setStatus(_snapshot.catalog[index].identifier === _snapshot.currentHair
             ? '这是当前已保存的发型。'
-            : '本地试戴中；确认前不会写入游戏。', 'ready');
+            : '本地试戴中；确认前不会更改角色发型。', 'ready');
         refreshCatalogSelection();
         renderPreview();
         flashPreviewSwap();
@@ -1208,7 +1210,7 @@ var HairdresserPanel = (function() {
             if (isValidCommitSuccess(response, expected)) {
                 _snapshot.currentHair = response.currentHair;
                 _errorText = '';
-                setStatus('发型已更换并标记存档。', 'ready');
+                setStatus('发型已更换并保存。', 'ready');
                 if (window.BootstrapAudio) window.BootstrapAudio.cue('success');  // audio: authoritative commit ok
                 // A definitive authoritative write completes this short flow.
                 // Reuse the normal close lifecycle so Host pending cleanup,
@@ -1228,7 +1230,7 @@ var HairdresserPanel = (function() {
                 _needsReconcile = true;
                 _reconcileExpected = expected;
                 _errorText = '';
-                setStatus('提交结果未知，正在读取最新状态；不会自动重试。', 'reconcile');
+                setStatus('还不确定更换是否完成，正在查看最新结果；不会重复操作。', 'reconcile');
                 refreshControls();
                 refreshSnapshot(true);
                 return;
@@ -1238,15 +1240,15 @@ var HairdresserPanel = (function() {
             _needsRefresh = error === 'hair_not_found' || error === 'stale_state'
                 || error === 'catalog_invalid' || error === 'pricing_unsupported';
             if (window.BootstrapAudio) window.BootstrapAudio.cue('rejected');  // audio: 权威明确失败
-            setStatus('更换未提交，可检查后手动重试。', 'error');
+            setStatus('更换没有完成，发型保持原样，请稍后重试。', 'error');
             refreshControls();
         });
         issuing = false;
         if (!callId && !callbackRan) {
             _busy = false;
-            _errorText = '理发店会话尚未就绪。';
+            _errorText = '理发店尚未准备就绪，请稍后重试。';
             if (window.BootstrapAudio) window.BootstrapAudio.cue('illegal');  // audio: 本地未能发出（会话未就绪）
-            setStatus('更换未提交，可重新尝试。', 'error');
+            setStatus('更换没有发出，请稍后重试。', 'error');
             refreshControls();
         }
     }
@@ -1325,12 +1327,12 @@ var HairdresserPanel = (function() {
         if (_retryButton) {
             _retryButton.hidden = !(_needsRefresh || (_needsReconcile && !_snapshotBusy));
             _retryButton.disabled = _busy || _snapshotBusy;
-            _retryButton.textContent = _needsReconcile ? '重新对账' : '重新同步';
+            _retryButton.textContent = _needsReconcile ? '查看结果' : '重新同步';
         }
         if (_commitButton) {
             _commitButton.disabled = locked || !row || sameAsCurrent;
             _commitButton.textContent = _busy ? '确认中…'
-                : _needsReconcile ? '等待对账'
+                : _needsReconcile ? '待确认结果'
                 : sameAsCurrent ? '当前发型' : '确认更换';
         }
         if (_cancelButton) _cancelButton.disabled = _busy;
@@ -1384,26 +1386,28 @@ var HairdresserPanel = (function() {
 
     function errorMessage(error) {
         var messages = {
-            not_sent: '当前连接不可用，本次更换没有发出。',
-            disconnected: '与游戏的连接已断开。',
-            timeout: '游戏响应超时。',
-            client_timeout: '游戏响应超时。',
-            malformed_response: '游戏回包不完整，需要重新同步。',
-            invalid_response: '游戏回包无效，需要重新同步。',
-            reconcile_required: '上一次更换仍需对账。',
-            busy: '理发店正在处理另一项操作。',
+            not_sent: '没有连上游戏，这次更换发型没有发出，请稍后重试。',
+            disconnected: '与游戏的连接已断开，请稍后重试。',
+            timeout: '游戏响应超时，还不确定更换是否完成；请先查看结果，不要重复操作。',
+            client_timeout: '游戏响应超时，还不确定更换是否完成；请先查看结果，不要重复操作。',
+            malformed_response: '游戏没有正确回应，请刷新后重试。',
+            invalid_response: '游戏没有正确回应，请刷新后重试。',
+            reconcile_required: '上次更换结果还没确认，请先查看结果。',
+            busy: '理发店正在处理上一项操作，请稍等。',
             hair_not_found: '该发型已不在最新目录中，请重新同步。',
             stale_state: '当前发型已被其他操作修改，请重新同步后再选择。',
             catalog_invalid: '游戏中的发型目录不可用。',
-            pricing_unsupported: '目录含有当前 Web 理发店不支持的收费项。',
+            pricing_unsupported: '当前目录包含暂不支持的收费项目。',
             invalid_payload: '发型选择无效。',
             actor_unavailable: '当前角色暂不可用。',
             save_unavailable: '存档系统暂不可用。',
             refresh_unavailable: '角色装扮暂时无法刷新。',
-            unsupported_version: '理发店协议版本不匹配。',
+            unsupported_version: '界面与游戏版本不一致，请重启游戏后再试。',
             unsupported_cmd: '理发店不支持该操作。'
         };
-        return messages[error] || '操作失败，请稍后重试。';
+        return messages[error] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(error, {domain:'hairdresser', fallback:'更换发型没有完成，请稍后重试。'})
+            : '更换发型没有完成，请稍后重试。');
     }
 
     return {

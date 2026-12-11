@@ -1,0 +1,44 @@
+PASS albumLoop selects currently qualified rows only
+PASS all-grey album restores suppressed default BGM
+PASS qualification-only increment changes the next choice without rebuilding album metadata
+PASS playOnce returns to default even when both use the same URL
+PASS singleLoop ignores a natural-end notification
+PASS one available track may repeat with a new actual playback request
+PASS duplicate EOF cannot advance a pending replacement
+PASS late EOF cannot advance a newly started request
+PASS old and malformed runtime tuples cannot switch tracks
+PASS device recovery retains provenance and only current-tuple EOF can complete it
+PASS manual jukebox stop invalidates any later EOF
+PASS stage BGM that suppresses jukebox cannot advance its album
+PASS same-URL source handoff keeps playback identity and applies the new loop mode
+FAIL pending same-URL scene play can be superseded by a jukebox request
+AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+'bgm.as2.01234567-89ab-4cde-8f01-23456789abcd.1'
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:199:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:227:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL mode changes after device recovery reach the restored native source
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'play' !== 'set_loop'
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:212:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:227:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+PASS shared album index still contains unqualified metadata for scene callers
+{"source":"working-tree","evidence":"AS2 source-body oracle","total":16,"passed":14,"failed":2}
+JukeboxLifecycleTest Tests Passed: 22
+JukeboxLifecycleTest Tests Failed: 0

@@ -1,0 +1,261 @@
+﻿import org.flashNight.arki.component.Buff.*;
+
+/**
+ * #396 focused native logic suite. Runs production Combo/BuffManager classes.
+ * This suite is not the things0 timeline/attachMovie first-frame acceptance;
+ * those remain separately required in the native handoff matrix.
+ */
+class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
+    public static var passedCount:Number = 0;
+    public static var failedCount:Number = 0;
+
+    private static function check(condition:Boolean, message:String):Void {
+        if (condition) passedCount++;
+        else {
+            failedCount++;
+            trace("[TEST_FAIL] ComboContractTest " + message);
+        }
+    }
+
+    private static function near(actual:Number, expected:Number, message:String):Void {
+        check(Math.abs(actual - expected) < 0.000001, message + " actual=" + actual + " expected=" + expected);
+    }
+
+    private static function createUnit():Object {
+        var unit:Object = {刀属性:{power:100}, 空手攻击力:137, 内力:239};
+        unit.buffManager = new BuffManager(unit);
+        return unit;
+    }
+
+    /** Full history backwards scan is independent of the production recurrence. */
+    private static function suffix(history:Array):Number {
+        var seen:Object = {};
+        var length:Number = 0;
+        for (var i:Number = history.length - 1; i >= 0; i--) {
+            var key:String = "skill_" + history[i];
+            if (seen[key] === true) break;
+            seen[key] = true;
+            length++;
+        }
+        return Math.min(5, length);
+    }
+
+    private static function sequence(api:Object, text:String):Void {
+        var unit:Object = createUnit();
+        var history:Array = [];
+        var count:Number = 0;
+        for (var i:Number = 0; i < text.length; i++) {
+            var skill:String = text.charAt(i);
+            history.push(skill);
+            var unique:Number = suffix(history);
+            count = Math.min(20, count == 0 ? 1 : count + unique - 1);
+            api.record(unit, skill);
+            var current:Object = api.getCurrent(unit);
+            check(current != null && current.count == count, text + " stack " + i);
+            check(current["streak"] == unique, text + " suffix " + i);
+            check(current.getPrimaryTimer().getRemaining() == 600, text + " timer " + i);
+        }
+        unit.buffManager.destroy();
+    }
+
+    private static function rules(api:Object):Void {
+        var samples:Array = ["A", "AAAA", "ABABABABABABABABABAB", "ABCABCABCAB", "ABCDABCDA", "ABCDEABC", "ABCBD", "ABAC", "ABCCD"];
+        for (var i:Number = 0; i < samples.length; i++) sequence(api, samples[i]);
+
+        var unit:Object = createUnit();
+        api.record(unit, "A");
+        var first:Object = api.getCurrent(unit);
+        unit.buffManager.update(17);
+        api.record(unit, "A");
+        check(api.getCurrent(unit) === first, "same skill reuses Meta identity");
+        check(first.count == 1 && first["streak"] == 1, "same skill no stack and suffix one");
+        check(first.getPrimaryTimer().getRemaining() == 600, "same skill refreshes 600 frames");
+        for (i = 0; i < 30; i++) api.record(unit, i % 2 == 0 ? "B" : "A");
+        var full:Object = api.getCurrent(unit);
+        api.record(unit, "C");
+        check(api.getCurrent(unit) === full && full.count == 20, "full novel skill reuses Meta");
+        unit.buffManager.update(600);
+        api.record(unit, "D");
+        check(api.getCurrent(unit) !== full && api.getCurrent(unit).count == 1, "expired pending state starts first stack");
+        api.clear(unit);
+        api.record(unit, "E");
+        check(api.getCurrent(unit).count == 1, "clear then immediate first stack");
+        unit.buffManager.destroy();
+    }
+
+    private static function detonation(api:Object, blade:Boolean):Void {
+        var levels:Array = [0, 1, 20];
+        for (var j:Number = 0; j < levels.length; j++) {
+            var count:Number = levels[j];
+            var unit:Object = createUnit();
+            for (var i:Number = 0; i < count; i++) api.record(unit, i % 2 == 0 ? "A" : "B");
+            var initial:Object = api.getCurrent(unit);
+            if (blade) near(api.virtualPowerMultiplier(unit), 1 + count * 0.02, "virtual knife reads normal authoritative Pod");
+            var burst:Object = api.beginDetonation(unit);
+            if (blade) near(api.virtualPowerMultiplier(unit), 1 + count * 0.04, "virtual knife reads burst authoritative Pod");
+            if (count == 0) {
+                check(burst == null, "zero stack does not manufacture burst");
+            } else {
+                check(burst === initial, "burst owns original exact instance");
+                check(burst.getPrimaryTimer() == null, "burst hides normal countdown");
+                if (blade) near(unit.刀属性.power, 100 * (1 + count * 0.04), "blade burst contribution");
+                else {
+                    near(burst.getSkillMultiplier(), 1 + count * 0.01, "fist own skill multiplier");
+                    check(unit.空手攻击力 == 137 && unit.内力 == 239, "fist global attributes unchanged");
+                }
+                unit.buffManager.update(701);
+                check(api.getCurrent(unit) === burst, "legal burst has no 700-frame expiry");
+                api.record(unit, "X");
+                check(api.getCurrent(unit).count == count, "active burst excludes stacking");
+                check(api.rollbackDetonation(unit, burst), "failed attach rollback");
+                check(api.getCurrent(unit) === initial && initial.getPrimaryTimer().getRemaining() == 600, "rollback identity and remaining time");
+                if (blade) near(unit.刀属性.power, 100 * (1 + count * 0.02), "rollback normal contribution");
+                if (blade) near(api.virtualPowerMultiplier(unit), 1 + count * 0.02, "virtual knife follows rollback");
+                burst = api.beginDetonation(unit);
+                check(api.finish(unit, burst), "exact instance finish");
+                if (blade) near(api.virtualPowerMultiplier(unit), 1, "virtual knife neutral after finish");
+                api.record(unit, "N");
+                var next:Object = api.getCurrent(unit);
+                check(next.count == 1, "new first stack immediately after finish");
+                check(!api.finish(unit, burst) && api.getCurrent(unit) === next, "late finish cannot clear new instance");
+            }
+            unit.buffManager.destroy();
+        }
+    }
+
+    private static function managerBoundaries():Void {
+        var blade:Object = org.flashNight.arki.unit.Action.Skill.BladeCombo;
+        var fist:Object = org.flashNight.arki.unit.Action.Skill.FistCombo;
+        var unit:Object = createUnit();
+        blade.record(unit, "A");
+        blade.record(unit, "B");
+        fist.record(unit, "X");
+        unit.buffManager.update(31);
+        fist.record(unit, "Y");
+        check(blade.getCurrent(unit).getPrimaryTimer().getRemaining() == 569, "independent blade timer");
+        check(fist.getCurrent(unit).getPrimaryTimer().getRemaining() == 600, "independent fist timer");
+        unit.buffManager.addBuffImmediate(new PodBuff("刀属性.power", BuffCalculationType.MULTIPLY, 1.5), "fixture.other");
+        near(unit.刀属性.power, 154, "multiply bucket aggregation retained");
+        var current:Object = blade.getCurrent(unit);
+        unit.buffManager.removeBuff("skill.weapon.bladeCombo");
+        check(unit.buffManager.getBuffById("skill.weapon.bladeCombo") === current, "pending lookup remains old until commit");
+        check(unit.buffManager.removeBuffIfCurrent("skill.weapon.bladeCombo", current), "exact immediate removal drains pending");
+        blade.record(unit, "N");
+        check(blade.getCurrent(unit).count == 1, "pending removal cannot swallow new first stack");
+        unit.buffManager.destroy();
+    }
+
+    /** Child-Pod remove callbacks run before the parent Meta is unlinked. */
+    private static function removalReentry():Void {
+        var blade:Object = org.flashNight.arki.unit.Action.Skill.BladeCombo;
+        var unit:Object = createUnit();
+        blade.record(unit, "A");
+        var burst:Object = blade.beginDetonation(unit);
+        var observation:Object = {called:false, allowed:true};
+        unit.buffManager.eventDispatcher.subscribe("remove", function(id:String):Void {
+            if (!observation.called && id != "skill.weapon.bladeCombo") {
+                observation.called = true;
+                observation.allowed = unit.buffManager.canCommitImmediately();
+                blade.record(unit, "denied");
+            }
+        }, unit.buffManager);
+        blade.finish(unit, burst);
+        check(observation.called && !observation.allowed, "child-Pod removal is a commit barrier");
+        check(blade.getCurrent(unit) == null, "no orphan Meta during removal callback");
+        near(unit.刀属性.power, 100, "finished value is fully restored");
+        blade.record(unit, "N");
+        check(blade.getCurrent(unit).count == 1, "normal next action commits after removal");
+        unit.buffManager.destroy();
+    }
+
+    /** Native AS2 execution of the same real routing adapter used by production. */
+    private static function executionTransactions():Void {
+        var execution:Object = org.flashNight.arki.unit.Action.Skill.ComboExecution;
+        var blade:Object = org.flashNight.arki.unit.Action.Skill.BladeCombo;
+        var runtime:Object = org.flashNight.arki.unit.UnitComponent.Routing.RoutingRuntime;
+        var attach:Object = org.flashNight.arki.unit.UnitComponent.Routing.ContainerAttachAction;
+        var savedControl = _root.控制目标;
+        var savedFns:Object = _root.技能函数;
+        _root.控制目标 = "comboLogicFixture";
+        var missing:Boolean = false;
+        var preload:Number = 0;
+        var behavior:Function = function(name:String):Void {
+            if (execution.routeStarted(this, name)) attach.attach(this, "skill", name, {});
+        };
+        _root.技能函数 = {释放行为:{默认:behavior}};
+        runtime.setAttachMovieAdapterForTest({attachMovie:function(parent, linkage:String, name:String, depth:Number, init:Object):Object {
+            if (missing) return undefined;
+            var man:Object = {_parent:parent};
+            for (var key:String in init) man[key] = init[key];
+            parent.man = man;
+            preload++;
+            check(man.__comboExecution === parent.__comboExecution && !man.__comboExecution.attached,
+                "adapter receives execution identity before afterAttach");
+            near(parent.刀属性.power, 104, "adapter observes burst before first native producer");
+            return man;
+        }});
+        try {
+            var unit:Object = createUnit();
+            unit._name = "comboLogicFixture";unit.兵种 = "主角-男";unit.mp = 100;
+            blade.record(unit, "A");
+            check(execution.release(unit, "龙斩", 1, 10, 65, behavior, false), "actual adapter release succeeds");
+            check(preload == 1 && unit.mp == 90, "successful release attaches and debits once");
+            var oldToken:Object = unit.__comboExecution;
+            execution.finishCurrent(unit);
+            check(blade.getCurrent(unit) == null, "execution completion consumes exact burst");
+            blade.record(unit, "N");
+            var normal:Object = blade.getCurrent(unit);
+            execution.finish(unit, oldToken);
+            check(blade.getCurrent(unit) === normal, "old execution cannot consume next round");
+            unit.buffManager.update(37);
+            missing = true;
+            check(!execution.release(unit, "龙斩", 1, 10, 65, behavior, false), "missing native adapter aborts");
+            check(unit.mp == 90 && blade.getCurrent(unit) === normal && !normal.isDetonated(), "missing adapter restores original normal and MP");
+            check(normal.getPrimaryTimer().getRemaining() == 563, "missing adapter preserves remaining time");
+            var threw:Boolean = false;
+            try {execution.release(unit, "龙斩", 1, 10, 65, function():Void {throw new Error("fixture");}, false);}
+            catch (fault) {threw = true;}
+            check(threw && unit.__comboReleasePending == null && unit.mp == 90, "throw propagates without permanent lock or cost");
+            unit.buffManager.destroy();
+
+            // setRate invokes this real manager callback while beginDetonation's
+            // RHS has not yet assigned the returned instance to the token.
+            unit = createUnit();unit.buffManager.destroy();
+            unit._name = "comboLogicFixture";unit.兵种 = "主角-男";unit.mp = 100;
+            var interrupted:Boolean = false;
+            unit.buffManager = new BuffManager(unit, {onPropertyChanged:function(property:String, value:Number):Void {
+                if (property == "刀属性.power" && value > 103 && !interrupted) {
+                    interrupted = true;
+                    execution.finishCurrent(unit);
+                }
+            }});
+            blade.record(unit, "A");normal = blade.getCurrent(unit);unit.buffManager.update(37);
+            missing = false;
+            check(!execution.release(unit, "龙斩", 1, 10, 65, behavior, false), "property-callback interruption aborts preparation");
+            check(interrupted && !normal.isDetonated() && unit.mp == 100, "RHS callback rolls back burst and cost");
+            check(normal.getPrimaryTimer().getRemaining() == 563, "RHS callback retains normal deadline");
+            near(unit.刀属性.power, 102, "RHS callback restores normal knife power");
+            unit.buffManager.destroy();
+        } finally {
+            runtime.clearAttachMovieAdapterForTest();
+            _root.控制目标 = savedControl;
+            _root.技能函数 = savedFns;
+        }
+    }
+
+    public static function runAllTests():Void {
+        passedCount = 0;
+        failedCount = 0;
+        var blade:Object = org.flashNight.arki.unit.Action.Skill.BladeCombo;
+        var fist:Object = org.flashNight.arki.unit.Action.Skill.FistCombo;
+        rules(blade);
+        rules(fist);
+        detonation(blade, true);
+        detonation(fist, false);
+        managerBoundaries();
+        removalReentry();
+        executionTransactions();
+        trace("ComboContractTest Tests Passed: " + passedCount);
+        trace("ComboContractTest Tests Failed: " + failedCount);
+    }
+}

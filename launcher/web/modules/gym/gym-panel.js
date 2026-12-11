@@ -763,7 +763,7 @@
             setNotice('请先核实上次结算，再决定是否重试保存。', 'warning');
         } else if (data.phase === 'needs_reconcile') {
             session.phase = 'needs_reconcile';
-            setNotice('结算回执不确定，请核实本次结果。', 'warning');
+            setNotice('还不确定本次结算是否完成，不会重复扣费；请先核实结果。', 'warning');
         } else if (data.phase === 'save_pending') {
             session.phase = 'save_pending';
             setNotice('奖励已应用但尚未保存；请重试保存，退出游戏可能丢失本次结果。', 'warning');
@@ -814,7 +814,12 @@
             panel_instance_expired:'面板已过期', reconcile_required:'需要先核实上次结算',
             busy:'正在处理上一项操作'
         };
-        return labels[code] || '请稍后重试或重新打开面板';
+        var key = String(code || '');
+        if (Object.prototype.hasOwnProperty.call(labels, key)) return labels[key];
+        if (typeof PlayerCopy !== 'undefined' && PlayerCopy && PlayerCopy.isKnown(key)) {
+            return PlayerCopy.text(key, {domain:'gym', fallback:'请稍后重试或重新打开面板'});
+        }
+        return '请稍后重试或重新打开面板';
     }
 
     function handleResponse(data) {
@@ -1303,7 +1308,7 @@
                     kind:'gym-help',
                     title:'健身训练规则',
                     message:'完成才扣费 · 中途退出不计',
-                    detail:'开始训练只建立临时会话，不立即扣费；倒计时结束后由游戏统一核验、扣费并发放奖励。\n切换项目、关闭面板或退出游戏都会取消未完成的训练：不扣费、不发奖，已进行时间清零。\n窗口失焦或最小化时计时暂停，回到本面板自动继续。\n属性到达上限后仍可付费训练，完成时转为经验。\n保存失败时可原地重试保存，不会重复扣费或发奖。',
+                    detail:'开始训练时不会立即扣费；倒计时结束后由游戏统一核验、扣费并发放奖励。\n切换项目、关闭面板或退出游戏都会取消未完成的训练：不扣费、不发奖，已进行时间清零。\n窗口失焦或最小化时计时暂停，回到本面板自动继续。\n属性到达上限后仍可付费训练，完成时转为经验。\n保存失败时可原地重试保存，不会重复扣费或发奖。',
                     ariaLabel:'健身训练规则说明',
                     actions:[{ id:'close', label:'知道了', primary:true, audioCue:'back' }]
                 }

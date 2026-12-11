@@ -242,6 +242,9 @@ launcher/app.manifest text eol=lf
 /tools/portrait-pilot/evidence/direct-portraits-20261013/** -text whitespace=cr-at-eol
 /launcher/web/assets/enemy-portraits/manifest.json text eol=lf
 /launcher/web/assets/enemy-portraits/promotion-receipt.json text eol=lf
+# Content-addressed portrait SVGs use the exact LF bytes recorded by the manifest.
+/launcher/web/assets/enemy-portraits/subjects/*.svg text eol=lf
+/tools/portrait-pilot/evidence/t600-portraits-20261210/*.json text eol=lf
 
 /launcher/web/assets/enemy-portraits/subjects/d7ee6408d7002434551c9199.svg text eol=lf
 /launcher/web/assets/enemy-portraits/subjects/71b05395461cdd12127e289a.svg text eol=lf

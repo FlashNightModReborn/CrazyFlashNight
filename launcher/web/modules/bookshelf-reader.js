@@ -86,7 +86,6 @@
         this.edgePull = 0;
         this.edgeResetTimer = 0;
         this.lastWheelTurnAt = 0;
-        this.hudToastTimer = 0;
         this.stripObserver = null;
         this.stripRange = null;
         this.stripMounted = new Map();
@@ -147,7 +146,6 @@
             + '<button type="button" class="bs-click-zone is-prev" data-reader="zone-prev" aria-label="上一页" hidden><span>‹</span></button>'
             + '<button type="button" class="bs-click-zone is-next" data-reader="zone-next" aria-label="下一页" hidden><span>›</span></button>'
             + '<div class="bs-reader-progress" aria-hidden="true"><span class="bs-reader-progress-fill" data-reader="progress-fill"></span></div>'
-            + '<div class="bs-reader-hud-toast" data-reader="hud-toast" role="status" aria-live="polite" hidden></div>'
             + '<div class="bs-focus-hud" data-reader="focus-hud" aria-hidden="true">'
             + '<span class="bs-focus-hud-dot" aria-hidden="true"></span>'
             + '<span class="bs-focus-hud-detail" data-reader="focus-hud-detail"></span>'
@@ -366,12 +364,16 @@
     };
 
     Reader.prototype.showHudToast = function(text) {
-        var node = this.get('hud-toast');
-        if (!node || !text) return;
-        clearTimeout(this.hudToastTimer);
-        node.textContent = text;
-        node.hidden = false;
-        this.hudToastTimer = setTimeout(function() { node.hidden = true; }, 1350);
+        if (!text) return;
+        if (root.Toast && typeof root.Toast.add === 'function') {
+            try {
+                root.Toast.add(text, 'info', {
+                    domain: 'bookshelf',
+                    sourceKey: 'bookshelf-reader-hud',
+                    durationMs: 1350
+                });
+            } catch (_) {}
+        }
     };
 
     Reader.prototype.stepFont = function(delta) {
@@ -649,6 +651,8 @@
         this.host.dataset.theme = this.themeValue;
         this.host.dataset.zoom = this.zoomValue;
         this.host.dataset.comicMode = this.comicMode;
+        if (this.themeValue === 'paper') this.host.setAttribute('data-feedback-theme', 'paper');
+        else this.host.removeAttribute('data-feedback-theme');
         this.host.classList.toggle('is-dim-dark', this.dimDark && this.themeValue !== 'paper');
 
         this.content.style.setProperty('--reader-font-size', this.fontValue + 'px');
@@ -1107,7 +1111,6 @@
         this.resetEdgePull();
         this.disconnectStripObserver();
         this.media.stop();
-        clearTimeout(this.hudToastTimer);
         if (this.pending) this.pending.abort(); this.pending = null;
         if (this.scrollFrame != null) cancelAnimationFrame(this.scrollFrame); this.scrollFrame = null;
     };

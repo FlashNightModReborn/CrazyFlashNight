@@ -1,0 +1,82 @@
+{
+  "cwd": "/workspace/scratch/e687f2864268/CrazyFlashNight",
+  "sdk": "10.0.300",
+  "executable": "/workspace/scratch/e687f2864268/.dotnet-10.0.300/dotnet",
+  "environment": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_NOLOGO": "1"
+  },
+  "baseline": "674ea5d7213d72da167f55bb6ee930c4975fe793",
+  "source_identity_note": "Remote candidate tree was verified byte-identical to the source/test tree built locally. Final committed Windows CI evidence is recorded separately in the report.",
+  "commands": [
+    {
+      "name": "sdk",
+      "command": "/workspace/scratch/e687f2864268/.dotnet-10.0.300/dotnet --info",
+      "result": "SDK 10.0.300 / MSBuild 18.6.3 / Runtime 10.0.8; official SHA-512 matched"
+    },
+    {
+      "name": "restore",
+      "command": "dotnet restore launcher/tests/Launcher.Tests.csproj -p:EnableWindowsTargeting=true --verbosity minimal",
+      "exit_code": 0,
+      "log": "baseline-restore.log",
+      "log_sha256": "0f32cd52b298f125edb18ceb4e72dc711a680a243aca1886829bd36496e0c3e3"
+    },
+    {
+      "name": "portable",
+      "command": "dotnet test launcher/tests/RecoveryLifecycle.Host/RecoveryLifecycle.Host.csproj -c Release --logger \"console;verbosity=normal\" --logger trx --results-directory /workspace/scratch/e687f2864268/test-build-evidence/portable",
+      "exit_code": 0,
+      "cases": 20,
+      "passed": 20,
+      "failed": 0,
+      "log": "portable-test.log",
+      "scope": "direct shared production transaction; no WinForms/WGC/Flash",
+      "log_sha256": "e04df112dd84c48c88a5cb32866c5c8aa1e0d2d5e5a68c3d0954deacd93fb036"
+    },
+    {
+      "name": "core",
+      "command": "dotnet build launcher/CRAZYFLASHER7MercenaryEmpire.csproj -c Release --no-restore -p:EnableWindowsTargeting=true --verbosity minimal",
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 48,
+      "log": "candidate-core-build.log",
+      "scope": "cross compiled Windows Core only; no immutable Runtime bundle",
+      "log_sha256": "1ac7a424025a767492dcc5bba7ea6e36813c61046093ad87baddcb5649f38bd9"
+    },
+    {
+      "name": "tests",
+      "command": "dotnet build launcher/tests/Launcher.Tests.csproj -c Release --no-restore -p:EnableWindowsTargeting=true --verbosity minimal",
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 158,
+      "log": "candidate-tests-build.log",
+      "scope": "compiled Windows test assembly; not executed on Linux",
+      "log_sha256": "60bb7b4a80f4f76447fff6c88d081e82f14e6b6c0225cd20cd58820f559effbb"
+    },
+    {
+      "name": "tests_after_shared_repaint_receipt",
+      "command": "dotnet build launcher/tests/Launcher.Tests.csproj -c Release --no-restore -p:EnableWindowsTargeting=true --verbosity minimal",
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 158,
+      "elapsed": "00:00:41.81",
+      "log": "candidate-tests-latest-build.log",
+      "scope": "Compiled shared candidate during construction, including AwaitRecoveryPaint production changes; not final SHA and not Windows execution",
+      "log_sha256": "843fa74889aa2ce09a544f93b2af27959f4630276e07bf86a72473ca281c5076"
+    },
+    {
+      "name": "final_crossbuild",
+      "command": "dotnet build launcher/tests/Launcher.Tests.csproj -c Release --no-restore -p:EnableWindowsTargeting=true --verbosity minimal",
+      "exit_code": 0,
+      "warnings": 2,
+      "errors": 0,
+      "log": "candidate-final-crossbuild.log",
+      "log_sha256": "dbd0c3bfffefb78c32cfad60ba7411fb6d502645750f4696e2459c335d5cc791",
+      "input_list_sha256": "7de9b1518aa388d541f373bc43eebb492a102c7f6516bb1f257c6c3c52376b88",
+      "input_bytes_unchanged_during_build": true,
+      "scope": "Final controller/panel shared worktree cross-compilation; Windows behavior and committed identity remain CI gates"
+    }
+  ],
+  "remote_production_commit": "a5ecde83ccfae95fce0769dc7276e772ec3f3152",
+  "tree_sha": "7bc7314df4c1e0bcc13edb470babcee85c00880d",
+  "remote_tree_verified_equal_to_local": true
+}

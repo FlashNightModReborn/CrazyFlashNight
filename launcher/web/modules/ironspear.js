@@ -108,9 +108,11 @@ var IronspearPanel = (function() {
     function buildDOM() {
         _el = document.createElement('div');
         _el.className = 'isp-panel';
+        _el.setAttribute('data-feedback-host', '');
 
         var header = document.createElement('header');
         header.className = 'isp-header';
+        header.setAttribute('data-feedback-anchor', '');
         var totem = document.createElement('img');
         totem.className = 'isp-totem';
         totem.src = TOTEM_SRC;
@@ -211,7 +213,7 @@ var IronspearPanel = (function() {
             if (generation !== _generation || !_el) return;
             if (!response || !response.success) {
                 setStatus('接入失败', 'error');
-                toast(errorMessage(response && response.error));
+                toast(errorMessage(response && response.error), 'error', {code:response && response.error, domain:'ironspear'});
                 renderDoc(); return;
             }
             _snapshot = response;
@@ -259,7 +261,7 @@ var IronspearPanel = (function() {
         });
         if (!callId) {
             setStatus('接入失败', 'error');
-            toast('合成通道不可用，请关闭后重试。');
+            toast('合成通道不可用，请关闭后重试。', 'error', {code:'not_sent', domain:'ironspear'});
         }
     }
 
@@ -368,7 +370,7 @@ var IronspearPanel = (function() {
                 var errMsg = errorMessage(response && response.error);
                 _preview = null;
                 _commitFeedback = errMsg;
-                toast(errMsg, 'error');
+                toast(errMsg, 'error', {code:response && response.error, domain:'ironspear'});
             } else {
                 _preview = response;
             }
@@ -425,7 +427,7 @@ var IronspearPanel = (function() {
             }
             var errMsg = errorMessage(response && response.error);
             cue('rejected');
-            toast(errMsg, 'error', {silent:true});
+            toast(errMsg, 'error', {silent:true, code:response && response.error, domain:'ironspear'});
             _commitFeedback = errMsg;
             _preview = null;
             renderDoc();
@@ -955,15 +957,12 @@ var IronspearPanel = (function() {
         var messages = {category_not_found:'未找到铁枪会订单分类。', recipe_not_found:'工契已变化。',
             item_not_found:'未找到该用料或成品。', level_locked:'资历与逆向等级不足。',
             infrastructure_locked:'工位未就绪，请先在基地建造。',
-            material_missing:'用料不足。', insufficient_money:'金币不足。',
-            insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
-            stale_state:'物品状态已变化，请重新核验。', batch_not_supported:'该品目只能逐件交付。',
+            material_missing:'用料不足。', batch_not_supported:'该品目只能逐件交付。',
             mod_return_failed:'已装插件无法安全返还。请换用未装插件的装备，或在战备箱备好后启用直扣。',
-            busy:'工位正在处理另一项订单。', reconcile_required:'上次交付结果需要重新核对。',
-            stale_snapshot:'订单簿已更新，请重新接入。',
-            malformed_response:'回包不完整。', timeout:'节点响应超时。',
-            client_timeout:'节点响应超时。', disconnected:'连接已断开。'};
-        return messages[error] || '订单执行失败，请重试。';
+            stale_snapshot:'订单簿已更新，请重新接入。'};
+        return messages[error] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(error, {domain:'ironspear', fallback:'订单执行失败，请重试。'})
+            : '订单执行失败，请重试。');
     }
 
     function toast(message, severity, opts) { if (_host && _host.toast) _host.toast(message, severity, opts); }

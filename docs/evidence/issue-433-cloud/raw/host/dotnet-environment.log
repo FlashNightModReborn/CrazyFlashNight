@@ -1,0 +1,44 @@
+.NET SDK:
+ Version:           10.0.300
+ Commit:            caa81fa497
+ Workload version:  10.0.300-manifests.b47d7e23
+ MSBuild version:   18.6.3+caa81fa49
+
+Runtime Environment:
+ OS Name:     debian
+ OS Version:  13
+ OS Platform: Linux
+ RID:         linux-x64
+ Base Path:   /workspace/scratch/e687f2864268/.dotnet-10.0.300/sdk/10.0.300/
+
+.NET workloads installed:
+There are no installed workloads to display.
+Configured to use workload sets when installing new manifests.
+No workload sets are installed. Run "dotnet workload restore" to install a workload set.
+
+Host:
+  Version:      10.0.8
+  Architecture: x64
+  Commit:       94ea82652c
+
+.NET SDKs installed:
+  10.0.300 [/workspace/scratch/e687f2864268/.dotnet-10.0.300/sdk]
+
+.NET runtimes installed:
+  Microsoft.AspNetCore.App 10.0.8 [/workspace/scratch/e687f2864268/.dotnet-10.0.300/shared/Microsoft.AspNetCore.App]
+  Microsoft.NETCore.App 10.0.8 [/workspace/scratch/e687f2864268/.dotnet-10.0.300/shared/Microsoft.NETCore.App]
+
+Other architectures found:
+  None
+
+Environment variables:
+  Not set
+
+global.json file:
+  /workspace/scratch/ed1c0d924bba/cfn-433/global.json
+
+Learn more:
+  https://aka.ms/dotnet/info
+
+Download .NET:
+  https://aka.ms/dotnet/download

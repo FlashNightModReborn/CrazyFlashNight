@@ -13,14 +13,18 @@
         enter_refused:'暂时无法进入该关卡。',
         stage_config_unavailable:'关卡资料尚未就绪，请稍后重试。',
         stage_config_failed:'关卡资料读取失败，请重新打开选关界面。',
-        disconnected:'游戏连接已断开，请恢复连接后再试。',
-        not_sent:'请求未能发送，请再试一次。',
-        timeout:'进入结果未确认，请观察游戏状态后再操作。',
-        client_timeout:'进入结果未确认，请观察游戏状态后再操作。',
-        malformed_response:'暂时无法确认进入结果，请观察游戏状态。',
-        busy:'上一个进入请求仍在处理中。',
-        panel_instance_expired:'面板已失效，请从彩蛋地图的电脑重新打开。'
+        timeout:'还不确定是否已进入关卡，请先查看游戏画面，不要重复操作。',
+        client_timeout:'还不确定是否已进入关卡，请先查看游戏画面，不要重复操作。',
+        malformed_response:'游戏没有正确回应，请先查看游戏画面后再操作。',
+        panel_instance_expired:'界面内容已过期，请从彩蛋地图的电脑重新打开。'
     };
+    function errorText(code, fallback) {
+        if (code && errors[code]) return errors[code];
+        if (typeof PlayerCopy !== 'undefined' && PlayerCopy && typeof PlayerCopy.text === 'function') {
+            return PlayerCopy.text(code, {domain:'stage-select', fallback:fallback});
+        }
+        return fallback;
+    }
     function byId(id) { return element.querySelector('#egg-' + id); }
     function cue(name) { if (window.BootstrapAudio) window.BootstrapAudio.cue(name); }
     function status(text) { if (element) byId('status').textContent = text; }
@@ -193,7 +197,7 @@
                 return;
             }
             phase = 'error';
-            status(errors[result && result.error] || '关卡资料暂时不可用，请重新打开。');
+            status(errorText(result && result.error, '关卡资料暂时不可用，请重新打开。'));
         });
     }
     function confirmEnter() {
@@ -206,9 +210,9 @@
             if (outcome && outcome.success) { requestClose(); return; }
             cancelConfirm();
             if (result && result.enterUnknown) {
-                status('进入结果未确认，请观察游戏状态后再操作。');
+                status('还不确定是否已进入关卡，请先查看游戏画面，不要重复操作。');
             } else {
-                status(errors[outcome && outcome.error || result && result.error] || '暂时无法进入该关卡。');
+                status(errorText(outcome && outcome.error || result && result.error, '暂时无法进入该关卡。'));
             }
         });
     }
@@ -226,7 +230,7 @@
         try { sent = Bridge.send({type:'panel', panel:'egg-stage-select', cmd:'close', panelInstanceId:instance}) !== false; } catch (_) {}
         if (!sent) {
             phase = 'editing'; shell.classList.remove('egg-exiting');
-            status('关闭请求未能发送，请再试一次。');
+            status('暂时无法关闭界面，请再试一次。');
             return;
         }
         cue('back'); Panels.close();

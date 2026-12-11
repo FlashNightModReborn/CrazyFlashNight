@@ -83,12 +83,17 @@
             busy:'库存正在处理另一项操作，请稍候。',
             invalid_slot:'目标槽位无效或已变化。',
             insufficient_quantity:'物品数量不足，无法转移。',
-            client_timeout:'库存响应超时，请重试。',
-            timeout:'库存响应超时，请重试。',
+            client_timeout:'游戏响应超时，还不确定操作是否完成；请先查看结果，不要重复操作。',
+            timeout:'游戏响应超时，还不确定操作是否完成；请先查看结果，不要重复操作。',
             disconnected:'连接已断开，请重试。',
             inventory_refresh_failed:'库存同步失败，请重试。'
         };
-        return map[String(error || '')] || '操作失败，请重试。';
+        var key = String(error || '');
+        if (Object.prototype.hasOwnProperty.call(map, key)) return map[key];
+        if (typeof PlayerCopy !== 'undefined' && PlayerCopy) {
+            return PlayerCopy.text(key, {domain:'inventory', fallback:'操作失败，请重试。'});
+        }
+        return '操作失败，请重试。';
     }
 
     function resolveExactSourceSlot(item, source, resolveSlot) {
@@ -379,7 +384,7 @@
                     if (!result.success) {
                         var request = options.getRequest(containerId);
                         controls.setFilterKey(request ? request.filterKey : 'all');
-                        options.toast(containerId + '筛选失败，请重试。');
+                        options.toast(containerId + '筛选失败，请重试。', 'error');
                     }
                 })) {
                     var request = options.getRequest(containerId);
@@ -393,7 +398,7 @@
                     options.render();
                     if (!result.success) {
                         controls.rejectFilterChange(options.getSnapshot(containerId));
-                        options.toast(containerId + '筛选失败，请重试。');
+                        options.toast(containerId + '筛选失败，请重试。', 'error');
                     }
                 })) controls.rejectFilterChange(options.getSnapshot(containerId));
             },

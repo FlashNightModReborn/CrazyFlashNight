@@ -58,7 +58,7 @@ var NpcShop = (function() {
         onRebind:function(el, initData) { cleanup(); return onOpen(el, initData); },
         onClose:cleanup,
         onRequestClose:requestClose,
-        onForceClose:function() { cleanup(); toast('连接断开，NPC 商店已关闭'); }
+        onForceClose:function() { cleanup(); toast('连接断开，NPC 商店已关闭', 'error', {persistAfterClose:true}); }
     });
     function createDOM() {
         _shellEl = document.createElement('div');
@@ -217,7 +217,7 @@ var NpcShop = (function() {
         if (!_inventoryCoordinator.setFilter('背包', filterKey, function(result) {
             if (!result || !result.success) {
                 if (_bagFilterControl) _bagFilterControl.rejectPending(snapshot);
-                toast('背包分类筛选失败。');
+                toast('背包分类筛选失败。', 'warning');
             }
             renderOwnedViews(); refreshControls();
         })) {
@@ -231,7 +231,7 @@ var NpcShop = (function() {
         if (!_inventoryCoordinator.setFilterSpec('背包', filterSpec, function(result) {
             if (!result || !result.success) {
                 if (_bagFilterControl) _bagFilterControl.rejectPending(snapshot);
-                toast('背包分类筛选失败。');
+                toast('背包分类筛选失败。', 'warning');
             }
             renderOwnedViews(); refreshControls();
         })) {
@@ -423,7 +423,7 @@ var NpcShop = (function() {
     }
     function closeSettlement() {
         if (_materialNavigation.isReturning()) return false;
-        if (_busy) { toast('交易正在确认，请稍候。'); return false; }
+        if (_busy) { toast('交易正在确认，请稍候。', 'warning'); return false; }
         resetPreviewCycle();
         if (_settlementPresenter) _settlementPresenter.close('return');
         if (_shell) _shell.getRoot().classList.remove('npcshop-settling');
@@ -589,7 +589,7 @@ var NpcShop = (function() {
             _spaceBusy = false; renderSpaceOrganizer(); refreshControls();
         } else refreshInventory(function(result) {
             _spaceBusy = false; renderSpaceOrganizer(); refreshControls();
-            if (!result.success) toast('库存同步失败，暂时无法整理空间。');
+            if (!result.success) toast('库存同步失败，暂时无法整理空间。', 'warning', {code:result && result.error, domain:'inventory'});
         });
     }
 
@@ -602,9 +602,9 @@ var NpcShop = (function() {
             setWindow:function(c, o, l, cb) { return _inventoryCoordinator.setWindow(c, o, l, cb); },
             autoTransfer:function(source, target, done) { return _inventoryCoordinator.autoTransfer(source, target, done); },
             onBack:function() { closeSpaceOrganizer(); return false; }, onClose:requestPanelCloseFromSecondary,
-            onPageResult:function(r) { if (!r.success) toast('战备箱翻页失败。'); },
+            onPageResult:function(r) { if (!r.success) toast('战备箱翻页失败。', 'warning', {code:r && r.error, domain:'inventory'}); },
             onTransferResult:function(r) {
-                if (r && r.success) _spaceMutated = true; else toast(errorMessage(r && r.error));
+                if (r && r.success) _spaceMutated = true; else toast(errorMessage(r && r.error), 'error', {code:r && r.error, domain:'npcshop'});
                 refreshControls();
             },
             tooltip:_tooltipScope || PanelTooltip, tooltipCache:_tooltipCache,
@@ -627,7 +627,7 @@ var NpcShop = (function() {
             var fullBag = inventoryResponse && inventoryResponse.success && NpcShopSecondaryPages.fullBag(inventoryResponse.snapshots);
             if (!fullBag) {
                 _spaceBusy = false; renderSpaceOrganizer(); refreshControls();
-                toast('完整背包同步失败，暂时无法返回结算。');
+                toast('完整背包同步失败，暂时无法返回结算。', 'warning');
                 return;
             }
             var snapshotIntent = _owner.captureSnapshot();
@@ -656,7 +656,7 @@ var NpcShop = (function() {
         });
         if (!inventoryCallId) {
             _spaceBusy = false; renderSpaceOrganizer(); refreshControls();
-            toast('完整背包同步失败，暂时无法返回结算。');
+            toast('完整背包同步失败，暂时无法返回结算。', 'warning');
         }
     }
 
@@ -693,12 +693,12 @@ var NpcShop = (function() {
                 || !_settlement.canCommit || _previewBusy || _settlementDraftRev !== settlementRevision()) return;
         var shortcut = !!_shortcutDraft;
         write('tradeCommit', {shopId:_shopId, expectedTradeToken:String(_settlement.tradeToken)}, function(response) {
-            if (!response.success) { handleWriteError(response); cue('rejected'); return; }
+            if (!response.success) { handleWriteError(response, false, true); cue('rejected'); return; }
             var trade = response.trade || {};
             if (!shortcut) { _purchaseIntents = {}; _saleIntents = {}; _draftRevision++; }
             _driftNotice = ''; _settlementDraftRev = -1; closeSettlement();
             applyState(response); refreshInventory();
-            toast('交易完成：购买 $' + Number(trade.buyTotal || 0).toLocaleString() + '，出售 $' + Number(trade.sellTotal || 0).toLocaleString());
+            toast('交易完成：购买 $' + Number(trade.buyTotal || 0).toLocaleString() + '，出售 $' + Number(trade.sellTotal || 0).toLocaleString(), 'success', {silent:true});
             cue('success');
         });
     }
@@ -729,11 +729,11 @@ var NpcShop = (function() {
                 renderSettlement(); if (drift) toast(drift, 'warning'); return;
             }
             write('tradeCommit', {shopId:_shopId, expectedTradeToken:String(preview.tradeToken)}, function(response) {
-                if (!response.success) { handleWriteError(response, !!shortcutIntent); cue('rejected'); return; }
+                if (!response.success) { handleWriteError(response, !!shortcutIntent, true); cue('rejected'); return; }
                 var trade = response.trade || {};
                 if (clearIntents && draftRev === _draftRevision) { _purchaseIntents = {}; _saleIntents = {}; _draftRevision++; }
                 applyState(response); refreshInventory();
-                toast('交易完成：购买 $' + Number(trade.buyTotal || 0).toLocaleString() + '，出售 $' + Number(trade.sellTotal || 0).toLocaleString());
+                toast('交易完成：购买 $' + Number(trade.buyTotal || 0).toLocaleString() + '，出售 $' + Number(trade.sellTotal || 0).toLocaleString(), 'success', {silent:true});
                 cue('success');
             });
         });
@@ -877,16 +877,16 @@ var NpcShop = (function() {
         _busy = true; refreshControls();
         return !!request(cmd, payload, function(response) { _busy = false; refreshControls(); callback(response); });
     }
-    function handleWriteError(response, shortcut) {
+    function handleWriteError(response, shortcut, silentToast) {
         var error = response && response.error;
         if ((response && response.requiresReconcile) || error === 'timeout' || error === 'client_timeout'
                 || error === 'reconcile_required' || error === 'malformed_response') {
             _owner.enterNeedsReconcile(); refreshControls(); refreshSnapshot(shortcut === true); return;
         }
-        if (error === 'stale_state') { toast('物品状态已经变化，正在重新同步。', 'warning'); refreshSnapshot(shortcut === true); return; }
-        handleError(response); if (_settlementPresenter && _settlementPresenter.isActive()) _settlementPresenter.renderFailure(error, false);
+        if (error === 'stale_state') { toast('物品状态已经变化，正在重新同步。', 'warning', silentToast ? {silent:true, code:error, domain:'npcshop'} : {code:error, domain:'npcshop'}); refreshSnapshot(shortcut === true); return; }
+        handleError(response, silentToast ? {silent:true} : null); if (_settlementPresenter && _settlementPresenter.isActive()) _settlementPresenter.renderFailure(error, false);
     }
-    function handleError(response) { toast(NpcShopSecondaryPages.errorMessage(response && response.error), 'error'); }
+    function handleError(response, opts) { var code = response && response.error; toast(NpcShopSecondaryPages.errorMessage(code), 'error', opts && opts.silent ? {code:code, domain:'npcshop', silent:true} : {code:code, domain:'npcshop'}); }
     function refreshControls() {
         if (!_shell) return;
         var returning = _materialNavigation.isReturning();

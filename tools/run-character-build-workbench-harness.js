@@ -857,6 +857,7 @@ async function runPreparationMenuViewportMatrix(browser, server, viewports) {
         'modules/character-build/character-build-doll-preview.js',
         'modules/character-build/character-build-template.js',
         'modules/character-build/character-build-loadout-presenter.js',
+        'modules/character-build/character-build-feedback.js',
         'modules/loadout-picker/loadout-picker-slot-grid.js',
         'modules/loadout-picker/loadout-picker-drop-policy.js',
         'modules/loadout-picker/loadout-picker-candidate-drag.js',

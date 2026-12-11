@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Baseline counterexamples use the same tests against an explicit source root. -->
+    <CF7AudioSourceRoot Condition="'$(CF7AudioSourceRoot)' == ''">$(MSBuildProjectDirectory)/../../src</CF7AudioSourceRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="PlatformSurfaces.cs" />
+    <Compile Include="$(CF7AudioSourceRoot)/Audio/AudioCoordinator.cs" />
+    <Compile Include="$(CF7AudioSourceRoot)/Audio/AudioEngine.cs" />
+    <Compile Include="$(CF7AudioSourceRoot)/Audio/AudioNativeV2.cs" />
+    <Compile Include="$(CF7AudioSourceRoot)/Audio/AudioWireV2.cs" />
+    <Compile Include="$(CF7AudioSourceRoot)/Audio/AudioLifecycleWireV2.cs" />
+    <Compile Include="$(CF7AudioSourceRoot)/Audio/IAudioCommandFacadeV2.cs" />
+    <Compile Include="$(CF7AudioSourceRoot)/Audio/FrontdoorBgmLease.cs" />
+    <Compile Include="$(CF7AudioSourceRoot)/Audio/MusicCatalog.cs" />
+    <Compile Include="$(CF7AudioSourceRoot)/Audio/AudioMusicCatalogProbePortV2.cs" />
+    <Compile Include="$(CF7AudioSourceRoot)/Audio/AudioCatalogQualificationBinderV2.cs" />
+    <Compile Include="$(CF7AudioSourceRoot)/Guardian/JukeboxPlaybackFeed.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CF7AudioTestScope)' != 'catalog'">
+    <Compile Include="../Audio/AudioCoordinatorTests.cs" />
+  </ItemGroup>
+  <!-- Baseline cohorts isolate tests that can compile against the original API. -->
+  <ItemGroup Condition="'$(CF7AudioTestScope)' == 'catalog'">
+    <Compile Include="../Audio/MusicCatalogV2Tests.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CF7AudioTestScope)' != 'coordinator' and '$(CF7AudioTestScope)' != 'catalog'">
+    <Compile Include="../Audio/AudioNativeV2LayoutTests.cs" />
+    <Compile Include="../Audio/AudioWireV2Tests.cs" />
+    <Compile Include="../Audio/AudioLifecycleWireV2Tests.cs" />
+    <Compile Include="../Audio/BgmLeaseTests.cs" />
+    <Compile Include="../Audio/FrontdoorBgmLeaseTests.cs" />
+    <Compile Include="../Audio/MusicCatalogV2Tests.cs" />
+    <Compile Include="../Audio/AudioMusicCatalogProbePortV2Tests.cs" />
+    <Compile Include="../Audio/AudioCatalogQualificationBinderV2Tests.cs" Condition="Exists('../Audio/AudioCatalogQualificationBinderV2Tests.cs')" />
+    <Compile Include="../Guardian/JukeboxPlaybackFeedTests.cs" />
+    <None Include="../xunit.runner.json" Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

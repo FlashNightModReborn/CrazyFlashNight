@@ -11,12 +11,12 @@
     function byId(id) { return element.querySelector('#garage-' + id); }
     function cue(name) { if (window.BootstrapAudio) window.BootstrapAudio.cue(name); }
     function status(text) { if (element) byId('status').textContent = text; }
-    function create() { shell = document.createElement('div'); shell.className = 'panel-scale-shell appearance-service-shell garage-scale-shell'; return shell; }
+    function create() { shell = document.createElement('div'); shell.className = 'panel-scale-shell appearance-service-shell garage-scale-shell'; shell.setAttribute('data-feedback-host', ''); return shell; }
     function onOpen(host, data) {
         generation++; instance = data.panelInstanceId; vehicleId = data.vehicleId;
         phase = 'loading'; busy = false; snapshot = null; recoveryToken = '';
         host.innerHTML = '<section class="appearance-service-panel garage-panel">'
-            + '<header class="appearance-service-header"><div class="appearance-service-heading"><p class="appearance-service-kicker">基地车库</p><h1 id="garage-title">车辆选购</h1></div>'
+            + '<header class="appearance-service-header" data-feedback-anchor><div class="appearance-service-heading"><p class="appearance-service-kicker">基地车库</p><h1 id="garage-title">车辆选购</h1></div>'
             + '<span class="appearance-service-current">出行与后勤</span><button class="appearance-service-close" id="garage-close" aria-label="关闭">×</button></header>'
             + '<main class="garage-body"><figure class="garage-showcase"><p class="garage-eyebrow">实车预览</p>'
             + '<div class="garage-vehicle-stage"><img id="garage-image" alt="" hidden>'

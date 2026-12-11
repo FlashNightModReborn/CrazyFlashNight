@@ -120,7 +120,8 @@ class org.flashNight.arki.unit.Action.Skill.QuickSkillInputService {
         unit:Object,
         slotIndex:Number,
         skillSlot:Object,
-        keyCode:Number
+        keyCode:Number,
+        fromCommand:Boolean
     ):Object {
         if (!unit || typeof unit.释放技能 != "function" || !isEquippedSkill(skillSlot)) return null;
 
@@ -130,8 +131,12 @@ class org.flashNight.arki.unit.Action.Skill.QuickSkillInputService {
         var cooldownTime:Number = Number(skillSlot.__domainDescriptor === true ? skillSlot.cooldownMs : skillSlot.冷却时间);
         var mpCost:Number = Number(skillSlot.__domainDescriptor === true ? skillSlot.mp : skillSlot.消耗mp);
         SkillResourceService.begin(unit, "skill", slotIndex);
-        var released:Boolean = unit.释放技能(skillName, mpCost, keyCode) ? true : false;
-        SkillResourceService.finish(unit);
+        var released:Boolean;
+        try {
+            released = unit.释放技能(skillName, mpCost, keyCode, fromCommand === true) ? true : false;
+        } finally {
+            SkillResourceService.finish(unit);
+        }
         var cooldownStarted:Boolean = false;
 
         if (released) {
@@ -185,7 +190,7 @@ class org.flashNight.arki.unit.Action.Skill.QuickSkillInputService {
                 if (!isEquippedSkill(descriptor)) continue;
                 if (!ManualCooldownService.isReady(ManualCooldownService.quickSkillKey(slotIndex))) continue;
 
-                var slotResult:Object = releaseSlot(unit, slotIndex, descriptor, keyCode);
+                var slotResult:Object = releaseSlot(unit, slotIndex, descriptor, keyCode, true);
                 if (slotResult != null) slotResult.reason = slotResult.released === true ? "" : "rejected";
                 return slotResult;
             }
@@ -223,7 +228,7 @@ class org.flashNight.arki.unit.Action.Skill.QuickSkillInputService {
 
         // 唯一扣蓝点：释放技能 内部在「释放条件通过之后」执行 this.mp -= 消耗mp。
         // 本方法不做任何 mp 写入，避免双扣。
-        var released:Boolean = unit.释放技能(skillName, mpCost, keyCode) ? true : false;
+        var released:Boolean = unit.释放技能(skillName, mpCost, keyCode, true) ? true : false;
         var cooldownStarted:Boolean = false;
         if (released) {
             cooldownStarted = ManualCooldownService.start(cooldownKey, cooldownTime);

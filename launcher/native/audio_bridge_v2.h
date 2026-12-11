@@ -351,7 +351,12 @@ typedef struct cf7_audio_bridge_v2_source_snapshot {
     cf7_audio_bridge_v2_bool32 playing;
     float sourceGroupMasterGain;
     cf7_audio_bridge_v2_result startResult;
+    /* Optional v2.0 tail. Legacy 256-byte callers remain supported. */
+    cf7_audio_bridge_v2_bool32 endStateKnown;
+    cf7_audio_bridge_v2_bool32 atEnd;
 } cf7_audio_bridge_v2_source_snapshot;
+
+#define CF7_AUDIO_BRIDGE_V2_SOURCE_SNAPSHOT_BASE_SIZE ((uint32_t)256u)
 
 typedef struct cf7_audio_bridge_v2_sfx_counters {
     CF7_AUDIO_BRIDGE_V2_STRUCT_PREFIX;

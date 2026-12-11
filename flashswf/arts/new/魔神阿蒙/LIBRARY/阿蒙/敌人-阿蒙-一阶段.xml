@@ -1,7 +1,6 @@
-<?xml version='1.0' encoding='utf-8'?>
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b0a0000-af83cade" linkageExportForAS="true" linkageExportInFirstFrame="true" linkageIdentifier="敌人-阿蒙-一阶段">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b0a0000-af83cade" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="89" guides="&lt;guidelines&gt;&lt;guideline direction=&quot;v&quot;&gt;-45&lt;/guideline&gt;&lt;guideline direction=&quot;h&quot;&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;">
+    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="89" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="Labels_Layer" color="#B5F5B0" autoNamed="false" heightLiteral="24">
           <frames>
@@ -261,7 +260,7 @@ if (_arenaCalibrationUnit === true) {
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/怪物通用模板/血条与名称/新版血条位置示意" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-126.9">
+                <DOMSymbolInstance libraryItemName="阿蒙/新版血条位置示意" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-126.9">
                   <matrix>
                     <Matrix tx="1" ty="-156.3"/>
                   </matrix>
@@ -280,7 +279,7 @@ if (_arenaCalibrationUnit === true) {
           <frames>
             <DOMFrame index="0" duration="88" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/area框/hitbox-area框载体" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
+                <DOMSymbolInstance libraryItemName="阿蒙/hitbox-area框载体" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
                   <matrix>
                     <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
                   </matrix>
@@ -292,7 +291,7 @@ if (_arenaCalibrationUnit === true) {
             </DOMFrame>
             <DOMFrame index="88" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/area框/hitbox-area框载体" name="area" centerPoint3DX="-72.75" centerPoint3DY="-27.5">
+                <DOMSymbolInstance libraryItemName="阿蒙/hitbox-area框载体" name="area" centerPoint3DX="-72.75" centerPoint3DY="-27.5">
                   <matrix>
                     <Matrix a="5.72386169433594" d="1.68096923828125" tx="-85.25" ty="-40"/>
                   </matrix>
@@ -304,7 +303,7 @@ if (_arenaCalibrationUnit === true) {
             </DOMFrame>
             <DOMFrame index="95" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/area框/hitbox-area框载体" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
+                <DOMSymbolInstance libraryItemName="阿蒙/hitbox-area框载体" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
                   <matrix>
                     <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
                   </matrix>
@@ -323,7 +322,7 @@ if (_arenaCalibrationUnit === true) {
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/area框/索敌框载体" centerPoint3DX="18.95" centerPoint3DY="-38.15">
+                <DOMSymbolInstance libraryItemName="阿蒙/索敌框载体" centerPoint3DX="18.95" centerPoint3DY="-38.15">
                   <matrix>
                     <Matrix a="5.33341979980469" d="0.738861083984375" ty="-122.35"/>
                   </matrix>
@@ -511,7 +510,7 @@ _parent.gammaEchoThink(this);
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/通用ai元件/行走ai载体" name="控制块" centerPoint3DX="120" centerPoint3DY="130.5">
+                <DOMSymbolInstance libraryItemName="阿蒙/行走ai载体" name="控制块" centerPoint3DX="120" centerPoint3DY="130.5">
                   <matrix>
                     <Matrix a="0.01446533203125" d="0.0158538818359375" tx="-31.5" ty="-21"/>
                   </matrix>
@@ -539,7 +538,7 @@ _parent.gammaEchoThink(this);
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/静止动作" name="man" centerPoint3DX="46.35" centerPoint3DY="-1.05">
+                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" centerPoint3DX="46.35" centerPoint3DY="-1.05">
                   <matrix>
                     <Matrix a="0.79998779296875" d="0.79998779296875" tx="3.1" ty="-61.35"/>
                   </matrix>
@@ -560,7 +559,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
             <DOMFrame index="9" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/走路" name="man" centerPoint3DX="70.8" centerPoint3DY="-5.8">
+                <DOMSymbolInstance libraryItemName="阿蒙/走路" name="man" centerPoint3DX="70.8" centerPoint3DY="-5.8">
                   <matrix>
                     <Matrix a="0.79998779296875" d="0.79998779296875" tx="11.55" ty="-66"/>
                   </matrix>
@@ -575,7 +574,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
             <DOMFrame index="19" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/跑步" name="man" centerPoint3DX="57.2" centerPoint3DY="17">
+                <DOMSymbolInstance libraryItemName="阿蒙/跑步" name="man" centerPoint3DX="57.2" centerPoint3DY="17">
                   <matrix>
                     <Matrix a="0.79998779296875" d="0.79998779296875" tx="-2.05" ty="-44.4"/>
                   </matrix>
@@ -593,7 +592,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
             <DOMFrame index="37" duration="4" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/攻击动作" name="man" centerPoint3DX="-170.7" centerPoint3DY="8.9">
+                <DOMSymbolInstance libraryItemName="阿蒙/攻击动作" name="man" centerPoint3DX="-170.7" centerPoint3DY="8.9">
                   <matrix>
                     <Matrix a="0.79998779296875" d="0.79998779296875" tx="-7.9" ty="-54.35"/>
                   </matrix>
@@ -616,7 +615,7 @@ onClipEvent (unload) {
             </DOMFrame>
             <DOMFrame index="41" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/普通攻击动作" name="man" centerPoint3DX="76.9" centerPoint3DY="52">
+                <DOMSymbolInstance libraryItemName="阿蒙/普通攻击动作" name="man" centerPoint3DX="76.9" centerPoint3DY="52">
                   <matrix>
                     <Matrix a="0.79998779296875" d="0.79998779296875" tx="0.95" ty="-60.75"/>
                   </matrix>
@@ -646,7 +645,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="61" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/静止动作" name="man" centerPoint3DX="46.55" centerPoint3DY="-1">
+                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" centerPoint3DX="46.55" centerPoint3DY="-1">
                   <matrix>
                     <Matrix a="0.79998779296875" d="0.79998779296875" tx="3.3" ty="-61.35"/>
                   </matrix>
@@ -671,7 +670,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="71" duration="8" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/被击" name="man" centerPoint3DX="65.9" centerPoint3DY="22.1">
+                <DOMSymbolInstance libraryItemName="阿蒙/被击" name="man" centerPoint3DX="65.9" centerPoint3DY="22.1">
                   <matrix>
                     <Matrix a="0.79998779296875" d="0.79998779296875" tx="7.1" ty="-51.55"/>
                   </matrix>
@@ -692,7 +691,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="79" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/击飞" name="man" selected="true" centerPoint3DX="61.1" centerPoint3DY="12.2">
+                <DOMSymbolInstance libraryItemName="阿蒙/击飞" name="man" selected="true" centerPoint3DX="61.1" centerPoint3DY="12.2">
                   <matrix>
                     <Matrix a="0.79998779296875" d="0.79998779296875" tx="0.05" ty="-48"/>
                   </matrix>
@@ -712,7 +711,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="88" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/起身" name="man" centerPoint3DX="82.6" centerPoint3DY="30.45">
+                <DOMSymbolInstance libraryItemName="阿蒙/起身" name="man" centerPoint3DX="82.6" centerPoint3DY="30.45">
                   <matrix>
                     <Matrix a="0.79998779296875" d="0.79998779296875" tx="11.65" ty="-46.5"/>
                   </matrix>
@@ -732,7 +731,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="95" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/静止动作" name="man" centerPoint3DX="46.3" centerPoint3DY="-1.05">
+                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" centerPoint3DX="46.3" centerPoint3DY="-1.05">
                   <matrix>
                     <Matrix a="0.79998779296875" d="0.79998779296875" tx="3.05" ty="-61.35"/>
                   </matrix>
@@ -753,7 +752,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="104" duration="16" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/动画合集/死亡" name="man" centerPoint3DX="135.8" centerPoint3DY="67.4">
+                <DOMSymbolInstance libraryItemName="阿蒙/死亡" name="man" centerPoint3DX="135.8" centerPoint3DY="67.4">
                   <matrix>
                     <Matrix a="0.79998779296875" d="0.79998779296875" tx="-7.4" ty="-53.45"/>
                   </matrix>
@@ -781,7 +780,7 @@ onClipEvent(unload){
           <frames>
             <DOMFrame index="0" duration="79" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/原生/诺亚克隆兽/阴影" centerPoint3DX="73.15" centerPoint3DY="88.15">
+                <DOMSymbolInstance libraryItemName="阿蒙/阴影" centerPoint3DX="73.15" centerPoint3DY="88.15">
                   <matrix>
                     <Matrix a="0.511276245117188" d="0.2081298828125" tx="-13.5" ty="1.5"/>
                   </matrix>

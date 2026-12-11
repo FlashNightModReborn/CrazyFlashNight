@@ -1,5 +1,7 @@
 ﻿
 _root.技能函数 = new Object();
+_root.技能函数.连携技能倍率 = org.flashNight.arki.unit.Action.Skill.ComboExecution.fistMultiplier;
+_root.技能函数.冷兵器连携倍率 = org.flashNight.arki.unit.Action.Skill.BladeCombo.virtualPowerMultiplier;
 _root.技能函数.演奏属性 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.perform;
 _root.技能函数.暴走速度 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.rageSpeed;
 _root.技能函数.聚气内力 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.concentrate;
@@ -493,24 +495,27 @@ _root.技能函数.震地攻击 = function(Z轴攻击范围)
 
 _root.技能函数.震血攻击 = function(当前攻击点, Z轴攻击范围, 是否为衍生段数)
 {
-	if(_parent.hp > 10 && _parent.被动技能.内力爆发 && _parent.被动技能.内力爆发.启用){
-		var 消耗血量 = Math.min (Math.floor(_parent.hp * 0.1),3000);
+	var unit:MovieClip = this._parent;
+	if(unit.hp > 10 && unit.被动技能.内力爆发 && unit.被动技能.内力爆发.启用){
+		var 消耗血量 = Math.min (Math.floor(unit.hp * 0.1),3000);
 		if(!是否为衍生段数){
-			_parent.hp -= 消耗血量;
+			unit.hp -= 消耗血量;
 		}
 		var 子弹 = _root.子弹属性初始化(当前攻击点);
 		子弹.声音 = "砸地.wav";
 		子弹.霰弹值 = 1;
 		子弹.子弹散射度 = 0;
 		子弹.子弹种类 = "震血";
-		子弹.子弹威力 = 消耗血量 * (1 + 0.15 * _parent.被动技能.内力爆发.等级) + _parent.内力 * 0.35 * _parent.被动技能.内力爆发.等级;
-		子弹属性.子弹威力 += _parent.内力 * 0.3 * Math.min((_parent.重量 + _parent.体重)/100 , 2);
-		if(_parent.hp攻击加成){
-			子弹.子弹威力 += _parent.hp攻击加成 * 0.5;
+		子弹.子弹威力 = 消耗血量 * (1 + 0.15 * unit.被动技能.内力爆发.等级) + unit.内力 * 0.35 * unit.被动技能.内力爆发.等级;
+		子弹属性.子弹威力 += unit.内力 * 0.3 * Math.min((unit.重量 + unit.体重)/100 , 2);
+		if(unit.hp攻击加成){
+			子弹.子弹威力 += unit.hp攻击加成 * 0.5;
 		}
-		if(_parent.mp攻击加成){
-			子弹.子弹威力 += _parent.mp攻击加成;
+		if(unit.mp攻击加成){
+			子弹.子弹威力 += unit.mp攻击加成;
 		}
+		// #396：只放大本次执行的技能威力，资源、破韧、控制与护盾保持原语义。
+		子弹.子弹威力 *= _root.技能函数.连携技能倍率(this, "觉醒震地");
 		子弹.子弹速度 = 0;
 		子弹.击中地图效果 = "";
 		子弹.Z轴攻击范围 = Z轴攻击范围;
@@ -716,24 +721,25 @@ _root.技能函数.气动波攻击 = function()
 
 _root.技能函数.龟派气功攻击 = function(当前攻击点, 段数类型, 霰弹值)
 {
+	var unit:MovieClip = this._parent;
 	var 子弹 = _root.子弹属性初始化(当前攻击点);
 	子弹.声音 = "";
 	子弹.霰弹值 = 霰弹值? 霰弹值 : 3;
 	子弹.最小霰弹值 = 3;
 	子弹.子弹散射度 = 0;
 	子弹.子弹种类 = "近战联弹";
-	子弹.子弹威力 = 10 * _parent.内力 + _parent.空手攻击力 * 0.2 + 3.5 * _parent.内力 * _parent.技能等级;
-	if(循环次数 > 0){
- 		子弹.子弹威力 += 循环百分比消耗 * (20 + _parent.技能等级 * 3);
-		if(_parent.被动技能.内力爆发 && _parent.被动技能.内力爆发.启用){
-			子弹.子弹威力 += 循环百分比消耗 * 2 * _parent.被动技能.内力爆发.等级;
+	子弹.子弹威力 = 10 * unit.内力 + unit.空手攻击力 * 0.2 + 3.5 * unit.内力 * unit.技能等级;
+	if(this.循环次数 > 0){
+		子弹.子弹威力 += this.循环百分比消耗 * (20 + unit.技能等级 * 3);
+		if(unit.被动技能.内力爆发 && unit.被动技能.内力爆发.启用){
+			子弹.子弹威力 += this.循环百分比消耗 * 2 * unit.被动技能.内力爆发.等级;
 		}
 	}
-	if(_parent.hp攻击加成){
-		子弹.子弹威力 += _parent.hp攻击加成;
+	if(unit.hp攻击加成){
+		子弹.子弹威力 += unit.hp攻击加成;
 	}
-	if(_parent.mp攻击加成){
-		子弹.子弹威力 += _parent.mp攻击加成;
+	if(unit.mp攻击加成){
+		子弹.子弹威力 += unit.mp攻击加成;
 	}
 	子弹.子弹速度 = 0;
 	子弹.击中地图效果 = "";
@@ -743,7 +749,7 @@ _root.技能函数.龟派气功攻击 = function(当前攻击点, 段数类型, 
 	子弹.区域定位area = 当前攻击点;
 	子弹.水平击退速度 = 12;
 	子弹.不硬直 = true;
-	if (_parent.技能等级 >= 10 && 段数类型 != 2)
+	if (unit.技能等级 >= 10 && 段数类型 != 2)
 	{
 		子弹.伤害类型 = "魔法";
 		子弹.魔法伤害属性 = "冲";
@@ -752,12 +758,14 @@ _root.技能函数.龟派气功攻击 = function(当前攻击点, 段数类型, 
 	if(段数类型 == 1){
 		子弹.水平击退速度 = 15;
 	}else if(段数类型 == 2){
-		if(_parent.被动技能.内力爆发 && _parent.被动技能.内力爆发.启用 && _parent.被动技能.内力爆发.等级 >= 10){
+		if(unit.被动技能.内力爆发 && unit.被动技能.内力爆发.启用 && unit.被动技能.内力爆发.等级 >= 10){
 			子弹.伤害类型 = "魔法";
 			子弹.魔法伤害属性 = undefined;
 		}
 	}
 
+	// #396：只放大本次执行的技能威力，资源、破韧、控制与护盾保持原语义。
+	子弹.子弹威力 *= _root.技能函数.连携技能倍率(this, "龟派气功");
 	_root.子弹区域shoot传递(子弹);
 }
 
@@ -950,15 +958,16 @@ _root.技能函数.一文字落雷跳劈 = function()
 
 _root.技能函数.龙斩气伤 = function(Z轴攻击范围)
 {
+	var unit:MovieClip = this._parent;
 	var 子弹 = _root.子弹属性初始化(this.攻击点);
 	子弹.声音 = "";
 	子弹.霰弹值 = 1;
 	子弹.子弹散射度 = 0;
 	子弹.子弹种类 = "近战子弹";
-	子弹.子弹威力 = 12 * _parent.内力 + _parent.空手攻击力 * 0.3 + 1.6 * _parent.内力 * _parent.技能等级;
-	if (_parent.mp攻击加成)
+	子弹.子弹威力 = 12 * unit.内力 + unit.空手攻击力 * 0.3 + 1.6 * unit.内力 * unit.技能等级;
+	if (unit.mp攻击加成)
 	{
-		子弹.子弹威力 += _parent.mp攻击加成 * 0.5;
+		子弹.子弹威力 += unit.mp攻击加成 * 0.5;
 	}
 	子弹.子弹速度 = 0;
 	子弹.击中地图效果 = "";

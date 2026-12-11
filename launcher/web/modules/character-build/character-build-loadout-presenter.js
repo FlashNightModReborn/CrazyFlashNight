@@ -166,6 +166,17 @@ function(FacetCountsModule, DropPolicyModule, DrugControlsModule) {
         if (quickMod && typeof quickMod.installSlotQuickActions === 'function') {
             quickMod.installSlotQuickActions(prototype, dropMod);
         }
+        prototype.flashSlotConfirmed = function(intent) {
+            if (this._destroyed || !intent) return false;
+            var slotId = intent.slotKey || (typeof intent.drugSlot === 'number' && intent.drugSlot >= 0 ? 'drug' + (intent.drugSlot + 1) : '');
+            var slots = slotId ? this.root.querySelectorAll('.character-build-slot') : [];
+            for (var i = 0; i < slots.length; i++) if (slots[i].getAttribute('data-slot-id') === slotId) {
+                if (typeof WorkbenchLifecycle !== 'undefined' && WorkbenchLifecycle && WorkbenchLifecycle.triggerMotionClass) WorkbenchLifecycle.triggerMotionClass(slots[i].querySelector('.character-build-slot-card') || slots[i], 'wb-commit-settled');
+                break;
+            }
+            this.showSlotConfirmation(intent);
+            return true;
+        };
         return prototype;
     }
 

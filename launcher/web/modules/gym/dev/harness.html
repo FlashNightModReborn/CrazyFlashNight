@@ -282,7 +282,7 @@
             helpButton.click();
             var helpModal = document.querySelector('.workbench-modal[data-modal-kind="gym-help"]');
             check(!!helpModal && helpModal.querySelector('.workbench-modal-detail')
-                    .textContent.indexOf('临时会话') >= 0,
+                    .textContent.indexOf('不会立即扣费') >= 0,
                 'help action opens the gym rules modal');
             var helpClose = helpModal && helpModal.querySelector('.workbench-modal-action');
             if (helpClose) helpClose.click();

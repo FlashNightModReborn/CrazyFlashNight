@@ -60,7 +60,6 @@
     state._previewOpponents = null; // 当前选中卡右栏显示的对手数据
     state._catalogScroll = {};      // 模式内滚动记忆：mode → scrollTop（切回恢复；新 session 归顶）
     state._ttCache = {};            // (name|level) → {descHTML, introHTML, displayname}
-    state._toastTimer = null;
     state._initDifficulty = '';     // initData.difficulty（来自 stage-select 重定向）→ enter 时回传 AS2
     // batch preview 缓存：panel open 时并发抽当前卡片集，结果按 cardIdx 落 cache。
     // grid 摘要 + 右栏 preview 共用同一份 cache。WYSIWYG: 用户在目录上看到的对手 = enter 时实际打到的人。
@@ -132,21 +131,18 @@
     // ════════════════════════════════════════════════════════════════════════════
     // 工具
     // ════════════════════════════════════════════════════════════════════════════
-    function showToast(text) {
-        var toastEl = state._el.querySelector('#arena-toast');
-        if (!toastEl) return;
-        toastEl.textContent = text;
-        toastEl.style.display = 'block';
-        toastEl.classList.add('arena-toast-visible');
-        clearTimeout(state._toastTimer);
-        state._toastTimer = setTimeout(hideToast, 3000);
+    function showToast(text, severity, opts) {
+        if (typeof Toast !== 'undefined' && Toast && typeof Toast.add === 'function') {
+            var options = opts && typeof opts === 'object' ? Object.assign({}, opts) : {};
+            if (!options.domain) options.domain = 'arena';
+            Toast.add(text, severity || 'info', options);
+        }
     }
 
     function hideToast() {
-        var toastEl = state._el.querySelector('#arena-toast');
-        if (!toastEl) return;
-        toastEl.classList.remove('arena-toast-visible');
-        toastEl.style.display = 'none';
+        if (typeof Toast !== 'undefined' && Toast && typeof Toast.dismissPanel === 'function') {
+            Toast.dismissPanel();
+        }
     }
 
     function formatMoney(n) {
@@ -166,25 +162,39 @@
         return { tier: 6, label: ARENA_DIFFICULTY_LABELS[ARENA_DIFFICULTY_LABELS.length - 1].label };
     }
 
-    function errorMessage(code, fallback) {
+    function errorMessage(code, fallback, verb) {
         var raw = String(code || '').trim();
         if (raw && /[\u4e00-\u9fa5]/.test(raw)) return raw;
         var map = {
             insufficient_money: '金钱不足，无法支付挑战押金。',
             not_enough_money: '金钱不足，无法支付挑战押金。',
-            busy: '竞技场正在处理另一项请求，请稍候。',
-            not_ready: '竞技场数据尚未就绪，请稍后重试。',
             in_combat: '当前处于战斗中，无法发起挑战。',
+            stock_insufficient: '可用对手不足，请重新抽取。',
             invalid_roster: '对手阵容配置无效，请重新检查。',
+            invalid_roster_level: '对手等级配置无效，请重新检查。',
+            invalid_roster_parameters: '对手参数配置无效，请重新检查。',
+            invalid_roster_count: '对手数量配置无效，请重新检查。',
+            invalid_mixed_roster: '混编阵容配置无效，请重新检查。',
+            roster_required: '对手阵容尚未就绪，请重新抽取。',
+            roster_empty: '对手阵容为空，请重新抽取。',
             invalid_schedule: '赛程代码无效，请检查格式。',
-            invalid_payload: '请求参数无效，请重试。',
-            stale_state: '竞技场状态已变化，请刷新后重试。',
+            invalid_payload: '操作参数无效，请重试。',
+            stale_authority: '悬赏列表已更新，请重新打开。',
+            stale_calibrated_roster: '标定阵容已更新，请重新抽取。',
+            authority_snapshot_required: '竞技场数据尚未就绪，请稍后重试。',
             not_found: '未找到目标挑战或委托。',
-            disconnected: '与游戏连接已断开，请重试。',
-            timeout: '等待游戏响应超时，请重试。',
-            client_timeout: '等待游戏响应超时，请重试。'
+            stage_loader_unavailable: '竞技场场景尚未就绪，请稍后重试。',
+            stage_transition_unavailable: '当前无法切换至竞技场，请稍后重试。',
+            stage_info_missing: '竞技场配置未就绪，请稍后重试。',
+            escalation_pool_empty: '该势力暂无可用对手，请重新抽取。',
+            escalation_pool_unknown: '该势力对手池未就绪，请重新抽取。'
         };
-        return map[raw] || raw || fallback || '操作失败，请重试。';
+        if (raw && map[raw]) return map[raw];
+        var fb = fallback || '操作未完成，请重试。';
+        if (typeof PlayerCopy !== 'undefined' && PlayerCopy && typeof PlayerCopy.text === 'function') {
+            return PlayerCopy.text(raw, { domain: 'arena', verb: verb, fallback: fb });
+        }
+        return fb;
     }
 
     function escapeHtml(text) {

@@ -55,7 +55,8 @@
                     batchRequestPreview();
                 }
             } else if (S._shell) {
-                S._shell.setStatus('读取失败', Workbench.WorkbenchState.ERROR);
+                S._shell.setStatus('读取失败', Workbench.WorkbenchState.ERROR,
+                    data && data.error ? { code: data.error, domain: 'arena' } : undefined);
             }
         };
         Bridge.send({

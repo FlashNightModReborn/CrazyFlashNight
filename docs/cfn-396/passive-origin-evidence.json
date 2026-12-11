@@ -1,0 +1,50 @@
+{
+  "baseline": "90e8e6d73e8b457ee11891cf3861e0168062e0f1",
+  "reason": "Same 回旋踢 container is used by ordinary command and knocked-down recovery; generic route name must not confer command eligibility.",
+  "counterexample": {
+    "source": "flashswf/arts/things0/LIBRARY/sprite/Symbol 144.xml",
+    "xflIndex": 1,
+    "activeScript": "enterFrame, 裂地拳 enabled + 按键检测(A键,100), 受身反制=true, 倒地=false, 空手战立, route 回旋踢 without command source",
+    "nativeExecuted": false
+  },
+  "sourceChanges": {
+    "scripts/引擎/引擎_fs_空手攻击路由.as": {
+      "beforeThisPatchSha256": "ab13897271aba1c662cd5ea98cb753815abb4b8e3db35d83763bc3fe1a4c759e",
+      "candidateSha256": "62d09a12f4b977969d17f807b79f65c2ca5bc26ae78e46d31770c62b1a5c22c9"
+    },
+    "scripts/引擎/引擎_fs_兵器攻击路由.as": {
+      "beforeThisPatchSha256": "ddb312c60855b8156c85eba6670e403e4a03542263609a63f7b19c1677efedd7",
+      "candidateSha256": "4d86d48ed44b0eaa3ab36cf4c59ba3f1d559001f44e659643d67ad25de435788"
+    },
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as": {
+      "beforeThisPatchSha256": "b035ea1313ab706c2436010e0e97554929a3f04deaea42772103fd9584f90634",
+      "candidateSha256": "9cba144533d23d76c3d9c201db75388b3015e63195311d9508b668ad7d3c96a2"
+    },
+    "scripts/逻辑/单位函数/单位函数_雾人_空手搓招指令.as": {
+      "beforeThisPatchSha256": "bcbe1c847ef3e30de97cdb255d802b68b3a2570493a66370870893784acbb1af",
+      "candidateSha256": "06689b34d65678088c393658b5b2cbd6ce3d762a7455a5107fdd7c257f537383"
+    },
+    "scripts/逻辑/单位函数/单位函数_雾人_兵器搓招指令.as": {
+      "beforeThisPatchSha256": "3b99242ada6edfd7d6030397c5e8a9130855d88481308f732e8062721e3ec8f7",
+      "candidateSha256": "70f18687fd52d57256918c4355ffadb5941bf8cb0298cd9aae7515abec37ffa6"
+    }
+  },
+  "producerComparison": {
+    "scripts/逻辑/单位函数/单位函数_雾人_空手搓招指令.as": {
+      "newExplicitCommandCalls": 14,
+      "onlyCallOriginAndRequestedCommentChanged": true
+    },
+    "scripts/逻辑/单位函数/单位函数_雾人_兵器搓招指令.as": {
+      "newExplicitCommandCalls": 80,
+      "onlyCallOriginAndRequestedCommentChanged": true
+    }
+  },
+  "jobTransport": "fromCommand===true -> reused job.arg_comboCommand -> named callback captures then resets flag -> loader -> recordPassive third argument; create/clear reset false",
+  "unchangedPaths": [
+    "受身XFL remains two arguments",
+    "AI direct route remains two arguments",
+    "ordinary basic attack job defaults false",
+    "cross-container job defaults false"
+  ],
+  "scope": "AS2 source/call-site evidence; native input timing requires Flash acceptance"
+}

@@ -446,3 +446,18 @@ dotnet test launcher/tests/Launcher.Tests.csproj -c Release --filter "FullyQuali
 ```
 
 已有正确版本的隔离环境可跳过首行安装；离线缓存缺失时不得把下载或版本篡改伪装成通过。原生重放、真实解码与 mock/浏览器证据不代签正式 WebView2→Flash、故事关视觉或 runtime 部署。
+
+## 2026-12-10 T600 六种形态头像
+
+T600 三张全身版用角色矢量分件重新构图。三张半截版分别从对应形态的 `man` 第 1 帧裁出头部和断裂机构，移除地面阴影并保留原来的部件位置。裁切沿用 T800 的头部特写尺度。
+
+[`evidence/t600-portraits-20261210/`](evidence/t600-portraits-20261210/) 保存维护者验收回执、源矢量和 12 个已验收资源的摘要。增补校验复演 SVG 装配和裁切，检查 PNG 透明边界，核对 496 个既有资源的原始字节与 manifest 保持集。此次新增 6 个身份和 12 个内容寻址资源，经共享发布器先写主体，最后切换 manifest。
+
+```powershell
+python tools/portrait-pilot/promote-t600-portraits-v1.py check
+python tools/test-material-enemy-portrait-coverage.py
+node tools/test-portrait-resolver-runtime.js
+dotnet test launcher/tests/Launcher.Tests.csproj -c Release --filter "FullyQualifiedName~LootIconCatalogPortraitTests"
+```
+
+接入时在冻结的基础头像包上运行 `python tools/portrait-pilot/promote-t600-portraits-v1.py promote --candidate <解包后的验收目录>`。历史来源回放继续使用各批次原有工具。

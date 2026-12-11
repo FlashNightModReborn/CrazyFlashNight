@@ -80,6 +80,7 @@ var ArenaHarnessQA = (function() {
         { id: 'custom-match-p1',      title: '定制赛 P1 赛程代码入口' },
         { id: 'custom-match-p2',      title: '定制赛 P2 后台 single-case 委托' },
         { id: 'custom-match-pve',     title: '定制赛 PVE 玩家 vs 怪物' },
+        { id: 'custom-match-feedback', title: '定制赛校验文案与浮条位置' },
         { id: 'custom-secondary-page', title: '定制赛 P3 参数页 SecondaryPage/焦点栈/CommitBar' },
         { id: 'fallen-mode-cards',    title: '堕落模式 tab 与势力卡派生' },
         { id: 'fallen-detail-commit', title: '堕落卡 detail/换一批/commit' },
@@ -176,6 +177,7 @@ var ArenaHarnessQA = (function() {
             case 'custom-match-p1':         return caseCustomMatchP1(api, host);
             case 'custom-match-p2':         return caseCustomMatchP2(api, host);
             case 'custom-match-pve':        return caseCustomMatchPve(api, host);
+            case 'custom-match-feedback':   return caseCustomMatchFeedback(api, host);
             case 'custom-secondary-page':   return caseCustomSecondaryPage(api, host);
             case 'fallen-mode-cards':       return caseFallenModeCards(api, host);
             case 'fallen-detail-commit':    return caseFallenDetailCommit(api, host);
@@ -1446,7 +1448,7 @@ var ArenaHarnessQA = (function() {
             })
             .then(function() {
                 // 已选中卡 Enter → commit #1（注入失败让 panel 保持打开，可继续比较后续路径）
-                host.nextEnterError = 'mock keyboard-commit #1';
+                host.nextEnterError = '模拟键盘提交失败 #1';
                 var cardEl = document.querySelector('#arena-grid .arena-card[data-index="' + cardIdx + '"]');
                 fireKey(cardEl, 'Enter');
                 return api.waitFor(function() {
@@ -1454,15 +1456,17 @@ var ArenaHarnessQA = (function() {
                 }, 2000, '选中卡 Enter 应发出 enter');
             })
             .then(function() {
-                // 等失败回包清 busy（toast 可见即回包已处理）
+                // 等失败回包清 busy（共享 L1 浮条可见即回包已处理）
                 return api.waitFor(function() {
-                    var toast = document.getElementById('arena-toast');
-                    return toast && toast.classList.contains('arena-toast-visible');
+                    var banner = document.getElementById('panel-feedback-banner');
+                    var text = banner && banner.querySelector('.panel-feedback-text');
+                    return banner && !banner.hidden && banner.classList.contains('is-visible')
+                        && text && text.textContent.indexOf('#1') >= 0;
                 }, 2000, 'commit #1 失败回包已处理');
             })
             .then(function() {
                 // 已选中卡 Space → commit #2（同一 handler 第二快捷键别名）
-                host.nextEnterError = 'mock keyboard-commit #2';
+                host.nextEnterError = '模拟键盘提交失败 #2';
                 var cardEl = document.querySelector('#arena-grid .arena-card[data-index="' + cardIdx + '"]');
                 fireKey(cardEl, ' ');
                 return api.waitFor(function() {
@@ -1471,9 +1475,10 @@ var ArenaHarnessQA = (function() {
             })
             .then(function() {
                 return api.waitFor(function() {
-                    var toast = document.getElementById('arena-toast');
-                    return toast && toast.classList.contains('arena-toast-visible')
-                        && toast.textContent.indexOf('#2') >= 0;
+                    var banner = document.getElementById('panel-feedback-banner');
+                    var text = banner && banner.querySelector('.panel-feedback-text');
+                    return banner && !banner.hidden && banner.classList.contains('is-visible')
+                        && text && text.textContent.indexOf('#2') >= 0;
                 }, 2000, 'commit #2 失败回包已处理');
             })
             .then(function() {
@@ -1638,10 +1643,11 @@ var ArenaHarnessQA = (function() {
             .then(function() {
                 var sum = document.getElementById('arena-opp-summary-' + failIdx);
                 api.assert(sum.textContent.indexOf('↻') >= 0, '失败卡摘要应含 ↻ 重试图标');
-                api.assert(sum.textContent.indexOf('stock_insufficient') >= 0, '失败卡摘要应含 error 文本');
+                api.assert(sum.textContent.indexOf('可用对手不足') >= 0, '失败卡摘要应含玩家可读错误文案');
+                api.assert(sum.textContent.indexOf('stock_insufficient') < 0, '失败卡摘要不得直出原始错误码');
                 // 选中失败卡 → CommitBar error 禁用且给原因
                 clickCard(failIdx);
-                return waitCommitDisabled(api, 'stock_insufficient');
+                return waitCommitDisabled(api, '可用对手不足');
             })
             .then(function() {
                 // 其他本地 roster 卡选中 → CommitBar 正常可用（不受失败卡影响）
@@ -1805,9 +1811,10 @@ var ArenaHarnessQA = (function() {
                     var portrait = document.querySelector('[data-custom-add-unit="285"] .arena-custom-unit-portrait');
                     var source = portrait && portrait.getAttribute('data-portrait-source');
                     var coverage = document.getElementById('arena-custom-portrait-coverage');
+                    var coverageState = coverage && coverage.getAttribute('data-coverage-state');
                     return portrait && (source === 'svg' || source === 'png')
-                        && coverage && coverage.getAttribute('data-coverage-state') === 'complete';
-                }, 5000, 'accepted JK portrait and complete catalog coverage reach arena unit catalog');
+                        && coverageState && coverageState !== 'loading';
+                }, 5000, 'accepted JK portrait and catalog coverage reach arena unit catalog');
             })
             .then(function() {
                 var portrait = document.querySelector('[data-custom-add-unit="285"] .arena-custom-unit-portrait');
@@ -1822,11 +1829,26 @@ var ArenaHarnessQA = (function() {
                 api.assert(portrait.getAttribute('data-portrait-variant') === 'orange'
                     && jkOrange && jkWhite && jkOrange.svgUrl !== jkWhite.svgUrl,
                     '竞技场无发色状态时应使用 JK 默认橙发，同时共享清单必须保留橙发/白发两个独立头像');
-                api.assert(coverage && coverage.getAttribute('data-coverage-state') === 'complete', '当前全兵种素材包应明确投影为完整覆盖');
-                api.assertEqual(Number(coverage.getAttribute('data-coverage-total')), 236, '全兵种目录应按 236 个唯一 spritename 统计');
-                api.assertEqual(Number(coverage.getAttribute('data-coverage-ready')), 236, '怪物清单 233 项与主角纸娃娃 3 项应合并为 236 个可用身份');
-                api.assertEqual(Number(coverage.getAttribute('data-coverage-missing')), 0, '全兵种目录不应再有锁定图身份缺口');
-                api.assertEqual(Number(coverage.getAttribute('data-coverage-enemy-ready')), 233, '233 个怪物消费身份应全部命中 manifest 或签名 alias');
+                var catalogRefs = Array.from(new Set(ArenaUnitCatalog.units.map(function(unit) {
+                    return String(unit.spritename || '').trim();
+                }).filter(Boolean)));
+                // 这些兵种已进入目录，仍可使用锁定图，直到各自的头像通过审定。
+                var pendingPortraitRefs = [
+                    '敌人-CF6特种精英', '敌人-CF6持盾特种精英',
+                    '敌人-CF6特种教官', '敌人-CF6持盾特种教官',
+                    '敌人-闪2大机器人', '敌人-重装拾荒者'
+                ];
+                var expectedMissing = pendingPortraitRefs.filter(function(ref) {
+                    var descriptor = EnemyPortraits.resolve({ portraitRef: ref });
+                    return catalogRefs.indexOf(ref) !== -1 && (!descriptor || descriptor.status !== 'human_accepted');
+                }).length;
+                var expectedReady = catalogRefs.length - expectedMissing;
+                api.assertEqual(coverage.getAttribute('data-coverage-state'), expectedMissing ? 'partial' : 'complete',
+                    '头像清单应可用，并根据待审定身份标记覆盖状态');
+                api.assertEqual(Number(coverage.getAttribute('data-coverage-total')), catalogRefs.length, '全兵种目录应按唯一 spritename 统计');
+                api.assertEqual(Number(coverage.getAttribute('data-coverage-ready')), expectedReady, '已审定的怪物头像与主角纸娃娃应全部计入覆盖');
+                api.assertEqual(Number(coverage.getAttribute('data-coverage-missing')), expectedMissing, '锁定图回退应只出现在列出的待审定身份');
+                api.assertEqual(Number(coverage.getAttribute('data-coverage-enemy-ready')), expectedReady - 3, '其余怪物身份应命中 manifest 或签名 alias');
                 api.assertEqual(Number(coverage.getAttribute('data-coverage-dressup-ready')), 3, '三个主角模板身份都应进入纸娃娃头像路线');
                 ['敌人-前治安官','敌人-Codex黑仔'].forEach(function(ref) {
                     var accepted = EnemyPortraits.resolve({portraitRef:ref});
@@ -2440,6 +2462,48 @@ var ArenaHarnessQA = (function() {
             })
             .then(function() { return { pass: true }; })
             .catch(function(e) { return { pass: false, detail: String(e.message || e) }; });
+    }
+
+    async function caseCustomMatchFeedback(api, host) {
+        host.open();
+        await api.waitFor(function() { return Panels.getActive() === 'arena'; }, 2000, 'panel active');
+        document.querySelector('.arena-mode-tab[data-mode="custom"]').click();
+        await api.waitFor(function() { return !!document.querySelector('.arena-custom-edit'); }, 2000, 'custom card rendered');
+        document.querySelector('.arena-custom-edit').click();
+        var editor = document.getElementById('arena-custom-editor-view');
+        await api.waitFor(function() { return !editor.hidden; }, 2000, 'custom editor opened');
+        editor.querySelector('.arena-custom-code-drawer summary').click();
+        var input = editor.querySelector('#arena-custom-code-input');
+        var validate = editor.querySelector('[data-custom-action="import"]');
+        var status = editor.querySelector('#arena-custom-code-status');
+        var validCode = input.value;
+        function enterCode(code) {
+            input.value = code;
+            input.dispatchEvent(new Event('input', {bubbles:true}));
+        }
+        enterCode('');
+        api.assertEqual(status.textContent, '请粘贴完整的赛程代码，或载入预设阵容。', '空输入应解释如何开始');
+        enterCode('invalid-code');
+        validate.click();
+        await api.waitFor(function() {
+            var banner = document.getElementById('panel-feedback-banner');
+            return banner && banner.classList.contains('is-visible') && banner.getAttribute('data-severity') === 'warning';
+        }, 2000, 'invalid-code feedback rendered');
+        var banner = document.getElementById('panel-feedback-banner');
+        api.assertEqual(banner.querySelector('.panel-feedback-text').textContent, '赛程代码无效', '浮条说明校验结果');
+        api.assertEqual(status.textContent, '赛程代码无法读取。请重新复制完整代码，或载入预设阵容。', '就地提示包含下一步操作');
+        api.assert(banner.parentNode === editor.querySelector('.arena-custom-editor-feedback'), '浮条使用编辑页顶栏内的承载位');
+        var bannerRect = banner.getBoundingClientRect();
+        var slotRect = banner.parentNode.getBoundingClientRect();
+        var modesRect = editor.querySelector('.arena-custom-mode-switch').getBoundingClientRect();
+        api.assert(bannerRect.width > 0 && bannerRect.left >= slotRect.left - 1 && bannerRect.right <= slotRect.right + 1
+            && bannerRect.bottom <= modesRect.top, '浮条留在顶栏承载位内且不遮挡模式行');
+        enterCode(validCode);
+        validate.click();
+        api.assertEqual(banner.getAttribute('data-severity'), 'success', '同一入口的校验成功立即替换旧提示');
+        api.assert(status.classList.contains('arena-custom-code-status-ok'), '重新校验可恢复正常状态');
+        api.assertEqual(banner.querySelector('.panel-feedback-text').textContent, '赛程代码已导入', '成功确认替换校验告警');
+        return {pass:true};
     }
 
     // ── case: custom-match-pve ──
@@ -3252,13 +3316,16 @@ var ArenaHarnessQA = (function() {
                 host.nextEnterError = errText;
                 commitPrimary().click();
                 return api.waitFor(function() {
-                    var toast = document.getElementById('arena-toast');
-                    return toast && toast.classList.contains('arena-toast-visible');
-                }, 2000, 'enter 失败后 toast 可见');
+                    var banner = document.getElementById('panel-feedback-banner');
+                    return banner && !banner.hidden && banner.classList.contains('is-visible');
+                }, 2000, 'enter 失败后共享 L1 反馈浮条可见');
             })
             .then(function() {
-                var toast = document.getElementById('arena-toast');
-                api.assertEqual(toast.textContent, errText, 'toast 应展示 AS2 回包的 error 文本');
+                api.assert(!document.getElementById('arena-toast'), '旧平行 #arena-toast 节点应已移除');
+                var banner = document.getElementById('panel-feedback-banner');
+                var textEl = banner && banner.querySelector('.panel-feedback-text');
+                api.assertEqual(textEl ? textEl.textContent : '', errText, '反馈浮条应展示 AS2 回包的 error 文本');
+                api.assertEqual(banner.getAttribute('data-severity'), 'error', 'enter 失败浮条级别应为 error');
                 api.assert(Panels.getActive && Panels.getActive() === 'arena', 'enter 失败不应关闭 panel');
                 var closes = host.sentMessages.filter(function(m) { return m && m.cmd === 'close'; });
                 api.assertEqual(closes.length, 0, 'enter 失败不应发送 close');

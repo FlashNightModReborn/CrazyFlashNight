@@ -390,78 +390,6 @@
     border-color:#b45b62;
     background:#211315;
 }
-
-/* 全站 L1 面板期瞬时反馈浮条：固定于面板顶栏正中下方，不挡交互，四态语义色轨+图标。 */
-.panel-feedback-banner {
-    --feedback-accent:var(--wb-semantic-info);
-    --wb-role-reject:var(--feedback-accent);
-    --wb-text:var(--appearance-text);
-    position:fixed;
-    left:var(--panel-feedback-left,50%);
-    top:var(--panel-feedback-top,52px);
-    z-index:2147482000;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    max-width:min(640px,calc(100vw - 32px));
-    padding:7px 14px 7px 11px;
-    box-sizing:border-box;
-    pointer-events:none;
-    color:var(--appearance-text);
-    background:color-mix(in srgb,var(--appearance-bg) 95%,transparent);
-    border:1px solid color-mix(in srgb,var(--feedback-accent) 68%,var(--appearance-line));
-    border-left:3px solid var(--feedback-accent);
-    box-shadow:0 8px 24px color-mix(in srgb,var(--launcher-bg-0) 78%,transparent),
-        0 0 0 1px color-mix(in srgb,var(--feedback-accent) 18%,transparent);
-    font:600 12px/1.4 "Microsoft YaHei","Segoe UI",sans-serif;
-    opacity:0;
-    transform:translateX(-50%) scale(var(--panel-feedback-scale,1));
-    transform-origin:top center;
-    transition:opacity var(--wb-motion-standard) var(--wb-ease-standard);
-}
-.panel-feedback-banner[hidden] { display:none; }
-.panel-feedback-banner.is-visible { opacity:1; }
-.panel-feedback-banner[data-severity="error"] {
-    --feedback-accent:var(--wb-semantic-danger);
-    color:color-mix(in srgb,var(--wb-semantic-danger) 24%,var(--appearance-text));
-    background:color-mix(in srgb,var(--wb-semantic-danger) 12%,var(--appearance-bg));
-}
-.panel-feedback-banner[data-severity="warning"] {
-    --feedback-accent:var(--wb-semantic-warning);
-    color:color-mix(in srgb,var(--wb-semantic-warning) 20%,var(--appearance-text));
-    background:color-mix(in srgb,var(--wb-semantic-warning) 10%,var(--appearance-bg));
-}
-.panel-feedback-banner[data-severity="success"] {
-    --feedback-accent:var(--wb-semantic-success);
-    color:color-mix(in srgb,var(--wb-semantic-success) 18%,var(--appearance-text));
-    background:color-mix(in srgb,var(--wb-semantic-success) 10%,var(--appearance-bg));
-}
-.panel-feedback-banner[data-severity="info"] {
-    --feedback-accent:var(--wb-semantic-info);
-}
-.panel-feedback-banner.is-pulsing {
-    outline:1px solid var(--feedback-accent);
-    animation:wb-reject-pulse var(--wb-motion-reject) var(--wb-ease-standard) 1;
-}
-.panel-feedback-icon {
-    flex:0 0 auto;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    width:18px;
-    height:18px;
-    color:var(--appearance-bg);
-    background:var(--feedback-accent);
-    font:700 11px/1 "Consolas","Microsoft YaHei",monospace;
-}
-.panel-feedback-text {
-    min-width:0;
-    overflow:hidden;
-    display:-webkit-box;
-    -webkit-box-orient:vertical;
-    -webkit-line-clamp:2;
-    word-break:break-word;
-}
 }
 .procurement-needed,
 .procurement-relocate {
@@ -635,3 +563,192 @@
         border-color:var(--wb-semantic-danger);
     }
 }
+
+
+/* ── 全站 L1 面板期反馈浮条（#panel-feedback-banner，由 toast.js 渲染）──────────────
+   刻意不进入 @layer：overlay.css 首行未分层的 `* { margin:0; padding:0 }` 会压过任何命名层里的
+   padding/margin（层叠规则与 specificity 无关），浮条留白曾因此被清零。本段只承载浮条及其
+   诊断参考号；components.css 其他层内 padding/margin 的同类问题按组件单独审计，不在此顺带改动。
+   形态：从锚点（工作台顶栏）下沿垂下的“反馈刘海”——上沿平直贴线，下沿双切角，与原生 HUD
+   刘海同一种语言。材质取当前面板皮肤 token；语义色只用于顶边光轨与线性图标，正文用面板正文色。
+   承载：host 模式挂在 [data-feedback-host] 内（随 PanelScale 缩放、继承皮肤）；root 模式挂在
+   #panel-container，按活跃面板真实矩形与缩放定位。 */
+.panel-feedback-banner {
+    --fb-accent:var(--wb-semantic-info);
+    --fb-surface:color-mix(in srgb,var(--wb-surface-2,var(--appearance-surface-raised)) 96%,transparent);
+    --fb-edge:color-mix(in srgb,var(--wb-line,var(--appearance-line)) 88%,var(--fb-accent));
+    --fb-text:var(--wb-text,var(--appearance-text));
+    --fb-muted:var(--wb-muted,var(--appearance-muted));
+    --fb-shade:var(--wb-bg,var(--launcher-bg-0));
+    --fb-chamfer:7px;
+    --fb-shift:-50%;
+    --fb-rise:0px;
+    position:absolute;
+    left:var(--fb-left,50%);
+    top:var(--fb-top,10px);
+    z-index:55;
+    isolation:isolate;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    box-sizing:border-box;
+    width:max-content;
+    min-height:30px;
+    max-width:min(560px,calc(100% - 48px));
+    margin:0;
+    padding:6px 14px 7px 12px;
+    color:var(--fb-text);
+    font-family:var(--fb-font-family,inherit);
+    font-size:13px;
+    font-weight:500;
+    line-height:18px;
+    letter-spacing:.2px;
+    pointer-events:none;
+    filter:drop-shadow(0 6px 12px color-mix(in srgb,var(--fb-shade) 72%,transparent));
+    opacity:0;
+    transform:translate(var(--fb-shift),var(--fb-rise));
+    transform-origin:top center;
+    transition:opacity var(--wb-motion-structural) var(--wb-ease-standard),
+        transform var(--wb-motion-structural) var(--wb-ease-standard);
+}
+.panel-feedback-banner::before,
+.panel-feedback-banner::after {
+    content:'';
+    position:absolute;
+    z-index:-1;
+    pointer-events:none;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - var(--fb-chamfer)),calc(100% - var(--fb-chamfer)) 100%,
+        var(--fb-chamfer) 100%,0 calc(100% - var(--fb-chamfer)));
+}
+.panel-feedback-banner::before {
+    inset:0;
+    background:var(--fb-edge);
+}
+.panel-feedback-banner::after {
+    inset:0 1px 1px;
+    background:
+        linear-gradient(90deg,transparent,var(--fb-accent) 16%,var(--fb-accent) 84%,transparent) top / 100% 2px no-repeat,
+        linear-gradient(180deg,color-mix(in srgb,var(--fb-accent) 9%,transparent),transparent 62%),
+        var(--fb-surface);
+}
+.panel-feedback-banner[hidden] { display:none; }
+.panel-feedback-banner[data-align="start"] { --fb-shift:0%; transform-origin:top left; }
+.panel-feedback-banner[data-align="end"] { --fb-shift:-100%; transform-origin:top right; }
+.panel-feedback-banner:not(.is-visible) { --fb-rise:-4px; }
+.panel-feedback-banner.is-visible { opacity:1; }
+.panel-feedback-banner.is-leaving {
+    transition:opacity var(--wb-motion-standard) var(--wb-ease-standard),
+        transform var(--wb-motion-standard) var(--wb-ease-standard);
+}
+.panel-feedback-banner[data-placement="root"] {
+    position:fixed;
+    z-index:2147482000;
+    transform:translate(var(--fb-shift),var(--fb-rise)) scale(var(--fb-scale,1));
+}
+.panel-feedback-banner[data-severity="success"] { --fb-accent:var(--wb-semantic-success); }
+.panel-feedback-banner[data-severity="warning"] {
+    --fb-accent:var(--wb-semantic-warning);
+    --fb-edge:color-mix(in srgb,var(--fb-accent) 46%,var(--wb-line,var(--appearance-line)));
+}
+.panel-feedback-banner[data-severity="error"] {
+    --fb-accent:var(--wb-semantic-danger);
+    --fb-edge:color-mix(in srgb,var(--fb-accent) 58%,var(--wb-line,var(--appearance-line)));
+    --fb-surface:color-mix(in srgb,var(--fb-accent) 7%,color-mix(in srgb,var(--wb-surface-2,var(--appearance-surface-raised)) 96%,transparent));
+}
+.panel-feedback-banner.is-refreshed::after,
+.panel-feedback-banner.is-pulsing::after {
+    animation:panel-feedback-flash var(--wb-motion-reject) var(--wb-ease-standard) 1;
+}
+@keyframes panel-feedback-flash {
+    0% { filter:brightness(1); }
+    35% { filter:brightness(1.55); }
+    100% { filter:brightness(1); }
+}
+.panel-feedback-icon {
+    flex:0 0 auto;
+    display:inline-flex;
+    width:16px;
+    height:16px;
+    margin:0;
+    padding:0;
+    color:var(--fb-accent);
+}
+.panel-feedback-icon svg {
+    width:16px;
+    height:16px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.7;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    overflow:visible;
+}
+.panel-feedback-icon .panel-feedback-icon-ring { opacity:.5; }
+.panel-feedback-text {
+    min-width:0;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    word-break:break-word;
+}
+.panel-feedback-count {
+    flex:0 0 auto;
+    margin:0 0 0 2px;
+    padding:1px 5px;
+    color:var(--fb-muted);
+    border:1px solid color-mix(in srgb,var(--fb-edge) 70%,transparent);
+    font:600 11px/14px Consolas,"Microsoft YaHei",monospace;
+}
+.panel-feedback-count[hidden] { display:none; }
+
+/* 亮纸面板（烹饪、公社、情报档案、书架阅读）在承载根上声明 data-feedback-theme="paper"：
+   浅纸底 + 墨色正文 + 直角，语义色压暗以保证亮底对比。 */
+.panel-feedback-banner[data-feedback-theme="paper"] {
+    --fb-surface:color-mix(in srgb,var(--bookshelf-paper) 97%,transparent);
+    --fb-text:var(--bookshelf-ink);
+    --fb-muted:color-mix(in srgb,var(--bookshelf-ink) 62%,var(--bookshelf-paper));
+    --fb-edge:color-mix(in srgb,var(--bookshelf-ink) 30%,var(--bookshelf-paper));
+    --fb-shade:color-mix(in srgb,var(--bookshelf-ink) 40%,transparent);
+    --fb-chamfer:0px;
+}
+.panel-feedback-banner[data-feedback-theme="paper"][data-severity="info"] { --fb-accent:color-mix(in srgb,var(--wb-semantic-info) 70%,var(--bookshelf-ink)); }
+.panel-feedback-banner[data-feedback-theme="paper"][data-severity="success"] { --fb-accent:color-mix(in srgb,var(--wb-semantic-success) 62%,var(--bookshelf-ink)); }
+.panel-feedback-banner[data-feedback-theme="paper"][data-severity="warning"] { --fb-accent:color-mix(in srgb,var(--wb-semantic-warning) 62%,var(--bookshelf-ink)); }
+.panel-feedback-banner[data-feedback-theme="paper"][data-severity="error"] {
+    --fb-accent:color-mix(in srgb,var(--wb-semantic-danger) 72%,var(--bookshelf-ink));
+    --fb-surface:color-mix(in srgb,var(--fb-accent) 6%,var(--bookshelf-paper));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .panel-feedback-banner,
+    .panel-feedback-banner::before,
+    .panel-feedback-banner::after {
+        animation:none;
+        transition:none;
+    }
+    .panel-feedback-banner:not(.is-visible) { --fb-rise:0px; }
+}
+
+/* L2 诊断参考号（DualPaneShell.setStatus 携带错误码时出现在状态旁；点击复制脱敏诊断信息）。
+   同属本段未分层理由：其 padding 不能被全局 reset 清零。焦点环沿用 workbench.states 共享规则。 */
+.workbench-status-ref {
+    flex:0 0 auto;
+    margin:0;
+    padding:3px 7px;
+    color:var(--wb-muted);
+    background:transparent;
+    border:1px dashed var(--wb-line-soft);
+    border-radius:var(--wb-radius-xs);
+    font:11px/1.2 Consolas,"Microsoft YaHei",monospace;
+    letter-spacing:.3px;
+    cursor:pointer;
+    transition:color var(--wb-motion-micro) var(--wb-ease-standard),
+        border-color var(--wb-motion-micro) var(--wb-ease-standard);
+}
+.workbench-status-ref[hidden] { display:none; }
+.workbench-status-ref:hover { color:var(--wb-text); border-color:var(--wb-line-strong); }
+.workbench-status-ref[data-state="warning"] { color:color-mix(in srgb,var(--wb-semantic-warning) 62%,var(--wb-muted)); }
+.workbench-status-ref[data-state="error"] { color:color-mix(in srgb,var(--wb-semantic-danger) 66%,var(--wb-muted)); }

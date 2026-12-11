@@ -1,0 +1,201 @@
+  Audio.Portable -> /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio.Portable/bin/Release/net10.0/Audio.Portable.dll
+Test run for /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio.Portable/bin/Release/net10.0/Audio.Portable.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.8)
+[xUnit.net 00:00:00.06]   Discovering: Audio.Portable
+[xUnit.net 00:00:00.11]   Discovered:  Audio.Portable
+[xUnit.net 00:00:00.11]   Starting:    Audio.Portable
+[xUnit.net 00:00:00.24]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 4) [FAIL]
+[xUnit.net 00:00:00.24]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.24]       Expected: 3
+[xUnit.net 00:00:00.24]       Actual:   2
+[xUnit.net 00:00:00.24]       Stack Trace:
+[xUnit.net 00:00:00.24]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(817,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome)
+[xUnit.net 00:00:00.24]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.27]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 11) [FAIL]
+[xUnit.net 00:00:00.27]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.27]       Expected: 3
+[xUnit.net 00:00:00.27]       Actual:   2
+[xUnit.net 00:00:00.27]       Stack Trace:
+[xUnit.net 00:00:00.27]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(817,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome)
+[xUnit.net 00:00:00.27]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.31]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 10) [FAIL]
+[xUnit.net 00:00:00.31]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.31]       Expected: 3
+[xUnit.net 00:00:00.31]       Actual:   2
+[xUnit.net 00:00:00.31]       Stack Trace:
+[xUnit.net 00:00:00.31]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(817,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome)
+[xUnit.net 00:00:00.31]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.36]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 12) [FAIL]
+[xUnit.net 00:00:00.36]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.36]       Expected: 3
+[xUnit.net 00:00:00.36]       Actual:   2
+[xUnit.net 00:00:00.36]       Stack Trace:
+[xUnit.net 00:00:00.36]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(817,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome)
+[xUnit.net 00:00:00.36]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.39]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 13) [FAIL]
+[xUnit.net 00:00:00.39]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.39]       Expected: 3
+[xUnit.net 00:00:00.39]       Actual:   2
+[xUnit.net 00:00:00.39]       Stack Trace:
+[xUnit.net 00:00:00.39]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(817,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome)
+[xUnit.net 00:00:00.39]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.42]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 9) [FAIL]
+[xUnit.net 00:00:00.42]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.42]       Expected: 3
+[xUnit.net 00:00:00.42]       Actual:   2
+[xUnit.net 00:00:00.42]       Stack Trace:
+[xUnit.net 00:00:00.42]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(817,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome)
+[xUnit.net 00:00:00.42]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.45]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(failure: 0) [FAIL]
+[xUnit.net 00:00:00.45]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.45]       Expected: 2
+[xUnit.net 00:00:00.45]       Actual:   1
+[xUnit.net 00:00:00.45]       Stack Trace:
+[xUnit.net 00:00:00.45]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(893,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(Int32 failure)
+[xUnit.net 00:00:00.45]         --- End of stack trace from previous location ---
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 4) [69 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   2
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 817
+--- End of stack trace from previous location ---
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 11) [26 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   2
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 817
+--- End of stack trace from previous location ---
+  Passed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 3) [22 ms]
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 10) [22 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   2
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 817
+--- End of stack trace from previous location ---
+  Passed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 2) [25 ms]
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 12) [22 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   2
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 817
+--- End of stack trace from previous location ---
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 13) [22 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   2
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 817
+--- End of stack trace from previous location ---
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(outcome: 9) [32 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   2
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.TransientProbe_RequalifiesUnchangedFileAfterRecovery(Int32 outcome) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 817
+--- End of stack trace from previous location ---
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(failure: 0) [26 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(Int32 failure) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 893
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:00.48]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(failure: 3) [FAIL]
+[xUnit.net 00:00:00.48]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.48]       Expected: 2
+[xUnit.net 00:00:00.48]       Actual:   1
+[xUnit.net 00:00:00.48]       Stack Trace:
+[xUnit.net 00:00:00.48]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(893,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(Int32 failure)
+[xUnit.net 00:00:00.48]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.50]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(failure: 1) [FAIL]
+[xUnit.net 00:00:00.50]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.50]       Expected: 2
+[xUnit.net 00:00:00.50]       Actual:   1
+[xUnit.net 00:00:00.50]       Stack Trace:
+[xUnit.net 00:00:00.50]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(893,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(Int32 failure)
+[xUnit.net 00:00:00.50]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.52]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(failure: 2) [FAIL]
+[xUnit.net 00:00:00.52]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.52]       Expected: 2
+[xUnit.net 00:00:00.52]       Actual:   1
+[xUnit.net 00:00:00.52]       Stack Trace:
+[xUnit.net 00:00:00.52]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(893,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(Int32 failure)
+[xUnit.net 00:00:00.52]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.64]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.IncrementalRefresh_DoesNotInheritTransientRejection(clearProbeCache: True) [FAIL]
+[xUnit.net 00:00:00.64]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.64]       Expected: 2
+[xUnit.net 00:00:00.64]       Actual:   1
+[xUnit.net 00:00:00.64]       Stack Trace:
+[xUnit.net 00:00:00.64]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(860,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.IncrementalRefresh_DoesNotInheritTransientRejection(Boolean clearProbeCache)
+[xUnit.net 00:00:00.64]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.66]     CF7Launcher.Tests.Audio.MusicCatalogV2Tests.IncrementalRefresh_DoesNotInheritTransientRejection(clearProbeCache: False) [FAIL]
+[xUnit.net 00:00:00.66]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:00.66]       Expected: 2
+[xUnit.net 00:00:00.66]       Actual:   1
+[xUnit.net 00:00:00.66]       Stack Trace:
+[xUnit.net 00:00:00.66]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs(860,0): at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.IncrementalRefresh_DoesNotInheritTransientRejection(Boolean clearProbeCache)
+[xUnit.net 00:00:00.66]         --- End of stack trace from previous location ---
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(failure: 3) [26 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(Int32 failure) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 893
+--- End of stack trace from previous location ---
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(failure: 1) [22 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(Int32 failure) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 893
+--- End of stack trace from previous location ---
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(failure: 2) [24 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.UnavailableProbePort_IsRetriedWithoutFileOrCapabilityChange(Int32 failure) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 893
+--- End of stack trace from previous location ---
+  Passed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.StableIncompatibility_RemainsCachedAcrossBothRefreshPaths(outcome: 5) [26 ms]
+  Passed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.StableIncompatibility_RemainsCachedAcrossBothRefreshPaths(outcome: 8) [22 ms]
+  Passed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.StableIncompatibility_RemainsCachedAcrossBothRefreshPaths(outcome: 6) [23 ms]
+  Passed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.StableIncompatibility_RemainsCachedAcrossBothRefreshPaths(outcome: 7) [24 ms]
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.IncrementalRefresh_DoesNotInheritTransientRejection(clearProbeCache: True) [15 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.IncrementalRefresh_DoesNotInheritTransientRejection(Boolean clearProbeCache) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 860
+--- End of stack trace from previous location ---
+  Failed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.IncrementalRefresh_DoesNotInheritTransientRejection(clearProbeCache: False) [14 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.MusicCatalogV2Tests.IncrementalRefresh_DoesNotInheritTransientRejection(Boolean clearProbeCache) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/MusicCatalogV2Tests.cs:line 860
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:00.71]   Finished:    Audio.Portable
+  Passed CF7Launcher.Tests.Audio.MusicCatalogV2Tests.SupersededProbe_CannotPoisonCacheOrPublishLateRejection [42 ms]
+
+Test Run Failed.
+Total tests: 19
+     Passed: 7
+     Failed: 12
+ Total time: 1.1027 Seconds

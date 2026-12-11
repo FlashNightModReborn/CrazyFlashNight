@@ -189,9 +189,11 @@
         card.setAttribute('role', 'listitem');
         var title = document.createElement('span'); title.className = 'stage-door-entry-name'; title.textContent = entry.name;
         card.appendChild(title);
-        if (entry.description) {
+        var entryDescription = entry.id === 'explore_stationD'
+            ? '开放测试。可探索站点，暂无敌群和关卡奖励。' : entry.description;
+        if (entryDescription) {
             var description = document.createElement('span'); description.className = 'stage-door-entry-description';
-            description.textContent = entry.description; card.appendChild(description);
+            description.textContent = entryDescription; card.appendChild(description);
         }
         var actions = document.createElement('div'); actions.className = 'stage-door-entry-actions';
         if (entry.enterable) {

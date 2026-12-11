@@ -1,0 +1,22 @@
+node:fs:1770
+  const stats = binding.lstat(
+                        ^
+
+Error: ENOENT: no such file or directory, lstat '/workspace/scratch/ed1c0d924bba/cfn-433/sounds/恢复_音效-武器/DOMDocument.xml'
+    at Object.lstatSync (node:fs:1770:25)
+    at readBoundFile (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/generate-shipped-audio-assets.js:112:21)
+    at sourceDescriptor (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/generate-shipped-audio-assets.js:324:17)
+    at Object.buildInventory (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/generate-shipped-audio-assets.js:401:9)
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/audio-v2/shipped-audio-assets.test.js:13:29)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'lstat',
+  path: '/workspace/scratch/ed1c0d924bba/cfn-433/sounds/恢复_音效-武器/DOMDocument.xml'
+}
+
+Node.js v24.22.3

@@ -367,9 +367,11 @@ var BartendingPanel = (function() {
     function buildDOM() {
         _el = document.createElement('div');
         _el.className = 'bart-panel';
+        _el.setAttribute('data-feedback-host', '');
 
         var header = document.createElement('header');
         header.className = 'bart-header';
+        header.setAttribute('data-feedback-anchor', '');
         var brand = document.createElement('div');
         brand.className = 'bart-brand';
         brand.innerHTML = '<span class="bart-kicker">VA-11 HALL-A // 堕落城酒吧</span><h1>调酒</h1>';
@@ -610,7 +612,7 @@ var BartendingPanel = (function() {
             if (generation !== _generation || !_el) return;
             if (!response || !response.success) {
                 setStatus('读取失败', 'error');
-                toast(errorMessage(response && response.error));
+                toast(errorMessage(response && response.error), 'error', {code:response && response.error, domain:'bartending'});
                 renderStation(); return;
             }
             _snapshot = response;
@@ -623,7 +625,7 @@ var BartendingPanel = (function() {
         });
         if (!callId) {
             setStatus('发送失败', 'error');
-            toast('合成通道不可用，请关闭后重试。', 'error');
+            toast('合成通道不可用，请关闭后重试。', 'error', {code:'not_sent', domain:'bartending'});
         }
     }
 
@@ -948,7 +950,7 @@ var BartendingPanel = (function() {
             if (generation !== _generation || !_el) return;
             if (!response || !response.success) {
                 setStatus('读取失败', 'error');
-                toast(errorMessage(response && response.error));
+                toast(errorMessage(response && response.error), 'error', {code:response && response.error, domain:'bartending'});
                 renderStation(); return;
             }
             _snapshot = response;
@@ -966,7 +968,7 @@ var BartendingPanel = (function() {
         });
         if (!callId) {
             setStatus('发送失败', 'error');
-            toast('合成通道不可用，请关闭后重试。', 'error');
+            toast('合成通道不可用，请关闭后重试。', 'error', {code:'not_sent', domain:'bartending'});
         }
     }
 
@@ -1042,7 +1044,7 @@ var BartendingPanel = (function() {
             }
             var errMsg = errorMessage(response && response.error);
             cue('rejected');
-            toast(errMsg, 'error', {silent:true});
+            toast(errMsg, 'error', {silent:true, code:response && response.error, domain:'bartending'});
             _commitFeedback = errMsg;
             _preview = null;
             renderStation();
@@ -2342,16 +2344,13 @@ var BartendingPanel = (function() {
             item_not_found:'未找到该原料或酒品。', level_locked:'角色等级与逆向等级不足。',
             infrastructure_locked:'吧台设备未就绪。',
             material_missing:'所需原料不足。', mod_return_failed:'已装插件无法安全返还。请换用未装插件的装备，或在战备箱备好后启用直扣。',
-            insufficient_money:'金币不足。',
-            insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
-            stale_state:'物品状态已变化，请重新核对。', batch_not_supported:'该酒品只能逐杯调制。',
+            batch_not_supported:'该酒品只能逐杯调制。',
             technique_mismatch:'调制方式与配方不符，请核对摇法与选项。',
             technique_not_supported:'该配方没有调制方式要求。',
-            busy:'吧台正在处理另一份调制。', reconcile_required:'上次提交结果需要重新核对。',
-            stale_snapshot:'酒单目录已更新，请重新同步。',
-            malformed_response:'回包不完整。', timeout:'调酒响应超时。',
-            client_timeout:'调酒响应超时。', disconnected:'连接已断开。'};
-        return messages[error] || '调酒操作失败，请重试。';
+            stale_snapshot:'酒单目录已更新，请重新同步。'};
+        return messages[error] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(error, {domain:'bartending', fallback:'调酒操作失败，请重试。'})
+            : '调酒操作失败，请重试。');
     }
 
     function toast(message, severity, opts) { if (_host && _host.toast) _host.toast(message, severity, opts); }

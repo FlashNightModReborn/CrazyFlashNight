@@ -74,6 +74,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingIntent {
         job.callback = callback;
         job.arg_containerName = undefined;
         job.arg_targetLabel = undefined;
+        job.arg_comboCommand = false;
         return job;
     }
 
@@ -121,6 +122,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingIntent {
             job.gotoLabel = undefined;
             job.arg_containerName = undefined;
             job.arg_targetLabel = undefined;
+            job.arg_comboCommand = false;
         }
     }
 

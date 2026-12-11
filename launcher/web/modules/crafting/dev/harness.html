@@ -1389,12 +1389,12 @@ async function runPgMaterialsSessionLock(){
       &&document.querySelectorAll('.crafting-material-card').length===224
       &&document.querySelector('.workbench-metric[data-metric="ownedKinds"] b').textContent==='2 / 224');
   forceLegacyMaterialsOnce=true;retry.click();
-  await waitFor(function(){return __toasts.indexOf('材料协议版本发生变化，请关闭后重试。')>=0},500);
+  await waitFor(function(){return __toasts.indexOf('界面与游戏版本不一致，请关闭后重新打开。')>=0},500);
   var locked=CraftingPanel.debugState();
   ok('PG materials v2 rejects a later v1 success without replacing the locked snapshot',
     locked.materialSessionVersion===2&&locked.materialSnapshotId==='materials.harness.1'
       &&locked.needsRefresh&&locked.materials.count===0&&locked.materials.protocolVersion===2
-      &&locked.materials.catalogError.indexOf('协议版本发生变化')>=0
+      &&locked.materials.catalogError.indexOf('版本不一致')>=0
       &&document.querySelector('.workbench-metric[data-metric="ownedKinds"] b').textContent==='— / —'
       &&document.querySelector('.workbench-metric[data-metric="ownedKinds"]').getAttribute('aria-label')==='持有种类，暂不可用');
   retry=document.querySelector('.workbench-mode-btn.warning');retry.click();

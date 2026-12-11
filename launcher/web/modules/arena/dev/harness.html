@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arena Panel Harness</title>
+    <link rel="stylesheet" href="../../../css/overlay.css">
     <link rel="stylesheet" href="../../../css/panels.css">
+    <link rel="stylesheet" href="../../../css/terminal.css">
     <link rel="stylesheet" href="../../minigames/shared/dev/harness-base.css">
     <style>
         /* harness 专属 chrome：颜色改消费 bundle 全局 token（tokens.css :root 的 --dls-*/--wb-*），
@@ -248,6 +250,8 @@
 
     <!-- 共享基础设施 -->
     <script src="../../bridge.js"></script>
+    <script src="../../player-feedback-copy.js"></script>
+    <script src="../../toast.js"></script>
     <script src="../../panels.js"></script>
     <script src="../../panel-scale.js"></script>
     <!-- 双栏工作台共享层（P2：arena 浏览面迁入 DualPaneShell；顺序与 team 注册项同款：

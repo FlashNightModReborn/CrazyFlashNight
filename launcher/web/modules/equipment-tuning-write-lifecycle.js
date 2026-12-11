@@ -53,7 +53,7 @@ var EquipmentTuningWriteLifecycle = (function() {
             if (phase === 'preview_pending') return '正在校验：' + action;
             if (phase === 'write_pending') return '预览已确认，正在' + action;
             if (phase === 'committed_syncing') {
-                return '已写入，正在同步：' + action;
+                return '已生效，正在同步：' + action;
             }
             if (phase === 'uncertain') return '提交结果待确认：' + action;
             return '';
@@ -112,7 +112,7 @@ var EquipmentTuningWriteLifecycle = (function() {
                     ? '将额外卸下 ' + collateral + ' 个依赖插件'
                     : '检测到额外联动';
                 this._status = impact + '，已停在预览';
-                this._toast(impact + '；请确认后再提交。');
+                this._toast(impact + '；请确认后再提交。', 'warning');
                 this._emit();
                 this.render({previewOnly:true, focusNext:true});
                 return true;

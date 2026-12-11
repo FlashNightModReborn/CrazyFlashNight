@@ -142,7 +142,7 @@ namespace CF7Launcher.Tests.Audio
             string root = FindRepositoryRoot();
             string path = Path.Combine(
                 root,
-                FrontdoorBgmLease.TrackRelativePath);
+                FrontdoorBgmLease.TrackRelativePath.Replace('\\', Path.DirectorySeparatorChar));
 
             Assert.True(
                 File.Exists(path),
@@ -210,7 +210,7 @@ namespace CF7Launcher.Tests.Audio
             {
                 if (File.Exists(Path.Combine(
                         current.FullName,
-                        FrontdoorBgmLease.TrackRelativePath)) &&
+                        FrontdoorBgmLease.TrackRelativePath.Replace('\\', Path.DirectorySeparatorChar))) &&
                     Directory.Exists(Path.Combine(
                         current.FullName,
                         "launcher")))

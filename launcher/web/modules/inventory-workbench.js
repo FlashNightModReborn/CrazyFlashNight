@@ -180,7 +180,7 @@ var InventoryWorkbench = (function() {
                 return _density.mode;
             },
             syncDensityToggle:refreshHeader,
-            setStatus:function(text, state) { _shell.setStatus(text, state); },
+            setStatus:function(text, state, opts) { _shell.setStatus(text, state, opts); },
             setInteractionLocked:function(locked, reason) {
                 _buildInteractionLocked = !!locked;
                 _buildLockReason = _buildInteractionLocked ? String(reason || '') : '';
@@ -219,14 +219,12 @@ var InventoryWorkbench = (function() {
                 if (_preparationMenu) _preparationMenu.close(false);
                 return _shell.openModal(spec);
             },
-            toast:function(message, cmdOrSev, respOrOpts) {
-                if (cmdOrSev === 'snapshot' && (!_buildMounted && _view === 'build' || _navigation && _navigation.isPending())) {
+            onLoadoutError:function(command) {
+                if (command === 'snapshot' && ((!_buildMounted && _view === 'build') || (_navigation && _navigation.isPending()))) {
                     rejectBuildMount(_panelInstanceId, activationEpoch);
                 }
-                var sev = /^(error|warning|success|info)$/.test(String(cmdOrSev || '')) ? cmdOrSev
-                    : (respOrOpts && respOrOpts.success === false || cmdOrSev === 'finalize' || cmdOrSev === 'snapshot' ? 'error' : undefined);
-                toast(message, sev, respOrOpts && respOrOpts.persistAfterClose ? respOrOpts : undefined);
-            }
+            },
+            toast:toast
         }, stashNav);
     }
 

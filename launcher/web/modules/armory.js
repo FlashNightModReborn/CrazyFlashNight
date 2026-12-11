@@ -130,12 +130,14 @@ var ArmoryPanel = (function() {
         _el = document.createElement('div');
         _el.className = 'arm-panel';
         _el.setAttribute('data-armory-category', _category);
+        _el.setAttribute('data-feedback-host', '');
 
         // 白线蓝图走 assets/armory-blueprints/*.svg（ffdec 提取的源素材线稿）；
         // 无素材/饰品类不出线稿，保留网格底 + 全彩图标。
 
         var header = document.createElement('header');
         header.className = 'arm-header';
+        header.setAttribute('data-feedback-anchor', '');
         header.innerHTML =
             '<span class="arm-slashes" aria-hidden="true"></span>'
             // A兵团标志：直接引用 assets/logos/a-legion-emblem.svg 的官方徽标
@@ -197,7 +199,7 @@ var ArmoryPanel = (function() {
             if (generation !== _generation || !_el) return;
             if (!response || !response.success) {
                 setStatus('读取失败', 'error');
-                toast(errorMessage(response && response.error));
+                toast(errorMessage(response && response.error), 'error', {code:response && response.error, domain:'armory'});
                 renderDoc(); return;
             }
             _snapshot = response;
@@ -242,7 +244,7 @@ var ArmoryPanel = (function() {
         });
         if (!callId) {
             setStatus('发送失败', 'error');
-            toast('合成通道不可用，请关闭后重试。');
+            toast('合成通道不可用，请关闭后重试。', 'error', {code:'not_sent', domain:'armory'});
         }
     }
 
@@ -399,7 +401,7 @@ var ArmoryPanel = (function() {
                 var errMsg = errorMessage(response && response.error);
                 _preview = null;
                 _commitFeedback = errMsg;
-                toast(errMsg, 'error');
+                toast(errMsg, 'error', {code:response && response.error, domain:'armory'});
             } else {
                 _preview = response;
             }
@@ -452,7 +454,7 @@ var ArmoryPanel = (function() {
             }
             var errMsg = errorMessage(response && response.error);
             cue('rejected');
-            toast(errMsg, 'error', {silent:true});
+            toast(errMsg, 'error', {silent:true, code:response && response.error, domain:'armory'});
             _commitFeedback = errMsg;
             _preview = null;
             renderDoc();
@@ -1225,15 +1227,12 @@ var ArmoryPanel = (function() {
         var messages = {category_not_found:'未找到该类目的合成清单。', recipe_not_found:'配方已变化。',
             item_not_found:'未找到该物资或产物。', level_locked:'角色等级与逆向等级不足。',
             infrastructure_locked:'设备未就绪，需要先在基地建造。',
-            material_missing:'所需物资不足。', insufficient_money:'金币不足。',
-            insufficient_kpoint:'K 点不足。', inventory_full:'背包空间不足。',
-            stale_state:'物品状态已变化，请重新核对。', batch_not_supported:'该产物只能逐件生产。',
+            material_missing:'所需物资不足。', batch_not_supported:'该产物只能逐件生产。',
             mod_return_failed:'已装插件无法安全返还。请换用未装插件的装备，或在战备箱备好后启用直扣。',
-            busy:'产线正在处理另一项生产。', reconcile_required:'上次提交结果需要重新核对。',
-            stale_snapshot:'排产目录已更新，请重新同步。',
-            malformed_response:'回包不完整。', timeout:'生产响应超时。',
-            client_timeout:'生产响应超时。', disconnected:'连接已断开。'};
-        return messages[error] || '生产操作失败，请重试。';
+            stale_snapshot:'排产目录已更新，请重新同步。'};
+        return messages[error] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(error, {domain:'armory', fallback:'生产操作失败，请重试。'})
+            : '生产操作失败，请重试。');
     }
 
     function toast(message, severity, opts) { if (_host && _host.toast) _host.toast(message, severity, opts); }

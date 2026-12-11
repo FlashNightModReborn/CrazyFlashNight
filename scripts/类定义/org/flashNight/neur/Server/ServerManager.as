@@ -1224,6 +1224,13 @@ class org.flashNight.neur.Server.ServerManager {
             return;
         }
 
+        if (response.task === "audio_bgm_current") {
+            if (!AudioBridge.handleCurrentBgm(response)) {
+                trace("[ServerManager] Rejected malformed or stale audio_bgm_current");
+            }
+            return;
+        }
+
         // Correlated BGM results deliberately have no task/callId. Identify them only
         // by the strict 13-key v2 schema; connectionGeneration is therefore rejected.
         var audioResultLike:Boolean = response.wireRevision === 2
@@ -1430,6 +1437,8 @@ class org.flashNight.neur.Server.ServerManager {
                 && action != "ragChatUnavailable"
                 // 只读可用性通知，不参与奖励事务，奖励未决时也不能丢。
                 && action != "ragTerminalAvailable"
+                // 只推进音频，SoundEffectManager 核 exact 播放请求/代次；不触碰奖励或暂停。
+                && action != "jukeboxTrackEnd"
                 // 任务前插话临时新增奖励：覆盖层已由 Host 落盘，这里只按变化源重读任务定义，
                 // 不写库存/奖励账本；奖励候选未决时也不能丢，否则结算会读不到已生效的增量。
                 && action != "taskRewardOverrideChanged"

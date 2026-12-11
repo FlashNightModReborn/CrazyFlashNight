@@ -1,9 +1,8 @@
-<?xml version='1.0' encoding='utf-8'?>
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1770133797" lastUniqueIdentifier="11" linkageExportInFirstFrame="true">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1796922845" lastUniqueIdentifier="11">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-二阶段">
+    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="1">
       <layers>
-        <DOMLayer name="Labels Layer" color="#9C2CF7" locked="true">
+        <DOMLayer name="Labels Layer" color="#9C2CF7">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -64,7 +63,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#D2678E" locked="true">
+        <DOMLayer name="Script Layer" color="#D2678E">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -191,13 +190,13 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 7" color="#33D4B0" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 7" color="#33D4B0" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 39" centerPoint3DX="104.95" centerPoint3DY="-28.7">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 39" centerPoint3DX="5.4" centerPoint3DY="-33.65">
                   <matrix>
-                    <Matrix a="2.62663269042969" d="0.72247314453125" tx="74.95" ty="-109.75"/>
+                    <Matrix a="3.12570190429688" d="0.72247314453125" tx="-24.6" ty="-114.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -211,8 +210,7 @@ if(!身高){
          play();
          if(random(_parent.攻击欲望) == 0)
          {
-            _parent.近战招式 = "a0";
-            _parent.状态改变("近战");
+            _parent.状态改变("空手攻击");
          }
       }
    }
@@ -230,7 +228,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 8" color="#C3EC6B" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 8" color="#C3EC6B" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -269,58 +267,17 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 9" color="#87F392" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 9" color="#87F392" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 39" centerPoint3DX="-21.8" centerPoint3DY="-33.65">
-                  <matrix>
-                    <Matrix a="3.95980834960938" d="0.72247314453125" tx="-51.8" ty="-114.7"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent (enterFrame) {
-	if (this._currentframe == 1)
-	{
-		if (this.hitTest(_root.gameworld[_parent.攻击目标].area) and Math.abs(_parent._y - _root.gameworld[_parent.攻击目标].Z轴坐标) <= _parent.y轴攻击范围)
-		{
-			play();
-			if (random(_parent.攻击欲望) == 0)
-			{
-				if (_parent.宠物属性.抱头嘲讽 && _root.成功率(70))
-				{
-					_parent.近战招式 = "抱头嘲讽";
-					_parent.状态改变("近战");
-				}
-				else
-				{
-					_parent.近战招式 = "a1";
-					_parent.状态改变("空手攻击");
-				}
-			}
-		}
-		else if (_parent.宠物属性.抱头嘲讽 && _root.gameworld[_parent.攻击目标].hp > 0 && _root.成功率(10))
-		{
-			_parent.近战招式 = "抱头嘲讽";
-			_parent.状态改变("近战");
-		}
-	}
-}]]></script>
-                  </Actionscript>
-                  <color>
-                    <Color alphaMultiplier="0"/>
-                  </color>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
             <DOMFrame index="29" duration="98" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 10" color="#A850C3" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 10" color="#A850C3" outline="true" current="true" isSelected="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -364,7 +321,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 11" color="#9402F9" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 11" color="#9402F9" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -383,7 +340,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 12" color="#BBCD1A" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 12" color="#BBCD1A" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -459,7 +416,7 @@ onClipEvent(enterFrame){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 14" color="#A0CC45" current="true" isSelected="true">
+        <DOMLayer name="Layer 14" color="#A0CC45" locked="true">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
@@ -484,7 +441,7 @@ onClipEvent(enterFrame){
             </DOMFrame>
             <DOMFrame index="9" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 273" name="man" selected="true" centerPoint3DX="69.35" centerPoint3DY="31.95">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 273" name="man" centerPoint3DX="69.35" centerPoint3DY="31.95">
                   <matrix>
                     <Matrix tx="-18.05" ty="-58.35"/>
                   </matrix>
@@ -517,7 +474,7 @@ onClipEvent(enterFrame){
             </DOMFrame>
             <DOMFrame index="35" duration="6" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 334" name="man" selected="true" centerPoint3DX="257.05" centerPoint3DY="-0.55">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 334" name="man" centerPoint3DX="257.05" centerPoint3DY="-0.55">
                   <matrix>
                     <Matrix a="-1" tx="88.6" ty="-170.1"/>
                   </matrix>

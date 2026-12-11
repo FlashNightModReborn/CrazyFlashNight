@@ -163,18 +163,20 @@
   }
   function respErrorText(resp) {
     var err = resp && resp.error;
-    return ({
+    var map = {
       unknown_infra: '未知基建项目', not_unlocked: '尚未解锁', max_level: '已达最大等级',
       skill_required: '技能等级不足', money_shortage: '金币不足', material_shortage: '材料不足',
-      transaction_error: '事务异常（已回滚）', shop_unavailable: '商店不可用',
-      busy: '请求在途', disconnected: '游戏未连接', timeout: '响应超时',
-      delivery_unknown: '送达未知', unsupported_cmd: '不支持', panel_instance_expired: '面板实例已过期',
-        tablet_unavailable: '平板服务不可用', inventory_full: '物品空间不足',
-        domain_cap: '该物品已达持有上限', quantity_overflow: '该物品的堆叠数量已达上限',
-        domain_rejected: '该物品无法远程交付', invalid_plan: '无法核对交付位置，请刷新后重试',
-        future_drug_loadout_version: '当前版本无法读取药剂栏配置', authority_unavailable: '物品容器尚未就绪',
-        stale_state: '报价已失效，请重新核算'
-    })[err] || err || '失败';
+      transaction_error: '操作未完成，物资已保持原样', shop_unavailable: '商店不可用',
+      tablet_unavailable: '平板服务不可用', inventory_full: '物品空间不足',
+      domain_cap: '该物品已达持有上限', quantity_overflow: '该物品的堆叠数量已达上限',
+      domain_rejected: '该物品无法远程交付', invalid_plan: '无法核对交付位置，请刷新后重试',
+      future_drug_loadout_version: '当前版本无法读取药剂栏配置', authority_unavailable: '背包尚未就绪，请稍后重试',
+      stale_state: '报价已失效，请重新核算'
+    };
+    if (Object.prototype.hasOwnProperty.call(map, err)) return map[err];
+    return (typeof PlayerCopy !== 'undefined' && PlayerCopy)
+      ? PlayerCopy.text(err, { domain: 'tablet', fallback: '操作未完成，请稍后重试。' })
+      : '操作未完成，请稍后重试。';
   }
 
   function clearStage() {
@@ -452,7 +454,7 @@
   }
   // 本地只做可见的缺口预判；AS2 仍是升级事务的最终权威。
   function infraShortageText(rows) {
-    if (!infraAssets) return '资源快照未同步，请稍后重试';
+    if (!infraAssets) return '物资数量尚未同步，请稍后重试';
     var firstShort = '', unknown = false;
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
@@ -848,7 +850,7 @@
       if (resp && resp.ragAvailable === true) ragAvailable = true;
       if (resp && resp.ragAvailable === false) ragAvailable = false;
       if (resp && resp.success === false) {
-        status('基建快照：' + respErrorText(resp));
+        status('基建信息同步失败：' + respErrorText(resp));
       }
       // 基建页刷新需求行；联络页按 ragAvailable 补/撤终端通信按钮
       if (currentView === 'infrastructure' || currentView === 'contacts') render();

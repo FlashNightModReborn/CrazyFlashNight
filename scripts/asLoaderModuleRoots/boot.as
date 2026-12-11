@@ -260,6 +260,8 @@ org.flashNight.naki.RandomNumberEngine.MersenneTwister;
 org.flashNight.arki.unit.Action.Skill.SkillAttributeCore;
 org.flashNight.arki.unit.Action.Skill.WeaponSkillPower;
 org.flashNight.arki.unit.Action.Skill.BladeCombo;
+org.flashNight.arki.unit.Action.Skill.ComboEligibility;
+org.flashNight.arki.unit.Action.Skill.ComboExecution;
 org.flashNight.arki.unit.Action.Skill.FistCombo;
 org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects;
 org.flashNight.arki.unit.UnitComponent.Routing.ContainerSpec;

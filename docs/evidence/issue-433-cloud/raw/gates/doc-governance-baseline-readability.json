@@ -1,0 +1,14 @@
+{
+  "baselineCommit": "674ea5d7213d72da167f55bb6ee930c4975fe793",
+  "path": "agentsDoc/workbench-ui-system.md",
+  "baselineBlobOid": "06d8efcaa98d3c1af9ba4b35d57b7e901648c78b",
+  "baselineSha256": "0636E2A1A0CD5925C0B1A231C7F7C9AB8C023224D209F090FB8680D33FF98BB4",
+  "workingSha256": "0636E2A1A0CD5925C0B1A231C7F7C9AB8C023224D209F090FB8680D33FF98BB4",
+  "sameBytes": true,
+  "blockingErrors": [
+    " - readability line over 320 chars: agentsDoc/workbench-ui-system.md:323 (actual 402)",
+    " - readability line over 320 chars: agentsDoc/workbench-ui-system.md:325 (actual 335)",
+    " - readability line over 320 chars: agentsDoc/workbench-ui-system.md:327 (actual 398)",
+    " - readability paragraph over 2048 bytes: agentsDoc/workbench-ui-system.md:321 (actual 3853)"
+  ]
+}

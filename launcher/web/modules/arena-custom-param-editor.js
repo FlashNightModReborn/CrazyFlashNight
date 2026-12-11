@@ -138,7 +138,7 @@
         var isDirty = dirty(state, entry);
         var errorHtml = state.error ? '<div class="arena-custom-param-error">' + escapeHtml(state.error) + '</div>' : '';
         var dirtyHtml = isDirty
-            ? '<div class="arena-custom-param-dirty">草稿未应用；点“应用”写入赛程，点“放弃返回”丢弃本页草稿。</div>'
+            ? '<div class="arena-custom-param-dirty">草稿未应用；点“应用”保存到赛程，点“放弃返回”丢弃本页草稿。</div>'
             : '';
         var invalidClass = state.error ? ' arena-custom-param-editor-input-invalid' : '';
         updateBackButton(rootEl, isDirty);
@@ -187,7 +187,7 @@
         if (isDirty && !marker) {
             marker = rootEl.ownerDocument.createElement('div');
             marker.className = 'arena-custom-param-dirty';
-            marker.textContent = '草稿未应用；点“应用”写入赛程，点“放弃返回”丢弃本页草稿。';
+            marker.textContent = '草稿未应用；点“应用”保存到赛程，点“放弃返回”丢弃本页草稿。';
             if (input.parentNode) input.parentNode.insertBefore(marker, input.nextSibling);
         } else if (!isDirty && marker && marker.parentNode) {
             marker.parentNode.removeChild(marker);

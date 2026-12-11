@@ -41,7 +41,9 @@ _root.兵器攻击路由 = {};
  * 状态切换作业回调：载入后跳转兵器攻击容器
  */
 _root.兵器攻击路由.__job_载入后跳转 = function(u:MovieClip):Void {
-    _root.兵器攻击路由.载入后跳转兵器攻击容器(u.container, u);
+    var fromCommand:Boolean = u.__stateTransitionJob.arg_comboCommand === true;
+    u.__stateTransitionJob.arg_comboCommand = false;
+    _root.兵器攻击路由.载入后跳转兵器攻击容器(u.container, u, fromCommand);
 };
 
 /**
@@ -96,7 +98,8 @@ _root.兵器攻击路由.主角普攻连招开始 = function(unit:MovieClip):Voi
  * @param unit:MovieClip 执行兵器攻击的单位
  * @param actionName:String 招式名（例如 "剑气释放"）
  */
-_root.兵器攻击路由.兵器攻击标签跳转 = function(unit:MovieClip, actionName:String):Void {
+_root.兵器攻击路由.兵器攻击标签跳转 = function(unit:MovieClip, actionName:String, fromCommand:Boolean):Void {
+    if (!org.flashNight.arki.unit.Action.Skill.ComboExecution.canRelease(unit)) return;
     if (org.flashNight.arki.unit.Action.Huofeng.HuofengRules.profileActive(unit)) {
         if (!org.flashNight.arki.unit.Action.Huofeng.HuofengInput.allowedPassive(actionName)) return;
         unit.__huofeng.cancelAction(false);
@@ -117,13 +120,12 @@ _root.兵器攻击路由.兵器攻击标签跳转 = function(unit:MovieClip, act
     // 容器化切换阶段必须屏蔽该卸载回调（真正结束由新容器man卸载时统一处理）。
     RoutingIntent.suppressOldManUnload(unit);
 
-    RoutingIntent.triggerStateTransitionJob(
-        unit,
-        RoutingIntent.STATE_WEAPON_CONTAINER,
-        RoutingIntent.LABEL_CONTAINER,
-        _root.兵器攻击路由.__job_载入后跳转,
-        RoutingIntent.LABEL_CONTAINER
-    );
+    // 只有实际搓招入口显式携带资格；受身/AI/脚本同名路由默认不计层。
+    var job:Object = RoutingIntent.createStateTransitionJob(
+        unit, RoutingIntent.LABEL_CONTAINER, _root.兵器攻击路由.__job_载入后跳转);
+    job.arg_comboCommand = fromCommand === true;
+    RoutingIntent.submitStateTransitionJob(
+        unit, RoutingIntent.STATE_WEAPON_CONTAINER, RoutingIntent.LABEL_CONTAINER);
 };
 
 /**
@@ -147,7 +149,7 @@ _root.兵器攻击路由.构建兵器攻击容器初始化对象 = function(cont
  * @param container:MovieClip "容器"帧上的占位容器
  * @param unit:MovieClip 执行兵器攻击的单位
  */
-_root.兵器攻击路由.载入后跳转兵器攻击容器 = function(container:MovieClip, unit:MovieClip):MovieClip {
+_root.兵器攻击路由.载入后跳转兵器攻击容器 = function(container:MovieClip, unit:MovieClip, fromCommand:Boolean):MovieClip {
     var actionName:String = unit.兵器攻击名;
     var initObj:Object = _root.兵器攻击路由.构建兵器攻击容器初始化对象(container);
     var attachResult = ContainerAttachAction.attach(unit, ContainerSpec.KIND_WEAPON, actionName, initObj);
@@ -172,6 +174,7 @@ _root.兵器攻击路由.载入后跳转兵器攻击容器 = function(container:
     // 统一结束手感：动态man被卸载/移除时写入"普攻结束/兵器攻击结束"
     RoutingIntent.bindContainerEndState(man, unit, RoutingIntent.SMALL_END_WEAPON);
 
+    org.flashNight.arki.unit.Action.Skill.ComboExecution.recordPassive(unit, actionName, fromCommand);
     man.gotoAndPlay(actionName);
     return man;
 };

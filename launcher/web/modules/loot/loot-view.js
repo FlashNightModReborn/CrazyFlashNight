@@ -1770,7 +1770,7 @@ var LootView = (function() {
             actionable:function(){return self._tileInteraction(kind,slot).actionable;},
             reason:function(){return self._tileInteraction(kind,slot).reason;},
             reasonNode:reasonNode,
-            onBlocked:function(){self._toast(self._tileInteraction(kind,slot).reason);},
+            onBlocked:function(){self._toast(self._tileInteraction(kind,slot).reason, 'warning');},
             onActivate:function(event,context){
                 if (self.drag && self.drag.consumeClick()) return;
                 if (isLoot) {
@@ -1975,7 +1975,7 @@ var LootView = (function() {
     };
     View.prototype.rejectDirection = function() {
         if (this.shell) this.shell.setFlowState('reject');
-        this._toast('战利品只允许从箱子领取到背包，不能放回或交换。');
+        this._toast('战利品只允许从箱子领取到背包，不能放回或交换。', 'warning');
     };
     View.prototype.debugState = function() {
         return {hasShell:!!this.shell,hasDrag:!!this.drag,
@@ -2004,8 +2004,8 @@ var LootView = (function() {
     View.prototype._isOpen = function() {
         return typeof this.options.isOpen === 'function' && this.options.isOpen();
     };
-    View.prototype._toast = function(message) {
-        if (typeof this.options.toast === 'function') this.options.toast(message);
+    View.prototype._toast = function(message, severity, opts) {
+        if (typeof this.options.toast === 'function') this.options.toast(message, severity, opts);
     };
     View.prototype._slotRef = function(slot) {
         var projection=this._projection();
@@ -2119,7 +2119,7 @@ var LootView = (function() {
             cap_reached:'目标资产已达上限，整格未领取。',
             stale_lease:'箱内状态已变化，请重新核对。',
             stale_state:'箱内状态已变化，请重新核对。',
-            reconcile_required:'上一次操作结果未知，必须先向游戏查询实际结果。'
+            reconcile_required:'还不确定上一次操作是否完成，不会重复领取；请先向游戏查询实际结果。'
         };
         var key=String(error||'');
         return Object.prototype.hasOwnProperty.call(map,key) ? map[key] : '';
@@ -2132,11 +2132,14 @@ var LootView = (function() {
             stale_reconcile:'查询结果仍未包含上一次操作，请重试。',
             busy:'游戏正在处理另一项操作。'
         },key=String(error||'');
-        return blockMessage(error)||(Object.prototype.hasOwnProperty.call(fallback,key)
-            ? fallback[key] : '操作未被游戏确认，请重试或重新核对。');
+        return blockMessage(error)
+            || (Object.prototype.hasOwnProperty.call(fallback,key) ? fallback[key]
+                : (typeof PlayerCopy!=='undefined'&&PlayerCopy&&PlayerCopy.isKnown(key)
+                    ? PlayerCopy.text(key,{domain:'loot',fallback:'操作未被游戏确认，请重试或重新核对。'})
+                    : '操作未被游戏确认，请重试或重新核对。'));
     }
     function terminalLabel(value,isSettlement) {
-        if (!value) return '会话已结束';
+        if (!value) return '本次领取已结束';
         return value.kind==='CONSUMED'
             ? (isSettlement?'关卡奖励已全部处理':'箱内物品已全部领取')
             : value.kind==='ABANDONED'

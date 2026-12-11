@@ -1,0 +1,124 @@
+  Audio.Portable -> /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio.Portable/bin/Release/net10.0/Audio.Portable.dll
+Test run for /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio.Portable/bin/Release/net10.0/Audio.Portable.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.8)
+[xUnit.net 00:00:00.05]   Discovering: Audio.Portable
+[xUnit.net 00:00:00.11]   Discovered:  Audio.Portable
+[xUnit.net 00:00:00.11]   Starting:    Audio.Portable
+[xUnit.net 00:00:00.18]     CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PauseResumeKeepsLivenessAndProjectsAcceptedPause [FAIL]
+[xUnit.net 00:00:00.18]       Assert.True() Failure
+[xUnit.net 00:00:00.18]       Expected: True
+[xUnit.net 00:00:00.18]       Actual:   False
+[xUnit.net 00:00:00.18]       Stack Trace:
+[xUnit.net 00:00:00.18]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs(1925,0): at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PauseResumeKeepsLivenessAndProjectsAcceptedPause()
+[xUnit.net 00:00:00.18]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:00.18]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.20]     CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_SeekToEndDoesNotCompleteButSubsequentPlaybackDoes [FAIL]
+[xUnit.net 00:00:00.20]       Assert.Single() Failure: The collection was empty
+[xUnit.net 00:00:00.20]       Stack Trace:
+[xUnit.net 00:00:00.20]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs(1955,0): at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_SeekToEndDoesNotCompleteButSubsequentPlaybackDoes()
+[xUnit.net 00:00:00.20]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:00.20]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Failed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PauseResumeKeepsLivenessAndProjectsAcceptedPause [19 ms]
+  Error Message:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PauseResumeKeepsLivenessAndProjectsAcceptedPause() in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs:line 1925
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Passed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_RejectsNonNaturalStopsAndUnknownNativeEvidence(scenario: "not-at-end") [7 ms]
+  Passed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_RejectsNonNaturalStopsAndUnknownNativeEvidence(scenario: "legacy") [1 ms]
+  Passed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_RejectsNonNaturalStopsAndUnknownNativeEvidence(scenario: "looping") [< 1 ms]
+  Passed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_RejectsNonNaturalStopsAndUnknownNativeEvidence(scenario: "paused") [< 1 ms]
+  Passed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_RejectsNonNaturalStopsAndUnknownNativeEvidence(scenario: "invalid") [< 1 ms]
+  Passed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_RejectsNonNaturalStopsAndUnknownNativeEvidence(scenario: "stopped") [< 1 ms]
+  Passed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_SeekReturningOldCursorCannotTurnPositioningIntoProgress [< 1 ms]
+  Failed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_SeekToEndDoesNotCompleteButSubsequentPlaybackDoes [2 ms]
+  Error Message:
+   Assert.Single() Failure: The collection was empty
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_SeekToEndDoesNotCompleteButSubsequentPlaybackDoes() in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs:line 1955
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.23]     CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_AlreadyFinishedFirstReadDeliversStartedBeforeEnd [FAIL]
+[xUnit.net 00:00:00.23]       Assert.Equal() Failure: Collections differ
+[xUnit.net 00:00:00.23]                                          ↓ (pos 1)
+[xUnit.net 00:00:00.23]       Expected: string[]     ["started", "ended"]
+[xUnit.net 00:00:00.23]       Actual:   List<string> ["started"]
+[xUnit.net 00:00:00.23]       Stack Trace:
+[xUnit.net 00:00:00.23]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs(2056,0): at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_AlreadyFinishedFirstReadDeliversStartedBeforeEnd()
+[xUnit.net 00:00:00.23]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:00.23]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.23]     CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_DeviceRecoveryUsesNewTupleAndDoesNotReplayCompletedSource [FAIL]
+[xUnit.net 00:00:00.23]       Assert.Single() Failure: The collection was empty
+[xUnit.net 00:00:00.23]       Stack Trace:
+[xUnit.net 00:00:00.23]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs(2007,0): at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_DeviceRecoveryUsesNewTupleAndDoesNotReplayCompletedSource()
+[xUnit.net 00:00:00.23]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:00.23]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.23]     CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PositionedShortSourceCanFinishBeforeFirstObservation(recovery: False) [FAIL]
+[xUnit.net 00:00:00.23]       Assert.Single() Failure: The collection was empty
+[xUnit.net 00:00:00.23]       Stack Trace:
+[xUnit.net 00:00:00.23]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs(2083,0): at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PositionedShortSourceCanFinishBeforeFirstObservation(Boolean recovery)
+[xUnit.net 00:00:00.23]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:00.23]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.23]     CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PositionedShortSourceCanFinishBeforeFirstObservation(recovery: True) [FAIL]
+[xUnit.net 00:00:00.23]       Assert.Single() Failure: The collection was empty
+[xUnit.net 00:00:00.23]       Stack Trace:
+[xUnit.net 00:00:00.23]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs(2083,0): at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PositionedShortSourceCanFinishBeforeFirstObservation(Boolean recovery)
+[xUnit.net 00:00:00.23]            at InvokeStub_AudioCoordinatorTests.NaturalEnd_PositionedShortSourceCanFinishBeforeFirstObservation(Object, Span`1)
+[xUnit.net 00:00:00.23]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.23]     CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PollsWithoutPanelAndEmitsOnceForEachPlayRequest [FAIL]
+[xUnit.net 00:00:00.23]       Assert.Single() Failure: The collection was empty
+[xUnit.net 00:00:00.23]       Stack Trace:
+[xUnit.net 00:00:00.23]         /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs(1878,0): at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PollsWithoutPanelAndEmitsOnceForEachPlayRequest()
+[xUnit.net 00:00:00.23]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:00.23]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.24]   Finished:    Audio.Portable
+  Failed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_AlreadyFinishedFirstReadDeliversStartedBeforeEnd [29 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                   ↓ (pos 1)
+Expected: string[]     ["started", "ended"]
+Actual:   List<string> ["started"]
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_AlreadyFinishedFirstReadDeliversStartedBeforeEnd() in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs:line 2056
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Failed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_DeviceRecoveryUsesNewTupleAndDoesNotReplayCompletedSource [2 ms]
+  Error Message:
+   Assert.Single() Failure: The collection was empty
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_DeviceRecoveryUsesNewTupleAndDoesNotReplayCompletedSource() in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs:line 2007
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Failed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PositionedShortSourceCanFinishBeforeFirstObservation(recovery: False) [< 1 ms]
+  Error Message:
+   Assert.Single() Failure: The collection was empty
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PositionedShortSourceCanFinishBeforeFirstObservation(Boolean recovery) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs:line 2083
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Failed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PositionedShortSourceCanFinishBeforeFirstObservation(recovery: True) [1 ms]
+  Error Message:
+   Assert.Single() Failure: The collection was empty
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PositionedShortSourceCanFinishBeforeFirstObservation(Boolean recovery) in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs:line 2083
+   at InvokeStub_AudioCoordinatorTests.NaturalEnd_PositionedShortSourceCanFinishBeforeFirstObservation(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PollsWithoutPanelAndEmitsOnceForEachPlayRequest [< 1 ms]
+  Error Message:
+   Assert.Single() Failure: The collection was empty
+  Stack Trace:
+     at CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_PollsWithoutPanelAndEmitsOnceForEachPlayRequest() in /workspace/scratch/ed1c0d924bba/cfn-433/launcher/tests/Audio/AudioCoordinatorTests.cs:line 1878
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Passed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_SeekToFloatDurationDoesNotMistakeFrameRoundingForProgress [3 ms]
+  Passed CF7Launcher.Tests.Audio.AudioCoordinatorTests.NaturalEnd_ReplacementAndRecoveryAtEndCannotConsumePriorEof [< 1 ms]
+
+Test Run Failed.
+Total tests: 16
+     Passed: 9
+     Failed: 7
+ Total time: 0.6338 Seconds

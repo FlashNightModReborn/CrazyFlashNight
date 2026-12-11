@@ -54,6 +54,34 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Theory]
+        [InlineData(76, 1, "试炼场深处入口#简单", false)]
+        [InlineData(77, 0, "试炼场深处入口#简单", false)]
+        [InlineData(77, 1, "试炼场深处入口#简单", true)]
+        [InlineData(77, 1, "试炼场深处入口#冒险", false)]
+        [InlineData(77, 1, null, false)]
+        [InlineData(77, null, null, false)]
+        [InlineData(97, null, null, true)]
+        [InlineData(780, null, null, true)]
+        public void ElectronicWarfarePreservesLegacyAccessAndRequiresTheFinishedIntelligenceObjective(
+            int mainline, int? finished, string objective, bool expected)
+        {
+            const string stage = "电子战接入设备间";
+            var catalog = Catalog.Value;
+            var scope = catalog.Required(new[] { stage });
+            Assert.Equal(new[] { "主线" }, scope["chains"].Values<string>());
+            Assert.Equal(new[] { "finished", "objective" }, scope["tasks"]["90015"].Values<string>().OrderBy(field => field));
+            var tasks = new JObject();
+            if (finished.HasValue)
+                tasks["90015"] = new JObject { ["finished"] = finished.Value, ["objective"] = objective };
+            var facts = new JObject
+            {
+                ["chains"] = new JObject { ["主线"] = mainline },
+                ["tasks"] = tasks
+            };
+            Assert.Equal(expected, (bool)catalog.Decide(stage, facts, false)["unlocked"]);
+        }
+
+        [Theory]
         [InlineData("1", true)]
         [InlineData("1.0", true)]
         [InlineData("2.0", true)]
@@ -142,6 +170,9 @@ namespace CF7Launcher.Tests.Tasks
             Assert.False(catalog.SpecialTarget("egg","密林中央","地狱"));
             Assert.True(catalog.SpecialTarget("egg","密林中央","冒险"));
             Assert.False(catalog.SpecialTarget("subway",Target,"简单"));
+            Assert.True(catalog.SpecialTarget("subway", "环线东北站", "简单"));
+            Assert.True((bool)catalog.Decide("环线东北站", facts, false, "subway")["unlocked"]);
+            Assert.True((bool)catalog.Decide("锯刺陷阱", facts, false)["unlocked"]);
         }
 
         [Fact]

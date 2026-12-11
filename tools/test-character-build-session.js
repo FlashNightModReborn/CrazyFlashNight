@@ -1460,7 +1460,8 @@ test('Host requiresReconcile marker preserves the exact mutation watermark', () 
     assert(result && result.accepted === false && result.unknown === true);
     assert.deepStrictEqual(fixture.session.debugState().unknown, {
         kind:'mutation',
-        callId:mutation.callId
+        callId:mutation.callId,
+        code:'delivery_unknown'
     });
     assert.strictEqual(fixture.session.getState(), 'needs_reconcile');
 });

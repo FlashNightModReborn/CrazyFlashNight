@@ -1,0 +1,1640 @@
+{
+  "schema": "cfn432-cloud-test-evidence.v1",
+  "frozen_baseline": "674ea5d7213d72da167f55bb6ee930c4975fe793",
+  "evidence_scope": "Exact candidate source/Host managed tests on GitHub Windows runner; portable component linked from production.",
+  "native_acceptance": "not_executed",
+  "runs": [
+    {
+      "run_id": 48535805393,
+      "head_sha": "a5ecde83ccfae95fce0769dc7276e772ec3f3152",
+      "job_id": 149114731353,
+      "conclusion": "failure",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/48535805393",
+      "artifact": {
+        "id": 16400719161,
+        "sha256": "3f54d88f6068514a8615aac372cc8231603984917e2644d972a19c18f39509b5",
+        "zip_path": "github-run-48535805393.zip",
+        "downloaded_sha256": "3f54d88f6068514a8615aac372cc8231603984917e2644d972a19c18f39509b5",
+        "github_digest_matches": true
+      },
+      "failure_attribution": {
+        "category": "workflow_exit_propagation",
+        "detail": "All three frozen-baseline tests executed and failed their exact expected assertions. The workflow verified this but inherited LASTEXITCODE=1 from the expected-red child process; GitHub therefore skipped candidate focused and full regression.",
+        "correction_commit": "6b2ed5bcf60f0e07ed2c97c586c63f17af9054b3",
+        "correction": "Explicit exit 0 only after all baseline TRX checks succeed. No assertion or infrastructure check was relaxed."
+      },
+      "stages": {
+        "portable": {
+          "path": "github-run-48535805393/issue432-tests/portable/runneradmin_runnervmoglh7_2026-12-10_11_30_54_net10.0.trx",
+          "sha256": "d42254d9dc122e22950b74a7c247e49e2073e4bba481107c9b39e7afff1f62d7",
+          "trx_counters": {
+            "total": 20,
+            "executed": 20,
+            "passed": 20,
+            "failed": 0,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "result_counts": {
+            "total": 20,
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0
+          },
+          "new_host_lifecycle": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "new_presentation_handoff": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "shared_transaction": {
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "total": 20
+          },
+          "failed": [],
+          "skipped": []
+        },
+        "baseline": {
+          "path": "github-run-48535805393/issue432-tests/baseline/recheck.trx",
+          "sha256": "14c18060ae0006acf5f311e92010dcea0ba57c05ffd1939d0eb9cc59a0f9cdc5",
+          "trx_counters": {
+            "total": 3,
+            "executed": 3,
+            "passed": 0,
+            "failed": 3,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "result_counts": {
+            "total": 3,
+            "passed": 0,
+            "failed": 3,
+            "skipped": 0
+          },
+          "new_host_lifecycle": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "new_presentation_handoff": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "shared_transaction": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "failed": [
+            {
+              "name": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.SourceRebuildCannotRenewAContinuousObligation",
+              "outcome": "Failed",
+              "message": "Assert.NotNull() Failure: Value is null",
+              "detail_excerpt": "Assert.NotNull() Failure: Value is null",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait",
+              "outcome": "Failed",
+              "message": "Assert.Null() Failure: Value is not null",
+              "detail_excerpt": "Assert.Null() Failure: Value is not null\r\nExpected: null\r\nActual:   System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.\r\n ---> CF7Launcher.Guardian.WorldCompositor.WorldCompositorController+GeometryRecoveryTimeout: 世界捕获几何没有恢复有效范围\r\n   at CF7Launcher.Guardian.WorldCompositor.WorldCompositorController.CheckGeometryRecoveryTimeout(Double now)\r\n   at InvokeStub_WorldCompositorController.CheckGeometryRecoveryTimeout(Object, Span`1)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   --- End of inner exception stack trace ---\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   at System.Reflection.MethodBase.Invoke(Object obj, Object[] parameters)\r\n   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.Wait(WorldCompositorController controller, Double now) in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 16\r\n   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.<>c__DisplayClass1_0.<LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait>b__0() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 30\r\n   at Xunit.Record.Exception(Action testCode) in /_/src/xunit.core/Record.cs:line 25",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.DeadlineIsInclusiveForTheActualController",
+              "outcome": "Failed",
+              "message": "Assert.NotNull() Failure: Value is null",
+              "detail_excerpt": "Assert.NotNull() Failure: Value is null",
+              "stdout_excerpt": null
+            }
+          ],
+          "skipped": []
+        },
+        "baseline_npc_policy": null,
+        "focused": null,
+        "full": null
+      }
+    },
+    {
+      "run_id": 48536659417,
+      "head_sha": "6b2ed5bcf60f0e07ed2c97c586c63f17af9054b3",
+      "job_id": 149117677668,
+      "conclusion": "failure",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/48536659417",
+      "artifact": {
+        "id": 16401796725,
+        "sha256": "8566196eabdea1f72452eafe1cc4fc198c108f2fb8c7a776e3f07298cb681dce",
+        "zip_path": "github-run-48536659417.zip",
+        "downloaded_sha256": "8566196eabdea1f72452eafe1cc4fc198c108f2fb8c7a776e3f07298cb681dce",
+        "github_digest_matches": true
+      },
+      "failure_attribution": [
+        {
+          "category": "sparse_checkout_missing_resources",
+          "count": 11,
+          "detail": "Three authored HUD XFL XML resources, four declared SWF source byte files, and NPC portrait icons omitted by CI sparse checkout. Affects one HUD color test, one CombatFx source-copy test, eight BulletVisualCatalog mutation tests, and one Modifier tooltip test. Candidate production is not modified for these failures."
+        },
+        {
+          "category": "runner_display_too_small",
+          "count": 3,
+          "detail": "Existing Modifier owned-window tests request 1372x743 on a real 1024x768 desktop; OS limits width to1044. Next run changes and verifies actual display mode and a real Form client size; no mocked Screen, changed thresholds, or skipped assertions."
+        },
+        {
+          "category": "preexisting_npc_policy_data_drift_confirmed_by_later_baseline_execution",
+          "count": 1,
+          "detail": "Original NPC coverage assertion expected36 but actual37. Candidate has no diff in the relevant tests/data/policy. Static frozen-baseline analysis identifies heeho shop input additions and stale policy. The unchanged original baseline test was subsequently executed in run48539952259 and failed the identical assertion. The candidate full assertion remains enforced.",
+          "confirmation_run_id": 48539952259
+        }
+      ],
+      "stages": {
+        "portable": {
+          "path": "github-run-48536659417/issue432-tests/portable/runneradmin_runnervmoglh7_2026-12-10_11_35_58_net10.0.trx",
+          "sha256": "ada37c383b0a168304fa9f6405168bf881f8b1ccf153209e75639385432a4dac",
+          "trx_counters": {
+            "total": 20,
+            "executed": 20,
+            "passed": 20,
+            "failed": 0,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "result_counts": {
+            "total": 20,
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0
+          },
+          "new_host_lifecycle": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "new_presentation_handoff": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "shared_transaction": {
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "total": 20
+          },
+          "failed": [],
+          "skipped": []
+        },
+        "baseline": {
+          "path": "github-run-48536659417/issue432-tests/baseline/recheck.trx",
+          "sha256": "962f6316779629b0a626aa8b687ca823e455189558e792c03bfc69fbd72c167b",
+          "trx_counters": {
+            "total": 3,
+            "executed": 3,
+            "passed": 0,
+            "failed": 3,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "result_counts": {
+            "total": 3,
+            "passed": 0,
+            "failed": 3,
+            "skipped": 0
+          },
+          "new_host_lifecycle": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "new_presentation_handoff": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "shared_transaction": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "failed": [
+            {
+              "name": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait",
+              "outcome": "Failed",
+              "message": "Assert.Null() Failure: Value is not null",
+              "detail_excerpt": "Assert.Null() Failure: Value is not null\r\nExpected: null\r\nActual:   System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.\r\n ---> CF7Launcher.Guardian.WorldCompositor.WorldCompositorController+GeometryRecoveryTimeout: 世界捕获几何没有恢复有效范围\r\n   at CF7Launcher.Guardian.WorldCompositor.WorldCompositorController.CheckGeometryRecoveryTimeout(Double now)\r\n   at InvokeStub_WorldCompositorController.CheckGeometryRecoveryTimeout(Object, Span`1)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   --- End of inner exception stack trace ---\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   at System.Reflection.MethodBase.Invoke(Object obj, Object[] parameters)\r\n   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.Wait(WorldCompositorController controller, Double now) in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 16\r\n   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.<>c__DisplayClass1_0.<LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait>b__0() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 30\r\n   at Xunit.Record.Exception(Action testCode) in /_/src/xunit.core/Record.cs:line 25",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.SourceRebuildCannotRenewAContinuousObligation",
+              "outcome": "Failed",
+              "message": "Assert.NotNull() Failure: Value is null",
+              "detail_excerpt": "Assert.NotNull() Failure: Value is null",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.DeadlineIsInclusiveForTheActualController",
+              "outcome": "Failed",
+              "message": "Assert.NotNull() Failure: Value is null",
+              "detail_excerpt": "Assert.NotNull() Failure: Value is null",
+              "stdout_excerpt": null
+            }
+          ],
+          "skipped": []
+        },
+        "baseline_npc_policy": null,
+        "focused": {
+          "path": "github-run-48536659417/issue432-tests/candidate/recheck.trx",
+          "sha256": "80cb1b5cc506de63c580a5038a246fb13867f71e8b141058eb82135d2b16290c",
+          "trx_counters": {
+            "total": 1047,
+            "executed": 1045,
+            "passed": 1045,
+            "failed": 0,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "result_counts": {
+            "total": 1047,
+            "passed": 1045,
+            "failed": 0,
+            "skipped": 2
+          },
+          "new_host_lifecycle": {
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "total": 17
+          },
+          "new_presentation_handoff": {
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "total": 33
+          },
+          "shared_transaction": {
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "total": 20
+          },
+          "failed": [],
+          "skipped": [
+            {
+              "name": "CF7Launcher.Tests.Guardian.CapturePauseNativeReplayTests.ExactReleaseCrossesXmlSocketAfterSceneChangeAndResumesAtAPhysicalFrame",
+              "outcome": "NotExecuted",
+              "message": "Requires a freshly compiled world-lighting TestLoader and the standalone Flash Player.",
+              "detail_excerpt": "Requires a freshly compiled world-lighting TestLoader and the standalone Flash Player.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldCompositorTests.NativeSessionAcceptsResizeAndClippedClientHandoffsWhileRejectingInvalidGeometry",
+              "outcome": "NotExecuted",
+              "message": "Requires an identity-verified native compositor candidate; source-only CI is not WGC evidence.",
+              "detail_excerpt": "Requires an identity-verified native compositor candidate; source-only CI is not WGC evidence.",
+              "stdout_excerpt": null
+            }
+          ]
+        },
+        "full": {
+          "path": "github-run-48536659417/focus-sol-20261013/integration-20261210T113902277Z/recheck.trx",
+          "sha256": "c7fecdf80c00508db6bcc8b9b1d15865ccef102873d05de829728be586cb6635",
+          "trx_counters": {
+            "total": 9839,
+            "executed": 9794,
+            "passed": 9779,
+            "failed": 15,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "result_counts": {
+            "total": 9839,
+            "passed": 9779,
+            "failed": 15,
+            "skipped": 45
+          },
+          "new_host_lifecycle": {
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "total": 17
+          },
+          "new_presentation_handoff": {
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "total": 33
+          },
+          "shared_transaction": {
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "total": 20
+          },
+          "failed": [
+            {
+              "name": "CF7Launcher.Tests.Guardian.Hud.PlayerInfo.PlayerHudVisualTests.ResourceColorsMatchTheirNamedAuthoredAssets",
+              "outcome": "Failed",
+              "message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\新版人物文字信息\\LIBRARY\\素材-新版人物文字信息\\盾槽条.xml'.",
+              "detail_excerpt": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\新版人物文字信息\\LIBRARY\\素材-新版人物文字信息\\盾槽条.xml'.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.CombatFxExtendedTests.DerivedSoundAssetsLoadWithTheirDeclaredHashesAndRejectAChangedByte",
+              "outcome": "Failed",
+              "message": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "detail_excerpt": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletVisualCatalogTests.SpriteCatalogRejectsBrokenGeometryIdentityAndAtlasIntegrity(mutation: \"duplicate\")",
+              "outcome": "Failed",
+              "message": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "detail_excerpt": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "Launcher.Tests.Guardian.ModifierSurfaceTests.ModifierSurfaceScalesInputsToOnePointThreeFiveWhileKeepingTooltipAtLegacyScale",
+              "outcome": "Failed",
+              "message": "Assert.Equal() Failure: Values differ",
+              "detail_excerpt": "Assert.Equal() Failure: Values differ\r\nExpected: 1372\r\nActual:   1044",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "Launcher.Tests.Guardian.ModifierSurfaceTests.HoveringLeftTabsSwitchesTabTextToBlack",
+              "outcome": "Failed",
+              "message": "Expected no black text pixels while unhovered on economy, got 1025",
+              "detail_excerpt": "Expected no black text pixels while unhovered on economy, got 1025",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput",
+              "outcome": "Failed",
+              "message": "Assert.Equal() Failure: Values differ",
+              "detail_excerpt": "Assert.Equal() Failure: Values differ\r\nExpected: 36\r\nActual:   37",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "Launcher.Tests.Guardian.ModifierSurfaceTests.ArrowButtonTriggersTitleDragAndSyncsInputOverlayOnMove",
+              "outcome": "Failed",
+              "message": "Assert.True() Failure",
+              "detail_excerpt": "Assert.True() Failure\r\nExpected: True\r\nActual:   False",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletVisualCatalogTests.SpriteCatalogRejectsBrokenGeometryIdentityAndAtlasIntegrity(mutation: \"rect\")",
+              "outcome": "Failed",
+              "message": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "detail_excerpt": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletVisualCatalogTests.SpriteCatalogRejectsBrokenGeometryIdentityAndAtlasIntegrity(mutation: \"missing-source-swf\")",
+              "outcome": "Failed",
+              "message": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "detail_excerpt": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletVisualCatalogTests.SpriteCatalogRejectsBrokenGeometryIdentityAndAtlasIntegrity(mutation: \"cross-source\")",
+              "outcome": "Failed",
+              "message": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "detail_excerpt": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletVisualCatalogTests.SpriteCatalogRejectsBrokenGeometryIdentityAndAtlasIntegrity(mutation: \"atlas-hash\")",
+              "outcome": "Failed",
+              "message": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "detail_excerpt": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletVisualCatalogTests.SpriteCatalogRejectsBrokenGeometryIdentityAndAtlasIntegrity(mutation: \"scale\")",
+              "outcome": "Failed",
+              "message": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "detail_excerpt": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletVisualCatalogTests.SpriteCatalogRejectsBrokenGeometryIdentityAndAtlasIntegrity(mutation: \"source-binding\")",
+              "outcome": "Failed",
+              "message": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "detail_excerpt": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "Launcher.Tests.Guardian.ModifierSurfaceTests.TooltipKeepsModifierScaleAndResolvesNpcPortraits",
+              "outcome": "Failed",
+              "message": "Assert.True() Failure",
+              "detail_excerpt": "Assert.True() Failure\r\nExpected: True\r\nActual:   False",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletVisualCatalogTests.SpriteCatalogRejectsBrokenGeometryIdentityAndAtlasIntegrity(mutation: \"unmapped\")",
+              "outcome": "Failed",
+              "message": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "detail_excerpt": "System.IO.FileNotFoundException : Could not find file 'D:\\a\\CrazyFlashNight\\CrazyFlashNight\\flashswf\\arts\\原版素材库-子弹.swf'.",
+              "stdout_excerpt": null
+            }
+          ],
+          "skipped": [
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.PostprocessPixelsHistoryLifecycleAndGpuCosts",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CasFrozenScreenshotComparisonAndGpuCosts",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.PanelLifetimeSoakTests.ThousandOwnedTransitionsDrainCallbacksAndKeepAdmissionStableForFiveMinutes",
+              "outcome": "NotExecuted",
+              "message": "Requires dedicated five-minute production-controller fixture run",
+              "detail_excerpt": "Requires dedicated five-minute production-controller fixture run",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CompareLegacyAndOpaqueWithCapturedPlayerInfoRasters",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Save.SettingsOwnedSolEvidenceTests.NativeParserReadsActualFrozenPayloadReceiptAndUnknownFields",
+              "outcome": "NotExecuted",
+              "message": "Requires this run's CS6 native owned-SOL fixture; scripts/run-settings-sol-boundary-tests.ps1",
+              "detail_excerpt": "Requires this run's CS6 native owned-SOL fixture; scripts/run-settings-sol-boundary-tests.ps1",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletStyleCapacityGpuTests.Capacity256Atlas_DecodesUploadsReplacesAndRejectsBeyondBudget",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldSharedPresentationGpuTests.SharedRoot_PreservesWorldPixelsAndClipsShrinkingDamageWithoutFeedback",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldLutBakerTests.BakeXmlRegressionSamples",
+              "outcome": "NotExecuted",
+              "message": "显式设置 CF7_LUTLAB_BAKE_SAMPLES=1 才再生 xml-regression 样品",
+              "detail_excerpt": "显式设置 CF7_LUTLAB_BAKE_SAMPLES=1 才再生 xml-regression 样品",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.SmallerSourceViewportsPreserveWorldGeometryAndPhysicalHudPixels",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldSharedPresentationGpuTests.SharedRoot_AnimatedTimingRingWrapsWithoutUiPresentationPolling",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Hud.PlayerInfo.PlayerInfoB006VisualCaptureTests.CaptureFixtureMatrixAndHpTransition",
+              "outcome": "NotExecuted",
+              "message": "B0-06 C# visual capture is opt-in and requires an absolute output directory.",
+              "detail_excerpt": "B0-06 C# visual capture is opt-in and requires an absolute output directory.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.MeasureWarmHpDigitBlits",
+              "outcome": "NotExecuted",
+              "message": "Explicit Order 1 output path required.",
+              "detail_excerpt": "Explicit Order 1 output path required.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.WorldShakeHandlesOutputResizeAndSourceViewportChangeWithoutStaleOffset",
+              "outcome": "NotExecuted",
+              "message": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "detail_excerpt": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.FixedWebViewRuntimeLiveTests.WholeArchive_MaterializesExactEngineAndRepairsTamperedCache",
+              "outcome": "NotExecuted",
+              "message": "Explicit CF7_TEST_FIXED_WEBVIEW_PAYLOAD required for full bundled-engine materialization.",
+              "detail_excerpt": "Explicit CF7_TEST_FIXED_WEBVIEW_PAYLOAD required for full bundled-engine materialization.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CompareLegacyAndOpaqueWithCapturedMainHudRasters",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BookshelfOriginalWebViewTests.IsolatedNativeHandlerLoadsOriginalAndExchangesOnlyPlayerControls",
+              "outcome": "NotExecuted",
+              "message": "显式设置 CF7_TEST_BOOKSHELF_WEBVIEW=1 与 CF7_TEST_BOOKSHELF_ROOT 才启动隔离 WebView2",
+              "detail_excerpt": "显式设置 CF7_TEST_BOOKSHELF_WEBVIEW=1 与 CF7_TEST_BOOKSHELF_ROOT 才启动隔离 WebView2",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CompleteMainHudSharesPixelsAndFallbackWithPlayerInfo",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.PostprocessGpuCostsAt1080p",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.CompositionSceneBindingTests.ExplicitCandidateBindingKeepsThreadOwnershipAndNeverBorrowsAnotherLoadedModule",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.MeasureSharedHudPaintTransportAndMixedComposition",
+              "outcome": "NotExecuted",
+              "message": "Explicit unique shared HUD cost report required; ordinary tests do not run timing workloads.",
+              "detail_excerpt": "Explicit unique shared HUD cost report required; ordinary tests do not run timing workloads.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.CapturePauseNativeReplayTests.ExactReleaseCrossesXmlSocketAfterSceneChangeAndResumesAtAPhysicalFrame",
+              "outcome": "NotExecuted",
+              "message": "Requires a freshly compiled world-lighting TestLoader and the standalone Flash Player.",
+              "detail_excerpt": "Requires a freshly compiled world-lighting TestLoader and the standalone Flash Player.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.PortraitWebViewRuntimeTests.RealRuntimeNeverRequestsConvolutionSvgIncludingPngFailure",
+              "outcome": "NotExecuted",
+              "message": "显式设置 CF7_TEST_PORTRAIT_WEBVIEW=1 才启动隔离真实 WebView2",
+              "detail_excerpt": "显式设置 CF7_TEST_PORTRAIT_WEBVIEW=1 才启动隔离真实 WebView2",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Hud.PlayerInfo.PlayerInfoB005RuntimeQualificationTests.B0_05_SyntheticFixedBoundsRuntimeQualification",
+              "outcome": "NotExecuted",
+              "message": "B0-05 native qualification is executed only by its dedicated runner.",
+              "detail_excerpt": "B0-05 native qualification is executed only by its dedicated runner.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletStyleCapacityGpuTests.SlugStages_ReadBackFiveExportedFramesAtNoncontiguousQ2Slots",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.MeasureOrderOneNativeFrames",
+              "outcome": "NotExecuted",
+              "message": "Explicit Order 1 output path required.",
+              "detail_excerpt": "Explicit Order 1 output path required.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.TwoLayersShareOpaqueBackbufferWithOwnedPixelsAndIndependentRetirement",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.HudCostSamplingPreservesPixelsAndSeparatesMeasurementEpochs",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CasSourceCostAbbaAtLowResolution",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.RenderOrderOneHudProofs",
+              "outcome": "NotExecuted",
+              "message": "Explicit Order 1 output path required.",
+              "detail_excerpt": "Explicit Order 1 output path required.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.HudChangesWakeStaticWorldAndReusedTexturesDoNotUploadAgain",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CompareLegacyAndOpaqueWithMatchedTwoTileWorkload",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldBulletPresentationGpuTests.ControlledSkewKeepsWorldAdvancingAndProjectilesFrameAligned",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.RealPlayerInfoUnitPreservesMpAndBuffPixelsAndRetiresAllThreeLegacyDisplays",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletStyleCapacityGpuTests.Capacity256Gallery_AllSlotsMasksMixedReadback",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.PresentationAuditMatrixTests.MeasureNativePresentationAuditMatrix",
+              "outcome": "NotExecuted",
+              "message": "Set CF7_AUDIT_MATRIX_REPORT to opt into the owned-window matrix.",
+              "detail_excerpt": "Set CF7_AUDIT_MATRIX_REPORT to opt into the owned-window matrix.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.WorldShakeRespectsShowAllLetterboxAndZeroVsNonZeroClipBoundary",
+              "outcome": "NotExecuted",
+              "message": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "detail_excerpt": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldSharedPresentationGpuTests.SharedAndLegacy_ObserveStaticSubmissionWait",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.HudPixelCacheKeepsPublishedFramesImmutableAndReleasesHiddenLayers",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.WorldShakeMovesWorldAndDamageWithOneOffsetAndClearsToIdle",
+              "outcome": "NotExecuted",
+              "message": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "detail_excerpt": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.WorldShakeComposesWithNightVisionAndDynamicLightsInOneShift",
+              "outcome": "NotExecuted",
+              "message": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "detail_excerpt": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldCompositorTests.NativeSessionAcceptsResizeAndClippedClientHandoffsWhileRejectingInvalidGeometry",
+              "outcome": "NotExecuted",
+              "message": "Requires an identity-verified native compositor candidate; source-only CI is not WGC evidence.",
+              "detail_excerpt": "Requires an identity-verified native compositor candidate; source-only CI is not WGC evidence.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletStyleCapacityGpuTests.Capacity256Pairing_RejectsBothAbiDirectionsAndCapsVersions",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Save.SettingsOwnedSolEvidenceTests.FreshHostRecoveryMatchesSameNativeReceiptAndCannotBorrowAnotherContext",
+              "outcome": "NotExecuted",
+              "message": "Requires this run's CS6 native owned-SOL fixture; scripts/run-settings-sol-boundary-tests.ps1",
+              "detail_excerpt": "Requires this run's CS6 native owned-SOL fixture; scripts/run-settings-sol-boundary-tests.ps1",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Hud.PlayerInfo.PlayerInfoB006RuntimeQualificationTests.B0_06_ActualStaHwndAndLayeredWindowQualification",
+              "outcome": "NotExecuted",
+              "message": "B0-06 HWND/ULW qualification is executed only by its dedicated runner.",
+              "detail_excerpt": "B0-06 HWND/ULW qualification is executed only by its dedicated runner.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CasHighAndMediumOutputPixelsStayCompatible",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            }
+          ]
+        }
+      },
+      "runner": {
+        "path": "github-run-48536659417/issue432-tests/full-runner.json",
+        "sha256": "278acd45bff8c0f313848ba6bcf0c804cad7c2ae985754d47ea48d03478541ba",
+        "data": {
+          "runId": "48536659417",
+          "attempt": "1",
+          "runner": "GitHub Actions 1000003832",
+          "runnerOs": "Windows",
+          "sessionId": 2,
+          "scope": "Owned-window synthetic fixtures on this isolated CI runner; no developer desktop or game Runtime."
+        }
+      },
+      "full_command": {
+        "path": "github-run-48536659417/focus-sol-20261013/integration-20261210T113902277Z/command.json",
+        "sha256": "d50aef985e57c7c89fa232f846fb2b5a33d6e582f779b76a356cd4004e8bd58b",
+        "data": {
+          "phase": "integration",
+          "head": "6b2ed5bcf60f0e07ed2c97c586c63f17af9054b3",
+          "sdk": "10.0.300",
+          "dotnet": "C:\\Program Files\\dotnet\\dotnet.exe",
+          "filter": "canonical-all",
+          "evidenceKind": "production-path fixtures; owned HWND synthetic input; no player saves",
+          "node": "C:\\hostedtoolcache\\windows\\node\\22.23.5\\x64\\node.exe",
+          "sourceInputsSha256": "1416eb001265908d34f2881ff61bf612efbad344a0a9258b771cd04e457bea5e",
+          "inputTick": "45031",
+          "expiresUtc": "2026-12-10T11:49:09.2920015+00:00",
+          "testSeams": "CF7TestSeams=true; separate Core output; absent from production build"
+        }
+      },
+      "loaded_binaries": {
+        "path": "github-run-48536659417/focus-sol-20261013/integration-20261210T113902277Z/loaded-binaries.json",
+        "sha256": "81d3c33f67206c1c4b97f1c7e72fe2004e1a8f284737ee493d0fa33e252854bc",
+        "data": {
+          "utc": "2026-12-10T11:41:18.0310994+00:00",
+          "pid": 3060,
+          "processStartUtc": "2026-12-10T11:39:14.4386477Z",
+          "runtime": "10.0.16",
+          "corePath": "D:\\a\\CrazyFlashNight\\CrazyFlashNight\\launcher\\tests\\bin\\Release\\CRAZYFLASHER7MercenaryEmpire.Core.dll",
+          "coreSha256": "003FC9B909AFD385CC8939BAB6069618D684E5674418CD6789A3986E74DD91D6",
+          "coreMvid": "6853cd84-d3a0-4cef-b85e-84f3a6a80977",
+          "testsPath": "D:\\a\\CrazyFlashNight\\CrazyFlashNight\\launcher\\tests\\bin\\Release\\Launcher.Tests.dll",
+          "testsSha256": "8F4A1B1E228A999ABA6D44CB40B9CDBF2FC819591941E9AE178A39F6512481A1",
+          "testsMvid": "f9bfbbc6-072b-4b93-a9ba-e440399007c2"
+        }
+      }
+    },
+    {
+      "run_id": 48539952259,
+      "head_sha": "b39cb24766ed6b31198e82b4bac37131b96838ff",
+      "job_id": 149129153582,
+      "conclusion": "failure",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/48539952259",
+      "artifact": {
+        "id": 16401904135,
+        "sha256": "81d38f054687b4e1ca89c3a325f867cc58acab70707f908b68aebecff1fe89ec",
+        "zip_path": "github-run-48539952259.zip",
+        "downloaded_sha256": "81d38f054687b4e1ca89c3a325f867cc58acab70707f908b68aebecff1fe89ec",
+        "github_digest_matches": true
+      },
+      "failure_attribution": [
+        {
+          "category": "preexisting_frozen_baseline_npc_policy_data_drift",
+          "count": 1,
+          "test": "CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput",
+          "detail": "The original unmodified test executes on both frozen674ea5d and the exact candidate. Both fail Assert.Equal with Expected36 Actual37. Relevant policy/data/tests were unchanged by issue432. Static inventory identifies newly referenced heeho shop and stale remote-access policy. Candidate canonical full retains this failure; no test assertion was weakened or skipped.",
+          "actual_frozen_baseline_counterprobe_stage": "baseline_npc_policy"
+        }
+      ],
+      "resolved_previous_run_failures": [
+        {
+          "category": "sparse_checkout_missing_resources",
+          "count": 11,
+          "resolution": "Included the tracked XFL source colors, four source SWF byte assets and NPC icons. Original tests all passed without assertion changes."
+        },
+        {
+          "category": "runner_display_too_small",
+          "count": 3,
+          "resolution": "OS ChangeDisplaySettingsEx returned0; native mode and actual Screen were1920x1080. A displayed Form retained its requested1372x743 client. Original Modifier tests all passed without assertion changes."
+        }
+      ],
+      "additional_skip": {
+        "test": "Launcher.Tests.Guardian.ModifierSurfaceTests.ModifierEditorReleasesItsLeaseOnEscapeAndClickOutsideTheEditor",
+        "category": "existing_real_foreground_admission_guard",
+        "detail": "SetForegroundWindow returned false with foreground owned by another runner process. The unchanged guard reports the fixture BLOCKED before panel/input/Escape/click/lease-release phases. This is not a pass and is preserved in final skip evidence.",
+        "previous_run_outcome": "Passed"
+      },
+      "overall_gate": "canonical_full_failed_existing_baseline_issue",
+      "stages": {
+        "portable": {
+          "path": "github-run-48539952259/issue432-tests/portable/runneradmin_runnervm7itno_2026-12-10_11_55_16_net10.0.trx",
+          "sha256": "2570c25123d3b3c7795da0492cc5c7b1bed61f34938e13c30ee76d2d74ec00ee",
+          "trx_counters": {
+            "total": 20,
+            "executed": 20,
+            "passed": 20,
+            "failed": 0,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "result_counts": {
+            "total": 20,
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0
+          },
+          "new_host_lifecycle": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "new_presentation_handoff": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "shared_transaction": {
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "total": 20
+          },
+          "failed": [],
+          "skipped": []
+        },
+        "baseline": {
+          "path": "github-run-48539952259/issue432-tests/baseline/recheck.trx",
+          "sha256": "9ebbfbc62970a6ea5e5046f6f19ef320f83e01317b7e8a545300ac348777e0da",
+          "trx_counters": {
+            "total": 3,
+            "executed": 3,
+            "passed": 0,
+            "failed": 3,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "result_counts": {
+            "total": 3,
+            "passed": 0,
+            "failed": 3,
+            "skipped": 0
+          },
+          "new_host_lifecycle": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "new_presentation_handoff": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "shared_transaction": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "failed": [
+            {
+              "name": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait",
+              "outcome": "Failed",
+              "message": "Assert.Null() Failure: Value is not null",
+              "detail_excerpt": "Assert.Null() Failure: Value is not null\r\nExpected: null\r\nActual:   System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.\r\n ---> CF7Launcher.Guardian.WorldCompositor.WorldCompositorController+GeometryRecoveryTimeout: 世界捕获几何没有恢复有效范围\r\n   at CF7Launcher.Guardian.WorldCompositor.WorldCompositorController.CheckGeometryRecoveryTimeout(Double now)\r\n   at InvokeStub_WorldCompositorController.CheckGeometryRecoveryTimeout(Object, Span`1)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   --- End of inner exception stack trace ---\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   at System.Reflection.MethodBase.Invoke(Object obj, Object[] parameters)\r\n   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.Wait(WorldCompositorController controller, Double now) in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 16\r\n   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.<>c__DisplayClass1_0.<LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait>b__0() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 30\r\n   at Xunit.Record.Exception(Action testCode) in /_/src/xunit.core/Record.cs:line 25",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.DeadlineIsInclusiveForTheActualController",
+              "outcome": "Failed",
+              "message": "Assert.NotNull() Failure: Value is null",
+              "detail_excerpt": "Assert.NotNull() Failure: Value is null",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.SourceRebuildCannotRenewAContinuousObligation",
+              "outcome": "Failed",
+              "message": "Assert.NotNull() Failure: Value is null",
+              "detail_excerpt": "Assert.NotNull() Failure: Value is null",
+              "stdout_excerpt": null
+            }
+          ],
+          "skipped": []
+        },
+        "baseline_npc_policy": {
+          "path": "github-run-48539952259/issue432-tests/baseline-npc-policy/recheck.trx",
+          "sha256": "fc45e7465ab9ee257e9d50322afec401ced363de746f8c661217813c55fb916f",
+          "trx_counters": {
+            "total": 1,
+            "executed": 1,
+            "passed": 0,
+            "failed": 1,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "result_counts": {
+            "total": 1,
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0
+          },
+          "new_host_lifecycle": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "new_presentation_handoff": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "shared_transaction": {
+            "passed": 0,
+            "failed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "failed": [
+            {
+              "name": "CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput",
+              "outcome": "Failed",
+              "message": "Assert.Equal() Failure: Values differ",
+              "detail_excerpt": "Assert.Equal() Failure: Values differ\r\nExpected: 36\r\nActual:   37",
+              "stdout_excerpt": null
+            }
+          ],
+          "skipped": []
+        },
+        "focused": {
+          "path": "github-run-48539952259/issue432-tests/candidate/recheck.trx",
+          "sha256": "d02b055aaabcbdca6eb02f51cd0d335d4b2b9c89ec4619e0fff555ef58cf8993",
+          "trx_counters": {
+            "total": 1047,
+            "executed": 1045,
+            "passed": 1045,
+            "failed": 0,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "result_counts": {
+            "total": 1047,
+            "passed": 1045,
+            "failed": 0,
+            "skipped": 2
+          },
+          "new_host_lifecycle": {
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "total": 17
+          },
+          "new_presentation_handoff": {
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "total": 33
+          },
+          "shared_transaction": {
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "total": 20
+          },
+          "failed": [],
+          "skipped": [
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldCompositorTests.NativeSessionAcceptsResizeAndClippedClientHandoffsWhileRejectingInvalidGeometry",
+              "outcome": "NotExecuted",
+              "message": "Requires an identity-verified native compositor candidate; source-only CI is not WGC evidence.",
+              "detail_excerpt": "Requires an identity-verified native compositor candidate; source-only CI is not WGC evidence.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.CapturePauseNativeReplayTests.ExactReleaseCrossesXmlSocketAfterSceneChangeAndResumesAtAPhysicalFrame",
+              "outcome": "NotExecuted",
+              "message": "Requires a freshly compiled world-lighting TestLoader and the standalone Flash Player.",
+              "detail_excerpt": "Requires a freshly compiled world-lighting TestLoader and the standalone Flash Player.",
+              "stdout_excerpt": null
+            }
+          ]
+        },
+        "full": {
+          "path": "github-run-48539952259/focus-sol-20261013/integration-20261210T115717582Z/recheck.trx",
+          "sha256": "7ce672ba7aecd0ca7e39a2e4934f5d528ae75cba2e35c605df917126706a34e2",
+          "trx_counters": {
+            "total": 9839,
+            "executed": 9793,
+            "passed": 9792,
+            "failed": 1,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "result_counts": {
+            "total": 9839,
+            "passed": 9792,
+            "failed": 1,
+            "skipped": 46
+          },
+          "new_host_lifecycle": {
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "total": 17
+          },
+          "new_presentation_handoff": {
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "total": 33
+          },
+          "shared_transaction": {
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "total": 20
+          },
+          "failed": [
+            {
+              "name": "CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput",
+              "outcome": "Failed",
+              "message": "Assert.Equal() Failure: Values differ",
+              "detail_excerpt": "Assert.Equal() Failure: Values differ\r\nExpected: 36\r\nActual:   37",
+              "stdout_excerpt": null
+            }
+          ],
+          "skipped": [
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.WorldShakeRespectsShowAllLetterboxAndZeroVsNonZeroClipBoundary",
+              "outcome": "NotExecuted",
+              "message": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "detail_excerpt": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.PostprocessPixelsHistoryLifecycleAndGpuCosts",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.PortraitWebViewRuntimeTests.RealRuntimeNeverRequestsConvolutionSvgIncludingPngFailure",
+              "outcome": "NotExecuted",
+              "message": "显式设置 CF7_TEST_PORTRAIT_WEBVIEW=1 才启动隔离真实 WebView2",
+              "detail_excerpt": "显式设置 CF7_TEST_PORTRAIT_WEBVIEW=1 才启动隔离真实 WebView2",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CompareLegacyAndOpaqueWithMatchedTwoTileWorkload",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldBulletPresentationGpuTests.ControlledSkewKeepsWorldAdvancingAndProjectilesFrameAligned",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletStyleCapacityGpuTests.Capacity256Pairing_RejectsBothAbiDirectionsAndCapsVersions",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.WorldShakeMovesWorldAndDamageWithOneOffsetAndClearsToIdle",
+              "outcome": "NotExecuted",
+              "message": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "detail_excerpt": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Save.SettingsOwnedSolEvidenceTests.FreshHostRecoveryMatchesSameNativeReceiptAndCannotBorrowAnotherContext",
+              "outcome": "NotExecuted",
+              "message": "Requires this run's CS6 native owned-SOL fixture; scripts/run-settings-sol-boundary-tests.ps1",
+              "detail_excerpt": "Requires this run's CS6 native owned-SOL fixture; scripts/run-settings-sol-boundary-tests.ps1",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CasHighAndMediumOutputPixelsStayCompatible",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletStyleCapacityGpuTests.Capacity256Atlas_DecodesUploadsReplacesAndRejectsBeyondBudget",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Hud.PlayerInfo.PlayerInfoB006RuntimeQualificationTests.B0_06_ActualStaHwndAndLayeredWindowQualification",
+              "outcome": "NotExecuted",
+              "message": "B0-06 HWND/ULW qualification is executed only by its dedicated runner.",
+              "detail_excerpt": "B0-06 HWND/ULW qualification is executed only by its dedicated runner.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Hud.PlayerInfo.PlayerInfoB006VisualCaptureTests.CaptureFixtureMatrixAndHpTransition",
+              "outcome": "NotExecuted",
+              "message": "B0-06 C# visual capture is opt-in and requires an absolute output directory.",
+              "detail_excerpt": "B0-06 C# visual capture is opt-in and requires an absolute output directory.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BookshelfOriginalWebViewTests.IsolatedNativeHandlerLoadsOriginalAndExchangesOnlyPlayerControls",
+              "outcome": "NotExecuted",
+              "message": "显式设置 CF7_TEST_BOOKSHELF_WEBVIEW=1 与 CF7_TEST_BOOKSHELF_ROOT 才启动隔离 WebView2",
+              "detail_excerpt": "显式设置 CF7_TEST_BOOKSHELF_WEBVIEW=1 与 CF7_TEST_BOOKSHELF_ROOT 才启动隔离 WebView2",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldLutBakerTests.BakeXmlRegressionSamples",
+              "outcome": "NotExecuted",
+              "message": "显式设置 CF7_LUTLAB_BAKE_SAMPLES=1 才再生 xml-regression 样品",
+              "detail_excerpt": "显式设置 CF7_LUTLAB_BAKE_SAMPLES=1 才再生 xml-regression 样品",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.MeasureWarmHpDigitBlits",
+              "outcome": "NotExecuted",
+              "message": "Explicit Order 1 output path required.",
+              "detail_excerpt": "Explicit Order 1 output path required.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.CompositionSceneBindingTests.ExplicitCandidateBindingKeepsThreadOwnershipAndNeverBorrowsAnotherLoadedModule",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CasFrozenScreenshotComparisonAndGpuCosts",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.HudPixelCacheKeepsPublishedFramesImmutableAndReleasesHiddenLayers",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.MeasureOrderOneNativeFrames",
+              "outcome": "NotExecuted",
+              "message": "Explicit Order 1 output path required.",
+              "detail_excerpt": "Explicit Order 1 output path required.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.TwoLayersShareOpaqueBackbufferWithOwnedPixelsAndIndependentRetirement",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CompleteMainHudSharesPixelsAndFallbackWithPlayerInfo",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.HudCostSamplingPreservesPixelsAndSeparatesMeasurementEpochs",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.Hud.PlayerInfo.PlayerInfoB005RuntimeQualificationTests.B0_05_SyntheticFixedBoundsRuntimeQualification",
+              "outcome": "NotExecuted",
+              "message": "B0-05 native qualification is executed only by its dedicated runner.",
+              "detail_excerpt": "B0-05 native qualification is executed only by its dedicated runner.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.RenderOrderOneHudProofs",
+              "outcome": "NotExecuted",
+              "message": "Explicit Order 1 output path required.",
+              "detail_excerpt": "Explicit Order 1 output path required.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.PanelLifetimeSoakTests.ThousandOwnedTransitionsDrainCallbacksAndKeepAdmissionStableForFiveMinutes",
+              "outcome": "NotExecuted",
+              "message": "Requires dedicated five-minute production-controller fixture run",
+              "detail_excerpt": "Requires dedicated five-minute production-controller fixture run",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.PostprocessGpuCostsAt1080p",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Save.SettingsOwnedSolEvidenceTests.NativeParserReadsActualFrozenPayloadReceiptAndUnknownFields",
+              "outcome": "NotExecuted",
+              "message": "Requires this run's CS6 native owned-SOL fixture; scripts/run-settings-sol-boundary-tests.ps1",
+              "detail_excerpt": "Requires this run's CS6 native owned-SOL fixture; scripts/run-settings-sol-boundary-tests.ps1",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.PresentationAuditMatrixTests.MeasureNativePresentationAuditMatrix",
+              "outcome": "NotExecuted",
+              "message": "Set CF7_AUDIT_MATRIX_REPORT to opt into the owned-window matrix.",
+              "detail_excerpt": "Set CF7_AUDIT_MATRIX_REPORT to opt into the owned-window matrix.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldSharedPresentationGpuTests.SharedRoot_PreservesWorldPixelsAndClipsShrinkingDamageWithoutFeedback",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.SmallerSourceViewportsPreserveWorldGeometryAndPhysicalHudPixels",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.FixedWebViewRuntimeLiveTests.WholeArchive_MaterializesExactEngineAndRepairsTamperedCache",
+              "outcome": "NotExecuted",
+              "message": "Explicit CF7_TEST_FIXED_WEBVIEW_PAYLOAD required for full bundled-engine materialization.",
+              "detail_excerpt": "Explicit CF7_TEST_FIXED_WEBVIEW_PAYLOAD required for full bundled-engine materialization.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CasSourceCostAbbaAtLowResolution",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CompareLegacyAndOpaqueWithCapturedPlayerInfoRasters",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.HudChangesWakeStaticWorldAndReusedTexturesDoNotUploadAgain",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.WorldShakeHandlesOutputResizeAndSourceViewportChangeWithoutStaleOffset",
+              "outcome": "NotExecuted",
+              "message": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "detail_excerpt": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldSharedPresentationGpuTests.SharedRoot_AnimatedTimingRingWrapsWithoutUiPresentationPolling",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldCompositorTests.NativeSessionAcceptsResizeAndClippedClientHandoffsWhileRejectingInvalidGeometry",
+              "outcome": "NotExecuted",
+              "message": "Requires an identity-verified native compositor candidate; source-only CI is not WGC evidence.",
+              "detail_excerpt": "Requires an identity-verified native compositor candidate; source-only CI is not WGC evidence.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.MeasureSharedHudPaintTransportAndMixedComposition",
+              "outcome": "NotExecuted",
+              "message": "Explicit unique shared HUD cost report required; ordinary tests do not run timing workloads.",
+              "detail_excerpt": "Explicit unique shared HUD cost report required; ordinary tests do not run timing workloads.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "Launcher.Tests.Guardian.ModifierSurfaceTests.ModifierEditorReleasesItsLeaseOnEscapeAndClickOutsideTheEditor",
+              "outcome": "NotExecuted",
+              "message": "BLOCKED initial foreground unavailable; session=2 testPid=7248 foregroundBefore=0x20224/pid=8024/tid=1516 owner=0x4B0266/pid=7248/tid=2976 desktopQuery=True receivesInput=1 SetForegroundWindow=False foregroundAfter=0x20224/pid=8024/tid=1516; not run: panel show, search input, Escape, click, lease release",
+              "detail_excerpt": "BLOCKED initial foreground unavailable; session=2 testPid=7248 foregroundBefore=0x20224/pid=8024/tid=1516 owner=0x4B0266/pid=7248/tid=2976 desktopQuery=True receivesInput=1 SetForegroundWindow=False foregroundAfter=0x20224/pid=8024/tid=1516; not run: panel show, search input, Escape, click, lease release",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletStyleCapacityGpuTests.SlugStages_ReadBackFiveExportedFramesAtNoncontiguousQ2Slots",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.CapturePauseNativeReplayTests.ExactReleaseCrossesXmlSocketAfterSceneChangeAndResumesAtAPhysicalFrame",
+              "outcome": "NotExecuted",
+              "message": "Requires a freshly compiled world-lighting TestLoader and the standalone Flash Player.",
+              "detail_excerpt": "Requires a freshly compiled world-lighting TestLoader and the standalone Flash Player.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.CompareLegacyAndOpaqueWithCapturedMainHudRasters",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.RealPlayerInfoUnitPreservesMpAndBuffPixelsAndRetiresAllThreeLegacyDisplays",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.WorldSharedPresentationGpuTests.SharedAndLegacy_ObserveStaticSubmissionWait",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.OpaqueHudGpuTests.WorldShakeComposesWithNightVisionAndDynamicLightsInOneShift",
+              "outcome": "NotExecuted",
+              "message": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "detail_excerpt": "Set CF7_TEST_WORLD_SHAKE_NATIVE_DLL to an explicit shake-capable candidate DLL.",
+              "stdout_excerpt": null
+            },
+            {
+              "name": "CF7Launcher.Tests.Guardian.BulletStyleCapacityGpuTests.Capacity256Gallery_AllSlotsMasksMixedReadback",
+              "outcome": "NotExecuted",
+              "message": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "detail_excerpt": "Explicit verified candidate required for the owned-window shared presentation GPU fixture.",
+              "stdout_excerpt": null
+            }
+          ]
+        }
+      },
+      "runner": {
+        "path": "github-run-48539952259/issue432-tests/full-runner.json",
+        "sha256": "198b6f7b686467f732c0d5ab93f955d45dd1457fc9d86b278519c0afdc2b1a4f",
+        "data": {
+          "runId": "48539952259",
+          "attempt": "1",
+          "runner": "GitHub Actions 1000003838",
+          "runnerOs": "Windows",
+          "sessionId": 2,
+          "scope": "Owned-window synthetic fixtures on this isolated CI runner; no developer desktop or game Runtime."
+        }
+      },
+      "display": {
+        "path": "github-run-48539952259/issue432-tests/display.json",
+        "sha256": "a2e3dce05c6d2f1dd2f9046c4f2a110ffc17f90cf7ae3ec06eb963a179acfa60",
+        "data": {
+          "runner": "GitHub Actions 1000003838",
+          "sessionId": 2,
+          "before": {
+            "height": 768,
+            "width": 1024
+          },
+          "requested": {
+            "height": 1080,
+            "width": 1920
+          },
+          "changeDisplaySettingsResult": 0,
+          "after": {
+            "height": 1080,
+            "width": 1920
+          },
+          "screenBounds": {
+            "x": 0,
+            "height": 1080,
+            "width": 1920,
+            "y": 0
+          },
+          "virtualScreen": {
+            "x": 0,
+            "height": 1080,
+            "width": 1920,
+            "y": 0
+          },
+          "maxWindowTrackSize": {
+            "height": 1100,
+            "width": 1940
+          },
+          "ownedForm": {
+            "actualBounds": {
+              "x": 20,
+              "height": 782,
+              "width": 1388,
+              "y": 20
+            },
+            "requestedClient": {
+              "height": 743,
+              "width": 1372
+            },
+            "actualClient": {
+              "height": 743,
+              "width": 1372
+            }
+          }
+        }
+      },
+      "full_command": {
+        "path": "github-run-48539952259/focus-sol-20261013/integration-20261210T115717582Z/command.json",
+        "sha256": "097da9b6d01e5c4ba6e03f27f1657d02a2ad542b28fc9ea22b5654bbcf1f9afb",
+        "data": {
+          "phase": "integration",
+          "head": "b39cb24766ed6b31198e82b4bac37131b96838ff",
+          "sdk": "10.0.300",
+          "dotnet": "C:\\Program Files\\dotnet\\dotnet.exe",
+          "filter": "canonical-all",
+          "evidenceKind": "production-path fixtures; owned HWND synthetic input; no player saves",
+          "node": "C:\\hostedtoolcache\\windows\\node\\22.23.5\\x64\\node.exe",
+          "sourceInputsSha256": "1416eb001265908d34f2881ff61bf612efbad344a0a9258b771cd04e457bea5e",
+          "inputTick": "277671",
+          "expiresUtc": "2026-12-10T12:07:21.4295730+00:00",
+          "testSeams": "CF7TestSeams=true; separate Core output; absent from production build"
+        }
+      },
+      "loaded_binaries": {
+        "path": "github-run-48539952259/focus-sol-20261013/integration-20261210T115717582Z/loaded-binaries.json",
+        "sha256": "37ee4244824b6da18303cbe3258a0252c95cd2704b749bfd4523cd55ac8b1875",
+        "data": {
+          "utc": "2026-12-10T11:57:25.8261301+00:00",
+          "pid": 7248,
+          "processStartUtc": "2026-12-10T11:57:24.5994778Z",
+          "runtime": "10.0.16",
+          "corePath": "D:\\a\\CrazyFlashNight\\CrazyFlashNight\\launcher\\tests\\bin\\Release\\CRAZYFLASHER7MercenaryEmpire.Core.dll",
+          "coreSha256": "003FC9B909AFD385CC8939BAB6069618D684E5674418CD6789A3986E74DD91D6",
+          "coreMvid": "6853cd84-d3a0-4cef-b85e-84f3a6a80977",
+          "testsPath": "D:\\a\\CrazyFlashNight\\CrazyFlashNight\\launcher\\tests\\bin\\Release\\Launcher.Tests.dll",
+          "testsSha256": "E39B8AF29CD36A3D57664E7E0C4C7214CC892FD46DDF4FD0EAED6736A1CE2814",
+          "testsMvid": "0db28b0d-5566-4b5d-a5e8-1402709e2b5a"
+        }
+      }
+    }
+  ]
+}

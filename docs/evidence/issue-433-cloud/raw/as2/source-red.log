@@ -1,0 +1,236 @@
+FAIL albumLoop selects currently qualified rows only
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\/good\.mp3$/. Input:
+
+'sounds/album/first.mp3'
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:99:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL all-grey album restores suppressed default BGM
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\/default\.mp3$/. Input:
+
+'sounds/album/first.mp3'
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:107:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL qualification-only increment changes the next choice without rebuilding album metadata
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\/restored\.mp3$/. Input:
+
+'sounds/album/first.mp3'
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:115:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL playOnce returns to default even when both use the same URL
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 2
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:122:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+PASS singleLoop ignores a natural-end notification
+FAIL one available track may repeat with a new actual playback request
+AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+'bgm.as2.01234567-89ab-4cde-8f01-23456789abcd.1'
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:135:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+PASS duplicate EOF cannot advance a pending replacement
+FAIL late EOF cannot advance a newly started request
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+4 !== 3
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:150:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL old and malformed runtime tuples cannot switch tracks
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+2 !== 1
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:157:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL device recovery retains provenance and only current-tuple EOF can complete it
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+2 !== 1
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:168:76
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+PASS manual jukebox stop invalidates any later EOF
+PASS stage BGM that suppresses jukebox cannot advance its album
+FAIL same-URL source handoff keeps playback identity and applies the new loop mode
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'play' !== 'set_loop'
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:188:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL pending same-URL scene play can be superseded by a jukebox request
+AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+'bgm.as2.01234567-89ab-4cde-8f01-23456789abcd.1'
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:199:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL mode changes after device recovery reach the restored native source
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'play' !== 'set_loop'
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:212:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+PASS shared album index still contains unqualified metadata for scene callers
+FAIL same-URL default restores its loop after a jukebox mode change
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:232:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL mode chosen while unavailable is applied once after same-session recovery
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'play' !== 'set_loop'
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:242:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL new audio session cannot apply a retained old-session mode
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- null
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:254:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+FAIL a delayed play acknowledgement cannot overwrite a newer loop mode
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at /workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:261:10
+    at Object.<anonymous> (/workspace/scratch/ed1c0d924bba/cfn-433/tools/test-jukebox-lifecycle.js:268:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+{"source":"674ea5d7213d72da167f55bb6ee930c4975fe793","evidence":"AS2 source-body oracle","total":20,"passed":5,"failed":15}
+[FAIL] repeated file has new request identity
+[FAIL] old EOF does not advance started next track
+[FAIL] all-grey restores default scene
+[FAIL] all-grey clears jukebox selection
+[FAIL] same-URL playOnce starts default anew
+[FAIL] default restores original loop
+[FAIL] foreign device EOF rejected
+[FAIL] numeric ready generation rejected
+[FAIL] extra wire field rejected
+[FAIL] foreign request EOF rejected
+[FAIL] unavailable never consumes EOF
+[FAIL] old tuple remains rejected after recovery
+[FAIL] current tuple proves recovered playback end
+[FAIL] same-URL handoff updates native loop
+[FAIL] pending same-URL handoff supersedes old request
+[FAIL] same-URL default restores its looping
+[FAIL] unavailable mode is applied in recovered tuple
+[FAIL] delayed started keeps latest loop mode
+JukeboxLifecycleTest Tests Passed: 11
+JukeboxLifecycleTest Tests Failed: 18

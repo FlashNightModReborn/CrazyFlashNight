@@ -1,0 +1,807 @@
+{
+  "frozenMain": "90e8e6d73e8b457ee11891cf3861e0168062e0f1",
+  "nativeExecution": false,
+  "results": {
+    "baseline": {
+      "kind": "baseline-production-source-reproduction",
+      "sourceRef": "90e8e6d73e8b457ee11891cf3861e0168062e0f1",
+      "observed": {
+        "BladeCombo": {
+          "ABCDE": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "sameSkillRefresh": 600,
+          "sameSkillSameInstance": true,
+          "cappedNovelSameInstance": false,
+          "cappedNovelAllocations": 1
+        },
+        "FistCombo": {
+          "ABCDE": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "sameSkillRefresh": 600,
+          "sameSkillSameInstance": true,
+          "cappedNovelSameInstance": false,
+          "cappedNovelAllocations": 1
+        }
+      },
+      "nativeAVM1": false,
+      "adapters": [
+        "Object.addProperty",
+        "EventDispatcher observation port"
+      ],
+      "sources": [
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+          "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+          "methods": 0
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+          "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+          "methods": 9
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+          "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+          "methods": 3
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+          "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+          "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+          "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+          "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+          "methods": 12
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+          "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+          "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+          "methods": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+          "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+          "methods": 21
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+          "sha256": "fb5ad83faef41d9cdfa1691fe8cfad3425e365322af5f07ddbb83c8463e6fffe",
+          "methods": 67
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/BladeCombo.as",
+          "sha256": "fd2979b880dbed64d7cf979fe05e3346df9c8904380596281cbc566e0a3e5e0e",
+          "methods": 4
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/FistCombo.as",
+          "sha256": "fc08970c6550210e6478c014b63edd78f4c70e3c75c845051089eeeec84b7ca8",
+          "methods": 4
+        }
+      ]
+    },
+    "combo": {
+      "kind": "production-source-combo-contract",
+      "checks": 446517,
+      "events": 156988,
+      "sequences": 25338,
+      "groups": [
+        {
+          "name": "BladeCombo fixed D1/D2 sequences",
+          "checks": 279
+        },
+        {
+          "name": "BladeCombo exhaustive short sequences",
+          "checks": 198342
+        },
+        {
+          "name": "BladeCombo seeded random histories and expiry",
+          "checks": 24576
+        },
+        {
+          "name": "BladeCombo instance reuse and source allocation counts",
+          "checks": 15
+        },
+        {
+          "name": "BladeCombo timer boundary, explicit clear, independent instance",
+          "checks": 6
+        },
+        {
+          "name": "BladeCombo exact-instance explosion, rollback, long execution, stale finish",
+          "checks": 27
+        },
+        {
+          "name": "FistCombo fixed D1/D2 sequences",
+          "checks": 279
+        },
+        {
+          "name": "FistCombo exhaustive short sequences",
+          "checks": 198342
+        },
+        {
+          "name": "FistCombo seeded random histories and expiry",
+          "checks": 24576
+        },
+        {
+          "name": "FistCombo instance reuse and source allocation counts",
+          "checks": 15
+        },
+        {
+          "name": "FistCombo timer boundary, explicit clear, independent instance",
+          "checks": 6
+        },
+        {
+          "name": "FistCombo exact-instance explosion, rollback, long execution, stale finish",
+          "checks": 29
+        },
+        {
+          "name": "two schools, attribute aggregation and pending replacement",
+          "checks": 7
+        },
+        {
+          "name": "real BuffManager reentrant admission is rejected",
+          "checks": 3
+        },
+        {
+          "name": "synchronous finish shields the child-Pod removal callback",
+          "checks": 6
+        },
+        {
+          "name": "finish during update cannot swallow the next first stack",
+          "checks": 4
+        },
+        {
+          "name": "burst path rebind, rollback and original remaining time",
+          "checks": 5
+        }
+      ],
+      "allocations": {
+        "BladeCombo": {
+          "sameSkillEvents": 1000,
+          "fullStackEvents": 1000,
+          "additionalMeta": 0,
+          "additionalTimer": 0,
+          "additionalPod": 0,
+          "additionalUpdateZero": 0
+        },
+        "FistCombo": {
+          "sameSkillEvents": 1000,
+          "fullStackEvents": 1000,
+          "additionalMeta": 0,
+          "additionalTimer": 0,
+          "additionalPod": 0,
+          "additionalUpdateZero": 0
+        }
+      },
+      "nativeAVM1": false,
+      "nativeAssetsExecuted": false,
+      "adapters": [
+        "Object.addProperty",
+        "EventDispatcher observation port"
+      ],
+      "sources": [
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+          "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+          "methods": 0
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+          "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+          "methods": 9
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+          "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+          "methods": 3
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+          "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+          "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+          "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+          "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+          "methods": 12
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+          "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+          "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+          "methods": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+          "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+          "methods": 21
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+          "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+          "methods": 69
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/BladeCombo.as",
+          "sha256": "7a358140a4351c892a73882c501c2f9cb3192a83b05933da43a3f94f654e2c26",
+          "methods": 12
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/FistCombo.as",
+          "sha256": "2b6ad824b262034b9f7d9da504daaee22cfd1bb34a182b049c15caf1bd3b32f4",
+          "methods": 11
+        }
+      ],
+      "limitations": [
+        "JS arithmetic/object execution; no AVM1 comparison quirks or MovieClip rebinding",
+        "No CS6 compile, FP20 frame order, game-input or gameplay acceptance claimed"
+      ]
+    },
+    "eligibility": {
+      "kind": "production-source-eligibility-versus-command-XML",
+      "checks": 491,
+      "commands": 102,
+      "distinctCommandNames": 58,
+      "commandSources": [
+        {
+          "path": "data/inputCommand/barehand.xml",
+          "sha256": "33427464ada88a83b487cf4f6d3a5dfa1aeabab526c536a69a2a69cc271d2602"
+        },
+        {
+          "path": "data/inputCommand/player_cold_skill.xml",
+          "sha256": "f3a1ddd71c46a84ba2084cae7abd8baf91cab883dd32520616f655b845c15427"
+        },
+        {
+          "path": "data/inputCommand/cold_arms_weapon.xml",
+          "sha256": "7f770cd5ce8a8b3b273438405a2cd667debe405b9f985a82fbde67513402ed35"
+        },
+        {
+          "path": "data/inputCommand/light_weapon.xml",
+          "sha256": "350cb5e633200eeb503404e16d17168e2b8a9cf9c5420fb2cf05aa0d60c267d4"
+        },
+        {
+          "path": "data/inputCommand/heavy_weapon.xml",
+          "sha256": "77f0e86b1d86069a85640fa1333d2f05bf334e1176da81b825c3ffa79da0c1eb"
+        }
+      ],
+      "styles": {
+        "fist": 14,
+        "excluded": 13,
+        "blade": 75
+      },
+      "nativeAVM1": false,
+      "limitations": [
+        "Release MP/CD/input gates are tested separately; this is the stable classification contract."
+      ],
+      "sources": [
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+          "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+          "methods": 0
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+          "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+          "methods": 9
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+          "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+          "methods": 3
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+          "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+          "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+          "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+          "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+          "methods": 12
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+          "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+          "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+          "methods": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+          "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+          "methods": 21
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+          "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+          "methods": 69
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/BladeCombo.as",
+          "sha256": "7a358140a4351c892a73882c501c2f9cb3192a83b05933da43a3f94f654e2c26",
+          "methods": 12
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/FistCombo.as",
+          "sha256": "2b6ad824b262034b9f7d9da504daaee22cfd1bb34a182b049c15caf1bd3b32f4",
+          "methods": 11
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+          "sha256": "dc694f555d900e1e991e84fa23c36746348a0498206cc8b8fe3fafde95384644",
+          "methods": 5
+        }
+      ]
+    },
+    "execution": {
+      "schema": "cfn396.execution-source.v1",
+      "passed": true,
+      "assertions": 585,
+      "groups": [
+        {
+          "name": "seven finishers: 0/1/20 stacks, preload, 701 frames, exact completion",
+          "assertions": 362
+        },
+        {
+          "name": "failed attach rollback keeps history, deadline and unrelated MP delta",
+          "assertions": 18
+        },
+        {
+          "name": "source identity: command, shortcut, excluded, same command and duplicate receipt",
+          "assertions": 40
+        },
+        {
+          "name": "actual release guard and QuickSkill cooldown boundaries",
+          "assertions": 33
+        },
+        {
+          "name": "accepted state handoff, speculative suppression, late old callback and no global skillEnd",
+          "assertions": 12
+        },
+        {
+          "name": "active-to-active and cross-school handoff preserve independent normal history",
+          "assertions": 6
+        },
+        {
+          "name": "reentrancy, mismatched routes, manager replacement and identity denial",
+          "assertions": 14
+        },
+        {
+          "name": "real default behavior, skill route and StateTransition callback job",
+          "assertions": 13
+        },
+        {
+          "name": "actual state hit/death, manager reset and unit teardown boundaries",
+          "assertions": 12
+        },
+        {
+          "name": "actual passive routes distinguish command from same-name recovery/AI and clear reused job provenance",
+          "assertions": 24
+        },
+        {
+          "name": "H1 real blade route takeover returns to free state without a stale burst",
+          "assertions": 8
+        },
+        {
+          "name": "small jump and flash preserve normal stacks and cannot inherit old fist execution",
+          "assertions": 12
+        },
+        {
+          "name": "existing normal layers cannot silently degrade to zero-layer execution",
+          "assertions": 5
+        },
+        {
+          "name": "explicit behavior/attach faults release the transaction lock",
+          "assertions": 11
+        },
+        {
+          "name": "real QuickSkill resource attempt closes when root release throws",
+          "assertions": 8
+        },
+        {
+          "name": "property callback interrupts detonation before RHS instance assignment",
+          "assertions": 7
+        }
+      ],
+      "sources": [
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+          "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+          "methods": 0
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+          "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+          "methods": 9
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+          "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+          "methods": 3
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+          "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+          "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+          "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+          "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+          "methods": 12
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+          "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+          "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+          "methods": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+          "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+          "methods": 21
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+          "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+          "methods": 69
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/BladeCombo.as",
+          "sha256": "7a358140a4351c892a73882c501c2f9cb3192a83b05933da43a3f94f654e2c26",
+          "methods": 12
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/FistCombo.as",
+          "sha256": "2b6ad824b262034b9f7d9da504daaee22cfd1bb34a182b049c15caf1bd3b32f4",
+          "methods": 11
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+          "sha256": "dc694f555d900e1e991e84fa23c36746348a0498206cc8b8fe3fafde95384644",
+          "methods": 5
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboExecution.as",
+          "sha256": "adb8249f4f9ce64341732d2d908dcc8e5d4025a51799cab35fc55a2287cb0523",
+          "methods": 10
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingRuntime.as",
+          "sha256": "0fd28acf76c4753c2059971487182009025710bfd24ef74914fef287b37a022c",
+          "methods": 14
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpec.as",
+          "sha256": "c1dcb773dbcebbcedff1cf0e4a6f8a02977ffb54d8f4a7a0c2e5e57c55772d84",
+          "methods": 4
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+          "sha256": "a79629a3ebea4ad9719f41c3c7549182cb2901eb3e725e213d48adf1b6e6fd06",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as",
+          "sha256": "9cba144533d23d76c3d9c201db75388b3015e63195311d9508b668ad7d3c96a2",
+          "methods": 14
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycleCore.as",
+          "sha256": "c11364c36ea9b3b924fb4bedc01254d4a6a064aac3b922db7739f4ef0d07d59c",
+          "methods": 6
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+          "sha256": "bc00b3f48ef9dc291d0df02958095bd7ab99af267b21ffea0da5b000522e056e",
+          "methods": 16
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionCore.as",
+          "sha256": "b406070d16ba0310eeeecd5b5bbfb0407b1790fc2086afa20f3287ba6208bcba",
+          "methods": 6
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+          "sha256": "a72d21d6b8f162156852d701bd99e2e131162c3da06e2c3e610175033b109ce9",
+          "methods": 3
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+          "sha256": "7c241d322bcd4dbe89849315093ebbedff4b501c42bec4ff69075cd80baada45",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/MovementSkillDirection.as",
+          "sha256": "00d92515f7e26c7b649d03d4b60920312e487cf467411fc32b67dc5a0150d6e5",
+          "methods": 5
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingFieldMap.as",
+          "sha256": "a2229add02e3548d4a73496167e3cdda0391ce45c038429e596a4e328164f193",
+          "methods": 0
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerInitScratch.as",
+          "sha256": "0e0b875ba889c69d3fd9a9e687c13e4ea13fcda31876c65b3d480682ad79b89c",
+          "methods": 4
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDerivePredicate.as",
+          "sha256": "881457b054aaf55cea97b45cf2f5431dc9cd21e9bc20cbd4bb80b9b976a4c4e8",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDerivePlan.as",
+          "sha256": "ad3d60dd23d73e7f2790abd4135eab92180be0117e4e32cff781caebc77d7fb4",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDeriveAction.as",
+          "sha256": "72120550c73f8a70f65dea862c353020180c719ecf43181328b1775c6b5b8a77",
+          "methods": 2
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/HeroUtil.as",
+          "sha256": "ebeae511227f3cd9bd2f35353599f7e95267833c164b3bf9d4954aabb42e29e2",
+          "methods": 10
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/BuffManagerInitializer.as",
+          "sha256": "049f71f91af4f3e2b618fa8a6ac33222be418d9f7164a6a9a8b07ef0f04c48f3",
+          "methods": 4
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Deinitializer/StaticDeinitializer.as",
+          "sha256": "05406f71c71c1de9bf2503ae2ca2e7b3df205506abc4e776d1c40fa3c8c8028b",
+          "methods": 2
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+          "sha256": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+          "methods": 6
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as",
+          "sha256": "1c727dfd92d497c2b9d7b70e1e23b866dfccd246917af9574daa4b62d4781693",
+          "methods": 13
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/SkillReleaseGuard.as",
+          "sha256": "9c1ca4fba928665e8b4208c74b13bccba857298fef57cef29387ef8251e170d0",
+          "methods": 3
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+          "sha256": "6e9ce1b0c55d82fa808523915e651a274ce131f8709aeee1eed35aab20783fa9",
+          "methods": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/QuickSkillInputService.as",
+          "sha256": "7dc5ba66a01d3a251441529384be82801ba5ce76ee1c967adb9ae609c6ec2d36",
+          "methods": 15
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+          "sha256": "d1b673d906c800c9c056324de03084f346b61af17462c34dc00699834a37b7c3",
+          "methods": 1
+        },
+        {
+          "path": "scripts/引擎/引擎_fs_技能路由.as",
+          "sha256": "df69100be33df111f831751d650289a1f7ce6d861feb76a36e40586d4069c236"
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as",
+          "sha256": "d2d8a2256f3f9976c90d270066a6bfe3afd52ea532fba9a608097432df51c56f"
+        },
+        {
+          "path": "scripts/引擎/引擎_fs_空手攻击路由.as",
+          "sha256": "62d09a12f4b977969d17f807b79f65c2ca5bc26ae78e46d31770c62b1a5c22c9"
+        },
+        {
+          "path": "scripts/引擎/引擎_fs_兵器攻击路由.as",
+          "sha256": "4d86d48ed44b0eaa3ab36cf4c59ba3f1d559001f44e659643d67ad25de435788"
+        }
+      ],
+      "adapters": [
+        "EventDispatcher observation port",
+        "Flash Object.addProperty descriptor port",
+        "RoutingRuntime existing attach adapter: explicit initObject own-property copy and synchronous sample",
+        "Huofeng linkage/lock/coldMode and scene signal ports",
+        "SkillLoadout fixture descriptors and StageReturnFlow world-identity port",
+        "ManualCooldown existing scheduler injection",
+        "plain-object gotoAndStop/removeMovieClip observers"
+      ],
+      "nativeExecuted": false,
+      "limitations": [
+        "No AVM1 MovieClip path rebinding or terminated-frame execution proof",
+        "No native first-frame/onClipEvent(load) scheduling proof",
+        "Actual FLA compilation and three asLoader module publish still required"
+      ]
+    },
+    "focused-source": {
+      "schema": "cfn396.focused-source.v1",
+      "passed": true,
+      "assertions": 494,
+      "failed": 0,
+      "nativeExecuted": false,
+      "timelineClassParsed": true,
+      "sources": [
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+          "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+          "methods": 0
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+          "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+          "methods": 9
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+          "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+          "methods": 3
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+          "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+          "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+          "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+          "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+          "methods": 12
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+          "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+          "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+          "methods": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+          "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+          "methods": 21
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+          "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+          "methods": 69
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/BladeCombo.as",
+          "sha256": "7a358140a4351c892a73882c501c2f9cb3192a83b05933da43a3f94f654e2c26",
+          "methods": 12
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/FistCombo.as",
+          "sha256": "2b6ad824b262034b9f7d9da504daaee22cfd1bb34a182b049c15caf1bd3b32f4",
+          "methods": 11
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+          "sha256": "dc694f555d900e1e991e84fa23c36746348a0498206cc8b8fe3fafde95384644",
+          "methods": 5
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboExecution.as",
+          "sha256": "adb8249f4f9ce64341732d2d908dcc8e5d4025a51799cab35fc55a2287cb0523",
+          "methods": 10
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingRuntime.as",
+          "sha256": "0fd28acf76c4753c2059971487182009025710bfd24ef74914fef287b37a022c",
+          "methods": 14
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpec.as",
+          "sha256": "c1dcb773dbcebbcedff1cf0e4a6f8a02977ffb54d8f4a7a0c2e5e57c55772d84",
+          "methods": 4
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+          "sha256": "a79629a3ebea4ad9719f41c3c7549182cb2901eb3e725e213d48adf1b6e6fd06",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboContractTest.as",
+          "sha256": "7c5e925a8b497b0335d6b89201a8cbd651625ae433a179268b27379954b2323e",
+          "methods": 11
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ComboTimelineContractTest.as",
+          "sha256": "b040172bd1a72ecfca3722149574a5a298efcc6863bb0020770302b0a8c6ca06",
+          "methods": 10
+        }
+      ],
+      "trace": [
+        "ComboContractTest Tests Passed: 494",
+        "ComboContractTest Tests Failed: 0"
+      ],
+      "nativeCommands": [
+        "powershell -ExecutionPolicy Bypass -File scripts/run-cfn396-combo-tests.ps1",
+        "powershell -ExecutionPolicy Bypass -File scripts/run-skill-container-transition-tests.ps1"
+      ]
+    }
+  }
+}

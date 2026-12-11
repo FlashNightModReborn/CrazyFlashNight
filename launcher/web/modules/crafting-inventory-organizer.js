@@ -11,8 +11,8 @@ var CraftingInventoryOrganizer = (function() {
     var _storageReady = false;
     var _closeSent = false;
 
-    function toast(message) {
-        if (typeof Toast !== 'undefined') Toast.add(message);
+    function toast(message, severity, opts) {
+        if (typeof Toast !== 'undefined') Toast.add(message, severity, opts);
     }
 
     function isActive() {
@@ -135,7 +135,7 @@ var CraftingInventoryOrganizer = (function() {
         catch (_) { accepted = false; }
         if (!accepted) {
             _closeSent = false;
-            toast('启动器连接不可用，工作台保持打开。');
+            toast('启动器连接不可用，工作台保持打开。', 'error');
             return false;
         }
         Panels.close();

@@ -1,11 +1,10 @@
-<?xml version='1.0' encoding='utf-8'?>
-<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/一阶段/碎尸分件/断臂上段" itemID="6b0a0000-71c40f8c" symbolType="graphic">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/一阶段/碎尸分件/断臂上段" itemID="6b0a0000-71c40f8c" symbolType="graphic">
   <timeline>
     <DOMTimeline name="断臂上段">
       <layers>
-        <DOMLayer name="破口与肌肉骨茬" color="#9A5E59">
+        <DOMLayer name="破口与肌肉骨茬" color="#9A5E59" current="true" isSelected="true">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMShape isFloating="true">
                   <fills>
@@ -15,7 +14,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1.25835553" scaleMode="normal" caps="none" joints="round">
+                      <SolidStroke scaleMode="normal" caps="none" weight="1.25">
                         <fill>
                           <SolidColor color="#321013"/>
                         </fill>
@@ -23,7 +22,8 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-386 -86|-345 0|-242 -22|-140 64|4 21|107 85|209 0|332 21|415 -86|353 -193|209 -172|107 -257|4 -193|-119 -257|-222 -172|-324 -193|-386 -86" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!4 -193|-119 -257!-119 -257|-222 -172!-222 -172|-324 -193!-324 -193|-386 -86!-386 -86|-345 0!-345 0|-242 -22!-242 -22|-140 64!-140 64|4 21!4 21|107 85!107 85|209 0!209 0|332 21!332 21|415 -86!415 -86|353 -193!353 -193|209 -172!209 -172
+|107 -257!107 -257|4 -193"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -34,7 +34,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1.25835553" scaleMode="normal" caps="none" joints="round">
+                      <SolidStroke scaleMode="normal" caps="none" weight="1.25">
                         <fill>
                           <SolidColor color="#321013"/>
                         </fill>
@@ -42,7 +42,8 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-283 -107|-263 -43|-160 0|-58 -43|66 0|189 -22|291 -86[209 -172 66 -193|-37 -150[-160 -193 -283 -107" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="
+!66 -193|-37 -150!-37 -150[-160 -193 -283 -107!-283 -107|-263 -43!-263 -43|-160 0!-160 0|-58 -43!-58 -43|66 0!66 0|189 -22!189 -22|291 -86!291 -86[209 -172 66 -193"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -52,11 +53,9 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-324 -129|-242 -65|-160 -107|-222 -172|-324 -129" fillStyle0="1"/>
-                    <Edge edges="!-160 -193|-78 -86|-37 -129|-78 -215|-160 -193" fillStyle0="1"/>
-                    <Edge edges="!127 -193|86 -129|168 -107|209 -150|127 -193" fillStyle0="1"/>
-                    <Edge edges="!230 -65|209 0|312 -22|312 -86|230 -65" fillStyle0="1"/>
-                    <Edge edges="!-201 -22|-160 21|-78 21|-99 -43|-201 -22" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="
+!127 -193|86 -129!86 -129|168 -107!168 -107|209 -150!209 -150|127 -193!230 -65|209 0!209 0|312 -22!312 -22|312 -86!312 -86|230 -65!-324 -129|-242 -65!-242 -65|-160 -107!-160 -107|-222 -172!-222 -172|-324 -129!-160 -193|-78 -86!-78 -86
+|-37 -129!-37 -129|-78 -215!-78 -215|-160 -193!-201 -22|-160 21!-160 21|-78 21!-78 21|-99 -43!-99 -43|-201 -22"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -67,7 +66,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1.25835553" scaleMode="normal" caps="none" joints="round">
+                      <SolidStroke scaleMode="normal" caps="none" weight="1.25">
                         <fill>
                           <SolidColor color="#321013"/>
                         </fill>
@@ -75,7 +74,8 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-58 -129|-37 -65|25 -43|66 -86|107 -172|86 -279|45 -257|-17 -300|-78 -236|-58 -129" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="
+!45 -257|-17 -300!-17 -300|-78 -236!-78 -236|-58 -129!-58 -129|-37 -65!-37 -65|25 -43!25 -43|66 -86!66 -86|107 -172!107 -172|86 -279!86 -279|45 -257"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -85,7 +85,8 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-17 -257|-37 -129|4 -107|45 -150|25 -236|-17 -257" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="
+!25 -236|-17 -257!-17 -257|-37 -129!-37 -129|4 -107!4 -107|45 -150!45 -150|25 -236"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -95,13 +96,14 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-37 -107|25 -65|66 -107|25 -150|-37 -107" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="
+!25 -150|-37 -107!-37 -107|25 -65!25 -65|66 -107!66 -107|25 -150"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1.04862961" scaleMode="normal" caps="none" joints="round">
+                      <SolidStroke scaleMode="normal" caps="none" weight="1.05">
                         <fill>
                           <SolidColor color="#D6796B"/>
                         </fill>
@@ -109,10 +111,8 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-263 -86|-201 -43" strokeStyle="1"/>
-                    <Edge edges="!-119 -172|-99 -107" strokeStyle="1"/>
-                    <Edge edges="!189 -129|250 -107" strokeStyle="1"/>
-                    <Edge edges="!107 0|86 -43" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="
+!189 -129|250 -107!107 0|86 -43!-263 -86|-201 -43!-119 -172|-99 -107"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -123,7 +123,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.734040727" scaleMode="normal" caps="none" joints="round">
+                      <SolidStroke scaleMode="normal" caps="none" weight="0.7">
                         <fill>
                           <SolidColor color="#321013"/>
                         </fill>
@@ -131,17 +131,17 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-242 0[-222 107 -283 171|-222 171[-140 107 -160 21|-242 0" fillStyle0="1" strokeStyle="1"/>
-                    <Edge edges="!189 0[291 107 250 193|312 150[332 64 271 0|189 0" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="
+!189 0[291 107 250 193!250 193|312 150!312 150[332 64 271 0!271 0|189 0!-242 0[-222 107 -283 171!-283 171|-222 171!-222 171[-140 107 -160 21!-160 21|-242 0"/>
                   </edges>
                 </DOMShape>
               </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="保留皮肤轮廓" color="#9A5E59" layerType="mask" locked="true">
+        <DOMLayer name="保留皮肤轮廓" color="#9A5E59" locked="true" layerType="mask">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMShape isFloating="true">
                   <fills>
@@ -150,7 +150,8 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-976 -66|-976 1954|824 1954|824 -66|284 -146|144 -86|4 -186|-116 -86|-256 -146|-416 -66|-976 -66" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="
+!4 -186|-116 -86!-116 -86|-256 -146!-256 -146|-416 -66!-416 -66|-976 -66!-976 -66|-976 1954!-976 1954|824 1954!824 1954|824 -66!824 -66|284 -146!284 -146|144 -86!144 -86|4 -186"/>
                   </edges>
                 </DOMShape>
               </elements>
@@ -159,12 +160,9 @@
         </DOMLayer>
         <DOMLayer name="共用活体原生皮肤" color="#9A5E59" parentLayerIndex="1" locked="true">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" symbolType="graphic" loop="single frame">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>

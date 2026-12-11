@@ -546,17 +546,19 @@
                 _reconcileSnapshotInFlight = null;
             }
             if (!isValidSnapshotResponse(data)) {
+                var snapErr = data && data.success === true ? 'malformed_response' : (data && data.error || '');
                 _loadError = '获取佣兵数据失败：'
                     + (data && data.success === true
-                        ? '响应格式无效' : data && data.error || '未知错误');
+                        ? '游戏没有正确回应，请刷新后重试' : mercActionErrorText(snapErr));
                 if (hasActiveReconcile()) {
                     projectReconcileLock();
                     if (reconcileTicket && isCurrentReconcileTicket(reconcileTicket)) {
                         scheduleReconcileRetry(reconcileTicket);
                     }
                 } else {
-                    if (_shell) _shell.setStatus('读取失败', Workbench.WorkbenchState.ERROR);
-                    TeamShared.toast(_loadError, 'error');
+                    var snapOpts = snapErr ? { code: snapErr, domain: 'merc' } : undefined;
+                    if (_shell) _shell.setStatus('读取失败', Workbench.WorkbenchState.ERROR, snapOpts);
+                    TeamShared.toast(_loadError, 'error', snapOpts);
                 }
                 renderRosterGrid();
                 return;
@@ -623,7 +625,11 @@
         }
         projectReconcileLock();
         cue('unknown');
-        TeamShared.toast('佣兵操作结果待确认，已锁定写入并重新同步。');
+        TeamShared.toast('还不确定佣兵操作是否完成，不会重复扣除；正在重新核对。', 'warning', {
+            silent: true,
+            code: error || 'delivery_unknown',
+            domain: 'merc'
+        });
         return _reconcileLatch.epoch;
     }
 
@@ -1402,15 +1408,17 @@
                 // 翻页请求失败要回退触底时的页码自增，否则下次触底再 ++ 会静默跳过一页
                 if (!reset && _hirePage > 1) _hirePage--;
                 setHireSentinel('idle');
+                var hireListReason = mercActionErrorText(data.error);
+                var hireListOpts = data.error ? { code: data.error, domain: 'merc' } : undefined;
                 if (reset) {
-                    _hireError = '获取雇佣市场失败：' + (data.error || '未知错误');
+                    _hireError = '获取雇佣市场失败：' + hireListReason;
                     _hireLoaded = true;
                     renderHireGrid();
-                    if (_shell) _shell.setStatus('读取失败', Workbench.WorkbenchState.ERROR);
+                    if (_shell) _shell.setStatus('读取失败', Workbench.WorkbenchState.ERROR, hireListOpts);
                 } else if (_shell) {
                     _shell.setStatus('就绪', Workbench.WorkbenchState.READY);
                 }
-                TeamShared.toast('加载失败：' + (data.error || '未知错误'), 'error');
+                TeamShared.toast('加载失败：' + hireListReason, 'error', hireListOpts);
                 return;
             }
             var hl = data.hireList;
@@ -1625,7 +1633,7 @@
         var item = findHireByPoolIdx(_selectedPoolIdx);
         if (!item) return;
         var gate = hireGate(item);
-        if (gate) { TeamShared.toast(gate); renderHirePreview(); return; }
+        if (gate) { TeamShared.toast(gate, 'warning'); renderHirePreview(); return; }
         _busy = true;
         if (_shell) _shell.setStatus('处理中', Workbench.WorkbenchState.PENDING);
         _commitBar.update({ busy: true, status: '雇佣确认中', state: 'busy' });
@@ -1654,12 +1662,12 @@
             } else if (data.error === 'pool_changed') {
                 // 结果不可知（契约 §2 unknown）：权威池已变、本次雇佣未成交，列表刷新后需重新确认
                 cue('unknown');
-                TeamShared.toast('佣兵列表已变化，已为你刷新');
+                TeamShared.toast('佣兵列表已变化，已为你刷新', 'warning', { silent: true, code: 'pool_changed', domain: 'merc' });
                 if (_commitBar) _commitBar.update({ busy: false, state: 'error', status: '佣兵列表已变化 · 数据已重新同步' });
                 resetHireList();
             } else {
                 var msg = '雇佣失败：' + hireErrorText(data.error);
-                TeamShared.toast(msg, 'error');
+                TeamShared.toast(msg, 'error', data.error ? { code: data.error, domain: 'merc' } : undefined);
                 if (_commitBar) _commitBar.update({ busy: false, state: 'error',
                     status: hasActiveReconcile()
                         ? '雇佣结果待确认 · 正在重新同步'
@@ -2348,7 +2356,7 @@
             _loadoutPicker.showActionNotice('error', failText);
             _loadoutPicker.setWritePending(false);
         }
-        TeamShared.toast(failText, 'error');
+        TeamShared.toast(failText, 'error', data && data.error ? { code: data.error, domain: 'merc' } : undefined);
         // stale_state 等确定失败同样刷新本地投影；锁存期间由对账链负责重拉
         if (hasActiveReconcile()) {
             // 锁存接管：picker 整区转 locked（对账锁可读原因），候选栏不销毁
@@ -2356,8 +2364,17 @@
         } else requestSnapshot();
     }
 
+    function mercCopyFallback(code, fallback) {
+        var key = String(code || '');
+        if (typeof PlayerCopy !== 'undefined' && PlayerCopy && PlayerCopy.isKnown(key)) {
+            return PlayerCopy.text(key, { domain: 'merc', fallback: fallback });
+        }
+        return fallback;
+    }
+
     // 雇佣错误码 → 可读文案
     function hireErrorText(code) {
+        var key = String(code || '');
         var map = {
             slots_full: '佣兵栏位已满',
             insufficient_gold: '金币不足',
@@ -2367,16 +2384,17 @@
             pool_changed: '佣兵列表已变化，请重新确认',
             busy: '上一项操作尚未结束',
             disconnected: '游戏连接已断开',
-            timeout: '请求结果未知，正在重新同步',
-            delivery_unknown: '请求投递结果未知，正在重新同步',
-            client_timeout: '等待响应超时，正在重新同步'
+            timeout: '游戏响应超时，还不确定雇佣是否完成；正在重新同步，不会重复扣费',
+            delivery_unknown: '还不确定雇佣是否完成，正在重新同步；不会重复扣费',
+            client_timeout: '等待游戏响应超时，还不确定雇佣是否完成；正在重新同步，不会重复扣费'
         };
-        return map[code] || '雇佣未完成，请重试';
+        if (Object.prototype.hasOwnProperty.call(map, key)) return map[key];
+        return mercCopyFallback(key, '雇佣未完成，请重试');
     }
 
     // 错误码 → 可读文案（与 AS2/Host 契约逐字对齐，含锁存三件套）
     function loadoutErrorText(data) {
-        var code = data && data.error;
+        var code = String(data && data.error || '');
         var map = {
             invalid_index: '佣兵索引已失效，请重新选择',
             merc_not_found: '佣兵已不在名册中',
@@ -2397,16 +2415,18 @@
             inventory_full: '背包没有空位',
             inventory_unavailable: '背包尚未就绪',
             busy: '上一项操作尚未结束',
-            commit_failed: '库存提交失败，未改变所有权',
-            rollback_failed: '库存回滚异常，已失败关闭，请保留存档并反馈',
+            commit_failed: '装备变更未完成，原有装备保持不变',
+            rollback_failed: '装备恢复异常，已暂停修改，请保留存档并反馈',
             custody_not_empty: '请先取回全部托管装备',
-            timeout: '请求结果未知，正在重新同步',
-            delivery_unknown: '请求投递结果未知，正在重新同步',
-            client_timeout: '等待响应超时，正在重新同步'
+            timeout: '游戏响应超时，还不确定装备调整是否完成；正在重新同步，物品不会丢失',
+            delivery_unknown: '还不确定装备调整是否完成，正在重新同步；物品不会丢失',
+            client_timeout: '等待游戏响应超时，还不确定装备调整是否完成；正在重新同步，物品不会丢失'
         };
-        return map[code] || '操作未完成，请重试';
+        if (Object.prototype.hasOwnProperty.call(map, code)) return map[code];
+        return mercCopyFallback(code, '操作未完成，请重试');
     }
     function mercActionErrorText(code) {
+        var key = String(code || '');
         var map = {
             custody_not_empty: '请先取回全部托管装备',
             no_revive_coin: '复活币不足',
@@ -2426,11 +2446,12 @@
             invalid_slot: '佣兵栏位已变化，请刷新后重试',
             stale_state: '佣兵状态已变化，请刷新后重试',
             disconnected: '连接已断开',
-            timeout: '等待响应超时，请稍后重试',
-            client_timeout: '等待响应超时，请稍后重试',
-            delivery_unknown: '请求结果未知，正在重新同步'
+            timeout: '等待响应超时，请先查看结果，不要重复操作',
+            client_timeout: '等待响应超时，请先查看结果，不要重复操作',
+            delivery_unknown: '还不确定操作是否完成，正在重新同步；不会重复扣费'
         };
-        return map[String(code || '')] || '操作未完成，请重试';
+        if (Object.prototype.hasOwnProperty.call(map, key)) return map[key];
+        return mercCopyFallback(key, '操作未完成，请重试');
     }
 
     function mercCustodySlots(merc) {
@@ -2502,7 +2523,7 @@
                 TeamShared.toast('已解雇 ' + data.mercName, 'success');
                 requestSnapshot();
             } else {
-                TeamShared.toast('解雇失败：' + mercActionErrorText(data && data.error), 'error');
+                TeamShared.toast('解雇失败：' + mercActionErrorText(data && data.error), 'error', data && data.error ? { code: data.error, domain: 'merc' } : undefined);
             }
         });
     }
@@ -2525,7 +2546,7 @@
                 renderDetailPage();
                 TeamShared.toast(merc.deployed ? '已出战' : '已休息', 'success');
             } else {
-                TeamShared.toast('操作失败：' + mercActionErrorText(data && data.error), 'error');
+                TeamShared.toast('操作失败：' + mercActionErrorText(data && data.error), 'error', data && data.error ? { code: data.error, domain: 'merc' } : undefined);
             }
         });
     }
@@ -2540,7 +2561,7 @@
             endOp(btn);
             if (typeof data.reviveCoins === 'number' && _snapshot) _snapshot.reviveCoins = data.reviveCoins;
             if (!data.success) {
-                TeamShared.toast('复活失败：' + mercActionErrorText(data && data.error), 'error');
+                TeamShared.toast('复活失败：' + mercActionErrorText(data && data.error), 'error', data && data.error ? { code: data.error, domain: 'merc' } : undefined);
                 updateHeaderMetrics();
                 if (_selectedSlot === slotIndex) renderDetail();
                 renderDetailPage();
@@ -2567,7 +2588,7 @@
                 requestClose();   // 已 spawn + 删 NPC，关面板交还 Flash
                 return;
             }
-            TeamShared.toast('雇佣失败：' + mercActionErrorText(data && data.error), 'error');
+            TeamShared.toast('雇佣失败：' + mercActionErrorText(data && data.error), 'error', data && data.error ? { code: data.error, domain: 'merc' } : undefined);
         });
     }
 
@@ -2601,7 +2622,7 @@
         if (_busy) { notifyBusy(); return true; }
         if (!hasActiveReconcile()) return false;
         projectReconcileLock();
-        TeamShared.toast('正在确认上次操作结果，请稍候再试。');
+        TeamShared.toast('正在确认上次操作结果，请稍候再试。', 'warning');
         return true;
     }
 

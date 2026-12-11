@@ -26,7 +26,7 @@ var EquipmentTuningLoadoutLifecycle = (function() {
             var write = this._beginWrite('equipment_tuning.commit.loadout');
             if (!write) {
                 this._setModIntentPhase('preview_ready');
-                this._toast('角色构筑正在执行其他操作，请稍候。');
+                this._toast('角色构筑正在执行其他操作，请稍候。', 'warning');
                 return false;
             }
             this._inventoryWriteHandle = write;
@@ -131,7 +131,7 @@ var EquipmentTuningLoadoutLifecycle = (function() {
                     self._lastCommitCallId = '';
                     self._modIntent = null;
                     self._status = self._stickyErrorStatus = errorMessage(response && response.error, response);
-                    self._toast(self._status, 'error');
+                    self._toast(self._status, 'error', response && response.error ? {code:response.error, domain:'equipment-tuning'} : undefined);
                     var staleTarget = operation === 'convert' && response
                         && (response.error === 'stale_state'
                             || response.error === 'stale_lease');
@@ -193,7 +193,7 @@ var EquipmentTuningLoadoutLifecycle = (function() {
             var expectedSource = barrier.source;
             if (!Model.sameLoadoutIdentity(this._source, expectedSource)) {
                 this._refreshRetryRequired = true;
-                this._status = '角色装备会话已切换，已取消同步';
+                this._status = '当前装备页面已切换，已取消同步';
                 this._emit();
                 this.render();
                 return false;
@@ -280,11 +280,11 @@ var EquipmentTuningLoadoutLifecycle = (function() {
                     self._targetItem = null;
                     self._setConversionProjection(true);
                 }
-                self._toast(barrier.changed ? '当前装备调制已提交。' : '当前装备无需变化。');
+                self._toast(barrier.changed ? '当前装备调制已提交。' : '当前装备无需变化。', barrier.changed ? 'success' : 'info');
                 self._emit();
                 self.render();
             }, barrier.inventorySnapshots)) {
-                this._status = '构筑写锁释放失败，请重新打开面板';
+                this._status = '装备状态未能恢复，请重新打开面板';
                 this._emit();
                 this.render();
                 return false;

@@ -130,7 +130,7 @@ var SkillsPanel = (function() {
         _renderer.restoreViewFocus(viewFocus);
         if (!opened) {
             _coordinator.close();
-            _schemaError = '面板实例无效，无法建立技能会话。';
+            _schemaError = '界面内容已过期，请重新打开技能面板。';
             renderAll();
             return;
         }
@@ -708,7 +708,7 @@ var SkillsPanel = (function() {
             if (response.error === 'trainer_session_expired') return;
             // 权威结果音在响应回调播放，附带的 toast 保持静默（契约 §5.3/§6）
             if (response.success !== true) {
-                toast(Presenter.errorMessage(response.error), 'error', {silent:true}); cue('rejected');
+                toast(Presenter.errorMessage(response.error), 'error', {silent:true, code:response.error, domain:'skills'}); cue('rejected');
                 if (response.error === 'stale_state' || response.error === 'not_learned' || response.error === 'skill_not_found') requestSnapshot();
             } else { toast(response.changed === false ? '状态未变化。' : Presenter.successMessage(cmd), 'success', {silent:true}); cue('success'); }
         });
@@ -721,7 +721,7 @@ var SkillsPanel = (function() {
         if (_coordinator.getState() !== 'idle') return false;
         return !!_coordinator.requestSnapshot(function(response) {
             if (response.error === 'trainer_session_expired') return;
-            if (response.success !== true) toast(Presenter.errorMessage(response.error), 'error');
+            if (response.success !== true) toast(Presenter.errorMessage(response.error), 'error', response.error ? {code:response.error, domain:'skills'} : undefined);
             refreshStateControls();
         });
     }
@@ -738,7 +738,7 @@ var SkillsPanel = (function() {
                 _responseTrace.open(_initData.panelInstanceId);
                 buildDOM();
                 _renderer.restoreViewFocus(viewFocus);
-                toast('技能状态已核对。教师连接已失效，已返回技能管理；研习请重新与教师对话。');
+                toast('技能状态已核对。教师连接已失效，已返回技能管理；研习请重新与教师对话。', 'warning');
             }
             applyAuthoritativeSnapshot(snapshot);
         });
@@ -771,10 +771,10 @@ var SkillsPanel = (function() {
     }
 
     function validateSnapshot(snapshot, view) {
-        if (!snapshot || snapshot.success !== true || Number(snapshot.v) !== 1) return {ok:false,error:'技能快照协议无效。'};
-        if (snapshot.view !== view) return {ok:false,error:'技能快照视图与当前面板实例不一致。'};
+        if (!snapshot || snapshot.success !== true || Number(snapshot.v) !== 1) return {ok:false,error:'技能数据格式异常，请刷新后重试。'};
+        if (snapshot.view !== view) return {ok:false,error:'技能数据与当前页面不一致，请重新打开。'};
         if (!Array.isArray(snapshot.learned) || !Array.isArray(snapshot.loadout) || snapshot.loadout.length !== 12)
-            return {ok:false,error:'技能快照缺少完整 learned/loadout 结构。'};
+            return {ok:false,error:'技能列表或快捷栏数据不完整，请刷新后重试。'};
         for (var i = 0; i < snapshot.learned.length; i++) if (!validEntry(snapshot.learned[i], false))
             return {ok:false,error:'已学技能条目结构无效。'};
         for (var slot = 0; slot < snapshot.loadout.length; slot++) {
@@ -784,13 +784,13 @@ var SkillsPanel = (function() {
         }
         if (view === 'trainer') {
             if (!snapshot.trainer || !Array.isArray(snapshot.trainer.entries))
-                return {ok:false,error:'教师快照缺少完整 TrainerEntry 目录。'};
+                return {ok:false,error:'教师技能目录数据不完整，请重新与教师对话。'};
             if (String(snapshot.trainer.session || '') !== String(_initData && _initData.trainerSession || ''))
-                return {ok:false,error:'教师快照 capability 与当前面板实例不一致。'};
+                return {ok:false,error:'当前教师界面已过期，请重新与教师对话。'};
             for (var j = 0; j < snapshot.trainer.entries.length; j++) if (!validEntry(snapshot.trainer.entries[j], true))
                 return {ok:false,error:'教师目录拒绝纯 skillKey 或缺字段条目。'};
-        } else if (snapshot.trainer !== null) return {ok:false,error:'管理快照不得携带教师 capability。'};
-        if (!SkillRuntime.validateFeatures(snapshot)) return {ok:false,error:'子能力快照结构或前置状态无效。'};
+        } else if (snapshot.trainer !== null) return {ok:false,error:'当前技能管理数据异常，请重新打开。'};
+        if (!SkillRuntime.validateFeatures(snapshot)) return {ok:false,error:'技能子能力数据异常，请刷新后重试。'};
         return {ok:true};
     }
 
@@ -819,8 +819,8 @@ var SkillsPanel = (function() {
             _schemaError = response.validationError;
             renderAll();
         }
-        if (source === 'write_unknown') toast('操作结果尚未确认，正在自动核对。', 'warning');
-        else if (source === 'reconcile' && response && response.error) toast('暂时无法确认操作结果，请重试。', 'error');
+        if (source === 'write_unknown') toast('还不确定技能调整是否完成，不会重复扣除技能点；正在自动核对。', 'warning', {code:response && response.error || 'delivery_unknown', domain:'skills'});
+        else if (source === 'reconcile' && response && response.error) toast('暂时无法确认操作结果，请重试。', 'error', {code:response.error, domain:'skills'});
         refreshStateControls();
     }
 
@@ -830,7 +830,7 @@ var SkillsPanel = (function() {
         _trainerExpired = true;
         _lastDiagnostic = {source:String(source || 'unknown'), error:'trainer_session_expired',
             callId:String(response.callId || ''), validationError:''};
-        toast('教师连接已失效，请返回游戏后重新与教师对话。', 'warning');
+        toast('教师连接已失效，请返回游戏后重新与教师对话。', 'warning', {code:'trainer_session_expired', domain:'skills'});
         renderDetail(); refreshStateControls();
         return true;
     }
@@ -838,13 +838,14 @@ var SkillsPanel = (function() {
     function refreshStateControls() {
         if (!_shell) return;
         var state = _coordinator.getState();
+        var diagOpts = _lastDiagnostic && _lastDiagnostic.error ? {code:_lastDiagnostic.error, domain:'skills'} : undefined;
         if (_switchPending) _shell.setStatus(_switchPendingStatus || '正在切换页面', 'loading');
-        else if (_trainerExpired) _shell.setStatus('教师连接已失效', 'error');
-        else if (_schemaError) _shell.setStatus('技能数据异常', 'error');
+        else if (_trainerExpired) _shell.setStatus('教师连接已失效', 'error', {code:'trainer_session_expired', domain:'skills'});
+        else if (_schemaError) _shell.setStatus('技能数据异常', 'error', diagOpts);
         else if (state === 'write_pending') _shell.setStatus('正在保存', 'loading');
-        else if (state === 'needs_reconcile') _shell.setStatus('结果待确认', 'error');
+        else if (state === 'needs_reconcile') _shell.setStatus('结果待确认', 'error', diagOpts);
         else if (state === 'idle' && _snapshot) _shell.setStatus('', 'idle');
-        else if (state === 'closed') _shell.setStatus('连接已断开', 'error');
+        else if (state === 'closed') _shell.setStatus('连接已断开', 'error', diagOpts);
         else _shell.setStatus('读取中', 'loading');
         if (_refreshButton) {
             _refreshButton.hidden = !(_schemaError || state === 'needs_reconcile');
@@ -1050,7 +1051,7 @@ var SkillsPanel = (function() {
                 (_view === 'trainer' ? '管理技能' : '返回研习');
             _switchPendingStatus = ''; _switchFocusKey = '';
             refreshStateControls();
-            toast(timeoutMessage);
+            toast(timeoutMessage, 'warning');
         }, switchWaitTimeoutMs());
     }
     function cancelSwitchWait() {
@@ -1174,8 +1175,8 @@ var SkillsPanel = (function() {
     function redactDiagnosticValue(value) { return Diagnostics.redact(value); }
     function copyDiagnostic(reason, entry) {
         var value = JSON.stringify(buildDiagnosticRecord(reason, entry), null, 2);
-        copyText(value).then(function() { toast('诊断信息已复制。'); }, function() {
-            toast('无法复制诊断信息，请截图反馈。');
+        copyText(value).then(function() { toast('诊断信息已复制。', 'success'); }, function() {
+            toast('无法复制诊断信息，请截图反馈。', 'warning');
         });
     }
 

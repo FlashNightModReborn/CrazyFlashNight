@@ -8,7 +8,7 @@
 // 不再各自手抄计数。
 var StageSelectGolden = {
     schema: 'stage-select-golden-inventory-v1',
-    updated: '2026-11-09',
+    updated: '2026-12-10',
     expected: {
         labels: 16,
         // 冻结 .fla 源统计，退役后恒定不变。
@@ -23,10 +23,10 @@ var StageSelectGolden = {
         taskStageButtonInstances: 4,
         decorationInstances: 2,
         navButtons: 28,
-        // manifest.stageNames 数组长度 = 162（.fla 冻结 assetReport）+ 3（web 手写新增）。
-        uniqueStageNames: 165
+        // 165 个原有目标，加两处重复节点改绑后接入的关卡。
+        uniqueStageNames: 167
     },
-    // .fla 退役后纯 web 手写新增条目的来源记录；新增条目时在此追加一行。
+    // .fla 退役后 Web 新增入口和改绑目标的来源记录。
     provenance: [
         {
             id: 'stage_0_15',
@@ -48,6 +48,20 @@ var StageSelectGolden = {
             frameLabel: '基地门口',
             entryKind: 'map',
             note: 'commit fbf4006e54 新增废城外交据点入口（RootFadeTransitionFrame: 地图-研究所接待处），同步补登 web SOT 与 3D 沙盘锚点'
+        },
+        {
+            id: 'stage_72_5',
+            stageName: '终结者决战之地',
+            frameLabel: '诺亚前线基地深处第二层',
+            entryKind: 'difficulty',
+            note: '#429 左侧重复节点接入已注册的终结者决战之地'
+        },
+        {
+            id: 'stage_85_0',
+            stageName: '终结者占领的雪原防御带',
+            frameLabel: '雪山第二层',
+            entryKind: 'difficulty',
+            note: '#429 左侧重复节点接入已注册的雪原防御带'
         }
     ]
 };

@@ -6,8 +6,8 @@ using Newtonsoft.Json.Linq;
 namespace CF7Launcher.Audio
 {
     /// <summary>
-    /// Strict projection of one immutable coordinator snapshot onto the two
-    /// Audio Platform v2 lifecycle envelopes consumed by AS2.
+    /// Strict projection of the Audio Platform v2 lifecycle and current BGM
+    /// identity consumed by AS2.
     /// </summary>
     internal static class AudioLifecycleWireV2
     {
@@ -80,6 +80,27 @@ namespace CF7Launcher.Audio
 
             json = envelope.ToString(Formatting.None);
             return true;
+        }
+
+        internal static string SerializeCurrentBgm(AudioCoordinatorSnapshotV2 snapshot)
+        {
+            // Ready is published only after replay succeeds, or when there is no
+            // replay to perform. An ended intent is no longer a current source.
+            if (!snapshot.IsReady || snapshot.BgmEnded ||
+                !AudioWireV2.IsCanonicalRequestId(snapshot.SourceRequestId))
+                return null;
+
+            return new JObject
+            {
+                ["task"] = "audio_bgm_current",
+                ["wireRevision"] = AudioWireV2.WireRevision,
+                ["requestId"] = snapshot.SourceRequestId,
+                ["audioSessionId"] = snapshot.AudioSessionId,
+                ["audioReadyGeneration"] = snapshot.AudioReadyGeneration.ToString(
+                    CultureInfo.InvariantCulture),
+                ["deviceGeneration"] = snapshot.DeviceGeneration.ToString(
+                    CultureInfo.InvariantCulture)
+            }.ToString(Formatting.None);
         }
 
         private static string CategoryName(uint value)

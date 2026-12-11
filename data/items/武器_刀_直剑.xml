@@ -1366,6 +1366,8 @@
       <weight>2</weight>
       <dressup>刀-黑铁的剑</dressup>
       <power>300</power>
+      <damagetype>破击</damagetype>
+      <magictype>立场</magictype>
       <hp>20</hp>
       <mp>100</mp>
       <defence>0</defence>
@@ -1412,17 +1414,17 @@
       <schemaVersion>1</schemaVersion>
       <formulaVersion>1</formulaVersion>
       <workbookVersion>1</workbookVersion>
-      <weightLayers>0</weightLayers>
+      <weightLayers>0.5</weightLayers>
       <damageTypeFactor>1</damageTypeFactor>
       <categoryFactor>1</categoryFactor>
       <balanceMode>exception</balanceMode>
-      <recommendedSharpness>306</recommendedSharpness>
-      <recommendedGoldPrice>117000</recommendedGoldPrice>
-      <recommendedKPointPrice>3600</recommendedKPointPrice>
+      <recommendedSharpness>341.410197</recommendedSharpness>
+      <recommendedGoldPrice>147994.594496</recommendedGoldPrice>
+      <recommendedKPointPrice>4409.081537</recommendedKPointPrice>
       <marketPrice>100000</marketPrice>
       <status>unresolved</status>
-      <inputDigest>fnv1a32:dbc71434</inputDigest>
-      <sourceDigest>sha256:387ae38daa7890fefa327367d7594f36033a3df3985207bdba2b3964b93c1ac5</sourceDigest>
+      <inputDigest>fnv1a32:0a481b23</inputDigest>
+      <sourceDigest>sha256:306d29238ef7d8c062614eaef3240fd0582168847dc827e92b5c6e704eb04815</sourceDigest>
       <auditRef>melee:黑铁的剑</auditRef>
     </balance>
   </item>

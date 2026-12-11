@@ -33,7 +33,7 @@
     }
 
     /* P1c→P2：arena 浏览面已迁入 DualPaneShell，壳内 focus 环由上方 .workbench-shell
-       规则提供；扩域收窄到壳外残留（.arena-xshell = 定制赛总览/阵容编辑器/结算页/toast，
+       规则提供；扩域收窄到壳外残留（.arena-xshell = 定制赛总览/阵容编辑器/结算页，
        含 textarea）。--wb-focus 由 arena skin 覆盖为战术橙（--wb-bg 在壳外不可解析，
        box-shadow 与 P1c 同为无效声明、实际环 = outline，行为不变）。 */
     .arena-xshell :where(button,input,select,textarea,[role="button"],[role="option"],[tabindex="0"]):focus-visible {

@@ -420,7 +420,7 @@
                     && token(response.reconcileAfterCallId) === entry.callId));
             if (unknown) {
                 self._state = 'needs_reconcile';
-                self._unknown = {kind:'mutation', callId:entry.callId, command:entry.cmd};
+                self._unknown = Contract.unknownOutcome('mutation', entry, response);
                 if (response.success === true) self._malformed(response, entry, true);
                 self._emit('mutation_unknown');
             } else {
@@ -431,7 +431,6 @@
             if (callback) callback(response, false, !!unknown);
         });
     };
-
     CharacterBuildSession.prototype.equipEquipment = function(slotKey, source, callback) {
         return this._requestMutation(
             {cmd:'equipEquipment', slotKey:slotKey, source:source}, callback);
@@ -554,8 +553,9 @@
         return this._mux.request('persistAndExit', {sessionGeneration:this._sessionGeneration,
             loadoutRevision:this._loadoutRevision, drugRevision:this._drugRevision}, {
             kind:'persistAndExit', singleFlight:true, write:true
-        }, function(response) {
+        }, function(response, entry) {
             var uncertain = !response || response.error === 'client_timeout' || response.error === 'exit_query_required';
+            self._unknown = uncertain ? Contract.unknownOutcome('persistAndExit', entry, response) : null;
             self._state = uncertain ? 'exit_query' : 'flush_failed';
             self._emit(uncertain ? 'exit_query' : 'exit_blocked');
         });
@@ -594,7 +594,7 @@
                 && token(response.reconcileAfterCallId) === entry.callId;
             if (unknown) {
                 self._state = 'needs_reconcile';
-                self._unknown = {kind:'flushLive', callId:entry.callId};
+                self._unknown = Contract.unknownOutcome('flushLive', entry, response);
                 self._emit('flush_unknown');
             } else {
                 self._state = 'flush_failed';
@@ -660,7 +660,7 @@
                 && token(response.reconcileAfterCallId) === entry.callId;
             if (unknown) {
                 self._state = 'needs_reconcile';
-                self._unknown = {kind:'finalize', callId:entry.callId};
+                self._unknown = Contract.unknownOutcome('finalize', entry, response);
                 self._emit('finalize_unknown');
             } else {
                 self._state = 'flush_failed';

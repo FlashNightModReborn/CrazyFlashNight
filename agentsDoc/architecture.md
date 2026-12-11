@@ -403,6 +403,12 @@ AS2 `MapFactsSampler → MapDomainBridge` 只提供窄事实并在执行前复�
   `MusicCatalog` 必须执行 container/codec content sniff、extension mismatch 检查、production 间隔 1000ms 的两次 size+mtime 稳定观测与 bounded runtime probe。
   catalog 只投影 exact availability/reason；
   native/SFX 初始化后仍须等待 catalog qualification，再向同一连接发送 full catalog，最后才允许 `audio_ready`。
+
+  普通 BGM 目录刷新只推进 `MusicCatalog` qualification revision，由目录屏障拒绝未完成资格的新点歌；
+  不撤销 Audio Ready、不重建 native epoch，也不清除已确认的播放来源。
+  文件缓存与增量继承只复用稳定兼容性证据，暂态探测失败在下一次既有刷新或设备恢复资格轮次重探；
+  具体缓存资格、预算与迟到结果约束见[音频 ADR §8.1](../docs/原生音频平台-v2-格式能力桥接契约与可观测性-ADR-2026-08-09.md#81-discovery-与-runtime-compatibility-probe)。
+
   A5 shipped-audio source inventory 为 `827 = 795 tracked + 32 ignored_source`，manifest `843455` B / SHA-256
   `60CA5E3E6B42842965FBD5A2A8313827D0C2E7AB0CAE4E16D9E8E3B0986B6A9C`；
   其中 11 个 content-sniff 为 AAC 的资产已由 `.wav` 重命名为 `.m4a`。
@@ -415,7 +421,9 @@ AS2 `MapFactsSampler → MapDomainBridge` 只提供窄事实并在执行前复�
   WASAPI default-device/inactive-default callback 只发原子 rerouted signal，禁止 callback/audio write thread stop/reinit/start；
   native/managed owner 执行 single-flight recovery。
   首次 Initialize 的 `device_unavailable|device_lost` 计 attempt 1，attempt 2–5 沿用同一 ready epoch；
-  default-device notification、普通 BGM `device_lost` 与 hot catalog refresh 进入 active episode，recovery replay `not_ready` 沿用已消耗预算。
+  default-device notification 与普通 BGM `device_lost` 进入 active episode，recovery replay `not_ready` 沿用已消耗预算。
+  普通 BGM 目录刷新不进入 device recovery；初始或恢复资格被后续目录刷新取代时，binder 等待当前已有资格轮次，
+  仍由 Coordinator 的 exact runtime tuple 校验完成通知，不另开 native 重建或后台探测重试。
   最多 5 次 initialize，按 `200/400/800/1600 ms` 退避；
   qualification completion 总先 strict inspect，query exception/null-invalid ABI/tuple drift/其他 non-ready terminal，只有 exact valid tuple 的 `Recovering` 或
   `Ready + deviceGeneration drift` 继续。

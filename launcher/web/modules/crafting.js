@@ -60,7 +60,7 @@ var CraftingPanel = (function() {
         onRebind:onRebind,
         onClose:cleanup,
         onRequestClose:requestClose,
-        onForceClose:function() { cleanup(); toast('连接断开，工作台已关闭'); }
+        onForceClose:function() { cleanup(); toast('连接断开，工作台已关闭', 'error', {persistAfterClose:true}); }
     });
 
     function createDOM() {
@@ -637,14 +637,14 @@ var CraftingPanel = (function() {
             _queuedCommitIntent = null;
             clearPreviewCheckpoint();
             enterNeedsReconcile();
-            toast(errorMessage(response.error));
+            toast(errorMessage(response.error), 'warning', {code:response.error, domain:'crafting'});
         } else if (requiresAuthorityRefresh(response)) {
             _preview = null;
             _stalePreview = null;
             _queuedCommitIntent = null;
             clearPreviewCheckpoint();
             _needsRefresh = true;
-            toast(errorMessage(response.error));
+            toast(errorMessage(response.error), 'warning', {code:response.error, domain:'crafting'});
         } else {
             _queuedCommitIntent = null;
             if (!_needsReconcile && !restorePreviewCheckpoint(intent.recipeIndex)) {
@@ -654,7 +654,7 @@ var CraftingPanel = (function() {
                 _checkpointRetryIntent = Object.assign({}, intent);
                 retryRestoredPreview = true;
             }
-            toast(errorMessage(response.error));
+            toast(errorMessage(response.error), 'error', {code:response.error, domain:'crafting'});
         }
         var shouldAutoCommit = false;
         if (!retryRestoredPreview && !_previewQueued && !_needsReconcile && !_needsRefresh) {
@@ -912,7 +912,7 @@ var CraftingPanel = (function() {
                         ? '已保存，商城按此数量高亮。'
                         : '已取消标记。'};
                 toast(savedCount > 0 ? '待合成数量已设为 ' + savedCount + '；相关商店材料将高亮。'
-                    : '已取消待合成标记。');
+                    : '已取消待合成标记。', 'success');
                 renderCatalog({preserveScroll:true, forceItemRender:true});
                 renderDetail();
                 refreshControls();
@@ -925,13 +925,13 @@ var CraftingPanel = (function() {
                     text:'正在核对标记结果…'};
                 toast(isWriteAmbiguous(response, dispatched)
                     ? '标记结果尚未确认，正在重新同步。'
-                    : errorMessage(response.error));
+                    : errorMessage(response.error), 'warning', {code:response.error, domain:'crafting'});
                 refreshSnapshot(preferred, preferredCount);
                 return;
             }
             _planFeedback = {recipeId:String(recipe.recipeId), kind:'error',
                 text:'标记未保存：' + errorMessage(response.error)};
-            toast(errorMessage(response.error));
+            toast(errorMessage(response.error), 'error', {code:response.error, domain:'crafting'});
             renderDetail();
             refreshControls();
         });
@@ -1487,11 +1487,11 @@ var CraftingPanel = (function() {
                 cue('unknown');
                 requestPreview();
             } else if (requiresAuthorityRefresh(response)) {
-                toast(errorMessage(response.error), 'error', {silent:true}); cue('rejected'); _preview = null; clearPreviewCheckpoint();
+                toast(errorMessage(response.error), 'error', {silent:true, code:response.error, domain:'crafting'}); cue('rejected'); _preview = null; clearPreviewCheckpoint();
                 _needsRefresh = true; refreshSnapshot(preferred, preferredCount); return;
             } else {
                 _commitError = errorMessage(response.error);
-                toast(_commitError, 'error', {silent:true}); cue('rejected');
+                toast(_commitError, 'error', {silent:true, code:response.error, domain:'crafting'}); cue('rejected');
             }
             renderDetail(); refreshControls();
         });
@@ -1533,7 +1533,7 @@ var CraftingPanel = (function() {
                 renderDetail(); refreshControls(); return;
             }
             if (!response || !response.success) {
-                toast(errorMessage(response && response.error));
+                toast(errorMessage(response && response.error), 'error', {code:response && response.error, domain:'crafting'});
                 cue('rejected');
                 renderDetail(); refreshControls();
                 return;
@@ -1650,13 +1650,13 @@ var CraftingPanel = (function() {
                 cue('unknown');
                 requestPreview();
             } else if (requiresAuthorityRefresh(response)) {
-                toast(errorMessage(response && response.error), 'error', {silent:true});
+                toast(errorMessage(response && response.error), 'error', {silent:true, code:response && response.error, domain:'crafting'});
                 cue('rejected');
                 _preview = null; clearPreviewCheckpoint(); _needsRefresh = true;
                 refreshSnapshot(preferred, preferredCount);
                 return;
             } else {
-                toast(errorMessage(response && response.error), 'error', {silent:true});
+                toast(errorMessage(response && response.error), 'error', {silent:true, code:response && response.error, domain:'crafting'});
                 cue('rejected');
             }
             renderDetail(); refreshControls();
@@ -1676,7 +1676,7 @@ var CraftingPanel = (function() {
                 if (requiresReconcile(response)) {
                     _preview = null; clearPreviewCheckpoint(); enterNeedsReconcile(); _needsRefresh = false;
                 } else if (!_needsReconcile) _needsRefresh = true;
-                toast(errorMessage(response.error)); renderDetail(); refreshControls(); return;
+                toast(errorMessage(response.error), 'error', {code:response.error, domain:'crafting'}); renderDetail(); refreshControls(); return;
             }
             var wasInitial = !_snapshot;
             _snapshot = response; _needsRefresh = false; applyBalance(response.balance);
@@ -1756,7 +1756,7 @@ var CraftingPanel = (function() {
                 _needsRefresh = true;
                 setMaterialsMetric('error');
                 if (_materials) _materials.setCatalogError(errorMessage(response.error));
-                toast(errorMessage(response.error));
+                toast(errorMessage(response.error), 'error', {code:response.error, domain:'crafting'});
                 refreshControls();
                 return;
             }
@@ -1765,8 +1765,8 @@ var CraftingPanel = (function() {
                     || _materialSessionVersion && responseVersion !== _materialSessionVersion) {
                 _needsRefresh = true;
                 setMaterialsMetric('error');
-                if (_materials) _materials.setCatalogError('材料协议版本发生变化，请关闭后重试。');
-                toast('材料协议版本发生变化，请关闭后重试。');
+                if (_materials) _materials.setCatalogError('界面与游戏版本不一致，请关闭后重新打开。');
+                toast('界面与游戏版本不一致，请关闭后重新打开。', 'error', {code:'version_mismatch', domain:'crafting'});
                 refreshControls();
                 return;
             }
@@ -1806,12 +1806,12 @@ var CraftingPanel = (function() {
                 if (requiresCatalogRefresh) _needsRefresh = true;
                 if (_materials) _materials.setDetailError(
                     errorMessage(response.error), !requiresCatalogRefresh);
-                toast(errorMessage(response.error));
+                toast(errorMessage(response.error), 'error', {code:response.error, domain:'crafting'});
             } else if (_materials) {
                 if (!_materials.setDetail(response)) {
                     _needsRefresh = true;
                     _materials.setDetailError('材料详情与当前目录不一致，请重新同步。', false);
-                    toast('材料详情与当前目录不一致，请重新同步。');
+                    toast('材料详情与当前目录不一致，请重新同步。', 'warning');
                 }
             }
             refreshControls();
@@ -1912,7 +1912,9 @@ var CraftingPanel = (function() {
             timeout:'打开商店超时；请重试。',
             busy:'另一项面板导航正在进行；请稍后重试。'
         };
-        return messages[String(error || '')] || '暂时无法前往商店；请重试。';
+        return messages[String(error || '')] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(error, {domain:'crafting', verb:'前往商店', fallback:'暂时无法前往商店；请重试。'})
+            : '暂时无法前往商店；请重试。');
     }
 
     function procurementNavigationError(error) {
@@ -2079,7 +2081,7 @@ var CraftingPanel = (function() {
     function requestRecipeShopNavigation(material, source, opener) {
         var recipe = findRecipe(_selectedIndex);
         if (!canRequestRecipeShopNavigation(material, source)) {
-            toast('商店来源仍在核算，请稍候再试。');
+            toast('商店来源仍在核算，请稍候再试。', 'warning');
             renderDetail();
             refreshControls();
             return false;
@@ -2275,7 +2277,7 @@ var CraftingPanel = (function() {
                 && typeof CraftingWorkshopSession.clearReturnContext === 'function') {
             CraftingWorkshopSession.clearReturnContext();
         }
-        toast(procurementNavigationError(error), 'error');
+        toast(procurementNavigationError(error), 'error', {code:error, domain:'crafting'});
         if (intent.dedicated) {
             if (typeof intent.onSettled === 'function') intent.onSettled(false, error);
             return false;
@@ -2872,7 +2874,7 @@ var CraftingPanel = (function() {
                 if (requiresReconcile(response)) {
                     _preview = null; clearPreviewCheckpoint(); enterNeedsReconcile();
                 }
-                toast(errorMessage(response.error)); renderDetail(); refreshControls(); return;
+                toast(errorMessage(response.error), 'error', {code:response.error, domain:'crafting'}); renderDetail(); refreshControls(); return;
             }
             _preview = null; clearPreviewCheckpoint();
             loadOrganizer(generation, resolvedGaps);
@@ -2969,10 +2971,10 @@ var CraftingPanel = (function() {
         }
         if (!closeAccepted) {
             recoverOrganizerMountFailure();
-            toast('背包整理资源加载失败；启动器连接不可用，合成工作台保持打开，可重试。');
+            toast('背包整理资源加载失败；启动器连接不可用，合成工作台保持打开，可重试。', 'error');
             return false;
         }
-        toast('背包整理资源加载失败，合成工作台已安全关闭。');
+        toast('背包整理资源加载失败，合成工作台已安全关闭。', 'error', {persistAfterClose:true});
         Panels.close();
         return true;
     }
@@ -3388,13 +3390,13 @@ var CraftingPanel = (function() {
                         return;
                     }
                     if (requiresAuthorityRefresh(response)) {
-                        toast(errorMessage(response && response.error), 'error', {silent:true});
+                        toast(errorMessage(response && response.error), 'error', {silent:true, code:response && response.error, domain:'crafting'});
                         cue('rejected');
                         if (opts && typeof opts.onNeedSync === 'function') opts.onNeedSync();
                         else if (typeof panelApi.refresh === 'function') panelApi.refresh();
                         return;
                     }
-                    toast(errorMessage(response && response.error), 'error', {silent:true});
+                    toast(errorMessage(response && response.error), 'error', {silent:true, code:response && response.error, domain:'crafting'});
                     cue('rejected');
                     if (opts && typeof opts.onStateChange === 'function') opts.onStateChange();
                 });
@@ -3428,7 +3430,7 @@ var CraftingPanel = (function() {
                     _remoteBuyBusy = false;
                     syncDedicatedBbBtn();
                     if (!response || !response.success) {
-                        toast(errorMessage(response && response.error));
+                        toast(errorMessage(response && response.error), 'error', {code:response && response.error, domain:'crafting'});
                         cue('rejected');
                         if (opts && typeof opts.onStateChange === 'function') opts.onStateChange();
                         return;
@@ -3763,7 +3765,7 @@ var CraftingPanel = (function() {
             return true;
         }
         if (_remoteBuyBusy) {
-            toast('材料代购正在确认，请稍候。');
+            toast('材料代购正在确认，请稍候。', 'warning');
             return;
         }
         if (reason === 'escape' && _mode === 'recipes') {
@@ -3803,34 +3805,34 @@ var CraftingPanel = (function() {
         }
         if (_cookingActive && typeof CookingPanel !== 'undefined' && CookingPanel != null
                 && typeof CookingPanel.isBusy === 'function' && CookingPanel.isBusy()) {
-            toast('厨房正在处理烹饪，请稍候。'); return;
+            toast('厨房正在处理烹饪，请稍候。', 'warning'); return;
         }
         if (_chemistryActive && typeof ChemistryPanel !== 'undefined' && ChemistryPanel != null
                 && typeof ChemistryPanel.isBusy === 'function' && ChemistryPanel.isBusy()) {
-            toast('工坊正在处理合成，请稍候。'); return;
+            toast('工坊正在处理合成，请稍候。', 'warning'); return;
         }
         if (_communeActive && typeof CommunePanel !== 'undefined' && CommunePanel != null
                 && typeof CommunePanel.isBusy === 'function' && CommunePanel.isBusy()) {
-            toast('产线正在处理投产，请稍候。'); return;
+            toast('产线正在处理投产，请稍候。', 'warning'); return;
         }
         if (_bartendingActive && typeof BartendingPanel !== 'undefined' && BartendingPanel != null
                 && typeof BartendingPanel.isBusy === 'function' && BartendingPanel.isBusy()) {
-            toast('吧台正在调制，请稍候。'); return;
+            toast('吧台正在调制，请稍候。', 'warning'); return;
         }
         if (_armoryActive && typeof ArmoryPanel !== 'undefined' && ArmoryPanel != null
                 && typeof ArmoryPanel.isBusy === 'function' && ArmoryPanel.isBusy()) {
-            toast('产线正在处理投产，请稍候。'); return;
+            toast('产线正在处理投产，请稍候。', 'warning'); return;
         }
         if (_ironspearActive && typeof IronspearPanel !== 'undefined' && IronspearPanel != null
                 && typeof IronspearPanel.isBusy === 'function' && IronspearPanel.isBusy()) {
-            toast('工位正在处理订单，请稍候。'); return;
+            toast('工位正在处理订单，请稍候。', 'warning'); return;
         }
         if (reason === 'escape' && _mode === 'materials' && _materials
                 && typeof _materials.consumeEscape === 'function'
                 && _materials.consumeEscape(document.activeElement)) return true;
         if (_busy || _planBusy || _organizerBusy || _procurementNavigation
                 || _nestedRecipeNavigation) {
-            toast('工作台状态正在确认，请稍候。'); return;
+            toast('工作台状态正在确认，请稍候。', 'warning'); return;
         }
         if (_bartendingActive && _manualBarReturnMaterial) {
             var back = _manualBarReturnMaterial, el = _shellEl, instance = _panelInstanceId;
@@ -3841,7 +3843,7 @@ var CraftingPanel = (function() {
         }
         if (Bridge.send({type:'panel', cmd:'close', panel:'crafting',
                 panelInstanceId:_panelInstanceId}) === false) {
-            toast('启动器连接不可用，工作台保持打开。');
+            toast('启动器连接不可用，工作台保持打开。', 'error');
             return false;
         }
         // Bridge acceptance only means the close intent reached Host.  Host still owns
@@ -3856,7 +3858,7 @@ var CraftingPanel = (function() {
         if (_busy || _previewBusy || _planBusy || _organizerBusy || _needsReconcile || _needsRefresh
                 || _recipeSnapshotIntent || _materialShopNavigation || _procurementNavigation
                 || _nestedRecipeNavigation) {
-            toast('材料档案正在确认状态，请稍候。');
+            toast('材料档案正在确认状态，请稍候。', 'warning');
             return false;
         }
         _returnCharacterBuildButton.disabled = true;
@@ -3870,7 +3872,7 @@ var CraftingPanel = (function() {
             }) === false) {
             _returnCharacterBuildButton.disabled = false;
             _returnCharacterBuildButton.textContent = '← 返回装备';
-            toast('启动器连接不可用，暂时无法返回装备。');
+            toast('启动器连接不可用，暂时无法返回装备。', 'error');
             return false;
         }
         _returnNavigationTimer = setTimeout(function() {
@@ -3878,7 +3880,7 @@ var CraftingPanel = (function() {
             if (!_returnCharacterBuildButton) return;
             _returnCharacterBuildButton.disabled = false;
             _returnCharacterBuildButton.textContent = '← 返回装备';
-            toast('返回装备未完成，请重试。');
+            toast('返回装备未完成，请重试。', 'error');
         }, 4000);
         return true;
     }
@@ -4029,7 +4031,10 @@ var CraftingPanel = (function() {
             busy:'正在处理另一项合成，请稍候。', reconcile_required:'上次提交结果需要重新核对。',
             stale_snapshot:'材料目录已更新，请重新同步。',
             malformed_response:'合成响应不完整，请重试。', timeout:'合成响应超时。', client_timeout:'合成响应超时。', disconnected:'连接已断开。'};
-        return messages[error] || (_mode === 'materials' ? '材料档案读取失败，请重试。' : '合成操作失败，请重试。');
+        var fallback = _mode === 'materials' ? '材料档案读取失败，请重试。' : '合成操作失败，请重试。';
+        return messages[error] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(error, {domain:'crafting', fallback:fallback})
+            : fallback);
     }
 
     return {debugState:function() { return {mode:_mode, category:_category, selectedIndex:_selectedIndex, craftCount:_craftCount,

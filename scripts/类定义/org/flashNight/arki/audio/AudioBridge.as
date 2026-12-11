@@ -62,6 +62,14 @@ class org.flashNight.arki.audio.AudioBridge {
         "task", "wireRevision", "audioSessionId", "audioReadyGeneration",
         "deviceGeneration", "category", "messageKey"
     ];
+    private static var JUKEBOX_END_KEYS:Array = [
+        "task", "action", "requestId", "audioSessionId",
+        "audioReadyGeneration", "deviceGeneration"
+    ];
+    private static var CURRENT_BGM_KEYS:Array = [
+        "task", "wireRevision", "requestId", "audioSessionId",
+        "audioReadyGeneration", "deviceGeneration"
+    ];
     private static var OPERATIONS:Array = [
         "play", "stop", "pause", "resume", "seek", "set_loop", "set_gain"
     ];
@@ -146,6 +154,10 @@ class org.flashNight.arki.audio.AudioBridge {
         _audioSessionId = message.audioSessionId;
         _audioReadyGeneration = message.audioReadyGeneration;
         _deviceGeneration = message.deviceGeneration;
+        if (!sameTuple && _root.soundEffectManager != undefined
+                && typeof _root.soundEffectManager.onAudioBridgeReady == "function") {
+            _root.soundEffectManager.onAudioBridgeReady(_audioSessionId);
+        }
         return true;
     }
 
@@ -171,6 +183,20 @@ class org.flashNight.arki.audio.AudioBridge {
         clearSfxBuffer();
         clearPendingBgm();
         notifyAvailabilityReset("audio_unavailable");
+        return true;
+    }
+
+    /** 恢复投影只消费本次 Ready 确认的源，不重新发送 play。 */
+    public static function handleCurrentBgm(message:Object):Boolean {
+        if (!hasExactOwnKeys(message, CURRENT_BGM_KEYS)
+                || message.task !== "audio_bgm_current"
+                || message.wireRevision !== 2
+                || !matchesCurrentBgm(message, message.requestId)) return false;
+
+        var manager:Object = _root.soundEffectManager;
+        if (manager != undefined && typeof manager.onCurrentAudioBgm == "function") {
+            manager.onCurrentAudioBgm(message.requestId, message.audioSessionId);
+        }
         return true;
     }
 
@@ -453,6 +479,25 @@ class org.flashNight.arki.audio.AudioBridge {
         }
         invokeResultCallback(pending.callback, message, isLatest);
         return true;
+    }
+
+    /** 原生自然曲终须绑定已确认的播放请求和当前 Ready tuple。 */
+    public static function isCurrentJukeboxTrackEnd(
+            message:Object, playbackRequestId:String):Boolean {
+        return hasExactOwnKeys(message, JUKEBOX_END_KEYS)
+            && message.task === "cmd"
+            && message.action === "jukeboxTrackEnd"
+            && matchesCurrentBgm(message, playbackRequestId);
+    }
+
+    private static function matchesCurrentBgm(
+            message:Object, playbackRequestId:String):Boolean {
+        return isReady()
+            && isCanonicalRequestId(playbackRequestId)
+            && message.requestId === playbackRequestId
+            && message.audioSessionId === _audioSessionId
+            && message.audioReadyGeneration === _audioReadyGeneration
+            && message.deviceGeneration === _deviceGeneration;
     }
 
     private static function sendBgm(

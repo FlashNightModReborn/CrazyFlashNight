@@ -893,6 +893,23 @@ int wmain(int argc, wchar_t** argv)
     CHECK(result.operation == CF7_AUDIO_BRIDGE_V2_OPERATION_QUERY_RUNTIME);
     CHECK(strcmp(resultSession, currentSession) == 0);
     CHECK(strcmp(sourceSession, currentSession) == 0);
+    CHECK(source.endStateKnown == CF7_AUDIO_BRIDGE_V2_TRUE);
+    CHECK(source.atEnd == CF7_AUDIO_BRIDGE_V2_FALSE);
+
+    /* A v2.0 256-byte caller must remain accepted and its tail canaries untouched. */
+    source.structSize = CF7_AUDIO_BRIDGE_V2_SOURCE_SNAPSHOT_BASE_SIZE;
+    source.endStateKnown = 0xA5A5A5A5u;
+    source.atEnd = 0x5A5A5A5Au;
+    initialize_result(&result, resultSession, resultMessage);
+    callResult = querySource(&source, &result);
+    CHECK(callResult == (initializeCategory == CF7_AUDIO_BRIDGE_V2_RESULT_OK
+        ? CF7_AUDIO_BRIDGE_V2_RESULT_OK
+        : CF7_AUDIO_BRIDGE_V2_RESULT_NOT_READY));
+    CHECK(source.endStateKnown == 0xA5A5A5A5u);
+    CHECK(source.atEnd == 0x5A5A5A5Au);
+    source.structSize = (uint32_t)sizeof(source);
+    source.endStateKnown = CF7_AUDIO_BRIDGE_V2_FALSE;
+    source.atEnd = CF7_AUDIO_BRIDGE_V2_FALSE;
 
     memset(&counters, 0, sizeof(counters));
     memset(counterSession, 0, sizeof(counterSession));
@@ -1052,6 +1069,39 @@ int wmain(int argc, wchar_t** argv)
             CHECK(source.deviceGeneration == deviceGeneration);
             CHECK(meter.audioReadyGeneration == 1u);
             CHECK(meter.deviceGeneration == deviceGeneration);
+            CHECK(source.endStateKnown == CF7_AUDIO_BRIDGE_V2_TRUE);
+            CHECK(source.atEnd == CF7_AUDIO_BRIDGE_V2_FALSE);
+
+            bgmCommand.requestId = input_utf8("runtime-contract.bgm.pause");
+            bgmCommand.operation = CF7_AUDIO_BRIDGE_V2_OPERATION_BGM_PAUSE;
+            initialize_result(&result, resultSession, resultMessage);
+            CHECK(submitBgm(&bgmCommand, &result) == CF7_AUDIO_BRIDGE_V2_RESULT_OK);
+            initialize_result(&result, resultSession, resultMessage);
+            CHECK(querySource(&source, &result) == CF7_AUDIO_BRIDGE_V2_RESULT_OK);
+            CHECK(source.playing == CF7_AUDIO_BRIDGE_V2_FALSE);
+            CHECK(source.endStateKnown == CF7_AUDIO_BRIDGE_V2_TRUE);
+            CHECK(source.atEnd == CF7_AUDIO_BRIDGE_V2_FALSE);
+
+            bgmCommand.requestId = input_utf8("runtime-contract.bgm.natural-end");
+            bgmCommand.operation = CF7_AUDIO_BRIDGE_V2_OPERATION_BGM_PLAY;
+            bgmCommand.loop = CF7_AUDIO_BRIDGE_V2_FALSE;
+            initialize_result(&result, resultSession, resultMessage);
+            CHECK(submitBgm(&bgmCommand, &result) == CF7_AUDIO_BRIDGE_V2_RESULT_OK);
+            playbackDeadline = GetTickCount64() + 3000u;
+            do {
+                initialize_result(&result, resultSession, resultMessage);
+                sourceCallResult = querySource(&source, &result);
+                if (sourceCallResult == CF7_AUDIO_BRIDGE_V2_RESULT_OK &&
+                    source.endStateKnown == CF7_AUDIO_BRIDGE_V2_TRUE &&
+                    source.atEnd == CF7_AUDIO_BRIDGE_V2_TRUE &&
+                    source.playing == CF7_AUDIO_BRIDGE_V2_FALSE)
+                    break;
+                Sleep(10u);
+            } while (GetTickCount64() < playbackDeadline);
+            CHECK(sourceCallResult == CF7_AUDIO_BRIDGE_V2_RESULT_OK);
+            CHECK(source.endStateKnown == CF7_AUDIO_BRIDGE_V2_TRUE);
+            CHECK(source.atEnd == CF7_AUDIO_BRIDGE_V2_TRUE);
+            CHECK(source.playing == CF7_AUDIO_BRIDGE_V2_FALSE);
 
             bgmCommand.requestId = input_utf8("runtime-contract.bgm.stop");
             bgmCommand.operation = CF7_AUDIO_BRIDGE_V2_OPERATION_BGM_STOP;
@@ -1063,6 +1113,10 @@ int wmain(int argc, wchar_t** argv)
             CHECK(result.operation == CF7_AUDIO_BRIDGE_V2_OPERATION_BGM_STOP);
             CHECK(result.completionState == CF7_AUDIO_BRIDGE_V2_COMPLETION_STOPPED);
             CHECK(strcmp(resultSession, currentSession) == 0);
+            initialize_result(&result, resultSession, resultMessage);
+            CHECK(querySource(&source, &result) == CF7_AUDIO_BRIDGE_V2_RESULT_OK);
+            CHECK(source.endStateKnown == CF7_AUDIO_BRIDGE_V2_TRUE);
+            CHECK(source.atEnd == CF7_AUDIO_BRIDGE_V2_FALSE);
 
             memset(&runtimeProbe, 0, sizeof(runtimeProbe));
             CF7_AUDIO_BRIDGE_V2_INIT_STRUCT(runtimeProbe);

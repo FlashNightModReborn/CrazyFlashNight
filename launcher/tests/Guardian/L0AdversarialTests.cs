@@ -61,8 +61,8 @@ public sealed class L0AdversarialTests
         Assert.True(world.KeyboardBlockRequested);
         Assert.Equal(firstWait, FirstWait(world));
         CheckHardDeadline(world, firstWait + 9_999);
-        Assert.IsType<TimeoutException>(Assert.Throws<TargetInvocationException>(
-            () => CheckHardDeadline(world, firstWait + 10_001)).InnerException);
+        Assert.IsAssignableFrom<TimeoutException>(Assert.Throws<TargetInvocationException>(
+            () => CheckHardDeadline(world, firstWait + 10_000)).InnerException);
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class L0AdversarialTests
         typeof(WorldCompositorController).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
 
     private static double FirstWait(WorldCompositorController world) =>
-        (double)Field("_geometryWaitStartedMs").GetValue(world);
+        ((CaptureRecoveryTransaction)Field("_recovery").GetValue(world)).StartedAtMs;
 
     private static void CheckHardDeadline(WorldCompositorController world, double now) =>
         typeof(WorldCompositorController).GetMethod("CheckGeometryRecoveryTimeout",
@@ -108,7 +108,9 @@ public sealed class L0AdversarialTests
     private static WorldCompositorController CreateWorld(Form owner)
     {
         string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
-        return new WorldCompositorController(owner, owner, () => new IntPtr(0x1001),
-            () => false, _ => { }, root, () => false, _ => { });
+        var world = new WorldCompositorController(owner, owner, () => new IntPtr(0x1001),
+            () => false, _ => { }, root, () => false, _ => { }, monotonicMs: () => 0);
+        world.UpdatePresentationDemand(true, "test_continuous_obligation");
+        return world;
     }
 }

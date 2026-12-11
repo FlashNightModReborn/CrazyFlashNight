@@ -1,0 +1,27 @@
+ok 1 - wire canonical JSON is compact sorted UTF-8 without framing
+ok 2 - the completed journal is exactly one ordered fourteen-case run
+ok 3 - missing and duplicate case runs fail closed
+ok 4 - event hash sequence and aggregate journal drift fail closed
+ok 5 - UTC is audit metadata while hash-bound monotonic clocks own event order
+ok 6 - all fourteen cases are bound to one audio session
+ok 7 - diagnostic decimals are canonical non-exponent 1e-6 values
+ok 8 - BGM requests and SFX batches must be AS2 ingress while results are coordinator events
+ok 9 - real started and failed BGM result vocabularies use string stages
+ok 10 - routeKind annotation is accepted only on the physical-route begin marker
+ok 11 - dense overlap facts close only over AS2 batch and candidate counters
+ok 12 - SFX playback accepts post-dispatch signal with naturally silent final snapshot
+ok 13 - BGM/SFX mix accepts finite SFX signal before a naturally silent final snapshot
+ok 14 - sleep resume accepts bounded TWS to Realtek to TWS episodes and binds the final pre digest
+ok 15 - sleep resume rejects invalid intermediate episodes and a drifting final post
+ok 16 - sleep resume fails closed on multi-episode endpoint-chain drift
+ok 17 - crossfade permits short cached reads while bounding distinct frame progress
+ok 18 - crossfade rejects a no-progress plateau longer than 500ms including trailing duplicates
+ok 19 - crossfade rejects frame regression and fewer than three distinct advancing samples
+ok 20 - backward seek binds a started seek result to an elapsed cursor and meter window
+ok 21 - format playback requires a started result and an advancing nonzero source meter
+ok 22 - stale SFX facts bind exact arm, recovery order, generation drop and unchanged counters
+ok 23 - physical route annotation observes the already-switched captured endpoint
+ok 24 - requestPipe opens a fresh connection and rejects noncanonical stdout
+ok 25 - collector carrier round-trips through the runner tracked argv decoder
+ok 26 - tracked endpoint carrier archives the exact candidate journal and reconciles live replay
+qualification-observer tests passed: 26

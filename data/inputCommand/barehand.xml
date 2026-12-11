@@ -140,10 +140,10 @@
             </Requirements>
         </Command>
 
-        <!-- 震地: ↓ + K，主动技能 id=24 -->
-        <Command name="震地" action="震地" priority="7">
+        <!-- 震地: Shift + ↓ + K，主动技能 id=24 -->
+        <Command name="震地" action="震地" priority="10">
             <Sequence>
-                <Event>DOWN</Event>
+                <Event>SHIFT_DOWN</Event>
                 <Event>B_PRESS</Event>
             </Sequence>
             <Tags>
@@ -156,10 +156,10 @@
             </Requirements>
         </Command>
 
-        <!-- 气动波: ↓→ + K（俗称气功波），主动技能 id=9 -->
-        <Command name="气动波" action="气动波" priority="9">
+        <!-- 气动波: Shift + ↓→ + K（俗称气功波），主动技能 id=9 -->
+        <Command name="气动波" action="气动波" priority="10">
             <Sequence>
-                <Event>DOWN_FORWARD</Event>
+                <Event>SHIFT_DOWN_FORWARD</Event>
                 <Event>B_PRESS</Event>
             </Sequence>
             <Tags>
@@ -172,10 +172,10 @@
             </Requirements>
         </Command>
 
-        <!-- 踩人: ↓← + K（下后+B），主动技能 id=10 -->
-        <Command name="踩人" action="踩人" priority="9">
+        <!-- 踩人: ↓ + K，主动技能 id=10 -->
+        <Command name="踩人" action="踩人" priority="8">
             <Sequence>
-                <Event>DOWN_BACK</Event>
+                <Event>DOWN</Event>
                 <Event>B_PRESS</Event>
             </Sequence>
             <Tags>
@@ -221,11 +221,10 @@
             </Requirements>
         </Command>
 
-        <!-- 旋风腿: ↑← + K（上后+B），主动技能 id=13 -->
-        <!-- ↑→ 已由组合拳占用，故旋风腿用 ↑←；采样层归一化为 UP_BACK -->
+        <!-- 旋风腿: ↓→ + K，主动技能 id=13 -->
         <Command name="旋风腿" action="旋风腿" priority="9">
             <Sequence>
-                <Event>UP_BACK</Event>
+                <Event>DOWN_FORWARD</Event>
                 <Event>B_PRESS</Event>
             </Sequence>
             <Tags>

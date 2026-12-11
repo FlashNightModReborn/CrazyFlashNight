@@ -79,14 +79,14 @@ test('external preference drift is observed once before a new subscriber mounts'
 
 test('disabled reason projection covers every authority-sensitive phase', () => {
     const cases = [
-        [{detaching:true}, '正在结束调制会话'],
+        [{detaching:true}, '正在结束当前调制'],
         [{refreshRetryPending:true}, '正在重试同步背包'],
         [{refreshRetryRequired:true}, '背包同步失败'],
         [{needsReconcile:true}, '正在核对调制结果'],
         [{loadoutBarrier:{}}, '正在核对调制结果'],
         [{loadoutBarrier:{}, refreshRetryPending:true}, '正在核对调制结果'],
-        [{busy:true}, '调制写入尚未完成'],
-        [{inventoryWritePending:true}, '调制写入尚未完成'],
+        [{busy:true}, '装备调制尚未完成'],
+        [{inventoryWritePending:true}, '装备调制尚未完成'],
         [{readPending:true}, '正在读取调制状态'],
         [{conversionLoading:true}, '正在读取调制状态'],
         [{mux:{pendingCount:1}}, '正在读取调制状态']

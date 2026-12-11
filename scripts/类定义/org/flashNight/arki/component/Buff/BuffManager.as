@@ -639,6 +639,32 @@ class org.flashNight.arki.component.Buff.BuffManager {
         return false;
     }
 
+    /** 执行动作的同步提交门；update 回调中不能假定 addBuffImmediate 已兑现。 */
+    public function canCommitImmediately():Boolean {
+        return !this._inUpdate && this._target != null;
+    }
+
+    /**
+     * 只消费调用方持有的实例。旧执行的迟到回调不能按同 ID 删除新一轮 Buff。
+     * update 外同步移除并兑现属性；update 内保留既有延迟队列，调用方先标记实例已消费，
+     * 且不得在本轮回调中提交下一动作。没有新增计时器或第二份成员列表。
+     */
+    public function removeBuffIfCurrent(buffId:String, expected:IBuff):Boolean {
+        if (!expected || this._lookupById(buffId) !== expected) return false;
+        if (this._inUpdate) return this.removeBuff(buffId);
+        this._cancelPendingRemoval(buffId);
+        // 弹出 Pod 会发布 remove 回调。把这段也纳入已有延迟添加屏障，避免回调
+        // 同 ID 新建后又被旧 Meta 的映射删除覆盖；执行请求在此期间明确拒绝。
+        this._inUpdate = true;
+        try {
+            this._removeByIdImmediate(buffId);
+        } finally {
+            this._inUpdate = false;
+        }
+        this.update(0);
+        return true;
+    }
+
     /**
      * 清空所有Buff
      *

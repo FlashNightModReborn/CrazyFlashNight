@@ -40,8 +40,9 @@
         S._el.className = 'stage-select-panel';
         // P1-B：skin 作用域锚点——css/panels/stage-select.css 的 --ss-* token 挂 [data-workbench-skin="stage-select"]
         S._el.setAttribute('data-workbench-skin', 'stage-select');
+        S._el.setAttribute('data-feedback-host', '');
         S._el.innerHTML =
-            '<div class="stage-select-header">' +
+            '<div class="stage-select-header" data-feedback-anchor>' +
                 '<div class="stage-select-heading">' +
                     '<span class="stage-select-title">选关</span>' +
                     '<button class="stage-select-frame-toggle" id="stage-select-frame-toggle" type="button" aria-expanded="false" aria-haspopup="listbox" title="切换区域" data-audio-cue="navigate">' +

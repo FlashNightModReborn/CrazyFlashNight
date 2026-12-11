@@ -53,96 +53,17 @@ _root.技能函数.搓招监控 = function(招式名:String, 触发码:Number):N
 			+ (触发码 == 1 ? " DFA识别=" + (自机.当前搓招名 || "无") + 缓冲延迟 : ""));
 	}
 
-	// 搓招连携 buff（2026-12-05）：
-	//   兵器模式 → 冷兵器连携（BladeCombo.record）
-	//   空手模式 → 空手连携（FistCombo.record，常态无加成，见 FistCombo.as）
-	if (触发码 > 0 && 自机.攻击模式 == "兵器") {
-		_root.技能函数.记录冷兵器搓招技能(自机, 招式名);
-	} else if (触发码 > 0 && 自机.攻击模式 == "空手") {
-		_root.技能函数.记录空手搓招技能(自机, 招式名);
-	}
+	// 连携只在实际容器提交点记账；此处仅通知/消费输入，避免通道重复。
 
 	return 触发码;
 };
 
-// ============================================================================
-// 搓招连携 buff（2026-12-05 重做；叠层规则为 2026-12-05 用户裁定版）
-//   触发：冷兵器搓招（兵器搓招指令 → 搓招监控，门控 攻击模式=="兵器"）
-//         或冷兵器技能（黑猫 _技能释放 成功，门控 HuofengRules.coldMode）
-//         空手搓招（空手搓招 → 搓招监控，门控 攻击模式=="空手"）→ 空手连携
-//   叠层（2026-12-05 新规则，BladeCombo/FistCombo 同语义）：
-//     每释放一个与前一次不同的技能 → 层数 +1（上限 20 层）并刷新 20 秒；
-//     释放相同技能 → 只刷新持续时间，不增加层数。
-//     例：ABCDE 技能依次释放 → 层数 1、2、3、4、5。
-//   冷兵器连携（BladeCombo）：常态每层 2% 冷兵器增伤（刀属性.power 倍率）；
-//     35 级以上冷兵器技能（解锁等级 ≥30：龙斩/六连/空间斩）释放成功时引爆——
-//     该技能期间增伤 = 当前层数增伤 × 2（每层 4%），技能结束（含被中断）后清空层数。
-//   空手连携（FistCombo）：常态无任何加成；释放空手强力技（龟派气功/径庭拳黑闪/
-//     觉醒震地/一瞬千击/闪现，2026-12-05 用户裁定名单）时按层数增伤，
-//     每层 1% 空手攻击力（MULTIPLY），技能结束（含被中断）后清空层数。
-//   引爆/增伤实现：释放链钩子 搓招连携释放钩子（挂在 主角函数.释放技能 成功点），
-//     用双倍/每层1% buff 替换常态叠层 buff，并挂 unit dispatcher 的 skillEnd
-//     回调统一清空——skillEnd 在技能容器卸载时必发（bindEndCleanup），
-//     正常结束与被中断都会触发，堵死中断白嫖。
-// ============================================================================
+// #396 D1–D8：ComboEligibility 负责固定资格，ComboExecution 绑定真实执行身份。
+// 两类连携各自维护最长无重复后缀；所有合法计层出招均续600游戏帧。
+// 以下保留旧名字桥，生产记账只由实际容器提交调用，不由通知或无身份 skillEnd 驱动。
 _root.技能函数.记录冷兵器搓招技能 = org.flashNight.arki.unit.Action.Skill.BladeCombo.record;
 _root.技能函数.记录空手搓招技能 = org.flashNight.arki.unit.Action.Skill.FistCombo.record;
 
-// 冷兵器引爆资格表（2026-12-05 用户裁定：门槛=解锁等级 ≥30，含龙斩）
-_root.技能函数.冷兵器引爆技能表 = {
-	龙斩: true,   // 30 级
-	六连: true,   // 35 级
-	空间斩: true  // 50 级
-};
-
-// 空手增伤消耗表（2026-12-05 用户裁定名单：三招 35+ 外加一瞬千击/闪现）
-_root.技能函数.空手增伤技能表 = {
-	龟派气功: true,      // 35 级
-	觉醒震地: true,      // 50 级
-	一瞬千击: true,      // 25 级（用户指定加入）
-	闪现: true           // 15 级（用户指定加入）
-};
-// 名称含斜杠，AS2 对象字面量不接受带引号键，后置赋值
-_root.技能函数.空手增伤技能表["径庭拳/黑闪"] = true; // 35 级
-
-/**
- * 搓招连携释放钩子：技能释放成功（MP 扣除、释放行为进入）后调用。
- * 挂在 主角函数.释放技能 的成功返回点，覆盖快捷栏/搓招名字通道等全部释放路径。
- * 命中引爆/增伤表且当前有层数时：生成对应爆发 buff，并挂 skillEnd 清空回调。
- */
-_root.技能函数.搓招连携释放钩子 = function(自机:Object, 技能名:String):Void {
-	if (自机 == undefined || 自机 == null || 技能名 == undefined || 技能名 == null) return;
-	if (自机.buffManager == undefined || 自机.buffManager == null) return;
-	if (自机.dispatcher == undefined || 自机.dispatcher == null) return;
-
-	var 清冷兵器:Boolean = false;
-	var 清空手:Boolean = false;
-	if (_root.技能函数.冷兵器引爆技能表[技能名] === true) {
-		if (org.flashNight.arki.unit.Action.Skill.BladeCombo.detonate(自机) > 0) 清冷兵器 = true;
-	}
-	if (_root.技能函数.空手增伤技能表[技能名] === true) {
-		if (org.flashNight.arki.unit.Action.Skill.FistCombo.detonate(自机) > 0) 清空手 = true;
-	}
-	if (!清冷兵器 && !清空手) return;
-
-	// 同一技能周期只挂一份回调；skillEnd 因容器异常未发的残留按 700 帧超时自愈
-	// （引爆 buff 自带 20 秒到期兜底，超时后层数已自然清零）
-	var 旧挂起 = 自机.__搓招连携清空挂起;
-	if (旧挂起 != undefined && 旧挂起 != null) {
-		if (_root.帧计时器.当前帧数 - 旧挂起.挂起帧 <= 700) return;
-		自机.__搓招连携清空挂起 = undefined;
-	}
-	自机.__搓招连携清空挂起 = {冷兵器:清冷兵器, 空手:清空手, 挂起帧:_root.帧计时器.当前帧数};
-
-	// 一次性订阅：技能容器卸载（正常结束或被中断）必发 skillEnd，发完自动摘除
-	自机.dispatcher.subscribeOnce("skillEnd", function(unit:Object):Void {
-		var 挂起:Object = unit.__搓招连携清空挂起;
-		unit.__搓招连携清空挂起 = undefined;
-		if (!挂起) return;
-		if (挂起.冷兵器) org.flashNight.arki.unit.Action.Skill.BladeCombo.clear(unit);
-		if (挂起.空手) org.flashNight.arki.unit.Action.Skill.FistCombo.clear(unit);
-	}, 自机);
-};
 // 技能面板停用会把技能表第 5 列写成 false，projectPassiveSkills 同步到 主角被动技能[k].启用；
 // 旧存档存在 1/"1"/"true" 等历史取值，统一按 SkillLoadoutService.parseLegacyBoolean 的已知取值归一。
 _root.技能函数.被动技能启用 = function(技能:Object):Boolean {
@@ -166,7 +87,7 @@ _root.技能函数.使用波动拳 = function():Number {
 
 	// DFA优先
 	if(自机.当前搓招名 == "波动拳") {
-		_root.空手攻击路由.空手攻击标签跳转(自机, "波动拳");
+		_root.空手攻击路由.空手攻击标签跳转(自机, "波动拳", true);
 		return _root.技能函数.搓招监控("波动拳", 1);
 	}
 
@@ -174,7 +95,7 @@ _root.技能函数.使用波动拳 = function():Number {
 	if(!自机.当前搓招名 && 自机.下行 && 自机.动作A) {
 		var 按前 = (自机.方向 == "右") ? 自机.右行 : 自机.左行;
 		if(按前) {
-			_root.空手攻击路由.空手攻击标签跳转(自机, "波动拳");
+			_root.空手攻击路由.空手攻击标签跳转(自机, "波动拳", true);
 			return _root.技能函数.搓招监控("波动拳", 2);
 		}
 	}
@@ -193,7 +114,7 @@ _root.技能函数.使用诛杀步 = function():Number {
 	// DFA优先
 	if(自机.当前搓招名 == "诛杀步") {
 		if(不按后) {
-			_root.空手攻击路由.空手攻击标签跳转(自机, "诛杀步");
+			_root.空手攻击路由.空手攻击标签跳转(自机, "诛杀步", true);
 			return _root.技能函数.搓招监控("诛杀步", 1);
 		}
 		// 守卫拒绝：消费缓冲并清空搓招名，释放兜底路径避免死锁
@@ -205,7 +126,7 @@ _root.技能函数.使用诛杀步 = function():Number {
 	if(!自机.当前搓招名 && 不按后 && Key.isDown(_root.奔跑键)) {
 		var 按前 = 面右 ? 自机.右行 : 自机.左行;
 		if(按前) {
-			_root.空手攻击路由.空手攻击标签跳转(自机, "诛杀步");
+			_root.空手攻击路由.空手攻击标签跳转(自机, "诛杀步", true);
 			return _root.技能函数.搓招监控("诛杀步", 2);
 		}
 	}
@@ -223,7 +144,7 @@ _root.技能函数.使用后撤步 = function():Number {
 
 	// DFA优先
 	if(自机.当前搓招名 == "后撤步" && 不按前) {
-		_root.空手攻击路由.空手攻击标签跳转(自机, "后撤步");
+		_root.空手攻击路由.空手攻击标签跳转(自机, "后撤步", true);
 		return _root.技能函数.搓招监控("后撤步", 1);
 	}
 
@@ -231,7 +152,7 @@ _root.技能函数.使用后撤步 = function():Number {
 	if(!自机.当前搓招名 && 不按前 && Key.isDown(_root.奔跑键)) {
 		var 按后 = 面右 ? 自机.左行 : 自机.右行;
 		if(按后) {
-			_root.空手攻击路由.空手攻击标签跳转(自机, "后撤步");
+			_root.空手攻击路由.空手攻击标签跳转(自机, "后撤步", true);
 			return _root.技能函数.搓招监控("后撤步", 2);
 		}
 	}
@@ -246,7 +167,7 @@ _root.技能函数.使用燃烧指节 = function():Number {
 
 	// DFA优先
 	if(自机.当前搓招名 == "燃烧指节") {
-		_root.空手攻击路由.空手攻击标签跳转(自机, "燃烧指节");
+		_root.空手攻击路由.空手攻击标签跳转(自机, "燃烧指节", true);
 		return _root.技能函数.搓招监控("燃烧指节", 1);
 	}
 
@@ -254,7 +175,7 @@ _root.技能函数.使用燃烧指节 = function():Number {
 	if(!自机.当前搓招名 && 自机.上行 && 自机.动作A) {
 		var 按前 = (自机.方向 == "右") ? 自机.右行 : 自机.左行;
 		if(按前) {
-			_root.空手攻击路由.空手攻击标签跳转(自机, "燃烧指节");
+			_root.空手攻击路由.空手攻击标签跳转(自机, "燃烧指节", true);
 			return _root.技能函数.搓招监控("燃烧指节", 2);
 		}
 	}
@@ -270,13 +191,13 @@ _root.技能函数.使用能量喷泉 = function():Number {
 
 	// DFA优先
 	if(自机.当前搓招名 == "能量喷泉") {
-		_root.空手攻击路由.空手攻击标签跳转(自机, "能量喷泉");
+		_root.空手攻击路由.空手攻击标签跳转(自机, "能量喷泉", true);
 		return _root.技能函数.搓招监控("能量喷泉", 1);
 	}
 
 	// 帧检查兜底：Shift+下J
 	if(!自机.当前搓招名 && _root.帧计时器.battleDoorPrimaryRun(自机) && 自机.下行 && 自机.动作A) {
-		_root.空手攻击路由.空手攻击标签跳转(自机, "能量喷泉");
+		_root.空手攻击路由.空手攻击标签跳转(自机, "能量喷泉", true);
 		return _root.技能函数.搓招监控("能量喷泉", 2);
 	}
 	return 0;
@@ -290,13 +211,13 @@ _root.技能函数.使用连环踢 = function():Number {
 
 	// DFA优先
 	if(自机.当前搓招名 == "连环踢") {
-		_root.空手攻击路由.空手攻击标签跳转(自机, "连环踢");
+		_root.空手攻击路由.空手攻击标签跳转(自机, "连环踢", true);
 		return _root.技能函数.搓招监控("连环踢", 1);
 	}
 
 	// 帧检查兜底：上A
 	if(!自机.当前搓招名 && 自机.上行 && 自机.动作A) {
-			_root.空手攻击路由.空手攻击标签跳转(自机, "连环踢");
+			_root.空手攻击路由.空手攻击标签跳转(自机, "连环踢", true);
 			return _root.技能函数.搓招监控("连环踢", 2);
 
 	}
@@ -311,13 +232,13 @@ _root.技能函数.使用回旋踢 = function():Number {
 
 	// DFA优先
 	if(自机.当前搓招名 == "回旋踢") {
-		_root.空手攻击路由.空手攻击标签跳转(自机, "回旋踢");
+		_root.空手攻击路由.空手攻击标签跳转(自机, "回旋踢", true);
 		return _root.技能函数.搓招监控("回旋踢", 1);
 	}
 
 	// 帧检查兜底：上A
 	if(!自机.当前搓招名 && 自机.下行 && 自机.动作A) {
-			_root.空手攻击路由.空手攻击标签跳转(自机, "回旋踢");
+			_root.空手攻击路由.空手攻击标签跳转(自机, "回旋踢", true);
 			return _root.技能函数.搓招监控("回旋踢", 2);
 
 	}
@@ -422,19 +343,19 @@ _root.技能函数.回旋踢可派生搓招 = function():Number {
 };
 
 // ============================================================================
-// 空手主动技能搓招（2026-12-05 新增，用户裁定）
+// 空手主动技能搓招（保留现役输入与逐招开关；计层按 #396 D1–D8）
 //   实现方式与使用规则参照 单位函数_黑猫_技能搓招指令.as（冷兵器主动技能搓招）：
 //   DFA 名字通道 + 电平兜底双通道，释放统一走
 //   QuickSkillInputService.releaseBySkillName（学习/MP/冷却由释放链把关）。
 //
 //   指令表（K = 动作B，默认面朝右，前 = 朝向）：
 //     寸拳     →K（前+B）
-//     震地     ↓K（下+B）
-//     气动波   ↓→K（下前+B）   —— 数据名「气动波」（skills.xml id=9），俗称气功波
-//     踩人     ↓←K（下后+B）   —— skills.xml id=10
+//     震地     Shift+↓K（Shift下+B）
+//     气动波   Shift+↓→K（Shift下前+B） —— 数据名「气动波」（skills.xml id=9），俗称气功波
+//     踩人     ↓K（下+B）        —— skills.xml id=10
 //     日字冲拳 Shift+→K（Shift前+B）
 //     组合拳   ↑→K（上前+B）
-//     旋风腿   ↑←K（上后+B）   —— skills.xml id=13
+//     旋风腿   ↓→K（下前+B）     —— skills.xml id=13
 //     兽王崩拳 ←K（后+B）
 //     虎拳     ↑K（上+B）
 //
@@ -455,13 +376,13 @@ _root.技能函数.回旋踢可派生搓招 = function():Number {
 // feature = 空手搓招开关 父技能下的子能力 id，派发前用 SkillFeaturePolicy.isEnabled 门控
 _root.技能函数.空手主动技能表 = [
 	{技能: "日字冲拳", 键: "shift前", feature: "fistcombo.rizichongquan"},
+	{技能: "气动波",   键: "shift下前", feature: "fistcombo.qidongbo"},
+	{技能: "震地",     键: "shift下", feature: "fistcombo.zhendi"},
 	{技能: "组合拳",   键: "上前",   feature: "fistcombo.zuhequan"},
-	{技能: "气动波",   键: "下前",   feature: "fistcombo.qidongbo"},
-	{技能: "踩人",     键: "下后",   feature: "fistcombo.cairen"},
-	{技能: "旋风腿",   键: "上后",   feature: "fistcombo.xuanfengtui"},
+	{技能: "旋风腿",   键: "下前",   feature: "fistcombo.xuanfengtui"},
 	{技能: "虎拳",     键: "上",     feature: "fistcombo.huquan"},
 	{技能: "寸拳",     键: "前",     feature: "fistcombo.cunquan"},
-	{技能: "震地",     键: "下",     feature: "fistcombo.zhendi"},
+	{技能: "踩人",     键: "下",     feature: "fistcombo.cairen"},
 	{技能: "兽王崩拳", 键: "后",     feature: "fistcombo.shouwangbengquan"}
 ];
 
@@ -483,13 +404,16 @@ _root.技能函数._空手按后 = function(自机:MovieClip):Boolean {
 };
 
 /**
- * 电平兜底方向判定。键取值：shift前 / 上前 / 下前 / 下后 / 上后 / 上 / 前 / 下 / 后。
+ * 电平兜底方向判定。键取值：shift前 / shift下 / shift下前 / 上前 / 下前 / 上后 / 上 / 前 / 下 / 后。
  */
 _root.技能函数._空手方向命中 = function(自机:MovieClip, 键:String):Boolean {
-	if (键 == "shift前") {
+	if (键 == "shift前" || 键 == "shift下" || 键 == "shift下前") {
 		var ordered:Object = _root.帧计时器.readBattleDoorAttackRun(自机, false);
 		var run:Boolean = ordered == null ? 自机.按住奔跑键 === true : ordered === true;
-		return run && _root.技能函数._空手按前(自机);
+		if (!run) return false;
+		if (键 == "shift前") return _root.技能函数._空手按前(自机);
+		if (!自机.下行) return false;
+		return 键 == "shift下" || _root.技能函数._空手按前(自机);
 	}
 	if (键 == "上前") return (自机.上行 && _root.技能函数._空手按前(自机)) ? true : false;
 	if (键 == "下前") return (自机.下行 && _root.技能函数._空手按前(自机)) ? true : false;
@@ -549,7 +473,7 @@ _root.技能函数._空手技能释放 = function(自机:MovieClip, 技能名:St
 	var 结果:Object = QuickSkillInputService.releaseBySkillName(自机, 技能名, 自机.B键);
 	if (结果 == null || 结果.released !== true) return -1;
 
-	// 屏蔽同帧变招判定（动作B 会被判 空手跳）+ 本帧输入让位 + 搓招监控（刘海通知 + 连携叠层）
+	// 屏蔽同帧变招判定 + 本帧输入让位 + 搓招通知；连携已在挂载成功点提交。
 	RoutingIntent.markBarehandSameFrameJump(自机, _root.帧计时器.当前帧数);
 	_root.技能函数._本帧输入让位(自机);
 	_root.技能函数.搓招监控(技能名, 触发码);
@@ -582,14 +506,16 @@ _root.技能函数.空手主动技能搓招 = function(自机:MovieClip, 窗口�
 	}
 
 	var 表:Array = _root.技能函数.空手主动技能表;
-	var shift技能:String = "日字冲拳";
 
-	// ⓪ Shift 修饰变招抢在名字通道之前判（事件序列 [FORWARD, SHIFT_HOLD, SHIFT_FORWARD]
-	//   会先落进 寸拳 的 FORWARD 分支，B_PRESS 落在寸拳接受态上 —— 与冷兵器拔刀术同款问题）
-	if (自机.动作B && _root.技能函数._空手搓招可释放(自机, shift技能)
-		&& _root.技能函数._空手方向命中(自机, "shift前")) {
-		_root.技能函数._清预输入(自机);
-		return _root.技能函数._空手技能释放(自机, shift技能, 2, 0);
+	// ⓪ Shift 修饰变招抢在名字通道之前判，复合方向必须先于单方向。
+	//   避免普通方向先落进 DFA 接受态后抢放（如 ↓ 先命中踩人、↓→ 先命中旋风腿）。
+	for (var s:Number = 0; s < 表.length; s++) {
+		if (表[s].键.indexOf("shift") != 0) continue;
+		if (自机.动作B && _root.技能函数._空手搓招可释放(自机, 表[s].技能)
+			&& _root.技能函数._空手方向命中(自机, 表[s].键)) {
+			_root.技能函数._清预输入(自机);
+			return _root.技能函数._空手技能释放(自机, 表[s].技能, 2, 0);
+		}
 	}
 
 	// ① DFA 名字优先：当前搓招名（≈6 帧寿命）→ 搓招缓冲名 + 末帧窗口长缓冲
@@ -608,10 +534,13 @@ _root.技能函数.空手主动技能搓招 = function(自机:MovieClip, 窗口�
 	}
 
 	if (候选名 != "") {
-		// Shift 修饰预输入纠正：搓 Shift+→+B 时 DFA 记的是「寸拳」，用修饰键标记换回
-		if (自机.搓招缓冲修饰键 === true && 候选名 != shift技能) {
+		// Shift 修饰预输入纠正：按当前方向选对应 Shift 招，避免所有修饰输入都改成日字冲拳。
+		if (自机.搓招缓冲修饰键 === true) {
 			for (var t:Number = 0; t < 表.length; t++) {
-				if (表[t].技能 == 候选名) { 候选名 = shift技能; break; }
+				if (表[t].键.indexOf("shift") == 0 && _root.技能函数._空手方向命中(自机, 表[t].键)) {
+					候选名 = 表[t].技能;
+					break;
+				}
 			}
 		}
 		for (var i:Number = 0; i < 表.length; i++) {
@@ -719,7 +648,8 @@ if (_root.技能路由 != undefined && typeof _root.技能路由.动画完毕 ==
 // 指令键 → 提示文本（与冷兵器同列，K = B键）
 _root.技能函数.空手技能键位 = {
 	上: "↑K", 下: "↓K", 前: "→K", 后: "←K",
-	下前: "↓↘K", 上前: "↑↗K", 下后: "↓↙K", 上后: "↑↙K", shift前: "⇧→K"
+	下前: "↓↘K", 上前: "↑↗K", 下后: "↓↙K", 上后: "↑↙K",
+	shift前: "⇧→K", shift下: "⇧↓K", shift下前: "⇧↓↘K"
 };
 
 // 复用缓冲：每帧不新建这几个数组

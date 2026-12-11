@@ -131,10 +131,10 @@
         };
     }
 
-    function settlementViewModel(settlement, ui, errorMessage) {
+    function settlementViewModel(settlement, ui, formatError) {
         settlement = settlement || {};
         ui = ui || {};
-        errorMessage = typeof errorMessage === 'function' ? errorMessage : function(error) { return String(error || ''); };
+        formatError = typeof formatError === 'function' ? formatError : errorMessage;
         var blockingError = settlement.blockingError || '';
         var sales = settlement.saleLines || [];
         var context = '待购和待售都只是清单；点击“确认交易”后整单才会一次生效。';
@@ -146,7 +146,7 @@
             context = '同名全售只出售未强化且无插件的基础装备，强化、进阶和带插件装备会自动保护。';
         }
         return {
-            status:blockingError ? errorMessage(blockingError) : (ui.driftNotice ? '报价已更新 · 请确认' : '整单可提交'),
+            status:blockingError ? formatError(blockingError) : (ui.driftNotice ? '报价已更新 · 请确认' : '整单可提交'),
             context:context,
             organizeVisible:blockingError === 'inventory_full',
             organizeDisabled:!!(ui.busy || ui.previewBusy || ui.spaceBusy),
@@ -806,7 +806,7 @@
             actionable:!item.locked && !atLimit,
             reason:reason,
             reasonNode:options.node.querySelector('.item-card-interaction-reason'),
-            onBlocked:function() { options.toast(reason); cue('illegal'); },
+            onBlocked:function() { options.toast(reason, 'warning', {silent:true}); cue('illegal'); },
             onActivate:options.onActivate
         });
     }
@@ -877,7 +877,9 @@
             busy:'商店正在处理另一项交易。', reconcile_required:'交易结果需要重新同步。', malformed_response:'交易响应不完整，需要重新核算。', invalid_response:'交易响应无效，需要重新核算。',
             timeout:'商店响应超时。', client_timeout:'商店响应超时。', disconnected:'连接已断开。'
         };
-        return messages[error] || '操作失败，请重试。';
+        return messages[error] || (typeof PlayerCopy !== 'undefined' && PlayerCopy
+            ? PlayerCopy.text(error, {domain:'npcshop', fallback:'操作失败，请重试。'})
+            : '操作失败，请重试。');
     }
 
     function spaceStatus(state) {
@@ -1012,7 +1014,7 @@
                         actionable:function() { return self._interaction.actionable; },
                         reason:function() { return self._interaction.reason; },
                         reasonNode:reasonNode,
-                        onBlocked:function() { self._ports.toast(self._interaction.reason); },
+                        onBlocked:function() { self._ports.toast(self._interaction.reason, 'warning'); },
                         onActivate:function() { self.transfer(sourceContainer, sourceSlot); }
                     });
                     sourceNode.__npcSpaceInteractionRefresh = function() {
@@ -1046,7 +1048,7 @@
         var target = containerId === '背包' ? '战备箱' : '背包';
         var key = containerId + ':' + String(source.slot) + ':' + String(source.expectedLease) + '>' + target;
         if (!this.transferPane.quickTransfer(source, target, {key:key})) {
-            this._ports.toast('库存正在处理另一项操作。'); return false;
+            this._ports.toast('库存正在处理另一项操作。', 'warning'); return false;
         }
         this.render(this._state);
         return true;
@@ -1499,7 +1501,7 @@
                         return slot && slot.occupied ? interaction(viewId).reason : '';
                     },
                     reasonNode:reasonNode,
-                    onBlocked:function() { toast(interaction(viewId).reason); cue('illegal'); },
+                    onBlocked:function() { toast(interaction(viewId).reason, 'warning', {silent:true}); cue('illegal'); },
                     onActivate:canSell && slot && slot.occupied
                         ? function(event) { toggleSale(viewId, slot, event); } : null
                 });
