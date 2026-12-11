@@ -133,9 +133,36 @@
                 (unit.spritename || '--') + ' · ' + summary;
         }
 
+        var presets = Array.isArray(context.presets) ? context.presets.slice(0, 4) : [];
+        var quickHtml =
+            '<div class="arena-custom-param-quickbar">' +
+                '<div class="arena-custom-param-quick-group">' +
+                    '<span class="arena-custom-param-quick-label">快捷调整</span>' +
+                    '<button class="arena-custom-btn arena-custom-param-quick-btn" type="button" data-custom-param-quick="hp_5000" data-audio-cue="select">血量 +5000</button>' +
+                    '<button class="arena-custom-btn arena-custom-param-quick-btn" type="button" data-custom-param-quick="mul_2x" data-audio-cue="select">攻防 ×2</button>' +
+                    '<button class="arena-custom-btn arena-custom-param-quick-btn" type="button" data-custom-param-quick="scale_200" data-audio-cue="select">体型 200</button>' +
+                    '<button class="arena-custom-btn arena-custom-param-quick-btn" type="button" data-custom-param-quick="berserk" data-audio-cue="select">狂暴强化</button>' +
+                '</div>' +
+                (presets.length ? (
+                    '<div class="arena-custom-param-quick-group">' +
+                        '<span class="arena-custom-param-quick-label">本兵种预设</span>' +
+                        presets.map(function (preset) {
+                            var pid = preset && preset.id ? String(preset.id) : '';
+                            var plabel = preset && (preset.summary || preset.label || preset.id) ? String(preset.summary || preset.label || preset.id) : '预设';
+                            var ptitle = preset && (preset.label || preset.summary || preset.id) ? String(preset.label || preset.summary || preset.id) : plabel;
+                            var activeCls = (entry.presetId && pid && entry.presetId === pid) ? ' arena-custom-mode-active' : '';
+                            return '<button class="arena-custom-btn arena-custom-param-quick-btn' + activeCls + '" type="button" data-custom-param-preset-id="' + escapeFallback(pid) + '" title="' + escapeFallback(ptitle) + '" data-audio-cue="select">' + escapeHtml(plabel) + '</button>';
+                        }).join('') +
+                    '</div>'
+                ) : '') +
+            '</div>';
+
         var mode = currentMode(state);
         var draft = currentDraft(state);
         var isDirty = dirty(state, entry);
+        var placeholder = mode === 'xml'
+            ? '<parameters><hp>5000</hp><damage>120</damage></parameters>'
+            : '例如：{"hp": 5000, "damage": 120}';
         var errorHtml = state.error ? '<div class="arena-custom-param-error">' + escapeHtml(state.error) + '</div>' : '';
         var dirtyHtml = isDirty
             ? '<div class="arena-custom-param-dirty">草稿未应用；点“应用”保存到赛程，点“放弃返回”丢弃本页草稿。</div>'
@@ -152,7 +179,8 @@
                         '</div>' +
                         '<button class="arena-custom-btn" type="button" data-custom-param-action="clear" data-audio-cue="destructive">清空参数</button>' +
                     '</div>' +
-                    '<textarea class="arena-custom-param-editor-input' + invalidClass + '" spellcheck="false" data-custom-param-editor-input>' + escapeHtml(draft) + '</textarea>' +
+                    quickHtml +
+                    '<textarea class="arena-custom-param-editor-input' + invalidClass + '" spellcheck="false" placeholder="' + escapeFallback(placeholder) + '" data-custom-param-editor-input>' + escapeHtml(draft) + '</textarea>' +
                     dirtyHtml +
                     errorHtml +
                 '</div>' +
@@ -161,8 +189,8 @@
                     '<div class="arena-custom-param-inspector-text">' + escapeHtml(summary) + '</div>' +
                     '<div class="arena-custom-param-inspector-title">预设来源</div>' +
                     '<div class="arena-custom-param-inspector-text">' + escapeHtml(entry.presetLabel || entry.presetId || '手动参数') + '</div>' +
-                    '<div class="arena-custom-param-inspector-title">最终覆盖</div>' +
-                    '<div class="arena-custom-param-inspector-text">是否为敌人 / 产生源 / 掉落物=[] / 无金钱经验</div>' +
+                    '<div class="arena-custom-param-inspector-title">规则说明</div>' +
+                    '<div class="arena-custom-param-inspector-text">阵营由蓝/红方锁定；定制赛无掉落、无金钱与经验产出。</div>' +
                 '</div>' +
             '</div>';
     }

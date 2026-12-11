@@ -26,9 +26,9 @@
  *   - custom-secondary-page: P3 参数页 SecondaryPage（inert/焦点移入/Tab 环）、Esc 逐层
  *     （DOM keydown + 宿主 panel_esc 双通道）、opener 焦点归还、确认条共享 CommitBar
  *     ready/busy 投影、结算页焦点栈层
- *   - fallen-mode-cards: 堕落 tab 渲染、18 张势力卡精确集合/排序/字段派生、FALLEN_MIN_UNITS 过滤、本地采样零 AS2 preview
+ *   - fallen-mode-cards: 堕落 tab 渲染、17 张势力卡精确集合/排序/字段派生、FALLEN_MIN_UNITS 过滤、本地采样零 AS2 preview
  *   - fallen-detail-commit: 堕落卡右栏 preview（标题/meta/怪物行）、换一批本地重抽、commit payload（roster 下发、无 mode 字段）
- *   - fallen-partial-known: 部分已知 fixture（波斯军 6 sprite）出卡精确集合，登记跨势力 sprite 污染现状
+ *   - fallen-partial-known: 部分已知 fixture（波斯军 5 sprite）精确出 2 张干净古战场卡（零跨势力污染）
  *   - escalation-mode-flow: 爬升 tab、isEscalation 卡派生（maxWaves/押注经济）、右栏 preview、commit payload（mode=escalation+pool）
  *   - known-empty-standard-only: knownEnemies 全未知 → 堕落/爬升 tab 缺席，标准模式回退全 merc 仍可用，隐藏卡进失败态
  *   - enter-fail-toast: enter 返回 success:false → toast 展示错误、panel 不关、CommitBar 恢复可用
@@ -1833,10 +1833,12 @@ var ArenaHarnessQA = (function() {
                     return String(unit.spritename || '').trim();
                 }).filter(Boolean)));
                 // 这些兵种已进入目录，仍可使用锁定图，直到各自的头像通过审定。
+                // （051bf807d9 注册的 魔神.阿蒙.本体 / 敌人-阿蒙-一阶段 同样待头像审定）
                 var pendingPortraitRefs = [
                     '敌人-CF6特种精英', '敌人-CF6持盾特种精英',
                     '敌人-CF6特种教官', '敌人-CF6持盾特种教官',
-                    '敌人-闪2大机器人', '敌人-重装拾荒者'
+                    '敌人-闪2大机器人', '敌人-重装拾荒者',
+                    '敌人-阿蒙-一阶段'
                 ];
                 var expectedMissing = pendingPortraitRefs.filter(function(ref) {
                     var descriptor = EnemyPortraits.resolve({ portraitRef: ref });
@@ -2856,17 +2858,18 @@ var ArenaHarnessQA = (function() {
     }
 
     // ── case: fallen-mode-cards ──
-    // 全量已知 → 堕落 tab 渲染；18 张势力卡的精确集合/排序/派生字段钉死现行公式；
+    // 全量已知 → 堕落 tab 渲染；17 张势力卡的精确集合/排序/派生字段钉死现行公式；
     // FALLEN_MIN_UNITS=4 滤掉单例势力；预览全程本地采样（零 AS2 preview）。
     function caseFallenModeCards(api, host) {
-        // buildFallenCards 派生结果（2026-08 数据 + FALLEN_BAND_WINDOW=15）：按 (levelMin,levelMax) 升序
+        // buildFallenCards 派生结果（clean rosters + FALLEN_BAND_WINDOW=15）：按 (levelMin,levelMax) 升序
         var EXPECTED = [
-            ['军阀势力', 35, 50], ['摇滚公园', 35, 50],
-            ['波斯军', 44, 59], ['不死军团', 44, 59], ['日本军', 45, 60], ['亡灵/僵尸', 45, 60],
-            ['天网', 45, 60], ['黑铁会', 45, 60], ['忍者', 45, 60], ['雪山', 45, 60],
-            ['狂野玫瑰', 45, 60], ['堕落城', 45, 60],
-            ['虫群', 45, 60], ['方舟', 45, 60], ['异形', 85, 100], ['铁血', 85, 100],
-            ['凤凰眷属', 85, 100], ['魔神', 85, 100]
+            ['黑铁会', 35, 50], ['亡灵/僵尸', 35, 50],
+            ['摇滚公园', 40, 55], ['雪山', 40, 55],
+            ['波斯军', 44, 59], ['不死军团', 44, 59],
+            ['军阀势力', 45, 60], ['虫群', 45, 60], ['堕落城', 45, 60], ['方舟', 45, 60],
+            ['狂野玫瑰', 45, 60], ['日本军', 45, 60], ['天网', 45, 60],
+            ['异形', 75, 90],
+            ['凤凰眷属', 85, 100], ['魔神', 85, 100], ['铁血', 85, 100]
         ];
         return Promise.resolve()
             .then(function() {
@@ -2902,12 +2905,13 @@ var ArenaHarnessQA = (function() {
             })
             .then(function() {
                 var cards = window.ArenaPanel.getCards();
-                api.assertEqual(cards.length, EXPECTED.length, '堕落模式应出 18 张势力卡');
+                api.assertEqual(cards.length, EXPECTED.length, '堕落模式应出 17 张势力卡');
+                api.assert(findCardIndexByFaction(cards, '忍者') < 0, '忍者组应已移除');
                 var expectedByFaction = {};
                 for (var e = 0; e < EXPECTED.length; e++) expectedByFaction[EXPECTED[e][0]] = EXPECTED[e];
                 for (var i = 0; i < cards.length; i++) {
                     var expected = expectedByFaction[cards[i].faction];
-                    api.assert(!!expected, '堕落卡应来自权威 18 势力集合：' + cards[i].faction);
+                    api.assert(!!expected, '堕落卡应来自权威 17 势力集合：' + cards[i].faction);
                     api.assertEqual(cards[i].levelMin, expected[1], cards[i].faction + ' 挑战带下限');
                     api.assertEqual(cards[i].levelMax, expected[2], cards[i].faction + ' 挑战带上限');
                     api.assert(cards[i].isFallen === true, cards[i].faction + ' 应带 isFallen 标记');
@@ -2928,7 +2932,7 @@ var ArenaHarnessQA = (function() {
                 api.assertEqual(c.deposit, 94000, '波斯军押金派生');
                 api.assertEqual(c.reward, 236000, '波斯军奖金派生');
                 api.assertEqual(c.expr, '#0@44-59%5', '波斯军合成 expr（仅为过 AS2 非空校验）');
-                api.assertEqual(c.unitCount, 6, '波斯军已知单位数');
+                api.assertEqual(c.unitCount, 5, '波斯军已知单位数');
                 api.assertEqual(host.previewMessages.length, 0, '堕落卡预览应为本地采样，全程零 AS2 preview');
                 // 卡面 DOM：建卡即紫罗兰怪物卡 + 势力名 rank + 麾下阵容 cap + 押金/奖金渲染
                 var el = document.querySelector('.arena-card[data-index="' + persiaIdx + '"]');
@@ -3069,18 +3073,13 @@ var ArenaHarnessQA = (function() {
     }
 
     // ── case: fallen-partial-known ──
-    // 部分已知 fixture（波斯军 6 sprite）→ 精确出卡集合。
-    // 登记为债：跨势力 sprite 污染——波斯军的 6 个 spritename 同时散落在不死军团/方舟/亡灵/僵尸/天网/忍者
-    // 的 roster 里（arena-factions.js 注释已标 units 白名单待策划回填），所以 6 个 sprite 点亮 6 张卡。
+    // 部分已知 fixture（波斯军 5 sprite）→ 精确出卡集合。
+    // 净化后不再向方舟/亡灵/僵尸/天网扩散，也不含已移除的忍者组，仅点亮共享古战场.*池的波斯军与不死军团。
     function caseFallenPartialKnown(api, host) {
         // [faction, levelMin, levelMax, unitCount(已知单位数)] — 按现行派生 + 稳定排序钉死
         var EXPECTED = [
-            ['波斯军', 44, 59, 6],
-            ['不死军团', 44, 59, 5],
-            ['方舟', 45, 60, 4],
-            ['亡灵/僵尸', 60, 60, 1],
-            ['天网', 60, 60, 2],
-            ['忍者', 60, 60, 3]
+            ['波斯军', 44, 59, 5],
+            ['不死军团', 44, 59, 5]
         ];
         return Promise.resolve()
             .then(function() {
@@ -3102,12 +3101,12 @@ var ArenaHarnessQA = (function() {
             })
             .then(function() {
                 var cards = window.ArenaPanel.getCards();
-                api.assertEqual(cards.length, EXPECTED.length, '部分已知（波斯军 6 sprite）应出 6 张卡（含跨势力污染）');
+                api.assertEqual(cards.length, EXPECTED.length, '部分已知（波斯军 5 sprite）应仅出波斯军/不死军团 2 张卡（无跨势力污染）');
                 var expectedByFaction = {};
                 for (var e = 0; e < EXPECTED.length; e++) expectedByFaction[EXPECTED[e][0]] = EXPECTED[e];
                 for (var i = 0; i < cards.length; i++) {
                     var expected = expectedByFaction[cards[i].faction];
-                    api.assert(!!expected, '部分已知出卡应属于固定 6 势力集合：' + cards[i].faction);
+                    api.assert(!!expected, '部分已知出卡应属于固定 2 势力集合：' + cards[i].faction);
                     api.assertEqual(cards[i].levelMin, expected[1], cards[i].faction + ' 挑战带下限（按已知单位派生）');
                     api.assertEqual(cards[i].levelMax, expected[2], cards[i].faction + ' 挑战带上限（按已知单位派生）');
                     api.assertEqual(cards[i].unitCount, expected[3], cards[i].faction + ' 已知单位数');
@@ -3156,18 +3155,18 @@ var ArenaHarnessQA = (function() {
             })
             .then(function() {
                 var cards = window.ArenaPanel.getCards();
-                api.assertEqual(cards.length, 18, '爬升模式应与堕落同源出 18 张卡');
+                api.assertEqual(cards.length, 17, '爬升模式应与堕落同源出 17 张卡');
                 for (var i = 0; i < cards.length; i++) {
                     api.assert(cards[i].isEscalation === true, cards[i].faction + ' 爬升卡应带 isEscalation 标记');
                     api.assert(cards[i].isFallen === true, cards[i].faction + ' 爬升卡应复用堕落卡视觉（isFallen=true）');
                 }
-                // #160：剧情三姐妹不再撑高自动池等级，按合法战斗池派生爬升卡。
+                // 摇滚公园单位归回摇滚公园自身后，合法池挑战带为 40-55（含 Lv55 摇滚学姐/精英战术少女）
                 var rock = cards[findCardIndexByFaction(cards, '摇滚公园')];
-                api.assert(!!rock, '合法三姐妹仍应保留摇滚公园爬升卡');
-                api.assertEqual(rock.levelMin, 35, '摇滚公园合法池挑战带下限');
-                api.assertEqual(rock.levelMax, 50, '摇滚公园合法池挑战带上限');
-                api.assertEqual(rock.deposit, 125000, '摇滚公园按合法池推导押金');
-                api.assertEqual(rock.reward, 125000, '摇滚公园按合法池推导基础波奖励');
+                api.assert(!!rock, '合法池应保留摇滚公园爬升卡');
+                api.assertEqual(rock.levelMin, 40, '摇滚公园合法池挑战带下限');
+                api.assertEqual(rock.levelMax, 55, '摇滚公园合法池挑战带上限');
+                api.assertEqual(rock.deposit, 138000, '摇滚公园按合法池推导押金');
+                api.assertEqual(rock.reward, 137500, '摇滚公园按合法池推导基础波奖励');
                 // 波斯军：scale=large → maxWaves 10；waveBase=roundTo(59×5×500,100)=147500，
                 // deposit=roundTo(waveBase,1000)=148000，reward=waveBase=147500
                 cardIdx = findCardIndexByFaction(cards, '波斯军');
@@ -3200,7 +3199,7 @@ var ArenaHarnessQA = (function() {
                 }, 3000, '爬升模式右栏怪物头像');
             })
             .then(function() {
-                api.assertEqual(document.getElementById('arena-detail-title').textContent, '波斯军 · 爬升挑战（无限波 · 奖池押注）', '爬升卡右栏标题');
+                api.assertEqual(document.getElementById('arena-detail-title').textContent, '波斯军 · 爬升挑战（最高 10 波）', '爬升卡右栏标题');
                 // 经济上屏唯一归属 CommitBar 状态条（meta 芯片不再复述押金/奖金）
                 var commitText = commitStatusText();
                 api.assert(commitText.indexOf('押金 148,000') >= 0, 'CommitBar 状态条应含押注');
@@ -3425,15 +3424,56 @@ var ArenaHarnessQA = (function() {
                 assertNoHorizontalOverflow(api, '.arena-panel .workbench-header', '壳 header（tabs/密度/帮助/关闭）');
                 assertNoHorizontalOverflow(api, '#arena-grid-view', '标准模式浏览面');
                 assertNoHorizontalOverflow(api, '#arena-grid', '标准模式卡片网格');
-                return switchToMode(api, 'fallen');
+
+                var stdTabs = document.querySelectorAll('.arena-mode-tab');
+                var stdLefts = [];
+                for (var t = 0; t < stdTabs.length; t++) stdLefts.push(stdTabs[t].getBoundingClientRect().left);
+                return switchToMode(api, 'custom').then(function() {
+                    return api.waitFor(function() {
+                        return !!document.querySelector('.arena-card-custom')
+                            && !!document.querySelector('.arena-panel .item-grid-mode-toggle[data-arena-density-inactive="1"]');
+                    }, 2000, '定制赛密度切换占位隐身');
+                }).then(function() {
+                    var toggle = document.querySelector('.arena-panel .item-grid-mode-toggle');
+                    api.assert(!!toggle && !toggle.hidden, '定制赛密度切换应保留在流中占位而非 [hidden] 折叠');
+                    api.assertEqual(toggle.getAttribute('aria-hidden'), 'true', '定制赛密度切换应对无障碍树隐藏');
+                    api.assertEqual(getComputedStyle(toggle).visibility, 'hidden', '定制赛密度切换应视觉不可见');
+                    var densityBtns = toggle.querySelectorAll('button');
+                    for (var b = 0; b < densityBtns.length; b++) {
+                        api.assert(densityBtns[b].disabled === true && densityBtns[b].tabIndex === -1,
+                            '定制赛不可见密度按钮应禁用并移出 Tab 序');
+                    }
+                    var customTabs = document.querySelectorAll('.arena-mode-tab');
+                    api.assertEqual(customTabs.length, stdLefts.length, '定制赛顶栏模式标签总数不变');
+                    for (var t = 0; t < customTabs.length; t++) {
+                        api.assert(Math.abs(customTabs[t].getBoundingClientRect().left - stdLefts[t]) <= 0.5,
+                            '定制赛下标签 ' + t + ' 横向位置应与标准模式对齐（防右移误触）');
+                    }
+                    return switchToMode(api, 'fallen').then(function() {
+                        var fallenToggle = document.querySelector('.arena-panel .item-grid-mode-toggle');
+                        api.assertEqual(fallenToggle.getAttribute('data-arena-density-inactive'), '0', '切回堕落模式应恢复密度切换可用状态');
+                        api.assertEqual(fallenToggle.getAttribute('aria-hidden'), 'false', '堕落模式密度切换应对无障碍树可见');
+                        api.assertEqual(getComputedStyle(fallenToggle).visibility, 'visible', '堕落模式密度切换应恢复可见');
+                        var fallenBtns = fallenToggle.querySelectorAll('button');
+                        for (var b = 0; b < fallenBtns.length; b++) {
+                            api.assert(fallenBtns[b].disabled === false && fallenBtns[b].tabIndex === 0,
+                                '堕落模式密度按钮应恢复可点击与 Tab 序');
+                        }
+                        var fallenTabs = document.querySelectorAll('.arena-mode-tab');
+                        for (var t = 0; t < fallenTabs.length; t++) {
+                            api.assert(Math.abs(fallenTabs[t].getBoundingClientRect().left - stdLefts[t]) <= 0.5,
+                                '堕落模式下标签 ' + t + ' 横向位置应保持对齐');
+                        }
+                    });
+                });
             })
             .then(function() {
                 return waitBatchPreviewReady(api);
             })
             .then(function() {
-                // 18 张堕落卡 → arena-grid-scroll 纵向滚动布局
-                api.assert(document.getElementById('arena-grid').classList.contains('arena-grid-scroll'), '18 张卡应切纵向滚动布局');
-                assertNoHorizontalOverflow(api, '#arena-grid', '堕落模式卡片网格（18 卡滚动态）');
+                // 17 张堕落卡 → arena-grid-scroll 纵向滚动布局
+                api.assert(document.getElementById('arena-grid').classList.contains('arena-grid-scroll'), '17 张卡应切纵向滚动布局');
+                assertNoHorizontalOverflow(api, '#arena-grid', '堕落模式卡片网格（17 卡滚动态）');
                 var cards = window.ArenaPanel.getCards();
                 var idx = findCardIndexByFaction(cards, '波斯军');
                 clickCard(idx);
@@ -3483,7 +3523,7 @@ var ArenaHarnessQA = (function() {
             })
             .then(function() {
                 var title = document.getElementById('arena-detail-title');
-                api.assertEqual(title.textContent, '亡灵/僵尸 · 爬升挑战（无限波 · 奖池押注）', '最长右栏标题文本');
+                api.assertEqual(title.textContent, '亡灵/僵尸 · 爬升挑战（最高 15 波）', '最长右栏标题文本');
                 var ts = getComputedStyle(title);
                 api.assertEqual(ts.whiteSpace, 'nowrap', '标题应按单行裁剪');
                 api.assertEqual(ts.textOverflow, 'ellipsis', '标题应以省略号裁剪');
@@ -3507,7 +3547,7 @@ var ArenaHarnessQA = (function() {
             })
             .then(function() {
                 var cardEls = document.querySelectorAll('#arena-grid .arena-card');
-                api.assertEqual(cardEls.length, 18, '爬升 grid 应渲染 18 张卡');
+                api.assertEqual(cardEls.length, 17, '爬升 grid 应渲染 17 张卡');
                 for (var i = 0; i < cardEls.length; i++) {
                     var cardRect = cardEls[i].getBoundingClientRect();
                     var rank = cardEls[i].querySelector('.arena-card-rank-faction');

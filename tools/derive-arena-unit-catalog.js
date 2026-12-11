@@ -4,42 +4,12 @@
 const fs = require("fs");
 const path = require("path");
 const { projectDressupPortrait } = require("./lib/arena-portrait-routing");
+const { factionForUnit } = require("./lib/arena-faction-rules");
 
 const ROOT = path.resolve(__dirname, "..");
 const SOURCE_PATH = path.join(ROOT, "data", "units", "units.json");
 const OUTPUT_PATH = path.join(ROOT, "launcher", "web", "modules", "arena-unit-catalog.js");
 const ARTS_PATH = path.join(ROOT, "flashswf", "arts");
-
-const FACTION_RULES = [
-  { re: /盗贼/, faction: "堕落城" },
-  { re: /贝斯|主唱|鼓手|吉他|键盘|摇滚/, faction: "摇滚公园" },
-  { re: /军阀|游寇|革命军/, faction: "军阀势力" },
-  { re: /黑铁/, faction: "黑铁会" },
-  { re: /终结者|天网|机器人|机械|无人机|炮台|EXUSIAI|克隆/, faction: "天网" },
-  { re: /凤凰眷属/, faction: "凤凰眷属" },
-  { re: /方舟/, faction: "方舟" },
-  { re: /异形|奇美拉|徘徊者|吐酸者|美洲狮|渗透者|原体融合/, faction: "异形" },
-  { re: /日本/, faction: "日本军" },
-  { re: /波斯/, faction: "波斯军" },
-  { re: /斯巴达|罗马军团/, faction: "斯巴达" },
-  { re: /不死/, faction: "不死军团" },
-  { re: /忍者/, faction: "忍者" },
-  { re: /僵尸|尸|亡灵|骷髅/, faction: "亡灵/僵尸" },
-  { re: /基因虫|虫|寄生|孢子|母巢/, faction: "虫群" },
-  { re: /狂野玫瑰|玫瑰|少女|萝莉|姑娘|女仆|护士/, faction: "狂野玫瑰" },
-  { re: /雪女|霜精|冰/, faction: "雪山" },
-  { re: /魔神|恶魔|魔女/, faction: "魔神" },
-  { re: /大学|学生|教师|老师/, faction: "联合大学" },
-  { re: /铁血/, faction: "铁血" },
-];
-
-function factionFor(spritename) {
-  const text = String(spritename || "");
-  for (let i = 0; i < FACTION_RULES.length; i += 1) {
-    if (FACTION_RULES[i].re.test(text)) return FACTION_RULES[i].faction;
-  }
-  return "未归类";
-}
 
 function summarizeSlots(data) {
   const slots = [];
@@ -148,7 +118,7 @@ function normalizeUnit(unit, phaseSpawnsBySprite) {
     spritename,
     level: Number(unit.level) > 0 ? Number(unit.level) : 1,
     isHostile: unit.is_hostile === true,
-    faction: factionFor(unit.spritename),
+    faction: factionForUnit(unit) || "未归类",
     height: Number(unit.height) > 0 ? Number(unit.height) : 0,
     slots: summarizeSlots(unit.data),
   };
