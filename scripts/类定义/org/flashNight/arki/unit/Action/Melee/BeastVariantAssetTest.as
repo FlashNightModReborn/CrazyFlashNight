@@ -92,9 +92,17 @@ class org.flashNight.arki.unit.Action.Melee.BeastVariantAssetTest {
         ticks = 0;
     }
 
-    private static function rasterizeFrame(frameNumber:Number):Number {
+    private static function rasterizeFrame(frameNumber:Number, hideHitAreas:Boolean):Number {
         var source:MovieClip = unit.man;
         source.gotoAndStop(frameNumber);
+        if (hideHitAreas) {
+            for (var key:String in source) {
+                var child:MovieClip = source[key];
+                if (typeof child == "movieclip" && child._parent === source && typeof child.area == "movieclip") {
+                    child._visible = false;
+                }
+            }
+        }
         var b:Object = source.getBounds(source);
         if (!(b.xMax > b.xMin && b.yMax > b.yMin)) return 0;
         var scale:Number = Math.min(96 / (b.xMax - b.xMin), 96 / (b.yMax - b.yMin));
@@ -114,9 +122,13 @@ class org.flashNight.arki.unit.Action.Melee.BeastVariantAssetTest {
     private static function checkSequence(label:String, firstFrame:Number, lastFrame:Number, expectedFrame:Number):Void {
         unit.man.gotoAndStop(label);
         check(unit.man._currentframe == expectedFrame, label + " label enters frame " + expectedFrame);
+        checkFrames(label, firstFrame, lastFrame, false);
+    }
+
+    private static function checkFrames(label:String, firstFrame:Number, lastFrame:Number, hideHitAreas:Boolean):Void {
         var emptyFrames:String = "";
         for (var frameNumber:Number = firstFrame; frameNumber <= lastFrame; frameNumber++) {
-            var visible:Number = rasterizeFrame(frameNumber);
+            var visible:Number = rasterizeFrame(frameNumber, hideHitAreas);
             checkedFrames++;
             if (visible < 20) emptyFrames += frameNumber + "(" + visible + ") ";
         }
@@ -133,13 +145,21 @@ class org.flashNight.arki.unit.Action.Melee.BeastVariantAssetTest {
             }
             return;
         }
-        if (ticks != 3) return;
-        checkSequence("连击刺", 2, 88, 2);
-        checkSequence("崩地", 90, 170, 90);
-        var boundaryPixels:Number = rasterizeFrame(89);
-        checkedFrames++;
-        check(boundaryPixels >= 20, "former empty separator frame 89 retains body pixels (" + boundaryPixels + ")");
-        check(checkedFrames == 169, "both attacks and separator cover 169 actual frames");
+        if (ticks == 3) {
+            checkSequence("连击刺", 2, 88, 2);
+            checkSequence("崩地", 90, 170, 90);
+            var boundaryPixels:Number = rasterizeFrame(89, false);
+            checkedFrames++;
+            check(boundaryPixels >= 20, "former empty separator frame 89 retains body pixels (" + boundaryPixels + ")");
+            unit.gotoAndStop("空手攻击");
+            unit.man.stop();
+            return;
+        }
+        if (ticks != 5) return;
+        var basicTimelinePresent:Boolean = unit.man != null && unit.man._totalframes == 69;
+        check(basicTimelinePresent, "attach 69-frame basic attack timeline");
+        if (basicTimelinePresent) checkFrames("空手攻击", 1, 69, true);
+        check(checkedFrames == 238, "three attacks and separator cover 238 actual frames");
         finish();
     }
 
