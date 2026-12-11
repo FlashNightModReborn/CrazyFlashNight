@@ -61,68 +61,52 @@ this.removeMovieClip();
    this.已初始化 = false;
    this.已引爆 = false;
    this.飞行帧 = 0;
-   this.上一帧水平距离 = 9999;
-   this.兜底剩余 = 300;
+   this.总帧数 = 0;
+   this.速度Z = 0;
 }
 onClipEvent(enterFrame){
    var 弹 = this._parent;
-   this.飞行帧++;
+   if(this.已引爆){ return; }
 
+   // 出膛帧只算一次：把弹道锁成一条直线，之后不再逐帧修正（否则就是导弹式追歪）
    if(!this.已初始化){
+      var 每帧位移 = (弹.xmov != undefined && Math.abs(弹.xmov) > 0.01) ? Math.abs(弹.xmov) : 30;
+      var 水平符号 = (弹.xmov != undefined && 弹.xmov < 0) ? -1 : 1;
+
+      var 目标 = undefined;
       if(弹.发射者名 != undefined){
          var 发射者 = _root.gameworld[弹.发射者名];
          if(发射者 != undefined){
-            this.目标 = _root.gameworld[发射者.攻击目标];
-            if(this.目标 != undefined){
-               this.兜底剩余 = Math.abs(this.目标._x - 弹._x);
-            }
-            this.已初始化 = true;
+            目标 = _root.gameworld[发射者.攻击目标];
          }
       }
-      if(!this.已初始化){ return; }
-   }
-   if(this.已引爆){ return; }
 
-   var 目标 = this.目标;
-   var 目标有效 = (目标 != undefined && typeof 目标.hp == "number" && 目标.hp > 0);
-   var 水平距离 = 9999;
-   var 差X = 0;
-   var 差Z = 0;
-   if(目标有效){
-      差X = 目标._x - 弹._x;
-      差Z = 目标.Z轴坐标 - 弹.Z轴坐标;
-      水平距离 = Math.abs(差X);
-   }
-
-   // 追踪：水平保持固定 30 弹速，Z 轴按目标斜率补齐；
-   // 速度固定、飞抵帧数随目标移动而变（区别于重弓骑士的固定追踪帧）。
-   if(目标有效){
-      var 速度Z = 30 * 差Z / Math.max(水平距离, 40);
-      if(速度Z > 12){ 速度Z = 12; }
-      else if(速度Z < -12){ 速度Z = -12; }
-      弹.Z轴坐标 += 速度Z;
-
-      // 弹体朝实际飞行方向偏转，形成可见的追踪弧线
-      var 水平符号 = (差X >= 0) ? 1 : -1;
-      弹._rotation = Math.atan2(速度Z, 30 * 水平符号) * (180 / Math.PI);
-   }
-
-   // 到期引爆：贴近目标 / 越过目标 / 目标消失后走完原距离 / 超时
-   var 该引爆 = false;
-   if(目标有效){
-      if(水平距离 <= 26){
-         该引爆 = true;
-      } else if(this.飞行帧 > 2 && 水平距离 > this.上一帧水平距离 + 6 && this.上一帧水平距离 < 90){
-         该引爆 = true;
+      if(目标 != undefined){
+         var 差X = 目标._x - 弹._x;
+         var 差Z = 目标.Z轴坐标 - 弹.Z轴坐标;
+         水平符号 = (差X >= 0) ? 1 : -1;
+         // 预定帧数＝按固定弹速走完水平距离要几帧
+         this.总帧数 = Math.round(Math.abs(差X) / 每帧位移);
+         if(this.总帧数 < 1){ this.总帧数 = 1; }
+         if(this.总帧数 > 180){ this.总帧数 = 180; }
+         // Z 轴速度一次定死：整条弹道是直线，到点正好压在目标纵深上
+         this.速度Z = 差Z / this.总帧数;
+      } else {
+         this.总帧数 = 24;
+         this.速度Z = 0;
       }
-      this.上一帧水平距离 = 水平距离;
-   } else {
-      this.兜底剩余 -= 30;
-      if(this.兜底剩余 <= 30){ 该引爆 = true; }
-   }
-   if(this.飞行帧 > 96){ 该引爆 = true; }
 
-   if(该引爆){
+      // 偏角一次性给定，全程不再变
+      弹._rotation = Math.atan2(this.速度Z, 每帧位移 * 水平符号) * (180 / Math.PI);
+
+      this.已初始化 = true;
+   }
+
+   this.飞行帧++;
+   弹.Z轴坐标 += this.速度Z;
+
+   // 到预定位置必爆；命中另走 area 判定 → "消失"，两路都会展开成火墙
+   if(this.飞行帧 >= this.总帧数){
       this.已引爆 = true;
       弹.gotoAndPlay("消失");
    }
