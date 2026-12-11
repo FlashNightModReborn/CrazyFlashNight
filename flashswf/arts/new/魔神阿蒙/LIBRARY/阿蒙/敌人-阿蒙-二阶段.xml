@@ -271,13 +271,19 @@ if(!身高){
                     <script><![CDATA[onClipEvent(enterFrame){
    if(this._currentframe == 1)
    {
-      if(this.hitTest(_root.gameworld[_parent.攻击目标].area) and Math.abs(_parent._y - _root.gameworld[_parent.攻击目标].Z轴坐标) <= _parent.y轴攻击范围)
+      var 敌方目标 = _root.gameworld[_parent.攻击目标];
+      if(敌方目标 != undefined)
       {
-         play();
-         if(random(_parent.攻击欲望) == 0)
+         var 距离X = Math.abs(_parent._x - 敌方目标._x);
+         var 距离Z = Math.abs(_parent.Z轴坐标 - 敌方目标.Z轴坐标);
+         if(距离X < 390 and 距离Z <= 195)
          {
-            	_parent.近战招式 = "a1";
-            	_parent.状态改变("近战");
+            play();
+            if(random(_parent.攻击欲望) == 0)
+            {
+               	_parent.近战招式 = "a1";
+               	_parent.状态改变("近战");
+            }
          }
       }
    }
