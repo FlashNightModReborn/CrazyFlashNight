@@ -80,12 +80,47 @@ namespace CF7Launcher.Tests.Audio
                 (string)value["messageKey"]);
         }
 
+        [Fact]
+        public void CurrentBgmUsesSeparateEnvelopeForTheExactReadySource()
+        {
+            const string source = "bgm.as2.123e4567-e89b-42d3-a456-426614174000.17";
+            var snapshot = Snapshot(AudioCoordinatorStatusV2.Ready,
+                9_007_199_254_740_993uL, ulong.MaxValue,
+                AudioNativeV2.ResultOk, "audio.ready", source);
+            JObject value = JObject.Parse(
+                AudioLifecycleWireV2.SerializeCurrentBgm(snapshot));
+            Assert.Equal(6, value.Count);
+            Assert.Equal("audio_bgm_current", (string)value["task"]);
+            Assert.Equal(2, (int)value["wireRevision"]);
+            Assert.Equal(source, (string)value["requestId"]);
+            Assert.Equal(snapshot.AudioSessionId, (string)value["audioSessionId"]);
+            Assert.Equal(JTokenType.String, value["audioReadyGeneration"].Type);
+            Assert.Equal("9007199254740993", (string)value["audioReadyGeneration"]);
+            Assert.Equal(JTokenType.String, value["deviceGeneration"].Type);
+            Assert.Equal("18446744073709551615", (string)value["deviceGeneration"]);
+        }
+
+        [Theory]
+        [InlineData(true, "source.1", false)]
+        [InlineData(false, "source.1", true)]
+        [InlineData(false, null, false)]
+        [InlineData(false, "bad source", false)]
+        public void CurrentBgmOmitsUnprovenOrEndedSources(
+            bool recovering, string source, bool ended)
+        {
+            Assert.Null(AudioLifecycleWireV2.SerializeCurrentBgm(
+                Snapshot(recovering ? AudioCoordinatorStatusV2.Recovering : AudioCoordinatorStatusV2.Ready, 2uL, 3uL,
+                    AudioNativeV2.ResultOk, "audio.ready", source, ended)));
+        }
+
         private static AudioCoordinatorSnapshotV2 Snapshot(
             AudioCoordinatorStatusV2 status,
             ulong ready,
             ulong device,
             uint category,
-            string messageKey)
+            string messageKey,
+            string sourceRequestId = null,
+            bool ended = false)
         {
             return new AudioCoordinatorSnapshotV2(
                 status,
@@ -112,7 +147,12 @@ namespace CF7Launcher.Tests.Audio
                 0uL,
                 0uL,
                 0uL,
-                new Dictionary<string, int>());
+                new Dictionary<string, int>(),
+                new AudioCoordinatorQualificationStateV2
+                {
+                    SourceRequestId = sourceRequestId,
+                    BgmEnded = ended
+                });
         }
     }
 }
