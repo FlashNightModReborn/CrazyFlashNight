@@ -1,0 +1,1893 @@
+{
+  "schema": "cfn438.swf-closure.v1",
+  "frozen_main": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "state": "source_candidate_only; CS6/FP20/Host NOT RUN; no official runtime promotion",
+  "derivation": "Reviewed asset-mutations.json + PublishSettings.flashFileName + frozen Git SWF identity + main RSL source graph.",
+  "artifact_count": 43,
+  "asset_producer_count": 40,
+  "asset_source_files": 70,
+  "asset_targets": [
+    {
+      "source_project": "flashswf/arts/new/3XD做的npc",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/new/3XD做的npc/3XD做的npc.xfl",
+      "publish_settings": "flashswf/arts/new/3XD做的npc/PublishSettings.xml",
+      "publish_settings_sha256": "c0bbc6e40b1b1d3627f06508eb3b8f8d3155cbb42d5eccc44d8308738e3e3240",
+      "profile_flashFileName": "3XD做的npc.swf",
+      "actual_output": "flashswf/arts/new/3XD做的npc.swf",
+      "verify_swf": "flashswf/arts/new/3XD做的npc.swf",
+      "frozen_swf_git_blob": "69f4b339c4e734e840e80d8bdea25cfefffbb282",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/3XD做的npc/LIBRARY/兽化变种/敌人-兽化变种.xml",
+          "before_sha256": "fa1e4c05d1433d82873a598a1d85688cee37494e588525cf8c61064d7d1cefcd",
+          "candidate_sha256": "a432ba74a74159e7cc35e5df228ff80b3f59203a2a28977d7135afb7b30bc33e"
+        },
+        {
+          "path": "flashswf/arts/new/3XD做的npc/LIBRARY/巨臂僵尸/敌人-巨臂僵尸.xml",
+          "before_sha256": "1fa959cb6f4a918b41e1c8e479e89969042ca4f3060f16ec7c5bc16b4e8a7659",
+          "candidate_sha256": "237b0a7a221e706e676911177e4d1fa0c44990ed60c858c0a22b3af46520096a"
+        },
+        {
+          "path": "flashswf/arts/new/3XD做的npc/LIBRARY/特警僵尸/代码层/敌人-特警僵尸.xml",
+          "before_sha256": "c58c9b025510fea190e8b7d2458314d70dabe54065f5a3730083773887b3c426",
+          "candidate_sha256": "722f7096201c87a5877522083963c41d7c9b55a76a7e5b54bd9438a0960fe6bb"
+        },
+        {
+          "path": "flashswf/arts/new/3XD做的npc/LIBRARY/防爆服僵尸/代码层/敌人-防爆服僵尸.xml",
+          "before_sha256": "f137727bebb1be4fbbd49792cf14084a4833743332ebc520541d178176708cc3",
+          "candidate_sha256": "e5111a582b5601b407101d9e878020ff63b6b95933354d59098c3905996fb6b4"
+        },
+        {
+          "path": "flashswf/arts/new/3XD做的npc/LIBRARY/黑铁弓箭手/敌人-黑铁弓箭手.xml",
+          "before_sha256": "a47a86773082f3d2e157580f92a08fef79ebaad9706ce2c7d74de756f1ee8408",
+          "candidate_sha256": "2fceea3ab471c90cece59420989fa8f947989b3dee2ee5f81ba0d2e96f5e2fe0"
+        },
+        {
+          "path": "flashswf/arts/new/3XD做的npc/LIBRARY/黑铁长枪兵/敌人-黑铁长枪兵.xml",
+          "before_sha256": "041bf08958c36a34521112262525209a26a875f5b47d8443ecb51d1d19fbd2d5",
+          "candidate_sha256": "fac583b48e335c2c69d6c7190fc85638d7eb77d4301571fd486644e0011aee90"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-兽化变种",
+        "敌人-巨臂僵尸",
+        "敌人-特警僵尸",
+        "敌人-防爆服僵尸",
+        "敌人-黑铁弓箭手",
+        "敌人-黑铁长枪兵"
+      ],
+      "actions": {
+        "retain_self_hit": 6
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/3XD做的npc.xml",
+          "symbol": "3XD做的npc",
+          "linkage": "敌人-劫掠少女"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/3XD做的npc/3XD做的npc.xfl' -PublishOnly -VerifySwf 'flashswf/arts/new/3XD做的npc.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/Codex终结者素材",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/new/Codex终结者素材/Codex终结者素材.xfl",
+      "publish_settings": "flashswf/arts/new/Codex终结者素材/PublishSettings.xml",
+      "publish_settings_sha256": "d8cb6bc1fe27320378207e65eba1a13e72fea9530aba37caa5092ef71dd6a105",
+      "profile_flashFileName": "Codex终结者素材.swf",
+      "actual_output": "flashswf/arts/new/Codex终结者素材.swf",
+      "verify_swf": "flashswf/arts/new/Codex终结者素材.swf",
+      "frozen_swf_git_blob": "7f6a4f011638764a425ec80f4647589d31af7d3f",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/Codex终结者素材/LIBRARY/敌人-终结者T600橡胶头.xml",
+          "before_sha256": "be4c5f0945fb1f67d9ce9c13e820b64fd1e74eaae69e05abbf810ed3a3afe0d4",
+          "candidate_sha256": "fde0e1536ee97ddf9a1ca786ca7d319e9b0828a895a222796e0a869669ebe43e"
+        },
+        {
+          "path": "flashswf/arts/new/Codex终结者素材/LIBRARY/敌人-终结者T600纯钢骨.xml",
+          "before_sha256": "805c5f39af9ca281ae77134bb61dec01f298e032287928fe3fe6a5dc8a2c386f",
+          "candidate_sha256": "887cd0da496d1d8175198933b7f70f54f1a700ee81c32d3db87cfd8fa14fe065"
+        },
+        {
+          "path": "flashswf/arts/new/Codex终结者素材/LIBRARY/敌人-终结者T600织物伪装.xml",
+          "before_sha256": "ac62a66e402e4e9a63f3c40c348a43e255549c4f891a94b8a41c917a922a8bc4",
+          "candidate_sha256": "4e66ef2194586ea08090caac6670b34fac45a61a171f352eb4e6ac79caed991f"
+        }
+      ],
+      "changed_linkages": [
+        "Codex终结者素材",
+        "敌人-终结者T600橡胶头",
+        "敌人-终结者T600纯钢骨",
+        "敌人-终结者T600织物伪装"
+      ],
+      "actions": {
+        "retain_self_hit": 6
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/Codex终结者素材.xml",
+          "symbol": "Codex终结者素材",
+          "linkage": "Codex终结者素材"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/Codex终结者素材/Codex终结者素材.xfl' -PublishOnly -VerifySwf 'flashswf/arts/new/Codex终结者素材.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/Codex蛮蛮素材",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/new/Codex蛮蛮素材/Codex蛮蛮素材.xfl",
+      "publish_settings": "flashswf/arts/new/Codex蛮蛮素材/PublishSettings.xml",
+      "publish_settings_sha256": "a364d82957956a396a6d74b7c91dad0f02168ab203c15f5e1aa1a4abb6127919",
+      "profile_flashFileName": "Codex蛮蛮素材.swf",
+      "actual_output": "flashswf/arts/new/Codex蛮蛮素材.swf",
+      "verify_swf": "flashswf/arts/new/Codex蛮蛮素材.swf",
+      "frozen_swf_git_blob": "869e965b75b4da52e864e6c0e9ac0bdd0943b3fe",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/Codex蛮蛮素材/LIBRARY/Codex/蛮蛮/敌人-CF6蛮蛮.xml",
+          "before_sha256": "f1bf84537a65f3962abb2b919844e58b821ce237a0e554a98ab1340ed9ccdc32",
+          "candidate_sha256": "3adeda5f63443549fa3ac09f733b8296245dcaa2ceaeb32ee2e34eab974ade86"
+        }
+      ],
+      "changed_linkages": [
+        "Codex蛮蛮素材",
+        "敌人-CF6蛮蛮"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/Codex蛮蛮素材.xml",
+          "symbol": "Codex蛮蛮素材",
+          "linkage": "Codex蛮蛮素材"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/Codex蛮蛮素材/Codex蛮蛮素材.xfl' -PublishOnly -VerifySwf 'flashswf/arts/new/Codex蛮蛮素材.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/偷吃屑鱼坟头贡品",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/new/偷吃屑鱼坟头贡品/偷吃屑鱼坟头贡品.xfl",
+      "publish_settings": "flashswf/arts/new/偷吃屑鱼坟头贡品/PublishSettings.xml",
+      "publish_settings_sha256": "63320b614cca86e5ea8855e3b1444755e3119ce123a98491c9bda82bfc22d1a2",
+      "profile_flashFileName": "偷吃屑鱼坟头贡品.swf",
+      "actual_output": "flashswf/arts/new/偷吃屑鱼坟头贡品.swf",
+      "verify_swf": "flashswf/arts/new/偷吃屑鱼坟头贡品.swf",
+      "frozen_swf_git_blob": "fff178d0c20507284f1e5aa192cedf6a3c1ab931",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/敌人-EXUSIAI指挥官.xml",
+          "before_sha256": "1e47b2b9e6c37a565daeaeba65e9aa938992982b0a755546552053209638c8b7",
+          "candidate_sha256": "a09ce70f9a0a0961999f7b424697278ec907166cabfc245452ddc8b50853e63d"
+        },
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/敌人-EXUSIAI支援型.xml",
+          "before_sha256": "b80f6f33bffcc8de005025dfe5c66089a2553bcff539f8083aa992a2364e89d3",
+          "candidate_sha256": "2365da416e22198f4c2a7e898b21fb422a6b50fbd51a1af74172d944feb018ff"
+        },
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/敌人-EXUSIAI突击型.xml",
+          "before_sha256": "2bcc7e26cd11cea650a4267c141e1039c2ee2f44526348dd527d5c4a425e9253",
+          "candidate_sha256": "be914f09dc03149f46edecd12c53301baf263b8c64acea977ee43625919f4336"
+        },
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/敌人-EXUSIAI素体.xml",
+          "before_sha256": "e2720e74fb5cec7642b20684be24568a65606c8c1137d89b039c39bfc8950012",
+          "candidate_sha256": "4769be8b1a103726013b32761e6ce4ca0fd1987f9918ae7ceab114f4d7208641"
+        },
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/敌人-旧型号机器人.xml",
+          "before_sha256": "d26b8a21a2124ed9c2849c9889e007a7b07a8c346aefa006dda393a972622b59",
+          "candidate_sha256": "76944afb64187a7e5fa679ae7abaebd5bbdb53a749d8d61c330516d150d82ef3"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-EXUSIAI指挥官",
+        "敌人-EXUSIAI支援型",
+        "敌人-EXUSIAI突击型",
+        "敌人-EXUSIAI素体",
+        "敌人-旧型号机器人"
+      ],
+      "actions": {
+        "retain_self_hit": 5
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/偷吃屑鱼坟头贡品.xml",
+          "symbol": "偷吃屑鱼坟头贡品",
+          "linkage": "偷吃屑鱼坟头贡品"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/偷吃屑鱼坟头贡品/偷吃屑鱼坟头贡品.xfl' -PublishOnly -VerifySwf 'flashswf/arts/new/偷吃屑鱼坟头贡品.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/原体融合生物",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/new/原体融合生物/原体融合生物.xfl",
+      "publish_settings": "flashswf/arts/new/原体融合生物/PublishSettings.xml",
+      "publish_settings_sha256": "6ed989ab65df348f1218414daed08797350228686560f4c80fcf9a037e31c609",
+      "profile_flashFileName": "原体融合生物.swf",
+      "actual_output": "flashswf/arts/new/原体融合生物.swf",
+      "verify_swf": "flashswf/arts/new/原体融合生物.swf",
+      "frozen_swf_git_blob": "1299e4ce8acb6201668cb9be180d7c0c347d714a",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-不明士兵.xml",
+          "before_sha256": "a37145102070675e67f8fa301582b3151f7e53e6e4abac02312780ef3f64fd43",
+          "candidate_sha256": "a5af2b465bd2e12a2ee6f2e444689e8ecb0503f4a83db77518dc90688122e384"
+        },
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-二足型机器人.xml",
+          "before_sha256": "9861198cebba109c9ee599e83276903fe9bd399b40c89268d680011bfe64b97c",
+          "candidate_sha256": "c35b6dbe3f9a39623edd5a01661f0619df0b7ffbaf0de485c7106218eba424fd"
+        },
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-家用机器人.xml",
+          "before_sha256": "8b4f9d436c7a36cabcc62d8e375b325739ba2b73df3d8cf0b318fd5d9cfb7a8a",
+          "candidate_sha256": "e108f05567c4f1f30215d0f234c73bc4da73d17974f40fd0a67de929b39a36c5"
+        },
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-旧型号机器人改.xml",
+          "before_sha256": "6444217d557c7088e609a7c234cc7876583db8b1c717cb9d4b655c225ccfc4e3",
+          "candidate_sha256": "dd17f75eac66eedfce9727ac1226952d06b2a11b0928817cd519eddb382c45d0"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-不明士兵",
+        "敌人-二足型机器人",
+        "敌人-家用机器人",
+        "敌人-旧型号机器人改"
+      ],
+      "actions": {
+        "retain_self_hit": 4
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/原体融合生物.xml",
+          "symbol": "原体融合生物",
+          "linkage": "原体融合生物"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/原体融合生物/原体融合生物.xfl' -PublishOnly -VerifySwf 'flashswf/arts/new/原体融合生物.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/天网大家庭.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/天网大家庭.fla",
+      "publish_settings": "flashswf/arts/new/天网大家庭.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "天网大家庭.swf",
+      "actual_output": "flashswf/arts/new/天网大家庭.swf",
+      "verify_swf": "flashswf/arts/new/天网大家庭.swf",
+      "frozen_swf_git_blob": "f3e7ea567534ad8869912ffc2ec4a2f03eb1296a",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/天网大家庭.fla",
+          "before_sha256": "5fdd4f08fbe116b737bf0c3f2fe917aa0281ede84a72639e3bb3b3d41523cb9f",
+          "candidate_sha256": "86d6cce817731f0cc954ce99a8114a2c0911e5e1cee25d1caec4aff5f0206f6e"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-ArmsArchai",
+        "敌人-ArmsArius素体",
+        "敌人-ArmsMalakim"
+      ],
+      "actions": {
+        "retain_self_hit": 3
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/天网大家庭.xml",
+          "symbol": "天网大家庭",
+          "linkage": "天网大家庭"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/天网大家庭.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/天网大家庭.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/天网豪华单间.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/天网豪华单间.fla",
+      "publish_settings": "flashswf/arts/new/天网豪华单间.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "天网豪华单间.swf",
+      "actual_output": "flashswf/arts/new/天网豪华单间.swf",
+      "verify_swf": "flashswf/arts/new/天网豪华单间.swf",
+      "frozen_swf_git_blob": "e9aa0c61f5364ecee2d8b465f0dc873eac8aedec",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/天网豪华单间.fla",
+          "before_sha256": "fe3ee6f16dd9877b174e3c685a8950b951a9e0e96578e6a6f7c60be5b5d7079a",
+          "candidate_sha256": "5f798498a41a53a92f825f236d462f3951ea6a7c01ee0393dcd7a51ee2d9940d"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-ArmsArius",
+        "敌人-闪2大机器人"
+      ],
+      "actions": {
+        "retain_self_hit": 2
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/天网豪华单间.xml",
+          "symbol": "天网豪华单间",
+          "linkage": "天网豪华单间"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/天网豪华单间.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/天网豪华单间.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/小绿人人物文件.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/小绿人人物文件.fla",
+      "publish_settings": "flashswf/arts/new/小绿人人物文件.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "小绿人人物文件.swf",
+      "actual_output": "flashswf/arts/new/小绿人人物文件.swf",
+      "verify_swf": "flashswf/arts/new/小绿人人物文件.swf",
+      "frozen_swf_git_blob": "643a3f80d61f31b39557d1cc6d45c6df66abc7d3",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/小绿人人物文件.fla",
+          "before_sha256": "063d8115352f04de81b3303935e747c86b4af498a284313e38c3d899954329bc",
+          "candidate_sha256": "962e04e624a82cfc085001b78c353ef21d23937d0185d53723ea298c26cfc0dd"
+        }
+      ],
+      "changed_linkages": [
+        "主角-文天"
+      ],
+      "actions": {
+        "remove_instance": 1,
+        "retire_frame_full_mouse": 3
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/小绿人人物文件.xml",
+          "symbol": "小绿人人物文件",
+          "linkage": "主角-文天"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/小绿人人物文件.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/小绿人人物文件.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/尾上世莉架.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/尾上世莉架.fla",
+      "publish_settings": "flashswf/arts/new/尾上世莉架.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "尾上世莉架.swf",
+      "actual_output": "flashswf/arts/new/尾上世莉架.swf",
+      "verify_swf": "flashswf/arts/new/尾上世莉架.swf",
+      "frozen_swf_git_blob": "c016d07e64ba6e2e6f443e10a22ca72363c99a44",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/尾上世莉架.fla",
+          "before_sha256": "86e5e985a2e6b00b9f51ef4a1c621f0b6c99bd9ef24b738b7a8483dee78e72d2",
+          "candidate_sha256": "c8dc1328804ed98d4d13f4658d0229e7a9584b06eeaa830e758557f9f37f57ba"
+        }
+      ],
+      "changed_linkages": [
+        "主角-尾上世莉架"
+      ],
+      "actions": {
+        "remove_instance": 1,
+        "retire_frame_full_mouse": 6
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/敌人-尾上世莉架.xml",
+          "symbol": "敌人-尾上世莉架",
+          "linkage": "主角-尾上世莉架"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/尾上世莉架.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/尾上世莉架.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/异形蛋.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/异形蛋.fla",
+      "publish_settings": "flashswf/arts/new/异形蛋.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "异形蛋.swf",
+      "actual_output": "flashswf/arts/new/异形蛋.swf",
+      "verify_swf": "flashswf/arts/new/异形蛋.swf",
+      "frozen_swf_git_blob": "0860512861289ebef293654fe92a08d18c62b901",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/异形蛋.fla",
+          "before_sha256": "0686f60f877d35b0233cfa4d60db58f5a816e8cd2f7e20ebdf839d3b6f765059",
+          "candidate_sha256": "036f6e8ef1aa33405294a6e5177978c7b525e31abd1b50b8038640526cdc5586"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-异形蛋"
+      ],
+      "actions": {
+        "remove_instance": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/敌人-异形蛋.xml",
+          "symbol": "敌人-异形蛋",
+          "linkage": "敌人-异形蛋"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/异形蛋.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/异形蛋.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/彩蛋支线.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/彩蛋支线.fla",
+      "publish_settings": "flashswf/arts/new/彩蛋支线.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "彩蛋支线.swf",
+      "actual_output": "flashswf/arts/new/彩蛋支线.swf",
+      "verify_swf": "flashswf/arts/new/彩蛋支线.swf",
+      "frozen_swf_git_blob": "56f903190c6349b6f94ca7f8f135bfcd3842b4ff",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/彩蛋支线.fla",
+          "before_sha256": "c0e5350a77c0256e99e9bbb15fcb22192754db4b06db355c2513441524e03eb6",
+          "candidate_sha256": "74db581ff690a35d689b0c6a9299094709cb8b9d2b0747d6aa7383b836764412"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-玩具机器人"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/彩蛋支线.xml",
+          "symbol": "彩蛋支线",
+          "linkage": "彩蛋支线"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/彩蛋支线.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/彩蛋支线.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/拼命之王.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/拼命之王.fla",
+      "publish_settings": "flashswf/arts/new/拼命之王.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "拼命之王.swf",
+      "actual_output": "flashswf/arts/new/拼命之王.swf",
+      "verify_swf": "flashswf/arts/new/拼命之王.swf",
+      "frozen_swf_git_blob": "081dcd73dfb1b8fc8d35ec5f61072bf96e837e8b",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/拼命之王.fla",
+          "before_sha256": "6ed690b6db0684abbf106ce1496c0aff58fbd67703cc499700b818154da6d9f3",
+          "candidate_sha256": "43201afd16d2e835537f911804873949ae502b2351de57eb52c08c88fbd13a7e"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-拼命之王"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/敌人-拼命之王.xml",
+          "symbol": "敌人-拼命之王",
+          "linkage": "敌人-拼命之王"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/拼命之王.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/拼命之王.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/柜员女僵尸",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/new/柜员女僵尸/柜员女僵尸.xfl",
+      "publish_settings": "flashswf/arts/new/柜员女僵尸/PublishSettings.xml",
+      "publish_settings_sha256": "66088349e8ef2137f6dda402666010c251ff45ffabd502b9b639897da7d85c6e",
+      "profile_flashFileName": "柜员女僵尸.swf",
+      "actual_output": "flashswf/arts/new/柜员女僵尸.swf",
+      "verify_swf": "flashswf/arts/new/柜员女僵尸.swf",
+      "frozen_swf_git_blob": "67739bf84dfeb287f28e8bcc340184dbb1a67aa3",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/柜员女僵尸/LIBRARY/代码/敌人-柜员女僵尸.xml",
+          "before_sha256": "5b595f4ca135b73075f97956a2d6129762ef124d64a6df8e96b39e9fe9e9988e",
+          "candidate_sha256": "0dd18c9ffa20e93225a9f3184ad69fa6d25802c5e9eea53cb6959548b26aa814"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-柜员女僵尸"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/敌人-柜员女僵尸.xml",
+          "symbol": "敌人-柜员女僵尸",
+          "linkage": "敌人-柜员女僵尸"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/柜员女僵尸/柜员女僵尸.xfl' -PublishOnly -VerifySwf 'flashswf/arts/new/柜员女僵尸.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/武装JK.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/武装JK.fla",
+      "publish_settings": "flashswf/arts/new/武装JK.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "武装JK.swf",
+      "actual_output": "flashswf/arts/new/武装JK.swf",
+      "verify_swf": "flashswf/arts/new/武装JK.swf",
+      "frozen_swf_git_blob": "f0a7d32ecd634fbcd3ab02c3529064246a5606a2",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/武装JK.fla",
+          "before_sha256": "3934584799e50f32647cef02f2265f87db65c9865dc8446c28423155c1dafe72",
+          "candidate_sha256": "932527f81e7b9be7894a834eaec83828e3b23a84bf7585178ed7f92ba52e90d4"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-武装JK"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/敌人-武装JK.xml",
+          "symbol": "敌人-武装JK",
+          "linkage": "敌人-武装JK"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/武装JK.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/武装JK.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/漆黑噤默.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/漆黑噤默.fla",
+      "publish_settings": "flashswf/arts/new/漆黑噤默.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "漆黑噤默.swf",
+      "actual_output": "flashswf/arts/new/漆黑噤默.swf",
+      "verify_swf": "flashswf/arts/new/漆黑噤默.swf",
+      "frozen_swf_git_blob": "cbd0657c4be7d5dafdb9ce079bd6ac2b1c00ddd4",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/漆黑噤默.fla",
+          "before_sha256": "65aef4d5973ea08ad75b77eeb2d8a457f1854376966e8d3cf198913e198fc3ca",
+          "candidate_sha256": "f4ff5d6f86fa3276929efe553422351a9f8bb0ff88b094b97f1de706011d9690"
+        }
+      ],
+      "changed_linkages": [
+        "主角-漆黑噤默",
+        "漆黑噤默"
+      ],
+      "actions": {
+        "remove_instance": 1,
+        "retire_frame_full_mouse": 8
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/漆黑噤默.xml",
+          "symbol": "漆黑噤默",
+          "linkage": "漆黑噤默"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/漆黑噤默.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/漆黑噤默.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/素材库-下水道怪物.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/素材库-下水道怪物.fla",
+      "publish_settings": "flashswf/arts/new/素材库-下水道怪物.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "素材库-下水道怪物.swf",
+      "actual_output": "flashswf/arts/new/素材库-下水道怪物.swf",
+      "verify_swf": "flashswf/arts/new/素材库-下水道怪物.swf",
+      "frozen_swf_git_blob": "fd44d2d58467afa91e374dbeaea5eab81f85c2f5",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/素材库-下水道怪物.fla",
+          "before_sha256": "6a9b83a501e5abbdf372c790ba5a613dcedc77b446679dae71fb5809867664b3",
+          "candidate_sha256": "fcf568e9af0394ce14761db4f28738c65bb86c5654f4bad178efd96a3d50e53e"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-骨刺僵尸"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/素材库-下水道怪物.xml",
+          "symbol": "素材库-下水道怪物",
+          "linkage": "素材库-下水道怪物"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/素材库-下水道怪物.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/素材库-下水道怪物.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/素材库-牛仔支线",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/new/素材库-牛仔支线/素材库-牛仔支线.xfl",
+      "publish_settings": "flashswf/arts/new/素材库-牛仔支线/PublishSettings.xml",
+      "publish_settings_sha256": "a86660e107af391858e07696ec802d2308451ff265b45d3cc47bc0923dd51a07",
+      "profile_flashFileName": "素材库-牛仔支线.swf",
+      "actual_output": "flashswf/arts/new/素材库-牛仔支线.swf",
+      "verify_swf": "flashswf/arts/new/素材库-牛仔支线.swf",
+      "frozen_swf_git_blob": "dcad36d5b7595f1e8464b3dafb7a613ed5f9c10a",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/主角-牛仔.xml",
+          "before_sha256": "5f65232502daab2d46936bc51da8ff29954dbb24a0083f6894217e7b1e9b9c9e",
+          "candidate_sha256": "e0e0a3b8112cae36d9585460a27de5c0601b82f053f3c7f4279a6acfa66a805f"
+        }
+      ],
+      "changed_linkages": [
+        "主角-牛仔",
+        "素材库-牛仔支线"
+      ],
+      "actions": {
+        "retire_frame_full_mouse": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/素材库-牛仔支线.xml",
+          "symbol": "素材库-牛仔支线",
+          "linkage": "素材库-牛仔支线"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/素材库-牛仔支线/素材库-牛仔支线.xfl' -PublishOnly -VerifySwf 'flashswf/arts/new/素材库-牛仔支线.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/素材库-诺亚新敌人",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/new/素材库-诺亚新敌人/素材库-诺亚新敌人.xfl",
+      "publish_settings": "flashswf/arts/new/素材库-诺亚新敌人/PublishSettings.xml",
+      "publish_settings_sha256": "156dc579af0b6593bd65f8f2f3c399bdbb4790b9f666c51b3d96a4f8fd4f0a9d",
+      "profile_flashFileName": "素材库-诺亚新敌人.swf",
+      "actual_output": "flashswf/arts/new/素材库-诺亚新敌人.swf",
+      "verify_swf": "flashswf/arts/new/素材库-诺亚新敌人.swf",
+      "frozen_swf_git_blob": "1f38e46ca800394ffc8588d5bd55306b0a42c961",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/地狱三头/敌人-诺亚地狱三头犬.xml",
+          "before_sha256": "69b5ef60790ab50e2c0f1582c3ca4416cbce2f2c9740ff0369eb1687ef71c009",
+          "candidate_sha256": "f029604bd3d53ecbe1dcbc267b8a4925bbe44f6f54e2a75b59dbcfab43a67e1b"
+        },
+        {
+          "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/怪物通用模板/通用模板，替换掉人物层即可.xml",
+          "before_sha256": "0fd47cf492c31bb9cc3130791bd3e71cf41f69e4af678560a207d2e39ba3182c",
+          "candidate_sha256": "65e091d8ec8540bc11993853aeb6176ad72ab8ca142e1c55ccae868bed65950f"
+        },
+        {
+          "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/方舟收割者/敌人-方舟收割者.xml",
+          "before_sha256": "1f963848047940c1bbbf42fbff5c4990954cb0d2e9bc6471df901cf9a0b232dc",
+          "candidate_sha256": "7ee3319ab7c7f5ab4b4b1e0abc4ab59160cbe751ecf2e5fab16f0184e7a72f54"
+        },
+        {
+          "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/黑铁人马/Symbol 688.xml",
+          "before_sha256": "c39329ea6a2df57351fa47b8cb5885deef2c61ead48572932ed64b6f37f1f33b",
+          "candidate_sha256": "f2bb99ba7539cef1d4f52e6e57aff23813d4f2e68fe48baa7776d1a52b0ac1a4"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-方舟收割者",
+        "敌人-诺亚地狱三头犬",
+        "敌人-黑铁会改造人",
+        "素材库-诺亚新敌人"
+      ],
+      "actions": {
+        "retain_self_hit": 4
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/素材库-诺亚新敌人.xml",
+          "symbol": "素材库-诺亚新敌人",
+          "linkage": "素材库-诺亚新敌人"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/素材库-诺亚新敌人/素材库-诺亚新敌人.xfl' -PublishOnly -VerifySwf 'flashswf/arts/new/素材库-诺亚新敌人.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/蓝环章鱼烧.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/蓝环章鱼烧.fla",
+      "publish_settings": "flashswf/arts/new/蓝环章鱼烧.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "蓝环章鱼烧.swf",
+      "actual_output": "flashswf/arts/new/蓝环章鱼烧.swf",
+      "verify_swf": "flashswf/arts/new/蓝环章鱼烧.swf",
+      "frozen_swf_git_blob": "b49f92e93a929de33f80f896e05c1cfa10ff0231",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/蓝环章鱼烧.fla",
+          "before_sha256": "7df17e4e87efde29cc3e3c2888864a96b5e833e68b89e0b28460a297aeb10d46",
+          "candidate_sha256": "2f9ea77078929fb5b566c7c6cb3065eeaea02368cda5eddfc6bf42357ce6fc4a"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-圣诞白忍",
+        "敌人-方舟妖姬"
+      ],
+      "actions": {
+        "retain_self_hit": 5
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/蓝环章鱼烧.xml",
+          "symbol": "蓝环章鱼烧",
+          "linkage": "蓝环章鱼烧"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/蓝环章鱼烧.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/蓝环章鱼烧.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/蛙型仿生僵尸.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/蛙型仿生僵尸.fla",
+      "publish_settings": "flashswf/arts/new/蛙型仿生僵尸.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "蛙型仿生僵尸.swf",
+      "actual_output": "flashswf/arts/new/蛙型仿生僵尸.swf",
+      "verify_swf": "flashswf/arts/new/蛙型仿生僵尸.swf",
+      "frozen_swf_git_blob": "71efb639a8caf468612cb01ea036fd4e4d6aaf54",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/蛙型仿生僵尸.fla",
+          "before_sha256": "b19124067651341d78e75bd2969eb8f0e980f636aace6613e29efc4e8abc5b56",
+          "candidate_sha256": "8205aa22df5834d86327339b4cd5292433e4ebbd4cfe79b10ce66d68d3ca5029"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-蛙型仿生僵尸"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/敌人-蛙型仿生僵尸.xml",
+          "symbol": "敌人-蛙型仿生僵尸",
+          "linkage": "敌人-蛙型仿生僵尸"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/蛙型仿生僵尸.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/蛙型仿生僵尸.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/诛神奇美拉.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/诛神奇美拉.fla",
+      "publish_settings": "flashswf/arts/new/诛神奇美拉.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "诛神奇美拉.swf",
+      "actual_output": "flashswf/arts/new/诛神奇美拉.swf",
+      "verify_swf": "flashswf/arts/new/诛神奇美拉.swf",
+      "frozen_swf_git_blob": "f2d5c860d328a2193b59027b1de0633f514d58b7",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/诛神奇美拉.fla",
+          "before_sha256": "38c1af7ac8cf672d34e0b7d11f94371ef4314126e5709a2c9f44ab746cd65ecd",
+          "candidate_sha256": "fd8c0c339dfc94b5b101a56b2bdaa5565f0cf75385e23d125a98e17ec6465ac9"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-奇美拉II型",
+        "敌人-奇美拉I型"
+      ],
+      "actions": {
+        "retain_self_hit": 2
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/诛神奇美拉合集.xml",
+          "symbol": "诛神奇美拉合集",
+          "linkage": "敌人-奇美拉I型"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/诛神奇美拉.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/诛神奇美拉.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/诺亚军阀实验体.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/诺亚军阀实验体.fla",
+      "publish_settings": "flashswf/arts/new/诺亚军阀实验体.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "诺亚军阀实验体.swf",
+      "actual_output": "flashswf/arts/new/诺亚军阀实验体.swf",
+      "verify_swf": "flashswf/arts/new/诺亚军阀实验体.swf",
+      "frozen_swf_git_blob": "d1358c54527b7d121f8408b39d66c7e5020ab9df",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/诺亚军阀实验体.fla",
+          "before_sha256": "c6cabf24c6f74300cac004b3003e6094906dd4567fce6e2ad654c54dd9dbaed6",
+          "candidate_sha256": "105f7d54d4fe1eb24f2b36025aa57c16d268ee0d42e95c4026cd1f55131e9604"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-诺亚狙击兵",
+        "敌人-诺亚突击兵",
+        "敌人-诺亚重装兵",
+        "诺亚军阀实验体"
+      ],
+      "actions": {
+        "retain_self_hit": 3
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/诺亚军阀实验体.xml",
+          "symbol": "诺亚军阀实验体",
+          "linkage": "诺亚军阀实验体"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/诺亚军阀实验体.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/诺亚军阀实验体.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/诺艾尔",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/new/诺艾尔/诺艾尔.xfl",
+      "publish_settings": "flashswf/arts/new/诺艾尔/PublishSettings.xml",
+      "publish_settings_sha256": "df8fd1afebfdd632c27c83c07db58cb82ddd43be9c47cdd250351aa123c45ada",
+      "profile_flashFileName": "诺艾尔.swf",
+      "actual_output": "flashswf/arts/new/诺艾尔.swf",
+      "verify_swf": "flashswf/arts/new/诺艾尔.swf",
+      "frozen_swf_git_blob": "3bd1f11e5c507c77118de3655c99b45066cf388f",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/诺艾尔/LIBRARY/怪物通用模板/通用模板，替换掉人物层即可.xml",
+          "before_sha256": "ef882b67745fe0d61ffa596641722570c05fd34f5484aab0ac649e9107e80e8a",
+          "candidate_sha256": "10eb802e35ad4bebdabfefc366ba04a12c254bd8b0096cbecc8ce78509cc3006"
+        },
+        {
+          "path": "flashswf/arts/new/诺艾尔/LIBRARY/敌人-诺艾尔.xml",
+          "before_sha256": "488148ae42e96603b3fa835043df0e6df4c8151294913e1bd7104eb06590beb2",
+          "candidate_sha256": "882b6f49d46ede8ee49387533fc51b13673e51fe24a632e9fee3487c17f4e7fc"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-诺艾尔"
+      ],
+      "actions": {
+        "retain_self_hit": 2
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/敌人-诺艾尔.xml",
+          "symbol": "敌人-诺艾尔",
+          "linkage": "敌人-诺艾尔"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/诺艾尔/诺艾尔.xfl' -PublishOnly -VerifySwf 'flashswf/arts/new/诺艾尔.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/铁枪会支线用素材",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/new/铁枪会支线用素材/铁枪会支线用素材.xfl",
+      "publish_settings": "flashswf/arts/new/铁枪会支线用素材/PublishSettings.xml",
+      "publish_settings_sha256": "b15affe9bf38e008b067e854625b9c4c3d391714af1ff26752227d65581854e1",
+      "profile_flashFileName": "铁枪会支线用素材.swf",
+      "actual_output": "flashswf/arts/new/铁枪会支线用素材.swf",
+      "verify_swf": "flashswf/arts/new/铁枪会支线用素材.swf",
+      "frozen_swf_git_blob": "d82ec7ad235a352d196915ea73f42a79246f32a9",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/铁枪会支线用素材/LIBRARY/盗贼小飞机/敌人-盗贼小飞机.xml",
+          "before_sha256": "a414c691a16ce48cd3f60ea47519a5be6bd547e2953c8446ad4e54e96adec8b6",
+          "candidate_sha256": "636997de281b6bc6ffce18a3f3737be2c2a4cc22277f2daa5ffe7429adb7ef04"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-盗贼小飞机",
+        "铁枪会支线用素材"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/铁枪会支线用素材.xml",
+          "symbol": "铁枪会支线用素材",
+          "linkage": "铁枪会支线用素材"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/铁枪会支线用素材/铁枪会支线用素材.xfl' -PublishOnly -VerifySwf 'flashswf/arts/new/铁枪会支线用素材.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/闪三兄贵.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/闪三兄贵.fla",
+      "publish_settings": "flashswf/arts/new/闪三兄贵.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "闪三兄贵.swf",
+      "actual_output": "flashswf/arts/new/闪三兄贵.swf",
+      "verify_swf": "flashswf/arts/new/闪三兄贵.swf",
+      "frozen_swf_git_blob": "3b49cb514b06dc161cc0a035ff8ba6f43fbf0629",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/闪三兄贵.fla",
+          "before_sha256": "f3ea3d172b6f354dbb5f678d8dab419797c4009764d73c82aaa6d6785aef7bb6",
+          "candidate_sha256": "76d02c2dfa38fc1430c937073f794d9b0b7ce740454d00b4ea9262f4b27e0e39"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-唐头肌肉男",
+        "敌人-灰面肌肉男",
+        "敌人-白面肌肉男",
+        "敌人-黑仔",
+        "闪三兄贵"
+      ],
+      "actions": {
+        "retain_self_hit": 5
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/闪三兄贵.xml",
+          "symbol": "闪三兄贵",
+          "linkage": "闪三兄贵"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/闪三兄贵.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/闪三兄贵.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/阿特拉斯素材.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/阿特拉斯素材.fla",
+      "publish_settings": "flashswf/arts/new/阿特拉斯素材.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "阿特拉斯素材.swf",
+      "actual_output": "flashswf/arts/new/阿特拉斯素材.swf",
+      "verify_swf": "flashswf/arts/new/阿特拉斯素材.swf",
+      "frozen_swf_git_blob": "dd4ca331bd6c117aca9fec417291ff1bac479a0e",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/阿特拉斯素材.fla",
+          "before_sha256": "271ff628dff669b24043e4327a503a4b775537c671f2b205eb15f4a1c7ee74bc",
+          "candidate_sha256": "b318f2b864b5ca7161d0366f4882a43986d850dd7ec5f02b80aa7f2e36df6f5e"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-人修罗",
+        "敌人-杰克霜精",
+        "敌人-王牌霜精",
+        "敌人-邪恶霜精"
+      ],
+      "actions": {
+        "retain_self_hit": 4
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/敌人-杰克霜精.xml",
+          "symbol": "敌人-杰克霜精",
+          "linkage": "敌人-杰克霜精"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/阿特拉斯素材.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/阿特拉斯素材.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/雾人装备调整",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/new/雾人装备调整/雾人装备调整.xfl",
+      "publish_settings": "flashswf/arts/new/雾人装备调整/PublishSettings.xml",
+      "publish_settings_sha256": "93958f87408c82be0aa97866f56b21e4819cf00519ab4e04af77cb5212e3dc88",
+      "profile_flashFileName": "雾人装备调整.swf",
+      "actual_output": "flashswf/arts/new/雾人装备调整.swf",
+      "verify_swf": "flashswf/arts/new/雾人装备调整.swf",
+      "frozen_swf_git_blob": "428466777d857b5be3c98f36199cd0ebc306be7e",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/雾人装备调整/LIBRARY/3.防具/02.军阀重装/0.杂项/Symbol 8.xml",
+          "before_sha256": "387b4fc1f48026c9512cc927d675d793c5834d73bd88847f8e11edccbb17b203",
+          "candidate_sha256": "573d908cd604f1cf3ba6b27f566f98c1b2e4d4046427174ab2a9d37537da0258"
+        }
+      ],
+      "changed_linkages": [],
+      "actions": {
+        "retire_frame_full_mouse": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/雾人调整装备.xml",
+          "symbol": "雾人调整装备",
+          "linkage": "雾人调整装备"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/雾人装备调整/雾人装备调整.xfl' -PublishOnly -VerifySwf 'flashswf/arts/new/雾人装备调整.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/魔神古辛.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/魔神古辛.fla",
+      "publish_settings": "flashswf/arts/new/魔神古辛.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "魔神古辛.swf",
+      "actual_output": "flashswf/arts/new/魔神古辛.swf",
+      "verify_swf": "flashswf/arts/new/魔神古辛.swf",
+      "frozen_swf_git_blob": "c38d10b76a72bb3b777072506131c4e9639e3700",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/魔神古辛.fla",
+          "before_sha256": "931a513a0242ba1dc4cf10046a8a5dddc9c0e86b3a385a0ea5e117d708b92d2c",
+          "candidate_sha256": "1d45b03bfee274a360918f21877a44bdf54e2f90fe12141923b48915014115d6"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-古辛"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/魔神古辛.xml",
+          "symbol": "魔神古辛",
+          "linkage": "魔神古辛"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/魔神古辛.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/魔神古辛.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/魔神格剌西亚拉波斯.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/魔神格剌西亚拉波斯.fla",
+      "publish_settings": "flashswf/arts/new/魔神格剌西亚拉波斯.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "魔神格剌西亚拉波斯.swf",
+      "actual_output": "flashswf/arts/new/魔神格剌西亚拉波斯.swf",
+      "verify_swf": "flashswf/arts/new/魔神格剌西亚拉波斯.swf",
+      "frozen_swf_git_blob": "aae6a38c1371e06698034b9e2782755844b1e5f1",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/魔神格剌西亚拉波斯.fla",
+          "before_sha256": "41634cbfc4a1c1a54bd809e671c79c896d68cb429b333b15f3a414cdbb6412bc",
+          "candidate_sha256": "544b0ec534d80712171f84b16289ab10986c4eca15fe3331cce79fc5fd60a033"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-格剌西亚拉波斯"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/魔神格剌西亚拉波斯.xml",
+          "symbol": "魔神格剌西亚拉波斯",
+          "linkage": "魔神格剌西亚拉波斯"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/魔神格剌西亚拉波斯.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/魔神格剌西亚拉波斯.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/魔神菲尼克斯.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/魔神菲尼克斯.fla",
+      "publish_settings": "flashswf/arts/new/魔神菲尼克斯.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "魔神菲尼克斯.swf",
+      "actual_output": "flashswf/arts/new/魔神菲尼克斯.swf",
+      "verify_swf": "flashswf/arts/new/魔神菲尼克斯.swf",
+      "frozen_swf_git_blob": "b2faf330b6a8389a102ec2b0dc0a28b57ce646c3",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/魔神菲尼克斯.fla",
+          "before_sha256": "aed0f4d5ebb3c81a4133a5f0e6bf27d43cc495a541e5704e61acfc39ed66cb57",
+          "candidate_sha256": "833ede65ab9eab08d4e2791e41a3870d060188a9adf5d2dc059ab546676bdb0c"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-凤凰眷属刺客",
+        "敌人-凤凰眷属火炮兵",
+        "敌人-凤凰眷属火狗",
+        "敌人-凤凰眷属火精灵",
+        "敌人-凤凰眷属盾兵",
+        "敌人-凤凰眷属赤焰",
+        "敌人-凤凰眷属远程刀兵",
+        "敌人-凤凰眷属铁甲",
+        "敌人-凤凰眷属飞行",
+        "敌人-凤凰眷属飞行小型"
+      ],
+      "actions": {
+        "retain_self_hit": 10
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/魔神菲尼克斯.xml",
+          "symbol": "魔神菲尼克斯",
+          "linkage": "魔神菲尼克斯"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/魔神菲尼克斯.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/魔神菲尼克斯.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/魔神锡蒙利.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/魔神锡蒙利.fla",
+      "publish_settings": "flashswf/arts/new/魔神锡蒙利.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "魔神锡蒙利.swf",
+      "actual_output": "flashswf/arts/new/魔神锡蒙利.swf",
+      "verify_swf": "flashswf/arts/new/魔神锡蒙利.swf",
+      "frozen_swf_git_blob": "7c7bb50d59e09844e6606822bc3b6f32491e1e5e",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/魔神锡蒙利.fla",
+          "before_sha256": "d728cc44ce92ca69b71ac23ccff3bce3dd5eb6acfaa910183d61cd6dbd48f469",
+          "candidate_sha256": "d6f88ba30b06a1cc449b79fe35844d36be2b5a35580312660188e2deb6dd3530"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-恶魔骑士",
+        "敌人-火焰骑士",
+        "敌人-黑炎骑士"
+      ],
+      "actions": {
+        "retain_self_hit": 3
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/魔神锡蒙利.xml",
+          "symbol": "魔神锡蒙利",
+          "linkage": "魔神锡蒙利"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/魔神锡蒙利.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/魔神锡蒙利.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/鳄嘴兽人.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/鳄嘴兽人.fla",
+      "publish_settings": "flashswf/arts/new/鳄嘴兽人.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "鳄嘴兽人.swf",
+      "actual_output": "flashswf/arts/new/鳄嘴兽人.swf",
+      "verify_swf": "flashswf/arts/new/鳄嘴兽人.swf",
+      "frozen_swf_git_blob": "8f0171081940f7dec888f27b2bbce06a70fe64c6",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/鳄嘴兽人.fla",
+          "before_sha256": "daa25a7750610aaba23792de496e208c46bd7f9e345864eece3d6500b36e67de",
+          "candidate_sha256": "19094e1b029d7c77604d54ab1dd2916b0c793b73c1ffe0847c22d23c063a47fe"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-鳄嘴兽人"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/敌人-鳄嘴兽人.xml",
+          "symbol": "敌人-鳄嘴兽人",
+          "linkage": "敌人-鳄嘴兽人"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/鳄嘴兽人.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/鳄嘴兽人.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/new/齐天大圣.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/new/齐天大圣.fla",
+      "publish_settings": "flashswf/arts/new/齐天大圣.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "齐天大圣.swf",
+      "actual_output": "flashswf/arts/new/齐天大圣.swf",
+      "verify_swf": "flashswf/arts/new/齐天大圣.swf",
+      "frozen_swf_git_blob": "f9e62b974dc83a27b55ea85799b3a8fc91cf01e6",
+      "source_files": [
+        {
+          "path": "flashswf/arts/new/齐天大圣.fla",
+          "before_sha256": "76e5feb35e1979a785111dc4693d18f29659be93884df636dc244ef62539552e",
+          "candidate_sha256": "656bfd7ce3bcbe76b5a43a8a61abb58fbaddf6a4352fbf32b299511f5ff30841"
+        }
+      ],
+      "changed_linkages": [
+        "敌人-齐天大圣"
+      ],
+      "actions": {
+        "retain_self_hit": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "flashswf/arts/things-new.fla",
+          "consumer_member": "LIBRARY/敌人-齐天大圣.xml",
+          "symbol": "敌人-齐天大圣",
+          "linkage": "敌人-齐天大圣"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/new/齐天大圣.fla' -PublishOnly -VerifySwf 'flashswf/arts/new/齐天大圣.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/things0",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/things0/things0.xfl",
+      "publish_settings": "flashswf/arts/things0/PublishSettings.xml",
+      "publish_settings_sha256": "154a0d24291de6abdf45799604b7f2b22811426be077e0cc7466df7b25ccfa13",
+      "profile_flashFileName": "things0.swf",
+      "actual_output": "flashswf/arts/things0.swf",
+      "verify_swf": "flashswf/arts/things0.swf",
+      "frozen_swf_git_blob": "fa0014eeb90a08f06706d4b0b9a117d05e1e0446",
+      "source_files": [
+        {
+          "path": "flashswf/arts/things0/LIBRARY/sprite/主角-女（弃用）.xml",
+          "before_sha256": "fe4f711711064b3e24afce74818f14a3a4ee51637161d7371a9d65a9f27b9d81",
+          "candidate_sha256": "46d60abcafdce8ca7fef4d20f7ec986c06e7cd4ce3593fca61db61259797a0b5"
+        },
+        {
+          "path": "flashswf/arts/things0/LIBRARY/sprite/佣兵npc.xml",
+          "before_sha256": "6a4c4b192f832f9ad1b9c41c014230093910eaf525dbc61ba4f70f943e76746d",
+          "candidate_sha256": "817574354d1c32c2c5c24747e94b7cffd324f460726065c0dee69189c0db6316"
+        },
+        {
+          "path": "flashswf/arts/things0/LIBRARY/主角-男.xml",
+          "before_sha256": "ec7c72561fd3e61bc7c9e1cbe1b8a931faf608b38cf5ca4d25c14ea51bae4f0e",
+          "candidate_sha256": "bbfbb20de412fa007d96b237b6392f0c77ebf0dcd3d501aeb47988fe92d4d66d"
+        }
+      ],
+      "changed_linkages": [
+        "主角-男",
+        "佣兵npc",
+        "加载MC库-00"
+      ],
+      "actions": {
+        "remove_instance": 2,
+        "retire_frame_full_mouse": 8
+      },
+      "consumers": [
+        {
+          "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+          "consumer_member": "LIBRARY/import/arts/加载MC库-00.xml",
+          "symbol": "import/arts/加载MC库-00",
+          "linkage": "加载MC库-00"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/things0/things0.xfl' -PublishOnly -VerifySwf 'flashswf/arts/things0.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/things1",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/things1/things1.xfl",
+      "publish_settings": "flashswf/arts/things1/PublishSettings.xml",
+      "publish_settings_sha256": "b5d07afdc5d5dfce834f5a58c0f6b9bfe97986aed2cb3a9287890e538441822a",
+      "profile_flashFileName": "things1.swf",
+      "actual_output": "flashswf/arts/things1.swf",
+      "verify_swf": "flashswf/arts/things1.swf",
+      "frozen_swf_git_blob": "b4d40cadc2be080eb3f1479ad9bf07d174e26502",
+      "source_files": [
+        {
+          "path": "flashswf/arts/things1/LIBRARY/敌人-boss大僵尸.xml",
+          "before_sha256": "38dbf9145e804865acd79f7598c34e8f8dfe81da9853142db40788221a61649f",
+          "candidate_sha256": "6643e215cc6574edd7ab84279b94ef8c432cb59b70fc03317d24e930638b4c30"
+        },
+        {
+          "path": "flashswf/arts/things1/LIBRARY/敌人-忍者BOSS.xml",
+          "before_sha256": "4b279969354486387aa01b03fda0b2123a2dcc98f679aaedcb74b8f6973f258b",
+          "candidate_sha256": "2f96ae0834200a5ca727e0af5a13d528ba511178552b4bf157f79f8eded15a8d"
+        },
+        {
+          "path": "flashswf/arts/things1/LIBRARY/敌人-终结者T800.xml",
+          "before_sha256": "25788a381a1a35b12b6d7755f95b5053796e533234a83c9e0dcc79d6baad82c1",
+          "candidate_sha256": "ed04ca2d5161c6690f9970617134fd59b2c05380d82bc963dfd5cfc944b94a39"
+        }
+      ],
+      "changed_linkages": [
+        "加载mc库1",
+        "敌人-boss大僵尸",
+        "敌人-忍者BOSS",
+        "敌人-终结者T800"
+      ],
+      "actions": {
+        "retain_self_hit": 4
+      },
+      "consumers": [
+        {
+          "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+          "consumer_member": "LIBRARY/import/arts/加载mc库1.xml",
+          "symbol": "import/arts/加载mc库1",
+          "linkage": "加载mc库1"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/things1/things1.xfl' -PublishOnly -VerifySwf 'flashswf/arts/things1.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/things2",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/things2/things2.xfl",
+      "publish_settings": "flashswf/arts/things2/PublishSettings.xml",
+      "publish_settings_sha256": "e991f34ea2be2dabaedeed1813c5ee500b3143334fa1585e0e84d9b3cfd4d076",
+      "profile_flashFileName": "things2.swf",
+      "actual_output": "flashswf/arts/things2.swf",
+      "verify_swf": "flashswf/arts/things2.swf",
+      "frozen_swf_git_blob": "f6b68bc96bd462e3f17447f74b66b7d630a91b07",
+      "source_files": [
+        {
+          "path": "flashswf/arts/things2/LIBRARY/敌人-异形女王-联机版.xml",
+          "before_sha256": "e8e3df450f1317cae4969e90a4b9b49ba21a316c8aaeeb3393aa5dc9a230a481",
+          "candidate_sha256": "8b9bcdbc92d6def5bfe91605e111254c6b3532c532a056831893ba13e9d2f47d"
+        },
+        {
+          "path": "flashswf/arts/things2/LIBRARY/敌人-红色铁血战士.xml",
+          "before_sha256": "e43208c93226aa0e9d4596a7f3e835853ffe5c32760f4479dc62e3f3d71aaf65",
+          "candidate_sha256": "4803022c2697f1fcbaa181c5b10c7f8e093cae8e8f1a3a6d9c0ea38970d12f5d"
+        },
+        {
+          "path": "flashswf/arts/things2/LIBRARY/敌人-铁血小飞机.xml",
+          "before_sha256": "084024d8165228bc46206df761f2cdb32a2166d634cc08539351db05b246efa3",
+          "candidate_sha256": "cf002a7e47fc29f15ec604b242998728493696204cfbd2d65cf116c0ca05eb1f"
+        },
+        {
+          "path": "flashswf/arts/things2/LIBRARY/敌人-黄色铁血战士.xml",
+          "before_sha256": "1d6afb0424ca029dc1dd4aac88a93f55a87ca95ac014a546070c698f69d0875c",
+          "candidate_sha256": "b9e1f36fcd1943c8bce53f3cde00482e7be160436679d79cd27412410e8d0a39"
+        }
+      ],
+      "changed_linkages": [
+        "加载mc库-2",
+        "敌人-红色铁血战士",
+        "敌人-铁血小飞机",
+        "敌人-黄色铁血战士"
+      ],
+      "actions": {
+        "retain_self_hit": 4
+      },
+      "consumers": [
+        {
+          "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+          "consumer_member": "LIBRARY/import/arts/加载mc库-2.xml",
+          "symbol": "import/arts/加载mc库-2",
+          "linkage": "加载mc库-2"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/things2/things2.xfl' -PublishOnly -VerifySwf 'flashswf/arts/things2.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/things5",
+      "format": "XFL",
+      "compile_target": "flashswf/arts/things5/things5.xfl",
+      "publish_settings": "flashswf/arts/things5/PublishSettings.xml",
+      "publish_settings_sha256": "990b5fc2f4c9fb391e28f340a7aac775932d6aed7c8341dc69baa3463c259aee",
+      "profile_flashFileName": "things5.swf",
+      "actual_output": "flashswf/arts/things5.swf",
+      "verify_swf": "flashswf/arts/things5.swf",
+      "frozen_swf_git_blob": "846ef1007f78124435814606a1c61007c4c377ec",
+      "source_files": [
+        {
+          "path": "flashswf/arts/things5/LIBRARY/敌人-暴走兽化改造僵尸.xml",
+          "before_sha256": "291d24fc26caedd58bc10753fe1438775ed3564482cb7256087e13ab41de75f8",
+          "candidate_sha256": "17eb990f194fa5afde3dfe659aea54d76a6f59d35b734655efb86f8381e5f20f"
+        },
+        {
+          "path": "flashswf/arts/things5/LIBRARY/敌人-暴走基因虫.xml",
+          "before_sha256": "c35017a3c0028d0693697e28abd745193738e5b4903b9b9d231681021d969ecd",
+          "candidate_sha256": "25f120578b786119414c794d362644b6b4fba725733f36f300d3ccde4d0cc8a2"
+        },
+        {
+          "path": "flashswf/arts/things5/LIBRARY/敌人-暴走尸母.xml",
+          "before_sha256": "c745842475c75dd5cd6295c95c7471d8c07b7b3c13c939c7c75883c7327c3441",
+          "candidate_sha256": "22010d2dc5b215713eb66ca9740417d442b70b2955046e3f763fb2f22b438eb0"
+        },
+        {
+          "path": "flashswf/arts/things5/LIBRARY/敌人-暴走改造僵尸.xml",
+          "before_sha256": "f9bc7c19710519362826d605c6f9c8a25afcfb4780279d94b301c3790c20b4a8",
+          "candidate_sha256": "8e24dc6c05c7d9dbce672c0d700dc2683660fdcbcef00b577fe5c391655a6fca"
+        },
+        {
+          "path": "flashswf/arts/things5/LIBRARY/敌人-暴走爆炸僵尸.xml",
+          "before_sha256": "cc2cd76b47a1dce086b17ad940a2c34d90293de64315710772d1d1571701a743",
+          "candidate_sha256": "7c2512f3097beecce22619826bec332bcf077565c97dcc9a84876c235da25968"
+        },
+        {
+          "path": "flashswf/arts/things5/LIBRARY/敌人-暴走重型改造僵尸.xml",
+          "before_sha256": "094a1437e842c2917b7aa03c4e395116051519116df4c53622264b5ad7ff0a7b",
+          "candidate_sha256": "13ebbb77d79a587281652a95749850dad8c8f8d31b881ca9e35c68a316586d0e"
+        }
+      ],
+      "changed_linkages": [
+        "加载mc库-黑铁会"
+      ],
+      "actions": {
+        "retain_self_hit": 6
+      },
+      "consumers": [
+        {
+          "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+          "consumer_member": "LIBRARY/import/arts/加载mc库-黑铁会.xml",
+          "symbol": "import/arts/加载mc库-黑铁会",
+          "linkage": "加载mc库-黑铁会"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/things5/things5.xfl' -PublishOnly -VerifySwf 'flashswf/arts/things5.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/things6.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/things6.fla",
+      "publish_settings": "flashswf/arts/things6.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "things6.swf",
+      "actual_output": "flashswf/arts/things6.swf",
+      "verify_swf": "flashswf/arts/things6.swf",
+      "frozen_swf_git_blob": "93af5867c22fa1514577cd0d5f535322b7810620",
+      "source_files": [
+        {
+          "path": "flashswf/arts/things6.fla",
+          "before_sha256": "c306451fa3f8775e81427839d320def8c849a484b6326e6520996f4b7b0002d8",
+          "candidate_sha256": "ea3d410a44a55f5949e1f96bf2d9b42fbd10b6e166643b8affb02c7fe72afe12"
+        }
+      ],
+      "changed_linkages": [
+        "加载mc库-方舟卫士"
+      ],
+      "actions": {
+        "retain_self_hit": 3
+      },
+      "consumers": [
+        {
+          "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+          "consumer_member": "LIBRARY/import/arts/加载mc库-方舟卫士.xml",
+          "symbol": "import/arts/加载mc库-方舟卫士",
+          "linkage": "加载mc库-方舟卫士"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/things6.fla' -PublishOnly -VerifySwf 'flashswf/arts/things6.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/arts/things7.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/arts/things7.fla",
+      "publish_settings": "flashswf/arts/things7.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "things7.swf",
+      "actual_output": "flashswf/arts/things7.swf",
+      "verify_swf": "flashswf/arts/things7.swf",
+      "frozen_swf_git_blob": "4d2f7f8de97971d1ff64ede172dd09c18bf7ccd1",
+      "source_files": [
+        {
+          "path": "flashswf/arts/things7.fla",
+          "before_sha256": "3c3cb1eac68d6193d01fa44e4f6b11fa10e65ce0b3531a665ed6848ce1dd31a9",
+          "candidate_sha256": "83b1eba5bc46174e3a2270ce1d03528c657739f31d810e71768ed2c1fe24e04c"
+        }
+      ],
+      "changed_linkages": [
+        "加载mc库-things7",
+        "敌人-不死亲卫队",
+        "敌人-不死兽人",
+        "敌人-忍者兵",
+        "敌人-拟态投影",
+        "敌人-方舟妖姬原版素材",
+        "敌人-方舟巨人兵",
+        "敌人-方舟白虎兵",
+        "敌人-波斯弓兵",
+        "敌人-波斯步兵",
+        "敌人-软化僵尸"
+      ],
+      "actions": {
+        "retain_self_hit": 10
+      },
+      "consumers": [
+        {
+          "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+          "consumer_member": "LIBRARY/import/arts/加载mc库-things7.xml",
+          "symbol": "import/arts/加载mc库-things7",
+          "linkage": "加载mc库-things7"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/arts/things7.fla' -PublishOnly -VerifySwf 'flashswf/arts/things7.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    },
+    {
+      "source_project": "flashswf/levels/wuxianguotu_1.fla",
+      "format": "FLA",
+      "compile_target": "flashswf/levels/wuxianguotu_1.fla",
+      "publish_settings": "flashswf/levels/wuxianguotu_1.fla::PublishSettings.xml",
+      "publish_settings_sha256": null,
+      "profile_flashFileName": "wuxianguotu_1.swf",
+      "actual_output": "flashswf/levels/wuxianguotu_1.swf",
+      "verify_swf": "flashswf/levels/wuxianguotu_1.swf",
+      "frozen_swf_git_blob": "a52141ea5a6893f5e11c94f24c1ed9f613a55f2f",
+      "source_files": [
+        {
+          "path": "flashswf/levels/wuxianguotu_1.fla",
+          "before_sha256": "9aa6f88042b831395e0e4e5fc8c20faedc471c45d69fd84a3ef4e75df71910c7",
+          "candidate_sha256": "9c5e18cac0c5bf9945d7d909ade175fed25b49cf62b413fe1a1f0179e7a14c34"
+        }
+      ],
+      "changed_linkages": [
+        "wuxianguotu_1"
+      ],
+      "actions": {
+        "retire_frame_full_mouse": 1
+      },
+      "consumers": [
+        {
+          "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+          "consumer_member": "LIBRARY/import/关卡地图/wuxianguotu_1.xml",
+          "symbol": "import/关卡地图/wuxianguotu_1",
+          "linkage": "wuxianguotu_1"
+        }
+      ],
+      "consumer_recompile_required": false,
+      "consumer_reason": "RSL import URL, exported linkage and timeline interface are unchanged; rebuild this producer and restart/reload consumers for native validation.",
+      "compile_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flashswf/levels/wuxianguotu_1.fla' -PublishOnly -VerifySwf 'flashswf/levels/wuxianguotu_1.swf' -TimeoutSeconds 240",
+      "compile_status": "pending_CS6",
+      "native_status": "pending_FP20_Host",
+      "candidate_swf_sha256": null,
+      "compiler_evidence": null
+    }
+  ],
+  "logic_artifact_set": {
+    "source_scope": "Reviewed AS2 production frame/class dependencies; see source_changes and as2-inventory.json.",
+    "source_changes": [
+      {
+        "path": "scripts/引擎/引擎_lsy_常数.as",
+        "before_sha256": "e1867b56e14ca372fce9ba56ce0ce402a438d93192f978fd83901a5c0aa734fa",
+        "candidate_sha256": "054292373df3eec806ff43fa207f6e2b65183d257288801de08b5cdd53132382",
+        "direct_owner": "boot",
+        "direct_output": "scripts/asLoaderLogic.swf",
+        "ownership_evidence": "asLoaderManifest/frame2.as -> definition frames -> boot"
+      },
+      {
+        "path": "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+        "before_sha256": "46d3b08b1b2ddd8ea5a63422418539a59bc96a8b28bcc6f252db54b38d100b6b",
+        "candidate_sha256": "90cd74116423c9b3edcf889a4b9c34d4c8b0616a5ac8255fcd207a3fb4b3a384",
+        "direct_owner": "boot",
+        "direct_output": "scripts/asLoaderLogic.swf",
+        "ownership_evidence": "asLoaderManifest/frame36.as -> definition frames -> boot"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+        "before_sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+        "candidate_sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+        "direct_owner": "shared",
+        "direct_output": "scripts/asLoaderShared.swf",
+        "ownership_evidence": "tools/asloader-modules.json shared.classes"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+        "before_sha256": "225be942c903f61299080c0e3a46f3204e91bf35e45680da6ed161b445c490dc",
+        "candidate_sha256": "8a4d5a0b3e40fc0b84df36659c23e286ff822001cb9c3a105756bf3d17b2e182",
+        "direct_owner": "shared",
+        "direct_output": "scripts/asLoaderShared.swf",
+        "ownership_evidence": "tools/asloader-modules.json shared.classes"
+      }
+    ],
+    "catalog_sha256": "f984894bf5876e23ba40c4080b6f9092070e25dc44972618e659c92c8406ca3c",
+    "entry": "scripts/publish-asloader-modules.ps1",
+    "outputs": [
+      "scripts/asLoader.swf",
+      "scripts/asLoaderLogic.swf",
+      "scripts/asLoaderShared.swf"
+    ],
+    "plan_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/publish-asloader-modules.ps1 -PlanOnly",
+    "build_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/publish-asloader-modules.ps1",
+    "rule": "Use the existing three-bundle publisher as one artifact set; do not publish a single catalog XFL independently.",
+    "compile_status": "pending_CS6",
+    "candidate_set_identity": null
+  },
+  "no_source_change_no_rebuild": [
+    "CRAZYFLASHER7MercenaryEmpire.swf",
+    "flashswf/arts/things.swf",
+    "flashswf/arts/things-new.swf"
+  ],
+  "source_missing_blockers": [
+    "flashswf/arts/new/军阀火焰兵.swf"
+  ],
+  "source_parse_exceptions": [
+    {
+      "project": "flashswf/arts/new/收割者无人机",
+      "category": "E",
+      "parse_failures": [
+        {
+          "member": "DOMDocument.xml",
+          "error": "invalid character in attribute value, line 86, column 42 (<string>, line 86)"
+        },
+        {
+          "member": "LIBRARY/sprite 96 (￧�ￍ￭￺￿垿￧ﾷ￹￨﾿ﾟ￦ﾗﾠ￤ﾺﾺ￦ﾜﾺ).xml",
+          "error": "invalid character in attribute value, line 1, column 130 (<string>, line 1)"
+        }
+      ],
+      "profile_output": "flashswf/arts/new/收割者无人机最终版.swf",
+      "source_index_alias": "flashswf/arts/new/收割者无人机.swf",
+      "both_outputs_tracked": false,
+      "reason": "Damaged, unloaded export/remnant: neither output/alias enters the main RSL graph or exact data/scripts load references; neither SWF is tracked in the frozen tree. Do not count these 2 XML documents as successfully parsed.",
+      "current_unit": {
+        "id": 359,
+        "key": "诺亚.ArkReaper.友军",
+        "spritename": "敌人-方舟收割者",
+        "valid_author": "flashswf/arts/new/素材库-诺亚新敌人",
+        "valid_member": "LIBRARY/方舟收割者/敌人-方舟收割者.xml",
+        "valid_author_reachable": true
+      }
+    }
+  ],
+  "test_only_artifacts": [
+    {
+      "source": "scripts/类定义/org/flashNight/arki/scene/BattleDoorRuntimeTest.as",
+      "candidate_sha256": "4a708c31bff4fff730363873761d655d7b9b5650f058233367275d865eab6002",
+      "runner": "scripts/run-battle-door-runtime-tests.ps1",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-battle-door-runtime-tests.ps1",
+      "output": "scripts/TestLoader.swf",
+      "production_artifact": false,
+      "expected": "fresh compiled Resident/Shared loaded; Tests Passed: 58; Tests Failed: 0",
+      "status": "pending_CS6_native_focused"
+    }
+  ],
+  "native_oracle": {
+    "source": "tools/legacy-mouse-retirement/native-fixture/movie/NativeButtonOracle.xfl",
+    "output": "tools/legacy-mouse-retirement/native-fixture/NativeButtonOracle.swf",
+    "production_artifact": false,
+    "compile_status": "pending_CS6",
+    "execution_status": "pending_FP20"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "cfn438.retained-projects.v1",
+  "projects": {
+    "flashswf/arts/new/剑道社长.fla": {
+      "category": "E",
+      "reason": "No main-reachable RSL import or explicit data/scripts SWF load; no units spritename.",
+      "evidence": [
+        "docs/reports/CFN-438/scope-reachability.json"
+      ]
+    },
+    "flashswf/arts/new/方舟妖姬新.fla": {
+      "category": "E",
+      "reason": "No main-reachable import/load; current enemy is owned by 蓝环章鱼烧.fla::A.个人编辑单位/敌人-方舟妖姬.",
+      "evidence": [
+        "docs/reports/CFN-438/scope-reachability.json"
+      ]
+    },
+    "flashswf/arts/new/诺亚试验体-A兵团.fla": {
+      "category": "E",
+      "reason": "No main-reachable RSL import or explicit data/scripts SWF load; no units spritename.",
+      "evidence": [
+        "docs/reports/CFN-438/scope-reachability.json"
+      ]
+    },
+    "flashswf/arts/公共素材位3.fla": {
+      "category": "E",
+      "reason": "Unloaded duplicate author source; current 兽化变种/巨臂僵尸 owned by 3XD做的npc XFL.",
+      "evidence": [
+        "docs/reports/CFN-438/scope-reachability.json"
+      ]
+    },
+    "flashswf/arts/renew/things.fla": {
+      "category": "E",
+      "reason": "Historical reconstruction outside current main-to-art RSL graph; current author is flashswf/arts/things XFL.",
+      "evidence": [
+        "docs/reports/CFN-438/scope-reachability.json"
+      ]
+    },
+    "flashswf/arts/new/收割者无人机": {
+      "category": "E",
+      "reason": "Damaged historical export backup, not in the 94 reachable RSL author projects; neither 收割者无人机最终版.swf nor 收割者无人机.swf is loaded. Current units id359 ArkReaper uses loaded 素材库-诺亚新敌人/方舟收割者 source. Two pre-existing U+FFFF XML parse failures retained.",
+      "evidence": [
+        "docs/reports/CFN-438/scope-reachability.json"
+      ]
+    }
+  }
+}

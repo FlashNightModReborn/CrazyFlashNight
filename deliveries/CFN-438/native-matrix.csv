@@ -1,0 +1,39 @@
+﻿id,category,producer_or_scene,action,expected,boundary,evidence_status
+F01,原生夹具,A无遮挡 / C删除实例,点击金色Drop中心,Drop原生onPress、domain、syntheticCredit各1；重击credit仍1,夹具内存计数，不代表生产到账,pending_native
+F02,原生夹具,B透明历史Button,点击被Cover覆盖的Drop中心,Cover=1；Drop onPress/domain/credit均0,证实native阻挡；未改运行时enabled/深度,pending_native
+F03,原生夹具,D有效Button,点击被有效业务Cover覆盖的Drop中心,business=1；Drop onPress/domain/credit均0,有效业务负向样本,pending_native
+F04,原生夹具,E键四列对照,R复位，1至4选择，每列按E一次,每列合成domain/credit各1，nativeDropPress=0,与生产E准入不同，不能独立证明H1,pending_native
+P01,原始故障,地铁站隧道 / ID484 Pig,静止Pig与落稳单件道具重叠；点击物品中心,无其他有效交互者时Drop onPress进入、pickup进入、实到账一次,记录关卡子图/坐标/朝向/帧/深度/候选SWF哈希,pending_native
+P02,原始故障,地铁站隧道 / Pig移动,Pig跨过物品；在站立和移动姿态分别单击,纯废弃Button不再抢占；拒绝需区分具体准入门,不能只凭物品消失判成功,pending_native
+P03,原始故障,Pig前后和X错位,完全重叠、部分重叠、前后错位各点击可见落点,点击是否有效与实际native命中一致；不扩大拾取范围,实际捕获X/Z/父矩阵，不能只看Y,pending_native
+H01,同族,主角-男及主角-女,自身站在掉落物上；各武器站立/移动代表帧单击,已退役纯Button不阻挡；collision area和动画不变,按asset-mutations映射主角源,pending_native
+H02,同族,出战人形佣兵 / 剧情友军,选同主角模板两类生产入口各一个覆盖道具,去废弃详细菜单命中；AI/命令/集中攻击仍正常,不能按友敌标志统一退役,pending_native
+H03,同族保留,混合Button的大体型怪物 / BOSS,正常AI状态和#change控制状态分别点击其身体,旧全鼠标攻击/光标不再执行；受控存活单位自击仍进入原被击帧,保留Button可能继续挡后方道具，按D6是已知保留边界,pending_native
+H04,新增资产,T600三外观及损毁变体,各外观挑一个实际投送并切换正常/损毁态,生成源不复活旧全鼠标职责；保留自击/碰撞/动作合同,须核对实际新编Codex终结者素材SWF,pending_native
+H05,新增资产,Codex蛮蛮复制链,实际生成蛮蛮及其代表动作,无复制来的历史全鼠标职责；有效交互及可见绘制不变,从源生成再发布验证,pending_native
+H06,同族生命周期,倒地/死亡仍可见单位,在倒地、血腥死等仍显示的帧检查后方道具,纯废弃Button无再实例化；混合有效Button按分类保留,不得为通过修改血量、动作长度或碰撞,pending_native
+L01,生命周期,装备/装扮刷新,通过现役装备入口刷新后再点击脚下道具,无纯废弃Button复生；人物投影ready及输入身份正常,当前刷新不再强跳494；记录实际safeFrame,pending_native
+L02,生命周期,离开/返回原Button帧段,在隔离原生样本及可达生产动作中离开并返回,源头删除的实例不重生，非目标动作标签/跨度相同,不得用直接跳危险血腥死帧覆盖玩家存档,pending_native
+L03,生命周期,复活/变形/同名重建,使用现役复活/变形/换图路径，旧鼠标按下跨切换,无旧实体接管新输入，无迟到/双提交,记录scene/actor identity和input epoch,pending_native
+L04,生命周期,卸载/重进地铁站隧道,完成过图和重进，再测Pig重叠,持续成立；资产源未被编辑器缓存或旧SWF覆盖,记录标准加载路径和SWF identity,pending_native
+B01,有效交互,真实NPC任务/商店/技能/合成菜单,对象与道具重叠后分别单击并完成/取消业务,仍打开原有效功能；同一次点击不顺便领取背后物品,NPC功能菜单与已废弃详细菜单区分,pending_native
+B02,有效交互,待雇佣兵,与道具重叠后打开雇佣，取消和确认各一轮,原业务资格及一次扣费/入队正常；无穿透拾取,仅隔离测试槽，不能覆盖玩家队伍,pending_native
+B03,有效交互,招募战宠,与道具重叠后招募/拒绝条件各一轮,保留原生业务Button与原资格；无同击后方领取,按战宠真实生成入口,pending_native
+B04,有效交互,场景门,接近/高亮/按E/过门及持键跨图,门使用现役统一输入/跨图承接；无旧全鼠标自动走门,配合BattleDoor source/native测试,pending_native
+B05,有效交互,资源箱/普通可交互元件,与地面多件重叠，鼠标或E各执行一次,箱体原优先级不变；当前已消费交互不级联后方拾取,保留BoxInteractionArbiter契约,pending_native
+K01,拾取,无遮挡 / 多件重叠,单击最上层物品；释放后第二次单击,每次只对实际native赢家提交；不把鼠标改成批量,逐次核对实体ID和账本,pending_native
+K02,拾取,飞出与落稳,飞行中及落稳后分别点击同落物,保持原资格和area生命周期；落稳后可领取,记录在飞状态和原生area有效帧,pending_native
+K03,拾取,满包与零收益,满包道具和可领取货币同屏,零效果拒绝不吞实体；未知/部分写入不重放,提示不是到账证据,pending_native
+K04,拾取,金钱 / K点,各生成可识别数量并单次/重复单击,实到账一次、正确币种/数量、dirty/事务回执一致,不以loot feed显示数量替代持久权威,pending_native
+K05,拾取,一次性领取ID,同ID副本、已领取重进、重复点击,最多一次实际收益；已占用/未知写状态不能因换UI解除,复用#373/#381既有回归,pending_native
+K06,拾取,快捷装备,组合键单击装备，成功与被拒各一轮,装备与库存只提交一次，投影/攻击模式按原合同恢复,刷新装扮同时覆盖L01,pending_native
+K07,拾取,E键近距排序/批量,多距离/同距离索引、满包/未知写、长按重复,距离及稳定索引排序不变；遇未知/部分写及时停止,鼠标保持单件，E保持现役批量,pending_native
+I01,输入安全,手动暂停,手动暂停后单击可拾取物，再试E,鼠标按现役PauseManager允许边界；E仍服从暂停合同,不能把所有暂停统一判为禁止鼠标,pending_native
+I02,输入安全,claim/奖励等待/属性故障锁,各类现役暂停owner逐项覆盖,按PauseManager及资产门拒绝；恢复需精确owner/票据,不得用关闭面板/清flag解锁未知写,pending_native
+I03,输入安全,过场/对白,对白/过场期间覆盖物品并点击，结束后新点击,阻断期不提交，结束只接收新的合法输入,检测幽灵点击和旧按下,pending_native
+I04,输入安全,NativeHud/Web遮挡,鼠标在HUD/Web覆盖区单击或拖拽，关闭后再点击,业务层不穿透；关闭不回放旧点击,与#353/#414当前权威兼容,pending_native
+I05,输入安全,失焦/持键返回,鼠标按下后切外部窗口，松开/持键返回各一轮,无错误提交，恢复后的新点击可用,记录真实前台与输入来源,pending_native
+I06,输入安全,跨图与迟到输入,按下到释放期间过图，旧事件晚到,旧scene/actor/epoch拒绝，新场景新点击可用,AVM1同路径MovieClip别名不能当身份,pending_native
+A01,资产等价,全部候选XML/FLA,CS6逐目标打开并按闭包发布，运行代表素材,非目标层/帧/标签/area/形状/linkage一致；fresh Compiler0/0,云端CRC/结构证明不替代CS6打开/发布,pending_native
+A02,生成链,T600 / 蛮蛮 / 共享装配,在候选上重新生成并运行精准审计,旧职责不复发；合法NPC/area及混合有效部分不被误删,必须验generation真源，不能只验已修改产物,pending_native
+D01,待补证,军阀火焰兵SWF,先找回编辑真源和实际消费者；若运行，按混合按钮验收,未证明源与修改闭包前保留SWF，不声称已退役,独立blocker；不能手改SWF或用运行时禁用绕过,pending_native

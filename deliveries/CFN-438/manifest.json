@@ -1,0 +1,1029 @@
+{
+  "schema": "cfn438.delivery.v1",
+  "frozen_main": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "local_candidate_commit": "9379ef64c0e8a2d3c10d9802775c084b0312ed89",
+  "candidate_tree": "478b728062059a1537003ce79447f44eca397b2c",
+  "transport": "Exact full-index binary patch. Delivery branch stores artifacts, not the candidate worktree.",
+  "changed_files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 28483,
+      "sha256": "e0b950f594381a2274a1e232ba0475adb18285577ff41af03634a8fb318c6fb3",
+      "git_blob": "2e6f16e3d570aa0ad7414b399f636f57999ef413"
+    },
+    {
+      "path": "docs/reports/CFN-438/README.md",
+      "bytes": 13843,
+      "sha256": "d19de572f6e6cf0a6fc8d3821bd18d26b3470105582f5909360666f8b26ed642",
+      "git_blob": "dc836e50bb330734d5ecf60a9a11e8c218c840b4"
+    },
+    {
+      "path": "docs/reports/CFN-438/build-native-candidate.ps1",
+      "bytes": 5928,
+      "sha256": "94337bb6d9cb7b87a8c695eefbb1b5791e6b771798e5f43466e3c8cd3b43afbe",
+      "git_blob": "856af3269f6e4be45ab4b3767bb4aa485f08a7a2"
+    },
+    {
+      "path": "docs/reports/CFN-438/checkout-byte-verification.json",
+      "bytes": 1958,
+      "sha256": "faecfd4f4c24f8f3f9c52039fb47f7fcf07efd395e9dfb938af33e531d128217",
+      "git_blob": "c1883476396f9040aeb857dbf2c9f70ecd42fd5c"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/asloader-check.log",
+      "bytes": 119,
+      "sha256": "f80eb17e4de6e158f56c6a9816bec6c92610d038e8047760ed834c9f3539719c",
+      "git_blob": "56fd064f532b97dc3b6524415964dfbcdc8446be"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/asloader-generate.log",
+      "bytes": 120,
+      "sha256": "3185daaeda2e0688dfe1a909af10c81c4a4bd8d99d67ed2ce45157387fcfe9cd",
+      "git_blob": "0f9ae5206ef75ca3260538a117081d49bbdbb3f6"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/asloader-projects.log",
+      "bytes": 119,
+      "sha256": "f80eb17e4de6e158f56c6a9816bec6c92610d038e8047760ed834c9f3539719c",
+      "git_blob": "56fd064f532b97dc3b6524415964dfbcdc8446be"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/asset-frozen-replay.log",
+      "bytes": 119,
+      "sha256": "64b5d1d626e40a3eebdfe5e017139354f56e1596ebc5514d1c20a138c81349d1",
+      "git_blob": "e8b48b408376325b83a87287ee75a45c1e3a8f57"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/asset-replay.json",
+      "bytes": 254546,
+      "sha256": "0d7940a05cbd802c292233205315c272ba4ce614f5166a5c3504f5803a6448d8",
+      "git_blob": "8ee573d83264da17093e244a44b60567deb7bd13"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/asset-unit.log",
+      "bytes": 2330,
+      "sha256": "f2b4aff8a49f617456cdad30a39f1505ea0d2ad73d66ef045eb68c227e5010f6",
+      "git_blob": "12e3a087dbf464cdaf9d7b32a319e55fd645d282"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/diff-whitespace.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/existing-door-input.log",
+      "bytes": 65,
+      "sha256": "0dcd7a33d15c71c01cf7cc3fd4588829b2644904dd2b159df1c6c80b2be6b4e9",
+      "git_blob": "4567321cf8145bd3a75fb9eac60a824dbbd7bf94"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/existing-resource-transfer.log",
+      "bytes": 67,
+      "sha256": "5a1dd5837525a894f00264870818af12c078d3955b63085339101749c58d145a",
+      "git_blob": "16c75eb43af6b7cbc13be312638e1b46a49deff1"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/frame-as2-baseline-counterexample.log",
+      "bytes": 10699,
+      "sha256": "aafb7b34535558fc20bad5b4990bea1f84d43cdfb9770a511fd3fd6755f51a74",
+      "git_blob": "ca82e9d0069e5ff4844810e7980298c4a9a4ef33"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/frame-as2.log",
+      "bytes": 80,
+      "sha256": "addef6e3cc6cc74c88e1e2f3f7c26967484909df1cec70b6ccf7cd604494fb67",
+      "git_blob": "4eeef03a6a7251010e5311a3e361bbb03b74de91"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/frame-candidate-identity.log",
+      "bytes": 138,
+      "sha256": "e0d91028d4976da6b44a62bfef8f0b2e66413d2e28f8df30582018fef4335404",
+      "git_blob": "cbed89f53cd7fd6badac5c878508ea91794769c5"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/generator-determinism.log",
+      "bytes": 572,
+      "sha256": "870121e5ab993b9c24eeebecde32c26f01ab1f874487ed7e977dcb27f67ae9b4",
+      "git_blob": "7559814be86dc8920256c60e92604b29fcc1b84b"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/generator-guard.log",
+      "bytes": 109,
+      "sha256": "cf8d3a2572a7898fcf32a4c2dd1445509b3d59e66061853243c4627f80695068",
+      "git_blob": "2d56b43de16e94eb8a0638129337988fd9f98d1c"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/native-fixture-structure.log",
+      "bytes": 95,
+      "sha256": "1f69781a088f37a6905be6716efee41488170b7522511d762a8602121adbdfb3",
+      "git_blob": "1c80a987e1730c880a35eb9f142cd3810da7d486"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/results.json",
+      "bytes": 10073,
+      "sha256": "585a6ddda78be28ed2b7058e98b074179baec9993049c96fbd741c8eb3cd30bd",
+      "git_blob": "cffc4baa087aa09925c35f4c0844142cba8d5bf5"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/source-as2-baseline-counterexample.log",
+      "bytes": 2608,
+      "sha256": "aa973fdc6212653d2b29a28f087101cce15fd5d5c1cb62254bbe5f61981c94df",
+      "git_blob": "0e8cde02fd70193b6df4f036fc800f81e2d7dde1"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/source-as2.log",
+      "bytes": 113,
+      "sha256": "58dc375cd81eb3d61bb929c6223acee69a8dbf34ba9c6f941e238b3d021f50a8",
+      "git_blob": "b9d0bc1de66aba94d2d8d890786c33af49ce806e"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/swf-closure-reachability.log",
+      "bytes": 99,
+      "sha256": "378358ede7c45207f976306e0c1bb8e96424e3cca3cfe5d399a128058169705d",
+      "git_blob": "b45705c4b785b6de54438284fc597b3bf4ad75df"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/swf-closure-source-less.log",
+      "bytes": 76,
+      "sha256": "bfeea53e1aef44a8a5174513bac0a85c15752bc794d6bbe745ecfadf4c119aa0",
+      "git_blob": "d269c9aebec895d4405e328d7f28ab25b55855d0"
+    },
+    {
+      "path": "docs/reports/CFN-438/cloud-checks/swf-closure.log",
+      "bytes": 118,
+      "sha256": "8b09190be51e9ed46221dc6658474ebc9e73c541e2211c07f2f878d10831190b",
+      "git_blob": "819310c0ece65dbd7d8736acbecc8680359ec74a"
+    },
+    {
+      "path": "docs/reports/CFN-438/generator-initial-check.json",
+      "bytes": 737,
+      "sha256": "cd34013168efa6d077c198522dbb93b13a49e1c40b49e2f41ee98be15861c668",
+      "git_blob": "7b2183effd347b676121ed615ebdd68505e59f30"
+    },
+    {
+      "path": "docs/reports/CFN-438/generator-review.md",
+      "bytes": 4177,
+      "sha256": "58f359961cbcf75dff3decf45491e8bba76902e45400a9a3151014226733eede",
+      "git_blob": "2134074533a11b87be85a5caec41c82aa7dc347f"
+    },
+    {
+      "path": "docs/reports/CFN-438/generator-verification.json",
+      "bytes": 709,
+      "sha256": "b7f2bd4130ed174694107f6e47285dd3b71e9f38abbba1965b9e781ba9725aed",
+      "git_blob": "8030f03652809a4aab037a21db4dc7f76b3aaf41"
+    },
+    {
+      "path": "docs/reports/CFN-438/native-handoff.md",
+      "bytes": 20737,
+      "sha256": "246770ffff9a8fad1d978beb0396ef20ad786a6cc3f1beda49069d453a9b5cba",
+      "git_blob": "9d437e7eca588ebb6af707692e0f99725135f94f"
+    },
+    {
+      "path": "docs/reports/CFN-438/native-matrix.csv",
+      "bytes": 8027,
+      "sha256": "421d829ea211ea439b8ac6ae11dad874bcdd04c6c3d944ea7b657e3ac12599f1",
+      "git_blob": "473c936885dfe7e8bab8ad186158b321ece5d30d"
+    },
+    {
+      "path": "docs/reports/CFN-438/r0-evidence.md",
+      "bytes": 7414,
+      "sha256": "f4e10779b394f5617c40e0919a7f6053b3b946b7eb5919efeeb5e1e517be309a",
+      "git_blob": "83511fe4f1ad0c57bd8a39078be65b8343275c71"
+    },
+    {
+      "path": "docs/reports/CFN-438/swf-closure-reachability.json",
+      "bytes": 48841,
+      "sha256": "bb07f763fd099518ebf1e5f0ca0369fbeafda898abfeff32d0dc7112746ba62b",
+      "git_blob": "44eb24928d006ed9942a45241986194539bcb9c7"
+    },
+    {
+      "path": "docs/reports/CFN-438/swf-closure-reachability.py",
+      "bytes": 3922,
+      "sha256": "4b3376d06a189e1e876bb8731e9e2d50510bbfa69837c27cb85ec32d978eec68",
+      "git_blob": "3eae7dcd63a73d5fdde2fc88227322015e9dc43d"
+    },
+    {
+      "path": "docs/reports/CFN-438/swf-closure-source-less.json",
+      "bytes": 4032,
+      "sha256": "5e290f0f6629e156d420452ada3a709ab450415cef613fa90383d891c0679cf7",
+      "git_blob": "41acd7147fcd15fa49cc8ded3e9ee41d7afbaf0f"
+    },
+    {
+      "path": "docs/reports/CFN-438/swf-closure-source-less.py",
+      "bytes": 7166,
+      "sha256": "96ec2320f838d5b35e49fb8ccee25b99b3253ac5c5dd09e05ca0b9b716868281",
+      "git_blob": "31d02bd9ce9d4c86c10a2bc80ec9ebc3c37b0ba8"
+    },
+    {
+      "path": "docs/reports/CFN-438/swf-closure-validation.json",
+      "bytes": 1896,
+      "sha256": "c9dc1525fc14940cb8e1823da111cb3251bfed2d5fc05fc6d99f7d8df34d81af",
+      "git_blob": "ae05bcdbb26a7378f3bec827b4a189dbb689f7d7"
+    },
+    {
+      "path": "docs/reports/CFN-438/swf-closure.csv",
+      "bytes": 25640,
+      "sha256": "e74a1d18069e75940d79f668449f187e52276564b985a894256b5a7123e7c296",
+      "git_blob": "e4a629a4e624a7a6fa139e6277ed767647196bd4"
+    },
+    {
+      "path": "docs/reports/CFN-438/swf-closure.json",
+      "bytes": 92519,
+      "sha256": "9afe2b76333a87205c2daa1e7eea7055644197d4bdcb76e3f5086cc40b497b1b",
+      "git_blob": "09d43f63ad2388b2ca17e0353aae658d08a91911"
+    },
+    {
+      "path": "docs/reports/CFN-438/swf-closure.py",
+      "bytes": 10702,
+      "sha256": "d911c766e12e54bceddb3e75464c2d1ee0c434cf7c8becc27e9359c77833eab7",
+      "git_blob": "ea25f2092d7e7a02488eeacfe6181d7d010b4c4e"
+    },
+    {
+      "path": "docs/reports/CFN-438/xfl-audit-comparison.json",
+      "bytes": 96557,
+      "sha256": "4ec9e4dea7e66c950053f54f35f010e6516bd0256eb5961303f2a15131d60811",
+      "git_blob": "7b13164fff2cc8cc66fddd0c55af2a958e01c57f"
+    },
+    {
+      "path": "docs/reports/CFN-438/xfl-audit-comparison.log",
+      "bytes": 2643,
+      "sha256": "ddbc296ba5b22ad74a5a8e205cdea9e5c00c84aaf477c4b228209ebe4b2e08ca",
+      "git_blob": "9ddc5af7bc589649a884cfc7877390e5c6be5391"
+    },
+    {
+      "path": "docs/单位数据镜像-CSharp原生绘制与碰撞判定-长期迁移路线-ADR-2026-08-09.md",
+      "bytes": 106218,
+      "sha256": "57610db23b78504cd34fb7fc56506248bc62c51d67326ef6c43dc4bfb465b660",
+      "git_blob": "93298a9f7f4204d8e6c68401ce10a1d74484dcf7"
+    },
+    {
+      "path": "flashswf/arts/new/3XD做的npc/LIBRARY/兽化变种/敌人-兽化变种.xml",
+      "bytes": 30886,
+      "sha256": "a432ba74a74159e7cc35e5df228ff80b3f59203a2a28977d7135afb7b30bc33e",
+      "git_blob": "5c51ede044cf58b4ad129b806cac1ff9cbdeaab3"
+    },
+    {
+      "path": "flashswf/arts/new/3XD做的npc/LIBRARY/巨臂僵尸/敌人-巨臂僵尸.xml",
+      "bytes": 31099,
+      "sha256": "237b0a7a221e706e676911177e4d1fa0c44990ed60c858c0a22b3af46520096a",
+      "git_blob": "6e282901065d22cf6f27f9e0d9e8141c1923fd89"
+    },
+    {
+      "path": "flashswf/arts/new/3XD做的npc/LIBRARY/特警僵尸/代码层/敌人-特警僵尸.xml",
+      "bytes": 30442,
+      "sha256": "722f7096201c87a5877522083963c41d7c9b55a76a7e5b54bd9438a0960fe6bb",
+      "git_blob": "d5e4909eadb68a8745acdfe09003d28c84237eb0"
+    },
+    {
+      "path": "flashswf/arts/new/3XD做的npc/LIBRARY/防爆服僵尸/代码层/敌人-防爆服僵尸.xml",
+      "bytes": 30462,
+      "sha256": "e5111a582b5601b407101d9e878020ff63b6b95933354d59098c3905996fb6b4",
+      "git_blob": "9684adcdcb0226a417d8a7e0ae71a5e6b4e3959d"
+    },
+    {
+      "path": "flashswf/arts/new/3XD做的npc/LIBRARY/黑铁弓箭手/敌人-黑铁弓箭手.xml",
+      "bytes": 29929,
+      "sha256": "2fceea3ab471c90cece59420989fa8f947989b3dee2ee5f81ba0d2e96f5e2fe0",
+      "git_blob": "4c8e9d6834416b4b43c1c607f79aa3c344332f52"
+    },
+    {
+      "path": "flashswf/arts/new/3XD做的npc/LIBRARY/黑铁长枪兵/敌人-黑铁长枪兵.xml",
+      "bytes": 30583,
+      "sha256": "fac583b48e335c2c69d6c7190fc85638d7eb77d4301571fd486644e0011aee90",
+      "git_blob": "9e9b358fa5fae4f11c8d746d2db953b19b946f52"
+    },
+    {
+      "path": "flashswf/arts/new/Codex终结者素材/LIBRARY/敌人-终结者T600橡胶头.xml",
+      "bytes": 32574,
+      "sha256": "fde0e1536ee97ddf9a1ca786ca7d319e9b0828a895a222796e0a869669ebe43e",
+      "git_blob": "9df66ed899d088916072734b5db8a95326ec5891"
+    },
+    {
+      "path": "flashswf/arts/new/Codex终结者素材/LIBRARY/敌人-终结者T600纯钢骨.xml",
+      "bytes": 32574,
+      "sha256": "887cd0da496d1d8175198933b7f70f54f1a700ee81c32d3db87cfd8fa14fe065",
+      "git_blob": "71d8c94fd6cc8a35616c6577493419167c642259"
+    },
+    {
+      "path": "flashswf/arts/new/Codex终结者素材/LIBRARY/敌人-终结者T600织物伪装.xml",
+      "bytes": 32673,
+      "sha256": "4e66ef2194586ea08090caac6670b34fac45a61a171f352eb4e6ac79caed991f",
+      "git_blob": "e839e7c1c0a4421bf2a3de5c493ab5dbc6a208d0"
+    },
+    {
+      "path": "flashswf/arts/new/Codex蛮蛮素材/LIBRARY/Codex/蛮蛮/敌人-CF6蛮蛮.xml",
+      "bytes": 40328,
+      "sha256": "3adeda5f63443549fa3ac09f733b8296245dcaa2ceaeb32ee2e34eab974ade86",
+      "git_blob": "ed3234bffc3fd8d9903a3bb9c20b0a856c5a8170"
+    },
+    {
+      "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/敌人-EXUSIAI指挥官.xml",
+      "bytes": 30919,
+      "sha256": "a09ce70f9a0a0961999f7b424697278ec907166cabfc245452ddc8b50853e63d",
+      "git_blob": "4953d8f39557db0124320f6abde491a833a69efe"
+    },
+    {
+      "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/敌人-EXUSIAI支援型.xml",
+      "bytes": 30714,
+      "sha256": "2365da416e22198f4c2a7e898b21fb422a6b50fbd51a1af74172d944feb018ff",
+      "git_blob": "1d43c88c569183553a78f1db260a85c17f203c04"
+    },
+    {
+      "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/敌人-EXUSIAI突击型.xml",
+      "bytes": 30951,
+      "sha256": "be914f09dc03149f46edecd12c53301baf263b8c64acea977ee43625919f4336",
+      "git_blob": "abe37491a492e1e9ee1fa75500da869f02fe1c5a"
+    },
+    {
+      "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/敌人-EXUSIAI素体.xml",
+      "bytes": 30688,
+      "sha256": "4769be8b1a103726013b32761e6ce4ca0fd1987f9918ae7ceab114f4d7208641",
+      "git_blob": "7e190a67a29022cdc346e94708067e3a4b43fa67"
+    },
+    {
+      "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/敌人-旧型号机器人.xml",
+      "bytes": 30612,
+      "sha256": "76944afb64187a7e5fa679ae7abaebd5bbdb53a749d8d61c330516d150d82ef3",
+      "git_blob": "f0fce99539c0a3885da8e6b1772a89f704e46464"
+    },
+    {
+      "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-不明士兵.xml",
+      "bytes": 31539,
+      "sha256": "a5af2b465bd2e12a2ee6f2e444689e8ecb0503f4a83db77518dc90688122e384",
+      "git_blob": "f0a0a0ef9dc83a7b5fefdf0bd4d1b7b62661ab1b"
+    },
+    {
+      "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-二足型机器人.xml",
+      "bytes": 26732,
+      "sha256": "c35b6dbe3f9a39623edd5a01661f0619df0b7ffbaf0de485c7106218eba424fd",
+      "git_blob": "267b099b1d184f51b7cf1154cb4b488aeafda5ed"
+    },
+    {
+      "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-家用机器人.xml",
+      "bytes": 28934,
+      "sha256": "e108f05567c4f1f30215d0f234c73bc4da73d17974f40fd0a67de929b39a36c5",
+      "git_blob": "c6eef8b49e75034fd2dc18304580138505489b58"
+    },
+    {
+      "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-旧型号机器人改.xml",
+      "bytes": 30468,
+      "sha256": "dd17f75eac66eedfce9727ac1226952d06b2a11b0928817cd519eddb382c45d0",
+      "git_blob": "1b43ff5017b2585c8353d3b4a028dc397e56f2ca"
+    },
+    {
+      "path": "flashswf/arts/new/天网大家庭.fla",
+      "bytes": 9145395,
+      "sha256": "86d6cce817731f0cc954ce99a8114a2c0911e5e1cee25d1caec4aff5f0206f6e",
+      "git_blob": "f26f1bce5c73e752f23b4c69d3b31e1ea44be956"
+    },
+    {
+      "path": "flashswf/arts/new/天网豪华单间.fla",
+      "bytes": 10045447,
+      "sha256": "5f798498a41a53a92f825f236d462f3951ea6a7c01ee0393dcd7a51ee2d9940d",
+      "git_blob": "5b417946b950c91d0e7fa40eff83a8d586e12ffa"
+    },
+    {
+      "path": "flashswf/arts/new/小绿人人物文件.fla",
+      "bytes": 4219298,
+      "sha256": "962e04e624a82cfc085001b78c353ef21d23937d0185d53723ea298c26cfc0dd",
+      "git_blob": "b03a8c9241282d9d9c0ddac0a07e2dc8b46e9813"
+    },
+    {
+      "path": "flashswf/arts/new/尾上世莉架.fla",
+      "bytes": 8916202,
+      "sha256": "c8dc1328804ed98d4d13f4658d0229e7a9584b06eeaa830e758557f9f37f57ba",
+      "git_blob": "906ba84a2174857b91a1f3eee1cec2d91e32be15"
+    },
+    {
+      "path": "flashswf/arts/new/异形蛋.fla",
+      "bytes": 172250,
+      "sha256": "036f6e8ef1aa33405294a6e5177978c7b525e31abd1b50b8038640526cdc5586",
+      "git_blob": "409cd1268ba4cd68a54cd9c2660b72732dbac6fe"
+    },
+    {
+      "path": "flashswf/arts/new/彩蛋支线.fla",
+      "bytes": 917515,
+      "sha256": "74db581ff690a35d689b0c6a9299094709cb8b9d2b0747d6aa7383b836764412",
+      "git_blob": "84c49468cde633a1e31afefd22cf40bfa3c9c7bb"
+    },
+    {
+      "path": "flashswf/arts/new/拼命之王.fla",
+      "bytes": 2542121,
+      "sha256": "43201afd16d2e835537f911804873949ae502b2351de57eb52c08c88fbd13a7e",
+      "git_blob": "eefca2d3710b8684d75c755e69bb02e8f685e96e"
+    },
+    {
+      "path": "flashswf/arts/new/柜员女僵尸/LIBRARY/代码/敌人-柜员女僵尸.xml",
+      "bytes": 21316,
+      "sha256": "0dd18c9ffa20e93225a9f3184ad69fa6d25802c5e9eea53cb6959548b26aa814",
+      "git_blob": "c97c7c095c922ead3fdab4985270d93384c2e39e"
+    },
+    {
+      "path": "flashswf/arts/new/武装JK.fla",
+      "bytes": 3238876,
+      "sha256": "932527f81e7b9be7894a834eaec83828e3b23a84bf7585178ed7f92ba52e90d4",
+      "git_blob": "3555d366e273ab6f9d6d525b4e178b00d749517b"
+    },
+    {
+      "path": "flashswf/arts/new/漆黑噤默.fla",
+      "bytes": 2458109,
+      "sha256": "f4ff5d6f86fa3276929efe553422351a9f8bb0ff88b094b97f1de706011d9690",
+      "git_blob": "b175915f3a748dc9088bd07774dd17551ea0d7be"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-下水道怪物.fla",
+      "bytes": 12305725,
+      "sha256": "fcf568e9af0394ce14761db4f28738c65bb86c5654f4bad178efd96a3d50e53e",
+      "git_blob": "af6480cf60ee46042c21a6d8a809b0196e8bad59"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/主角-牛仔.xml",
+      "bytes": 32291,
+      "sha256": "e0e0a3b8112cae36d9585460a27de5c0601b82f053f3c7f4279a6acfa66a805f",
+      "git_blob": "70a96461976cd061e2519dfa9f4dc2935e603460"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/地狱三头/敌人-诺亚地狱三头犬.xml",
+      "bytes": 29653,
+      "sha256": "f029604bd3d53ecbe1dcbc267b8a4925bbe44f6f54e2a75b59dbcfab43a67e1b",
+      "git_blob": "e112ffa8438e5285a4cebab7bb0360c2348f6c4e"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/怪物通用模板/通用模板，替换掉人物层即可.xml",
+      "bytes": 20983,
+      "sha256": "65e091d8ec8540bc11993853aeb6176ad72ab8ca142e1c55ccae868bed65950f",
+      "git_blob": "117c56ebe8ece1c34d8ede565fc9eb8723304db6"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/方舟收割者/敌人-方舟收割者.xml",
+      "bytes": 25955,
+      "sha256": "7ee3319ab7c7f5ab4b4b1e0abc4ab59160cbe751ecf2e5fab16f0184e7a72f54",
+      "git_blob": "112b628b44f25631fd2dbd800fd86af2a5552cd4"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/黑铁人马/Symbol 688.xml",
+      "bytes": 31616,
+      "sha256": "f2bb99ba7539cef1d4f52e6e57aff23813d4f2e68fe48baa7776d1a52b0ac1a4",
+      "git_blob": "2a3c72973be71b8331eeef8b11fceaced9ba5a95"
+    },
+    {
+      "path": "flashswf/arts/new/蓝环章鱼烧.fla",
+      "bytes": 11793534,
+      "sha256": "2f9ea77078929fb5b566c7c6cb3065eeaea02368cda5eddfc6bf42357ce6fc4a",
+      "git_blob": "4b654dc2f2698dda3ed647add93878e31df29871"
+    },
+    {
+      "path": "flashswf/arts/new/蛙型仿生僵尸.fla",
+      "bytes": 3460295,
+      "sha256": "8205aa22df5834d86327339b4cd5292433e4ebbd4cfe79b10ce66d68d3ca5029",
+      "git_blob": "b5f4435c50bda06437ac2f6ce809d64a90979a94"
+    },
+    {
+      "path": "flashswf/arts/new/诛神奇美拉.fla",
+      "bytes": 1475912,
+      "sha256": "fd8c0c339dfc94b5b101a56b2bdaa5565f0cf75385e23d125a98e17ec6465ac9",
+      "git_blob": "9478ce6eba3c9e446fcc39d49b5b443dc0217261"
+    },
+    {
+      "path": "flashswf/arts/new/诺亚军阀实验体.fla",
+      "bytes": 2513697,
+      "sha256": "105f7d54d4fe1eb24f2b36025aa57c16d268ee0d42e95c4026cd1f55131e9604",
+      "git_blob": "e27963e1b3a44add6fe732039e292b2624073dd5"
+    },
+    {
+      "path": "flashswf/arts/new/诺艾尔/LIBRARY/怪物通用模板/通用模板，替换掉人物层即可.xml",
+      "bytes": 42579,
+      "sha256": "10eb802e35ad4bebdabfefc366ba04a12c254bd8b0096cbecc8ce78509cc3006",
+      "git_blob": "87b76303edfd602fd0a2c1de0deb8f1936bcc729"
+    },
+    {
+      "path": "flashswf/arts/new/诺艾尔/LIBRARY/敌人-诺艾尔.xml",
+      "bytes": 31701,
+      "sha256": "882b6f49d46ede8ee49387533fc51b13673e51fe24a632e9fee3487c17f4e7fc",
+      "git_blob": "b506c1f43f72b9c039f506d14ba8e26b298180ab"
+    },
+    {
+      "path": "flashswf/arts/new/铁枪会支线用素材/LIBRARY/盗贼小飞机/敌人-盗贼小飞机.xml",
+      "bytes": 28657,
+      "sha256": "636997de281b6bc6ffce18a3f3737be2c2a4cc22277f2daa5ffe7429adb7ef04",
+      "git_blob": "e9211684d96779edcd8adb569ab6c45b5cd97aa1"
+    },
+    {
+      "path": "flashswf/arts/new/闪三兄贵.fla",
+      "bytes": 1355847,
+      "sha256": "76d02c2dfa38fc1430c937073f794d9b0b7ce740454d00b4ea9262f4b27e0e39",
+      "git_blob": "73184bad253ad1ba3d0454359a3ebc4cdb6f7187"
+    },
+    {
+      "path": "flashswf/arts/new/阿特拉斯素材.fla",
+      "bytes": 17109309,
+      "sha256": "b318f2b864b5ca7161d0366f4882a43986d850dd7ec5f02b80aa7f2e36df6f5e",
+      "git_blob": "fefb0f6a08b19d5707f93ee263b5546dcb3caf61"
+    },
+    {
+      "path": "flashswf/arts/new/雾人装备调整/LIBRARY/3.防具/02.军阀重装/0.杂项/Symbol 8.xml",
+      "bytes": 3800,
+      "sha256": "573d908cd604f1cf3ba6b27f566f98c1b2e4d4046427174ab2a9d37537da0258",
+      "git_blob": "9d65570388416c469d868c69e7c614df50e3501b"
+    },
+    {
+      "path": "flashswf/arts/new/魔神古辛.fla",
+      "bytes": 11021148,
+      "sha256": "1d45b03bfee274a360918f21877a44bdf54e2f90fe12141923b48915014115d6",
+      "git_blob": "ec5dabf0bd1430729d68a13a9df866a1ba95a79c"
+    },
+    {
+      "path": "flashswf/arts/new/魔神格剌西亚拉波斯.fla",
+      "bytes": 2526203,
+      "sha256": "544b0ec534d80712171f84b16289ab10986c4eca15fe3331cce79fc5fd60a033",
+      "git_blob": "64b3897a533a3069bb1abf5202c35a9fb7c3bdcb"
+    },
+    {
+      "path": "flashswf/arts/new/魔神菲尼克斯.fla",
+      "bytes": 8337175,
+      "sha256": "833ede65ab9eab08d4e2791e41a3870d060188a9adf5d2dc059ab546676bdb0c",
+      "git_blob": "18d7e65cb7aba143e057a6b113f4941a6c1b1fc1"
+    },
+    {
+      "path": "flashswf/arts/new/魔神锡蒙利.fla",
+      "bytes": 5314791,
+      "sha256": "d6f88ba30b06a1cc449b79fe35844d36be2b5a35580312660188e2deb6dd3530",
+      "git_blob": "fa037dcf64c348605b09b1e5e1237614dec5f385"
+    },
+    {
+      "path": "flashswf/arts/new/鳄嘴兽人.fla",
+      "bytes": 7261578,
+      "sha256": "19094e1b029d7c77604d54ab1dd2916b0c793b73c1ffe0847c22d23c063a47fe",
+      "git_blob": "45e3d611a89051e2d329b1c8750de56cbeb25f88"
+    },
+    {
+      "path": "flashswf/arts/new/齐天大圣.fla",
+      "bytes": 16343952,
+      "sha256": "656bfd7ce3bcbe76b5a43a8a61abb58fbaddf6a4352fbf32b299511f5ff30841",
+      "git_blob": "3b10c421c35cd241d013f2db4a5bd0d2d1652511"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/sprite/主角-女（弃用）.xml",
+      "bytes": 111261,
+      "sha256": "46d60abcafdce8ca7fef4d20f7ec986c06e7cd4ce3593fca61db61259797a0b5",
+      "git_blob": "7e5aa3d818220899e190aa516e27cbcd50b08d97"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/sprite/佣兵npc.xml",
+      "bytes": 10432,
+      "sha256": "817574354d1c32c2c5c24747e94b7cffd324f460726065c0dee69189c0db6316",
+      "git_blob": "3e357102889ed59f68c7a2fd8697fc94271881dd"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角-男.xml",
+      "bytes": 83308,
+      "sha256": "bbfbb20de412fa007d96b237b6392f0c77ebf0dcd3d501aeb47988fe92d4d66d",
+      "git_blob": "d0b06ca80bb7db17928afefa3beaf8051d495f26"
+    },
+    {
+      "path": "flashswf/arts/things1/LIBRARY/敌人-boss大僵尸.xml",
+      "bytes": 23966,
+      "sha256": "6643e215cc6574edd7ab84279b94ef8c432cb59b70fc03317d24e930638b4c30",
+      "git_blob": "15683afc834f4203e65ba68ae8691c01806e268e"
+    },
+    {
+      "path": "flashswf/arts/things1/LIBRARY/敌人-忍者BOSS.xml",
+      "bytes": 22092,
+      "sha256": "2f96ae0834200a5ca727e0af5a13d528ba511178552b4bf157f79f8eded15a8d",
+      "git_blob": "02f8d296139bfc7490453e2c857fd2a3efd230da"
+    },
+    {
+      "path": "flashswf/arts/things1/LIBRARY/敌人-终结者T800.xml",
+      "bytes": 31924,
+      "sha256": "ed04ca2d5161c6690f9970617134fd59b2c05380d82bc963dfd5cfc944b94a39",
+      "git_blob": "a151e009c06f5c9340f76875e02059261ddef587"
+    },
+    {
+      "path": "flashswf/arts/things2/LIBRARY/敌人-异形女王-联机版.xml",
+      "bytes": 42773,
+      "sha256": "8b9bcdbc92d6def5bfe91605e111254c6b3532c532a056831893ba13e9d2f47d",
+      "git_blob": "e23c7c9c5e041189b080d7a1780c147f4b62a09f"
+    },
+    {
+      "path": "flashswf/arts/things2/LIBRARY/敌人-红色铁血战士.xml",
+      "bytes": 27406,
+      "sha256": "4803022c2697f1fcbaa181c5b10c7f8e093cae8e8f1a3a6d9c0ea38970d12f5d",
+      "git_blob": "1c0929a21a091ad59f69f5e713df390b8c10f8f7"
+    },
+    {
+      "path": "flashswf/arts/things2/LIBRARY/敌人-铁血小飞机.xml",
+      "bytes": 23844,
+      "sha256": "cf002a7e47fc29f15ec604b242998728493696204cfbd2d65cf116c0ca05eb1f",
+      "git_blob": "95dee0b60f72f2a5d3f6894930ae4d30190a683e"
+    },
+    {
+      "path": "flashswf/arts/things2/LIBRARY/敌人-黄色铁血战士.xml",
+      "bytes": 27119,
+      "sha256": "b9e1f36fcd1943c8bce53f3cde00482e7be160436679d79cd27412410e8d0a39",
+      "git_blob": "22846f14f83f95f5f7120192ad19ccbf11a93f6a"
+    },
+    {
+      "path": "flashswf/arts/things5/LIBRARY/敌人-暴走兽化改造僵尸.xml",
+      "bytes": 34650,
+      "sha256": "17eb990f194fa5afde3dfe659aea54d76a6f59d35b734655efb86f8381e5f20f",
+      "git_blob": "7afb56422ef788052d2f8e4298ac556eae9ff6e3"
+    },
+    {
+      "path": "flashswf/arts/things5/LIBRARY/敌人-暴走基因虫.xml",
+      "bytes": 33066,
+      "sha256": "25f120578b786119414c794d362644b6b4fba725733f36f300d3ccde4d0cc8a2",
+      "git_blob": "0010af8acbea01c7b6e83abc6273140ee2c40916"
+    },
+    {
+      "path": "flashswf/arts/things5/LIBRARY/敌人-暴走尸母.xml",
+      "bytes": 35425,
+      "sha256": "22010d2dc5b215713eb66ca9740417d442b70b2955046e3f763fb2f22b438eb0",
+      "git_blob": "df7a27996103434ca25ad5e0ce8332e96f88292c"
+    },
+    {
+      "path": "flashswf/arts/things5/LIBRARY/敌人-暴走改造僵尸.xml",
+      "bytes": 35987,
+      "sha256": "8e24dc6c05c7d9dbce672c0d700dc2683660fdcbcef00b577fe5c391655a6fca",
+      "git_blob": "fa6ad817d475d7ccfc166e6621c8d5f4e762361e"
+    },
+    {
+      "path": "flashswf/arts/things5/LIBRARY/敌人-暴走爆炸僵尸.xml",
+      "bytes": 35179,
+      "sha256": "7c2512f3097beecce22619826bec332bcf077565c97dcc9a84876c235da25968",
+      "git_blob": "7346fc508666b264bb91ba61767a994e14b223c3"
+    },
+    {
+      "path": "flashswf/arts/things5/LIBRARY/敌人-暴走重型改造僵尸.xml",
+      "bytes": 36490,
+      "sha256": "13ebbb77d79a587281652a95749850dad8c8f8d31b881ca9e35c68a316586d0e",
+      "git_blob": "22cd64e97fdf61d5e7cab02d94bc9c6b0104b42a"
+    },
+    {
+      "path": "flashswf/arts/things6.fla",
+      "bytes": 1383116,
+      "sha256": "ea3d410a44a55f5949e1f96bf2d9b42fbd10b6e166643b8affb02c7fe72afe12",
+      "git_blob": "81779d409cadd13410670eecf1832f15f4697d21"
+    },
+    {
+      "path": "flashswf/arts/things7.fla",
+      "bytes": 15540382,
+      "sha256": "83b1eba5bc46174e3a2270ce1d03528c657739f31d810e71768ed2c1fe24e04c",
+      "git_blob": "7d66c26e9d3b7dfe63762be804b65eec37dcb393"
+    },
+    {
+      "path": "flashswf/levels/wuxianguotu_1.fla",
+      "bytes": 12341,
+      "sha256": "9c5e18cac0c5bf9945d7d909ade175fed25b49cf62b413fe1a1f0179e7a14c34",
+      "git_blob": "b2e0ed0c64fbb104692f6a86a754649f07f0fe45"
+    },
+    {
+      "path": "scripts/tools/xfl/README.md",
+      "bytes": 4716,
+      "sha256": "417992c5388abec5a48961ca60f25af6fea7dc778c041d5fbe1fbbb1d4645bd6",
+      "git_blob": "5dc148e76b2e03399b5fc75f2529d9cea2fe03d0"
+    },
+    {
+      "path": "scripts/tools/xfl/audit.py",
+      "bytes": 7441,
+      "sha256": "d3f474d275c30cd8260d55cf0c3ef19cf5834f713afb22c0a6b2ef2d5fa57735",
+      "git_blob": "bcfe6fdb9a4ff9c5633825dcbb4559b835cb9592"
+    },
+    {
+      "path": "scripts/tools/xfl/legacy_mouse.py",
+      "bytes": 3667,
+      "sha256": "0b8ffd8f56caaf8a763edd750a9ff354bba88867946b1253d05fb9e4059ac566",
+      "git_blob": "0508241d77f1ac7fa2735992ca43d2ce0f19b1f9"
+    },
+    {
+      "path": "scripts/引擎/引擎_lsy_常数.as",
+      "bytes": 1339,
+      "sha256": "054292373df3eec806ff43fa207f6e2b65183d257288801de08b5cdd53132382",
+      "git_blob": "ec6650e7910fa7aaa9db89c42ca5dc3c30afdf1f"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+      "bytes": 20966,
+      "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+      "git_blob": "03320da62f1f007bad4d53da24afe270ccfdec21"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorRuntimeTest.as",
+      "bytes": 14979,
+      "sha256": "4a708c31bff4fff730363873761d655d7b9b5650f058233367275d865eab6002",
+      "git_blob": "1ca2cd948bc075e78c35ae3f42410f0e9edeb245"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+      "bytes": 101699,
+      "sha256": "8a4d5a0b3e40fc0b84df36659c23e286ff822001cb9c3a105756bf3d17b2e182",
+      "git_blob": "16a69eb78f25ce981bb3499c4e87c72b97c90555"
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+      "bytes": 12513,
+      "sha256": "90cd74116423c9b3edcf889a4b9c34d4c8b0616a5ac8255fcd207a3fb4b3a384",
+      "git_blob": "c00b038405c756f22b1f837effc551c766c6b3ea"
+    },
+    {
+      "path": "tools/cf6-manman-assets/README.md",
+      "bytes": 18541,
+      "sha256": "b74a56fb790c349c931e5056dd11b407a2fb2f3b2f100d871d01e3505d6798be",
+      "git_blob": "c2b02ccb6833105e9ab2b9e17e986b41d787880c"
+    },
+    {
+      "path": "tools/cf6-manman-assets/build.py",
+      "bytes": 23093,
+      "sha256": "5a7818a32b333fc7fae2c805e515e55e2b7fa40bd393cd9adf38b7f6a1ff54f4",
+      "git_blob": "a99d17ac465d9027904cda88f366ead380e9da2e"
+    },
+    {
+      "path": "tools/cf6-manman-assets/native-manifest.json",
+      "bytes": 29834,
+      "sha256": "b05fcec30f7f643c9e3383bdd19abffa01f67afee4f52d1484d42c42a59e5855",
+      "git_blob": "d0be24cf5cfb7114016e79025b30464d44501c1a"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/README.md",
+      "bytes": 3582,
+      "sha256": "0f615b53c132b37c2acc9cf0a2d4a5faeaf681723b467070391fc31b4e36ae5a",
+      "git_blob": "693d654d15471f21df69db6165cf032e4262e47c"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/as2-inventory.csv",
+      "bytes": 382601,
+      "sha256": "e0be98eb29504de58222603e69f8845ad6f431d4f9eb2397117f290c131d3d53",
+      "git_blob": "c48e70ecb74f6ecc14154e43e2d0f405cc155c23"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/as2-inventory.json",
+      "bytes": 733216,
+      "sha256": "0e5c14e1bf91b5af6bc9a4ea2e5f5b0a8257c4347382a4d4af7cb09d8dab0a6f",
+      "git_blob": "921493e7d88827462c1a2bf1524e3af05c9fdc61"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/as2_evidence.json",
+      "bytes": 97719,
+      "sha256": "e935d86bf822543d66151a20c74b02864db485b1b90303b03aef4a90d389c2c7",
+      "git_blob": "29d9d3b6588e6e982e32e285aa8f7e49cc3e89be"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/as2_frame_rules.py",
+      "bytes": 9499,
+      "sha256": "e0a5fabb4eed864d97d678b3fe100110e98c32b008671f046ef9f7e318f102de",
+      "git_blob": "417ce2801ac08de1d77e4521419ae9f0647efd4f"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/as2_frame_scripts.json",
+      "bytes": 97586,
+      "sha256": "d4387d9d86d4ecb185ca578d27df601fd96ddf52396f9dadb3cbea9442fc545c",
+      "git_blob": "3d1423eae446db0c133562e2618897c5bd650997"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/as2_frame_tests.js",
+      "bytes": 13413,
+      "sha256": "c632ef3baca1e6a0bcb0e5855799e38dcd8f715b5bf1717727f04eeb40669df7",
+      "git_blob": "00d5d9dc0a9d23fc137cc79bff6ba71d4e528e74"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/as2_inventory.py",
+      "bytes": 6777,
+      "sha256": "faaf5cb030527372044246e2c4a8ed901383900820fb7e3e3fb75bc216a52328",
+      "git_blob": "02581018d886aba83c2a268b692b61c42b1c1b56"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/as2_review.md",
+      "bytes": 12170,
+      "sha256": "27acb1c118aba59a4e2f27aa95a7ed541b61323de34dfde6bc7ac014b515edcf",
+      "git_blob": "33e036e1f0cc13b685aa50d2681f615bef5445d5"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/asset_inventory.py",
+      "bytes": 16878,
+      "sha256": "30d9e8235c84b6fd7b0485abacefafbd5f0ac81fa409b67f8cbc58b8d0798e9a",
+      "git_blob": "4a8121a509e6062566a76a4250d34114d561fca2"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/finalize_inventory.py",
+      "bytes": 13619,
+      "sha256": "b18e089698f840f1746fca6112d80a7eccb6fb6de8a257c4c87be171bc5459b1",
+      "git_blob": "7d090ab557895c365f2d94a16360eff8de699147"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/fla_zip.py",
+      "bytes": 5633,
+      "sha256": "d95c8eebcbbbf2da414c10c62aa8f69925a5514b78d5ef70ed19ba80690a45ec",
+      "git_blob": "98d13cdd901f195eb51a9cce6049784c9904a3fc"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/inventories/asset-buttons.csv",
+      "bytes": 519501,
+      "sha256": "e47e9bed2d51e03401a18e417949e130fd3501cf2d1e13f93496e4baec90baa3",
+      "git_blob": "3d5844d7ffa9885d6f00f20452a7577b360f2d93"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/inventories/asset-equivalence.json",
+      "bytes": 569,
+      "sha256": "40a7bc5028c57dbefeaa1fbcce41fde7ebdf732ad312bbc50b358e8d93d3c79d",
+      "git_blob": "ad44be367ad15cf455d8e4120e72a1e08f5a08cf"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/inventories/asset-inventory.json.gz",
+      "bytes": 679878,
+      "sha256": "839f8b458724188a5b7bb7f50f070615b96da124aacdadc3a1f87a6fa651111f",
+      "git_blob": "9ee5267b2033bf011f67d516b7401b09b7d83937"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/inventories/asset-mutations.json",
+      "bytes": 229585,
+      "sha256": "aa3b596d063929edcc5ed7fdd1ee83fd75906b8a6f58bc332fe361dcb6e6e1a4",
+      "git_blob": "4da10b80825a74b6b90f51f05dbe4b3716d064e0"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/inventories/asset-projects.csv",
+      "bytes": 99560,
+      "sha256": "e8849c33ec012935aae04f5ccc7b9820a8dad5d50f1b6369ddcbcf6c74f8480e",
+      "git_blob": "983c03d63b299faa3e31bf80dc1ee9b22a94ed73"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/inventories/candidate-inventory.json.gz",
+      "bytes": 717154,
+      "sha256": "fef8d45bfaf009c6e8ba0d737967994ec99cd455c709001d5df5eb6c485f31b7",
+      "git_blob": "0579a2b52349a0f138c44398c879f7eb010a16ca"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/inventories/coverage-summary.json",
+      "bytes": 1748,
+      "sha256": "21bc8b8a35b81f5fa952022ad37f9eadc22af298fb89afd572f2eaf8878c3647",
+      "git_blob": "ace6ac7772a57eb8ecbafeca31d4f9b9d6043c93"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/inventories/projects.json",
+      "bytes": 3371776,
+      "sha256": "20fc3923285d4bc63950820b9d4c2ecd31f2314d5aa7a144ee1ed3dd23517ea6",
+      "git_blob": "1ced0f1c924f66f7e1b023b2ae5e05094c1649d4"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/inventories/retained-projects.json",
+      "bytes": 1930,
+      "sha256": "a30a21ea9796dae254a459671f14a56984d6751a0ef4ff47659108aa9e1cb9bc",
+      "git_blob": "f338209154b1fbda21c697828bede4870428d5fb"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/inventories/source-parse-exceptions.json",
+      "bytes": 3545,
+      "sha256": "fb79d328784992e10072727dfd449d9c90f5d22b52862f0e1f83262ce492b297",
+      "git_blob": "3e673b9cd50012347265a722a408db5a15c3a5df"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/inventories/static-net-reduction.json",
+      "bytes": 468,
+      "sha256": "b0d4938c2f32c2c453efefbc954df2a6d26d87c749956a78b0de979b341e2018",
+      "git_blob": "3b74d5f403b34d61bd06aaee0ed96fbacc63f643"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/native-fixture/README.md",
+      "bytes": 4380,
+      "sha256": "4c916e72a0c887c14dad025fda8ad14e0f18e1370972c5189a276d6d4d81b8ac",
+      "git_blob": "2582f365d59f2c1dfca0151adfc3f42839564d3b"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/native-fixture/build_fixture.py",
+      "bytes": 6557,
+      "sha256": "41f169b12cf822ee15e04357bfef6da7dfaa694f82096b3a0e7c72c45ec5b65c",
+      "git_blob": "be2438fd436b5b7d421429645d92f3cc280668e9"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/native-fixture/movie/DOMDocument.xml",
+      "bytes": 2304,
+      "sha256": "a7379eeec87e81fd17d0b0b78d6772ca9e8ef7b6c7a9f4baad31a6c9ab913b4b",
+      "git_blob": "875041c44c3daaeaa94c183f869b345f7f044b25"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/native-fixture/movie/LIBRARY/Area.xml",
+      "bytes": 507,
+      "sha256": "7580782306156072505c8d12ef4fcb38633d0e5cad2e7db88b41c0bb3ba72fbb",
+      "git_blob": "15de72eb25c3ffeaf44dbdc41a7fd05150702093"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/native-fixture/movie/LIBRARY/Cover.xml",
+      "bytes": 1342,
+      "sha256": "5f63b130e4ef53ff6435d607f941b9bf264e6fcf33ddfeb7d91f994d40e0aee1",
+      "git_blob": "f3d62d38c94914f2080a68ad13c688e6b201639f"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/native-fixture/movie/LIBRARY/Drop.xml",
+      "bytes": 472,
+      "sha256": "0e2be108d37c19fc05a74c490eb1b81f8a9e6c6053167726c390af9127c203cf",
+      "git_blob": "ee125ccc9838bef873c15e02816e48d5f3202f73"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/native-fixture/movie/NativeButtonOracle.xfl",
+      "bytes": 9,
+      "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38",
+      "git_blob": "860a820ec7b605a70e1f2b371e2c51b7e1e53bde"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/native-fixture/movie/Probe.as",
+      "bytes": 5399,
+      "sha256": "1918bbc03d55083d564e1ea9ee95a7ae21b37ed3e29f00437edf51c81b2921d7",
+      "git_blob": "44b55038b73ca9175dc5edf3df36c336209c024b"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/native-fixture/movie/PublishSettings.xml",
+      "bytes": 842,
+      "sha256": "85f984bcc1ab50f938d95cd491438c9d63f87509a7f997fb30e4e8761606a166",
+      "git_blob": "04fddb22240e8712c4ffea12da092d1d68784ae5"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/retained-button-consumers.json",
+      "bytes": 865,
+      "sha256": "6695e1e624fe37433b307f9ad7137304d8e41a111acc2856b6452624c1f49e7f",
+      "git_blob": "2758b50c20cefd99342c6cf0a491475292999a89"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/retire_assets.py",
+      "bytes": 18804,
+      "sha256": "9884d4bce062357f72bf7c71b0dc69bb67f94de12f5f84cb4c43ee638ec8eedf",
+      "git_blob": "1282b4b0263d9ca22a38a1f8ef879766b5c7ba00"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/reviewed-scripts.json",
+      "bytes": 4848,
+      "sha256": "46ac652f247cf92d4c140da1ba3b6a2688f21c88381be6ba272e2aa37c24854b",
+      "git_blob": "2a7c8a21d5748d27ca12b7eab91fc8b6c1df7704"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/run_cloud_checks.py",
+      "bytes": 6226,
+      "sha256": "46b4325c4950f529edbd999ebba4a39cc89c6b610d510cf315a0e19e57488460",
+      "git_blob": "9ecd25e104fc90bb93e5cda21d7744ba19131243"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/test_assets.py",
+      "bytes": 12838,
+      "sha256": "c06133437bb3d584d09f0d539b64905cd4581e6c04e995ebefb0560ecb8a84d1",
+      "git_blob": "949c58de771c79e9a009024032c1459e819060df"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/test_generator_guard.py",
+      "bytes": 4015,
+      "sha256": "9dbd9c63fc9e4ddfd705459d7365093a5848334ba9311776ff2557ad14df88e7",
+      "git_blob": "577bdb121377479f8f0b5f8797eadd1918ae1802"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/tests_as2.js",
+      "bytes": 12852,
+      "sha256": "9b912705011d3ffe91f9e204d60bb075bf1864073d9336e696f57134cfc4566b",
+      "git_blob": "77fc2fdcca9829fc66cc518002df866d0e391da0"
+    },
+    {
+      "path": "tools/legacy-mouse-retirement/verify_generators.py",
+      "bytes": 5834,
+      "sha256": "ae001c7513f86eb68bda3c043bd34135279518bca497c9bc703e40aa0ce808ca",
+      "git_blob": "1e242c843e8002fa3834e5fcb61ba8d89ae47f0e"
+    },
+    {
+      "path": "tools/resource-transfer/run-source-tests.js",
+      "bytes": 28277,
+      "sha256": "df10ad8b18ef5b23df6805c833c024bc2aaa72d8a80e76bf9e440d3e6c3c988f",
+      "git_blob": "fb7611a379b4ffbe382bbc13f43e419ddc3c4e41"
+    },
+    {
+      "path": "tools/t600-assets/README.md",
+      "bytes": 2177,
+      "sha256": "9e82578a620840f31475c446ccf2973628935998ca1d09701a2e5958b64436e8",
+      "git_blob": "76272bf6897d6e771cf3091b395d817c4bde6bb8"
+    },
+    {
+      "path": "tools/t600-assets/build.py",
+      "bytes": 9987,
+      "sha256": "9b991c13f4d78f00d42978e73b729f1b0c5bdcc2881ed9e4fe111ed9cb719669",
+      "git_blob": "202b0c0e5d021c2427578ac880bf7d27ddf0fb50"
+    }
+  ],
+  "patch": {
+    "path": "CFN-438-candidate.patch",
+    "bytes": 9427779,
+    "sha256": "43155f0a63c3c783304c5646dedd40c3995ef4c3b54b8ba883ac15ae9d9f5ae6",
+    "git_blob": "b33821778837808c924846fe965f819e034d7499"
+  },
+  "compressed_patch": {
+    "path": "CFN-438-candidate.patch.gz",
+    "bytes": 2929161,
+    "sha256": "255c7128fb1947c7468c1bdb4a5b26a4a22be60a1b4b08a9766a2a80803ae920",
+    "git_blob": "d5ac041904e664b2080c837611ebb2173990c7aa"
+  },
+  "validation": {
+    "git_apply_cached_check_on_frozen_base": "passed",
+    "git_apply_cached_tree_equals_candidate": true,
+    "result_tree": "478b728062059a1537003ce79447f44eca397b2c",
+    "all_changed_blobs_available_and_verified": 166,
+    "partial_clone_note": "write-tree --missing-ok only avoids downloading unchanged promisor blobs; every changed blob is present and verified, full resulting tree equals candidate.",
+    "windows_checkout_bound_as2_bytes": "5/5 identical with core.autocrlf=true",
+    "native_compiled": false,
+    "native_executed": false,
+    "e2e_verified": false,
+    "promoted": false
+  }
+}
