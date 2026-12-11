@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/死亡" itemID="6b1bedb8-000009ec" lastModified="1796993248">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/死亡" itemID="6b1bedb8-000009ec" lastModified="1796995920">
   <timeline>
-    <DOMTimeline name="死亡" currentFrame="6" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;84&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="死亡" currentFrame="16" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;84&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="Labels_Layer" color="#C894FC">
           <frames>
@@ -9,12 +9,12 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#894DBE" autoNamed="false">
+        <DOMLayer name="代码层" color="#894DBE" current="true" isSelected="true" autoNamed="false">
           <frames>
-            <DOMFrame index="0" duration="30" keyMode="9728">
+            <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="30" keyMode="9728">
+            <DOMFrame index="16" duration="10" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[if(_parent != undefined && _parent.hp <= 0 && _parent.已加经验值 != true)
 {
@@ -23,8 +23,13 @@
 else
 {
    _parent.死亡检测();
-}
-stop();]]></script>
+}]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="26" duration="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -65,7 +70,7 @@ stop();]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="新增断面碎片-0-4" color="#9A5E59" current="true" isSelected="true">
+        <DOMLayer name="新增断面碎片-0-4" color="#9A5E59">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
@@ -104,7 +109,7 @@ stop();]]></script>
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" selected="true" symbolType="graphic" centerPoint3DX="15.85" centerPoint3DY="-42.2" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" symbolType="graphic" centerPoint3DX="15.85" centerPoint3DY="-42.2" loop="loop">
                   <matrix>
                     <Matrix a="0.33551025390625" b="-0.244781494140625" c="0.244781494140625" d="0.33551025390625" tx="10.05" ty="-50"/>
                   </matrix>
@@ -112,7 +117,7 @@ stop();]]></script>
                     <Point x="0.85" y="-0.75"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/前臂二" selected="true" symbolType="graphic" centerPoint3DX="32.9" centerPoint3DY="-20.5" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/前臂二" symbolType="graphic" centerPoint3DX="32.9" centerPoint3DY="-20.5" loop="loop">
                   <matrix>
                     <Matrix a="0.2529296875" b="-0.355499267578125" c="0.355499267578125" d="0.2529296875" tx="24.9" ty="-29.75"/>
                   </matrix>
@@ -120,7 +125,7 @@ stop();]]></script>
                     <Point x="0.05" y="1.1"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/侧向爪手" selected="true" symbolType="graphic" centerPoint3DX="46.65" centerPoint3DY="-1.35" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/侧向爪手" symbolType="graphic" centerPoint3DX="46.65" centerPoint3DY="-1.35" loop="loop">
                   <matrix>
                     <Matrix a="0.310089111328125" b="0.306625366210938" c="-0.306625366210938" d="0.310089111328125" tx="45.8" ty="-14.1"/>
                   </matrix>
@@ -128,7 +133,7 @@ stop();]]></script>
                     <Point x="0.65"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/小腿" selected="true" symbolType="graphic" centerPoint3DX="6.85" centerPoint3DY="34.3" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/小腿" symbolType="graphic" centerPoint3DX="6.85" centerPoint3DY="34.3" loop="loop">
                   <matrix>
                     <Matrix a="0.3822021484375" b="-0.20703125" c="0.20703125" d="0.3822021484375" tx="-0.15" ty="19.45"/>
                   </matrix>
@@ -136,7 +141,7 @@ stop();]]></script>
                     <Point x="-2.25" y="-0.7"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/膝部尖刺护片" selected="true" symbolType="graphic" centerPoint3DX="1.05" centerPoint3DY="14.95" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/膝部尖刺护片" symbolType="graphic" centerPoint3DX="1.05" centerPoint3DY="14.95" loop="loop">
                   <matrix>
                     <Matrix a="0.43707275390625" b="-0.0098876953125" c="0.0098876953125" d="0.43707275390625" tx="5.95" ty="21.15"/>
                   </matrix>
@@ -144,7 +149,7 @@ stop();]]></script>
                     <Point x="-0.15" y="1.05"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/大腿" selected="true" symbolType="graphic" centerPoint3DX="0.15" centerPoint3DY="2.35" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/大腿" symbolType="graphic" centerPoint3DX="0.15" centerPoint3DY="2.35" loop="loop">
                   <matrix>
                     <Matrix a="0.373382568359375" b="-0.2286376953125" c="0.228668212890625" d="0.3734130859375" tx="-8.05" ty="-14.7"/>
                   </matrix>
@@ -152,7 +157,7 @@ stop();]]></script>
                     <Point x="-0.25" y="-0.45"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/脚掌" selected="true" symbolType="graphic" centerPoint3DX="21.55" centerPoint3DY="60.55" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/脚掌" symbolType="graphic" centerPoint3DX="21.55" centerPoint3DY="60.55" loop="loop">
                   <matrix>
                     <Matrix a="0.432968139648438" b="-0.0218963623046875" c="0.0218963623046875" d="0.432968139648438" tx="15.45" ty="47.7"/>
                   </matrix>
@@ -160,7 +165,7 @@ stop();]]></script>
                     <Point x="-0.8" y="1.8"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/躯干" selected="true" symbolType="graphic" centerPoint3DX="-10.7" centerPoint3DY="-37.5" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/躯干" symbolType="graphic" centerPoint3DX="-10.7" centerPoint3DY="-37.5" loop="loop">
                   <matrix>
                     <Matrix a="0.418914794921875" b="0.126190185546875" c="-0.126190185546875" d="0.418914794921875" tx="-12.65" ty="-18.25"/>
                   </matrix>
@@ -168,7 +173,7 @@ stop();]]></script>
                     <Point x="-0.1" y="0.05"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/颈肩" selected="true" symbolType="graphic" centerPoint3DX="11.8" centerPoint3DY="-69.15" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/颈肩" symbolType="graphic" centerPoint3DX="11.8" centerPoint3DY="-69.15" loop="loop">
                   <matrix>
                     <Matrix a="0.28814697265625" b="0.328231811523438" c="-0.328231811523438" d="0.28814697265625" tx="0.5" ty="-65.2"/>
                   </matrix>
@@ -176,7 +181,7 @@ stop();]]></script>
                     <Point/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/下颌" selected="true" symbolType="graphic" centerPoint3DX="30.1" centerPoint3DY="-54.2" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/下颌" symbolType="graphic" centerPoint3DX="30.1" centerPoint3DY="-54.2" loop="loop">
                   <matrix>
                     <Matrix a="0.4263916015625" b="-0.0978240966796875" c="0.0978240966796875" d="0.4263916015625" tx="23.7" ty="-59.2"/>
                   </matrix>
@@ -184,7 +189,7 @@ stop();]]></script>
                     <Point x="0.1" y="0.05"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/头部" selected="true" symbolType="graphic" centerPoint3DX="29.45" centerPoint3DY="-67" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/头部" symbolType="graphic" centerPoint3DX="29.45" centerPoint3DY="-67" loop="loop">
                   <matrix>
                     <Matrix a="0.418212890625" b="0.12847900390625" c="-0.12847900390625" d="0.418212890625" tx="11.5" ty="-69.1"/>
                   </matrix>
@@ -192,7 +197,7 @@ stop();]]></script>
                     <Point/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/小腿" selected="true" symbolType="graphic" centerPoint3DX="-33.3" centerPoint3DY="39.9" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/小腿" symbolType="graphic" centerPoint3DX="-33.3" centerPoint3DY="39.9" loop="loop">
                   <matrix>
                     <Matrix a="0.41119384765625" b="-0.143112182617188" c="0.143112182617188" d="0.41119384765625" tx="-37.7" ty="24.1"/>
                   </matrix>
@@ -200,7 +205,7 @@ stop();]]></script>
                     <Point x="-2.2" y="-0.3"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/脚掌" selected="true" symbolType="graphic" centerPoint3DX="-23.7" centerPoint3DY="66.1" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/脚掌" symbolType="graphic" centerPoint3DX="-23.7" centerPoint3DY="66.1" loop="loop">
                   <matrix>
                     <Matrix a="0.433807373046875" b="0.0313568115234375" c="-0.0313568115234375" d="0.433807373046875" tx="-27.95" ty="52.45"/>
                   </matrix>
@@ -208,7 +213,7 @@ stop();]]></script>
                     <Point x="-0.35" y="1.5"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/膝部尖刺护片" selected="true" symbolType="graphic" centerPoint3DX="-36.1" centerPoint3DY="20.3" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/膝部尖刺护片" symbolType="graphic" centerPoint3DX="-36.1" centerPoint3DY="20.3" loop="loop">
                   <matrix>
                     <Matrix a="0.436813354492188" b="-0.002227783203125" c="0.002227783203125" d="0.436813354492188" tx="-31.35" ty="26.35"/>
                   </matrix>
@@ -216,7 +221,7 @@ stop();]]></script>
                     <Point x="-0.9" y="1.15"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/大腿" selected="true" symbolType="graphic" centerPoint3DX="-29.9" centerPoint3DY="7" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/大腿" symbolType="graphic" centerPoint3DX="-29.9" centerPoint3DY="7" loop="loop">
                   <matrix>
                     <Matrix a="0.4332275390625" b="-0.0619964599609375" c="0.062042236328125" d="0.4332275390625" tx="-30.6" ty="-11.95"/>
                   </matrix>
@@ -224,7 +229,7 @@ stop();]]></script>
                     <Point x="-0.2" y="-0.35"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" selected="true" symbolType="graphic" centerPoint3DX="-16.1" centerPoint3DY="-43.75" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" symbolType="graphic" centerPoint3DX="-16.1" centerPoint3DY="-43.75" loop="loop">
                   <matrix>
                     <Matrix a="0.417755126953125" b="-0.126953125" c="0.126953125" d="0.417755126953125" tx="-18.9" ty="-53.7"/>
                   </matrix>
@@ -232,7 +237,7 @@ stop();]]></script>
                     <Point x="-0.6" y="-0.3"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/前臂一" selected="true" symbolType="graphic" centerPoint3DX="0.6" centerPoint3DY="-14.95" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/前臂一" symbolType="graphic" centerPoint3DX="0.6" centerPoint3DY="-14.95" loop="loop">
                   <matrix>
                     <Matrix a="0.214874267578125" b="-0.378524780273438" c="0.378524780273438" d="0.214874267578125" tx="-7.2" ty="-24"/>
                   </matrix>
@@ -240,7 +245,7 @@ stop();]]></script>
                     <Point x="-0.9" y="-0.4"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/正向爪手" selected="true" symbolType="graphic" centerPoint3DX="17.15" centerPoint3DY="0.25" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/正向爪手" symbolType="graphic" centerPoint3DX="17.15" centerPoint3DY="0.25" loop="loop">
                   <matrix>
                     <Matrix a="0.42828369140625" b="-0.077789306640625" c="0.0777740478515625" d="0.42828369140625" tx="14" ty="-12.15"/>
                   </matrix>
@@ -1880,7 +1885,7 @@ stop();]]></script>
             </DOMFrame>
             <DOMFrame index="12" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" selected="true" symbolType="graphic" centerPoint3DX="43.95" centerPoint3DY="-19.45" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" symbolType="graphic" centerPoint3DX="43.95" centerPoint3DY="-19.45" loop="loop">
                   <matrix>
                     <Matrix a="0.414230346679688" b="-0.0097808837890625" c="0.0097808837890625" d="0.414230346679688" tx="43.35" ty="-28.8"/>
                   </matrix>
@@ -1888,7 +1893,7 @@ stop();]]></script>
                     <Point x="1.7" y="-1.3"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/前臂二" selected="true" symbolType="graphic" centerPoint3DX="40.9" centerPoint3DY="7.85" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/前臂二" symbolType="graphic" centerPoint3DX="40.9" centerPoint3DY="7.85" loop="loop">
                   <matrix>
                     <Matrix a="0.433746337890625" b="0.020294189453125" c="-0.020294189453125" d="0.433746337890625" tx="44.15" ty="-3.9"/>
                   </matrix>
@@ -1896,7 +1901,7 @@ stop();]]></script>
                     <Point x="0.15" y="1.05"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/侧向爪手" selected="true" symbolType="graphic" centerPoint3DX="36.4" centerPoint3DY="33.45" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/侧向爪手" symbolType="graphic" centerPoint3DX="36.4" centerPoint3DY="33.45" loop="loop">
                   <matrix>
                     <Matrix a="0.1044921875" b="0.42095947265625" c="-0.42095947265625" d="0.1044921875" tx="42.2" ty="22.25"/>
                   </matrix>
@@ -1904,7 +1909,7 @@ stop();]]></script>
                     <Point x="0.85" y="-0.15"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/小腿" selected="true" symbolType="graphic" centerPoint3DX="16.2" centerPoint3DY="48.05" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/小腿" symbolType="graphic" centerPoint3DX="16.2" centerPoint3DY="48.05" loop="loop">
                   <matrix>
                     <Matrix a="0.333251953125" b="0.270782470703125" c="-0.270782470703125" d="0.333251953125" tx="27.05" ty="36.1"/>
                   </matrix>
@@ -1912,7 +1917,7 @@ stop();]]></script>
                     <Point x="-2.35" y="-1.05"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/膝部尖刺护片" selected="true" symbolType="graphic" centerPoint3DX="30.45" centerPoint3DY="31.55" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/膝部尖刺护片" symbolType="graphic" centerPoint3DX="30.45" centerPoint3DY="31.55" loop="loop">
                   <matrix>
                     <Matrix a="0.40911865234375" b="0.14520263671875" c="-0.14520263671875" d="0.40911865234375" tx="32.8" ty="39"/>
                   </matrix>
@@ -1920,7 +1925,7 @@ stop();]]></script>
                     <Point x="-0.1" y="1.15"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/大腿" selected="true" symbolType="graphic" centerPoint3DX="26.95" centerPoint3DY="19.55" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/大腿" symbolType="graphic" centerPoint3DX="26.95" centerPoint3DY="19.55" loop="loop">
                   <matrix>
                     <Matrix a="0.3758544921875" b="-0.222579956054688" c="0.222625732421875" d="0.375885009765625" tx="19" ty="2.5"/>
                   </matrix>
@@ -1928,7 +1933,7 @@ stop();]]></script>
                     <Point x="-0.05" y="-0.55"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/脚掌" selected="true" symbolType="graphic" centerPoint3DX="0.5" centerPoint3DY="73.55" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/脚掌" symbolType="graphic" centerPoint3DX="0.5" centerPoint3DY="73.55" loop="loop">
                   <matrix>
                     <Matrix a="0.275985717773438" b="0.3302001953125" c="-0.3302001953125" d="0.275985717773438" tx="7.05" ty="61.1"/>
                   </matrix>
@@ -1936,7 +1941,7 @@ stop();]]></script>
                     <Point x="-0.8" y="1.45"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/躯干" selected="true" symbolType="graphic" centerPoint3DX="20.65" centerPoint3DY="-20.4" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/躯干" symbolType="graphic" centerPoint3DX="20.65" centerPoint3DY="-20.4" loop="loop">
                   <matrix>
                     <Matrix a="0.386398315429688" b="0.205078125" c="-0.205078125" d="0.386398315429688" tx="15" ty="-1.85"/>
                   </matrix>
@@ -1944,7 +1949,7 @@ stop();]]></script>
                     <Point x="-0.1" y="0.05"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/颈肩" selected="true" symbolType="graphic" centerPoint3DX="47.8" centerPoint3DY="-40.4" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/颈肩" symbolType="graphic" centerPoint3DX="47.8" centerPoint3DY="-40.4" loop="loop">
                   <matrix>
                     <Matrix a="-0.0446929931640625" b="0.4334716796875" c="-0.4334716796875" d="-0.0446929931640625" tx="37.15" ty="-45.55"/>
                   </matrix>
@@ -1952,7 +1957,7 @@ stop();]]></script>
                     <Point x="-1.2" y="-0.45"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/下颌" selected="true" symbolType="graphic" centerPoint3DX="-9.5" centerPoint3DY="70.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/下颌" symbolType="graphic" centerPoint3DX="-9.5" centerPoint3DY="70.7" loop="loop">
                   <matrix>
                     <Matrix a="-0.2774658203125" b="0.335784912109375" c="-0.335784912109375" d="-0.2774658203125" tx="-1.6" ty="70.7"/>
                   </matrix>
@@ -1960,7 +1965,7 @@ stop();]]></script>
                     <Point x="0.15" y="-0.55"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/头部" selected="true" symbolType="graphic" centerPoint3DX="55.1" centerPoint3DY="-23.85" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/头部" symbolType="graphic" centerPoint3DX="55.1" centerPoint3DY="-23.85" loop="loop">
                   <matrix>
                     <Matrix a="0.10601806640625" b="0.42193603515625" c="-0.42193603515625" d="0.10601806640625" tx="47.45" ty="-40.1"/>
                   </matrix>
@@ -1968,7 +1973,7 @@ stop();]]></script>
                     <Point x="-0.35" y="-0.55"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/小腿" selected="true" symbolType="graphic" centerPoint3DX="-15.05" centerPoint3DY="49.75" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/小腿" symbolType="graphic" centerPoint3DX="-15.05" centerPoint3DY="49.75" loop="loop">
                   <matrix>
                     <Matrix a="0.3541259765625" b="0.237777709960938" c="-0.237777709960938" d="0.3541259765625" tx="-5.3" ty="36.85"/>
                   </matrix>
@@ -1976,7 +1981,7 @@ stop();]]></script>
                     <Point x="-2" y="0.2"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/脚掌" selected="true" symbolType="graphic" centerPoint3DX="-29.75" centerPoint3DY="72.9" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/脚掌" symbolType="graphic" centerPoint3DX="-29.75" centerPoint3DY="72.9" loop="loop">
                   <matrix>
                     <Matrix a="0.2401123046875" b="0.359619140625" c="-0.359619140625" d="0.2401123046875" tx="-21.6" ty="61.25"/>
                   </matrix>
@@ -1984,7 +1989,7 @@ stop();]]></script>
                     <Point x="-0.5" y="2"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/膝部尖刺护片" selected="true" symbolType="graphic" centerPoint3DX="-3.1" centerPoint3DY="32.85" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/膝部尖刺护片" symbolType="graphic" centerPoint3DX="-3.1" centerPoint3DY="32.85" loop="loop">
                   <matrix>
                     <Matrix a="0.429122924804688" b="0.0509796142578125" c="-0.0509796142578125" d="0.429122924804688" tx="0.9" ty="39.2"/>
                   </matrix>
@@ -1992,7 +1997,7 @@ stop();]]></script>
                     <Point x="-1" y="1.4"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/大腿" selected="true" symbolType="graphic" centerPoint3DX="-0.75" centerPoint3DY="19.45" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/大腿" symbolType="graphic" centerPoint3DX="-0.75" centerPoint3DY="19.45" loop="loop">
                   <matrix>
                     <Matrix a="0.41925048828125" b="-0.12200927734375" c="0.1220703125" d="0.41925048828125" tx="-3.95" ty="0.7"/>
                   </matrix>
@@ -2000,7 +2005,7 @@ stop();]]></script>
                     <Point x="-0.9" y="-0.25"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" selected="true" symbolType="graphic" centerPoint3DX="7.5" centerPoint3DY="-27.4" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" symbolType="graphic" centerPoint3DX="7.5" centerPoint3DY="-27.4" loop="loop">
                   <matrix>
                     <Matrix a="0.43463134765625" b="0.037017822265625" c="-0.037017822265625" d="0.43463134765625" tx="8.7" ty="-37.3"/>
                   </matrix>
@@ -2008,7 +2013,7 @@ stop();]]></script>
                     <Point x="-1.35" y="-0.9"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/前臂一" selected="true" symbolType="graphic" centerPoint3DX="3.05" centerPoint3DY="5.65" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/前臂一" symbolType="graphic" centerPoint3DX="3.05" centerPoint3DY="5.65" loop="loop">
                   <matrix>
                     <Matrix a="0.4322509765625" b="0.0345306396484375" c="-0.0345306396484375" d="0.4322509765625" tx="8.05" ty="-5.3"/>
                   </matrix>
@@ -2016,7 +2021,7 @@ stop();]]></script>
                     <Point x="-0.9" y="-0.95"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/正向爪手" selected="true" symbolType="graphic" centerPoint3DX="2.85" centerPoint3DY="31.55" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/正向爪手" symbolType="graphic" centerPoint3DX="2.85" centerPoint3DY="31.55" loop="loop">
                   <matrix>
                     <Matrix a="0.405029296875" b="0.15203857421875" c="-0.15203857421875" d="0.405059814453125" tx="6.55" ty="19.2"/>
                   </matrix>
@@ -2324,7 +2329,7 @@ stop();]]></script>
             </DOMFrame>
             <DOMFrame index="15" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" selected="true" symbolType="graphic" centerPoint3DX="54.7" centerPoint3DY="14.75" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/上臂" symbolType="graphic" centerPoint3DX="54.7" centerPoint3DY="14.75" loop="loop">
                   <matrix>
                     <Matrix a="0.414154052734375" b="-0.0096893310546875" c="0.0096893310546875" d="0.414154052734375" tx="54" ty="5.6"/>
                   </matrix>
@@ -2332,7 +2337,7 @@ stop();]]></script>
                     <Point x="2.2" y="-1.3"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/前臂二" selected="true" symbolType="graphic" centerPoint3DX="51.6" centerPoint3DY="42.35" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/前臂二" symbolType="graphic" centerPoint3DX="51.6" centerPoint3DY="42.35" loop="loop">
                   <matrix>
                     <Matrix a="0.4337158203125" b="0.0204010009765625" c="-0.0204010009765625" d="0.4337158203125" tx="54.6" ty="30.4"/>
                   </matrix>
@@ -2340,7 +2345,7 @@ stop();]]></script>
                     <Point x="1.1" y="1.1"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/侧向爪手" selected="true" symbolType="graphic" centerPoint3DX="46.9" centerPoint3DY="67.8" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/侧向爪手" symbolType="graphic" centerPoint3DX="46.9" centerPoint3DY="67.8" loop="loop">
                   <matrix>
                     <Matrix a="0.104415893554688" b="0.42108154296875" c="-0.42108154296875" d="0.104415893554688" tx="52.9" ty="56.6"/>
                   </matrix>
@@ -2356,7 +2361,7 @@ stop();]]></script>
                     <Point x="-2.15" y="-1"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/膝部尖刺护片" selected="true" symbolType="graphic" centerPoint3DX="45.25" centerPoint3DY="63.95" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/膝部尖刺护片" symbolType="graphic" centerPoint3DX="45.25" centerPoint3DY="63.95" loop="loop">
                   <matrix>
                     <Matrix a="0.396728515625" b="0.175201416015625" c="-0.175201416015625" d="0.396728515625" tx="46.95" ty="71.25"/>
                   </matrix>
@@ -2364,7 +2369,7 @@ stop();]]></script>
                     <Point x="1.3" y="1.8"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/大腿" selected="true" symbolType="graphic" centerPoint3DX="39.3" centerPoint3DY="53.1" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/大腿" symbolType="graphic" centerPoint3DX="39.3" centerPoint3DY="53.1" loop="loop">
                   <matrix>
                     <Matrix a="0.3511962890625" b="-0.2593994140625" c="0.259445190429688" d="0.35125732421875" tx="29.6" ty="36.65"/>
                   </matrix>
@@ -2372,7 +2377,7 @@ stop();]]></script>
                     <Point x="0.2" y="0.7"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/脚掌" selected="true" symbolType="graphic" centerPoint3DX="-4.75" centerPoint3DY="71.5" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/脚掌" symbolType="graphic" centerPoint3DX="-4.75" centerPoint3DY="71.5" loop="loop">
                   <matrix>
                     <Matrix a="-0.0391387939453125" b="0.427581787109375" c="-0.427581787109375" d="-0.0391387939453125" tx="8.95" ty="67.3"/>
                   </matrix>
@@ -2380,7 +2385,7 @@ stop();]]></script>
                     <Point x="-1.55" y="2"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/躯干" selected="true" symbolType="graphic" centerPoint3DX="31.35" centerPoint3DY="13.95" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/躯干" symbolType="graphic" centerPoint3DX="31.35" centerPoint3DY="13.95" loop="loop">
                   <matrix>
                     <Matrix a="0.38641357421875" b="0.205078125" c="-0.205078125" d="0.38641357421875" tx="25.75" ty="32.45"/>
                   </matrix>
@@ -2388,7 +2393,7 @@ stop();]]></script>
                     <Point x="-0.2" y="0.1"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/颈肩" selected="true" symbolType="graphic" centerPoint3DX="58.6" centerPoint3DY="-6.05" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/颈肩" symbolType="graphic" centerPoint3DX="58.6" centerPoint3DY="-6.05" loop="loop">
                   <matrix>
                     <Matrix a="-0.0447540283203125" b="0.433349609375" c="-0.433349609375" d="-0.0447540283203125" tx="48" ty="-11"/>
                   </matrix>
@@ -2396,7 +2401,7 @@ stop();]]></script>
                     <Point x="-1.9" y="-0.6"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/下颌" selected="true" symbolType="graphic" centerPoint3DX="-10.3" centerPoint3DY="73.55" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/一阶段/分件/下颌" symbolType="graphic" centerPoint3DX="-10.3" centerPoint3DY="73.55" loop="loop">
                   <matrix>
                     <Matrix a="-0.247177124023438" b="0.35870361328125" c="-0.35870361328125" d="-0.247177124023438" tx="-2.45" ty="72.9"/>
                   </matrix>

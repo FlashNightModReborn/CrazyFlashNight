@@ -3,14 +3,14 @@
           <DOMFolderItem name="阿蒙" itemID="6b0a0000-7fffffff" isExpanded="true"/>
           <DOMFolderItem name="阿蒙/部件" itemID="6b0a0000-3a695a85"/>
           <DOMFolderItem name="阿蒙/动画合集" itemID="6b1ad6e3-00001129"/>
-          <DOMFolderItem name="阿蒙/二阶段" itemID="6b0a0000-132886ae"/>
+          <DOMFolderItem name="阿蒙/二阶段" itemID="6b0a0000-132886ae" isExpanded="true"/>
           <DOMFolderItem name="阿蒙/二阶段/个人编辑单位" itemID="6b0a0000-0baeff9b"/>
           <DOMFolderItem name="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关" itemID="6b0a0000-3f1fafa5"/>
           <DOMFolderItem name="阿蒙/二阶段/属性标签标志元件" itemID="6b0a0000-4d17fdaa"/>
           <DOMFolderItem name="阿蒙/二阶段/素材" itemID="6b1ad6e3-0000112b"/>
           <DOMFolderItem name="阿蒙/二阶段/特效文件" itemID="6b0a0000-616f8526"/>
           <DOMFolderItem name="阿蒙/二阶段/特效用" itemID="6b0a0000-7cf4d599" isExpanded="true"/>
-          <DOMFolderItem name="阿蒙/二阶段/特效用/变身" itemID="6b0a0000-f5e9cfb3"/>
+          <DOMFolderItem name="阿蒙/二阶段/特效用/变身" itemID="6b1bfacd-000017d3"/>
           <DOMFolderItem name="阿蒙/二阶段/特效用/火焰幕墙帧" itemID="6b1bedb8-0000087b"/>
           <DOMFolderItem name="阿蒙/未命名文件夹 1" itemID="6b0a0000-0c92c912"/>
           <DOMFolderItem name="阿蒙/新近战子弹定位元件" itemID="6b1ad6e3-00001125"/>
@@ -303,6 +303,7 @@
           <Include href="阿蒙/二阶段/特效用/area40X40 副本.xml" loadImmediate="false" itemID="6b1beeb2-00000aae"/>
           <Include href="阿蒙/二阶段/特效用/Symbol 12.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
           <Include href="阿蒙/二阶段/特效用/Symbol 13.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
+          <Include href="阿蒙/二阶段/特效用/Symbol 765.xml" itemID="6b0a0000-231313f4"/>
           <Include href="阿蒙/二阶段/特效用/阿蒙火焰弹.xml" itemID="6b0a0000-0cc6ee65" lastModified="1796992463"/>
           <Include href="阿蒙/二阶段/特效用/火焰弹控制.xml" loadImmediate="false" itemID="6b0a0000-18ba1cf0"/>
           <Include href="阿蒙/二阶段/特效用/烈火燃烧.xml" itemID="6b1bf287-00000dee" lastModified="1796992727"/>
@@ -316,7 +317,7 @@
           <Include href="阿蒙/跑步.xml" loadImmediate="false" itemID="6b0a0000-2a291391"/>
           <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e5"/>
           <Include href="阿蒙/起身.xml" loadImmediate="false" itemID="6b0a0000-387b0096"/>
-          <Include href="阿蒙/死亡.xml" loadImmediate="false" itemID="6b1bedb8-000009ec" lastModified="1796993248"/>
+          <Include href="阿蒙/死亡.xml" loadImmediate="false" itemID="6b1bedb8-000009ec" lastModified="1796995920"/>
           <Include href="阿蒙/索敌框载体.xml" loadImmediate="false" itemID="6b0a0000-1002759a"/>
           <Include href="阿蒙/透明控件.xml" loadImmediate="false" itemID="6b1bedb8-00000a49"/>
           <Include href="阿蒙/未命名文件夹 1/Symbol 13.xml" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1698481640"/>
@@ -381,29 +382,28 @@
           <Include href="阿蒙/重复项目文件夹/元件 1.xml" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1770046795"/>
           <Include href="阿蒙/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-508ad1e5"/>
           <Include href="阿蒙/走路.xml" loadImmediate="false" itemID="6b0a0000-1b588ca9"/>
-          <Include href="阿蒙/二阶段/特效用/阿蒙变身特效.xml" loadImmediate="false" itemID="6b0a0000-231313f4"/>
-          <Include href="阿蒙/二阶段/特效用/变身/sprite 610.xml" loadImmediate="false" itemID="6b0a0000-f69f3d14"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 609.xml" loadImmediate="false" itemID="6b0a0000-3a45f3ad"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 608.xml" loadImmediate="false" itemID="6b0a0000-ec6288a2"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 607.xml" loadImmediate="false" itemID="6b0a0000-124ea674"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 606.xml" loadImmediate="false" itemID="6b0a0000-3291fb89"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 605.xml" loadImmediate="false" itemID="6b0a0000-0616aeb4"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 600.xml" loadImmediate="false" itemID="6b0a0000-06ac1e62"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 599.xml" loadImmediate="false" itemID="6b0a0000-ba676b8b"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 598.xml" loadImmediate="false" itemID="6b0a0000-b33d7e47"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 597.xml" loadImmediate="false" itemID="6b0a0000-0387c6fb"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 596.xml" loadImmediate="false" itemID="6b0a0000-91843a24"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 595.xml" loadImmediate="false" itemID="6b0a0000-fbdb3aa7"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 594.xml" loadImmediate="false" itemID="6b0a0000-ad2d1326"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 593.xml" loadImmediate="false" itemID="6b0a0000-fa5dda09"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 592.xml" loadImmediate="false" itemID="6b0a0000-5a5c380e"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 591.xml" loadImmediate="false" itemID="6b0a0000-5eecf706"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 590.xml" loadImmediate="false" itemID="6b0a0000-d9f3ad7a"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 589.xml" loadImmediate="false" itemID="6b0a0000-1b423576"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 588.xml" loadImmediate="false" itemID="6b0a0000-9c8c5738"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 587.xml" loadImmediate="false" itemID="6b0a0000-19ac7b75"/>
-          <Include href="阿蒙/二阶段/特效用/变身/shape 586.xml" loadImmediate="false" itemID="6b0a0000-4cb7ba62"/>
           <Include href="阿蒙/二阶段/特效用/变身/shape 585.xml" loadImmediate="false" itemID="6b0a0000-2fd62fbf"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 586.xml" loadImmediate="false" itemID="6b0a0000-4cb7ba62"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 587.xml" loadImmediate="false" itemID="6b0a0000-19ac7b75"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 588.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 589.xml" loadImmediate="false" itemID="6b0a0000-1b423576"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 590.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 591.xml" loadImmediate="false" itemID="6b0a0000-5eecf706"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 592.xml" loadImmediate="false" itemID="6b0a0000-5a5c380e"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 593.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 594.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 595.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 596.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 597.xml" loadImmediate="false" itemID="6b0a0000-0387c6fb"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 598.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 599.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 600.xml" loadImmediate="false" itemID="6b0a0000-06ac1e62"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 605.xml" loadImmediate="false" itemID="6b0a0000-0616aeb4"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 606.xml" loadImmediate="false" itemID="6b0a0000-3291fb89"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 607.xml" loadImmediate="false" itemID="6b0a0000-124ea674"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 608.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
+          <Include href="阿蒙/二阶段/特效用/变身/shape 609.xml" loadImmediate="false" itemID="6b0a0000-3a45f3ad"/>
+          <Include href="阿蒙/二阶段/特效用/变身/sprite 610.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
      </symbols>
      <timelines>
           <DOMTimeline name="场景 1">
@@ -412,7 +412,7 @@
                          <frames>
                               <DOMFrame index="0" keyMode="9728">
                                    <elements>
-                                        <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-一阶段" centerPoint3DX="313" centerPoint3DY="158.4">
+                                        <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-一阶段" selected="true" centerPoint3DX="313" centerPoint3DY="158.4">
                                              <matrix>
                                                   <Matrix tx="150" ty="240"/>
                                              </matrix>
@@ -420,7 +420,7 @@
                                                   <Point/>
                                              </transformationPoint>
                                         </DOMSymbolInstance>
-                                        <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-二阶段" selected="true" centerPoint3DX="599.6" centerPoint3DY="151.8">
+                                        <DOMSymbolInstance libraryItemName="阿蒙/敌人-阿蒙-二阶段" centerPoint3DX="599.6" centerPoint3DY="151.8">
                                              <matrix>
                                                   <Matrix tx="400" ty="240"/>
                                              </matrix>
@@ -696,6 +696,7 @@
      </swatchLists>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="815032" publishTime="1796995868"/>
           <PublishItem publishSize="678758" publishTime="1796993877"/>
           <PublishItem publishSize="713901" publishTime="1796993200"/>
           <PublishItem publishSize="713904" publishTime="1796993150"/>
