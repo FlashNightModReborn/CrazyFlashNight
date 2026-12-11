@@ -111,10 +111,10 @@ $focusedRun = @{
     ExpectedTracePatterns = @(
         '(?m)^AudioBridgeV2Test Tests Passed: 212\r?$'
         '(?m)^AudioBridgeV2Test Tests Failed: 0\r?$'
-        '(?m)^JukeboxLifecycleTest Tests Passed: 29\r?$'
+        '(?m)^JukeboxLifecycleTest Tests Passed: 37\r?$'
         '(?m)^JukeboxLifecycleTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'AudioBridgeV2Test 212/212; JukeboxLifecycleTest 29/29'
+    SuccessSummary = 'AudioBridgeV2Test 212/212; JukeboxLifecycleTest 37/37'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
     OwnedReadOnlyHost = $OwnedReadOnlyHost

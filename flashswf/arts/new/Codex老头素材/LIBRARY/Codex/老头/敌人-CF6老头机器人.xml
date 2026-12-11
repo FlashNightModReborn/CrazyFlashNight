@@ -549,20 +549,6 @@ elderFireSlamAntiair=function(body:MovieClip):Void {
         cf6ElderSlamAntiair:true};
     _root.子弹区域shoot传递(bullet);
 };
-elderPlaceFallingShellFx=function(shell:MovieClip):Void {
-    // 落点与机器人同属 gameworld；把落点的完整变换转入地标所在的机身坐标系。
-    var fx:MovieClip=shell.fx;
-    var parentMatrix:flash.geom.Matrix=fx._parent.transform.matrix;
-    if(parentMatrix.a*parentMatrix.d==parentMatrix.b*parentMatrix.c){
-        fx._visible=false;
-        return;
-    }
-    parentMatrix.invert();
-    var placement:flash.geom.Matrix=shell.transform.matrix;
-    placement.concat(parentMatrix);
-    fx.transform.matrix=placement;
-    fx._visible=true;
-};
 elderSpawnFallingShell=function(shellIndex:Number,customX:Number,customZ:Number,customPower:Number,customDelay:Number,isPhaseBarrage:Boolean):Void {
     var world:MovieClip=_root.gameworld;
     if(world==null)return;
@@ -579,13 +565,13 @@ elderSpawnFallingShell=function(shellIndex:Number,customX:Number,customZ:Number,
     var area:MovieClip=clip.createEmptyMovieClip("area",1);
     area.beginFill(0,0);area.moveTo(-95,-115);area.lineTo(95,-115);area.lineTo(95,10);area.lineTo(-95,10);area.lineTo(-95,-115);area.endFill();
     area._visible=false;
-    var fxDepth:Number=1000+((this.elderClock*4+(shellIndex&15))&511);
+    // The common carrier owns the landing position for the art and the hit area.
+    if(world.__worldDepthSpace!=undefined)_root.地图元件.登记深度(clip,"WorldY",0,1);
     var sIdx:Number=(shellIndex!=undefined && !isNaN(shellIndex))?shellIndex:0;
     var zFrame:Number=1+((sIdx%12+12)%12);
-    var fx:MovieClip=this.cf6BombTemplate!=null?this.cf6BombTemplate.duplicateMovieClip("cf6ElderShellFx_"+fxDepth,fxDepth):null;
+    var fx:MovieClip=clip.attachMovie("CF6老头坠落轰炸弹","fx",2);
     clip.fx=fx;
     if(fx!=null){
-        this.elderPlaceFallingShellFx(clip);
         fx.gotoAndStop(2);
         if(fx.zodiacSign!=null)fx.zodiacSign.gotoAndStop(zFrame);
     }
@@ -600,21 +586,14 @@ elderSpawnFallingShell=function(shellIndex:Number,customX:Number,customZ:Number,
     clip.strikeX=strikeX;
     clip.strikeZ=strikeZ;
     clip.isPhaseBarrage=isPhaseBarrage===true;
-    clip.onUnload=function():Void {
-        if(this.fx!=null){this.fx.removeMovieClip();this.fx=null;}
-    };
     clip.onEnterFrame=function():Void {
         if(_root.暂停)return;
         this.age++;
         var d:Number=this.delayFrames;
         var shooter:MovieClip=_root.gameworld[this.shooterName];
         var shooterValid:Boolean=shooter!=null && shooter._parent===_root.gameworld && shooter.elderIdentity===this.shooterIdentity;
-        if(this.fx!=null){
-            if(!shooterValid){
-                this.fx.removeMovieClip();this.fx=null;
-            }else{
-                shooter.elderPlaceFallingShellFx(this);
-            }
+        if(this.fx!=null && !shooterValid){
+            this.fx.removeMovieClip();this.fx=null;
         }
         if(this.age<d){
             if(this.age==d-12 && shooterValid && shooter.hp>0)shooter.elderPlaySfx("榴弹下落.wav");
@@ -662,8 +641,8 @@ elderSpawnFallingShell=function(shellIndex:Number,customX:Number,customZ:Number,
         }else if(this.age<=d+9){
             if(this.fx!=null)this.fx.gotoAndStop(26+(this.age-d));
         }else{
-            if(this.fx!=null){this.fx.removeMovieClip();this.fx=null;}
-            this.removeMovieClip();
+            if(this.__dmOwner!=undefined)_root.地图元件.销毁显示对象(this,this.__dmOwner);
+            else this.removeMovieClip();
         }
     };
 };

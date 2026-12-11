@@ -11,7 +11,7 @@ def main():
     scanner.scan_xfl(str(build.OWNER))
     unique,duplicates,conflicts,orphans=scanner.classify_results()
     assert not duplicates and not conflicts and not orphans
-    assert set(unique)=={build.ANCHOR,*build.LINKS.values()}
+    assert set(unique)=={build.ANCHOR,*build.LINKS.values(),build.SHELL_LINKAGE}
     path=build.ROOT/'data/items/asset_source_map.xml'
     original=path.read_text('utf8');text=original
     for linkage,(swf,symbol,orphan) in sorted(unique.items()):

@@ -909,7 +909,8 @@ class org.flashNight.arki.audio.SoundEffectManager {
             currentFadeDuration = context.fadeDuration;
             currentBGMUrl = context.url;
             _confirmedBgmPlayback = {requestId: result.requestId, source: context.source,
-                audioSessionId: result.audioSessionId};
+                audioSessionId: result.audioSessionId, title: context.title,
+                url: context.url, album: context.album};
             _bgmSource = context.source;
             _currentAlbum = context.album;
             _currentLoop = context.loop;
@@ -923,10 +924,7 @@ class org.flashNight.arki.audio.SoundEffectManager {
             } else {
                 scheduleSequenceTimer(_currentSequence, context.title);
             }
-            org.flashNight.arki.render.FrameBroadcaster.pushUiState(
-                "bgm:" + context.title);
-            org.flashNight.arki.render.FrameBroadcaster.pushUiState(
-                "jbs:" + context.source);
+            publishBgmDisplay(context.title, context.source);
             trace("[BGM] source=" + context.source + " title=" + context.title
                 + " requestId=" + result.requestId + " result=started");
         } else {
@@ -1024,6 +1022,24 @@ class org.flashNight.arki.audio.SoundEffectManager {
         }
     }
 
+    private function publishBgmDisplay(title:String, source:String):Void {
+        org.flashNight.arki.render.FrameBroadcaster.pushUiState("bgm:" + title);
+        org.flashNight.arki.render.FrameBroadcaster.pushUiState("jbs:" + source);
+    }
+
+    /** 仅等 Host 确认的现行源恢复投影，不重启曲目或改播放方式。 */
+    public function onCurrentAudioBgm(requestId:String, audioSessionId:String):Void {
+        var playback:Object = _confirmedBgmPlayback;
+        if (playback == null || _pendingBGMRequestId != null || currentBGMUrl != null
+                || playback.requestId !== requestId
+                || playback.audioSessionId !== audioSessionId) return;
+
+        currentBGMUrl = playback.url;
+        _bgmSource = playback.source;
+        _currentAlbum = playback.album;
+        publishBgmDisplay(playback.title, playback.source);
+    }
+
     /** Audio tuple loss makes prior playback/pending state unprovable and non-replayable. */
     public function onAudioBridgeReset(reason:String):Void {
         _pendingBGMUrl = null;
@@ -1036,7 +1052,7 @@ class org.flashNight.arki.audio.SoundEffectManager {
         trace("[BGM] bridge reset reason=" + reason);
     }
 
-    /** 只更新同 session 恢复源的现行模式；不重发播放，也不恢复旧播放投影。 */
+    /** Ready 只更新同 session 的现行模式，单独的源确认才恢复标题。 */
     public function onAudioBridgeReady(audioSessionId:String):Void {
         if (_confirmedBgmPlayback != null
                 && _confirmedBgmPlayback.audioSessionId != audioSessionId) {

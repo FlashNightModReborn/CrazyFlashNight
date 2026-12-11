@@ -59,7 +59,9 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffTest {
             return null;
         }};
         _root.duplicateOf=ObjectUtil.clone;
+        _root.server={currentFrame:0,gameFrame:0,gameFrameAdvanced:false};
         _root.帧计时器={当前帧数:0,帧率:30,unitUpdateWheel:UnitUpdateWheel.I(),
+            eventBus:org.flashNight.neur.Event.EventBus.getInstance(),
             添加冷却任务:function(n:Number,f:Function):Void {},
             移除任务:function(id:Number):Void {},
             添加任务:function(f:Function,delay:Number):Number {return 0;}};
@@ -138,8 +140,8 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffTest {
         _root.gameworld=mc;mc.dispatcher=new EventDispatcher();
         for(var displayKey:String in mc)if(typeof mc[displayKey]=="movieclip")mc[displayKey]._visible=false;
         mc._x=200;mc._y=230;
-        DepthManager.instance=new DepthManager(mc,100,1048575,4);
-        DepthManager.instance.calibrate(-500,1000);
+        _root.Ymin=-500;_root.Ymax=1000;
+        org.flashNight.arki.scene.SceneManager.getInstance().initGameWorld(mc);
         org.flashNight.arki.component.Collider.ColliderFactoryRegistry.init();
         StaticInitializer.factory=new AABBColliderFactory(4);
         TargetCacheManager.initialize();Mover.init();
@@ -193,10 +195,28 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffTest {
         FormerSheriffController.animationDone(u);
         u._x=0;u._y=0;u.Z轴坐标=0;u.方向改变("右");
     }
+    private static function advanceGameClock():Void {
+        var clock:Object=_root.server;
+        clock.currentFrame=++_root.帧计时器.当前帧数;
+        clock.gameFrameAdvanced=_root.暂停!==true;
+        if(clock.gameFrameAdvanced)clock.gameFrame++;
+        _root.帧计时器.eventBus.publish1("frameUpdate",clock.currentFrame);
+        EnhancedCooldownWheel.I().tick();UnitUpdateWheel.I().tick();
+    }
+
     private static function advance():Void {
         if(finished)return;
-        age++;_root.帧计时器.当前帧数++;
-        EnhancedCooldownWheel.I().tick();UnitUpdateWheel.I().tick();
+        age++;
+        advanceGameClock();
+        if(age<645)advanceFirstLife();
+        else if(age<830)advanceTransition();
+        else {
+            advanceSecondLife();
+            if(age>=1200)advanceFinalDeath();
+        }
+    }
+
+    private static function advanceFirstLife():Void {
         if(age==3) {
             c=u.__formerSheriff;
             trace("FormerSheriffTest Init: ready="+c.ready+" hp="+u.hp+" def="+u.防御力+" frame="+u._currentframe+" state="+u.状态);
@@ -333,6 +353,9 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffTest {
             check(u.长枪.value.shot==0,"authored regular reload completes off lane");
             check(u.mp==0 && inventoryWrites==0,"regular NPC reload consumes no player resource");
         }
+    }
+
+    private static function advanceTransition():Void {
         if(age==645) {
             isolate("手枪");
             check(c.opening==2 && u.行走X速度==marks.speed,"stimulant never reapplied");
@@ -373,6 +396,7 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffTest {
         if(age==660) {
             var helmet:MovieClip=c.helmet.fragments.helmet1;
             check(helmet && FragmentAnimator.isAnimationRunning(c.helmet.animationId),"helmet uses the shared fragment animator");
+            check(DepthManager.instance.getMode(c.helmet)=="managed","helmet carrier is sorted by its ground anchor");
             var pausedX:Number=helmet._x,pausedY:Number=helmet._y,pausedR:Number=helmet._rotation;
             var wasPaused:Boolean=_root.暂停;_root.暂停=true;c.helmet.onEnterFrame();_root.暂停=wasPaused;
             check(helmet._x==pausedX && helmet._y==pausedY && helmet._rotation==pausedR,"helmet fragment motion respects game pause");
@@ -407,6 +431,9 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffTest {
             check(EquipmentLightBridge.isDrawn(c.light),"shield retains deployed equipment-light eligibility");
             snapshot("phase-two-held");
         }
+    }
+
+    private static function advanceSecondLife():Void {
         if(age==848 || age==905 || age==1023) {
             check(EquipmentLightBridge.isDrawn(c.light) && c.light.lightBeam._visible===true,
                 "same shield light remains visible through combat and reload at "+age);
@@ -447,6 +474,9 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffTest {
             u.状态改变("击倒");FormerSheriffController.afterHit(u);
             check(c.nextRush==marks.rushCooldown,"repeated hits do not restart phase-two rush or its cooldown");
         }
+    }
+
+    private static function advanceFinalDeath():Void {
         if(age==1200) {
             check(c.action=="持盾待机" && u.__sheriffShieldRush==undefined,"phase-two rush cleans effects and returns to unfolded guard");
             c.tune.deathFoldChance=1;
@@ -468,7 +498,10 @@ class org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffTest {
             check(c.thinker._parent===u && u.hp==1 && deaths==0 && u.无敌,
                 "terminal animation retains its owner before actual landing at "+age);
         }
-        if(age==1203)check(c.finalShield.fragments.shield1!=undefined,"native falling shield export attaches after the handoff frame");
+        if(age==1203) {
+            check(c.finalShield.fragments.shield1!=undefined,"native falling shield export attaches after the handoff frame");
+            check(DepthManager.instance.getMode(c.finalShield)=="managed","shield carrier is sorted by its ground anchor");
+        }
         if(age==1270) {
             check(c.finalFinished && deaths==1 && rewards==1,"final landing reaches shared death and reward settlement exactly once");
             check(u.hp<=0 && marks.killCredits==1,"native final landing publishes one delayed killer credit");

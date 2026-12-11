@@ -1,4 +1,5 @@
 ﻿import org.flashNight.arki.component.Effect.EffectSystem;
+import org.flashNight.arki.scene.SceneManager;
 /** Visual-only exit guidance. Clear/navigation authority remains with StageManager. */
 class org.flashNight.arki.scene.Cf6ExitGuideService {
     private static var serial:Number=0;
@@ -55,11 +56,15 @@ class org.flashNight.arki.scene.Cf6ExitGuideService {
         var drawScale:Number=finite(point.radius) && point.radius>0 && point.radius<300
             ? Math.min(1,point.radius/50) : 1;
         if(direction!="上" && direction!="下" && direction!="左" && direction!="右") return null;
+        var scene:SceneManager=SceneManager.getInstance();
+        if(scene.gameworld!==room.world)return null;
         var token:Object={},name:String="__cf6ExitGuide"+(++serial);
-        var clip:MovieClip=room.world.createEmptyMovieClip(name,room.world.getNextHighestDepth());
-        clip.__cf6ExitGuideOwner=token;clip._x=point.x;clip._y=point.z;
+        var clip:MovieClip=scene.addInstance({x:point.x,y:point.z,DepthPolicy:"Ground"},name);
+        if(clip==undefined)return null;
+        clip.__cf6ExitGuideOwner=token;
         clip._rotation=direction=="右"?90:direction=="下"?180:direction=="左"?270:0;
-        var h:Object={room:room,world:room.world,owner:room.owner,clip:clip,token:token,closed:false,ready:undefined,drawScale:drawScale};
+        var h:Object={room:room,world:room.world,owner:room.owner,clip:clip,token:token,
+            depthOwner:clip.__dmOwner,closed:false,ready:undefined,drawScale:drawScale};
         tick(h);return h.closed?null:h;
     }
     private static function draw(clip:MovieClip,ready:Boolean,scale:Number):Void {
@@ -84,6 +89,7 @@ class org.flashNight.arki.scene.Cf6ExitGuideService {
     public static function end(h:Object):Void {
         if(h==null || h.closed) return;h.closed=true;
         // An ordinary token guards same-name AVM1 aliases and foreign ownership changes.
-        if(h.clip.__cf6ExitGuideOwner===h.token && h.clip._parent===h.world) h.clip.removeMovieClip();
+        if(h.clip.__cf6ExitGuideOwner===h.token && h.clip._parent===h.world)
+            SceneManager.getInstance().destroyWorldClip(h.clip,h.depthOwner);
     }
 }

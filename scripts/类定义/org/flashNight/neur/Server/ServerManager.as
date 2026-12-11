@@ -1224,6 +1224,13 @@ class org.flashNight.neur.Server.ServerManager {
             return;
         }
 
+        if (response.task === "audio_bgm_current") {
+            if (!AudioBridge.handleCurrentBgm(response)) {
+                trace("[ServerManager] Rejected malformed or stale audio_bgm_current");
+            }
+            return;
+        }
+
         // Correlated BGM results deliberately have no task/callId. Identify them only
         // by the strict 13-key v2 schema; connectionGeneration is therefore rejected.
         var audioResultLike:Boolean = response.wireRevision === 2
