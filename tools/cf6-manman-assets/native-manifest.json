@@ -6,7 +6,7 @@
   "buildInputs": [
     {
       "path": "tools/cf6-manman-assets/build.py",
-      "sha256": "2dee3ca844fd0a42ab5578d107969cd3a0085c140ced2a0c5335a82eb4443765"
+      "sha256": "5a7818a32b333fc7fae2c805e515e55e2b7fa40bd393cd9adf38b7f6a1ff54f4"
     },
     {
       "path": "tools/cf6-manman-assets/ManmanAI.as",
@@ -17,12 +17,16 @@
       "sha256": "0bc1ae2ee880a744972f9fc9b87855b9a019337b41e44554abb5c54511bbb8cf"
     },
     {
+      "path": "scripts/tools/xfl/legacy_mouse.py",
+      "sha256": "0b8ffd8f56caaf8a763edd750a9ff354bba88867946b1253d05fb9e4059ac566"
+    },
+    {
       "path": "flashswf/arts/things0/LIBRARY/容器/战技容器/战技容器-狼跳.xml",
       "sha256": "852c30e2c6fcdf64f62b1a72cd4ac2d5bf2b42e7404e9f08c9844e4c5cdfd8d8"
     },
     {
       "path": "tools/cf6-zombie-assets/build.py",
-      "sha256": "adfe79a3bef3b74a21f75d4749d2cca08013f87e9fd47dcd1e7b51a1fedbdfe9"
+      "sha256": "2434a6ba4ba0e18b5089f0fce55c2790373d7076699fb0bb8a2ff7d17a1c8f98"
     },
     {
       "path": "tools/gamma-echo-assets/build.py",
@@ -83,11 +87,11 @@
   ],
   "donor": {
     "path": "flashswf/arts/things7.fla",
-    "sha256": "a57f772ff6b7336d2577d2fe8e9e0113652105a7450841c86185b2b8ace9d455",
+    "sha256": "83b1eba5bc46174e3a2270ce1d03528c657739f31d810e71768ed2c1fe24e04c",
     "members": [
       {
         "member": "LIBRARY/敌人-不死兽人.xml",
-        "sha256": "9c2b22366762bd4304a9b1a6ccf74fcf46ac65d53f8bf00794e1027da235daa6"
+        "sha256": "44a02b9a66a72703ed709a60a993e5485038123acb7d5eae39d79938b91c1176"
       },
       {
         "member": "LIBRARY/Symbol 1121.xml",
@@ -601,8 +605,8 @@
     },
     {
       "path": "LIBRARY/Codex/蛮蛮/敌人-CF6蛮蛮.xml",
-      "sha256": "f1bf84537a65f3962abb2b919844e58b821ce237a0e554a98ab1340ed9ccdc32",
-      "bytes": 40761
+      "sha256": "3adeda5f63443549fa3ac09f733b8296245dcaa2ceaeb32ee2e34eab974ade86",
+      "bytes": 40328
     },
     {
       "path": "LIBRARY/Codex/蛮蛮/死亡血肉/660.xml",

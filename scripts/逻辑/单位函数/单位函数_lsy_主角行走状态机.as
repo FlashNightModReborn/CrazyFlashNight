@@ -14,7 +14,7 @@
 		self.行走();
 	}
 
-	if (self.操控编号 != -1 && !_root.控制目标全自动 && !_root.全鼠标控制){
+	if (self.操控编号 != -1 && !_root.控制目标全自动){
 		self.按键控制攻击模式();
 	}
 	// R/F 在同一个持枪动作仲裁点消费：R > F > A/B。
@@ -159,7 +159,7 @@ _root.主角函数.双枪行走状态机 = function(){
 		self.行走();
 	}
 
-    if (self.操控编号 != -1 && !_root.控制目标全自动 && !_root.全鼠标控制){
+    if (self.操控编号 != -1 && !_root.控制目标全自动){
         self.按键控制攻击模式();
 	}
     var 当前输入帧:Number = _root.帧计时器.当前帧数;
@@ -232,7 +232,7 @@ _root.主角函数.拳刀行走状态机 = function(){
                                 self.man.换弹标签)
     );
 	*/
-    if (self.操控编号 != -1 && !_root.控制目标全自动 && !_root.全鼠标控制){
+    if (self.操控编号 != -1 && !_root.控制目标全自动){
         self.按键控制攻击模式();
 	}
 	if (self.动作A){
@@ -264,7 +264,7 @@ _root.主角函数.手雷行走状态机 = function(){
 	if(self.__cf6TraversalOwner!==undefined || self.__cf6ElevatorPoseOwner!==undefined || self.__cf6VehicleOwner!==undefined) return;
 	// _root.发布消息("手雷行走状态机", 行走冷却帧)
 	self.行走();
-    if (self.操控编号 != -1 && !_root.控制目标全自动 && !_root.全鼠标控制){
+    if (self.操控编号 != -1 && !_root.控制目标全自动){
         self.按键控制攻击模式();
 	}
 	if (self.动作A){

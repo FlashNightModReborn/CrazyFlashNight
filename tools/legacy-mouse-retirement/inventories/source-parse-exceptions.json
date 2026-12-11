@@ -1,0 +1,69 @@
+{
+  "schema": "cfn438.asset-parse-exceptions.v1",
+  "sources": [
+    {
+      "project": "flashswf/arts/new/收割者无人机",
+      "member": "DOMDocument.xml",
+      "category": "E",
+      "scope_reason": "Damaged historical export backup, not in the 94 reachable RSL author projects; neither 收割者无人机最终版.swf nor 收割者无人机.swf is loaded. Current units id359 ArkReaper uses loaded 素材库-诺亚新敌人/方舟收割者 source. Two pre-existing U+FFFF XML parse failures retained.",
+      "original_xml_parsed": false,
+      "error": "invalid character in attribute value, line 86, column 42 (<string>, line 86)",
+      "sha256": "5591c8f37bd9d16563bebea80e2f13cd71ea891aabfc652a41088b72cc764d35",
+      "invalid_codepoints": [
+        {
+          "character_offset": 13998,
+          "codepoint": "U+FFFF"
+        }
+      ],
+      "modified": false,
+      "projected_native_buttons": [],
+      "projection": "U+FFFF replaced in memory only; original bytes and names preserved"
+    },
+    {
+      "project": "flashswf/arts/new/收割者无人机",
+      "member": "LIBRARY/sprite 96 (￧�ￍ￭￺￿垿￧ﾷ￹￨﾿ﾟ￦ﾗﾠ￤ﾺﾺ￦ﾜﾺ).xml",
+      "category": "E",
+      "scope_reason": "Damaged historical export backup, not in the 94 reachable RSL author projects; neither 收割者无人机最终版.swf nor 收割者无人机.swf is loaded. Current units id359 ArkReaper uses loaded 素材库-诺亚新敌人/方舟收割者 source. Two pre-existing U+FFFF XML parse failures retained.",
+      "original_xml_parsed": false,
+      "error": "invalid character in attribute value, line 1, column 130 (<string>, line 1)",
+      "sha256": "a74f316e4b3940a6713c81878b74f8984113d2adc48e5f5f1f9e98ab7bf54e5c",
+      "invalid_codepoints": [
+        {
+          "character_offset": 129,
+          "codepoint": "U+FFFF"
+        },
+        {
+          "character_offset": 226,
+          "codepoint": "U+FFFF"
+        },
+        {
+          "character_offset": 369,
+          "codepoint": "U+FFFF"
+        },
+        {
+          "character_offset": 559,
+          "codepoint": "U+FFFF"
+        }
+      ],
+      "modified": false,
+      "projected_native_buttons": [
+        {
+          "reference_symbol": "button 15",
+          "instance_name": "",
+          "layer": "Layer 21",
+          "frame_index": 0,
+          "frame_duration": 120,
+          "legacy_markers": [
+            "全鼠标控制",
+            "手型攻击",
+            "控制目标全自动"
+          ],
+          "script_sha256": "5b23dac9bab7561c40ff272207326b40dc7cab0e3171f3267d0f1888940f76a9",
+          "script": "on (press)\n{\n    if (_root[\"控制目标\"] == this._name && this.hp > 0)\n    {\n        gotoAndStop(\"被击\");\n    } // end if\n    if (eval(\"是否为敌人\") == true && _root[\"全鼠标控制\"] == true && this.hp > 0)\n    {\n        _root.gameworld[_root[\"控制目标\"]][\"攻击目标\"] = this._name;\n        _root[\"控制目标全自动\"] = true;\n    } // end if\n}\non (press, release, rollOver)\n{\n    if (eval(\"是否为敌人\") == true && _root[\"全鼠标控制\"] == true && this.hp > 0)\n    {\n        _root[\"鼠标\"].gotoAndStop(\"手型攻击\");\n    } // end if\n}\non (rollOut)\n{\n    _root[\"鼠标\"].gotoAndStop(\"手型普通\");\n}\n",
+          "decision": "Retained nonproduction damaged export; not included in strict-parser Button totals"
+        }
+      ],
+      "projection": "U+FFFF replaced in memory only; original bytes and names preserved"
+    }
+  ]
+}

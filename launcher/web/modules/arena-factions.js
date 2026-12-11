@@ -70,13 +70,6 @@
                 "enabled": true,
                 "units": null
             },
-            "忍者": {
-                "displayName": "忍者",
-                "benchLevel": null,
-                "scale": "coalition",
-                "enabled": true,
-                "units": null
-            },
             "日本军": {
                 "displayName": "日本军",
                 "benchLevel": null,

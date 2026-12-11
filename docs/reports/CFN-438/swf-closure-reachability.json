@@ -1,0 +1,1362 @@
+{
+  "schema": "cfn438.swf-reachability.v1",
+  "frozen_main": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "evidence_level": "source_structural; native loading NOT RUN",
+  "main_project": "CRAZYFLASHER7MercenaryEmpire",
+  "declared_art_rsl_edges": [
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/玩家buff界面素材/buff详细图标.xml",
+      "symbol": "玩家buff界面素材/buff详细图标",
+      "linkage": "buff详细图标",
+      "swf": "flashswf/arts/新版人物文字信息.swf",
+      "source_projects": [
+        "flashswf/arts/新版人物文字信息"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/加载mc库-黑铁会.xml",
+      "symbol": "import/arts/加载mc库-黑铁会",
+      "linkage": "加载mc库-黑铁会",
+      "swf": "flashswf/arts/things5.swf",
+      "source_projects": [
+        "flashswf/arts/things5"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/原版素材库-子弹.xml",
+      "symbol": "import/arts/原版素材库-子弹",
+      "linkage": "原版素材库-子弹",
+      "swf": "flashswf/arts/原版素材库-子弹.swf",
+      "source_projects": [
+        "flashswf/arts/原版素材库-子弹"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/加载mc库-2.xml",
+      "symbol": "import/arts/加载mc库-2",
+      "linkage": "加载mc库-2",
+      "swf": "flashswf/arts/things2.swf",
+      "source_projects": [
+        "flashswf/arts/things2"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/加载mc库-things7.xml",
+      "symbol": "import/arts/加载mc库-things7",
+      "linkage": "加载mc库-things7",
+      "swf": "flashswf/arts/things7.swf",
+      "source_projects": [
+        "flashswf/arts/things7.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/加载mc库-通缉任务.xml",
+      "symbol": "import/arts/加载mc库-通缉任务",
+      "linkage": "加载mc库-通缉任务",
+      "swf": "flashswf/arts/things4.swf",
+      "source_projects": [
+        "flashswf/arts/things4"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/加载mc库1.xml",
+      "symbol": "import/arts/加载mc库1",
+      "linkage": "加载mc库1",
+      "swf": "flashswf/arts/things1.swf",
+      "source_projects": [
+        "flashswf/arts/things1"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/加载MC库0.xml",
+      "symbol": "import/arts/加载MC库0",
+      "linkage": "加载MC库0",
+      "swf": "flashswf/arts/things.swf",
+      "source_projects": [
+        "flashswf/arts/things"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/素材库-物品技能图标.xml",
+      "symbol": "import/arts/素材库-物品技能图标",
+      "linkage": "素材库-物品技能图标",
+      "swf": "flashswf/arts/素材库-物品技能图标.swf",
+      "source_projects": [
+        "flashswf/arts/素材库-物品技能图标"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/加载MC库-00.xml",
+      "symbol": "import/arts/加载MC库-00",
+      "linkage": "加载MC库-00",
+      "swf": "flashswf/arts/things0.swf",
+      "source_projects": [
+        "flashswf/arts/things0"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/加载MC库-3.xml",
+      "symbol": "import/arts/加载MC库-3",
+      "linkage": "加载MC库-3",
+      "swf": "flashswf/arts/things3.swf",
+      "source_projects": [
+        "flashswf/arts/things3"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/素材库-文字效果.xml",
+      "symbol": "import/arts/素材库-文字效果",
+      "linkage": "素材库-文字效果",
+      "swf": "flashswf/arts/素材库-文字效果.swf",
+      "source_projects": [
+        "flashswf/arts/素材库-文字效果.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/加载mc库-方舟卫士.xml",
+      "symbol": "import/arts/加载mc库-方舟卫士",
+      "linkage": "加载mc库-方舟卫士",
+      "swf": "flashswf/arts/things6.swf",
+      "source_projects": [
+        "flashswf/arts/things6.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "CRAZYFLASHER7MercenaryEmpire",
+      "consumer_member": "LIBRARY/import/arts/things-new.xml",
+      "symbol": "import/arts/things-new",
+      "linkage": "things-new",
+      "swf": "flashswf/arts/things-new.swf",
+      "source_projects": [
+        "flashswf/arts/things-new.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things0",
+      "consumer_member": "LIBRARY/sprite/新版人物文字信息.xml",
+      "symbol": "sprite/新版人物文字信息",
+      "linkage": "新版人物文字信息",
+      "swf": "flashswf/arts/新版人物文字信息.swf",
+      "source_projects": [
+        "flashswf/arts/新版人物文字信息"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/3XD的素材.xml",
+      "symbol": "3XD的素材",
+      "linkage": "3XD的素材",
+      "swf": "flashswf/arts/new/3XD的素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/3XD的素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/3XD做的npc.xml",
+      "symbol": "3XD做的npc",
+      "linkage": "敌人-劫掠少女",
+      "swf": "flashswf/arts/new/3XD做的npc.swf",
+      "source_projects": [
+        "flashswf/arts/new/3XD做的npc"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/3102&Leave.xml",
+      "symbol": "3102&Leave",
+      "linkage": "3102&Leave",
+      "swf": "flashswf/arts/new/3102&Leave.swf",
+      "source_projects": [
+        "flashswf/arts/new/3102&Leave.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/Au的素材.xml",
+      "symbol": "Au的素材",
+      "linkage": "Au的素材",
+      "swf": "flashswf/arts/new/Au的素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/Au的素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/Codex专用素材.xml",
+      "symbol": "Codex专用素材",
+      "linkage": "Codex专用素材",
+      "swf": "flashswf/arts/new/Codex专用素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/Codex专用素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/fs配置素材.xml",
+      "symbol": "fs配置素材",
+      "linkage": "fs配置素材",
+      "swf": "flashswf/arts/new/fs配置素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/fs配置素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/JohnWick.xml",
+      "symbol": "JohnWick",
+      "linkage": "PTXOA馆长_JohnWick系列",
+      "swf": "flashswf/arts/new/PTXOA馆长_JohnWick系列.swf",
+      "source_projects": [
+        "flashswf/arts/new/PTXOA馆长_JohnWick系列.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/pigboy.xml",
+      "symbol": "pigboy",
+      "linkage": "pigboy",
+      "swf": "flashswf/arts/new/pigboy.swf",
+      "source_projects": [
+        "flashswf/arts/new/pigboy.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/things切割.xml",
+      "symbol": "things切割",
+      "linkage": "things切割",
+      "swf": "flashswf/arts/things切割.swf",
+      "source_projects": [
+        "flashswf/arts/things切割"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/变体武器.xml",
+      "symbol": "变体武器",
+      "linkage": "变体武器",
+      "swf": "flashswf/arts/new/变体武器.swf",
+      "source_projects": [
+        "flashswf/arts/new/变体武器.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/彩蛋支线.xml",
+      "symbol": "彩蛋支线",
+      "linkage": "彩蛋支线",
+      "swf": "flashswf/arts/new/彩蛋支线.swf",
+      "source_projects": [
+        "flashswf/arts/new/彩蛋支线.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/大学人员.xml",
+      "symbol": "大学人员",
+      "linkage": "大学人员",
+      "swf": "flashswf/arts/new/大学人员.swf",
+      "source_projects": [
+        "flashswf/arts/new/大学人员"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-92式终结者.xml",
+      "symbol": "敌人-92式终结者",
+      "linkage": "敌人-92式终结者",
+      "swf": "flashswf/arts/new/92式终结者.swf",
+      "source_projects": [
+        "flashswf/arts/new/92式终结者.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-lady.xml",
+      "symbol": "敌人-lady",
+      "linkage": "敌人-lady",
+      "swf": "flashswf/arts/new/lady.swf",
+      "source_projects": [
+        "flashswf/arts/new/lady"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-独狼.xml",
+      "symbol": "敌人-独狼",
+      "linkage": "敌人-独狼",
+      "swf": "flashswf/arts/new/独狼.swf",
+      "source_projects": [
+        "flashswf/arts/new/独狼.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-鳄嘴兽人.xml",
+      "symbol": "敌人-鳄嘴兽人",
+      "linkage": "敌人-鳄嘴兽人",
+      "swf": "flashswf/arts/new/鳄嘴兽人.swf",
+      "source_projects": [
+        "flashswf/arts/new/鳄嘴兽人.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-柜员女僵尸.xml",
+      "symbol": "敌人-柜员女僵尸",
+      "linkage": "敌人-柜员女僵尸",
+      "swf": "flashswf/arts/new/柜员女僵尸.swf",
+      "source_projects": [
+        "flashswf/arts/new/柜员女僵尸"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-杰克霜精.xml",
+      "symbol": "敌人-杰克霜精",
+      "linkage": "敌人-杰克霜精",
+      "swf": "flashswf/arts/new/阿特拉斯素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/阿特拉斯素材.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-军阀火焰兵.xml",
+      "symbol": "敌人-军阀火焰兵",
+      "linkage": "敌人-军阀火焰兵",
+      "swf": "flashswf/arts/new/军阀火焰兵.swf",
+      "source_projects": [],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-诺艾尔.xml",
+      "symbol": "敌人-诺艾尔",
+      "linkage": "敌人-诺艾尔",
+      "swf": "flashswf/arts/new/诺艾尔.swf",
+      "source_projects": [
+        "flashswf/arts/new/诺艾尔"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-拼命之王.xml",
+      "symbol": "敌人-拼命之王",
+      "linkage": "敌人-拼命之王",
+      "swf": "flashswf/arts/new/拼命之王.swf",
+      "source_projects": [
+        "flashswf/arts/new/拼命之王.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-齐天大圣.xml",
+      "symbol": "敌人-齐天大圣",
+      "linkage": "敌人-齐天大圣",
+      "swf": "flashswf/arts/new/齐天大圣.swf",
+      "source_projects": [
+        "flashswf/arts/new/齐天大圣.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-体育老师.xml",
+      "symbol": "敌人-体育老师",
+      "linkage": "敌人-体育老师",
+      "swf": "flashswf/arts/new/体育老师.swf",
+      "source_projects": [
+        "flashswf/arts/new/体育老师"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-蛙型仿生僵尸.xml",
+      "symbol": "敌人-蛙型仿生僵尸",
+      "linkage": "敌人-蛙型仿生僵尸",
+      "swf": "flashswf/arts/new/蛙型仿生僵尸.swf",
+      "source_projects": [
+        "flashswf/arts/new/蛙型仿生僵尸.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-尾上世莉架.xml",
+      "symbol": "敌人-尾上世莉架",
+      "linkage": "主角-尾上世莉架",
+      "swf": "flashswf/arts/new/尾上世莉架.swf",
+      "source_projects": [
+        "flashswf/arts/new/尾上世莉架.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-武装JK.xml",
+      "symbol": "敌人-武装JK",
+      "linkage": "敌人-武装JK",
+      "swf": "flashswf/arts/new/武装JK.swf",
+      "source_projects": [
+        "flashswf/arts/new/武装JK.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-摇滚公园贝斯.xml",
+      "symbol": "敌人-摇滚公园贝斯",
+      "linkage": "敌人-摇滚公园贝斯",
+      "swf": "flashswf/arts/new/贝斯.swf",
+      "source_projects": [
+        "flashswf/arts/new/贝斯.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/敌人-异形蛋.xml",
+      "symbol": "敌人-异形蛋",
+      "linkage": "敌人-异形蛋",
+      "swf": "flashswf/arts/new/异形蛋.swf",
+      "source_projects": [
+        "flashswf/arts/new/异形蛋.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/地图陷阱相关.xml",
+      "symbol": "地图陷阱相关",
+      "linkage": "地图陷阱相关",
+      "swf": "flashswf/arts/new/地图陷阱相关.swf",
+      "source_projects": [
+        "flashswf/arts/new/地图陷阱相关.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/公共素材/公共素材位0.xml",
+      "symbol": "公共素材/公共素材位0",
+      "linkage": "公共素材位0",
+      "swf": "flashswf/arts/new/公共素材位0.swf",
+      "source_projects": [
+        "flashswf/arts/new/公共素材位0"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/公共素材/公共素材位1.xml",
+      "symbol": "公共素材/公共素材位1",
+      "linkage": "公共素材位1",
+      "swf": "flashswf/arts/new/公共素材位1.swf",
+      "source_projects": [
+        "flashswf/arts/new/公共素材位1.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/公共素材/公共素材位2.xml",
+      "symbol": "公共素材/公共素材位2",
+      "linkage": "公共素材位2",
+      "swf": "flashswf/arts/new/公共素材位2.swf",
+      "source_projects": [
+        "flashswf/arts/new/公共素材位2.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/公共素材/公共素材位3.xml",
+      "symbol": "公共素材/公共素材位3",
+      "linkage": "公共素材位3",
+      "swf": "flashswf/arts/new/公共素材位3.swf",
+      "source_projects": [
+        "flashswf/arts/new/公共素材位3.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/公共素材/公共素材位4.xml",
+      "symbol": "公共素材/公共素材位4",
+      "linkage": "公共素材位4",
+      "swf": "flashswf/arts/new/公共素材位4.swf",
+      "source_projects": [
+        "flashswf/arts/new/公共素材位4.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/公共素材/公共素材位5.xml",
+      "symbol": "公共素材/公共素材位5",
+      "linkage": "公共素材位5",
+      "swf": "flashswf/arts/new/公共素材位5.swf",
+      "source_projects": [
+        "flashswf/arts/new/公共素材位5.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/公共素材/公共素材位6.xml",
+      "symbol": "公共素材/公共素材位6",
+      "linkage": "公共素材位6",
+      "swf": "flashswf/arts/new/公共素材位6.swf",
+      "source_projects": [
+        "flashswf/arts/new/公共素材位6.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/公共素材/公共素材位7.xml",
+      "symbol": "公共素材/公共素材位7",
+      "linkage": "公共素材位7",
+      "swf": "flashswf/arts/new/公共素材位7.swf",
+      "source_projects": [
+        "flashswf/arts/new/公共素材位7.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/公共素材/公共素材位8.xml",
+      "symbol": "公共素材/公共素材位8",
+      "linkage": "公共素材位8",
+      "swf": "flashswf/arts/new/公共素材位8.swf",
+      "source_projects": [
+        "flashswf/arts/new/公共素材位8.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/公共素材/公共素材位9.xml",
+      "symbol": "公共素材/公共素材位9",
+      "linkage": "公共素材位9",
+      "swf": "flashswf/arts/new/公共素材位9.swf",
+      "source_projects": [
+        "flashswf/arts/new/公共素材位9.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/黑洞军工.xml",
+      "symbol": "黑洞军工",
+      "linkage": "黑洞军工",
+      "swf": "flashswf/arts/new/黑洞军工.swf",
+      "source_projects": [
+        "flashswf/arts/new/黑洞军工.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/黑猫的猫窝.xml",
+      "symbol": "黑猫的猫窝",
+      "linkage": "黑猫的猫窝",
+      "swf": "flashswf/arts/new/黑猫的猫窝.swf",
+      "source_projects": [
+        "flashswf/arts/new/黑猫的猫窝"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/灰烬晨星的设定书架.xml",
+      "symbol": "灰烬晨星的设定书架",
+      "linkage": "灰烬晨星的设定书架",
+      "swf": "flashswf/arts/new/灰烬晨星的设定书架.swf",
+      "source_projects": [
+        "flashswf/arts/new/灰烬晨星的设定书架.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/蓝环章鱼烧.xml",
+      "symbol": "蓝环章鱼烧",
+      "linkage": "蓝环章鱼烧",
+      "swf": "flashswf/arts/new/蓝环章鱼烧.swf",
+      "source_projects": [
+        "flashswf/arts/new/蓝环章鱼烧.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/魔神菲尼克斯.xml",
+      "symbol": "魔神菲尼克斯",
+      "linkage": "魔神菲尼克斯",
+      "swf": "flashswf/arts/new/魔神菲尼克斯.swf",
+      "source_projects": [
+        "flashswf/arts/new/魔神菲尼克斯.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/魔神格剌西亚拉波斯.xml",
+      "symbol": "魔神格剌西亚拉波斯",
+      "linkage": "魔神格剌西亚拉波斯",
+      "swf": "flashswf/arts/new/魔神格剌西亚拉波斯.swf",
+      "source_projects": [
+        "flashswf/arts/new/魔神格剌西亚拉波斯.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/魔神古辛.xml",
+      "symbol": "魔神古辛",
+      "linkage": "魔神古辛",
+      "swf": "flashswf/arts/new/魔神古辛.swf",
+      "source_projects": [
+        "flashswf/arts/new/魔神古辛.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/魔神锡蒙利.xml",
+      "symbol": "魔神锡蒙利",
+      "linkage": "魔神锡蒙利",
+      "swf": "flashswf/arts/new/魔神锡蒙利.swf",
+      "source_projects": [
+        "flashswf/arts/new/魔神锡蒙利.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/魔伊恩的钢门.xml",
+      "symbol": "魔伊恩的钢门",
+      "linkage": "伊恩的素材",
+      "swf": "flashswf/arts/new/伊恩的素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/伊恩的素材.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/诺亚军阀实验体.xml",
+      "symbol": "诺亚军阀实验体",
+      "linkage": "诺亚军阀实验体",
+      "swf": "flashswf/arts/new/诺亚军阀实验体.swf",
+      "source_projects": [
+        "flashswf/arts/new/诺亚军阀实验体.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/漆黑噤默.xml",
+      "symbol": "漆黑噤默",
+      "linkage": "漆黑噤默",
+      "swf": "flashswf/arts/new/漆黑噤默.swf",
+      "source_projects": [
+        "flashswf/arts/new/漆黑噤默.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/乔恩.xml",
+      "symbol": "乔恩",
+      "linkage": "乔恩",
+      "swf": "flashswf/arts/new/乔恩.swf",
+      "source_projects": [
+        "flashswf/arts/new/乔恩.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/侨仔.xml",
+      "symbol": "侨仔",
+      "linkage": "侨仔",
+      "swf": "flashswf/arts/new/侨仔.swf",
+      "source_projects": [
+        "flashswf/arts/new/侨仔.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/闪三兄贵.xml",
+      "symbol": "闪三兄贵",
+      "linkage": "闪三兄贵",
+      "swf": "flashswf/arts/new/闪三兄贵.swf",
+      "source_projects": [
+        "flashswf/arts/new/闪三兄贵.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/素材库-地图元件.xml",
+      "symbol": "素材库-地图元件",
+      "linkage": "素材库-地图元件",
+      "swf": "flashswf/arts/new/素材库-地图元件.swf",
+      "source_projects": [
+        "flashswf/arts/new/素材库-地图元件"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/素材库-牛仔支线.xml",
+      "symbol": "素材库-牛仔支线",
+      "linkage": "素材库-牛仔支线",
+      "swf": "flashswf/arts/new/素材库-牛仔支线.swf",
+      "source_projects": [
+        "flashswf/arts/new/素材库-牛仔支线"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/素材库-诺亚新敌人.xml",
+      "symbol": "素材库-诺亚新敌人",
+      "linkage": "素材库-诺亚新敌人",
+      "swf": "flashswf/arts/new/素材库-诺亚新敌人.swf",
+      "source_projects": [
+        "flashswf/arts/new/素材库-诺亚新敌人"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/素材库-下水道怪物.xml",
+      "symbol": "素材库-下水道怪物",
+      "linkage": "素材库-下水道怪物",
+      "swf": "flashswf/arts/new/素材库-下水道怪物.swf",
+      "source_projects": [
+        "flashswf/arts/new/素材库-下水道怪物.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/天网大家庭.xml",
+      "symbol": "天网大家庭",
+      "linkage": "天网大家庭",
+      "swf": "flashswf/arts/new/天网大家庭.swf",
+      "source_projects": [
+        "flashswf/arts/new/天网大家庭.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/天网豪华单间.xml",
+      "symbol": "天网豪华单间",
+      "linkage": "天网豪华单间",
+      "swf": "flashswf/arts/new/天网豪华单间.swf",
+      "source_projects": [
+        "flashswf/arts/new/天网豪华单间.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/铁枪会支线用素材.xml",
+      "symbol": "铁枪会支线用素材",
+      "linkage": "铁枪会支线用素材",
+      "swf": "flashswf/arts/new/铁枪会支线用素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/铁枪会支线用素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/偷吃屑鱼坟头贡品.xml",
+      "symbol": "偷吃屑鱼坟头贡品",
+      "linkage": "偷吃屑鱼坟头贡品",
+      "swf": "flashswf/arts/new/偷吃屑鱼坟头贡品.swf",
+      "source_projects": [
+        "flashswf/arts/new/偷吃屑鱼坟头贡品"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/瓦巴杰克.xml",
+      "symbol": "瓦巴杰克",
+      "linkage": "瓦巴杰克",
+      "swf": "flashswf/arts/new/瓦巴杰克.swf",
+      "source_projects": [
+        "flashswf/arts/new/瓦巴杰克"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/王道庄.xml",
+      "symbol": "王道庄",
+      "linkage": "敌人-Surveyor",
+      "swf": "flashswf/arts/new/军阀新人物合集.swf",
+      "source_projects": [
+        "flashswf/arts/new/军阀新人物合集"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/无名氏的宝库.xml",
+      "symbol": "无名氏的宝库",
+      "linkage": "无名氏的宝库",
+      "swf": "flashswf/arts/new/无名氏的宝库.swf",
+      "source_projects": [
+        "flashswf/arts/new/无名氏的宝库.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/雾人调整装备.xml",
+      "symbol": "雾人调整装备",
+      "linkage": "雾人调整装备",
+      "swf": "flashswf/arts/new/雾人装备调整.swf",
+      "source_projects": [
+        "flashswf/arts/new/雾人装备调整"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/雾人整合特效.xml",
+      "symbol": "雾人整合特效",
+      "linkage": "雾人整合特效",
+      "swf": "flashswf/arts/new/雾人整合特效.swf",
+      "source_projects": [
+        "flashswf/arts/new/雾人整合特效"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/小绿人人物文件.xml",
+      "symbol": "小绿人人物文件",
+      "linkage": "主角-文天",
+      "swf": "flashswf/arts/new/小绿人人物文件.swf",
+      "source_projects": [
+        "flashswf/arts/new/小绿人人物文件.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/原体融合生物.xml",
+      "symbol": "原体融合生物",
+      "linkage": "原体融合生物",
+      "swf": "flashswf/arts/new/原体融合生物.swf",
+      "source_projects": [
+        "flashswf/arts/new/原体融合生物"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/诛神奇美拉合集.xml",
+      "symbol": "诛神奇美拉合集",
+      "linkage": "敌人-奇美拉I型",
+      "swf": "flashswf/arts/new/诛神奇美拉.swf",
+      "source_projects": [
+        "flashswf/arts/new/诛神奇美拉.fla"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/Codex黑仔素材.xml",
+      "symbol": "Codex黑仔素材",
+      "linkage": "Codex黑仔素材",
+      "swf": "flashswf/arts/new/Codex黑仔素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/Codex黑仔素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/Antigravity专用素材.xml",
+      "symbol": "Antigravity专用素材",
+      "linkage": "Antigravity专用素材",
+      "swf": "flashswf/arts/new/Antigravity专用素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/Antigravity专用素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/Codex蛮蛮素材.xml",
+      "symbol": "Codex蛮蛮素材",
+      "linkage": "Codex蛮蛮素材",
+      "swf": "flashswf/arts/new/Codex蛮蛮素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/Codex蛮蛮素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CodexWings素材.xml",
+      "symbol": "CodexWings素材",
+      "linkage": "CodexWings素材",
+      "swf": "flashswf/arts/new/CodexWings素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/CodexWings素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/Codex大刀机器人素材.xml",
+      "symbol": "Codex大刀机器人素材",
+      "linkage": "Codex大刀机器人素材",
+      "swf": "flashswf/arts/new/Codex大刀机器人素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/Codex大刀机器人素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/Codex特种兵素材.xml",
+      "symbol": "Codex特种兵素材",
+      "linkage": "Codex特种兵素材",
+      "swf": "flashswf/arts/new/Codex特种兵素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/Codex特种兵素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/Codex光头保安素材.xml",
+      "symbol": "Codex光头保安素材",
+      "linkage": "Codex光头保安素材",
+      "swf": "flashswf/arts/new/Codex光头保安素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/Codex光头保安素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/Codex大头机器人素材.xml",
+      "symbol": "Codex大头机器人素材",
+      "linkage": "Codex大头机器人素材",
+      "swf": "flashswf/arts/new/Codex大头机器人素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/Codex大头机器人素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/Codex老头素材.xml",
+      "symbol": "Codex老头素材",
+      "linkage": "Codex老头素材",
+      "swf": "flashswf/arts/new/Codex老头素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/Codex老头素材"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CF6Vehicle.xml",
+      "symbol": "CF6Vehicle",
+      "linkage": "CF6Vehicle",
+      "swf": "flashswf/arts/new/CF6Vehicle.swf",
+      "source_projects": [
+        "flashswf/arts/new/CF6Vehicle"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CF6VehiclePlayer.xml",
+      "symbol": "CF6VehiclePlayer",
+      "linkage": "CF6VehiclePlayer",
+      "swf": "flashswf/arts/new/CF6Vehicle.swf",
+      "source_projects": [
+        "flashswf/arts/new/CF6Vehicle"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CF6VehicleArmoredBoss.xml",
+      "symbol": "CF6VehicleArmoredBoss",
+      "linkage": "CF6VehicleArmoredBoss",
+      "swf": "flashswf/arts/new/CF6Vehicle.swf",
+      "source_projects": [
+        "flashswf/arts/new/CF6Vehicle"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CF6VehicleRoad.xml",
+      "symbol": "CF6VehicleRoad",
+      "linkage": "CF6VehicleRoad",
+      "swf": "flashswf/arts/new/CF6Vehicle.swf",
+      "source_projects": [
+        "flashswf/arts/new/CF6Vehicle"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CF6VehicleRaider.xml",
+      "symbol": "CF6VehicleRaider",
+      "linkage": "CF6VehicleRaider",
+      "swf": "flashswf/arts/new/CF6Vehicle.swf",
+      "source_projects": [
+        "flashswf/arts/new/CF6Vehicle"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CF6VehicleShield.xml",
+      "symbol": "CF6VehicleShield",
+      "linkage": "CF6VehicleShield",
+      "swf": "flashswf/arts/new/CF6Vehicle.swf",
+      "source_projects": [
+        "flashswf/arts/new/CF6Vehicle"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CF6VehicleRoadblock.xml",
+      "symbol": "CF6VehicleRoadblock",
+      "linkage": "CF6VehicleRoadblock",
+      "swf": "flashswf/arts/new/CF6Vehicle.swf",
+      "source_projects": [
+        "flashswf/arts/new/CF6Vehicle"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CF6VehicleGrenade.xml",
+      "symbol": "CF6VehicleGrenade",
+      "linkage": "CF6VehicleGrenade",
+      "swf": "flashswf/arts/new/CF6Vehicle.swf",
+      "source_projects": [
+        "flashswf/arts/new/CF6Vehicle"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CF6VehicleBullet.xml",
+      "symbol": "CF6VehicleBullet",
+      "linkage": "CF6VehicleBullet",
+      "swf": "flashswf/arts/new/CF6Vehicle.swf",
+      "source_projects": [
+        "flashswf/arts/new/CF6Vehicle"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CF6VehicleSpark.xml",
+      "symbol": "CF6VehicleSpark",
+      "linkage": "CF6VehicleSpark",
+      "swf": "flashswf/arts/new/CF6Vehicle.swf",
+      "source_projects": [
+        "flashswf/arts/new/CF6Vehicle"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/CF6VehicleExplosion.xml",
+      "symbol": "CF6VehicleExplosion",
+      "linkage": "CF6VehicleExplosion",
+      "swf": "flashswf/arts/new/CF6Vehicle.swf",
+      "source_projects": [
+        "flashswf/arts/new/CF6Vehicle"
+      ],
+      "compiled_swf_tracked": true
+    },
+    {
+      "consumer_project": "flashswf/arts/things-new.fla",
+      "consumer_member": "LIBRARY/Codex终结者素材.xml",
+      "symbol": "Codex终结者素材",
+      "linkage": "Codex终结者素材",
+      "swf": "flashswf/arts/new/Codex终结者素材.swf",
+      "source_projects": [
+        "flashswf/arts/new/Codex终结者素材"
+      ],
+      "compiled_swf_tracked": true
+    }
+  ],
+  "reachable_authoring_projects": [
+    "CRAZYFLASHER7MercenaryEmpire",
+    "flashswf/arts/new/3102&Leave.fla",
+    "flashswf/arts/new/3XD做的npc",
+    "flashswf/arts/new/3XD的素材",
+    "flashswf/arts/new/92式终结者.fla",
+    "flashswf/arts/new/Antigravity专用素材",
+    "flashswf/arts/new/Au的素材",
+    "flashswf/arts/new/CF6Vehicle",
+    "flashswf/arts/new/CodexWings素材",
+    "flashswf/arts/new/Codex专用素材",
+    "flashswf/arts/new/Codex光头保安素材",
+    "flashswf/arts/new/Codex大刀机器人素材",
+    "flashswf/arts/new/Codex大头机器人素材",
+    "flashswf/arts/new/Codex特种兵素材",
+    "flashswf/arts/new/Codex终结者素材",
+    "flashswf/arts/new/Codex老头素材",
+    "flashswf/arts/new/Codex蛮蛮素材",
+    "flashswf/arts/new/Codex黑仔素材",
+    "flashswf/arts/new/PTXOA馆长_JohnWick系列.fla",
+    "flashswf/arts/new/fs配置素材",
+    "flashswf/arts/new/lady",
+    "flashswf/arts/new/pigboy.fla",
+    "flashswf/arts/new/乔恩.fla",
+    "flashswf/arts/new/伊恩的素材.fla",
+    "flashswf/arts/new/体育老师",
+    "flashswf/arts/new/侨仔.fla",
+    "flashswf/arts/new/偷吃屑鱼坟头贡品",
+    "flashswf/arts/new/公共素材位0",
+    "flashswf/arts/new/公共素材位1.fla",
+    "flashswf/arts/new/公共素材位2.fla",
+    "flashswf/arts/new/公共素材位3.fla",
+    "flashswf/arts/new/公共素材位4.fla",
+    "flashswf/arts/new/公共素材位5.fla",
+    "flashswf/arts/new/公共素材位6.fla",
+    "flashswf/arts/new/公共素材位7.fla",
+    "flashswf/arts/new/公共素材位8.fla",
+    "flashswf/arts/new/公共素材位9.fla",
+    "flashswf/arts/new/军阀新人物合集",
+    "flashswf/arts/new/原体融合生物",
+    "flashswf/arts/new/变体武器.fla",
+    "flashswf/arts/new/地图陷阱相关.fla",
+    "flashswf/arts/new/大学人员",
+    "flashswf/arts/new/天网大家庭.fla",
+    "flashswf/arts/new/天网豪华单间.fla",
+    "flashswf/arts/new/小绿人人物文件.fla",
+    "flashswf/arts/new/尾上世莉架.fla",
+    "flashswf/arts/new/异形蛋.fla",
+    "flashswf/arts/new/彩蛋支线.fla",
+    "flashswf/arts/new/拼命之王.fla",
+    "flashswf/arts/new/无名氏的宝库.fla",
+    "flashswf/arts/new/柜员女僵尸",
+    "flashswf/arts/new/武装JK.fla",
+    "flashswf/arts/new/漆黑噤默.fla",
+    "flashswf/arts/new/灰烬晨星的设定书架.fla",
+    "flashswf/arts/new/独狼.fla",
+    "flashswf/arts/new/瓦巴杰克",
+    "flashswf/arts/new/素材库-下水道怪物.fla",
+    "flashswf/arts/new/素材库-地图元件",
+    "flashswf/arts/new/素材库-牛仔支线",
+    "flashswf/arts/new/素材库-诺亚新敌人",
+    "flashswf/arts/new/蓝环章鱼烧.fla",
+    "flashswf/arts/new/蛙型仿生僵尸.fla",
+    "flashswf/arts/new/诛神奇美拉.fla",
+    "flashswf/arts/new/诺亚军阀实验体.fla",
+    "flashswf/arts/new/诺艾尔",
+    "flashswf/arts/new/贝斯.fla",
+    "flashswf/arts/new/铁枪会支线用素材",
+    "flashswf/arts/new/闪三兄贵.fla",
+    "flashswf/arts/new/阿特拉斯素材.fla",
+    "flashswf/arts/new/雾人整合特效",
+    "flashswf/arts/new/雾人装备调整",
+    "flashswf/arts/new/魔神古辛.fla",
+    "flashswf/arts/new/魔神格剌西亚拉波斯.fla",
+    "flashswf/arts/new/魔神菲尼克斯.fla",
+    "flashswf/arts/new/魔神锡蒙利.fla",
+    "flashswf/arts/new/鳄嘴兽人.fla",
+    "flashswf/arts/new/黑洞军工.fla",
+    "flashswf/arts/new/黑猫的猫窝",
+    "flashswf/arts/new/齐天大圣.fla",
+    "flashswf/arts/things",
+    "flashswf/arts/things-new.fla",
+    "flashswf/arts/things0",
+    "flashswf/arts/things1",
+    "flashswf/arts/things2",
+    "flashswf/arts/things3",
+    "flashswf/arts/things4",
+    "flashswf/arts/things5",
+    "flashswf/arts/things6.fla",
+    "flashswf/arts/things7.fla",
+    "flashswf/arts/things切割",
+    "flashswf/arts/原版素材库-子弹",
+    "flashswf/arts/新版人物文字信息",
+    "flashswf/arts/素材库-文字效果.fla",
+    "flashswf/arts/素材库-物品技能图标"
+  ],
+  "source_missing_art_swfs": {
+    "flashswf/arts/new/军阀火焰兵.swf": [
+      {
+        "consumer_project": "flashswf/arts/things-new.fla",
+        "consumer_member": "LIBRARY/敌人-军阀火焰兵.xml",
+        "symbol": "敌人-军阀火焰兵",
+        "linkage": "敌人-军阀火焰兵",
+        "swf": "flashswf/arts/new/军阀火焰兵.swf",
+        "source_projects": [],
+        "compiled_swf_tracked": true
+      }
+    ]
+  },
+  "excluded_legacy_projects": [
+    {
+      "project": "flashswf/arts/new/剑道社长.fla",
+      "category": "E",
+      "reason": "无主入口可达 art RSL 导入；units 无敌人-剑道社长；对应 art SWF 未被跟踪。肖像/剧情同名不能证明该战斗作者在用。",
+      "evidence": [
+        "No path from main through declared art RSL edges",
+        "No exact SWF load reference in data/scripts excluding generated asset_source_map.xml"
+      ]
+    },
+    {
+      "project": "flashswf/arts/new/方舟妖姬新.fla",
+      "category": "E",
+      "reason": "无主入口可达 art RSL 导入；同 linkage 现役作者为 things-new 导入的 蓝环章鱼烧.fla::A.个人编辑单位/敌人-方舟妖姬；旧作者输出未被跟踪。",
+      "evidence": [
+        "No path from main through declared art RSL edges",
+        "No exact SWF load reference in data/scripts excluding generated asset_source_map.xml"
+      ]
+    },
+    {
+      "project": "flashswf/arts/new/诺亚试验体-A兵团.fla",
+      "category": "E",
+      "reason": "无主入口可达 art RSL 导入；units 无敌人-A兵团改造人；仅源索引和全目录产物清单不是生产加载证据。",
+      "evidence": [
+        "No path from main through declared art RSL edges",
+        "No exact SWF load reference in data/scripts excluding generated asset_source_map.xml"
+      ]
+    },
+    {
+      "project": "flashswf/arts/公共素材位3.fla",
+      "category": "E",
+      "reason": "无主入口可达 art RSL 导入；things-new 导入的是 arts/new/公共素材位3.swf；兽化变种/巨臂僵尸现役作者为 3XD做的npc。",
+      "evidence": [
+        "No path from main through declared art RSL edges",
+        "No exact SWF load reference in data/scripts excluding generated asset_source_map.xml"
+      ]
+    },
+    {
+      "project": "flashswf/arts/renew/things.fla",
+      "category": "E",
+      "reason": "无主入口可达 art RSL 导入；现役 main 导入 arts/things.swf，作者为 arts/things XFL，不是 renew/things.fla。",
+      "evidence": [
+        "No path from main through declared art RSL edges",
+        "No exact SWF load reference in data/scripts excluding generated asset_source_map.xml"
+      ]
+    }
+  ],
+  "unit_source_crosscheck": {
+    "unique_spritenames": 248,
+    "asset_source_map_matches": 247,
+    "source_missing_art_candidates": [],
+    "index_gap": {
+      "spritename": "敌人-唐头肌肉男",
+      "unit_id": 368,
+      "key": "彩蛋.神秘肌肉男",
+      "authoring_source": "flashswf/arts/new/闪三兄贵.fla",
+      "source_reachable": true
+    }
+  },
+  "limitations": [
+    "Declared RSL dependency is source loading evidence, not a native screenshot or proof every exported enemy is instantiated in a production stage.",
+    "Runtime loading/duplicate export resolution requires the local native game matrix.",
+    "No formal SWF is built or changed by this report."
+  ],
+  "source_parse_exceptions": [
+    {
+      "project": "flashswf/arts/new/收割者无人机",
+      "category": "E",
+      "parse_failures": [
+        {
+          "member": "DOMDocument.xml",
+          "error": "invalid character in attribute value, line 86, column 42 (<string>, line 86)"
+        },
+        {
+          "member": "LIBRARY/sprite 96 (￧�ￍ￭￺￿垿￧ﾷ￹￨﾿ﾟ￦ﾗﾠ￤ﾺﾺ￦ﾜﾺ).xml",
+          "error": "invalid character in attribute value, line 1, column 130 (<string>, line 1)"
+        }
+      ],
+      "profile_output": "flashswf/arts/new/收割者无人机最终版.swf",
+      "source_index_alias": "flashswf/arts/new/收割者无人机.swf",
+      "both_outputs_tracked": false,
+      "reason": "Damaged, unloaded export/remnant: neither output/alias enters the main RSL graph or exact data/scripts load references; neither SWF is tracked in the frozen tree. Do not count these 2 XML documents as successfully parsed.",
+      "current_unit": {
+        "id": 359,
+        "key": "诺亚.ArkReaper.友军",
+        "spritename": "敌人-方舟收割者",
+        "valid_author": "flashswf/arts/new/素材库-诺亚新敌人",
+        "valid_member": "LIBRARY/方舟收割者/敌人-方舟收割者.xml",
+        "valid_author_reachable": true
+      }
+    }
+  ]
+}

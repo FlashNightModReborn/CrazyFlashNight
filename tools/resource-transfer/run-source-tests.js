@@ -64,8 +64,15 @@ const skillPath='scripts/类定义/org/flashNight/arki/unit/Action/Skill/SkillRe
 const skill=source.methods(skillPath,['normalizeSkillName','resolve','isEquippedSlot'],{ResourceNumber:number,SkillLoadoutService:{root:()=>rootObject,isReleaseAllowed:()=>true}});
 rootObject.根据技能名查找主角技能等级=()=>1;rootObject.根据技能名查找全部属性=()=>({});
 let effects=0;rootObject.技能函数={释放条件:{默认:()=>true},释放行为:{默认:()=>{effects++;}}};
+// main 的释放入口已经委托给 ComboExecution；仍执行真实扣费事务，不用成功桩代替。
+const eligibilityPath='scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as';
+const commands=source.read(eligibilityPath).text.match(/private static var commands:Object\s*=\s*({[\s\S]*?});/)[1];
+const eligibility=source.methods(eligibilityPath,['canonicalName','commandStyle','shortcutStyle','detonationStyle'],
+    {commands:vm.runInNewContext('('+commands+')')});
+const combo=source.methods('scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboExecution.as',
+    ['canRelease','release','fail'],{_root:rootObject,ComboEligibility:eligibility});
 const org={flashNight:{arki:{
-    unit:{Action:{Regeneration:{ResourceNumber:number},Huofeng:{HuofengInput:{locked:()=>false}}}},
+    unit:{Action:{Regeneration:{ResourceNumber:number},Huofeng:{HuofengInput:{locked:()=>false}},Skill:{ComboExecution:combo}}},
     skill:{SkillResourceService:{reject:()=>false}}
 }}};
 const frame='scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as';
@@ -90,7 +97,7 @@ function exitFixture(){
 }
 for(const [direction,code] of [['上',38],['下',40],['左',37],['右',39]])for(const pressed of [true,false])
     check('stage_exit_key_'+direction+'_'+pressed,()=>{const f=exitFixture();f.state.pressed=pressed;f.call(direction);assert.equal(f.state.key,code);assert.equal(f.state.advanced,pressed?1:0);assert.equal(f.state.stopped,pressed?1:0);});
-check('stage_exit_mouse_requires_click',()=>{const f=exitFixture();f.root.全鼠标控制=true;f.call();assert.equal(f.state.advanced,0);f.door.被点击=true;f.call();assert.equal(f.state.advanced,1);assert.equal(f.state.key,null);});
+check('stage_exit_retired_mouse_flag_keeps_keyboard',()=>{const f=exitFixture();f.root.全鼠标控制=true;f.door.被点击=true;f.call();assert.equal(f.state.advanced,0);f.state.pressed=true;f.call();assert.equal(f.state.advanced,1);assert.equal(f.state.key,39);});
 check('stage_exit_closed_rejected',()=>{const f=exitFixture();f.state.pressed=true;f.world.允许通行=false;f.call();assert.equal(f.state.advanced,0);});
 check('stage_exit_replacement_identity_rejected',()=>{const f=exitFixture();f.state.pressed=true;f.world.__identity={};f.call();assert.equal(f.state.advanced,0);});
 check('stage_exit_rejected_admission_does_not_stop',()=>{const f=exitFixture();f.state.pressed=true;f.manager.nextStage=()=>{f.state.advanced++;return false;};f.call();assert.equal(f.state.advanced,1);assert.equal(f.state.stopped,0);});
@@ -272,7 +279,10 @@ function stageAdvance(origin, options={}) {
     const world={门1:{__battleDoorExit:token},允许通行:true}, optionsScene={};
     const owners={PlayerSceneLifecycle:{requestFade(frame){authored.handoffs.push(frame);return true;},
         requestDoor(frame,entrance,effect,keyboard){if(keyboard) authored.covers++;return true;}},
-        LeeAssaultService:{canAdvance:()=>true}};
+        LeeAssaultService:{canAdvance:()=>true},
+        // 本夹具没有招募书局；执行真实 noteAdvance 的无活跃局分支。
+        WastelandRecruitService:source.methods('scripts/类定义/org/flashNight/arki/scene/WastelandRecruitService.as',
+            ['noteAdvance'],{current:()=>null})};
     const ports={_root:root,org:{flashNight:{arki:{scene:owners}}},isActive:true,isFinished:false,isFailed:false,
         currentStage:0,stageMode:'action',trace(){},isCleared:true,gameworld:world,
         currentStageInfo:{},stageInfoList:[{}, {basicInfo:optionsScene}],BattleDoorInput:{offer(){authored.covers++;return token;}}};

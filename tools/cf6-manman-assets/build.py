@@ -36,6 +36,7 @@ def module(name, path):
 audio = module('cf6_audio_native',ROOT/'tools/cf6-audio/build.py')
 native = module('manman_native', ROOT / 'tools/cf6-zombie-assets/build.py')
 vector = module('manman_vector', ROOT / 'tools/gamma-echo-assets/build.py')
+mouse_guard = module('manman_mouse_guard', ROOT / 'scripts/tools/xfl/legacy_mouse.py')
 native.OWNER = OWNER
 native.HERE = HERE
 native.MANIFEST_SCHEMA = 'cf6-manman.native-import.v1'
@@ -52,6 +53,7 @@ def sha(path):
 
 def build_inputs():
     paths = [HERE / 'build.py', HERE / 'ManmanAI.as', HERE / 'wolf_leap.py',
+        ROOT / 'scripts/tools/xfl/legacy_mouse.py',
         ROOT / 'flashswf/arts/things0/LIBRARY/容器/战技容器/战技容器-狼跳.xml',
         ROOT / 'tools/cf6-zombie-assets/build.py', ROOT / 'tools/gamma-echo-assets/build.py',
         ROOT / 'tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py',
@@ -182,12 +184,14 @@ def build_symbols():
     pending = [donor_root]
     copied = {}
     source_rows = []
+    donor_types = {name: item.get('symbolType', 'movie clip') for name, (_, item) in docs.items()}
     while pending:
         old_name = pending.pop()
         if old_name in copied or old_name in replacement_names:
             continue
         filename, original = docs[old_name]
         root = copy.deepcopy(original)
+        mouse_guard.assert_clean(root, donor_types, DONOR.as_posix() + '!' + str(filename))
         copied[old_name] = root
         if filename is not None:
             source_rows.append({'member': filename, 'sha256': hashlib.sha256(members[filename]).hexdigest()})

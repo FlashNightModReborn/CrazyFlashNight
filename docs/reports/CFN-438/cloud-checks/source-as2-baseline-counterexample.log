@@ -1,0 +1,113 @@
+{"sourceRef":"45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1","evidenceTier":"node-source-extraction","cases":73,"passed":54,"failed":19,"output":null}
+binding does not install a legacy native onPress: Expected values to be strictly equal:
++ actual - expected
+
++ [Function (anonymous)]
+- undefined
+
+binding leaves an existing business handler untouched: Expected "actual" to be reference-equal to "expected":
++ actual - expected
+
++ [Function (anonymous)]
+- [Function: business]
+           ^
+
+mouse-only cannot advance; passive=false: Expected values to be strictly equal:
+
+1 !== 0
+
+keyboard maps 上 with stale legacy flag; passive=false: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   38
+- ]
+
+keyboard maps 下 with stale legacy flag; passive=false: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   40
+- ]
+
+keyboard maps 左 with stale legacy flag; passive=false: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   37
+- ]
+
+keyboard maps 右 with stale legacy flag; passive=false: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   39
+- ]
+
+keyboard maps 上 with stale legacy flag; passive=true: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   38
+- ]
+
+keyboard maps 下 with stale legacy flag; passive=true: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   40
+- ]
+
+keyboard maps 左 with stale legacy flag; passive=true: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   37
+- ]
+
+keyboard maps 右 with stale legacy flag; passive=true: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   39
+- ]
+
+rejected transition does not animate door; passive=true: Expected values to be strictly equal:
+
+0 !== 1
+
+持枪行走状态机: stale flag cannot block keyboard mode: Expected values to be strictly equal:
+
+0 !== 1
+
+双枪行走状态机: stale flag cannot block keyboard mode: Expected values to be strictly equal:
+
+0 !== 1
+
+拳刀行走状态机: stale flag cannot block keyboard mode: Expected values to be strictly equal:
+
+0 !== 1
+
+手雷行走状态机: stale flag cannot block keyboard mode: Expected values to be strictly equal:
+
+0 !== 1
+
+carry offer ignores retired mode while keeping ordinary actor contract: The expression evaluated to a falsy value:
+
+  assert(offered)
+
+first target carry frame and action scope ignore retired mode: Expected values to be strictly equal:
+
+0 !== 2
+
+an accepted scope still rejects a subsequently revoked input: Expected values to be strictly equal:
+
+0 !== 2

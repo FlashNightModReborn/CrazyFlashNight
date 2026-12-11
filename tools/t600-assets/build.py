@@ -31,6 +31,7 @@ def module(name, path):
 
 native = module("t600_native", ROOT / "tools/cf6-zombie-assets/build.py")
 vector = module("t600_vector", ROOT / "tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py")
+mouse_guard = module("t600_mouse_guard", ROOT / "scripts/tools/xfl/legacy_mouse.py")
 
 
 def item_id(name):
@@ -92,6 +93,9 @@ def build():
         if dest in symbols:
             return dest
         root = deepcopy(donor(name))
+        # Review donor regressions before copying, including implicit Button types.
+        mouse_guard.assert_clean(root, {ref: donor(ref).get("symbolType", "movie clip")
+                                       for ref in children(name)}, DONOR / name)
         root.set("name", dest)
         root.set("itemID", item_id(dest))
         root.attrib.pop("lastModified", None)

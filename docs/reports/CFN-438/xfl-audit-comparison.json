@@ -1,0 +1,2517 @@
+{
+  "schema": "cf7.438.xfl-audit-comparison.v1",
+  "baseline": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "evidenceTier": "source-structural-audit",
+  "boundary": "Current audit first eight checks run on exact frozen baseline XML versus candidate XML; opt-in ninth gate runs only on candidate. Not CS6/FP20 or SWF output evidence.",
+  "method": {
+    "baseline": "Frozen changed XML from git show; unchanged tracked XML symlinked to unmodified worktree bytes; only genuinely tracked sibling FLA paths get existence-only indicators.",
+    "audit_sha256": "d3f474d275c30cd8260d55cf0c3ef19cf5834f713afb22c0a6b2ef2d5fa57735",
+    "guard_sha256": "0b8ffd8f56caaf8a763edd750a9ff354bba88867946b1253d05fb9e4059ac566",
+    "baseline_command": "python scripts/tools/xfl/audit.py <frozen-xfl-root>",
+    "candidate_command": "python scripts/tools/xfl/audit.py <candidate-xfl-root> --retired-mouse",
+    "preparation": {
+      "frozen_xml_materialized": 45,
+      "unchanged_xml_symlinks": 12057,
+      "baseline_sibling_fla_indicators": 0
+    }
+  },
+  "summary": {
+    "projects": 15,
+    "first_eight_failure_counts_unchanged": true,
+    "baseline_projects_with_existing_issues": 3,
+    "candidate_retired_button_findings": 0,
+    "candidate_retired_gate_zero_for_all": true,
+    "review_problems": 0
+  },
+  "results": [
+    {
+      "project": "flashswf/arts/new/3XD做的npc",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=1641) with missing file: 0",
+            "numbers": [
+              1641,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=1641) with missing file: 0",
+            "numbers": [
+              1641,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 65362 occurrences, 1433 unique, broken=0",
+            "numbers": [
+              65362,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 65362 occurrences, 1433 unique, broken=0",
+            "numbers": [
+              65362,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 1641\n  A-class (linkageExportForAS): 13\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=1641) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 65362 occurrences, 1433 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 1641\n  A-class (linkageExportForAS): 13\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=1641) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 65362 occurrences, 1433 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/new/Codex终结者素材",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=179) with missing file: 0",
+            "numbers": [
+              179,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=179) with missing file: 0",
+            "numbers": [
+              179,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 12099 occurrences, 179 unique, broken=0",
+            "numbers": [
+              12099,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 12099 occurrences, 179 unique, broken=0",
+            "numbers": [
+              12099,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 179\n  A-class (linkageExportForAS): 7\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=179) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 12099 occurrences, 179 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 179\n  A-class (linkageExportForAS): 7\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=179) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 12099 occurrences, 179 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/new/Codex蛮蛮素材",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=113) with missing file: 0",
+            "numbers": [
+              113,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=113) with missing file: 0",
+            "numbers": [
+              113,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 6261 occurrences, 113 unique, broken=0",
+            "numbers": [
+              6261,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 6261 occurrences, 113 unique, broken=0",
+            "numbers": [
+              6261,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 113\n  A-class (linkageExportForAS): 2\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=113) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 6261 occurrences, 113 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 113\n  A-class (linkageExportForAS): 2\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=113) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 6261 occurrences, 113 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/new/偷吃屑鱼坟头贡品",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=887) with missing file: 0",
+            "numbers": [
+              887,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=887) with missing file: 0",
+            "numbers": [
+              887,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 12093 occurrences, 694 unique, broken=0",
+            "numbers": [
+              12093,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 12093 occurrences, 694 unique, broken=0",
+            "numbers": [
+              12093,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 1",
+            "numbers": [
+              1
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 1",
+            "numbers": [
+              1
+            ]
+          },
+          "failure_or_advisory_count_before": 1,
+          "failure_or_advisory_count_after": 1,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 888\n  A-class (linkageExportForAS): 151\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=887) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 12093 occurrences, 694 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 1\n    旧型号机器人登场动画.xml\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 888\n  A-class (linkageExportForAS): 151\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=887) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 12093 occurrences, 694 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 1\n    旧型号机器人登场动画.xml\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/new/原体融合生物",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=745) with missing file: 0",
+            "numbers": [
+              745,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=745) with missing file: 0",
+            "numbers": [
+              745,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 18350 occurrences, 581 unique, broken=0",
+            "numbers": [
+              18350,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 18350 occurrences, 581 unique, broken=0",
+            "numbers": [
+              18350,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 745\n  A-class (linkageExportForAS): 237\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=745) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 18350 occurrences, 581 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 745\n  A-class (linkageExportForAS): 237\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=745) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 18350 occurrences, 581 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/new/柜员女僵尸",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=181) with missing file: 0",
+            "numbers": [
+              181,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=181) with missing file: 0",
+            "numbers": [
+              181,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 2231 occurrences, 135 unique, broken=0",
+            "numbers": [
+              2231,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 2231 occurrences, 135 unique, broken=0",
+            "numbers": [
+              2231,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 181\n  A-class (linkageExportForAS): 1\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=181) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 2231 occurrences, 135 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 181\n  A-class (linkageExportForAS): 1\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=181) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 2231 occurrences, 135 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/new/素材库-牛仔支线",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=169) with missing file: 0",
+            "numbers": [
+              169,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=169) with missing file: 0",
+            "numbers": [
+              169,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 14355 occurrences, 157 unique, broken=0",
+            "numbers": [
+              14355,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 14355 occurrences, 157 unique, broken=0",
+            "numbers": [
+              14355,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 169\n  A-class (linkageExportForAS): 7\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=169) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 14355 occurrences, 157 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 169\n  A-class (linkageExportForAS): 7\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=169) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 14355 occurrences, 157 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/new/素材库-诺亚新敌人",
+      "baseline_exit": 1,
+      "candidate_with_guard_exit": 1,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 2",
+            "numbers": [
+              2
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 2",
+            "numbers": [
+              2
+            ]
+          },
+          "failure_or_advisory_count_before": 2,
+          "failure_or_advisory_count_after": 2,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=815) with missing file: 0",
+            "numbers": [
+              815,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=815) with missing file: 0",
+            "numbers": [
+              815,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 40766 occurrences, 724 unique, broken=0",
+            "numbers": [
+              40766,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 40766 occurrences, 724 unique, broken=0",
+            "numbers": [
+              40766,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [
+        1
+      ],
+      "candidate_existing_issue_categories": [
+        1
+      ],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 815\n  A-class (linkageExportForAS): 15\n\n[1] A-class still named \"Symbol NNN\": 2\n    黑铁人马/Symbol 688   linkageId=敌人-黑铁会改造人\n    闪6特工/Symbol 776   linkageId=敌人-闪6特工\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=815) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 40766 occurrences, 724 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== 1 issue category(s) ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 815\n  A-class (linkageExportForAS): 15\n\n[1] A-class still named \"Symbol NNN\": 2\n    黑铁人马/Symbol 688   linkageId=敌人-黑铁会改造人\n    闪6特工/Symbol 776   linkageId=敌人-闪6特工\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=815) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 40766 occurrences, 724 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== 1 issue category(s) ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/new/诺艾尔",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=153) with missing file: 0",
+            "numbers": [
+              153,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=153) with missing file: 0",
+            "numbers": [
+              153,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 5165 occurrences, 148 unique, broken=0",
+            "numbers": [
+              5165,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 5165 occurrences, 148 unique, broken=0",
+            "numbers": [
+              5165,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 153\n  A-class (linkageExportForAS): 1\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=153) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 5165 occurrences, 148 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 153\n  A-class (linkageExportForAS): 1\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=153) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 5165 occurrences, 148 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/new/铁枪会支线用素材",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=34) with missing file: 0",
+            "numbers": [
+              34,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=34) with missing file: 0",
+            "numbers": [
+              34,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 316 occurrences, 34 unique, broken=0",
+            "numbers": [
+              316,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 316 occurrences, 34 unique, broken=0",
+            "numbers": [
+              316,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 34\n  A-class (linkageExportForAS): 2\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=34) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 316 occurrences, 34 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 34\n  A-class (linkageExportForAS): 2\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=34) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 316 occurrences, 34 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/new/雾人装备调整",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=805) with missing file: 0",
+            "numbers": [
+              805,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=805) with missing file: 0",
+            "numbers": [
+              805,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 1408 occurrences, 515 unique, broken=0",
+            "numbers": [
+              1408,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 1408 occurrences, 515 unique, broken=0",
+            "numbers": [
+              1408,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 805\n  A-class (linkageExportForAS): 487\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=805) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 1408 occurrences, 515 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 805\n  A-class (linkageExportForAS): 487\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=805) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 1408 occurrences, 515 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/things0",
+      "baseline_exit": 1,
+      "candidate_with_guard_exit": 1,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 1",
+            "numbers": [
+              1
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 1",
+            "numbers": [
+              1
+            ]
+          },
+          "failure_or_advisory_count_before": 1,
+          "failure_or_advisory_count_after": 1,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=2673) with missing file: 0",
+            "numbers": [
+              2673,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=2673) with missing file: 0",
+            "numbers": [
+              2673,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 241711 occurrences, 2366 unique, broken=65",
+            "numbers": [
+              241711,
+              65
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 241709 occurrences, 2365 unique, broken=65",
+            "numbers": [
+              241709,
+              65
+            ]
+          },
+          "failure_or_advisory_count_before": 65,
+          "failure_or_advisory_count_after": 65,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 66",
+            "numbers": [
+              66
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 66",
+            "numbers": [
+              66
+            ]
+          },
+          "failure_or_advisory_count_before": 66,
+          "failure_or_advisory_count_after": 66,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [
+        3,
+        6
+      ],
+      "candidate_existing_issue_categories": [
+        3,
+        6
+      ],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 2739\n  A-class (linkageExportForAS): 240\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 1\n    \"兵器攻击容器-棍棒1连招\":  容器/兵器攻击容器/平A/兵器攻击容器-棍棒1连招  <->  容器/兵器攻击容器/平A/！兵器攻击容器-棍棒1连招\n\n[4] DOMDocument Includes (total=2673) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 241711 occurrences, 2366 unique, broken=65\n    NO MATCH: 1.特效文件夹/06.青蓝色系/雷电电/终极战斗仪-雷击\n    NO MATCH: 1.特效文件夹/10.力大砖飞/飞沙走石/飞沙走石素材\n    NO MATCH: sprite/Symbol 1243\n    NO MATCH: sprite/Symbol 1247\n    NO MATCH: sprite/Symbol 1251\n    NO MATCH: sprite/Symbol 1255\n    NO MATCH: sprite/Symbol 1259\n    NO MATCH: 战斗/新地震素材/Symbol 425\n    NO MATCH: 战斗/新地震素材/Symbol 456\n    NO MATCH: 战斗/新地震素材/Symbol 457\n    NO MATCH: 战斗/新地震素材/Symbol 458\n    NO MATCH: 战斗/新地震素材/Symbol 459\n    NO MATCH: 战斗/新地震素材/Symbol 460\n    NO MATCH: 战斗/新地震素材/Symbol 461\n    NO MATCH: 战斗/新地震素材/Symbol 462\n    NO MATCH: 战斗/新地震素材/Symbol 463\n    NO MATCH: 战斗/新地震素材/Symbol 464\n    NO MATCH: 战斗/新地震素材/Symbol 465\n    NO MATCH: 战斗/新地震素材/Symbol 466\n    NO MATCH: 战斗/新地震素材/Symbol 467\n    NO MATCH: 战斗/新地震素材/Symbol 468\n    NO MATCH: 战斗/新地震素材/Symbol 469\n    NO MATCH: 战斗/新地震素材/Symbol 470\n    NO MATCH: 战斗/新地震素材/Symbol 471\n    NO MATCH: 战斗/新地震素材/Symbol 480\n    NO MATCH: 战斗/新地震素材/Symbol 481\n    NO MATCH: 战斗/新地震素材/Symbol 482\n    NO MATCH: 战斗/新地震素材/Symbol 483\n    NO MATCH: 战斗/新地震素材/Symbol 484\n    NO MATCH: 战斗/新地震素材/Symbol 485\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 66\n    重复项目文件夹/Symbol 71.xml\n    重复项目文件夹/Symbol 70.xml\n    重复项目文件夹/Symbol 67.xml\n    重复项目文件夹/Symbol 66.xml\n    重复项目文件夹/Symbol 62.xml\n    重复项目文件夹/Symbol 61.xml\n    重复项目文件夹/Symbol 58.xml\n    重复项目文件夹/Symbol 57.xml\n    重复项目文件夹/Symbol 54.xml\n    重复项目文件夹/Symbol 53.xml\n    重复项目文件夹/Symbol 50.xml\n    重复项目文件夹/Symbol 49.xml\n    重复项目文件夹/Symbol 46.xml\n    重复项目文件夹/Symbol 45.xml\n    重复项目文件夹/Symbol 33.xml\n    重复项目文件夹/Symbol 32.xml\n    重复项目文件夹/Symbol 17.xml\n    重复项目文件夹/Symbol 16.xml\n    特效与子弹/裂地拳特效/shape 2027.xml\n    特效与子弹/裂地拳特效/shape 2026.xml\n    ...46 more\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== 2 issue category(s) ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 2739\n  A-class (linkageExportForAS): 240\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 1\n    \"兵器攻击容器-棍棒1连招\":  容器/兵器攻击容器/平A/兵器攻击容器-棍棒1连招  <->  容器/兵器攻击容器/平A/！兵器攻击容器-棍棒1连招\n\n[4] DOMDocument Includes (total=2673) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 241709 occurrences, 2365 unique, broken=65\n    NO MATCH: 1.特效文件夹/06.青蓝色系/雷电电/终极战斗仪-雷击\n    NO MATCH: 1.特效文件夹/10.力大砖飞/飞沙走石/飞沙走石素材\n    NO MATCH: sprite/Symbol 1243\n    NO MATCH: sprite/Symbol 1247\n    NO MATCH: sprite/Symbol 1251\n    NO MATCH: sprite/Symbol 1255\n    NO MATCH: sprite/Symbol 1259\n    NO MATCH: 战斗/新地震素材/Symbol 425\n    NO MATCH: 战斗/新地震素材/Symbol 456\n    NO MATCH: 战斗/新地震素材/Symbol 457\n    NO MATCH: 战斗/新地震素材/Symbol 458\n    NO MATCH: 战斗/新地震素材/Symbol 459\n    NO MATCH: 战斗/新地震素材/Symbol 460\n    NO MATCH: 战斗/新地震素材/Symbol 461\n    NO MATCH: 战斗/新地震素材/Symbol 462\n    NO MATCH: 战斗/新地震素材/Symbol 463\n    NO MATCH: 战斗/新地震素材/Symbol 464\n    NO MATCH: 战斗/新地震素材/Symbol 465\n    NO MATCH: 战斗/新地震素材/Symbol 466\n    NO MATCH: 战斗/新地震素材/Symbol 467\n    NO MATCH: 战斗/新地震素材/Symbol 468\n    NO MATCH: 战斗/新地震素材/Symbol 469\n    NO MATCH: 战斗/新地震素材/Symbol 470\n    NO MATCH: 战斗/新地震素材/Symbol 471\n    NO MATCH: 战斗/新地震素材/Symbol 480\n    NO MATCH: 战斗/新地震素材/Symbol 481\n    NO MATCH: 战斗/新地震素材/Symbol 482\n    NO MATCH: 战斗/新地震素材/Symbol 483\n    NO MATCH: 战斗/新地震素材/Symbol 484\n    NO MATCH: 战斗/新地震素材/Symbol 485\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 66\n    重复项目文件夹/Symbol 71.xml\n    重复项目文件夹/Symbol 62.xml\n    重复项目文件夹/Symbol 16.xml\n    重复项目文件夹/Symbol 49.xml\n    重复项目文件夹/Symbol 70.xml\n    重复项目文件夹/Symbol 32.xml\n    重复项目文件夹/Symbol 50.xml\n    重复项目文件夹/Symbol 61.xml\n    重复项目文件夹/Symbol 46.xml\n    重复项目文件夹/Symbol 66.xml\n    重复项目文件夹/Symbol 53.xml\n    重复项目文件夹/Symbol 33.xml\n    重复项目文件夹/Symbol 54.xml\n    重复项目文件夹/Symbol 45.xml\n    重复项目文件夹/Symbol 17.xml\n    重复项目文件夹/Symbol 57.xml\n    重复项目文件夹/Symbol 58.xml\n    重复项目文件夹/Symbol 67.xml\n    余烬小队/余烬剑痴/Symbol 71.xml\n    余烬小队/余烬剑痴/Symbol 62.xml\n    ...46 more\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== 2 issue category(s) ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/things1",
+      "baseline_exit": 1,
+      "candidate_with_guard_exit": 1,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 1",
+            "numbers": [
+              1
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 1",
+            "numbers": [
+              1
+            ]
+          },
+          "failure_or_advisory_count_before": 1,
+          "failure_or_advisory_count_after": 1,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=1027) with missing file: 0",
+            "numbers": [
+              1027,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=1027) with missing file: 0",
+            "numbers": [
+              1027,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 28354 occurrences, 1009 unique, broken=0",
+            "numbers": [
+              28354,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 28354 occurrences, 1009 unique, broken=0",
+            "numbers": [
+              28354,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [
+        1
+      ],
+      "candidate_existing_issue_categories": [
+        1
+      ],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 1027\n  A-class (linkageExportForAS): 17\n\n[1] A-class still named \"Symbol NNN\": 1\n    Symbol 2117   linkageId=加载mc库1\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=1027) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 28354 occurrences, 1009 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== 1 issue category(s) ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 1027\n  A-class (linkageExportForAS): 17\n\n[1] A-class still named \"Symbol NNN\": 1\n    Symbol 2117   linkageId=加载mc库1\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=1027) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 28354 occurrences, 1009 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== 1 issue category(s) ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/things2",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=805) with missing file: 0",
+            "numbers": [
+              805,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=805) with missing file: 0",
+            "numbers": [
+              805,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 33363 occurrences, 795 unique, broken=0",
+            "numbers": [
+              33363,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 33363 occurrences, 795 unique, broken=0",
+            "numbers": [
+              33363,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 805\n  A-class (linkageExportForAS): 19\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=805) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 33363 occurrences, 795 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 805\n  A-class (linkageExportForAS): 19\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=805) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 33363 occurrences, 795 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    },
+    {
+      "project": "flashswf/arts/things5",
+      "baseline_exit": 0,
+      "candidate_with_guard_exit": 0,
+      "checks": [
+        {
+          "check": 1,
+          "before": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "A-class still named \"Symbol NNN\": 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 2,
+          "before": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate symbol names: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 3,
+          "before": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "Duplicate linkageIdentifier (AS attachMovie ambiguity): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 4,
+          "before": {
+            "headline": "DOMDocument Includes (total=1750) with missing file: 0",
+            "numbers": [
+              1750,
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Includes (total=1750) with missing file: 0",
+            "numbers": [
+              1750,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 5,
+          "before": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "DOMDocument Include href out-of-sync with itemID: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 6,
+          "before": {
+            "headline": "libraryItemName references: 42714 occurrences, 1731 unique, broken=0",
+            "numbers": [
+              42714,
+              0
+            ]
+          },
+          "after": {
+            "headline": "libraryItemName references: 42714 occurrences, 1731 unique, broken=0",
+            "numbers": [
+              42714,
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 7,
+          "before": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "LIBRARY files not in DOMDocument.xml (orphans, not packed): 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        },
+        {
+          "check": 8,
+          "before": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "after": {
+            "headline": "同名 FLA 与 XFL 并存（来源提醒）: 0",
+            "numbers": [
+              0
+            ]
+          },
+          "failure_or_advisory_count_before": 0,
+          "failure_or_advisory_count_after": 0,
+          "same_failure_or_advisory_count": true
+        }
+      ],
+      "candidate_retired_button_findings": 0,
+      "review_problems": [],
+      "baseline_existing_issue_categories": [],
+      "candidate_existing_issue_categories": [],
+      "baseline_sibling_fla_tracked": false,
+      "candidate_sibling_fla_exists": false,
+      "baseline_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 1750\n  A-class (linkageExportForAS): 21\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=1750) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 42714 occurrences, 1731 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n=== CLEAN ===\n",
+      "baseline_stderr": "",
+      "candidate_stdout": "== XFL audit: <XFL> ==\n  symbols indexed: 1750\n  A-class (linkageExportForAS): 21\n\n[1] A-class still named \"Symbol NNN\": 0\n\n[2] Duplicate symbol names: 0\n\n[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0\n\n[4] DOMDocument Includes (total=1750) with missing file: 0\n\n[5] DOMDocument Include href out-of-sync with itemID: 0\n\n[6] libraryItemName references: 42714 occurrences, 1731 unique, broken=0\n\n[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 0\n\n[8] 同名 FLA 与 XFL 并存（来源提醒）: 0\n\n[9] Retired native mouse Button placements: 0\n\n=== CLEAN ===\n",
+      "candidate_stderr": ""
+    }
+  ]
+}

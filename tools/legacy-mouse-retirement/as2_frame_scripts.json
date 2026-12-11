@@ -1,0 +1,545 @@
+{
+  "schema": "cf7.438.reviewed-frame-scripts.v1",
+  "baseline": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "boundary": "Exact reviewed source transformations; native AVM1 and asset publication remain separate gates.",
+  "unique_scripts": 15,
+  "script_occurrences": 28,
+  "rules": [
+    {
+      "before_sha256": "0057387331e603e2c185fb36b96789139b617b8bb6dff98237d18deaf6aa239c",
+      "after_sha256": "dd5210ca3e07b2b61abc7271e318c9ee14282f8674b0b2e26130b53268a9cf64",
+      "kind": "walking",
+      "before_script": "onClipEvent(enterFrame){\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.C键))\n            {\n               _parent.强制换弹夹 = true;\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)\n      {\n         if(_root.gameworld鼠标横向位置 < _parent._x)\n         {\n            _root.gameworld[_root.控制目标].左行 = 1;\n            _root.gameworld[_root.控制目标].右行 = 0;\n         }\n         else if(_root.gameworld鼠标横向位置 > _parent._x)\n         {\n            _root.gameworld[_root.控制目标].右行 = 1;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(_root.gameworld鼠标纵向位置 < _parent._y)\n         {\n            _root.gameworld[_root.控制目标].上行 = 1;\n            _root.gameworld[_root.控制目标].下行 = 0;\n         }\n         else if(_root.gameworld鼠标纵向位置 > _parent._y)\n         {\n            _root.gameworld[_root.控制目标].下行 = 1;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)\n         {\n            _root.gameworld[_root.控制目标].右行 = 0;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)\n         {\n            _root.gameworld[_root.控制目标].下行 = 0;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n}\n",
+      "after_script": "onClipEvent(enterFrame){\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.C键))\n            {\n               _parent.强制换弹夹 = true;\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n}\n",
+      "reason": "Remove mouse-directed movement and obsolete keyboard veto; preserve AI, pause, attacks and networking.",
+      "locations": [
+        {
+          "project": "flashswf/arts/things0",
+          "format": "XFL",
+          "member": "LIBRARY/sprite/主角-女（弃用）.xml",
+          "owner_symbol": "sprite/主角-女（弃用）",
+          "script_index": 18,
+          "layer": "Layer 19",
+          "frame_index": 477,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": []
+        }
+      ]
+    },
+    {
+      "before_sha256": "11c29c8cf6427695b708ea89f0413cb2568fed709eac58048e90896b1ca81976",
+      "after_sha256": "96903ccd2e0438b0e03a0f48a1be0fd05fd4a7bbd1e7058ea556acc7031554e8",
+      "kind": "walking",
+      "before_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.C键))\n            {\n               _parent.强制换弹夹 = true;\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)\n      {\n         if(_root.gameworld鼠标横向位置 < _parent._x)\n         {\n            _root.gameworld[_root.控制目标].左行 = 1;\n            _root.gameworld[_root.控制目标].右行 = 0;\n         }\n         else if(_root.gameworld鼠标横向位置 > _parent._x)\n         {\n            _root.gameworld[_root.控制目标].右行 = 1;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(_root.gameworld鼠标纵向位置 < _parent._y)\n         {\n            _root.gameworld[_root.控制目标].上行 = 1;\n            _root.gameworld[_root.控制目标].下行 = 0;\n         }\n         else if(_root.gameworld鼠标纵向位置 > _parent._y)\n         {\n            _root.gameworld[_root.控制目标].下行 = 1;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)\n         {\n            _root.gameworld[_root.控制目标].右行 = 0;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)\n         {\n            _root.gameworld[_root.控制目标].下行 = 0;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行)\n   {\n      _parent.联机2015发送角色数据();\n   }\n}\n",
+      "after_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.C键))\n            {\n               _parent.强制换弹夹 = true;\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行)\n   {\n      _parent.联机2015发送角色数据();\n   }\n}\n",
+      "reason": "Remove mouse-directed movement and obsolete keyboard veto; preserve AI, pause, attacks and networking.",
+      "locations": [
+        {
+          "project": "flashswf/arts/new/尾上世莉架.fla",
+          "format": "FLA",
+          "member": "LIBRARY/合集/主角.xml",
+          "owner_symbol": "合集/主角",
+          "script_index": 18,
+          "layer": "Layer 19",
+          "frame_index": 477,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-尾上世莉架"
+          ]
+        },
+        {
+          "project": "flashswf/arts/new/漆黑噤默.fla",
+          "format": "FLA",
+          "member": "LIBRARY/Symbol 826.xml",
+          "owner_symbol": "Symbol 826",
+          "script_index": 18,
+          "layer": "Layer 19",
+          "frame_index": 477,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-漆黑噤默",
+            "漆黑噤默"
+          ]
+        }
+      ]
+    },
+    {
+      "before_sha256": "17ad31c1895550ba51e1453ed2b102c5d40aba91bbb26a3e261fd15c73fadf5e",
+      "after_sha256": "2aba537985d427c6c9b90ca6ee36b4b7aeef7f0b29d92b4520eba43b8de507fb",
+      "kind": "walking",
+      "before_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.C键))\n            {\n               _parent.强制换弹夹 = true;\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)\n      {\n         if(_root.gameworld鼠标横向位置 < _parent._x)\n         {\n            _root.gameworld[_root.控制目标].左行 = 1;\n            _root.gameworld[_root.控制目标].右行 = 0;\n         }\n         else if(_root.gameworld鼠标横向位置 > _parent._x)\n         {\n            _root.gameworld[_root.控制目标].右行 = 1;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(_root.gameworld鼠标纵向位置 < _parent._y)\n         {\n            _root.gameworld[_root.控制目标].上行 = 1;\n            _root.gameworld[_root.控制目标].下行 = 0;\n         }\n         else if(_root.gameworld鼠标纵向位置 > _parent._y)\n         {\n            _root.gameworld[_root.控制目标].下行 = 1;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)\n         {\n            _root.gameworld[_root.控制目标].右行 = 0;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)\n         {\n            _root.gameworld[_root.控制目标].下行 = 0;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行)\n   {\n      _parent.联机2015发送角色数据();\n   }\n}\n",
+      "after_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.C键))\n            {\n               _parent.强制换弹夹 = true;\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行)\n   {\n      _parent.联机2015发送角色数据();\n   }\n}\n",
+      "reason": "Remove mouse-directed movement and obsolete keyboard veto; preserve AI, pause, attacks and networking.",
+      "locations": [
+        {
+          "project": "flashswf/arts/new/小绿人人物文件.fla",
+          "format": "FLA",
+          "member": "LIBRARY/Symbol 826.xml",
+          "owner_symbol": "Symbol 826",
+          "script_index": 15,
+          "layer": "Layer 19",
+          "frame_index": 160,
+          "frame_duration": 409,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-文天"
+          ]
+        },
+        {
+          "project": "flashswf/arts/new/尾上世莉架.fla",
+          "format": "FLA",
+          "member": "LIBRARY/合集/主角.xml",
+          "owner_symbol": "合集/主角",
+          "script_index": 14,
+          "layer": "Layer 17",
+          "frame_index": 323,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-尾上世莉架"
+          ]
+        },
+        {
+          "project": "flashswf/arts/new/尾上世莉架.fla",
+          "format": "FLA",
+          "member": "LIBRARY/合集/主角.xml",
+          "owner_symbol": "合集/主角",
+          "script_index": 17,
+          "layer": "Layer 19",
+          "frame_index": 243,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-尾上世莉架"
+          ]
+        },
+        {
+          "project": "flashswf/arts/new/漆黑噤默.fla",
+          "format": "FLA",
+          "member": "LIBRARY/Symbol 826.xml",
+          "owner_symbol": "Symbol 826",
+          "script_index": 14,
+          "layer": "Layer 17",
+          "frame_index": 323,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-漆黑噤默",
+            "漆黑噤默"
+          ]
+        },
+        {
+          "project": "flashswf/arts/new/漆黑噤默.fla",
+          "format": "FLA",
+          "member": "LIBRARY/Symbol 826.xml",
+          "owner_symbol": "Symbol 826",
+          "script_index": 17,
+          "layer": "Layer 19",
+          "frame_index": 243,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-漆黑噤默",
+            "漆黑噤默"
+          ]
+        }
+      ]
+    },
+    {
+      "before_sha256": "5ecd607a9ba6cec2b518fc2170592c90fb34fbb5413da5f23e92663f75181b09",
+      "after_sha256": "5c3c15c43ede04cad95977327b337d79eff1a4139ca5fce8e2ca74987116bd07",
+      "kind": "walking",
+      "before_script": "onClipEvent(enterFrame){\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               if(_parent.状态 == _parent.攻击模式 + \"跑\")\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"冲击\");\n               }\n               else\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"攻击\");\n               }\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.跳();\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)\n      {\n         if(_root.gameworld鼠标横向位置 < _parent._x)\n         {\n            _root.gameworld[_root.控制目标].左行 = 1;\n            _root.gameworld[_root.控制目标].右行 = 0;\n         }\n         else if(_root.gameworld鼠标横向位置 > _parent._x)\n         {\n            _root.gameworld[_root.控制目标].右行 = 1;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(_root.gameworld鼠标纵向位置 < _parent._y)\n         {\n            _root.gameworld[_root.控制目标].上行 = 1;\n            _root.gameworld[_root.控制目标].下行 = 0;\n         }\n         else if(_root.gameworld鼠标纵向位置 > _parent._y)\n         {\n            _root.gameworld[_root.控制目标].下行 = 1;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)\n         {\n            _root.gameworld[_root.控制目标].右行 = 0;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)\n         {\n            _root.gameworld[_root.控制目标].下行 = 0;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n}\n",
+      "after_script": "onClipEvent(enterFrame){\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               if(_parent.状态 == _parent.攻击模式 + \"跑\")\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"冲击\");\n               }\n               else\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"攻击\");\n               }\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.跳();\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n}\n",
+      "reason": "Remove mouse-directed movement and obsolete keyboard veto; preserve AI, pause, attacks and networking.",
+      "locations": [
+        {
+          "project": "flashswf/arts/things0",
+          "format": "XFL",
+          "member": "LIBRARY/sprite/主角-女（弃用）.xml",
+          "owner_symbol": "sprite/主角-女（弃用）",
+          "script_index": 16,
+          "layer": "Layer 18",
+          "frame_index": 0,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": []
+        },
+        {
+          "project": "flashswf/arts/things0",
+          "format": "XFL",
+          "member": "LIBRARY/sprite/主角-女（弃用）.xml",
+          "owner_symbol": "sprite/主角-女（弃用）",
+          "script_index": 19,
+          "layer": "Layer 19",
+          "frame_index": 569,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": []
+        }
+      ]
+    },
+    {
+      "before_sha256": "77623161833f5de874258aa1fbc7cdd5f656a05b1e1b3f436e82648f10872048",
+      "after_sha256": "e86b4c9e6445193f655fe0f1c057b9b6077b8b35d1b247b047c9a8df55e8a6c5",
+      "kind": "walking",
+      "before_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               var now = new Date();\n               if(now.getTime() - _parent.last > 1000)\n               {\n                  _parent.格斗架势 = true;\n                  _parent.长枪副攻击 = true;\n                  _parent.状态改变(_parent.攻击模式 + \"攻击\");\n               }\n            }\n            if(Key.isDown(_parent.C键))\n            {\n               _parent.强制换弹夹 = true;\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)\n      {\n         if(_root.gameworld鼠标横向位置 < _parent._x)\n         {\n            _root.gameworld[_root.控制目标].左行 = 1;\n            _root.gameworld[_root.控制目标].右行 = 0;\n         }\n         else if(_root.gameworld鼠标横向位置 > _parent._x)\n         {\n            _root.gameworld[_root.控制目标].右行 = 1;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(_root.gameworld鼠标纵向位置 < _parent._y)\n         {\n            _root.gameworld[_root.控制目标].上行 = 1;\n            _root.gameworld[_root.控制目标].下行 = 0;\n         }\n         else if(_root.gameworld鼠标纵向位置 > _parent._y)\n         {\n            _root.gameworld[_root.控制目标].下行 = 1;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)\n         {\n            _root.gameworld[_root.控制目标].右行 = 0;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)\n         {\n            _root.gameworld[_root.控制目标].下行 = 0;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行)\n   {\n      _parent.联机2015发送角色数据();\n   }\n}\n",
+      "after_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               var now = new Date();\n               if(now.getTime() - _parent.last > 1000)\n               {\n                  _parent.格斗架势 = true;\n                  _parent.长枪副攻击 = true;\n                  _parent.状态改变(_parent.攻击模式 + \"攻击\");\n               }\n            }\n            if(Key.isDown(_parent.C键))\n            {\n               _parent.强制换弹夹 = true;\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行)\n   {\n      _parent.联机2015发送角色数据();\n   }\n}\n",
+      "reason": "Remove mouse-directed movement and obsolete keyboard veto; preserve AI, pause, attacks and networking.",
+      "locations": [
+        {
+          "project": "flashswf/arts/things0",
+          "format": "XFL",
+          "member": "LIBRARY/sprite/主角-女（弃用）.xml",
+          "owner_symbol": "sprite/主角-女（弃用）",
+          "script_index": 12,
+          "layer": "Layer 11",
+          "frame_index": 160,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": []
+        },
+        {
+          "project": "flashswf/arts/new/尾上世莉架.fla",
+          "format": "FLA",
+          "member": "LIBRARY/合集/主角.xml",
+          "owner_symbol": "合集/主角",
+          "script_index": 12,
+          "layer": "Layer 11",
+          "frame_index": 160,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-尾上世莉架"
+          ]
+        },
+        {
+          "project": "flashswf/arts/new/漆黑噤默.fla",
+          "format": "FLA",
+          "member": "LIBRARY/Symbol 826.xml",
+          "owner_symbol": "Symbol 826",
+          "script_index": 12,
+          "layer": "Layer 11",
+          "frame_index": 160,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-漆黑噤默",
+            "漆黑噤默"
+          ]
+        }
+      ]
+    },
+    {
+      "before_sha256": "82a9c323bf4c5892d6750a19a805d976fddfa22771959c6d55a30e2741a5070b",
+      "after_sha256": "595e166ce052b469f5909ad1d278a6168d3f9b73efe94fa9261d67e957f3a76a",
+      "kind": "door",
+      "before_script": "function 切换场景(对应门名, 目标场景帧, 开门效果, 同时按键值)\n{\n   if(同时按键值 == _root.上键)\n   {\n      同时按键值2 = _root.按键设定表[_root.playerCurrent][0];\n   }\n   if(同时按键值 == _root.下键)\n   {\n      同时按键值2 = _root.按键设定表[_root.playerCurrent][1];\n   }\n   if(同时按键值 == _root.左键)\n   {\n      同时按键值2 = _root.按键设定表[_root.playerCurrent][2];\n   }\n   if(同时按键值 == _root.右键)\n   {\n      同时按键值2 = _root.按键设定表[_root.playerCurrent][3];\n   }\n   if(_root.gameworld.允许通行 == true)\n   {\n      条件满足 = false;\n      if(this.hitTest(_root.gameworld[_root.控制目标].area) and Key.isDown(同时按键值2) and _root.全鼠标控制 == false and _root.gameworld[_root.控制目标].hp > 0)\n      {\n         条件满足 = true;\n      }\n      if(this.hitTest(_root.gameworld[_root.控制目标].area) and _root.全鼠标控制 == true and _root.鼠标代理.命中目标(this) == true and 被点击 == true and _root.gameworld[_root.控制目标].hp > 0)\n      {\n         条件满足 = true;\n      }\n      var _loc3_ = {x:0,y:0};\n      _root.gameworld[_root.控制目标].localToGlobal(_loc3_);\n      if(条件满足 == true)\n      {\n         if(this.hitTest(_loc3_.x,_loc3_.y,true) == true)\n         {\n            _root.场景进入位置名 = 对应门名;\n            _root.转场景记录数据();\n            if(开门效果 == \"\")\n            {\n               _root.淡出动画.gotoAndPlay(2);\n               _root.淡出动画.淡出跳转帧(目标场景帧);\n               this.gotoAndStop(3);\n            }\n            else\n            {\n               _root.淡出动画.跳转帧 = 目标场景帧;\n               _root.gameworld[开门效果].play();\n               this.gotoAndStop(3);\n            }\n         }\n      }\n      if(_root.全鼠标控制 == true and this.hitTest(_loc3_.x,_loc3_.y,true) == true and _root.鼠标代理.命中目标(this) == true)\n      {\n         _root.鼠标.gotoAndPlay(\"开门\");\n      }\n   }\n}\nfunction 是否从门加载角色()\n{\n   if(this.是否从门加载主角 == true)\n   {\n      if(_root.场景进入位置名 == this._name)\n      {\n         _root.gameworld鼠标横向位置 = this._x;\n         _root.gameworld鼠标纵向位置 = this._y;\n         _root.场景进入横坐标 = this._x;\n         _root.场景进入纵坐标 = this._y;\n         _root.转场景数据传递();\n         _root.横版卷屏(_root.控制目标,_root.gameworld.背景长,_root.gameworld.背景高,1);\n      }\n   }\n}\nthis.onMouseDown = function()\n{\n   if(_root.鼠标代理.命中目标(this))\n   {\n      被点击 = true;\n   }\n};\nthis.onMouseUp = function()\n{\n   被点击 = false;\n};\n是否从门加载角色();\n",
+      "after_script": "function 切换场景(对应门名, 目标场景帧, 开门效果, 同时按键值)\n{\n   if(同时按键值 == _root.上键)\n   {\n      同时按键值2 = _root.按键设定表[_root.playerCurrent][0];\n   }\n   if(同时按键值 == _root.下键)\n   {\n      同时按键值2 = _root.按键设定表[_root.playerCurrent][1];\n   }\n   if(同时按键值 == _root.左键)\n   {\n      同时按键值2 = _root.按键设定表[_root.playerCurrent][2];\n   }\n   if(同时按键值 == _root.右键)\n   {\n      同时按键值2 = _root.按键设定表[_root.playerCurrent][3];\n   }\n   if(_root.gameworld.允许通行 == true)\n   {\n      条件满足 = false;\n      if(this.hitTest(_root.gameworld[_root.控制目标].area) and Key.isDown(同时按键值2) and _root.gameworld[_root.控制目标].hp > 0)\n      {\n         条件满足 = true;\n      }\n      var _loc3_ = {x:0,y:0};\n      _root.gameworld[_root.控制目标].localToGlobal(_loc3_);\n      if(条件满足 == true)\n      {\n         if(this.hitTest(_loc3_.x,_loc3_.y,true) == true)\n         {\n            _root.场景进入位置名 = 对应门名;\n            _root.转场景记录数据();\n            if(开门效果 == \"\")\n            {\n               _root.淡出动画.gotoAndPlay(2);\n               _root.淡出动画.淡出跳转帧(目标场景帧);\n               this.gotoAndStop(3);\n            }\n            else\n            {\n               _root.淡出动画.跳转帧 = 目标场景帧;\n               _root.gameworld[开门效果].play();\n               this.gotoAndStop(3);\n            }\n         }\n      }\n   }\n}\nfunction 是否从门加载角色()\n{\n   if(this.是否从门加载主角 == true)\n   {\n      if(_root.场景进入位置名 == this._name)\n      {\n         _root.gameworld鼠标横向位置 = this._x;\n         _root.gameworld鼠标纵向位置 = this._y;\n         _root.场景进入横坐标 = this._x;\n         _root.场景进入纵坐标 = this._y;\n         _root.转场景数据传递();\n         _root.横版卷屏(_root.控制目标,_root.gameworld.背景长,_root.gameworld.背景高,1);\n      }\n   }\n}\n是否从门加载角色();\n",
+      "reason": "Remove legacy click/hover admission and mode veto; preserve key mapping, geometry, HP and transition effects.",
+      "locations": [
+        {
+          "project": "flashswf/arts/new/雾人装备调整",
+          "format": "XFL",
+          "member": "LIBRARY/3.防具/02.军阀重装/0.杂项/Symbol 8.xml",
+          "owner_symbol": "3.防具/02.军阀重装/0.杂项/Symbol 8",
+          "script_index": 0,
+          "layer": "Script Layer",
+          "frame_index": 0,
+          "frame_duration": 1,
+          "scope": "production_candidate",
+          "exported_consumers": []
+        }
+      ]
+    },
+    {
+      "before_sha256": "8e4597c24f914c5435bca8fd6acf0bbd1ac91f949f08660f38ae77e0b064a4b9",
+      "after_sha256": "389ef48d2e4c3daf22c052e458e7df9143c2a4e01c1d1c74cb1b42be4ec47dab",
+      "kind": "combo",
+      "before_script": "onClipEvent(mouseDown){\n   if((_root.cf7R1PassiveInput == \"1\" || _root.GameInput.passiveActive === true) && _root.全鼠标控制 !== true) return;\n   _parent.aa = _parent.aa.substr(1,9) + \"m\";\n}\nonClipEvent(enterFrame){\n   if(_root.全鼠标控制 == true)\n   {\n      if(_parent.aa.substr(8,2) == \"mm\")\n      {\n         _parent._parent.状态改变(_parent._parent.攻击模式 + \"跑\");\n         _parent.aa = _parent.aa.substr(1,9) + \"-\";\n      }\n   }\n   // KeyManager and the shared movement projection own direction double-tap.\n   else if(_root.cf7R1PassiveInput != \"1\" && _root.GameInput.passiveActive !== true)\n   {\n      if(_parent.aa.substr(8,2) == \"dd\")\n      {\n         _parent.zhaoshu = \"右跑\";\n         _parent._parent.状态改变(_parent._parent.攻击模式 + \"跑\");\n         _parent.aa = _parent.aa.substr(1,9) + \"-\";\n      }\n      else if(_parent.aa.substr(8,2) == \"aa\")\n      {\n         _parent.zhaoshu = \"左跑\";\n         _parent._parent.状态改变(_parent._parent.攻击模式 + \"跑\");\n         _parent.aa = _parent.aa.substr(1,9) + \"-\";\n      }\n      if(_root.当前玩家总数 > 1)\n      {\n         if(_parent.aa.substr(8,1) == \"f\")\n         {\n            _parent.zhaoshu = \"技能闪避\";\n            _root.发动技能(_parent._parent.操控编号,-1);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zw\")\n         {\n            _parent.zhaoshu = \"技能w\";\n            _root.发动技能(_parent._parent.操控编号,0);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zs\")\n         {\n            _parent.zhaoshu = \"技能s\";\n            _root.发动技能(_parent._parent.操控编号,1);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"za\" and _parent._parent.方向 == \"右\")\n         {\n            _parent.zhaoshu = \"技能后\";\n            _root.发动技能(_parent._parent.操控编号,2);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zd\" and _parent._parent.方向 == \"右\")\n         {\n            _parent.zhaoshu = \"技能前\";\n            _root.发动技能(_parent._parent.操控编号,3);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"za\" and _parent._parent.方向 == \"左\")\n         {\n            _parent.zhaoshu = \"技能前\";\n            _root.发动技能(_parent._parent.操控编号,3);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zd\" and _parent._parent.方向 == \"左\")\n         {\n            _parent.zhaoshu = \"技能后\";\n            _root.发动技能(_parent._parent.操控编号,2);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zz\")\n         {\n            _parent.zhaoshu = \"取消技能\";\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zc\")\n         {\n            _parent.zhaoshu = \"技能c\";\n            _root.发动技能(_parent._parent.操控编号,4);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zv\")\n         {\n            _parent.zhaoshu = \"技能v\";\n            _root.发动技能(_parent._parent.操控编号,5);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n      }\n   }\n}\n",
+      "after_script": "onClipEvent(mouseDown){\n   if(_root.cf7R1PassiveInput == \"1\" || _root.GameInput.passiveActive === true) return;\n   _parent.aa = _parent.aa.substr(1,9) + \"m\";\n}\nonClipEvent(enterFrame){\n   // KeyManager and the shared movement projection own direction double-tap.\n   if(_root.cf7R1PassiveInput != \"1\" && _root.GameInput.passiveActive !== true)\n   {\n      if(_parent.aa.substr(8,2) == \"dd\")\n      {\n         _parent.zhaoshu = \"右跑\";\n         _parent._parent.状态改变(_parent._parent.攻击模式 + \"跑\");\n         _parent.aa = _parent.aa.substr(1,9) + \"-\";\n      }\n      else if(_parent.aa.substr(8,2) == \"aa\")\n      {\n         _parent.zhaoshu = \"左跑\";\n         _parent._parent.状态改变(_parent._parent.攻击模式 + \"跑\");\n         _parent.aa = _parent.aa.substr(1,9) + \"-\";\n      }\n      if(_root.当前玩家总数 > 1)\n      {\n         if(_parent.aa.substr(8,1) == \"f\")\n         {\n            _parent.zhaoshu = \"技能闪避\";\n            _root.发动技能(_parent._parent.操控编号,-1);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zw\")\n         {\n            _parent.zhaoshu = \"技能w\";\n            _root.发动技能(_parent._parent.操控编号,0);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zs\")\n         {\n            _parent.zhaoshu = \"技能s\";\n            _root.发动技能(_parent._parent.操控编号,1);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"za\" and _parent._parent.方向 == \"右\")\n         {\n            _parent.zhaoshu = \"技能后\";\n            _root.发动技能(_parent._parent.操控编号,2);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zd\" and _parent._parent.方向 == \"右\")\n         {\n            _parent.zhaoshu = \"技能前\";\n            _root.发动技能(_parent._parent.操控编号,3);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"za\" and _parent._parent.方向 == \"左\")\n         {\n            _parent.zhaoshu = \"技能前\";\n            _root.发动技能(_parent._parent.操控编号,3);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zd\" and _parent._parent.方向 == \"左\")\n         {\n            _parent.zhaoshu = \"技能后\";\n            _root.发动技能(_parent._parent.操控编号,2);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zz\")\n         {\n            _parent.zhaoshu = \"取消技能\";\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zc\")\n         {\n            _parent.zhaoshu = \"技能c\";\n            _root.发动技能(_parent._parent.操控编号,4);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n         else if(_parent.aa.substr(8,2) == \"zv\")\n         {\n            _parent.zhaoshu = \"技能v\";\n            _root.发动技能(_parent._parent.操控编号,5);\n            _parent.aa = _parent.aa.substr(1,9) + \"-\";\n         }\n      }\n   }\n}\n",
+      "reason": "Remove mouse double-click running; preserve ordinary-keyboard click history interruption and passive-input exclusion.",
+      "locations": [
+        {
+          "project": "flashswf/arts/new/小绿人人物文件.fla",
+          "format": "FLA",
+          "member": "LIBRARY/小绿人/尚未整理/Symbol 115.xml",
+          "owner_symbol": "小绿人/尚未整理/Symbol 115",
+          "script_index": 8,
+          "layer": "Layer 11",
+          "frame_index": 0,
+          "frame_duration": 1,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-文天"
+          ]
+        },
+        {
+          "project": "flashswf/arts/new/尾上世莉架.fla",
+          "format": "FLA",
+          "member": "LIBRARY/合集/Symbol 115.xml",
+          "owner_symbol": "合集/Symbol 115",
+          "script_index": 8,
+          "layer": "Layer 11",
+          "frame_index": 0,
+          "frame_duration": 1,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-尾上世莉架"
+          ]
+        },
+        {
+          "project": "flashswf/arts/new/漆黑噤默.fla",
+          "format": "FLA",
+          "member": "LIBRARY/未整理/Symbol 115.xml",
+          "owner_symbol": "未整理/Symbol 115",
+          "script_index": 8,
+          "layer": "Layer 11",
+          "frame_index": 0,
+          "frame_duration": 1,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-漆黑噤默",
+            "漆黑噤默"
+          ]
+        }
+      ]
+    },
+    {
+      "before_sha256": "97fcc86be6ba6886284369a0c339b0e131bf722212bf763100c346f9de0d4c9b",
+      "after_sha256": "820be10f66e1c487cb2ead557f23781bb60f3cd1ba081b0e662994fc65c14ff3",
+      "kind": "walking",
+      "before_script": "onClipEvent(enterFrame){\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.跳();\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)\n      {\n         if(_root.gameworld鼠标横向位置 < _parent._x)\n         {\n            _root.gameworld[_root.控制目标].左行 = 1;\n            _root.gameworld[_root.控制目标].右行 = 0;\n         }\n         else if(_root.gameworld鼠标横向位置 > _parent._x)\n         {\n            _root.gameworld[_root.控制目标].右行 = 1;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(_root.gameworld鼠标纵向位置 < _parent._y)\n         {\n            _root.gameworld[_root.控制目标].上行 = 1;\n            _root.gameworld[_root.控制目标].下行 = 0;\n         }\n         else if(_root.gameworld鼠标纵向位置 > _parent._y)\n         {\n            _root.gameworld[_root.控制目标].下行 = 1;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)\n         {\n            _root.gameworld[_root.控制目标].右行 = 0;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)\n         {\n            _root.gameworld[_root.控制目标].下行 = 0;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n}\n",
+      "after_script": "onClipEvent(enterFrame){\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.跳();\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n}\n",
+      "reason": "Remove mouse-directed movement and obsolete keyboard veto; preserve AI, pause, attacks and networking.",
+      "locations": [
+        {
+          "project": "flashswf/arts/things0",
+          "format": "XFL",
+          "member": "LIBRARY/sprite/主角-女（弃用）.xml",
+          "owner_symbol": "sprite/主角-女（弃用）",
+          "script_index": 15,
+          "layer": "Layer 17",
+          "frame_index": 408,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": []
+        }
+      ]
+    },
+    {
+      "before_sha256": "a987c2de7ae68c5731eebed0345bca18211716fe3623540d0cce6a3a820f906f",
+      "after_sha256": "ea529ef9c9a5b4e1beefdc0b831e5aa1561494797af9f5b310330d93660280ef",
+      "kind": "walking",
+      "before_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               if(_parent.状态 == _parent.攻击模式 + \"跑\")\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"冲击\");\n               }\n               else\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"攻击\");\n               }\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.跳();\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)\n      {\n         if(_root.gameworld鼠标横向位置 < _parent._x)\n         {\n            _root.gameworld[_root.控制目标].左行 = 1;\n            _root.gameworld[_root.控制目标].右行 = 0;\n         }\n         else if(_root.gameworld鼠标横向位置 > _parent._x)\n         {\n            _root.gameworld[_root.控制目标].右行 = 1;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(_root.gameworld鼠标纵向位置 < _parent._y)\n         {\n            _root.gameworld[_root.控制目标].上行 = 1;\n            _root.gameworld[_root.控制目标].下行 = 0;\n         }\n         else if(_root.gameworld鼠标纵向位置 > _parent._y)\n         {\n            _root.gameworld[_root.控制目标].下行 = 1;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)\n         {\n            _root.gameworld[_root.控制目标].右行 = 0;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)\n         {\n            _root.gameworld[_root.控制目标].下行 = 0;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(_root.me != null && (旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行) && _root.控制目标 == _parent._name)\n   {\n      _root.client.sendData(DataPackage.发送坐标(_parent._x,_parent._y));\n      _root.client.sendData(DataPackage.玩家移动(_root.me,_parent.方向,_parent.行走X速度,_parent.行走Y速度,_parent.跑X速度,_parent.跑Y速度,_parent.状态,_parent.攻击模式,_parent.上行,_parent.下行,_parent.左行,_parent.右行));\n   }\n}\n                    ",
+      "after_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               if(_parent.状态 == _parent.攻击模式 + \"跑\")\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"冲击\");\n               }\n               else\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"攻击\");\n               }\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.跳();\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(_root.me != null && (旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行) && _root.控制目标 == _parent._name)\n   {\n      _root.client.sendData(DataPackage.发送坐标(_parent._x,_parent._y));\n      _root.client.sendData(DataPackage.玩家移动(_root.me,_parent.方向,_parent.行走X速度,_parent.行走Y速度,_parent.跑X速度,_parent.跑Y速度,_parent.状态,_parent.攻击模式,_parent.上行,_parent.下行,_parent.左行,_parent.右行));\n   }\n}\n                    ",
+      "reason": "Remove mouse-directed movement and obsolete keyboard veto; preserve AI, pause, attacks and networking.",
+      "locations": [
+        {
+          "project": "flashswf/arts/things0",
+          "format": "XFL",
+          "member": "LIBRARY/sprite/佣兵npc.xml",
+          "owner_symbol": "sprite/佣兵npc",
+          "script_index": 2,
+          "layer": "Layer 3",
+          "frame_index": 0,
+          "frame_duration": 35,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "佣兵npc",
+            "加载MC库-00"
+          ]
+        }
+      ]
+    },
+    {
+      "before_sha256": "ac8674e4914367eb42b7f5cf3361b58b714018abfb781b3508aeacf96d9e07e5",
+      "after_sha256": "886a3d7991476d5e03fd909aa9a5b71b64a81b686c9030902a59dc508c3b892a",
+      "kind": "walking",
+      "before_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               if(_parent.状态 == _parent.攻击模式 + \"跑\")\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"冲击\");\n               }\n               else\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"攻击\");\n               }\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.跳();\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)\n      {\n         if(_root.gameworld鼠标横向位置 < _parent._x)\n         {\n            _root.gameworld[_root.控制目标].左行 = 1;\n            _root.gameworld[_root.控制目标].右行 = 0;\n         }\n         else if(_root.gameworld鼠标横向位置 > _parent._x)\n         {\n            _root.gameworld[_root.控制目标].右行 = 1;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(_root.gameworld鼠标纵向位置 < _parent._y)\n         {\n            _root.gameworld[_root.控制目标].上行 = 1;\n            _root.gameworld[_root.控制目标].下行 = 0;\n         }\n         else if(_root.gameworld鼠标纵向位置 > _parent._y)\n         {\n            _root.gameworld[_root.控制目标].下行 = 1;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)\n         {\n            _root.gameworld[_root.控制目标].右行 = 0;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)\n         {\n            _root.gameworld[_root.控制目标].下行 = 0;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行)\n   {\n      _parent.联机2015发送角色数据();\n   }\n}\n",
+      "after_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               if(_parent.状态 == _parent.攻击模式 + \"跑\")\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"冲击\");\n               }\n               else\n               {\n                  _parent.状态改变(_parent.攻击模式 + \"攻击\");\n               }\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.跳();\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行)\n   {\n      _parent.联机2015发送角色数据();\n   }\n}\n",
+      "reason": "Remove mouse-directed movement and obsolete keyboard veto; preserve AI, pause, attacks and networking.",
+      "locations": [
+        {
+          "project": "flashswf/arts/new/漆黑噤默.fla",
+          "format": "FLA",
+          "member": "LIBRARY/Symbol 826.xml",
+          "owner_symbol": "Symbol 826",
+          "script_index": 16,
+          "layer": "Layer 18",
+          "frame_index": 0,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-漆黑噤默",
+            "漆黑噤默"
+          ]
+        },
+        {
+          "project": "flashswf/arts/new/漆黑噤默.fla",
+          "format": "FLA",
+          "member": "LIBRARY/Symbol 826.xml",
+          "owner_symbol": "Symbol 826",
+          "script_index": 19,
+          "layer": "Layer 19",
+          "frame_index": 569,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-漆黑噤默",
+            "漆黑噤默"
+          ]
+        }
+      ]
+    },
+    {
+      "before_sha256": "c2b0187e642662c38aec09370810cd35efcb31051c78ce4a1179ef018fa83e35",
+      "after_sha256": "413481fcd10b2f74e70f82928cf72ed86da6591c67a38c19e1b9654ed4418d18",
+      "kind": "cowboy",
+      "before_script": "onClipEvent (enterFrame) {\n\t旧上行 = _parent.上行;\n\t旧下行 = _parent.下行;\n\t旧左行 = _parent.左行;\n\t旧右行 = _parent.右行;\n\t旧攻击键 = 攻击键;\n\tvar 攻击模式 = _parent.攻击模式;\n\tif (_parent.状态 === 攻击模式 + \"站立\" || _parent.状态 === 攻击模式 + \"行走\" || _parent.状态 === 攻击模式 + \"跑\")\n\t{\n\t\t_parent.行走();\n\t}\n\tif (_root.暂停 || _parent.操控编号 == -1 || _root.控制目标全自动 || _root.全鼠标控制) return;\n\t_parent.按键控制攻击模式();\n\tvar 攻击键 = Key.isDown(_parent.A键);\n\tif (攻击键 && !旧攻击键)\n\t{\n\t\t_parent.格斗架势 = true;\n\t\tif (_parent.状态 === 攻击模式 + \"跑\")\n\t\t{\n\t\t\t//_parent.冲击();\n\t\t}\n\t\telse\n\t\t{\n\t\t\t_parent.攻击();\n\t\t}\n\t}\n\t_parent.下蹲 = false;\n\tif (Key.isDown(_parent.B键))\n\t{\n\t\t_parent.下蹲 = true;\n\t}\n\t/*if (Key.isDown(Key.SPACE))\n\t{\n\t}*/\n\n\tif (_parent.状态 === 攻击模式 + \"站立\" || _parent.状态 === 攻击模式 + \"行走\" || _parent.状态 === 攻击模式 + \"跑\")\n\t{\n\t\tif (_parent.下蹲)\n\t\t{\n\t\t\t_parent.状态改变(攻击模式 + \"蹲\");\n\t\t\treturn;\n\t\t}\n\t\t_parent.左行 = Key.isDown(_parent.左键) ? 1 : 0;\n        _parent.右行 = Key.isDown(_parent.右键) ? 1 : 0;\n        _parent.上行 = Key.isDown(_parent.上键) ? 1 : 0;\n        _parent.下行 = Key.isDown(_parent.下键) ? 1 : 0;\n\t\tif (_parent.状态 === 攻击模式 + \"行走\" && (旧左行 || 旧右行) & _parent.左行 + _parent.右行 == 0)\n\t\t{\n\t\t\tplay();\n\t\t}\n\t\tif (_parent.状态 === 攻击模式 + \"站立\" && this._currentframe > 1 && 旧左行 + 旧右行 == 0 && (_parent.左行 || _parent.右行))\n\t\t{\n\t\t\t_parent.状态改变(攻击模式 + \"跑\");\n\t\t}\n\t}\n}\n",
+      "after_script": "onClipEvent (enterFrame) {\n\t旧上行 = _parent.上行;\n\t旧下行 = _parent.下行;\n\t旧左行 = _parent.左行;\n\t旧右行 = _parent.右行;\n\t旧攻击键 = 攻击键;\n\tvar 攻击模式 = _parent.攻击模式;\n\tif (_parent.状态 === 攻击模式 + \"站立\" || _parent.状态 === 攻击模式 + \"行走\" || _parent.状态 === 攻击模式 + \"跑\")\n\t{\n\t\t_parent.行走();\n\t}\n\tif (_root.暂停 || _parent.操控编号 == -1 || _root.控制目标全自动) return;\n\t_parent.按键控制攻击模式();\n\tvar 攻击键 = Key.isDown(_parent.A键);\n\tif (攻击键 && !旧攻击键)\n\t{\n\t\t_parent.格斗架势 = true;\n\t\tif (_parent.状态 === 攻击模式 + \"跑\")\n\t\t{\n\t\t\t//_parent.冲击();\n\t\t}\n\t\telse\n\t\t{\n\t\t\t_parent.攻击();\n\t\t}\n\t}\n\t_parent.下蹲 = false;\n\tif (Key.isDown(_parent.B键))\n\t{\n\t\t_parent.下蹲 = true;\n\t}\n\t/*if (Key.isDown(Key.SPACE))\n\t{\n\t}*/\n\n\tif (_parent.状态 === 攻击模式 + \"站立\" || _parent.状态 === 攻击模式 + \"行走\" || _parent.状态 === 攻击模式 + \"跑\")\n\t{\n\t\tif (_parent.下蹲)\n\t\t{\n\t\t\t_parent.状态改变(攻击模式 + \"蹲\");\n\t\t\treturn;\n\t\t}\n\t\t_parent.左行 = Key.isDown(_parent.左键) ? 1 : 0;\n        _parent.右行 = Key.isDown(_parent.右键) ? 1 : 0;\n        _parent.上行 = Key.isDown(_parent.上键) ? 1 : 0;\n        _parent.下行 = Key.isDown(_parent.下键) ? 1 : 0;\n\t\tif (_parent.状态 === 攻击模式 + \"行走\" && (旧左行 || 旧右行) & _parent.左行 + _parent.右行 == 0)\n\t\t{\n\t\t\tplay();\n\t\t}\n\t\tif (_parent.状态 === 攻击模式 + \"站立\" && this._currentframe > 1 && 旧左行 + 旧右行 == 0 && (_parent.左行 || _parent.右行))\n\t\t{\n\t\t\t_parent.状态改变(攻击模式 + \"跑\");\n\t\t}\n\t}\n}\n",
+      "reason": "Remove obsolete mode veto; preserve pause, controlled-unit and full-auto authority.",
+      "locations": [
+        {
+          "project": "flashswf/arts/new/素材库-牛仔支线",
+          "format": "XFL",
+          "member": "LIBRARY/主角模板牛仔/主角-牛仔.xml",
+          "owner_symbol": "主角模板牛仔/主角-牛仔",
+          "script_index": 4,
+          "layer": "controller",
+          "frame_index": 0,
+          "frame_duration": 117,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-牛仔",
+            "素材库-牛仔支线"
+          ]
+        }
+      ]
+    },
+    {
+      "before_sha256": "e14f43c4c3f8ba6d91fc26765c459c113233e549b9c26ed598c2bab96951f641",
+      "after_sha256": "a131710ed07564faa8edf35f4a309e041206c8ebf104a09a15136895ed32cada",
+      "kind": "door",
+      "before_script": "function 切换场景(对应门名, 目标场景帧, 开门效果, 按键)\n{\n\tvar 游戏世界 = _root.gameworld;\n\tvar 控制对象 = 游戏世界[_root.控制目标];\n\tif (游戏世界.允许通行)\n\t{\n\t\t条件满足 = false;\n\t\tvar 同时按键值 = _root.右键;\n\t\tif (按键 == \"上\")\n\t\t{\n\t\t\t同时按键值 = _root.上键;\n\t\t}\n\t\telse if (按键 == \"左\")\n\t\t{\n\t\t\t同时按键值 = _root.左键;\n\t\t}\n\t\telse if (按键 == \"下\")\n\t\t{\n\t\t\t同时按键值 = _root.下键;\n\t\t}\n\t\tif (this.hitTest(控制对象.area) and Key.isDown(同时按键值) and !_root.全鼠标控制 and 控制对象.hp > 0)\n\t\t{\n\t\t\t条件满足 = true;\n\t\t}\n\t\tif (this.hitTest(控制对象.area) and _root.全鼠标控制 and this.hitTest(_root.鼠标) and 被点击 and 控制对象.hp > 0)\n\t\t{\n\t\t\t条件满足 = true;\n\t\t}\n\t\tvar _loc3_ = {x:0, y:0};\n\t\t控制对象.localToGlobal(_loc3_);\n\t\tif (条件满足)\n\t\t{\n\t\t\tif (this.hitTest(_loc3_.x, _loc3_.y, true))\n\t\t\t{\n\t\t\t\t_root.场景进入位置名 = 对应门名;\n\t\t\t\t_root.场景转换_主角hp = 控制对象.hp;\n\t\t\t\t_root.场景转换_主角mp = 控制对象.mp;\n\t\t\t\t_root.场景转换_主角攻击模式 = 控制对象.攻击模式;\n\t\t\t\t_root.场景转换_主角长枪射击次数 = 控制对象.长枪射击次数;\n\t\t\t\t_root.场景转换_主角手枪射击次数 = 控制对象.手枪射击次数;\n\t\t\t\t_root.场景转换_主角手枪2射击次数 = 控制对象.手枪2射击次数;\n\t\t\t\t_root.无限场景转换_主角坐标 = 控制对象._y;\n\t\t\t\t_root.场景转换_同伴hp = [];\n\t\t\t\t_root.场景转换_同伴攻击模式 = [];\n\t\t\t\ti = 0;\n\t\t\t\twhile (i < _root.同伴数)\n\t\t\t\t{\n\t\t\t\t\t_root.场景转换_同伴hp[i] = 游戏世界[\"同伴\" + i].hp;\n\t\t\t\t\t_root.场景转换_同伴mp[i] = 游戏世界[\"同伴\" + i].mp;\n\t\t\t\t\t_root.场景转换_同伴攻击模式[i] = 游戏世界[\"同伴\" + i].攻击模式;\n\t\t\t\t\ttrace(游戏世界[\"同伴\" + i].攻击模式 + \"   0   \" + _root.场景转换_同伴攻击模式[i]);\n\t\t\t\t\ti++;\n\t\t\t\t}\n\t\t\t\t_root.转场景记录数据();\n\t\t\t\tif (开门效果 == \"\")\n\t\t\t\t{\n\t\t\t\t\t_root.淡出动画.gotoAndPlay(2);\n\t\t\t\t\t_root.淡出动画.淡出跳转帧(目标场景帧);\n\t\t\t\t\tthis.gotoAndStop(3);\n\t\t\t\t}\n\t\t\t\telse\n\t\t\t\t{\n\t\t\t\t\t_root.淡出动画.跳转帧 = 目标场景帧;\n\t\t\t\t\t游戏世界[开门效果].play();\n\t\t\t\t\tthis.gotoAndStop(3);\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif (_root.全鼠标控制 and this.hitTest(_loc3_.x, _loc3_.y, true) and this.hitTest(_root.鼠标))\n\t\t{\n\t\t\t_root.鼠标.gotoAndPlay(\"开门\");\n\t\t}\n\t}\n}\n\n",
+      "after_script": "function 切换场景(对应门名, 目标场景帧, 开门效果, 按键)\n{\n\tvar 游戏世界 = _root.gameworld;\n\tvar 控制对象 = 游戏世界[_root.控制目标];\n\tif (游戏世界.允许通行)\n\t{\n\t\t条件满足 = false;\n\t\tvar 同时按键值 = _root.右键;\n\t\tif (按键 == \"上\")\n\t\t{\n\t\t\t同时按键值 = _root.上键;\n\t\t}\n\t\telse if (按键 == \"左\")\n\t\t{\n\t\t\t同时按键值 = _root.左键;\n\t\t}\n\t\telse if (按键 == \"下\")\n\t\t{\n\t\t\t同时按键值 = _root.下键;\n\t\t}\n\t\tif (this.hitTest(控制对象.area) and Key.isDown(同时按键值) and 控制对象.hp > 0)\n\t\t{\n\t\t\t条件满足 = true;\n\t\t}\n\t\tvar _loc3_ = {x:0, y:0};\n\t\t控制对象.localToGlobal(_loc3_);\n\t\tif (条件满足)\n\t\t{\n\t\t\tif (this.hitTest(_loc3_.x, _loc3_.y, true))\n\t\t\t{\n\t\t\t\t_root.场景进入位置名 = 对应门名;\n\t\t\t\t_root.场景转换_主角hp = 控制对象.hp;\n\t\t\t\t_root.场景转换_主角mp = 控制对象.mp;\n\t\t\t\t_root.场景转换_主角攻击模式 = 控制对象.攻击模式;\n\t\t\t\t_root.场景转换_主角长枪射击次数 = 控制对象.长枪射击次数;\n\t\t\t\t_root.场景转换_主角手枪射击次数 = 控制对象.手枪射击次数;\n\t\t\t\t_root.场景转换_主角手枪2射击次数 = 控制对象.手枪2射击次数;\n\t\t\t\t_root.无限场景转换_主角坐标 = 控制对象._y;\n\t\t\t\t_root.场景转换_同伴hp = [];\n\t\t\t\t_root.场景转换_同伴攻击模式 = [];\n\t\t\t\ti = 0;\n\t\t\t\twhile (i < _root.同伴数)\n\t\t\t\t{\n\t\t\t\t\t_root.场景转换_同伴hp[i] = 游戏世界[\"同伴\" + i].hp;\n\t\t\t\t\t_root.场景转换_同伴mp[i] = 游戏世界[\"同伴\" + i].mp;\n\t\t\t\t\t_root.场景转换_同伴攻击模式[i] = 游戏世界[\"同伴\" + i].攻击模式;\n\t\t\t\t\ttrace(游戏世界[\"同伴\" + i].攻击模式 + \"   0   \" + _root.场景转换_同伴攻击模式[i]);\n\t\t\t\t\ti++;\n\t\t\t\t}\n\t\t\t\t_root.转场景记录数据();\n\t\t\t\tif (开门效果 == \"\")\n\t\t\t\t{\n\t\t\t\t\t_root.淡出动画.gotoAndPlay(2);\n\t\t\t\t\t_root.淡出动画.淡出跳转帧(目标场景帧);\n\t\t\t\t\tthis.gotoAndStop(3);\n\t\t\t\t}\n\t\t\t\telse\n\t\t\t\t{\n\t\t\t\t\t_root.淡出动画.跳转帧 = 目标场景帧;\n\t\t\t\t\t游戏世界[开门效果].play();\n\t\t\t\t\tthis.gotoAndStop(3);\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n\n",
+      "reason": "Remove legacy click/hover admission and mode veto; preserve key mapping, geometry, HP and transition effects.",
+      "locations": [
+        {
+          "project": "flashswf/levels/wuxianguotu_1.fla",
+          "format": "FLA",
+          "member": "LIBRARY/门.xml",
+          "owner_symbol": "门",
+          "script_index": 0,
+          "layer": "Script Layer",
+          "frame_index": 0,
+          "frame_duration": 1,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "wuxianguotu_1"
+          ]
+        }
+      ]
+    },
+    {
+      "before_sha256": "ec29a69c18369713cb1caef827f13b3c8e72babfa19aba1bd0f179718df9b531",
+      "after_sha256": "4f1612899f13b2cb1cdfcde734b08b4272b6080a9412008ca6eef819638d5d60",
+      "kind": "walking",
+      "before_script": "onClipEvent(enterFrame){\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.C键))\n            {\n               _parent.强制换弹夹 = true;\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)\n      {\n         if(_root.gameworld鼠标横向位置 < _parent._x)\n         {\n            _root.gameworld[_root.控制目标].左行 = 1;\n            _root.gameworld[_root.控制目标].右行 = 0;\n         }\n         else if(_root.gameworld鼠标横向位置 > _parent._x)\n         {\n            _root.gameworld[_root.控制目标].右行 = 1;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(_root.gameworld鼠标纵向位置 < _parent._y)\n         {\n            _root.gameworld[_root.控制目标].上行 = 1;\n            _root.gameworld[_root.控制目标].下行 = 0;\n         }\n         else if(_root.gameworld鼠标纵向位置 > _parent._y)\n         {\n            _root.gameworld[_root.控制目标].下行 = 1;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)\n         {\n            _root.gameworld[_root.控制目标].右行 = 0;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)\n         {\n            _root.gameworld[_root.控制目标].下行 = 0;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n}\n",
+      "after_script": "onClipEvent(enterFrame){\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.C键))\n            {\n               _parent.强制换弹夹 = true;\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n}\n",
+      "reason": "Remove mouse-directed movement and obsolete keyboard veto; preserve AI, pause, attacks and networking.",
+      "locations": [
+        {
+          "project": "flashswf/arts/things0",
+          "format": "XFL",
+          "member": "LIBRARY/sprite/主角-女（弃用）.xml",
+          "owner_symbol": "sprite/主角-女（弃用）",
+          "script_index": 14,
+          "layer": "Layer 17",
+          "frame_index": 323,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": []
+        },
+        {
+          "project": "flashswf/arts/things0",
+          "format": "XFL",
+          "member": "LIBRARY/sprite/主角-女（弃用）.xml",
+          "owner_symbol": "sprite/主角-女（弃用）",
+          "script_index": 17,
+          "layer": "Layer 19",
+          "frame_index": 243,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": []
+        }
+      ]
+    },
+    {
+      "before_sha256": "f663f04260fdd650c5cca7a0c5a76d28b33f167ba565ad3fdd0f72ac705b8706",
+      "after_sha256": "e08b8ce70b272a0ad220ccbd055ac6a22689aa09458ca8e5b14e2367c81432a6",
+      "kind": "walking",
+      "before_script": "onClipEvent (enterFrame) {\n\t_parent.行走();\n\tif (_root.暂停 == false)\n\t{\n\t\tif (_parent.操控编号 != -1)\n\t\t{\n\t\t\tif (_root.控制目标全自动 != true and _root.全鼠标控制 == false)\n\t\t\t{\n\t\t\t\t_parent.按键控制攻击模式();\n\t\t\t}\n\t\t}\n\t\tif (_parent.动作A)\n\t\t{\n\t\t\t_parent.格斗架势 = true;\n\t\t\t_parent.状态改变(_parent.攻击模式 + \"攻击\");\n\t\t}\n\t\tif (_parent.动作B)\n\t\t{\n\t\t\tvar now = new Date();\n\t\t\tif (now.getTime() - _parent.last > 1000)\n\t\t\t{\n\t\t\t\t_parent.格斗架势 = true;\n\t\t\t\t_parent.长枪副攻击 = true;\n\t\t\t\t_parent.状态改变(_parent.攻击模式 + \"攻击\");\n\t\t\t}\n\t\t}\n\t\tif (_parent.动作C)\n\t\t{\n\t\t\t_parent.强制换弹夹 = true;\n\t\t\t_parent.格斗架势 = true;\n\t\t\t_parent.状态改变(_parent.攻击模式 + \"攻击\");\n\t\t}\n\n\t}\n}",
+      "after_script": "onClipEvent (enterFrame) {\n\t_parent.行走();\n\tif (_root.暂停 == false)\n\t{\n\t\tif (_parent.操控编号 != -1)\n\t\t{\n\t\t\tif (_root.控制目标全自动 != true)\n\t\t\t{\n\t\t\t\t_parent.按键控制攻击模式();\n\t\t\t}\n\t\t}\n\t\tif (_parent.动作A)\n\t\t{\n\t\t\t_parent.格斗架势 = true;\n\t\t\t_parent.状态改变(_parent.攻击模式 + \"攻击\");\n\t\t}\n\t\tif (_parent.动作B)\n\t\t{\n\t\t\tvar now = new Date();\n\t\t\tif (now.getTime() - _parent.last > 1000)\n\t\t\t{\n\t\t\t\t_parent.格斗架势 = true;\n\t\t\t\t_parent.长枪副攻击 = true;\n\t\t\t\t_parent.状态改变(_parent.攻击模式 + \"攻击\");\n\t\t\t}\n\t\t}\n\t\tif (_parent.动作C)\n\t\t{\n\t\t\t_parent.强制换弹夹 = true;\n\t\t\t_parent.格斗架势 = true;\n\t\t\t_parent.状态改变(_parent.攻击模式 + \"攻击\");\n\t\t}\n\n\t}\n}",
+      "reason": "Remove mouse-directed movement and obsolete keyboard veto; preserve AI, pause, attacks and networking.",
+      "locations": [
+        {
+          "project": "flashswf/arts/new/小绿人人物文件.fla",
+          "format": "FLA",
+          "member": "LIBRARY/Symbol 826.xml",
+          "owner_symbol": "Symbol 826",
+          "script_index": 12,
+          "layer": "Layer 11",
+          "frame_index": 160,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-文天"
+          ]
+        }
+      ]
+    },
+    {
+      "before_sha256": "fec07e201e157db40462f2422e455679aa9590baaf07c325918be6e3b919cb6c",
+      "after_sha256": "f632dd87eb2f29ab24ed76a518a1fc29542f9d1c1a4c84e12ce104cbbaf5a3b2",
+      "kind": "walking",
+      "before_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.跳();\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)\n      {\n         if(_root.gameworld鼠标横向位置 < _parent._x)\n         {\n            _root.gameworld[_root.控制目标].左行 = 1;\n            _root.gameworld[_root.控制目标].右行 = 0;\n         }\n         else if(_root.gameworld鼠标横向位置 > _parent._x)\n         {\n            _root.gameworld[_root.控制目标].右行 = 1;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(_root.gameworld鼠标纵向位置 < _parent._y)\n         {\n            _root.gameworld[_root.控制目标].上行 = 1;\n            _root.gameworld[_root.控制目标].下行 = 0;\n         }\n         else if(_root.gameworld鼠标纵向位置 > _parent._y)\n         {\n            _root.gameworld[_root.控制目标].下行 = 1;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)\n         {\n            _root.gameworld[_root.控制目标].右行 = 0;\n            _root.gameworld[_root.控制目标].左行 = 0;\n         }\n         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)\n         {\n            _root.gameworld[_root.控制目标].下行 = 0;\n            _root.gameworld[_root.控制目标].上行 = 0;\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行)\n   {\n      _parent.联机2015发送角色数据();\n   }\n}\n",
+      "after_script": "onClipEvent(enterFrame){\n   旧上行 = _parent.上行;\n   旧下行 = _parent.下行;\n   旧左行 = _parent.左行;\n   旧右行 = _parent.右行;\n   _parent.行走();\n   if(_root.暂停 == false)\n   {\n      if(_parent.操控编号 != -1)\n      {\n         if(_root.控制目标全自动 != true)\n         {\n            _parent.按键控制攻击模式();\n            if(Key.isDown(_parent.A键))\n            {\n               _parent.格斗架势 = true;\n               _parent.状态改变(_parent.攻击模式 + \"攻击\");\n            }\n            if(Key.isDown(_parent.B键))\n            {\n               _parent.跳();\n            }\n            if(Key.isDown(_parent.左键))\n            {\n               _parent.左行 = 1;\n            }\n            else\n            {\n               _parent.左行 = 0;\n            }\n            if(Key.isDown(_parent.右键))\n            {\n               _parent.右行 = 1;\n            }\n            else\n            {\n               _parent.右行 = 0;\n            }\n            if(Key.isDown(_parent.上键))\n            {\n               _parent.上行 = 1;\n            }\n            else\n            {\n               _parent.上行 = 0;\n            }\n            if(Key.isDown(_parent.下键))\n            {\n               _parent.下行 = 1;\n            }\n            else\n            {\n               _parent.下行 = 0;\n            }\n         }\n      }\n   }\n   else if(_root.暂停 == true)\n   {\n      _root.gameworld[_root.控制目标].右行 = 0;\n      _root.gameworld[_root.控制目标].左行 = 0;\n      _root.gameworld[_root.控制目标].下行 = 0;\n      _root.gameworld[_root.控制目标].上行 = 0;\n   }\n   if(旧上行 != _parent.上行 || 旧下行 != _parent.下行 || 旧左行 != _parent.左行 || 旧右行 != _parent.右行)\n   {\n      _parent.联机2015发送角色数据();\n   }\n}\n",
+      "reason": "Remove mouse-directed movement and obsolete keyboard veto; preserve AI, pause, attacks and networking.",
+      "locations": [
+        {
+          "project": "flashswf/arts/new/尾上世莉架.fla",
+          "format": "FLA",
+          "member": "LIBRARY/合集/主角.xml",
+          "owner_symbol": "合集/主角",
+          "script_index": 15,
+          "layer": "Layer 17",
+          "frame_index": 408,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-尾上世莉架"
+          ]
+        },
+        {
+          "project": "flashswf/arts/new/漆黑噤默.fla",
+          "format": "FLA",
+          "member": "LIBRARY/Symbol 826.xml",
+          "owner_symbol": "Symbol 826",
+          "script_index": 15,
+          "layer": "Layer 17",
+          "frame_index": 408,
+          "frame_duration": 29,
+          "scope": "production_candidate",
+          "exported_consumers": [
+            "主角-漆黑噤默",
+            "漆黑噤默"
+          ]
+        }
+      ]
+    }
+  ]
+}

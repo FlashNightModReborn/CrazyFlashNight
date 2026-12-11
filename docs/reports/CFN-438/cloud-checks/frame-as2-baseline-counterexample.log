@@ -1,0 +1,566 @@
+{"source":"45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1","cases":49,"passed":19,"failed":30,"output":null}
+0057387331e6: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
+      sends: 0,
+      transitions: [],
+      walks: 1
+    }
+
+0057387331e6: pause and AI authority preserved: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+
+11c29c8cf642: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
++     sends: 1,
+-     sends: 0,
+      transitions: [],
+      walks: 1
+    }
+  }
+
+11c29c8cf642: pause and AI authority preserved: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+...
+      plays: 0,
++     sends: 1,
+-     sends: 0,
+      transitions: [],
+      walks: 1
+    }
+  }
+
+17ad31c18955: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
++     sends: 1,
+-     sends: 0,
+      transitions: [],
+      walks: 1
+    }
+  }
+
+17ad31c18955: pause and AI authority preserved: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+...
+      plays: 0,
++     sends: 1,
+-     sends: 0,
+      transitions: [],
+      walks: 1
+    }
+  }
+
+5ecd607a9ba6: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
+      sends: 0,
+      transitions: [],
+      walks: 1
+    }
+
+5ecd607a9ba6: pause and AI authority preserved: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+
+77623161833f: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
++     sends: 1,
+-     sends: 0,
+      transitions: [],
+      walks: 1
+    }
+  }
+
+77623161833f: pause and AI authority preserved: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+...
+      plays: 0,
++     sends: 1,
+-     sends: 0,
+      transitions: [],
+      walks: 1
+    }
+  }
+
+97fcc86be6ba: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
+      sends: 0,
+      transitions: [],
+      walks: 1
+    }
+
+97fcc86be6ba: pause and AI authority preserved: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+
+a987c2de7ae6: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
++     sends: 2,
+-     sends: 0,
+      transitions: [],
+      walks: 1
+    }
+  }
+
+a987c2de7ae6: pause and AI authority preserved: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+
+ac8674e49143: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
++     sends: 1,
+-     sends: 0,
+      transitions: [],
+      walks: 1
+    }
+  }
+
+ac8674e49143: pause and AI authority preserved: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+...
+      plays: 0,
++     sends: 1,
+-     sends: 0,
+      transitions: [],
+      walks: 1
+    }
+  }
+
+c2b0187e6426: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
+      '上行': 0,
+      '下行': 0,
+-     '下蹲': false,
+      '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
+      sends: 0,
+      transitions: [],
+      walks: 1
+    }
+
+ec29a69c1836: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
+      sends: 0,
+      transitions: [],
+      walks: 1
+    }
+
+ec29a69c1836: pause and AI authority preserved: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+
+f663f04260fd: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    actor: {
+      '上行': 0,
+      '下行': 0,
+      '右行': 0,
+...
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
+      sends: 0,
+      transitions: [],
+      walks: 1
+    }
+
+fec07e201e15: obsolete mode cannot move toward cursor or veto keys: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+      jumps: 0,
++     modes: 0,
+-     modes: 1,
+      plays: 0,
++     sends: 1,
+-     sends: 0,
+      transitions: [],
+      walks: 1
+    }
+  }
+
+fec07e201e15: pause and AI authority preserved: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    actor: {
++     '上行': 1,
+-     '上行': 0,
+      '下行': 0,
++     '右行': 1,
+-     '右行': 0,
+      '左行': 0,
+      '状态': '空手站立'
+    },
+    state: {
+      attacks: 0,
+...
+      plays: 0,
++     sends: 1,
+-     sends: 0,
+      transitions: [],
+      walks: 1
+    }
+  }
+
+combo: keyboard double-tap remains valid with stale mode: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   '空手跑'
+- ]
+
+combo: mouse double-click never starts running: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   '空手跑'
++ ]
+- []
+
+combo: passive authority rejects click-history mutation even with stale mode: Expected values to be strictly equal:
++ actual - expected
+
++ '-------ddm'
+- '--------dd'
+          ^
+
+82a9c323bf4c: mouse-only cannot advance or change cursor: Expected values to be strictly equal:
+
+1 !== 0
+
+82a9c323bf4c: obsolete mode no longer vetoes keyboard: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    state: {
+      animations: [
+        2
+      ],
++     cursor: 1,
+-     cursor: 0,
+      effects: 0,
+      jumps: [
+        'fixtureScene'
+      ],
+      keys: [
+
+82a9c323bf4c: obsolete click-only handlers removed from authored source: Expected values to be strictly equal:
+
+true !== false
+
+e14f43c4c3f8: mouse-only cannot advance or change cursor: Expected values to be strictly equal:
+
+1 !== 0
+
+e14f43c4c3f8: obsolete mode no longer vetoes keyboard: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    state: {
+      animations: [
+        2
+      ],
++     cursor: 1,
+-     cursor: 0,
+      effects: 0,
+      jumps: [
+        'fixtureScene'
+      ],
+      keys: [

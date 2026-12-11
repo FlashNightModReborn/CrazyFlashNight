@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { arenaStageParameters } = require('./lib/arena-stage-parameters');
+const { isNoahUnit, isBanditUnit, isZombieUnit, isOldModelRobot } = require('./lib/arena-faction-rules');
 
 const ROOT = path.resolve(__dirname, '..');
 const readJson = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
@@ -185,6 +186,75 @@ test('synthetic fallback cannot recycle a protected humanoid template', () => {
     const { api } = sampler({ factions: { test: { units: [monster] } }, mercenaries: [],
         teams: [team('protected-template', [human])] });
     assert.strictEqual(api.sampleSyntheticMixedSquadForTests({ levelMin: 60, levelMax: 60, opponentCount: 2 }), null);
+});
+
+test('faction rosters remove 忍者 and enforce Noah/bandit/zombie purity', () => {
+    assert(!('忍者' in meta.rosters), 'meta.rosters must not contain 忍者');
+    assert(!('忍者' in web.factions), 'web.factions must not contain 忍者');
+    assert(meta.teams.every(teamItem => teamItem.faction !== '忍者'), 'meta.teams must not classify teams into 忍者');
+
+    for (const faction of ['天网', '异形', '亡灵/僵尸']) {
+        const pool = (meta.rosters[faction] && meta.rosters[faction].units) || [];
+        assert(pool.length >= 4, faction + ' must retain >= 4 roster units');
+        const noahUnits = pool.filter(unit => isNoahUnit(byType.get(unit.type) || unit));
+        assert.deepStrictEqual(noahUnits, [], faction + ' must contain zero Noah units');
+    }
+
+    for (const faction of ['军阀势力', '狂野玫瑰']) {
+        const pool = (meta.rosters[faction] && meta.rosters[faction].units) || [];
+        assert(pool.length >= 4, faction + ' must retain >= 4 roster units');
+        const polluted = pool.filter(unit => {
+            const canon = byType.get(unit.type) || unit;
+            return isBanditUnit(canon) || isZombieUnit(canon);
+        });
+        assert.deepStrictEqual(polluted, [], faction + ' must contain zero bandit/zombie units');
+    }
+
+    const expectedExusiaiTypes = ['兵种361', '兵种362', '兵种363', '兵种364'];
+    for (const [label, poolRaw] of [
+        ['meta.rosters[天网]', (meta.rosters['天网'] && meta.rosters['天网'].units) || []],
+        ['web.factions[天网]', Array.from((web.factions['天网'] && web.factions['天网'].units) || [])]
+    ]) {
+        const oldRobots = poolRaw.filter(unit => {
+            const canon = byType.get(unit.type) || unit;
+            return isOldModelRobot(canon) || unit.spritename === '敌人-旧型号机器人';
+        });
+        assert.strictEqual(oldRobots.length, 0, label + ' must exclude 旧型号机器人: ' + JSON.stringify(oldRobots.map(u => u.type)));
+        const typesPresent = new Set(poolRaw.map(unit => unit.type));
+        for (const reqType of expectedExusiaiTypes) {
+            assert(typesPresent.has(reqType), label + ' must include ' + reqType);
+        }
+    }
+});
+
+test('unit catalog removes 忍者 and enforces Noah/bandit/zombie purity', () => {
+    const catalogSandbox = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'launcher/web/modules/arena-unit-catalog.js'), 'utf8'), catalogSandbox);
+    const catalogUnits = Array.from((catalogSandbox.window.ArenaUnitCatalog && catalogSandbox.window.ArenaUnitCatalog.units) || []);
+    assert(catalogUnits.length > 0, 'unit catalog must not be empty');
+    const ninjaUnits = catalogUnits.filter(unit => unit.faction === '忍者');
+    assert.strictEqual(ninjaUnits.length, 0, 'catalog must not contain 忍者 faction: ' + JSON.stringify(ninjaUnits.map(u => u.type)));
+
+    for (const faction of ['天网', '异形', '亡灵/僵尸']) {
+        const leakedNoah = catalogUnits.filter(unit => unit.faction === faction && isNoahUnit(byType.get(unit.type) || unit));
+        assert.strictEqual(leakedNoah.length, 0, 'catalog ' + faction + ' must contain zero Noah units: ' + JSON.stringify(leakedNoah.map(u => u.type)));
+    }
+
+    const catalogOldSkynet = catalogUnits.filter(unit => unit.faction === '天网' && isOldModelRobot(byType.get(unit.type) || unit));
+    assert.strictEqual(catalogOldSkynet.length, 0, 'catalog 天网 must exclude 旧型号机器人: ' + JSON.stringify(catalogOldSkynet.map(u => u.type)));
+    for (const reqType of ['兵种361', '兵种362', '兵种363', '兵种364']) {
+        const entry = catalogUnits.find(unit => unit.type === reqType);
+        assert(entry && entry.faction === '天网', 'catalog must classify ' + reqType + ' under 天网');
+    }
+
+    for (const faction of ['军阀势力', '狂野玫瑰']) {
+        const leaked = catalogUnits.filter(unit => {
+            if (unit.faction !== faction) return false;
+            const canon = byType.get(unit.type) || unit;
+            return isBanditUnit(canon) || isZombieUnit(canon);
+        });
+        assert.strictEqual(leaked.length, 0, 'catalog ' + faction + ' must contain zero bandit/zombie units: ' + JSON.stringify(leaked.map(u => u.type)));
+    }
 });
 
 console.log(`Arena combat eligibility: ${passed} passed, ${failed} failed.`);

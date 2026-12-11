@@ -1,0 +1,38 @@
+{
+  "schema": "cfn438.windows-checkout-bytes.v1",
+  "reason": "Native closure binds source bytes; exact AS2 paths explicitly use LF even when Windows core.autocrlf=true.",
+  "method": "git -c core.autocrlf=true cat-file --filters HEAD:<path> compared to raw commit blob, using candidate .gitattributes",
+  "production_as2_bytes_changed": false,
+  "results": [
+    {
+      "path": "scripts/引擎/引擎_lsy_常数.as",
+      "canonical_sha256": "054292373df3eec806ff43fa207f6e2b65183d257288801de08b5cdd53132382",
+      "windows_core_autocrlf_true_sha256": "054292373df3eec806ff43fa207f6e2b65183d257288801de08b5cdd53132382",
+      "identical": true
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+      "canonical_sha256": "90cd74116423c9b3edcf889a4b9c34d4c8b0616a5ac8255fcd207a3fb4b3a384",
+      "windows_core_autocrlf_true_sha256": "90cd74116423c9b3edcf889a4b9c34d4c8b0616a5ac8255fcd207a3fb4b3a384",
+      "identical": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+      "canonical_sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+      "windows_core_autocrlf_true_sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+      "identical": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+      "canonical_sha256": "8a4d5a0b3e40fc0b84df36659c23e286ff822001cb9c3a105756bf3d17b2e182",
+      "windows_core_autocrlf_true_sha256": "8a4d5a0b3e40fc0b84df36659c23e286ff822001cb9c3a105756bf3d17b2e182",
+      "identical": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorRuntimeTest.as",
+      "canonical_sha256": "4a708c31bff4fff730363873761d655d7b9b5650f058233367275d865eab6002",
+      "windows_core_autocrlf_true_sha256": "4a708c31bff4fff730363873761d655d7b9b5650f058233367275d865eab6002",
+      "identical": true
+    }
+  ]
+}

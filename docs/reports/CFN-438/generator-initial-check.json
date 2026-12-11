@@ -1,0 +1,18 @@
+{
+  "baseline": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "phase": "guard installed; donor retirement not yet applied",
+  "records": [
+    {
+      "generator": "t600",
+      "result": "rejected",
+      "error": "Retired native mouse Button requires review in /workspace/scratch/9b54daac2b18/source/flashswf/arts/things1/敌人-终结者T800: Symbol 151: 全鼠标控制; Symbol 151: 全鼠标控制",
+      "expected_guard": true
+    },
+    {
+      "generator": "manman",
+      "result": "rejected",
+      "error": "Retired native mouse Button requires review in /workspace/scratch/9b54daac2b18/source/flashswf/arts/things7.fla!LIBRARY/敌人-不死兽人.xml: Symbol 1111: 全鼠标控制",
+      "expected_guard": true
+    }
+  ]
+}

@@ -555,65 +555,6 @@ this.初始化玩家模板();
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 6" color="#B1B8E9" locked="true">
-          <frames>
-            <DOMFrame index="0" duration="652" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="sprite/Symbol 79" symbolType="button">
-                  <matrix>
-                    <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[on(press){
-   if(是否为敌人 == true and _root.全鼠标控制 == true and this.hp > 0)
-   {
-      _root.gameworld[_root.控制目标].攻击目标 = this._name;
-      _root.控制目标全自动 = true;
-   }
-}
-on(press, release, rollOver){
-   if(是否为敌人 == true and _root.全鼠标控制 == true and this.hp > 0)
-   {
-      _root.鼠标.gotoAndStop("手型攻击");
-   }
-}
-on(rollOut){
-   _root.鼠标.gotoAndStop("手型普通");
-}
-on(release){
-   if(是否为敌人 != true)
-   {
-      if(this._name == _root.控制目标)
-      {
-         _root.查看用户ID = 0;
-         _root.菜单MC对应名 = this._name;
-         _root.修改详细菜单._visible = 1;
-         _root.修改详细菜单._x = _root._xmouse;
-         _root.修改详细菜单._y = _root._ymouse;
-      }
-      else
-      {
-         _root.查看用户ID = this.用户ID;
-         _root.菜单MC对应名 = this._name;
-         _root.查看详细菜单._visible = 1;
-         _root.查看详细菜单._x = _root._xmouse;
-         _root.查看详细菜单._y = _root._ymouse;
-      }
-   }
-}
-]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="652" duration="26" keyMode="9728">
-              <elements/>
-            </DOMFrame>
-          </frames>
-        </DOMLayer>
         <DOMLayer name="Layer 7" color="#D655C0">
           <frames>
             <DOMFrame index="0" duration="96" keyMode="9728">
@@ -727,7 +668,7 @@ on(release){
    {
       if(_parent.操控编号 != -1)
       {
-         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)
+         if(_root.控制目标全自动 != true)
          {
             _parent.按键控制攻击模式();
             if(Key.isDown(_parent.A键))
@@ -783,39 +724,6 @@ on(release){
             {
                _parent.下行 = 0;
             }
-         }
-      }
-      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)
-      {
-         if(_root.gameworld鼠标横向位置 < _parent._x)
-         {
-            _root.gameworld[_root.控制目标].左行 = 1;
-            _root.gameworld[_root.控制目标].右行 = 0;
-         }
-         else if(_root.gameworld鼠标横向位置 > _parent._x)
-         {
-            _root.gameworld[_root.控制目标].右行 = 1;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(_root.gameworld鼠标纵向位置 < _parent._y)
-         {
-            _root.gameworld[_root.控制目标].上行 = 1;
-            _root.gameworld[_root.控制目标].下行 = 0;
-         }
-         else if(_root.gameworld鼠标纵向位置 > _parent._y)
-         {
-            _root.gameworld[_root.控制目标].下行 = 1;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)
-         {
-            _root.gameworld[_root.控制目标].右行 = 0;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)
-         {
-            _root.gameworld[_root.控制目标].下行 = 0;
-            _root.gameworld[_root.控制目标].上行 = 0;
          }
       }
    }
@@ -1008,7 +916,7 @@ on(release){
    {
       if(_parent.操控编号 != -1)
       {
-         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)
+         if(_root.控制目标全自动 != true)
          {
             _parent.按键控制攻击模式();
             if(Key.isDown(_parent.A键))
@@ -1056,39 +964,6 @@ on(release){
             }
          }
       }
-      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)
-      {
-         if(_root.gameworld鼠标横向位置 < _parent._x)
-         {
-            _root.gameworld[_root.控制目标].左行 = 1;
-            _root.gameworld[_root.控制目标].右行 = 0;
-         }
-         else if(_root.gameworld鼠标横向位置 > _parent._x)
-         {
-            _root.gameworld[_root.控制目标].右行 = 1;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(_root.gameworld鼠标纵向位置 < _parent._y)
-         {
-            _root.gameworld[_root.控制目标].上行 = 1;
-            _root.gameworld[_root.控制目标].下行 = 0;
-         }
-         else if(_root.gameworld鼠标纵向位置 > _parent._y)
-         {
-            _root.gameworld[_root.控制目标].下行 = 1;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)
-         {
-            _root.gameworld[_root.控制目标].右行 = 0;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)
-         {
-            _root.gameworld[_root.控制目标].下行 = 0;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-      }
    }
    else if(_root.暂停 == true)
    {
@@ -1125,7 +1000,7 @@ on(release){
    {
       if(_parent.操控编号 != -1)
       {
-         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)
+         if(_root.控制目标全自动 != true)
          {
             _parent.按键控制攻击模式();
             if(Key.isDown(_parent.A键))
@@ -1171,39 +1046,6 @@ on(release){
             }
          }
       }
-      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)
-      {
-         if(_root.gameworld鼠标横向位置 < _parent._x)
-         {
-            _root.gameworld[_root.控制目标].左行 = 1;
-            _root.gameworld[_root.控制目标].右行 = 0;
-         }
-         else if(_root.gameworld鼠标横向位置 > _parent._x)
-         {
-            _root.gameworld[_root.控制目标].右行 = 1;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(_root.gameworld鼠标纵向位置 < _parent._y)
-         {
-            _root.gameworld[_root.控制目标].上行 = 1;
-            _root.gameworld[_root.控制目标].下行 = 0;
-         }
-         else if(_root.gameworld鼠标纵向位置 > _parent._y)
-         {
-            _root.gameworld[_root.控制目标].下行 = 1;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)
-         {
-            _root.gameworld[_root.控制目标].右行 = 0;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)
-         {
-            _root.gameworld[_root.控制目标].下行 = 0;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-      }
    }
    else if(_root.暂停 == true)
    {
@@ -1244,7 +1086,7 @@ on(release){
    {
       if(_parent.操控编号 != -1)
       {
-         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)
+         if(_root.控制目标全自动 != true)
          {
             _parent.按键控制攻击模式();
             if(Key.isDown(_parent.A键))
@@ -1295,39 +1137,6 @@ on(release){
             {
                _parent.下行 = 0;
             }
-         }
-      }
-      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)
-      {
-         if(_root.gameworld鼠标横向位置 < _parent._x)
-         {
-            _root.gameworld[_root.控制目标].左行 = 1;
-            _root.gameworld[_root.控制目标].右行 = 0;
-         }
-         else if(_root.gameworld鼠标横向位置 > _parent._x)
-         {
-            _root.gameworld[_root.控制目标].右行 = 1;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(_root.gameworld鼠标纵向位置 < _parent._y)
-         {
-            _root.gameworld[_root.控制目标].上行 = 1;
-            _root.gameworld[_root.控制目标].下行 = 0;
-         }
-         else if(_root.gameworld鼠标纵向位置 > _parent._y)
-         {
-            _root.gameworld[_root.控制目标].下行 = 1;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)
-         {
-            _root.gameworld[_root.控制目标].右行 = 0;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)
-         {
-            _root.gameworld[_root.控制目标].下行 = 0;
-            _root.gameworld[_root.控制目标].上行 = 0;
          }
       }
    }
@@ -1418,7 +1227,7 @@ on(release){
    {
       if(_parent.操控编号 != -1)
       {
-         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)
+         if(_root.控制目标全自动 != true)
          {
             _parent.按键控制攻击模式();
             if(Key.isDown(_parent.A键))
@@ -1466,39 +1275,6 @@ on(release){
             }
          }
       }
-      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)
-      {
-         if(_root.gameworld鼠标横向位置 < _parent._x)
-         {
-            _root.gameworld[_root.控制目标].左行 = 1;
-            _root.gameworld[_root.控制目标].右行 = 0;
-         }
-         else if(_root.gameworld鼠标横向位置 > _parent._x)
-         {
-            _root.gameworld[_root.控制目标].右行 = 1;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(_root.gameworld鼠标纵向位置 < _parent._y)
-         {
-            _root.gameworld[_root.控制目标].上行 = 1;
-            _root.gameworld[_root.控制目标].下行 = 0;
-         }
-         else if(_root.gameworld鼠标纵向位置 > _parent._y)
-         {
-            _root.gameworld[_root.控制目标].下行 = 1;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)
-         {
-            _root.gameworld[_root.控制目标].右行 = 0;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)
-         {
-            _root.gameworld[_root.控制目标].下行 = 0;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-      }
    }
    else if(_root.暂停 == true)
    {
@@ -1535,7 +1311,7 @@ on(release){
    {
       if(_parent.操控编号 != -1)
       {
-         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)
+         if(_root.控制目标全自动 != true)
          {
             _parent.按键控制攻击模式();
             if(Key.isDown(_parent.A键))
@@ -1588,39 +1364,6 @@ on(release){
             }
          }
       }
-      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)
-      {
-         if(_root.gameworld鼠标横向位置 < _parent._x)
-         {
-            _root.gameworld[_root.控制目标].左行 = 1;
-            _root.gameworld[_root.控制目标].右行 = 0;
-         }
-         else if(_root.gameworld鼠标横向位置 > _parent._x)
-         {
-            _root.gameworld[_root.控制目标].右行 = 1;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(_root.gameworld鼠标纵向位置 < _parent._y)
-         {
-            _root.gameworld[_root.控制目标].上行 = 1;
-            _root.gameworld[_root.控制目标].下行 = 0;
-         }
-         else if(_root.gameworld鼠标纵向位置 > _parent._y)
-         {
-            _root.gameworld[_root.控制目标].下行 = 1;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)
-         {
-            _root.gameworld[_root.控制目标].右行 = 0;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)
-         {
-            _root.gameworld[_root.控制目标].下行 = 0;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-      }
    }
    else if(_root.暂停 == true)
    {
@@ -1657,7 +1400,7 @@ on(release){
    {
       if(_parent.操控编号 != -1)
       {
-         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)
+         if(_root.控制目标全自动 != true)
          {
             _parent.按键控制攻击模式();
             if(Key.isDown(_parent.A键))
@@ -1708,39 +1451,6 @@ on(release){
             {
                _parent.下行 = 0;
             }
-         }
-      }
-      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)
-      {
-         if(_root.gameworld鼠标横向位置 < _parent._x)
-         {
-            _root.gameworld[_root.控制目标].左行 = 1;
-            _root.gameworld[_root.控制目标].右行 = 0;
-         }
-         else if(_root.gameworld鼠标横向位置 > _parent._x)
-         {
-            _root.gameworld[_root.控制目标].右行 = 1;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(_root.gameworld鼠标纵向位置 < _parent._y)
-         {
-            _root.gameworld[_root.控制目标].上行 = 1;
-            _root.gameworld[_root.控制目标].下行 = 0;
-         }
-         else if(_root.gameworld鼠标纵向位置 > _parent._y)
-         {
-            _root.gameworld[_root.控制目标].下行 = 1;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)
-         {
-            _root.gameworld[_root.控制目标].右行 = 0;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)
-         {
-            _root.gameworld[_root.控制目标].下行 = 0;
-            _root.gameworld[_root.控制目标].上行 = 0;
          }
       }
    }
