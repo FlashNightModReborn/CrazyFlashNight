@@ -1,6 +1,6 @@
 <DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1796993220" lastUniqueIdentifier="11">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-二阶段">
+    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="42">
       <layers>
         <DOMLayer name="Labels Layer" color="#9C2CF7">
           <frames>
@@ -130,7 +130,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 5" color="#B5FEDB" current="true" isSelected="true">
+        <DOMLayer name="Layer 5" color="#B5FEDB">
           <frames>
             <DOMFrame index="0" duration="88" keyMode="9728">
               <elements>
@@ -160,7 +160,7 @@ if(!身高){
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 140" name="area" centerPoint3DX="15.8" centerPoint3DY="16.3">
                   <matrix>
-                    <Matrix a="2.81788635253906" d="7.30242919921875" tx="-0.55" ty="-0.15"/>
+                    <Matrix a="2.81787109375" d="7.30242919921875" tx="-0.55" ty="-0.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -354,7 +354,7 @@ onClipEvent(enterFrame){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 14" color="#A0CC45">
+        <DOMLayer name="Layer 14" color="#A0CC45" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
@@ -437,7 +437,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="41" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 369" name="man" centerPoint3DX="190.6" centerPoint3DY="121.65">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 369" name="man" selected="true" centerPoint3DX="190.6" centerPoint3DY="121.65">
                   <matrix>
                     <Matrix a="1.33097839355469" d="1.33097839355469" tx="8.05" ty="-84.65"/>
                   </matrix>

@@ -1,17 +1,17 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 334" itemID="6b1bedb8-000009e0" lastModified="1796922536" lastUniqueIdentifier="3">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 334" itemID="6b1bedb8-000009e0" lastModified="1796993795" lastUniqueIdentifier="3">
   <timeline>
-    <DOMTimeline name="Symbol 334">
+    <DOMTimeline name="Symbol 334" currentFrame="12">
       <layers>
-        <DOMLayer name="火焰弹释放点" color="#FF7F27">
+        <DOMLayer name="火焰弹释放点" color="#FF7F27" current="true" isSelected="true">
           <frames>
-            <DOMFrame index="0" duration="10" keyMode="9728">
+            <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="10" keyMode="9728">
+            <DOMFrame index="5" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/释放点" name="火焰弹释放点">
                   <matrix>
-                    <Matrix tx="-3.65" ty="159.3"/>
+                    <Matrix tx="27.25" ty="107.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -32,9 +32,12 @@
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
+            <DOMFrame index="6" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Labels Layer" color="#FC8AFD">
+        <DOMLayer name="Labels Layer" color="#FC8AFD" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -47,7 +50,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#D84CD6" autoNamed="false">
+        <DOMLayer name="Script Layer" color="#D84CD6" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -69,7 +72,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="部分音效" color="#FF4FFF" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="部分音效" color="#FF4FFF" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -88,28 +91,28 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 2" color="#9933CC">
+        <DOMLayer name="图层 2" color="#9933CC" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="刚体标签" color="#FF800A" autoNamed="false">
+        <DOMLayer name="刚体标签" color="#FF800A" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 5" color="#4FFFFF" outline="true" useOutlineView="true">
+        <DOMLayer name="图层 5" color="#4FFFFF" locked="true" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#E75EB0">
+        <DOMLayer name="Layer 3" color="#E75EB0" locked="true">
           <frames>
             <DOMFrame index="0" duration="10" keyMode="9728">
               <elements/>
@@ -122,7 +125,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 4" color="#A689AF">
+        <DOMLayer name="Layer 4" color="#A689AF" locked="true">
           <frames>
             <DOMFrame index="0" duration="11" keyMode="9728">
               <elements/>
@@ -132,7 +135,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 5" color="#12DAB2">
+        <DOMLayer name="Layer 5" color="#12DAB2" locked="true">
           <frames>
             <DOMFrame index="0" duration="11" keyMode="9728">
               <elements/>
@@ -142,7 +145,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 6" color="#E99967">
+        <DOMLayer name="Layer 6" color="#E99967" locked="true">
           <frames>
             <DOMFrame index="0" duration="11" keyMode="9728">
               <elements/>
@@ -152,7 +155,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 7" color="#EABBFD">
+        <DOMLayer name="Layer 7" color="#EABBFD" locked="true">
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements/>
@@ -189,7 +192,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 8" color="#CA63E1">
+        <DOMLayer name="Layer 8" color="#CA63E1" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -280,7 +283,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 9" color="#FEB92F">
+        <DOMLayer name="Layer 9" color="#FEB92F" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -335,7 +338,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 10" color="#A8FE4A">
+        <DOMLayer name="Layer 10" color="#A8FE4A" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -390,7 +393,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 11" color="#96E4F3">
+        <DOMLayer name="Layer 11" color="#96E4F3" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -436,7 +439,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 12" color="#5AE5E8">
+        <DOMLayer name="Layer 12" color="#5AE5E8" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -482,7 +485,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 13" color="#DC5BB7">
+        <DOMLayer name="Layer 13" color="#DC5BB7" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -537,7 +540,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 14" color="#CD72BF">
+        <DOMLayer name="Layer 14" color="#CD72BF" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -592,7 +595,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 15" color="#6285B0">
+        <DOMLayer name="Layer 15" color="#6285B0" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -611,7 +614,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 16" color="#E1B390">
+        <DOMLayer name="Layer 16" color="#E1B390" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -630,7 +633,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 17" color="#D193AE">
+        <DOMLayer name="Layer 17" color="#D193AE" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -649,7 +652,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 18" color="#EC606A">
+        <DOMLayer name="Layer 18" color="#EC606A" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -668,7 +671,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 19" color="#61E48C">
+        <DOMLayer name="Layer 19" color="#61E48C" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -687,7 +690,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 20" color="#998096">
+        <DOMLayer name="Layer 20" color="#998096" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -706,7 +709,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 21" color="#DC814C">
+        <DOMLayer name="Layer 21" color="#DC814C" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -725,7 +728,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 22" color="#EDBE6D">
+        <DOMLayer name="Layer 22" color="#EDBE6D" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -756,7 +759,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 23" color="#D7BAC3">
+        <DOMLayer name="Layer 23" color="#D7BAC3" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -787,7 +790,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 24" color="#0CFDA4">
+        <DOMLayer name="Layer 24" color="#0CFDA4" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -818,7 +821,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 25" color="#E2818B">
+        <DOMLayer name="Layer 25" color="#E2818B" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -852,7 +855,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 26" color="#BFAA4A">
+        <DOMLayer name="Layer 26" color="#BFAA4A" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -886,7 +889,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 27" color="#5FB0BE">
+        <DOMLayer name="Layer 27" color="#5FB0BE" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -920,7 +923,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 28" color="#F06A8C">
+        <DOMLayer name="Layer 28" color="#F06A8C" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -954,7 +957,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 29" color="#E48A41">
+        <DOMLayer name="Layer 29" color="#E48A41" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -988,7 +991,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 30" color="#B71FCF">
+        <DOMLayer name="Layer 30" color="#B71FCF" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -1022,7 +1025,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 31" color="#8EA6B9">
+        <DOMLayer name="Layer 31" color="#8EA6B9" locked="true">
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements/>
@@ -1044,7 +1047,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 32" color="#ADD57C">
+        <DOMLayer name="Layer 32" color="#ADD57C" locked="true">
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements/>
@@ -1078,7 +1081,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 33" color="#CAEF65">
+        <DOMLayer name="Layer 33" color="#CAEF65" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1124,7 +1127,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 34" color="#84B651">
+        <DOMLayer name="Layer 34" color="#84B651" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1158,7 +1161,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 35" color="#DAF792">
+        <DOMLayer name="Layer 35" color="#DAF792" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1192,7 +1195,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 36" color="#B30EF2">
+        <DOMLayer name="Layer 36" color="#B30EF2" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1226,7 +1229,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 37" color="#5BCAA0">
+        <DOMLayer name="Layer 37" color="#5BCAA0" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1260,7 +1263,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 38" color="#BFBC45">
+        <DOMLayer name="Layer 38" color="#BFBC45" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1294,7 +1297,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 39" color="#7A8AF9">
+        <DOMLayer name="Layer 39" color="#7A8AF9" locked="true">
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements/>
@@ -1328,7 +1331,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 40" color="#F862CC">
+        <DOMLayer name="Layer 40" color="#F862CC" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1374,7 +1377,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 41" color="#DE5968">
+        <DOMLayer name="Layer 41" color="#DE5968" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1420,7 +1423,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 42" color="#F29FD1">
+        <DOMLayer name="Layer 42" color="#F29FD1" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1454,7 +1457,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 43" color="#F8AA06">
+        <DOMLayer name="Layer 43" color="#F8AA06" locked="true">
           <frames>
             <DOMFrame index="0" duration="10" keyMode="9728">
               <elements/>
@@ -1488,7 +1491,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 44" color="#836AF5">
+        <DOMLayer name="Layer 44" color="#836AF5" locked="true">
           <frames>
             <DOMFrame index="0" duration="10" keyMode="9728">
               <elements/>
@@ -1522,7 +1525,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 45" color="#A8E6C1">
+        <DOMLayer name="Layer 45" color="#A8E6C1" locked="true">
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements/>
@@ -1580,7 +1583,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 46" color="#EAD4F1">
+        <DOMLayer name="Layer 46" color="#EAD4F1" locked="true">
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements/>
@@ -1674,7 +1677,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 47" color="#B5DC7F">
+        <DOMLayer name="Layer 47" color="#B5DC7F" locked="true">
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements/>
@@ -1789,7 +1792,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 48" color="#C9749B">
+        <DOMLayer name="Layer 48" color="#C9749B" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -1901,7 +1904,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 49" color="#D0A771">
+        <DOMLayer name="Layer 49" color="#D0A771" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -2013,7 +2016,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 50" color="#97EB5A">
+        <DOMLayer name="Layer 50" color="#97EB5A" locked="true">
           <frames>
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
@@ -2044,7 +2047,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 51" color="#FA7C19">
+        <DOMLayer name="Layer 51" color="#FA7C19" locked="true">
           <frames>
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
@@ -2075,7 +2078,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 52" color="#6F6DCB">
+        <DOMLayer name="Layer 52" color="#6F6DCB" locked="true">
           <frames>
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
@@ -2106,7 +2109,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 53" color="#92C53A">
+        <DOMLayer name="Layer 53" color="#92C53A" locked="true">
           <frames>
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
@@ -2137,7 +2140,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 54" color="#B079E3">
+        <DOMLayer name="Layer 54" color="#B079E3" locked="true">
           <frames>
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
@@ -2168,7 +2171,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 55" color="#D1B634">
+        <DOMLayer name="Layer 55" color="#D1B634" locked="true">
           <frames>
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
@@ -2266,7 +2269,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 57" color="#77E85F">
+        <DOMLayer name="Layer 57" color="#77E85F" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -2324,7 +2327,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 58" color="#FB9A20">
+        <DOMLayer name="Layer 58" color="#FB9A20" locked="true">
           <frames>
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
@@ -2355,7 +2358,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 59" color="#CD4AF4">
+        <DOMLayer name="Layer 59" color="#CD4AF4" locked="true">
           <frames>
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
@@ -2386,7 +2389,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 60" color="#83DF6F">
+        <DOMLayer name="Layer 60" color="#83DF6F" locked="true">
           <frames>
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
@@ -2417,7 +2420,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 61" color="#E58EDE">
+        <DOMLayer name="Layer 61" color="#E58EDE" locked="true">
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements/>
@@ -2496,7 +2499,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 62" color="#FC424C">
+        <DOMLayer name="Layer 62" color="#FC424C" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -2551,7 +2554,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 63" color="#F26845">
+        <DOMLayer name="Layer 63" color="#F26845" locked="true">
           <frames>
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
@@ -2582,7 +2585,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 64" color="#84E1E1">
+        <DOMLayer name="Layer 64" color="#84E1E1" locked="true">
           <frames>
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
@@ -2613,7 +2616,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 65" color="#FAEDD2">
+        <DOMLayer name="Layer 65" color="#FAEDD2" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -2656,14 +2659,14 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 66" color="#A37389">
+        <DOMLayer name="Layer 66" color="#A37389" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 67" color="#D854A0">
+        <DOMLayer name="Layer 67" color="#D854A0" locked="true">
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements>
@@ -2754,7 +2757,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Sound Layer 0" color="#FAF055">
+        <DOMLayer name="Sound Layer 0" color="#FAF055" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements/>
@@ -2764,63 +2767,63 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Sound Layer 1" color="#B57B5E">
+        <DOMLayer name="Sound Layer 1" color="#B57B5E" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Sound Layer 2" color="#87F75E">
+        <DOMLayer name="Sound Layer 2" color="#87F75E" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Sound Layer 3" color="#A0E1E0">
+        <DOMLayer name="Sound Layer 3" color="#A0E1E0" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Sound Layer 4" color="#17FBAD">
+        <DOMLayer name="Sound Layer 4" color="#17FBAD" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Sound Layer 5" color="#38ED5C">
+        <DOMLayer name="Sound Layer 5" color="#38ED5C" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Sound Layer 6" color="#D831B3">
+        <DOMLayer name="Sound Layer 6" color="#D831B3" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Sound Layer 7" color="#32D789">
+        <DOMLayer name="Sound Layer 7" color="#32D789" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Sound Layer 8" color="#9283B4">
+        <DOMLayer name="Sound Layer 8" color="#9283B4" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Sound Layer 9" color="#E458DE">
+        <DOMLayer name="Sound Layer 9" color="#E458DE" locked="true">
           <frames>
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
