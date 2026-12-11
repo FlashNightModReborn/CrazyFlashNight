@@ -8,7 +8,19 @@
               <Actionscript>
                 <script><![CDATA[允许通行 = true;
 _root.关卡地图帧值 = "地图-军阀基地";
-_root.配置场景环境信息();]]></script>
+_root.配置场景环境信息();
+function 登记门旁沙袋深度(摆件:MovieClip, 策略:String):Void {
+    var 偏移:Number = 策略 == "WorldY" ? 摆件.getBounds(摆件).yMax * 摆件._yscale / 100 : 0;
+    摆件.__worldDepthDeclaration = {policy:策略, offset:偏移, priority:1};
+    _root.地图元件.登记深度(摆件, 策略, 偏移, 1);
+}
+登记门旁沙袋深度(this.门右沙袋1, "WorldY");
+// 其余沙袋的底缘超出可行走范围，保留两侧各自的前后顺序。
+登记门旁沙袋深度(this.门右沙袋2, "Foreground");
+登记门旁沙袋深度(this.门右沙袋3, "Foreground");
+登记门旁沙袋深度(this.门左沙袋1, "WorldY");
+登记门旁沙袋深度(this.门左沙袋2, "Foreground");
+登记门旁沙袋深度(this.门左沙袋3, "Foreground");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -144,7 +156,7 @@ onClipEvent (load) {
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="素材/沙袋堆" centerPoint3DX="895.7" centerPoint3DY="548.15">
+                <DOMSymbolInstance libraryItemName="素材/沙袋堆" name="门右沙袋1" centerPoint3DX="895.7" centerPoint3DY="548.15">
                   <matrix>
                     <Matrix a="0.766891479492188" d="0.766891479492188" tx="843.15" ty="508.6"/>
                   </matrix>
@@ -152,7 +164,7 @@ onClipEvent (load) {
                     <Point x="68.5" y="51.7"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="素材/沙袋堆" centerPoint3DX="868.65" centerPoint3DY="581.15">
+                <DOMSymbolInstance libraryItemName="素材/沙袋堆" name="门右沙袋2" centerPoint3DX="868.65" centerPoint3DY="581.15">
                   <matrix>
                     <Matrix a="0.766891479492188" d="0.766891479492188" tx="816.1" ty="541.6"/>
                   </matrix>
@@ -160,7 +172,7 @@ onClipEvent (load) {
                     <Point x="68.5" y="51.7"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="素材/沙袋堆" centerPoint3DX="842.65" centerPoint3DY="618.35">
+                <DOMSymbolInstance libraryItemName="素材/沙袋堆" name="门右沙袋3" centerPoint3DX="842.65" centerPoint3DY="618.35">
                   <matrix>
                     <Matrix a="0.766891479492188" d="0.766891479492188" tx="790.1" ty="578.8"/>
                   </matrix>
@@ -168,7 +180,7 @@ onClipEvent (load) {
                     <Point x="68.5" y="51.7"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="素材/沙袋堆" centerPoint3DX="613.3" centerPoint3DY="554.1">
+                <DOMSymbolInstance libraryItemName="素材/沙袋堆" name="门左沙袋1" centerPoint3DX="613.3" centerPoint3DY="554.1">
                   <matrix>
                     <Matrix a="0.766891479492188" d="0.766891479492188" tx="560.75" ty="514.55"/>
                   </matrix>
@@ -176,7 +188,7 @@ onClipEvent (load) {
                     <Point x="68.5" y="51.7"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="素材/沙袋堆" centerPoint3DX="595.6" centerPoint3DY="595.15">
+                <DOMSymbolInstance libraryItemName="素材/沙袋堆" name="门左沙袋2" centerPoint3DX="595.6" centerPoint3DY="595.15">
                   <matrix>
                     <Matrix a="0.766891479492188" d="0.766891479492188" tx="543.05" ty="555.6"/>
                   </matrix>
@@ -184,7 +196,7 @@ onClipEvent (load) {
                     <Point x="68.5" y="51.7"/>
                   </transformationPoint>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="素材/沙袋堆" centerPoint3DX="572.6" centerPoint3DY="623.15">
+                <DOMSymbolInstance libraryItemName="素材/沙袋堆" name="门左沙袋3" centerPoint3DX="572.6" centerPoint3DY="623.15">
                   <matrix>
                     <Matrix a="0.766891479492188" d="0.766891479492188" tx="520.05" ty="583.6"/>
                   </matrix>
