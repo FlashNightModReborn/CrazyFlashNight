@@ -2,6 +2,39 @@
   <timeline>
     <DOMTimeline name="Symbol 334">
       <layers>
+        <DOMLayer name="火焰弹释放点" color="#FF7F27">
+          <frames>
+            <DOMFrame index="0" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/释放点" name="火焰弹释放点">
+                  <matrix>
+                    <Matrix tx="-3.65" ty="159.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   子弹属性 = _root.子弹属性初始化(this);
+   子弹属性.子弹种类 = "阿蒙火焰弹";
+   子弹属性.子弹威力 = _parent._parent.空手攻击力;
+   子弹属性.子弹速度 = 30;
+   子弹属性.子弹散射度 = 0;
+   子弹属性.Z轴攻击范围 = 40;
+   子弹属性.击倒率 = 10;
+   子弹属性.伤害类型 = "魔法";
+   _root.子弹区域shoot传递(子弹属性);
+}]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+
         <DOMLayer name="Labels Layer" color="#FC8AFD">
           <frames>
             <DOMFrame index="0" keyMode="9728">
@@ -84,48 +117,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
             <DOMFrame index="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本" centerPoint3DX="8.85" centerPoint3DY="171.8">
-                  <matrix>
-                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="-3.65" ty="159.3"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-   声音 = "";
-   霰弹值 = 1;
-   子弹散射度 = 0;
-   发射效果 = "";
-   子弹种类 = "近战子弹";
-   子弹威力 = _parent._parent.空手攻击力;
-   子弹速度 = 0;
-   击中地图效果 = "";
-   Z轴攻击范围 = 30;
-   击倒率 = 1;
-   击中后子弹的效果 = "空手攻击火花";
-   if(_parent._parent.是否为敌人 == true)
-   {
-      子弹敌我属性 = false;
-   }
-   else
-   {
-      子弹敌我属性 = true;
-   }
-   var myPoint = {x:this._x,y:this._y};
-   _parent.localToGlobal(myPoint);
-   _root.gameworld.globalToLocal(myPoint);
-   shootX = myPoint.x;
-   shootY = myPoint.y;
-   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
-}
-]]></script>
-                  </Actionscript>
-                  <color>
-                    <Color alphaMultiplier="0"/>
-                  </color>
-                </DOMSymbolInstance>
-              </elements>
+                </elements>
             </DOMFrame>
             <DOMFrame index="11" duration="20" keyMode="9728">
               <elements/>

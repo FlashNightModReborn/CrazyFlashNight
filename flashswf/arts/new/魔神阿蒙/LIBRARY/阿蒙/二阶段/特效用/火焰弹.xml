@@ -1,0 +1,301 @@
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/火焰弹" itemID="6b0a0000-0cc6ee65" linkageExportForAS="true" linkageIdentifier="阿蒙火焰弹">
+  <timeline>
+    <DOMTimeline name="穿刺烈炎炮弹" currentFrame="1">
+      <layers>
+        <DOMLayer name="弹Z追踪控制" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" duration="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹控制" name="追踪控制">
+                  <matrix>
+                    <Matrix/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   已初始化 = false;
+   已引爆 = false;
+}
+onClipEvent(enterFrame){
+   var 弹 = this._parent;
+   if(!已初始化){
+      if(弹.发射者名 != undefined){
+         发射者 = _root.gameworld[弹.发射者名];
+         if(发射者 != undefined){
+            目标 = _root.gameworld[发射者.攻击目标];
+            if(目标 != undefined){
+               爆炸距离 = Math.abs(目标._x - 弹._x);
+            } else {
+               爆炸距离 = 360;
+            }
+            var 速度 = 弹.子弹速度;
+            if(!(速度 > 0)){ 速度 = 10; }
+            剩余帧 = Math.max(4, Math.round(爆炸距离 / 速度));
+            已初始化 = true;
+         }
+      }
+   } else if(!已引爆){
+      if(目标 != undefined && 目标.hp > 0){
+         var 差Z = 目标.Z轴坐标 - 弹.Z轴坐标;
+         var 步Z = 差Z * 0.25;
+         if(步Z > 12){ 步Z = 12; }
+         if(步Z < -12){ 步Z = -12; }
+         弹.Z轴坐标 += 步Z;
+      }
+      剩余帧--;
+      if(剩余帧 <= 0){
+         已引爆 = true;
+         弹.gotoAndPlay("消失");
+      }
+   }
+}]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="二段引爆" color="#FF7F27">
+          <frames>
+            <DOMFrame index="0" duration="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" name="消失" labelType="name" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[var 发射者 = _root.gameworld[this.发射者名];
+if(发射者 == undefined){ 发射者 = _root.控制目标; }
+var 幕墙属性 = _root.子弹属性初始化(this, "阿蒙火焰幕墙", 发射者);
+幕墙属性.子弹威力 = this.子弹威力;
+幕墙属性.子弹速度 = 0;
+幕墙属性.子弹散射度 = 0;
+幕墙属性.Z轴攻击范围 = 120;
+幕墙属性.击倒率 = this.击倒率;
+幕墙属性.伤害类型 = this.伤害类型;
+幕墙属性.魔法伤害属性 = this.魔法伤害属性;
+幕墙属性.shootY = this.Z轴坐标;
+幕墙属性.shootZ = this.Z轴坐标;
+_root.子弹区域shoot传递(幕墙属性);
+stop();
+this.removeMovieClip();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+
+        <DOMLayer name="Labels Layer" color="#F34485" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements />
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Script Layer" color="#96ACB7" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="40" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <Actionscript>
+                <script>stop();
+this.removeMovieClip();
+</script>
+              </Actionscript>
+              <elements />
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 3" color="#D6328C" outline="true" current="true" isSelected="true" useOutlineView="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹光效13" name="area" selected="true" centerPoint3DX="-7.35" centerPoint3DY="-14.85">
+                  <matrix>
+                    <Matrix a="8.861328125" d="2.74008178710938" tx="-25.3" ty="-34.1" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹光效13" name="area" centerPoint3DX="-6.7" centerPoint3DY="-15.45">
+                  <matrix>
+                    <Matrix a="8.76310729980469" d="2.74008178710938" tx="-24.65" ty="-34.1" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="3" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹光效13" name="area" centerPoint3DX="9.3" centerPoint3DY="-42.1">
+                  <matrix>
+                    <Matrix a="8.18975830078125" d="4.786865234375" tx="-8.65" ty="-60.2" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹光效13" name="area" selected="true" centerPoint3DX="9.3" centerPoint3DY="-42.1">
+                  <matrix>
+                    <Matrix a="8.18975830078125" d="4.786865234375" tx="-8.65" ty="-60.2" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="3" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹光效13" name="area" selected="true" centerPoint3DX="9.3" centerPoint3DY="-42.1">
+                  <matrix>
+                    <Matrix a="8.18975830078125" d="4.786865234375" tx="-8.65" ty="-60.2" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹光效13" name="area" centerPoint3DX="9.3" centerPoint3DY="-58.7">
+                  <matrix>
+                    <Matrix a="8.18975830078125" d="5.9453125" tx="-8.65" ty="-77.15" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" duration="3" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹光效13" name="area" centerPoint3DX="9.3" centerPoint3DY="-42.1">
+                  <matrix>
+                    <Matrix a="8.18975830078125" d="4.786865234375" tx="-8.65" ty="-60.2" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" duration="3" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="26" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹光效13" name="area" selected="true" centerPoint3DX="9.3" centerPoint3DY="-42.1">
+                  <matrix>
+                    <Matrix a="8.18975830078125" d="4.786865234375" tx="-8.65" ty="-60.2" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" duration="3" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="30" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹光效13" name="area" selected="true" centerPoint3DX="9.3" centerPoint3DY="-42.1">
+                  <matrix>
+                    <Matrix a="8.18975830078125" d="4.786865234375" tx="-8.65" ty="-60.2" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="3" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="34" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹光效13" name="area" selected="true" centerPoint3DX="9.3" centerPoint3DY="-58.7">
+                  <matrix>
+                    <Matrix a="8.18975830078125" d="5.9453125" tx="-8.65" ty="-77.15" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="35" duration="3" keyMode="9728">
+              <elements />
+            </DOMFrame>
+            <DOMFrame index="38" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹光效13" name="area" selected="true" centerPoint3DX="9.3" centerPoint3DY="-42.1">
+                  <matrix>
+                    <Matrix a="8.18975830078125" d="4.786865234375" tx="-8.65" ty="-60.2" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" keyMode="9728">
+              <elements />
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 2" color="#9933CC" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/火焰弹素材" centerPoint3DX="78.25" centerPoint3DY="-0.2">
+                  <matrix>
+                    <Matrix a="1.50247192382813" d="1.50247192382813" tx="-0.1" ty="-0.25" />
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="57.45" y="1.55" />
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>
