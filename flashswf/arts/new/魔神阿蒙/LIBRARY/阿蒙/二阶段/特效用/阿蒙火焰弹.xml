@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/阿蒙火焰弹" itemID="6b0a0000-0cc6ee65" linkageExportForAS="true" linkageIdentifier="阿蒙火焰弹" lastModified="1796992463">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/阿蒙火焰弹" itemID="6b0a0000-0cc6ee65" linkageExportForAS="true" linkageIdentifier="阿蒙火焰弹" lastModified="1797012263">
   <timeline>
-    <DOMTimeline name="阿蒙火焰弹" currentFrame="2">
+    <DOMTimeline name="阿蒙火焰弹" currentFrame="1">
       <layers>
         <DOMLayer name="Labels Layer" color="#F34485">
           <frames>
@@ -12,7 +12,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#96ACB7" current="true" isSelected="true">
+        <DOMLayer name="Script Layer" color="#96ACB7">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -48,7 +48,7 @@ this.removeMovieClip();
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="弹Z追踪控制" color="#4FFF4F">
+        <DOMLayer name="引爆计时" color="#4FFF4F">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -58,57 +58,19 @@ this.removeMovieClip();
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   this.已初始化 = false;
-   this.已引爆 = false;
    this.飞行帧 = 0;
-   this.总帧数 = 0;
-   this.速度Z = 0;
+   this.已引爆 = false;
 }
 onClipEvent(enterFrame){
-   var 弹 = this._parent;
    if(this.已引爆){ return; }
-
-   // 出膛帧只算一次：把弹道锁成一条直线，之后不再逐帧修正（否则就是导弹式追歪）
-   if(!this.已初始化){
-      var 每帧位移 = (弹.xmov != undefined && Math.abs(弹.xmov) > 0.01) ? Math.abs(弹.xmov) : 30;
-      var 水平符号 = (弹.xmov != undefined && 弹.xmov < 0) ? -1 : 1;
-
-      var 目标 = undefined;
-      if(弹.发射者名 != undefined){
-         var 发射者 = _root.gameworld[弹.发射者名];
-         if(发射者 != undefined){
-            目标 = _root.gameworld[发射者.攻击目标];
-         }
-      }
-
-      if(目标 != undefined){
-         var 差X = 目标._x - 弹._x;
-         var 差Z = 目标.Z轴坐标 - 弹.Z轴坐标;
-         水平符号 = (差X >= 0) ? 1 : -1;
-         // 预定帧数＝按固定弹速走完水平距离要几帧
-         this.总帧数 = Math.round(Math.abs(差X) / 每帧位移);
-         if(this.总帧数 < 1){ this.总帧数 = 1; }
-         if(this.总帧数 > 180){ this.总帧数 = 180; }
-         // Z 轴速度一次定死：整条弹道是直线，到点正好压在目标纵深上
-         this.速度Z = 差Z / this.总帧数;
-      } else {
-         this.总帧数 = 24;
-         this.速度Z = 0;
-      }
-
-      // 偏角一次性给定，全程不再变
-      弹._rotation = Math.atan2(this.速度Z, 每帧位移 * 水平符号) * (180 / Math.PI);
-
-      this.已初始化 = true;
-   }
-
    this.飞行帧++;
-   弹.Z轴坐标 += this.速度Z;
 
-   // 到预定位置必爆；命中另走 area 判定 → "消失"，两路都会展开成火墙
-   if(this.飞行帧 >= this.总帧数){
+   // 位移和纵深全由引擎按 速度X/速度Y/ZY比例 处理，这里只负责到点引爆。
+   // 命中引爆走 area 判定 → "消失"，两路都展开成火墙。
+   var 预定帧 = (this._parent.命中帧数 != undefined) ? this._parent.命中帧数 : 24;
+   if(this.飞行帧 >= 预定帧){
       this.已引爆 = true;
-      弹.gotoAndPlay("消失");
+      this._parent.gotoAndPlay("消失");
    }
 }]]></script>
                   </Actionscript>
@@ -117,13 +79,13 @@ onClipEvent(enterFrame){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="判定" color="#D6328C" outline="true" useOutlineView="true">
+        <DOMLayer name="判定" color="#D6328C" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/area40X40" name="area">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/area40X40" name="area" centerPoint3DX="85.2">
                   <matrix>
-                    <Matrix tx="-20" ty="-20"/>
+                    <Matrix a="5.08160400390625" d="1.65750122070313" tx="-16.45" ty="-33.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="20" y="20"/>
@@ -133,7 +95,7 @@ onClipEvent(enterFrame){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="火焰弹素材" color="#9933CC">
+        <DOMLayer name="火焰弹素材" color="#9933CC" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
