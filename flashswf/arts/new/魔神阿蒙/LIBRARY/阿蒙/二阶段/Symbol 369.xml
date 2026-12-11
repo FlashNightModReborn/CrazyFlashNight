@@ -1,15 +1,15 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 369" itemID="6b0a0000-54d6a669" lastModified="1796993853">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 369" itemID="6b0a0000-54d6a669" lastModified="1797001163">
   <timeline>
     <DOMTimeline name="Symbol 369" currentFrame="11">
       <layers>
-        <DOMLayer name="火焰幕墙释放点" color="#FF7F27" outline="true" current="true" isSelected="true" useOutlineView="true">
+        <DOMLayer name="火焰幕墙释放点" color="#FF7F27" locked="true" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="11" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="11" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/释放点" name="火焰幕墙释放点" selected="true">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/释放点" name="火焰幕墙释放点">
                   <matrix>
                     <Matrix tx="72.6" ty="63.5"/>
                   </matrix>
@@ -1919,7 +1919,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 61" color="#4FF7AC" locked="true">
+        <DOMLayer name="Layer 61" color="#4FF7AC">
           <frames>
             <DOMFrame index="0" duration="7" keyMode="9728">
               <elements/>
@@ -1928,7 +1928,7 @@
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 323" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.630233764648438" d="0.630233764648438" tx="66.8" ty="116.7"/>
+                    <Matrix a="-0.630233764648438" d="0.630233764648438" tx="16.2" ty="9.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1940,7 +1940,7 @@
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 328" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.630233764648438" d="0.630233764648438" tx="66.8" ty="116.7"/>
+                    <Matrix a="-0.630233764648438" d="0.630233764648438" tx="14.95" ty="8.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1952,7 +1952,7 @@
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 330" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.630233764648438" d="0.630233764648438" tx="66.8" ty="116.7"/>
+                    <Matrix a="-0.630233764648438" d="0.630233764648438" tx="14.95" ty="8.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1964,7 +1964,7 @@
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 331" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.630233764648438" d="0.630233764648438" tx="66.8" ty="116.7"/>
+                    <Matrix a="-0.630233764648438" d="0.630233764648438" tx="14.95" ty="8.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1976,7 +1976,7 @@
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 332" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.630233764648438" d="0.630233764648438" tx="66.8" ty="116.7"/>
+                    <Matrix a="-0.630233764648438" d="0.630233764648438" tx="14.95" ty="8.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>

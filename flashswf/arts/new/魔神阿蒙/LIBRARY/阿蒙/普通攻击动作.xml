@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/普通攻击动作" itemID="6b1bedb8-000009e5">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/普通攻击动作" itemID="6b1bedb8-000009e5" lastModified="1797001186">
   <timeline>
-    <DOMTimeline name="普通攻击动作" currentFrame="25">
+    <DOMTimeline name="普通攻击动作" currentFrame="9">
       <layers>
         <DOMLayer name="图层 1" color="#4FFF4F" locked="true">
           <frames>
@@ -15,7 +15,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#9933CC" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="代码层" color="#9933CC" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="25" keyMode="9728">
               <Actionscript>
@@ -32,59 +32,31 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="子弹层" color="#FF800A" outline="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="子弹层" color="#FF800A" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="9" duration="2" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/近战子弹定位用" selected="true" centerPoint3DX="-40.65" centerPoint3DY="-68.55">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/释放点" name="火焰幕墙释放点" selected="true">
                   <matrix>
-                    <Matrix a="1.05331420898438" d="4.8712158203125" tx="-40.65" ty="-68.55"/>
+                    <Matrix tx="94.2" ty="75.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-    子弹属性 = _root.子弹属性初始化(this);
-
-    //以下部分只需要更改需要更改的属性,其余部分可注释掉
-    子弹属性.声音 = "";
-    子弹属性.霰弹值 = 1;
-    子弹属性.子弹散射度 = 0;
-    子弹属性.子弹种类 = "近战子弹";
-    子弹属性.子弹威力 =  _parent._parent.空手攻击力;
-    子弹属性.子弹速度 = 0;
-    子弹属性.Z轴攻击范围 = 30;
-    子弹属性.击倒率 = 10;
-
-    //非常用
-    /*
-    子弹属性.水平击退速度 = NaN;
-    子弹属性.垂直击退速度 = NaN;
-    子弹属性.发射效果 = "";
-    子弹属性.击中地图效果 = "火花".
-    子弹属性.击中后子弹的效果 = "".
-    子弹属性.命中率 = NaN.
-    子弹属性.固伤 = NaN;
-    子弹属性.百分比伤害 = NaN;
-    子弹属性.血量上限击溃 = NaN;
-    子弹属性.防御粉碎 = NaN;
-    */
-    子弹属性.区域定位area = this.area;
-    /*
-    //已初始化内容，通常不需要重复赋值，可注释掉
-    子弹属性.发射者 = 子弹属性.发射者.
-    子弹属性.shootX = 子弹属性.shootX;
-    子弹属性.shootY = 子弹属性.shootY;
-    子弹属性.shootZ = 子弹属性.shootZ;
-    子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-    */
-    _root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
+   子弹属性 = _root.子弹属性初始化(this);
+   子弹属性.子弹种类 = "阿蒙火焰幕墙";
+   子弹属性.子弹威力 = _parent._parent.空手攻击力;
+   子弹属性.子弹速度 = 0;
+   子弹属性.Z轴攻击范围 = 80;
+   子弹属性.击倒率 = 10;
+   子弹属性.伤害类型 = "魔法";
+   _root.子弹区域shoot传递(子弹属性);
+}]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
               </elements>
@@ -93,56 +65,7 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="12" duration="2" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/近战子弹定位用" centerPoint3DX="-46.5" centerPoint3DY="-69.1">
-                  <matrix>
-                    <Matrix a="1.05331420898438" d="4.8712158203125" tx="-46.5" ty="-69.1"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-    子弹属性 = _root.子弹属性初始化(this);
-
-    //以下部分只需要更改需要更改的属性,其余部分可注释掉
-    子弹属性.声音 = "";
-    子弹属性.霰弹值 = 1;
-    子弹属性.子弹散射度 = 0;
-    子弹属性.子弹种类 = "近战子弹";
-    子弹属性.子弹威力 =  _parent._parent.空手攻击力;
-    子弹属性.子弹速度 = 0;
-    子弹属性.Z轴攻击范围 = 30;
-    子弹属性.击倒率 = 10;
-
-    //非常用
-    /*
-    子弹属性.水平击退速度 = NaN;
-    子弹属性.垂直击退速度 = NaN;
-    子弹属性.发射效果 = "";
-    子弹属性.击中地图效果 = "火花".
-    子弹属性.击中后子弹的效果 = "".
-    子弹属性.命中率 = NaN.
-    子弹属性.固伤 = NaN;
-    子弹属性.百分比伤害 = NaN;
-    子弹属性.血量上限击溃 = NaN;
-    子弹属性.防御粉碎 = NaN;
-    */
-    子弹属性.区域定位area = this.area;
-    /*
-    //已初始化内容，通常不需要重复赋值，可注释掉
-    子弹属性.发射者 = 子弹属性.发射者.
-    子弹属性.shootX = 子弹属性.shootX;
-    子弹属性.shootY = 子弹属性.shootY;
-    子弹属性.shootZ = 子弹属性.shootZ;
-    子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-    */
-    _root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
             <DOMFrame index="14" duration="9" keyMode="9728">
               <elements/>

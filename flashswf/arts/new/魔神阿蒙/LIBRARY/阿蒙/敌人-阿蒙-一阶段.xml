@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797000561">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797000968">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="37" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="16" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="Labels_Layer" color="#B5F5B0" autoNamed="false" heightLiteral="24">
           <frames>
@@ -608,30 +608,7 @@ _parent.gammaEchoThink(this);
             <DOMFrame index="29" duration="8" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="37" duration="4" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/攻击动作" name="man" selected="true" centerPoint3DX="-234.25" centerPoint3DY="15.5">
-                  <matrix>
-                    <Matrix a="1.16400146484375" d="1.16400146484375" tx="2.7" ty="-76.5"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent (load) {
-    _parent.刚体 = true;
-}
-onClipEvent (unload) {
-    //_parent.刚体 = false;
-}]]></script>
-                  </Actionscript>
-                  <filters>
-                    <AdjustColorFilter/>
-                  </filters>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="41" duration="10" keyMode="9728">
+            <DOMFrame index="37" duration="14" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/普通攻击动作" name="man" centerPoint3DX="126.3" centerPoint3DY="77.9">
                   <matrix>
