@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1797011141" lastUniqueIdentifier="13">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1797012226" lastUniqueIdentifier="13">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="110">
+    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="5">
       <layers>
         <DOMLayer name="Labels Layer" color="#9C2CF7" locked="true">
           <frames>
@@ -262,7 +262,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 10" color="#A850C3" locked="true" outline="true" current="true" isSelected="true" useOutlineView="true">
+        <DOMLayer name="Layer 10" color="#A850C3" locked="true" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -360,7 +360,7 @@ onClipEvent(enterFrame){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 14" color="#A0CC45">
+        <DOMLayer name="Layer 14" color="#A0CC45" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
@@ -431,7 +431,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="41" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 369" name="man" selected="true" centerPoint3DX="190.6" centerPoint3DY="121.65">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 369" name="man" centerPoint3DX="190.6" centerPoint3DY="121.65">
                   <matrix>
                     <Matrix a="1.33097839355469" d="1.33097839355469" tx="8.05" ty="-84.65"/>
                   </matrix>

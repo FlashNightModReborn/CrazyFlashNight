@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/阿蒙火焰弹" itemID="6b0a0000-0cc6ee65" linkageExportForAS="true" linkageIdentifier="阿蒙火焰弹" lastModified="1797012263">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/阿蒙火焰弹" itemID="6b0a0000-0cc6ee65" linkageExportForAS="true" linkageIdentifier="阿蒙火焰弹" lastModified="1797013073">
   <timeline>
-    <DOMTimeline name="阿蒙火焰弹" currentFrame="1">
+    <DOMTimeline name="阿蒙火焰弹">
       <layers>
         <DOMLayer name="Labels Layer" color="#F34485">
           <frames>
@@ -12,7 +12,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#96ACB7">
+        <DOMLayer name="Script Layer" color="#96ACB7" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -32,7 +32,7 @@ var 幕墙属性 = _root.子弹属性初始化(this, "阿蒙火焰幕墙", 发�
 幕墙属性.子弹威力 = this.子弹威力;
 幕墙属性.子弹速度 = 0;
 幕墙属性.子弹散射度 = 0;
-幕墙属性.Z轴攻击范围 = 120;
+幕墙属性.Z轴攻击范围 = 50;
 幕墙属性.击倒率 = this.击倒率;
 幕墙属性.伤害类型 = this.伤害类型;
 幕墙属性.魔法伤害属性 = this.魔法伤害属性;

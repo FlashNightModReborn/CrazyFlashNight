@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 334" itemID="6b1bedb8-000009e0" lastModified="1796993795" lastUniqueIdentifier="3">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 334" itemID="6b1bedb8-000009e0" lastModified="1797012988" lastUniqueIdentifier="3">
   <timeline>
-    <DOMTimeline name="Symbol 334">
+    <DOMTimeline name="Symbol 334" currentFrame="5">
       <layers>
         <DOMLayer name="火焰弹释放点" color="#FF7F27" current="true" isSelected="true">
           <frames>
@@ -9,7 +9,7 @@
             </DOMFrame>
             <DOMFrame index="5" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/释放点" name="火焰弹释放点">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/释放点" name="火焰弹释放点" selected="true">
                   <matrix>
                     <Matrix tx="27.25" ty="107.45"/>
                   </matrix>

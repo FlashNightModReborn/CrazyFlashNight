@@ -3,7 +3,7 @@
           <DOMFolderItem name="阿蒙" itemID="6b0a0000-7fffffff" isExpanded="true"/>
           <DOMFolderItem name="阿蒙/部件" itemID="6b0a0000-3a695a85"/>
           <DOMFolderItem name="阿蒙/动画合集" itemID="6b1ad6e3-00001129"/>
-          <DOMFolderItem name="阿蒙/二阶段" itemID="6b0a0000-132886ae"/>
+          <DOMFolderItem name="阿蒙/二阶段" itemID="6b0a0000-132886ae" isExpanded="true"/>
           <DOMFolderItem name="阿蒙/二阶段/个人编辑单位" itemID="6b0a0000-0baeff9b"/>
           <DOMFolderItem name="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关" itemID="6b0a0000-3f1fafa5"/>
           <DOMFolderItem name="阿蒙/二阶段/属性标签标志元件" itemID="6b0a0000-4d17fdaa"/>
@@ -31,6 +31,13 @@
           <DOMFolderItem name="阿蒙/一阶段/原生/通用ai元件" itemID="6b1ad6e3-0000112a"/>
           <DOMFolderItem name="阿蒙/重复项目文件夹" itemID="6b0a0000-01be192d"/>
           <DOMFolderItem name="阿蒙/子弹素材" itemID="6b0a0000-6c40fc82"/>
+          <DOMFolderItem name="小兵" itemID="66058966-00001417"/>
+          <DOMFolderItem name="小兵/黑炎骑士素材" itemID="68e1472a-000016a1"/>
+          <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板" itemID="66136bab-00001775"/>
+          <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板 副本" itemID="6b1c3e7c-000027e2"/>
+          <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件" itemID="6b1c3e7c-000027e3"/>
+          <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件" itemID="66136bab-00001776"/>
+          <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材" itemID="65ae79f3-00003b03"/>
      </folders>
      <media>
           <DOMBitmapItem name="阿蒙/二阶段/特效用/火焰幕墙帧/火焰2_0001.png" itemID="6b1bedb8-00000a66" originalCompressionType="lossless" quality="50" href="阿蒙/二阶段/特效用/火焰幕墙帧/火焰2_0001.png" bitmapDataHRef="M 128 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
@@ -112,7 +119,7 @@
           <Include href="阿蒙/部件/Symbol 312.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-4062f38b"/>
           <Include href="阿蒙/部件/Symbol 313.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6245d99e"/>
           <Include href="阿蒙/部件/Symbol 314.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0e533c5f"/>
-          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797011141"/>
+          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797012226"/>
           <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1bedb8-000009e2" lastModified="1797011181"/>
           <Include href="阿蒙/二阶段/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-000009ee" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 35.xml" loadImmediate="false" itemID="6b1bedb8-000009dd" lastModified="1701332846"/>
@@ -216,7 +223,7 @@
           <Include href="阿蒙/二阶段/Symbol 331.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-00000a21" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 332.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-00000a22" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 333.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1701332846"/>
-          <Include href="阿蒙/二阶段/Symbol 334.xml" loadImmediate="false" itemID="6b1bedb8-000009e0" lastModified="1796993795"/>
+          <Include href="阿蒙/二阶段/Symbol 334.xml" loadImmediate="false" itemID="6b1bedb8-000009e0" lastModified="1797012988"/>
           <Include href="阿蒙/二阶段/Symbol 335.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-724ca1a7" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 336.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6a185158" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 337.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1701332846"/>
@@ -306,7 +313,7 @@
           <Include href="阿蒙/二阶段/特效用/Symbol 12.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
           <Include href="阿蒙/二阶段/特效用/Symbol 13.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
           <Include href="阿蒙/二阶段/特效用/Symbol 765.xml" itemID="6b0a0000-231313f4"/>
-          <Include href="阿蒙/二阶段/特效用/阿蒙火焰弹.xml" itemID="6b0a0000-0cc6ee65" lastModified="1796992463"/>
+          <Include href="阿蒙/二阶段/特效用/阿蒙火焰弹.xml" itemID="6b0a0000-0cc6ee65" lastModified="1797013073"/>
           <Include href="阿蒙/二阶段/特效用/变身/shape 585.xml" loadImmediate="false" itemID="6b0a0000-2fd62fbf"/>
           <Include href="阿蒙/二阶段/特效用/变身/shape 586.xml" loadImmediate="false" itemID="6b0a0000-4cb7ba62"/>
           <Include href="阿蒙/二阶段/特效用/变身/shape 587.xml" loadImmediate="false" itemID="6b0a0000-19ac7b75"/>
@@ -330,7 +337,7 @@
           <Include href="阿蒙/二阶段/特效用/变身/shape 609.xml" loadImmediate="false" itemID="6b0a0000-3a45f3ad"/>
           <Include href="阿蒙/二阶段/特效用/变身/sprite 610.xml" loadImmediate="false" itemID="6b1c0c6d-0000047b"/>
           <Include href="阿蒙/二阶段/特效用/火焰弹控制.xml" loadImmediate="false" itemID="6b0a0000-18ba1cf0"/>
-          <Include href="阿蒙/二阶段/特效用/烈火燃烧.xml" itemID="6b1bf287-00000dee" lastModified="1796992727"/>
+          <Include href="阿蒙/二阶段/特效用/烈火燃烧.xml" itemID="6b1bf287-00000dee" lastModified="1797013066"/>
           <Include href="阿蒙/二阶段/特效用/烈火燃烧位图容器.xml" itemIcon="1" loadImmediate="false" itemID="6b1bf287-00000def" lastModified="1796992611"/>
           <Include href="阿蒙/二阶段/特效用/烈焰炮弹素材.xml" loadImmediate="false" itemID="6b0a0000-5390daa8"/>
           <Include href="阿蒙/二阶段/特效用/释放点.xml" loadImmediate="false" itemID="6b0a0000-0427d241"/>
@@ -349,7 +356,7 @@
           <Include href="阿蒙/近战子弹定位用.xml" loadImmediate="false" itemID="6b1bedb8-00000a48"/>
           <Include href="阿蒙/静止动作.xml" loadImmediate="false" itemID="6b0a0000-5b937142"/>
           <Include href="阿蒙/跑步.xml" loadImmediate="false" itemID="6b0a0000-2a291391"/>
-          <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e5" lastModified="1797010715"/>
+          <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e5" lastModified="1797013162"/>
           <Include href="阿蒙/起身.xml" loadImmediate="false" itemID="6b0a0000-387b0096"/>
           <Include href="阿蒙/死亡.xml" loadImmediate="false" itemID="6b1bedb8-000009ec" lastModified="1797011172"/>
           <Include href="阿蒙/索敌框载体.xml" loadImmediate="false" itemID="6b0a0000-1002759a"/>
@@ -417,6 +424,9 @@
           <Include href="阿蒙/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-508ad1e5"/>
           <Include href="阿蒙/走路.xml" loadImmediate="false" itemID="6b0a0000-1b588ca9"/>
           <Include href="魔神阿蒙.xml" itemID="6b1c0cc3-00000491" lastModified="1797000390"/>
+          <Include href="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件/近战子弹定位用.xml" loadImmediate="false" itemID="65ae6c3a-000037f7" lastModified="1705929879"/>
+          <Include href="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="68e1472b-000017e8" lastModified="1701884437"/>
+          <Include href="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 14.xml" loadImmediate="false" itemID="68e1472b-000017e7" lastModified="1701884437"/>
      </symbols>
      <timelines>
           <DOMTimeline name="场景 1">
