@@ -561,20 +561,20 @@ _parent.play();
 	子弹属性.子弹速度 = 0;
 	子弹属性.Z轴攻击范围 = 30;
 	子弹属性.击倒率 = 1;
-	子弹属性.暴击倍率 = 1;
+	子弹属性.招式倍率 = 1;
 	if(_parent.蓄力){
 		子弹属性.霰弹值 += Math.floor(_parent.蓄力 / 10);
 		if(_parent.蓄力 >= 20){
-			子弹属性.暴击倍率 = 3 + Math.floor(_parent.蓄力 / 10);
+			子弹属性.招式倍率 = 3 + Math.floor(_parent.蓄力 / 10);
 			子弹属性.击倒率 = 0.1;
 		}else{
-			子弹属性.暴击倍率 = 1.5 + Math.floor(_parent.蓄力 / 10);
+			子弹属性.招式倍率 = 1.5 + Math.floor(_parent.蓄力 / 10);
 		}
 	}
-	子弹属性.暴击 = function(当前子弹)
+	子弹属性.子弹威力 *= 子弹属性.招式倍率;
+	子弹属性.击中时触发函数 = function()
 		{
-				_root.gameworld[当前子弹.发射者名].攻击目标 = 当前子弹.hitTarget._name;
-				return 当前子弹.暴击倍率;
+			_root.gameworld[this.发射者名].攻击目标 = this.hitTarget._name;
 		};
 	子弹属性.水平击退速度 = 20;
 	
@@ -638,20 +638,20 @@ _parent.play();
 	子弹属性.子弹速度 = 0;
 	子弹属性.Z轴攻击范围 = 30;
 	子弹属性.击倒率 = 0.5;
-	子弹属性.暴击倍率 = 2;
+	子弹属性.招式倍率 = 2;
 	if(_parent.蓄力){
 		子弹属性.霰弹值 += Math.floor(_parent.蓄力 / 10);
 		if(_parent.蓄力 >= 20){
-			子弹属性.暴击倍率 = 5 + Math.floor(_parent.蓄力 / 10);
+			子弹属性.招式倍率 = 5 + Math.floor(_parent.蓄力 / 10);
 			子弹属性.击倒率 = 0.1;
 		}else{
-			子弹属性.暴击倍率 = 2.5 + Math.floor(_parent.蓄力 / 10);
+			子弹属性.招式倍率 = 2.5 + Math.floor(_parent.蓄力 / 10);
 		}
 	}
-	子弹属性.暴击 = function(当前子弹)
+	子弹属性.子弹威力 *= 子弹属性.招式倍率;
+	子弹属性.击中时触发函数 = function()
 		{
-				_root.gameworld[当前子弹.发射者名].攻击目标 = 当前子弹.hitTarget._name;
-				return 当前子弹.暴击倍率;
+			_root.gameworld[this.发射者名].攻击目标 = this.hitTarget._name;
 		};
 	子弹属性.水平击退速度 = 25;
 	
@@ -715,20 +715,17 @@ _parent.play();
 	子弹属性.子弹速度 = 0;
 	子弹属性.Z轴攻击范围 = 30;
 	子弹属性.击倒率 = 0.2;
-	子弹属性.暴击倍率 = 2;
+	子弹属性.招式倍率 = 2;
 	if(_parent.蓄力){
 		子弹属性.霰弹值 += Math.floor(_parent.蓄力 / 10);
 		if(_parent.蓄力 >= 25){
-			子弹属性.暴击倍率 = 6 + Math.floor(_parent.蓄力 / 10);
+			子弹属性.招式倍率 = 6 + Math.floor(_parent.蓄力 / 10);
 			子弹属性.击倒率 = 0.05;
 		}else{
-			子弹属性.暴击倍率 = 2.5 + Math.floor(_parent.蓄力 / 10);
+			子弹属性.招式倍率 = 2.5 + Math.floor(_parent.蓄力 / 10);
 		}
 	}
-	子弹属性.暴击 = function(当前子弹)
-		{
-				return 当前子弹.暴击倍率;
-		};
+	子弹属性.子弹威力 *= 子弹属性.招式倍率;
 	子弹属性.水平击退速度 = 20;
 	
 	//非常用
@@ -791,22 +788,19 @@ _parent.play();
 	子弹属性.子弹速度 = 0;
 	子弹属性.Z轴攻击范围 = 30;
 	子弹属性.击倒率 = 0.1;
-	子弹属性.暴击倍率 = 2.5;
+	子弹属性.招式倍率 = 2.5;
 	if(_parent.蓄力){
 		if(_parent.蓄力 >= 35){
-			子弹属性.暴击倍率 = 12 + Math.floor(_parent.蓄力 / 10);
+			子弹属性.招式倍率 = 12 + Math.floor(_parent.蓄力 / 10);
 			子弹属性.击倒率 = 0.01;
 		}else if(_parent.蓄力 >= 25){
-			子弹属性.暴击倍率 = 8 + Math.floor(_parent.蓄力 / 10);
+			子弹属性.招式倍率 = 8 + Math.floor(_parent.蓄力 / 10);
 			子弹属性.击倒率 = 0.05;
 		}else{
-			子弹属性.暴击倍率 = 3.5 + Math.floor(_parent.蓄力 / 10);
+			子弹属性.招式倍率 = 3.5 + Math.floor(_parent.蓄力 / 10);
 		}
 	}
-	子弹属性.暴击 = function(当前子弹)
-		{
-				return 当前子弹.暴击倍率;
-		};
+	子弹属性.子弹威力 *= 子弹属性.招式倍率;
 	子弹属性.水平击退速度 = 32;
 	
 	//非常用
@@ -1840,10 +1834,7 @@ else
 	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
 	*/
 	if(_parent._parent.空手动作类型 && (_parent._parent.空手动作类型 == "巨拳" || _parent._parent.空手动作类型 == "单臂巨拳" )){
-		子弹属性.暴击 = function(当前子弹)
-				{
-					return 1.5;
-				};
+		子弹属性.子弹威力 *= 1.5;
 	}
 	_root.子弹区域shoot传递(子弹属性);
 }
@@ -1896,10 +1887,7 @@ else
 	子弹属性.垂直击退速度 = 3;
 	子弹属性.不硬直 = true;
 	if(_parent._parent.空手动作类型 && (_parent._parent.空手动作类型 == "巨拳" || _parent._parent.空手动作类型 == "单臂巨拳" )){
-		子弹属性.暴击 = function(当前子弹)
-				{
-					return 1.5;
-				};
+		子弹属性.子弹威力 *= 1.5;
 	}
 	_root.子弹区域shoot传递(子弹属性);
 }
@@ -1976,10 +1964,7 @@ else
 	子弹属性.垂直击退速度 = 3;
 	子弹属性.不硬直 = true;
 	if(_parent._parent.空手动作类型 && (_parent._parent.空手动作类型 == "巨拳" || _parent._parent.空手动作类型 == "单臂巨拳" )){
-		子弹属性.暴击 = function(当前子弹)
-				{
-					return 1.5;
-				};
+		子弹属性.子弹威力 *= 1.5;
 	}
 	_root.子弹区域shoot传递(子弹属性);
 }

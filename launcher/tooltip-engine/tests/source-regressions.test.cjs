@@ -156,3 +156,26 @@ test('catalog item clone order preserves the current golden-snake blade skill li
         previous = index;
     }
 });
+
+test('crit equipment mods render flat and merge criticalhit entries cleanly', () => {
+    const modHtml = (name) => E.ModStatBuilder.build(context(production, { registeredModName: name }), name).join('');
+
+    const lcd = modHtml('小型液晶屏');
+    assert.ok(lcd.includes('数值暴击率 + 20%'), lcd);
+
+    const powder = modHtml('烈性火药');
+    assert.ok(powder.includes('数值暴击率 + 30%'), powder);
+
+    const laser = modHtml('镭射瞄准具');
+    assert.ok(laser.includes('数值暴击率 + 10%'), laser);
+
+    const blackClaw = modHtml('黑爪扩张弹');
+    assert.ok(blackClaw.includes('[合并]') && blackClaw.includes('数值暴击率') && blackClaw.includes('保底 25%'), blackClaw);
+
+    const resonant = modHtml('谐振波射线弹');
+    assert.ok(resonant.includes('[合并]') && resonant.includes('数值暴击率') && resonant.includes('保底 30%'), resonant);
+    assert.ok(resonant.includes('不足30%时补足至30%'), resonant);
+
+    const matrixRail = modHtml('矩锁多点挂槽板');
+    assert.ok(matrixRail.includes('【可覆盖设定】') && matrixRail.includes('10%概率造成1.5倍伤害'), matrixRail);
+});

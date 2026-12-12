@@ -252,16 +252,28 @@ class org.flashNight.arki.item.equipment.PropertyOperators {
                 continue;
             }
 
-            // 情况3：都是数字，智能合并
-            if (typeof mergeVal == "number" && typeof propVal == "number") {
-                // 有负数存在：取最小值（负数debuff优先）
-                if (mergeVal < 0 || propVal < 0) {
-                    prop[key] = Math.min(propVal, mergeVal);
-                } else {
-                    // 都是正数：取最大值（正数buff优先）
-                    prop[key] = Math.max(propVal, mergeVal);
+            // 情况3：mergeVal 为数字时，竞争合并数值或保护语义规则/函数型配置
+            if (typeof mergeVal == "number") {
+                if (typeof propVal == "number") {
+                    // 有负数存在：取最小值（负数debuff优先）；都是正数：取最大值（正数buff优先）
+                    prop[key] = (mergeVal < 0 || propVal < 0)
+                        ? Math.min(propVal, mergeVal)
+                        : Math.max(propVal, mergeVal);
+                    continue;
                 }
-                continue;
+                if (typeof propVal == "string" && propVal != "") {
+                    var parsedProp:Number = Number(propVal);
+                    if (!isNaN(parsedProp) && isFinite(parsedProp)) {
+                        prop[key] = (mergeVal < 0 || parsedProp < 0)
+                            ? Math.min(parsedProp, mergeVal)
+                            : Math.max(parsedProp, mergeVal);
+                    }
+                    // 非数值字符串规则（如 "满血暴击"）保持原语义，不被数字保底抹除
+                    continue;
+                }
+                if (typeof propVal == "function") {
+                    continue;
+                }
             }
 
             // 情况4：字符串类型，智能合并（支持联弹格式）

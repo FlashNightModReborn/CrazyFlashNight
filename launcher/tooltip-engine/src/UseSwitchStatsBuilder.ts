@@ -132,6 +132,8 @@ namespace TooltipEngine {
                         continue;
                     if (as2Equal(key, "impact"))
                         continue;
+                    if (as2Equal(key, "criticalhit"))
+                        continue;
                     result.push(indent);
                     TooltipFormatter.statLine(result, "add", key, statsObj.flat[key], null);
                 }
@@ -148,6 +150,14 @@ namespace TooltipEngine {
                         var flatAbs: number = isBuff ? -flatImpact : flatImpact;
                         var flatRawSign: string = isBuff ? " -" : " +";
                         result.push(indent, "<FONT COLOR='", flatColor, "'>", flatLabel, "</FONT> (原始", flatRawSign, flatAbs, ")<BR>");
+                    }
+                }
+                if (as2NotEqual(statsObj.flat.criticalhit, undefined)) {
+                    var flatCrit: number = as2Number(statsObj.flat.criticalhit);
+                    if (!as2IsNaN(flatCrit) && as2NotEqual(flatCrit, 0)) {
+                        var critSign: string = as2Greater(flatCrit, 0) ? " + " : " - ";
+                        var critAbs: number = as2Less(flatCrit, 0) ? -flatCrit : flatCrit;
+                        result.push(indent, "<FONT COLOR='", TooltipConstants.COL_CRIT, "'>数值暴击率", critSign, critAbs, TooltipConstants.SUF_PERCENT, "</FONT><BR>");
                     }
                 }
             }
@@ -173,7 +183,7 @@ namespace TooltipEngine {
                 var sortedList: any = TooltipTextBuilder.getSortedAttrList(ctx, statsObj.merge);
                 for (var i: any = 0; as2Less(i, sortedList.length); i++) {
                     var key: any = sortedList[i];
-                    if (as2Equal(key, "magicdefence") || as2Equal(key, "skillmultipliers") || as2Equal(key, "hitBehavior") || as2Equal(key, "switchstrike") || as2Equal(key, "overload"))
+                    if (as2Equal(key, "magicdefence") || as2Equal(key, "skillmultipliers") || as2Equal(key, "hitBehavior") || as2Equal(key, "switchstrike") || as2Equal(key, "overload") || as2Equal(key, "criticalhit"))
                         continue;
                     result.push(indent);
                     TooltipFormatter.statLine(result, "merge", key, statsObj.merge[key], null);
@@ -251,6 +261,16 @@ namespace TooltipEngine {
             }
             if (statsObj.merge) {
                 WeaponAmmoInfoBuilder.appendMerge(ctx, result, statsObj.merge.overload, indent);
+                if (as2NotEqual(statsObj.merge.criticalhit, undefined)) {
+                    var mergeCritRaw: any = statsObj.merge.criticalhit;
+                    var mergeCritNum: number = as2Number(mergeCritRaw);
+                    if (!as2IsNaN(mergeCritNum) && as2Greater(mergeCritNum, 0)) {
+                        result.push(indent, "<FONT COLOR='", TooltipConstants.COL_INFO, "'>", TooltipConstants.TAG_MERGE, "</FONT> <FONT COLOR='", TooltipConstants.COL_CRIT, "'>数值暴击率</FONT> → 保底 ", mergeCritNum, TooltipConstants.SUF_PERCENT, "（不足补足，不叠加）<BR>");
+                    }
+                    else if (mergeCritRaw === TooltipConstants.TIP_CRIT_FULL_HP) {
+                        result.push(indent, "<FONT COLOR='", TooltipConstants.COL_INFO, "'>", TooltipConstants.TAG_MERGE, "</FONT> ", TooltipTextBuilder.quickBuildCriticalHit(ctx, mergeCritRaw));
+                    }
+                }
                 if (statsObj.merge.magicdefence) {
                     result.push(indent, TooltipTextBuilder.quickBuildMagicDefence(ctx, statsObj.merge.magicdefence, TooltipConstants.TXT_MERGE));
                 }

@@ -3212,6 +3212,7 @@ var TooltipEngine;
             evasion: "挡拆加成",
             toughness: "韧性加成",
             lazymiss: "高危回避",
+            criticalhit: "<FONT COLOR='" + TooltipConstants.COL_CRIT + "'>数值暴击率</FONT>",
             poison: "<FONT COLOR='" + TooltipConstants.COL_POISON + "'>剧毒性</FONT>",
             vampirism: "<FONT COLOR='" + TooltipConstants.COL_VAMP + "'>吸血</FONT>",
             rout: "<FONT COLOR='" + TooltipConstants.COL_ROUT + "'>击溃</FONT>",
@@ -3244,6 +3245,7 @@ var TooltipEngine;
             evasion: 32,
             toughness: 33,
             lazymiss: 34,
+            criticalhit: 40.5,
             poison: 41,
             vampirism: 42,
             rout: 43,
@@ -4305,6 +4307,8 @@ var TooltipEngine;
                         continue;
                     if (TooltipEngine.as2Equal(key, "impact"))
                         continue;
+                    if (TooltipEngine.as2Equal(key, "criticalhit"))
+                        continue;
                     result.push(indent);
                     TooltipEngine.TooltipFormatter.statLine(result, "add", key, statsObj.flat[key], null);
                 }
@@ -4321,6 +4325,14 @@ var TooltipEngine;
                         var flatAbs = isBuff ? -flatImpact : flatImpact;
                         var flatRawSign = isBuff ? " -" : " +";
                         result.push(indent, "<FONT COLOR='", flatColor, "'>", flatLabel, "</FONT> (原始", flatRawSign, flatAbs, ")<BR>");
+                    }
+                }
+                if (TooltipEngine.as2NotEqual(statsObj.flat.criticalhit, undefined)) {
+                    var flatCrit = TooltipEngine.as2Number(statsObj.flat.criticalhit);
+                    if (!TooltipEngine.as2IsNaN(flatCrit) && TooltipEngine.as2NotEqual(flatCrit, 0)) {
+                        var critSign = TooltipEngine.as2Greater(flatCrit, 0) ? " + " : " - ";
+                        var critAbs = TooltipEngine.as2Less(flatCrit, 0) ? -flatCrit : flatCrit;
+                        result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>数值暴击率", critSign, critAbs, TooltipEngine.TooltipConstants.SUF_PERCENT, "</FONT><BR>");
                     }
                 }
             }
@@ -4346,7 +4358,7 @@ var TooltipEngine;
                 var sortedList = TooltipEngine.TooltipTextBuilder.getSortedAttrList(ctx, statsObj.merge);
                 for (var i = 0; TooltipEngine.as2Less(i, sortedList.length); i++) {
                     var key = sortedList[i];
-                    if (TooltipEngine.as2Equal(key, "magicdefence") || TooltipEngine.as2Equal(key, "skillmultipliers") || TooltipEngine.as2Equal(key, "hitBehavior") || TooltipEngine.as2Equal(key, "switchstrike") || TooltipEngine.as2Equal(key, "overload"))
+                    if (TooltipEngine.as2Equal(key, "magicdefence") || TooltipEngine.as2Equal(key, "skillmultipliers") || TooltipEngine.as2Equal(key, "hitBehavior") || TooltipEngine.as2Equal(key, "switchstrike") || TooltipEngine.as2Equal(key, "overload") || TooltipEngine.as2Equal(key, "criticalhit"))
                         continue;
                     result.push(indent);
                     TooltipEngine.TooltipFormatter.statLine(result, "merge", key, statsObj.merge[key], null);
@@ -4421,6 +4433,16 @@ var TooltipEngine;
             }
             if (statsObj.merge) {
                 TooltipEngine.WeaponAmmoInfoBuilder.appendMerge(ctx, result, statsObj.merge.overload, indent);
+                if (TooltipEngine.as2NotEqual(statsObj.merge.criticalhit, undefined)) {
+                    var mergeCritRaw = statsObj.merge.criticalhit;
+                    var mergeCritNum = TooltipEngine.as2Number(mergeCritRaw);
+                    if (!TooltipEngine.as2IsNaN(mergeCritNum) && TooltipEngine.as2Greater(mergeCritNum, 0)) {
+                        result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_INFO, "'>", TooltipEngine.TooltipConstants.TAG_MERGE, "</FONT> <FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>数值暴击率</FONT> → 保底 ", mergeCritNum, TooltipEngine.TooltipConstants.SUF_PERCENT, "（不足补足，不叠加）<BR>");
+                    }
+                    else if (mergeCritRaw === TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP) {
+                        result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_INFO, "'>", TooltipEngine.TooltipConstants.TAG_MERGE, "</FONT> ", TooltipEngine.TooltipTextBuilder.quickBuildCriticalHit(ctx, mergeCritRaw));
+                    }
+                }
                 if (statsObj.merge.magicdefence) {
                     result.push(indent, TooltipEngine.TooltipTextBuilder.quickBuildMagicDefence(ctx, statsObj.merge.magicdefence, TooltipEngine.TooltipConstants.TXT_MERGE));
                 }

@@ -1953,6 +1953,19 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
         var flatDifference:Object = EquipmentCalculator.calculatePure(
             {name: "原生20加算枪", use: "长枪", data: {criticalhit: 20}},
             {level: 1, mods: ["测试加暴击瞄具"]}, cfg, registry);
+        var mergedFullHp:Object = EquipmentCalculator.calculatePure(
+            {name: "满血保底枪", use: "长枪", data: {criticalhit: "满血暴击"}},
+            {level: 1, mods: ["测试保底暴击弹药"]}, cfg, registry);
+
+        var strNumProp:Object = {criticalhit: "40"};
+        PropertyOperators.merge(strNumProp, {criticalhit: 30});
+        var emptyProp:Object = {criticalhit: ""};
+        PropertyOperators.merge(emptyProp, {criticalhit: 30});
+        var nullProp:Object = {criticalhit: null};
+        PropertyOperators.merge(nullProp, {criticalhit: 30});
+        var customCritFn:Function = function():Number { return 1.5; };
+        var fnProp:Object = {criticalhit: customCritFn};
+        PropertyOperators.merge(fnProp, {criticalhit: 30});
 
         var passed:Boolean = (
             stacked.data.criticalhit === 60 &&
@@ -1960,7 +1973,12 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
             fullHpGun.data.criticalhit === "满血暴击" &&
             nativeHigh.data.criticalhit === 80 &&
             mergedHigh.data.criticalhit === 40 &&
-            mergedFloor.data.criticalhit === 30 && flatDifference.data.criticalhit === 40
+            mergedFloor.data.criticalhit === 30 && flatDifference.data.criticalhit === 40 &&
+            mergedFullHp.data.criticalhit === "满血暴击" &&
+            strNumProp.criticalhit === 40 &&
+            emptyProp.criticalhit === 30 &&
+            nullProp.criticalhit === 30 &&
+            fnProp.criticalhit === customCritFn
         );
 
         return passed
@@ -1968,7 +1986,10 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
             : "✗ 暴击加算、merge保底与上限约束测试失败（60=" + stacked.data.criticalhit +
               "，cap70=" + capped.data.criticalhit + "，fullHp=" + fullHpGun.data.criticalhit +
               "，native80=" + nativeHigh.data.criticalhit + "，merge40=" + mergedHigh.data.criticalhit +
-              "，mergeFloor30=" + mergedFloor.data.criticalhit + "，flat40=" + flatDifference.data.criticalhit + "）\n";
+              "，mergeFloor30=" + mergedFloor.data.criticalhit + "，flat40=" + flatDifference.data.criticalhit +
+              "，mergeFullHp=" + mergedFullHp.data.criticalhit + "，strNum=" + strNumProp.criticalhit +
+              "，empty=" + emptyProp.criticalhit + "，null=" + nullProp.criticalhit +
+              "，fnPreserved=" + (fnProp.criticalhit === customCritFn) + "）\n";
     }
 
     /** 切手技默认公式与挂环的重量/冲击配置回归。 */
