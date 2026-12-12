@@ -19,6 +19,12 @@ class org.flashNight.arki.component.Damage.CritResolver {
     /** 装备侧（原生 + 配件）数值暴击率硬上限（配合顶级酒水总期望 <= 1.50x） */
     public static var MAX_EQUIP_CRIT_RATE:Number = 70;
 
+    /** 玩家暴击被护盾吸收时的默认额外容量削减比例（0.5 => 总耗盾效率 1.5x） */
+    public static var DEFAULT_CRIT_SHIELD_BURN:Number = 0.5;
+
+    /** 暴击额外耗盾比例硬上限（1.0 => 总耗盾效率最高 2.0x） */
+    public static var MAX_CRIT_SHIELD_BURN:Number = 1.0;
+
     /** 共享无暴击函数（供 createLogic 兼容调用懒初始化返回，规避 AS2 静态字段闭包初始化限制） */
     private static var _noopCrit:Function;
 
@@ -143,10 +149,34 @@ class org.flashNight.arki.component.Damage.CritResolver {
         return 100 * (1 - (1 - base / 100) * (1 - bonus / 100));
     }
 
-    /** 暴击仅放宽盾强门槛，不修改后置毒、击溃或斩杀数值。 */
+    /** 暴击仅放宽毒、击溃、吸血、斩杀的盾强门槛，不修改其数值公式。 */
     public static function shieldPower(bullet:Object):Number {
         var base:Number = Number(bullet.子弹威力), crit:Number = Number(bullet.__critShieldPower);
         return isFinite(crit) && crit > base ? crit : base;
+    }
+
+    /** 计算暴击被护盾吸收时的额外容量削减值；仅玩家侧暴击生效，敌方暴击返回 0。 */
+    public static function calcExtraShieldDrain(bullet:Object, result:Object, absorbedDamage:Number):Number {
+        if (!(absorbedDamage > 0) || !isFinite(absorbedDamage)) return 0;
+        if (result == null || (result._efFlags & EF_CRIT) == 0) return 0;
+        if (bullet == null || bullet.是否为敌人 === true) return 0;
+        var ratio:Number = (bullet.critShieldDrainBonus != undefined)
+            ? Number(bullet.critShieldDrainBonus)
+            : DEFAULT_CRIT_SHIELD_BURN;
+        if (!isFinite(ratio) || !(ratio > 0)) return 0;
+        if (ratio > MAX_CRIT_SHIELD_BURN) ratio = MAX_CRIT_SHIELD_BURN;
+        return Math.floor(absorbedDamage * ratio);
+    }
+
+    /** 对仍在活跃且仍有剩余容量的护盾执行额外暴击耗盾，返回实际额外扣除量。 */
+    public static function applyExtraShieldDrain(shield:Object, bullet:Object, result:Object, absorbedDamage:Number):Number {
+        if (shield == null) return 0;
+        var extra:Number = calcExtraShieldDrain(bullet, result, absorbedDamage);
+        if (!(extra > 0)) return 0;
+        if (typeof shield.getCapacity != "function" || typeof shield.consumeCapacity != "function") return 0;
+        if (!(shield.getCapacity() > 0)) return 0;
+        var consumed:Number = Number(shield.consumeCapacity(extra));
+        return (isFinite(consumed) && consumed > 0) ? consumed : 0;
     }
 
     private static function boundedRate(value:Number):Number {

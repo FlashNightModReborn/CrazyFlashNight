@@ -9,7 +9,7 @@ import org.flashNight.arki.component.Shield.*;
  * 当子弹具有击溃属性时，该类会根据击溃比例对目标造成额外伤害，并减少目标的满血值。
  *
  * 【护盾交互】
- * - 击溃会检查目标护盾强度，只有子弹威力 > 护盾强度时才能生效
+ * - 击溃会检查目标护盾强度，只有生效威力(含暴击盾强放宽) > 护盾强度时才能生效
  * - 护盾强度代表"能挡住的单次伤害上限"，高强度护盾可阻止击溃效果
  */
 class org.flashNight.arki.component.Damage.CrumbleDamageHandle extends BaseDamageHandle implements IDamageHandle {
@@ -65,9 +65,9 @@ class org.flashNight.arki.component.Damage.CrumbleDamageHandle extends BaseDamag
         // 普通 MISS 与联弹全段 MISS。无真实命中不得扣血量上限或追加伤害。
         if (!DamageResult.hasActualHit(result)) return;
 
-        // 护盾强度检查：子弹威力必须超过护盾强度才能触发击溃
+        // 护盾强度检查：生效威力(含暴击盾强放宽)必须超过护盾强度才能触发击溃
         var shield:IShield = target.shield;
-        if (shield && bullet.子弹威力 <= shield.getStrength()) {
+        if (shield && CritResolver.shieldPower(bullet) <= shield.getStrength()) {
             return; // 护盾强度足以阻挡，击溃失败
         }
 

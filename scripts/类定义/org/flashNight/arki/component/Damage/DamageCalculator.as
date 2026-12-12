@@ -224,8 +224,9 @@ class org.flashNight.arki.component.Damage.DamageCalculator {
                 damageNumber, bullet.伤害类型 === "真伤", actualScatterUsed);
             var normalAbsorbedDamage:Number = damageNumber - normalPenetratingDamage;
             if (normalAbsorbedDamage > 0) {
+                var normalExtraDrain:Number = CritResolver.applyExtraShieldDrain(shield, bullet, damageResult, normalAbsorbedDamage);
                 damageResult._efFlags |= 256; // EF_SHIELD
-                damageResult._efShieldAbsorb = (normalAbsorbedDamage / actualScatterUsed) | 0;
+                damageResult._efShieldAbsorb = ((normalAbsorbedDamage + normalExtraDrain) / actualScatterUsed) | 0;
             }
 
             hitTarget.损伤值 = normalPenetratingDamage;
@@ -234,7 +235,7 @@ class org.flashNight.arki.component.Damage.DamageCalculator {
             return damageResult;
         }
 
-        // 击溃已经用 bullet.子弹威力 > shield.getStrength() 完成盾强门控。
+        // 击溃已经用 CritResolver.shieldPower(bullet) > shield.getStrength() 完成盾强门控。
         // 只把其余普通伤害交给容量盾；否则容量盾可以吸收击溃配对的当前 HP
         // 损失，却无法回滚已经发生的 hp满血值扣减。
         if (crumbleDamage > damageNumber) crumbleDamage = damageNumber;
@@ -246,9 +247,10 @@ class org.flashNight.arki.component.Damage.DamageCalculator {
         // 如果护盾吸收了伤害，添加视觉反馈
         var absorbedDamage:Number = shieldableDamage - shieldPenetratingDamage;
         if (absorbedDamage > 0) {
+            var extraShieldDrain:Number = CritResolver.applyExtraShieldDrain(shield, bullet, damageResult, absorbedDamage);
             // 延迟 HTML 构建：护盾效果位标记 + 吸收量槽
             damageResult._efFlags |= 256; // EF_SHIELD
-            damageResult._efShieldAbsorb = (absorbedDamage / actualScatterUsed) | 0;
+            damageResult._efShieldAbsorb = ((absorbedDamage + extraShieldDrain) / actualScatterUsed) | 0;
         }
 
         // 更新损伤值以反映护盾吸收后的实际伤害

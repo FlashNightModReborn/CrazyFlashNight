@@ -9,7 +9,7 @@ import org.flashNight.arki.unit.Action.Regeneration.HealApplier;
  * - 吸血效果会显示在伤害结果中。
  *
  * 【护盾交互】
- * - 吸血会检查目标护盾强度，只有子弹威力 > 护盾强度时才能生效
+ * - 吸血会检查目标护盾强度，只有生效威力(含暴击盾强放宽) > 护盾强度时才能生效
  * - 护盾强度代表"能挡住的单次伤害上限"，高强度护盾可阻止吸血效果
  */
 class org.flashNight.arki.component.Damage.LifeStealDamageHandle extends BaseDamageHandle implements IDamageHandle {
@@ -77,9 +77,9 @@ class org.flashNight.arki.component.Damage.LifeStealDamageHandle extends BaseDam
      * @param result  伤害结果对象
      */
     public function handleBulletDamage(bullet:Object, shooter:Object, target:Object, manager:Object, result:DamageResult):Void {
-        // 护盾强度足以阻挡：子弹威力 ≤ 护盾强度，吸血不触发
+        // 护盾强度足以阻挡：生效威力(含暴击盾强放宽) ≤ 护盾强度，吸血不触发
         var shield:IShield = target.shield;
-        if (shield && bullet.子弹威力 <= shield.getStrength()) return;
+        if (shield && CritResolver.shieldPower(bullet) <= shield.getStrength()) return;
 
         // 伤害过小，不触发吸血
         if (target.损伤值 <= 1) return;
