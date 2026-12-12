@@ -1376,25 +1376,26 @@
     <use>手雷</use>
     <actiontype>暗器</actiontype>
     <price>300</price>
-    <description>三发一组，采用了东洋风格的设计，危险的设计风格以至于需要有经验者使用。
+    <description>三发一组，威力随空手攻击力与内力成长，上方向投掷可展开扇形弹幕。
+    采用了东洋风格的设计，危险的设计风格以至于需要有经验者使用。
     作为产自黑铁会的暗器，与手雷等爆炸物不同的是，暗器的威力基本取决于发射者本身的力道，因此在不同人手上威力也各不相同。</description>
     <data>
       <level>30</level>
       <weight>0.1</weight>
       <dressup>手雷-十字螺旋手里剑</dressup>
       <capacity>1</capacity>
-      <split>1</split>
-      <diffusion>6</diffusion>
+      <split>3</split>
+      <diffusion>4</diffusion>
       <interval>10</interval>
-      <velocity>40</velocity>
+      <velocity>42</velocity>
       <bullet>十字螺旋手里剑中转</bullet>
       <sound />
       <muzzle />
       <bullethit />
       <clipname>十字螺旋手里剑</clipname>
-      <bulletsize>50</bulletsize>
-      <power>300</power>
-      <impact>1</impact>
+      <bulletsize>36</bulletsize>
+      <power>400</power>
+      <impact>25</impact>
       <criticalhit>15</criticalhit>
     </data>
     <balance>
@@ -1508,7 +1509,7 @@
     <use>手雷</use>
     <actiontype>暗器</actiontype>
     <price>800</price>
-    <description>三发一组，被刺中后有如寒冰附骨。
+    <description>三发一组，被刺中后有如寒冰附骨，命中使目标短暂减速；威力随空手攻击力与内力成长，上方向投掷可展开扇形弹幕。
     圆孔的设计使其便于携带，也便于在极端情况下贴身械斗使用，广受杀手刺客们青睐。
     作为产自黑铁会的暗器，与手雷等爆炸物不同的是，暗器的威力基本取决于发射者本身的力道，因此在不同人手上威力也各不相同。</description>
     <data>
@@ -1516,18 +1517,18 @@
       <weight>0.1</weight>
       <dressup>手雷-寒铁镖</dressup>
       <capacity>1</capacity>
-      <split>1</split>
-      <diffusion>1</diffusion>
+      <split>3</split>
+      <diffusion>3</diffusion>
       <interval>10</interval>
-      <velocity>40</velocity>
+      <velocity>42</velocity>
       <bullet>寒铁镖中转</bullet>
       <sound />
       <muzzle />
       <bullethit />
       <clipname>寒铁镖</clipname>
-      <bulletsize>50</bulletsize>
-      <power>250</power>
-      <impact>1</impact>
+      <bulletsize>36</bulletsize>
+      <power>350</power>
+      <impact>8</impact>
       <damagetype>魔法</damagetype>
       <magictype>冷</magictype>
       <criticalhit>15</criticalhit>
@@ -1557,27 +1558,28 @@
     <use>手雷</use>
     <actiontype>暗器</actiontype>
     <price>800</price>
-    <description>三根一组，穿透力强，被刺中后有如火焰附骨。
+    <description>三根一组，穿透多段热伤且被刺中后有如火焰附骨，威力随空手攻击力与内力成长，上方向投掷可展开扇形弹幕。
     作为产自黑铁会的暗器，与手雷等爆炸物不同的是，暗器的威力基本取决于发射者本身的力道，因此在不同人手上威力也各不相同。</description>
     <data>
       <level>40</level>
       <weight>0.01</weight>
       <dressup>手雷-翼炎钉针</dressup>
       <capacity>1</capacity>
-      <split>1</split>
-      <diffusion>1</diffusion>
+      <split>3</split>
+      <diffusion>3</diffusion>
       <interval>10</interval>
-      <velocity>50</velocity>
+      <velocity>28</velocity>
       <bullet>翼炎钉针中转</bullet>
       <sound />
       <muzzle />
       <bullethit />
       <clipname>翼炎钉针</clipname>
-      <bulletsize>50</bulletsize>
-      <power>100</power>
-      <impact>1</impact>
+      <bulletsize>36</bulletsize>
+      <power>150</power>
+      <impact>40</impact>
       <damagetype>魔法</damagetype>
       <magictype>热</magictype>
+      <criticalhit>15</criticalhit>
     </data>
     <balance>
       <formulaFamily>explosives</formulaFamily>
@@ -1604,7 +1606,7 @@
     <use>手雷</use>
     <actiontype>暗器</actiontype>
     <price>600</price>
-    <description>手感较为沉重的暗器，在力量强大的人手中，有着足以一击毙命的威能。
+    <description>单发高精度破击暗器，擅长先手破敌且威力随空手攻击力与内力显著成长。
     作为产自黑铁会的暗器，与手雷等爆炸物不同的是，暗器的威力基本取决于发射者本身的力道，因此在不同人手上威力也各不相同。</description>
     <data>
       <level>35</level>
@@ -1614,15 +1616,17 @@
       <split>1</split>
       <diffusion>1</diffusion>
       <interval>10</interval>
-      <velocity>36</velocity>
+      <velocity>38</velocity>
       <bullet>鎏金雀翎中转</bullet>
       <sound />
       <muzzle />
       <bullethit />
       <clipname>鎏金雀翎</clipname>
-      <bulletsize>50</bulletsize>
-      <power>1000</power>
+      <bulletsize>36</bulletsize>
+      <power>1200</power>
       <impact>1</impact>
+      <damagetype>破击</damagetype>
+      <magictype>冲</magictype>
       <criticalhit>满血暴击</criticalhit>
     </data>
     <balance>

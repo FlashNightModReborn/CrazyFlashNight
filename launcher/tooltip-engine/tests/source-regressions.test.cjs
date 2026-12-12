@@ -159,8 +159,8 @@ test('CraftingPanelServiceTest: grouped discovery sources preserve legacy displa
 
 test('Web preview retains inline crit for current consumable grenades', () => {
     // Original Web物品注释HTML rebuilds crit only under ItemUtil.isEquipment.
-    // These three current XML items have crit metadata but are consumables.
-    for (const name of ['十字螺旋手里剑', '寒铁镖', '鎏金雀翎']) {
+    // These four current XML items have crit metadata but are consumables.
+    for (const name of ['十字螺旋手里剑', '寒铁镖', '翼炎钉针', '鎏金雀翎']) {
         const web = E.buildProjection(input(production, name, { presentation: 'web' }), production);
         const native = E.buildProjection(input(production, name, { presentation: 'native' }), production);
         const text = section => section.runs.map(run => run.text).join('');

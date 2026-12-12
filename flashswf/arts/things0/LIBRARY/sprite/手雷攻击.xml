@@ -347,7 +347,7 @@ this.gotoAndPlay(跳转帧);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="51" duration="7" keyMode="9728">
+            <DOMFrame index="51" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[function 射击()
 {
@@ -355,7 +355,7 @@ this.gotoAndPlay(跳转帧);]]></script>
 	var 手雷属性 = _parent.手雷属性;
 	var 子弹属性 = new Object();
 	子弹属性.声音 = 手雷属性.sound;
-	子弹属性.霰弹值 = 手雷属性.split;
+	子弹属性.霰弹值 = 1;
 	子弹属性.子弹散射度 = 手雷属性.diffusion;
 	子弹属性.发射效果 = 手雷属性.muzzle;
 	子弹属性.子弹种类 = 手雷属性.bullet;
@@ -370,18 +370,12 @@ this.gotoAndPlay(跳转帧);]]></script>
 	子弹属性.shootX = shootX;
 	子弹属性.shootY = shootY;
 	子弹属性.shootZ = _parent.Z轴坐标;
-	if (_parent.上行)
-	{
-		子弹属性.角度偏移 = -30;
-	}
-	else if (_parent.下行)
-	{
-		子弹属性.角度偏移 = 30;
-	}
-	else
-	{
-		子弹属性.角度偏移 = 0;
-	}
+	var 暗器方向 = _parent.上行 ? "上" : (_parent.下行 ? "下" : "平");
+	子弹属性.暗器抛掷模式 = "高抛";
+	子弹属性.暗器方向 = 暗器方向;
+	子弹属性.角度偏移 = (暗器方向 == "上") ? -22 : 0;
+	子弹属性.暗器基础暴击 = _parent.手雷暴击;
+	子弹属性.暗器属性快照 = 手雷属性;
 	// 伤害类型设置
 	if (_parent.手雷伤害类型)
 	{
@@ -458,7 +452,10 @@ else
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="58" keyMode="9728">
+            <DOMFrame index="52" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="54" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[if (_root.控制目标 == _parent._name && _root.物品栏.装备栏.isEmpty("手雷"))
 {
@@ -467,7 +464,7 @@ else
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="59" duration="4" keyMode="9728">
+            <DOMFrame index="55" duration="8" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[_parent.动画完毕();
 ]]></script>
@@ -486,29 +483,19 @@ this.gotoAndPlay(跳转帧);]]></script>
             </DOMFrame>
             <DOMFrame index="68" duration="8" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if (_parent.上行)
-{
-	角度偏移 = -30;
-}
-else if (_parent.下行)
-{
-	角度偏移 = 30;
-}
-else
-{
-	角度偏移 = 0;
-}]]></script>
+                <script><![CDATA[角度偏移 = 0;]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="76" duration="6" keyMode="9728">
+            <DOMFrame index="76" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[function 射击()
 {
+	_parent.手雷射击次数++;
 	var 手雷属性 = _parent.手雷属性;
 	var 子弹属性 = new Object();
 	子弹属性.声音 = 手雷属性.sound;
-	子弹属性.霰弹值 = 手雷属性.split;
+	子弹属性.霰弹值 = 1;
 	子弹属性.子弹散射度 = 手雷属性.diffusion;
 	子弹属性.发射效果 = 手雷属性.muzzle;
 	子弹属性.子弹种类 = 手雷属性.bullet;
@@ -523,7 +510,12 @@ else
 	子弹属性.shootX = shootX;
 	子弹属性.shootY = shootY;
 	子弹属性.shootZ = _parent.Z轴坐标;
-	子弹属性.角度偏移 = 角度偏移;
+	var 暗器方向 = _parent.上行 ? "上" : (_parent.下行 ? "下" : "平");
+	子弹属性.暗器抛掷模式 = "低抛";
+	子弹属性.暗器方向 = 暗器方向;
+	子弹属性.角度偏移 = (暗器方向 == "上") ? -12 : 0;
+	子弹属性.暗器基础暴击 = _parent.手雷暴击;
+	子弹属性.暗器属性快照 = 手雷属性;
 	// 伤害类型设置
 	if (_parent.手雷伤害类型)
 	{
@@ -600,7 +592,10 @@ else
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="82" duration="2" keyMode="9728">
+            <DOMFrame index="77" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="79" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[if (_root.控制目标 == _parent._name && _root.物品栏.装备栏.isEmpty("手雷"))
 {
@@ -609,7 +604,7 @@ else
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="84" keyMode="9728">
+            <DOMFrame index="80" duration="5" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[_parent.动画完毕();
 ]]></script>

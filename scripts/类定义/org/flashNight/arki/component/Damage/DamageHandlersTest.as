@@ -7,6 +7,8 @@ import org.flashNight.arki.component.Buff.BuffManager;
 import org.flashNight.arki.component.Buff.Effect.ShieldBreakerEffect;
 import org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer;
 import org.flashNight.arki.bullet.BulletComponent.Queue.BulletHitEffectRegistry;
+import org.flashNight.arki.bullet.BulletComponent.Lifecycle.HiddenWeaponEmitter;
+import org.flashNight.arki.bullet.BulletComponent.Utils.ShootingAngleCalculator;
 
 /**
  * DamageHandlersTest - 各伤害处理器的单元测试与管线性能基准
@@ -101,6 +103,7 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         test_ShieldBreakerEffect_全契约();
         test_CritResolver_规范化与非连乘合成();
         test_StealthSnipeSkill_全契约();
+        test_HiddenWeaponEmitter_全契约();
 
         test_DodgeState_默认路径();
         test_DodgeState_跳弹();
@@ -775,6 +778,194 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         } else {
             _root.主动战技函数.长枪.潜行瞄准 = oldStealthHandler;
         }
+    }
+
+    private static function test_HiddenWeaponEmitter_全契约():Void {
+        var oldSuccessRate = _root.成功率;
+        var hadGameworld:Boolean = (_root.gameworld !== undefined);
+        var oldGameworld = _root.gameworld;
+        var hadCtrlTarget:Boolean = (_root.控制目标 !== undefined);
+        var oldCtrlTarget = _root.控制目标;
+        var hadInitProps:Boolean = (_root.子弹属性初始化 !== undefined);
+        var oldInitProps = _root.子弹属性初始化;
+
+        var shooter:Object = {
+            空手攻击力: 200,
+            内力: 100,
+            方向: "右",
+            Z轴坐标: 300,
+            是否为敌人: false
+        };
+        _root.gameworld = {p0: shooter};
+        _root.控制目标 = "p0";
+        _root.子弹属性初始化 = undefined;
+
+        var makeRelay:Function = function(mode:String, dir:String, snap:Object):Object {
+            return {
+                发射者名: "p0",
+                子弹敌我属性值: true,
+                暗器抛掷模式: mode,
+                暗器方向: dir,
+                _x: 120,
+                _y: 220,
+                Z轴坐标: 300,
+                暗器属性快照: snap
+            };
+        };
+
+        // 1. 4种暗器配置与空手+0.3*内力成长（powerBase = 200 + 0.3*100 = 230）
+        var pCross:Object = HiddenWeaponEmitter.buildBulletProps(makeRelay("高抛", "平", null), "十字螺旋手里剑");
+        assertEq(1435, pCross.子弹威力, "HiddenWeapon: 十字螺旋手里剑 威力=400+4.5*230=1435");
+        assertEq(3, pCross.霰弹值, "HiddenWeapon: 十字螺旋手里剑 霰弹值=3");
+        assertEq(42, pCross.子弹速度, "HiddenWeapon: 十字螺旋手里剑 速度=42");
+        assertEq(25, pCross.击倒率, "HiddenWeapon: 十字螺旋手里剑 击倒率=25");
+        assertEq(36, pCross.Z轴攻击范围, "HiddenWeapon: 十字螺旋手里剑 Z范围=36");
+        assertTrue(pCross.伤害类型 == undefined, "HiddenWeapon: 十字螺旋手里剑 默认物理伤害类型未覆盖");
+
+        var pGold:Object = HiddenWeaponEmitter.buildBulletProps(makeRelay("高抛", "平", null), "鎏金雀翎");
+        assertEq(4420, pGold.子弹威力, "HiddenWeapon: 鎏金雀翎 威力=1200+14*230=4420");
+        assertEq(1, pGold.霰弹值, "HiddenWeapon: 鎏金雀翎 霰弹值=1");
+        assertEq(38, pGold.子弹速度, "HiddenWeapon: 鎏金雀翎 速度=38");
+        assertEq(1, pGold.击倒率, "HiddenWeapon: 鎏金雀翎 击倒率=1");
+        assertEq(36, pGold.Z轴攻击范围, "HiddenWeapon: 鎏金雀翎 Z范围=36");
+        assertEq("破击", pGold.伤害类型, "HiddenWeapon: 鎏金雀翎 破击类型");
+        assertEq("冲", pGold.魔法伤害属性, "HiddenWeapon: 鎏金雀翎 冲属性");
+
+        var pCold:Object = HiddenWeaponEmitter.buildBulletProps(makeRelay("高抛", "平", null), "寒铁镖");
+        assertEq(1155, pCold.子弹威力, "HiddenWeapon: 寒铁镖 威力=350+3.5*230=1155");
+        assertEq(3, pCold.霰弹值, "HiddenWeapon: 寒铁镖 霰弹值=3");
+        assertEq(42, pCold.子弹速度, "HiddenWeapon: 寒铁镖 速度=42");
+        assertEq(8, pCold.击倒率, "HiddenWeapon: 寒铁镖 击倒率=8");
+        assertEq("魔法", pCold.伤害类型, "HiddenWeapon: 寒铁镖 魔法伤害类型");
+        assertEq("冷", pCold.魔法伤害属性, "HiddenWeapon: 寒铁镖 冷属性");
+
+        var pFire:Object = HiddenWeaponEmitter.buildBulletProps(makeRelay("高抛", "平", null), "翼炎钉针");
+        assertEq(495, pFire.子弹威力, "HiddenWeapon: 翼炎钉针 威力=150+1.5*230=495");
+        assertEq(3, pFire.霰弹值, "HiddenWeapon: 翼炎钉针 霰弹值=3");
+        assertEq(28, pFire.子弹速度, "HiddenWeapon: 翼炎钉针 速度=28 适配脉冲穿刺");
+        assertEq(40, pFire.击倒率, "HiddenWeapon: 翼炎钉针 击倒率=40");
+        assertEq("魔法", pFire.伤害类型, "HiddenWeapon: 翼炎钉针 魔法热伤害类型");
+        assertEq("热", pFire.魔法伤害属性, "HiddenWeapon: 翼炎钉针 热属性");
+
+        // 2. 高抛/低抛、平/下/上方向散射与左朝向零双翻转
+        var cHighFlat:Object = HiddenWeaponEmitter.buildBulletProps(makeRelay("高抛", "平", null), "寒铁镖");
+        var cHighDown:Object = HiddenWeaponEmitter.buildBulletProps(makeRelay("高抛", "下", null), "寒铁镖");
+        var cLowFlat:Object = HiddenWeaponEmitter.buildBulletProps(makeRelay("低抛", "平", null), "寒铁镖");
+        var cLowDown:Object = HiddenWeaponEmitter.buildBulletProps(makeRelay("低抛", "下", null), "寒铁镖");
+        var cHighUp:Object = HiddenWeaponEmitter.buildBulletProps(makeRelay("高抛", "上", null), "寒铁镖");
+        var cLowUp:Object = HiddenWeaponEmitter.buildBulletProps(makeRelay("低抛", "上", null), "寒铁镖");
+        assertEq(0, cHighFlat.角度偏移, "HiddenWeapon: 高抛平 角度偏移=0");
+        assertFloatEq(3, cHighFlat.子弹散射度, 0.01, "HiddenWeapon: 高抛平 散射度=3");
+        assertEq(0, cHighDown.角度偏移, "HiddenWeapon: 高抛下 保持平抛0度");
+        assertEq(0, cLowFlat.角度偏移, "HiddenWeapon: 低抛平 角度偏移=0");
+        assertFloatEq(1.5, cLowFlat.子弹散射度, 0.01, "HiddenWeapon: 低抛平 收束散射=1.5");
+        assertEq(0, cLowDown.角度偏移, "HiddenWeapon: 低抛下 收束平抛0度");
+        assertFloatEq(1.5, cLowDown.子弹散射度, 0.01, "HiddenWeapon: 低抛下 散射度=1.5");
+        assertEq(-22, cHighUp.角度偏移, "HiddenWeapon: 高抛上 仰角=-22");
+        assertFloatEq(10, cHighUp.子弹散射度, 0.01, "HiddenWeapon: 高抛上 漫天花雨散射=10");
+        assertEq(-12, cLowUp.角度偏移, "HiddenWeapon: 低抛上 仰角=-12");
+        assertFloatEq(10, cLowUp.子弹散射度, 0.01, "HiddenWeapon: 低抛上 散射=10");
+
+        var rightShooter:Object = {方向: "右"};
+        var leftShooter:Object = {方向: "左"};
+        var poisonHighUpR:Object = HiddenWeaponEmitter.buildBulletProps({发射者名: "p0", 暗器抛掷模式: "高抛", 暗器方向: "上", 角度偏移: 999}, "十字螺旋手里剑");
+        var poisonHighUpL:Object = HiddenWeaponEmitter.buildBulletProps({发射者名: "p0", 暗器抛掷模式: "高抛", 暗器方向: "上", 角度偏移: 999}, "十字螺旋手里剑");
+        var poisonLowUpL:Object = HiddenWeaponEmitter.buildBulletProps({发射者名: "p0", 暗器抛掷模式: "低抛", 暗器方向: "上", 角度偏移: 999}, "十字螺旋手里剑");
+        var poisonFlatL:Object = HiddenWeaponEmitter.buildBulletProps({发射者名: "p0", 暗器抛掷模式: "高抛", 暗器方向: "平", 角度偏移: 999}, "十字螺旋手里剑");
+        assertEq(-22, ShootingAngleCalculator.calculate(poisonHighUpR, rightShooter), "HiddenWeapon: 右向高抛上角=-22");
+        assertEq(202, ShootingAngleCalculator.calculate(poisonHighUpL, leftShooter), "HiddenWeapon: 左向高抛上角=202 (无双翻转)");
+        assertEq(192, ShootingAngleCalculator.calculate(poisonLowUpL, leftShooter), "HiddenWeapon: 左向低抛上角=192");
+        assertEq(180, ShootingAngleCalculator.calculate(poisonFlatL, leftShooter), "HiddenWeapon: 左向平抛角=180");
+
+        // 3. 单一数据源 XML 属性快照优先
+        var pSnap:Object = HiddenWeaponEmitter.buildBulletProps(
+            makeRelay("高抛", "平", {bullet: "十字螺旋手里剑中转", power: 500, split: 4, velocity: 45, impact: 20, bulletsize: 40, diffusion: 5}),
+            "十字螺旋手里剑"
+        );
+        assertEq(1535, pSnap.子弹威力, "HiddenWeapon: XML快照 power 优先 (500+4.5*230=1535)");
+        assertEq(4, pSnap.霰弹值, "HiddenWeapon: XML快照 split=4 生效");
+        assertEq(45, pSnap.子弹速度, "HiddenWeapon: XML快照 velocity=45 生效");
+        assertEq(20, pSnap.击倒率, "HiddenWeapon: XML快照 impact=20 生效");
+        assertEq(40, pSnap.Z轴攻击范围, "HiddenWeapon: XML快照 bulletsize=40 生效");
+        assertEq(5, pSnap.子弹散射度, "HiddenWeapon: XML快照 diffusion=5 生效");
+
+        // 4. 酒水暴击单次合成（忽略中转已包装的 relayClip.暴击）
+        var rollCalls:Number = 0;
+        _root.成功率 = function(rate:Number):Boolean {
+            rollCalls++;
+            return false;
+        };
+        shooter.暴击率 = 50;
+        var critRelay:Object = {
+            发射者名: "p0",
+            暗器抛掷模式: "高抛",
+            暗器方向: "平",
+            暴击: function():Number { return 9.9; },
+            暗器基础暴击: "满血暴击"
+        };
+        var pCrit:Object = HiddenWeaponEmitter.buildBulletProps(critRelay, "鎏金雀翎");
+        BulletInitializer.inheritShooterAttributes(pCrit, shooter);
+        rollCalls = 0;
+        var nonFullMult:Number = pCrit.暴击({hitTarget: {hp: 50, hp满血值: 100}});
+        assertEq(1, rollCalls, "HiddenWeapon: 仅对酒水暴击率判定1次（禁止中转二次包装）");
+        assertFloatEq(1.0, nonFullMult, 0.01, "HiddenWeapon: 非满血且酒水未中返回1.0");
+        rollCalls = 0;
+        var fullMult:Number = pCrit.暴击({hitTarget: {hp: 100, hp满血值: 100}});
+        assertFloatEq(1.5, fullMult, 0.01, "HiddenWeapon: 保留满血暴击 1.5x");
+        assertEq(0, rollCalls, "HiddenWeapon: 满血命中直接暴击不消耗概率骰");
+
+        // 5. 寒铁镖命中缓速非叠加刷新（60 帧 0.72x 行走X速度）
+        var slowTarget:Object = {行走X速度: 10};
+        slowTarget.buffManager = new BuffManager(slowTarget, null);
+        pCold.hitTarget = slowTarget;
+        pCold.击中时触发函数();
+        assertFloatEq(7.2, slowTarget.行走X速度, 0.01, "HiddenWeapon: 寒铁镖首次命中降至 7.2");
+        slowTarget.buffManager.update(30);
+        assertFloatEq(7.2, slowTarget.行走X速度, 0.01, "HiddenWeapon: 30帧后仍在缓速中");
+        pCold.击中时触发函数();
+        assertFloatEq(7.2, slowTarget.行走X速度, 0.01, "HiddenWeapon: 再次命中刷新不叠加为 5.184");
+        slowTarget.buffManager.update(59);
+        assertFloatEq(7.2, slowTarget.行走X速度, 0.01, "HiddenWeapon: 刷新后第59帧仍维持 7.2");
+        slowTarget.buffManager.update(1);
+        assertFloatEq(10.0, slowTarget.行走X速度, 0.01, "HiddenWeapon: 刷新后第60帧恢复原速 10.0");
+
+        // 6. 中转名映射与直接传入手雷属性包（无需中转 MC 实例与 1 帧延迟）
+        assertEq("十字螺旋手里剑", HiddenWeaponEmitter.resolveRelayWeaponKind("十字螺旋手里剑中转"), "HiddenWeapon: resolveRelay 十字螺旋手里剑");
+        assertEq("鎏金雀翎", HiddenWeaponEmitter.resolveRelayWeaponKind("鎏金雀翎中转"), "HiddenWeapon: resolveRelay 鎏金雀翎");
+        assertEq("寒铁镖", HiddenWeaponEmitter.resolveRelayWeaponKind("寒铁镖中转"), "HiddenWeapon: resolveRelay 寒铁镖");
+        assertEq("翼炎钉针", HiddenWeaponEmitter.resolveRelayWeaponKind("翼炎钉针中转"), "HiddenWeapon: resolveRelay 翼炎钉针");
+        assertTrue(HiddenWeaponEmitter.resolveRelayWeaponKind("普通子弹") == null, "HiddenWeapon: resolveRelay 非暗器返回 null");
+
+        var directObj:Object = {
+            子弹种类: "寒铁镖中转",
+            发射者: "p0",
+            子弹敌我属性: true,
+            shootX: 333,
+            shootY: 444,
+            shootZ: 555,
+            暗器抛掷模式: "低抛",
+            暗器方向: "上",
+            暗器基础暴击: 15,
+            毒: 12,
+            吸血: 5,
+            血量上限击溃: 3
+        };
+        var pDirect:Object = HiddenWeaponEmitter.buildBulletProps(directObj, "寒铁镖");
+        assertEq("p0", pDirect.发射者, "HiddenWeapon: 直传属性包保留发射者 p0");
+        assertTrue(pDirect.子弹敌我属性 === true, "HiddenWeapon: 直传属性包保留子弹敌我属性");
+        assertEq(333, pDirect.shootX, "HiddenWeapon: 直传属性包保留 shootX=333");
+        assertEq(444, pDirect.shootY, "HiddenWeapon: 直传属性包保留 shootY=444");
+        assertEq(555, pDirect.shootZ, "HiddenWeapon: 直传属性包保留 shootZ=555");
+        assertEq(12, pDirect.毒, "HiddenWeapon: 直传属性包保留正值毒=12");
+        assertEq(5, pDirect.吸血, "HiddenWeapon: 直传属性包保留正值吸血=5");
+        assertEq(3, pDirect.血量上限击溃, "HiddenWeapon: 直传属性包保留正值血量上限击溃=3");
+        assertEq(-12, pDirect.角度偏移, "HiddenWeapon: 直传属性包低抛上角度偏移=-12");
+        assertFloatEq(10, pDirect.子弹散射度, 0.01, "HiddenWeapon: 直传属性包低抛上散射度=10");
+
+        _root.成功率 = oldSuccessRate;
+        if (!hadGameworld) { delete _root.gameworld; } else { _root.gameworld = oldGameworld; }
+        if (!hadCtrlTarget) { delete _root.控制目标; } else { _root.控制目标 = oldCtrlTarget; }
+        if (!hadInitProps) { delete _root.子弹属性初始化; } else { _root.子弹属性初始化 = oldInitProps; }
     }
 
     // ==================== DodgeStateDamageHandle ====================

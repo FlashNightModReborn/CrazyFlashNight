@@ -81,9 +81,21 @@ _root.子弹区域shoot = function(声音, 霰弹值, 子弹散射度, 发射效
 	_root.子弹区域shoot传递(子弹属性);
 }
 
+var _hiddenWeaponRelayMap:Object = {};
+_hiddenWeaponRelayMap["十字螺旋手里剑中转"] = "十字螺旋手里剑";
+_hiddenWeaponRelayMap["鎏金雀翎中转"] = "鎏金雀翎";
+_hiddenWeaponRelayMap["寒铁镖中转"] = "寒铁镖";
+_hiddenWeaponRelayMap["翼炎钉针中转"] = "翼炎钉针";
+
 _root.子弹区域shoot传递 = function(Obj, shotReceipt:Object){
     //暂停判定
     if (_root.暂停 || isNaN(Obj.子弹威力)) return;
+
+    var _hwKind:String = _hiddenWeaponRelayMap[Obj.子弹种类];
+    if (_hwKind != undefined) {
+        Obj = org.flashNight.arki.bullet.BulletComponent.Lifecycle.HiddenWeaponEmitter.buildBulletProps(Obj, _hwKind);
+        if (Obj == null || isNaN(Obj.子弹威力)) return;
+    }
 
     var gameWorld:MovieClip = _root.gameworld;
     var shooter:MovieClip = gameWorld[Obj.发射者];
@@ -194,6 +206,13 @@ _root.子弹属性初始化 = function(子弹元件:MovieClip,子弹种类:Strin
 		org.flashNight.arki.scene.Cf6DamageGroups.inherit(子弹元件,子弹属性);
 	return 子弹属性;
 }
+
+if (_root.子弹系统 == undefined) {
+    _root.子弹系统 = {};
+}
+_root.子弹系统.发射暗器 = function(relayClip:MovieClip, weaponKind:String) {
+    return org.flashNight.arki.bullet.BulletComponent.Lifecycle.HiddenWeaponEmitter.emit(relayClip, weaponKind);
+};
 
 /*使用示例：
 
