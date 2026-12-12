@@ -1,0 +1,1337 @@
+{
+  "version": "R02-Industrial-HeavyMetal",
+  "evidence_state": "offline_xfl_preview_verified (NOT merged to things1 / NOT Flash CS6 compiled / NOT in-game verified)",
+  "all_qa_pass": true,
+  "all_leg_z_order_verified": true,
+  "main_xfl_clips": 36,
+  "segment_xfl_clips": 12,
+  "total_main_frames_30fps": 1406,
+  "key_fixes_over_r01": [
+    "Fixed 3/4 leg Z-order: Right/Near leg (Symbol 122) strictly above Pelvis (Symbol 118) and Left/Far leg (Symbol 120)",
+    "Overhauled motion grammar to 300kg cold industrial Terminator (rigid steel chest, tank-turret gyro stabilization, hydraulic detents & hitstops)",
+    "Eliminated horizontal stab/thrust artifact in Heavy Blade a0/a1/a2 attacks (pure tangential vertical/diagonal cleave arcs)"
+  ],
+  "records": [
+    {
+      "clip": "终结者动作/空手跑",
+      "file": "空手跑.xml",
+      "frames": 22,
+      "fps": 30,
+      "duration_sec": 0.73,
+      "layers": 18,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        166.8,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "01_重装移动补全",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/空手跑.xml"
+    },
+    {
+      "clip": "终结者动作/重装跳",
+      "file": "重装跳.xml",
+      "frames": 34,
+      "fps": 30,
+      "duration_sec": 1.13,
+      "layers": 20,
+      "labels": {
+        "1": "起跳",
+        "9": "滞空",
+        "16": "下落",
+        "21": "砸地死停",
+        "27": "液压起立"
+      },
+      "script_frames": [
+        34
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        118.8,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "01_重装移动补全",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/重装跳.xml"
+    },
+    {
+      "clip": "终结者动作/长枪跑",
+      "file": "长枪跑.xml",
+      "frames": 22,
+      "fps": 30,
+      "duration_sec": 0.73,
+      "layers": 19,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        166.8,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "01_重装移动补全",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/长枪跑.xml"
+    },
+    {
+      "clip": "a0_直线液压重拳",
+      "file": "a0_直线液压重拳.xml",
+      "frames": 30,
+      "fps": 30,
+      "duration_sec": 1.0,
+      "layers": 24,
+      "labels": {
+        "1": "a0"
+      },
+      "script_frames": [
+        1,
+        30
+      ],
+      "hitbox_frames": [
+        11
+      ],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "02_冷血液压近战3段",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/02_冷血液压近战3段/a0_直线液压重拳.xml"
+    },
+    {
+      "clip": "a1_沉肩碾撞反手横扫",
+      "file": "a1_沉肩碾撞反手横扫.xml",
+      "frames": 31,
+      "fps": 30,
+      "duration_sec": 1.03,
+      "layers": 24,
+      "labels": {
+        "1": "a1"
+      },
+      "script_frames": [
+        1,
+        31
+      ],
+      "hitbox_frames": [
+        9,
+        17
+      ],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "02_冷血液压近战3段",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/02_冷血液压近战3段/a1_沉肩碾撞反手横扫.xml"
+    },
+    {
+      "clip": "a2_双拳液压断头砸",
+      "file": "a2_双拳液压断头砸.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 24,
+      "labels": {
+        "1": "a2"
+      },
+      "script_frames": [
+        1,
+        32
+      ],
+      "hitbox_frames": [
+        14
+      ],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "02_冷血液压近战3段",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/02_冷血液压近战3段/a2_双拳液压断头砸.xml"
+    },
+    {
+      "clip": "重型近战",
+      "file": "重型近战.xml",
+      "frames": 94,
+      "fps": 30,
+      "duration_sec": 3.13,
+      "layers": 24,
+      "labels": {
+        "2": "a0",
+        "32": "a1",
+        "63": "a2"
+      },
+      "script_frames": [
+        1,
+        31,
+        62,
+        94
+      ],
+      "hitbox_frames": [
+        12,
+        40,
+        48,
+        76
+      ],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "02_冷血液压近战3段",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/重型近战.xml"
+    },
+    {
+      "clip": "终结者动作/登场",
+      "file": "登场.xml",
+      "frames": 52,
+      "fps": 30,
+      "duration_sec": 1.73,
+      "layers": 20,
+      "labels": {
+        "1": "雕塑静默",
+        "12": "伺服抬头",
+        "24": "猎杀锁定",
+        "30": "一段提臂",
+        "37": "二段顶起",
+        "52": "就绪"
+      },
+      "script_frames": [
+        52
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "03_伺服登场被击躲闪",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/登场.xml"
+    },
+    {
+      "clip": "终结者动作/被击",
+      "file": "被击.xml",
+      "frames": 28,
+      "fps": 30,
+      "duration_sec": 0.93,
+      "layers": 20,
+      "labels": {
+        "2": "a0",
+        "15": "a1"
+      },
+      "script_frames": [
+        1,
+        14,
+        28
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "03_伺服登场被击躲闪",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/被击.xml"
+    },
+    {
+      "clip": "终结者动作/躲闪",
+      "file": "躲闪.xml",
+      "frames": 22,
+      "fps": 30,
+      "duration_sec": 0.73,
+      "layers": 20,
+      "labels": {
+        "1": "装甲起盾",
+        "5": "铁壁硬抗",
+        "15": "回锁"
+      },
+      "script_frames": [
+        22
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "03_伺服登场被击躲闪",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/躲闪.xml"
+    },
+    {
+      "clip": "终结者兵器/a0_断头重劈",
+      "file": "a0_断头重劈.xml",
+      "frames": 34,
+      "fps": 30,
+      "duration_sec": 1.13,
+      "layers": 23,
+      "labels": {
+        "1": "a0"
+      },
+      "script_frames": [
+        1,
+        34
+      ],
+      "hitbox_frames": [
+        14,
+        15,
+        16
+      ],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "04_重型冷兵器5件套",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/04_重型冷兵器5件套/a0_断头重劈.xml"
+    },
+    {
+      "clip": "终结者兵器/a1_斜劈重斩",
+      "file": "a1_斜劈重斩.xml",
+      "frames": 34,
+      "fps": 30,
+      "duration_sec": 1.13,
+      "layers": 23,
+      "labels": {
+        "1": "a1"
+      },
+      "script_frames": [
+        1,
+        34
+      ],
+      "hitbox_frames": [
+        14,
+        15,
+        16
+      ],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "04_重型冷兵器5件套",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/04_重型冷兵器5件套/a1_斜劈重斩.xml"
+    },
+    {
+      "clip": "终结者兵器/a2_拖地上挑",
+      "file": "a2_拖地上挑.xml",
+      "frames": 35,
+      "fps": 30,
+      "duration_sec": 1.17,
+      "layers": 23,
+      "labels": {
+        "1": "a2"
+      },
+      "script_frames": [
+        1,
+        35
+      ],
+      "hitbox_frames": [
+        14,
+        15,
+        16
+      ],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "04_重型冷兵器5件套",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/04_重型冷兵器5件套/a2_拖地上挑.xml"
+    },
+    {
+      "clip": "终结者兵器/攻击",
+      "file": "兵器攻击.xml",
+      "frames": 104,
+      "fps": 30,
+      "duration_sec": 3.47,
+      "layers": 23,
+      "labels": {
+        "2": "a0",
+        "36": "a1",
+        "70": "a2"
+      },
+      "script_frames": [
+        1,
+        35,
+        69,
+        104
+      ],
+      "hitbox_frames": [
+        15,
+        16,
+        17,
+        49,
+        50,
+        51,
+        83,
+        84,
+        85
+      ],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "04_重型冷兵器5件套",
+      "category": "终结者兵器",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者兵器/兵器攻击.xml"
+    },
+    {
+      "clip": "终结者兵器/站立",
+      "file": "兵器站立.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 19,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "04_重型冷兵器5件套",
+      "category": "终结者兵器",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者兵器/兵器站立.xml"
+    },
+    {
+      "clip": "终结者兵器/行走",
+      "file": "兵器行走.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 19,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        171.6,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "04_重型冷兵器5件套",
+      "category": "终结者兵器",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者兵器/兵器行走.xml"
+    },
+    {
+      "clip": "终结者兵器/跑",
+      "file": "兵器跑.xml",
+      "frames": 22,
+      "fps": 30,
+      "duration_sec": 0.73,
+      "layers": 19,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        171.6,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "04_重型冷兵器5件套",
+      "category": "终结者兵器",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者兵器/兵器跑.xml"
+    },
+    {
+      "clip": "终结者兵器/跳",
+      "file": "兵器跳.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 21,
+      "labels": {
+        "1": "起跳",
+        "9": "滞空",
+        "20": "砸地死停",
+        "25": "液压起立"
+      },
+      "script_frames": [
+        32
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        110.8,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "04_重型冷兵器5件套",
+      "category": "终结者兵器",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者兵器/兵器跳.xml"
+    },
+    {
+      "track": "04_重型冷兵器5件套",
+      "category": "终结者兵器",
+      "file": "刀架.xml",
+      "type": "mount",
+      "ok": true,
+      "z_ok": true,
+      "warnings": []
+    },
+    {
+      "clip": "终结者动作/上抬行进",
+      "file": "上抬行进.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 20,
+      "labels": {
+        "1": "移动射击上抬"
+      },
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        171.6,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "05_单持长枪全能6套",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/05_单持长枪全能6套/上抬行进.xml"
+    },
+    {
+      "clip": "终结者动作/下压行进",
+      "file": "下压行进.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 20,
+      "labels": {
+        "1": "移动射击下压"
+      },
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        171.6,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "05_单持长枪全能6套",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/05_单持长枪全能6套/下压行进.xml"
+    },
+    {
+      "clip": "终结者动作/平射行进",
+      "file": "平射行进.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 20,
+      "labels": {
+        "1": "移动射击"
+      },
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        171.6,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "05_单持长枪全能6套",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/05_单持长枪全能6套/平射行进.xml"
+    },
+    {
+      "clip": "终结者动作/蹲姿狙击",
+      "file": "蹲姿狙击.xml",
+      "frames": 48,
+      "fps": 30,
+      "duration_sec": 1.6,
+      "layers": 21,
+      "labels": {
+        "1": "跪姿架枪",
+        "14": "稳定瞄准",
+        "24": "重狙击发",
+        "32": "回稳",
+        "40": "起身"
+      },
+      "script_frames": [
+        48
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        171.6,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "05_单持长枪全能6套",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/蹲姿狙击.xml"
+    },
+    {
+      "clip": "终结者动作/重火压制扫射",
+      "file": "重火压制扫射.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 19,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "05_单持长枪全能6套",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/重火压制扫射.xml"
+    },
+    {
+      "clip": "终结者动作/长枪战术换弹",
+      "file": "长枪战术换弹.xml",
+      "frames": 46,
+      "fps": 30,
+      "duration_sec": 1.53,
+      "layers": 21,
+      "labels": {
+        "1": "压枪退匣",
+        "14": "取新弹匣",
+        "26": "装填上膛",
+        "38": "抬枪复射"
+      },
+      "script_frames": [
+        46
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "05_单持长枪全能6套",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/长枪战术换弹.xml"
+    },
+    {
+      "clip": "终结者动作/长枪移动射击",
+      "file": "长枪移动射击.xml",
+      "frames": 96,
+      "fps": 30,
+      "duration_sec": 3.2,
+      "layers": 20,
+      "labels": {
+        "1": "移动射击",
+        "33": "移动射击上抬",
+        "65": "移动射击下压"
+      },
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        171.6,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "05_单持长枪全能6套",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/长枪移动射击.xml"
+    },
+    {
+      "clip": "终结者动作/长枪站立",
+      "file": "长枪站立.xml",
+      "frames": 36,
+      "fps": 30,
+      "duration_sec": 1.2,
+      "layers": 19,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "05_单持长枪全能6套",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/长枪站立.xml"
+    },
+    {
+      "clip": "终结者动作/长枪行走",
+      "file": "长枪行走.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 19,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        171.6,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "05_单持长枪全能6套",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/长枪行走.xml"
+    },
+    {
+      "clip": "终结者手枪/单手换弹",
+      "file": "单手换弹.xml",
+      "frames": 36,
+      "fps": 30,
+      "duration_sec": 1.2,
+      "layers": 21,
+      "labels": {
+        "1": "换弹匣",
+        "18": "换弹点"
+      },
+      "script_frames": [
+        36
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "06_单持手枪与双枪跳拾取",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/06_单持手枪与双枪跳拾取/单手换弹.xml"
+    },
+    {
+      "clip": "终结者动作/双枪跳",
+      "file": "双枪跳.xml",
+      "frames": 30,
+      "fps": 30,
+      "duration_sec": 1.0,
+      "layers": 22,
+      "labels": {
+        "1": "起跳",
+        "9": "滞空",
+        "19": "砸地死停",
+        "24": "液压起立"
+      },
+      "script_frames": [
+        30
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        107.7,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "06_单持手枪与双枪跳拾取",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/双枪跳.xml"
+    },
+    {
+      "clip": "终结者手枪/攻击",
+      "file": "手枪攻击.xml",
+      "frames": 78,
+      "fps": 30,
+      "duration_sec": 2.6,
+      "layers": 21,
+      "labels": {
+        "1": "射击",
+        "15": "上射击",
+        "29": "下射击",
+        "43": "换弹匣",
+        "60": "换弹点"
+      },
+      "script_frames": [
+        78
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "06_单持手枪与双枪跳拾取",
+      "category": "终结者手枪",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者手枪/手枪攻击.xml"
+    },
+    {
+      "clip": "终结者手枪/站立",
+      "file": "手枪站立.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 19,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "06_单持手枪与双枪跳拾取",
+      "category": "终结者手枪",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者手枪/手枪站立.xml"
+    },
+    {
+      "clip": "终结者手枪/行走",
+      "file": "手枪行走.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 19,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        171.6,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "06_单持手枪与双枪跳拾取",
+      "category": "终结者手枪",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者手枪/手枪行走.xml"
+    },
+    {
+      "clip": "终结者手枪/跑",
+      "file": "手枪跑.xml",
+      "frames": 22,
+      "fps": 30,
+      "duration_sec": 0.73,
+      "layers": 19,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        171.6,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "06_单持手枪与双枪跳拾取",
+      "category": "终结者手枪",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者手枪/手枪跑.xml"
+    },
+    {
+      "clip": "终结者手枪/跳",
+      "file": "手枪跳.xml",
+      "frames": 30,
+      "fps": 30,
+      "duration_sec": 1.0,
+      "layers": 21,
+      "labels": {
+        "1": "起跳",
+        "9": "滞空",
+        "19": "砸地死停",
+        "24": "液压起立"
+      },
+      "script_frames": [
+        30
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        107.7,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "06_单持手枪与双枪跳拾取",
+      "category": "终结者手枪",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者手枪/手枪跳.xml"
+    },
+    {
+      "clip": "终结者动作/拾取",
+      "file": "拾取.xml",
+      "frames": 26,
+      "fps": 30,
+      "duration_sec": 0.87,
+      "layers": 20,
+      "labels": {
+        "1": "下蹲",
+        "11": "拾取点",
+        "16": "液压起立"
+      },
+      "script_frames": [
+        26
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "06_单持手枪与双枪跳拾取",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/拾取.xml"
+    },
+    {
+      "clip": "终结者战技/处决重摔",
+      "file": "处决重摔.xml",
+      "frames": 42,
+      "fps": 30,
+      "duration_sec": 1.4,
+      "layers": 22,
+      "labels": {
+        "1": "直线擒拿",
+        "14": "液压托举",
+        "26": "毁灭砸地"
+      },
+      "script_frames": [
+        1,
+        42
+      ],
+      "hitbox_frames": [
+        9,
+        26
+      ],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "07_Boss四大重工业战技",
+      "category": "终结者战技",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者战技/处决重摔.xml"
+    },
+    {
+      "clip": "终结者战技/投掷手雷",
+      "file": "投掷手雷.xml",
+      "frames": 34,
+      "fps": 30,
+      "duration_sec": 1.13,
+      "layers": 20,
+      "labels": {
+        "1": "拉环",
+        "10": "蓄力锁膛",
+        "20": "出手点",
+        "28": "回架"
+      },
+      "script_frames": [
+        34
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "07_Boss四大重工业战技",
+      "category": "终结者战技",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者战技/投掷手雷.xml"
+    },
+    {
+      "clip": "终结者战技/过载咆哮",
+      "file": "过载咆哮.xml",
+      "frames": 40,
+      "fps": 30,
+      "duration_sec": 1.33,
+      "layers": 20,
+      "labels": {
+        "1": "核心蓄能",
+        "16": "超频爆发",
+        "30": "威压锁定"
+      },
+      "script_frames": [
+        40
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        173.4,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "07_Boss四大重工业战技",
+      "category": "终结者战技",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者战技/过载咆哮.xml"
+    },
+    {
+      "clip": "终结者战技/重装冲锋践踏",
+      "file": "重装冲锋践踏.xml",
+      "frames": 44,
+      "fps": 30,
+      "duration_sec": 1.47,
+      "layers": 22,
+      "labels": {
+        "1": "装甲锁定",
+        "12": "野蛮平推",
+        "30": "重踏震地"
+      },
+      "script_frames": [
+        1,
+        44
+      ],
+      "hitbox_frames": [
+        12,
+        21,
+        30
+      ],
+      "lowest_foot_y_range": [
+        171.6,
+        173.4
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "07_Boss四大重工业战技",
+      "category": "终结者战技",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者战技/重装冲锋践踏.xml"
+    },
+    {
+      "clip": "终结者半截/a0_挥爪",
+      "file": "a0_挥爪.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 13,
+      "labels": {
+        "1": "a0"
+      },
+      "script_frames": [
+        1,
+        32
+      ],
+      "hitbox_frames": [
+        14
+      ],
+      "lowest_foot_y_range": null,
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "08_击倒起身与断身半截",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/08_击倒起身与断身半截/a0_挥爪.xml"
+    },
+    {
+      "clip": "终结者半截/a1_前扑",
+      "file": "a1_前扑.xml",
+      "frames": 31,
+      "fps": 30,
+      "duration_sec": 1.03,
+      "layers": 13,
+      "labels": {
+        "1": "a1"
+      },
+      "script_frames": [
+        1,
+        31
+      ],
+      "hitbox_frames": [
+        13
+      ],
+      "lowest_foot_y_range": null,
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "08_击倒起身与断身半截",
+      "category": "segments",
+      "is_segment": true,
+      "z_order_verified": true,
+      "rel_path": "xfl_segments/08_击倒起身与断身半截/a1_前扑.xml"
+    },
+    {
+      "clip": "终结者动作/倒地起身",
+      "file": "倒地起身.xml",
+      "frames": 40,
+      "fps": 30,
+      "duration_sec": 1.33,
+      "layers": 20,
+      "labels": {
+        "1": "死静仰卧",
+        "7": "颈部锁视",
+        "13": "合页折腰",
+        "24": "单膝撑起",
+        "31": "垂直顶起",
+        "40": "就绪"
+      },
+      "script_frames": [
+        40
+      ],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        160.7,
+        164.2
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "08_击倒起身与断身半截",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/倒地起身.xml"
+    },
+    {
+      "clip": "终结者动作/击倒",
+      "file": "击倒.xml",
+      "frames": 30,
+      "fps": 30,
+      "duration_sec": 1.0,
+      "layers": 19,
+      "labels": {
+        "1": "掀飞",
+        "15": "重砸触地",
+        "21": "硬金属弹地",
+        "30": "仰卧"
+      },
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": [
+        115.3,
+        164.2
+      ],
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "08_击倒起身与断身半截",
+      "category": "终结者动作",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者动作/击倒.xml"
+    },
+    {
+      "clip": "终结者半截/急爬",
+      "file": "半截急爬.xml",
+      "frames": 20,
+      "fps": 30,
+      "duration_sec": 0.67,
+      "layers": 9,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": null,
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "08_击倒起身与断身半截",
+      "category": "终结者半截",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者半截/半截急爬.xml"
+    },
+    {
+      "clip": "终结者半截/攻击",
+      "file": "半截攻击.xml",
+      "frames": 64,
+      "fps": 30,
+      "duration_sec": 2.13,
+      "layers": 13,
+      "labels": {
+        "2": "a0",
+        "34": "a1"
+      },
+      "script_frames": [
+        1,
+        33,
+        64
+      ],
+      "hitbox_frames": [
+        15,
+        46
+      ],
+      "lowest_foot_y_range": null,
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "08_击倒起身与断身半截",
+      "category": "终结者半截",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者半截/半截攻击.xml"
+    },
+    {
+      "clip": "终结者半截/爬行",
+      "file": "半截爬行.xml",
+      "frames": 24,
+      "fps": 30,
+      "duration_sec": 0.8,
+      "layers": 9,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": null,
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "08_击倒起身与断身半截",
+      "category": "终结者半截",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者半截/半截爬行.xml"
+    },
+    {
+      "clip": "终结者半截/站立",
+      "file": "半截站立.xml",
+      "frames": 32,
+      "fps": 30,
+      "duration_sec": 1.07,
+      "layers": 9,
+      "labels": {},
+      "script_frames": [],
+      "hitbox_frames": [],
+      "lowest_foot_y_range": null,
+      "angle_jumps_over_120": [],
+      "warnings": [],
+      "ok": true,
+      "track": "08_击倒起身与断身半截",
+      "category": "终结者半截",
+      "is_segment": false,
+      "z_order_verified": true,
+      "rel_path": "xfl/终结者半截/半截站立.xml"
+    }
+  ]
+}

@@ -1,0 +1,3387 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="终结者动作/蹲姿狙击" itemID="6cfd0900-d203ae9b">
+  <timeline>
+    <DOMTimeline name="蹲姿狙击">
+      <layers>
+        <DOMLayer name="Labels Layer" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" name="跪姿架枪" keyMode="9728"><elements/></DOMFrame>
+            <DOMFrame index="1" duration="12" keyMode="9728"><elements/></DOMFrame>
+            <DOMFrame index="13" name="稳定瞄准" keyMode="9728"><elements/></DOMFrame>
+            <DOMFrame index="14" duration="9" keyMode="9728"><elements/></DOMFrame>
+            <DOMFrame index="23" name="重狙击发" keyMode="9728"><elements/></DOMFrame>
+            <DOMFrame index="24" duration="7" keyMode="9728"><elements/></DOMFrame>
+            <DOMFrame index="31" name="回稳" keyMode="9728"><elements/></DOMFrame>
+            <DOMFrame index="32" duration="7" keyMode="9728"><elements/></DOMFrame>
+            <DOMFrame index="39" name="起身" keyMode="9728"><elements/></DOMFrame>
+            <DOMFrame index="40" duration="8" keyMode="9728"><elements/></DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Script Layer" color="#FF800A">
+          <frames>
+            <DOMFrame index="0" duration="47" keyMode="9728"><elements/></DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <Actionscript><script><![CDATA[_parent.动画完毕();]]></script></Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="主手" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.165222" b="0.338755" c="-0.338755" d="0.165222" tx="61.8548" ty="49.6779"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.163802" b="0.339445" c="-0.339445" d="0.163802" tx="61.2668" ty="51.0094"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.162378" b="0.340128" c="-0.340128" d="0.162378" tx="60.6789" ty="52.3411"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.160952" b="0.340805" c="-0.340805" d="0.160952" tx="60.0912" ty="55.6312"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.159523" b="0.341476" c="-0.341476" d="0.159523" tx="59.5035" ty="58.9215"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.158091" b="0.342141" c="-0.342141" d="0.158091" tx="58.9160" ty="56.5429"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.156497" b="0.342873" c="-0.342873" d="0.156497" tx="58.2634" ty="61.8024"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.154900" b="0.343598" c="-0.343598" d="0.154900" tx="57.6109" ty="67.0620"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.153299" b="0.344315" c="-0.344315" d="0.153299" tx="56.9585" ty="72.3218"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.153299" b="0.344315" c="-0.344315" d="0.153299" tx="56.9585" ty="71.0850"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="11">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.153299" b="0.344315" c="-0.344315" d="0.153299" tx="56.9585" ty="72.3218"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.153299" b="0.344315" c="-0.344315" d="0.153299" tx="68.9585" ty="72.3218"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.153299" b="0.344315" c="-0.344315" d="0.153299" tx="68.9585" ty="73.6102"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.153299" b="0.344315" c="-0.344315" d="0.153299" tx="68.9585" ty="72.3218"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.153299" b="0.344315" c="-0.344315" d="0.153299" tx="65.9585" ty="72.3218"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.153299" b="0.344315" c="-0.344315" d="0.153299" tx="62.9585" ty="72.3218"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.153299" b="0.344315" c="-0.344315" d="0.153299" tx="59.9585" ty="72.3218"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="30" keyMode="9728" duration="10">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.153299" b="0.344315" c="-0.344315" d="0.153299" tx="56.9585" ty="72.3218"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.154800" b="0.343643" c="-0.343643" d="0.154800" tx="57.5701" ty="69.4908"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.156298" b="0.342964" c="-0.342964" d="0.156298" tx="58.1818" ty="66.6600"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.157793" b="0.342279" c="-0.342279" d="0.157793" tx="58.7937" ty="63.8293"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.159285" b="0.341587" c="-0.341587" d="0.159285" tx="59.4056" ty="60.9987"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.160774" b="0.340889" c="-0.340889" d="0.160774" tx="60.0177" ty="58.1683"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.162260" b="0.340184" c="-0.340184" d="0.162260" tx="60.6299" ty="55.3380"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.163742" b="0.339473" c="-0.339473" d="0.163742" tx="61.2423" ty="52.5079"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 128">
+                  <matrix><Matrix a="0.165222" b="0.338755" c="-0.338755" d="0.165222" tx="61.8548" ty="49.6779"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="主前臂" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.150975" b="0.345341" c="-0.345341" d="-0.150975" tx="89.6093" ty="64.8793"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.183967" b="0.328953" c="-0.328953" d="-0.183967" tx="88.2293" ty="68.6194"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.214199" b="0.310117" c="-0.310117" d="-0.214199" tx="86.6552" ty="72.1993"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.241363" b="0.289478" c="-0.289478" d="-0.241363" tx="84.9272" ty="77.5499"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.265252" b="0.267759" c="-0.267759" d="-0.265252" tx="83.0920" ty="82.6911"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.285781" b="0.245729" c="-0.245729" d="-0.285781" tx="81.2002" ty="81.9403"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.304717" b="0.221813" c="-0.221813" d="-0.304717" tx="79.0954" ty="88.7412"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.319820" b="0.199421" c="-0.199421" d="-0.319820" tx="77.0528" ty="95.2676"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.331479" b="0.179374" c="-0.179374" d="-0.331479" tx="75.1319" ty="101.5371"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.331479" b="0.179374" c="-0.179374" d="-0.331479" tx="75.1319" ty="100.3002"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="11">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.331479" b="0.179374" c="-0.179374" d="-0.331479" tx="75.1319" ty="101.5371"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.376559" b="0.016039" c="-0.016039" d="-0.376559" tx="76.6012" ty="106.3014"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.376559" b="0.016039" c="-0.016039" d="-0.376559" tx="76.6012" ty="107.5898"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.376559" b="0.016039" c="-0.016039" d="-0.376559" tx="76.6012" ty="106.3014"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.371628" b="0.062818" c="-0.062818" d="-0.371628" tx="76.7016" ty="105.4747"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.361969" b="0.105033" c="-0.105033" d="-0.361969" tx="76.4443" ty="104.3776"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.348451" b="0.143650" c="-0.143650" d="-0.348451" tx="75.9038" ty="103.0584"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="30" keyMode="9728" duration="10">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.331479" b="0.179374" c="-0.179374" d="-0.331479" tx="75.1319" ty="101.5371"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.320645" b="0.198092" c="-0.198092" d="-0.320645" tx="76.9286" ty="97.7668"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.306808" b="0.218912" c="-0.218912" d="-0.306808" tx="78.8353" ty="93.7719"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.289638" b="0.241171" c="-0.241171" d="-0.289638" tx="80.8039" ty="89.5371"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.268907" b="0.264088" c="-0.264088" d="-0.268907" tx="82.7792" ty="85.0555"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.244531" b="0.286807" c="-0.286807" d="-0.244531" tx="84.7027" ty="80.3302"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.216583" b="0.308456" c="-0.308456" d="-0.216583" tx="86.5165" ty="75.3755"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.185284" b="0.328213" c="-0.328213" d="-0.185284" tx="88.1673" ty="70.2149"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.150975" b="0.345341" c="-0.345341" d="-0.150975" tx="89.6093" ty="64.8793"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="主上臂" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.345235" b="0.151215" c="-0.151215" d="0.345235" tx="89.7898" ty="30.1474"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.336950" b="0.168874" c="-0.168874" d="0.336950" tx="90.1536" ty="33.6805"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.326655" b="0.188017" c="-0.188017" d="0.326655" tx="90.5692" ty="37.2158"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.314181" b="0.208192" c="-0.208192" d="0.314181" tx="91.0335" ty="42.7211"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.299431" b="0.228899" c="-0.228899" d="0.299431" tx="91.5415" ty="48.2474"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.282395" b="0.249613" c="-0.249613" d="0.282395" tx="92.0865" ty="48.1345"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.260885" b="0.272016" c="-0.272016" d="0.260885" tx="92.7257" ty="55.9547"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.236879" b="0.293158" c="-0.293158" d="0.236879" tx="93.3890" ty="63.8277"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.210690" b="0.312511" c="-0.312511" d="0.210690" tx="94.0641" ty="71.7581"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.210690" b="0.312511" c="-0.312511" d="0.210690" tx="94.0641" ty="70.5212"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="11">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.210690" b="0.312511" c="-0.312511" d="0.210690" tx="94.0641" ty="71.7581"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.225983" b="0.301638" c="-0.301638" d="0.225983" tx="95.6457" ty="73.2092"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.225983" b="0.301638" c="-0.301638" d="0.225983" tx="95.6457" ty="74.4975"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.225983" b="0.301638" c="-0.301638" d="0.225983" tx="95.6457" ty="73.2092"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.226974" b="0.300892" c="-0.300892" d="0.226974" tx="95.1396" ty="72.8236"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.224383" b="0.302830" c="-0.302830" d="0.224383" tx="94.7180" ty="72.4520"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.218850" b="0.306852" c="-0.306852" d="0.218850" tx="94.3631" ty="72.0957"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="30" keyMode="9728" duration="10">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.210690" b="0.312511" c="-0.312511" d="0.210690" tx="94.0641" ty="71.7581"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.235303" b="0.294425" c="-0.294425" d="0.235303" tx="93.4309" ty="66.4217"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.258015" b="0.274740" c="-0.274740" d="0.258015" tx="92.8076" ty="61.1360"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.278564" b="0.253881" c="-0.253881" d="0.278564" tx="92.2039" ty="55.8973"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.296749" b="0.232365" c="-0.232365" d="0.296749" tx="91.6299" ty="50.7000"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.312463" b="0.210762" c="-0.210762" d="0.312463" tx="91.0947" ty="45.5364"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.325700" b="0.189665" c="-0.189665" d="0.325700" tx="90.6061" ty="40.3968"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.336563" b="0.169644" c="-0.169644" d="0.336563" tx="90.1699" ty="35.2707"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.345235" b="0.151215" c="-0.151215" d="0.345235" tx="89.7898" ty="30.1474"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="主武器" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277531" b="0.009692" c="0.009692" d="0.277531" tx="68.8002" ty="56.9292"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277569" b="0.008529" c="0.008529" d="0.277569" tx="68.1818" ty="58.2897"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277602" b="0.007366" c="0.007366" d="0.277602" tx="67.5634" ty="59.6503"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277631" b="0.006203" c="0.006203" d="0.277631" tx="66.9450" ty="62.9692"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277654" b="0.005040" c="0.005040" d="0.277654" tx="66.3265" ty="66.2881"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277673" b="0.003877" c="0.003877" d="0.277673" tx="65.7081" ty="63.9380"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277688" b="0.002585" c="0.002585" d="0.277688" tx="65.0210" ty="69.2290"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277697" b="0.001292" c="0.001292" d="0.277697" tx="64.3338" ty="74.5200"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277700" b="0.000000" c="0.000000" d="0.277700" tx="63.6467" ty="79.8110"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277700" b="0.000000" c="0.000000" d="0.277700" tx="63.6467" ty="78.5742"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="11">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277700" b="0.000000" c="0.000000" d="0.277700" tx="63.6467" ty="79.8110"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277700" b="0.000000" c="0.000000" d="0.277700" tx="75.6467" ty="79.8110"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277700" b="0.000000" c="0.000000" d="0.277700" tx="75.6467" ty="81.0994"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277700" b="0.000000" c="0.000000" d="0.277700" tx="75.6467" ty="79.8110"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277700" b="0.000000" c="0.000000" d="0.277700" tx="72.6467" ty="79.8110"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277700" b="0.000000" c="0.000000" d="0.277700" tx="69.6467" ty="79.8110"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277700" b="0.000000" c="0.000000" d="0.277700" tx="66.6467" ty="79.8110"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="30" keyMode="9728" duration="10">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277700" b="0.000000" c="0.000000" d="0.277700" tx="63.6467" ty="79.8110"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277697" b="0.001212" c="0.001212" d="0.277697" tx="64.2909" ty="76.9508"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277689" b="0.002423" c="0.002423" d="0.277689" tx="64.9351" ty="74.0906"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277676" b="0.003635" c="0.003635" d="0.277676" tx="65.5793" ty="71.2303"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277658" b="0.004847" c="0.004847" d="0.277658" tx="66.2235" ty="68.3701"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277634" b="0.006058" c="0.006058" d="0.277634" tx="66.8677" ty="65.5099"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277605" b="0.007269" c="0.007269" d="0.277605" tx="67.5119" ty="62.6496"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277570" b="0.008481" c="0.008481" d="0.277570" tx="68.1561" ty="59.7894"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 127">
+                  <matrix><Matrix a="-0.277531" b="0.009692" c="0.009692" d="0.277531" tx="68.8002" ty="56.9292"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="远脚" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="3">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="0.000000" c="-0.000000" d="0.376900" tx="98.0911" ty="166.8043"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="0.000000" c="-0.000000" d="0.376900" tx="98.0911" ty="166.8042"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="0.000000" c="-0.000000" d="0.376900" tx="98.0911" ty="166.8043"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.368664" b="-0.078362" c="0.078362" d="0.368664" tx="105.1748" ty="166.0109"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.344315" b="-0.153299" c="0.153299" d="0.344315" tx="112.6396" ty="165.2773"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.297001" b="-0.232043" c="0.232043" d="0.297001" tx="120.5751" ty="169.1136"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.232043" b="-0.297001" c="0.297001" d="0.232043" tx="121.4534" ty="172.7958"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728" duration="30">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.153299" b="-0.344315" c="0.344315" d="0.153299" tx="122.7807" ty="176.2072"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.244777" b="-0.286597" c="0.286597" d="0.244777" tx="115.5928" ty="171.6028"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.316095" b="-0.205274" c="0.205274" d="0.316095" tx="109.0433" ty="166.6504"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.361379" b="-0.107045" c="0.107045" d="0.361379" tx="103.2047" ty="166.6994"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="98.0911" ty="166.8042"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="0.000000" c="-0.000000" d="0.376900" tx="98.0911" ty="166.8042"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="0.000000" c="-0.000000" d="0.376900" tx="98.0911" ty="166.8043"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="0.000000" c="-0.000000" d="0.376900" tx="98.0911" ty="166.8042"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="0.000000" c="-0.000000" d="0.376900" tx="98.0911" ty="166.8043"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="远小腿" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.340073" b="-0.162493" c="0.162493" d="0.340073" tx="82.7464" ty="133.3197"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.311382" b="-0.212356" c="0.212356" d="0.311382" tx="77.4458" ty="137.3368"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.285038" b="-0.246590" c="0.246590" d="0.285038" tx="73.9032" ty="140.8569"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.246096" b="-0.285465" c="0.285465" d="0.246096" tx="70.0121" ty="145.8896"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.207330" b="-0.314751" c="0.314751" d="0.207330" tx="67.2181" ty="150.7624"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.165590" b="-0.338576" c="0.338576" d="0.165590" tx="72.6523" ty="153.3199"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.128156" b="-0.354443" c="0.354443" d="0.128156" tx="78.9366" ty="155.2675"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.065451" b="-0.371174" c="0.371174" d="0.065451" tx="85.4899" ty="164.4209"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.009836" b="-0.376772" c="0.376772" d="0.009836" tx="85.6581" ty="172.5987"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="-0.046272" b="-0.374049" c="0.374049" d="-0.046272" tx="86.7879" ty="180.7120"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="-0.035009" b="-0.375271" c="0.375271" d="-0.035009" tx="86.4837" ty="179.4380"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="28">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="-0.046272" b="-0.374049" c="0.374049" d="-0.046272" tx="86.7879" ty="180.7120"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="-0.013955" b="-0.376642" c="0.376642" d="-0.013955" tx="80.3508" ty="174.4666"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.025042" b="-0.376067" c="0.376067" d="0.025042" tx="74.1795" ty="167.4088"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.110788" b="-0.360249" c="0.360249" d="0.110788" tx="69.0754" ty="159.9209"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.190246" b="-0.325362" c="0.325362" d="0.190246" tx="66.2500" ty="152.8764"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.226752" b="-0.301060" c="0.301060" d="0.226752" tx="68.5053" ty="148.3354"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.263001" b="-0.269970" c="0.269970" d="0.263001" tx="71.5428" ty="143.7250"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.299888" b="-0.228300" c="0.228300" d="0.299888" tx="75.7845" ty="138.8874"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.340073" b="-0.162493" c="0.162493" d="0.340073" tx="82.7464" ty="133.3197"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="远大腿" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.364181" b="0.097087" c="-0.097087" d="0.364181" tx="85.6506" ty="82.1917"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.348773" b="0.142867" c="-0.142867" d="0.348773" tx="86.5235" ty="85.2970"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.334550" b="0.173580" c="-0.173580" d="0.334550" tx="87.1776" ty="88.6526"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.314501" b="0.207708" c="-0.207708" d="0.314501" tx="87.9794" ty="93.9827"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.296358" b="0.232863" c="-0.232863" d="0.296358" tx="88.6297" ty="99.4461"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.322310" b="0.195371" c="-0.195371" d="0.322310" tx="87.6797" ty="99.7667"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.345967" b="0.149533" c="-0.149533" d="0.345967" tx="86.6605" ty="100.2647"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.362475" b="0.103275" c="-0.103275" d="0.362475" tx="85.7619" ty="108.7661"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.360782" b="0.109041" c="-0.109041" d="0.360782" tx="85.8675" ty="116.5888"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.361345" b="0.107159" c="-0.107159" d="0.361345" tx="85.8329" ty="124.5167"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.361048" b="0.108158" c="-0.108158" d="0.361048" tx="85.8512" ty="123.2662"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="28">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.361345" b="0.107159" c="-0.107159" d="0.361345" tx="85.8329" ty="124.5167"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.343279" b="0.155605" c="-0.155605" d="0.343279" tx="86.7876" ty="118.5912"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.319672" b="0.199658" c="-0.199658" d="0.319672" tx="87.7825" ty="112.8158"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.299382" b="0.228963" c="-0.228963" d="0.299382" tx="88.5252" ty="107.2571"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.289066" b="0.241857" c="-0.241857" d="0.289066" tx="88.8765" ty="101.8570"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.305188" b="0.221165" c="-0.221165" d="0.305188" tx="88.3204" ty="96.7021"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.323015" b="0.194203" c="-0.194203" d="0.323015" tx="87.6519" ty="91.6354"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.342531" b="0.157246" c="-0.157246" d="0.342531" tx="86.8224" ty="86.7229"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 122">
+                  <matrix><Matrix a="0.364181" b="0.097087" c="-0.097087" d="0.364181" tx="85.6506" ty="82.1917"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="远腿连杆" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.373116" b="-0.053270" c="0.053270" d="0.373116" tx="77.3909" ty="86.0609"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.376873" b="-0.004473" c="0.004473" d="0.376873" tx="77.9163" ty="88.9457"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.375661" b="0.030540" c="-0.030540" d="0.375661" tx="78.3559" ty="92.1106"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.369973" b="0.071928" c="-0.071928" d="0.369973" tx="78.9436" ty="97.1856"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.362163" b="0.104361" c="-0.104361" d="0.362163" tx="79.4577" ty="102.4293"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.372620" b="0.056641" c="-0.056641" d="0.372620" tx="78.7178" ty="103.0673"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.376888" b="0.002961" c="-0.002961" d="0.376888" tx="78.0053" ty="103.8750"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.373971" b="-0.046893" c="0.046893" d="0.373971" tx="77.4537" ty="112.6098"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.374675" b="-0.040892" c="0.040892" d="0.374675" tx="77.5145" ty="120.4075"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.374456" b="-0.042856" c="0.042856" d="0.374456" tx="77.4944" ty="128.3437"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.374573" b="-0.041814" c="0.041814" d="0.374573" tx="77.5051" ty="127.0888"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="28">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.374456" b="-0.042856" c="0.042856" d="0.374456" tx="77.4944" ty="128.3437"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.376772" b="0.009810" c="-0.009810" d="0.376772" tx="78.0894" ty="122.1651"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.371781" b="0.061910" c="-0.061910" d="0.371781" tx="78.7944" ty="116.0832"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.363607" b="0.099215" c="-0.099215" d="0.363607" tx="79.3729" ty="110.2762"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.358474" b="0.116405" c="-0.116405" d="0.358474" tx="79.6613" ty="104.7546"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.366227" b="0.089057" c="-0.089057" d="0.366227" tx="79.2090" ty="99.7909"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.372834" b="0.055214" c="-0.055214" d="0.372834" tx="78.6972" ty="94.9449"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.376719" b="0.011674" c="-0.011674" d="0.376719" tx="78.1126" ty="90.2868"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.373116" b="-0.053270" c="0.053270" d="0.373116" tx="77.3909" ty="86.0609"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="头" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="56.0000" ty="4.9360"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.374217" b="-0.044888" c="0.044888" d="0.374217" tx="55.9166" ty="8.7075"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.374026" b="-0.046455" c="0.046455" d="0.374026" tx="55.8334" ty="12.4793"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.373828" b="-0.048021" c="0.048021" d="0.373828" tx="55.7505" ty="18.2099"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.373624" b="-0.049587" c="0.049587" d="0.373624" tx="55.6678" ty="23.9408"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.373413" b="-0.051151" c="0.051151" d="0.373413" tx="55.5854" ty="24.0031"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.373171" b="-0.052889" c="0.052889" d="0.373171" tx="55.4941" ty="31.9748"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372921" b="-0.054625" c="0.054625" d="0.372921" tx="55.4032" ty="39.9470"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372662" b="-0.056360" c="0.056360" d="0.372662" tx="55.3126" ty="47.9197"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372662" b="-0.056360" c="0.056360" d="0.372662" tx="55.3126" ty="46.6828"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="11">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372662" b="-0.056360" c="0.056360" d="0.372662" tx="55.3126" ty="47.9197"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372662" b="-0.056360" c="0.056360" d="0.372662" tx="58.4333" ty="47.4447"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372662" b="-0.056360" c="0.056360" d="0.372662" tx="58.4333" ty="48.7331"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372662" b="-0.056360" c="0.056360" d="0.372662" tx="58.4333" ty="47.4447"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372662" b="-0.056360" c="0.056360" d="0.372662" tx="57.6494" ty="47.5379"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372662" b="-0.056360" c="0.056360" d="0.372662" tx="56.8677" ty="47.6481"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372662" b="-0.056360" c="0.056360" d="0.372662" tx="56.0887" ty="47.7754"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="30" keyMode="9728" duration="10">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372662" b="-0.056360" c="0.056360" d="0.372662" tx="55.3126" ty="47.9197"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.372905" b="-0.054733" c="0.054733" d="0.372905" tx="55.3975" ty="42.5454"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.373140" b="-0.053106" c="0.053106" d="0.373140" tx="55.4827" ty="37.1715"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.373368" b="-0.051477" c="0.051477" d="0.373368" tx="55.5682" ty="31.7980"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.373589" b="-0.049847" c="0.049847" d="0.373589" tx="55.6540" ty="26.4248"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.373803" b="-0.048217" c="0.048217" d="0.373803" tx="55.7401" ty="21.0521"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.374010" b="-0.046585" c="0.046585" d="0.374010" tx="55.8265" ty="15.6797"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.374210" b="-0.044953" c="0.044953" d="0.374210" tx="55.9131" ty="10.3076"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 10">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="56.0000" ty="4.9360"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="胸" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="15.7360"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="19.4466"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="23.1572"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="28.8261"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728" duration="3">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="34.4950"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="42.3972"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="50.2993"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="58.2015"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="56.9646"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="11">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="58.2015"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.376753" b="-0.010524" c="0.010524" d="0.376753" tx="62.0155" ty="56.6762"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.376753" b="-0.010524" c="0.010524" d="0.376753" tx="62.0155" ty="57.9646"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.376753" b="-0.010524" c="0.010524" d="0.376753" tx="62.0155" ty="56.6762"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.376434" b="-0.018740" c="0.018740" d="0.376434" tx="61.0119" ty="57.0250"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.375935" b="-0.026947" c="0.026947" d="0.375935" tx="60.0161" ty="57.3956"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.375258" b="-0.035142" c="0.035142" d="0.375258" tx="59.0287" ty="57.7878"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="30" keyMode="9728" duration="10">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="58.2015"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="52.8933"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="47.5851"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="42.2769"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="36.9687"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="31.6606"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="26.3524"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="21.0442"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 9">
+                  <matrix><Matrix a="0.374402" b="-0.043320" c="0.043320" d="0.374402" tx="58.0500" ty="15.7360"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="腹" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="60.3860"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="64.0966"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="67.8072"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="73.4761"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728" duration="3">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="79.1450"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="87.0472"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="94.9493"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="102.8515"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="101.6146"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="12">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="102.8515"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="104.1399"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" keyMode="9728" duration="15">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="102.8515"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="97.5433"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="92.2351"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="86.9269"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="81.6187"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="76.3106"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="71.0024"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="65.6942"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 8">
+                  <matrix><Matrix a="0.376348" b="-0.020382" c="0.020382" d="0.376348" tx="70.1000" ty="60.3860"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="胯" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="76.7860"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="80.4966"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="84.2072"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="89.8761"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728" duration="3">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="95.5450"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="103.4472"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="111.3493"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="119.2515"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="118.0146"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="28">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="119.2515"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="113.9433"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="108.6351"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="103.3269"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="98.0187"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="92.7106"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="87.4024"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="82.0942"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 118">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="68.5000" ty="76.7860"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="近脚" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="0.000000" c="-0.000000" d="0.376900" tx="45.5246" ty="164.9574"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376383" b="0.019725" c="-0.019725" d="0.376383" tx="38.9961" ty="160.9119"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.374835" b="0.039397" c="-0.039397" d="0.374835" tx="32.4903" ty="156.8759"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376383" b="0.019725" c="-0.019725" d="0.376383" tx="25.5968" ty="158.3351"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728" duration="39">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="18.7260" ty="164.9574"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.374835" b="-0.039397" c="0.039397" d="0.374835" tx="27.3864" ty="159.6731"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376383" b="-0.019725" c="0.019725" d="0.376383" tx="36.4437" ty="160.2503"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="-0.000000" c="0.000000" d="0.376900" tx="45.5246" ty="164.9574"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 123">
+                  <matrix><Matrix a="0.376900" b="0.000000" c="-0.000000" d="0.376900" tx="45.5246" ty="164.9574"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="近小腿" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.376471" b="-0.017987" c="0.017987" d="0.376471" tx="46.7057" ty="124.8515"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.371915" b="-0.061095" c="0.061095" d="0.371915" tx="35.0990" ty="122.3640"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.371599" b="-0.062992" c="0.062992" d="0.371599" tx="28.1850" ty="118.8192"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.375598" b="-0.031300" c="0.031300" d="0.375598" tx="25.0839" ty="118.9515"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728" duration="3">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.375396" b="0.033637" c="-0.033637" d="0.375396" tx="25.8737" ty="124.2630"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.376900" b="0.000335" c="-0.000335" d="0.376900" tx="22.0135" ty="124.5492"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.376551" b="-0.016226" c="0.016226" d="0.376551" tx="20.1090" ty="124.8180"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.376413" b="-0.019156" c="0.019156" d="0.376413" tx="19.7731" ty="124.8743"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.376392" b="-0.019570" c="0.019570" d="0.376392" tx="19.7256" ty="124.8824"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="28">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.376413" b="-0.019156" c="0.019156" d="0.376413" tx="19.7731" ty="124.8743"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.376438" b="-0.018646" c="0.018646" d="0.376438" tx="19.8316" ty="124.8643"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.376704" b="-0.012142" c="0.012142" d="0.376704" tx="20.5777" ty="124.7439"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.376899" b="0.000702" c="-0.000702" d="0.376899" tx="22.0558" ty="124.5442"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.376316" b="0.020975" c="-0.020975" d="0.376316" tx="24.4012" ty="124.3316"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.371541" b="-0.063333" c="0.063333" d="0.371541" tx="23.6800" ty="119.8613"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.361975" b="-0.105011" c="0.105011" d="0.361975" tx="27.9398" ty="122.5700"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.365848" b="-0.090601" c="0.090601" d="0.365848" tx="38.4806" ty="127.0782"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 121">
+                  <matrix><Matrix a="0.376471" b="-0.017987" c="0.017987" d="0.376471" tx="46.7057" ty="124.8515"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="近大腿" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.349086" b="0.142101" c="-0.142101" d="0.349086" tx="64.1114" ty="79.1420"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.289907" b="0.240847" c="-0.240847" d="0.289907" tx="66.6770" ty="81.7381"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.227023" b="0.300856" c="-0.300856" d="0.227023" tx="68.7681" ty="85.1521"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.183514" b="0.329206" c="-0.329206" d="0.183514" tx="70.0287" ty="90.8761"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728" duration="3">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.188797" b="0.326204" c="-0.326204" d="0.188797" tx="69.8819" ty="96.5296"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.118739" b="0.357707" c="-0.357707" d="0.118739" tx="71.7117" ty="104.7999"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.050534" b="0.373497" c="-0.373497" d="0.050534" tx="73.2827" ty="113.3545"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="-0.017778" b="0.376480" c="-0.376480" d="-0.017778" tx="74.6747" ty="122.1636"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="-0.007051" b="0.376834" c="-0.376834" d="-0.007051" tx="74.4678" ty="120.7681"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="28">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="-0.017778" b="0.376480" c="-0.376480" d="-0.017778" tx="74.6747" ty="122.1636"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.028163" b="0.375846" c="-0.375846" d="0.028163" tx="73.7580" ty="116.2183"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.073919" b="0.369580" c="-0.369580" d="0.073919" tx="72.7652" ty="110.3870"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.119783" b="0.357359" c="-0.357359" d="0.119783" tx="71.6861" ty="104.6718"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.166429" b="0.338164" c="-0.338164" d="0.166429" tx="70.4930" ty="99.0833"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.162502" b="0.340068" c="-0.340068" d="0.162502" tx="70.5975" ty="93.7930"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.225833" b="0.301750" c="-0.301750" d="0.225833" tx="68.8043" ty="88.3465"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.312616" b="0.210535" c="-0.210535" d="0.312616" tx="65.7997" ty="83.6136"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 120">
+                  <matrix><Matrix a="0.349086" b="0.142101" c="-0.142101" d="0.349086" tx="64.1114" ty="79.1420"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="近腿连杆" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.318304" b="0.201832" c="-0.201832" d="0.318304" tx="73.3291" ty="80.8370"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.250683" b="0.281446" c="-0.281446" d="0.250683" tx="75.3664" ty="84.0853"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.188784" b="0.326212" c="-0.326212" d="0.188784" tx="76.8940" ty="87.8224"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.148688" b="0.346331" c="-0.346331" d="0.148688" tx="77.7770" ty="93.6505"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728" duration="3">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.153473" b="0.344238" c="-0.344238" d="0.153473" tx="77.6753" ty="99.2955"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.091404" b="0.365649" c="-0.365649" d="0.091404" tx="78.9253" ty="107.5999"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.032980" b="0.375454" c="-0.375454" d="0.032980" tx="79.9778" ty="116.0463"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="-0.024559" b="0.376099" c="-0.376099" d="-0.024559" tx="80.9061" ty="124.6286"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="-0.015556" b="0.376579" c="-0.376579" d="-0.015556" tx="80.7678" ty="123.2760"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="28">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="-0.024559" b="0.376099" c="-0.376099" d="-0.024559" tx="80.9061" ty="124.6286"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.014069" b="0.376637" c="-0.376637" d="0.014069" tx="80.2945" ty="118.8483"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.052857" b="0.373175" c="-0.373175" d="0.052857" tx="79.6324" ty="113.1300"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.092311" b="0.365421" c="-0.365421" d="0.092311" tx="78.9081" ty="107.4725"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.133346" b="0.352523" c="-0.352523" d="0.133346" tx="78.0967" ty="101.8782"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.129847" b="0.353827" c="-0.353827" d="0.129847" tx="78.1684" ty="96.5912"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.187664" b="0.326857" c="-0.326857" d="0.187664" tx="76.9197" ty="91.0207"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.274945" b="0.257796" c="-0.257796" d="0.274945" tx="74.6944" ty="85.7701"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 88">
+                  <matrix><Matrix a="0.318304" b="0.201832" c="-0.201832" d="0.318304" tx="73.3291" ty="80.8370"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="副手" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375982" b="0.026291" c="-0.026291" d="0.375982" tx="23.7797" ty="55.9363"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375868" b="0.027866" c="-0.027866" d="0.375868" tx="23.1659" ty="57.1083"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375748" b="0.029440" c="-0.029440" d="0.375748" tx="22.5528" ty="58.2803"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375622" b="0.031014" c="-0.031014" d="0.375622" tx="21.9405" ty="61.4107"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375489" b="0.032587" c="-0.032587" d="0.375489" tx="21.3290" ty="64.5411"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375349" b="0.034159" c="-0.034159" d="0.375349" tx="20.7183" ty="62.0026"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375186" b="0.035906" c="-0.035906" d="0.375186" tx="20.0406" ty="67.0842"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375015" b="0.037652" c="-0.037652" d="0.375015" tx="19.3639" ty="72.1659"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.374835" b="0.039397" c="-0.039397" d="0.374835" tx="18.6882" ty="77.2476"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.374835" b="0.039397" c="-0.039397" d="0.374835" tx="18.6882" ty="76.0108"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="11">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.374835" b="0.039397" c="-0.039397" d="0.374835" tx="18.6882" ty="77.2476"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.374835" b="0.039397" c="-0.039397" d="0.374835" tx="30.6882" ty="77.2476"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.374835" b="0.039397" c="-0.039397" d="0.374835" tx="30.6882" ty="78.5360"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.374835" b="0.039397" c="-0.039397" d="0.374835" tx="30.6882" ty="77.2476"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.374835" b="0.039397" c="-0.039397" d="0.374835" tx="27.6882" ty="77.2476"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.374835" b="0.039397" c="-0.039397" d="0.374835" tx="24.6882" ty="77.2476"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.374835" b="0.039397" c="-0.039397" d="0.374835" tx="21.6882" ty="77.2476"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="30" keyMode="9728" duration="10">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.374835" b="0.039397" c="-0.039397" d="0.374835" tx="18.6882" ty="77.2476"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375004" b="0.037761" c="-0.037761" d="0.375004" tx="19.3217" ty="74.5836"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375165" b="0.036124" c="-0.036124" d="0.375165" tx="19.9560" ty="71.9196"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375319" b="0.034487" c="-0.034487" d="0.375319" tx="20.5911" ty="69.2556"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375466" b="0.032849" c="-0.032849" d="0.375466" tx="21.2271" ty="66.5917"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375606" b="0.031210" c="-0.031210" d="0.375606" tx="21.8640" ty="63.9278"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375738" b="0.029571" c="-0.029571" d="0.375738" tx="22.5017" ty="61.2640"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375864" b="0.027931" c="-0.027931" d="0.375864" tx="23.1403" ty="58.6001"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 116">
+                  <matrix><Matrix a="0.375982" b="0.026291" c="-0.026291" d="0.375982" tx="23.7797" ty="55.9363"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="副前臂" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.133065" b="0.352629" c="-0.352629" d="-0.133065" tx="64.8909" ty="67.2146"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.175416" b="0.333591" c="-0.333591" d="-0.175416" tx="63.3337" ty="71.4014"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.215416" b="0.309273" c="-0.309273" d="-0.215416" tx="61.4102" ty="75.4747"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.252095" b="0.280182" c="-0.280182" d="-0.252095" tx="59.1460" ty="81.3250"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.284509" b="0.247201" c="-0.247201" d="-0.284509" tx="56.5920" ty="86.9247"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.311895" b="0.211601" c="-0.211601" d="-0.311895" tx="53.8259" ty="86.5443"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.335927" b="0.170900" c="-0.170900" d="-0.335927" tx="50.6269" ty="93.6109"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.353309" b="0.131249" c="-0.131249" d="-0.353309" tx="47.4451" ty="100.2304"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.364788" b="0.094782" c="-0.094782" d="-0.364788" tx="44.4273" ty="106.4351"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.364788" b="0.094782" c="-0.094782" d="-0.364788" tx="44.4273" ty="105.1983"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="11">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.364788" b="0.094782" c="-0.094782" d="-0.364788" tx="44.4273" ty="106.4351"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.375253" b="-0.035193" c="0.035193" d="-0.375253" tx="47.9357" ty="108.1536"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.375253" b="-0.035193" c="0.035193" d="-0.375253" tx="47.9357" ty="109.4420"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.375253" b="-0.035193" c="0.035193" d="-0.375253" tx="47.9357" ty="108.1536"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.376892" b="0.002503" c="-0.002503" d="-0.376892" tx="47.4354" ty="107.9635"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.375206" b="0.035694" c="-0.035694" d="-0.375206" tx="46.6117" ty="107.5898"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.371053" b="0.066128" c="-0.066128" d="-0.371053" tx="45.5866" ty="107.0751"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="30" keyMode="9728" duration="10">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.364788" b="0.094782" c="-0.094782" d="-0.364788" tx="44.4273" ty="106.4351"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.354189" b="0.128856" c="-0.128856" d="-0.354189" tx="47.2503" ty="102.7298"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.338454" b="0.165839" c="-0.165839" d="-0.338454" tx="50.2250" ty="98.6627"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.316920" b="0.203998" c="-0.203998" d="-0.316920" tx="53.2320" ty="94.2036"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.289439" b="0.241410" c="-0.241410" d="-0.289439" tx="56.1432" ty="89.3580"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.256398" b="0.276249" c="-0.276249" d="-0.256398" tx="58.8413" ty="84.1659"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.218613" b="0.307021" c="-0.307021" d="-0.218613" tx="61.2340" ty="78.6929"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.177136" b="0.332680" c="-0.332680" d="-0.177136" tx="63.2608" ty="73.0168"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 6">
+                  <matrix><Matrix a="-0.133065" b="0.352629" c="-0.352629" d="-0.133065" tx="64.8909" ty="67.2146"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="副上臂" color="#6899BA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.374425" b="0.043120" c="-0.043120" d="0.374425" tx="56.2731" ty="33.9228"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.371533" b="0.063379" c="-0.063379" d="0.371533" tx="56.4626" ty="37.3817"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.366711" b="0.087045" c="-0.087045" d="0.366711" tx="56.7035" ty="40.8091"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.359337" b="0.113712" c="-0.113712" d="0.359337" tx="57.0010" ty="46.1734"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.348832" b="0.142723" c="-0.142723" d="0.348832" tx="57.3582" ty="51.5293"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.334762" b="0.173171" c="-0.173171" d="0.334762" tx="57.7741" ty="51.2234"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.314735" b="0.207354" c="-0.207354" d="0.314735" tx="58.2980" ty="58.8136"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.290286" b="0.240390" c="-0.240390" d="0.290286" tx="58.8730" ty="66.4520"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.262058" b="0.270886" c="-0.270886" d="0.262058" tx="59.4801" ty="74.1528"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.262058" b="0.270886" c="-0.270886" d="0.262058" tx="59.4801" ty="72.9160"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728" duration="11">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.262058" b="0.270886" c="-0.270886" d="0.262058" tx="59.4801" ty="74.1528"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.288661" b="0.242339" c="-0.242339" d="0.288661" tx="60.9855" ty="72.9898"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.288661" b="0.242339" c="-0.242339" d="0.288661" tx="60.9855" ty="74.2782"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.288661" b="0.242339" c="-0.242339" d="0.288661" tx="60.9855" ty="72.9898"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="27" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.285437" b="0.246129" c="-0.246129" d="0.285437" tx="60.5272" ty="73.2832"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.279531" b="0.252816" c="-0.252816" d="0.279531" tx="60.1337" ty="73.5689"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.271637" b="0.261280" c="-0.261280" d="0.271637" tx="59.7875" ty="73.8567"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="30" keyMode="9728" duration="10">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.262058" b="0.270886" c="-0.270886" d="0.262058" tx="59.4801" ty="74.1528"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.288624" b="0.242383" c="-0.242383" d="0.288624" tx="58.9103" ty="69.0315"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="41" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.311911" b="0.211577" c="-0.211577" d="0.311911" tx="58.3675" ty="63.9655"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.331359" b="0.179595" c="-0.179595" d="0.331359" tx="57.8677" ty="58.9440"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.346743" b="0.147726" c="-0.147726" d="0.346743" tx="57.4235" ty="53.9511"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.358206" b="0.117226" c="-0.117226" d="0.358206" tx="57.0424" ty="48.9689"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="45" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.366202" b="0.089160" c="-0.089160" d="0.366202" tx="56.7260" ty="43.9796"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.371375" b="0.064299" c="-0.064299" d="0.371375" tx="56.4716" ty="38.9681"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="47" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 4">
+                  <matrix><Matrix a="0.374425" b="0.043120" c="-0.043120" d="0.374425" tx="56.2731" ty="33.9228"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

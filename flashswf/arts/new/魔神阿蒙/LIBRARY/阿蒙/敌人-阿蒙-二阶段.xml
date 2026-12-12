@@ -67,7 +67,24 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[攻击欲望 = 3;
+                <script><![CDATA[
+// ── 难度档缺省 ────────────────────────────────────────────────
+// 关卡出怪会传 <难度档>；修改器 / 竞技场直接刷怪不带参数。
+// 没有参数时按 Lv16 全量数值处理（血量/攻击/防御/魔抗 + 光环都走 Lv16 这档）。
+if(难度档 == undefined || 难度档 == ""){
+	难度档 = "Lv16";
+}
+攻击欲望 = 3;
+
+// ── 灼烧光环 DOT：射程/伤害由 <难度数值> 对应阶段块提供 ──────────────
+// 数值只写在 data/enemy_properties/魔神阿蒙.xml 的 档位+阶段 块里，
+// 由 org.flashNight.arki.unit.MagamiFixedStats 在 初始化敌人模板() 时写进本对象。
+// 下面只是「该档没配光环」时的兜底，避免整圈消失；有配的会被覆盖。
+if(!(光环射程 > 0)){ 光环射程 = 250; }
+if(!(光环伤害 > 0)){ 光环伤害 = 360; }
+光环间隔 = 30;
+光环伤害类型 = "真伤";
+光环击倒率 = 10000;
 
 免疫击退 = true;
 
@@ -589,6 +606,19 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="120" duration="7" keyMode="9728">
               <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="DOT光环" color="#FF6600">
+          <frames>
+            <DOMFrame index="0" duration="127" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/光环" name="DOT光环">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>

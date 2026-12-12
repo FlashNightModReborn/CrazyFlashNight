@@ -18,6 +18,9 @@ PREFIX = 'Codex/Wings/'
 DONOR = ROOT / 'flashswf/arts/new/素材库-诺亚新敌人/LIBRARY'
 DONOR_ROOT = '闪6特工/Symbol 776'
 STAND = '闪6特工/MovieClip/sprite 854'
+WALK = '闪6特工/MovieClip/sprite 855'
+WALK_SYMBOL = PREFIX + 'CF7/' + WALK
+WALK_PARTS = tuple(PREFIX + '分件/' + str(cid) + '-走姿' for cid in (847, 848, 858, 860))
 SPECIAL = '闪6特工/MovieClip/sprite 856'
 COMBO = '闪6特工/MovieClip/sprite 861'
 DEATH = '闪6特工/MovieClip/sprite 865'
@@ -56,7 +59,8 @@ def sha(path):
 
 
 def build_inputs():
-    paths = [HERE / 'build.py', HERE / 'vector.py', HERE / 'WingsAI.as', HERE / 'environment-role.source.json',
+    paths = [HERE / 'build.py', HERE / 'vector.py', HERE / 'WingsAI.as', HERE / 'WingsWalk.as',
+             HERE / 'environment-role.source.json',
              ROOT / 'tools/cf6-manman-assets/build.py', ROOT / 'tools/cf6-zombie-assets/build.py',
              ROOT / 'tools/gamma-echo-assets/build.py',
              ROOT / 'tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py',
@@ -84,12 +88,29 @@ def bind_weapon_instances(root):
                     inst.attrib.pop('loop', None)
 
 
-def build_symbols():
+def walk_symbols(source):
+    """Re-use the native walk artwork in the guarded owner, independent of the agent rig."""
+    symbols = {}
+    for name in (WALK_SYMBOL, *WALK_PARTS):
+        root = E.parse(str(source / 'LIBRARY' / (name + '.xml')), PARSER).getroot()
+        if (root.get('name') != name or any(key.startswith('linkage') for key in root.attrib)
+                or root.xpath('.//x:Actionscript | .//x:BitmapFill | .//x:DOMBitmapInstance', namespaces=NS)):
+            raise ValueError('Expected local, script-free walk vectors: ' + name)
+        symbols[name] = root
+    frames = symbols[WALK_SYMBOL].findall('./x:timeline/x:DOMTimeline/x:layers/x:DOMLayer/x:frames/x:DOMFrame', NS)
+    if len(frames) != 40 or any(f.get('index') != str(i) or f.get('duration', '1') != '1'
+                                or len(f.findall('x:elements/x:DOMSymbolInstance', NS)) != 17
+                                for i, f in enumerate(frames)):
+        raise ValueError('Expected four ten-frame steps with 17 placements per frame')
+    return symbols
+
+
+def build_symbols(walk_source=OWNER):
     common.verify_input()
     timelines = json.loads((ARCHIVE / 'reference/timelines.json').read_text(encoding='utf8'))
     root_name, stand_name, death_name = PREFIX + LINKAGE, PREFIX + '动作/站立', PREFIX + '动作/死亡'
     mapped = {'闪6特工/人物服装/shape ' + str(old): PREFIX + '分件/' + str(cid) for old, cid in PART_MAP.items()}
-    mapped.update({DONOR_ROOT: root_name, STAND: stand_name, DEATH: death_name, WEAPON: WEAPON_NAME})
+    mapped.update({DONOR_ROOT: root_name, STAND: stand_name, WALK: WALK_SYMBOL, DEATH: death_name, WEAPON: WEAPON_NAME})
     replacements = set(mapped) - {DONOR_ROOT}
     generated, source_rows, pending, originals = {}, [], [DONOR_ROOT], {}
     while pending:
@@ -212,7 +233,12 @@ stop();''')
             if outgoing['type'] != '魔法' or outgoing['element'] != '能' or outgoing['powerMultiplier'] != 0.45:
                 raise ValueError('Unknown Wings energy profile')
             role_script = 'wingsEnvironmentRole={damageMultiplier:0.45,damageType:"魔法",element:"能"};'
-            script.text = E.CDATA((script.text or '') + '\n' + role_script + '\n' + (HERE / 'WingsAI.as').read_text(encoding='utf-8-sig'))
+            # Install the unit-specific level initializer before the template caches speed getters.
+            init = '初始化敌人模板();'
+            if script.text.count(init) != 1:
+                raise ValueError('Donor template entry changed')
+            walk_init = (HERE / 'WingsWalk.as').read_text(encoding='utf-8-sig')
+            script.text = E.CDATA(script.text.replace(init, walk_init + init) + '\n' + role_script + '\n' + (HERE / 'WingsAI.as').read_text(encoding='utf-8-sig'))
             shadow_inst = root.find('.//x:DOMSymbolInstance[@libraryItemName="' + mapped[SHADOW] + '"]', NS)
             shadow_frame = shadow_inst.getparent().getparent()
             shadow_frames = shadow_frame.getparent()
@@ -227,7 +253,7 @@ stop();''')
             for inst in root.findall('.//x:DOMSymbolInstance', NS):
                 ref = inst.get('libraryItemName')
                 if ref in {mapped[s] for s in (STAND, SPECIAL, COMBO, DEATH,
-                    '闪6特工/MovieClip/sprite 855', '闪6特工/MovieClip/跑步', '闪6特工/MovieClip/sprite 862',
+                    WALK, '闪6特工/MovieClip/跑步', '闪6特工/MovieClip/sprite 862',
                     '闪6特工/MovieClip/sprite 863', '闪6特工/MovieClip/起身')}:
                     inst.set('name', 'man')
                 if ref == death_name:
@@ -249,16 +275,43 @@ stop();''')
                 script='onClipEvent(enterFrame){ _parent.wingsTick(); }')
             root.find('x:timeline/x:DOMTimeline/x:layers', NS).insert(0, native.layer('私有控制器', [native.frame(duration=125, elements=[driver])]))
         generated[new_name] = root
+    walk = walk_symbols(walk_source)
+    generated.update(walk)
+    refs = {i.get('libraryItemName') for root in walk.values() for i in root.findall('.//x:DOMSymbolInstance', NS)}
+    if not set(WALK_PARTS) <= refs <= generated.keys():
+        raise ValueError('Missing walk parts or unresolved references: ' + str(refs - generated.keys()))
     for root in generated.values():
         bind_weapon_instances(root)
     return generated, root_name, sorted(source_rows, key=lambda row: row['path'])
 
 
-def import_assets():
+def check_shared_mount():
+    # CS6 can emit a non-standard central directory. Validate local records and CRCs
+    # using the existing XFL reader, without rewriting an already mounted shared FLA.
+    members = common.read_fla_members(ROOT / 'flashswf/arts/things-new.fla')
+    member = 'LIBRARY/' + ANCHOR + '.xml'
+    doc = E.fromstring(members['DOMDocument.xml'], PARSER)
+    entry = E.fromstring(members['LIBRARY/things-new.xml'], PARSER)
+    includes = doc.findall('x:symbols/x:Include[@href="' + ANCHOR + '.xml"]', NS)
+    instances = entry.findall('.//x:DOMFrame[@index="3"]//x:DOMSymbolInstance[@libraryItemName="' + ANCHOR + '"]', NS)
+    if member not in members and not includes and not instances:
+        return False
+    if len(includes) != 1 or len(instances) != 1 or member not in members:
+        raise ValueError('Missing or duplicate Wings shared-library mount')
+    anchor = E.fromstring(members[member], PARSER)
+    if (anchor.get('linkageImportForRS') != 'true' or anchor.get('linkageIdentifier') != ANCHOR
+            or anchor.get('linkageURL') != 'flashswf/arts/new/' + ANCHOR + '.swf'):
+        raise ValueError('Existing shared-library import differs')
+    return True
+
+
+def import_assets(walk_source=OWNER):
     native.guard_overwrite_allowed(False)
-    generated, root_name, donors = build_symbols()
+    generated, root_name, donors = build_symbols(walk_source)
     native.guard_overwrite_allowed(False)
     audio_receipt=audio.apply(generated,OWNER,native.make_sparse_layer)
+    if not check_shared_mount():
+        common.mount_shared_library()
     outputs = common.write_workspace(generated, root_name)
     manifest = {'schema': native.MANIFEST_SCHEMA, 'owner': OWNER.relative_to(ROOT).as_posix(),
         'approvedInput': ARCHIVE.relative_to(ROOT).as_posix(), 'nativeSymbolCount': len(outputs), 'buildInputs': build_inputs(),
@@ -266,7 +319,6 @@ def import_assets():
         'projectFiles': [{'path': p, 'sha256': sha(OWNER / p), 'bytes': (OWNER / p).stat().st_size} for p in native.PROJECT_FILES]}
     manifest['audio']=audio_receipt
     (HERE / 'native-manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf8', newline='\n')
-    common.mount_shared_library()
 
 
 def check():
@@ -274,6 +326,9 @@ def check():
     manifest = json.loads((HERE / 'native-manifest.json').read_text(encoding='utf8'))
     audio.check(manifest,OWNER)
     failures = native.workspace_identity_failures(manifest)
+    if not check_shared_mount():
+        failures.append('Wings not mounted in things-new.fla')
+    walk_symbols(OWNER)
     if manifest.get('buildInputs') != build_inputs():
         failures.append('Build recipe changed; perform protected regeneration')
     for row in manifest['donor']['members']:
@@ -290,7 +345,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--import-approved', action='store_true')
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--walk-source', type=Path,
+                        help='Reviewed Wings XFL directory for replacing only the five walk symbols')
     args = parser.parse_args()
+    if args.walk_source and not args.import_approved:
+        parser.error('--walk-source requires --import-approved')
     if args.import_approved:
-        import_assets()
+        import_assets(args.walk_source or OWNER)
     check()
