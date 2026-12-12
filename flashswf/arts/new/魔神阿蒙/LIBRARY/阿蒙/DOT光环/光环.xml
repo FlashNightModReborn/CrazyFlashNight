@@ -190,18 +190,29 @@ onClipEvent(enterFrame){
       弹.区域定位area = 环.判定框;
       _root.子弹区域shoot传递(弹);
    } else {
-      // 大半径：矩形与椭圆误差太大，改为逐目标锁定（只索敌一次）
-      var 名单 = _root.范围内敌人列表(宿主, 射程, 环.Z半轴, 8);
+      // 大半径：矩形与椭圆误差太大，改为逐目标锁定（只索敌一次）。
+      // 注意：范围缓存 findInRange 以「宿主包围盒左边缘」为原点，直接用会整体偏左
+      // （左边多半截、右边少半截）。这里按左半框加宽窗口，再以中心做椭圆精筛。
+      var 左半框 = 0;
+      if(宿主.aabbCollider != undefined){ 左半框 = 宿主._x - 宿主.aabbCollider.left; }
+      if(!(左半框 > 0)){ 左半框 = 0; }
+      var 名单 = _root.范围内敌人列表(宿主, 射程 + 左半框 + 40, 环.Z半轴, 16);
       var 数量 = 名单.length;
-      for(var i = 0; i < 数量; i++){
+      var 已发 = 0;
+      for(var i = 0; i < 数量 && 已发 < 8; i++){
          var 目标 = _root.gameworld[名单[i]];
          if(目标 == undefined || !(目标.hp > 0) || 目标.area == undefined){ continue; }
+         // 以光环中心为准的椭圆范围（视觉就是椭圆，别用矩形）
+         var 比X = (目标._x - 宿主._x) / 射程;
+         var 比Z = (目标.Z轴坐标 - 宿主.Z轴坐标) / 环.Z半轴;
+         if(比X * 比X + 比Z * 比Z > 1){ continue; }
          var 单发 = _root.对象浅拷贝(弹);
          单发.shootX = 目标._x;
          单发.shootY = 目标._y;
          单发.shootZ = 目标.Z轴坐标;
          单发.区域定位area = 目标.area;
          _root.子弹区域shoot传递(单发);
+         已发++;
       }
    }
 }]]></script>
