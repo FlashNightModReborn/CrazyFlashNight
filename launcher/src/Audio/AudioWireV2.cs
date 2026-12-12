@@ -1000,7 +1000,7 @@ namespace CF7Launcher.Audio
                 || variant == 'b';
         }
 
-        private static bool IsCanonicalRequestId(string value)
+        internal static bool IsCanonicalRequestId(string value)
         {
             if (string.IsNullOrEmpty(value)) return false;
             int byteCount;

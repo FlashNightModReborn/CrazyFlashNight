@@ -23,15 +23,15 @@
     // 各模式自己的卡片集 / preview 逻辑。结构先就位，避免把模式硬编进单一卡片列表。
     var ARENA_MODES = [
         { id: 'standard', label: '标准模式' },
-        { id: 'custom', label: '定制赛' },
         // 堕落模式（Phase 2）：势力主题固定挑战。每张卡 = 一个势力，对手全部从该势力 roster
         // 采样怪物 roster（复用 Phase1 的 roster 入场通路，AS2 零改动——合成 expr 只为过校验）。
         // 需 arena-meta-rosters.js 已载（rostersAvailable）才显示该 tab；
-        // QA harness 未载 → buildModeTabs 跳过本项 → 仅标准模式，行为/卡数不变。
+        // QA harness 未载 → buildModeTabs 跳过本项 → 仅标准/定制，行为/卡数不变。
         { id: 'fallen', label: '堕落模式', requiresRosters: true },
-        // 爬升模式（Phase 3）：势力主题无限爬升 + 奖池押注（拿钱/续战走战斗内压力板位置决策）。
+        // 爬升模式（Phase 3）：势力主题爬升挑战 + 奖池押注（拿钱/续战走战斗内压力板位置决策）。
         // 复用势力卡（与堕落同源），进场发 mode="escalation" + 该势力单位池；战斗循环全在 AS2 自管。
-        { id: 'escalation', label: '爬升模式', requiresRosters: true }
+        { id: 'escalation', label: '爬升模式', requiresRosters: true },
+        { id: 'custom', label: '定制赛' }
     ];
 
     // ════════════════════════════════════════════════════════════════════════════
@@ -113,9 +113,19 @@
 
         S._density = new Workbench.GridDensityController({ panelId: 'arena', compactClass: 'arena-grid-compact' });
         S._densityToggle = S._density.createToggle();
-        S._densityToggle.setAttribute('aria-label', '挑战目录布局');
+        S._densityToggle.setAttribute('aria-label', '挑战卡片视图密度');
         var densityLabel = S._densityToggle.querySelector('.item-grid-mode-label');
         if (densityLabel) densityLabel.textContent = '密度';
+        var fullDensityBtn = S._densityToggle.querySelector('[data-layout-mode="full"]');
+        if (fullDensityBtn) {
+            fullDensityBtn.title = '详细视图：2 列大卡，显示完整阵容头像与数值说明';
+            fullDensityBtn.setAttribute('aria-label', '详细卡片视图');
+        }
+        var compactDensityBtn = S._densityToggle.querySelector('[data-layout-mode="compact"]');
+        if (compactDensityBtn) {
+            compactDensityBtn.title = '紧凑视图：3 列速览，一屏查看更多挑战合约';
+            compactDensityBtn.setAttribute('aria-label', '紧凑卡片视图');
+        }
         S._shell.addHeaderAction(S._densityToggle);
 
         S._helpAction = new WorkbenchComponents.HelpAction({ shell: S._shell, spec: helpSpec() });
@@ -201,11 +211,12 @@
             kicker: '地下拳场',
             title: '生死合约帮助',
             ariaLabel: '生死合约帮助',
-            message: '左侧悬赏板点击卡片选中挑战，右栏持续预览阵容、等级带、押金与奖金；'
-                + '「⚔ 签下生死状」是唯一确认入口，已选中卡片上按 Enter/Space 等价触发。'
-                + '「↻ 换一批」只重抽选中挑战的对手（免费），新对手到达前该卡不可确认；'
-                + '「↻ 全部重抽」重抽当前模式全部卡片并清空选择。'
-                + '方向键在目录中上下移动选择。堕落/爬升按势力出卡，对手为本地采样的真实兵种阵容。',
+            message: '基本操作：在左侧悬赏板点选挑战卡片，右侧实时预览对手阵容、等级带、押金与奖金；'
+                + '点击「签下生死状」（或在已选中卡片上按 Enter / Space）即可开战。\n'
+                + '重抽与键盘：「↻ 换一批」免费重抽当前选中卡的对手；「↻ 全部重抽」刷新当前模式所有挑战；'
+                + '目录内可用方向键 / Home / End 移动选择。\n'
+                + '模式说明：标准模式含 10 档悬赏与 2 项高倍死线警报；堕落模式按势力迎战固定编制小队；'
+                + '爬升模式押金入场、逐波叠奖，可在场内抉择撤离领奖或继续迎战；定制赛可自由编排双方阵容与战场参数。',
             actions: [
                 { id: 'close', label: '知道了', primary: true, audioCue: 'back' }
             ]
@@ -222,7 +233,7 @@
         var id = (typeof mode === 'string') ? mode : mode.id;
         if (id === 'standard') return true;
         if (id === 'custom') return true;
-        if (!rostersAvailable() || S._knownEnemyCount <= 0) return false;
+        if (!rostersAvailable()) return false;
         return ArenaChallengeBrowser.buildFallenCards().length > 0;
     }
 
@@ -481,10 +492,10 @@
     function showCustomResultView() {
         ArenaCustomEditor.closeCustomSelectMenus();
         if (S._customEditorScope) S._customEditorScope.deactivate('view-result');
-        ArenaResult.renderCustomResultView();
         S._gridViewEl.hidden = true;
         S._customResultViewEl.hidden = false;
         S._customEditorViewEl.hidden = true;
+        ArenaResult.renderCustomResultView();
         if (S._customResultScope) S._customResultScope.activate({ underlay: [] });
         PanelTooltip.hide();
         ArenaCore.hideToast();

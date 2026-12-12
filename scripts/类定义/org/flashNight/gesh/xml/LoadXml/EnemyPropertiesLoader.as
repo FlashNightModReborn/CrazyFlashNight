@@ -59,6 +59,7 @@ class org.flashNight.gesh.xml.LoadXml.EnemyPropertiesLoader extends BaseXMLLoade
                 mergeFn:      ListLoader.dictMerge(),
                 initialValue: {}
             }).then(function(result:Object):Void {
+                self.expandAliases(result);
                 self.combinedData = result;
                 if (onLoadHandler != null) onLoadHandler(self.combinedData);
             }).onCatch(function(reason:Object):Void {
@@ -68,6 +69,38 @@ class org.flashNight.gesh.xml.LoadXml.EnemyPropertiesLoader extends BaseXMLLoade
         }, function():Void {
             if (onErrorHandler != null) onErrorHandler();
         });
+    }
+
+    /**
+     * 别名展开：条目用 <别名>a,b</别名> 声明共享同一份数据的兵种键（如双阶段单位的两套 linkage）。
+     * 已存在的键不覆盖，未声明别名的条目不做任何处理。
+     */
+    private function expandAliases(data:Object):Void {
+        var sources:Array = [];
+        for (var key:String in data) {
+            var entry:Object = data[key];
+            if (entry != null && entry.别名 != null) sources.push(key);
+        }
+        for (var i:Number = 0; i < sources.length; i++) {
+            var entry:Object = data[sources[i]];
+            var aliases:Array = String(entry.别名).split(",");
+            for (var j:Number = 0; j < aliases.length; j++) {
+                var alias:String = stripSpaces(aliases[j]);
+                if (alias == "" || data[alias] != null) continue;
+                data[alias] = entry;
+            }
+        }
+    }
+
+    private function stripSpaces(value:String):String {
+        var s:String = String(value);
+        while (s.length > 0 && isSpaceCode(s.charCodeAt(0))) s = s.substr(1);
+        while (s.length > 0 && isSpaceCode(s.charCodeAt(s.length - 1))) s = s.substr(0, s.length - 1);
+        return s;
+    }
+
+    private function isSpaceCode(code:Number):Boolean {
+        return code == 32 || code == 9 || code == 10 || code == 13;
     }
 
     /**

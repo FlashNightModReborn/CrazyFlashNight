@@ -57,7 +57,7 @@ class org.flashNight.arki.scene.BattleDoorInput {
         var snapshot:Object = cell.snapshot;
         var scene:Number = WorldLightingBridge.sceneNumber();
         if (cell.passiveActive !== true || cell.bound !== true || cell.doorCarryVersion !== 1
-                || !cell.isInputAdmitted() || _root.暂停 || _root.全鼠标控制
+                || !cell.isInputAdmitted() || _root.暂停
                 || world.__stageIntroExecutionHeld === true || world.__combatAdmitted === false
                 || !ordinaryActor(actor) || !PlayerSceneLifecycle.isReady(gate) || gate.published !== true
                 || !uintField(scene,1)
@@ -217,7 +217,7 @@ class org.flashNight.arki.scene.BattleDoorInput {
         var keys:Array=t.descriptor.keys;
         if (actor.左键 !== keys[0] || actor.右键 !== keys[1] || actor.上键 !== keys[2]
                 || actor.下键 !== keys[3] || _root.奔跑键 !== keys[4]) return rejectControl(t,frame,"keys_changed");
-        if (!admitted || !cell.isInputAdmitted() || _root.暂停 || _root.全鼠标控制
+        if (!admitted || !cell.isInputAdmitted() || _root.暂停
                 || !started(gate)
                 || world.__stageIntroExecutionHeld === true || world.__combatAdmitted === false
                 || !PlayerSceneLifecycle.isReady(gate)) {
@@ -258,7 +258,7 @@ class org.flashNight.arki.scene.BattleDoorInput {
         if (t == null || t.frame !== frame || t.target !== _root.gameworld.__playerSceneGate
                 || actor == null || t.targetActor !== actor.__playerSceneActorIdentity || actor !== _root.gameworld[_root.控制目标]) return null;
         var cell:Object=_root.GameInput;
-        if (!cell.isInputAdmitted() || _root.暂停 || _root.全鼠标控制 || cell.snapshot.systemFrame !== frame
+        if (!cell.isInputAdmitted() || _root.暂停 || cell.snapshot.systemFrame !== frame
                 || cell.snapshot.keyboardEpoch !== t.epoch || cell.battleDoor !== t.wire
                 || cell.sessionId !== t.session || cell.connectionIncarnation !== t.connection
                 || KeyManager.getKeySettingsRevision() !== t.keyRevision) return null;

@@ -1353,7 +1353,7 @@ class org.flashNight.arki.scene.StageManager {
         }
     }
 
-    /** 旧共享场景门保留方向/鼠标命中语义；受理统一交给 nextStage。 */
+    /** 共享场景门沿用键盘方向、空间与身份准入；受理统一交给 nextStage。 */
     public function bindStageExit(world:MovieClip):Void {
         var door:MovieClip=world.门1;
         if(door==undefined) return;
@@ -1361,25 +1361,6 @@ class org.flashNight.arki.scene.StageManager {
         var worldIdentity:Object=StageReturnFlow.worldIdentity(world);
         var keyboardExit:Object={};
         door.__battleDoorExit=keyboardExit;
-        if (_root.GameInput.passiveActive === true) {
-            door.被点击 = false;
-            if (_root.全鼠标控制) {
-                var doorIdentity:Object = {};
-                door.__cf7ExitIdentity = doorIdentity;
-                door.onPress = function():Void {
-                    var current:MovieClip = _root.gameworld;
-                    if (_root.暂停 || !_root.全鼠标控制 || current.允许通行 !== true
-                            || current.__stageReturnWorldIdentity !== worldIdentity || manager.gameworld !== current
-                            || current.门1.__cf7ExitIdentity !== doorIdentity) return;
-                    var actor:MovieClip = current[_root.控制目标];
-                    if (!(actor.hp > 0) || !this.hitTest(actor.area)) return;
-                    var point:Object = {x:0,y:0};
-                    actor.localToGlobal(point);
-                    if (this.hitTest(point.x, point.y, true) && manager.nextStage()) this.gotoAndStop(3);
-                };
-                door.useHandCursor = false;
-            }
-        }
         door.切换场景=function(entry,frame,effect,direction:String):Void {
             var current:MovieClip=_root.gameworld;
             if(current!==this._parent || current.门1 !== this || this.__battleDoorExit !== keyboardExit
@@ -1394,22 +1375,15 @@ class org.flashNight.arki.scene.StageManager {
             var input:Object = _root.GameInput;
             var passive:Boolean = input.passiveActive === true;
             var keyDown:Boolean = false;
-            if (!_root.全鼠标控制) {
-                if (passive && !_root.暂停) {
-                    keyDown=BattleDoorInput.allowsExit(actor,this,keyCode,input.getActorPress(actor,keyCode)>0,_root.server.currentFrame);
-                } else if (!passive) {
-                    keyDown=Key.isDown(keyCode) || (_root._agentHarnessActive === true
-                        && _root._agentHarnessBridge.isKeyDown(keyCode) === true);
-                }
+            if (passive && !_root.暂停) {
+                keyDown=BattleDoorInput.allowsExit(actor,this,keyCode,input.getActorPress(actor,keyCode)>0,_root.server.currentFrame);
+            } else if (!passive) {
+                keyDown=Key.isDown(keyCode) || (_root._agentHarnessActive === true
+                    && _root._agentHarnessBridge.isKeyDown(keyCode) === true);
             }
-            var requested:Boolean = _root.全鼠标控制
-                ? (!passive && this.hitTest(_root.鼠标) && this.被点击) : keyDown;
             var point:Object={x:0,y:0};actor.localToGlobal(point);
-            if(requested && this.hitTest(point.x,point.y,true)
-                    && manager.nextStage(passive && !_root.全鼠标控制 ? keyboardExit : undefined)) this.gotoAndStop(3);
-            if(_root.全鼠标控制 && this.hitTest(point.x,point.y,true)
-                    && (passive ? _root.鼠标代理.命中目标(this, false) : this.hitTest(_root.鼠标)))
-                _root.鼠标.gotoAndPlay("开门");
+            if(keyDown && this.hitTest(point.x,point.y,true)
+                    && manager.nextStage(passive ? keyboardExit : undefined)) this.gotoAndStop(3);
         };
     }
 

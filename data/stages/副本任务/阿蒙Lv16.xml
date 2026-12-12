@@ -115,6 +115,9 @@
                         <Quantity>1</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                     <Enemy id="1">
                         <Type>魔神.阿蒙.火精霊</Type>
@@ -122,6 +125,9 @@
                         <Quantity>1</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>8</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                     <Enemy id="2">
                         <Type>魔神.阿蒙.合体巨魔</Type>
@@ -130,6 +136,7 @@
                         <Level>100</Level>
                         <SpawnIndex>9</SpawnIndex>
                         <Parameters>
+                            <难度档>Lv16</难度档>
                             <待机>120000</待机>
                         </Parameters>
                     </Enemy>
@@ -140,6 +147,7 @@
                         <Level>100</Level>
                         <SpawnIndex>9</SpawnIndex>
                         <Parameters>
+                            <难度档>Lv16</难度档>
                             <待机>120000</待机>
                         </Parameters>
                     </Enemy>
@@ -149,6 +157,9 @@
                         <Quantity>1</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>9</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                     <Enemy id="5">
                         <Type>魔神.阿蒙.本体</Type>
@@ -157,6 +168,7 @@
                         <Level>100</Level>
                         <SpawnIndex>10</SpawnIndex>
                         <Parameters>
+                            <难度档>Lv16</难度档>
                             <待机>180000</待机>
                         </Parameters>
                     </Enemy>
@@ -166,6 +178,9 @@
                         <Quantity>2</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>10</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                     <Enemy id="7">
                         <Type>魔神.阿蒙.火精霊</Type>
@@ -173,6 +188,9 @@
                         <Quantity>2</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>11</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                     <Enemy id="8">
                         <Type>魔神.阿蒙.火精霊</Type>
@@ -180,6 +198,9 @@
                         <Quantity>2</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                 </EnemyGroup>
             </SubWave>
@@ -195,6 +216,9 @@
                         <Quantity>2</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                 </EnemyGroup>
             </SubWave>
@@ -210,6 +234,9 @@
                         <Quantity>7</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                 </EnemyGroup>
             </SubWave>
@@ -225,6 +252,9 @@
                         <Quantity>4</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>2</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                 </EnemyGroup>
             </SubWave>
@@ -240,6 +270,9 @@
                         <Quantity>4</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>2</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                 </EnemyGroup>
             </SubWave>
@@ -255,6 +288,9 @@
                         <Quantity>4</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                 </EnemyGroup>
             </SubWave>
@@ -271,6 +307,7 @@
                         <Level>100</Level>
                         <SpawnIndex>12</SpawnIndex>
                         <Parameters>
+                            <难度档>Lv16</难度档>
                             <待机>150000</待机>
                         </Parameters>
                     </Enemy>
@@ -288,6 +325,9 @@
                         <Quantity>2</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                     <Enemy id="1">
                         <Type>魔神.阿蒙.熔岩魔虫</Type>
@@ -295,6 +335,9 @@
                         <Quantity>2</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>9</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                 </EnemyGroup>
             </SubWave>
@@ -310,6 +353,9 @@
                         <Quantity>8</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                 </EnemyGroup>
             </SubWave>
@@ -326,6 +372,7 @@
                         <Level>100</Level>
                         <SpawnIndex>2</SpawnIndex>
                         <Parameters>
+                            <难度档>Lv16</难度档>
                             <待机>120000</待机>
                         </Parameters>
                     </Enemy>
@@ -343,6 +390,9 @@
                         <Quantity>10</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                     <Enemy id="1">
                         <Type>魔神.阿蒙.伊夫利特</Type>
@@ -351,6 +401,7 @@
                         <Level>100</Level>
                         <SpawnIndex>0</SpawnIndex>
                         <Parameters>
+                            <难度档>Lv16</难度档>
                             <待机>150000</待机>
                         </Parameters>
                     </Enemy>
@@ -360,6 +411,9 @@
                         <Quantity>5</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                 </EnemyGroup>
             </SubWave>
@@ -375,6 +429,9 @@
                         <Quantity>3</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                     <Enemy id="1">
                         <Type>魔神.阿蒙.熔岩魔虫</Type>
@@ -382,6 +439,9 @@
                         <Quantity>2</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>9</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                        </Parameters>
                     </Enemy>
                 </EnemyGroup>
             </SubWave>

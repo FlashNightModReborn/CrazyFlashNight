@@ -331,9 +331,11 @@ namespace CF7Launcher.Audio
                         error);
                     return;
                 }
-                if (!_socket.TrySendIfGen(
-                        lifecycleJson + "\0",
-                        work.ConnectionGeneration))
+                string currentBgm = AudioLifecycleWireV2.SerializeCurrentBgm(current);
+                string frames = currentBgm == null
+                    ? lifecycleJson + "\0"
+                    : lifecycleJson + "\0" + currentBgm + "\0";
+                if (!_socket.TrySendIfGen(frames, work.ConnectionGeneration))
                 {
                     return;
                 }

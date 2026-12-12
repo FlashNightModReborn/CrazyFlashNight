@@ -55,11 +55,11 @@
 
     function buildCustomEditorViewHtml() {
         return '<div class="arena-custom-editor-header">' +
-                '<button class="arena-custom-btn" type="button" data-custom-editor-action="back" data-audio-cue="back">返回配置</button>' +
+                '<button class="arena-custom-btn" type="button" id="arena-custom-editor-back" data-custom-editor-action="back" data-audio-cue="back">← 返回总览</button>' +
                 '<div class="arena-custom-editor-title-block">' +
-                    '<div class="arena-custom-editor-kicker">定制赛阵容</div>' +
+                    '<div class="arena-custom-editor-kicker">定制赛工作台</div>' +
                     '<div class="arena-custom-editor-title">配置赛程与阵容</div>' +
-                    '<div class="arena-custom-editor-meta">配置总览管理赛程与双方阵容，单方编辑页提供完整单位目录空间</div>' +
+                    '<div class="arena-custom-editor-meta">直接切换上方分页，调整双方单位、等级、参数与战场规则</div>' +
                 '</div>' +
                     '<div class="arena-custom-editor-feedback" data-feedback-host></div>' +
                     '<div class="arena-custom-editor-actions">' +
@@ -67,6 +67,12 @@
                         '<button class="arena-card-btn-enter" type="button" data-custom-editor-action="done" data-audio-cue="activate">完成</button>' +
                     '</div>' +
             '</div>' +
+            '<nav class="arena-custom-editor-tabs" aria-label="定制赛编辑器分页">' +
+                '<button class="arena-custom-editor-tab" type="button" data-custom-nav="config" data-audio-cue="select">赛程配置</button>' +
+                '<button class="arena-custom-editor-tab" type="button" data-custom-nav="blue" data-audio-cue="select">蓝方阵容</button>' +
+                '<button class="arena-custom-editor-tab" type="button" data-custom-nav="red" data-audio-cue="select">红方阵容</button>' +
+                '<button class="arena-custom-editor-tab" type="button" data-custom-nav="battle" data-audio-cue="select">战场参数</button>' +
+            '</nav>' +
             '<div class="arena-custom-editor-page arena-custom-config-page" data-custom-editor-page="config">' +
                 '<div class="arena-custom-config-panel">' +
                     '<div class="arena-custom-config-code">' +
@@ -124,8 +130,7 @@
                         '<div class="arena-custom-editor-meta" id="arena-custom-battle-editor-meta">--</div>' +
                     '</div>' +
                     '<div class="arena-custom-battle-editor-actions">' +
-                        '<button class="arena-custom-btn" type="button" data-custom-editor-action="to-config" data-audio-cue="back">返回总览</button>' +
-                        '<button class="arena-card-btn-enter" type="button" data-custom-editor-action="done" data-audio-cue="activate">完成</button>' +
+                        '<button class="arena-custom-btn" type="button" data-custom-editor-action="to-config" data-audio-cue="back">← 返回配置</button>' +
                     '</div>' +
                 '</div>' +
                 '<div class="arena-custom-battle-params arena-custom-battle-params-editor" id="arena-custom-battle-params">' +
@@ -183,7 +188,7 @@
                 '<div class="arena-custom-side-panel">' +
                     '<div class="arena-custom-roster-panel arena-custom-roster-active" id="arena-custom-active-roster-panel" data-side="blue">' +
                         '<div class="arena-custom-roster-head">' +
-                            '<button class="arena-custom-roster-tab" type="button" data-custom-editor-action="to-config" data-audio-cue="back">返回总览</button>' +
+                            '<button class="arena-custom-roster-tab" type="button" data-custom-editor-action="to-config" data-audio-cue="back">← 返回配置</button>' +
                             '<span class="arena-custom-roster-head-count" id="arena-custom-active-roster-count">--</span>' +
                         '</div>' +
                         '<div class="arena-custom-roster-list" id="arena-custom-active-roster"></div>' +
@@ -602,6 +607,16 @@
         });
     }
 
+    function updateCustomRangeProgress(input) {
+        if (!input) return;
+        var min = Number(input.min);
+        var max = Number(input.max);
+        var val = Number(input.value);
+        if (isNaN(min) || isNaN(max) || max <= min || isNaN(val)) return;
+        var pct = Math.max(0, Math.min(100, Math.round((val - min) * 100 / (max - min))));
+        input.style.setProperty('--range-pct', pct + '%');
+    }
+
     function renderCustomBattleParams() {
         if (!S._el) return;
         var editor = ensureCustomEditorState();
@@ -625,6 +640,7 @@
             distance.max = ArenaCustomMatchCode.MAX_SPAWN_DISTANCE;
             distance.step = 10;
             distance.value = editor.spawnDistance;
+            updateCustomRangeProgress(distance);
         }
         if (distanceValue) distanceValue.textContent = editor.spawnDistance + ' px';
         renderCustomPresetButtons('#arena-custom-spawn-distance-presets', 'spawnDistance', CUSTOM_SPAWN_DISTANCE_PRESETS, editor.spawnDistance);
@@ -637,6 +653,7 @@
             timeout.max = 600;
             timeout.step = 10;
             timeout.value = timeoutSeconds;
+            updateCustomRangeProgress(timeout);
         }
         if (timeoutValue) timeoutValue.textContent = timeoutSeconds + ' 秒';
         renderCustomPresetButtons('#arena-custom-timeout-presets', 'timeoutFrames', CUSTOM_TIMEOUT_PRESETS, editor.timeoutFrames);
@@ -660,6 +677,7 @@
             spacing.max = ArenaCustomMatchCode.MAX_FORMATION_SPACING;
             spacing.step = 2;
             spacing.value = editor.formationSpacing;
+            updateCustomRangeProgress(spacing);
         }
         if (spacingValue) spacingValue.textContent = editor.formationSpacing + ' px';
     }
@@ -1023,7 +1041,7 @@
                         '<span class="arena-custom-side-title">玩家</span>' +
                         '<span class="arena-custom-side-count">当前存档</span>' +
                     '</div>' +
-                    '<span class="arena-custom-side-roster">使用当前角色、装备、技能和操作</span>' +
+                    '<div class="arena-custom-side-player-desc">使用当前出战角色、已穿戴装备与技能配置亲手迎战。</div>' +
                 '</div>' +
                 '<div class="arena-custom-vs-mark">VS</div>' +
                 '<div class="arena-custom-side arena-custom-side-red">' +
@@ -1031,7 +1049,7 @@
                         '<span class="arena-custom-side-title">怪物</span>' +
                         '<span class="arena-custom-side-count">' + enemyCount + ' 单位</span>' +
                     '</div>' +
-                    '<span class="arena-custom-side-roster">' + ArenaCore.escapeHtml(summarizeCustomRoster(parsed.enemyRoster)) + '</span>' +
+                    buildCustomRosterChipsHtml(parsed.enemyRoster) +
                     '<button class="arena-custom-side-edit" type="button" data-custom-action="edit" data-custom-edit-side="red" data-audio-cue="navigate">调整怪物</button>' +
                 '</div>';
             caseEl.textContent =
@@ -1041,14 +1059,14 @@
         } else {
             var blueCount = customRosterTotal(parsed.blueRoster);
             var redCount = customRosterTotal(parsed.redRoster);
-            if (subtitleEl) subtitleEl.textContent = '怪物 vs 怪物 · 后台单局 · 无掉落无经验';
+            if (subtitleEl) subtitleEl.textContent = '怪物 vs 怪物 · 后台对决 · 无掉落无经验';
             summaryEl.innerHTML =
                 '<div class="arena-custom-side arena-custom-side-blue">' +
                     '<div class="arena-custom-side-head">' +
                         '<span class="arena-custom-side-title">蓝方</span>' +
                         '<span class="arena-custom-side-count">' + blueCount + ' 单位</span>' +
                     '</div>' +
-                    '<span class="arena-custom-side-roster">' + ArenaCore.escapeHtml(summarizeCustomRoster(parsed.blueRoster)) + '</span>' +
+                    buildCustomRosterChipsHtml(parsed.blueRoster) +
                     '<button class="arena-custom-side-edit" type="button" data-custom-action="edit" data-custom-edit-side="blue" data-audio-cue="navigate">调整蓝方</button>' +
                 '</div>' +
                 '<div class="arena-custom-vs-mark">VS</div>' +
@@ -1057,7 +1075,7 @@
                         '<span class="arena-custom-side-title">红方</span>' +
                         '<span class="arena-custom-side-count">' + redCount + ' 单位</span>' +
                     '</div>' +
-                    '<span class="arena-custom-side-roster">' + ArenaCore.escapeHtml(summarizeCustomRoster(parsed.redRoster)) + '</span>' +
+                    buildCustomRosterChipsHtml(parsed.redRoster) +
                     '<button class="arena-custom-side-edit" type="button" data-custom-action="edit" data-custom-edit-side="red" data-audio-cue="navigate">调整红方</button>' +
                 '</div>';
             caseEl.textContent =
@@ -1065,10 +1083,11 @@
                 ' · ' + formatCustomBattleParams(parsed) +
                 ' · 无掉落 / 无经验';
         }
+        mountCustomUnitPortraits(summaryEl);
         statusEl.innerHTML = ArenaResult.buildCustomRunStatusHtml(parsed.mode === 'pve');
         feeEl.textContent = ArenaCore.formatMoney(parsed.venueFeeEstimate);
         var freePve = parsed.mode === 'pve' && !(Number(parsed.venueFeeEstimate) > 0);
-        btn.textContent = freePve ? '开始挑战' : (S._customConfirmOpen ? '确认页已打开' : '检查并确认');
+        btn.textContent = freePve ? '开始挑战' : '检查并确认';
         btn.disabled = S._busy || (parsed.mode !== 'pve' && ArenaResult.customRunActive());
         abortBtn.disabled = S._busy || parsed.mode === 'pve' || !ArenaResult.customRunActive();
     }
@@ -1084,6 +1103,25 @@
         if (battlePage) battlePage.hidden = S._customEditorPage !== 'battle';
         if (sidePage) sidePage.hidden = S._customEditorPage !== 'side';
         // P3：参数页不再走 hidden 切换，由 SecondaryPage 承载（syncCustomParamPageVisibility）
+
+        var backTopBtn = S._el.querySelector('#arena-custom-editor-back');
+        if (backTopBtn) {
+            backTopBtn.textContent = S._customEditorPage === 'config' ? '← 返回总览' : '← 返回配置';
+        }
+        var navBtns = S._el.querySelectorAll('[data-custom-nav]');
+        for (var nb = 0; nb < navBtns.length; nb++) {
+            var navTarget = navBtns[nb].getAttribute('data-custom-nav');
+            if (navTarget === 'blue') {
+                navBtns[nb].hidden = (editor.mode === 'pve');
+            } else if (navTarget === 'red') {
+                navBtns[nb].textContent = editor.mode === 'pve' ? '怪物阵容' : '红方阵容';
+            }
+            var navActive = (navTarget === 'config' && S._customEditorPage === 'config')
+                || (navTarget === 'battle' && S._customEditorPage === 'battle')
+                || (navTarget === 'blue' && S._customEditorPage === 'side' && S._customSelectedSide === 'blue')
+                || (navTarget === 'red' && S._customEditorPage === 'side' && S._customSelectedSide === 'red');
+            navBtns[nb].classList.toggle('arena-custom-editor-tab-active', navActive);
+        }
 
         var modeBtns = S._el.querySelectorAll('[data-custom-mode]');
         for (var mb = 0; mb < modeBtns.length; mb++) {
@@ -1106,11 +1144,17 @@
         if (blueConfigEl) {
             blueConfigEl.hidden = false;
             blueConfigEl.classList.toggle('arena-custom-side-config-player', editor.mode === 'pve');
+            releaseCustomTooltips(blueConfigEl);
             blueConfigEl.innerHTML = editor.mode === 'pve'
                 ? buildCustomPlayerConfigCardHtml()
                 : buildCustomSideConfigCardHtml('blue', editor.blue);
+            if (editor.mode !== 'pve') mountCustomUnitPortraits(blueConfigEl);
         }
-        if (redConfigEl) redConfigEl.innerHTML = buildCustomSideConfigCardHtml('red', editor.red);
+        if (redConfigEl) {
+            releaseCustomTooltips(redConfigEl);
+            redConfigEl.innerHTML = buildCustomSideConfigCardHtml('red', editor.red);
+            mountCustomUnitPortraits(redConfigEl);
+        }
 
         var activeRoster = getCustomSideRoster(S._customSelectedSide);
         var activeRosterEl = S._el.querySelector('#arena-custom-active-roster');
@@ -1188,7 +1232,6 @@
         var sideLabel = customSideLabel(side);
         var total = customRosterTotal(roster);
         var empty = !roster || !roster.length;
-        var rosterText = empty ? '尚未配置单位' : summarizeCustomRoster(roster);
         return '<div class="arena-custom-side-config-head">' +
                 '<div>' +
                     '<div class="arena-custom-side-title">' + sideLabel + '</div>' +
@@ -1196,7 +1239,9 @@
                 '</div>' +
                 '<button class="arena-custom-btn" type="button" data-custom-side-action="edit" data-side="' + side + '" data-audio-cue="navigate">编辑阵容</button>' +
             '</div>' +
-            '<div class="arena-custom-side-config-roster">' + ArenaCore.escapeHtml(rosterText) + '</div>' +
+            '<div class="arena-custom-side-config-roster">' +
+                (empty ? '<span class="arena-custom-side-empty-note">尚未配置单位</span>' : buildCustomRosterChipsHtml(roster, 4)) +
+            '</div>' +
             '<div class="arena-custom-side-config-load">' +
                 '<select class="arena-custom-preset-select" data-custom-saved-select="' + side + '" aria-label="' + sideLabel + '已保存配置">' + buildCustomSavedRosterOptions() + '</select>' +
                 '<button class="arena-custom-btn" type="button" data-custom-side-action="load" data-side="' + side + '" data-audio-cue="activate">读取</button>' +
@@ -1282,6 +1327,8 @@
             ? document.activeElement : null;
         S._customEditorPage = 'params';
         renderCustomEditor();
+        if (typeof PanelTooltip !== 'undefined' && PanelTooltip && PanelTooltip.hide) PanelTooltip.hide();
+        releaseCustomTooltips(S._customEditorViewEl);
     }
 
     function buildCustomParamEditorState(side, index, mode, entry) {
@@ -1310,6 +1357,7 @@
             state: state,
             entry: entry,
             unit: entry ? getCustomUnitById(entry.id) : null,
+            presets: entry ? getCustomUnitParameterPresets(entry.id) : [],
             sideLabel: state ? customSideLabel(state.side) : '',
             summary: entry ? (summarizeCustomParameters(entry.parameters) || '默认参数') : '',
             titleEl: S._el.querySelector('#arena-custom-param-editor-title'),
@@ -1392,6 +1440,55 @@
         renderCustomEditor();
     }
 
+    function applyCustomParamQuickTweak(kind) {
+        if (!S._customParamEditor) return;
+        var parsed = ArenaCustomParamEditor.parseCurrent(S._customParamEditor);
+        if (!parsed.ok) {
+            ArenaCore.showToast('当前参数格式有误，请先修正后再应用快捷项', 'warning');
+            return;
+        }
+        var obj = ArenaCustomParameters.clone(parsed.value) || {};
+        if (kind === 'hp_5000') {
+            obj.extra = (obj.extra && typeof obj.extra === 'object') ? obj.extra : {};
+            obj.extra.add = (obj.extra.add && typeof obj.extra.add === 'object') ? obj.extra.add : {};
+            obj.extra.add.hp = (Number(obj.extra.add.hp) || 0) + 5000;
+            obj.extra.add['hp满血值'] = (Number(obj.extra.add['hp满血值']) || 0) + 5000;
+        } else if (kind === 'mul_2x') {
+            obj.extra = (obj.extra && typeof obj.extra === 'object') ? obj.extra : {};
+            obj.extra.muti = (obj.extra.muti && typeof obj.extra.muti === 'object') ? obj.extra.muti : {};
+            obj.extra.muti['空手攻击力'] = 2;
+            obj.extra.muti['防御力'] = 2;
+        } else if (kind === 'scale_200') {
+            obj['身高'] = 200;
+        } else if (kind === 'berserk') {
+            obj['狂暴'] = true;
+        } else {
+            return;
+        }
+        writeCustomParamObjectToDraft(obj);
+    }
+
+    function applyCustomParamStagePreset(presetId) {
+        if (!S._customParamEditor || !presetId) return;
+        var preset = findCustomUnitParameterPreset(presetId);
+        if (!preset || !preset.parameters) return;
+        writeCustomParamObjectToDraft(ArenaCustomParameters.clone(preset.parameters));
+    }
+
+    function writeCustomParamObjectToDraft(obj) {
+        var state = S._customParamEditor;
+        if (!state || typeof ArenaCustomParameters === 'undefined') return;
+        var mode = state.mode === 'xml' ? 'xml' : 'json';
+        try {
+            if (mode === 'xml') state.draftXml = ArenaCustomParameters.formatXml(obj);
+            else state.draftJson = ArenaCustomParameters.formatJson(obj);
+            state.error = '';
+        } catch (err) {
+            state.error = err && err.message ? err.message : '参数写入失败';
+        }
+        renderCustomParamEditor();
+    }
+
     function buildCustomRosterEditorHtml(side, roster) {
         if (!roster || !roster.length) {
             return '<div class="arena-custom-roster-empty">从右侧单位目录添加到' + customSideLabel(side) + '</div>';
@@ -1401,13 +1498,14 @@
             var entry = roster[i];
             var unit = getCustomUnitById(entry.id);
             var paramSummary = entry.presetLabel || summarizeCustomParameters(entry.parameters);
-            var paramLabel = paramSummary ? truncateCustomText(paramSummary, 22) : '默认参数';
-            var paramClass = customHasParameters(entry.parameters) ? ' arena-custom-param-pill-active' : '';
+            var isCustomized = customHasParameters(entry.parameters);
+            var paramLabel = isCustomized ? truncateCustomText(paramSummary, 16) : '调参';
+            var paramClass = isCustomized ? ' arena-custom-param-pill-active' : '';
             html += '<div class="arena-custom-roster-row">' +
                 buildCustomUnitPortraitHtml(unit) +
                 '<div class="arena-custom-roster-info">' +
                     '<b>' + ArenaCore.escapeHtml(unit.name || ('兵种' + entry.id)) + '</b>' +
-                    '<span>兵种' + entry.id + ' · ' + ArenaCore.escapeHtml(unit.spritename || '--') + (paramSummary ? ' · ' + ArenaCore.escapeHtml(paramSummary) : '') + '</span>' +
+                    '<span>' + ArenaCore.escapeHtml(unit.spritename || ('编号 ' + entry.id)) + (paramSummary ? ' · ' + ArenaCore.escapeHtml(paramSummary) : '') + '</span>' +
                 '</div>' +
                 '<label>Lv.<input class="arena-custom-mini-input" type="number" min="1" max="999" value="' + entry.level + '" data-custom-roster-input="level" data-side="' + side + '" data-index="' + i + '"></label>' +
                 '<div class="arena-custom-count-stepper">' +
@@ -1608,6 +1706,7 @@
 
     function bindCustomTooltips(root) {
         if (!root) return;
+        if (S._customEditorPage === 'params') return;
         var scope = getCustomTooltipScope();
         if (!scope || !scope.bindAsync) return;
         var nodes = root.querySelectorAll('[data-custom-tooltip]');
@@ -1648,12 +1747,25 @@
         });
     }
 
+    function customPortraitHostVisible(root) {
+        if (!root) return false;
+        if (S._customEditorViewEl && !S._customEditorViewEl.hidden && S._customEditorViewEl.contains(root)) return true;
+        if (S._customResultViewEl && !S._customResultViewEl.hidden && S._customResultViewEl.contains(root)) return true;
+        if (S._customOverviewEl && !S._customOverviewEl.hidden && S._customOverviewEl.contains(root)
+                && S._gridViewEl && !S._gridViewEl.hidden && !S._customResult
+                && (!S._customResultViewEl || S._customResultViewEl.hidden)) {
+            return true;
+        }
+        return false;
+    }
+
     function mountCustomUnitPortraits(root) {
-        // 标准挑战页仍会预渲染隐藏的定制编辑器 DOM；隐藏态不应提前拉取
-        // manifest/头像。showCustomEditorView 会先取消 hidden 再重渲染，届时
-        // 才执行真实挂载，避免普通竞技场入口产生无意义请求和离页取消噪音。
-        if (!root || !window.EnemyPortraits || !window.MercPortraits || !S._customEditorViewEl || S._customEditorViewEl.hidden) return;
-        bindCustomTooltips(root);
+        // 标准挑战页仍会预渲染隐藏的定制编辑器/总览 DOM；隐藏态不应提前拉取
+        // manifest/头像。只有所在视图真正可见时才挂载头像，避免普通竞技场产生无效请求。
+        if (!root || !window.EnemyPortraits || !window.MercPortraits || !customPortraitHostVisible(root)) return;
+        if (!S._customEditorViewEl || !S._customEditorViewEl.hidden) {
+            bindCustomTooltips(root);
+        }
         var nodes = root.querySelectorAll('[data-arena-portrait-ref]');
         var lazyList = root.id === 'arena-custom-unit-list' && typeof IntersectionObserver !== 'undefined';
         if (lazyList) {
@@ -1808,9 +1920,8 @@
                 '<div class="arena-custom-confirm-grid">' +
                     '<span>玩家</span><b>当前存档 / 当前装备 / 当前操作</b>' +
                     '<span>怪物</span><b>' + ArenaCore.escapeHtml(summarizeCustomRoster(parsed.enemyRoster)) + '</b>' +
-                    '<span>战场参数</span><b>' + ArenaCore.escapeHtml(formatCustomBattleParams(parsed)) + '</b>' +
+                    '<span>战场设置</span><b>' + ArenaCore.escapeHtml(formatCustomBattleParams(parsed)) + ' · 间距 ' + parsed.formationSpacing + ' px</b>' +
                     '<span>规则</span><b>无押金 / 无奖金 / 无掉落 / 无经验</b>' +
-                    '<span>复现</span><b>仅复现怪物配置，不复现玩家状态</b>' +
                 '</div>';
         } else {
             if (bodyEl) bodyEl.innerHTML =
@@ -1824,9 +1935,9 @@
                 '<div class="arena-custom-confirm-grid">' +
                     '<span>蓝方</span><b>' + ArenaCore.escapeHtml(summarizeCustomRoster(parsed.blueRoster)) + '</b>' +
                     '<span>红方</span><b>' + ArenaCore.escapeHtml(summarizeCustomRoster(parsed.redRoster)) + '</b>' +
-                    '<span>战斗上限</span><b>' + parsed.calibrationCase.timeoutFrames + ' 帧</b>' +
-                    '<span>战场参数</span><b>' + ArenaCore.escapeHtml(formatCustomBattleParams(parsed)) + '</b>' +
-                    '<span>规则</span><b>无掉落 / 无经验 / 原死亡流程</b>' +
+                    '<span>战斗时长</span><b>' + Math.round(parsed.calibrationCase.timeoutFrames / CUSTOM_TIMEOUT_FPS) + ' 秒</b>' +
+                    '<span>战场设置</span><b>' + ArenaCore.escapeHtml(formatCustomBattleParams(parsed)) + ' · 间距 ' + parsed.formationSpacing + ' px</b>' +
+                    '<span>规则</span><b>无掉落 / 无经验 / 独立结算场次</b>' +
                 '</div>';
         }
         // 共享 CommitBar 状态投影（§5.2：成本与提交状态在确认区同区域呈现）：
@@ -1868,12 +1979,45 @@
         return '<div class="arena-opponents-error">' + ArenaCore.escapeHtml(text) + '</div>';
     }
 
+    function customUnitDisplayName(entry) {
+        if (!entry) return '--';
+        var unit = entry.id != null ? getCustomUnitById(entry.id) : null;
+        if (unit && unit.name && !/^兵种\d+$/.test(unit.name)) return unit.name;
+        return (unit && unit.name) || entry.type || ('兵种' + (entry.id != null ? entry.id : ''));
+    }
+
+    function buildCustomRosterChipsHtml(roster, limit) {
+        roster = roster || [];
+        if (!roster.length) return '<div class="arena-custom-side-empty-note">尚未配置单位</div>';
+        var max = Number(limit) || 6;
+        var html = '<div class="arena-custom-chip-grid">';
+        var shown = Math.min(max, roster.length);
+        for (var i = 0; i < shown; i++) {
+            var entry = roster[i];
+            var unit = entry.id != null ? getCustomUnitById(entry.id) : null;
+            var name = customUnitDisplayName(entry);
+            var hasParam = customHasParameters(entry.parameters);
+            html += '<div class="arena-custom-unit-chip">' +
+                buildCustomUnitPortraitHtml(unit || { id: entry.id, name: name }) +
+                '<div class="arena-custom-unit-chip-text">' +
+                    '<b>' + ArenaCore.escapeHtml(name) + (hasParam ? '<em>*</em>' : '') + '</b>' +
+                    '<span>Lv.' + entry.level + ' ×' + entry.count + '</span>' +
+                '</div>' +
+            '</div>';
+        }
+        if (roster.length > max) {
+            html += '<div class="arena-custom-unit-chip arena-custom-unit-chip-more">+' + (roster.length - max) + ' 种单位</div>';
+        }
+        html += '</div>';
+        return html;
+    }
+
     function summarizeCustomRoster(roster) {
         roster = roster || [];
         var parts = [];
         for (var i = 0; i < roster.length; i++) {
             var params = summarizeCustomParameters(roster[i].parameters);
-            parts.push(roster[i].type + (params ? '{' + params + '}' : '') + ' Lv.' + roster[i].level + ' ×' + roster[i].count);
+            parts.push(customUnitDisplayName(roster[i]) + (params ? '{' + params + '}' : '') + ' Lv.' + roster[i].level + ' ×' + roster[i].count);
         }
         return parts.join(' / ');
     }
@@ -2353,6 +2497,19 @@
                     copyCustomMatchCode();
                     return;
                 }
+                var customNav = node.getAttribute('data-custom-nav');
+                if (customNav === 'config') {
+                    showCustomEditorConfigPage();
+                    return;
+                }
+                if (customNav === 'blue' || customNav === 'red') {
+                    showCustomSideEditorPage(customNav);
+                    return;
+                }
+                if (customNav === 'battle') {
+                    showCustomBattleEditorPage();
+                    return;
+                }
                 var customMode = node.getAttribute('data-custom-mode');
                 if (customMode === 'mvm' || customMode === 'pve') {
                     setCustomEditorMode(customMode);
@@ -2407,6 +2564,16 @@
                 }
                 if (paramAction === 'clear') {
                     clearCustomParamDraft();
+                    return;
+                }
+                var paramQuick = node.getAttribute('data-custom-param-quick');
+                if (paramQuick) {
+                    applyCustomParamQuickTweak(paramQuick);
+                    return;
+                }
+                var paramPresetId = node.getAttribute('data-custom-param-preset-id');
+                if (paramPresetId) {
+                    applyCustomParamStagePreset(paramPresetId);
                     return;
                 }
                 var filter = node.getAttribute('data-custom-unit-filter');
@@ -2471,6 +2638,7 @@
     }
 
     function applyCustomBattleInput(input, captureUndo) {
+        updateCustomRangeProgress(input);
         var field = input.getAttribute('data-custom-battle-field');
         var value = Number(input.value);
         if (field === 'timeoutSeconds') value = value * CUSTOM_TIMEOUT_FPS;
@@ -2772,6 +2940,8 @@
         leaveCustomParamEditorDiscardingDraft: leaveCustomParamEditorDiscardingDraft,
         renderCustomUnitBrowser: renderCustomUnitBrowser,
         summarizeCustomRoster: summarizeCustomRoster,
+        buildCustomRosterChipsHtml: buildCustomRosterChipsHtml,
+        mountCustomUnitPortraits: mountCustomUnitPortraits,
         onCustomUnitBrowserScroll: onCustomUnitBrowserScroll,
         onCustomEditorInput: onCustomEditorInput,
         onCustomWorkbenchClick: onCustomWorkbenchClick,

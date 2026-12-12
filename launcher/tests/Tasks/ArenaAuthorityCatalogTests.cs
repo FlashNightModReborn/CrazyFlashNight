@@ -19,7 +19,15 @@ namespace CF7Launcher.Tests.Tasks
                 Array.Empty<string>(),
                 delegate(int minimum, int maximum) { return maximum; });
 
-            Assert.Equal(12, session.Cards.Count);
+            Assert.Equal(16, session.Cards.Count);
+            ArenaAuthorityCard[] defaultUnlockedCards = session.Cards
+                .Where(card => card.Mode == "fallen" || card.Mode == "escalation")
+                .ToArray();
+            Assert.Equal(4, defaultUnlockedCards.Length);
+            Assert.All(defaultUnlockedCards, card => Assert.True(card.DefaultUnlocked));
+            Assert.Equal(
+                new[] { "esc-僵尸", "esc-堕落城", "fallen-僵尸", "fallen-堕落城" },
+                defaultUnlockedCards.Select(card => card.Id).OrderBy(id => id, StringComparer.Ordinal).ToArray());
             ArenaAuthorityCard publicCard = Assert.Single(session.Cards, card => card.Id == "arena-2");
             Assert.Equal("standard", publicCard.Mode);
             Assert.Equal(2, publicCard.OpponentCount);
@@ -290,7 +298,7 @@ namespace CF7Launcher.Tests.Tasks
             JObject authority = (JObject)posted[^1]["snapshot"]["arenaAuthority"];
             JObject card = authority["cards"].OfType<JObject>()
                 .Single(item => item.Value<string>("mode") == "escalation"
-                    && item.Value<string>("faction") == "波斯军");
+                    && item.Value<string>("faction") == "摇滚公园");
             task.HandleWebRequest("enter", new JObject
             {
                 ["callId"] = "arena.enter.escalation",
@@ -307,7 +315,8 @@ namespace CF7Launcher.Tests.Tasks
 
             JObject enter = ParseWire(sent[^1]);
             Assert.Equal("escalation", enter.Value<string>("mode"));
-            Assert.Equal("波斯军", enter.Value<string>("faction"));
+            Assert.Equal("摇滚公园", enter.Value<string>("faction"));
+            Assert.Null(enter["allowUnknownUnits"]);
             Assert.Equal(card.Value<int>("opponentCount"), enter.Value<int>("baseCount"));
             Assert.Equal(card.Value<int>("maxWaves"), enter.Value<int>("maxWaves"));
             Assert.Equal(card.Value<long>("deposit"), enter.Value<long>("deposit"));
@@ -384,6 +393,132 @@ namespace CF7Launcher.Tests.Tasks
                 out _,
                 out string countError));
             Assert.Equal("invalid_roster_count", countError);
+        }
+
+        [Fact]
+        public void DefaultUnlockedFactions_AvailableWhenKnownEmptyAndFlaggedForAs2()
+        {
+            string root = FindProjectRoot();
+            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(root);
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            using var task = new ArenaTask(
+                delegate { return true; },
+                payload => sent.Add(payload),
+                catalog);
+            task.SetPostToWeb(json => posted.Add(JObject.Parse(json)));
+            EstablishSnapshot(task, sent, "arena.snapshot.defaultUnlocked", Array.Empty<string>());
+
+            JObject authority = (JObject)posted[^1]["snapshot"]["arenaAuthority"];
+            JObject[] factionCards = authority["cards"].OfType<JObject>()
+                .Where(item => item.Value<string>("mode") == "fallen" || item.Value<string>("mode") == "escalation")
+                .ToArray();
+            Assert.Equal(4, factionCards.Length);
+            Assert.All(factionCards, item => Assert.True(item.Value<bool>("defaultUnlocked")));
+            Assert.Equal(
+                new[] { "僵尸", "堕落城" },
+                factionCards.Select(item => item.Value<string>("faction")).Distinct(StringComparer.Ordinal).OrderBy(f => f, StringComparer.Ordinal).ToArray());
+
+            JObject zombieFallen = factionCards.Single(item => item.Value<string>("mode") == "fallen" && item.Value<string>("faction") == "僵尸");
+            ArenaAuthoritySession emptySession = catalog.CreateSession(60, Array.Empty<string>(), delegate(int min, int max) { return max; });
+            ArenaAuthorityCard zombieCard = emptySession.Cards.Single(card => card.Id == "fallen-僵尸");
+            JObject zombiePoolUnit = zombieCard.Pool.OfType<JObject>().First(unit =>
+                unit.Value<int>("minLevel") <= zombieCard.LevelMax
+                && unit.Value<int>("maxLevel") >= zombieCard.LevelMin);
+            int zombieLevel = Math.Max(zombiePoolUnit.Value<int>("minLevel"), zombieCard.LevelMin);
+            var zombieRoster = new JArray();
+            for (int i = 0; i < zombieCard.OpponentCount; i++)
+            {
+                var entry = new JObject { ["type"] = zombiePoolUnit.Value<string>("type"), ["level"] = zombieLevel };
+                if (zombiePoolUnit["Parameters"] != null) entry["Parameters"] = zombiePoolUnit["Parameters"].DeepClone();
+                zombieRoster.Add(entry);
+            }
+            Assert.True(emptySession.TrySanitizeRoster(zombieRoster, zombieCard, false, out _, out string zombieErr));
+            Assert.Null(zombieErr);
+
+            int before = sent.Count;
+            task.HandleWebRequest("enter", new JObject
+            {
+                ["callId"] = "arena.enter.defaultUnlocked.fallen",
+                ["cardId"] = zombieFallen.Value<string>("id"),
+                ["cardIndex"] = 0,
+                ["roster"] = zombieRoster
+            });
+            Assert.Equal(before + 1, sent.Count);
+            JObject enterFallen = ParseWire(sent[^1]);
+            Assert.True(enterFallen.Value<bool>("allowUnknownUnits"));
+
+            JObject banditEsc = factionCards.Single(item => item.Value<string>("mode") == "escalation" && item.Value<string>("faction") == "堕落城");
+            before = sent.Count;
+            task.HandleWebRequest("enter", new JObject
+            {
+                ["callId"] = "arena.enter.defaultUnlocked.esc",
+                ["cardId"] = banditEsc.Value<string>("id"),
+                ["cardIndex"] = 0
+            });
+            Assert.Equal(before + 1, sent.Count);
+            JObject enterEsc = ParseWire(sent[^1]);
+            Assert.True(enterEsc.Value<bool>("allowUnknownUnits"));
+        }
+
+        [Fact]
+        public void SpecialUniqueUnits_ClampCapacityAndRejectDuplicateSpriteInRoster()
+        {
+            string root = FindProjectRoot();
+            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(root);
+            ArenaAuthoritySession fullSession = catalog.CreateSession(
+                60,
+                ReadAllKnownEnemies(root).Values<string>(),
+                delegate(int min, int max) { return max; });
+
+            ArenaAuthorityCard wantedFallen = fullSession.Cards.Single(card => card.Id == "fallen-通缉犯");
+            Assert.Equal(3, wantedFallen.OpponentCount);
+            ArenaAuthorityCard wantedEsc = fullSession.Cards.Single(card => card.Id == "esc-通缉犯");
+            Assert.Equal(5, wantedEsc.MaxWaves);
+            Assert.All(wantedEsc.Pool.OfType<JObject>(), item => Assert.Equal(1, item.Value<int>("maxPerWave")));
+
+            var duplicateWanted = new JArray(
+                new JObject { ["type"] = "兵种58", ["level"] = 50 },
+                new JObject { ["type"] = "兵种58", ["level"] = 50 },
+                new JObject { ["type"] = "兵种60", ["level"] = 50 }
+            );
+            Assert.False(fullSession.TrySanitizeRoster(duplicateWanted, wantedFallen, false, out _, out string dupWantedErr));
+            Assert.Equal("exceeds_unit_max_per_wave", dupWantedErr);
+
+            var validWanted = new JArray(
+                new JObject { ["type"] = "兵种58", ["level"] = 50 },
+                new JObject { ["type"] = "兵种59", ["level"] = 50 },
+                new JObject { ["type"] = "兵种60", ["level"] = 50 }
+            );
+            Assert.True(fullSession.TrySanitizeRoster(validWanted, wantedFallen, false, out _, out string validWantedErr));
+            Assert.Null(validWantedErr);
+
+            ArenaAuthoritySession partialWantedSession = catalog.CreateSession(
+                60,
+                new[] { "敌人-牛仔boss", "敌人-雪女" },
+                delegate(int min, int max) { return max; });
+            ArenaAuthorityCard partialWanted = partialWantedSession.Cards.Single(card => card.Id == "fallen-通缉犯");
+            Assert.Equal(2, partialWanted.OpponentCount);
+
+            ArenaAuthorityCard uniFallen = fullSession.Cards.Single(card => card.Id == "fallen-大学");
+            Assert.Equal(4, uniFallen.OpponentCount);
+            var duplicateUni = new JArray(
+                new JObject { ["type"] = "兵种457", ["level"] = 25 },
+                new JObject { ["type"] = "兵种457", ["level"] = 25 },
+                new JObject { ["type"] = "兵种367", ["level"] = 25 },
+                new JObject { ["type"] = "兵种367", ["level"] = 25 }
+            );
+            Assert.False(fullSession.TrySanitizeRoster(duplicateUni, uniFallen, false, out _, out string dupUniErr));
+            Assert.Equal("exceeds_unit_max_per_wave", dupUniErr);
+
+            var validUni = new JArray(
+                new JObject { ["type"] = "兵种457", ["level"] = 25 },
+                new JObject { ["type"] = "兵种367", ["level"] = 25 },
+                new JObject { ["type"] = "兵种367", ["level"] = 25 },
+                new JObject { ["type"] = "兵种367", ["level"] = 25 }
+            );
+            Assert.True(fullSession.TrySanitizeRoster(validUni, uniFallen, false, out _, out string validUniErr));
+            Assert.Null(validUniErr);
         }
 
         private static void EstablishSnapshot(

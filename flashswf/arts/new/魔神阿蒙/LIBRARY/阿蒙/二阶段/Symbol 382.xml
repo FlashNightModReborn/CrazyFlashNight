@@ -48,20 +48,32 @@
 !-24 127|-37 119!-37 119|-44 110!-44 110|-50 94"/>
                     <Edge fillStyle0="2" fillStyle1="1" strokeStyle="1" edges="
 !-251 -50|-242 -70!-242 -70|-242 -72"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="1" edges="
-!-242 -72|-232 -101"/>
-                    <Edge fillStyle0="1" edges="
-!-232 -101|-238 -95"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!-242 -72|-238 -95"/>
                     <Edge fillStyle0="2" edges="
 !-238 -95|-273 -57!-273 -57|-272 -24"/>
                     <Edge fillStyle0="1" edges="
-!-272 -24|-272 -17!-272 -17|-271 -9!-271 -9|-265 53"/>
-                    <Edge fillStyle0="2" edges="
-!-265 53[-256 110 -234 154"/>
+!-272 -24|-272 -17!-272 -17|-271 -9"/>
+                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="1" edges="
+!-271 -9|-265 -23"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!-265 -23|-259 -11!-259 -11|-253 -2!-253 -2|-246 2!-246 2|-234 5!-234 5|-227 4!-227 4|-211 -1"/>
+                    <Edge fillStyle0="2" fillStyle1="1" strokeStyle="1" edges="
+!-211 -1|-230 16!-230 16|-265 53"/>
+                    <Edge fillStyle1="1" edges="
+!-265 53|-271 -9"/>
+                    <Edge fillStyle0="1" edges="
+!-232 -101|-238 -95"/>
                     <Edge fillStyle0="2" fillStyle1="1" strokeStyle="1" edges="
 !-209 -123|-220 -102!-220 -102|-237 -73!-237 -73|-246 -57!-246 -57|-250 -50"/>
                     <Edge fillStyle1="1" edges="
-!-250 -50|-251 -50!-231 -102|-209 -123"/>
+!-250 -50|-251 -50"/>
+                    <Edge strokeStyle="1" edges="
+!-251 -50|-253 -45"/>
+                    <Edge fillStyle0="2" fillStyle1="1" strokeStyle="1" edges="
+!-253 -45|-258 -36!-258 -36|-265 -23"/>
+                    <Edge fillStyle1="1" edges="
+!-231 -102|-209 -123"/>
                     <Edge fillStyle1="2" edges="
 !-209 -123[-149 -177 -85 -202"/>
                     <Edge fillStyle0="1" fillStyle1="2" edges="
@@ -73,23 +85,15 @@
                     <Edge fillStyle1="1" edges="
 !-43 -216|26 -226"/>
                     <Edge fillStyle0="1" fillStyle1="1" strokeStyle="1" edges="
-!-232 -101|-231 -102"/>
+!-232 -101|-231 -102!-242 -72|-232 -101"/>
                     <Edge fillStyle0="1" fillStyle1="2" edges="
-!-238 -95|-242 -72!-255 -45|-267 -30!-267 -30|-272 -24"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="1" edges="
-!-271 -9|-265 -23"/>
-                    <Edge fillStyle0="2" fillStyle1="1" edges="
-!-265 -23|-259 -11!-259 -11|-253 -2!-253 -2|-246 2!-246 2|-234 5!-234 5|-227 4!-227 4|-211 -1"/>
-                    <Edge fillStyle0="2" fillStyle1="1" strokeStyle="1" edges="
-!-211 -1|-230 16!-230 16|-265 53!-253 -45|-258 -36!-258 -36|-265 -23"/>
-                    <Edge strokeStyle="1" edges="
-!-253 -45|-251 -50"/>
-                    <Edge fillStyle1="2" edges="
-!-251 -50|-255 -45"/>
-                    <Edge fillStyle1="1" edges="
-!-255 -45|-253 -45"/>
+!-255 -45|-267 -30!-267 -30|-272 -24"/>
                     <Edge fillStyle0="2" strokeStyle="1" edges="
 !-250 -50|-253 -45"/>
+                    <Edge fillStyle0="2" edges="
+!-255 -45|-251 -50"/>
+                    <Edge fillStyle0="1" edges="
+!-253 -45|-255 -45"/>
                     <Edge fillStyle0="1" fillStyle1="1" strokeStyle="1" edges="
 !-43 -216|-51 -167!-51 -167|-57 -144!-57 -144|-66 -120!-66 -120|-68 -115!-68 -115|-86 -80"/>
                     <Edge fillStyle1="2" strokeStyle="1" edges="
@@ -110,6 +114,8 @@
 !-111 -114|-111 -115!-129 226|-159 200"/>
                     <Edge fillStyle1="1" strokeStyle="1" edges="
 !-24 127|-129 226"/>
+                    <Edge fillStyle0="2" edges="
+!-265 53[-256 110 -234 154"/>
                   </edges>
                 </DOMShape>
               </elements>

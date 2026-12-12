@@ -35,6 +35,12 @@ const {
     inspectMercDressupPortrait,
     normalizeLegacyGender
 } = require('./lib/arena-portrait-routing');
+const {
+    factionForUnit,
+    memberAllowedInRoster,
+    maxPerWaveForUnit,
+    SUPPLEMENTAL_ROSTER_UNITS
+} = require('./lib/arena-faction-rules');
 
 const ROOT = path.resolve(__dirname, '..');
 const STAGES_DIR = path.join(ROOT, 'data', 'stages');
@@ -52,31 +58,7 @@ function isSkipped(name) {
     return SKIP_FILES.has(name) || name === '__list__.xml' || !name.toLowerCase().endsWith('.xml');
 }
 
-// 势力规则：按 spritename 子串投票（命中即归属，权重 = 该兵种在队伍里的 count）。
-// 顺序敏感：先具体后宽泛。命不中 → unknown（summary 会列家族供补全）。
-// ⚠ 自动初版，faction 命名待人工核 lore。规则按 spritename 子串投票，顺序敏感(先具体后宽泛)。
-const FACTION_RULES = [
-    { re: /盗贼/, faction: '堕落城' },
-    { re: /贝斯|主唱|鼓手|吉他|键盘|摇滚/, faction: '摇滚公园' },
-    { re: /军阀|游寇|革命军/, faction: '军阀势力' },
-    { re: /黑铁/, faction: '黑铁会' },
-    { re: /终结者|天网|机器人|机械|无人机|炮台|EXUSIAI|克隆/, faction: '天网' },
-    { re: /凤凰眷属/, faction: '凤凰眷属' },
-    { re: /方舟/, faction: '方舟' },
-    { re: /异形|奇美拉|徘徊者|吐酸者|美洲狮|渗透者|原体融合/, faction: '异形' },
-    { re: /日本/, faction: '日本军' },
-    { re: /波斯/, faction: '波斯军' },
-    { re: /斯巴达|罗马军团/, faction: '斯巴达' },
-    { re: /不死/, faction: '不死军团' },
-    { re: /忍者/, faction: '忍者' },
-    { re: /僵尸|尸|亡灵|骷髅/, faction: '亡灵/僵尸' },
-    { re: /基因虫|虫|寄生|孢子|母巢/, faction: '虫群' },
-    { re: /狂野玫瑰|玫瑰|少女|萝莉|姑娘|女仆|护士/, faction: '狂野玫瑰' },
-    { re: /雪女|霜精|冰/, faction: '雪山' },
-    { re: /魔神|恶魔|魔女/, faction: '魔神' },
-    { re: /大学|学生|教师|老师/, faction: '联合大学' },
-    { re: /铁血/, faction: '铁血' }
-];
+// 势力归属真源见 ./lib/arena-faction-rules.js（按 units.json canonical key + 纯度护栏判定）。
 
 // 玩家模板 sprite（主角-男/女）= 与主角/佣兵同模板的高性能人形单位。
 // 标记为 humanoid，并从普通 roster 采样池剔除（仍保留在 teams[] 供混编溯源）。
@@ -85,19 +67,11 @@ function isHumanoidTemplate(spritename) {
 }
 
 // 显示名兜底：部分单位 name 是占位「???」/空/null（多为 boss/未命名），回退用 spritename 家族，
-// 避免预览里出现「???」。不是 faction 命名（那块待人工核 lore），只是展示名净化。
+// 避免预览里出现「???」。
 function cleanName(u) {
     var n = String(u.name || '');
     if (n === '' || n === '???' || n === 'null') return String(u.spritename || '').replace(/^敌人-/, '');
     return n;
-}
-
-function factionFor(spritename) {
-    if (!spritename) return null;
-    for (let i = 0; i < FACTION_RULES.length; i++) {
-        if (FACTION_RULES[i].re.test(spritename)) return FACTION_RULES[i].faction;
-    }
-    return null;
 }
 
 // ── unit 注册表：兵种N → {id,name,spritename,level,is_hostile,data.gender} ──
@@ -355,10 +329,10 @@ function buildTeam(rel, stageName, groupId, body) {
     for (const k in merged) members.push(merged[k]);
     if (members.length === 0) return null;
 
-    // 势力投票（按 count 加权 spritename 命中）
+    // 势力投票（按 count 加权 unit key/家族 命中）
     const fvote = {};
     for (const mem of members) {
-        const f = factionFor(mem.spritename);
+        const f = factionForUnit(byType[mem.type] || mem);
         if (f) fvote[f] = (fvote[f] || 0) + mem.count;
     }
     let faction = 'unknown', best = 0;
@@ -432,14 +406,48 @@ for (const t of teams) {
     for (const m of t.members) {
         if (m.npc) continue; // 剧情保护单位保留来源，但不进入 Host 势力/爬升自动战斗池
         if (m.humanoid) continue; // 佣兵模板单位不入普通怪物采样池（性能成本高，只走 mixed）
+        if (!memberAllowedInRoster(byType[m.type] || m, t.faction)) continue;
         const parameterSignature = hasParameters(m.parameters) ? stableStringify(m.parameters) : '';
         const unitKey = m.type + (parameterSignature ? '#p' + parameterSignature : '');
         const u = rosters[t.faction].units[unitKey] ||
             (rosters[t.faction].units[unitKey] = { type: m.type, name: m.name, spritename: m.spritename, isHostile: m.isHostile, minLevel: Infinity, maxLevel: -Infinity, weight: 0 });
+        const cap = maxPerWaveForUnit(byType[m.type] || m, t.faction);
+        if (cap) u.maxPerWave = cap;
         if (parameterSignature) u.Parameters = m.parameters;
         if (m.level < u.minLevel) u.minLevel = m.level;
         if (m.level > u.maxLevel) u.maxLevel = m.level;
         u.weight += m.count;
+    }
+}
+// 补充暂未全部出现在关卡 SubWave 中但明确隶属该势力的标准编成单位（如 EXUSIAI 指挥官等）
+for (const faction in SUPPLEMENTAL_ROSTER_UNITS) {
+    if (!rosters[faction]) rosters[faction] = { teamCount: 0, units: {} };
+    const specs = SUPPLEMENTAL_ROSTER_UNITS[faction] || [];
+    for (const spec of specs) {
+        const canon = byType[spec.type];
+        if (!canon || canon.NPC || isHumanoidTemplate(canon.spritename) || !memberAllowedInRoster(canon, faction)) {
+            continue;
+        }
+        const cap = maxPerWaveForUnit(canon, faction) || spec.maxPerWave || null;
+        const existing = rosters[faction].units[spec.type];
+        if (existing) {
+            existing.minLevel = Math.min(existing.minLevel, spec.minLevel);
+            existing.maxLevel = Math.max(existing.maxLevel, spec.maxLevel);
+            existing.weight = Math.max(existing.weight, spec.weight);
+            if (cap) existing.maxPerWave = cap;
+        } else {
+            const entry = {
+                type: spec.type,
+                name: cleanName(canon),
+                spritename: canon.spritename,
+                isHostile: canon.is_hostile === true,
+                minLevel: spec.minLevel,
+                maxLevel: spec.maxLevel,
+                weight: spec.weight
+            };
+            if (cap) entry.maxPerWave = cap;
+            rosters[faction].units[spec.type] = entry;
+        }
     }
 }
 for (const f in rosters) {

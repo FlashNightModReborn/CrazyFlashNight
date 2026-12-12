@@ -257,20 +257,6 @@ this.魔法抗性 = {基础: 10 + this.等级 *0.5, 热:0 ,冷:100, 冲:30, 蚀:
    {
       gotoAndStop("被击");
    }
-   if(是否为敌人 == true and _root.全鼠标控制 == true and this.hp > 0)
-   {
-      _root.gameworld[_root.控制目标].攻击目标 = this._name;
-      _root.控制目标全自动 = true;
-   }
-}
-on(press, release, rollOver){
-   if(是否为敌人 == true and _root.全鼠标控制 == true and this.hp > 0)
-   {
-      _root.鼠标.gotoAndStop("手型攻击");
-   }
-}
-on(rollOut){
-   _root.鼠标.gotoAndStop("手型普通");
 }
 ]]></script>
                   </Actionscript>

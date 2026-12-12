@@ -361,10 +361,11 @@ class org.flashNight.arki.merc.ArenaPanelService {
                 return;
             }
             var pool:Array = [];
+            var allowUnknownEsc:Boolean = (params.allowUnknownUnits === true);
             for (var pi:Number = 0; pi < poolParam.length; pi++) {
                 var pt:String = String(poolParam[pi].type);
                 if (_root.兵种库[pt] == undefined) continue; // 跳过 web 与 AS2 兵种库不一致的未知兵种
-                if (!isKnownArenaEnemy(pt)) continue; // 防旧缓存/伪造 payload 刷出玩家未击杀过的 spritename
+                if (!allowUnknownEsc && !isKnownArenaEnemy(pt)) continue; // 防旧缓存/伪造 payload 刷出玩家未击杀过的 spritename；defaultUnlocked 由权威字段显式放行
                 var pmin:Number = Number(poolParam[pi].minLevel);
                 var pmax:Number = Number(poolParam[pi].maxLevel);
                 var pw:Number = Number(poolParam[pi].weight);
@@ -374,6 +375,10 @@ class org.flashNight.arki.merc.ArenaPanelService {
                     maxLevel: (isNaN(pmax) || pmax < 1) ? 1 : pmax,
                     weight:   (isNaN(pw) || pw <= 0) ? 1 : pw
                 };
+                var pMaxPerWave:Number = Number(poolParam[pi].maxPerWave);
+                if (!isNaN(pMaxPerWave) && pMaxPerWave >= 1) {
+                    poolUnit.maxPerWave = Math.floor(pMaxPerWave);
+                }
                 var pParams:Object = poolParam[pi].Parameters != undefined ? poolParam[pi].Parameters
                     : (poolParam[pi].parameters != undefined ? poolParam[pi].parameters : poolParam[pi].参数);
                 if (pParams != undefined) poolUnit.Parameters = ObjectUtil.clone(pParams);
@@ -420,6 +425,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
         if (rosterParam != null && rosterParam.length > 0) {
             var squad:Array = [];
             var customPve:Boolean = (enterMode == "custom_pve");
+            var allowUnknownRoster:Boolean = (params.allowUnknownUnits === true);
             for (var ri:Number = 0; ri < rosterParam.length; ri++) {
                 var rKind:String = String(rosterParam[ri].kind || "");
                 if (rKind == "merc" || rosterParam[ri].mercId != undefined) {
@@ -430,7 +436,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
                 }
                 var rt:String = String(rosterParam[ri].type);
                 if (_root.兵种库[rt] == undefined) continue; // 跳过 web 与 AS2 兵种库不一致的未知兵种
-                if (!customPve && !isKnownArenaEnemy(rt)) continue; // 标准 roster 仍防旧缓存/伪造 payload；PVE 测试场允许全量 units.json
+                if (!customPve && !allowUnknownRoster && !isKnownArenaEnemy(rt)) continue; // 标准 roster 仍防旧缓存/伪造 payload；defaultUnlocked 由权威字段放行；PVE 测试场允许全量 units.json
                 var rlvl:Number = Number(rosterParam[ri].level);
                 var squadUnit:Object = { 兵种: rt, 等级: (isNaN(rlvl) || rlvl < 1) ? 1 : rlvl, 禁收益: customPve };
                 var rParams:Object = rosterParam[ri].Parameters != undefined ? rosterParam[ri].Parameters

@@ -221,10 +221,10 @@ this.onEnterFrame = function()
                     <Edge fillStyle0="2" fillStyle1="4" edges="!-300 357|-400 357"/>
                     <Edge fillStyle0="2" fillStyle1="3" edges="!-400 357|-450 405"/>
                     <Edge fillStyle0="2" edges="!-450 405|-350 405"/>
-                    <Edge fillStyle0="3" fillStyle1="2" edges="!-150 357|-200 405"/>
-                    <Edge fillStyle0="3" edges="!-200 405|-150 405"/>
                     <Edge fillStyle0="3" fillStyle1="2" edges="!-150 405|-100 357"/>
                     <Edge fillStyle0="3" fillStyle1="4" edges="!-100 357|-150 357"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="!-150 357|-200 405"/>
+                    <Edge fillStyle0="3" edges="!-200 405|-150 405"/>
                     <Edge fillStyle1="2" edges="!-50 405|-150 405"/>
                     <Edge fillStyle0="4" fillStyle1="2" edges="!-250 357|-150 357"/>
                     <Edge fillStyle1="2" edges="!-200 405|-300 405"/>

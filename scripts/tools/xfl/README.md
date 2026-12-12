@@ -31,6 +31,8 @@ python scripts/tools/xfl/audit.py $ROOT
 python tools/linkage_scanner/scan_linkage.py --xml-only   # 重写 data/items/asset_source_map.xml
 ```
 
+战斗单位旧鼠标职责退役（#438）后，对本次维护的生产工程额外使用 `python scripts/tools/xfl/audit.py <xfl_root> --retired-mouse`。它只检查原生 Button 实例上的旧全鼠标/详细菜单行为，实例省略 `symbolType` 时从库定义解析；有效 NPC、雇佣、战宠、门、资源箱、自击调试和碰撞 area 不按关键词全域封禁。混合职责会报待审，不自动删除。历史存档和故意保留旧行为的原生对照 fixture 不默认启用这项门。T600 与蛮蛮生成器也在复制 donor 时调用同一只读检查。
+
 退出码：结构检查通过时返回 0，需要结构修复时返回非 0。audit 第 7 项孤儿、第 8 项同名 FLA/XFL 并存为提醒，不改变退出码，也不自动删除文件。并存源的去留按 [单一编辑源约定](../../../agentsDoc/art-asset-assembly.md#单一编辑源fla-转-xfl-后收尾) 核对维护历史、引用和发布证据；旧 FLA 与现役 XFL 不同不等于旧 FLA 仍在维护。
 
 ## 三个脚本

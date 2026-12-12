@@ -11,13 +11,12 @@
  * fixture 在调用时现取，数据重派生后自动跟随。
  *
  * 变体：
- *   all()              全量已知：全部势力 roster 的去重 spritename（当前 173 个）
- *                      → 堕落/爬升各出 18 张卡（联合大学/斯巴达总单位数 < FALLEN_MIN_UNITS=4 被滤）。
- *   partial()          部分已知：波斯军 roster 的 6 个 spritename。
- *                      注意跨势力 sprite 污染（2026-08 数据现状，登记为债）：
- *                      这 6 个 spritename 同时散落其他势力 roster，实际出卡 6 张——
- *                      波斯军(6/6)、不死军团(5/5)、方舟(4/66)、亡灵/僵尸(1/185)、天网(2/125)、忍者(3/37)。
- *   none()             全未知：[] → _knownEnemyCount=0 → 堕落/爬升 tab 结构性缺席，
+ *   all()              全量已知：全部势力 roster 的去重 spritename
+ *                      → 堕落/爬升各出 14 张卡（新增通缉犯/大学，移除不死军团/凤凰眷属/魔神等）。
+ *   partial()          部分已知：摇滚公园 roster 的 spritename。
+ *                      按规范势力与雪山/通缉犯/大学隔离约束，叠加默认解锁的僵尸与堕落城，共点亮 3 张卡，
+ *                      不再向其他需击杀解锁的势力扩散污染。
+ *   none()             全未知：[] → _knownEnemyCount=0 → 仅默认解锁僵尸与堕落城 2 张卡可见，
  *                      标准模式回退全 merc（隐藏警报卡进「混编情报不足」失败态）。
  *   forFactions(names) 自定义：按势力名收集 spritename（用于定向覆盖）。
  */
@@ -52,7 +51,7 @@ window.ArenaQaKnownFixtures = (function() {
     }
 
     function partial() {
-        return forFactions(['波斯军']);
+        return forFactions(['摇滚公园']);
     }
 
     function none() {

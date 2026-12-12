@@ -17,6 +17,8 @@ Checks (read-only, exits 0 if clean, 1 if any issue found):
      not packed into the SWF; informational, not a failure).
   8. A same-named sibling FLA beside the XFL source (source ownership
      warning only; coexistence does not prove identical content).
+  9. With --retired-mouse only: retired combat mouse/menu handlers on native
+     Button placements (including types inherited from library definitions).
 
 Designed for agent use: positional arg, deterministic stdout, exit code
 reflects "issues found".
@@ -147,6 +149,22 @@ def main(argv):
         print(f'    {sibling_fla}')
         print('    核对内容与发布路径；XFL 接替并验证后移出旧 FLA，避免误开与搜索污染。')
         print('    工具不自动删除；同名不能证明两份内容相同。')
+
+    # Opt in for the maintained combat production closure. Historical sources
+    # and test fixtures are not made a global build failure by this check.
+    if '--retired-mouse' in argv[2:]:
+        from legacy_mouse import findings
+        roots = [(f, ET.parse(f).getroot()) for f in sorted(iter_all_xml(xfl))
+                 if os.path.basename(f) == 'DOMDocument.xml' or
+                 os.path.commonpath([os.path.abspath(f), os.path.abspath(library)]) == os.path.abspath(library)]
+        types = {root.get('name'): root.get('symbolType', 'movie clip')
+                 for _, root in roots if root.tag.rsplit('}', 1)[-1] == 'DOMSymbolItem'}
+        retired = [(path, row) for path, root in roots for row in findings(root, types)]
+        print(f'\n[9] Retired native mouse Button placements: {len(retired)}')
+        if retired:
+            issues += 1
+            for path, row in retired[:30]:
+                print(f'    {os.path.relpath(path, xfl)} -> {row["reference"]}: {",".join(row["retired_names"])}')
 
     print(f'\n=== {"CLEAN" if issues == 0 else f"{issues} issue category(s)"} ===')
     return 0 if issues == 0 else 1

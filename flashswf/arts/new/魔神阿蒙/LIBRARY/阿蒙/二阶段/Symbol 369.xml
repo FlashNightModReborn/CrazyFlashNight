@@ -1,7 +1,38 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 369" itemID="6b0a0000-54d6a669" lastModified="1796922757">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 369" itemID="6b0a0000-54d6a669" lastModified="1797002884">
   <timeline>
-    <DOMTimeline name="Symbol 369" currentFrame="5">
+    <DOMTimeline name="Symbol 369" currentFrame="2">
       <layers>
+        <DOMLayer name="火焰幕墙释放点" color="#FF7F27" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/释放点" name="火焰幕墙释放点">
+                  <matrix>
+                    <Matrix tx="72.6" ty="63.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   子弹属性 = _root.子弹属性初始化(this);
+   子弹属性.子弹种类 = "阿蒙火焰幕墙";
+   子弹属性.子弹威力 = _parent._parent.空手攻击力;
+   子弹属性.子弹速度 = 0;
+   子弹属性.Z轴攻击范围 = 80;
+   子弹属性.击倒率 = 10;
+   子弹属性.伤害类型 = "魔法";
+   _root.子弹区域shoot传递(子弹属性);
+}]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
         <DOMLayer name="Script Layer" color="#7889E4" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
@@ -11,6 +42,15 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="1" duration="27" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[// 出招第二帧立刻面向攻击目标，避免背对玩家开火
+var 转向目标 = _root.gameworld[_parent.攻击目标];
+if(转向目标 != undefined){
+   if(转向目标._x > _parent._x + 1){ _parent.方向改变("右"); }
+   else if(转向目标._x < _parent._x - 1){ _parent.方向改变("左"); }
+}
+]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="28" duration="2" keyMode="9728">
@@ -22,7 +62,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 2" color="#4B6CE5">
+        <DOMLayer name="Layer 2" color="#4B6CE5" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements/>
@@ -84,7 +124,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="刚体标签" color="#8230E9" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="刚体标签" color="#8230E9" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -100,97 +140,13 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="11" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本" centerPoint3DX="-2.95" centerPoint3DY="57.2">
-                  <matrix>
-                    <Matrix a="-0.526702880859375" d="0.516220092773438" tx="9.55" ty="44.7"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-   声音 = "";
-   霰弹值 = 1;
-   子弹散射度 = 0;
-   发射效果 = "";
-   子弹种类 = "近战子弹";
-   子弹威力 = _parent._parent.空手攻击力;
-   子弹速度 = 0;
-   击中地图效果 = "";
-   Z轴攻击范围 = 30;
-   击倒率 = 1;
-   击中后子弹的效果 = "空手攻击火花";
-   if(_parent._parent.是否为敌人 == true)
-   {
-      子弹敌我属性 = false;
-   }
-   else
-   {
-      子弹敌我属性 = true;
-   }
-   var myPoint = {x:this._x,y:this._y};
-   _parent.localToGlobal(myPoint);
-   _root.gameworld.globalToLocal(myPoint);
-   shootX = myPoint.x;
-   shootY = myPoint.y;
-   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
-}
-]]></script>
-                  </Actionscript>
-                  <color>
-                    <Color alphaMultiplier="0"/>
-                  </color>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
             <DOMFrame index="12" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="13" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本" centerPoint3DX="-47.95" centerPoint3DY="57.2">
-                  <matrix>
-                    <Matrix a="-0.526702880859375" d="0.516220092773438" tx="-35.45" ty="44.7"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-   声音 = "";
-   霰弹值 = 1;
-   子弹散射度 = 0;
-   发射效果 = "";
-   子弹种类 = "近战子弹";
-   子弹威力 = _parent._parent.空手攻击力;
-   子弹速度 = 0;
-   击中地图效果 = "";
-   Z轴攻击范围 = 30;
-   击倒率 = 1;
-   击中后子弹的效果 = "空手攻击火花";
-   if(_parent._parent.是否为敌人 == true)
-   {
-      子弹敌我属性 = false;
-   }
-   else
-   {
-      子弹敌我属性 = true;
-   }
-   var myPoint = {x:this._x,y:this._y};
-   _parent.localToGlobal(myPoint);
-   _root.gameworld.globalToLocal(myPoint);
-   shootX = myPoint.x;
-   shootY = myPoint.y;
-   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
-}
-]]></script>
-                  </Actionscript>
-                  <color>
-                    <Color alphaMultiplier="0"/>
-                  </color>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
             <DOMFrame index="14" duration="15" keyMode="9728">
               <elements/>
@@ -210,97 +166,13 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="11" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本" centerPoint3DX="41.05" centerPoint3DY="57.2">
-                  <matrix>
-                    <Matrix a="-0.526702880859375" d="0.516220092773438" tx="53.55" ty="44.7"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-   声音 = "";
-   霰弹值 = 1;
-   子弹散射度 = 0;
-   发射效果 = "";
-   子弹种类 = "近战子弹";
-   子弹威力 = _parent._parent.空手攻击力;
-   子弹速度 = 0;
-   击中地图效果 = "";
-   Z轴攻击范围 = 30;
-   击倒率 = 1;
-   击中后子弹的效果 = "空手攻击火花";
-   if(_parent._parent.是否为敌人 == true)
-   {
-      子弹敌我属性 = false;
-   }
-   else
-   {
-      子弹敌我属性 = true;
-   }
-   var myPoint = {x:this._x,y:this._y};
-   _parent.localToGlobal(myPoint);
-   _root.gameworld.globalToLocal(myPoint);
-   shootX = myPoint.x;
-   shootY = myPoint.y;
-   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
-}
-]]></script>
-                  </Actionscript>
-                  <color>
-                    <Color alphaMultiplier="0"/>
-                  </color>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
             <DOMFrame index="12" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="13" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本" centerPoint3DX="-3.95" centerPoint3DY="57.2">
-                  <matrix>
-                    <Matrix a="-0.526702880859375" d="0.516220092773438" tx="8.55" ty="44.7"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-   声音 = "";
-   霰弹值 = 1;
-   子弹散射度 = 0;
-   发射效果 = "";
-   子弹种类 = "近战子弹";
-   子弹威力 = _parent._parent.空手攻击力;
-   子弹速度 = 0;
-   击中地图效果 = "";
-   Z轴攻击范围 = 30;
-   击倒率 = 1;
-   击中后子弹的效果 = "空手攻击火花";
-   if(_parent._parent.是否为敌人 == true)
-   {
-      子弹敌我属性 = false;
-   }
-   else
-   {
-      子弹敌我属性 = true;
-   }
-   var myPoint = {x:this._x,y:this._y};
-   _parent.localToGlobal(myPoint);
-   _root.gameworld.globalToLocal(myPoint);
-   shootX = myPoint.x;
-   shootY = myPoint.y;
-   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
-}
-]]></script>
-                  </Actionscript>
-                  <color>
-                    <Color alphaMultiplier="0"/>
-                  </color>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
             <DOMFrame index="14" duration="6" keyMode="9728">
               <elements/>
@@ -368,7 +240,7 @@
             </DOMFrame>
             <DOMFrame index="23" duration="3" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 296" selected="true" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 296" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.354705810546875" d="0.354705810546875" tx="80.75" ty="64.85"/>
                   </matrix>
@@ -389,97 +261,13 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="11" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本" centerPoint3DX="99.05" centerPoint3DY="57.2">
-                  <matrix>
-                    <Matrix a="-0.526702880859375" d="0.516220092773438" tx="111.55" ty="44.7"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-   声音 = "";
-   霰弹值 = 1;
-   子弹散射度 = 0;
-   发射效果 = "";
-   子弹种类 = "近战子弹";
-   子弹威力 = _parent._parent.空手攻击力;
-   子弹速度 = 0;
-   击中地图效果 = "";
-   Z轴攻击范围 = 30;
-   击倒率 = 1;
-   击中后子弹的效果 = "空手攻击火花";
-   if(_parent._parent.是否为敌人 == true)
-   {
-      子弹敌我属性 = false;
-   }
-   else
-   {
-      子弹敌我属性 = true;
-   }
-   var myPoint = {x:this._x,y:this._y};
-   _parent.localToGlobal(myPoint);
-   _root.gameworld.globalToLocal(myPoint);
-   shootX = myPoint.x;
-   shootY = myPoint.y;
-   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
-}
-]]></script>
-                  </Actionscript>
-                  <color>
-                    <Color alphaMultiplier="0"/>
-                  </color>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
             <DOMFrame index="12" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="13" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关/近战子弹 副本" centerPoint3DX="54.05" centerPoint3DY="57.2">
-                  <matrix>
-                    <Matrix a="-0.526702880859375" d="0.516220092773438" tx="66.55" ty="44.7"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-   声音 = "";
-   霰弹值 = 1;
-   子弹散射度 = 0;
-   发射效果 = "";
-   子弹种类 = "近战子弹";
-   子弹威力 = _parent._parent.空手攻击力;
-   子弹速度 = 0;
-   击中地图效果 = "";
-   Z轴攻击范围 = 30;
-   击倒率 = 1;
-   击中后子弹的效果 = "空手攻击火花";
-   if(_parent._parent.是否为敌人 == true)
-   {
-      子弹敌我属性 = false;
-   }
-   else
-   {
-      子弹敌我属性 = true;
-   }
-   var myPoint = {x:this._x,y:this._y};
-   _parent.localToGlobal(myPoint);
-   _root.gameworld.globalToLocal(myPoint);
-   shootX = myPoint.x;
-   shootY = myPoint.y;
-   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
-}
-]]></script>
-                  </Actionscript>
-                  <color>
-                    <Color alphaMultiplier="0"/>
-                  </color>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
             <DOMFrame index="14" keyMode="9728">
               <elements>
@@ -2140,7 +1928,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 61" color="#4FF7AC" locked="true">
+        <DOMLayer name="Layer 61" color="#4FF7AC">
           <frames>
             <DOMFrame index="0" duration="7" keyMode="9728">
               <elements/>
@@ -2149,7 +1937,7 @@
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 323" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.630233764648438" d="0.630233764648438" tx="66.8" ty="116.7"/>
+                    <Matrix a="-0.630233764648438" d="0.630233764648438" tx="16.2" ty="9.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2161,7 +1949,7 @@
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 328" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.630233764648438" d="0.630233764648438" tx="66.8" ty="116.7"/>
+                    <Matrix a="-0.630233764648438" d="0.630233764648438" tx="14.95" ty="8.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2173,7 +1961,7 @@
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 330" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.630233764648438" d="0.630233764648438" tx="66.8" ty="116.7"/>
+                    <Matrix a="-0.630233764648438" d="0.630233764648438" tx="14.95" ty="8.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2185,7 +1973,7 @@
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 331" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.630233764648438" d="0.630233764648438" tx="66.8" ty="116.7"/>
+                    <Matrix a="-0.630233764648438" d="0.630233764648438" tx="14.95" ty="8.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2197,7 +1985,7 @@
               <elements>
                 <DOMSymbolInstance libraryItemName="阿蒙/二阶段/Symbol 332" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.630233764648438" d="0.630233764648438" tx="66.8" ty="116.7"/>
+                    <Matrix a="-0.630233764648438" d="0.630233764648438" tx="14.95" ty="8.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>

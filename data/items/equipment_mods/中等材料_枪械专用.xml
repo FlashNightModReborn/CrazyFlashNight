@@ -21,8 +21,8 @@
                 </tag>
             </tagSwitch>
         </stats>
-        <description>电子显示组件,提供信息显示,增加暴击率。
-        在电力结构支持下额外提升精准度。</description>
+        <description>电子显示组件,提供信息显示,数值暴击率增加20个百分点。
+        在电力结构支持下额外提升精准度15点。</description>
         <tag>瞄具</tag>
     </mod>
 
@@ -36,7 +36,7 @@
                 <diffusion>5</diffusion>
             </flat>
         </stats>
-        <description>高能量火药,大幅提升暴击率,但会降低精准度。</description>
+        <description>高能量火药,数值暴击率增加30个百分点,但精准度降低10点、扩散增加5点。</description>
         <tag>弹药</tag>
     </mod>
 

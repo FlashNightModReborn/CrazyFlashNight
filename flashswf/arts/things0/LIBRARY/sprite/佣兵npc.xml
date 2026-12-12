@@ -59,7 +59,7 @@ Z轴坐标 = this._y;
    {
       if(_parent.操控编号 != -1)
       {
-         if(_root.控制目标全自动 != true and _root.全鼠标控制 == false)
+         if(_root.控制目标全自动 != true)
          {
             _parent.按键控制攻击模式();
             if(Key.isDown(_parent.A键))
@@ -110,39 +110,6 @@ Z轴坐标 = this._y;
             {
                _parent.下行 = 0;
             }
-         }
-      }
-      if(_root.控制目标 == _parent._name and _root.全鼠标控制 == true and _root.控制目标全自动 != true)
-      {
-         if(_root.gameworld鼠标横向位置 < _parent._x)
-         {
-            _root.gameworld[_root.控制目标].左行 = 1;
-            _root.gameworld[_root.控制目标].右行 = 0;
-         }
-         else if(_root.gameworld鼠标横向位置 > _parent._x)
-         {
-            _root.gameworld[_root.控制目标].右行 = 1;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(_root.gameworld鼠标纵向位置 < _parent._y)
-         {
-            _root.gameworld[_root.控制目标].上行 = 1;
-            _root.gameworld[_root.控制目标].下行 = 0;
-         }
-         else if(_root.gameworld鼠标纵向位置 > _parent._y)
-         {
-            _root.gameworld[_root.控制目标].下行 = 1;
-            _root.gameworld[_root.控制目标].上行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标横向位置 - _parent._x) < 20)
-         {
-            _root.gameworld[_root.控制目标].右行 = 0;
-            _root.gameworld[_root.控制目标].左行 = 0;
-         }
-         if(Math.abs(_root.gameworld鼠标纵向位置 - _parent._y) < 20)
-         {
-            _root.gameworld[_root.控制目标].下行 = 0;
-            _root.gameworld[_root.控制目标].上行 = 0;
          }
       }
    }

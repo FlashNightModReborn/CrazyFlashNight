@@ -19,3 +19,5 @@ scripts/compile_test.ps1 -Target 'flashswf/arts/new/Codex终结者素材/Codex�
 ```
 
 共享入口 `things-new.fla` 第 4 帧挂载本库。入口名称或地址变更时还需发布 `flashswf/arts/things-new.swf`。
+
+#438 后，生成器在复制每个 donor 元件前检查原生 Button（包括从定义继承类型的实例）。发现旧全鼠标或详细菜单职责立即要求审阅 donor，不会自动剥掉混合业务。保留的受控单位自击分支仍是原生交互。定向门验证：`python tools/legacy-mouse-retirement/test_generator_guard.py`；生产源追加 `python scripts/tools/xfl/audit.py flashswf/arts/new/Codex终结者素材 --retired-mouse`。这两项均不替代 CS6/FP20 验收。

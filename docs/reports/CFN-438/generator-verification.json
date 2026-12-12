@@ -1,0 +1,24 @@
+{
+  "baseline": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "native_execution": false,
+  "t600": {
+    "files_rebuilt_and_matched": 203,
+    "written_production_files": 0
+  },
+  "manman": {
+    "files_rebuilt_and_byte_matched": 117,
+    "symbol_outputs": 113,
+    "donor_members": 29,
+    "written_production_art_files": 0,
+    "manifest_refreshed": true,
+    "changed_receipt_inputs": [
+      "tools/cf6-manman-assets/build.py",
+      "scripts/tools/xfl/legacy_mouse.py",
+      "tools/cf6-zombie-assets/build.py"
+    ],
+    "changed_receipt_outputs": [
+      "LIBRARY/Codex/蛮蛮/敌人-CF6蛮蛮.xml"
+    ],
+    "manifest_sha256": "b05fcec30f7f643c9e3383bdd19abffa01f67afee4f52d1484d42c42a59e5855"
+  }
+}

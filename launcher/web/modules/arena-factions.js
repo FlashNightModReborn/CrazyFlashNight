@@ -21,17 +21,17 @@
                 "enabled": true,
                 "units": null
             },
-            "波斯军": {
-                "displayName": "波斯军",
+            "通缉犯": {
+                "displayName": "通缉犯",
                 "benchLevel": null,
-                "scale": "large",
+                "scale": "small",
                 "enabled": true,
                 "units": null
             },
-            "不死军团": {
-                "displayName": "不死军团",
+            "大学": {
+                "displayName": "大学",
                 "benchLevel": null,
-                "scale": "small",
+                "scale": "large",
                 "enabled": true,
                 "units": null
             },
@@ -47,6 +47,7 @@
                 "benchLevel": null,
                 "scale": "coalition",
                 "enabled": true,
+                "defaultUnlocked": true,
                 "units": null
             },
             "方舟": {
@@ -70,20 +71,6 @@
                 "enabled": true,
                 "units": null
             },
-            "忍者": {
-                "displayName": "忍者",
-                "benchLevel": null,
-                "scale": "coalition",
-                "enabled": true,
-                "units": null
-            },
-            "日本军": {
-                "displayName": "日本军",
-                "benchLevel": null,
-                "scale": "large",
-                "enabled": true,
-                "units": null
-            },
             "天网": {
                 "displayName": "天网",
                 "benchLevel": null,
@@ -91,29 +78,16 @@
                 "enabled": true,
                 "units": null
             },
-            "亡灵/僵尸": {
-                "displayName": "亡灵/僵尸",
+            "僵尸": {
+                "displayName": "僵尸",
                 "benchLevel": null,
                 "scale": "coalition",
                 "enabled": true,
+                "defaultUnlocked": true,
                 "units": null
             },
             "雪山": {
                 "displayName": "雪山",
-                "benchLevel": null,
-                "scale": "large",
-                "enabled": true,
-                "units": null
-            },
-            "凤凰眷属": {
-                "displayName": "凤凰眷属",
-                "benchLevel": null,
-                "scale": "coalition",
-                "enabled": true,
-                "units": null
-            },
-            "魔神": {
-                "displayName": "魔神",
                 "benchLevel": null,
                 "scale": "large",
                 "enabled": true,

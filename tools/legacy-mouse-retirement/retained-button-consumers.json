@@ -1,0 +1,19 @@
+{
+  "schema": "cfn438.retained-button-consumers.v1",
+  "consumers": [
+    {
+      "project": "flashswf/arts/things",
+      "member": "LIBRARY/技能图标.xml",
+      "instance_index": 4,
+      "script_sha256": "1076e3e18ac186ace89ea89c0c6a09f9bb044c59b61479b615cacc416caddb68",
+      "reason": "Legacy UI item/skill interaction includes non-mouse inventory behavior; retained until its supported compatibility consumer closure is explicitly retired."
+    },
+    {
+      "project": "flashswf/arts/things",
+      "member": "LIBRARY/物品图标（旧版）.xml",
+      "instance_index": 4,
+      "script_sha256": "2faa059ac26e68aec5847c5ecebf62b0c38c9bbaef9c447e63688e95fb873437",
+      "reason": "Legacy UI item/skill interaction includes non-mouse inventory behavior; retained until its supported compatibility consumer closure is explicitly retired."
+    }
+  ]
+}

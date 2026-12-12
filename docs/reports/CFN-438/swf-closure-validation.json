@@ -1,0 +1,55 @@
+{
+  "schema": "cfn438.closure-cloud-validation.v1",
+  "completed_utc": "2026-12-11T09:33:18.290915+00:00",
+  "frozen_main": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "evidence_level": "source and read-only compiled-tag validation; not CS6 or native execution",
+  "commands": [
+    {
+      "command": [
+        "python",
+        "tools/legacy-mouse-retirement/native-fixture/build_fixture.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "PASS native fixture structural oracle: 2 native Buttons / 4 states / 4 drops; CS6/FP20 NOT RUN"
+    },
+    {
+      "command": [
+        "python",
+        "docs/reports/CFN-438/swf-closure-reachability.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "PASS source RSL graph: 94 authors, 105 declared art imports, 1 missing-source SWFs; native NOT RUN"
+    },
+    {
+      "command": [
+        "python",
+        "docs/reports/CFN-438/swf-closure-source-less.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "PASS read-only source-less scan: 1 SWFs; 1 native Buttons; no runtime claim"
+    },
+    {
+      "command": [
+        "python",
+        "docs/reports/CFN-438/swf-closure.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "PASS exact closure: 40 asset producers + 3 coordinated AS2 outputs; no main/things/things-new rebuild; native NOT RUN"
+    }
+  ],
+  "not_run": [
+    "PowerShell helper plan/build (no PowerShell/CS6 on cloud)",
+    "CS6 fixture or production publish",
+    "FP20 native Button oracle",
+    "BattleDoorRuntimeTest native focused runner",
+    "real Host production game matrix / player asset transaction",
+    "official runtime promotion"
+  ],
+  "matrix_rows": 38,
+  "matrix_status": "all pending_native",
+  "parse_exception": "2 malformed XML documents in unloaded 收割者无人机 explicitly E; current ArkReaper owner is reachable and valid."
+}

@@ -83,8 +83,32 @@
         // 目录级操作只剩「全部重抽」；「换一批」作用对象是右栏选中卡，迁右栏决策头（控件归位）
         var catalogHint = document.createElement('span');
         catalogHint.className = 'arena-catalog-hint';
-        catalogHint.textContent = '从悬赏板挑选合约，右栏核对阵容后签字';
+        catalogHint.textContent = '左选悬赏合约，右栏核对阵容与押金后签字';
+        S._catalogHintEl = catalogHint;
         controls.appendChild(catalogHint);
+
+        S._factionFilterEl = document.createElement('input');
+        S._factionFilterEl.type = 'search';
+        S._factionFilterEl.id = 'arena-faction-filter';
+        S._factionFilterEl.className = 'arena-faction-filter';
+        S._factionFilterEl.placeholder = '筛选势力…';
+        S._factionFilterEl.setAttribute('aria-label', '筛选势力');
+        S._factionFilterEl.spellcheck = false;
+        S._factionFilterEl.hidden = true;
+        S._factionFilterEl.addEventListener('input', onFactionFilterInput);
+        controls.appendChild(S._factionFilterEl);
+
+        S._factionSortBtn = document.createElement('button');
+        S._factionSortBtn.type = 'button';
+        S._factionSortBtn.id = 'arena-faction-sort';
+        S._factionSortBtn.className = 'arena-faction-sort';
+        S._factionSortBtn.textContent = '按等级';
+        S._factionSortBtn.title = '在按挑战等级与按奖金排序间切换';
+        S._factionSortBtn.setAttribute('data-audio-cue', 'select');
+        S._factionSortBtn.hidden = true;
+        S._factionSortBtn.addEventListener('click', onFactionSortToggle);
+        controls.appendChild(S._factionSortBtn);
+
         S._rerollAllBtn = document.createElement('button');
         S._rerollAllBtn.type = 'button';
         S._rerollAllBtn.id = 'arena-reroll-all';
@@ -136,7 +160,7 @@
         S._detailOpponentsEl.setAttribute('tabindex', '0');
         S._decisionRoot.appendChild(S._detailOpponentsEl);
         S._commitBar = new WorkbenchComponents.CommitBar({
-            label: '⚔ 签下生死状',
+            label: '签下生死状',
             status: '选择左侧合约后签字',
             disabled: true,
             onCommit: commitSelectedChallenge
@@ -151,6 +175,19 @@
         renderDecisionEmpty();
     }
 
+    function recommendedStandardCardIdx(cards) {
+        var playerLevel = (S._snapshot && S._snapshot.playerLevel != null) ? Number(S._snapshot.playerLevel) : NaN;
+        if (isNaN(playerLevel) || !cards || !cards.length) return -1;
+        var lastPublic = -1;
+        for (var i = 0; i < cards.length; i++) {
+            var c = cards[i];
+            if (!c || c.isCustom || c.isFallen || c.isHiddenChallenge) continue;
+            lastPublic = i;
+            if (playerLevel >= Number(c.levelMin) && playerLevel <= Number(c.levelMax)) return i;
+        }
+        return lastPublic;
+    }
+
     function buildCards() {
         var gridEl = S._catalogGridEl;
         gridEl.innerHTML = '';
@@ -158,6 +195,7 @@
         // 卡片多于单屏（>8）→ 切顶部对齐的滚动布局；否则铺满单屏。
         gridEl.classList.toggle('arena-grid-scroll', S._activeCards.length > 8);
         if (S._customGridEl) S._customGridEl.innerHTML = '';
+        var recIdx = (S._activeMode === 'standard') ? recommendedStandardCardIdx(S._activeCards) : -1;
 
         for (var i = 0; i < S._activeCards.length; i++) {
             var card = S._activeCards[i];
@@ -169,13 +207,17 @@
                 continue;
             }
             var isFallen = !!card.isFallen;
+            var isEscalation = !!card.isEscalation;
             var isHidden = !!card.isHiddenChallenge;
+            var isRecommended = (i === recIdx);
             var cardEl = document.createElement('div');
             // d{1..6} 类驱动 --d-color 难度热度（CSS .arena-card-d* → 顶部色条 + 难度标签色）。
-            // 堕落卡恒 roster 怪物队 → 建卡即上 arena-card-monster（紫罗兰），不等采样回调。
+            // 堕落卡与爬升卡同源保留 arena-card-monster，爬升另加 arena-card-escalation 分化烈焰金视觉。
             cardEl.className = 'arena-card arena-card-d' + diff.tier +
                 (isFallen ? ' arena-card-monster' : '') +
+                (isEscalation ? ' arena-card-escalation' : '') +
                 (isHidden ? ' arena-card-hidden' : '') +
+                (isRecommended ? ' arena-card-recommended' : '') +
                 (i === S._selectedCardIdx ? ' arena-card-selected' : '');
             cardEl.dataset.index = i;
             // P2（P0 裁决 2）：卡片 = 纯选中语义。click 选中、方向键移动选择、
@@ -183,27 +225,33 @@
             cardEl.setAttribute('tabindex', '0');
             cardEl.setAttribute('role', 'option');
             cardEl.setAttribute('aria-selected', i === S._selectedCardIdx ? 'true' : 'false');
-            // 标准卡 rank = 段位号；堕落卡 rank = 势力名（卡片身份）+ 阵容 cap 改「麾下阵容」
+            // 标准卡 rank = 段位号；堕落/爬升卡 rank = 势力名（卡片身份）+ 阵容 cap 改「麾下阵容」
             var rankText = isFallen ? card.faction : (isHidden ? card.hiddenLabel : ('段位 ' + card.index));
             var rankHtml = isFallen
                 ? '<span class="arena-card-rank arena-card-rank-faction">' + ArenaCore.escapeHtml(card.faction) + '</span>'
                 : '<span class="arena-card-rank">' + ArenaCore.escapeHtml(isHidden ? card.hiddenLabel : ('段位 ' + card.index)) + '</span>';
+            var recBadgeHtml = isRecommended ? '<span class="arena-card-rec-tag">推荐</span>' : '';
             var oppCapText = isHidden ? '配置保密' : (isFallen ? '麾下阵容' : '对手阵容');
-            var diffText = isHidden ? card.hiddenLabel : diff.label;
+            var diffText = isEscalation
+                ? ('最高 ' + (card.maxWaves || 10) + ' 波')
+                : (isHidden ? ('机密 · ×' + card.economyMultiplier) : diff.label);
             var opponentText = isHidden ? '？？' : ('×' + card.opponentCount);
             var levelText = isHidden ? '？？' : (card.levelMin + '–' + card.levelMax);
+            var prizeLabel = isEscalation ? '单波奖金' : '奖金';
+            var perWaveHtml = isEscalation ? '<span class="arena-prize-perwave">/波</span>' : '';
             var extraMeta = isHidden
                 ? '<span class="arena-prize-mult">收益 ×' + card.economyMultiplier + '</span>'
                 : '';
             cardEl.setAttribute('aria-label', rankText + '，' + diffText
-                + '，押金 ' + ArenaCore.formatMoney(card.deposit) + '，奖金 ' + ArenaCore.formatMoney(card.reward)
+                + '，押金 ' + ArenaCore.formatMoney(card.deposit) + '，' + prizeLabel + ' ' + ArenaCore.formatMoney(card.reward)
                 + '，回车选中并预览');
             cardEl.innerHTML =
                 '<div class="arena-card-frame"></div>' +
                 '<div class="arena-card-header">' +
                     rankHtml +
+                    recBadgeHtml +
                     '<span class="arena-card-icon">⚔</span>' +
-                    '<span class="arena-card-diff">' + diffText + '</span>' +
+                    '<span class="arena-card-diff">' + ArenaCore.escapeHtml(diffText) + '</span>' +
                 '</div>' +
                 '<div class="arena-card-body">' +
                     '<div class="arena-card-overview">' +
@@ -225,8 +273,9 @@
                             // 奖金主视觉（金色大字）/ 押金次视觉，回应"押注挑战"的风险-回报心智模型
                             '<div class="arena-card-prize">' +
                                 '<div class="arena-prize-main">' +
-                                    '<span class="arena-prize-label">奖金</span>' +
+                                    '<span class="arena-prize-label">' + prizeLabel + '</span>' +
                                     '<span class="arena-prize-value">' + ArenaCore.formatMoney(card.reward) + '</span>' +
+                                    perWaveHtml +
                                     extraMeta +
                                 '</div>' +
                                 '<div class="arena-prize-deposit">押金 ' + ArenaCore.formatMoney(card.deposit) + '</div>' +
@@ -246,11 +295,12 @@
             gridEl.appendChild(cardEl);
             S._cardEls.push(cardEl);
         }
+        applyFactionCatalogFilterSort();
     }
 
     function buildCustomMatchCard(index, card, diff) {
         var cardEl = document.createElement('div');
-        cardEl.className = 'arena-card arena-card-custom arena-card-d' + diff.tier;
+        cardEl.className = 'arena-card arena-card-custom';
         cardEl.dataset.index = index;
         cardEl.innerHTML =
             '<div class="arena-card-frame"></div>' +
@@ -435,6 +485,88 @@
         return cards;
     }
 
+    function syncCatalogModeChrome(mode) {
+        var isCustom = (mode === 'custom');
+        var isFactionMode = (mode === 'fallen' || mode === 'escalation');
+        if (S._densityToggle) {
+            S._densityToggle.hidden = false;
+            S._densityToggle.setAttribute('data-arena-density-inactive', isCustom ? '1' : '0');
+            S._densityToggle.setAttribute('aria-hidden', isCustom ? 'true' : 'false');
+            var densityBtns = S._densityToggle.querySelectorAll('button');
+            for (var i = 0; i < densityBtns.length; i++) {
+                densityBtns[i].disabled = isCustom;
+                densityBtns[i].tabIndex = isCustom ? -1 : 0;
+            }
+        }
+        if (S._catalogHintEl) {
+            if (mode === 'escalation') {
+                S._catalogHintEl.textContent = '押金入场 · 单波叠奖 · 场内抉择撤离或续战';
+            } else if (mode === 'fallen') {
+                S._catalogHintEl.textContent = '按势力迎战固定编制小队（支持检索排序）';
+            } else {
+                S._catalogHintEl.textContent = '左选悬赏合约，右栏核对阵容与押金后签字';
+            }
+        }
+        S._factionFilterQuery = '';
+        S._factionSortBy = 'level';
+        if (S._factionFilterEl) {
+            S._factionFilterEl.hidden = !isFactionMode;
+            S._factionFilterEl.value = '';
+        }
+        if (S._factionSortBtn) {
+            S._factionSortBtn.hidden = !isFactionMode;
+            S._factionSortBtn.textContent = '按等级';
+            S._factionSortBtn.setAttribute('data-sort', 'level');
+        }
+    }
+
+    function onFactionFilterInput(e) {
+        S._factionFilterQuery = ArenaCore.normalizeSearchText(e.target ? e.target.value : '');
+        applyFactionCatalogFilterSort();
+    }
+
+    function onFactionSortToggle() {
+        S._factionSortBy = (S._factionSortBy === 'reward') ? 'level' : 'reward';
+        if (S._factionSortBtn) {
+            S._factionSortBtn.textContent = S._factionSortBy === 'reward' ? '按奖金' : '按等级';
+            S._factionSortBtn.setAttribute('data-sort', S._factionSortBy);
+        }
+        applyFactionCatalogFilterSort();
+    }
+
+    function applyFactionCatalogFilterSort() {
+        if (!S._cardEls || !S._cardEls.length) return;
+        var isFactionMode = (S._activeMode === 'fallen' || S._activeMode === 'escalation');
+        if (!isFactionMode) {
+            for (var r = 0; r < S._cardEls.length; r++) {
+                if (!S._cardEls[r]) continue;
+                S._cardEls[r].hidden = false;
+                S._cardEls[r].style.order = '';
+            }
+            return;
+        }
+        var indices = [];
+        for (var i = 0; i < S._activeCards.length; i++) indices.push(i);
+        if (S._factionSortBy === 'reward') {
+            indices.sort(function(a, b) {
+                var ca = S._activeCards[a] || {};
+                var cb = S._activeCards[b] || {};
+                return (Number(cb.reward) || 0) - (Number(ca.reward) || 0) || (a - b);
+            });
+        }
+        var orderMap = {};
+        for (var oi = 0; oi < indices.length; oi++) orderMap[indices[oi]] = oi;
+        var query = S._factionFilterQuery || '';
+        for (var j = 0; j < S._cardEls.length; j++) {
+            var cardEl = S._cardEls[j];
+            var card = S._activeCards[j];
+            if (!cardEl || !card || card.isCustom) continue;
+            var match = !query || ArenaCore.normalizeSearchText(card.faction || '').indexOf(query) >= 0;
+            cardEl.hidden = !match;
+            cardEl.style.order = (S._factionSortBy === 'reward') ? String(orderMap[j]) : '';
+        }
+    }
+
     // 按模式重建卡片集与 DOM，并复位 per-card 派生状态。不发请求（caller 决定何时 batch）。
     function rebuildForMode(mode) {
         if (mode !== 'custom') ArenaResult.clearCustomPoll();
@@ -442,6 +574,7 @@
         // 全部重抽 / 新 session 已先把记忆归 0（新窗口显式归顶）。
         if (S._catalogGridEl && S._activeMode !== mode) S._catalogScroll[S._activeMode] = S._catalogGridEl.scrollTop;
         S._activeMode = mode;
+        syncCatalogModeChrome(mode);
         S._activeCards = (mode === 'fallen') ? buildFallenCards()
                      : (mode === 'escalation') ? buildEscalationCards()
                      : (mode === 'custom') ? [CUSTOM_MATCH_CARD]
@@ -501,10 +634,8 @@
         if (S._busy) return;
         var idx = parseInt(e.currentTarget.getAttribute('data-index'), 10);
         if (isNaN(idx)) return;
+        // 双击统一只做选中并核对（防误扣押金；入场由右栏签字按钮或已选中卡 Enter/Space 触发）
         selectCard(idx);
-        var card = S._activeCards[idx];
-        if (!card || card.isCustom || Number(card.deposit) !== 0) return;
-        commitSelectedChallenge();
     }
 
     function selectCard(idx) {
@@ -552,21 +683,28 @@
 
         // 标题去重：壳 header 已恒定 DEATH MATCH，右栏只留差异化身份（段位/标签/势力）
         S._detailTitleEl.textContent = card.isEscalation
-            ? (card.faction + ' · 爬升挑战（无限波 · 奖池押注）')
+            ? (card.faction + ' · 爬升挑战（最高 ' + (card.maxWaves || 10) + ' 波）')
             : card.isFallen
                 ? (card.faction + ' · ' + ArenaCore.difficultyOf(card).label + ' 挑战')
                 : card.isHiddenChallenge
                     ? card.hiddenLabel
                     : ('段位 ' + card.index + ' · ' + ArenaCore.difficultyOf(card).label);
 
-        // 隐藏警报卡：配置保密（现状钉版——旧 detail 按钮禁用 = 不可查看阵容）；
+        // 隐藏警报卡：配置保密（现状钉版——不可查看具体对手阵容与数量/等级明细）；
         // 经济面公开，commit 可用性照旧由本地混编 cache 决定。
         if (card.isHiddenChallenge) {
             renderDetailMeta(card, null);
             S._previewOpponents = null;
             releaseBrowseTooltips(S._detailOpponentsEl);
             S._detailOpponentsEl.innerHTML =
-                '<div class="arena-opponents-loading">隐藏警报配置保密；对手已抽取，确认后直接迎战</div>';
+                '<div class="arena-hidden-briefing">' +
+                    '<div class="arena-hidden-briefing-title">机密合约 · 配置保密</div>' +
+                    '<div class="arena-hidden-briefing-list">' +
+                        '<div class="arena-hidden-briefing-row"><span>敌方构成</span><b>高危混编小队（已抽取锁定）</b></div>' +
+                        '<div class="arena-hidden-briefing-row"><span>收益倍率</span><b>基础奖金 ×' + card.economyMultiplier + '（高风险高回报）</b></div>' +
+                        '<div class="arena-hidden-briefing-row"><span>重抽限制</span><b>机密目标不支持「换一批」，签字后直接迎战</b></div>' +
+                    '</div>' +
+                '</div>';
             updateCommitBar();
             return;
         }
@@ -624,11 +762,20 @@
         }
         var money = (S._snapshot && S._snapshot.money != null) ? S._snapshot.money : null;
         if (money != null && money < card.deposit) {
-            S._commitBar.update({ status: '金钱不足（押金 ' + ArenaCore.formatMoney(card.deposit) + '）', canCommit: false, state: 'blocked', busy: false });
+            var deficit = card.deposit - money;
+            S._commitBar.update({ status: '金钱不足（押金 ' + ArenaCore.formatMoney(card.deposit) + ' · 差额 ' + ArenaCore.formatMoney(deficit) + '）', canCommit: false, state: 'blocked', busy: false });
             return;
         }
+        if (card.isEscalation) {
+            S._commitBar.update({
+                status: '押金 ' + ArenaCore.formatMoney(card.deposit) + ' · 单波奖金 ' + ArenaCore.formatMoney(card.reward) + '（最高 ' + (card.maxWaves || 10) + ' 波）',
+                canCommit: true, state: 'ready', busy: false
+            });
+            return;
+        }
+        var net = Number(card.reward) - Number(card.deposit);
         S._commitBar.update({
-            status: '押金 ' + ArenaCore.formatMoney(card.deposit) + ' · 奖金 ' + ArenaCore.formatMoney(card.reward),
+            status: '押金 ' + ArenaCore.formatMoney(card.deposit) + ' · 奖金 ' + ArenaCore.formatMoney(card.reward) + (net > 0 ? (' · 净赚+' + ArenaCore.formatMoney(net)) : ''),
             canCommit: true, state: 'ready', busy: false
         });
     }
@@ -649,15 +796,27 @@
             else commitSelectedChallenge();
             return;
         }
+        var step = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1
+                 : (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ? -1 : 0;
         var next = -1;
-        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = idx + 1;
-        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = idx - 1;
-        else if (e.key === 'Home') next = 0;
-        else if (e.key === 'End') next = S._activeCards.length - 1;
-        if (next < 0) return;
+        if (step !== 0) {
+            for (var k = idx + step; k >= 0 && k < S._activeCards.length; k += step) {
+                if (S._activeCards[k].isCustom) continue;
+                if (S._cardEls[k] && S._cardEls[k].hidden) continue;
+                next = k;
+                break;
+            }
+        } else if (e.key === 'Home') {
+            for (var h = 0; h < S._activeCards.length; h++) {
+                if (!S._activeCards[h].isCustom && !(S._cardEls[h] && S._cardEls[h].hidden)) { next = h; break; }
+            }
+        } else if (e.key === 'End') {
+            for (var en = S._activeCards.length - 1; en >= 0; en--) {
+                if (!S._activeCards[en].isCustom && !(S._cardEls[en] && S._cardEls[en].hidden)) { next = en; break; }
+            }
+        }
+        if (next < 0 || next === idx || S._activeCards[next].isCustom) return;
         e.preventDefault();
-        next = Math.max(0, Math.min(S._activeCards.length - 1, next));
-        if (next === idx || S._activeCards[next].isCustom) return;
         selectCard(next);
         var nextEl = S._cardEls[next];
         if (nextEl && nextEl.focus) nextEl.focus();
@@ -1045,6 +1204,13 @@
 
     function renderDetailMeta(card, opponents) {
         if (!S._detailMetaEl || !card) return;
+        if (card.isHiddenChallenge) {
+            S._detailMetaEl.innerHTML =
+                '<span class="arena-meta-chip arena-meta-hidden">高危混编 · 配置保密</span>' +
+                '<span class="arena-meta-chip arena-meta-reward">收益 ×' + card.economyMultiplier + '</span>' +
+                '<span class="arena-meta-chip">禁止重抽</span>';
+            return;
+        }
         var html = '';
         if (isRosterOpponents(opponents)) {
             var stats = rosterStats(opponents, card);
@@ -1056,8 +1222,11 @@
         } else {
             html += '<span class="arena-meta-chip">对手 ×' + card.opponentCount + '</span>';
         }
-        // 经济（押金/奖金）唯一归属 CommitBar 状态条：meta 只留阵容/等级语义，消灭一处三显
+        // 经济（押金/奖金）唯一归属 CommitBar 状态条：meta 只留阵容/等级/波数规则语义，消灭一处三显
         html += '<span class="arena-meta-chip">等级 ' + card.levelMin + '—' + card.levelMax + '</span>';
+        if (card.isEscalation) {
+            html += '<span class="arena-meta-chip arena-meta-escalation">奖池押注 · 最高 ' + (card.maxWaves || 10) + ' 波</span>';
+        }
         S._detailMetaEl.innerHTML = html;
     }
 
@@ -1373,6 +1542,8 @@
         var cardEl = S._cardEls[index];
         if (!cardEl) return;
         cardEl.classList.toggle('arena-card-disabled', disabled);
+        if (disabled) cardEl.setAttribute('data-unaffordable', '1');
+        else cardEl.removeAttribute('data-unaffordable');
     }
 
     // 导出：仅被其它 arena 模块 / facade 引用的名字

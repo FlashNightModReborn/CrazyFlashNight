@@ -25,7 +25,11 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[function 开始挂机()
+                <script><![CDATA[if (!this.__worldDepthDeclaration) {
+    this.__worldDepthDeclaration = {policy:"WorldY", offset:0, priority:1};
+    _root.地图元件.登记深度(this, "WorldY", 0, 1);
+}
+function 开始挂机()
 {
    _root.gameworld[_root.控制目标]._x = this._x;
    _root.gameworld[_root.控制目标].Z轴坐标 = this._y;

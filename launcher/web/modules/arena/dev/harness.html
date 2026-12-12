@@ -394,16 +394,38 @@
             for (var faction in metaSource) {
                 var roster = rosters[faction];
                 var meta = metaSource[faction];
-                if (!roster || !meta || meta.enabled === false || !roster.units || roster.units.length < 4) continue;
+                if (!roster || !meta || meta.enabled === false || !roster.units || roster.units.length < 3) continue;
+                var defaultUnlocked = meta.defaultUnlocked === true;
                 var units = roster.units.filter(function(unit) {
-                    return /主角/.test(String(unit.spritename || '')) || known[String(unit.spritename || '')] === true;
+                    return defaultUnlocked || /主角/.test(String(unit.spritename || '')) || known[String(unit.spritename || '')] === true;
                 });
                 if (!units.length) continue;
                 var low = Math.min.apply(Math, units.map(function(unit) { return unit.minLevel; }));
                 var high = Math.max.apply(Math, units.map(function(unit) { return unit.maxLevel; }));
                 var levelMin = Math.max(low, high - 15);
                 var bench = meta.benchLevel == null ? high : meta.benchLevel;
-                var count = Math.max(4, Math.min(6, 3 + Math.floor(high / 25)));
+                var bandUnits = units.filter(function(unit) {
+                    return unit.minLevel <= high && unit.maxLevel >= levelMin;
+                });
+                var capPool = bandUnits.length ? bandUnits : units;
+                var waveCapacity = 0;
+                var unboundedWave = false;
+                var capBySprite = {};
+                for (var ci2 = 0; ci2 < capPool.length; ci2++) {
+                    var cu = capPool[ci2];
+                    if (typeof cu.maxPerWave !== 'number' || cu.maxPerWave < 1) {
+                        unboundedWave = true;
+                        break;
+                    }
+                    var sk = String(cu.spritename || cu.type || '');
+                    capBySprite[sk] = Math.max(capBySprite[sk] || 0, Math.floor(cu.maxPerWave));
+                }
+                if (unboundedWave) {
+                    waveCapacity = Infinity;
+                } else {
+                    for (var csk in capBySprite) waveCapacity += capBySprite[csk];
+                }
+                var count = Math.max(1, Math.min(Math.max(4, Math.min(6, 3 + Math.floor(high / 25))), waveCapacity));
                 var waves = meta.scale === 'small' ? 5 : (meta.scale === 'large' ? 10 : 15);
                 var fallenReward = authorityRound(bench * count * 800, 1000);
                 var waveReward = authorityRound(bench * count * 500, 100);
@@ -413,6 +435,7 @@
                     benchLevel: bench, maxWaves: waves, unitCount: units.length, isFallen: true,
                     expr: '#0@' + levelMin + '-' + high + '%' + count
                 };
+                if (defaultUnlocked) common.defaultUnlocked = true;
                 cards.push(Object.assign({}, common, {
                     id: 'fallen-' + faction, mode: 'fallen', reward: fallenReward,
                     deposit: authorityRound(fallenReward * 0.4, 1000)

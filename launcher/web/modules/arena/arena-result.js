@@ -78,8 +78,6 @@
         if (S._customRun.lastResult && customRunTerminal()) {
             html += buildCustomStatusChip('结果', customResultSummaryText(S._customRun.lastResult).replace(/^结果：/, ''), 'done');
         }
-        if (S._customRun.batchId) html += buildCustomStatusChip('批次', S._customRun.batchId, 'mono');
-        if (S._customRun.resultPath && customRunTerminal()) html += buildCustomStatusChip('日志', S._customRun.resultPath, 'mono');
         if (S._customRun.lastError) html += buildCustomStatusChip('错误', ArenaCore.errorMessage(S._customRun.lastError, '委托失败'), 'error');
         if (S._customRun.error && !S._customRun.success) html += buildCustomStatusChip('错误', ArenaCore.errorMessage(S._customRun.error, '委托失败'), 'error');
         return html;
@@ -101,6 +99,21 @@
         return '<span class="' + cls + '"><em>' + ArenaCore.escapeHtml(label) + '</em><b>' + ArenaCore.escapeHtml(value == null ? '--' : value) + '</b></span>';
     }
 
+    function customResultStatusLabel(status) {
+        if (status === 'finished') return '对决结束';
+        if (status === 'timeout') return '到达时限';
+        if (status === 'aborted') return '中途终止';
+        if (status === 'error') return '执行异常';
+        return status || '';
+    }
+
+    function customResultDurationText(msValue) {
+        var ms = Number(msValue);
+        if (isNaN(ms) || ms < 0) return '';
+        if (ms < 1000) return '用时 ' + Math.round(ms) + 'ms';
+        return '用时 ' + (Math.round(ms / 100) / 10).toFixed(1) + 's';
+    }
+
     function customResultSummaryText(result) {
         if (!result) return '结果：未知';
         var winner = String(result.winner || 'none');
@@ -109,11 +122,11 @@
             : winner === 'timeout' ? '超时'
             : winner === 'draw' ? '平局'
             : '无胜者';
-        var status = result.status ? String(result.status) : '';
-        var frames = result.frames != null ? String(result.frames) + '帧' : '';
+        var status = result.status ? customResultStatusLabel(String(result.status)) : '';
+        var duration = result.durationMs != null ? customResultDurationText(result.durationMs) : '';
         var parts = [label];
         if (status) parts.push(status);
-        if (frames) parts.push(frames);
+        if (duration) parts.push(duration);
         return '结果：' + parts.join(' / ');
     }
 
@@ -132,8 +145,10 @@
             customResult: S._customResult,
             customMatch: S._customMatch,
             escapeHtml: ArenaCore.escapeHtml,
-            summarizeCustomRoster: ArenaCustomEditor.summarizeCustomRoster
+            summarizeCustomRoster: ArenaCustomEditor.summarizeCustomRoster,
+            buildRosterChipsHtml: ArenaCustomEditor.buildCustomRosterChipsHtml
         });
+        ArenaCustomEditor.mountCustomUnitPortraits(S._customResultViewEl);
         var resultHeader = S._customResultViewEl.querySelector('.arena-custom-result-header');
         if (resultHeader) resultHeader.setAttribute('data-feedback-anchor', '');
         cueCustomResultOutcome();

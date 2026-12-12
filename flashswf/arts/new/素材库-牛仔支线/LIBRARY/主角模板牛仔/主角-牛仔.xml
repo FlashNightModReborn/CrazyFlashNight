@@ -275,7 +275,7 @@ gotoAndStop(状态);]]></script>
 	{
 		_parent.行走();
 	}
-	if (_root.暂停 || _parent.操控编号 == -1 || _root.控制目标全自动 || _root.全鼠标控制) return;
+	if (_root.暂停 || _parent.操控编号 == -1 || _root.控制目标全自动) return;
 	_parent.按键控制攻击模式();
 	var 攻击键 = Key.isDown(_parent.A键);
 	if (攻击键 && !旧攻击键)

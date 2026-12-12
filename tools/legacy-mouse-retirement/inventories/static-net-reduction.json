@@ -1,0 +1,24 @@
+{
+  "schema": "cfn438.static-reduction.v1",
+  "counts": {
+    "files": 70,
+    "xfl_xml": 45,
+    "fla": 25,
+    "buttons_removed": 6,
+    "mixed_buttons_split": 103,
+    "frame_scripts_retired": 28
+  },
+  "button_event_handler_blocks": {
+    "before": 331,
+    "after": 103,
+    "removed": 228
+  },
+  "button_event_bindings": {
+    "before": 549,
+    "after": 103,
+    "removed": 446
+  },
+  "new_runtime_scans": 0,
+  "new_runtime_listeners": 0,
+  "fps_claim": null
+}

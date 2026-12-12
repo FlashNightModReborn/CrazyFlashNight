@@ -1,0 +1,54 @@
+#438 XFL audit comparison
+baseline 45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1
+{"projects": 15, "first_eight_failure_counts_unchanged": true, "baseline_projects_with_existing_issues": 3, "candidate_retired_button_findings": 0, "candidate_retired_gate_zero_for_all": true, "review_problems": 0}
+
+flashswf/arts/new/3XD做的npc
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0
+
+flashswf/arts/new/Codex终结者素材
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0
+
+flashswf/arts/new/Codex蛮蛮素材
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0
+
+flashswf/arts/new/偷吃屑鱼坟头贡品
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0
+  [7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 1 -> LIBRARY files not in DOMDocument.xml (orphans, not packed): 1
+
+flashswf/arts/new/原体融合生物
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0
+
+flashswf/arts/new/柜员女僵尸
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0
+
+flashswf/arts/new/素材库-牛仔支线
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0
+
+flashswf/arts/new/素材库-诺亚新敌人
+  exit baseline=1 candidate=1; retained issues=1; retired Button findings=0
+  [1] A-class still named "Symbol NNN": 2 -> A-class still named "Symbol NNN": 2
+
+flashswf/arts/new/诺艾尔
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0
+
+flashswf/arts/new/铁枪会支线用素材
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0
+
+flashswf/arts/new/雾人装备调整
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0
+
+flashswf/arts/things0
+  exit baseline=1 candidate=1; retained issues=3,6; retired Button findings=0
+  [3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 1 -> Duplicate linkageIdentifier (AS attachMovie ambiguity): 1
+  [6] libraryItemName references: 241711 occurrences, 2366 unique, broken=65 -> libraryItemName references: 241709 occurrences, 2365 unique, broken=65
+  [7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 66 -> LIBRARY files not in DOMDocument.xml (orphans, not packed): 66
+
+flashswf/arts/things1
+  exit baseline=1 candidate=1; retained issues=1; retired Button findings=0
+  [1] A-class still named "Symbol NNN": 1 -> A-class still named "Symbol NNN": 1
+
+flashswf/arts/things2
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0
+
+flashswf/arts/things5
+  exit baseline=0 candidate=0; retained issues=; retired Button findings=0

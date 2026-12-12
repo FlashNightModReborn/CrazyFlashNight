@@ -1,8 +1,8 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b0a0000-af83cade" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797011181" lastUniqueIdentifier="5">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="89" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="9" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
-        <DOMLayer name="Labels_Layer" color="#B5F5B0" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="Labels_Layer" color="#B5F5B0" locked="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#A4EFED" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="代码层" color="#A4EFED" locked="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -117,8 +117,6 @@ x轴保持距离 = 100;
 受击技能库 = [];
 
 近战技能库.push("撕裂嘶吼");
-中程技能库.push("跳跃撕咬");
-远程技能库.push("跑动捕杀");
 
 近战技能随机数 = 近战技能库.length;
 中程技能随机数 = 中程技能库.length;
@@ -143,97 +141,7 @@ x轴保持距离 = 100;
 初始化敌人模板 = _root.初始化敌人模板;
 初始化敌人模板();
 
-克隆兽完全体 = true;
-// γ-ECHO 私有决策：不改共享 AI、攻击帧、子弹威力或段数。
-// baseline 保留诺亚原始索敌脚本，供同面板斗兽对照。
-// 65 级起原普通攻击获得刚体；高等级镜像未证明私有策略有收益。
-// 显式模式只供隔离对照，正常生成按等级选择已验证的默认分支。
-if (克隆兽AI模式 != "baseline" && 克隆兽AI模式 != "enhanced") {
-    克隆兽AI模式 = 等级 >= 65 ? "baseline" : "enhanced";
-}
-// 暴君型摄食续航沿用子弹继承与 LifeStealDamageHandle 的统一结算。
-// 普通生成不接受诊断开关；λ 型始终不获得此项固有吸血。
-吸血 = 克隆兽完全体 ? 5 : 0;
-if (_arenaCalibrationUnit === true && 克隆兽吸血模式 == "off") 吸血 = 0;
-gammaEchoDecisionCount = 0;
-gammaEchoSkillCount = 0;
-gammaEchoAlignCount = 0;
-
-gammaEchoChooseSkill = function(distanceX:Number, distanceZ:Number, targetHeight:Number):String {
-    if (isNaN(distanceX) || isNaN(distanceZ) || isNaN(targetHeight)) return "none";
-    if (distanceX < 0 || distanceZ < 0 || distanceZ > 24 || targetHeight > 65) return "none";
-    if (distanceX <= 150) return "撕裂嘶吼";
-    if (distanceX <= 230) return "跳跃撕咬";
-    if (distanceX <= 430) return "跑动捕杀";
-    return "none";
-};
-
-gammaEchoThink = function(sensor:MovieClip):Void {
-    var actor:MovieClip = this;
-    if (_root.暂停 || !(actor.hp > 0) || actor.倒地 || actor.浮空 || actor.硬直中) return;
-    if (_root.控制目标 == actor._name && _root.控制目标全自动 == false) return;
-    if (actor.状态 != "空手站立" && actor.状态 != "空手行走" && actor.状态 != "空手跑") return;
-    var target:MovieClip = _root.gameworld[actor.攻击目标];
-    if (!(target.hp > 0) || target == actor || target.area == null) return;
-    var dx:Number = target._x - actor._x;
-    var dz:Number = target.Z轴坐标 - actor.Z轴坐标;
-    var height:Number = target.Z轴坐标 - target._y;
-    if (isNaN(dx) || isNaN(dz) || isNaN(height)) return;
-    actor.gammaEchoDecisionCount++;
-    // 与现有行走函数共享方向标志，每帧仍只有原生控制块执行一次碰撞移动。
-    if (Math.abs(dz) > 24 || Math.abs(dx) > 430 || !sensor.hitTest(target.area)) {
-        actor.上行 = dz < -6;
-        actor.下行 = dz > 6;
-        actor.左行 = dx < -70;
-        actor.右行 = dx > 70;
-        actor.gammaEchoAlignCount++;
-        if (Math.abs(dx) > 230 && actor.状态 != "空手跑") actor.状态改变("空手跑");
-        return;
-    }
-    var move:String = actor.gammaEchoChooseSkill(Math.abs(dx), Math.abs(dz), height);
-    if (move == "none") return;
-    actor.左行 = false;
-    actor.右行 = false;
-    actor.上行 = false;
-    actor.下行 = false;
-    if (dx < 0) actor.方向改变("左");
-    else if (dx > 0) actor.方向改变("右");
-    // 出招间隔由原动作完整时间轴约束，不在收招后叠加私有空等。
-    actor.gammaEchoSkillCount++;
-    actor.gammaEchoLastMove = move;
-    actor.近战招式 = move;
-    actor.状态改变("近战");
-};
-
-if (克隆兽AI模式 == "enhanced") {
-    // 私有控制器独占自动出招，避免通用近身普攻抢占具有原生刚体的近战主招。
-    x轴攻击范围 = 0;
-    y轴攻击范围 = 24;
-    x轴保持距离 = 100;
-    if (unitAI.data != null) {
-        unitAI.data.xrange = 0;
-        unitAI.data.zrange = 24;
-        unitAI.data.xdistance = 100;
-    }
-}
-// 仅在隔离标定单位上保留私有配置；不占用 ArenaSkillCache 的严格结果字段。
-if (_arenaCalibrationUnit === true) {
-    gammaEchoArenaAudit = {
-        kind:"GammaEchoAI",
-        revision:5,
-        mode:克隆兽AI模式,
-        fullPower:克隆兽完全体,
-        lifeStealPercent:吸血,
-        attackRange:x轴攻击范围,
-        laneRange:y轴攻击范围,
-        keepDistance:x轴保持距离,
-        hpMin:hp_min,
-        hpMax:hp_max,
-        baseAttack:空手攻击力,
-        damageMultiplier:1
-    };
-}
-]]></script>
+刚体 = true;]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -244,7 +152,31 @@ if (_arenaCalibrationUnit === true) {
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="2" duration="118" keyMode="9728">
+            <DOMFrame index="2" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" duration="52" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("行走");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="71" duration="8" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("空手站立");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="79" duration="9" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("空手站立");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="88" duration="32" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("空手站立");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="120" keyMode="9728">
@@ -256,13 +188,13 @@ if (_arenaCalibrationUnit === true) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer_2" color="#5AD2ED" heightLiteral="24">
+        <DOMLayer name="Layer_2" color="#5AD2ED" locked="true" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/新版血条位置示意" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-126.9">
+                <DOMSymbolInstance libraryItemName="阿蒙/新版血条位置示意" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-170.35">
                   <matrix>
-                    <Matrix tx="1" ty="-156.3"/>
+                    <Matrix tx="1" ty="-199.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -275,13 +207,13 @@ if (_arenaCalibrationUnit === true) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer_4" color="#CDB6B4" outline="true" useOutlineView="true" heightLiteral="24">
+        <DOMLayer name="Layer_4" color="#CDB6B4" locked="true" outline="true" useOutlineView="true" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="88" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/hitbox-area框载体" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
+                <DOMSymbolInstance libraryItemName="阿蒙/hitbox-area框载体" name="area" centerPoint3DX="-5.95" centerPoint3DY="-163.4">
                   <matrix>
-                    <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
+                    <Matrix a="3.08050537109375" d="7.97711181640625" tx="-24.3" ty="-181.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -291,9 +223,9 @@ if (_arenaCalibrationUnit === true) {
             </DOMFrame>
             <DOMFrame index="88" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/hitbox-area框载体" name="area" centerPoint3DX="-72.75" centerPoint3DY="-27.5">
+                <DOMSymbolInstance libraryItemName="阿蒙/hitbox-area框载体" name="area" centerPoint3DX="-91.8" centerPoint3DY="-37.85">
                   <matrix>
-                    <Matrix a="5.72386169433594" d="1.68096923828125" tx="-85.25" ty="-40"/>
+                    <Matrix a="8.32830810546875" d="2.44584655761719" tx="-109.85" ty="-55.6"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -303,9 +235,9 @@ if (_arenaCalibrationUnit === true) {
             </DOMFrame>
             <DOMFrame index="95" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/hitbox-area框载体" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
+                <DOMSymbolInstance libraryItemName="阿蒙/hitbox-area框载体" name="area" centerPoint3DX="-5.95" centerPoint3DY="-163.4">
                   <matrix>
-                    <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
+                    <Matrix a="3.08050537109375" d="7.97711181640625" tx="-24.3" ty="-181.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -318,13 +250,13 @@ if (_arenaCalibrationUnit === true) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="索敌层" color="#AE8C5A" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="索敌层" color="#AE8C5A" locked="true" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/索敌框载体" centerPoint3DX="18.95" centerPoint3DY="-38.15">
+                <DOMSymbolInstance libraryItemName="阿蒙/索敌框载体" centerPoint3DX="41.55" centerPoint3DY="-53.2">
                   <matrix>
-                    <Matrix a="5.33341979980469" d="0.738861083984375" ty="-122.35"/>
+                    <Matrix a="7.76022338867188" d="1.07505798339844" tx="14.2" ty="-175.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -370,31 +302,9 @@ _parent.gammaEchoThink(this);
                     _parent.方向改变("右");
                 }
 
-                if (距离X < 150)
+                if (距离X < 180)
                 {
-                    if (_parent.近战技能随机数 > 0)
-                    {
-                        _parent.近战招式 = _parent.近战技能库[random(_parent.近战技能随机数)];
-                        _parent.状态改变("近战");
-                    }else{
-                        _parent.状态改变("空手攻击");
-                    }
-                }
-                else if (距离X < 230 and _parent.中程技能随机数 > 0)
-                {
-
-                    _parent.近战招式 = _parent.中程技能库[random(_parent.中程技能随机数)];
-                    _parent.状态改变("近战");
-                }
-                else if (_parent.远程技能随机数 > 0 and 距离X < 500 )
-                {
-                    _parent.近战招式 = _parent.远程技能库[random(_parent.远程技能随机数)];
-                    _parent.状态改变("近战");
-                }
-                else if (_parent.超远程技能随机数 > 0 and 距离X >= 500 )
-                {
-                    _parent.近战招式 = _parent.超远程技能库[random(_parent.超远程技能随机数)];
-                    _parent.状态改变("近战");
+                    _parent.状态改变("空手攻击");
                 }
             }
 
@@ -487,7 +397,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="逻辑ai层" color="#B2728A" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="逻辑ai层" color="#B2728A" locked="true" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -506,7 +416,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="行走ai层" color="#A5D8F2" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="行走ai层" color="#A5D8F2" locked="true" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -538,9 +448,9 @@ _parent.gammaEchoThink(this);
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" centerPoint3DX="46.35" centerPoint3DY="-1.05">
+                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" centerPoint3DX="81.7" centerPoint3DY="0.8">
                   <matrix>
-                    <Matrix a="0.79998779296875" d="0.79998779296875" tx="3.1" ty="-61.35"/>
+                    <Matrix a="1.16400146484375" d="1.16400146484375" tx="18.7" ty="-86.65"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -552,36 +462,23 @@ _parent.gammaEchoThink(this);
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="9" duration="10" keyMode="9728">
+            <DOMFrame index="9" duration="20" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/走路" name="man" centerPoint3DX="70.8" centerPoint3DY="-5.8">
+                <DOMSymbolInstance libraryItemName="阿蒙/走路" name="man" centerPoint3DX="117.15" centerPoint3DY="-6.4">
                   <matrix>
-                    <Matrix a="0.79998779296875" d="0.79998779296875" tx="11.55" ty="-66"/>
+                    <Matrix a="1.16400146484375" d="1.16400146484375" tx="31" ty="-93.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
                   <filters>
-                    <AdjustColorFilter/>
-                  </filters>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="19" duration="10" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/跑步" name="man" centerPoint3DX="57.2" centerPoint3DY="17">
-                  <matrix>
-                    <Matrix a="0.79998779296875" d="0.79998779296875" tx="-2.05" ty="-44.4"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -590,34 +487,11 @@ _parent.gammaEchoThink(this);
             <DOMFrame index="29" duration="8" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="37" duration="4" keyMode="9728">
+            <DOMFrame index="37" duration="14" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/攻击动作" name="man" centerPoint3DX="-170.7" centerPoint3DY="8.9">
+                <DOMSymbolInstance libraryItemName="阿蒙/普通攻击动作" name="man" selected="true" centerPoint3DX="126.3" centerPoint3DY="77.9">
                   <matrix>
-                    <Matrix a="0.79998779296875" d="0.79998779296875" tx="-7.9" ty="-54.35"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent (load) {
-    _parent.刚体 = true;
-}
-onClipEvent (unload) {
-    _parent.刚体 = false;
-}]]></script>
-                  </Actionscript>
-                  <filters>
-                    <AdjustColorFilter/>
-                  </filters>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="41" duration="10" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/普通攻击动作" name="man" centerPoint3DX="76.9" centerPoint3DY="52">
-                  <matrix>
-                    <Matrix a="0.79998779296875" d="0.79998779296875" tx="0.95" ty="-60.75"/>
+                    <Matrix a="1.16400146484375" d="1.16400146484375" tx="15.6" ty="-85.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -627,14 +501,13 @@ onClipEvent (unload) {
     if(_parent.等级>=65){
         _parent.刚体 = true;
     }
-   _parent.背枪 = true;
 }
 onClipEvent(unload){
-   _parent.刚体 = false;
-   _parent.背枪 = false;
+   //_parent.刚体 = false;
 }]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -645,9 +518,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="61" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" centerPoint3DX="46.55" centerPoint3DY="-1">
+                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" centerPoint3DX="82" centerPoint3DY="0.95">
                   <matrix>
-                    <Matrix a="0.79998779296875" d="0.79998779296875" tx="3.3" ty="-61.35"/>
+                    <Matrix a="1.16400146484375" d="1.16400146484375" tx="19" ty="-86.65"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -663,6 +536,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -670,9 +544,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="71" duration="8" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/被击" name="man" centerPoint3DX="65.9" centerPoint3DY="22.1">
+                <DOMSymbolInstance libraryItemName="阿蒙/被击" name="man" centerPoint3DX="110" centerPoint3DY="34.4">
                   <matrix>
-                    <Matrix a="0.79998779296875" d="0.79998779296875" tx="7.1" ty="-51.55"/>
+                    <Matrix a="1.16400146484375" d="1.16400146484375" tx="24.55" ty="-72.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -684,6 +558,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -691,9 +566,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="79" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/击飞" name="man" selected="true" centerPoint3DX="61.1" centerPoint3DY="12.2">
+                <DOMSymbolInstance libraryItemName="阿蒙/击飞" name="man" centerPoint3DX="102.8" centerPoint3DY="20.05">
                   <matrix>
-                    <Matrix a="0.79998779296875" d="0.79998779296875" tx="0.05" ty="-48"/>
+                    <Matrix a="1.16400146484375" d="1.16400146484375" tx="14.25" ty="-67.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -704,6 +579,7 @@ onClipEvent(unload){
 }]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -711,9 +587,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="88" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/起身" name="man" centerPoint3DX="82.6" centerPoint3DY="30.45">
+                <DOMSymbolInstance libraryItemName="阿蒙/起身" name="man" centerPoint3DX="134.3" centerPoint3DY="46.55">
                   <matrix>
-                    <Matrix a="0.79998779296875" d="0.79998779296875" tx="11.65" ty="-46.5"/>
+                    <Matrix a="1.16400146484375" d="1.16400146484375" tx="31.15" ty="-65.05"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -724,6 +600,7 @@ onClipEvent(unload){
 }]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -731,9 +608,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="95" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" centerPoint3DX="46.3" centerPoint3DY="-1.05">
+                <DOMSymbolInstance libraryItemName="阿蒙/静止动作" name="man" centerPoint3DX="81.7" centerPoint3DY="0.8">
                   <matrix>
-                    <Matrix a="0.79998779296875" d="0.79998779296875" tx="3.05" ty="-61.35"/>
+                    <Matrix a="1.16400146484375" d="1.16400146484375" tx="18.65" ty="-86.65"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -745,6 +622,7 @@ onClipEvent(unload){
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -752,20 +630,21 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="104" duration="16" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/死亡" name="man" centerPoint3DX="135.8" centerPoint3DY="67.4">
+                <DOMSymbolInstance libraryItemName="阿蒙/死亡" name="man" centerPoint3DX="212" centerPoint3DY="100.4">
                   <matrix>
-                    <Matrix a="0.79998779296875" d="0.79998779296875" tx="-7.4" ty="-53.45"/>
+                    <Matrix a="1.16400146484375" d="1.16400146484375" tx="3.45" ty="-75.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   gotoAndPlay("a" + random(3));
+   gotoAndPlay("a2");
 }
 ]]></script>
                   </Actionscript>
                   <filters>
+                    <GlowFilter blurX="10" blurY="10" color="#FF3300"/>
                     <AdjustColorFilter/>
                   </filters>
                 </DOMSymbolInstance>
@@ -776,13 +655,53 @@ onClipEvent(unload){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 2" color="#9933CC" autoNamed="false">
+        <DOMLayer name="图层 3" color="#FF800A">
           <frames>
-            <DOMFrame index="0" duration="79" keyMode="9728">
+            <DOMFrame index="0" duration="37" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/阴影" centerPoint3DX="73.15" centerPoint3DY="88.15">
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" centerPoint3DX="3.25" centerPoint3DY="-95.6">
                   <matrix>
-                    <Matrix a="0.511276245117188" d="0.2081298828125" tx="-13.5" ty="1.5"/>
+                    <Matrix a="0.375930786132813" d="0.589111328125" tx="3.25" ty="24.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-197.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="61" duration="43" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" centerPoint3DX="3.25" centerPoint3DY="-95.6">
+                  <matrix>
+                    <Matrix a="0.375930786132813" d="0.589111328125" tx="3.25" ty="24.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-197.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="104" duration="25" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 2" color="#9933CC" locked="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="121" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/阴影" centerPoint3DX="120.7" centerPoint3DY="130.65">
+                  <matrix>
+                    <Matrix a="0.743911743164063" d="0.302825927734375" tx="-5.45" ty="4.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -800,9 +719,6 @@ onClipEvent(unload){
                   </filters>
                 </DOMSymbolInstance>
               </elements>
-            </DOMFrame>
-            <DOMFrame index="79" duration="42" keyMode="9728">
-              <elements/>
             </DOMFrame>
             <DOMFrame index="121" duration="8" keyMode="9728">
               <elements/>

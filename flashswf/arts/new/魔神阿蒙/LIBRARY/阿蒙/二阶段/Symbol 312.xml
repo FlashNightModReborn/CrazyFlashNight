@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 312" itemID="6b0a0000-f3483cbb" symbolType="graphic" lastModified="1701332846">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 312" itemID="6b0a0000-7fffffff" symbolType="graphic" lastModified="1701332846">
   <timeline>
     <DOMTimeline name="Symbol 312">
       <layers>
@@ -170,13 +170,17 @@
                     <Edge fillStyle0="2" edges="
 !2288 1270[2310 1236 2321 1204!2321 1204[2336 1161 2330 1123"/>
                     <Edge fillStyle0="2" strokeStyle="1" edges="
-!2238 1419|2236 1374!2236 1374|2233 1333!2233 1333|2288 1270!1227 1374|1870 1689!1870 1689|1882 1696!1882 1696[1944 1728 1989 1724!1989 1724|1992 1724"/>
+!2238 1419|2236 1374!2236 1374|2233 1333!2233 1333|2288 1270"/>
                     <Edge fillStyle0="2" edges="
 !1992 1724|2024 1716!2024 1716|2036 1707!2036 1707[2071 1683 2081 1649"/>
                     <Edge fillStyle0="2" strokeStyle="1" edges="
 !2081 1649|2092 1560!2092 1560[2122 1548 2145 1532"/>
                     <Edge fillStyle0="2" edges="
-!2145 1532|2178 1515!2178 1515|2207 1487!2207 1487[2235 1454 2238 1419!1190 1278[1191 1304 1198 1327!1198 1327[1210 1367 1227 1374"/>
+!2145 1532|2178 1515!2178 1515|2207 1487!2207 1487[2235 1454 2238 1419"/>
+                    <Edge fillStyle0="2" strokeStyle="1" edges="
+!1227 1374|1870 1689!1870 1689|1882 1696!1882 1696[1944 1728 1989 1724!1989 1724|1992 1724"/>
+                    <Edge fillStyle0="2" edges="
+!1190 1278[1191 1304 1198 1327!1198 1327[1210 1367 1227 1374"/>
                   </edges>
                 </DOMShape>
               </elements>

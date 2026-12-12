@@ -1,0 +1,92 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/Symbol 765" itemID="6b0a0000-231313f4" linkageExportForAS="true" linkageIdentifier="阿蒙变身特效">
+  <timeline>
+    <DOMTimeline name="Symbol 765" currentFrame="22">
+      <layers>
+        <DOMLayer name="Script Layer" color="#BDCC3D" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[var 变身色彩 = new Color(this);
+变身色彩.setTransform({ra:100, ga:72, ba:45, aa:100, rb:0, gb:0, bb:0, ab:0});]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" duration="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[var 本体 = _root.gameworld[this.本体名];
+if(本体 != undefined)
+{
+   var 兵种 = "敌人-阿蒙-二阶段";
+   var 初始化 = {_x: 本体._x, _y: 本体._y, 等级: 本体.等级, 名字: 本体.名字, 是否为敌人: 本体.是否为敌人, 身高: 本体.身高, 长枪: "", 手枪: "", 手枪2: "", 刀: "", 手雷: "", 产生源: 本体.产生源};
+   if(本体.待机 != undefined){ 初始化.待机 = 本体.待机; }
+   if(本体.难度档 != undefined){ 初始化.难度档 = 本体.难度档; }
+   _root.加载游戏世界人物(兵种, 本体._name + 兵种, _root.gameworld.getNextHighestDepth(), 初始化);
+}]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[var 本体 = _root.gameworld[this.本体名];
+if(本体 != undefined && 本体.hp <= 0)
+{
+   if(本体.已加经验值 != true)
+   {
+      if(本体.是否为敌人 == true)
+      {
+         本体.计算经验值();
+      }
+      本体.removeMovieClip();
+   }
+}
+stop();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 50" color="#9933CC">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/变身/sprite 610" centerPoint3DX="26.45" centerPoint3DY="27.9">
+                  <matrix>
+                    <Matrix a="1.16253662109375" d="1.16253662109375" tx="26.45" ty="28"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-0.1"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="1" tintColor="#660000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Sound Layer 0" color="#9D8EE9" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

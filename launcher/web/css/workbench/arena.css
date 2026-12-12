@@ -146,6 +146,12 @@
     --arena-violet-dim-rgb: 201,169,221;   /* #c9a9dd */
     --arena-violet-deep-rgb: 90,74,110;    /* #5a4a6e */
     --arena-violet-deeper-rgb: 78,64,96;   /* #4e4060 */
+    /* ── 爬升阶梯烈焰金（与堕落紫罗兰区分）── */
+    --arena-esc-rgb: 245,168,78;
+    --arena-esc-bright-rgb: 255,198,112;
+    --arena-esc-dim-rgb: 224,185,132;
+    --arena-crimson-rgb: 168,36,36;
+    --arena-cool-beam-rgb: 165,200,220;
     /* ── 暖金文字（tab hover / 等价芯片）── */
     --arena-warm-text-rgb: 240,215,189;    /* #f0d7bd */
     --arena-warm-gold-rgb: 240,215,160;    /* #f0d7a0 */
@@ -220,6 +226,8 @@
     --arena-radius-sm: 4px;
     /* 拟物大理石底纹（与任务/战宠/佣兵面板共用 task_icon_bg.png，零新增美术资源） */
     --arena-marble: url('../../modules/tasks/assets/task_icon_bg.png') center / cover no-repeat;
+    /* 地下拳场：聚光灯照射血迹砖墙底图（三处覆盖层与主画布共享单一 CSS 变量） */
+    --arena-backdrop-art: url('../../assets/bg/arena-deathmatch-bg.jpg') center center / cover no-repeat;
     --arena-stone: linear-gradient(160deg, rgba(var(--arena-stone-veil-hi-rgb),0.72), rgba(var(--arena-stone-veil-lo-rgb),0.84)), var(--arena-marble), linear-gradient(rgb(var(--arena-stone-hi-rgb)), rgb(var(--arena-stone-lo-rgb)));
     --arena-stone-soft: linear-gradient(160deg, rgba(var(--arena-stone-soft-veil-hi-rgb),0.78), rgba(var(--arena-stone-soft-veil-lo-rgb),0.88)), var(--arena-marble), linear-gradient(rgb(var(--arena-stone-soft-hi-rgb)), rgb(var(--arena-stone-soft-lo-rgb)));
     --arena-control-bg: linear-gradient(180deg, rgba(var(--arena-white-rgb),0.055), rgba(var(--arena-white-rgb),0.018)), rgba(var(--arena-ink-2-rgb),0.78);
@@ -268,13 +276,13 @@
     color: var(--arena-text);
     font-family: system-ui, "Microsoft YaHei", sans-serif;
     user-select: none;
-    /* 背景层叠（上→下）：顶部橙光氛围 → 暗罩（角斗场底图人物密集且偏亮，
-       用较重暗罩压成战术氛围底，卡片为不透明石板自会跳出）→ official-garage.jpg →
-       渐变兜底。url 按 /css/ 目录相对寻址，兼容 overlay 与 file harness。 */
+    /* 背景层叠（上→下）：微弱双光束氛围 → 轻量暗罩（保留聚光灯照在血迹砖墙上的明暗细节，
+       让透明壳/半透栏透出拳场空间感）→ arena-deathmatch-bg.jpg → 渐变兜底。 */
     background:
-        radial-gradient(120% 90% at 50% -8%, rgba(var(--arena-accent-rgb),0.06), transparent 60%),
-        linear-gradient(180deg, rgba(var(--arena-ink-9-rgb),0.74) 0%, rgba(var(--arena-ink-rgb),0.90) 100%),
-        url('../../assets/bg/official-garage.jpg') center center / cover no-repeat,
+        radial-gradient(60% 55% at 25% 18%, rgba(var(--arena-accent-rgb),0.08), transparent 62%),
+        radial-gradient(55% 50% at 75% 18%, rgba(var(--arena-cool-beam-rgb),0.05), transparent 62%),
+        linear-gradient(180deg, rgba(var(--arena-ink-9-rgb),0.40) 0%, rgba(var(--arena-ink-rgb),0.66) 100%),
+        var(--arena-backdrop-art),
         linear-gradient(180deg, rgb(var(--arena-page-hi-rgb)) 0%, rgb(var(--arena-page-lo-rgb)) 100%);
 }
 .arena-panel * { box-sizing: border-box; }
@@ -354,10 +362,13 @@
 /* header 空间预算（1024）：identity 单行 + status/metrics 瘦身 + gap 收紧，
    4 个模式 tab + 密度切换 + 帮助 + 关闭完整成行 */
 .arena-panel .workbench-header { gap: 10px; }
-.arena-panel .workbench-status { min-width: 86px; }
+.arena-panel .workbench-identity { flex: 0 1 auto; margin-right: auto; }
+.arena-panel .workbench-status { min-width: 82px; }
 .arena-panel .workbench-metric { min-width: 84px; }
-/* 密度切换的文字标签让位给 tabs 空间（aria-label 仍完整，完整/紧凑按钮自明） */
+/* 密度切换的文字标签让位给 tabs 空间；定制赛等无目录网格模式保持占位隐身，防止顶栏标签左/右跳位 */
 .arena-panel .item-grid-mode-label { display: none; }
+.arena-panel .item-grid-mode-toggle[data-arena-density-inactive="1"] { visibility: hidden; pointer-events: none; }
+.arena-panel .item-grid-mode-toggle[hidden] { display: none; }
 
 /* 金钱 = 壳 header metric（label「金钱」+ 数值）；数值保持金色 tabular 身份 */
 .arena-money-value {
@@ -461,48 +472,106 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 6px 10px;
     border-bottom: 1px solid rgba(var(--arena-white-rgb),0.06);
     background: linear-gradient(180deg, rgba(var(--arena-accent-rgb),0.05), transparent);
 }
 /* 控件条提示语：目录只留一个动作后，空位给一行操作引导 */
 .arena-catalog-hint {
+    flex: 1 1 auto;
     min-width: 0;
-    color: var(--arena-text-mute);
+    color: var(--arena-text-dim);
     font-size: 11px;
-    letter-spacing: 1px;
+    letter-spacing: 0.6px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
+.arena-faction-filter {
+    flex: 0 1 136px;
+    min-width: 88px;
+    height: 28px;
+    padding: 0 8px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(var(--arena-ink-4-rgb),0.72);
+    border: 1px solid var(--arena-control-border);
+    border-radius: var(--arena-radius-sm);
+    color: var(--arena-text);
+    caret-color: var(--arena-accent-2);
+    font-family: inherit;
+    font-size: 11px;
+    transition: border-color var(--wb-motion-standard), box-shadow var(--wb-motion-standard);
+}
+.arena-faction-filter::placeholder {
+    color: rgba(var(--arena-text-dim-rgb),0.74);
+}
+.arena-faction-filter::-webkit-search-decoration,
+.arena-faction-filter::-webkit-search-results-button,
+.arena-faction-filter::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+}
+.arena-faction-filter:hover { border-color: rgba(var(--arena-accent-rgb),0.45); }
+.arena-faction-filter:focus {
+    border-color: rgba(var(--arena-accent-rgb),0.72);
+    box-shadow: 0 0 0 1px rgba(var(--arena-accent-rgb),0.16);
+}
+.arena-faction-filter[hidden],
+.arena-faction-sort[hidden] { display: none; }
+.arena-faction-sort {
+    flex: 0 0 auto;
+    height: 28px;
+    padding: 0 10px;
+    background: rgba(var(--arena-white-rgb),0.04);
+    border: 1px solid rgba(var(--arena-white-rgb),0.12);
+    border-radius: var(--arena-radius-sm);
+    color: var(--arena-text-dim);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color var(--wb-motion-standard), border-color var(--wb-motion-standard), background var(--wb-motion-standard);
+}
+.arena-faction-sort:hover {
+    color: var(--arena-accent-2);
+    border-color: rgba(var(--arena-accent-rgb),0.55);
+    background: var(--arena-accent-dim);
+}
+.arena-faction-sort[data-sort="reward"] {
+    color: var(--arena-gold);
+    border-color: rgba(var(--arena-gold-rgb),0.42);
+    background: rgba(var(--arena-gold-rgb),0.10);
+}
 .arena-catalog .arena-grid {
     flex: 1 1 auto;
-    padding: 10px 12px;
-    gap: 10px;
+    padding: 8px 10px;
+    gap: 8px;
 }
 
 /* 卡片 = 选中语义（P0 裁决 2）：pointer 选中态 + 键盘焦点由 states.css 壳级环承载 */
 .arena-catalog .arena-card { cursor: pointer; }
+.arena-card[hidden] { display: none; }
 .arena-card.arena-card-selected {
     border-color: var(--wb-role-selected);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--wb-role-selected) 45%, transparent),
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--wb-role-selected) 58%, transparent),
         0 8px 22px rgba(var(--arena-black-rgb),0.42);
 }
 
 /* 目录密度（GridDensityController + localStorage 持久）：
-   完整态强调识别与比较；紧凑态收成 3 列速览，但对手数 / 等级 / 奖金仍可见。 */
+   完整态强调识别与比较；紧凑态收成 3 列速览，12 张标准卡 4×3 整屏零滚动完整呈现。 */
 .arena-grid.arena-grid-compact {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: minmax(108px, max-content);
-    gap: 7px;
+    grid-auto-rows: minmax(96px, max-content);
+    gap: 6px;
+    padding: 7px 10px;
 }
-.arena-grid.arena-grid-compact .arena-card { padding: 7px 8px 8px; gap: 4px; }
+.arena-grid.arena-grid-compact .arena-card { padding: 6px 8px; gap: 3px; }
 .arena-grid.arena-grid-compact .arena-card-header { gap: 4px; }
 .arena-grid.arena-grid-compact .arena-card-rank { font-size: 11px; letter-spacing: 0; }
 .arena-grid.arena-grid-compact .arena-card-diff { padding: 1px 5px; font-size: 10px; letter-spacing: 0; }
-.arena-grid.arena-grid-compact .arena-card-body { gap: 4px; }
-.arena-grid.arena-grid-compact .arena-card-overview { grid-template-columns: 48px minmax(0, 1fr); gap: 6px; }
-.arena-grid.arena-grid-compact .arena-card-portrait { width: 48px; height: 48px; display: block; padding: 1px; }
+.arena-grid.arena-grid-compact .arena-card-body { gap: 3px; }
+.arena-grid.arena-grid-compact .arena-card-overview { grid-template-columns: 44px minmax(0, 1fr); gap: 6px; }
+.arena-grid.arena-grid-compact .arena-card-portrait { width: 44px; height: 44px; display: block; padding: 1px; }
 .arena-grid.arena-grid-compact .arena-card-portrait-item { display: none; }
 .arena-grid.arena-grid-compact .arena-card-portrait-item:first-child {
     display: block;
@@ -520,6 +589,7 @@
 .arena-grid.arena-grid-compact .arena-card-prize { margin-top: 0; padding: 0; gap: 0; }
 .arena-grid.arena-grid-compact .arena-prize-label { display: none; }
 .arena-grid.arena-grid-compact .arena-prize-value { font-size: 14px; }
+.arena-grid.arena-grid-compact .arena-prize-perwave { font-size: 10px; }
 .arena-grid.arena-grid-compact .arena-prize-deposit { font-size: 10px; }
 .arena-grid.arena-grid-compact .arena-card-opponents-row { gap: 4px; }
 .arena-grid.arena-grid-compact .arena-card-opponents-cap { display: none; }
@@ -581,11 +651,11 @@
     bottom: 0;
     top: 48px;
     z-index: 5;
-    /* 与 .arena-panel 同配方背景（暗罩 + garage 底图），保持定制赛视觉连续 */
+    /* 与 .arena-panel 同配方背景（轻暗罩 + 砖墙聚光灯底图），保持定制赛视觉连续 */
     background:
-        radial-gradient(120% 90% at 50% -8%, rgba(var(--arena-accent-rgb),0.06), transparent 60%),
-        linear-gradient(180deg, rgba(var(--arena-ink-9-rgb),0.74) 0%, rgba(var(--arena-ink-rgb),0.90) 100%),
-        url('../../assets/bg/official-garage.jpg') center center / cover no-repeat,
+        radial-gradient(60% 55% at 25% 18%, rgba(var(--arena-accent-rgb),0.08), transparent 62%),
+        linear-gradient(180deg, rgba(var(--arena-ink-9-rgb),0.44) 0%, rgba(var(--arena-ink-rgb),0.68) 100%),
+        var(--arena-backdrop-art),
         linear-gradient(180deg, rgb(var(--arena-page-hi-rgb)) 0%, rgb(var(--arena-page-lo-rgb)) 100%);
 }
 .arena-custom-overview[hidden] { display: none; }
@@ -616,7 +686,7 @@
     max-width: none;
     gap: 9px;
     background:
-        linear-gradient(180deg, rgba(var(--arena-veil-custom-hi-rgb),0.96), rgba(var(--arena-ink-8-rgb),0.94)),
+        linear-gradient(180deg, rgba(var(--arena-veil-custom-hi-rgb),0.78), rgba(var(--arena-ink-8-rgb),0.84)),
         var(--arena-stone);
     border-color: rgba(var(--arena-accent-rgb),0.26);
     box-shadow: 0 18px 40px rgba(var(--arena-black-rgb),0.38), inset 0 0 0 1px rgba(var(--arena-white-rgb),0.035);
@@ -624,7 +694,8 @@
 .arena-card-custom:hover {
     transform: none;
 }
-.arena-card-custom-confirming .arena-custom-layout {
+.arena-card-custom-confirming .arena-custom-layout,
+.arena-card-custom-confirming .arena-custom-footer {
     display: none;
 }
 .arena-card-custom-confirming .arena-custom-body {
@@ -771,7 +842,7 @@
 .arena-custom-battle-editor-head {
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(190px, 0.28fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
     padding: 10px 12px;
     background: rgba(var(--arena-ink-2-rgb),0.78);
@@ -781,9 +852,10 @@
 .arena-custom-battle-editor-actions {
     min-width: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(78px, 1fr));
+    grid-template-columns: minmax(110px, auto);
     gap: 7px;
-    align-items: end;
+    justify-content: end;
+    align-items: center;
 }
 .arena-custom-battle-editor-actions .arena-custom-btn,
 .arena-custom-battle-editor-actions .arena-card-btn-enter {
@@ -842,6 +914,11 @@
     font-family: "Consolas", "Microsoft YaHei", monospace;
     font-size: 13px;
 }
+.arena-custom-spacing-row > span,
+.arena-custom-spacing-row > b {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
 .arena-custom-preset-row,
 .arena-custom-formation-options {
     display: flex;
@@ -882,7 +959,7 @@
 .arena-custom-range::-webkit-slider-runnable-track {
     height: 5px;
     border-radius: 999px;
-    background: linear-gradient(90deg, rgba(var(--arena-cyan-rgb),0.75), rgba(var(--arena-accent-rgb),0.85));
+    background: linear-gradient(90deg, rgba(var(--arena-accent-rgb),0.90) 0%, rgba(var(--arena-accent-rgb),0.90) var(--range-pct, 50%), rgba(var(--arena-white-rgb),0.14) var(--range-pct, 50%), rgba(var(--arena-white-rgb),0.14) 100%);
     border: 1px solid rgba(var(--arena-white-rgb),0.16);
 }
 .arena-custom-range::-webkit-slider-thumb {
@@ -953,6 +1030,15 @@
     border: 2px solid rgb(var(--arena-cyan-dot-rgb));
     border-radius: 50%;
     box-shadow: 0 2px 8px rgba(var(--arena-black-rgb),0.32);
+}
+[data-custom-formation-panel="blue"] {
+    border-left: 3px solid rgba(var(--arena-blue-line-rgb),0.72);
+}
+[data-custom-formation-panel="red"] {
+    border-left: 3px solid rgba(var(--arena-red-line-rgb),0.72);
+}
+[data-custom-formation-panel="red"] .arena-custom-formation-legend i {
+    border-color: rgb(var(--arena-red-line-rgb));
 }
 .arena-custom-spacing-row {
     justify-content: start;
@@ -1049,13 +1135,13 @@
     width: 100%;
     min-width: 0;
 }
-.arena-custom-mode-active {
+.arena-custom-btn.arena-custom-mode-active {
     color: rgb(var(--arena-cta-ink-2-rgb));
     border-color: rgba(var(--arena-accent-edge-rgb),0.92);
     background: linear-gradient(180deg, rgb(var(--arena-accent-bright-rgb)) 0%, rgb(var(--arena-accent-deep-rgb)) 100%);
     box-shadow: inset 0 0 0 1px rgba(var(--arena-white-rgb),0.24);
 }
-.arena-custom-mode-active:hover {
+.arena-custom-btn.arena-custom-mode-active:hover {
     color: rgb(var(--arena-cta-ink-2-rgb));
     border-color: rgba(var(--arena-accent-hi-rgb),0.95);
     background: linear-gradient(180deg, rgb(var(--arena-accent-peak-rgb)) 0%, rgb(var(--arena-accent-hot-rgb)) 100%);
@@ -1374,16 +1460,54 @@
     flex: 1 1 auto;
     width: 100%;
     min-height: 0;
-    padding: 10px 18px 14px;
+    padding: 8px 16px 12px;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 10px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 8px;
     overflow: hidden;
     /* P3：参数页 SecondaryPage 的定位上下文与 inset token——宿主是本整页视图而非
        .workbench-shell，--wb-header-height 置 0 = 二级页全幅覆盖（含编辑器头部；
        参数页自带 返回阵容/应用/保存返回 动作行，信息架构不变） */
     position: relative;
     --wb-header-height: 0px;
+}
+.arena-custom-editor-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(var(--arena-white-rgb),0.10);
+}
+.arena-custom-editor-tabs[hidden],
+.arena-custom-editor-tab[hidden] {
+    display: none;
+}
+.arena-custom-editor-tab {
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid rgba(var(--arena-white-rgb),0.12);
+    border-bottom: 2px solid transparent;
+    border-radius: var(--arena-radius-sm);
+    background: rgba(var(--arena-ink-2-rgb),0.68);
+    color: var(--arena-text-dim);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: color var(--wb-motion-standard), border-color var(--wb-motion-standard), background var(--wb-motion-standard);
+}
+.arena-custom-editor-tab:hover {
+    color: var(--arena-text);
+    border-color: rgba(var(--arena-accent-rgb),0.38);
+    background: rgba(var(--arena-white-rgb),0.06);
+}
+.arena-custom-editor-tab-active {
+    color: var(--arena-accent-2);
+    background: rgba(var(--arena-accent-rgb),0.13);
+    border-color: rgba(var(--arena-accent-rgb),0.45);
+    border-bottom-color: var(--arena-accent);
 }
 .arena-custom-editor-view[hidden] {
     display: none;
@@ -1473,15 +1597,15 @@
     padding: 10px 18px 14px;
     border-top: 0;
     background:
-        radial-gradient(120% 90% at 50% -8%, rgba(var(--arena-accent-rgb),0.06), transparent 60%),
-        linear-gradient(180deg, rgba(var(--arena-ink-9-rgb),0.74) 0%, rgba(var(--arena-ink-rgb),0.90) 100%),
-        url('../../assets/bg/official-garage.jpg') center center / cover no-repeat,
+        radial-gradient(60% 55% at 25% 18%, rgba(var(--arena-accent-rgb),0.08), transparent 62%),
+        linear-gradient(180deg, rgba(var(--arena-ink-9-rgb),0.44) 0%, rgba(var(--arena-ink-rgb),0.70) 100%),
+        var(--arena-backdrop-art),
         linear-gradient(180deg, rgb(var(--arena-page-hi-rgb)) 0%, rgb(var(--arena-page-lo-rgb)) 100%);
 }
 .arena-custom-side-editor-head {
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(360px, 0.72fr);
+    grid-template-columns: minmax(0, 0.78fr) minmax(420px, 1.22fr);
     gap: 12px;
     padding: 10px 12px;
     background: rgba(var(--arena-ink-2-rgb),0.78);
@@ -1504,9 +1628,15 @@
 .arena-custom-side-editor-actions {
     min-width: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(4, minmax(58px, 74px));
-    gap: 7px;
-    align-items: end;
+    grid-template-columns: repeat(4, minmax(64px, 1fr));
+    gap: 6px;
+    align-items: center;
+}
+.arena-custom-side-editor-actions > .arena-custom-select-shell,
+.arena-custom-side-editor-actions > .arena-custom-select,
+.arena-custom-side-editor-actions > .arena-custom-preset-select {
+    grid-column: 1 / span 2;
+    min-width: 0;
 }
 .arena-custom-param-editor-actions {
     min-width: 0;
@@ -1544,9 +1674,15 @@
     border-radius: var(--arena-radius-sm);
 }
 .arena-custom-param-main {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
+}
+.arena-custom-param-toolbar,
+.arena-custom-param-quickbar,
+.arena-custom-param-dirty,
+.arena-custom-param-error {
+    flex: 0 0 auto;
 }
 .arena-custom-param-toolbar {
     min-height: 34px;
@@ -1562,15 +1698,41 @@
     height: 26px;
     min-width: 62px;
 }
+.arena-custom-param-quickbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(var(--arena-white-rgb),0.08);
+    background: rgba(var(--arena-black-rgb),0.20);
+}
+.arena-custom-param-quick-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+.arena-custom-param-quick-label {
+    color: var(--arena-text-mute);
+    font-size: 11px;
+    font-weight: 700;
+}
+.arena-custom-param-quick-btn {
+    height: 24px;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 11px;
+}
 .arena-custom-param-editor-input {
+    flex: 1 1 auto;
     width: 100%;
-    height: 100%;
     min-height: 0;
     resize: none;
     padding: 10px 12px;
     -webkit-appearance: none;
     appearance: none;
-    background: linear-gradient(180deg, rgba(var(--arena-white-rgb),0.024), rgba(var(--arena-white-rgb),0)), rgba(var(--arena-black-rgb),0.22);
+    background: rgba(var(--arena-ink-5-rgb),0.88);
     border: 0;
     color: var(--arena-text);
     caret-color: var(--arena-accent-2);
@@ -1751,7 +1913,7 @@
 }
 .arena-custom-roster-row {
     display: grid;
-    grid-template-columns: 42px minmax(0, 1fr) 56px 84px minmax(76px, 0.52fr) 24px;
+    grid-template-columns: 40px minmax(0, 1fr) 54px 82px minmax(52px, auto) 24px;
     align-items: center;
     gap: 5px;
     min-height: 48px;
@@ -1878,6 +2040,9 @@
 }
 .arena-custom-roster-row .arena-custom-param-pill b {
     display: none;
+}
+.arena-custom-roster-row .arena-custom-param-pill span {
+    text-align: center;
 }
 .arena-custom-param-pill span {
     min-width: 0;
@@ -2313,11 +2478,72 @@
 .arena-custom-side-blue .arena-custom-side-title { color: rgb(var(--arena-blue-rgb)); }
 .arena-custom-side-red .arena-custom-side-title { color: rgb(var(--arena-red-rgb)); }
 .arena-custom-side-roster {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
     color: var(--arena-text-dim);
     font-size: 12px;
     line-height: 1.45;
     overflow: hidden;
+}
+.arena-custom-chip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 6px;
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+}
+.arena-custom-unit-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 4px 6px;
+    background: rgba(var(--arena-black-rgb),0.26);
+    border: 1px solid rgba(var(--arena-white-rgb),0.09);
+    border-radius: 3px;
+}
+.arena-custom-unit-chip .arena-custom-unit-portrait {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+}
+.arena-custom-unit-chip .arena-custom-unit-id-badge {
+    display: none;
+}
+.arena-custom-config-page .arena-custom-chip-grid {
+    grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+    gap: 4px;
+}
+.arena-custom-unit-chip-text {
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+}
+.arena-custom-unit-chip-text b {
+    color: var(--arena-text);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.arena-custom-unit-chip-text b em {
+    color: var(--arena-accent-2);
+    font-style: normal;
+    margin-left: 2px;
+}
+.arena-custom-unit-chip-text span {
+    color: var(--arena-text-mute);
+    font-size: 10px;
+    font-family: "Consolas", "Microsoft YaHei", monospace;
+    white-space: nowrap;
+}
+.arena-custom-unit-chip-more {
+    justify-content: center;
+    color: var(--arena-text-mute);
+    font-size: 11px;
+    font-weight: 700;
 }
 .arena-custom-side-edit {
     height: 28px;
@@ -2439,21 +2665,34 @@
        （原 calc(100% - 64px) 扣顶栏的写法随顶栏一并退场） */
     flex: 1 1 auto;
     min-height: 0;
-    padding: 18px 22px 20px;
+    padding: 12px 18px 14px;
 }
 .arena-custom-result-panel {
     height: 100%;
     min-height: 0;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
-    gap: 14px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+    background: rgba(var(--arena-ink-4-rgb),0.78);
+    border: 1px solid rgba(var(--arena-white-rgb),0.11);
+    border-radius: var(--arena-radius);
+}
+.arena-custom-result-header,
+.arena-custom-result-codeblock,
+.arena-custom-result-detail,
+.arena-custom-result-tech,
+.arena-custom-result-error,
+.arena-custom-result-actions {
+    flex: 0 0 auto;
 }
 .arena-custom-result-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 16px;
-    padding-bottom: 12px;
+    padding-bottom: 10px;
     border-bottom: 1px solid rgba(var(--arena-white-rgb),0.10);
 }
 .arena-custom-result-kicker {
@@ -2498,6 +2737,7 @@
     background: var(--arena-accent-dim);
 }
 .arena-custom-result-sides {
+    flex: 1 1 auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 14px;
@@ -2508,22 +2748,55 @@
     min-height: 0;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto auto;
-    gap: 10px;
-    padding: 14px;
-    background: rgba(var(--arena-ink-rgb),0.48);
-    border: 1px solid rgba(var(--arena-white-rgb),0.10);
+    gap: 8px;
+    padding: 12px 14px;
+    background: rgba(var(--arena-ink-rgb),0.56);
+    border: 1px solid rgba(var(--arena-white-rgb),0.11);
     border-radius: var(--arena-radius);
 }
 .arena-custom-result-side-blue { border-left: 4px solid rgb(var(--arena-blue-deep-rgb)); }
 .arena-custom-result-side-red { border-left: 4px solid rgb(var(--arena-danger-rgb)); }
+.arena-custom-result-side-blue.arena-custom-result-side-winner {
+    border-color: rgba(var(--arena-blue-rgb),0.45);
+    border-left-color: rgb(var(--arena-blue-rgb));
+    background: linear-gradient(180deg, rgba(var(--arena-blue-deep-rgb),0.12), rgba(var(--arena-ink-rgb),0.64));
+    box-shadow: inset 0 0 0 1px rgba(var(--arena-blue-rgb),0.14), 0 8px 22px rgba(var(--arena-black-rgb),0.32);
+}
+.arena-custom-result-side-red.arena-custom-result-side-winner {
+    border-color: rgba(var(--arena-red-rgb),0.45);
+    border-left-color: rgb(var(--arena-red-line-rgb));
+    background: linear-gradient(180deg, rgba(var(--arena-danger-rgb),0.12), rgba(var(--arena-ink-rgb),0.64));
+    box-shadow: inset 0 0 0 1px rgba(var(--arena-red-rgb),0.14), 0 8px 22px rgba(var(--arena-black-rgb),0.32);
+}
+.arena-custom-result-side-loser {
+    opacity: 0.78;
+    filter: saturate(0.78);
+}
+.arena-custom-result-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
 .arena-custom-result-side-title {
     font-size: 18px;
     font-weight: 900;
     letter-spacing: 2px;
 }
+.arena-custom-result-win-badge {
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 800;
+    color: rgb(var(--arena-gold-2-rgb));
+    background: rgba(var(--arena-gold-rgb),0.16);
+    border: 1px solid rgba(var(--arena-gold-rgb),0.45);
+}
 .arena-custom-result-side-blue .arena-custom-result-side-title { color: rgb(var(--arena-blue-rgb)); }
 .arena-custom-result-side-red .arena-custom-result-side-title { color: rgb(var(--arena-red-rgb)); }
 .arena-custom-result-side-roster {
+    display: flex;
+    flex-direction: column;
     min-height: 0;
     color: var(--arena-text-dim);
     font-size: 13px;
@@ -2549,6 +2822,12 @@
     display: block;
     height: 100%;
     background: linear-gradient(90deg, rgb(var(--arena-hp-rgb)), rgb(var(--arena-gold-2-rgb)));
+}
+.arena-custom-result-side-blue .arena-custom-result-hpbar i {
+    background: linear-gradient(90deg, rgb(var(--arena-blue-deep-rgb)), rgb(var(--arena-blue-rgb)));
+}
+.arena-custom-result-side-red .arena-custom-result-hpbar i {
+    background: linear-gradient(90deg, rgb(var(--arena-danger-rgb)), rgb(var(--arena-red-rgb)));
 }
 .arena-custom-result-codeblock {
     display: grid;
@@ -2583,6 +2862,47 @@
     font-size: 11px;
 }
 .arena-custom-result-detail b {
+    min-width: 0;
+    color: var(--arena-text-dim);
+    font-family: "Consolas", "Microsoft YaHei", monospace;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.arena-custom-result-tech {
+    min-width: 0;
+    border: 1px solid rgba(var(--arena-white-rgb),0.09);
+    border-radius: var(--arena-radius-sm);
+    background: rgba(var(--arena-black-rgb),0.20);
+    font-size: 11px;
+}
+.arena-custom-result-tech summary {
+    padding: 5px 10px;
+    color: var(--arena-text-mute);
+    cursor: pointer;
+    user-select: none;
+}
+.arena-custom-result-tech summary:hover {
+    color: var(--arena-text);
+}
+.arena-custom-result-tech-body {
+    display: grid;
+    gap: 4px;
+    padding: 6px 10px 8px;
+    border-top: 1px solid rgba(var(--arena-white-rgb),0.07);
+}
+.arena-custom-result-tech-body > div {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+}
+.arena-custom-result-tech-body span {
+    color: var(--arena-text-mute);
+}
+.arena-custom-result-tech-body b {
     min-width: 0;
     color: var(--arena-text-dim);
     font-family: "Consolas", "Microsoft YaHei", monospace;
@@ -2667,11 +2987,14 @@
 .arena-card-d5 { --d-color: rgb(var(--arena-d5-rgb)); }
 .arena-card-d6 { --d-color: rgb(var(--arena-danger-rgb)); }
 
-/* 金钱不足：整卡降权（不阻断 pointer events，detail 按钮仍可点：看对手装备 / 攒够钱再来；
-   enter 按钮的 disable 由按钮自身 :disabled 状态控制）。 */
+/* 金钱不足：整卡降权（不阻断 pointer events，选中仍可核对差距） */
 .arena-card-disabled {
-    opacity: 0.55;
-    filter: saturate(0.6);
+    opacity: 0.72;
+    filter: saturate(0.72);
+}
+.arena-card[data-unaffordable="1"] .arena-prize-deposit {
+    color: rgb(var(--arena-error-soft-rgb));
+    font-weight: 700;
 }
 .arena-card-disabled:hover {
     transform: none;
@@ -2680,11 +3003,11 @@
 }
 .arena-card-disabled:hover::before { animation: none; }
 
-/* ── 卡头：段位 + 难度标签 ── */
+/* ── 卡头：段位 + 推荐标 + 难度标签 ── */
 .arena-card-header {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 5px;
     flex-shrink: 0;
     position: relative;
     z-index: 1;
@@ -2695,6 +3018,19 @@
     font-weight: 700;
     letter-spacing: 1px;
     color: var(--arena-text);
+    white-space: nowrap;
+}
+.arena-card-rec-tag {
+    flex: 0 0 auto;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: rgba(var(--arena-accent-rgb),0.18);
+    border: 1px solid rgba(var(--arena-accent-2-rgb),0.55);
+    color: var(--arena-accent-2);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 15px;
+    letter-spacing: 0.5px;
 }
 /* ⚔ 装饰图标退役（DOM 保留契约）：难度徽章自身已携带 --d-color，少一个视觉噪点 */
 .arena-card-icon {
@@ -2702,14 +3038,16 @@
 }
 .arena-card-diff {
     margin-left: auto;
+    flex: 0 0 auto;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
     color: var(--d-color);
-    padding: 1px 8px;
+    padding: 1px 7px;
     border-radius: var(--arena-radius-sm);
-    background: rgba(var(--arena-black-rgb),0.28);
+    background: rgba(var(--arena-black-rgb),0.32);
     border: 1px solid var(--d-color);
+    white-space: nowrap;
 }
 
 /* ── 卡片主体 ── */
@@ -2864,7 +3202,7 @@
     flex-shrink: 0;
     padding: 0;
 }
-.arena-prize-main { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.arena-prize-main { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
 .arena-prize-label { font-size: 10px; color: var(--arena-text-mute); letter-spacing: 1px; }
 .arena-prize-value {
     font-size: 18px;
@@ -2873,6 +3211,12 @@
     color: var(--arena-gold);
     text-shadow: 0 0 10px rgba(var(--arena-gold-rgb),0.25);
     font-variant-numeric: tabular-nums;
+}
+.arena-prize-perwave {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgb(var(--arena-esc-bright-rgb));
+    white-space: nowrap;
 }
 .arena-prize-mult {
     margin-top: 2px;
@@ -3002,10 +3346,10 @@
 .arena-detail-title {
     margin: 0;
     font-family: var(--cf7-font-web-workbench-title);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--arena-text);
-    letter-spacing: 2px;
+    letter-spacing: 0.8px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3043,6 +3387,16 @@
     color: rgb(var(--arena-violet-text-rgb));
     background: rgba(var(--arena-violet-rgb),0.10);
     border-color: rgba(var(--arena-violet-rgb),0.26);
+}
+.arena-meta-chip.arena-meta-escalation {
+    color: rgb(var(--arena-esc-bright-rgb));
+    background: rgba(var(--arena-esc-rgb),0.12);
+    border-color: rgba(var(--arena-esc-rgb),0.34);
+}
+.arena-meta-chip.arena-meta-hidden {
+    color: rgb(var(--arena-gold-2-rgb));
+    background: rgba(var(--arena-gold-rgb),0.10);
+    border-color: rgba(var(--arena-gold-rgb),0.30);
 }
 
 .arena-detail-roll {
@@ -3094,6 +3448,43 @@
     border-radius: var(--arena-radius);
 }
 .arena-opponents-error { color: var(--arena-danger); }
+/* 隐藏警报保密简报卡 */
+.arena-hidden-briefing {
+    padding: 14px 16px;
+    background:
+        radial-gradient(120% 80% at 50% 0%, rgba(var(--arena-gold-rgb),0.09), transparent 62%),
+        var(--arena-stone-soft);
+    border: 1px dashed rgba(var(--arena-gold-rgb),0.36);
+    border-radius: var(--arena-radius);
+    display: grid;
+    gap: 10px;
+}
+.arena-hidden-briefing-title {
+    color: rgb(var(--arena-gold-2-rgb));
+    font-family: var(--cf7-font-web-workbench-title);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+.arena-hidden-briefing-list {
+    display: grid;
+    gap: 7px;
+}
+.arena-hidden-briefing-row {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    font-size: 12px;
+}
+.arena-hidden-briefing-row span {
+    color: var(--arena-text-mute);
+}
+.arena-hidden-briefing-row b {
+    color: var(--arena-text);
+    font-weight: 600;
+    line-height: 1.45;
+}
 
 .arena-opp-row {
     display: flex;
@@ -3418,6 +3809,26 @@
     color: rgb(var(--arena-violet-title-rgb));
     font-size: 14px;
     text-shadow: 0 0 8px rgba(var(--arena-violet-rgb),0.35);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* 爬升模式（Phase 3）势力爬升卡：烈焰金区分紫罗兰堕落卡，凸显逐波叠加奖池定位 */
+.arena-card.arena-card-monster.arena-card-escalation {
+    --d-color: rgb(var(--arena-esc-rgb));
+    border-color: rgba(var(--arena-esc-rgb),0.22);
+}
+.arena-card.arena-card-escalation .arena-card-frame { --bk-c: rgba(var(--arena-esc-rgb),0.48); }
+.arena-card.arena-card-escalation:hover .arena-card-frame { --bk-c: rgba(var(--arena-esc-bright-rgb),0.88); }
+.arena-card.arena-card-escalation .arena-card-rank-faction {
+    color: rgb(var(--arena-esc-bright-rgb));
+    text-shadow: 0 0 8px rgba(var(--arena-esc-rgb),0.34);
+}
+.arena-card.arena-card-escalation .arena-card-opponents-cap { color: rgb(var(--arena-esc-rgb)); }
+.arena-card.arena-card-escalation .arena-card-opponents { color: rgb(var(--arena-esc-dim-rgb)); }
+.arena-card.arena-card-escalation .arena-card-diff {
+    color: rgb(var(--arena-esc-bright-rgb));
+    border-color: rgba(var(--arena-esc-rgb),0.48);
 }
 
 /* 怪物对手行（detail，简版：无装备/技能；统计芯片归 meta，旧 roster-brief 重复带已裁） */
@@ -3561,8 +3972,17 @@
      无 outline、无本地 reduced-motion 块（沿用 motion.css 根级关闭）
    ════════════════════════════════════════════════════════════════════════════ */
 
-/* 场边灯 / 铁笼网格：放在壳内容之后，不参与命中 */
-.arena-panel .workbench-shell { isolation: isolate; }
+/* 场边双聚光灯：放在壳内容之后，让 .workbench-shell 与左右栏半透底露出血迹砖墙 */
+.arena-panel .workbench-shell {
+    isolation: isolate;
+    background: transparent;
+}
+.arena-panel .workbench-header {
+    background: linear-gradient(90deg, rgba(var(--arena-ink-7-rgb),0.88) 0%, rgba(var(--arena-ink-3-rgb),0.84) 60%, rgba(var(--arena-ink-rgb),0.88) 100%);
+}
+.arena-panel .workbench-slot {
+    background: rgba(var(--arena-ink-5-rgb),0.44);
+}
 .arena-panel .workbench-shell::before {
     content: '';
     position: absolute;
@@ -3570,9 +3990,9 @@
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(68% 42% at 10% -8%, rgba(var(--arena-accent-rgb),0.13), transparent 64%),
-        radial-gradient(62% 38% at 90% -8%, rgba(var(--arena-danger-rgb),0.08), transparent 62%),
-        repeating-linear-gradient(90deg, transparent 0 79px, rgba(var(--arena-white-rgb),0.012) 79px 80px);
+        radial-gradient(56% 48% at 26% 0%, rgba(var(--arena-accent-rgb),0.12), transparent 66%),
+        radial-gradient(52% 44% at 74% 0%, rgba(var(--arena-crimson-rgb),0.10), transparent 64%),
+        radial-gradient(48% 36% at 80% 4%, rgba(var(--arena-cool-beam-rgb),0.06), transparent 62%);
 }
 
 /* 场次警戒线：贴在 header 下沿 */
@@ -3617,83 +4037,66 @@
             rgba(var(--arena-white-rgb),0.018) 31px 32px);
 }
 
-/* 卡面：石板 + 横线 + 顶部场灯，保持头像/数值可读 */
+/* 卡片：上边框与左侧危险色钢条 + 合约纸面；去除居中浮章避免遮挡段位/称号/定制总览 */
 .arena-panel .arena-card {
-    background:
-        radial-gradient(120% 80% at 50% -18%, rgba(var(--arena-accent-rgb),0.075), transparent 58%),
-        repeating-linear-gradient(180deg,
-            transparent 0 23px,
-            rgba(var(--arena-white-rgb),0.017) 23px 24px),
-        var(--arena-stone);
     border-color: rgba(var(--arena-white-rgb),0.10);
+    border-left: 3px solid var(--d-color);
+    background:
+        radial-gradient(130% 90% at 50% -18%, rgba(var(--arena-accent-rgb),0.115), transparent 60%),
+        repeating-linear-gradient(180deg,
+            transparent 0 22px,
+            rgba(var(--arena-white-rgb),0.024) 22px 23px),
+        var(--arena-stone);
+}
+.arena-panel .arena-card.arena-card-recommended {
+    border-color: rgba(var(--arena-accent-rgb),0.36);
+    border-left: 3px solid var(--d-color);
+}
+.arena-panel .arena-card::after {
+    height: 3px;
+    opacity: 1;
+    background: linear-gradient(90deg,
+        var(--d-color),
+        rgba(var(--arena-accent-rgb),0.22) 72%,
+        transparent 100%);
+}
+.arena-panel .arena-card.arena-card-custom {
+    border-left: 3px solid rgba(var(--arena-accent-rgb),0.72);
+}
+.arena-panel .arena-card.arena-card-custom::after {
+    background: linear-gradient(90deg,
+        rgba(var(--arena-accent-rgb),0.72),
+        rgba(var(--arena-gold-rgb),0.24) 72%,
+        transparent 100%);
 }
 .arena-panel .arena-card:hover {
+    border-color: rgba(var(--arena-accent-rgb),0.66);
     box-shadow:
         0 8px 24px rgba(var(--arena-black-rgb),0.48),
         0 0 22px rgba(var(--arena-accent-rgb),0.12);
 }
 .arena-panel .arena-card.arena-card-selected {
+    border-color: var(--wb-role-selected);
+    border-left: 3px solid var(--wb-role-selected);
+    background:
+        radial-gradient(130% 95% at 50% -15%, rgba(var(--arena-gold-rgb),0.18), transparent 64%),
+        repeating-linear-gradient(180deg,
+            transparent 0 22px,
+            rgba(var(--arena-white-rgb),0.026) 22px 23px),
+        var(--arena-stone);
     box-shadow:
-        0 0 0 1px color-mix(in srgb, var(--wb-role-selected) 58%, transparent),
-        0 0 26px rgba(var(--arena-accent-rgb),0.20),
+        0 0 0 1px color-mix(in srgb, var(--wb-role-selected) 72%, transparent),
+        0 0 26px rgba(var(--arena-accent-rgb),0.26),
         0 10px 26px rgba(var(--arena-black-rgb),0.42);
 }
-
-/* 卡角合约章：普通卡「合约」，d5/d6 换「高危」红章 */
-.arena-panel .arena-card-frame::before {
-    content: '合约';
-    position: absolute;
-    right: 6px;
-    bottom: 5px;
-    padding: 1px 5px;
-    border: 1px solid rgba(var(--arena-accent-rgb),0.26);
-    color: rgba(var(--arena-accent-2-rgb),0.58);
-    background: rgba(var(--arena-black-rgb),0.12);
-    font-family: var(--cf7-font-web-workbench-title);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    line-height: 1.2;
-    transform: rotate(-7deg);
-    opacity: 0.72;
-    pointer-events: none;
-}
-.arena-panel .arena-card-d5 .arena-card-frame::before,
-.arena-panel .arena-card-d6 .arena-card-frame::before {
-    content: '高危';
-    border-color: rgba(var(--arena-danger-rgb),0.55);
-    color: rgba(var(--arena-error-text-rgb),0.92);
-    background: rgba(var(--arena-danger-rgb),0.10);
+.arena-panel .arena-card.arena-card-selected .arena-card-frame {
+    --bk-c: rgba(var(--arena-gold-2-rgb),0.92);
 }
 
-/* 选中后把同一枚角章改成「已签」，避免占用右上难度标签位置 */
-.arena-panel .arena-card-selected .arena-card-frame::before {
-    content: '已签';
-    border-color: rgba(var(--arena-gold-rgb),0.62);
-    color: rgba(var(--arena-gold-2-rgb),0.96);
-    background: rgba(var(--arena-ink-rgb),0.62);
-    opacity: 1;
-}
-
-/* 右栏：血战合约纸的 VS 水印 */
+/* 右栏：移除头部 VS 水印避免碰撞右栏标题与换一批按钮 */
 .arena-panel .arena-decision-head {
     position: relative;
     overflow: hidden;
-}
-.arena-panel .arena-decision-head::after {
-    content: 'VS';
-    position: absolute;
-    right: 82px;
-    top: 50%;
-    z-index: 0;
-    color: rgba(var(--arena-accent-rgb),0.075);
-    font-family: var(--cf7-font-web-workbench-title);
-    font-size: 44px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    line-height: 1;
-    transform: translateY(-50%) rotate(-7deg);
-    pointer-events: none;
 }
 .arena-panel .arena-detail-title-block,
 .arena-panel .arena-detail-roll {
@@ -3712,16 +4115,13 @@
         var(--arena-stone-soft);
 }
 
-/* CommitBar：下方合约签字栏 + 低对比「生死状」水印 */
+/* CommitBar：下方合约签字栏 + 提升经济对比与不足警示可读性 */
 .arena-panel .workbench-commit-bar {
     position: relative;
     overflow: hidden;
-    border-top: 1px dashed rgba(var(--arena-gold-rgb),0.24);
+    border-top: 1px dashed rgba(var(--arena-gold-rgb),0.28);
     background:
-        linear-gradient(0deg, rgba(var(--arena-accent-rgb),0.06), transparent),
-        repeating-linear-gradient(90deg,
-            transparent 0 31px,
-            rgba(var(--arena-white-rgb),0.012) 31px 32px);
+        linear-gradient(0deg, rgba(var(--arena-accent-rgb),0.07), rgba(var(--arena-ink-5-rgb),0.72));
 }
 .arena-panel .workbench-commit-bar::before {
     content: '生死状';
@@ -3729,46 +4129,71 @@
     right: 16px;
     bottom: 1px;
     z-index: 0;
-    color: rgba(var(--arena-accent-rgb),0.055);
+    color: rgba(var(--arena-accent-rgb),0.045);
     font-family: var(--cf7-font-web-workbench-title);
     font-size: 26px;
     font-weight: 800;
     letter-spacing: 8px;
     pointer-events: none;
 }
+.arena-panel .workbench-commit-status {
+    position: relative;
+    z-index: 1;
+    color: var(--arena-text);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+.arena-panel .workbench-commit-status[data-state="ready"] {
+    color: rgb(var(--arena-warm-gold-rgb));
+}
+.arena-panel .workbench-commit-status[data-state="blocked"],
+.arena-panel .workbench-commit-status[data-state="error"] {
+    color: rgb(var(--arena-error-text-rgb));
+}
 .arena-panel .arena-detail-confirm {
     position: relative;
     z-index: 1;
     border: 1px solid rgba(var(--arena-gold-rgb),0.22);
+    background:
+        repeating-linear-gradient(135deg,
+            rgba(var(--arena-ink-rgb),0.10) 0 9px,
+            transparent 9px 18px),
+        linear-gradient(180deg, var(--arena-accent-2), var(--arena-accent));
+    box-shadow:
+        0 0 0 1px rgba(var(--arena-gold-rgb),0.26),
+        0 0 22px rgba(var(--arena-accent-rgb),0.18),
+        0 3px 14px rgba(var(--arena-accent-rgb),0.30);
 }
 
-/* 结算页：奖金清算单的纸张与盖章感 */
+/* 结算页：保留暗红墙面余韵，中心裁定区压深保障对比度 */
 .arena-panel .arena-custom-result-panel {
     background:
         radial-gradient(100% 70% at 50% -12%, rgba(var(--arena-accent-rgb),0.08), transparent 62%),
-        repeating-linear-gradient(180deg,
-            transparent 0 27px,
-            rgba(var(--arena-white-rgb),0.017) 27px 28px),
+        linear-gradient(180deg, rgba(var(--arena-ink-9-rgb),0.82), rgba(var(--arena-ink-rgb),0.88)),
         var(--arena-stone-soft);
-    border-color: rgba(var(--arena-gold-rgb),0.18);
+    padding: 16px 18px;
+    border: 1px solid rgba(var(--arena-gold-rgb),0.20);
+    border-radius: var(--arena-radius);
 }
 .arena-panel .arena-custom-result-header {
     position: relative;
 }
 .arena-panel .arena-custom-result-header::after {
-    content: '奖金清算';
+    content: '战果裁定';
     position: absolute;
     top: 10px;
-    right: 148px;
-    color: rgba(var(--arena-gold-rgb),0.24);
+    right: 12px;
+    color: rgba(var(--arena-gold-rgb),0.38);
     font-family: var(--cf7-font-web-workbench-title);
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 3px;
+    letter-spacing: 4px;
     transform: rotate(-5deg);
     pointer-events: none;
 }
-/* P5 / C 强化对比：第一版压得太暗，补足“拳场招牌/合约/护栏”识别锚点 */
+
+/* 拳场招牌 / 护栏警戒线强化 */
 .arena-panel .workbench-title {
     font-size: 18px;
     letter-spacing: 4px;
@@ -3802,44 +4227,6 @@
     opacity: 0.34;
 }
 
-/* 卡片：左侧危险色钢条 + 更明显的合约纸面 */
-.arena-panel .arena-card {
-    border-left: 3px solid var(--d-color);
-    background:
-        radial-gradient(130% 90% at 50% -18%, rgba(var(--arena-accent-rgb),0.115), transparent 60%),
-        repeating-linear-gradient(180deg,
-            transparent 0 22px,
-            rgba(var(--arena-white-rgb),0.026) 22px 23px),
-        var(--arena-stone);
-}
-.arena-panel .arena-card::after {
-    height: 3px;
-    opacity: 1;
-    background: linear-gradient(90deg,
-        var(--d-color),
-        rgba(var(--arena-accent-rgb),0.22) 72%,
-        transparent 100%);
-}
-.arena-panel .arena-card:hover {
-    border-color: rgba(var(--arena-accent-rgb),0.66);
-}
-
-/* 合约 / 高危 / 已签：提高对比，不再像低透明度水印 */
-.arena-panel .arena-card-frame::before {
-    font-size: 11px;
-    letter-spacing: 3px;
-    padding: 2px 7px;
-    border-width: 1px;
-    opacity: 0.95;
-    box-shadow: 0 0 12px rgba(var(--arena-black-rgb),0.28);
-}
-.arena-panel .arena-card-selected .arena-card-frame::before {
-    font-size: 11px;
-    box-shadow:
-        0 0 0 1px rgba(var(--arena-gold-rgb),0.16),
-        0 0 14px rgba(var(--arena-gold-rgb),0.18);
-}
-
 /* 右栏空态：拳台中央的 VS 印章，而不是一块空白石板 */
 .arena-panel .arena-decision-empty {
     position: relative;
@@ -3863,7 +4250,7 @@
     pointer-events: none;
 }
 .arena-panel .arena-decision-empty::after {
-    content: '未签约';
+    content: '待选合约';
     position: absolute;
     left: 20px;
     bottom: 14px;
@@ -3878,36 +4265,4 @@
 .arena-panel .arena-decision-empty > * {
     position: relative;
     z-index: 1;
-}
-.arena-panel .arena-decision-head::after {
-    color: rgba(var(--arena-accent-rgb),0.13);
-    font-size: 56px;
-}
-
-/* CTA：更像一张带斜纹的入场券 */
-.arena-panel .arena-detail-confirm {
-    background:
-        repeating-linear-gradient(135deg,
-            rgba(var(--arena-ink-rgb),0.10) 0 9px,
-            transparent 9px 18px),
-        linear-gradient(180deg, var(--arena-accent-2), var(--arena-accent));
-    box-shadow:
-        0 0 0 1px rgba(var(--arena-gold-rgb),0.26),
-        0 0 22px rgba(var(--arena-accent-rgb),0.18),
-        0 3px 14px rgba(var(--arena-accent-rgb),0.30);
-}
-
-/* 结算页盖章再抬一档 */
-.arena-panel .arena-custom-result-header::after {
-    color: rgba(var(--arena-gold-rgb),0.38);
-    font-size: 14px;
-    letter-spacing: 4px;
-}
-/* 合约章移到卡头中央，避开底部队列摘要 */
-.arena-panel .arena-card-frame::before {
-    right: auto;
-    bottom: auto;
-    left: 50%;
-    top: 4px;
-    transform: translateX(-50%) rotate(-6deg);
 }

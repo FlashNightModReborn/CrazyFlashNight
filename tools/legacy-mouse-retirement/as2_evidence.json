@@ -1,0 +1,2477 @@
+{
+  "schema": "cf7.438.as2-evidence.v1",
+  "baseline": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+  "date": "2026-12-11",
+  "nativeExecuted": false,
+  "reports": {
+    "sourceCandidate": {
+      "schema": "cf7.438.as2-source-tests.v1",
+      "evidenceTier": "node-source-extraction",
+      "boundary": "Extracted AS2 with memory input ports. No native Button, CS6, FP20, socket, inventory or scene E2E claim.",
+      "sourceRef": "worktree",
+      "cases": 73,
+      "passed": 73,
+      "failed": 0,
+      "results": [
+        {
+          "name": "binding does not install a legacy native onPress",
+          "status": "passed"
+        },
+        {
+          "name": "binding leaves an existing business handler untouched",
+          "status": "passed"
+        },
+        {
+          "name": "mouse-only cannot advance; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "keyboard maps 上 with stale legacy flag; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "keyboard maps 下 with stale legacy flag; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "keyboard maps 左 with stale legacy flag; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "keyboard maps 右 with stale legacy flag; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection closed world; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection dead actor; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection other frame; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection area miss; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection foot miss; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection world identity changed; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection manager changed; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection door replaced; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection exit token changed; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "rejected transition does not animate door; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "mouse-only cannot advance; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "keyboard maps 上 with stale legacy flag; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "keyboard maps 下 with stale legacy flag; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "keyboard maps 左 with stale legacy flag; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "keyboard maps 右 with stale legacy flag; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection closed world; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection dead actor; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection other frame; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection area miss; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection foot miss; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection world identity changed; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection manager changed; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection door replaced; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection exit token changed; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "rejected transition does not animate door; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "passive paused rejects movement",
+          "status": "passed"
+        },
+        {
+          "name": "passive admission rejects movement",
+          "status": "passed"
+        },
+        {
+          "name": "持枪行走状态机: stale flag cannot block keyboard mode",
+          "status": "passed"
+        },
+        {
+          "name": "持枪行走状态机: AI/full-auto authority is preserved",
+          "status": "passed"
+        },
+        {
+          "name": "持枪行走状态机: combat admission remains closed",
+          "status": "passed"
+        },
+        {
+          "name": "持枪行走状态机: __cf6TraversalOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "持枪行走状态机: __cf6ElevatorPoseOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "持枪行走状态机: __cf6VehicleOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "双枪行走状态机: stale flag cannot block keyboard mode",
+          "status": "passed"
+        },
+        {
+          "name": "双枪行走状态机: AI/full-auto authority is preserved",
+          "status": "passed"
+        },
+        {
+          "name": "双枪行走状态机: combat admission remains closed",
+          "status": "passed"
+        },
+        {
+          "name": "双枪行走状态机: __cf6TraversalOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "双枪行走状态机: __cf6ElevatorPoseOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "双枪行走状态机: __cf6VehicleOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "拳刀行走状态机: stale flag cannot block keyboard mode",
+          "status": "passed"
+        },
+        {
+          "name": "拳刀行走状态机: AI/full-auto authority is preserved",
+          "status": "passed"
+        },
+        {
+          "name": "拳刀行走状态机: combat admission remains closed",
+          "status": "passed"
+        },
+        {
+          "name": "拳刀行走状态机: __cf6TraversalOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "拳刀行走状态机: __cf6ElevatorPoseOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "拳刀行走状态机: __cf6VehicleOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "手雷行走状态机: stale flag cannot block keyboard mode",
+          "status": "passed"
+        },
+        {
+          "name": "手雷行走状态机: AI/full-auto authority is preserved",
+          "status": "passed"
+        },
+        {
+          "name": "手雷行走状态机: combat admission remains closed",
+          "status": "passed"
+        },
+        {
+          "name": "手雷行走状态机: __cf6TraversalOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "手雷行走状态机: __cf6ElevatorPoseOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "手雷行走状态机: __cf6VehicleOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "carry offer ignores retired mode while keeping ordinary actor contract",
+          "status": "passed"
+        },
+        {
+          "name": "first target carry frame and action scope ignore retired mode",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety pause",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety input revoked",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety combat closed",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety intro hold",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety actor not ordinary",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety actor dead",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety readiness unpublished",
+          "status": "passed"
+        },
+        {
+          "name": "carry identity late epoch",
+          "status": "passed"
+        },
+        {
+          "name": "carry identity other connection",
+          "status": "passed"
+        },
+        {
+          "name": "carry identity new actor identity",
+          "status": "passed"
+        },
+        {
+          "name": "carry identity new world identity",
+          "status": "passed"
+        },
+        {
+          "name": "carry identity changed binding",
+          "status": "passed"
+        },
+        {
+          "name": "an accepted scope still rejects a subsequently revoked input",
+          "status": "passed"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+          "marker": "function bindStageExit(",
+          "sha256": "8a4d5a0b3e40fc0b84df36659c23e286ff822001cb9c3a105756bf3d17b2e182",
+          "firstLine": 1357,
+          "lastLine": 1388
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+          "marker": "_root.主角函数.持枪行走状态机 =",
+          "sha256": "90cd74116423c9b3edcf889a4b9c34d4c8b0616a5ac8255fcd207a3fb4b3a384",
+          "firstLine": 1,
+          "lastLine": 148
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+          "marker": "_root.主角函数.双枪行走状态机 =",
+          "sha256": "90cd74116423c9b3edcf889a4b9c34d4c8b0616a5ac8255fcd207a3fb4b3a384",
+          "firstLine": 150,
+          "lastLine": 213
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+          "marker": "_root.主角函数.拳刀行走状态机 =",
+          "sha256": "90cd74116423c9b3edcf889a4b9c34d4c8b0616a5ac8255fcd207a3fb4b3a384",
+          "firstLine": 215,
+          "lastLine": 259
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+          "marker": "_root.主角函数.手雷行走状态机 =",
+          "sha256": "90cd74116423c9b3edcf889a4b9c34d4c8b0616a5ac8255fcd207a3fb4b3a384",
+          "firstLine": 261,
+          "lastLine": 274
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function cancel(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 27,
+          "lastLine": 31
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function onPause(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 19,
+          "lastLine": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function observePause(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 13,
+          "lastLine": 18
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function uintField(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 32,
+          "lastLine": 34
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function ordinaryActor(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 35,
+          "lastLine": 39
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function report(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 40,
+          "lastLine": 45
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function rejectControl(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 46,
+          "lastLine": 51
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function started(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 121,
+          "lastLine": 124
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function observeEntry(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 166,
+          "lastLine": 190
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function carriedRunDirection(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 127,
+          "lastLine": 135
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function offer(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 52,
+          "lastLine": 81
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function controlMask(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 192,
+          "lastLine": 255
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function actionScope(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 256,
+          "lastLine": 266
+        }
+      ]
+    },
+    "sourceFrozen": {
+      "schema": "cf7.438.as2-source-tests.v1",
+      "evidenceTier": "node-source-extraction",
+      "boundary": "Extracted AS2 with memory input ports. No native Button, CS6, FP20, socket, inventory or scene E2E claim.",
+      "sourceRef": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+      "cases": 73,
+      "passed": 54,
+      "failed": 19,
+      "results": [
+        {
+          "name": "binding does not install a legacy native onPress",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ [Function (anonymous)]\n- undefined\n"
+        },
+        {
+          "name": "binding leaves an existing business handler untouched",
+          "status": "failed",
+          "error": "Expected \"actual\" to be reference-equal to \"expected\":\n+ actual - expected\n\n+ [Function (anonymous)]\n- [Function: business]\n           ^\n"
+        },
+        {
+          "name": "mouse-only cannot advance; passive=false",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\n1 !== 0\n"
+        },
+        {
+          "name": "keyboard maps 上 with stale legacy flag; passive=false",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   38\n- ]\n"
+        },
+        {
+          "name": "keyboard maps 下 with stale legacy flag; passive=false",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   40\n- ]\n"
+        },
+        {
+          "name": "keyboard maps 左 with stale legacy flag; passive=false",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   37\n- ]\n"
+        },
+        {
+          "name": "keyboard maps 右 with stale legacy flag; passive=false",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   39\n- ]\n"
+        },
+        {
+          "name": "door rejection closed world; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection dead actor; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection other frame; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection area miss; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection foot miss; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection world identity changed; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection manager changed; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection door replaced; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection exit token changed; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "rejected transition does not animate door; passive=false",
+          "status": "passed"
+        },
+        {
+          "name": "mouse-only cannot advance; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "keyboard maps 上 with stale legacy flag; passive=true",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   38\n- ]\n"
+        },
+        {
+          "name": "keyboard maps 下 with stale legacy flag; passive=true",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   40\n- ]\n"
+        },
+        {
+          "name": "keyboard maps 左 with stale legacy flag; passive=true",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   37\n- ]\n"
+        },
+        {
+          "name": "keyboard maps 右 with stale legacy flag; passive=true",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   39\n- ]\n"
+        },
+        {
+          "name": "door rejection closed world; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection dead actor; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection other frame; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection area miss; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection foot miss; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection world identity changed; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection manager changed; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection door replaced; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "door rejection exit token changed; passive=true",
+          "status": "passed"
+        },
+        {
+          "name": "rejected transition does not animate door; passive=true",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\n0 !== 1\n"
+        },
+        {
+          "name": "passive paused rejects movement",
+          "status": "passed"
+        },
+        {
+          "name": "passive admission rejects movement",
+          "status": "passed"
+        },
+        {
+          "name": "持枪行走状态机: stale flag cannot block keyboard mode",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\n0 !== 1\n"
+        },
+        {
+          "name": "持枪行走状态机: AI/full-auto authority is preserved",
+          "status": "passed"
+        },
+        {
+          "name": "持枪行走状态机: combat admission remains closed",
+          "status": "passed"
+        },
+        {
+          "name": "持枪行走状态机: __cf6TraversalOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "持枪行走状态机: __cf6ElevatorPoseOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "持枪行走状态机: __cf6VehicleOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "双枪行走状态机: stale flag cannot block keyboard mode",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\n0 !== 1\n"
+        },
+        {
+          "name": "双枪行走状态机: AI/full-auto authority is preserved",
+          "status": "passed"
+        },
+        {
+          "name": "双枪行走状态机: combat admission remains closed",
+          "status": "passed"
+        },
+        {
+          "name": "双枪行走状态机: __cf6TraversalOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "双枪行走状态机: __cf6ElevatorPoseOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "双枪行走状态机: __cf6VehicleOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "拳刀行走状态机: stale flag cannot block keyboard mode",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\n0 !== 1\n"
+        },
+        {
+          "name": "拳刀行走状态机: AI/full-auto authority is preserved",
+          "status": "passed"
+        },
+        {
+          "name": "拳刀行走状态机: combat admission remains closed",
+          "status": "passed"
+        },
+        {
+          "name": "拳刀行走状态机: __cf6TraversalOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "拳刀行走状态机: __cf6ElevatorPoseOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "拳刀行走状态机: __cf6VehicleOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "手雷行走状态机: stale flag cannot block keyboard mode",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\n0 !== 1\n"
+        },
+        {
+          "name": "手雷行走状态机: AI/full-auto authority is preserved",
+          "status": "passed"
+        },
+        {
+          "name": "手雷行走状态机: combat admission remains closed",
+          "status": "passed"
+        },
+        {
+          "name": "手雷行走状态机: __cf6TraversalOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "手雷行走状态机: __cf6ElevatorPoseOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "手雷行走状态机: __cf6VehicleOwner keeps movement ownership",
+          "status": "passed"
+        },
+        {
+          "name": "carry offer ignores retired mode while keeping ordinary actor contract",
+          "status": "failed",
+          "error": "The expression evaluated to a falsy value:\n\n  assert(offered)\n"
+        },
+        {
+          "name": "first target carry frame and action scope ignore retired mode",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\n0 !== 2\n"
+        },
+        {
+          "name": "carry safety pause",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety input revoked",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety combat closed",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety intro hold",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety actor not ordinary",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety actor dead",
+          "status": "passed"
+        },
+        {
+          "name": "carry safety readiness unpublished",
+          "status": "passed"
+        },
+        {
+          "name": "carry identity late epoch",
+          "status": "passed"
+        },
+        {
+          "name": "carry identity other connection",
+          "status": "passed"
+        },
+        {
+          "name": "carry identity new actor identity",
+          "status": "passed"
+        },
+        {
+          "name": "carry identity new world identity",
+          "status": "passed"
+        },
+        {
+          "name": "carry identity changed binding",
+          "status": "passed"
+        },
+        {
+          "name": "an accepted scope still rejects a subsequently revoked input",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\n0 !== 2\n"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+          "marker": "function bindStageExit(",
+          "sha256": "225be942c903f61299080c0e3a46f3204e91bf35e45680da6ed161b445c490dc",
+          "firstLine": 1357,
+          "lastLine": 1414
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+          "marker": "_root.主角函数.持枪行走状态机 =",
+          "sha256": "46d3b08b1b2ddd8ea5a63422418539a59bc96a8b28bcc6f252db54b38d100b6b",
+          "firstLine": 1,
+          "lastLine": 148
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+          "marker": "_root.主角函数.双枪行走状态机 =",
+          "sha256": "46d3b08b1b2ddd8ea5a63422418539a59bc96a8b28bcc6f252db54b38d100b6b",
+          "firstLine": 150,
+          "lastLine": 213
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+          "marker": "_root.主角函数.拳刀行走状态机 =",
+          "sha256": "46d3b08b1b2ddd8ea5a63422418539a59bc96a8b28bcc6f252db54b38d100b6b",
+          "firstLine": 215,
+          "lastLine": 259
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as",
+          "marker": "_root.主角函数.手雷行走状态机 =",
+          "sha256": "46d3b08b1b2ddd8ea5a63422418539a59bc96a8b28bcc6f252db54b38d100b6b",
+          "firstLine": 261,
+          "lastLine": 274
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function cancel(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 27,
+          "lastLine": 31
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function onPause(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 19,
+          "lastLine": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function observePause(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 13,
+          "lastLine": 18
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function uintField(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 32,
+          "lastLine": 34
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function ordinaryActor(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 35,
+          "lastLine": 39
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function report(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 40,
+          "lastLine": 45
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function rejectControl(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 46,
+          "lastLine": 51
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function started(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 121,
+          "lastLine": 124
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function observeEntry(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 166,
+          "lastLine": 190
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function carriedRunDirection(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 127,
+          "lastLine": 135
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function offer(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 52,
+          "lastLine": 81
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function controlMask(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 192,
+          "lastLine": 255
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function actionScope(",
+          "sha256": "abbafbc3ea48491d8b7166b4cd51eec9f5f0041b3fed4806d84362b7c05189fb",
+          "firstLine": 256,
+          "lastLine": 266
+        }
+      ]
+    },
+    "frameCandidate": {
+      "schema": "cf7.438.frame-behavior-tests.v1",
+      "evidenceTier": "node-reviewed-script-extraction",
+      "boundary": "Exact reviewed frame bodies with memory ports. Pair with candidate-source-identity; not native event order, hit testing, AVM1, CS6 or gameplay E2E.",
+      "source": "reviewed-candidate",
+      "uniqueScripts": 15,
+      "scriptOccurrences": 28,
+      "cases": 49,
+      "passed": 49,
+      "failed": 0,
+      "results": [
+        {
+          "name": "0057387331e6: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "0057387331e6: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "0057387331e6: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "11c29c8cf642: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "11c29c8cf642: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "11c29c8cf642: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "17ad31c18955: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "17ad31c18955: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "17ad31c18955: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "5ecd607a9ba6: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "5ecd607a9ba6: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "5ecd607a9ba6: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "77623161833f: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "77623161833f: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "77623161833f: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "97fcc86be6ba: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "97fcc86be6ba: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "97fcc86be6ba: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "a987c2de7ae6: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "a987c2de7ae6: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "a987c2de7ae6: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "ac8674e49143: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "ac8674e49143: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "ac8674e49143: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "c2b0187e6426: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "c2b0187e6426: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "c2b0187e6426: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "ec29a69c1836: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "ec29a69c1836: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "ec29a69c1836: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "f663f04260fd: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "f663f04260fd: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "f663f04260fd: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "fec07e201e15: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "fec07e201e15: obsolete mode cannot move toward cursor or veto keys",
+          "status": "passed"
+        },
+        {
+          "name": "fec07e201e15: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "combo: legacy keyboard commands and click interruption preserved",
+          "status": "passed"
+        },
+        {
+          "name": "combo: keyboard double-tap remains valid with stale mode",
+          "status": "passed"
+        },
+        {
+          "name": "combo: mouse double-click never starts running",
+          "status": "passed"
+        },
+        {
+          "name": "combo: click still interrupts ordinary-keyboard history",
+          "status": "passed"
+        },
+        {
+          "name": "combo: passive authority rejects click-history mutation even with stale mode",
+          "status": "passed"
+        },
+        {
+          "name": "82a9c323bf4c: existing key geometry resources and transitions preserved",
+          "status": "passed"
+        },
+        {
+          "name": "82a9c323bf4c: mouse-only cannot advance or change cursor",
+          "status": "passed"
+        },
+        {
+          "name": "82a9c323bf4c: obsolete mode no longer vetoes keyboard",
+          "status": "passed"
+        },
+        {
+          "name": "82a9c323bf4c: obsolete click-only handlers removed from authored source",
+          "status": "passed"
+        },
+        {
+          "name": "e14f43c4c3f8: existing key geometry resources and transitions preserved",
+          "status": "passed"
+        },
+        {
+          "name": "e14f43c4c3f8: mouse-only cannot advance or change cursor",
+          "status": "passed"
+        },
+        {
+          "name": "e14f43c4c3f8: obsolete mode no longer vetoes keyboard",
+          "status": "passed"
+        },
+        {
+          "name": "e14f43c4c3f8: obsolete click-only handlers removed from authored source",
+          "status": "passed"
+        }
+      ],
+      "scripts": [
+        {
+          "before": "0057387331e603e2c185fb36b96789139b617b8bb6dff98237d18deaf6aa239c",
+          "after": "dd5210ca3e07b2b61abc7271e318c9ee14282f8674b0b2e26130b53268a9cf64",
+          "kind": "walking"
+        },
+        {
+          "before": "11c29c8cf6427695b708ea89f0413cb2568fed709eac58048e90896b1ca81976",
+          "after": "96903ccd2e0438b0e03a0f48a1be0fd05fd4a7bbd1e7058ea556acc7031554e8",
+          "kind": "walking"
+        },
+        {
+          "before": "17ad31c1895550ba51e1453ed2b102c5d40aba91bbb26a3e261fd15c73fadf5e",
+          "after": "2aba537985d427c6c9b90ca6ee36b4b7aeef7f0b29d92b4520eba43b8de507fb",
+          "kind": "walking"
+        },
+        {
+          "before": "5ecd607a9ba6cec2b518fc2170592c90fb34fbb5413da5f23e92663f75181b09",
+          "after": "5c3c15c43ede04cad95977327b337d79eff1a4139ca5fce8e2ca74987116bd07",
+          "kind": "walking"
+        },
+        {
+          "before": "77623161833f5de874258aa1fbc7cdd5f656a05b1e1b3f436e82648f10872048",
+          "after": "e86b4c9e6445193f655fe0f1c057b9b6077b8b35d1b247b047c9a8df55e8a6c5",
+          "kind": "walking"
+        },
+        {
+          "before": "82a9c323bf4c5892d6750a19a805d976fddfa22771959c6d55a30e2741a5070b",
+          "after": "595e166ce052b469f5909ad1d278a6168d3f9b73efe94fa9261d67e957f3a76a",
+          "kind": "door"
+        },
+        {
+          "before": "8e4597c24f914c5435bca8fd6acf0bbd1ac91f949f08660f38ae77e0b064a4b9",
+          "after": "389ef48d2e4c3daf22c052e458e7df9143c2a4e01c1d1c74cb1b42be4ec47dab",
+          "kind": "combo"
+        },
+        {
+          "before": "97fcc86be6ba6886284369a0c339b0e131bf722212bf763100c346f9de0d4c9b",
+          "after": "820be10f66e1c487cb2ead557f23781bb60f3cd1ba081b0e662994fc65c14ff3",
+          "kind": "walking"
+        },
+        {
+          "before": "a987c2de7ae68c5731eebed0345bca18211716fe3623540d0cce6a3a820f906f",
+          "after": "ea529ef9c9a5b4e1beefdc0b831e5aa1561494797af9f5b310330d93660280ef",
+          "kind": "walking"
+        },
+        {
+          "before": "ac8674e4914367eb42b7f5cf3361b58b714018abfb781b3508aeacf96d9e07e5",
+          "after": "886a3d7991476d5e03fd909aa9a5b71b64a81b686c9030902a59dc508c3b892a",
+          "kind": "walking"
+        },
+        {
+          "before": "c2b0187e642662c38aec09370810cd35efcb31051c78ce4a1179ef018fa83e35",
+          "after": "413481fcd10b2f74e70f82928cf72ed86da6591c67a38c19e1b9654ed4418d18",
+          "kind": "cowboy"
+        },
+        {
+          "before": "e14f43c4c3f8ba6d91fc26765c459c113233e549b9c26ed598c2bab96951f641",
+          "after": "a131710ed07564faa8edf35f4a309e041206c8ebf104a09a15136895ed32cada",
+          "kind": "door"
+        },
+        {
+          "before": "ec29a69c18369713cb1caef827f13b3c8e72babfa19aba1bd0f179718df9b531",
+          "after": "4f1612899f13b2cb1cdfcde734b08b4272b6080a9412008ca6eef819638d5d60",
+          "kind": "walking"
+        },
+        {
+          "before": "f663f04260fdd650c5cca7a0c5a76d28b33f167ba565ad3fdd0f72ac705b8706",
+          "after": "e08b8ce70b272a0ad220ccbd055ac6a22689aa09458ca8e5b14e2367c81432a6",
+          "kind": "walking"
+        },
+        {
+          "before": "fec07e201e157db40462f2422e455679aa9590baaf07c325918be6e3b919cb6c",
+          "after": "f632dd87eb2f29ab24ed76a518a1fc29542f9d1c1a4c84e12ce104cbbaf5a3b2",
+          "kind": "walking"
+        }
+      ]
+    },
+    "frameFrozen": {
+      "schema": "cf7.438.frame-behavior-tests.v1",
+      "evidenceTier": "node-reviewed-script-extraction",
+      "boundary": "Exact reviewed frame bodies with memory ports. Pair with candidate-source-identity; not native event order, hit testing, AVM1, CS6 or gameplay E2E.",
+      "source": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+      "uniqueScripts": 15,
+      "scriptOccurrences": 28,
+      "cases": 49,
+      "passed": 19,
+      "failed": 30,
+      "results": [
+        {
+          "name": "0057387331e6: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "0057387331e6: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n      sends: 0,\n      transitions: [],\n      walks: 1\n    }\n"
+        },
+        {
+          "name": "0057387331e6: pause and AI authority preserved",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n"
+        },
+        {
+          "name": "11c29c8cf642: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "11c29c8cf642: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n+     sends: 1,\n-     sends: 0,\n      transitions: [],\n      walks: 1\n    }\n  }\n"
+        },
+        {
+          "name": "11c29c8cf642: pause and AI authority preserved",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n...\n      plays: 0,\n+     sends: 1,\n-     sends: 0,\n      transitions: [],\n      walks: 1\n    }\n  }\n"
+        },
+        {
+          "name": "17ad31c18955: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "17ad31c18955: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n+     sends: 1,\n-     sends: 0,\n      transitions: [],\n      walks: 1\n    }\n  }\n"
+        },
+        {
+          "name": "17ad31c18955: pause and AI authority preserved",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n...\n      plays: 0,\n+     sends: 1,\n-     sends: 0,\n      transitions: [],\n      walks: 1\n    }\n  }\n"
+        },
+        {
+          "name": "5ecd607a9ba6: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "5ecd607a9ba6: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n      sends: 0,\n      transitions: [],\n      walks: 1\n    }\n"
+        },
+        {
+          "name": "5ecd607a9ba6: pause and AI authority preserved",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n"
+        },
+        {
+          "name": "77623161833f: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "77623161833f: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n+     sends: 1,\n-     sends: 0,\n      transitions: [],\n      walks: 1\n    }\n  }\n"
+        },
+        {
+          "name": "77623161833f: pause and AI authority preserved",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n...\n      plays: 0,\n+     sends: 1,\n-     sends: 0,\n      transitions: [],\n      walks: 1\n    }\n  }\n"
+        },
+        {
+          "name": "97fcc86be6ba: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "97fcc86be6ba: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n      sends: 0,\n      transitions: [],\n      walks: 1\n    }\n"
+        },
+        {
+          "name": "97fcc86be6ba: pause and AI authority preserved",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n"
+        },
+        {
+          "name": "a987c2de7ae6: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "a987c2de7ae6: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n+     sends: 2,\n-     sends: 0,\n      transitions: [],\n      walks: 1\n    }\n  }\n"
+        },
+        {
+          "name": "a987c2de7ae6: pause and AI authority preserved",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n"
+        },
+        {
+          "name": "ac8674e49143: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "ac8674e49143: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n+     sends: 1,\n-     sends: 0,\n      transitions: [],\n      walks: 1\n    }\n  }\n"
+        },
+        {
+          "name": "ac8674e49143: pause and AI authority preserved",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n...\n      plays: 0,\n+     sends: 1,\n-     sends: 0,\n      transitions: [],\n      walks: 1\n    }\n  }\n"
+        },
+        {
+          "name": "c2b0187e6426: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "c2b0187e6426: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n      '上行': 0,\n      '下行': 0,\n-     '下蹲': false,\n      '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n      sends: 0,\n      transitions: [],\n      walks: 1\n    }\n"
+        },
+        {
+          "name": "c2b0187e6426: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "ec29a69c1836: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "ec29a69c1836: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n      sends: 0,\n      transitions: [],\n      walks: 1\n    }\n"
+        },
+        {
+          "name": "ec29a69c1836: pause and AI authority preserved",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n"
+        },
+        {
+          "name": "f663f04260fd: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "f663f04260fd: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    actor: {\n      '上行': 0,\n      '下行': 0,\n      '右行': 0,\n...\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n      sends: 0,\n      transitions: [],\n      walks: 1\n    }\n"
+        },
+        {
+          "name": "f663f04260fd: pause and AI authority preserved",
+          "status": "passed"
+        },
+        {
+          "name": "fec07e201e15: existing keyboard/actions/network behavior preserved",
+          "status": "passed"
+        },
+        {
+          "name": "fec07e201e15: obsolete mode cannot move toward cursor or veto keys",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n      jumps: 0,\n+     modes: 0,\n-     modes: 1,\n      plays: 0,\n+     sends: 1,\n-     sends: 0,\n      transitions: [],\n      walks: 1\n    }\n  }\n"
+        },
+        {
+          "name": "fec07e201e15: pause and AI authority preserved",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    actor: {\n+     '上行': 1,\n-     '上行': 0,\n      '下行': 0,\n+     '右行': 1,\n-     '右行': 0,\n      '左行': 0,\n      '状态': '空手站立'\n    },\n    state: {\n      attacks: 0,\n...\n      plays: 0,\n+     sends: 1,\n-     sends: 0,\n      transitions: [],\n      walks: 1\n    }\n  }\n"
+        },
+        {
+          "name": "combo: legacy keyboard commands and click interruption preserved",
+          "status": "passed"
+        },
+        {
+          "name": "combo: keyboard double-tap remains valid with stale mode",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   '空手跑'\n- ]\n"
+        },
+        {
+          "name": "combo: mouse double-click never starts running",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   '空手跑'\n+ ]\n- []\n"
+        },
+        {
+          "name": "combo: click still interrupts ordinary-keyboard history",
+          "status": "passed"
+        },
+        {
+          "name": "combo: passive authority rejects click-history mutation even with stale mode",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '-------ddm'\n- '--------dd'\n          ^\n"
+        },
+        {
+          "name": "82a9c323bf4c: existing key geometry resources and transitions preserved",
+          "status": "passed"
+        },
+        {
+          "name": "82a9c323bf4c: mouse-only cannot advance or change cursor",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\n1 !== 0\n"
+        },
+        {
+          "name": "82a9c323bf4c: obsolete mode no longer vetoes keyboard",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    state: {\n      animations: [\n        2\n      ],\n+     cursor: 1,\n-     cursor: 0,\n      effects: 0,\n      jumps: [\n        'fixtureScene'\n      ],\n      keys: [\n"
+        },
+        {
+          "name": "82a9c323bf4c: obsolete click-only handlers removed from authored source",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+        },
+        {
+          "name": "e14f43c4c3f8: existing key geometry resources and transitions preserved",
+          "status": "passed"
+        },
+        {
+          "name": "e14f43c4c3f8: mouse-only cannot advance or change cursor",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\n1 !== 0\n"
+        },
+        {
+          "name": "e14f43c4c3f8: obsolete mode no longer vetoes keyboard",
+          "status": "failed",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    state: {\n      animations: [\n        2\n      ],\n+     cursor: 1,\n-     cursor: 0,\n      effects: 0,\n      jumps: [\n        'fixtureScene'\n      ],\n      keys: [\n"
+        },
+        {
+          "name": "e14f43c4c3f8: obsolete click-only handlers removed from authored source",
+          "status": "passed"
+        }
+      ],
+      "scripts": [
+        {
+          "before": "0057387331e603e2c185fb36b96789139b617b8bb6dff98237d18deaf6aa239c",
+          "after": "dd5210ca3e07b2b61abc7271e318c9ee14282f8674b0b2e26130b53268a9cf64",
+          "kind": "walking"
+        },
+        {
+          "before": "11c29c8cf6427695b708ea89f0413cb2568fed709eac58048e90896b1ca81976",
+          "after": "96903ccd2e0438b0e03a0f48a1be0fd05fd4a7bbd1e7058ea556acc7031554e8",
+          "kind": "walking"
+        },
+        {
+          "before": "17ad31c1895550ba51e1453ed2b102c5d40aba91bbb26a3e261fd15c73fadf5e",
+          "after": "2aba537985d427c6c9b90ca6ee36b4b7aeef7f0b29d92b4520eba43b8de507fb",
+          "kind": "walking"
+        },
+        {
+          "before": "5ecd607a9ba6cec2b518fc2170592c90fb34fbb5413da5f23e92663f75181b09",
+          "after": "5c3c15c43ede04cad95977327b337d79eff1a4139ca5fce8e2ca74987116bd07",
+          "kind": "walking"
+        },
+        {
+          "before": "77623161833f5de874258aa1fbc7cdd5f656a05b1e1b3f436e82648f10872048",
+          "after": "e86b4c9e6445193f655fe0f1c057b9b6077b8b35d1b247b047c9a8df55e8a6c5",
+          "kind": "walking"
+        },
+        {
+          "before": "82a9c323bf4c5892d6750a19a805d976fddfa22771959c6d55a30e2741a5070b",
+          "after": "595e166ce052b469f5909ad1d278a6168d3f9b73efe94fa9261d67e957f3a76a",
+          "kind": "door"
+        },
+        {
+          "before": "8e4597c24f914c5435bca8fd6acf0bbd1ac91f949f08660f38ae77e0b064a4b9",
+          "after": "389ef48d2e4c3daf22c052e458e7df9143c2a4e01c1d1c74cb1b42be4ec47dab",
+          "kind": "combo"
+        },
+        {
+          "before": "97fcc86be6ba6886284369a0c339b0e131bf722212bf763100c346f9de0d4c9b",
+          "after": "820be10f66e1c487cb2ead557f23781bb60f3cd1ba081b0e662994fc65c14ff3",
+          "kind": "walking"
+        },
+        {
+          "before": "a987c2de7ae68c5731eebed0345bca18211716fe3623540d0cce6a3a820f906f",
+          "after": "ea529ef9c9a5b4e1beefdc0b831e5aa1561494797af9f5b310330d93660280ef",
+          "kind": "walking"
+        },
+        {
+          "before": "ac8674e4914367eb42b7f5cf3361b58b714018abfb781b3508aeacf96d9e07e5",
+          "after": "886a3d7991476d5e03fd909aa9a5b71b64a81b686c9030902a59dc508c3b892a",
+          "kind": "walking"
+        },
+        {
+          "before": "c2b0187e642662c38aec09370810cd35efcb31051c78ce4a1179ef018fa83e35",
+          "after": "413481fcd10b2f74e70f82928cf72ed86da6591c67a38c19e1b9654ed4418d18",
+          "kind": "cowboy"
+        },
+        {
+          "before": "e14f43c4c3f8ba6d91fc26765c459c113233e549b9c26ed598c2bab96951f641",
+          "after": "a131710ed07564faa8edf35f4a309e041206c8ebf104a09a15136895ed32cada",
+          "kind": "door"
+        },
+        {
+          "before": "ec29a69c18369713cb1caef827f13b3c8e72babfa19aba1bd0f179718df9b531",
+          "after": "4f1612899f13b2cb1cdfcde734b08b4272b6080a9412008ca6eef819638d5d60",
+          "kind": "walking"
+        },
+        {
+          "before": "f663f04260fdd650c5cca7a0c5a76d28b33f167ba565ad3fdd0f72ac705b8706",
+          "after": "e08b8ce70b272a0ad220ccbd055ac6a22689aa09458ca8e5b14e2367c81432a6",
+          "kind": "walking"
+        },
+        {
+          "before": "fec07e201e157db40462f2422e455679aa9590baaf07c325918be6e3b919cb6c",
+          "after": "f632dd87eb2f29ab24ed76a518a1fc29542f9d1c1a4c84e12ce104cbbaf5a3b2",
+          "kind": "walking"
+        }
+      ]
+    },
+    "frameIdentity": {
+      "schema": "cf7.438.frame-candidate-identity.v1",
+      "evidenceTier": "candidate-source-identity",
+      "members": 11,
+      "verified_occurrences": 28,
+      "results": [
+        {
+          "project": "flashswf/arts/new/小绿人人物文件.fla",
+          "member": "LIBRARY/Symbol 826.xml",
+          "verified_occurrences": 2,
+          "member_sha256": "a6af9e2dcad963b5ce6db419a023d62ca19d9504adc42fd195a11b973115476d"
+        },
+        {
+          "project": "flashswf/arts/new/小绿人人物文件.fla",
+          "member": "LIBRARY/小绿人/尚未整理/Symbol 115.xml",
+          "verified_occurrences": 1,
+          "member_sha256": "e196f724b4caa7ae38ef56785a3d4f8597e8c02f78e0fca67679f716574eb79d"
+        },
+        {
+          "project": "flashswf/arts/new/尾上世莉架.fla",
+          "member": "LIBRARY/合集/Symbol 115.xml",
+          "verified_occurrences": 1,
+          "member_sha256": "c8f5bf7a0cbd151a3c12d82fd1254d0971536e31fb0df7af95556e984c1977da"
+        },
+        {
+          "project": "flashswf/arts/new/尾上世莉架.fla",
+          "member": "LIBRARY/合集/主角.xml",
+          "verified_occurrences": 5,
+          "member_sha256": "76faf1a91e7df18082eaa752d378c1858196a985a333d29bb7df069646809649"
+        },
+        {
+          "project": "flashswf/arts/new/漆黑噤默.fla",
+          "member": "LIBRARY/Symbol 826.xml",
+          "verified_occurrences": 7,
+          "member_sha256": "9dcaa33fe6197e5f6aeeb0915b9333fa1bc77fa5d06de157e6f502dc3dfa0127"
+        },
+        {
+          "project": "flashswf/arts/new/漆黑噤默.fla",
+          "member": "LIBRARY/未整理/Symbol 115.xml",
+          "verified_occurrences": 1,
+          "member_sha256": "81294bf1b168d149d0c6fa54226baa41266be8478c24c273d94f2735db5edea3"
+        },
+        {
+          "project": "flashswf/arts/new/素材库-牛仔支线",
+          "member": "LIBRARY/主角模板牛仔/主角-牛仔.xml",
+          "verified_occurrences": 1,
+          "member_sha256": "e0e0a3b8112cae36d9585460a27de5c0601b82f053f3c7f4279a6acfa66a805f"
+        },
+        {
+          "project": "flashswf/arts/new/雾人装备调整",
+          "member": "LIBRARY/3.防具/02.军阀重装/0.杂项/Symbol 8.xml",
+          "verified_occurrences": 1,
+          "member_sha256": "573d908cd604f1cf3ba6b27f566f98c1b2e4d4046427174ab2a9d37537da0258"
+        },
+        {
+          "project": "flashswf/arts/things0",
+          "member": "LIBRARY/sprite/主角-女（弃用）.xml",
+          "verified_occurrences": 7,
+          "member_sha256": "1ff43339c10cf3f3a1d2dae19cc17cee87343bf20fb799960d400b2484da4625"
+        },
+        {
+          "project": "flashswf/arts/things0",
+          "member": "LIBRARY/sprite/佣兵npc.xml",
+          "verified_occurrences": 1,
+          "member_sha256": "817574354d1c32c2c5c24747e94b7cffd324f460726065c0dee69189c0db6316"
+        },
+        {
+          "project": "flashswf/levels/wuxianguotu_1.fla",
+          "member": "LIBRARY/门.xml",
+          "verified_occurrences": 1,
+          "member_sha256": "5cc1ec62778cee0a50f540ccf21a9c06c2cc00f2302ae3b09662cb182b9e8be3"
+        }
+      ]
+    },
+    "resourceCandidate": {
+      "schema": "cf7.resource-transfer.source-tests.v1",
+      "evidenceTier": "node-source-extraction",
+      "boundary": "Production function extraction with memory ports. Not AVM1, native template readiness, compile or game E2E evidence.",
+      "cases": 101,
+      "passed": 101,
+      "results": [
+        {
+          "name": "mp_zero",
+          "status": "passed"
+        },
+        {
+          "name": "overflow",
+          "status": "passed"
+        },
+        {
+          "name": "growth",
+          "status": "passed"
+        },
+        {
+          "name": "ordinary_shrink",
+          "status": "passed"
+        },
+        {
+          "name": "overflow_no_cap",
+          "status": "passed"
+        },
+        {
+          "name": "overflow_explicit_cap",
+          "status": "passed"
+        },
+        {
+          "name": "invalid_caps",
+          "status": "passed"
+        },
+        {
+          "name": "cap_below_max",
+          "status": "passed"
+        },
+        {
+          "name": "bad_sample_pair_0",
+          "status": "passed"
+        },
+        {
+          "name": "bad_destination_atomic_0",
+          "status": "passed"
+        },
+        {
+          "name": "bad_heal_amount_0",
+          "status": "passed"
+        },
+        {
+          "name": "bad_cost_0",
+          "status": "passed"
+        },
+        {
+          "name": "bad_sample_pair_1",
+          "status": "passed"
+        },
+        {
+          "name": "bad_destination_atomic_1",
+          "status": "passed"
+        },
+        {
+          "name": "bad_heal_amount_1",
+          "status": "passed"
+        },
+        {
+          "name": "bad_cost_1",
+          "status": "passed"
+        },
+        {
+          "name": "bad_sample_pair_2",
+          "status": "passed"
+        },
+        {
+          "name": "bad_destination_atomic_2",
+          "status": "passed"
+        },
+        {
+          "name": "bad_heal_amount_2",
+          "status": "passed"
+        },
+        {
+          "name": "bad_cost_2",
+          "status": "passed"
+        },
+        {
+          "name": "bad_sample_pair_3",
+          "status": "passed"
+        },
+        {
+          "name": "bad_destination_atomic_3",
+          "status": "passed"
+        },
+        {
+          "name": "bad_heal_amount_3",
+          "status": "passed"
+        },
+        {
+          "name": "bad_cost_3",
+          "status": "passed"
+        },
+        {
+          "name": "bad_sample_pair_4",
+          "status": "passed"
+        },
+        {
+          "name": "bad_destination_atomic_4",
+          "status": "passed"
+        },
+        {
+          "name": "bad_heal_amount_4",
+          "status": "passed"
+        },
+        {
+          "name": "bad_cost_4",
+          "status": "passed"
+        },
+        {
+          "name": "bad_sample_pair_5",
+          "status": "passed"
+        },
+        {
+          "name": "bad_destination_atomic_5",
+          "status": "passed"
+        },
+        {
+          "name": "bad_heal_amount_5",
+          "status": "passed"
+        },
+        {
+          "name": "bad_cost_5",
+          "status": "passed"
+        },
+        {
+          "name": "bad_sample_pair_6",
+          "status": "passed"
+        },
+        {
+          "name": "bad_destination_atomic_6",
+          "status": "passed"
+        },
+        {
+          "name": "bad_heal_amount_6",
+          "status": "passed"
+        },
+        {
+          "name": "bad_cost_6",
+          "status": "passed"
+        },
+        {
+          "name": "bad_sample_pair_7",
+          "status": "passed"
+        },
+        {
+          "name": "bad_destination_atomic_7",
+          "status": "passed"
+        },
+        {
+          "name": "bad_heal_amount_7",
+          "status": "passed"
+        },
+        {
+          "name": "bad_cost_7",
+          "status": "passed"
+        },
+        {
+          "name": "consume_identity_context",
+          "status": "passed"
+        },
+        {
+          "name": "consume_identity_run",
+          "status": "passed"
+        },
+        {
+          "name": "consume_identity_world",
+          "status": "passed"
+        },
+        {
+          "name": "consume_identity_actor",
+          "status": "passed"
+        },
+        {
+          "name": "consume_identity_slot",
+          "status": "passed"
+        },
+        {
+          "name": "consume_identity_name",
+          "status": "passed"
+        },
+        {
+          "name": "consume_identity_kind",
+          "status": "passed"
+        },
+        {
+          "name": "consume_identity_stage",
+          "status": "passed"
+        },
+        {
+          "name": "bind_identity_context",
+          "status": "passed"
+        },
+        {
+          "name": "bind_identity_run",
+          "status": "passed"
+        },
+        {
+          "name": "bind_identity_slot",
+          "status": "passed"
+        },
+        {
+          "name": "bind_identity_name",
+          "status": "passed"
+        },
+        {
+          "name": "bind_identity_kind",
+          "status": "passed"
+        },
+        {
+          "name": "bind_identity_stage",
+          "status": "passed"
+        },
+        {
+          "name": "duplicate_cannot_replace",
+          "status": "passed"
+        },
+        {
+          "name": "failed_teardown",
+          "status": "passed"
+        },
+        {
+          "name": "terminal_ticket_not_replayed",
+          "status": "passed"
+        },
+        {
+          "name": "old_abort_cannot_clear_new_candidate",
+          "status": "passed"
+        },
+        {
+          "name": "negative_zero_mp",
+          "status": "passed"
+        },
+        {
+          "name": "lee_zero_max",
+          "status": "passed"
+        },
+        {
+          "name": "numeric_healing",
+          "status": "passed"
+        },
+        {
+          "name": "dead_healing_is_quiet",
+          "status": "passed"
+        },
+        {
+          "name": "skill_permission_poisoned_balance",
+          "status": "passed"
+        },
+        {
+          "name": "skill_typed_balance",
+          "status": "passed"
+        },
+        {
+          "name": "skill_normal_payment",
+          "status": "passed"
+        },
+        {
+          "name": "weapon_permission_poisoned_cost",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_key_上_true",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_key_上_false",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_key_下_true",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_key_下_false",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_key_左_true",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_key_左_false",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_key_右_true",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_key_右_false",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_retired_mouse_flag_keeps_keyboard",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_closed_rejected",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_replacement_identity_rejected",
+          "status": "passed"
+        },
+        {
+          "name": "stage_exit_rejected_admission_does_not_stop",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_revealed_first_frame_and_repeat",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_reset_must_bind_the_released_world",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_overlap_then_reentry",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_waits_for_first_controlled_tick",
+          "status": "passed"
+        },
+        {
+          "name": "covered_birth_uses_the_same_exact_world_owner_without_a_carry",
+          "status": "passed"
+        },
+        {
+          "name": "ordinary_door_preserves_double_tap_run_until_the_direction_is_released",
+          "status": "passed"
+        },
+        {
+          "name": "only_the_admitted_door_supplies_the_landing_marker",
+          "status": "passed"
+        },
+        {
+          "name": "a_second_door_cannot_replace_an_animated_departure",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_late_reveal_cannot_restore_first_frame",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_missing_at_first_frame_fails_closed",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_pause_retires_active",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_edge_order_zero_mask_visible_once",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_never_regrows",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_stale_wire_dies",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_replacement_actor_dies",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_changed_key_dies",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_pause_during_cover_stays_retired",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_cancel_invalidates_unconsumed_offer",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_missing_F0_no_old_press_at_spawn",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_door_boundary_jitter_does_not_rearm",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_no_capability_uses_original_transition",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_declared_only_by_matching_manual_gate",
+          "status": "passed"
+        },
+        {
+          "name": "door_carry_v4_keeps_frozen_descriptor_through_hide",
+          "status": "passed"
+        }
+      ],
+      "sourceEvidence": [
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+          "marker": "function finite(",
+          "sha256": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+          "firstLine": 3,
+          "lastLine": 5
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+          "marker": "function nonnegative(",
+          "sha256": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+          "firstLine": 6,
+          "lastLine": 6
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+          "marker": "function positive(",
+          "sha256": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+          "firstLine": 7,
+          "lastLine": 7
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+          "marker": "function reject(",
+          "sha256": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+          "firstLine": 9,
+          "lastLine": 17
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+          "marker": "function canPayMp(",
+          "sha256": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+          "firstLine": 22,
+          "lastLine": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+          "marker": "function payMp(",
+          "sha256": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+          "firstLine": 18,
+          "lastLine": 21
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/HealApplier.as",
+          "marker": "function requestHeroHpDisplayRefresh(",
+          "sha256": "2d4fbf0c5649a8d525fc86b14451a137e0d7095dbc89711d8f041b5132817911",
+          "firstLine": 128,
+          "lastLine": 133
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/HealApplier.as",
+          "marker": "function applyHpCapped(",
+          "sha256": "2d4fbf0c5649a8d525fc86b14451a137e0d7095dbc89711d8f041b5132817911",
+          "firstLine": 148,
+          "lastLine": 175
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/HealApplier.as",
+          "marker": "function applyHpOverflow(",
+          "sha256": "2d4fbf0c5649a8d525fc86b14451a137e0d7095dbc89711d8f041b5132817911",
+          "firstLine": 191,
+          "lastLine": 232
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/HealApplier.as",
+          "marker": "function applyMpCapped(",
+          "sha256": "2d4fbf0c5649a8d525fc86b14451a137e0d7095dbc89711d8f041b5132817911",
+          "firstLine": 246,
+          "lastLine": 267
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/HealApplier.as",
+          "marker": "function applyMpOverflow(",
+          "sha256": "2d4fbf0c5649a8d525fc86b14451a137e0d7095dbc89711d8f041b5132817911",
+          "firstLine": 286,
+          "lastLine": 310
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function PlayerResourceTransfer(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 13,
+          "lastLine": 13
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function status(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 14,
+          "lastLine": 14
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function sourceRun(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 15,
+          "lastLine": 15
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function sourceContext(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 16,
+          "lastLine": 16
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function fail(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 17,
+          "lastLine": 17
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function retire(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 18,
+          "lastLine": 20
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function identity(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 21,
+          "lastLine": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function pair(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 27,
+          "lastLine": 31
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function capture(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 33,
+          "lastLine": 44
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function commit(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 54,
+          "lastLine": 57
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function abort(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 58,
+          "lastLine": 61
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function bind(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 62,
+          "lastLine": 69
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function matches(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 70,
+          "lastLine": 74
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function project(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 76,
+          "lastLine": 81
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+          "marker": "function consume(",
+          "sha256": "b81842f8491daf16071b0343414b5c094b2d6e8e74019a9a568424bc5ab19af9",
+          "firstLine": 82,
+          "lastLine": 95
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/SkillReleaseGuard.as",
+          "marker": "function normalizeSkillName(",
+          "sha256": "9c1ca4fba928665e8b4208c74b13bccba857298fef57cef29387ef8251e170d0",
+          "firstLine": 18,
+          "lastLine": 27
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/SkillReleaseGuard.as",
+          "marker": "function resolve(",
+          "sha256": "9c1ca4fba928665e8b4208c74b13bccba857298fef57cef29387ef8251e170d0",
+          "firstLine": 32,
+          "lastLine": 62
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/SkillReleaseGuard.as",
+          "marker": "function isEquippedSlot(",
+          "sha256": "9c1ca4fba928665e8b4208c74b13bccba857298fef57cef29387ef8251e170d0",
+          "firstLine": 67,
+          "lastLine": 73
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+          "marker": "function canonicalName(",
+          "sha256": "dc694f555d900e1e991e84fa23c36746348a0498206cc8b8fe3fafde95384644",
+          "firstLine": 24,
+          "lastLine": 29
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+          "marker": "function commandStyle(",
+          "sha256": "dc694f555d900e1e991e84fa23c36746348a0498206cc8b8fe3fafde95384644",
+          "firstLine": 36,
+          "lastLine": 41
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+          "marker": "function shortcutStyle(",
+          "sha256": "dc694f555d900e1e991e84fa23c36746348a0498206cc8b8fe3fafde95384644",
+          "firstLine": 49,
+          "lastLine": 53
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+          "marker": "function detonationStyle(",
+          "sha256": "dc694f555d900e1e991e84fa23c36746348a0498206cc8b8fe3fafde95384644",
+          "firstLine": 56,
+          "lastLine": 61
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboExecution.as",
+          "marker": "function canRelease(",
+          "sha256": "adb8249f4f9ce64341732d2d908dcc8e5d4025a51799cab35fc55a2287cb0523",
+          "firstLine": 10,
+          "lastLine": 14
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboExecution.as",
+          "marker": "function release(",
+          "sha256": "adb8249f4f9ce64341732d2d908dcc8e5d4025a51799cab35fc55a2287cb0523",
+          "firstLine": 17,
+          "lastLine": 64
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboExecution.as",
+          "marker": "function fail(",
+          "sha256": "adb8249f4f9ce64341732d2d908dcc8e5d4025a51799cab35fc55a2287cb0523",
+          "firstLine": 127,
+          "lastLine": 136
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+          "marker": "_root.主角函数.释放技能 =",
+          "sha256": "d1b673d906c800c9c056324de03084f346b61af17462c34dc00699834a37b7c3",
+          "firstLine": 1828,
+          "lastLine": 1857
+        },
+        {
+          "path": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+          "marker": "_root.主角函数.释放主动战技 =",
+          "sha256": "d1b673d906c800c9c056324de03084f346b61af17462c34dc00699834a37b7c3",
+          "firstLine": 1881,
+          "lastLine": 1940
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+          "marker": "function bindStageExit(",
+          "sha256": "8a4d5a0b3e40fc0b84df36659c23e286ff822001cb9c3a105756bf3d17b2e182",
+          "firstLine": 1357,
+          "lastLine": 1388
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function cancel(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 27,
+          "lastLine": 31
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function observePause(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 13,
+          "lastLine": 18
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function onPause(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 19,
+          "lastLine": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function uintField(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 32,
+          "lastLine": 34
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function ordinaryActor(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 35,
+          "lastLine": 39
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function report(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 40,
+          "lastLine": 45
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function rejectControl(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 46,
+          "lastLine": 51
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function offer(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 52,
+          "lastLine": 81
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function cover(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 83,
+          "lastLine": 95
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function sceneResetWire(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 98,
+          "lastLine": 113
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function matchesTarget(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 115,
+          "lastLine": 119
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function started(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 121,
+          "lastLine": 124
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function carriedRunDirection(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 127,
+          "lastLine": 135
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function finish(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 137,
+          "lastLine": 164
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function observeEntry(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 166,
+          "lastLine": 190
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function controlMask(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 192,
+          "lastLine": 255
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function actionScope(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 256,
+          "lastLine": 266
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+          "marker": "function allowsExit(",
+          "sha256": "ff06199b0b8c4cdfdc515045efaea5b8871d3d5f2f343d27ca8a31f2e1f0dc15",
+          "firstLine": 268,
+          "lastLine": 287
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/ui/SceneTransitionService.as",
+          "marker": "function owns(",
+          "sha256": "a41a4e33d6d1c71c24d41efac8d8793c420c82d4c4b7ed79b2e93b76b6c60535",
+          "firstLine": 174,
+          "lastLine": 177
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/ui/SceneTransitionService.as",
+          "marker": "function ownsCoveredBirth(",
+          "sha256": "a41a4e33d6d1c71c24d41efac8d8793c420c82d4c4b7ed79b2e93b76b6c60535",
+          "firstLine": 185,
+          "lastLine": 195
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/ui/SceneTransitionService.as",
+          "marker": "function applyDoorArrival(",
+          "sha256": "a41a4e33d6d1c71c24d41efac8d8793c420c82d4c4b7ed79b2e93b76b6c60535",
+          "firstLine": 179,
+          "lastLine": 183
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/SceneTransitionGuard.as",
+          "marker": "function prepareDoor(",
+          "sha256": "4f6f8135fa14ea4e6e0ff3c1f33193e5ea8cca5bcf74d5c01519aa9f0e78aea3",
+          "firstLine": 181,
+          "lastLine": 192
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/PlayerSceneLifecycle.as",
+          "marker": "function requestDoor(",
+          "sha256": "56189f12d3ae63dc20e348f12f7beee0f3f02294e198d7d3c99104fd180e1d95",
+          "firstLine": 95,
+          "lastLine": 110
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/WastelandRecruitService.as",
+          "marker": "function noteAdvance(",
+          "sha256": "4461bb908977e88c88add164c61be6e908fe23ce20f6e6369943e72738b9d2f2",
+          "firstLine": 151,
+          "lastLine": 158
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+          "marker": "function nextStage(",
+          "sha256": "8a4d5a0b3e40fc0b84df36659c23e286ff822001cb9c3a105756bf3d17b2e182",
+          "firstLine": 1478,
+          "lastLine": 1502
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/ui/SceneTransitionService.as",
+          "marker": "function publish(",
+          "sha256": "a41a4e33d6d1c71c24d41efac8d8793c420c82d4c4b7ed79b2e93b76b6c60535",
+          "firstLine": 467,
+          "lastLine": 480
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/ui/SceneTransitionService.as",
+          "marker": "function presented(",
+          "sha256": "a41a4e33d6d1c71c24d41efac8d8793c420c82d4c4b7ed79b2e93b76b6c60535",
+          "firstLine": 332,
+          "lastLine": 372
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/ui/SceneTransitionService.as",
+          "marker": "function clear(",
+          "sha256": "a41a4e33d6d1c71c24d41efac8d8793c420c82d4c4b7ed79b2e93b76b6c60535",
+          "firstLine": 481,
+          "lastLine": 517
+        }
+      ]
+    },
+    "resourceFrozenBlocker": {
+      "schema": "cf7.438.preexisting-suite-blocker.v1",
+      "baseline": "45dab34440d34a7e6b3aebd7f4ba86cc2d1d35d1",
+      "suite": "tools/resource-transfer/run-source-tests.js",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as:26\n        return org.flashNight.arki.unit.Action.Skill.ComboExecution.release(\n                                                     ^\n\nTypeError: Cannot read properties of undefined (reading 'ComboExecution')\n    at Object.<anonymous> (scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as:26:54)\n    at /tmp/cf7-438-baseline-resource-47mxkiq8/tools/resource-transfer/run-source-tests.js:76:89\n    at check (/tmp/cf7-438-baseline-resource-47mxkiq8/tools/resource-transfer/run-source-tests.js:19:25)\n    at Object.<anonymous> (/tmp/cf7-438-baseline-resource-47mxkiq8/tools/resource-transfer/run-source-tests.js:76:1)\n    at Module._compile (node:internal/modules/cjs/loader:1941:14)\n    at Object..js (node:internal/modules/cjs/loader:2072:10)\n    at Module.load (node:internal/modules/cjs/loader:1663:32)\n    at Module._load (node:internal/modules/cjs/loader:1453:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n\nNode.js v24.24.0\n",
+      "copiedFrozenPaths": [
+        "scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as",
+        "scripts/类定义/org/flashNight/arki/scene/PlayerResourceTransfer.as",
+        "scripts/类定义/org/flashNight/arki/scene/PlayerSceneLifecycle.as",
+        "scripts/类定义/org/flashNight/arki/scene/SceneTransitionGuard.as",
+        "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+        "scripts/类定义/org/flashNight/arki/ui/SceneTransitionService.as",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/HealApplier.as",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+        "scripts/类定义/org/flashNight/arki/unit/Action/Skill/SkillReleaseGuard.as",
+        "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+        "tools/player-stat-refresh/source.js",
+        "tools/resource-transfer/run-source-tests.js"
+      ]
+    },
+    "existingDoorSuite": {
+      "command": "node tools/test-battle-door-input.js",
+      "evidenceTier": "node-source-extraction",
+      "cases": 13,
+      "passed": 13
+    }
+  }
+}

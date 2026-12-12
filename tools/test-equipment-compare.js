@@ -6,7 +6,7 @@ const EquipmentCompare = require('../launcher/web/modules/equipment-compare.js')
 const tests = [];
 function test(name, fn) { tests.push({ name, fn }); }
 
-test('isValidCompareStats accepts closed 19-key whitelist and rejects unknown/invalid fields', () => {
+test('isValidCompareStats accepts closed 21-key whitelist and composite critical rates, rejects unknown/invalid fields', () => {
     assert.strictEqual(EquipmentCompare.isValidCompareStats({
         power: 120, defence: 45, interval: 180, bullet: 12, reqLevel: 20
     }), true);
@@ -20,6 +20,18 @@ test('isValidCompareStats accepts closed 19-key whitelist and rejects unknown/in
     assert.strictEqual(EquipmentCompare.isValidCompareStats({ reqLevel: 2147483648 }), false);
     assert.strictEqual(EquipmentCompare.isValidCompareStats({ toString: 1 }), false);
     assert.strictEqual(EquipmentCompare.isValidCompareStats({ constructor: 1 }), false);
+});
+
+test('isValidCompareStats accepts composite critical rates and preserves their comparison deltas', () => {
+    const res = EquipmentCompare.compare(
+        { presentation: { displayName: '基础构筑', compareStats: { criticalhit: 70, criticalCombined: 70, criticalBonus: 0 } } },
+        { presentation: { displayName: '外源构筑', compareStats: { criticalhit: 70, criticalCombined: 79.3, criticalBonus: 31 } } },
+        { maxDeltas: 3 }
+    );
+    assert(res, 'comparison produced');
+    assert.strictEqual(res.allDeltas.length, 2);
+    assert(res.allDeltas.some(d => d.key === 'criticalCombined' && d.text === '+9.3%'));
+    assert(res.allDeltas.some(d => d.key === 'criticalBonus' && d.text === '+31%'));
 });
 
 test('compare computes signed deltas with correct polarity (higher vs lower better + neutral reqLevel)', () => {
@@ -174,7 +186,7 @@ test('compare degrades gracefully when compareStats absent', () => {
     assert.strictEqual(sameStats.hiddenCount, 0);
 });
 
-test('compare scans all 19 stats, prioritizes reqLevel/weight/down regressions, and exposes hiddenDeltas', () => {
+test('compare scans all 21 stats, prioritizes reqLevel/weight/down regressions, and exposes hiddenDeltas', () => {
     const cur = {
         presentation: {
             displayName: '轻型步枪',

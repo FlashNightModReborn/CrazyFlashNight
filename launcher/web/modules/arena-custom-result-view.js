@@ -37,12 +37,18 @@
         return { label: '无胜者', className: 'arena-custom-result-title-neutral' };
     }
 
-    function resultMeta(result, run) {
+    function resultStatusLabel(status) {
+        if (status === 'finished') return '对决结束';
+        if (status === 'timeout') return '到达时限';
+        if (status === 'aborted') return '中途终止';
+        if (status === 'error') return '执行异常';
+        return status || '';
+    }
+
+    function resultMeta(result) {
         var parts = [];
-        if (result && result.status) parts.push(String(result.status));
-        if (result && result.frames != null) parts.push(String(result.frames) + ' 帧');
-        if (result && result.durationMs != null) parts.push(formatDurationMs(result.durationMs));
-        if (run && run.batchId) parts.push(run.batchId);
+        if (result && result.status) parts.push(resultStatusLabel(String(result.status)));
+        if (result && result.durationMs != null) parts.push('用时 ' + formatDurationMs(result.durationMs));
         return parts.join(' · ');
     }
 
@@ -80,8 +86,16 @@
         return parts.length ? parts.join(' · ') : '--';
     }
 
-    function buildSideHtml(side, title, summary, parsed, escapeHtml, summarizeCustomRoster) {
+    function buildSideHtml(side, title, summary, parsed, escapeHtml, summarizeCustomRoster, winner, buildRosterChipsHtml) {
+        var rosterList = parsed ? (side === 'blue' ? parsed.blueRoster : parsed.redRoster) : [];
         var roster = summarizeSideRoster(side, parsed, summarizeCustomRoster);
+        var rosterHtml = (typeof buildRosterChipsHtml === 'function' && Array.isArray(rosterList) && rosterList.length)
+            ? buildRosterChipsHtml(rosterList, 6)
+            : escapeHtml(roster);
+        var isWinner = (winner === 'blue' || winner === 'red') && winner === side;
+        var isLoser = (winner === 'blue' || winner === 'red') && winner !== side;
+        var stateCls = isWinner ? ' arena-custom-result-side-winner' : (isLoser ? ' arena-custom-result-side-loser' : '');
+        var badgeHtml = isWinner ? '<span class="arena-custom-result-win-badge">胜出</span>' : '';
         var maxHp = summary && summary.maxHp != null ? Number(summary.maxHp) : 0;
         var remainHp = summary && summary.remainHp != null ? Number(summary.remainHp) : 0;
         var aliveCount = summary && summary.aliveCount != null ? Number(summary.aliveCount) : 0;
@@ -92,12 +106,15 @@
         if (isNaN(startCount) || startCount < 0) startCount = 0;
         var pct = maxHp > 0 ? Math.max(0, Math.min(100, Math.round(remainHp * 100 / maxHp))) : 0;
 
-        return '<div class="arena-custom-result-side arena-custom-result-side-' + side + '">' +
-            '<div class="arena-custom-result-side-title">' + escapeHtml(title) + '</div>' +
-            '<div class="arena-custom-result-side-roster">' + escapeHtml(roster) + '</div>' +
+        return '<div class="arena-custom-result-side arena-custom-result-side-' + side + stateCls + '">' +
+            '<div class="arena-custom-result-side-head">' +
+                '<div class="arena-custom-result-side-title">' + escapeHtml(title) + '</div>' +
+                badgeHtml +
+            '</div>' +
+            '<div class="arena-custom-result-side-roster">' + rosterHtml + '</div>' +
             '<div class="arena-custom-result-side-stats">' +
                 '<span>存活 ' + aliveCount + '/' + startCount + '</span>' +
-                '<span>HP ' + Math.round(remainHp) + '/' + Math.round(maxHp) + '</span>' +
+                '<span>HP ' + pct + '% · ' + Math.round(remainHp) + '/' + Math.round(maxHp) + '</span>' +
             '</div>' +
             '<div class="arena-custom-result-hpbar"><i style="width:' + pct + '%"></i></div>' +
         '</div>';
@@ -110,16 +127,29 @@
         var summarizeCustomRoster = typeof context.summarizeCustomRoster === 'function'
             ? context.summarizeCustomRoster
             : function() { return '--'; };
+        var buildRosterChipsHtml = typeof context.buildRosterChipsHtml === 'function' ? context.buildRosterChipsHtml : null;
         var run = context.run || {};
         var customResult = context.customResult || null;
         var customMatch = context.customMatch || null;
         var result = run.lastResult || (customResult && customResult.lastResult) || null;
-        var outcome = resultOutcome(result, run.state || (customResult && customResult.state));
-        var meta = resultMeta(result, run);
+        var runState = run.state || (customResult && customResult.state) || '';
+        var outcome = resultOutcome(result, runState);
+        var winner = (runState !== 'failed' && runState !== 'aborted' && runState !== 'abort_requested' && result && result.winner)
+            ? String(result.winner) : '';
+        var meta = resultMeta(result);
         var matchCode = (customMatch && customMatch.code) || (customResult && customResult.matchCode) || '';
         var path = run.resultPath || (customResult && customResult.resultPath) || '';
+        var batchId = run.batchId || (customResult && customResult.batchId) || '';
         var error = run.lastError || (customResult && customResult.lastError) || run.error || '';
         var parsed = customMatch && customMatch.parsed;
+
+        var techRows = [];
+        if (batchId) techRows.push('<div><span>记录编号</span><b>' + escapeHtml(batchId) + '</b></div>');
+        if (result && result.frames != null) techRows.push('<div><span>战斗帧数</span><b>' + escapeHtml(String(result.frames) + ' 帧') + '</b></div>');
+        if (path) techRows.push('<div><span>日志路径</span><b>' + escapeHtml(path) + '</b></div>');
+        var techHtml = techRows.length
+            ? '<details class="arena-custom-result-tech"><summary>复现与记录详情</summary><div class="arena-custom-result-tech-body">' + techRows.join('') + '</div></details>'
+            : '';
 
         container.innerHTML =
             '<div class="arena-custom-result-panel">' +
@@ -129,11 +159,10 @@
                         '<h2 class="arena-custom-result-title ' + outcome.className + '">' + escapeHtml(outcome.label) + '</h2>' +
                         '<div class="arena-custom-result-meta">' + escapeHtml(meta || '无战斗摘要') + '</div>' +
                     '</div>' +
-                    '<button class="arena-custom-result-close" type="button" data-custom-result-action="back" data-audio-cue="back">返回基地</button>' +
                 '</div>' +
                 '<div class="arena-custom-result-sides">' +
-                    buildSideHtml('blue', '蓝方', result ? result.blue : null, parsed, escapeHtml, summarizeCustomRoster) +
-                    buildSideHtml('red', '红方', result ? result.red : null, parsed, escapeHtml, summarizeCustomRoster) +
+                    buildSideHtml('blue', '蓝方', result ? result.blue : null, parsed, escapeHtml, summarizeCustomRoster, winner, buildRosterChipsHtml) +
+                    buildSideHtml('red', '红方', result ? result.red : null, parsed, escapeHtml, summarizeCustomRoster, winner, buildRosterChipsHtml) +
                 '</div>' +
                 '<div class="arena-custom-result-codeblock">' +
                     '<div class="arena-custom-result-label">赛程代码</div>' +
@@ -143,10 +172,7 @@
                     '<span>战场参数</span>' +
                     '<b>' + escapeHtml(battleParamText(result, parsed)) + '</b>' +
                 '</div>' +
-                '<div class="arena-custom-result-detail">' +
-                    '<span>结果文件</span>' +
-                    '<b>' + escapeHtml(path || '--') + '</b>' +
-                '</div>' +
+                techHtml +
                 (error ? '<div class="arena-custom-result-error">' + escapeHtml(error) + '</div>' : '') +
                 '<div class="arena-custom-result-actions">' +
                     '<button class="arena-custom-btn" type="button" data-custom-result-action="copy" data-audio-cue="activate">复制代码</button>' +

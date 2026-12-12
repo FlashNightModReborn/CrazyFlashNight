@@ -1,0 +1,3 @@
+﻿trace("FocusedTestRunId magami-fixed-stats Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.unit.MagamiFixedStatsTest.runAllTests();
+trace("FocusedTestRunId magami-fixed-stats Complete: __FOCUSED_RUN_ID__");

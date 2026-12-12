@@ -15,6 +15,7 @@ class org.flashNight.arki.audio.test.JukeboxLifecycleTest {
             testCurrentQualification();
             testNoAvailableTrackAndPlayOnce();
             testIdentityAndRecovery();
+            testVerifiedRecoveryProjection();
             testSingleLoopAndManualStop();
             testSharedSceneIndexAndSameUrl();
             testModeRecovery();
@@ -160,6 +161,52 @@ class org.flashNight.arki.audio.test.JukeboxLifecycleTest {
         count = f.transport.tasks.length;
         f.manager.jukeboxTrackEnd(ended(request));
         check("current tuple proves recovered playback end", f.transport.tasks.length == count + 1);
+    }
+
+    private static function currentBgm(request:Object):Object {
+        var tuple:Object = AudioBridge._snapshotForTests();
+        return {task:"audio_bgm_current", wireRevision:2, requestId:request.requestId,
+            audioSessionId:tuple.audioSessionId, audioReadyGeneration:tuple.audioReadyGeneration,
+            deviceGeneration:tuple.deviceGeneration};
+    }
+
+    private static function testVerifiedRecoveryProjection():Void {
+        var f:Object = fixture([track("first", "available", "album"),
+            track("second", "available", "album")]);
+        var request:Object = startJukeboxTrack(f, "first", "albumLoop");
+        var stale:Object = currentBgm(request);
+        AudioBridge.handleAudioUnavailable({task:"audio_unavailable", wireRevision:2,
+            audioSessionId:SESSION, audioReadyGeneration:"2", deviceGeneration:"2",
+            category:"device_lost", messageKey:"audio.device_lost"});
+        ready("2", "2");
+        check("Ready alone does not republish an old source", f.manager.currentBGMUrl == null);
+        check("old device packet cannot restore the projection",
+            !AudioBridge.handleCurrentBgm(stale) && f.manager.currentBGMUrl == null);
+
+        var foreign:Object = currentBgm(request);
+        foreign.requestId = "foreign";
+        AudioBridge.handleCurrentBgm(foreign);
+        check("current tuple cannot restore an unmatched source", f.manager.currentBGMUrl == null);
+
+        var proof:Object = currentBgm(request);
+        var count:Number = f.transport.tasks.length;
+        check("exact source restores the original track and ownership",
+            AudioBridge.handleCurrentBgm(proof) && f.manager.currentBGMUrl == "sounds/album/first.mp3"
+            && f.manager._bgmSource == "jukebox" && f.manager._currentAlbum == "album");
+        check("projection restore does not replay the song", f.transport.tasks.length == count);
+        AudioBridge.handleCurrentBgm(proof);
+        check("duplicate proof leaves playback unchanged", f.transport.tasks.length == count);
+
+        f.manager.jukeboxPlay("second");
+        var successor:Object = latest(f);
+        AudioBridge.handleCurrentBgm(proof);
+        check("old proof cannot undo a newer pending request",
+            f.manager._pendingBGMRequestId == successor.requestId && latest(f) == successor);
+        f.manager.jukeboxStop();
+        count = f.transport.tasks.length;
+        AudioBridge.handleCurrentBgm(proof);
+        check("stopped playback cannot be restored by late proof",
+            f.manager.currentBGMUrl == null && f.transport.tasks.length == count);
     }
 
     private static function testSingleLoopAndManualStop():Void {

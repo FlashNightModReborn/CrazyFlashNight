@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/普通攻击动作" itemID="6b0a0000-b3f414a2">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/普通攻击动作" itemID="6b1bedb8-000009e5" lastModified="1797013162" lastUniqueIdentifier="2">
   <timeline>
-    <DOMTimeline name="普通攻击动作" currentFrame="25">
+    <DOMTimeline name="普通攻击动作" currentFrame="9">
       <layers>
         <DOMLayer name="图层 1" color="#4FFF4F" locked="true">
           <frames>
@@ -15,7 +15,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#9933CC" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="代码层" color="#9933CC" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="25" keyMode="9728">
               <Actionscript>
@@ -32,57 +32,57 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="子弹层" color="#FF800A" outline="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="子弹层" color="#FF800A" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="9" duration="2" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/近战子弹定位用" selected="true" centerPoint3DX="-40.65" centerPoint3DY="-68.55">
+                <DOMSymbolInstance libraryItemName="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件/近战子弹定位用" selected="true" centerPoint3DX="-117.85" centerPoint3DY="-53.65">
                   <matrix>
-                    <Matrix a="1.05331420898438" d="4.8712158203125" tx="-40.65" ty="-68.55"/>
+                    <Matrix a="0.8431396484375" d="5.3704833984375" tx="-16.55" ty="-53.65"/>
                   </matrix>
                   <transformationPoint>
-                    <Point/>
+                    <Point x="75.5"/>
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-    子弹属性 = _root.子弹属性初始化(this);
-
-    //以下部分只需要更改需要更改的属性,其余部分可注释掉
-    子弹属性.声音 = "";
-    子弹属性.霰弹值 = 1;
-    子弹属性.子弹散射度 = 0;
-    子弹属性.子弹种类 = "近战子弹";
-    子弹属性.子弹威力 =  _parent._parent.空手攻击力;
-    子弹属性.子弹速度 = 0;
-    子弹属性.Z轴攻击范围 = 30;
-    子弹属性.击倒率 = 10;
-
-    //非常用
-    /*
-    子弹属性.水平击退速度 = NaN;
-    子弹属性.垂直击退速度 = NaN;
-    子弹属性.发射效果 = "";
-    子弹属性.击中地图效果 = "火花".
-    子弹属性.击中后子弹的效果 = "".
-    子弹属性.命中率 = NaN.
-    子弹属性.固伤 = NaN;
-    子弹属性.百分比伤害 = NaN;
-    子弹属性.血量上限击溃 = NaN;
-    子弹属性.防御粉碎 = NaN;
-    */
-    子弹属性.区域定位area = this.area;
-    /*
-    //已初始化内容，通常不需要重复赋值，可注释掉
-    子弹属性.发射者 = 子弹属性.发射者.
-    子弹属性.shootX = 子弹属性.shootX;
-    子弹属性.shootY = 子弹属性.shootY;
-    子弹属性.shootZ = 子弹属性.shootZ;
-    子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-    */
-    _root.子弹区域shoot传递(子弹属性);
+	子弹属性 = _root.子弹属性初始化(this);
+	
+	//以下部分只需要更改需要更改的属性,其余部分可注释掉
+	子弹属性.声音 = "";
+	子弹属性.霰弹值 = 1;
+	子弹属性.子弹散射度 = 0;
+	子弹属性.子弹种类 = "近战子弹";
+	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 1;
+	子弹属性.子弹速度 = 0;
+	子弹属性.Z轴攻击范围 = 30;
+	子弹属性.击倒率 = 2;
+	
+	//非常用
+	/*
+	子弹属性.水平击退速度 = NaN;
+	子弹属性.垂直击退速度 = NaN;
+	子弹属性.发射效果 = "";
+	子弹属性.击中地图效果 = "火花".
+	子弹属性.击中后子弹的效果 = "".
+	子弹属性.命中率 = NaN.
+	子弹属性.固伤 = NaN;
+	子弹属性.百分比伤害 = NaN;
+	子弹属性.血量上限击溃 = NaN;
+	子弹属性.防御粉碎 = NaN;
+	*/
+	子弹属性.区域定位area = this.area;
+	/*
+	//已初始化内容，通常不需要重复赋值，可注释掉
+	子弹属性.发射者 = 子弹属性.发射者.
+	子弹属性.shootX = 子弹属性.shootX;
+	子弹属性.shootY = 子弹属性.shootY;
+	子弹属性.shootZ = 子弹属性.shootZ;
+	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
+	*/
+	_root.子弹区域shoot传递(子弹属性);
 }
 ]]></script>
                   </Actionscript>
@@ -93,56 +93,7 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="12" duration="2" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/近战子弹定位用" centerPoint3DX="-46.5" centerPoint3DY="-69.1">
-                  <matrix>
-                    <Matrix a="1.05331420898438" d="4.8712158203125" tx="-46.5" ty="-69.1"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-    子弹属性 = _root.子弹属性初始化(this);
-
-    //以下部分只需要更改需要更改的属性,其余部分可注释掉
-    子弹属性.声音 = "";
-    子弹属性.霰弹值 = 1;
-    子弹属性.子弹散射度 = 0;
-    子弹属性.子弹种类 = "近战子弹";
-    子弹属性.子弹威力 =  _parent._parent.空手攻击力;
-    子弹属性.子弹速度 = 0;
-    子弹属性.Z轴攻击范围 = 30;
-    子弹属性.击倒率 = 10;
-
-    //非常用
-    /*
-    子弹属性.水平击退速度 = NaN;
-    子弹属性.垂直击退速度 = NaN;
-    子弹属性.发射效果 = "";
-    子弹属性.击中地图效果 = "火花".
-    子弹属性.击中后子弹的效果 = "".
-    子弹属性.命中率 = NaN.
-    子弹属性.固伤 = NaN;
-    子弹属性.百分比伤害 = NaN;
-    子弹属性.血量上限击溃 = NaN;
-    子弹属性.防御粉碎 = NaN;
-    */
-    子弹属性.区域定位area = this.area;
-    /*
-    //已初始化内容，通常不需要重复赋值，可注释掉
-    子弹属性.发射者 = 子弹属性.发射者.
-    子弹属性.shootX = 子弹属性.shootX;
-    子弹属性.shootY = 子弹属性.shootY;
-    子弹属性.shootZ = 子弹属性.shootZ;
-    子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-    */
-    _root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
             <DOMFrame index="14" duration="9" keyMode="9728">
               <elements/>
@@ -155,41 +106,20 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="运动层" color="#9933CC" outline="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="运动层" color="#9933CC" locked="true" outline="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="7" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="7" duration="6" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/透明控件" centerPoint3DX="-24.8" centerPoint3DY="-95.9">
-                  <matrix>
-                    <Matrix a="0.399993896484375" d="0.4000244140625" tx="-29.8" ty="-100.9"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="12.5" y="12.5"/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent (load) {
-    速度 = 30;
-}
-onClipEvent (enterFrame) {
-    if (速度 > 0)
-    {
-        _parent.攻击时移动(速度);
-        速度 -= 5;
-    }
-}]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
             <DOMFrame index="13" duration="13" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 2" color="#F9DC7F">
+        <DOMLayer name="Layer 2" color="#F9DC7F" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -208,7 +138,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#F95F49">
+        <DOMLayer name="Layer 3" color="#F95F49" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -242,7 +172,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 4" color="#21B8F4">
+        <DOMLayer name="Layer 4" color="#21B8F4" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -278,7 +208,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 5" color="#A4C39C">
+        <DOMLayer name="Layer 5" color="#A4C39C" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -333,7 +263,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 6" color="#8E6A94">
+        <DOMLayer name="Layer 6" color="#8E6A94" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -352,7 +282,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 7" color="#35E4B7">
+        <DOMLayer name="Layer 7" color="#35E4B7" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -383,7 +313,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 8" color="#CFAEAC">
+        <DOMLayer name="Layer 8" color="#CFAEAC" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -414,7 +344,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 9" color="#5AC970">
+        <DOMLayer name="Layer 9" color="#5AC970" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -433,7 +363,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 10" color="#B0DFFB">
+        <DOMLayer name="Layer 10" color="#B0DFFB" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -464,7 +394,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 11" color="#4467EE">
+        <DOMLayer name="Layer 11" color="#4467EE" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -495,7 +425,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 12" color="#8DE1ED">
+        <DOMLayer name="Layer 12" color="#8DE1ED" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -526,7 +456,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 13" color="#489BE4">
+        <DOMLayer name="Layer 13" color="#489BE4" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -557,7 +487,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 14" color="#B380AC">
+        <DOMLayer name="Layer 14" color="#B380AC" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -588,7 +518,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 15" color="#35CDE9">
+        <DOMLayer name="Layer 15" color="#35CDE9" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -619,7 +549,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 16" color="#9F9AA1">
+        <DOMLayer name="Layer 16" color="#9F9AA1" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -662,7 +592,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 17" color="#F391E3">
+        <DOMLayer name="Layer 17" color="#F391E3" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -705,7 +635,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 18" color="#5CFFDF">
+        <DOMLayer name="Layer 18" color="#5CFFDF" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -772,7 +702,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 19" color="#C605E2">
+        <DOMLayer name="Layer 19" color="#C605E2" locked="true">
           <frames>
             <DOMFrame index="0" duration="15" keyMode="9728">
               <elements/>
@@ -806,7 +736,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 20" color="#E6DE2E">
+        <DOMLayer name="Layer 20" color="#E6DE2E" locked="true">
           <frames>
             <DOMFrame index="0" duration="15" keyMode="9728">
               <elements/>
@@ -840,7 +770,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 21" color="#FCD3F0">
+        <DOMLayer name="Layer 21" color="#FCD3F0" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements>
@@ -895,7 +825,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 22" color="#5D83E9">
+        <DOMLayer name="Layer 22" color="#5D83E9" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -965,7 +895,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 23" color="#A069B6">
+        <DOMLayer name="Layer 23" color="#A069B6" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1035,7 +965,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 24" color="#88BE4A">
+        <DOMLayer name="Layer 24" color="#88BE4A" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1105,7 +1035,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 25" color="#7ED976">
+        <DOMLayer name="Layer 25" color="#7ED976" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1175,7 +1105,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 26" color="#BB73B8">
+        <DOMLayer name="Layer 26" color="#BB73B8" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1245,7 +1175,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 27" color="#ADCD68">
+        <DOMLayer name="Layer 27" color="#ADCD68" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1315,7 +1245,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 28" color="#A3DC7A">
+        <DOMLayer name="Layer 28" color="#A3DC7A" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1385,7 +1315,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 29" color="#CB88CB">
+        <DOMLayer name="Layer 29" color="#CB88CB" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1407,7 +1337,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 30" color="#CBCF26">
+        <DOMLayer name="Layer 30" color="#CBCF26" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements/>
@@ -1441,7 +1371,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 31" color="#6540E7">
+        <DOMLayer name="Layer 31" color="#6540E7" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1508,7 +1438,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 32" color="#D6C3F3">
+        <DOMLayer name="Layer 32" color="#D6C3F3" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1575,7 +1505,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 33" color="#F96BF3">
+        <DOMLayer name="Layer 33" color="#F96BF3" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1594,7 +1524,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 34" color="#76C3AF">
+        <DOMLayer name="Layer 34" color="#76C3AF" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -1661,7 +1591,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 35" color="#E0368C">
+        <DOMLayer name="Layer 35" color="#E0368C" locked="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -1740,7 +1670,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 36" color="#CAD123">
+        <DOMLayer name="Layer 36" color="#CAD123" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1807,7 +1737,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 37" color="#65ECD5">
+        <DOMLayer name="Layer 37" color="#65ECD5" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1826,7 +1756,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 38" color="#EEA0F0">
+        <DOMLayer name="Layer 38" color="#EEA0F0" locked="true">
           <frames>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
@@ -1893,7 +1823,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 39" color="#E5953F">
+        <DOMLayer name="Layer 39" color="#E5953F" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1912,7 +1842,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 40" color="#58FD69">
+        <DOMLayer name="Layer 40" color="#58FD69" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1931,7 +1861,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 41" color="#BDAF9B">
+        <DOMLayer name="Layer 41" color="#BDAF9B" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1950,7 +1880,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 42" color="#9C709E">
+        <DOMLayer name="Layer 42" color="#9C709E" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1969,7 +1899,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 43" color="#CE457F">
+        <DOMLayer name="Layer 43" color="#CE457F" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -1988,7 +1918,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 44" color="#266FF5">
+        <DOMLayer name="Layer 44" color="#266FF5" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -2007,7 +1937,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 45" color="#A0C35E">
+        <DOMLayer name="Layer 45" color="#A0C35E" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -2026,7 +1956,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 46" color="#D7F23B">
+        <DOMLayer name="Layer 46" color="#D7F23B" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -2045,7 +1975,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 47" color="#FC2074">
+        <DOMLayer name="Layer 47" color="#FC2074" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -2064,7 +1994,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 48" color="#F03DCB">
+        <DOMLayer name="Layer 48" color="#F03DCB" locked="true">
           <frames>
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
@@ -2083,7 +2013,71 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 2" color="#9933CC">
+        <DOMLayer name="图层 4" color="#FF4FFF">
+          <frames>
+            <DOMFrame index="0" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" centerPoint3DX="-10.3" centerPoint3DY="-9.2">
+                  <matrix>
+                    <Matrix a="0.321502685546875" d="0.503814697265625" tx="-10.3" ty="94.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-197.3"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" centerPoint3DX="-6.45" centerPoint3DY="-9.2">
+                  <matrix>
+                    <Matrix a="0.3377685546875" c="-0.221099853515625" d="0.503814697265625" tx="-8.3" ty="94.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-8.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-6.45" centerPoint3DY="-9.2">
+                  <matrix>
+                    <Matrix a="0.3377685546875" c="-0.153564453125" d="0.503814697265625" tx="-7.75" ty="94.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="0.2" y="-8.35"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/火焰背景" selected="true" centerPoint3DX="-10.3" centerPoint3DY="-9.2">
+                  <matrix>
+                    <Matrix a="0.321502685546875" d="0.503814697265625" tx="-10.3" ty="94.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point y="-197.3"/>
+                  </transformationPoint>
+                  <color>
+                    <Color tintMultiplier="0.3" tintColor="#FF0000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 2" color="#9933CC" locked="true">
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
@@ -2096,7 +2090,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 3" color="#FF800A">
+        <DOMLayer name="图层 3" color="#FF800A" locked="true">
           <frames>
             <DOMFrame index="0" duration="4" keyMode="9728">
               <elements/>

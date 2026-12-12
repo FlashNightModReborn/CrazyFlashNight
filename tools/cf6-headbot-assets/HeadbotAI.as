@@ -105,9 +105,10 @@ headbotSpawnFallingShell=function(shellIndex:Number,power:Number):Void {
     var area:MovieClip=clip.createEmptyMovieClip("area",1);
     area.beginFill(0,0);area.moveTo(-90,-110);area.lineTo(90,-110);area.lineTo(90,10);area.lineTo(-90,10);area.lineTo(-90,-110);area.endFill();
     area._visible=false;
-    var fxDepth:Number=1000+((this.headbotClock*2+(shellIndex>0?1:0))&511);
-    var fx:MovieClip=this.cf6BombTemplate!=null?this.cf6BombTemplate.duplicateMovieClip("cf6ShellFx_"+fxDepth,fxDepth):null;
-    if(fx!=null){fx._visible=true;fx.gotoAndStop(1);}
+    // The common carrier owns the landing position for the art and the hit area.
+    if(world.__worldDepthSpace!=undefined)_root.地图元件.登记深度(clip,"WorldY",0,1);
+    var fx:MovieClip=clip.attachMovie("CF6大头坠落轰炸弹","fx",2);
+    if(fx!=null)fx.gotoAndStop(1);
     clip.fx=fx;
     clip.age=0;
     clip.delayFrames=this.headbotTuning.antiairShellDelay+(shellIndex>0?4:0);
@@ -116,26 +117,14 @@ headbotSpawnFallingShell=function(shellIndex:Number,power:Number):Void {
     clip.bulletPower=this.空手攻击力*power;
     clip.strikeX=strikeX;
     clip.strikeZ=strikeZ;
-    clip.onUnload=function():Void {
-        if(this.fx!=null){this.fx.removeMovieClip();this.fx=null;}
-    };
     clip.onEnterFrame=function():Void {
         if(_root.暂停)return;
         this.age++;
         var d:Number=this.delayFrames;
         var shooter:MovieClip=_root.gameworld[this.shooterName];
         var shooterValid:Boolean=shooter!=null && shooter._parent===_root.gameworld && shooter.headbotIdentity===this.shooterIdentity;
-        if(this.fx!=null){
-            if(!shooterValid){
-                this.fx.removeMovieClip();this.fx=null;
-            }else{
-                var sx:Number=shooter._xscale/100,sy:Number=shooter._yscale/100;
-                if(!sx)sx=1;if(!sy)sy=1;
-                this.fx._x=(this.strikeX-shooter._x)/sx;
-                this.fx._y=(this.strikeZ-shooter._y)/sy;
-                this.fx._xscale=100/sx;
-                this.fx._yscale=100/sy;
-            }
+        if(this.fx!=null && !shooterValid){
+            this.fx.removeMovieClip();this.fx=null;
         }
         if(this.age<d){
             if(this.fx!=null){
@@ -171,8 +160,8 @@ headbotSpawnFallingShell=function(shellIndex:Number,power:Number):Void {
         }else if(this.age<=d+9){
             if(this.fx!=null)this.fx.gotoAndStop(26+(this.age-d));
         }else{
-            if(this.fx!=null){this.fx.removeMovieClip();this.fx=null;}
-            this.removeMovieClip();
+            if(this.__dmOwner!=undefined)_root.地图元件.销毁显示对象(this,this.__dmOwner);
+            else this.removeMovieClip();
         }
     };
 };

@@ -71,6 +71,8 @@ CF6 死亡骨架已烘入 `0.761993408203125` 的比例，生前动作使用 CF7
 
 ## 维护与验证
 
+#438 后，donor 复制过程沿库定义识别原生 Button，并拒绝重新引入旧全鼠标/详细菜单职责；混合职责必须先审阅，不自动删除。检查实现 `scripts/tools/xfl/legacy_mouse.py` 纳入 `buildInputs`。该规则只作用于实际复制到本库的结构，保持既有人工 XFL 修改保护，不以 `--force` 越过未知差异。生产源可追加 `python scripts/tools/xfl/audit.py flashswf/arts/new/Codex蛮蛮素材 --retired-mouse`。
+
 Python 需要现有 `lxml`；捕获解码另需 `Pillow`。数值正算使用仓库已有 balance-tool 的 `tsx`。不通过脚本安装外部依赖。
 
 ```powershell
