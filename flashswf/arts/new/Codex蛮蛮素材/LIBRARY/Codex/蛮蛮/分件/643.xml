@@ -7,14 +7,60 @@
           <frames>
             <DOMFrame index="0" duration="1" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="Codex/蛮蛮/分件/643-遮罩0" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#806349"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="4" scaleMode="normal" caps="none" joints="round">
+                        <fill>
+                          <SolidColor color="#161313"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-400 -60[460 1660 1900 2080|2020 1980|2600 1040|2900 680[3200 360 2180 -200[2100 -620 1800 -680|880 -680|620 -580[-360 -580 -400 -60" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#AE8F6C"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-200 -200[460 900 1720 1680|1940 1380[1140 1020 900 680|1780 1240[2260 1460 2460 1120[2560 820 2060 680|580 100[700 -80 1340 140[1880 240 2440 320|1600 -120|1960 -320[1420 -760 940 -440[240 -640 -200 -200" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#452E23"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-120 -120|280 420[580 520 1280 700[460 500 -120 -120" fillStyle0="1"/>
+                    <Edge edges="!280 -120[680 320 1780 320[980 240 280 -120" fillStyle0="1"/>
+                    <Edge edges="!1200 -140[1680 -360 2020 -220[1700 -460 1200 -140" fillStyle0="1"/>
+                    <Edge edges="!1660 740[1940 860 2260 1200[2100 800 1660 740" fillStyle0="1"/>
+                    <Edge edges="!620 720[860 940 1500 1220[1240 980 620 720" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#BF9F77"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2000 880|2220 1200|2440 1100[2320 760 2000 880" fillStyle0="1"/>
+                    <Edge edges="!340 -340|500 -300|960 -360[560 -480 340 -340" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
               </elements>
             </DOMFrame>
           </frames>

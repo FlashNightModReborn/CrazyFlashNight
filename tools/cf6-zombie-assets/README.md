@@ -1,5 +1,24 @@
 # CF6 僵尸重绘资产原生装配与数值接入 (`tools/cf6-zombie-assets`)
 
+## 当前身体美术与局部复建
+
+两人使用相同的灰绿皮肤明暗层次，眼窝和嘴角以小块暗面为主。同色肢体交界处保留闭合填充，把分件轮廓拆成开放线段。男款重点检查裤膝、髋部和工装肘弯。女款重点检查裸肘、裙摆、靴口和头部母版裁片。走动时前后肢体重叠的外缘仍需清楚。
+
+现用的 Antigravity 库还承载其他角色和物品。编辑 `art-r6/male` 与 `art-r6/female` 的 20 个局部 SVG 后，在仓库根目录运行以下命令。
+
+```powershell
+python -X utf8 -B tools/cf6-zombie-assets/redraw.py --apply
+python -X utf8 -B tools/cf6-zombie-assets/redraw.py
+python -X utf8 -B tools/cf6-zombie-assets/test_redraw.py
+python -X utf8 -B scripts/tools/xfl/audit.py flashswf/arts/new/Antigravity专用素材
+```
+
+`parts.json` 绑定首次换稿前的已装元件、输入和上次生成结果。无参数只读检查。局部装配沿用现役 itemID 与注册坐标，只更新男女活体及女头母版这 21 个 Graphic。男头、裤腿及鞋继续供死亡切片复用。女头用母版的图集坐标一次绘制，活体在颈部原点挂入母版，三组死亡切片沿用母版引用。旧遮罩辅助件保留在共享编辑库，不再进入活体显示树。动作、死亡脚本、碰撞、声音、项目入口和其他作者的文件不由本步骤重写。
+
+换稿后核对 `tools/cf6-prop-layout/scale-policy.json` 的站姿引用，单独发布 Antigravity XFL 并检查实际 SWF。站姿尺寸、动作和死亡分支分别走身体测量与原生时间轴测试。动态脚本触发、玩家体验和整局性能需单独验证。
+
+**以下为旧版导入资料。** 原 `build.py --import-approved` 及 `native-manifest.json` 面向早期整库。现役女感染者的身体件已移至 `LIBRARY/Antigravity/` 下，且库内有后续手工修订。不要用旧版全量导入或 `--force` 覆盖当前工程。旧数值回执不能代表当前版本。
+
 **文档角色**：`flashswf/arts/new/Antigravity专用素材/` 独立 XFL 库中两只《闪客快打 6》重绘僵尸（`敌人-CF6普通男僵尸`、`敌人-CF6女僵尸`）的确定性装配、阶段 6 数值配表与专项验证说明。
 
 ## 1. 单位注册与阶段 6 数值

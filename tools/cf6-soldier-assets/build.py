@@ -16,6 +16,7 @@ import elite
 import holster
 import art_revision
 import tactics
+import plating
 ARCHIVE = ROOT / 'flashswf/arts/new/Codex素材源稿/CF6特种兵-R3'
 SHIELD_ARCHIVE = ROOT / 'flashswf/arts/new/Codex素材源稿/CF6特种兵-持盾-R4'
 OWNER = ROOT / 'flashswf/arts/new/Codex特种兵素材'
@@ -79,7 +80,7 @@ def build_inputs():
         ROOT/'scripts/逻辑/单位函数/单位函数_lsy_敌人模板迁移.as',
         ROOT/'scripts/逻辑/单位函数/单位函数_lsy_主角技能.as',
         SHIELD_ARCHIVE/'archive-origin.json']
-    paths += elite.input_paths() + art_revision.input_paths() + tactics.input_paths()
+    paths += elite.input_paths() + art_revision.input_paths() + tactics.input_paths() + plating.input_paths()
     paths += [ROOT/'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as',
         ROOT/'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as']
     rows = []
@@ -329,6 +330,7 @@ soldierInitializePhase();
     elite.install(result,native,PREFIX,LINKAGE,SHIELD_LINKAGE)
     art_revision.install_elite(sys.modules[__name__],result)
     tactics.install(sys.modules[__name__],result,parts)
+    plating.install(result,stats)
     return result,root_name,stats
 
 
@@ -445,6 +447,9 @@ def import_assets():
         source.unlink()
     manifest = {'schema':native.MANIFEST_SCHEMA,'owner':OWNER.relative_to(ROOT).as_posix(),
         'approvedInput':ARCHIVE.relative_to(ROOT).as_posix(),'nativeSymbolCount':len(outputs),
+        'r11Art':{'source':plating.SOURCE.relative_to(ROOT).as_posix(),
+            'redrawnParts':list(plating.REGISTRATION), 'roles':list(plating.ROLES),
+            'precutParts':list(plating.atlas_clip.VARIANTS)},
         'shieldInput':SHIELD_ARCHIVE.relative_to(ROOT).as_posix(),'shieldRoot':580,
         'phaseLinkages':{LINKAGE:2,SHIELD_LINKAGE:1,elite.LINKAGES[0]:2,elite.LINKAGES[1]:1,tactics.LINKAGES[0]:2,tactics.LINKAGES[1]:1},'phaseParameter':'特种兵初始阶段',
         'shieldBreakFrames':11,'secondLifeRatio':0.35,

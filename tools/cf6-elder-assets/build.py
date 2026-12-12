@@ -37,6 +37,13 @@ fla_reader = module('cf6_elder_fla_reader', ROOT/'tools/swf-audit/issue364-depth
 audio = module('cf6_audio_native',ROOT/'tools/cf6-audio/build.py')
 common = module('elder_common', ROOT/'tools/cf6-manman-assets/build.py')
 vector = module('elder_vector', ROOT/'tools/cf6-headbot-assets/vector.py')
+contour = module('elder_contour', ROOT/'tools/cf6-headbot-assets/contour.py')
+surface = module('elder_surface', HERE/'surface.py')
+turn_r9 = module('elder_turn_r9', HERE/'turn_r9.py')
+rear_r9 = module('elder_rear_r9', HERE/'rear_r9.py')
+r10_head = module('elder_r10_head', HERE/'r10_head.py')
+r10_legs = module('elder_r10_legs', HERE/'r10_legs.py')
+r10_arms = module('elder_r10_arms', HERE/'r10_arms.py')
 corpse = module('elder_corpse', ROOT/'tools/cf6-headbot-assets/corpse.py')
 death = module('elder_death', ROOT/'tools/cf6-headbot-assets/robot_death.py')
 native = common.native
@@ -104,6 +111,8 @@ def build_inputs():
     paths += sorted(R8_BAKED.glob('*.xml'))
     paths += [HERE/'beam_motion.py', HERE/'ElderBeam.as', ROOT/'tools/swf-audit/issue364-depth-source-gate.py', *sorted(beam_motion.ART.glob('*'))]
     paths += [WUREN_ZODIAC_ICONS, WUREN_ZODIAC_WHEEL]
+    paths += [ROOT/'tools/cf6-headbot-assets/contour.py', HERE/'surface.py', HERE/'turn_r9.py', HERE/'rear_r9.py', *surface.PLATES.values()]
+    paths += [HERE/'r10_head.py', HERE/'r10_legs.py', HERE/'r10_arms.py']
     return [{'path':p.relative_to(ROOT).as_posix(),'sha256':sha(p)} for p in paths]
 
 def depth_layers(timeline, parts):
@@ -176,6 +185,24 @@ def slam_muzzle_layer(count, driver, act_id='1007'):
         raise ValueError('Slam muzzle must follow every authored cannon frame')
     return native.make_sparse_layer('拳头炮口挂点', count, poses)
 
+def art_part(form, cid):
+    name = PREFIX + '分件/' + str(cid)
+    part = vector.NativePart(ARCHIVES[form]/'parts'/f'{cid}.svg', name, (0, 0))
+    surface.apply(part, form, cid)
+    converted, report = part.build()
+    surface.grade(converted[name], cid)
+    report['nativeContours'] = contour.reduce_symbol(converted[name])
+    return converted, report
+
+
+def sweep_motion():
+    """Compose visual tracks over a fresh copy of the original 205 poses."""
+    data = beam_motion.load()
+    for track in (r10_legs, r10_arms, r10_head):
+        track.apply(data['frames'])
+    return data
+
+
 def build_symbols():
     verify_inputs()
     timelines={k:json.loads((a/'reference/timelines.json').read_text('utf8')) for k,a in ARCHIVES.items()}
@@ -197,10 +224,10 @@ onEnterFrame=updateElderShadow;updateElderShadow();stop();''',elements=[native.i
     for form,spec in FORMS.items():
         for cid in spec['parts']:
             name=PREFIX+'分件/'+str(cid)
-            converted,report=vector.NativePart(ARCHIVES[form]/'parts'/f'{cid}.svg',name,(0,0)).build()
+            converted,report=art_part(form,cid)
             for key,item in converted.items():
                 if key in result: assert native.xml_bytes(result[key])==native.xml_bytes(item),key
-            result.update(converted);parts[cid]=name;stats.append({'id':cid,'kind':'authored-r7',**report})
+            result.update(converted);parts[cid]=name;stats.append({'id':cid,'kind':'surface-r9',**report})
     # A small shared CF6 bayonet was still a bitmap in the authoring handoff.
     # Its original silhouette/registration is retained in this explicit native redraw.
     converted,report=vector.original_effect(HERE/'bayonet.svg',PREFIX+'分件/484',(0,0))
@@ -358,7 +385,14 @@ onEnterFrame=updateElderShadow;updateElderShadow();stop();''',elements=[native.i
         for action,a in spec['actions'].items():
             if action=='heavyBeam':
                 action_durations[action]=a['totalFrames']
-                result[names[a['id']]]=beam_motion.heavy_body(native,result,names[a['id']],parts,H['Symbol 195'],beam_motion.load())
+                result[names[a['id']]]=beam_motion.heavy_body(native,result,names[a['id']],parts,H['Symbol 195'],sweep_motion())
+                turn = result[PREFIX+'重束/转面画稿']
+                plate_path = beam_motion.ART/'turn-plates.svgz'
+                surface.update_turn_colors(turn, plate_path)
+                keys = turn_r9.keys_from(plate_path)
+                turn_r9.apply(turn, keys, beam_motion.ART/'turn-r9.svg', native)
+                r10_head.apply_art(turn, keys, beam_motion.ART/'turn-r10-head.svg', turn_r9)
+                rear_r9.apply(result[rear_r9.CORE], beam_motion.ART/'rear.svg', native, turn_r9)
                 continue
             frames=copy.deepcopy(timeline[str(a['id'])]);hits={}
             if 'tailFrames' in a:
@@ -554,7 +588,7 @@ def import_assets(force=False):
         'approvedInputs':{k:v.relative_to(ROOT).as_posix() for k,v in ARCHIVES.items()},
         'nativeSymbolCount':len(outputs),'buildInputs':build_inputs(),'parts':stats,'forms':FORMS,
         'phase':{'authoredFrames':283,'localFrames':93,'successor':LINKS['robot'],'spawnFrame':93,
-            'matrix':[2/3,0,0,2/3,0,-133.325*2/3],'currentBodySources':['human-r7','robot-r7']},
+            'matrix':[2/3,0,0,2/3,0,-133.325*2/3],'currentBodySources':['human-surface-r9','robot-surface-r9']},
         'omittedLegacyControls':[277,280,281,290,299,359,360],
         'sharedEffectReplacements':{'muzzle':506,'deathExplosion':list(range(364,391,2))},
         'slamMuzzle':{'part':986,'localPoint':list(SLAM_MUZZLE_LOCAL),'outwardAxis':[1,0],'frames':71},
@@ -580,8 +614,145 @@ def shared_mount_present():
         assert len(doc.xpath('x:symbols/x:Include[@href=$key]',namespaces=NS,key=ANCHOR+'.xml'))==1
         return True
 
+def import_sweep():
+    """Publish the reviewed body timelines, turn artwork and display order only."""
+    if not shared_mount_present():
+        raise ValueError('Missing elder shared-library anchor')
+    native.guard_overwrite_allowed()
+    path = HERE/'native-manifest.json'
+    identity = sha(path)
+    manifest = json.loads(path.read_text(encoding='utf8'))
+    inputs = build_inputs()
+    audio.check(manifest, OWNER)
+    symbols, _, stats = build_symbols()
+    if audio.apply(symbols, OWNER, native.make_sparse_layer) != manifest['audio'] or stats != manifest['parts']:
+        raise ValueError('Unexpected sound or body part change')
+    inventory = {row['path']: row for row in manifest['outputs']}
+    if set(inventory) != {'LIBRARY/' + key + '.xml' for key in [*symbols, ANCHOR]}:
+        raise ValueError('Elder inventory changed')
+    permitted = {beam_motion.LIB + name for name in ('core', 'upper', 'hand', '转面画稿')}
+    changes = {}
+    for name, tree in symbols.items():
+        rel = 'LIBRARY/' + name + '.xml'
+        row = inventory[rel]
+        data = native.xml_bytes(tree)
+        digest = hashlib.sha256(data).hexdigest()
+        if digest == row['sha256']:
+            continue
+        if name == PREFIX + LINKS['robot']:
+            # On migration the only permissible root edit is the visual layer
+            # switch in elderBeamPose. Preserve the entire remaining root.
+            effect = (HERE/'ElderBeam.as').read_text(encoding='utf-8-sig')
+            start = effect.index('    // R10：背转')
+            end = effect.index('    if(rig.poseKey!=key)', start)
+            layer = effect[start:end].encode('utf8')
+            if (hashlib.sha256(layer).hexdigest() != 'a35c21134fb436a44b4620e2c2c3612ad24f401f174d30678dc29e1e5db1c963' or
+                    data.count(layer) != 1 or data.replace(layer, b'') != (OWNER/rel).read_bytes()):
+                raise ValueError('Unexpected change to the robot entry')
+            changes[rel] = data
+            row.update(sha256=digest, bytes=len(data))
+            continue
+        if name not in permitted:
+            raise ValueError('Unrelated elder symbol changed: ' + name)
+        old = E.parse(str(OWNER/rel), PARSER).getroot()
+        new = E.fromstring(data, PARSER)
+        atlas = name == beam_motion.LIB + '转面画稿'
+        before, after = [el.findall('.//x:DOMFrame', NS) for el in (old, new)]
+        if old.attrib != new.attrib or len(after) != (174 if atlas else 205):
+            raise ValueError('Unexpected frame structure in ' + name)
+        for i, (a, b) in enumerate(zip(before, after, strict=True)):
+            if E.tostring(a) == E.tostring(b):
+                continue
+            if ((atlas and i not in {int(s.split('_')[1]) for s in r10_head.REDRAW})
+                    or (not atlas and i < 106) or a.attrib != b.attrib
+                    or b.findall('.//x:Actionscript', NS)):
+                raise ValueError('Unexpected change in ' + name + ' at ' + str(i+1))
+        changes[rel] = data
+        row.update(sha256=digest, bytes=len(data))
+    verify_inputs()
+    if inputs != build_inputs() or identity != sha(path):
+        raise ValueError('Elder inputs changed during assembly')
+    native.guard_overwrite_allowed()
+    for rel, data in changes.items():
+        (OWNER/rel).write_bytes(data)
+    manifest['buildInputs'] = inputs
+    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n', encoding='utf8', newline='\n')
+    print(json.dumps({'sweepSymbols': sorted(changes), 'retainedSymbols': len(inventory)-len(changes)}))
+
+
+def import_surface():
+    """Refresh approved vector art without moving a pose or effect."""
+    if not shared_mount_present():
+        raise ValueError('Missing elder shared-library anchor')
+    native.guard_overwrite_allowed()
+    path = HERE/'native-manifest.json'
+    identity = sha(path)
+    manifest = json.loads(path.read_text(encoding='utf8'))
+    inputs = build_inputs()
+    audio.check(manifest, OWNER)
+    symbols, _, stats = build_symbols()
+    if audio.apply(symbols, OWNER, native.make_sparse_layer) != manifest['audio']:
+        raise ValueError('Unexpected elder sound change')
+    inventory = {row['path']: row for row in manifest['outputs']}
+    if set(inventory) != {'LIBRARY/' + key + '.xml' for key in [*symbols, ANCHOR]}:
+        raise ValueError('Elder inventory changed')
+    art = {PREFIX + '分件/' + str(cid) for form in FORMS.values() for cid in form['parts']}
+    turn = PREFIX + '重束/转面画稿'
+    changes = {}
+    for name, tree in symbols.items():
+        rel = 'LIBRARY/' + name + '.xml'
+        row = inventory[rel]
+        data = native.xml_bytes(tree)
+        digest = hashlib.sha256(data).hexdigest()
+        if name == rear_r9.CORE:
+            # All existing placements are immutable. The only permitted additions
+            # in this container are the paint layers validated by strip_verified.
+            rear = beam_motion.ART/'rear.svg'
+            clean = rear_r9.strip_verified(tree, rear, native, turn_r9)
+            if hashlib.sha256(native.xml_bytes(clean)).hexdigest() != rear_r9.REFERENCE_SHA256:
+                raise ValueError('Unexpected geometry under the rear belt')
+            if row['sha256'] != rear_r9.REFERENCE_SHA256 and row['sha256'] != digest:
+                previous = E.parse(str(OWNER/rel), PARSER).getroot()
+                rear_r9.strip_verified(previous, rear, native, turn_r9)
+            changes[rel] = data
+            row.update(sha256=digest, bytes=len(data))
+            continue
+        if name not in art and name != turn:
+            if digest != row['sha256']:
+                raise ValueError('Unrelated elder symbol changed: ' + name)
+            continue
+        original = E.parse(str(OWNER/rel), PARSER).getroot()
+        if (original.attrib != tree.attrib or tree.findall('.//x:DOMSymbolInstance', NS)
+                or tree.findall('.//x:Actionscript', NS)):
+            raise ValueError('Expected an elder drawing: ' + name)
+        if name == turn:
+            candidate = E.fromstring(data, PARSER)
+            for leaf in (original, candidate):
+                for color in leaf.findall('.//x:SolidColor', NS):
+                    color.set('color', '#000000')
+            if E.tostring(original) != E.tostring(candidate):
+                # Only the reviewed pre-redraw version may cross the geometry boundary.
+                if sha(OWNER/rel) != turn_r9.REFERENCE_SHA256:
+                    raise ValueError('Unreviewed change in heavy-beam turn geometry')
+        changes[rel] = data
+        row.update(sha256=digest, bytes=len(data))
+    if len(changes) != len(art) + 2 or inputs != build_inputs() or identity != sha(path):
+        raise ValueError('Elder inputs or surface inventory changed during import')
+    verify_inputs()
+    manifest.update(buildInputs=inputs, parts=stats)
+    manifest['phase']['currentBodySources'] = ['human-surface-r9', 'robot-surface-r9']
+    native.guard_overwrite_allowed()
+    for rel, data in changes.items():
+        if (OWNER/rel).read_bytes() != data:
+            (OWNER/rel).write_bytes(data)
+    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n', encoding='utf8', newline='\n')
+    print(json.dumps({'bodyParts': len(art), 'turnPlates': 174, 'rearBeltKeys': len(rear_r9.POSES), 'retainedSymbols': len(inventory)-len(changes)}))
+
+
 def check():
     verify_inputs()
+    if not shared_mount_present():
+        raise ValueError('Missing elder shared-library anchor')
     manifest=json.loads((HERE/'native-manifest.json').read_text('utf8'))
     audio.check(manifest,OWNER)
     errors=native.workspace_identity_failures(manifest)
@@ -599,7 +770,15 @@ def check():
 
 if __name__=='__main__':
     if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(encoding='utf8')
-    parser=argparse.ArgumentParser();parser.add_argument('--import-approved',action='store_true');parser.add_argument('--force',action='store_true');parser.add_argument('--check',action='store_true')
+    parser=argparse.ArgumentParser()
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--import-approved',action='store_true')
+    mode.add_argument('--import-surface',action='store_true')
+    mode.add_argument('--import-sweep',action='store_true')
+    parser.add_argument('--force',action='store_true')
+    parser.add_argument('--check',action='store_true')
     args=parser.parse_args()
     if args.import_approved:import_assets(args.force)
+    if args.import_surface:import_surface()
+    if args.import_sweep:import_sweep()
     check()

@@ -2,11 +2,12 @@
   "schema": "cf6-wings.native-import.v1",
   "owner": "flashswf/arts/new/CodexWings素材",
   "approvedInput": "flashswf/arts/new/Codex素材源稿/CF6Wings-R3",
-  "nativeSymbolCount": 64,
+  "artInput": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5",
+  "nativeSymbolCount": 41,
   "buildInputs": [
     {
       "path": "tools/cf6-wings-assets/build.py",
-      "sha256": "bfad1a1e472a2b01ea6b85f76f7fb609932b7da03bff05aeeb06d1ca5ef1b7bd"
+      "sha256": "04bb70ae614189a50a460ed197a20822e6fe9636a533d1947c8aaf15050b8c1f"
     },
     {
       "path": "tools/cf6-wings-assets/vector.py",
@@ -47,6 +48,58 @@
     {
       "path": "flashswf/arts/new/Codex黑仔素材/PublishSettings.xml",
       "sha256": "45a790d6e095a04756ead2b0107aae0b5ad851ea95861db4cbaf14675d6d8bca"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/847.svg",
+      "sha256": "d19d728ba245954c292ce4c8456ea0d6edcb0e9fbe1bb369f2292565c6d0c7a3"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/848.svg",
+      "sha256": "a0ca5a391bb3fba31726aabb1c1cdcce20a07e438f1b10c83a63b9c0d2fbfd59"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/849.svg",
+      "sha256": "c27bab5ba0306cdd3f922ece02e76429b9178c489e65db77304495af78d694f0"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/850.svg",
+      "sha256": "0378e4893d2d687afe36214113b5e5070ffab024b03104f3e27080283a0d7fcc"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/851.svg",
+      "sha256": "e65c34bfaa288d8c47e6b9ed86d0e6c9a6f54bf39e2446c35ace9adc85ce11c9"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/852.svg",
+      "sha256": "1171c214db1d0ed42bf3a7c1b3ca71adea3cfb604e3ab928f80215d0ab8bb039"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/854.svg",
+      "sha256": "d70ca669ddd70e5f1841771b027306c25cdce19ee92dbed91a493d36e8bbeaf6"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/855.svg",
+      "sha256": "20dce8ffa16f6481d3753482662831e9646197191e8309d4800af9d1713706ee"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/857.svg",
+      "sha256": "e9d22085877dc6ac6524f230400bef3f9920ef5f6f05163ea1b02936efbe8c56"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/858.svg",
+      "sha256": "5fb3539efa7b4e54fc9768fd3a9f995d959c85c7a2f506e8d98594735b23409b"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/859.svg",
+      "sha256": "babd8e423fa1ba050f74c19e7ffbc9aaec1e4b428348c5f02ea9f0bef59154a9"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/860.svg",
+      "sha256": "3f8170be39bb7ef6d2f6f60189517d6ace391112fcdb2ecf488463a95f1cdb7a"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6Wings-R5/poses/850-combo.svg",
+      "sha256": "0f72cb1d495bf5624567c14f993c34fd2b81349428a4fa92a0950ce666e7b5ea"
     }
   ],
   "donor": {
@@ -165,8 +218,8 @@
     },
     {
       "path": "LIBRARY/Codex/Wings/CF7/闪6特工/MovieClip/sprite 855.xml",
-      "sha256": "ca9571093351940e610b75f154354fbde0dccd5cffc42671f0bf8b07c49a21c7",
-      "bytes": 404512
+      "sha256": "fa58204659c58477b282548067662ef5c2eec0429b10271e6014005d1efb4621",
+      "bytes": 404192
     },
     {
       "path": "LIBRARY/Codex/Wings/CF7/闪6特工/MovieClip/sprite 856.xml",
@@ -175,8 +228,8 @@
     },
     {
       "path": "LIBRARY/Codex/Wings/CF7/闪6特工/MovieClip/sprite 861.xml",
-      "sha256": "3f7affe4057d68d1ef27467d3d8f27b59e5b8ce3254a3c37b8f6801015dd2b0c",
-      "bytes": 259391
+      "sha256": "6db594b78cb08734d9bc3c7d5c26da38efc72d1d0d6583f243f18bb5fe10f333",
+      "bytes": 259443
     },
     {
       "path": "LIBRARY/Codex/Wings/CF7/闪6特工/MovieClip/sprite 862.xml",
@@ -210,203 +263,88 @@
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/847.xml",
-      "sha256": "eb331690668ceab73155c0f28a9c2a903392b9ce55d4ef2b31ff21243286be2d",
-      "bytes": 957
+      "sha256": "2134dee4661b3a38fd37b140d1dd23ee219ebffe8291ebab76a2295818b8a3f0",
+      "bytes": 3954
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/847-走姿.xml",
-      "sha256": "0eb75a3c013d3151ca487f0cbe68a934a60cd0815e8e2a2801c069a4b55d1612",
-      "bytes": 16610
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/847-遮罩0.xml",
-      "sha256": "cfc68ddc84a0aae2748bbbbcbc0732c565d689a13bf99c5970cc6eb70b489c99",
-      "bytes": 1892
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/847-遮罩1.xml",
-      "sha256": "0635b203295ea17832ad2de74238f8637bd2411f5e3347efbea7791367bce1a1",
-      "bytes": 28174
+      "sha256": "c9379e0f65dd0dba9e9c4749ceb2024ec3eaa6ebd900edfc746d518fcb8118e9",
+      "bytes": 3974
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/848.xml",
-      "sha256": "42232fdb56ee9bc78d869c9c029dd404d6615a563394f4d18fed8e779b4463af",
-      "bytes": 957
+      "sha256": "f2092cca0756008e46d66c6cae60680e4c49497bf8abdd741ef185d596384e2b",
+      "bytes": 10482
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/848-走姿.xml",
-      "sha256": "ccc6e5b4ff51a54bee4924e012d037baebc063aa55b500d201d63b6466cf04ca",
-      "bytes": 1465895
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/848-遮罩0.xml",
-      "sha256": "607866b08c364ccfc867aaa27f04248efb8e9a3661d08bd7a239ddcb053a8fa2",
-      "bytes": 3474
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/848-遮罩1.xml",
-      "sha256": "e14fd57b6f707fb7d67833c4423f67edf5ab3e17419705867d6705370cab7eb4",
-      "bytes": 112477
+      "sha256": "aa918384cf8f4107c764f393d9ff1d0975b945ba4aecdc6b3072407fe7e3e2e4",
+      "bytes": 206699
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/849.xml",
-      "sha256": "2e4b7ede7707f21885b06c64fa473bd967f0656ae79d94c7868f66976afd2c3c",
-      "bytes": 957
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/849-遮罩0.xml",
-      "sha256": "7569eac85c12ee881feead3c4d5bfa38fa7d117878ffebb406be59e4f2794a8e",
-      "bytes": 2048
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/849-遮罩1.xml",
-      "sha256": "8b409b257de84798a1b062df1a87cc64999a2c19e0dba429d7afef4d1c076f41",
-      "bytes": 19163
+      "sha256": "4252a6b7f3bb6e614fdafc07a30277f93c6a1cabc5d9565811b9a0e842c704bd",
+      "bytes": 3434
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/850.xml",
-      "sha256": "a7a396da9a28586c197b5eb81a0f919117932a2be5c17b04f9e9be374c36d8a0",
-      "bytes": 957
+      "sha256": "30f9c88056cdaefb47c4f3a3b91440dde6e186bdb8fe86d101c74ed10715fe9f",
+      "bytes": 3891
     },
     {
-      "path": "LIBRARY/Codex/Wings/分件/850-遮罩0.xml",
-      "sha256": "df85c4ccd52bbb0de541d7f06cb20754fd8eda7aa72f54e77d9556b4d99c8fde",
-      "bytes": 1829
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/850-遮罩1.xml",
-      "sha256": "05f97cdc1d160d2f298bc07cbc25fc3b9b08e1f85f957ac5ba3dd88d5e80c147",
-      "bytes": 17307
+      "path": "LIBRARY/Codex/Wings/分件/850-连击屈膝.xml",
+      "sha256": "d31cd633c20f913e76df4f0dbf2579e2eee87feeeefd1b48aba49da9b6640657",
+      "bytes": 3887
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/851.xml",
-      "sha256": "09d3919136fa88629b8872ba911b3f5e6da361ec57171a2cacb96fee73679116",
-      "bytes": 957
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/851-遮罩0.xml",
-      "sha256": "7d0572e7cf2270c5aade0d74302317baeff01f919a7712d762bb2d1cb6d7bf6b",
-      "bytes": 2333
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/851-遮罩1.xml",
-      "sha256": "34be8a942cf13874de1892bdf9ec7a4317a40cae2e6add587e73d8f6fa633a71",
-      "bytes": 35069
+      "sha256": "c827c04908dce1352996d1ba35aa1df3e6d0ffc7d3d858281ef03d46a409c614",
+      "bytes": 7036
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/852.xml",
-      "sha256": "c1296117732450b8746060a5255ec6e4eee57b5e2a7720bdc738098a21e792cd",
-      "bytes": 957
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/852-遮罩0.xml",
-      "sha256": "fd327b7b68b7c109fc687d3f389896a9db46bfdb5fff5397ee4f99ffbc412f96",
-      "bytes": 2138
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/852-遮罩1.xml",
-      "sha256": "00ac4b2a52e4533be919416503d9d8d1d79acd01b6d04d8a67ce7cea704c5822",
-      "bytes": 29283
+      "sha256": "b3e2cbe72b832f6972165c9a2e5d77bf3bd2d8f5cc4719a5f55935728d85b994",
+      "bytes": 6967
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/854.xml",
-      "sha256": "15222717a8e4f1502a5d5367b183dc912b586e0605468e4a8280d9038119b2ce",
-      "bytes": 957
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/854-遮罩0.xml",
-      "sha256": "34fc969cd89976f6ea7fc56862bd6f90e084b35394a74364c5c77c1a363f0670",
-      "bytes": 1710
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/854-遮罩1.xml",
-      "sha256": "abb87ad6c84703734426f5d332e774a1ca0190a356c954811e79b7bae375dd75",
-      "bytes": 72463
+      "sha256": "c770e8d70204ca009cc5c78e9764343fa16e1a62eaaf94225abf52fcbb18100f",
+      "bytes": 12530
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/855.xml",
-      "sha256": "99dacd9d96c81c79c1b25c7f4dd22d8d0781d294d53f9e5b602568aa329f68c4",
-      "bytes": 957
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/855-遮罩0.xml",
-      "sha256": "bdeef7c2705f097745b9f8d923de2fed751206bc795ec1fd9ca28113a282243a",
-      "bytes": 5102
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/855-遮罩1.xml",
-      "sha256": "a06805c9e0873a770dd2ec9e9a01564a1ec455917804adc084afa62a838dd54d",
-      "bytes": 93496
+      "sha256": "eaf352490a33f0d6456e5871f52dcf350844dea3961b73f120ef9091136bf5a8",
+      "bytes": 14564
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/857.xml",
-      "sha256": "3d4b6f0a0d4ab38fed8d3813ad4edbe677f8e5f6891f0c67a90f983a05540485",
-      "bytes": 957
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/857-遮罩0.xml",
-      "sha256": "abd543ada8e6ee2c55603f6ca57e6015556b6b60328657466c954394607a439d",
-      "bytes": 1896
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/857-遮罩1.xml",
-      "sha256": "c7e0e0433239b16ddcdd6353d1a058d8c717844f37cbb1691abb15c13941d652",
-      "bytes": 17616
+      "sha256": "2a39091eb1b5e13c5cfd4329362dc96ac6d85c045c3931498f6bdc774bd16bd1",
+      "bytes": 3164
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/858.xml",
-      "sha256": "5790937debd72caf874ba155ac8ce5a9aa21115b4d2360dfa5724b77ee5ce9ce",
-      "bytes": 957
+      "sha256": "63483297ff30b340b3a5cdc941825fe8c0f4ef6782dfe97ebdb59dab3bb3851b",
+      "bytes": 4362
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/858-走姿.xml",
-      "sha256": "9289dd2fd545d5c3b7d4b2178ef23b3976dcff4f1a0bed0279ceb387957d2e1d",
-      "bytes": 27991
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/858-遮罩0.xml",
-      "sha256": "df9ef5f35844fe6498a2fc71443f0b92f6d0f3f7b25f3d59a871e7469024c904",
-      "bytes": 2372
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/858-遮罩1.xml",
-      "sha256": "015c9e14a5259267ce968672dfb24ee59dfa2a6736393da2f55dd18a1a9abe2d",
-      "bytes": 38736
+      "sha256": "263c3ed17e459fc0dcf0e37983c71722b2b4e4aaf4ccef55d97757b06a21924b",
+      "bytes": 4722
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/859.xml",
-      "sha256": "10179730f307d8fec6062bdcf3a545d03bae1ea4d6b4295aa9cfc5b670f60235",
-      "bytes": 957
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/859-遮罩0.xml",
-      "sha256": "4e1c8ce6ce90cd29324c3a414999e84e7154c00fed2f8896f89b09be90d6aee5",
-      "bytes": 1972
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/859-遮罩1.xml",
-      "sha256": "6757333df7539960c5937a65a0a73f79b219758bcbf21871f193c69f70e82ba7",
-      "bytes": 17023
+      "sha256": "8d362c55493b23f71491a810ace005688860e1f8e7f03e1ec8df3e2d307f8380",
+      "bytes": 2995
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/860.xml",
-      "sha256": "bd82c18aa5c8697617d55f1de3d0cf43078cb365de1e774fc1043b0d802d52d0",
-      "bytes": 957
+      "sha256": "4a2da41cf1c209d04a4075718dd365fe25bfc0deafb7ff3e1a7010dbe5dfd5d6",
+      "bytes": 5669
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/860-走姿.xml",
-      "sha256": "2c9396e8b39b8070c17f9e2791fc89b05e6b1ebcc1224cb690040c5a19a22689",
-      "bytes": 28207
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/860-遮罩0.xml",
-      "sha256": "cd2836c70518cc291e02c2a0d84f0dac926830f5c3427866bed2b94a6d832889",
-      "bytes": 2245
-    },
-    {
-      "path": "LIBRARY/Codex/Wings/分件/860-遮罩1.xml",
-      "sha256": "c4e26a6df298d75674f57966d0e5b23c9f4061d69b7cfd23020d4e29019746e7",
-      "bytes": 39128
+      "sha256": "84617ebb07daf65f4465bbc3f8038b15720015e8e23070c21f5670bdfcab292e",
+      "bytes": 5689
     },
     {
       "path": "LIBRARY/Codex/Wings/动作/死亡.xml",
@@ -447,8 +385,8 @@
   "projectFiles": [
     {
       "path": "DOMDocument.xml",
-      "sha256": "f6087037f2204157e67ce9f0e261ef619ce0da9951e6a57b68a443b8e4cb9a6b",
-      "bytes": 9600
+      "sha256": "9f701db39bed23614b6116583e3279aab2dfe3fa3f39d037ae197f7dc06acac1",
+      "bytes": 7167
     },
     {
       "path": "CodexWings素材.xfl",

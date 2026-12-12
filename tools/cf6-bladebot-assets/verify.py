@@ -5,7 +5,6 @@ import json
 import struct
 import subprocess
 import sys
-import zipfile
 import zlib
 from lxml import etree as E
 import build
@@ -75,13 +74,15 @@ def main():
     source_map = E.parse(str(build.ROOT / 'data/items/asset_source_map.xml')).getroot()
     matching = [r for r in source_map if r.get('id') == build.LINKAGE]
     assert len(matching) == 1 and matching[0].get('swf') == relative
-    with zipfile.ZipFile(build.ROOT / 'flashswf/arts/things-new.fla') as archive:
-        declaration = E.fromstring(archive.read('LIBRARY/' + build.ANCHOR + '.xml'))
-        assert declaration.get('linkageImportForRS') == 'true'
-        assert declaration.get('linkageURL') == relative
-        entry = E.fromstring(archive.read('LIBRARY/things-new.xml'))
-        instances = entry.findall('.//x:DOMFrame[@index="3"]//x:DOMSymbolInstance', build.NS)
-        assert sum(r.get('libraryItemName') == build.ANCHOR for r in instances) == 1
+    # Some CS6 FLAs have an invalid central directory. The shared inspector
+    # reads local member headers and verifies every size and CRC independently.
+    members = build.common.read_fla_members(build.ROOT / 'flashswf/arts/things-new.fla')
+    declaration = E.fromstring(members['LIBRARY/' + build.ANCHOR + '.xml'])
+    assert declaration.get('linkageImportForRS') == 'true'
+    assert declaration.get('linkageURL') == relative
+    entry = E.fromstring(members['LIBRARY/things-new.xml'])
+    instances = entry.findall('.//x:DOMFrame[@index="3"]//x:DOMSymbolInstance', build.NS)
+    assert sum(r.get('libraryItemName') == build.ANCHOR for r in instances) == 1
     for path in [build.HERE / 'BladebotAI.as', build.ROOT / 'scripts/类定义/org/flashNight/arki/unit/Action/Melee/Cf6BladebotAssetTest.as']:
         assert path.read_bytes().startswith(b'\xef\xbb\xbf'), 'AS2 file must retain UTF-8 BOM: ' + str(path)
     scanner = build.module('manman_swfscan', build.ROOT / 'tools/swf-audit/swfscan.py')

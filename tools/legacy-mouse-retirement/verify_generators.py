@@ -10,6 +10,7 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -44,7 +45,26 @@ def verify(refresh=False):
 
     m = load("cfn438_manman", "tools/cf6-manman-assets/build.py")
     actual_owner = m.OWNER
+    manifest_path = m.HERE / "native-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     symbols, root_name, donor = m.build_symbols()
+    # R2 has no art overlay. Resolve the R4 module against this exact local
+    # producer and preserve the byte-for-byte workspace check below.
+    if "artInput" in manifest or "artInputs" in manifest:
+        previous = sys.modules.get("build")
+        sys.modules["build"] = m
+        try:
+            art = load("cfn438_manman_r4", "tools/cf6-manman-assets/art_r4.py")
+        finally:
+            if previous is None:
+                del sys.modules["build"]
+            else:
+                sys.modules["build"] = previous
+        if (manifest.get("artInput") != art.ART.relative_to(ROOT).as_posix()
+                or manifest.get("artInputs") != art.art_inputs()):
+            raise ValueError("Manman R4 drawing source mismatch")
+        symbols = {k: v for k, v in symbols.items() if not k.startswith(art.PARTS)}
+        symbols.update(art.drawings())
     audio = m.audio.apply(symbols, actual_owner, m.native.make_sparse_layer)
     with tempfile.TemporaryDirectory(prefix="cfn438-manman-") as temporary:
         m.OWNER = Path(temporary) / m.ANCHOR
@@ -60,8 +80,6 @@ def verify(refresh=False):
                 raise ValueError("Manman library membership differs from regenerated source")
         finally:
             m.OWNER = actual_owner
-    manifest_path = m.HERE / "native-manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     old_inputs = {row["path"]: row["sha256"] for row in manifest["buildInputs"]}
     inputs = m.build_inputs()
     changed_inputs = [row["path"] for row in inputs if old_inputs.get(row["path"]) != row["sha256"]]

@@ -29,8 +29,11 @@ def module(name, path):
 
 
 audio = module('cf6_audio_native',ROOT/'tools/cf6-audio/build.py')
+fla_reader = module('headbot_fla_reader', ROOT/'tools/swf-audit/issue364-depth-source-gate.py')
 common = module('headbot_common', ROOT / 'tools/cf6-manman-assets/build.py')
 vector = module('headbot_vector', HERE / 'vector.py')
+contour = module('headbot_contour', HERE / 'contour.py')
+surface = module('headbot_surface', HERE / 'surface.py')
 corpse = module('headbot_corpse', HERE / 'corpse.py')
 debris = module('headbot_debris', HERE / 'debris.py')
 death = module('headbot_death', HERE / 'robot_death.py')
@@ -70,7 +73,8 @@ def build_inputs():
         ROOT / 'tools/asset-metrology/xfl_geometry.py',
         ROOT / 'flashswf/arts/new/Codex黑仔素材/PublishSettings.xml']
     paths += [native.THINGS1 / (old + '.xml') for old in sorted(H)]
-    paths += [HERE/'debris.py',*death.input_paths()]
+    paths += [ARCHIVE/'archive-origin.json', HERE/'debris.py', HERE/'contour.py', HERE/'surface.py', surface.SOURCE, surface.SECONDARY,
+              ROOT/'tools/swf-audit/issue364-depth-source-gate.py', *death.input_paths()]
     paths += sorted(R8_BAKED.glob('*.xml'))
     return [{'path': p.relative_to(ROOT).as_posix(), 'sha256': sha(p)} for p in paths]
 
@@ -201,6 +205,15 @@ def make_r8_body(name, r8_stem, count, scripts=None, hits=None, top_layers=None)
             symbol_type='movie clip', name='headbotShadow')])])], symbol_type='movie clip')
 
 
+class HeadbotPart(vector.NativePart):
+    """Local material revision, also applied to the nine cut torso pieces."""
+    def build(self):
+        surface.apply(self)
+        symbols, report = super().build()
+        report['nativeContours'] = contour.reduce_symbol(symbols[self.name])
+        return symbols, report
+
+
 def build_symbols():
     common.verify_input()
     timeline = json.loads((ARCHIVE/'reference/timelines.json').read_text(encoding='utf8'))
@@ -213,7 +226,7 @@ def build_symbols():
         elif cid == 926:
             converted, report = vector.original_effect(ARCHIVE/'parts/926.svg', name, (0, 0))
         else:
-            converted, report = vector.NativePart(ARCHIVE/'parts'/(str(cid)+'.svg'), name, (0, 0)).build()
+            converted, report = HeadbotPart(ARCHIVE/'parts'/(str(cid)+'.svg'), name, (0, 0)).build()
             if cid in (929, 930, 931, 932):
                 converted[name].attrib.pop('symbolType', None)
         for key, item in converted.items():
@@ -229,7 +242,7 @@ def build_symbols():
     for ext_file in sorted(R8_BAKED.glob('ext__*.xml')):
         ext_root = E.parse(str(ext_file), PARSER).getroot()
         result[ext_root.get('name')] = ext_root
-    cut_symbols,torso_pieces,cut_reports = debris.torso_parts(vector,ARCHIVE/'parts/929.svg',PREFIX)
+    cut_symbols,torso_pieces,cut_reports = debris.torso_parts(HeadbotPart,ARCHIVE/'parts/929.svg',PREFIX)
     result.update(cut_symbols)
     stats.append({'id':929,'kind':'nine-complementary-death-pieces','pieces':cut_reports})
     shadow_part = parts.pop(926)
@@ -411,7 +424,28 @@ onEnterFrame=updateHeadbotShadow;updateHeadbotShadow();stop();''',
     return result, root_name, stats
 
 
+def shared_mount_present():
+    # Adobe may misstate the central-directory length. Normalize the reader
+    # copy in memory, leaving the shared artwork and container untouched.
+    with fla_reader.read_fla((ROOT/'flashswf/arts/things-new.fla').read_bytes()) as archive:
+        member = 'LIBRARY/' + ANCHOR + '.xml'
+        if member not in archive.namelist():
+            return False
+        decl = E.fromstring(archive.read(member), PARSER)
+        doc = E.fromstring(archive.read('DOMDocument.xml'), PARSER)
+        entry = E.fromstring(archive.read('LIBRARY/things-new.xml'), PARSER)
+        instances = entry.xpath('.//x:DOMFrame[@index="3"]//x:DOMSymbolInstance[@libraryItemName=$name]',
+                                namespaces=NS, name=ANCHOR)
+        includes = doc.xpath('x:symbols/x:Include[@href=$href]', namespaces=NS, href=ANCHOR + '.xml')
+        if (decl.get('linkageImportForRS') != 'true' or decl.get('linkageIdentifier') != ANCHOR
+                or decl.get('linkageURL') != 'flashswf/arts/new/' + ANCHOR + '.swf'
+                or len(instances) != 1 or len(includes) != 1):
+            raise ValueError('Existing headbot shared-library import differs')
+        return True
+
+
 def import_assets(force=False):
+    mounted = shared_mount_present()
     native.guard_overwrite_allowed(force)
     symbols, root_name, stats = build_symbols()
     native.guard_overwrite_allowed(force)
@@ -432,12 +466,67 @@ def import_assets(force=False):
         'projectFiles':[{'path':p,'sha256':sha(OWNER/p),'bytes':(OWNER/p).stat().st_size} for p in native.PROJECT_FILES]}
     manifest['audio']=audio_receipt
     (HERE/'native-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf8',newline='\n')
-    common.mount_shared_library()
+    if not mounted:
+        common.mount_shared_library()
     print(json.dumps({'symbols':len(outputs),'linkage':LINKAGE},ensure_ascii=False))
+
+
+def import_surface():
+    """Regenerate only the 26 art leaves. Keep the published explosion clone."""
+    if not shared_mount_present():
+        raise ValueError('Expected the existing shared headbot library')
+    native.guard_overwrite_allowed()
+    manifest_path = HERE/'native-manifest.json'
+    baseline = sha(manifest_path)
+    manifest = json.loads(manifest_path.read_text(encoding='utf8'))
+    inputs = build_inputs()
+    audio.check(manifest, OWNER)
+    symbols, _, stats = build_symbols()
+    if audio.apply(symbols, OWNER, native.make_sparse_layer) != manifest['audio']:
+        raise ValueError('Unrelated audio change during headbot art import')
+    leaves = ({PREFIX + '分件/' + str(i) for i in (928, 929, 930, 931, 932, 939, 940)}
+              | {PREFIX + '死亡碎片/' + str(i) for i in range(941, 951)}
+              | {PREFIX + '躯干分裂/' + str(i) for i in range(1, 10)})
+    inventory = {row['path']: row for row in manifest['outputs']}
+    if set(inventory) != {'LIBRARY/' + key + '.xml' for key in [*symbols, ANCHOR]}:
+        raise ValueError('Headbot symbol inventory changed')
+    changes = {}
+    for name, tree in symbols.items():
+        rel = 'LIBRARY/' + name + '.xml'
+        row = inventory[rel]
+        data = native.xml_bytes(tree)
+        digest = hashlib.sha256(data).hexdigest()
+        if name in leaves:
+            original = E.parse(str(OWNER/rel), PARSER).getroot()
+            if (tree.attrib != original.attrib or tree.findall('.//x:DOMSymbolInstance', NS)
+                    or tree.findall('.//x:Actionscript', NS)):
+                raise ValueError('Expected a pure headbot art leaf: ' + name)
+            changes[rel] = data
+            row.update(sha256=digest, bytes=len(data))
+        elif not name.startswith(PREFIX + '机械爆裂/') and digest != row['sha256']:
+            raise ValueError('Unrelated rebuild difference: ' + name)
+    if len(changes) != len(leaves):
+        raise ValueError('Missing headbot surface')
+    # Keep the original donor identity separately. The live 3XD donor has
+    # since been edited, and an art pass must not reimport its animation.
+    manifest.setdefault('retainedExplosionInputs', [
+        row for row in manifest['buildInputs'] if row['path'].startswith('flashswf/arts/new/3XD的素材/')])
+    manifest.update(buildInputs=inputs, parts=stats)
+    if sha(manifest_path) != baseline or inputs != build_inputs():
+        raise ValueError('Headbot inputs changed during import')
+    common.verify_input()
+    native.guard_overwrite_allowed()
+    for rel, data in changes.items():
+        if (OWNER/rel).read_bytes() != data:
+            (OWNER/rel).write_bytes(data)
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n', encoding='utf8', newline='\n')
+    print(json.dumps({'surfaceLeaves': len(changes), 'retainedSymbols': len(inventory)-len(changes)}))
 
 
 def check():
     common.verify_input()
+    if not shared_mount_present():
+        raise ValueError('Missing headbot shared-library anchor')
     manifest = json.loads((HERE/'native-manifest.json').read_text(encoding='utf8'))
     audio.check(manifest,OWNER)
     errors = native.workspace_identity_failures(manifest)
@@ -458,9 +547,12 @@ def check():
 if __name__ == '__main__':
     if hasattr(sys.stdout,'reconfigure'): sys.stdout.reconfigure(encoding='utf8')
     parser=argparse.ArgumentParser()
-    parser.add_argument('--import-approved',action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--import-approved',action='store_true')
+    mode.add_argument('--import-surface',action='store_true')
     parser.add_argument('--force',action='store_true')
     parser.add_argument('--check',action='store_true')
     args=parser.parse_args()
     if args.import_approved: import_assets(args.force)
+    if args.import_surface: import_surface()
     check()

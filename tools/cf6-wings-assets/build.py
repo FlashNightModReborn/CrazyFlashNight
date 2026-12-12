@@ -1,4 +1,4 @@
-"""Build the Wings R3 library from frozen vectors and the enhanced CF7 agent rig."""
+"""Assemble the Wings R5 vector parts on the frozen R3 / CF7 rig."""
 from pathlib import Path
 import argparse
 import copy
@@ -11,6 +11,7 @@ from lxml import etree as E
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 ARCHIVE = ROOT / 'flashswf/arts/new/Codex素材源稿/CF6Wings-R3'
+ART = ARCHIVE.with_name('CF6Wings-R5')
 OWNER = ROOT / 'flashswf/arts/new/CodexWings素材'
 ANCHOR = 'CodexWings素材'
 LINKAGE = '敌人-CF6Wings'
@@ -51,7 +52,14 @@ native.OWNER, native.HERE = OWNER, HERE
 native.MANIFEST_SCHEMA = 'cf6-wings.native-import.v1'
 native.PROJECT_FILES = ('DOMDocument.xml', ANCHOR + '.xfl', 'PublishSettings.xml', 'MobileSettings.xml')
 PART_MAP = {old: old + 7 for old in (840, 841, 842, 843, 844, 845, 847, 850, 851, 852, 853)}
+PART_IDS = (*PART_MAP.values(), 855)
 WEAPON_NAME = PREFIX + '武器/双枪刃'
+KNEE_NAME = PREFIX + '分件/850-连击屈膝'
+KNEE_ART = ART / 'poses/850-combo.svg'
+# Only the near leg in these held poses has a lateral offset at the knee.
+# Zero-based XFL key index and exposure. Keep all tweens on the stock part.
+KNEE_KEYS = {('Layer 64', 8): 15, ('Layer 48', 23): 6,
+             ('Layer 32', 29): 3, ('Layer 18', 44): 3}
 
 
 def sha(path):
@@ -66,7 +74,55 @@ def build_inputs():
              ROOT / 'tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py',
              ROOT / 'tools/asset-metrology/xfl_geometry.py',
              ROOT / 'flashswf/arts/new/Codex黑仔素材/PublishSettings.xml']
+    paths.extend(ART / 'parts' / f'{cid}.svg' for cid in sorted(PART_IDS))
+    paths.append(KNEE_ART)
     return [{'path': p.relative_to(ROOT).as_posix(), 'sha256': sha(p)} for p in paths]
+
+
+def build_parts():
+    """Keep local coordinates and item IDs, including the already transformed head."""
+    result = {}
+    if {p.name for p in (ART / 'parts').glob('*.svg')} != {f'{i}.svg' for i in PART_IDS}:
+        raise ValueError('Expected exactly twelve Wings R5 SVG parts')
+    for cid in PART_IDS:
+        source = ART / 'parts' / f'{cid}.svg'
+        original = ARCHIVE / 'parts' / source.name
+        if E.parse(str(source), PARSER).getroot().get('viewBox') != E.parse(str(original), PARSER).getroot().get('viewBox'):
+            raise ValueError(f'Wings {cid} viewBox differs from the registered frame')
+        name = PREFIX + '分件/' + str(cid)
+        parts, stats = vector.NativePart(source, name, (0, 0)).build()
+        if set(parts) != {name} or stats['masks'] or not stats['shapes']:
+            raise ValueError(f'Wings {cid} must contain unmasked native vectors')
+        parts[name].find('.//x:DOMLayer', NS).set('name', 'R5原生矢量')
+        result.update(parts)
+    return result
+
+
+def bent_knee():
+    original = ART / 'parts/850.svg'
+    if E.parse(str(KNEE_ART), PARSER).getroot().get('viewBox') != E.parse(str(original), PARSER).getroot().get('viewBox'):
+        raise ValueError('Wings knee registration changed')
+    symbols, stats = vector.NativePart(KNEE_ART, KNEE_NAME, (0, 0)).build()
+    if set(symbols) != {KNEE_NAME} or stats['masks'] or not stats['shapes']:
+        raise ValueError('Wings knee must be a single unmasked vector graphic')
+    return symbols[KNEE_NAME]
+
+
+def bind_bent_knee(root):
+    found = set()
+    for layer in root.findall('x:timeline/x:DOMTimeline/x:layers/x:DOMLayer', NS):
+        for frame in layer.findall('x:frames/x:DOMFrame', NS):
+            key = (layer.get('name'), int(frame.get('index', 0)))
+            if key not in KNEE_KEYS:
+                continue
+            items = frame.findall('x:elements/x:DOMSymbolInstance', NS)
+            if (key in found or frame.get('tweenType') or int(frame.get('duration', 1)) != KNEE_KEYS[key]
+                    or len(items) != 1 or items[0].get('libraryItemName') != PREFIX + '分件/850'):
+                raise ValueError(f'Unexpected Wings support leg exposure at {key}')
+            items[0].set('libraryItemName', KNEE_NAME)
+            found.add(key)
+    if found != KNEE_KEYS.keys():
+        raise ValueError('Missing Wings bent knee exposures')
 
 
 def set_script(frame, text):
@@ -130,9 +186,8 @@ def build_symbols(walk_source=OWNER):
         source_rows.append({'path': path.relative_to(ROOT).as_posix(), 'sha256': sha(path)})
         pending.extend(i.get('libraryItemName') for i in source.findall('.//x:DOMSymbolInstance', NS))
 
-    for cid in (*PART_MAP.values(), 855):
-        parts, _ = vector.NativePart(ARCHIVE / 'parts' / (str(cid) + '.svg'), PREFIX + '分件/' + str(cid), (0, 0)).build()
-        generated.update(parts)
+    generated.update(build_parts())
+    generated[KNEE_NAME] = bent_knee()
     marker_name = PREFIX + '武器/枪口定位'
     generated[marker_name] = native.symbol(marker_name, [native.layer('注册点', [native.frame(script='stop();')])], symbol_type='movie clip')
     generated[WEAPON_NAME] = native.symbol(WEAPON_NAME, [
@@ -174,6 +229,8 @@ def build_symbols(walk_source=OWNER):
         root.find('x:timeline/x:DOMTimeline', NS).set('name', new_name.rsplit('/', 1)[-1])
         for inst in root.findall('.//x:DOMSymbolInstance', NS):
             inst.set('libraryItemName', mapped[inst.get('libraryItemName')])
+        if name == COMBO:
+            bind_bent_knee(root)
         if name == SHADOW:
             # This shadow is a direct unit child, not a child of the standard player rig.
             # Keep its authored ellipse and own the ground projection locally; the legacy
@@ -308,13 +365,25 @@ def check_shared_mount():
 def import_assets(walk_source=OWNER):
     native.guard_overwrite_allowed(False)
     generated, root_name, donors = build_symbols(walk_source)
-    native.guard_overwrite_allowed(False)
     audio_receipt=audio.apply(generated,OWNER,native.make_sparse_layer)
+    # Only the original R3 part mask helpers can become obsolete. The workspace
+    # guard below verifies all of their hashes and rejects untracked additions.
+    previous = HERE / 'native-manifest.json'
+    old = json.loads(previous.read_text(encoding='utf8')) if previous.exists() else {}
+    expected = {'LIBRARY/' + name + '.xml' for name in (*generated, ANCHOR)}
+    retired = {row['path'] for row in old.get('outputs', [])} - expected
+    helpers = {f'LIBRARY/{PREFIX}分件/{cid}-遮罩{i}.xml' for cid in PART_IDS for i in (0, 1)}
+    if retired and retired != helpers:
+        raise ValueError('Unexpected retired Wings symbols: ' + str(sorted(retired)))
+    native.guard_overwrite_allowed(False)
     if not check_shared_mount():
         common.mount_shared_library()
     outputs = common.write_workspace(generated, root_name)
+    for rel in sorted(retired):
+        (OWNER / rel).unlink()
     manifest = {'schema': native.MANIFEST_SCHEMA, 'owner': OWNER.relative_to(ROOT).as_posix(),
-        'approvedInput': ARCHIVE.relative_to(ROOT).as_posix(), 'nativeSymbolCount': len(outputs), 'buildInputs': build_inputs(),
+        'approvedInput': ARCHIVE.relative_to(ROOT).as_posix(), 'artInput': ART.relative_to(ROOT).as_posix(),
+        'nativeSymbolCount': len(outputs), 'buildInputs': build_inputs(),
         'donor': {'rootSymbol': DONOR_ROOT, 'members': donors}, 'outputs': outputs,
         'projectFiles': [{'path': p, 'sha256': sha(OWNER / p), 'bytes': (OWNER / p).stat().st_size} for p in native.PROJECT_FILES]}
     manifest['audio']=audio_receipt
@@ -326,6 +395,14 @@ def check():
     manifest = json.loads((HERE / 'native-manifest.json').read_text(encoding='utf8'))
     audio.check(manifest,OWNER)
     failures = native.workspace_identity_failures(manifest)
+    if manifest.get('artInput') != ART.relative_to(ROOT).as_posix():
+        failures.append('Wings art source changed')
+    includes = {i.get('href') for i in E.parse(str(OWNER / 'DOMDocument.xml')).findall('x:symbols/x:Include', NS)}
+    if includes != {row['path'].removeprefix('LIBRARY/') for row in manifest['outputs']}:
+        failures.append('Wings DOMDocument Include set differs from the library')
+    for name, tree in {**build_parts(), KNEE_NAME: bent_knee()}.items():
+        if (OWNER / 'LIBRARY' / (name + '.xml')).read_bytes() != native.xml_bytes(tree):
+            failures.append('Wings native drawing changed: ' + name)
     if not check_shared_mount():
         failures.append('Wings not mounted in things-new.fla')
     walk_symbols(OWNER)

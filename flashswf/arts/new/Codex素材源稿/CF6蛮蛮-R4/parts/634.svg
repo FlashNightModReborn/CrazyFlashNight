@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-65.1 -52.8 227.1 430.25" width="227.1" height="430.25">
+  <title>蛮斧刽子手 · R4 · 护胫</title>
+  <defs><linearGradient id="shin" x1="-31" y1="132" x2="82" y2="109" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2d3340"/><stop offset=".21" stop-color="#454e5f"/><stop offset=".56" stop-color="#838d9e"/><stop offset=".9" stop-color="#414957"/><stop offset="1" stop-color="#333947"/></linearGradient><radialGradient id="kneecap" gradientUnits="userSpaceOnUse" cx="34" cy="-3" r="66"><stop offset="0" stop-color="#abb4c2"/><stop offset=".3" stop-color="#808b9f"/><stop offset=".86" stop-color="#343a46"/><stop offset="1" stop-color="#272d39"/></radialGradient><linearGradient id="inlay" gradientUnits="userSpaceOnUse" x1="1" y1="111" x2="56" y2="101"><stop offset="0" stop-color="#525b68"/><stop offset=".57" stop-color="#abb7c2"/><stop offset="1" stop-color="#68717f"/></linearGradient></defs>
+  <path stroke="#0a0b0c" stroke-width="5" stroke-linejoin="round" fill="url(#shin)" d="M-44 30 Q-17 -51 50 11 Q88 63 95 141 Q95 175 90 211 Q92 265 111 307 Q135 329 158 338 L158 344 Q120 326 95 356 Q72 379 50 376 L-6 362 L-6 349 Q14 325 1 253 Q-8 214 -27 182 Q-50 120 -44 30Z"/>
+  <path stroke="#14161c" stroke-width="3.4" stroke-linejoin="round" fill="url(#inlay)" d="M-5 55 L45 54 L54 126 Q44 142 17 142Z M18 146 Q38 145 55 132 L65 181 Q54 191 31 195Z M32 199 Q49 200 65 186 L74 236 Q61 242 42 243Z M44 247 Q64 247 74 240 L76 289 L53 294Z"/>
+  <path fill="#c4ccd3" d="M16 90 L26 127 Q39 129 48 125 Q39 134 23 133Z M30 153 L40 183 L55 181 L38 188Z M46 217 L52 232 L65 232 L49 236Z M58 270 L64 281 L69 282 L61 285Z"/>
+  <path fill="#272f39" d="M-3 349 Q41 364 65 356 Q110 315 148 333 Q123 326 97 350 Q76 366 56 369Z"/>
+  <path fill="#a0aab7" d="M-2 353 Q27 364 58 364 L55 369 Q16 366 -2 353Z"/>
+  <path stroke="#0f0f13" stroke-width="4.5" stroke-linejoin="round" fill="url(#shin)" d="M-42 10 Q-39 -41 12 -47 Q59 -48 69 0 Q81 67 25 79 Q-41 84 -42 10Z"/>
+  <path stroke="#0a0b0e" stroke-width="4" stroke-linejoin="round" fill="url(#kneecap)" d="M-22 15 Q-17 -34 24 -31 Q62 -29 62 20 Q58 66 16 65 Q-24 60 -22 15Z"/>
+  <path fill="#c7cdd5" d="M-4 -8 Q12 -29 38 -16 Q16 -22 -4 -8Z"/>
+  <path stroke="#0f0f14" stroke-width="4" stroke-linejoin="round" fill="url(#shin)" d="M-62 10 L-34 2 L-27 37 L-58 43Z"/>
+  <path stroke="#10131b" stroke-width="3" stroke-linejoin="round" fill="#282b33" d="M-56 16 L-41 12 L-37 29 L-53 33Z"/>
+</svg>

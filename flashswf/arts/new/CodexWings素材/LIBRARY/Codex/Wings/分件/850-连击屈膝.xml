@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/Wings/分件/850-连击屈膝" itemID="6aa00000-795feb4e" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="850-连击屈膝">
+      <layers>
+        <DOMLayer name="R3原生矢量" color="#9A5E59">
+          <frames>
+            <DOMFrame index="0" duration="1" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#365A82"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-360 -120|-360 320[-420 1160 -160 2440[-200 2720 -120 2780[120 2900 280 2680[220 2240 320 1480[373 1121 347 550[320 280 240 60[200 -100 80 -220|-60 -360[-140 -380 -240 -320[-320 -280 -360 -120" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#223A59"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-340 100|-360 320[-420 960 -320 1540[-140 2060 -140 2700|-20 2620[-60 2160 220 1240[40 1560 -120 1820[-100 1560 -160 1140[-220 620 -100 380|20 460[-120 280 -340 100" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#496F96"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-120 780[-180 1160 -20 1640[-20 1260 160 920|120 1220[300 640 180 380[0 420 -120 780" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#19304E"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-360 240[-300 380 -160 400[-260 300 -360 240" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.25" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#070A11"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-360 220|-360 320[-420 1160 -160 2440[-200 2700 -120 2780" strokeStyle="1"/>
+                    <Edge edges="!-60 -360|80 -220[200 -100 240 60[320 280 347 550[373 1121 320 1480[220 2240 280 2680" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#17273E"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-360 140|-380 280|-340 360[-320 240 -360 140" fillStyle0="1"/>
+                    <Edge edges="!-180 2220[-120 2460 -160 2720|-80 2600|-180 2220" fillStyle0="1"/>
+                    <Edge edges="!240 2360[280 2720 180 2800[360 2700 240 2360" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

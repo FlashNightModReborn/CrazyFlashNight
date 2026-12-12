@@ -29,16 +29,7 @@
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <LinearGradient spreadMethod="pad">
-                        <matrix>
-                          <Matrix a="0.0506591797" b="0.0048828125" c="-0.0048828125" d="0.0506591797" tx="2.1" ty="1.7"/>
-                        </matrix>
-                        <GradientEntry color="#17191A" ratio="0"/>
-                        <GradientEntry color="#353738" ratio="0.28"/>
-                        <GradientEntry color="#222425" ratio="0.51"/>
-                        <GradientEntry color="#373A3B" ratio="0.76"/>
-                        <GradientEntry color="#1D1F21" ratio="1"/>
-                      </LinearGradient>
+                      <SolidColor color="#27313C"/>
                     </FillStyle>
                   </fills>
                   <edges>
@@ -48,53 +39,48 @@
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#191B1C"/>
+                      <SolidColor color="#182027"/>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-808 -286[-848 54 -708 294[-548 514 -228 574[-488 354 -548 14[-608 -226 -808 -286" fillStyle0="1"/>
+                    <Edge edges="!-908 -326|-908 -6|-708 -106[-208 -206 -8 -86|432 -146|312 -86[652 -226 892 -126|812 -386|-908 -326" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <LinearGradient spreadMethod="pad">
-                        <matrix>
-                          <Matrix a="0.0164794922" b="0.00549316406" c="-0.00549316406" d="0.0164794922" tx="27.1" ty="3.2"/>
-                        </matrix>
-                        <GradientEntry color="#353839" ratio="0"/>
-                        <GradientEntry color="#414344" ratio="0.5"/>
-                        <GradientEntry color="#222426" ratio="1"/>
-                      </LinearGradient>
+                      <SolidColor color="#3E4A57"/>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!172 -266[332 214 332 554[612 474 772 214[852 14 752 -186[512 -346 172 -266" fillStyle0="1"/>
+                    <Edge edges="!-168 14[12 154 112 494|112 314|212 414[272 74 632 -26|352 -26|552 -86[192 -146 -168 14" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#1F2223"/>
+                      <SolidColor color="#182027"/>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-188 -266|-168 -46[-48 214 -88 634|12 634[52 314 -8 -26[-48 -206 -188 -266" fillStyle0="1"/>
+                    <Edge edges="!-128 -126|-108 74|-368 74|-68 134|12 354[52 34 -128 -126" fillStyle0="1"/>
+                    <Edge edges="!32 574|112 634[252 274 652 174[172 214 32 574" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.75" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke weight="2.2" scaleMode="normal" caps="round" joints="round">
                         <fill>
-                          <SolidColor color="#16191A"/>
+                          <SolidColor color="#0A090B"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-28 -226[32 194 12 594" strokeStyle="1"/>
-                    <Edge edges="!-368 94[-48 174 272 114" strokeStyle="1"/>
+                    <Edge edges="!-888 -166[-888 174 -748 394" strokeStyle="1"/>
+                    <Edge edges="!-408 594[-168 694 92 674[332 654 472 594" strokeStyle="1"/>
+                    <Edge edges="!872 254[992 34 892 -166" strokeStyle="1"/>
                   </edges>
                 </DOMShape>
               </elements>

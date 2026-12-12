@@ -89,6 +89,8 @@ def main():
     parser.add_argument('--runtime-root', type=Path, default=build.ROOT,
         help='Owned frozen combat checkout; the tested Elder SWF must match the editable source checkout')
     args = parser.parse_args()
+    manifest = build.HERE/'native-manifest.json'
+    manifest_hash = build.sha(manifest)
     build.check()
     check_beam_optics()
     document = E.parse(str(build.OWNER/'DOMDocument.xml'))
@@ -98,8 +100,11 @@ def main():
     subprocess.run([sys.executable, '-X', 'utf8', '-B', str(build.HERE / 'balance.py')], check=True)
     relative = 'flashswf/arts/new/' + build.ANCHOR + '.swf'
     swf = build.ROOT / relative
+    verified_hash = build.sha(swf)
     exports, imports = linkage_records(swf)
-    assert set(exports) == {*build.LINKS.values(), build.ANCHOR} and len(exports) == 3
+    expected = {*build.LINKS.values(), build.SHELL_LINKAGE, build.ANCHOR}
+    if set(exports) != expected or len(exports) != len(expected):
+        raise ValueError('Unexpected exported symbols: ' + repr(exports))
     assert not imports, 'Independent Elder library unexpectedly imports another RSL'
     _, shared = linkage_records(build.ROOT / 'flashswf/arts/things-new.swf')
     matching = [r for r in shared if build.ANCHOR in r['names']]
@@ -119,11 +124,18 @@ def main():
     scanner = build.module('manman_swfscan', build.ROOT / 'tools/swf-audit/swfscan.py')
     pixels = scanner.scan(swf)
     assert pixels['bitmaps'] == 0 and pixels['shapes'] > 0
+    surface = build.module('cf6_swf_surface', build.ROOT/'tools/cf6-headbot-assets/swf_surface.py')
+    bodies = surface.verify(swf, scanner, build.OWNER/'LIBRARY'/build.PREFIX, list(build.LINKS.values()))
     runtime_root = args.runtime_root.resolve()
-    assert build.sha(runtime_root / relative) == build.sha(swf), 'Frozen combat asset differs from the source checkout'
+    if runtime_root != build.ROOT and build.sha(runtime_root / relative) != verified_hash:
+        raise ValueError('Frozen combat asset differs from the source checkout')
     subprocess.run(['node', str(build.ROOT / 'tools/audit-as2-class-embedding.js'), '--root', str(runtime_root),
         '--swf', relative], cwd=build.ROOT, check=True)
-    print(json.dumps({'ok': True, 'sourceSwf': relative, 'sha256': build.sha(swf),
+    if build.sha(swf) != verified_hash or build.sha(manifest) != manifest_hash:
+        raise ValueError('SWF or source receipt changed during verification')
+    print(json.dumps({'ok': True, 'sourceSwf': relative, 'sha256': verified_hash,
+        'firstFrameBodies': bodies, 'sourceManifestSha256': manifest_hash,
+        'comparedSeparateRuntimeRoot': runtime_root != build.ROOT,
         'bytes': pixels['bytes'], 'shapes': pixels['shapes'], 'sprites': pixels['sprites'],
         'bitmaps': pixels['bitmaps'], 'exports': exports, 'sharedImport': matching[0].get('swf'),
         'runtimeOwnershipRoot': str(runtime_root)}, ensure_ascii=False))

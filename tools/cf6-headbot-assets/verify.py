@@ -5,7 +5,6 @@ import json
 import struct
 import subprocess
 import sys
-import zipfile
 import zlib
 from lxml import etree as E
 import build
@@ -62,12 +61,17 @@ def main():
     parser.add_argument('--runtime-root', type=Path, default=build.ROOT,
         help='Owned frozen combat checkout; the tested Headbot SWF must match the editable source checkout')
     args = parser.parse_args()
+    manifest = build.HERE/'native-manifest.json'
+    manifest_hash = build.sha(manifest)
     build.check()
     subprocess.run([sys.executable, '-X', 'utf8', '-B', str(build.HERE / 'balance.py')], check=True)
     relative = 'flashswf/arts/new/' + build.ANCHOR + '.swf'
     swf = build.ROOT / relative
+    verified_hash = build.sha(swf)
     exports, imports = linkage_records(swf)
-    assert set(exports) == {build.LINKAGE, build.ANCHOR} and len(exports) == 2
+    expected = {build.LINKAGE, build.SHELL_LINKAGE, build.ANCHOR}
+    if set(exports) != expected or len(exports) != len(expected):
+        raise ValueError('Unexpected exported symbols: ' + repr(exports))
     assert not imports, 'Independent Headbot library unexpectedly imports another RSL'
     _, shared = linkage_records(build.ROOT / 'flashswf/arts/things-new.swf')
     matching = [r for r in shared if build.ANCHOR in r['names']]
@@ -75,23 +79,24 @@ def main():
     source_map = E.parse(str(build.ROOT / 'data/items/asset_source_map.xml')).getroot()
     matching = [r for r in source_map if r.get('id') == build.LINKAGE]
     assert len(matching) == 1 and matching[0].get('swf') == relative
-    with zipfile.ZipFile(build.ROOT / 'flashswf/arts/things-new.fla') as archive:
-        declaration = E.fromstring(archive.read('LIBRARY/' + build.ANCHOR + '.xml'))
-        assert declaration.get('linkageImportForRS') == 'true'
-        assert declaration.get('linkageURL') == relative
-        entry = E.fromstring(archive.read('LIBRARY/things-new.xml'))
-        instances = entry.findall('.//x:DOMFrame[@index="3"]//x:DOMSymbolInstance', build.NS)
-        assert sum(r.get('libraryItemName') == build.ANCHOR for r in instances) == 1
+    assert build.shared_mount_present(), 'Missing headbot shared-library import'
     for path in [build.HERE / 'HeadbotAI.as', build.ROOT / 'scripts/类定义/org/flashNight/arki/unit/Action/Melee/Cf6HeadbotAssetTest.as']:
         assert path.read_bytes().startswith(b'\xef\xbb\xbf'), 'AS2 file must retain UTF-8 BOM: ' + str(path)
     scanner = build.module('manman_swfscan', build.ROOT / 'tools/swf-audit/swfscan.py')
     pixels = scanner.scan(swf)
     assert pixels['bitmaps'] == 0 and pixels['shapes'] > 0
+    surface = build.module('cf6_swf_surface', build.ROOT/'tools/cf6-headbot-assets/swf_surface.py')
+    bodies = surface.verify(swf, scanner, build.OWNER/'LIBRARY'/build.PREFIX, [build.LINKAGE])
     runtime_root = args.runtime_root.resolve()
-    assert build.sha(runtime_root / relative) == build.sha(swf), 'Frozen combat asset differs from the source checkout'
+    if runtime_root != build.ROOT and build.sha(runtime_root / relative) != verified_hash:
+        raise ValueError('Frozen combat asset differs from the source checkout')
     subprocess.run(['node', str(build.ROOT / 'tools/audit-as2-class-embedding.js'), '--root', str(runtime_root),
         '--swf', relative], cwd=build.ROOT, check=True)
-    print(json.dumps({'ok': True, 'sourceSwf': relative, 'sha256': build.sha(swf),
+    if build.sha(swf) != verified_hash or build.sha(manifest) != manifest_hash:
+        raise ValueError('SWF or source receipt changed during verification')
+    print(json.dumps({'ok': True, 'sourceSwf': relative, 'sha256': verified_hash,
+        'firstFrameBodies': bodies, 'sourceManifestSha256': manifest_hash,
+        'comparedSeparateRuntimeRoot': runtime_root != build.ROOT,
         'bytes': pixels['bytes'], 'shapes': pixels['shapes'], 'sprites': pixels['sprites'],
         'bitmaps': pixels['bitmaps'], 'exports': exports, 'sharedImport': matching[0].get('swf'),
         'runtimeOwnershipRoot': str(runtime_root)}, ensure_ascii=False))

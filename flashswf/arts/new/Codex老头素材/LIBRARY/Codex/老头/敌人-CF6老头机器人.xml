@@ -1920,6 +1920,10 @@ elderBeamPose=function(body:MovieClip,key:Number,rootFace:Number,vx:Number,vy:Nu
     rig._xscale=100*rootFace*face;
     var gun:MovieClip=far?rig.rearGun:rig.gun;
     rig.gun._visible=!far;rig.rearGun._visible=far;
+    // R10：背转时让特效从背甲后经过，转回时恢复原层序。仅交换始终在场的两个同级实例。
+    var glow:MovieClip=body.elderBeamArc;
+    var behind:Boolean=far && key>=180 && key<=205;
+    if(glow!=null && (rig.getDepth()>glow.getDepth())!=behind)rig.swapDepths(glow);
     if(rig.poseKey!=key){
         rig.core.gotoAndStop(key);rig.upper.gotoAndStop(key);rig.hand.gotoAndStop(key);
         rig.gun.gotoAndStop(key);rig.rearGun.gotoAndStop(key);rig.poseKey=key;

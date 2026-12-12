@@ -3,18 +3,121 @@
   <timeline>
     <DOMTimeline name="895">
       <layers>
-        <DOMLayer name="R3原生矢量" color="#9A5E59">
+        <DOMLayer name="R11原生矢量" color="#9A5E59">
           <frames>
             <DOMFrame index="0" duration="1" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="Codex/大刀机器人/分件/895-遮罩0" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="0.0714578563" b="0" c="0" d="0.0451006187" tx="26.1548276" ty="-16.1952854"/>
+                        </matrix>
+                        <GradientEntry color="#895E9A" ratio="0"/>
+                        <GradientEntry color="#5F3F77" ratio="0.57"/>
+                        <GradientEntry color="#312442" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.3" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#0B090D"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-120 -280|-120 280[640 460 1280 380[1660 340 1460 -60|1520 -200[1520 -720 760 -620|240 -360|-120 -280" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#0B090D"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!400 -180[420 360 740 400" strokeStyle="1"/>
+                    <Edge edges="!420 -80[900 0 1460 -80" strokeStyle="1"/>
+                    <Edge edges="!680 -240[660 -60 760 -20[620 200 820 360" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="0.0442016602" b="0" c="0" d="0.0171606445" tx="30.89" ty="-27.81"/>
+                        </matrix>
+                        <GradientEntry color="#895E9A" ratio="0"/>
+                        <GradientEntry color="#5F3F77" ratio="0.57"/>
+                        <GradientEntry color="#312442" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.2" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#0B090D"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!220 -360[440 -180 820 -400[1160 -200 1220 -340[1320 -460 920 -640[740 -780 220 -360" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.5" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#0B090D"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!740 -640|780 -420" strokeStyle="1"/>
+                    <Edge edges="!840 20[1140 80 1340 0" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00810895647" b="0" c="0" d="0.01953125" tx="-0.642857143" ty="-16"/>
+                        </matrix>
+                        <GradientEntry color="#2F283B" ratio="0"/>
+                        <GradientEntry color="#76667A" ratio="0.29"/>
+                        <GradientEntry color="#9E929E" ratio="0.46"/>
+                        <GradientEntry color="#68576B" ratio="0.66"/>
+                        <GradientEntry color="#2C2536" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#0B090D"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-120 -300[-180 -40 -100 280|120 320[60 60 120 -320|-120 -300" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
               </elements>
             </DOMFrame>
           </frames>

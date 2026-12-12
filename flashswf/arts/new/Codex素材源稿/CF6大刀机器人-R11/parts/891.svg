@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14.35 -101.05 121.0 114.8" stroke-linejoin="round" stroke-linecap="round">
+  <title>大刀机器人 · 891</title>
+  <defs>
+    <linearGradient id="lateral" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#252535"/>
+      <stop offset="0.29" stop-color="#534E60"/>
+      <stop offset="0.46" stop-color="#756D80"/>
+      <stop offset="0.66" stop-color="#484257"/>
+      <stop offset="1" stop-color="#22202D"/>
+    </linearGradient>
+    <radialGradient id="joint" cx=".34" cy=".27" r=".72">
+      <stop offset="0" stop-color="#756E80"/>
+      <stop offset=".57" stop-color="#4B445A"/>
+      <stop offset="1" stop-color="#211F30"/>
+    </radialGradient>
+    <linearGradient id="side" x1="0" y1="0" x2=".13" y2="1">
+      <stop offset="0" stop-color="#4D4758"/>
+      <stop offset="0.38" stop-color="#342F44"/>
+      <stop offset="1" stop-color="#251D29"/>
+    </linearGradient>
+  </defs>
+  <ellipse fill="url(#joint)" cx="3" cy="-3" rx="16" ry="15.5" stroke="#0B090D" stroke-width="2.2"/>
+  <g transform="translate(7 -10) rotate(-42.5)">
+    <path fill="url(#lateral)" d="M0 -14H115Q127 -11 128 2Q127 12 121 16L1 16Q-4 3 0 -14Z" stroke="#0B090D" stroke-width="2.2"/>
+  </g>
+  <path fill="none" d="M4 -16L85 -88" stroke="#887B90" stroke-width="1.2"/>
+  <path fill="url(#side)" d="M36 -52L49 -63Q62 -61 69 -41L56 -30Q51 -46 36 -52Z" stroke="#0B090D" stroke-width="1.85"/>
+  <path fill="none" d="M40 -56Q54 -51 60 -34M45 -59Q58 -51 65 -39" stroke="#786B81" stroke-width="1.5"/>
+  <path fill="none" d="M77 -89Q96 -87 101 -73" stroke="#0B090D" stroke-width="1.9"/>
+</svg>

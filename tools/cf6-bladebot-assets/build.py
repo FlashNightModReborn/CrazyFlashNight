@@ -31,6 +31,7 @@ def module(name, path):
 audio = module('cf6_audio_native',ROOT/'tools/cf6-audio/build.py')
 common = module('bladebot_common', ROOT / 'tools/cf6-manman-assets/build.py')
 vector = module('bladebot_vector', HERE / 'vector.py')
+art = module('bladebot_art_r10', HERE / 'art_r10.py')
 death = module('bladebot_death', ROOT/'tools/cf6-headbot-assets/robot_death.py')
 native = common.native
 for key, value in {'ROOT': ROOT, 'HERE': HERE, 'OWNER': OWNER, 'ARCHIVE': ARCHIVE,
@@ -71,6 +72,7 @@ def build_inputs():
     paths += [native.THINGS1 / (old + '.xml') for old in sorted(H)]
     paths += death.input_paths()
     paths += sorted(R8_BAKED.glob('*.xml'))
+    paths += art.input_paths()
     return [{'path': p.relative_to(ROOT).as_posix(), 'sha256': sha(p)} for p in paths]
 
 
@@ -310,6 +312,7 @@ onEnterFrame=updateBladebotShadow; updateBladebotShadow(); stop();''')]))
         native.make_sparse_layer('动作',135,{i:{'duration':d,'elements':[b]} for i,(d,b) in bodies.items()}),
         native.make_sparse_layer('全状态接地阴影',135,{0:{'duration':130,'elements':[native.instance(H['Symbol 2'],matrix=(0.95,0,0,0.2,0,0),symbol_type='movie clip',name='bladebotShadow')]}}),
     ], symbol_type='movie clip', linkage=LINKAGE, export_first_frame=True)
+    art.project(sys.modules[__name__],result,stats)
     return result, root_name, stats
 
 
@@ -326,6 +329,7 @@ def import_assets(force=False):
         'sharedDeathEffects':['火花','小烟雾'],'outputs':outputs,
         'projectFiles':[{'path':p,'sha256':sha(OWNER/p),'bytes':(OWNER/p).stat().st_size} for p in native.PROJECT_FILES]}
     manifest['audio']=audio_receipt
+    manifest['r11Art']=art.receipt()
     (HERE/'native-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf8',newline='\n')
     common.mount_shared_library()
     print(json.dumps({'symbols':len(outputs),'linkage':LINKAGE},ensure_ascii=False))
@@ -352,9 +356,13 @@ def check():
 if __name__ == '__main__':
     if hasattr(sys.stdout,'reconfigure'): sys.stdout.reconfigure(encoding='utf8')
     parser=argparse.ArgumentParser()
-    parser.add_argument('--import-approved',action='store_true')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--import-approved',action='store_true')
+    mode.add_argument('--import-art',action='store_true')
     parser.add_argument('--check',action='store_true')
     parser.add_argument('--force',action='store_true')
     args=parser.parse_args()
-    if args.import_approved: import_assets(args.force)
+    if args.import_art:
+        art.import_art(sys.modules[__name__])
+    elif args.import_approved: import_assets(args.force)
     check()

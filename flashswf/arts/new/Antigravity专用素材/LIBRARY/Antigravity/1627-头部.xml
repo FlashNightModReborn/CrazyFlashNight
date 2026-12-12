@@ -6,7 +6,10 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="Antigravity/1627-头部-遮罩0" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="Antigravity/1627-头部母版" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix tx="-186.2" ty="-175.85"/>
+                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>

@@ -29,14 +29,14 @@
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#A77330"/>
+                      <SolidColor color="#A47D43"/>
                     </FillStyle>
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke weight="2.15" scaleMode="normal" caps="round" joints="round">
                         <fill>
-                          <SolidColor color="#211F18"/>
+                          <SolidColor color="#0A090B"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
@@ -48,186 +48,74 @@
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#C18B3A"/>
+                      <SolidColor color="#704F2D"/>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-1768 -706|-1668 -546|-1368 -446|-888 -506|-428 -526[92 -466 632 -526[952 -666 1352 -646|1272 -726[932 -746 552 -626|92 -606[-348 -566 -828 -606[-1288 -646 -1768 -706" fillStyle0="1"/>
+                    <Edge edges="!-908 -426|-908 -206|732 -246|652 -426[-248 -326 -908 -426" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#684823"/>
+                      <SolidColor color="#D0AE72"/>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-1708 -386|-1648 -146[-1428 34 -1148 -66|-868 -226|-388 -266[132 -226 692 -286|572 -426|92 -406[-408 -446 -908 -386[-1328 -266 -1708 -386" fillStyle0="1"/>
+                    <Edge edges="!-868 -626|-848 -546|-48 -566|132 -646[-328 -586 -868 -626" fillStyle0="1"/>
+                    <Edge edges="!512 -626|632 -586|832 -726|512 -626" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#795326"/>
+                      <SolidColor color="#412E1E"/>
                     </FillStyle>
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.75" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke weight="1.7" scaleMode="normal" caps="round" joints="round">
                         <fill>
-                          <SolidColor color="#211F18"/>
+                          <SolidColor color="#0A090B"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!152 -646|152 -306|492 -346[512 -526 472 -646|152 -646" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!112 -666|132 -286|512 -326|472 -686|112 -666" fillStyle0="1" strokeStyle="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#2D3132"/>
+                      <SolidColor color="#545D60"/>
                     </FillStyle>
                   </fills>
-                  <strokes>
-                    <StrokeStyle index="1">
-                      <SolidStroke weight="0.6" scaleMode="normal" caps="round" joints="round">
-                        <fill>
-                          <SolidColor color="#1A1C1D"/>
-                        </fill>
-                      </SolidStroke>
-                    </StrokeStyle>
-                  </strokes>
                   <edges>
-                    <Edge edges="!236 -594|238 -356|400 -372|402 -592|236 -594" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!192 -606|212 -366|432 -386|412 -626|192 -606" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#838787"/>
+                      <SolidColor color="#B2B29C"/>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!272 -566|274 -392|360 -406|362 -562|272 -566" fillStyle0="1"/>
+                    <Edge edges="!192 -606|212 -406|272 -546|412 -566|412 -626|192 -606" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <LinearGradient spreadMethod="pad">
-                        <matrix>
-                          <Matrix a="0.0183105469" b="0.00244140625" c="-0.00244140625" d="0.0183105469" tx="45.6" ty="-24.3"/>
-                        </matrix>
-                        <GradientEntry color="#5B3B21" ratio="0"/>
-                        <GradientEntry color="#A36A2D" ratio="0.25"/>
-                        <GradientEntry color="#D09742" ratio="0.52"/>
-                        <GradientEntry color="#B77E34" ratio="0.7"/>
-                        <GradientEntry color="#5B3B20" ratio="1"/>
-                      </LinearGradient>
+                      <SolidColor color="#B38D52"/>
                     </FillStyle>
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke weight="2.3" scaleMode="normal" caps="round" joints="round">
                         <fill>
-                          <SolidColor color="#211F18"/>
-                        </fill>
-                      </SolidStroke>
-                    </StrokeStyle>
-                  </strokes>
-                  <edges>
-                    <Edge edges="!602 -686[570 -490 632 -346[714 -184 920 -146[1074 -152 1162 -266[1272 -446 1202 -626[1112 -806 898 -786[732 -786 602 -686" fillStyle0="1" strokeStyle="1"/>
-                  </edges>
-                </DOMShape>
-                <DOMShape isDrawingObject="true">
-                  <fills>
-                    <FillStyle index="1">
-                      <SolidColor color="#704D27"/>
-                    </FillStyle>
-                  </fills>
-                  <edges>
-                    <Edge edges="!1086 -538|1056 -212|1106 -244[1244 -374 1156 -568|1086 -538" fillStyle0="1"/>
-                  </edges>
-                </DOMShape>
-                <DOMShape isDrawingObject="true">
-                  <strokes>
-                    <StrokeStyle index="1">
-                      <SolidStroke weight="0.85" scaleMode="normal" caps="round" joints="round">
-                        <fill>
-                          <SolidColor color="#40301D"/>
-                        </fill>
-                      </SolidStroke>
-                    </StrokeStyle>
-                  </strokes>
-                  <edges>
-                    <Edge edges="!684 -694[822 -556 828 -234" strokeStyle="1"/>
-                    <Edge edges="!820 -746[942 -642 948 -532|936 -190" strokeStyle="1"/>
-                  </edges>
-                </DOMShape>
-                <DOMShape isDrawingObject="true">
-                  <fills>
-                    <FillStyle index="1">
-                      <LinearGradient spreadMethod="pad">
-                        <matrix>
-                          <Matrix a="0.0109863281" b="0.00244140625" c="-0.00244140625" d="0.0109863281" tx="64.6" ty="-26.3"/>
-                        </matrix>
-                        <GradientEntry color="#694623" ratio="0"/>
-                        <GradientEntry color="#BB8338" ratio="0.45"/>
-                        <GradientEntry color="#CE9541" ratio="0.65"/>
-                        <GradientEntry color="#644322" ratio="1"/>
-                      </LinearGradient>
-                    </FillStyle>
-                  </fills>
-                  <strokes>
-                    <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
-                        <fill>
-                          <SolidColor color="#211F18"/>
-                        </fill>
-                      </SolidStroke>
-                    </StrokeStyle>
-                  </strokes>
-                  <edges>
-                    <Edge edges="!1076 -772|1178 -624[1254 -426 1176 -188|1342 -226[1476 -300 1472 -504[1472 -668 1366 -758[1232 -832 1076 -772" fillStyle0="1" strokeStyle="1"/>
-                  </edges>
-                </DOMShape>
-                <DOMShape isDrawingObject="true">
-                  <strokes>
-                    <StrokeStyle index="1">
-                      <SolidStroke weight="0.75" scaleMode="normal" caps="round" joints="round">
-                        <fill>
-                          <SolidColor color="#49341E"/>
-                        </fill>
-                      </SolidStroke>
-                    </StrokeStyle>
-                  </strokes>
-                  <edges>
-                    <Edge edges="!1250 -768[1352 -660 1348 -574|1332 -256" strokeStyle="1"/>
-                  </edges>
-                </DOMShape>
-                <DOMShape isDrawingObject="true">
-                  <fills>
-                    <FillStyle index="1">
-                      <LinearGradient spreadMethod="pad">
-                        <matrix>
-                          <Matrix a="0.0299072266" b="0.00427246094" c="-0.00427246094" d="0.0299072266" tx="-65.9" ty="-23.8"/>
-                        </matrix>
-                        <GradientEntry color="#583A21" ratio="0"/>
-                        <GradientEntry color="#94602B" ratio="0.25"/>
-                        <GradientEntry color="#C58C3E" ratio="0.5"/>
-                        <GradientEntry color="#BC8135" ratio="0.66"/>
-                        <GradientEntry color="#8F5B27" ratio="0.84"/>
-                        <GradientEntry color="#48331F" ratio="1"/>
-                      </LinearGradient>
-                    </FillStyle>
-                  </fills>
-                  <strokes>
-                    <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
-                        <fill>
-                          <SolidColor color="#211F18"/>
+                          <SolidColor color="#0A090B"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
@@ -239,109 +127,160 @@
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#845A29"/>
+                      <SolidColor color="#704F2D"/>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-1282 -366|-1200 -82|-1054 -124|-1026 -198[-1162 -156 -1282 -366" fillStyle0="1"/>
+                    <Edge edges="!-1748 -486[-1688 -146 -1448 -46[-1148 14 -968 -146|-888 -366[-1048 -106 -1308 -126|-1388 -226[-1608 -186 -1748 -486" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#8B5C25"/>
+                      <SolidColor color="#D0AE72"/>
                     </FillStyle>
                   </fills>
-                  <strokes>
-                    <StrokeStyle index="1">
-                      <SolidStroke weight="0.7" scaleMode="normal" caps="round" joints="round">
-                        <fill>
-                          <SolidColor color="#34261A"/>
-                        </fill>
-                      </SolidStroke>
-                    </StrokeStyle>
-                  </strokes>
                   <edges>
-                    <Edge edges="!-1574 -696[-1524 -342 -1350 -26|-1272 -46[-1432 -346 -1478 -680|-1574 -696" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!-1728 -686|-1668 -606|-1368 -586[-1128 -626 -908 -566[-948 -666 -1188 -666|-1728 -686" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#B67E31"/>
+                      <SolidColor color="#704F2D"/>
                     </FillStyle>
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.65" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke weight="1.55" scaleMode="normal" caps="round" joints="round">
                         <fill>
-                          <SolidColor color="#34261A"/>
+                          <SolidColor color="#412E1E"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-1428 -688[-1376 -344 -1252 -42|-1186 -56[-1304 -364 -1354 -674|-1428 -688" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!-1568 -706[-1508 -346 -1368 -26|-1248 -46[-1408 -366 -1448 -706|-1568 -706" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.65" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#412E1E"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-1388 -606[-1368 -366 -1208 -86" strokeStyle="1"/>
+                    <Edge edges="!-1268 -446[-1068 -446 -888 -526" strokeStyle="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#6D4B25"/>
+                      <SolidColor color="#412E1E"/>
                     </FillStyle>
                   </fills>
-                  <strokes>
-                    <StrokeStyle index="1">
-                      <SolidStroke weight="0.75" scaleMode="normal" caps="round" joints="round">
-                        <fill>
-                          <SolidColor color="#35291B"/>
-                        </fill>
-                      </SolidStroke>
-                    </StrokeStyle>
-                  </strokes>
                   <edges>
-                    <Edge edges="!-1140 -448|-1158 -374[-1166 -304 -1106 -276[-1040 -256 -994 -318[-968 -384 -1018 -426[-1078 -470 -1140 -448" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!-1188 -426[-1208 -266 -1088 -246[-948 -286 -1008 -426[-1088 -486 -1188 -426" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#A47838"/>
+                      <SolidColor color="#B2B29C"/>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!-1098 -408[-1130 -372 -1118 -336[-1096 -298 -1056 -312[-1012 -336 -1026 -378[-1046 -420 -1098 -408" fillStyle0="1"/>
+                    <Edge edges="!-1148 -406|-1108 -326[-988 -346 -1048 -426|-1148 -406" fillStyle0="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#704F2D"/>
+                    </FillStyle>
+                  </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.38" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke weight="2.1" scaleMode="normal" caps="round" joints="round">
                         <fill>
-                          <SolidColor color="#D9A555"/>
+                          <SolidColor color="#0A090B"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!-1712 -686[-1688 -440 -1554 -170" strokeStyle="1"/>
-                    <Edge edges="!-1358 -650[-1294 -344 -1186 -122" strokeStyle="1"/>
-                    <Edge edges="!660 -640[658 -486 748 -330" strokeStyle="1"/>
+                    <Edge edges="!1072 -766|1172 -626[1252 -426 1172 -186|1332 -226[1472 -306 1472 -506[1472 -666 1372 -766[1232 -846 1072 -766" fillStyle0="1" strokeStyle="1"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B38D52"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1172 -766[1312 -566 1232 -246|1312 -346|1292 -566|1432 -566[1432 -806 1172 -766" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#A47D43"/>
+                    </FillStyle>
+                  </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.32" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke weight="2.4" scaleMode="normal" caps="round" joints="round">
                         <fill>
-                          <SolidColor color="#E1AF5E"/>
+                          <SolidColor color="#0A090B"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!776 -686[938 -658 1042 -586" strokeStyle="1"/>
-                    <Edge edges="!1184 -738[1276 -728 1364 -638" strokeStyle="1"/>
+                    <Edge edges="!602 -686[570 -490 632 -346[714 -184 920 -146[1074 -152 1162 -266[1272 -446 1202 -626[1112 -806 898 -786[732 -786 602 -686" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#704F2D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!632 -626[652 -206 932 -166[832 -246 772 -486|1052 -526[1112 -306 992 -186|1132 -286[1212 -426 1172 -606[792 -506 632 -626" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#D0AE72"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!672 -686|812 -606|1092 -626|952 -686|1072 -706[872 -806 672 -686" fillStyle0="1"/>
+                    <Edge edges="!1212 -766|1292 -706|1392 -666[1312 -786 1212 -766" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.7" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#412E1E"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!692 -706[852 -526 872 -226" strokeStyle="1"/>
+                    <Edge edges="!792 -546[992 -506 1172 -606" strokeStyle="1"/>
+                    <Edge edges="!1292 -546|1432 -586" strokeStyle="1"/>
                   </edges>
                 </DOMShape>
               </elements>

@@ -5,11 +5,19 @@
 
 Wings 使用兵种 `464`，按用户指定的阶段 `7`、档次 `8` 从怪物公式生成属性。显示名为 `「翼」型克隆特工`，linkage 为 `敌人-CF6Wings`，写入共同属性表 [CF6重制敌人.xml](../../data/enemy_properties/CF6重制敌人.xml)。原版 `兵种373 / 敌人-闪6特工` 保持独立。
 
+## 身体分件与动作衔接
+
+十二个通用分件仍存于 [CF6Wings-R5/parts](../../flashswf/arts/new/Codex素材源稿/CF6Wings-R5/parts/)，沿用 R3 的 viewBox、注册点和动作矩阵。髋、膝、踝、肩、肘保留闭合底色，交接处另画开放轮廓。站立时 851 覆盖 850，行走时顺序相反。调整时应同时检查两个方向的接色和外侧剪影。A06、A08 场景版由站姿和独立玫红色表派生。
+
+空手攻击时近侧支撑腿有横向偏移。[屈膝分件](../../flashswf/arts/new/Codex素材源稿/CF6Wings-R5/poses/850-combo.svg) 只替换 sprite 861 第 9–23、24–29、30–32、45–47 帧中的四个静态关键帧引用。补间、另一条腿和所有其他动作保留通用件。库共 41 个元件。用 `build.py --import-approved` 局部重建，无需重挂共享库。
+
+`test_vector.py` 核对 R3 转换、原生分件与屈膝引用范围。十二个通用件合计 1,184 段、126 个 DOMShape，另有屈膝分件 44 段、6 个 DOMShape，均无新增遮罩。每个近侧小腿位置只绘制一个分件。编辑源段数和实际绘制耗时分别核验。
+
 ## 编辑源与运行链
 
 - 原始交付为 `cf6-wings-redraw-r3`；十二个身体／枪刃 SVG、动作数据和审阅元数据保存在 [CF6Wings-R3](../../flashswf/arts/new/Codex素材源稿/CF6Wings-R3/)。`archive-origin.json` 记录原 ZIP 与逐文件 SHA-256；原 ZIP 未改写。
 - R3 是材质重绘，提供的原 CF6 动作时间轴没有新增动画优化。CF7 已增强的跑步、连斩、后空翻、射击和受击框架来自 `素材库-诺亚新敌人/LIBRARY/闪6特工`，不覆盖该供体。
-- 本地唯一原生编辑源为 [CodexWings素材](../../flashswf/arts/new/CodexWings素材/)。[build.py](build.py) 装配原生 Shape／Graphic／MovieClip；[native-manifest.json](native-manifest.json) 绑定输入、供体、六十四个库元件及四个工程文件。未匹配已有 manifest 的人工编辑会阻止覆盖。
+- 本地唯一原生编辑源为 [CodexWings素材](../../flashswf/arts/new/CodexWings素材/)。[build.py](build.py) 装配原生 Shape／Graphic／MovieClip；[native-manifest.json](native-manifest.json) 绑定输入、供体、四十一个库元件及四个工程文件。未匹配已有 manifest 的人工编辑会阻止覆盖。
 - 发布目标为 `CodexWings素材.swf`，只导出单位与独立库锚点。`things-new.fla` 第四帧引入锚点，`things-new.swf` 与 `asset_source_map.xml` 承接运行加载；不需要为该私有帧脚本重编 `asLoader.swf`。
 
 [vector.py](vector.py) 局部扩展已有矢量转换器，支持 R3 使用的 `objectBoundingBox` 线性／径向渐变、SVG 默认圆心半径、仿射椭圆和描边渐变；不改变其他单位的生成器。`test_vector.py` 对独立矩阵、默认值、透明度及不支持的偏心焦点拒绝行为作回归，再转换全部十二件真实输入。身体和双枪刃均为原生矢量，本库不嵌位图；这不代表原始交付整个素材集没有位图。
@@ -19,6 +27,8 @@ Wings 使用兵种 `464`，按用户指定的阶段 `7`、档次 `8` 从怪物�
 ### 蓝 Wings 的空手行走
 
 兵种 464 使用独立的 40 帧循环，共四步。原生编辑源为本库 `LIBRARY/Codex/Wings/` 下的 `CF7/闪6特工/MovieClip/sprite 855.xml` 和 `分件/` 下编号 847、848、858、860 的四个 `-走姿.xml`。每帧保留 17 个分件，行走子元件不执行脚本。装配时从现有受保护的工程读取这五件，不从诺亚克隆人复制行走动作。两个角色的 `sprite 855` 可以独立迭代。
+
+走姿沿用原 40 帧的位置、层序和取帧规则。头部直接引用 854，替代变换矩阵为单位矩阵的旧遮罩内件。躯干保留 20 个变形帧，按动作帧的 firstFrame 选取。三个手臂走姿件使用独立的元件名。
 
 [WingsWalk.as](WingsWalk.as) 在单位初始帧接入模板的等级初始化函数。按原横向走速的 `5.2 / 7` 配步，同时补偿奔跑倍率，再由模板缓存速度派生值。59 级、无增减速时，横向每步 10 帧、52 像素，跑速为 14 像素／帧。低等级、增减速或缩放改变时，固定帧动画与实际步距可能有偏差。回归时同时看空手行走、切跑和循环接缝。兵种 373 不加载这段脚本。
 
@@ -49,6 +59,8 @@ Wings 使用兵种 `464`，按用户指定的阶段 `7`、档次 `8` 从怪物�
 本次实际59/60级出生数据、终战强化与验证边界见[扩展验证记录](../../docs/reports/cf6-firepower-extension-2026-11-08.json)。
 
 ## 生成与验证
+
+完整复核使用 `verify.py`，其中包含数值检查。若只需读取现有 SWF 的链接、形状和共享入口，在本目录执行 `python -X utf8 -B -c "import verify; print(verify.readback())"`。此诊断不检查数值，也不能判断 SWF 是否来自最新源稿。2026-12-12 核对时，`balance.py` 从旧特工继承的攻防偏置为 2.5 和 1.8，Wings 现役值为 3.2 和 3，历史血防回执也与当前公式不同。完整数值校验仍在属性比较处失败。此次仅换美术，保留正式数值和历史回执。
 
 ```powershell
 python -X utf8 -B tools/cf6-wings-assets/test_vector.py

@@ -1,4 +1,12 @@
-# 蛮斧刽子手 R2/R8 原生装配与 CF7 战斗接入
+# 蛮斧刽子手 R4 分件与 R8 动作装配
+
+## 当前美术入口
+
+[R4 源稿](../../flashswf/arts/new/Codex素材源稿/CF6蛮蛮-R4/parts/) 保留十二件原有局部坐标。三角肌朝胸口收线，外肘留短边，内肘由同色暗面连接，盔甲、护胫和腰封使用低对比渐变。原 R2 的站姿手掌在握持处有可见空隙，R4 延伸掌缘，骨架和动作矩阵保持不变。分件各计一次，直线和二次曲线从 6,586 段降至 1,042 段，DOMShape 从 1,627 降至 105，遮罩从 31 降至 0。这些数字反映编辑源复杂度。
+
+本库使用 [art_r4.py](art_r4.py) 装配与核对。它调用已有生成器，再替换身体与随身道具分件，保留 31 件死亡血肉、动作、脚本、音效和挂点。共用的 `build.py` 仍负责 R2 基线与旧资产引用，直接调用其导入会恢复原画。原工程与清单的人工改动保护仍生效。
+
+完整复核使用 `verify.py`，其中包含数值检查。若只需读取现有 SWF 的链接、形状和共享入口，在本目录执行 `python -X utf8 -B -c "import verify; print(verify.readback())"`。该诊断不检查数值，也不能判断 SWF 是否来自最新源稿。2026-12-12 核对时，实际属性 XML 和兵种登记通过，`balance-inputs.json` 仍保留旧血防公式的回执，数值复核在回执比较处失败。此次美术迭代保留数值与回执。
 
 合并上游后的源码闭包、原生复验与提交范围见[2026-10-31 合并回执](../../docs/reports/cf6-upstream-integration-2026-10-31.json)。先前实战回执保留各自的基线与验收边界。
 
@@ -79,8 +87,8 @@ Python 需要现有 `lxml`；捕获解码另需 `Pillow`。数值正算使用仓
 chcp.com 65001 > $null
 
 # 原稿/配方修改后，受保护地重新装配；已有人工原生修改时先处理差异
-python -X utf8 -B tools/cf6-manman-assets/build.py --import-approved
-python -X utf8 -B tools/cf6-manman-assets/build.py --check
+python -X utf8 -B tools/cf6-manman-assets/art_r4.py --import-approved
+python -X utf8 -B tools/cf6-manman-assets/art_r4.py --check
 
 # 数值输入改变时正算并核对；不修改公式本身
 python -X utf8 -B tools/cf6-manman-assets/balance.py --write

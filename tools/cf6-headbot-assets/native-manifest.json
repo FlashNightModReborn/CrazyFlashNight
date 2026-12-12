@@ -6,7 +6,7 @@
   "buildInputs": [
     {
       "path": "tools/cf6-headbot-assets/build.py",
-      "sha256": "7d6111e9906700fb757febceb96723304afee60b8fe6bc5dcf585a123e9ed68a"
+      "sha256": "d618f1070eeb125b69ab3d9a3fde40daf721680e0ec76ba1a1d7af6c8e82d4b0"
     },
     {
       "path": "tools/cf6-headbot-assets/vector.py",
@@ -42,11 +42,11 @@
     },
     {
       "path": "tools/cf6-manman-assets/build.py",
-      "sha256": "2dee3ca844fd0a42ab5578d107969cd3a0085c140ced2a0c5335a82eb4443765"
+      "sha256": "5a7818a32b333fc7fae2c805e515e55e2b7fa40bd393cd9adf38b7f6a1ff54f4"
     },
     {
       "path": "tools/cf6-zombie-assets/build.py",
-      "sha256": "adfe79a3bef3b74a21f75d4749d2cca08013f87e9fd47dcd1e7b51a1fedbdfe9"
+      "sha256": "2434a6ba4ba0e18b5089f0fce55c2790373d7076699fb0bb8a2ff7d17a1c8f98"
     },
     {
       "path": "tools/gamma-echo-assets/build.py",
@@ -121,8 +121,32 @@
       "sha256": "9833b24e504ee60b692adf948b4ebf433aabd855b48e33700b2dcb46ba681344"
     },
     {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大头机器人-R3/archive-origin.json",
+      "sha256": "ef142746da95d8610e945665fe663e52bd2d25b84983e39bf12da2999a367629"
+    },
+    {
       "path": "tools/cf6-headbot-assets/debris.py",
-      "sha256": "7d8f833580995b13703fff55aff9d2fd4f8d01f0894172ee386f8f8cb86f3f73"
+      "sha256": "17b09e78cdb899e318435faa7086ed0e5ae883b3438c4d28d2007340c2a9ff6e"
+    },
+    {
+      "path": "tools/cf6-headbot-assets/contour.py",
+      "sha256": "7da502cf2ec9217465bd66edc803bd5475ad8146d32fde55328520831d6b08ba"
+    },
+    {
+      "path": "tools/cf6-headbot-assets/surface.py",
+      "sha256": "b8c51f23716f345c9b1c8869a853b9b78b9e85b4d5572afbbfdd887e34dca5ca"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大头机器人-R4/927-surface.svg",
+      "sha256": "6ddd7b9020c84036b8a6eef67f069d6a0c1117e5e718dff439136a6b51ff6d7c"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大头机器人-R4/secondary.svg",
+      "sha256": "267da710a4107eb7375a3eb6844023200562760b7bdd4505ba3de0394a7fe9e4"
+    },
+    {
+      "path": "tools/swf-audit/issue364-depth-source-gate.py",
+      "sha256": "c1d3fbe34fce909081d6511ffda4ff73ce04ba50f90d1a95b134fbc78529ea82"
     },
     {
       "path": "tools/cf6-headbot-assets/robot_death.py",
@@ -134,11 +158,11 @@
     },
     {
       "path": "flashswf/arts/new/3XD的素材/LIBRARY/5武器特效和子弹/爆炸狙击子弹/小火焰爆炸.xml",
-      "sha256": "288eeff449a663239f0a1e75d9bf32a3ea22ce4e28bac3b38d3409448be3b031"
+      "sha256": "a63b6f25b64442c67b74d01bb328f4ab241a4e5aae60705aaf6f3e96a264e6c4"
     },
     {
       "path": "flashswf/arts/new/3XD的素材/LIBRARY/5武器特效和子弹/爆炸狙击子弹/小火焰爆炸素材.xml",
-      "sha256": "ebf28a70835ab8089ddc4ab3fe695ba9f50aba0140f99e957b245e2c9eefc70c"
+      "sha256": "f0040499c7158c699fd1f688af1a84ca3264081f6c1c0e5e9df4d9364bca9c64"
     },
     {
       "path": "tools/cf6-headbot-assets/r8-baked/act__伸缩冲击.xml",
@@ -566,224 +590,326 @@
     },
     {
       "id": 928,
-      "shapes": 37,
-      "segments": 7637,
+      "shapes": 41,
+      "segments": 7936,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 634,
+        "expandedPaints": 691,
         "clipScopes": 7,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 3188
+      "removedExactGridVertices": 3312,
+      "nativeContours": {
+        "before": 4624,
+        "after": 2547,
+        "reducedPaints": 29,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 929,
-      "shapes": 361,
-      "segments": 48710,
+      "shapes": 414,
+      "segments": 52449,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 634,
+        "expandedPaints": 691,
         "clipScopes": 7,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 15441
+      "removedExactGridVertices": 16036,
+      "nativeContours": {
+        "before": 36413,
+        "after": 14854,
+        "reducedPaints": 258,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 930,
-      "shapes": 26,
-      "segments": 4319,
+      "shapes": 16,
+      "segments": 1044,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 634,
-        "clipScopes": 7,
+        "expandedPaints": 16,
+        "clipScopes": 0,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 1711
+      "removedExactGridVertices": 227,
+      "nativeContours": {
+        "before": 817,
+        "after": 328,
+        "reducedPaints": 11,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 931,
-      "shapes": 51,
-      "segments": 17716,
+      "shapes": 34,
+      "segments": 4013,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 634,
-        "clipScopes": 7,
+        "expandedPaints": 34,
+        "clipScopes": 0,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 6803
+      "removedExactGridVertices": 1104,
+      "nativeContours": {
+        "before": 2909,
+        "after": 866,
+        "reducedPaints": 29,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 932,
-      "shapes": 21,
-      "segments": 4375,
+      "shapes": 8,
+      "segments": 1385,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 634,
-        "clipScopes": 7,
+        "expandedPaints": 8,
+        "clipScopes": 0,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 1573
+      "removedExactGridVertices": 362,
+      "nativeContours": {
+        "before": 1023,
+        "after": 486,
+        "reducedPaints": 7,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 939,
-      "shapes": 5,
-      "segments": 15026,
+      "shapes": 50,
+      "segments": 3705,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 5,
+        "expandedPaints": 50,
         "clipScopes": 0,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 5263
+      "removedExactGridVertices": 1001,
+      "nativeContours": {
+        "before": 2704,
+        "after": 899,
+        "reducedPaints": 40,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 940,
-      "shapes": 5,
-      "segments": 15763,
+      "shapes": 50,
+      "segments": 3705,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 5,
+        "expandedPaints": 50,
         "clipScopes": 0,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 5308
+      "removedExactGridVertices": 987,
+      "nativeContours": {
+        "before": 2718,
+        "after": 934,
+        "reducedPaints": 38,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 941,
-      "shapes": 380,
-      "segments": 42514,
+      "shapes": 433,
+      "segments": 45290,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 1273,
+        "expandedPaints": 1387,
         "clipScopes": 14,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 13867
+      "removedExactGridVertices": 14543,
+      "nativeContours": {
+        "before": 30747,
+        "after": 17328,
+        "reducedPaints": 251,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 942,
-      "shapes": 470,
-      "segments": 42185,
+      "shapes": 538,
+      "segments": 44963,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 2540,
+        "expandedPaints": 2768,
         "clipScopes": 28,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 13746
+      "removedExactGridVertices": 14420,
+      "nativeContours": {
+        "before": 30543,
+        "after": 14907,
+        "reducedPaints": 339,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 943,
-      "shapes": 464,
-      "segments": 41836,
+      "shapes": 529,
+      "segments": 44588,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 1905,
+        "expandedPaints": 2076,
         "clipScopes": 21,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 13619
+      "removedExactGridVertices": 14289,
+      "nativeContours": {
+        "before": 30299,
+        "after": 14581,
+        "reducedPaints": 338,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 944,
-      "shapes": 529,
-      "segments": 29369,
+      "shapes": 601,
+      "segments": 31437,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 12682,
+        "expandedPaints": 13822,
         "clipScopes": 140,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 8381
+      "removedExactGridVertices": 8767,
+      "nativeContours": {
+        "before": 22670,
+        "after": 12117,
+        "reducedPaints": 349,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 945,
-      "shapes": 143,
-      "segments": 6037,
+      "shapes": 150,
+      "segments": 6195,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 5707,
+        "expandedPaints": 6220,
         "clipScopes": 63,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 1644
+      "removedExactGridVertices": 1678,
+      "nativeContours": {
+        "before": 4517,
+        "after": 3131,
+        "reducedPaints": 51,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 946,
-      "shapes": 138,
-      "segments": 5637,
+      "shapes": 145,
+      "segments": 5763,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 5073,
+        "expandedPaints": 5529,
         "clipScopes": 56,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 1634
+      "removedExactGridVertices": 1626,
+      "nativeContours": {
+        "before": 4137,
+        "after": 2763,
+        "reducedPaints": 52,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 947,
-      "shapes": 137,
-      "segments": 5826,
+      "shapes": 143,
+      "segments": 5941,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 5073,
+        "expandedPaints": 5529,
         "clipScopes": 56,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 1597
+      "removedExactGridVertices": 1594,
+      "nativeContours": {
+        "before": 4347,
+        "after": 2918,
+        "reducedPaints": 56,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 948,
-      "shapes": 138,
-      "segments": 6014,
+      "shapes": 144,
+      "segments": 6121,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 5073,
+        "expandedPaints": 5529,
         "clipScopes": 56,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 1706
+      "removedExactGridVertices": 1708,
+      "nativeContours": {
+        "before": 4413,
+        "after": 2910,
+        "reducedPaints": 54,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 949,
-      "shapes": 137,
-      "segments": 5826,
+      "shapes": 143,
+      "segments": 5941,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 5073,
+        "expandedPaints": 5529,
         "clipScopes": 56,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 1597
+      "removedExactGridVertices": 1594,
+      "nativeContours": {
+        "before": 4347,
+        "after": 2918,
+        "reducedPaints": 56,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 950,
-      "shapes": 138,
-      "segments": 6160,
+      "shapes": 144,
+      "segments": 6265,
       "masks": 0,
       "offlineClip": {
-        "expandedPaints": 5073,
+        "expandedPaints": 5529,
         "clipScopes": 56,
         "tolerance": 0.0025,
         "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
       },
-      "removedExactGridVertices": 1774
+      "removedExactGridVertices": 1773,
+      "nativeContours": {
+        "before": 4492,
+        "after": 2983,
+        "reducedPaints": 54,
+        "toleranceTwips": 1
+      }
     },
     {
       "id": 903,
@@ -809,16 +935,22 @@
             -27.76666666666666,
             -119.23333333333333
           ],
-          "shapes": 35,
-          "segments": 3486,
+          "shapes": 48,
+          "segments": 4353,
           "masks": 0,
           "offlineClip": {
-            "expandedPaints": 634,
+            "expandedPaints": 691,
             "clipScopes": 8,
             "tolerance": 0.0025,
             "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
           },
-          "removedExactGridVertices": 1066
+          "removedExactGridVertices": 1273,
+          "nativeContours": {
+            "before": 3080,
+            "after": 1217,
+            "reducedPaints": 39,
+            "toleranceTwips": 1
+          }
         },
         {
           "piece": "Codex/大头机器人/躯干分裂/2",
@@ -828,16 +960,22 @@
             31.566666666666677,
             -119.23333333333333
           ],
-          "shapes": 67,
-          "segments": 4141,
+          "shapes": 89,
+          "segments": 5164,
           "masks": 0,
           "offlineClip": {
-            "expandedPaints": 634,
+            "expandedPaints": 691,
             "clipScopes": 8,
             "tolerance": 0.0025,
             "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
           },
-          "removedExactGridVertices": 1226
+          "removedExactGridVertices": 1449,
+          "nativeContours": {
+            "before": 3715,
+            "after": 1316,
+            "reducedPaints": 68,
+            "toleranceTwips": 1
+          }
         },
         {
           "piece": "Codex/大头机器人/躯干分裂/3",
@@ -847,16 +985,22 @@
             90.9,
             -119.23333333333333
           ],
-          "shapes": 61,
-          "segments": 4310,
+          "shapes": 73,
+          "segments": 4663,
           "masks": 0,
           "offlineClip": {
-            "expandedPaints": 634,
+            "expandedPaints": 691,
             "clipScopes": 8,
             "tolerance": 0.0025,
             "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
           },
-          "removedExactGridVertices": 1199
+          "removedExactGridVertices": 1283,
+          "nativeContours": {
+            "before": 3380,
+            "after": 1118,
+            "reducedPaints": 57,
+            "toleranceTwips": 1
+          }
         },
         {
           "piece": "Codex/大头机器人/躯干分裂/4",
@@ -866,16 +1010,22 @@
             -27.76666666666666,
             -26.566666666666663
           ],
-          "shapes": 42,
-          "segments": 3495,
+          "shapes": 51,
+          "segments": 3565,
           "masks": 0,
           "offlineClip": {
-            "expandedPaints": 634,
+            "expandedPaints": 691,
             "clipScopes": 8,
             "tolerance": 0.0025,
             "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
           },
-          "removedExactGridVertices": 1023
+          "removedExactGridVertices": 1024,
+          "nativeContours": {
+            "before": 2541,
+            "after": 1092,
+            "reducedPaints": 20,
+            "toleranceTwips": 1
+          }
         },
         {
           "piece": "Codex/大头机器人/躯干分裂/5",
@@ -885,16 +1035,22 @@
             31.566666666666677,
             -26.566666666666663
           ],
-          "shapes": 102,
-          "segments": 6486,
+          "shapes": 120,
+          "segments": 7182,
           "masks": 0,
           "offlineClip": {
-            "expandedPaints": 634,
+            "expandedPaints": 691,
             "clipScopes": 8,
             "tolerance": 0.0025,
             "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
           },
-          "removedExactGridVertices": 1857
+          "removedExactGridVertices": 1964,
+          "nativeContours": {
+            "before": 5218,
+            "after": 2293,
+            "reducedPaints": 58,
+            "toleranceTwips": 1
+          }
         },
         {
           "piece": "Codex/大头机器人/躯干分裂/6",
@@ -904,16 +1060,22 @@
             90.9,
             -26.566666666666663
           ],
-          "shapes": 111,
-          "segments": 6818,
+          "shapes": 121,
+          "segments": 7348,
           "masks": 0,
           "offlineClip": {
-            "expandedPaints": 634,
+            "expandedPaints": 691,
             "clipScopes": 8,
             "tolerance": 0.0025,
             "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
           },
-          "removedExactGridVertices": 1930
+          "removedExactGridVertices": 2058,
+          "nativeContours": {
+            "before": 5290,
+            "after": 2327,
+            "reducedPaints": 62,
+            "toleranceTwips": 1
+          }
         },
         {
           "piece": "Codex/大头机器人/躯干分裂/7",
@@ -923,16 +1085,22 @@
             -27.76666666666666,
             66.1
           ],
-          "shapes": 55,
-          "segments": 9074,
+          "shapes": 61,
+          "segments": 9173,
           "masks": 0,
           "offlineClip": {
-            "expandedPaints": 634,
+            "expandedPaints": 691,
             "clipScopes": 8,
             "tolerance": 0.0025,
             "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
           },
-          "removedExactGridVertices": 2774
+          "removedExactGridVertices": 2744,
+          "nativeContours": {
+            "before": 6429,
+            "after": 2509,
+            "reducedPaints": 51,
+            "toleranceTwips": 1
+          }
         },
         {
           "piece": "Codex/大头机器人/躯干分裂/8",
@@ -942,16 +1110,22 @@
             31.566666666666677,
             66.1
           ],
-          "shapes": 75,
-          "segments": 5284,
+          "shapes": 84,
+          "segments": 5474,
           "masks": 0,
           "offlineClip": {
-            "expandedPaints": 634,
+            "expandedPaints": 691,
             "clipScopes": 8,
             "tolerance": 0.0025,
             "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
           },
-          "removedExactGridVertices": 1631
+          "removedExactGridVertices": 1611,
+          "nativeContours": {
+            "before": 3863,
+            "after": 1614,
+            "reducedPaints": 55,
+            "toleranceTwips": 1
+          }
         },
         {
           "piece": "Codex/大头机器人/躯干分裂/9",
@@ -961,16 +1135,22 @@
             90.9,
             66.1
           ],
-          "shapes": 61,
-          "segments": 7133,
+          "shapes": 65,
+          "segments": 7329,
           "masks": 0,
           "offlineClip": {
-            "expandedPaints": 634,
+            "expandedPaints": 691,
             "clipScopes": 8,
             "tolerance": 0.0025,
             "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
           },
-          "removedExactGridVertices": 2372
+          "removedExactGridVertices": 2367,
+          "nativeContours": {
+            "before": 4962,
+            "after": 2378,
+            "reducedPaints": 51,
+            "toleranceTwips": 1
+          }
         }
       ]
     }
@@ -1150,28 +1330,28 @@
     },
     {
       "path": "LIBRARY/Codex/大头机器人/分件/928.xml",
-      "sha256": "2738a8d8d2087ea353f5184f91d3fd08f1d710880cd8c0fab0adb08aaa2ead17",
-      "bytes": 67715
+      "sha256": "a55f0dde600f16b1a894b09bf78d1c21e70168722debbedd9edbb57d8f9cdabb",
+      "bytes": 49796
     },
     {
       "path": "LIBRARY/Codex/大头机器人/分件/929.xml",
-      "sha256": "ef67293fc502cd6c7e526026690c456be2088a1afafd15d49fe9228e18ddca7d",
-      "bytes": 578393
+      "sha256": "437c127095aeca6765e141047e6be98365205390dd71b5625230a5766527e128",
+      "bytes": 396658
     },
     {
       "path": "LIBRARY/Codex/大头机器人/分件/930.xml",
-      "sha256": "6265959874c9cb5c9f4b85b2dd2f1af20c6cf79bc132e8ecd3be3085d4ce72f5",
-      "bytes": 38822
+      "sha256": "e9491d69a9235319611efcc90ba90d655a94a6d77bd34f8fdba2445722707a2d",
+      "bytes": 10647
     },
     {
       "path": "LIBRARY/Codex/大头机器人/分件/931.xml",
-      "sha256": "2a688da27086c8d84bcd1cf3954da7dc316f5265c8dee8631eca2534c168e193",
-      "bytes": 140900
+      "sha256": "51281cac5dcc264b9a1419031fc7cb4250937221f4073cc5e0ce2af0f4c65574",
+      "bytes": 22700
     },
     {
       "path": "LIBRARY/Codex/大头机器人/分件/932.xml",
-      "sha256": "95e13059caaf8f83e6ce53c0fe917d2cd691ea3dd597fe7d4586f1d6d7afe087",
-      "bytes": 39890
+      "sha256": "78e31712ae5b79b5e095b46752a0eb24aa70c4d0ae4d7712aa4658813eb79472",
+      "bytes": 9188
     },
     {
       "path": "LIBRARY/Codex/大头机器人/分件/934.xml",
@@ -1185,13 +1365,13 @@
     },
     {
       "path": "LIBRARY/Codex/大头机器人/分件/939.xml",
-      "sha256": "ca6aacaf060670cffa109a24138fc03c7496d33cfada9ffcd92df49253861401",
-      "bytes": 113837
+      "sha256": "a4f071a5076abcefc25081c395bc2444f6ec9468dfea1b144f4ce031d5ac0f92",
+      "bytes": 29476
     },
     {
       "path": "LIBRARY/Codex/大头机器人/分件/940.xml",
-      "sha256": "dceb92929456d078fdb6f34688f3c870749f17581417d4179dc435213e630c03",
-      "bytes": 122337
+      "sha256": "03d70be78634cf46786b12832a3e07d5c57c7937421da08f417e2d1d59a6198f",
+      "bytes": 29774
     },
     {
       "path": "LIBRARY/Codex/大头机器人/动作/伸缩冲击.xml",
@@ -1315,53 +1495,53 @@
     },
     {
       "path": "LIBRARY/Codex/大头机器人/死亡碎片/941.xml",
-      "sha256": "d58f8cb002da4f41cabf45e134260c28c245fb16586e0a8f0a2ee9f5e266de73",
-      "bytes": 547202
+      "sha256": "3f684515840b54560f77df59e24c98b708126107da8975895f3f2b5deacab4bb",
+      "bytes": 441807
     },
     {
       "path": "LIBRARY/Codex/大头机器人/死亡碎片/942.xml",
-      "sha256": "990aaa1363662ed22f5f18564b7e6d8c193f22db787c198e613fa5792533311b",
-      "bytes": 590486
+      "sha256": "d8ebd5a56e48688f547ac0e0ba0985cfddba8df1049c59fb56659784bb02135f",
+      "bytes": 465685
     },
     {
       "path": "LIBRARY/Codex/大头机器人/死亡碎片/943.xml",
-      "sha256": "669d56d00e49fde7e9ee4c8e1cd4219a6c72f76bd08da8a0379319c7b78a13cb",
-      "bytes": 583320
+      "sha256": "909b515f19b4234cb904e5e5f89ee489e70f76df737216c1cb2705a6b9dd0e33",
+      "bytes": 457103
     },
     {
       "path": "LIBRARY/Codex/大头机器人/死亡碎片/944.xml",
-      "sha256": "56dda03aff6192e7092050e15fa4c473d957a80af37522eb7b0828c641422a28",
-      "bytes": 556690
+      "sha256": "3bb90755a3fdf423347c903a0b6ddc479d65a3e6a4f225dbc5e67a3248e15d6e",
+      "bytes": 485155
     },
     {
       "path": "LIBRARY/Codex/大头机器人/死亡碎片/945.xml",
-      "sha256": "ea817f4388493a8aca2a6adfaebb0874511b573e0203d11d02802b9fb6d54345",
-      "bytes": 133457
+      "sha256": "f6ee04b10c917f890bd72cd09c6b3136ba628b7cc2fde686820e755046a6ad8d",
+      "bytes": 120642
     },
     {
       "path": "LIBRARY/Codex/大头机器人/死亡碎片/946.xml",
-      "sha256": "7052aaf5c0e61d999047721ce26864f12a1b5bd625a6adc56dd62c0fc8e1f6f9",
-      "bytes": 125637
+      "sha256": "ad77e8986d7302141ff8f298c7adb3dd3063921be28846f5aa026a41b6a3658c",
+      "bytes": 114688
     },
     {
       "path": "LIBRARY/Codex/大头机器人/死亡碎片/947.xml",
-      "sha256": "90a38ea46ec37503870484b17f72d048b02a47d06f130759abd9c1cc5092784c",
-      "bytes": 129079
+      "sha256": "e072561c5596a650f41f279c348b46b0b811ae99a6f73410fdc8ed3d65b2abe9",
+      "bytes": 116061
     },
     {
       "path": "LIBRARY/Codex/大头机器人/死亡碎片/948.xml",
-      "sha256": "b5c07a5945daa5dd8530333e17b4c6bf634d4fa6b582aa85e932fbc0ca39ca32",
-      "bytes": 130328
+      "sha256": "8370c3fb5e06339480ab07bba14fe72caf4c848c25c418a0787ed23044a0d6d5",
+      "bytes": 116380
     },
     {
       "path": "LIBRARY/Codex/大头机器人/死亡碎片/949.xml",
-      "sha256": "a678e24035fed37b4504cf93ded7589799164bbf6aaa802b40b72d84d51babe3",
-      "bytes": 129079
+      "sha256": "eb43a03bd73ca348406b13ab93e2264b73462672aa2ed3d0d3b98a71157eeec2",
+      "bytes": 116061
     },
     {
       "path": "LIBRARY/Codex/大头机器人/死亡碎片/950.xml",
-      "sha256": "9c1a56cd1ab745cf425c5d13d5247682b2f95d4dfbcc2416ded6ca143941965e",
-      "bytes": 131186
+      "sha256": "18f9cd9bf713fdddfc39e1beaa13480e803ec698a18f596e74b482eb7c13a2ce",
+      "bytes": 117183
     },
     {
       "path": "LIBRARY/Codex/大头机器人/特效/Itinerant/人物素材/防护罩.xml",
@@ -1875,48 +2055,48 @@
     },
     {
       "path": "LIBRARY/Codex/大头机器人/躯干分裂/1.xml",
-      "sha256": "7d73db6782b5c9c70451bdb5e23ea86f77652db41ffdd779864d773b92b1ab49",
-      "bytes": 42652
+      "sha256": "6c96e3a2df807da06d76467a44e681907741491b6eb33edaa0496de665f94de1",
+      "bytes": 35828
     },
     {
       "path": "LIBRARY/Codex/大头机器人/躯干分裂/2.xml",
-      "sha256": "1c8c2c00940348a4c3f9df090f879ba6d30edb86690863b8dce6c3242a2b4226",
-      "bytes": 64640
+      "sha256": "858504ee854e6928119c1753cd151eb8a5cd1702114e7181819f5423229ae70a",
+      "bytes": 57733
     },
     {
       "path": "LIBRARY/Codex/大头机器人/躯干分裂/3.xml",
-      "sha256": "3262367fccd672e353728c0153845613c1105a68cbf089cc633ab943883fa109",
-      "bytes": 64746
+      "sha256": "440ac5f0f4ecfb90aad4edb88036db4e20723d109de2e9792f3c18e19eb16599",
+      "bytes": 50142
     },
     {
       "path": "LIBRARY/Codex/大头机器人/躯干分裂/4.xml",
-      "sha256": "d5d9646b7c089b5d32255e4e94f7c4eb39af8cf25eb7cb178fee33631300d93e",
-      "bytes": 48340
+      "sha256": "65011d4919ecb580f1801df9754a75bb194d4e640d83c8297adca7f5fe73a6a4",
+      "bytes": 39124
     },
     {
       "path": "LIBRARY/Codex/大头机器人/躯干分裂/5.xml",
-      "sha256": "71538cd244af1f8bac3cb3b91c8def6799f33ae9ff143bf40e2d4aadf6ba627b",
-      "bytes": 102608
+      "sha256": "97938bcab0c904898b3b654467e694eb6bcb72204252fdd3d17dffeec305a30a",
+      "bytes": 86827
     },
     {
       "path": "LIBRARY/Codex/大头机器人/躯干分裂/6.xml",
-      "sha256": "926da7081e20079fc4f3d8b40e97509f85de2a5cb4255cd0cc5fda6f7207115f",
-      "bytes": 112082
+      "sha256": "76746e48afc5d46b8d4525e635dfd6f777130126c5767082fe04c95dbed49935",
+      "bytes": 90079
     },
     {
       "path": "LIBRARY/Codex/大头机器人/躯干分裂/7.xml",
-      "sha256": "f5f78fec0fa83ab7d89452c3595d8be9510729ee7f32a8344dc7b972d7d2db78",
-      "bytes": 98194
+      "sha256": "59c36e41e0707c1470756af27cd851e0d34f6f48109435be94f4c4b2da07b97c",
+      "bytes": 62602
     },
     {
       "path": "LIBRARY/Codex/大头机器人/躯干分裂/8.xml",
-      "sha256": "b7bc4267a274ddb6c7a4b106cdb575b5cd6e07ebb987e23f267113d5f3e879e4",
-      "bytes": 80055
+      "sha256": "ea410eb5dc805d59dc2cd7fe4fcf34ef4dc9aaa6283079349ead331fdf340097",
+      "bytes": 63236
     },
     {
       "path": "LIBRARY/Codex/大头机器人/躯干分裂/9.xml",
-      "sha256": "0d6b2a764f2d5f5e9b5a3926a2c7fe6a84d597d9490e37463b95c7e1eee2cf3a",
-      "bytes": 82635
+      "sha256": "1c32da811450b102ec9f24be17efcf2d97f4cc2792162f64d16c5fb60e5a515b",
+      "bytes": 60353
     },
     {
       "path": "LIBRARY/Codex大头机器人素材.xml",
@@ -1981,5 +2161,15 @@
         "sha256": "1d4f3f9e443f9651f93aa8d4484b113ed40c24cc20e0cbc44ae4ce952fca6ec0"
       }
     ]
-  }
+  },
+  "retainedExplosionInputs": [
+    {
+      "path": "flashswf/arts/new/3XD的素材/LIBRARY/5武器特效和子弹/爆炸狙击子弹/小火焰爆炸.xml",
+      "sha256": "288eeff449a663239f0a1e75d9bf32a3ea22ce4e28bac3b38d3409448be3b031"
+    },
+    {
+      "path": "flashswf/arts/new/3XD的素材/LIBRARY/5武器特效和子弹/爆炸狙击子弹/小火焰爆炸素材.xml",
+      "sha256": "ebf28a70835ab8089ddc4ab3fe695ba9f50aba0140f99e957b245e2c9eefc70c"
+    }
+  ]
 }

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 73 113" stroke-linejoin="round" stroke-linecap="round">
+  <title>特种兵-561</title>
+  <defs>
+    <radialGradient id="curved" cx=".44" cy=".34" r=".75">
+      <stop offset="0" stop-color="#45505A"/>
+      <stop offset=".57" stop-color="#333D44"/>
+      <stop offset="1" stop-color="#20262C"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#373B3B"/>
+      <stop offset="0.3" stop-color="#676B68"/>
+      <stop offset="0.6" stop-color="#525753"/>
+      <stop offset="1" stop-color="#343737"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#191E22"/>
+      <stop offset="0.45" stop-color="#3D4242"/>
+      <stop offset="0.62" stop-color="#353C40"/>
+      <stop offset="1" stop-color="#24292A"/>
+    </linearGradient>
+  </defs>
+  <g fill-rule="evenodd">
+    <path fill="url(#rim)" d="M12 5Q35 4 55 1Q64 -1 66 6L72 35Q73 48 70 65L65 101Q63 108 57 109L24 112.4Q11 113 8 106L1.5 52Q0 46 1 38L7 12Q8 6 12 5ZM33 25.5L53.5 23.9L53.5 30.1L33 32Z" stroke="#0A090B" stroke-width="1.25"/>
+    <path fill="url(#curved)" d="M12 7Q36 5 58 3Q66 3 68 23Q71 64 63 99Q62 105 57 107Q37 110 20 111Q13 110 11 104Q2 54 12 7ZM33 25.5L53.5 23.9L53.5 30.1L33 32Z" stroke="#0A090B" stroke-width="0.85"/>
+    <path fill="url(#edge)" d="M10 8Q31 6 58 2Q62 2 64 7L61 12L21 16Q14 14 10 8Z" stroke="#0A090B" stroke-width="0.8"/>
+    <path fill="none" d="M14 8Q38 6 58 3.5M10 19Q4 49 10 80" stroke="#8B9591" stroke-width="0.73"/>
+    <path fill="#32383B" d="M20 16Q13 52 18 88Q20 102 24 110L19 110Q14 110 12 100Q4 48 11 10Q15 14 20 16Z" stroke="#0A090B" stroke-width="0.75"/>
+    <path fill="#22272A" d="M12 20Q8 51 14 93L17 99Q11 55 15 22Z"/>
+    <path fill="#232829" d="M60 13Q69 57 57 103L38 106Q59 103 60 81Q64 47 60 13Z"/>
+    <path fill="none" d="M23 17Q18 49 22 91Q23 105 26 106L55 103Q59 102 60 94" stroke="#161A1A" stroke-width="0.74"/>
+    <path fill="none" d="M25 17Q40 15 57 14M23 34L22 46M27 107L47 105" stroke="#697374" stroke-width="0.65"/>
+    <path fill="#23292A" d="M25 20Q41 17 57 17L60 33Q43 36 24 37ZM33 25.5L53.5 23.9L53.5 30.1L33 32Z" stroke="#0A090B" stroke-width="1"/>
+    <path fill="#111617" d="M27 22L55.5 20L57 32L26.5 34ZM33 25.5L53.5 23.9L53.5 30.1L33 32Z" stroke="#0A090B" stroke-width="0.61"/>
+    <path fill="#555F5C" d="M28 22.4L55 20.6L55 22L29 24Z"/>
+    <path fill="none" d="M27 35.5L49 33.7M31 19.5L52 18" stroke="#89908A" stroke-width="0.56"/>
+    <path fill="#3D4645" d="M27 41Q24 58 27 89Q28 98 32 100Q27 64 32 40Z"/>
+    <path fill="#202628" d="M22 93L27 96L38 96L42 99L27 100ZM59 73L57 96L51 101Q56 92 59 73Z"/>
+    <path fill="none" d="M14 37L14 49M12 37L12 47" stroke="#656F72" stroke-width="0.7"/>
+    <path fill="#B98539" d="M11 25L14 23L13.5 28L10.5 30ZM10.5 32L13.4 30L13 33L10.2 35Z"/>
+    <g transform="translate(4.28 3.28) scale(.88)">
+      <g id="CT">
+        <path fill="#242423" d="M30 54L34 55L33 51L37 55L40 49L43 55L48 47L49 53L55 50L54 56L59 54L56 62Q55 85 42 91Q32 88 30 75Z"/>
+        <path fill="#A58B42" d="M33 55L37 58L40 52L43 57L47 51L48 56L53 53L52 57L57 56L54 61L34 63Z"/>
+        <path fill="#CEB76B" d="M34 61L55 59L54 60L34 62ZM40 53L39 57L41 57Z"/>
+        <path fill="#813839" d="M33 65L54 63Q52 82 42 88Q33 84 33 65Z"/>
+        <path fill="#5D2229" d="M44 64L54 63Q52 82 42 88L39 85Z"/>
+        <path fill="#AC6451" d="M34 65L42 64L36 67L36 77Q35 74 34 65Z"/>
+        <path fill="#C2C6A9" d="M32 69L44 68L43 71L35 72L34 78L42 77L41 80L30 81ZM45 68L58 66L57 69L52 70L50 79L46 80L48 70L44 71Z" stroke="#352E2A" stroke-width="0.55"/>
+      </g>
+    </g>
+    <ellipse fill="#5F6663" cx="26" cy="40" rx="0.8" ry="0.85" stroke="#0A090B" stroke-width="0.38"/>
+    <ellipse fill="#5F6663" cx="58" cy="37" rx="0.8" ry="0.85" stroke="#0A090B" stroke-width="0.38"/>
+    <ellipse fill="#5F6663" cx="26" cy="93" rx="0.8" ry="0.85" stroke="#0A090B" stroke-width="0.38"/>
+    <ellipse fill="#5F6663" cx="55" cy="91" rx="0.8" ry="0.85" stroke="#0A090B" stroke-width="0.38"/>
+    <path fill="none" d="M26 91L29 89M53 92L55 90M54 96L56 95M49 98L52 96M17 21L18 19" stroke="#737267" stroke-width="0.55"/>
+  </g>
+</svg>

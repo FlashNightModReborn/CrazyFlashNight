@@ -57,12 +57,35 @@
 
 ## 唯一源与装配
 
+### R4 头盔、面甲和分件减负
+
+使用 [927 叠画稿](../../flashswf/arts/new/Codex素材源稿/CF6大头机器人-R4/927-surface.svg) 和 [surface.py](surface.py) 在内存中加工冻结的 R3 图集。穹顶装甲、面甲冷色反光、眼部灯带及腰侧结构先组图再裁切，九块躯干碎片和死亡分件沿用同一套材质。[辅助分件画稿](../../flashswf/arts/new/Codex素材源稿/CF6大头机器人-R4/secondary.svg) 分为 930、931、932 三组。碎裂第 1–3 帧及 4–6 帧的 939、940 按各自的角度和比例复用前两组轮廓与色面。五件的局部极值和原注册点保持一致。
+
+从仓库根运行下列命令，只更新 26 个美术分件和清单。生成器校验未改动的动作、脚本、音效及接口，保留现有两件机械爆裂图形。清单的 `retainedExplosionInputs` 记录其原供体来源。下文 `--import-approved` 用于整库重装配，会从现有供体重新生成机械爆裂，不能替代本次局部装配。
+
+```powershell
+python -X utf8 -B tools/cf6-headbot-assets/build.py --import-surface
+python -X utf8 -B tools/cf6-headbot-assets/build.py --check
+python -X utf8 -B tools/cf6-headbot-assets/test_contour.py
+python -X utf8 -B tools/cf6-headbot-assets/test_surface_guards.py
+```
+
+[contour.py](contour.py) 只简化离线预裁切的闭合直线填色轮廓。限差为 1 twip，保留首点、坐标极值、绕向和孔洞关系。轮廓相交或接触时回退该填色的原图。展开第 1 帧站姿图形的 6 个实例，XFL 直线段从 58,490 降至 29,393。此项不含阴影、特效或脚本，不能推算游戏帧率。
+
+配色以黄、蓝铁血的装甲反射为参照。顶壳沿弧面保留一片暖金反光，支撑结构压低亮度，让面甲红眼在暗底仍清晰。原生轮廓加重在图集预裁切前完成，沿用原注册点和碎片裁边。[两库检查](test_surface_guards.py) 通过内存中的模拟改动验证拒绝路径，不把损坏样本写回 XFL。两库共用轮廓简化代码，各自的画稿、装配清单及验证独立。
+
+### R3 与原生装配基础
+
+CS6 发布后运行 `python -X utf8 -B tools/cf6-headbot-assets/verify.py`。核对的导出包括库锚点、单位和构建器声明的坠落轰炸弹。[实物分色检查](swf_surface.py) 从导出的首帧 `man` 实例递归取实际绘制定义，读取含追加样式的原生色表，核对根与站姿时长，再和当前 XFL 身体分件比对。接地阴影会增加黑色。输出分别记录清单 SHA、SWF SHA 和是否对比过独立运行目录。色表检查只覆盖该姿势的静态可达定义，不证明完整动画、脚本执行、实际帧耗或本轮编译身份。
+
+大头和老头两库都发布后，执行 `python -X utf8 -B tools/cf6-headbot-assets/test_swf_surface.py`。除三个实物身体外，测试在内存中构造串皮、单帧占位和空图形负例。未写入任何测试 SWF。
+
 - 原生编辑源：[Codex大头机器人素材](../../flashswf/arts/new/Codex大头机器人素材/)。导出 `敌人-CF6大头机器人`，由 `things-new.fla` 的第四帧共享锚点装载。
 - 冻结源稿：[CF6大头机器人-R3](../../flashswf/arts/new/Codex素材源稿/CF6大头机器人-R3/)，来自用户的 `06-source-and-local.zip`。包含 R3 顶壳和进气口修正、18 个 SVG 分件、时间轴及原作者源代码；本次不执行包内重建脚本，也不新增其外部依赖。
 - [archive-origin.json](../../flashswf/arts/new/Codex素材源稿/CF6大头机器人-R3/archive-origin.json) 保存包身份和逐文件 SHA-256。[原作行为证据](../../flashswf/arts/new/Codex素材源稿/CF6大头机器人-R3/reference/cf7-source-evidence.json) 绑定实际读取的 CF6 SWF；原 AS2 的简化反编译结果只作 `.as.txt` 证据，不进入游戏。
 - [build.py](build.py) 保留原始深度、仿射矩阵、颜色变换及原稿动作。站立与行走共用 933 的 45 帧悬浮循环；936 双臂光束原稿 18 帧，当前在前端增加 12 帧蓄光，运行共 30 帧；937 伸缩冲击 37 帧、938 受击 25 帧、951 碎裂死亡 58 帧。原稿共 183 帧。934 单帧枪臂包装保留原注册。939/940 是连接杆和底盘组合，不是裂纹。
 - [vector.py](vector.py) 复用已存在的 Windows WPF 离线矢量交集，将身体与碎片图集裁成实际可见轮廓。原渐变矩阵不变；输出不含运行时遮罩或位图缓存。裁切容差为设计像素 `0.0025`；随后只删除 1/20 像素网格上严格重复、同向共线的顶点。原生光束与闪光直接保留二次曲线。
-- [native-manifest.json](native-manifest.json) 记录输入、输出和工程身份。已有工程若偏离记录，生成器拒绝覆盖，不提供强制开关。
+- [native-manifest.json](native-manifest.json) 记录输入、输出和工程身份。已有工程若偏离记录，局部装配会拒绝覆盖。整库重建的历史 `--force` 开关不参与局部装配。
 
 外层统一减去原站姿阴影中心的 `0.339094543457` 像素偏移，保留身体离地的悬浮间隙。独立阴影使用原 926 径向渐变，位于 `man` 内部，以世界 Z 接地；站立、攻击、受击及死亡均可跟随阴影开关。原稿每个动作里的漂移阴影不再重复装配。
 
