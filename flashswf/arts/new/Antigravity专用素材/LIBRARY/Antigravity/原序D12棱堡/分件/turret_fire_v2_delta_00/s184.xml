@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/turret_fire_v2_delta_00/s184" itemID="6b200000-0be94e5e" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s184">
+      <layers>
+        <DOMLayer name="s184" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.00256347656" d="0.0283813477" tx="785.86" ty="227"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#262936" alpha="0.66"/>
+                        <GradientEntry ratio="0.28" color="#211E22" alpha="0.66"/>
+                        <GradientEntry ratio="0.67" color="#110F11" alpha="0.66"/>
+                        <GradientEntry ratio="1" color="#07090B" alpha="0.66"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!15730 5470|15730 5370|15759 5350|15759 4630|15730 4610|15730 4540|15675 4540|15675 5470|15730 5470" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0048828125" d="0.0219726562" tx="798.96" ty="231.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#262936" alpha="0.77"/>
+                        <GradientEntry ratio="0.28" color="#211E22" alpha="0.77"/>
+                        <GradientEntry ratio="0.67" color="#110F11" alpha="0.77"/>
+                        <GradientEntry ratio="1" color="#07090B" alpha="0.77"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!16059 5350|16059 4630|15899 4630|15899 5350|16059 5350" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#080A0B" alpha="0.9"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!16053 5350|16053 4630|16027 4630|16027 5350|16053 5350" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

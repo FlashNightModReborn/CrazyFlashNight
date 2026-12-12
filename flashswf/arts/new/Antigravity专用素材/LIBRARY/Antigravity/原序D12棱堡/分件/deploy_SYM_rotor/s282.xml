@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_rotor/s282" itemID="6b200000-0d7b1c68" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s282">
+      <layers>
+        <DOMLayer name="s282" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.6" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#60FCFF" alpha="0.87"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-104 -180|-71 -195|-36 -205|0 -208|36 -205|71 -195" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0170898438" d="0.0171112061"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#E0FFFF" alpha="0.61"/>
+                        <GradientEntry ratio="0.25" color="#68FFFF" alpha="0.4575"/>
+                        <GradientEntry ratio="0.57" color="#00E5FF" alpha="0.2623"/>
+                        <GradientEntry ratio="1" color="#007CFF" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-280 0[-280 91 -227 165[-173 238 -87 266[0 294 87 266[173 238 227 165[280 91 280 0[280 -91 227 -165[173 -238 87 -266[0 -294 -87 -266[-173 -238 -227 -165[-280 -91 -280 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#06BBC9" alpha="0.94"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-122 0[-122 51 -86 86[-51 122 0 122[51 122 86 86[122 51 122 0[122 -51 86 -86[51 -122 0 -122[-51 -122 -86 -86[-122 -51 -122 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.00598144531" c="-0.00598144531" d="0" tx="-4.9"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#073538"/>
+                        <GradientEntry ratio="0.27" color="#119BA5"/>
+                        <GradientEntry ratio="0.56" color="#9BFFFF"/>
+                        <GradientEntry ratio="0.66" color="#26F5FF"/>
+                        <GradientEntry ratio="1" color="#07454A"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-98 0[-98 41 -69 69[-41 98 0 98[41 98 69 69[98 41 98 0[98 -41 69 -69[41 -98 0 -98[-41 -98 -69 -69[-98 -41 -98 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#EEFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-46 0[-46 27 -23 40[0 53 23 40[46 27 46 0[46 -27 23 -40[0 -53 -23 -40[-46 -27 -46 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/unfold_v2_delta_06/s142" itemID="6b200000-00d5b6e2" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s142">
+      <layers>
+        <DOMLayer name="s142" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#000000"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!14980 3640|14980 3990|14990 3990|15010 3970|15010 3670|14980 3640" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.00946044922" c="-0.00946044922" d="0" ty="244.75"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#0D1013"/>
+                        <GradientEntry ratio="0.1" color="#242B32"/>
+                        <GradientEntry ratio="0.17" color="#48545F"/>
+                        <GradientEntry ratio="0.2" color="#8998A4"/>
+                        <GradientEntry ratio="0.22" color="#BFCBD5"/>
+                        <GradientEntry ratio="0.25" color="#627382"/>
+                        <GradientEntry ratio="0.28" color="#2D3741"/>
+                        <GradientEntry ratio="0.36" color="#1D2228"/>
+                        <GradientEntry ratio="0.62" color="#101419"/>
+                        <GradientEntry ratio="0.77" color="#0D1013"/>
+                        <GradientEntry ratio="0.91" color="#1D2228"/>
+                        <GradientEntry ratio="1" color="#0D1013"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.52" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!9760 4740|9760 4760|10250 4770|13380 4780|9760 4790|9760 5050|10630 5050|10630 5000|10670 4940|10900 4940|10930 4990|10930 5050|14700 5050|14700 4740|9760 4740" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

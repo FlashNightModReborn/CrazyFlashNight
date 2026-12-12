@@ -510,6 +510,8 @@ _root.主角函数.行走 = function() {
 _root.主角函数.行走公共体 = function(self:MovieClip, isPlayer:Boolean):Void {
     if (_root.gameworld.__combatAdmitted === false) return;
     if (self.__cf6TraversalOwner!==undefined || self.__cf6ElevatorPoseOwner!==undefined || self.__cf6VehicleOwner!==undefined) return;
+    // 炮台只在进入时固定姿态。技能、击倒等接管后不能被行走逻辑写回站立。
+    if (self.__d12TurretRooted === true) return;
     if (isPlayer && self.飞行浮空) {
         org.flashNight.arki.scene.StageRunSession.observeMovementDecision(self, false, "flying");
         return;

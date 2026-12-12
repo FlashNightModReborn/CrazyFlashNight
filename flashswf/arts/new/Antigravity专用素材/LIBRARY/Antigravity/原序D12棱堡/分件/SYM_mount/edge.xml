@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_mount/edge" itemID="6b200000-017066df" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="edge">
+      <layers>
+        <DOMLayer name="edge" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#9DAFBC" alpha="0.8"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!9900 3960|9900 4020|10640 4020|10580 3960|9900 3960" fillStyle0="1"/>
+                    <Edge edges="!11020 3960|11020 4020|13480 4000|13300 3960|11020 3960" fillStyle0="1"/>
+                    <Edge edges="!13880 3960|13880 4020|14620 4020|14620 3960|13880 3960" fillStyle0="1"/>
+                    <Edge edges="!9900 4760|9900 4820|10640 4820|10580 4760|9900 4760" fillStyle0="1"/>
+                    <Edge edges="!11020 4760|11020 4820|13260 4820|13520 4760|11020 4760" fillStyle0="1"/>
+                    <Edge edges="!13880 4760|13880 4820|14620 4820|14620 4760|13880 4760" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#475963"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!11040 4360|11040 4400|13340 4400|13500 4360|11040 4360" fillStyle0="1"/>
+                    <Edge edges="!11040 5160|11040 5200|13180 5200|13600 5160|11040 5160" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#C2CCD3"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!14880 3860|14880 3920|15580 3920|15480 3860|14880 3860" fillStyle0="1"/>
+                    <Edge edges="!14880 4660|14880 4720|15580 4720|15480 4660|14880 4660" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

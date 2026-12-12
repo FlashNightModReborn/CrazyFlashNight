@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_shared_plates/s161" itemID="6b200000-08082984" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s161">
+      <layers>
+        <DOMLayer name="s161" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#CED9DE" alpha="0.65"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!9920 3580|9920 3660|9940 3660|9940 3580|9920 3580" fillStyle0="1"/>
+                    <Edge edges="!9920 3870|9920 4280|9940 4280|9940 3870|9920 3870" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

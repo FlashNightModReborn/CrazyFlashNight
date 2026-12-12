@@ -124,7 +124,7 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
         if (isSubweaponControlSkill(skill)) {
             return true;
         }
-        return sharedCooldownReady;
+        return sharedCooldownReady && unit.__weaponSkillUntilExit == null;
     }
 
     public static function releaseUnit(unit:Object, inputFrame:Number):Object {
@@ -182,7 +182,9 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
 
         result.released = true;
         result.refreshMp = true;
-        result.startSharedCooldown = !isSubweapon;
+        // A held skill can reserve the shared slot and start its full CD on exit.
+        // Other skills retain the normal release-time transaction.
+        result.startSharedCooldown = !isSubweapon && unit.__weaponSkillUntilExit == null;
         if (!isSubweapon && skill.冷却时间 > 0) {
             result.cooldownTime = skill.冷却时间;
         }

@@ -113,6 +113,7 @@ if (_root.__boot == undefined) _root.__boot = {};
 // 基础运行时：作弊码 / eval / 通用工具 / 调试 / 随机 / 层级。
 _root.__boot.f37_4 = function() {
     #include "../逻辑/装备函数/吉他喷火.as"
+    #include "../逻辑/装备函数/D12棱堡链炮.as"
 };
 _root.__boot.f37_5 = function() {
     #include "../逻辑/装备函数/主唱光剑.as"

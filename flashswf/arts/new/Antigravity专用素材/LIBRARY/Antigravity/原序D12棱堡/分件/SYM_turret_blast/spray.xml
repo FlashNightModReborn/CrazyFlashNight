@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_turret_blast/spray" itemID="6b200000-0bf11384" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="spray">
+      <layers>
+        <DOMLayer name="spray" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF6214"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!180 -540|480 -1120|400 -1600|180 -540" fillStyle0="1"/>
+                    <Edge edges="!900 -1400|1540 -2100|1840 -2860|900 -1400" fillStyle0="1"/>
+                    <Edge edges="!2120 -1160|3320 -1640|4540 -2580|2120 -1160" fillStyle0="1"/>
+                    <Edge edges="!3660 -640|4300 -760|5620 -1440|3660 -640" fillStyle0="1"/>
+                    <Edge edges="!5000 -300|6480 -320|7360 -500|5000 -300" fillStyle0="1"/>
+                    <Edge edges="!3000 460|5240 1080|4220 680|3000 460" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFC52A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!400 -1160|820 -1600|1040 -2540|400 -1160" fillStyle0="1"/>
+                    <Edge edges="!1740 -1220|2220 -1400|3100 -2400|1740 -1220" fillStyle0="1"/>
+                    <Edge edges="!2180 -880|3260 -1140|4840 -2060|2180 -880" fillStyle0="1"/>
+                    <Edge edges="!4360 -600|5440 -640|6520 -1080|4360 -600" fillStyle0="1"/>
+                    <Edge edges="!3840 500|5040 660|6840 640|3840 500" fillStyle0="1"/>
+                    <Edge edges="!1660 -1560|2300 -2140|2620 -2820|1660 -1560" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFF8AF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!880 -1880|1120 -2080|1200 -2400|880 -1880" fillStyle0="1"/>
+                    <Edge edges="!2000 -1460|2540 -1740|3600 -2740|2000 -1460" fillStyle0="1"/>
+                    <Edge edges="!3700 -660|5040 -1060|6160 -1660|3700 -660" fillStyle0="1"/>
+                    <Edge edges="!5640 320|6400 400|7360 300|5640 320" fillStyle0="1"/>
+                    <Edge edges="!2920 -1640|3300 -1800|3700 -2260|2920 -1640" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

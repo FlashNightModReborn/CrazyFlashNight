@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/unfold_v2_delta_04/s111" itemID="6b200000-0b22d1e1" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s111">
+      <layers>
+        <DOMLayer name="s111" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#242B32"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.73" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!9060 4390|9440 4620|9460 4660|9580 4660|9460 4630|9360 4410|9330 4390|9060 4390" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!9980 6090|9990 6480|9940 6520|9940 6580|9910 6580|9910 6620|9970 6570|10050 6420|10050 6190|9980 6090" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!9540 6730|9540 6830|9630 6830|9720 6770|9540 6730" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

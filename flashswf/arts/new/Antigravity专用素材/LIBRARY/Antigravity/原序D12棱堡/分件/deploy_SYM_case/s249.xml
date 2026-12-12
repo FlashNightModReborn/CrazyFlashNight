@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_case/s249" itemID="6b200000-06c24b72" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s249">
+      <layers>
+        <DOMLayer name="s249" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#080D0F"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.8" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!1888 460[1888 522 1925 573[1961 623 2021 643[2080 662 2139 643[2199 623 2235 573[2272 522 2272 460[2272 398 2235 347[2199 297 2139 277[2080 258 2021 277[1961 297 1925 347[1888 398 1888 460" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#162122"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1950 460[1950 514 1988 552[2026 590 2080 590[2134 590 2172 552[2210 514 2210 460[2210 406 2172 368[2134 330 2080 330[2026 330 1988 368[1950 406 1950 460" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

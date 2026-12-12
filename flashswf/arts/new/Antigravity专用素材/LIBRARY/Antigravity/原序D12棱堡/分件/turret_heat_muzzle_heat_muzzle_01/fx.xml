@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/turret_heat_muzzle_heat_muzzle_01/fx" itemID="6b200000-045e785d" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="fx">
+      <layers>
+        <DOMLayer name="fx" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B81808" alpha="0.12"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!15014 3756|15033 3766|15099 3777|15196 3770|15250 3756|15210 3745|15094 3734|15040 3742|15014 3756" fillStyle0="1"/>
+                    <Edge edges="!15014 4136|15033 4146|15099 4157|15196 4150|15250 4136|15210 4125|15094 4114|15040 4122|15014 4136" fillStyle0="1"/>
+                    <Edge edges="!15761 4831|15780 4842|15846 4853|15943 4846|15997 4831|15957 4821|15841 4810|15787 4818|15761 4831" fillStyle0="1"/>
+                    <Edge edges="!15761 5211|15780 5222|15846 5233|15943 5226|15997 5211|15957 5201|15841 5190|15787 5198|15761 5211" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B81808" alpha="0.11"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!15183 3756[15183 3781 15194 3794[15204 3807 15214 3794[15225 3781 15225 3756[15225 3730 15214 3717[15204 3705 15194 3717[15183 3730 15183 3756" fillStyle0="1"/>
+                    <Edge edges="!15183 4136[15183 4161 15194 4174[15204 4187 15214 4174[15225 4161 15225 4136[15225 4110 15214 4097[15204 4085 15194 4097[15183 4110 15183 4136" fillStyle0="1"/>
+                    <Edge edges="!15930 4831[15930 4857 15941 4870[15951 4882 15962 4870[15972 4857 15972 4831[15972 4806 15962 4793[15951 4780 15941 4793[15930 4806 15930 4831" fillStyle0="1"/>
+                    <Edge edges="!15930 5211[15930 5237 15941 5250[15951 5262 15962 5250[15972 5237 15972 5211[15972 5186 15962 5173[15951 5160 15941 5173[15930 5186 15930 5211" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B81808" alpha="0.12"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!15048 3756|15064 3768|15122 3781|15207 3773|15254 3756|15219 3743|15118 3730|15071 3740|15048 3756" fillStyle0="1"/>
+                    <Edge edges="!15048 4136|15064 4148|15122 4161|15207 4153|15254 4136|15219 4123|15118 4110|15071 4120|15048 4136" fillStyle0="1"/>
+                    <Edge edges="!15795 4831|15812 4844|15869 4857|15954 4848|16001 4831|15966 4819|15865 4806|15818 4816|15795 4831" fillStyle0="1"/>
+                    <Edge edges="!15795 5211|15812 5224|15869 5237|15954 5228|16001 5211|15966 5199|15865 5186|15818 5196|15795 5211" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

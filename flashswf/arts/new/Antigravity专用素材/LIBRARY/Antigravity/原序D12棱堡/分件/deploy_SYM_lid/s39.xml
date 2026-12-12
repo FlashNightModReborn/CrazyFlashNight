@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_lid/s39" itemID="6b200000-0462249e" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s39">
+      <layers>
+        <DOMLayer name="s39" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#090A0B"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.8" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!3947 94[3947 125 3974 140[4000 155 4026 140[4053 125 4053 94[4053 63 4026 48[4000 33 3974 48[3947 63 3947 94" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.00174560547" c="-0.00201416016" d="0" tx="198.35" ty="4.7"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#23303A"/>
+                        <GradientEntry ratio="0.09" color="#74808B"/>
+                        <GradientEntry ratio="0.16" color="#9EACB8"/>
+                        <GradientEntry ratio="0.22" color="#BFCBD5"/>
+                        <GradientEntry ratio="0.26" color="#DAE5E9"/>
+                        <GradientEntry ratio="0.31" color="#8996A1"/>
+                        <GradientEntry ratio="0.46" color="#74808B"/>
+                        <GradientEntry ratio="0.51" color="#53616D"/>
+                        <GradientEntry ratio="0.7" color="#29323C"/>
+                        <GradientEntry ratio="0.82" color="#455561"/>
+                        <GradientEntry ratio="0.94" color="#74808B"/>
+                        <GradientEntry ratio="1" color="#202934"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.65" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!4033 94|4016 65|3984 65|3967 94|3984 123|4016 123|4033 94" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#090A0B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4018 94|4009 79|3991 79|3982 94|3991 109|4009 109|4018 94" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.62" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#A3AAAF"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!3984 110|4004 117" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

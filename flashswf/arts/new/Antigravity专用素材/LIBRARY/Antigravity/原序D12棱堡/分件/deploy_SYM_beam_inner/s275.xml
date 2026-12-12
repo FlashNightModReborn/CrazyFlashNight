@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_beam_inner/s275" itemID="6b200000-0c9925f4" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s275">
+      <layers>
+        <DOMLayer name="s275" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.2" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!1820 580|1760 660" strokeStyle="1"/>
+                    <Edge edges="!2040 580|1980 660" strokeStyle="1"/>
+                    <Edge edges="!2260 580|2200 660" strokeStyle="1"/>
+                    <Edge edges="!2480 580|2420 660" strokeStyle="1"/>
+                    <Edge edges="!2700 580|2640 660" strokeStyle="1"/>
+                    <Edge edges="!2920 580|2860 660" strokeStyle="1"/>
+                    <Edge edges="!3140 580|3080 660" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

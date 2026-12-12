@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_shared_plates/s183" itemID="6b200000-0a8c77b7" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s183">
+      <layers>
+        <DOMLayer name="s183" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#879CB2" alpha="0.46"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!14720 4610|14720 5470|14739 5470|14739 4540|14720 4540|14720 4610" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#A3ACB7" alpha="0.63"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!14849 5470|14849 4540|14819 4540|14819 5470|14849 5470" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.00231933594" d="0.0283813477" tx="782.26" ty="227"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#513A2A" alpha="0.48"/>
+                        <GradientEntry ratio="0.18" color="#AC7D45" alpha="0.48"/>
+                        <GradientEntry ratio="0.36" color="#736075" alpha="0.48"/>
+                        <GradientEntry ratio="0.57" color="#42537D" alpha="0.48"/>
+                        <GradientEntry ratio="0.78" color="#334B67" alpha="0.48"/>
+                        <GradientEntry ratio="1" color="#1E2836" alpha="0.48"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!15683 5470|15683 4540|15607 4540|15607 5470|15683 5470" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -16856,6 +16856,85 @@
       <note>[非主网冻结: 仅NPC/单位配置] 机械派生登记（首批存量迁移）；bullet 未见于 bullets_cases；split 语义待裁定；无获取渠道；全部输入待人工复核后方可 confirmed</note>
     </record>
     <record>
+      <auditRef>weapon:D-12 棱堡链炮:data</auditRef>
+      <itemName>D-12 棱堡链炮</itemName>
+      <profileKey>data</profileKey>
+      <dualWield>1</dualWield>
+      <pierce>2</pierce>
+      <damageType>1</damageType>
+      <shotgun>1</shotgun>
+      <magPrice>8000</magPrice>
+      <weightLayers>7</weightLayers>
+      <category>2</category>
+      <formula>1</formula>
+      <status>unresolved</status>
+      <displayEligible>false</displayEligible>
+      <inputDigest>fnv1a32:28437e98</inputDigest>
+      <sourceDigest>sha256:2cf17590327b0394f23c007f25c333ea99e6fb09a38b6602b3550d204587ff40</sourceDigest>
+      <budgetBreakdown>
+        <entry>
+          <code>mechanic.mg-capacity</code>
+          <delta>3</delta>
+          <ruleRef>WBR-WL-007</ruleRef>
+          <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=D-12 棱堡链炮/data;capacity=150;split=1;effective=150&gt;=125</evidenceRef>
+        </entry>
+        <entry>
+          <code>acquisition.unverified</code>
+          <delta>4</delta>
+          <ruleRef>WBR-WL-005</ruleRef>
+          <evidenceRef>UNRESOLVED: 维护者审定60级7层加权（2层高价+1层K点+1层合成+大容量机枪3层；另预留新玩法1层与支线获取1层暂不上），具体上架/合成配方待后续补齐</evidenceRef>
+        </entry>
+      </budgetBreakdown>
+      <ruleRefs>
+        <ref>
+          <id>WBR-DUAL-001</id>
+          <target>input.dualWield</target>
+          <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=D-12 棱堡链炮/use=长枪</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-PIERCE-003</id>
+          <target>input.pierce</target>
+          <evidenceRef>docs/QJZ171-独立物品与Flash资产流程标定-2026-09-05.md#巴雷特子弹口径</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-DMG-001</id>
+          <target>input.damageType</target>
+          <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=D-12 棱堡链炮/data;damagetype=absent;physical</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-SHOT-001</id>
+          <target>input.shotgun</target>
+          <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=D-12 棱堡链炮/data/split=1</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-AMMO-001</id>
+          <target>input.magPrice</target>
+          <evidenceRef>data/items/消耗品_弹夹.xml#item=机枪贫铀穿甲弹/price=8000</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-WL-007</id>
+          <target>input.weightLayers</target>
+          <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=D-12 棱堡链炮/data;capacity=150;WL=7(2高价+1K点+1合成+3大容量机枪)</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-CAT-002</id>
+          <target>input.category</target>
+          <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#装备价格!D13;穿刺=2</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-AUTH-001</id>
+          <target>input.formula</target>
+          <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#枪械!Q1;formula=1</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-LAYER-003</id>
+          <target>mechanic.lifecycle</target>
+          <evidenceRef>scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/D12BastionController.as;300-&gt;600RPM暖机与双模主动战技(50%减伤偏转盾/6000RPM加强普通联弹400发预算)</evidenceRef>
+        </ref>
+      </ruleRefs>
+      <note>原序(Elementa)设计局×Astra设计局61计划D-12棱堡链炮。60级w=70 cap=150 int=100(600RPM满速) WL=7，基础巴雷特弹power=1134（avgDPS=79879.0 vs wDPS=79869.3，残差+0.01%）。炮台最终威力系数0.35。按+13先进防护服、D-12每秒100有效段、暴力M134每组10有效段且连续5/4帧交替估算，纯开火普通伤害约1.07倍，计入1.5秒蓄力约0.78倍。未计毒、击溃与实际命中。含动态暖机和双模主动战技，按WBR-LAYER-003保持unresolved。</note>
+    </record>
+    <record>
       <auditRef>weapon:等离子切割机:data</auditRef>
       <itemName>等离子切割机</itemName>
       <profileKey>data</profileKey>

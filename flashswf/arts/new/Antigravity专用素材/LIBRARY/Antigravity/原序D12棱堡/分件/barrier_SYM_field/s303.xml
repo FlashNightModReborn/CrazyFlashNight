@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/barrier_SYM_field/s303" itemID="6b200000-0a8da01e" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s303">
+      <layers>
+        <DOMLayer name="s303" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0820861816" d="0.214355469" tx="842.245" ty="47"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#054561" alpha="0.36"/>
+                        <GradientEntry ratio="0.48" color="#008EA6" alpha="0.36"/>
+                        <GradientEntry ratio="0.79" color="#06C6D8" alpha="0.36"/>
+                        <GradientEntry ratio="1" color="#31EAEF" alpha="0.36"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!16060 940|15720 940|15780 1140|15500 1140|15820 1840|16540 2340|16760 3140|16820 3800|16820 5104|16760 5764|16540 6564|15820 7064|15500 7764|15780 7764|15720 7964|16160 7964|16400 7764|16620 7764|17280 7064|17860 6564|18138 5764|18190 5104|18022 4452|18137 3800|18124 3140|17859 2340|17280 1840|16620 1140|16400 1140|16160 940|16060 940" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

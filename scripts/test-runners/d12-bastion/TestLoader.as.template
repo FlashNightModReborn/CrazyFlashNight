@@ -1,0 +1,10 @@
+﻿import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.*;
+import org.flashNight.arki.component.Buff.*;
+import org.flashNight.arki.component.Shield.*;
+if (!_root.装备生命周期函数) _root.装备生命周期函数 = {};
+#include "逻辑/装备函数/D12棱堡链炮.as"
+_root.d12BastionTestComplete = function():Void {
+    trace("FocusedTestRunId d12-bastion Complete: __FOCUSED_RUN_ID__");
+};
+trace("FocusedTestRunId d12-bastion Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionControllerTest.runAllTests();

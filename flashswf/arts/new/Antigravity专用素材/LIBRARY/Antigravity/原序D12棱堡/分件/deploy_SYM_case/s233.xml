@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_case/s233" itemID="6b200000-097ceee4" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s233">
+      <layers>
+        <DOMLayer name="s233" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0189447021" c="-0.0189208984" d="0" tx="122.5" ty="23"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#676D71"/>
+                        <GradientEntry ratio="0.06" color="#555D64"/>
+                        <GradientEntry ratio="0.15" color="#46505A"/>
+                        <GradientEntry ratio="0.38" color="#3E474F"/>
+                        <GradientEntry ratio="0.39" color="#36404B"/>
+                        <GradientEntry ratio="0.78" color="#303A44"/>
+                        <GradientEntry ratio="0.94" color="#2E353D"/>
+                        <GradientEntry ratio="1" color="#222A33"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.2" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!2450 460[2450 561 2509 642[2568 724 2664 755[2760 786 2856 755[2952 724 3011 642[3070 561 3070 460[3070 359 3011 278[2952 196 2856 165[2760 134 2664 165[2568 196 2509 278[2450 359 2450 460" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#090A0B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2490 460[2490 548 2542 619[2593 690 2677 717[2760 744 2843 717[2927 690 2978 619[3030 548 3030 460[3030 372 2978 301[2927 230 2843 203[2760 176 2677 203[2593 230 2542 301[2490 372 2490 460" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.84" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#A1A7A9"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!2491 346|2514 303|2544 264|2580 230|2620 203|2665 184|2713 172|2762 168|2810 172|2858 185|2902 205|2943 232|2978 266|3008 305" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#252A2C"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2520 460[2520 538 2566 601[2612 664 2686 688[2760 712 2834 688[2908 664 2954 601[3000 538 3000 460[3000 382 2954 319[2908 256 2834 232[2760 208 2686 232[2612 256 2566 319[2520 382 2520 460" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

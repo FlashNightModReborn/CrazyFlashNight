@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_mount/glint" itemID="6b200000-05a6a875" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="glint">
+      <layers>
+        <DOMLayer name="glint" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#879BAA"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!9900 0|9900 40|10540 40|10540 0|9900 0" fillStyle0="1"/>
+                    <Edge edges="!11040 0|11040 40|13180 40|13520 0|11040 0" fillStyle0="1"/>
+                    <Edge edges="!13900 0|13900 40|14620 40|14620 0|13900 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B6CAD6"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!10680 0|10680 40|10860 40|10860 0|10680 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -445,6 +445,11 @@ def load_item_targets(project_root: Path) -> OrderedDict[str, IconTarget]:
         for item in file_root.findall("item"):
             item_name = child_text(item, "name") or rel
             add_target(targets, child_text(item, "icon"), "item", f"{rel}:{item_name}")
+            # Equipment-granted battle skills use the item manifest too. Include
+            # alternate definitions loaded by a lifecycle (e.g. D-12's Q switch).
+            for skill in [*item.findall("skill"), *item.findall("lifecycle/*/init/initParam/*")]:
+                if skill.find("skillname") is not None:
+                    add_target(targets, child_text(skill, "iconKey"), "item", f"{rel}:{item_name}:{skill.tag}")
             for tier_key in tier_keys:
                 tier = item.find(tier_key)
                 if tier is not None:

@@ -111,12 +111,13 @@ _root.子弹区域shoot传递 = function(Obj, shotReceipt:Object){
     var shootX:Number = Obj.shootX;
     var shootY:Number = Obj.shootY;
     var xscale:Number = shooter._xscale;
-    if (!org.flashNight.arki.render.CombatFxBridge.tryMuzzle(Obj.发射效果, shootX, shootY, xscale, Obj.角度偏移)) {
+    if (Obj.发射效果 !== "" && !org.flashNight.arki.render.CombatFxBridge.tryMuzzle(Obj.发射效果, shootX, shootY, xscale, Obj.角度偏移)) {
         var effect:MovieClip = EffectSystem.Effect(Obj.发射效果, shootX, shootY, xscale);
         if(effect) effect._rotation = Obj.角度偏移;
     }
     ShellSystem.launchShell(bulletInstance, shootX, shootY, xscale);
-    _root.soundEffectManager.playSound(Obj.声音);
+    // 连发采样的间隙显式传空串，不向音频桥登记空 ID。
+    if (Obj.声音 !== "") _root.soundEffectManager.playSound(Obj.声音);
 
     return bulletInstance;
 };

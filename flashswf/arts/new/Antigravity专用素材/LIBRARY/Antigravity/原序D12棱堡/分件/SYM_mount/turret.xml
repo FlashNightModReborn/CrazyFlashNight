@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_mount/turret" itemID="6b200000-0f4fe646" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="turret">
+      <layers>
+        <DOMLayer name="turret" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#6D3214"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4040 4480|4040 4740|4300 4900|4560 4740|4560 4480|4300 4320|4040 4480" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFB23D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4220 4420|4220 4560|4380 4560|4380 4420|4220 4420" fillStyle0="1"/>
+                    <Edge edges="!4120 4620|4120 4760|4260 4760|4260 4620|4120 4620" fillStyle0="1"/>
+                    <Edge edges="!4340 4620|4340 4760|4480 4760|4480 4620|4340 4620" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFF5B3"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4220 4420|4220 4480|4380 4480|4380 4420|4220 4420" fillStyle0="1"/>
+                    <Edge edges="!4120 4620|4120 4680|4260 4680|4260 4620|4120 4620" fillStyle0="1"/>
+                    <Edge edges="!4340 4620|4340 4680|4480 4680|4480 4620|4340 4620" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

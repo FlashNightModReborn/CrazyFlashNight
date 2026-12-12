@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_mount/shield" itemID="6b200000-06170327" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="shield">
+      <layers>
+        <DOMLayer name="shield" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#075566"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4040 4440|4080 4700|4300 4880|4520 4700|4560 4440|4300 4360|4040 4440" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#56F7FF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4080 4460|4120 4680|4300 4840|4480 4680|4520 4460|4300 4380|4080 4460" fillStyle0="1"/>
+                    <Edge edges="!4160 4520|4300 4480|4440 4520|4420 4640|4300 4740|4180 4640|4160 4520" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#ADF8FF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4280 4500|4280 4680|4320 4680|4320 4500|4280 4500" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

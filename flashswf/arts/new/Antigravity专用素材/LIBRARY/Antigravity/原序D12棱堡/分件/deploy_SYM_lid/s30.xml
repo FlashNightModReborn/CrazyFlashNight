@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_lid/s30" itemID="6b200000-04cc8ed7" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s30">
+      <layers>
+        <DOMLayer name="s30" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#70797C"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!6020 3380|6140 3380" strokeStyle="1"/>
+                    <Edge edges="!6240 3380|6360 3380" strokeStyle="1"/>
+                    <Edge edges="!6460 3380|6580 3380" strokeStyle="1"/>
+                    <Edge edges="!6680 3380|6800 3380" strokeStyle="1"/>
+                    <Edge edges="!6900 3380|7020 3380" strokeStyle="1"/>
+                    <Edge edges="!7120 3380|7240 3380" strokeStyle="1"/>
+                    <Edge edges="!7340 3380|7460 3380" strokeStyle="1"/>
+                    <Edge edges="!7560 3380|7680 3380" strokeStyle="1"/>
+                    <Edge edges="!7780 3380|7900 3380" strokeStyle="1"/>
+                    <Edge edges="!8000 3380|8120 3380" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

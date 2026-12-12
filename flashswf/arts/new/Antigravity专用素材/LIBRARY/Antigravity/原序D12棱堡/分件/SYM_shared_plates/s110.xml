@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_shared_plates/s110" itemID="6b200000-084b725e" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s110">
+      <layers>
+        <DOMLayer name="s110" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#242B32"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.15" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!1830 3300|1810 3360|1890 3370|1950 3440|1950 3560|1910 3610|1820 3640|1700 3580|1640 3730|1640 3880|1680 4120|1760 4160|1770 3930|1800 3840|2390 3580|2390 3430|2330 3390|2120 3390|2110 3420|2000 3420|1950 3340|1830 3300" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#3F4851"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2120 3390|2110 3420|2000 3440|2390 3440|2330 3390|2120 3390" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

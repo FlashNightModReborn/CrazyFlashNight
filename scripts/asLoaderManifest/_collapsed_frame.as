@@ -274,6 +274,7 @@ _root.__boot.f37_3 = function() {
 };
 _root.__boot.f37_4 = function() {
     #include "../逻辑/装备函数/吉他喷火.as"
+    #include "../逻辑/装备函数/D12棱堡链炮.as"
 };
 _root.__boot.f37_5 = function() {
     #include "../逻辑/装备函数/主唱光剑.as"

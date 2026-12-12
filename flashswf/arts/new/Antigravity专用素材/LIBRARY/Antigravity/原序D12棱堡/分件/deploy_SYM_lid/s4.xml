@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_lid/s4" itemID="6b200000-09a5887f" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s4">
+      <layers>
+        <DOMLayer name="s4" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0D0E0F"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.66" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!8640 5430|8570 5500|8570 5770|8620 5740|8620 5540|8690 5480|8690 5430|8640 5430" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!9070 5430|9040 5480|9300 5480|9350 5520|9350 5760|9300 5800|8870 5800|8770 5890|9340 5890|9410 5820|9410 5500|9340 5430|9070 5430" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#74808B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!9080 5420|9080 5430|9340 5430|9340 5420|9080 5420" fillStyle0="1"/>
+                    <Edge edges="!8560 5500|8560 5780|8570 5780|8570 5500|8560 5500" fillStyle0="1"/>
+                    <Edge edges="!9410 5500|9410 5820|9420 5820|9420 5500|9410 5500" fillStyle0="1"/>
+                    <Edge edges="!8760 5890|8760 5900|9340 5900|9340 5890|8760 5890" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>
